@@ -45,6 +45,14 @@ the wiki are the record of what shipped.
 
 ## Performance
 
+- **Use SharedPostgreSQL 0.1.25 or later everywhere** (Docker image,
+  droplet, dev fixtures). It reads many objects of a tree in one query
+  (`_get_raw_data_many`), which gramps-web-api's `FamilyLinkGraph` and
+  batched reads depend on. Older versions read one object per query:
+  "related to" over the 100k tree didn't finish in 5 minutes, against
+  3.3 s with 0.1.25. The `:5003`/`:5102` dev fixtures still have an older
+  copy in their `gramps-home/gramps/gramps60/plugins/`.
+
 - **Notes list is slow on large PostgreSQL trees** (about 2 minutes to load
   305k notes through the API). Notes is the only main list with a
   `baseFilter`: it hides topic, topic-message and story notes by
