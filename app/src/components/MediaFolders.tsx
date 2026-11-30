@@ -341,6 +341,35 @@ export function MediaFolders({ view }: { view: ViewConfig }) {
   });
   useEffect(() => { scrollRef.current?.scrollTo({ top: 0 }); }, [open]);
 
+  // A record selected from elsewhere (a link from a person, Back/Forward,
+  // History) that isn't among the files shown: open its folder and scroll
+  // to it, as a file manager's "show in folder" does. Each selection is
+  // acted on once -- browsing to another folder afterwards doesn't jump
+  // back -- and the list's automatic first-row pick is left alone.
+  const seenSelection = useRef<string | null>(null);
+  const revealHandle = useRef<string | null>(null);
+  useEffect(() => {
+    const handle = snapshot.selectedHandle;
+    if (!handle || snapshot.selectionIsDefault || handle === seenSelection.current) return;
+    if (fileItems.some((f) => f.handle === handle)) {
+      seenSelection.current = handle;
+      return;
+    }
+    const file = files.find((f) => f.handle === handle);
+    if (!file) return; // not loaded yet: tried again as more rows arrive
+    seenSelection.current = handle;
+    revealHandle.current = handle;
+    openFolder(file.folder);
+  }, [snapshot.selectedHandle, snapshot.selectionIsDefault, files, fileItems]);
+  useEffect(() => {
+    const handle = revealHandle.current;
+    if (!handle) return;
+    const index = items.findIndex((item) => item.kind === "file" && item.row.handle === handle);
+    if (index < 0) return;
+    revealHandle.current = null;
+    virtualizer.scrollToIndex(Math.floor(index / columns), { align: "center" });
+  }, [items, columns, virtualizer]);
+
   const crumbs = ["", ...folderAncestors(open).slice(1), ...(open ? [open] : [])];
   const loading = snapshot.loadedCount < snapshot.totalCount;
   const emptyNew = newFolders.includes(open) && !items.length;

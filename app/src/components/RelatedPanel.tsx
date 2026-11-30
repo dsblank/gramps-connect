@@ -12,6 +12,7 @@ import { getDisplaySettings } from "../store/displaySettings";
 import type { ViewConfig } from "../store/views";
 import { RELATED_CONFIG } from "./related/config";
 import { DetailFields } from "./related/DetailFields";
+import { MediaMissingNotice } from "./related/MediaMissingNotice";
 import { MediaThumbnail } from "./related/MediaThumbnail";
 import { NoteText } from "./related/NoteText";
 import { SECTION_COMPONENTS } from "./related/sections";
@@ -663,6 +664,7 @@ export function RelatedPanel({
       {view.key === "blog" && <BlogActions detail={detail} onNavigate={onNavigate} />}
       <HistoryButton view={view} detail={detail} />
       <DetailFields type={view.key} detail={detail} />
+      {view.key === "media" && <MediaMissingNotice detail={detail} />}
       {/* A Topic's body is bespoke, not SECTION_COMPONENTS-driven (see
           RELATED_CONFIG.topics' own doc comment): the actual chat thread
           lives in a FloatingTopicWindow instead (opened via the "View"

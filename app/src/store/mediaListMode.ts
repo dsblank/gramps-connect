@@ -1,6 +1,6 @@
-// The Media list's two modes: the usual table, or folders (a folder tree
-// beside the open folder's files, MediaFolders.tsx). Remembered per
-// browser, like column widths. The folders mode also remembers, per tree,
+// The Media list's two modes: folders (a folder tree beside the open
+// folder's files, MediaFolders.tsx), the default, or the usual table.
+// Remembered per browser, like column widths. The folders mode also remembers, per tree,
 // which folder was open and which folders were expanded.
 import { useSyncExternalStore } from "react";
 import { getTreeId } from "../auth/auth";
@@ -12,9 +12,9 @@ const listeners = new Set<() => void>();
 
 function readMode(): MediaListMode {
   try {
-    return localStorage.getItem(STORAGE_KEYS.mediaListMode) === "folders" ? "folders" : "list";
+    return localStorage.getItem(STORAGE_KEYS.mediaListMode) === "list" ? "list" : "folders";
   } catch {
-    return "list";
+    return "folders";
   }
 }
 
@@ -28,7 +28,7 @@ export function setMediaListMode(next: MediaListMode): void {
   if (next === mode) return;
   mode = next;
   try {
-    if (next === "list") localStorage.removeItem(STORAGE_KEYS.mediaListMode);
+    if (next === "folders") localStorage.removeItem(STORAGE_KEYS.mediaListMode);
     else localStorage.setItem(STORAGE_KEYS.mediaListMode, next);
   } catch {
     // Not remembered (private window, storage full): still switches.

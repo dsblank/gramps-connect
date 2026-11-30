@@ -10,6 +10,8 @@ import { ManageTreesDialog } from "./ManageTreesDialog";
 import { ReportDialog } from "./ReportDialog";
 import { ReindexDialog } from "./ReindexDialog";
 import { PlaceLanguageRepairDialog } from "./PlaceLanguageRepairDialog";
+import { MediaCheckDialog } from "./MediaCheckDialog";
+import { subscribeMediaCheckRequests } from "../store/mediaCheckOpener";
 import { ConfirmTaskDialog } from "./ConfirmTaskDialog";
 import { RestoreBackupDialog } from "./RestoreBackupDialog";
 import { MakeBackupDialog } from "./MakeBackupDialog";
@@ -317,6 +319,9 @@ export function MenuBar({ draftStack, onTreeRenamed }: MenuBarProps) {
   const blogNewsCount = useSyncExternalStore(subscribeBlogNews, getBlogNewsCount);
   const [reindexOpened, setReindexOpened] = useState(false);
   const [placeLanguageRepairOpened, setPlaceLanguageRepairOpened] = useState(false);
+  const [mediaCheckOpened, setMediaCheckOpened] = useState(false);
+  // The Media pane's missing-file notice opens it too.
+  useEffect(() => subscribeMediaCheckRequests(() => setMediaCheckOpened(true)), []);
   const [checkRepairOpened, setCheckRepairOpened] = useState(false);
   const [upgradeSchemaOpened, setUpgradeSchemaOpened] = useState(false);
   const [restoreOpened, setRestoreOpened] = useState(false);
@@ -532,6 +537,13 @@ export function MenuBar({ draftStack, onTreeRenamed }: MenuBarProps) {
               onClick: () => setPlaceLanguageRepairOpened(true),
             },
             {
+              // Gramps' Media Verify: missing files, full computer
+              // locations, duplicates (MediaCheckDialog.tsx).
+              label: "Check Media Files…",
+              perm: PERM_EDIT_OBJ,
+              onClick: () => setMediaCheckOpened(true),
+            },
+            {
               label: "Delete items…",
               perm: PERM_DEL_OBJ_BATCH,
               onClick: () => setDeleteAllOpened(true),
@@ -650,6 +662,7 @@ export function MenuBar({ draftStack, onTreeRenamed }: MenuBarProps) {
       <DeleteAllDialog opened={deleteAllOpened} onClose={() => setDeleteAllOpened(false)} />
       <ReindexDialog opened={reindexOpened} onClose={() => setReindexOpened(false)} />
       <PlaceLanguageRepairDialog opened={placeLanguageRepairOpened} onClose={() => setPlaceLanguageRepairOpened(false)} />
+      {mediaCheckOpened && <MediaCheckDialog opened onClose={() => setMediaCheckOpened(false)} />}
       <ConfirmTaskDialog
         opened={checkRepairOpened}
         onClose={() => setCheckRepairOpened(false)}
