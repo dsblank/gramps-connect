@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { applyChanges, ChangeBuilder } from "../board/changes";
 import { connectOptions, newTypesFor, snip, standIn } from "../board/connect";
-import { newCitation, newEvent, newNote, newPerson, newPlace, newRepository, newSource } from "../board/links";
+import { newCitation, newEvent, newNote, newPerson, newPlace, newRepository, newSource, setAssociationRel } from "../board/links";
 import { blank, type GrampsRecord, type Records } from "../board/records";
 import { deriveYarn } from "../board/view";
 
@@ -41,7 +41,7 @@ describe("tying records in plain words", () => {
   it("offers the right choices for each pair", () => {
     const { records, h } = loose();
     const labels = (x: string, y: string) => connectOptions(records, records[x], records[y]).map((o) => o.label);
-    expect(labels(h.john, h.ruth)).toEqual(["John is a parent of Ruth", "John is a child of Ruth", "John and Ruth are partners", "John and Ruth are siblings"]);
+    expect(labels(h.john, h.ruth)).toEqual(["John is a parent of Ruth", "John is a child of Ruth", "John and Ruth are partners", "John and Ruth are siblings", "John and Ruth are associated (say how on the yarn)"]);
     expect(labels(h.wed, h.place)).toEqual(["It happened at Springfield"]);
     expect(labels(h.john, h.wed)).toContain("John was the groom");
     expect(labels(h.place, h.repo)).toEqual([]); // can't be tied directly
@@ -83,3 +83,25 @@ describe("tying records in plain words", () => {
     expect(after[father.owner].father_handle).toBeNull();
   });
 });
+
+describe("associations", () => {
+  it("ties two people as associated, shows it as yarn, and snips it", () => {
+    const { records, h } = loose();
+    let r = tie(records, h.john, h.ruth, /associated/);
+    expect(r[h.john].person_ref_list).toEqual([expect.objectContaining({ _class: "PersonRef", ref: h.ruth, rel: "" })]);
+    const yarn = deriveYarn(r, all(r)).find((y) => y.field === "person_ref_list")!;
+    expect(yarn).toMatchObject({ a: h.john, b: h.ruth, kind: "association", label: "associated", owner: h.john });
+
+    const b = new ChangeBuilder(r);
+    setAssociationRel(b, h.john, h.ruth, "Godmother");
+    r = applyChanges(r, [b.change("rel")]);
+    expect(deriveYarn(r, all(r)).find((y) => y.field === "person_ref_list")!.label).toBe("Godmother");
+
+    const cut = new ChangeBuilder(r);
+    snip(cut, deriveYarn(r, all(r)).find((y) => y.field === "person_ref_list")!);
+    r = applyChanges(r, [cut.change("snip")]);
+    expect(r[h.john].person_ref_list).toEqual([]);
+    expect(r[h.ruth]).toBeTruthy();
+  });
+});
+

@@ -349,3 +349,20 @@ export const GAP_FILLS: Record<string, { cls: GrampsClass; build: (b: ChangeBuil
     },
   },
 };
+
+/** `person` is associated with `other` (Gramps' Associations, stored on
+ * `person`); `rel` says what `other` is to them, e.g. "Godfather". */
+export function addAssociation(b: ChangeBuilder, person: string, other: string, rel = ""): void {
+  if (refs(need(b, person).person_ref_list).some((r) => r.ref === other)) return;
+  b.push(person, "person_ref_list", blank("PersonRef", { ref: other, rel }));
+}
+
+/** Changes what `other` is to `person` in `person`'s association with them. */
+export function setAssociationRel(b: ChangeBuilder, person: string, other: string, rel: string): void {
+  const list = refs(need(b, person).person_ref_list) as (Record<string, unknown> & { ref: string })[];
+  b.set(person, "person_ref_list", list.map((r) => (r.ref === other ? { ...r, rel } : r)));
+}
+
+export function removeAssociation(b: ChangeBuilder, person: string, other: string): void {
+  b.pull(person, "person_ref_list", other, true);
+}

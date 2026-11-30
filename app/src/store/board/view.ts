@@ -22,7 +22,7 @@ export function typeName(type: unknown, typeClass: string): string {
 
 /** What kind of connection a piece of yarn is: its colour on the board.
  * Green is evidence and nothing else (the plan's rule). */
-export type YarnKind = "kin" | "when" | "evidence" | "other";
+export type YarnKind = "kin" | "when" | "evidence" | "association" | "other";
 
 export interface Yarn {
   /** Stable id: `owner|field|target`. */
@@ -51,7 +51,8 @@ const handles = (v: unknown): string[] => list(v).filter((x): x is string => typ
 export function deriveYarn(records: Records, onBoard: Set<string>): Yarn[] {
   const out: Yarn[] = [];
   const add = (owner: string, field: string, a: string, b: string, kind: YarnKind, label: string) => {
-    if (onBoard.has(a) && onBoard.has(b) && a !== b) out.push({ id: `${owner}|${field}|${a === owner ? b : a}`, a, b, kind, label, owner, field });
+    const id = `${owner}|${field}|${a === owner ? b : a}`;
+    if (onBoard.has(a) && onBoard.has(b) && a !== b && !out.some((y) => y.id === id)) out.push({ id, a, b, kind, label, owner, field });
   };
   for (const h of onBoard) {
     const r = records[h];
@@ -63,6 +64,9 @@ export function deriveYarn(records: Records, onBoard: Set<string>): Yarn[] {
       for (const e of refs(r.event_ref_list)) add(h, "event_ref_list", h, e.ref, "when", typeName(records[e.ref]?.type, "EventType").toLowerCase() || "event");
     }
     if (r._class === "Person") {
+      // An association (Gramps' Associations: a godparent, a DNA match, a
+      // grandchild not yet placed in a family), labelled with what it is.
+      for (const a of associationsOf(r)) add(h, "person_ref_list", h, a.handle, "association", a.rel || "associated");
       for (const e of refs(r.event_ref_list)) {
         const role = typeName(e.role, "EventRoleType");
         const event = typeName(records[e.ref]?.type, "EventType").toLowerCase() || "event";

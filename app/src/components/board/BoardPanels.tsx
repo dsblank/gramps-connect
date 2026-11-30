@@ -651,7 +651,7 @@ function UnprovenCountMark({ n }: { n: number }) {
   );
 }
 
-const YARN_NAME: Record<Yarn["kind"], string> = { kin: "Family", when: "When and where", evidence: "Evidence", other: "Photo or note" };
+const YARN_NAME: Record<Yarn["kind"], string> = { kin: "Family", when: "When and where", evidence: "Evidence", association: "Association", other: "Photo or note" };
 
 /** "⋯" beside someone in a photo: mark or change their face, or take
  * them out of the photo. */
@@ -812,8 +812,10 @@ export function StickyPanel({ text, about, cards, onText, onAbout, onRemove, onC
   );
 }
 
-export function YarnPanel({ yarn, records, state, readOnly, onSnip, onRetie, onPullOut, onClose }: {
+export function YarnPanel({ yarn, records, state, readOnly, onSnip, onRetie, onPullOut, onRel, onClose }: {
   yarn: Yarn;
+  /** An association's "what are they to each other", changed. */
+  onRel?: (rel: string) => void;
   readOnly?: boolean;
   records: Records;
   state: "saved" | "new" | "cut";
@@ -827,6 +829,15 @@ export function YarnPanel({ yarn, records, state, readOnly, onSnip, onRetie, onP
       {state === "new" && <Text size="sm">{t("New connection. It goes into the tree when you save.")}</Text>}
       {state === "cut" && <Text size="sm">{t("Removed. The connection goes from the tree when you save. Both records stay.")}</Text>}
       {readOnly && <Text size="sm" c="dimmed">{t("Removing and adding connections need Editor rights.")}</Text>}
+      {yarn.field === "person_ref_list" && state !== "cut" && (
+        <CommitField
+          key={yarn.id}
+          label={t("What {other} is to {person}").replace("{other}", titleOf(yarn.b, records)).replace("{person}", titleOf(yarn.a, records))}
+          readOnly={readOnly}
+          value={associationRel(records[yarn.a], yarn.b)}
+          onCommit={(v) => onRel?.(v.trim())}
+        />
+      )}
       <Group gap="xs" display={readOnly ? "none" : undefined}>
         {state === "saved" && <Button size="xs" color="red" variant="light" onClick={onSnip} rightSection={<TreeMark />}>{t("Remove connection")}</Button>}
         {state === "cut" && <Button size="xs" onClick={onRetie}>{t("Put it back")}</Button>}
@@ -835,6 +846,12 @@ export function YarnPanel({ yarn, records, state, readOnly, onSnip, onRetie, onP
       {state === "saved" && !readOnly && <Text size="xs" c="dimmed">{t("This only takes away the connection. Both records stay, and you can put it back before saving.")}</Text>}
     </PanelFrame>
   );
+}
+
+/** The `rel` of `person`'s association with `other`. */
+function associationRel(person: GrampsRecord | undefined, other: string): string {
+  const ref = (Array.isArray(person?.person_ref_list) ? (person!.person_ref_list as { ref?: string; rel?: string }[]) : []).find((r) => r.ref === other);
+  return typeof ref?.rel === "string" ? ref.rel : "";
 }
 
 /** "What's next?" gaps as small links: one that makes a record (GAP_FILLS)

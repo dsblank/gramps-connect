@@ -20,7 +20,7 @@ import { type CardSize, type CaseCard, type CaseFile } from "../../store/board/c
 import { clearDraft, writeDraft } from "../../store/board/caseDraft";
 import { AFTER_OWN_SAVE, draftOf, openCase, openUnsavedCase, type OpenedCase } from "../../store/board/caseLoad";
 import { connectOptions, newTypesFor, snip, standIn, type ConnectOption } from "../../store/board/connect";
-import { GAP_FILLS, makeMainPhoto, newEvent, newNote, newPerson, newPlace, newRepository, newSource, removeMediaRef, setEventPlace, setEventType, setMediaRegion, setPersonName, type Region } from "../../store/board/links";
+import { GAP_FILLS, makeMainPhoto, setAssociationRel, newEvent, newNote, newPerson, newPlace, newRepository, newSource, removeMediaRef, setEventPlace, setEventType, setMediaRegion, setPersonName, type Region } from "../../store/board/links";
 import { makeDate } from "@gramps-connect/gramps-date";
 import { GRAMPS_CLASSES, loadRecords, type GrampsClass, type Records } from "../../store/board/records";
 import { saveBoard, undoSave } from "../../store/board/save";
@@ -1356,6 +1356,8 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
             onSnip={() => snipYarn(selectedYarn)}
             onRetie={() => retie(selectedYarn)}
             onPullOut={() => pullOut(selectedYarn)}
+            onRel={(rel) => stage(`${t("Association")}: ${titleOf(selectedYarn.a, working)} — ${rel || t("associated")} — ${titleOf(selectedYarn.b, working)}`,
+              (b) => setAssociationRel(b, selectedYarn.owner, selectedYarn.b, rel), true)}
             onClose={() => setSelection(null)}
           />
         ) : (

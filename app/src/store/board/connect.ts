@@ -10,6 +10,7 @@
 // - snip(): takes away the link a piece of yarn stands for.
 import type { ChangeBuilder } from "./changes";
 import {
+  addAssociation,
   addChild,
   addEventRef,
   addMediaRef,
@@ -21,6 +22,7 @@ import {
   linkPartners,
   linkSiblings,
   newCitation,
+  removeAssociation,
   removeChild,
   removeEventRef,
   removeMediaRef,
@@ -74,6 +76,7 @@ export function connectOptions(records: Records, a: GrampsRecord, b: GrampsRecor
     out.push({ label: `${n(a)} is a child of ${n(b)}`, build: (bb) => void linkParentChild(bb, b.handle, a.handle) });
     out.push({ label: `${n(a)} and ${n(b)} are partners`, build: (bb) => void linkPartners(bb, a.handle, b.handle) });
     out.push({ label: `${n(a)} and ${n(b)} are siblings`, build: (bb) => void linkSiblings(bb, a.handle, b.handle) });
+    out.push({ label: `${n(a)} and ${n(b)} are associated (say how on the yarn)`, build: (bb) => addAssociation(bb, a.handle, b.handle) });
   }
   if ((p = pair("Person", "Family"))) {
     const [person, family] = p;
@@ -167,5 +170,7 @@ export function snip(b: ChangeBuilder, yarn: Yarn): void {
       return removeMediaRef(b, yarn.owner, other);
     case "note_list":
       return detachNote(b, yarn.owner, other);
+    case "person_ref_list":
+      return removeAssociation(b, yarn.owner, other);
   }
 }
