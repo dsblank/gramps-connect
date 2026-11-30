@@ -12,7 +12,7 @@ import { displayNameSortKeys, formatDisplayName, type RawName } from "./nameDisp
 import type { GqlFilterNamespace } from "../data/gqlFilterPresets";
 import { buildPersonSearchExpr } from "./personSearch";
 import { buildSimpleSearchExpr } from "./simpleSearch";
-import { isMapFileMime } from "./mapFileMime";
+import { GEOJSON_MIME, isMapFileMime } from "./mapFileMime";
 import { effectiveFolder } from "./mediaFolderPath";
 import { gtkColorToCss } from "../components/related/color";
 import iconPerson from "../assets/icons/gramps-person.svg";
@@ -775,10 +775,7 @@ function mediaCategory(mime: unknown, item?: Record<string, unknown>): string {
   if (Number(item?.is_saved_filter ?? 0) > 0) return "Saved Filter";
   if (Number(item?.is_list_column ?? 0) > 0) return "List Column";
   const value = typeof mime === "string" ? mime : "";
-  // A tagged map file is an overlay, whatever its format: the app writes
-  // GeoJSON ones, but older ones (and Gramps desktop's) can be KML or GPX,
-  // and they still belong in the System folder with the others.
-  if (Number(item?.is_map_overlay ?? 0) > 0 && isMapFileMime(value)) return "Map overlay";
+  if (Number(item?.is_map_overlay ?? 0) > 0 && value === GEOJSON_MIME) return "Map overlay";
   // An uploaded KML/GPX/GeoJSON -- what an overlay can be made from.
   if (isMapFileMime(value)) return "Map file";
   if (value.startsWith("image/")) return "Image";
