@@ -10,12 +10,19 @@
 // than draftStack.ts's stacked flow. After publishing it just requeries
 // the Blog ViewStore and closes (blogApi.ts's createBlogPost does the
 // requery) -- the new post sorts to the top of the table, one click away.
+//
+// The same writing surface edits an existing post (EditBlogPostButton,
+// offered next to the post's "View"): it opens with what's published and
+// saves back to the same Source and Note. An edit isn't kept as a browser
+// draft; closing with unsaved changes asks first.
 import { useEffect, useState } from "react";
 import {
   Alert, Box, Button, Group, Modal, ScrollArea, SegmentedControl, Stack, Text, TextInput, Title,
 } from "@mantine/core";
 import { getCurrentUsername, getToken, getTreeId, hasPermissions } from "../../auth/auth";
-import { createBlogPost } from "../../store/blogApi";
+import { createBlogPost, updateBlogPost } from "../../store/blogApi";
+import { fetchObjectExtended, zipRefs } from "../../store/objectDetail";
+import { BLOG_VIEW } from "../../store/views";
 import { confirmDialog } from "../../store/confirmDialog";
 import type { StyledText } from "../../store/styledText";
 import { NoteEditor } from "../notes/NoteEditor";
@@ -25,6 +32,7 @@ import { t } from "../../i18n/i18n";
 import { blogDraftKey } from "../../store/storageKeys";
 
 const PERM_ADD_OBJ = "AddObject";
+const PERM_EDIT_OBJ = "EditObject";
 
 interface DraftMedia {
   handle: string;
@@ -134,115 +142,244 @@ export function NewBlogPostButton() {
   return (
     <>
       <Button size="xs" onClick={open}>{t("New blog post")}</Button>
-      <Modal
+      <BlogEditorModal
         opened={opened}
+        heading={t("New blog post")}
+        draft={draft}
+        update={update}
+        editorKey={editorKey}
+        mode={mode}
+        setMode={setMode}
+        saving={saving}
+        error={error}
         onClose={() => setOpened(false)}
-        fullScreen
-        // A writing surface: only the buttons close it (the draft is kept
-        // either way), not a stray Escape from a toolbar popover.
-        closeOnEscape={false}
-        withCloseButton={false}
-        padding={0}
-      >
-        <Box
-          px="md"
-          py="sm"
-          style={{
-            position: "sticky",
-            top: 0,
-            zIndex: 3,
-            background: "var(--mantine-color-body)",
-            borderBottom: "1px solid var(--mantine-color-default-border)",
-          }}
-        >
-          <Group justify="space-between" wrap="wrap" gap="xs">
-            <Group gap="md">
-              <Text fw={600}>{t("New blog post")}</Text>
-              <SegmentedControl
-                size="xs"
-                value={mode}
-                onChange={(v) => setMode(v as "write" | "preview")}
-                data={[
-                  { value: "write", label: t("Write") },
-                  { value: "preview", label: t("Preview") },
-                ]}
-              />
-            </Group>
-            <Group gap="xs">
-              <Button variant="subtle" color="red" size="xs" onClick={discard} disabled={saving}>{t("Discard")}</Button>
-              <Button variant="default" size="xs" onClick={() => setOpened(false)} disabled={saving}>{t("Close")}</Button>
-              <Button size="xs" onClick={publish} loading={saving} disabled={!draft.title.trim()}>{t("Publish")}</Button>
-            </Group>
-          </Group>
-        </Box>
-        <ScrollArea.Autosize mah="calc(100dvh - 60px)">
-          <Box maw={760} mx="auto" px="md" py="lg">
-            {error && <Alert color="red" mb="md">{error}</Alert>}
-            {mode === "write" ? (
-              <Stack gap="md">
-                <TextInput
-                  placeholder={t("Title")}
-                  aria-label={t("Title")}
-                  size="xl"
-                  variant="unstyled"
-                  styles={{ input: { fontSize: "2rem", fontWeight: 700 } }}
-                  value={draft.title}
-                  onChange={(e) => update({ title: e.currentTarget.value })}
-                  autoFocus={!draft.title}
-                />
-                <TextInput
-                  label={t("Author")}
-                  value={draft.author}
-                  onChange={(e) => update({ author: e.currentTarget.value })}
-                />
-                <Stack gap={2}>
-                  <MediaListField
-                    label={t("Media")}
-                    refs={draft.media.map((m) => m.handle)}
-                    labels={Object.fromEntries(draft.media.map((m) => [m.handle, m.label]))}
-                    onAddExisting={(item) =>
-                      update({
-                        media: [...draft.media, {
-                          handle: item.handle,
-                          label: pickerResultLabel("media", item),
-                          mime: typeof item.mime === "string" ? item.mime : undefined,
-                        }],
-                      })
-                    }
-                    onAdded={(handle, label) =>
-                      update({ media: [...draft.media, { handle, label, mime: mimeFromName(label) }] })
-                    }
-                    onRemove={(handle) => update({ media: draft.media.filter((m) => m.handle !== handle) })}
-                    onMove={(from, to) => update({ media: moveItem(draft.media, from, to) })}
-                    orderHint=""
-                  />
-                  <Text size="xs" c="dimmed">
-                    {t("The first image leads the post; the rest are shown under the text. Use the editor's image button to place a picture inside the story.")}
-                  </Text>
-                </Stack>
-                <NoteEditor
-                  key={editorKey}
-                  value={draft.content}
-                  onChange={(content) => update({ content })}
-                  minHeight="50vh"
-                  prose
-                  placeholder={t("Tell the story…")}
-                />
-              </Stack>
-            ) : (
-              <Stack gap="md">
-                <Title order={1}>{draft.title.trim() || t("(untitled)")}</Title>
-                <BlogArticle
-                  author={draft.author.trim() || undefined}
-                  media={draft.media.map((m) => ({ handle: m.handle, mime: m.mime }))}
-                  note={draft.content}
-                  onNavigate={() => {}}
-                />
-              </Stack>
-            )}
-          </Box>
-        </ScrollArea.Autosize>
-      </Modal>
+        onDiscard={discard}
+        onSave={publish}
+        saveLabel={t("Publish")}
+      />
     </>
+  );
+}
+
+/** "Edit" for a published post: the same writing surface, opened with the
+ * post as it is now and saved back to it. Only for someone who can edit. */
+export function EditBlogPostButton({ handle }: { handle: string }) {
+  const [opened, setOpened] = useState(false);
+  const [draft, setDraft] = useState<BlogDraft>(EMPTY);
+  const [original, setOriginal] = useState<BlogDraft>(EMPTY);
+  const [editorKey, setEditorKey] = useState(0);
+  const [mode, setMode] = useState<"write" | "preview">("write");
+  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  if (!hasPermissions(PERM_EDIT_OBJ)) return null;
+
+  const update = (patch: Partial<BlogDraft>) => setDraft((d) => ({ ...d, ...patch }));
+  const changed = JSON.stringify(draft) !== JSON.stringify(original);
+
+  async function open() {
+    setLoading(true);
+    setError(null);
+    try {
+      const token = await getToken();
+      const detail = await fetchObjectExtended(token, BLOG_VIEW, handle);
+      const notes = (detail.extended?.notes as { text?: StyledText }[] | undefined) ?? [];
+      const text = notes[0]?.text;
+      const loaded: BlogDraft = {
+        title: typeof detail.title === "string" ? detail.title : "",
+        author: typeof detail.author === "string" ? detail.author : "",
+        content: text && typeof text.string === "string" ? { string: text.string, tags: text.tags ?? [] } : { string: "" },
+        media: zipRefs<{ desc?: string; path?: string; mime?: string; gramps_id?: string }>(detail.media_list, detail.extended?.media)
+          .map(({ ref, target }) => ({
+            handle: ref.ref,
+            label: pickerResultLabel("media", { handle: ref.ref, ...target }),
+            mime: target?.mime,
+          })),
+      };
+      setDraft(loaded);
+      setOriginal(loaded);
+      setEditorKey((k) => k + 1);
+      setMode("write");
+      setOpened(true);
+    } catch (err: any) {
+      setError(err.message ?? String(err));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function close() {
+    if (changed && !(await confirmDialog(t("Close without saving your changes?"), t("Close")))) return;
+    setOpened(false);
+  }
+
+  async function save() {
+    if (!draft.title.trim()) return;
+    setSaving(true);
+    setError(null);
+    try {
+      const token = await getToken();
+      await updateBlogPost(token, handle, draft.title.trim(), draft.author.trim(), draft.content, draft.media.map((m) => m.handle));
+      setOpened(false);
+    } catch (err: any) {
+      setError(err.message ?? String(err));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <>
+      <Button variant="default" size="xs" onClick={open} loading={loading}>{t("Edit")}</Button>
+      {error && !opened && <Text size="xs" c="red">{error}</Text>}
+      <BlogEditorModal
+        opened={opened}
+        heading={t("Edit blog post")}
+        draft={draft}
+        update={update}
+        editorKey={editorKey}
+        mode={mode}
+        setMode={setMode}
+        saving={saving}
+        error={error}
+        onClose={close}
+        onSave={save}
+        saveLabel={t("Save")}
+        saveDisabled={!changed}
+      />
+    </>
+  );
+}
+
+/** The full-screen writing surface both of the above open. */
+function BlogEditorModal({
+  opened, heading, draft, update, editorKey, mode, setMode, saving, error, onClose, onDiscard, onSave, saveLabel, saveDisabled,
+}: {
+  opened: boolean;
+  heading: string;
+  draft: BlogDraft;
+  update: (patch: Partial<BlogDraft>) => void;
+  editorKey: number;
+  mode: "write" | "preview";
+  setMode: (mode: "write" | "preview") => void;
+  saving: boolean;
+  error: string | null;
+  onClose: () => void;
+  onDiscard?: () => void;
+  onSave: () => void;
+  saveLabel: string;
+  saveDisabled?: boolean;
+}) {
+  return (
+    <Modal
+      opened={opened}
+      onClose={onClose}
+      fullScreen
+      // A writing surface: only the buttons close it (the draft is kept
+      // either way), not a stray Escape from a toolbar popover.
+      closeOnEscape={false}
+      withCloseButton={false}
+      padding={0}
+    >
+      <Box
+        px="md"
+        py="sm"
+        style={{
+          position: "sticky",
+          top: 0,
+          zIndex: 3,
+          background: "var(--mantine-color-body)",
+          borderBottom: "1px solid var(--mantine-color-default-border)",
+        }}
+      >
+        <Group justify="space-between" wrap="wrap" gap="xs">
+          <Group gap="md">
+            <Text fw={600}>{heading}</Text>
+            <SegmentedControl
+              size="xs"
+              value={mode}
+              onChange={(v) => setMode(v as "write" | "preview")}
+              data={[
+                { value: "write", label: t("Write") },
+                { value: "preview", label: t("Preview") },
+              ]}
+            />
+          </Group>
+          <Group gap="xs">
+            {onDiscard && <Button variant="subtle" color="red" size="xs" onClick={onDiscard} disabled={saving}>{t("Discard")}</Button>}
+            <Button variant="default" size="xs" onClick={onClose} disabled={saving}>{t("Close")}</Button>
+            <Button size="xs" onClick={onSave} loading={saving} disabled={!draft.title.trim() || saveDisabled}>{saveLabel}</Button>
+          </Group>
+        </Group>
+      </Box>
+      <ScrollArea.Autosize mah="calc(100dvh - 60px)">
+        <Box maw={760} mx="auto" px="md" py="lg">
+          {error && <Alert color="red" mb="md">{error}</Alert>}
+          {mode === "write" ? (
+            <Stack gap="md">
+              <TextInput
+                placeholder={t("Title")}
+                aria-label={t("Title")}
+                size="xl"
+                variant="unstyled"
+                styles={{ input: { fontSize: "2rem", fontWeight: 700 } }}
+                value={draft.title}
+                onChange={(e) => update({ title: e.currentTarget.value })}
+                autoFocus={!draft.title}
+              />
+              <TextInput
+                label={t("Author")}
+                value={draft.author}
+                onChange={(e) => update({ author: e.currentTarget.value })}
+              />
+              <Stack gap={2}>
+                <MediaListField
+                  label={t("Media")}
+                  refs={draft.media.map((m) => m.handle)}
+                  labels={Object.fromEntries(draft.media.map((m) => [m.handle, m.label]))}
+                  onAddExisting={(item) =>
+                    update({
+                      media: [...draft.media, {
+                        handle: item.handle,
+                        label: pickerResultLabel("media", item),
+                        mime: typeof item.mime === "string" ? item.mime : undefined,
+                      }],
+                    })
+                  }
+                  onAdded={(handle, label) =>
+                    update({ media: [...draft.media, { handle, label, mime: mimeFromName(label) }] })
+                  }
+                  onRemove={(handle) => update({ media: draft.media.filter((m) => m.handle !== handle) })}
+                  onMove={(from, to) => update({ media: moveItem(draft.media, from, to) })}
+                  orderHint=""
+                />
+                <Text size="xs" c="dimmed">
+                  {t("The first image leads the post; the rest are shown under the text. Use the editor's image button to place a picture inside the story.")}
+                </Text>
+              </Stack>
+              <NoteEditor
+                key={editorKey}
+                value={draft.content}
+                onChange={(content) => update({ content })}
+                minHeight="50vh"
+                prose
+                placeholder={t("Tell the story…")}
+              />
+            </Stack>
+          ) : (
+            <Stack gap="md">
+              <Title order={1}>{draft.title.trim() || t("(untitled)")}</Title>
+              <BlogArticle
+                author={draft.author.trim() || undefined}
+                media={draft.media.map((m) => ({ handle: m.handle, mime: m.mime }))}
+                note={draft.content}
+                onNavigate={() => {}}
+              />
+            </Stack>
+          )}
+        </Box>
+      </ScrollArea.Autosize>
+    </Modal>
   );
 }

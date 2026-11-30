@@ -3,6 +3,7 @@ import { Group } from "@mantine/core";
 import type { ObjectDetail } from "../../store/objectDetail";
 import { BlogPostView } from "../BlogPostView";
 import { ViewButton } from "./ViewButton";
+import { EditBlogPostButton } from "./NewBlogPostDialog";
 import type { OnNavigate } from "./types";
 import { t } from "../../i18n/i18n";
 
@@ -11,9 +12,9 @@ import { t } from "../../i18n/i18n";
  * Discussions view's own "View" for topics -- all three are a synthetic
  * view's own "open the real thing" trigger, kept in one place so they read
  * as the same kind of control). A "View" trigger for the fullscreen
- * BlogPostView -- Edit/Delete are already generic across every editable
- * type (a blog post is an ordinary Source, "source" is a DraftType), so
- * this component only needs to own the presentation's open/closed state.
+ * BlogPostView, and an "Edit" that opens the post in the same writing
+ * surface "New blog post" uses (NewBlogPostDialog.tsx) -- the generic
+ * EditButton isn't offered here, since "blog" isn't a DraftType.
  * Self-wraps in a Group, same reason MediaViewButton.tsx does: this row's
  * parent Stack defaults to align="stretch", which would otherwise stretch
  * a bare ViewButton to the full pane width. */
@@ -24,6 +25,7 @@ export function BlogActions({ detail, onNavigate }: { detail: ObjectDetail; onNa
     <>
       <Group gap="xs">
         <ViewButton label={t("View")} onClick={() => setOpened(true)} />
+        <EditBlogPostButton handle={detail.handle} />
       </Group>
       <BlogPostView handle={detail.handle} opened={opened} onClose={() => setOpened(false)} onNavigate={onNavigate} />
     </>

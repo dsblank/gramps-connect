@@ -5,10 +5,11 @@
 // matches the same tag), the Note attached via the Source's own note_list.
 // One createObjects() batch, same two-object shape storyApi.ts's
 // createStoryNote/generateStory uses for its own Note-plus-attach sequence.
-import { createHandle, createObjects } from "./objectsApi";
+import { createHandle, createObjects, fetchPlainObject, updateObject } from "./objectsApi";
 import { getOrCreateTagHandle } from "./jobsApi";
 import { getViewStore } from "./registry";
 import type { StyledText } from "./styledText";
+import { NOTE_VIEW, SOURCE_VIEW } from "./views";
 
 /** Same literal as BLOG_VIEW's own baseFilter in views.ts (`any(t.name ==
  * 'Blog' for t in tags)`) -- kept a plain duplicated string rather than a
@@ -60,4 +61,41 @@ export async function createBlogPost(
   await createObjects(token, objects);
   getViewStore("blog").requeryDebounced();
   return sourceHandle;
+}
+
+/** Saves changes to an existing blog post: the Source's title, author and
+ * media (a photo kept from before keeps its own crop and other details),
+ * and the text in its first Note -- a post that had no text gets a new
+ * Note, tagged "Blog" like createBlogPost's. The Note is saved before the
+ * Source, so the Source never points at a Note that isn't there. */
+export async function updateBlogPost(
+  token: string,
+  handle: string,
+  title: string,
+  author: string,
+  content: StyledText,
+  mediaHandles: string[],
+): Promise<void> {
+  const source = await fetchPlainObject(token, SOURCE_VIEW, handle);
+  const noteList = Array.isArray(source.note_list) ? (source.note_list as string[]) : [];
+  const text = { _class: "StyledText", string: content.string, tags: content.tags ?? [] };
+  let newNoteList = noteList;
+  if (noteList.length) {
+    const note = await fetchPlainObject(token, NOTE_VIEW, noteList[0]);
+    const old = note.text as { string?: string; tags?: unknown[] } | undefined;
+    if (old?.string !== text.string || JSON.stringify(old?.tags ?? []) !== JSON.stringify(text.tags)) {
+      await updateObject(token, NOTE_VIEW, noteList[0], { ...note, text });
+    }
+  } else if (content.string.trim()) {
+    const tagHandle = await getOrCreateTagHandle(token, BLOG_TAG_NAME);
+    const noteHandle = createHandle();
+    await createObjects(token, [{ _class: "Note", handle: noteHandle, text, tag_list: [tagHandle] }]);
+    newNoteList = [noteHandle];
+  }
+  const oldRefs = new Map(
+    ((source.media_list as { ref: string }[] | undefined) ?? []).map((r) => [r.ref, r] as const),
+  );
+  const media_list = mediaHandles.map((ref) => oldRefs.get(ref) ?? { _class: "MediaRef", ref });
+  await updateObject(token, SOURCE_VIEW, handle, { ...source, title, author, media_list, note_list: newNoteList });
+  getViewStore("blog").requeryDebounced();
 }
