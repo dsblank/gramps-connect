@@ -12,3 +12,18 @@ describe("pickerResultLabel for places", () => {
     expect(pickerResultLabel("place", { handle: "h", gramps_id: "P17", title: "", name: '{"value": "Lindsay"}' })).toBe("[P17] Lindsay");
   });
 });
+
+describe("pickerResultLabel for people", () => {
+  const birth = { dateval: [0, 0, 1820, false], modifier: 0, quality: 0 };
+  const death = { dateval: [0, 0, 1870, false], modifier: 0, quality: 0 };
+  const name = { first_name: "Peter", surname_list: [{ surname: "Brady", primary: true }] };
+
+  it("adds birth and death years when the row has them", () => {
+    expect(pickerResultLabel("person", { handle: "h", gramps_id: "I1", primary_name: name, birth_date: birth, death_date: death })).toContain("Peter (1820 – 1870)");
+    expect(pickerResultLabel("person", { handle: "h", gramps_id: "I1", primary_name: name, birth_date: null, death_date: death })).toContain("(? – 1870)");
+  });
+
+  it("leaves them out when there are none", () => {
+    expect(pickerResultLabel("person", { handle: "h", gramps_id: "I1", primary_name: name })).not.toContain("(");
+  });
+});

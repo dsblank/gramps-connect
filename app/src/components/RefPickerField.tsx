@@ -9,6 +9,7 @@ import { CircleGlyphButton } from "./CircleGlyphButton";
 import { SortableList } from "./SortableList";
 import { RecordPicker } from "./RecordPicker";
 import { withGrampsId } from "./related/summary";
+import { lifeYears } from "../store/lifeYears";
 import { EVENT_ROLE_OPTIONS } from "./related/RefEditDialog";
 import { EVENT_VIEW, MEDIA_VIEW, formatEventType, displayName } from "../store/views";
 import type { QueryItem } from "../store/api";
@@ -20,8 +21,12 @@ import { t } from "../i18n/i18n";
  * existing Person" surface (Family's parent/child slots today; Associations
  * once phase 3 moves it into a dialog too). Leads with the Gramps ID, same
  * convention as every other type's own picker label. */
-export function personLabel(item: QueryItem): string {
-  return withGrampsId(item.gramps_id as string | undefined, displayName(item.primary_name) || "(unnamed)");
+export function personLabel(item: QueryItem, { years = true }: { years?: boolean } = {}): string {
+  const name = displayName(item.primary_name) || "(unnamed)";
+  // Birth and death years, when the row has them (People search rows do),
+  // so two people of the same name can be told apart.
+  const span = years ? lifeYears(item.birth_date, item.death_date) : "";
+  return withGrampsId(item.gramps_id as string | undefined, span ? `${name} ${span}` : name);
 }
 
 /** A place's own name from a list row: the `name` column (the whole

@@ -556,7 +556,7 @@ function HomePersonContent({
           >
             <Group gap="sm" wrap="nowrap">
               <RecordIcon icon={PERSON_VIEW.icon} thumb={thumbOf("person", homePerson.handle, homePerson)} size={48} />
-              <Text fw={600} truncate>{personLabel(homePerson)}</Text>
+              <Text fw={600} truncate>{personLabel(homePerson, { years: false })}</Text>
             </Group>
           </Anchor>
           <CircleGlyphButton
