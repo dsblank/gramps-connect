@@ -20,7 +20,7 @@ import { type CardSize, type CaseCard, type CaseFile } from "../../store/board/c
 import { clearDraft, writeDraft } from "../../store/board/caseDraft";
 import { AFTER_OWN_SAVE, draftOf, openCase, openUnsavedCase, type OpenedCase } from "../../store/board/caseLoad";
 import { connectOptions, newTypesFor, snip, standIn, type ConnectOption } from "../../store/board/connect";
-import { makeMainPhoto, newEvent, newNote, newPerson, newPlace, newRepository, newSource, removeMediaRef, setEventPlace, setEventType, setMediaRegion, setPersonName, type Region } from "../../store/board/links";
+import { GAP_FILLS, makeMainPhoto, newEvent, newNote, newPerson, newPlace, newRepository, newSource, removeMediaRef, setEventPlace, setEventType, setMediaRegion, setPersonName, type Region } from "../../store/board/links";
 import { makeDate } from "@gramps-connect/gramps-date";
 import { GRAMPS_CLASSES, loadRecords, type GrampsClass, type Records } from "../../store/board/records";
 import { saveBoard, undoSave } from "../../store/board/save";
@@ -681,6 +681,27 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
     pinMadeAlongTheWay(change.creates.filter((h) => h !== made), [positions[from], at], applyChanges(opened.base, [...changes, change]));
   }
 
+  /** A "What's next?" gap, clicked: makes what's missing, tied to the card
+   * (a birth, the parents' family, the other partner, ...), and selects it
+   * to be filled in. A gap filled in on the card itself just shows the card. */
+  function fillGap(handle: string, what: string) {
+    const fill = GAP_FILLS[what];
+    if (!fill || !canSave) {
+      setSelection({ kind: "card", id: handle });
+      canvas.current?.reveal([handle]);
+      return;
+    }
+    let made = "";
+    const change = stage(`${t(`New ${CLASS_LABEL[fill.cls].toLowerCase()}`)} (${t(what)}), ${t("tied to")} ${titleOf(handle, working)}`, (b) => {
+      made = fill.build(b, handle);
+    });
+    if (!change) return;
+    const p = positions[handle] ?? canvas.current?.center() ?? { x: 0, y: 0 };
+    // Parents go above, everything else beside.
+    const at = what === "parents" ? { x: p.x, y: p.y - 220 } : { x: p.x + 260, y: p.y };
+    addCards([cardFor(made, fill.cls, at, {})], made);
+  }
+
   function editCard(handle: string, edit: CardEdit) {
     const who = titleOf(handle, working) || t(CLASS_LABEL[working[handle]._class]);
     switch (edit.kind) {
@@ -1295,6 +1316,7 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
               setSelection({ kind: "card", id: h });
               canvas.current?.reveal([h]);
             }}
+            onFill={(what) => fillGap(selectedCard.handle, what)}
             onTakeOff={() => takeOff(selectedCard.handle)}
             onDiscard={() => discardDraft(selectedCard.handle)}
             onClose={() => setSelection(null)}
@@ -1357,6 +1379,7 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
               canvas.current?.reveal([h]);
             }}
             onPinUp={(cls, h) => void pinUp(cls, h)}
+            onFill={fillGap}
             onSave={() => setSaveOpen(true)}
             onDownload={() => downloadCase(file, opened.base, changes.map((c) => c.label))}
             discussion={!opened.note ? "unsaved" : topic === null ? "loading" : topic !== "none" ? "open" : hasPermissions("AddObject") ? "none" : "cantStart"}

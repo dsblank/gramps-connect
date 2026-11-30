@@ -10,7 +10,7 @@
 // Field names and reference shapes are Gramps' own (object_to_dict form);
 // see records.ts.
 import type { ChangeBuilder } from "./changes";
-import { blank, GENDER, grampsType, isType, type GrampsRecord } from "./records";
+import { blank, GENDER, grampsType, isType, type GrampsClass, type GrampsRecord } from "./records";
 
 type Slot = "father" | "mother";
 interface Ref {
@@ -302,3 +302,50 @@ export function attachNote(b: ChangeBuilder, target: string, note: string): void
 export function detachNote(b: ChangeBuilder, target: string, note: string): void {
   b.pull(target, "note_list", note);
 }
+
+/** What a "What's next?" gap (view.ts's whatsMissing) makes when it's
+ * clicked: a new record, already tied to `holder`, for the user to fill in.
+ * Gaps filled in on the card itself (a name, an event's date or place)
+ * aren't here. */
+export const GAP_FILLS: Record<string, { cls: GrampsClass; build: (b: ChangeBuilder, holder: string) => string }> = {
+  birth: {
+    cls: "Event",
+    build: (b, holder) => {
+      const event = newEvent(b, "BIRTH");
+      addEventRef(b, holder, event);
+      return event;
+    },
+  },
+  death: {
+    cls: "Event",
+    build: (b, holder) => {
+      const event = newEvent(b, "DEATH");
+      addEventRef(b, holder, event);
+      return event;
+    },
+  },
+  marriage: {
+    cls: "Event",
+    build: (b, holder) => {
+      const event = newEvent(b, "MARRIAGE");
+      addEventRef(b, holder, event);
+      return event;
+    },
+  },
+  parents: {
+    cls: "Family",
+    build: (b, holder) => {
+      const family = b.create("Family");
+      addChild(b, family, holder);
+      return family;
+    },
+  },
+  "other partner": {
+    cls: "Person",
+    build: (b, holder) => {
+      const person = newPerson(b, {});
+      setParent(b, holder, person);
+      return person;
+    },
+  },
+};

@@ -23,6 +23,7 @@ import { TreeMark } from "./TreeMark";
 import { useListSearch } from "../../store/listSearch";
 import { PLACE_VIEW } from "../../store/views";
 import { pickerResultLabel } from "../RefPickerField";
+import { GAP_FILLS } from "../../store/board/links";
 import { photosOf, type PhotoSubject } from "../../store/board/faces";
 import { useRelationshipPaths } from "../../store/relationshipPathsApi";
 import { openRelationshipWindow } from "../../store/relationshipWindow";
@@ -321,6 +322,8 @@ export function CardPanel(props: {
   onSize: (size: CardSize) => void;
   onEdit: (edit: CardEdit) => void;
   onPinUp: (cls: GrampsClass, handle: string) => void;
+  /** A "What's next?" gap, clicked (BoardView's fillGap). */
+  onFill?: (what: string) => void;
   onShow: (handle: string) => void;
   onTakeOff: () => void;
   onDiscard: () => void;
@@ -584,8 +587,12 @@ export function CardPanel(props: {
       {missing.length > 0 && (
         <Box>
           <Text size="xs" fw={600} c="dimmed" tt="uppercase">{t("What's next?")}</Text>
-          <Text size="sm">{missing.map((w) => t(w)).join(", ")}</Text>
-          <Text size="xs" c="dimmed">{t("What the tree doesn't say yet, counting this board's unsaved changes.")}</Text>
+          <GapList what={missing} onFill={readOnly ? undefined : props.onFill} />
+          <Text size="xs" c="dimmed">
+            {readOnly
+              ? t("What the tree doesn't say yet, counting this board's unsaved changes.")
+              : t("What the tree doesn't say yet, counting this board's unsaved changes. Click one to add it; a name, date or place is filled in above.")}
+          </Text>
         </Box>
       )}
       {unproven.length > 0 && (
@@ -830,6 +837,27 @@ export function YarnPanel({ yarn, records, state, readOnly, onSnip, onRetie, onP
   );
 }
 
+/** "What's next?" gaps as small links: one that makes a record (GAP_FILLS)
+ * calls `onFill`; one filled in on the card (a name, a date) calls `onShow`
+ * when given, else stays plain text. All plain text without `onFill`. */
+function GapList({ what, onFill, onShow }: { what: string[]; onFill?: (what: string) => void; onShow?: () => void }) {
+  if (!onFill) return <Text size="xs" c="dimmed">{what.map((w) => t(w)).join(", ")}</Text>;
+  return (
+    <Group gap={4} wrap="wrap">
+      {what.map((w) => {
+        const makes = !!GAP_FILLS[w];
+        if (!makes && !onShow) return <Text key={w} size="xs" c="dimmed">{t(w)}</Text>;
+        return (
+          <Button key={w} size="compact-xs" variant="light" rightSection={makes ? <TreeMark /> : undefined}
+            onClick={() => (makes ? onFill(w) : onShow?.())}>
+            {makes ? `+ ${t(w)}` : t(w)}
+          </Button>
+        );
+      })}
+    </Group>
+  );
+}
+
 export interface OpenQuestion {
   group: string;
   handle: string;
@@ -839,7 +867,7 @@ export interface OpenQuestion {
   pin?: GrampsClass;
 }
 
-export function CaseNotesPanel({ file, changes, questions, records, onCaseField, onTakeBack, onShowChange, onShow, onPinUp, onSave, onDownload, canSave, discussion, onDiscuss }: {
+export function CaseNotesPanel({ file, changes, questions, records, onCaseField, onTakeBack, onShowChange, onShow, onPinUp, onFill, onSave, onDownload, canSave, discussion, onDiscuss }: {
   file: CaseFile;
   onDownload: () => void;
   /** The case's discussion: "unsaved" (case not saved yet), "loading",
@@ -854,6 +882,8 @@ export function CaseNotesPanel({ file, changes, questions, records, onCaseField,
   onShowChange: (change: Change) => void;
   onShow: (handle: string) => void;
   onPinUp: (cls: GrampsClass, handle: string) => void;
+  /** A "What's next?" gap, clicked (BoardView's fillGap). */
+  onFill?: (handle: string, what: string) => void;
   onSave: () => void;
   canSave: boolean;
 }) {
@@ -895,7 +925,7 @@ export function CaseNotesPanel({ file, changes, questions, records, onCaseField,
               ) : (
                 <Button size="compact-xs" variant="subtle" onClick={() => onShow(q.handle)}>{titleOf(q.handle, records)}</Button>
               )}
-              {q.what && <Text size="xs" c="dimmed">{q.what.map((w) => t(w)).join(", ")}</Text>}
+              {q.what && <GapList what={q.what} onFill={canSave && onFill ? (w) => onFill(q.handle, w) : undefined} onShow={() => onShow(q.handle)} />}
             </Group>
           ))}
         </Box>
