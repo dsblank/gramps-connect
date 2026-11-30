@@ -11,7 +11,7 @@ import { ImageLightbox } from "./ImageLightbox";
  * MIME_NO_IMAGE special case. Everything else (audio, plain text, ...)
  * raises ValueError server-side -- skip the request entirely rather than
  * relying on onError to mask a guaranteed failure. */
-function isThumbnailable(mime: string | undefined): boolean {
+export function isThumbnailable(mime: string | undefined): boolean {
   if (!mime) return false;
   return mime.startsWith("image/") || mime.startsWith("video/") || mime === "application/pdf";
 }

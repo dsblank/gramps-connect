@@ -435,6 +435,23 @@ export class ViewStore {
     this.emit();
   }
 
+  /** Replaces the selection with `rows` (local row index and handle, as
+   * already read from this cache), in the order given; the last one becomes
+   * the anchor. For a layout that isn't the list's own row order -- the
+   * Media list's folders mode (MediaFolders.tsx), whose shift+click and
+   * Ctrl/Cmd+A cover the open folder's files, not a run of list rows.
+   * Leaves the list's own shift+click anchor alone. */
+  selectRows(rows: { index: number; handle: string }[]): void {
+    if (!this.db || rows.length === 0) return;
+    this.selectedHandles = rows.map((row) => row.handle);
+    this.selectedIndices = rows.map((row) => row.index);
+    const anchor = rows[rows.length - 1];
+    this.selectedHandle = anchor.handle;
+    this.selectedIndex = anchor.index;
+    this.selectionIsDefault = false;
+    this.emit();
+  }
+
   /** `count` handles from local index `start` on, in display order -- one
    * query for any range length. LIMIT/OFFSET over `ORDER BY rowid`, same as
    * getHandleAt(), not `rowid BETWEEN`: rowids keep display order but not

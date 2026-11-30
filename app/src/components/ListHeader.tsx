@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { ActionIcon, Button, CloseButton, Group, Text, Title, Tooltip } from "@mantine/core";
+import { useState, type ReactNode } from "react";
+import { ActionIcon, Button, CloseButton, Group, SegmentedControl, Text, Title, Tooltip, VisuallyHidden } from "@mantine/core";
 import { gqlFilterPresets, namespaceForViewKey, type GqlFilterPreset } from "../data/gqlFilterPresets";
 import { customRuleAsPreset, getCachedCustomRules } from "../store/customRuleMedia";
 import { buildContextPresets } from "../store/contextPresets";
@@ -16,6 +16,7 @@ import { t } from "../i18n/i18n";
 import { FilterPickerDialog } from "./FilterPickerDialog";
 import { ColumnSettingsDialog } from "./ColumnSettingsDialog";
 import { goqlNamespaceForEndpoint } from "../store/goqlCompletion";
+import { setMediaListMode, useMediaListMode, type MediaListMode } from "../store/mediaListMode";
 
 /** Row above FilterBar's search box, spanning just the list panel (App.tsx
  * mounts this inside the same Box as FilterBar/DataTable, not the aside) --
@@ -99,6 +100,7 @@ export function ListHeader({ view }: { view: ViewConfig }) {
       </Group>
       <Group gap={4} wrap="nowrap" style={{ flexShrink: 0 }}>
         {view.key === "person" && <HomePersonButton />}
+        {view.key === "media" && <MediaModeSwitch />}
         {goqlNamespaceForEndpoint(view.endpoint) && <ColumnsButton onClick={() => setColumnsOpen(true)} />}
       </Group>
       <ColumnSettingsDialog view={view} opened={columnsOpen} onClose={() => setColumnsOpen(false)} />
@@ -112,6 +114,37 @@ export function ListHeader({ view }: { view: ViewConfig }) {
         />
       )}
     </Group>
+  );
+}
+
+/** The Media list as a table or as folders (MediaFolders.tsx). */
+function MediaModeSwitch() {
+  const mode = useMediaListMode();
+  const option = (value: MediaListMode, label: string, icon: ReactNode) => ({
+    value,
+    label: (
+      <Tooltip label={label} openDelay={400}>
+        <span style={{ display: "inline-flex" }}>
+          {icon}
+          <VisuallyHidden>{label}</VisuallyHidden>
+        </span>
+      </Tooltip>
+    ),
+  });
+  const svg = (children: ReactNode) => (
+    <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
+  );
+  return (
+    <SegmentedControl
+      size="xs"
+      value={mode}
+      onChange={(value) => setMediaListMode(value as MediaListMode)}
+      data={[
+        option("list", t("Show as a list"), svg(<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />)),
+        option("folders", t("Show as folders"), svg(<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />)),
+      ]}
+    />
   );
 }
 
