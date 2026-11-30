@@ -24,6 +24,23 @@ export function personLabel(item: QueryItem): string {
   return withGrampsId(item.gramps_id as string | undefined, displayName(item.primary_name) || "(unnamed)");
 }
 
+/** A place's own name from a list row: the `name` column (the whole
+ * PlaceName, as an object or its JSON text) or the `name_value` one. */
+function placeNameOf(item: QueryItem): string {
+  if (typeof item.name_value === "string" && item.name_value) return item.name_value;
+  let name: unknown = item.name;
+  if (typeof name === "string") {
+    const text = name;
+    try {
+      name = JSON.parse(text);
+    } catch {
+      return text;
+    }
+  }
+  const value = (name as { value?: unknown } | null | undefined)?.value;
+  return typeof value === "string" ? value : "";
+}
+
 /** A result's display label for the four plain-handle-list picker types
  * (Note/Citation/Tag/Media) -- moved here from AttachControl.tsx once
  * RefListField below needed the exact same labels for the in-dialog
@@ -68,7 +85,9 @@ export function pickerResultLabel(type: string, item: QueryItem): string {
     case "repository":
       return withGrampsId(id, (item.name as string | undefined) || "(untitled)");
     case "place":
-      return withGrampsId(id, (item.title as string | undefined) || "(untitled)");
+      // The stored title is empty for every place left to desktop's
+      // automatic titles; the place's own name is what's populated then.
+      return withGrampsId(id, (item.title as string | undefined) || placeNameOf(item) || "(untitled)");
     case "source":
       return withGrampsId(id, (item.title as string | undefined) || "(untitled)");
     case "family": {

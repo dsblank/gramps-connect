@@ -62,7 +62,10 @@ export function EventPlacePicker({ value, all, readOnly, onPick, onNew }: {
 }) {
   const [query, setQuery] = useState("");
   const [focused, setFocused] = useState(false);
-  const currentLabel = value ? titleOf(value, all) || t("Place") : "";
+  // A place picked from the tree isn't among the board's records yet, so
+  // its name comes from the search result it was picked from.
+  const [picked, setPicked] = useState<{ handle: string; label: string } | null>(null);
+  const currentLabel = value ? titleOf(value, all) || (picked?.handle === value ? picked.label : "") || t("Place") : "";
   // The Places list's own search, as in every other picker.
   const { items, loading } = useListSearch(PLACE_VIEW, query, { enabled: focused && query.trim() !== currentLabel });
   const found = items.map((item) => ({ value: item.handle, label: pickerResultLabel("place", item) }));
@@ -102,7 +105,11 @@ export function EventPlacePicker({ value, all, readOnly, onPick, onNew }: {
       rightSection={loading ? <Loader size="xs" /> : undefined}
       onChange={(v) => {
         if (v === NEW_PLACE) onNew(q);
-        else if (v !== value) onPick(v, v ? data.find((o) => o.value === v)?.label ?? "" : "");
+        else if (v !== value) {
+          const label = v ? data.find((o) => o.value === v)?.label ?? "" : "";
+          if (v) setPicked({ handle: v, label });
+          onPick(v, label);
+        }
       }}
     />
   );
