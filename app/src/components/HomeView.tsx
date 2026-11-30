@@ -533,6 +533,14 @@ function HomePersonContent({
     setOpened(false);
     setHomePersonHandle(item.handle);
     onChange(item);
+    // The picker's search row has no media_list, so the photo needs the
+    // same direct read Home uses on load.
+    getToken()
+      .then((token) => fetchHomePerson(token, item.handle))
+      .then((person) => {
+        if (person && getHomePersonHandle() === item.handle) onChange(person);
+      })
+      .catch(() => {});
   }
 
   return (
