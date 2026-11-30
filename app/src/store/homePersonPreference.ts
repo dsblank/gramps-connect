@@ -41,3 +41,10 @@ export function setHomePersonHandle(handle: string): void {
   all[treeKey()] = handle;
   localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
 }
+
+/** Back to no home person for this tree. */
+export function clearHomePersonHandle(): void {
+  const all = readAll();
+  delete all[treeKey()];
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+}

@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { ActionIcon, Alert, Anchor, Box, Checkbox, Group, Image, Loader, Modal, Paper, SimpleGrid, Stack, Text, Title } from "@mantine/core";
+import { ActionIcon, Alert, Anchor, Box, Button, Checkbox, Group, Image, Loader, Modal, Paper, SimpleGrid, Stack, Text, Title } from "@mantine/core";
 import { getToken, isGuest } from "../auth/auth";
 import { useDisplaySettings } from "../store/displaySettings";
 import type { QueryItem } from "../store/api";
@@ -10,7 +10,7 @@ import {
   fetchRecentlyVisited, fetchHomeBookmarks,
   type RecentItem, type StoryItem, type TopicItem, type BlogPostItem,
 } from "../store/homeStats";
-import { getHomePersonHandle, setHomePersonHandle } from "../store/homePersonPreference";
+import { clearHomePersonHandle, getHomePersonHandle, setHomePersonHandle } from "../store/homePersonPreference";
 import { EVENT_VIEW, PERSON_VIEW } from "../store/views";
 import {
   fetchAnniversaryWindow, formatDaysUntil, formatWindow, formatYears, windowRange,
@@ -518,7 +518,7 @@ function HomePersonContent({
   homePerson, onChange,
 }: {
   homePerson: QueryItem | null;
-  onChange: (person: QueryItem) => void;
+  onChange: (person: QueryItem | null) => void;
 }) {
   const [opened, setOpened] = useState(false);
 
@@ -569,6 +569,21 @@ function HomePersonContent({
           onPick={handlePick}
           confirmWithButton
         />
+        {homePerson && (
+          <Button
+            variant="subtle"
+            color="gray"
+            size="xs"
+            mt="sm"
+            onClick={() => {
+              setOpened(false);
+              clearHomePersonHandle();
+              onChange(null);
+            }}
+          >
+            {t("No home person")}
+          </Button>
+        )}
       </Modal>
     </>
   );
