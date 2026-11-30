@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { applyChanges, ChangeBuilder } from "../board/changes";
-import { addLeadEvent, addLeadPerson, addLeadRepository, addLeadSource, existingEvent, familyToLoad, OCCASIONS, relationChoices, relativesOf, setLeadRole } from "../board/lead";
+import { addLeadEvent, closeFamilyOf, closeFamilyToLoad, addLeadPerson, addLeadRepository, addLeadSource, existingEvent, familyToLoad, OCCASIONS, relationChoices, relativesOf, setLeadRole } from "../board/lead";
 import { blank, GENDER, grampsType, isType, type GrampsRecord, type Records } from "../board/records";
 
 const occ = (label: string) => OCCASIONS.find((o) => o.label === label)!;
@@ -58,10 +58,30 @@ describe("the Home person's family", () => {
     expect(parents).toEqual(["john", "ruth"]);
   });
 
-  it("offers ways to tie in someone new", () => {
+  it("offers every way to tie someone new to the people in the document, you, and your parents", () => {
     const choices = relationChoices("anna", "x", ["x", "ruth"], { ...tree(), x: person("x", GENDER.UNKNOWN) });
-    expect(choices.map((c) => `${c.how}:${c.to}`)).toEqual([
-      "parent:anna", "sibling:anna", "child:anna", "sibling:john", "parent:john", "sibling:ruth", "parent:ruth", "partner:ruth",
+    const each = (q: string) => ["child", "parent", "sibling", "partner"].map((how) => `${how}:${q}`);
+    // ruth (in the document) first, then anna (you), then john (your other parent; ruth's already there)
+    expect(choices.map((c) => `${c.how}:${c.to}`)).toEqual([...each("ruth"), ...each("anna"), ...each("john")]);
+  });
+
+  it("works without a Home person, from the people in the document", () => {
+    const choices = relationChoices(null, "x", ["john", "x"], { ...tree(), x: person("x", GENDER.UNKNOWN) });
+    expect([...new Set(choices.map((c) => c.to))]).toEqual(["john"]);
+  });
+
+  it("makes someone new a child in an existing couple's family", () => {
+    let records: Records = { ...tree(), x: person("x", GENDER.UNKNOWN) };
+    const child = relationChoices(null, "x", ["john"], records).find((c) => c.how === "child")!;
+    records = act(records, child.build);
+    expect(records.x.parent_family_list).toEqual(["F1"]);
+  });
+
+  it("lists someone's close family, and what each is to them", () => {
+    const all = tree();
+    expect(closeFamilyToLoad("john", { john: all.john })).toEqual(expect.arrayContaining(["F0", "F1"]));
+    expect(closeFamilyOf("john", all).map((x) => `${x.handle}:${x.word}`)).toEqual([
+      "walter:father", "helen:mother", "mary:sister", "ruth:partner", "anna:daughter", "david:son",
     ]);
   });
 });

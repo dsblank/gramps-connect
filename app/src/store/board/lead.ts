@@ -139,21 +139,61 @@ export interface RelationChoice {
   build: (b: ChangeBuilder) => void;
 }
 
-/** The choices for new person `x`: parent, sibling or child of the Home
- * person; sibling or parent of the Home person's parents; partner of
- * anyone else in the document. */
-export function relationChoices(home: string, x: string, others: string[], records: Records): RelationChoice[] {
-  const out: RelationChoice[] = [];
-  if (records[home] && home !== x) {
-    out.push({ to: home, how: "parent", build: (b) => void linkParentChild(b, x, home) });
-    out.push({ to: home, how: "sibling", build: (b) => void linkSiblings(b, x, home) });
-    out.push({ to: home, how: "child", build: (b) => void linkParentChild(b, home, x) });
-    for (const p of relativesOf(home, records).parents) {
-      out.push({ to: p, how: "sibling", build: (b) => void linkSiblings(b, x, p) });
-      out.push({ to: p, how: "parent", build: (b) => void linkParentChild(b, x, p) });
+/** The ways new person `x` can be tied in: a parent, child, sibling or
+ * partner of anyone else in the document (`others`), of the Home person,
+ * or of the Home person's parents -- in that order, each person once. A
+ * child of someone with a partner goes into their family (linkParentChild). */
+export function relationChoices(home: string | null, x: string, others: string[], records: Records): RelationChoice[] {
+  const targets: string[] = [];
+  const add = (q: string | null | undefined) => {
+    if (q && q !== x && records[q] && !targets.includes(q)) targets.push(q);
+  };
+  for (const q of others) add(q);
+  if (home) {
+    add(home);
+    for (const p of relativesOf(home, records).parents) add(p);
+  }
+  return targets.flatMap((q): RelationChoice[] => [
+    { to: q, how: "child", build: (b) => void linkParentChild(b, q, x) },
+    { to: q, how: "parent", build: (b) => void linkParentChild(b, x, q) },
+    { to: q, how: "sibling", build: (b) => void linkSiblings(b, x, q) },
+    { to: q, how: "partner", build: (b) => void linkPartners(b, x, q) },
+  ]);
+}
+
+/** Handles to load, round by round, for closeFamilyOf(): the person, their
+ * families, and those families' people. */
+export function closeFamilyToLoad(person: string, records: Records): string[] {
+  const want = new Set<string>([person]);
+  const r = records[person];
+  if (r) {
+    for (const f of [...list(r.parent_family_list), ...list(r.family_list)]) {
+      want.add(f);
+      for (const p of [...parentsOf(records[f]), ...childrenOf(records[f])]) want.add(p);
     }
   }
-  for (const q of others) if (q !== x && records[q]) out.push({ to: q, how: "partner", build: (b) => void linkPartners(b, x, q) });
+  return [...want].filter((h) => !records[h]);
+}
+
+/** Someone's parents, siblings, partners and children, from the records
+ * loaded, with what each is to them ("father", "sister", ...). */
+export function closeFamilyOf(person: string, records: Records): { handle: string; word: string }[] {
+  const out: { handle: string; word: string }[] = [];
+  const add = (h: string, word: string) => {
+    if (h !== person && records[h] && !out.some((o) => o.handle === h)) out.push({ handle: h, word });
+  };
+  const word = (h: string, m: string, f: string, u: string) =>
+    records[h]?.gender === GENDER.MALE ? m : records[h]?.gender === GENDER.FEMALE ? f : u;
+  const r = records[person];
+  if (!r) return out;
+  for (const f of list(r.parent_family_list)) {
+    for (const p of parentsOf(records[f])) add(p, word(p, "father", "mother", "parent"));
+    for (const c of childrenOf(records[f])) add(c, word(c, "brother", "sister", "sibling"));
+  }
+  for (const f of list(r.family_list)) {
+    for (const p of parentsOf(records[f])) add(p, "partner");
+    for (const c of childrenOf(records[f])) add(c, word(c, "son", "daughter", "child"));
+  }
   return out;
 }
 

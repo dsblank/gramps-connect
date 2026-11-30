@@ -65,6 +65,13 @@ describe("LeadGuide", () => {
     expect(a.onEvent).toHaveBeenCalledWith(expect.objectContaining({ otherName: "" }));
   });
 
+  it("asks how someone new is related even without a Home person", () => {
+    renderWithProviders(<LeadGuide lead={at("who", { people: ["ruth", "anna"], newPeople: ["anna"] })} records={records} home={null} actions={actions()} />);
+    expect(screen.getByText("How are they related?")).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Tie/ }).hasAttribute("disabled") || screen.getByRole("button", { name: /Tie/ }).getAttribute("data-disabled")).toBeTruthy();
+    expect(screen.getByText("Not sure yet")).toBeTruthy();
+  });
+
   it("offers the occasions and adds one", () => {
     const a = actions();
     renderWithProviders(<LeadGuide lead={at("occasion", { people: ["anna"] })} records={records} home="anna" actions={a} />);

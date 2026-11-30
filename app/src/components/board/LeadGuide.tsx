@@ -7,7 +7,7 @@ import { Badge, Box, Button, Chip, FileButton, Group, Loader, Paper, Select, Sta
 import { notifications } from "@mantine/notifications";
 import { useEffect, useState } from "react";
 import { t } from "../../i18n/i18n";
-import { DOC_KINDS, eventsToLoad, existingEvent, familyToLoad, KIND_OCCASION, OCCASIONS, PART_ROLES, relationChoices, relativesOf, type RelationChoice } from "../../store/board/lead";
+import { closeFamilyOf, closeFamilyToLoad, DOC_KINDS, eventsToLoad, existingEvent, familyToLoad, KIND_OCCASION, OCCASIONS, PART_ROLES, relationChoices, relativesOf, type RelationChoice } from "../../store/board/lead";
 import { loadRecords, type GrampsClass, type Records } from "../../store/board/records";
 import { titleOf } from "../../store/board/view";
 import { parseDisplayDate, formatDisplayDate } from "../../store/placeIndex";
@@ -128,6 +128,42 @@ function RecordSearch({ type, placeholder, exclude, onPick, newLabel }: {
   );
 }
 
+const HOW_OF: [RelationChoice["how"], string][] = [["child", "A child of"], ["parent", "A parent of"], ["sibling", "A sibling of"], ["partner", "A partner of"]];
+
+/** "How are they related?" for someone new: "[A child of] [John Brady]"
+ * and Tie, or Not sure yet. */
+function RelateRow({ choices, all, onRelate, onNotSure }: {
+  choices: RelationChoice[];
+  all: Records;
+  onRelate: (choice: RelationChoice, label: string) => void;
+  onNotSure: () => void;
+}) {
+  const people = [...new Set(choices.map((c) => c.to))];
+  const [to, setTo] = useState<string | null>(people[0] ?? null);
+  const [how, setHow] = useState<string | null>(null);
+  const choice = choices.find((c) => c.to === to && c.how === how) ?? null;
+  return (
+    <Stack gap={4} mt={4}>
+      <Note>{t("How are they related?")}</Note>
+      {people.length > 0 && (
+        <Group gap={4} align="flex-end" wrap="nowrap">
+          <Select size="xs" w={120} aria-label={t("What they are")} placeholder={t("A child of…")} value={how} onChange={setHow}
+            data={HOW_OF.map(([value, label]) => ({ value, label: t(label) }))} />
+          <Select size="xs" style={{ flex: 1, minWidth: 0 }} aria-label={t("Whose")} allowDeselect={false} value={to} onChange={setTo}
+            data={people.map((h) => ({ value: h, label: titleOf(h, all) }))} />
+          <Button size="xs" variant="light" disabled={!choice} rightSection={<TreeMark />}
+            onClick={() => choice && onRelate(choice, t(`{name}'s ${choice.how}`).replace("{name}", titleOf(choice.to, all)))}>
+            {t("Tie")}
+          </Button>
+        </Group>
+      )}
+      <Group gap={4}>
+        <Button size="compact-xs" variant="subtle" color="gray" onClick={onNotSure}>{t("Not sure yet")}</Button>
+      </Group>
+    </Stack>
+  );
+}
+
 function NewPersonForm({ onAdd }: { onAdd: (f: { first: string; surname: string; gender: "F" | "M" | "U" }) => void }) {
   const [f, setF] = useState({ first: "", surname: "", gender: "U" as "F" | "M" | "U" });
   const ok = !!(f.first.trim() || f.surname.trim());
@@ -240,6 +276,21 @@ export function LeadGuide({ lead, records, home, actions }: {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lead.step, home]);
 
+  // The close family of everyone already in the tree who's named in the
+  // document, for "Their families" and to tie new people to.
+  const named = lead.people.filter((h) => !lead.newPeople.includes(h) && h !== home);
+  const [kin, setKin] = useState<Records>({});
+  useEffect(() => {
+    if (lead.step !== "who" || !named.length) return;
+    let cancelled = false;
+    void loadRounds({ ...records, ...kin }, (r) => [...new Set(named.flatMap((h) => closeFamilyToLoad(h, r)))])
+      .then((r) => !cancelled && setKin(r));
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lead.step, named.join(",")]);
+
   let body: React.ReactNode;
   switch (lead.step) {
     case "file":
@@ -312,9 +363,20 @@ export function LeadGuide({ lead, records, home, actions }: {
       );
       break;
     case "who": {
-      const all = { ...family, ...records };
+      const all = { ...kin, ...family, ...records };
       const rel = home ? relativesOf(home, all) : { list: [], parents: [] };
       const suggestions = rel.list.filter((x) => !lead.people.includes(x.handle)).slice(0, 12);
+      // The close family of the people named so far (not you: that's "Your family").
+      const offered = new Set([...lead.people, ...suggestions.map((x) => x.handle)]);
+      const theirFamilies: { handle: string; label: string }[] = [];
+      for (const p of named) {
+        for (const x of closeFamilyOf(p, all)) {
+          if (offered.has(x.handle)) continue;
+          offered.add(x.handle);
+          theirFamilies.push({ handle: x.handle, label: t(`{name}'s ${x.word}`).replace("{name}", titleOf(p, all)) });
+        }
+      }
+      theirFamilies.splice(12);
       body = (
         <>
           <Question>{t("Who is in it, or named in it?")}</Question>
@@ -335,6 +397,18 @@ export function LeadGuide({ lead, records, home, actions }: {
               </Group>
             </Stack>
           )}
+          {theirFamilies.length > 0 && (
+            <Stack gap={4}>
+              <Text size="xs" fw={600} c="dimmed" tt="uppercase">{t("Their families")}</Text>
+              <Group gap={6}>
+                {theirFamilies.map((x) => (
+                  <Button key={x.handle} size="compact-xs" variant="light" rightSection={<TreeMark />} onClick={() => actions.onPerson({ handle: x.handle })}>
+                    <Text span size="xs" c="dimmed" mr={4}>{x.label} ·</Text>{titleOf(x.handle, all)}
+                  </Button>
+                ))}
+              </Group>
+            </Stack>
+          )}
           <Stack gap={4}>
             <Text size="xs" fw={600} c="dimmed" tt="uppercase">{t("Anyone else in your tree")}</Text>
             <RecordSearch type="person" placeholder={t("Search people…")} exclude={new Set(lead.people)} onPick={(p) => "handle" in p && actions.onPerson({ handle: p.handle })} />
@@ -346,7 +420,7 @@ export function LeadGuide({ lead, records, home, actions }: {
               {lead.people.map((h) => {
                 const isNew = lead.newPeople.includes(h);
                 const chosen = lead.rels[h];
-                const choices = isNew && home ? relationChoices(home, h, lead.people, all) : [];
+                const choices = isNew ? relationChoices(home, h, lead.people, all) : [];
                 return (
                   <Paper key={h} withBorder p={6}>
                     <Group gap="xs" justify="space-between" wrap="nowrap">
@@ -354,16 +428,12 @@ export function LeadGuide({ lead, records, home, actions }: {
                       <Badge size="xs" variant="light" color={isNew ? "red" : "gray"}>{isNew ? t("new") : t("in your tree")}</Badge>
                     </Group>
                     {isNew && (chosen ? <Note>✓ {chosen}</Note> : (
-                      <Stack gap={4} mt={4}>
-                        <Note>{t("How are they related?")}</Note>
-                        <Group gap={4}>
-                          {choices.map((c, i) => {
-                            const label = t(`{name}'s ${c.how}`).replace("{name}", titleOf(c.to, all));
-                            return <Button key={i} size="compact-xs" variant="light" rightSection={<TreeMark />} onClick={() => actions.onRelate(h, c, label, all)}>{label}</Button>;
-                          })}
-                          <Button size="compact-xs" variant="subtle" color="gray" onClick={() => actions.onRelate(h, null, t("Not sure yet"), all)}>{t("Not sure yet")}</Button>
-                        </Group>
-                      </Stack>
+                      <RelateRow
+                        choices={choices}
+                        all={all}
+                        onRelate={(c, label) => actions.onRelate(h, c, label, all)}
+                        onNotSure={() => actions.onRelate(h, null, t("Not sure yet"), all)}
+                      />
                     ))}
                   </Paper>
                 );
