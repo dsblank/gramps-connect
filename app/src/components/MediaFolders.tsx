@@ -21,13 +21,13 @@ import { mediaThumbnailUrl } from "../store/mediaCrop";
 import {
   folderAncestors, folderName, folderParent, isInFolder, normalizeFolder, withAncestorFolders,
 } from "../store/mediaFolderPath";
-import { settlePendingFolders, usePendingFolders } from "../store/mediaFolderPending";
-import { getMediaFolderState, setMediaFolderState, setMediaUploadFolder } from "../store/mediaListMode";
+import { getMediaFolderState, setMediaFolderFocus, setMediaFolderState, setMediaUploadFolder, subscribeOpenMediaFolder } from "../store/mediaListMode";
 import { getViewStore } from "../store/registry";
 import type { ViewConfig } from "../store/views";
 import { t } from "../i18n/i18n";
 import { isThumbnailable } from "./related/MediaThumbnail";
 import { folderLabel, folderTitle, isSystemFolder, moveFilesToFolder, MoveToFolderDialog, systemPlace, type SystemKind } from "./MoveToFolder";
+import { useMediaFolderFiles, type FolderFile } from "./mediaFolderFiles";
 import classes from "./MediaFolders.module.css";
 
 const TILE_MIN_WIDTH = 150;
@@ -37,18 +37,7 @@ const GAP = 12;
  * springs open, as in most file managers. */
 const SPRING_OPEN_MS = 700;
 
-interface FileRow {
-  /** Local row index in the list's cache: what selection is keyed by. */
-  index: number;
-  handle: string;
-  desc: string;
-  path: string;
-  mime: string;
-  folder: string;
-  /** Set for a record the app keeps as Media (a Gramplet, a Saved Filter,
-   * ...): it lives in its System folder and can't be moved. */
-  system: SystemKind | null;
-}
+type FileRow = FolderFile;
 
 type GridItem =
   | { kind: "folder"; folder: string; count: number }
@@ -117,33 +106,7 @@ export function MediaFolders({ view }: { view: ViewConfig }) {
   const canMove = canChangeData();
 
   // ---- rows and folders ----------------------------------------------
-  const rows = useMemo((): FileRow[] => {
-    return store.readColumns(["handle", "desc", "path", "mime", "folder", "category", "is_output"]).map((r, index) => {
-      const system = systemPlace(r[5], r[6]);
-      return {
-        index,
-        handle: String(r[0]),
-        desc: typeof r[1] === "string" ? r[1] : "",
-        path: typeof r[2] === "string" ? r[2] : "",
-        mime: typeof r[3] === "string" ? r[3] : "",
-        folder: system ? system.folder : typeof r[4] === "string" ? r[4] : "",
-        system: system?.kind ?? null,
-      };
-    });
-    // revision covers live-sync patches that leave the counts unchanged.
-  }, [store, snapshot.revision, snapshot.loadedCount]);
-
-  /** Moves (and undos) not yet reflected in the cache: handle -> folder. */
-  const pending = usePendingFolders();
-  // Drop each pending entry once the cache shows it.
-  useEffect(() => {
-    if (pending.size) settlePendingFolders(new Map(rows.map((row) => [row.handle, row.folder])));
-  }, [rows, pending]);
-
-  const files = useMemo(
-    () => (pending.size ? rows.map((row) => (pending.has(row.handle) && !row.system ? { ...row, folder: pending.get(row.handle)! } : row)) : rows),
-    [rows, pending],
-  );
+  const files = useMediaFolderFiles(view.key);
 
   /** New, still-empty folders: kept only here until something is moved in. */
   const [newFolders, setNewFolders] = useState<string[]>([]);
@@ -191,12 +154,38 @@ export function MediaFolders({ view }: { view: ViewConfig }) {
   }, [open]);
   useEffect(() => () => setMediaUploadFolder(null), []);
 
+  // The right-hand pane shows the open folder's details until a file is
+  // selected: from the start, when nothing's been picked yet (the list's
+  // automatic first row isn't a choice), and after opening a folder.
+  // Selecting anything clears it, and so does leaving this view.
+  useEffect(() => {
+    if (getViewStore(view.key).getSnapshot().selectionIsDefault) setMediaFolderFocus(open);
+    return () => setMediaFolderFocus(null);
+  }, []);
+  // Compared by content: a live-sync update can rebuild the same selection.
+  const selectionKey = snapshot.selectedHandles.join(",");
+  const previousSelection = useRef(selectionKey);
+  useEffect(() => {
+    if (selectionKey === previousSelection.current) return;
+    previousSelection.current = selectionKey;
+    if (!snapshot.selectionIsDefault) setMediaFolderFocus(null);
+  }, [selectionKey, snapshot.selectionIsDefault]);
+
   /** Opens `folder`, expanding it and every folder above it so it's in view. */
-  const openFolder = (folder: string) => {
+  /** Opens `folder`, expanding it and every folder above it so it's in
+   * view, and shows its details in the right-hand pane -- unless `focus` is
+   * false (opening a selected file's folder, where the file stays shown). */
+  const openFolder = (folder: string, focus = true) => {
     for (const f of [...folderAncestors(folder), folder]) tree.expand(nodeValue(f));
     setOpen(folder);
     rangeStart.current = null;
+    if (focus) setMediaFolderFocus(folder);
   };
+
+  // The folder pane renamed or removed the open folder: follow its files.
+  const openFolderRef = useRef(openFolder);
+  openFolderRef.current = openFolder;
+  useEffect(() => subscribeOpenMediaFolder((folder) => openFolderRef.current(folder)), []);
 
   // ---- what the grid shows --------------------------------------------
   const filtered = snapshot.whereExpr !== null || snapshot.pickerExpr !== null;
@@ -219,6 +208,8 @@ export function MediaFolders({ view }: { view: ViewConfig }) {
   const rangeStart = useRef<string | null>(null);
 
   const clickFile = (row: FileRow, e: ReactMouseEvent) => {
+    // Even re-clicking the file that's already selected shows it again.
+    setMediaFolderFocus(null);
     if (e.shiftKey && rangeStart.current) {
       const from = fileItems.findIndex((f) => f.handle === rangeStart.current);
       const to = fileItems.findIndex((f) => f.handle === row.handle);
@@ -359,7 +350,7 @@ export function MediaFolders({ view }: { view: ViewConfig }) {
     if (!file) return; // not loaded yet: tried again as more rows arrive
     seenSelection.current = handle;
     revealHandle.current = handle;
-    openFolder(file.folder);
+    openFolder(file.folder, false);
   }, [snapshot.selectedHandle, snapshot.selectionIsDefault, files, fileItems]);
   useEffect(() => {
     const handle = revealHandle.current;

@@ -96,3 +96,37 @@ export function setMediaUploadFolder(folder: string | null): void {
 export function getMediaUploadFolder(): string | null {
   return uploadFolder;
 }
+
+/** The folder the right-hand pane shows details of (MediaFolderInfo.tsx)
+ * instead of the selected file: set when a folder is opened in the folders
+ * view, cleared when a file is selected or the view closes. */
+let folderFocus: string | null = null;
+const focusListeners = new Set<() => void>();
+
+export function setMediaFolderFocus(folder: string | null): void {
+  if (folder === folderFocus) return;
+  folderFocus = folder;
+  for (const listener of focusListeners) listener();
+}
+
+function subscribeFocus(listener: () => void): () => void {
+  focusListeners.add(listener);
+  return () => focusListeners.delete(listener);
+}
+
+export function useMediaFolderFocus(): string | null {
+  return useSyncExternalStore(subscribeFocus, () => folderFocus);
+}
+
+/** Asks the folders view to open a folder -- after the folder pane renames
+ * or removes the folder that was open, so the view follows its files. */
+const openListeners = new Set<(folder: string) => void>();
+
+export function requestOpenMediaFolder(folder: string): void {
+  for (const listener of openListeners) listener(folder);
+}
+
+export function subscribeOpenMediaFolder(listener: (folder: string) => void): () => void {
+  openListeners.add(listener);
+  return () => openListeners.delete(listener);
+}

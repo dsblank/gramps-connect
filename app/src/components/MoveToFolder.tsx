@@ -10,7 +10,7 @@ import { notifications } from "@mantine/notifications";
 import { canChangeData } from "../pyodidePoc/grampletCommit";
 import { folderAttribute, folderFromPath, folderName, isInFolder, normalizeFolder, withAncestorFolders } from "../store/mediaFolderPath";
 import { clearPendingFolders, setPendingFolders } from "../store/mediaFolderPending";
-import { moveMediaToFolder, undoFolderMove } from "../store/mediaFolders";
+import { moveMediaToFolders, undoFolderMove } from "../store/mediaFolders";
 import type { ObjectDetail } from "../store/objectDetail";
 import { getViewStore } from "../store/registry";
 import { TransactionConflictError } from "../store/transactionsApi";
@@ -89,37 +89,56 @@ function refreshPane(handles: string[]): void {
  * they were until the list catches up. */
 export async function moveFilesToFolder(handles: string[], folder: string, from: Map<string, string>): Promise<void> {
   const target = normalizeFolder(folder);
-  const moving = handles.filter((h) => (from.get(h) ?? null) !== target);
-  if (!moving.length) return;
   const label = folderLabel(target);
-  setPendingFolders(moving, target);
+  await moveFilesWithUndo(
+    new Map(handles.map((h) => [h, target])),
+    from,
+    `Move {count} media to ${target || "Media"}`,
+    (moved) => (moved === 1 ? t("Moved 1 file to {folder}.") : t("Moved {count} files to {folder}.")).replace("{count}", String(moved)).replace("{folder}", label),
+  );
+}
+
+/** The shared move: each file of `targets` (handle -> folder) to its own
+ * folder as ONE transaction, shown at once, with a notice offering Undo.
+ * `history` is the History entry ("{count}" is filled in); `notice` says
+ * what was done. Resolves to whether anything was written. */
+export async function moveFilesWithUndo(
+  targets: Map<string, string>,
+  from: Map<string, string>,
+  history: string,
+  notice: (moved: number) => string,
+): Promise<boolean> {
+  const moving = [...targets].filter(([h, folder]) => (from.get(h) ?? null) !== folder);
+  if (!moving.length) return false;
+  const handles = moving.map(([h]) => h);
+  const to = new Map(moving);
+  setPendingFolders(handles, (h) => to.get(h)!);
   try {
-    const done = await moveMediaToFolder(moving, target, `Move ${moving.length} media to ${target || "Media"}`);
+    const done = await moveMediaToFolders(to, history.replace("{count}", String(moving.length)));
     if (!done) {
-      clearPendingFolders(moving);
-      return;
+      clearPendingFolders(handles);
+      return false;
     }
-    refreshPane(moving);
-    const text = done.moved === 1 ? t("Moved 1 file to {folder}.") : t("Moved {count} files to {folder}.");
+    refreshPane(handles);
     const id = notifications.show({
       color: "green",
       // Long enough to reach its Undo (the default 4 s isn't).
       autoClose: 12000,
       message: (
         <Group gap="xs">
-          <Text size="sm">{text.replace("{count}", String(done.moved)).replace("{folder}", label)}</Text>
+          <Text size="sm">{notice(done.moved)}</Text>
           <Anchor
             component="button"
             size="sm"
             onClick={async () => {
               notifications.hide(id);
-              setPendingFolders(moving, (h) => from.get(h) ?? "");
+              setPendingFolders(handles, (h) => from.get(h) ?? "");
               try {
                 await undoFolderMove(done);
-                refreshPane(moving);
+                refreshPane(handles);
                 notifications.show({ color: "blue", message: t("Move undone.") });
               } catch (err) {
-                setPendingFolders(moving, target);
+                setPendingFolders(handles, (h) => to.get(h)!);
                 notifications.show({
                   color: "red",
                   message: err instanceof TransactionConflictError
@@ -134,8 +153,9 @@ export async function moveFilesToFolder(handles: string[], folder: string, from:
         </Group>
       ),
     });
+    return true;
   } catch (err) {
-    clearPendingFolders(moving);
+    clearPendingFolders(handles);
     notifications.show({
       color: "red",
       title: t("Not moved"),
@@ -143,6 +163,7 @@ export async function moveFilesToFolder(handles: string[], folder: string, from:
         ? t("Someone changed one of these files just now. Nothing was moved; try again.")
         : err instanceof Error ? err.message : String(err),
     });
+    return false;
   }
 }
 

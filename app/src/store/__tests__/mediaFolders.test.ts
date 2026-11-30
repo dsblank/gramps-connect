@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { withFolder } from "../mediaFolders";
+import { folderChangeTargets, withFolder } from "../mediaFolders";
 import { effectiveFolder } from "../mediaFolderPath";
 import type { GrampsRecord } from "../board/records";
 
@@ -39,5 +39,24 @@ describe("withFolder", () => {
   it("cleans up duplicate Folder attributes even when the folder stays", () => {
     const next = withFolder(media("abc.jpg", [folderAttr("Maps"), folderAttr("Old")]), "Maps")!;
     expect(next.attribute_list).toEqual([folderAttr("Maps")]);
+  });
+});
+
+describe("folderChangeTargets", () => {
+  const files = [
+    { handle: "a", folder: "Photos/Old" },
+    { handle: "b", folder: "Photos/Old/1950" },
+    { handle: "c", folder: "Photos/Older" },
+    { handle: "d", folder: "Photos" },
+  ];
+  it("renames a folder, keeping what's inside it in place", () => {
+    expect(folderChangeTargets(files, "Photos/Old", "Photos/New")).toEqual(new Map([["a", "Photos/New"], ["b", "Photos/New/1950"]]));
+  });
+  it("removes a folder by moving what's inside up a level", () => {
+    expect(folderChangeTargets(files, "Photos/Old", "Photos")).toEqual(new Map([["a", "Photos"], ["b", "Photos/1950"]]));
+    expect(folderChangeTargets(files, "Photos", "")).toEqual(new Map([["a", "Old"], ["b", "Old/1950"], ["c", "Older"], ["d", ""]]));
+  });
+  it("never changes the top folder", () => {
+    expect(folderChangeTargets(files, "", "x").size).toBe(0);
   });
 });

@@ -44,11 +44,18 @@ export function withFolder(record: GrampsRecord, folder: string): GrampsRecord |
  * labelled `message`. Resolves to null when every one is already there.
  * Rejects with TransactionConflictError if one was changed meanwhile;
  * nothing is written then. */
-export async function moveMediaToFolder(handles: string[], folder: string, message: string): Promise<FolderMove | null> {
+export function moveMediaToFolder(handles: string[], folder: string, message: string): Promise<FolderMove | null> {
+  return moveMediaToFolders(new Map(handles.map((h) => [h, folder])), message);
+}
+
+/** moveMediaToFolder() with a folder per file (handle -> folder): what
+ * renaming or removing a folder needs, since each file inside keeps its
+ * place below it. Still one transaction. */
+export async function moveMediaToFolders(targets: Map<string, string>, message: string): Promise<FolderMove | null> {
   if (!canChangeData()) throw new Error("Moving files needs Editor rights or above.");
-  const records = await loadRecords("Media", handles);
+  const records = await loadRecords("Media", [...targets.keys()]);
   const updates: { old: GrampsRecord; new: GrampsRecord }[] = [];
-  for (const handle of new Set(handles)) {
+  for (const [handle, folder] of targets) {
     const old = records[handle];
     if (!old) continue; // deleted meanwhile: nothing to move
     const next = withFolder(old, folder);
@@ -59,6 +66,21 @@ export async function moveMediaToFolder(handles: string[], folder: string, messa
   const items: TransactionItem[] = updates.map((u) => ({ type: "update", _class: "Media", handle: u.old.handle, old: u.old, new: u.new }));
   const transaction = await postTransaction(items, { message });
   return { message, transaction, moved: updates.length };
+}
+
+/** Where each file inside `from` goes when `from` becomes `to` -- renaming
+ * a folder (`to` is its new path) or removing it (`to` is its parent, so
+ * what was inside moves up a level). Files below it keep their place under
+ * it: "Photos/Old/1950" becomes "Photos/New/1950". Files elsewhere, and
+ * the top folder itself, are left out. */
+export function folderChangeTargets(files: { handle: string; folder: string }[], from: string, to: string): Map<string, string> {
+  const targets = new Map<string, string>();
+  if (!from) return targets;
+  for (const file of files) {
+    if (file.folder !== from && !file.folder.startsWith(`${from}/`)) continue;
+    targets.set(file.handle, normalizeFolder(`${to}/${file.folder.slice(from.length)}`));
+  }
+  return targets;
 }
 
 /** Takes a whole move back as one transaction ("Undo: <message>"). Rejects
