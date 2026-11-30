@@ -7,11 +7,13 @@ import { formatHash } from "../hash";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import {
   fetchHomeCounts, fetchRecentTopics, fetchLatestStories, fetchLatestBlogPosts, fetchRecentlyChanged, fetchHomePerson, STAT_VIEWS, timeAgo,
-  fetchRecentlyVisited, fetchHomeBookmarks,
-  type RecentItem, type StoryItem, type TopicItem, type BlogPostItem,
+  fetchRecentlyVisited, fetchHomeBookmarks, fetchThumbs, thumbOf,
+  type RecentItem, type Thumb, type StoryItem, type TopicItem, type BlogPostItem,
 } from "../store/homeStats";
 import { clearHomePersonHandle, getHomePersonHandle, setHomePersonHandle } from "../store/homePersonPreference";
-import { EVENT_VIEW, PERSON_VIEW } from "../store/views";
+import { EVENT_VIEW, FAMILY_VIEW, PERSON_VIEW } from "../store/views";
+import { mediaThumbnailUrl } from "../store/mediaCrop";
+import { useApiImageSrc } from "../store/apiImage";
 import {
   fetchAnniversaryWindow, formatDaysUntil, formatWindow, formatYears, windowRange,
   getOnlyLivingPreference, setOnlyLivingPreference,
@@ -66,6 +68,7 @@ export function HomeView() {
   const [blogPosts, setBlogPosts] = useState<BlogPostItem[]>([]);
   const [openBlogHandle, setOpenBlogHandle] = useState<string | null>(null);
   const [homePerson, setHomePerson] = useState<QueryItem | null>(null);
+  const blogThumbs = useThumbs(blogPosts.map((post) => ({ type: "source", handle: post.handle })));
 
   useEffect(() => {
     let cancelled = false;
@@ -180,7 +183,7 @@ export function HomeView() {
                       c="inherit"
                     >
                       <Group gap="xs" wrap="nowrap" align="flex-start">
-                        <Image src={iconChat} alt="" w={20} h={20} mt={2} />
+                        <RecordIcon icon={iconChat} thumb={null} />
                         <Text truncate style={{ flex: 1, minWidth: 0 }}>{topic.title}</Text>
                         <Text size="xs" c="dimmed" style={{ flex: "none" }}>{timeAgo(topic.changeUnix)}</Text>
                       </Group>
@@ -227,7 +230,7 @@ export function HomeView() {
                       c="inherit"
                     >
                       <Group gap="xs" wrap="nowrap" align="flex-start">
-                        <Image src={iconStory} alt="" w={20} h={20} mt={2} />
+                        <RecordIcon icon={iconStory} thumb={null} />
                         <Text truncate style={{ flex: 1, minWidth: 0 }}>{s.title}</Text>
                         <Text size="xs" c="dimmed" style={{ flex: "none" }}>{timeAgo(s.changeUnix)}</Text>
                       </Group>
@@ -250,7 +253,7 @@ export function HomeView() {
                 <Text c="dimmed">{t("No blog posts yet.")}</Text>
               ) : (
                 <Stack gap="sm">
-                  {blogPosts.map((post) => (
+                  {blogPosts.map((post) => ({ post, thumb: blogThumbs.get(`source:${post.handle}`) ?? null })).map(({ post, thumb }) => (
                     <Anchor
                       key={post.handle}
                       component="button"
@@ -261,7 +264,7 @@ export function HomeView() {
                       style={{ textAlign: "left" }}
                     >
                       <Group gap="xs" wrap="nowrap" align="flex-start">
-                        <Image src={iconBlog} alt="" w={20} h={20} mt={2} />
+                        <RecordIcon icon={iconBlog} thumb={thumb} />
                         <Stack gap={0} style={{ flex: 1, minWidth: 0 }}>
                           <Text truncate>{post.title}</Text>
                           {post.author && <Text size="xs" c="dimmed" truncate>{post.author}</Text>}
@@ -337,7 +340,7 @@ function RecordRows({ items }: { items: RecentItem[] }) {
             c="inherit"
           >
             <Group gap="xs" wrap="nowrap">
-              {view && <Image src={view.icon} alt="" w={20} h={20} />}
+              <RecordIcon icon={view?.icon} thumb={item.thumb} />
               <Text truncate style={{ flex: 1, minWidth: 0 }}>
                 {item.label}
               </Text>
@@ -459,6 +462,7 @@ function AnniversaryCard() {
  * and how many years it marks, and how soon (or how long ago). Each row
  * links to the person (or family) rather than the event itself. */
 function AnniversaryRows({ items }: { items: AnniversaryItem[] }) {
+  const thumbs = useThumbs(items.map((item) => ({ type: item.viewKey, handle: item.handle })));
   return (
     <Stack gap="xs">
       {items.map((item) => (
@@ -470,7 +474,10 @@ function AnniversaryRows({ items }: { items: AnniversaryItem[] }) {
           c="inherit"
         >
           <Group gap="xs" wrap="nowrap" align="flex-start">
-            <Image src={EVENT_VIEW.icon} alt="" w={20} h={20} mt={2} />
+            <RecordIcon
+              icon={item.viewKey === "family" ? FAMILY_VIEW.icon : item.viewKey === "person" ? PERSON_VIEW.icon : EVENT_VIEW.icon}
+              thumb={thumbs.get(`${item.viewKey}:${item.handle}`) ?? null}
+            />
             <Stack gap={0} style={{ flex: 1, minWidth: 0 }}>
               <Text truncate>{item.who ? `${item.typeLabel} — ${item.who}` : item.typeLabel}</Text>
               <Text size="xs" c="dimmed" truncate>
@@ -540,7 +547,7 @@ function HomePersonContent({
             style={{ minWidth: 0 }}
           >
             <Group gap="sm" wrap="nowrap">
-              <Image src={PERSON_VIEW.icon} alt="" w={28} h={28} />
+              <RecordIcon icon={PERSON_VIEW.icon} thumb={thumbOf("person", homePerson.handle, homePerson)} size={48} />
               <Text fw={600} truncate>{personLabel(homePerson)}</Text>
             </Group>
           </Anchor>
@@ -587,4 +594,53 @@ function HomePersonContent({
       </Modal>
     </>
   );
+}
+
+/** Rows' picture slot: the record's own photo when it has one (see
+ * homeStats.ts's Thumb), else its type icon -- also while the photo loads,
+ * or if it can't be shown. A fixed square, so rows line up either way. */
+function RecordIcon({ icon, thumb, size = 28 }: { icon?: string; thumb: Thumb | null; size?: number }) {
+  const [token, setToken] = useState<string | null>(null);
+  useEffect(() => {
+    if (!thumb) return;
+    let cancelled = false;
+    getToken().then((tok) => {
+      if (!cancelled) setToken(tok);
+    }).catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [thumb?.handle]);
+  const image = useApiImageSrc(thumb && token ? mediaThumbnailUrl(thumb.handle, size * 2, token, { rect: thumb.rect, square: true }) : null);
+  const iconSize = Math.min(size, Math.round(size * 0.72));
+  return (
+    <Box w={size} h={size} style={{ flex: "none", display: "flex", alignItems: "center", justifyContent: "center" }}>
+      {thumb && image.src ? (
+        <Image src={image.src} onError={image.onError} alt="" w={size} h={size} fit="cover" radius="sm" />
+      ) : icon ? (
+        <Image src={icon} alt="" w={iconSize} h={iconSize} />
+      ) : null}
+    </Box>
+  );
+}
+
+/** Thumbs for records a card only has handles for (see fetchThumbs),
+ * kept as they arrive, keyed "type:handle". */
+function useThumbs(refs: { type: string; handle: string }[]): Map<string, Thumb> {
+  const key = refs.map((r) => `${r.type}:${r.handle}`).join(",");
+  const [thumbs, setThumbs] = useState<Map<string, Thumb>>(() => new Map());
+  useEffect(() => {
+    const missing = refs.filter((r) => !thumbs.has(`${r.type}:${r.handle}`));
+    if (!missing.length) return;
+    let cancelled = false;
+    getToken().then((tok) => fetchThumbs(tok, missing)).then((found) => {
+      if (!cancelled && found.size) setThumbs((prev) => new Map([...prev, ...found]));
+    }).catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+    // `key` stands for `refs`; `thumbs` only filters what's already in.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  return thumbs;
 }

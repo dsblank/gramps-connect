@@ -10,7 +10,7 @@ vi.mock("../metadataApi", () => ({
 
 import { fetchPage, type QueryItem } from "../api";
 import { fetchMetadata } from "../metadataApi";
-import { fetchHomeCounts, fetchHomePerson, fetchRecentTopics, fetchLatestStories, fetchRecentlyChanged, timeAgo } from "../homeStats";
+import { fetchHomeCounts, fetchHomePerson, fetchRecentTopics, fetchLatestStories, fetchRecentlyChanged, fetchThumbs, thumbOf, timeAgo } from "../homeStats";
 
 function page(items: QueryItem[]) {
   return { page: { items, next_after: null }, totalCount: items.length };
@@ -219,7 +219,7 @@ describe("fetchHomePerson", () => {
 
     expect(String(fetchMock.mock.calls[0][0])).toContain("/api/people/h1?keys=handle,gramps_id,primary_name");
     expect(person).toEqual({
-      handle: "h1", gramps_id: "I7", primary_name: { first_name: "Eve", surname_list: [{ surname: "Doe" }] },
+      handle: "h1", gramps_id: "I7", primary_name: { first_name: "Eve", surname_list: [{ surname: "Doe" }] }, media_list: [],
     });
   });
 
@@ -227,5 +227,33 @@ describe("fetchHomePerson", () => {
     mockFetch({ ok: false, status: 404, body: {} });
 
     await expect(fetchHomePerson("tok", "gone")).resolves.toBeNull();
+  });
+});
+
+describe("thumbOf", () => {
+  it("uses a record's first photo, with that reference's crop", () => {
+    expect(thumbOf("person", "p1", { media_list: [{ ref: "m1", rect: [0, 0, 50, 50] }, { ref: "m2" }] })).toEqual({ handle: "m1", rect: [0, 0, 50, 50] });
+    expect(thumbOf("family", "f1", { media_list: [] })).toBeNull();
+    expect(thumbOf("event", "e1", {})).toBeNull();
+  });
+
+  it("uses a Media record's own file, when it's a picture", () => {
+    expect(thumbOf("media", "m1", { mime: "image/jpeg" })).toEqual({ handle: "m1" });
+    expect(thumbOf("media", "m2", { mime: "text/plain" })).toBeNull();
+  });
+});
+
+describe("fetchThumbs", () => {
+  it("asks only for the fields a thumbnail needs, one request per type", async () => {
+    const fetchMock = mockFetch({ ok: true, body: [{ handle: "p1", media_list: [{ ref: "m1" }] }, { handle: "p2", media_list: [] }] });
+    const thumbs = await fetchThumbs("tok", [{ type: "person", handle: "p1" }, { type: "person", handle: "p2" }]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(String(fetchMock.mock.calls[0][0])).toContain("handles=p1,p2&keys=handle,media_list");
+    expect([...thumbs]).toEqual([["person:p1", { handle: "m1", rect: null }]]);
+  });
+
+  it("never throws", async () => {
+    mockFetch({ ok: false, status: 500, body: {} });
+    await expect(fetchThumbs("tok", [{ type: "person", handle: "p1" }])).resolves.toEqual(new Map());
   });
 });

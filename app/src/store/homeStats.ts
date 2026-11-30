@@ -13,6 +13,7 @@ import { apiFetch } from "./apiFetch";
 import { forgetVisits, getVisits } from "./visitedHistory";
 import { BOOKMARKABLE_TYPES, getBookmarks, loadBookmarks } from "./bookmarks";
 import { fetchObjectsByHandle } from "./objectsByHandle";
+import { endpointBaseFor } from "./objectDetail";
 import { formatDisplayName, type RawName } from "./nameDisplay";
 
 /** The object types Home's Statistics/Recently-changed sections cover --
@@ -101,12 +102,59 @@ function combinedFilter(view: ViewConfig): string | null {
   return view.baseFilter ?? null;
 }
 
+/** The picture a Home row shows for a record: its first photo (with that
+ * reference's crop), or for a Media record the file itself. */
+export interface Thumb {
+  handle: string;
+  rect?: number[] | null;
+}
+
+const THUMBNAILABLE = (mime: unknown) =>
+  typeof mime === "string" && (mime.startsWith("image/") || mime.startsWith("video/") || mime === "application/pdf");
+
+/** `obj`'s Thumb, from its own fields (media_list, or mime for Media). */
+export function thumbOf(viewKey: string, handle: string, obj: Record<string, unknown> | null | undefined): Thumb | null {
+  if (!obj) return null;
+  if (viewKey === "media") return THUMBNAILABLE(obj.mime) ? { handle } : null;
+  const first = (Array.isArray(obj.media_list) ? obj.media_list : [])[0] as { ref?: unknown; rect?: number[] | null } | undefined;
+  return typeof first?.ref === "string" && first.ref ? { handle: first.ref, rect: first.rect ?? null } : null;
+}
+
+/** "type:handle" -> Thumb for those of `refs` that have one. Only the
+ * fields a Thumb needs, one request per type. Never throws: a row just
+ * keeps its icon. */
+export async function fetchThumbs(token: string, refs: { type: string; handle: string }[]): Promise<Map<string, Thumb>> {
+  const byType = new Map<string, string[]>();
+  for (const { type, handle } of refs) byType.set(type, [...new Set([...(byType.get(type) ?? []), handle])]);
+  const found = new Map<string, Thumb>();
+  await Promise.all([...byType].map(async ([type, handles]) => {
+    const view = VIEWS.find((v) => v.key === type);
+    if (!view) return;
+    try {
+      const keys = type === "media" ? "handle,mime" : "handle,media_list";
+      const res = await apiFetch(
+        `${API_BASE}${endpointBaseFor(view)}?handles=${handles.map(encodeURIComponent).join(",")}&keys=${keys}`,
+        { headers: { Authorization: `Bearer ${token}` } },
+      );
+      if (!res.ok) throw new Error(await parseErrorMessage(res));
+      for (const obj of (await res.json()) as Record<string, unknown>[]) {
+        const thumb = thumbOf(type, String(obj.handle), obj);
+        if (thumb) found.set(`${type}:${obj.handle}`, thumb);
+      }
+    } catch (err) {
+      console.warn("[home] thumbnails: fetch failed", err);
+    }
+  }));
+  return found;
+}
+
 export interface RecentItem {
   viewKey: string;
   handle: string;
   grampsId: string;
   label: string;
   changeUnix: number;
+  thumb: Thumb | null;
 }
 
 interface SearchHit {
@@ -160,6 +208,7 @@ export async function fetchRecentlyChanged(token: string, limit: number): Promis
         grampsId: typeof obj.gramps_id === "string" ? obj.gramps_id : "",
         label: build ? build(obj) : String(obj.gramps_id ?? ""),
         changeUnix: Number(obj.change ?? 0),
+        thumb: thumbOf(hit.object_type, hit.handle, obj),
       };
     })
     .filter((item) => item.changeUnix > 0)
@@ -251,6 +300,7 @@ interface RawHomePerson {
   handle: string;
   gramps_id?: string;
   primary_name?: RawName;
+  media_list?: unknown[];
 }
 
 /** The Home-person panel's one record, as the QueryItem shape
@@ -266,13 +316,13 @@ interface RawHomePerson {
  * same as fetchByHandle's empty result did. */
 export async function fetchHomePerson(token: string, handle: string): Promise<QueryItem | null> {
   const res = await apiFetch(
-    `${API_BASE}/api/people/${encodeURIComponent(handle)}?keys=handle,gramps_id,primary_name`,
+    `${API_BASE}/api/people/${encodeURIComponent(handle)}?keys=handle,gramps_id,primary_name,media_list`,
     { headers: { Authorization: `Bearer ${token}` } }
   );
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(await parseErrorMessage(res));
   const person: RawHomePerson = await res.json();
-  return { handle: person.handle, gramps_id: person.gramps_id ?? "", primary_name: person.primary_name };
+  return { handle: person.handle, gramps_id: person.gramps_id ?? "", primary_name: person.primary_name, media_list: person.media_list ?? [] };
 }
 
 /** Per-type row counts, keyed by STAT_VIEWS' own `key`s. Fetched fresh on
@@ -360,5 +410,6 @@ function toItem(viewKey: string, handle: string, obj: RawObject, unix: number): 
     grampsId: typeof obj.gramps_id === "string" ? obj.gramps_id : "",
     label: build ? build(obj) : String(obj.gramps_id ?? ""),
     changeUnix: unix,
+    thumb: thumbOf(viewKey, handle, obj),
   };
 }
