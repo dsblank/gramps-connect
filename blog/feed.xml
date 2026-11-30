@@ -5,8 +5,117 @@
   <link href="https://dsblank.github.io/gramps-connect/blog/"/>
   <link rel="self" href="https://dsblank.github.io/gramps-connect/blog/feed.xml"/>
   <id>https://dsblank.github.io/gramps-connect/blog/</id>
-  <updated>2026-11-26T00:00:00Z</updated>
+  <updated>2026-11-30T00:00:00Z</updated>
   <author><name>Gramps Connect</name></author>
+  <entry>
+    <title>Folders for your photos and documents</title>
+    <link href="https://dsblank.github.io/gramps-connect/blog/media-folders.html"/>
+    <id>https://dsblank.github.io/gramps-connect/blog/media-folders.html</id>
+    <updated>2026-11-30T00:00:00Z</updated>
+    <author><name>Doug Blank</name></author>
+    <media:thumbnail url="https://dsblank.github.io/gramps-connect/blog/img/media-folders.jpg"/>
+    <summary>Gramps Connect now shows your tree&#x27;s photos and documents in folders, like a file manager. The folders are kept in the family tree itself, so they work on any Gramps Web API server and everyone sharing the tree sees the same ones.</summary>
+    <content type="html">&lt;p&gt;Most of us keep our family photos and scans in folders: one for each
+family line, one for census pages, one for the box of letters from Aunt
+Ruth. Gramps on your own computer follows those folders, because a
+photo&amp;rsquo;s record points to the file wherever it sits on your disk.&lt;/p&gt;
+&lt;p&gt;On a shared tree on a Gramps Web API server, those folders were hard
+to see and impossible to change. Now Gramps Connect can show your
+photos and documents in folders, the way a file manager does, with a
+small picture of each file. The list with columns is still there, one
+click away.&lt;/p&gt;
+&lt;figure&gt;&lt;img alt=&quot;The Media list showing folders: a folder tree on the left with Places (Denmark, England, Germany, Scotland) and Portraits (Bowes-Lyon, Cavendish-Bentinck, Hanover, Stanhope), the England folder&#x27;s photos in the middle, and the folder&#x27;s details on the right&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/media-folders.jpg&quot; /&gt;&lt;figcaption&gt;Photos from the Royal Family test tree, sorted into places and portraits.&lt;/figcaption&gt;&lt;/figure&gt;
+&lt;h2&gt;Why a server tree couldn&amp;rsquo;t be organized&lt;/h2&gt;
+&lt;p&gt;When you add a photo to a tree on a Gramps Web API server, the server
+doesn&amp;rsquo;t keep the file&amp;rsquo;s name or put it in a folder. It saves the file
+in its main media folder, named with a long code worked out from the
+file&amp;rsquo;s contents, something like &lt;code&gt;3f9a2c71e0….jpg&lt;/code&gt;. That&amp;rsquo;s a sensible
+choice for a server: two different files can never end up with the same
+name, and the same file added twice is easy to spot.&lt;/p&gt;
+&lt;p&gt;Trees that came from Gramps on your computer are different: their
+files keep the folders they had there. But nothing on the server can
+make a new folder or move a file into one, so a tree stays organized the
+way it arrived, and everything added since piles up in one heap. Until
+now, Gramps Connect also showed every file in one long list, folders or
+not.&lt;/p&gt;
+&lt;h2&gt;Virtual folders&lt;/h2&gt;
+&lt;p&gt;Gramps Connect gets around this with &lt;strong&gt;virtual folders&lt;/strong&gt;. The files stay
+exactly where the server put them. What changes is a small label on each
+photo&amp;rsquo;s record in the tree, saying which folder it belongs in, such as
+&lt;em&gt;Photos/Carter family&lt;/em&gt;. Gramps Connect reads those labels and shows you
+folders.&lt;/p&gt;
+&lt;p&gt;Think of a library. The books sit on whatever shelf has room, but the
+catalogue lets you browse by subject. Virtual folders are the catalogue:
+moving a photo to another folder changes the catalogue card, not the
+shelf.&lt;/p&gt;
+&lt;p&gt;That has a few good consequences:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Everyone sees the same folders.&lt;/strong&gt; The labels are part of the family
+  tree, so everyone working on it sees the same arrangement, on any
+  computer, phone or tablet.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Nothing breaks.&lt;/strong&gt; A photo in a folder is still attached to the same
+  people, places and events. Its file isn&amp;rsquo;t touched, so nothing can go
+  missing because it was moved.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;It works on any server.&lt;/strong&gt; Virtual folders don&amp;rsquo;t need anything new
+  from the server, so they work with the Gramps Web API server you
+  already have.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Gramps can see them too.&lt;/strong&gt; The label is an ordinary attribute called
+  &lt;strong&gt;Folder&lt;/strong&gt; on the media record, so if you open the tree in Gramps on
+  your computer, it&amp;rsquo;s there in the media editor&amp;rsquo;s attributes.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Trees that came from Gramps with real folders need no setup: a photo
+without a Folder label shows up in the folder its file is actually in.
+Plain uploads with no folder start at the top, in &lt;strong&gt;Media&lt;/strong&gt;.&lt;/p&gt;
+&lt;h2&gt;Browsing your photos&lt;/h2&gt;
+&lt;p&gt;The switch at the top right of the Media list changes between the usual
+list with columns and folders. In folders, the folder tree is on the
+left and the open folder&amp;rsquo;s photos and documents are in the middle as
+pictures. Gramps Connect remembers which way you left it, and which
+folders you had open.&lt;/p&gt;
+&lt;p&gt;Opening a folder shows, on the right, how many files are in it and in
+the folders inside it, and what kinds of files they are. Clicking a
+photo shows that photo there instead. Going to a photo from somewhere
+else, such as a person&amp;rsquo;s gallery, opens the folder it&amp;rsquo;s in.&lt;/p&gt;
+&lt;p&gt;Searching the list looks in the open folder and the folders inside it,
+so open &lt;strong&gt;Media&lt;/strong&gt; at the top to search everywhere.&lt;/p&gt;
+&lt;h2&gt;Tidying up&lt;/h2&gt;
+&lt;p&gt;To move photos, drag them onto a folder, or select some and choose
+&lt;strong&gt;Move to folder…&lt;/strong&gt;, which also works on a phone or tablet. Ctrl+A (Cmd+A
+on a Mac) selects everything in the folder. &lt;strong&gt;New folder&lt;/strong&gt;, &lt;strong&gt;Rename
+folder…&lt;/strong&gt; and &lt;strong&gt;Remove folder…&lt;/strong&gt; do what they say. Removing a folder
+never deletes a photo: whatever was in it moves up one level.&lt;/p&gt;
+&lt;figure&gt;&lt;img alt=&quot;Five selected portraits and the Move 5 files dialog, with Portraits chosen as the folder and Windsor typed as a new folder inside it&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/media-folders-move.jpg&quot; /&gt;&lt;figcaption&gt;Move to folder… can also make a new folder as it moves the files.&lt;/figcaption&gt;&lt;/figure&gt;
+&lt;p&gt;Every move, rename or removal is saved as one change, however many
+photos it involved, and a notice appears with &lt;strong&gt;Undo&lt;/strong&gt;. So if you drag
+three hundred photos into the wrong folder, one click puts them all back.
+Moving needs Editor rights; everyone else can browse.&lt;/p&gt;
+&lt;figure&gt;&lt;img alt=&quot;The new Windsor folder under Portraits in the folder tree, and a notice at the bottom right saying Moved 5 files to Portraits / Windsor, with an Undo link&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/media-folders-undo.jpg&quot; /&gt;&lt;figcaption&gt;The new Windsor folder, and the notice with Undo.&lt;/figcaption&gt;&lt;/figure&gt;
+&lt;h2&gt;Adding photos&lt;/h2&gt;
+&lt;p&gt;While a folder is open, new photos go into it, whether you use &lt;strong&gt;Add
+media&lt;/strong&gt; or drag files onto the window from your computer. And every
+upload now keeps its own name, such as &lt;em&gt;grandma 1923.jpg&lt;/em&gt;, even though
+the server stores it under its code. Downloading the photo later gives
+it back that name.&lt;/p&gt;
+&lt;h2&gt;Checking your media&lt;/h2&gt;
+&lt;p&gt;Finally, &lt;strong&gt;Tools → Check Media Files…&lt;/strong&gt; does for a shared tree what
+Gramps&amp;rsquo; Media Verify tool does on your computer. It lists photos whose
+file can&amp;rsquo;t be found on the server (with a way to upload it again),
+photos still pointing to a location on someone&amp;rsquo;s computer such as
+&lt;em&gt;C:\Users\…&lt;/em&gt;, and the same file added twice (with a way to merge them).
+Fixes that change many records at once come with &lt;strong&gt;Undo&lt;/strong&gt; as well.&lt;/p&gt;
+&lt;figure&gt;&lt;img alt=&quot;The Check Media Files dialog: no missing files, no full computer locations, and 16 records that are the same file added twice, each pair with a Compare and merge button&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/media-folders-check.jpg&quot; /&gt;&lt;/figure&gt;
+&lt;h2&gt;Try it&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href=&quot;https://github.com/dsblank/gramps-connect/releases/latest&quot;&gt;Download Gramps Connect&lt;/a&gt;
+  for Windows, macOS or Linux.&lt;/li&gt;
+&lt;li&gt;The &lt;a href=&quot;https://github.com/dsblank/gramps-connect/wiki/Stories-and-Photos&quot;&gt;Stories and Photos&lt;/a&gt;
+  page in the documentation covers folders in more detail.&lt;/li&gt;
+&lt;li&gt;Folders started as a request on
+  &lt;a href=&quot;https://github.com/dsblank/gramps-connect/issues/86&quot;&gt;GitHub&lt;/a&gt;. Questions
+  and ideas are welcome there, or on the
+  &lt;a href=&quot;https://gramps.discourse.group/c/gramps-connect/35&quot;&gt;Gramps Discourse forum&lt;/a&gt;.&lt;/li&gt;
+&lt;/ul&gt;</content>
+  </entry>
   <entry>
     <title>GOQL: one language for your tree&#x27;s columns, searches and filters</title>
     <link href="https://dsblank.github.io/gramps-connect/blog/goql.html"/>
