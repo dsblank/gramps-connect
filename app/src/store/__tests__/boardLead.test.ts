@@ -3,6 +3,8 @@ import { applyChanges, ChangeBuilder } from "../board/changes";
 import { addLeadEvent, addLeadPerson, addLeadRepository, addLeadSource, existingEvent, familyToLoad, OCCASIONS, relationChoices, relativesOf, setLeadRole } from "../board/lead";
 import { blank, GENDER, grampsType, isType, type GrampsRecord, type Records } from "../board/records";
 
+const occ = (label: string) => OCCASIONS.find((o) => o.label === label)!;
+
 const person = (handle: string, gender: number, extra: Record<string, unknown> = {}) =>
   blank<GrampsRecord>("Person", { handle, gramps_id: handle, gender, ...extra });
 const family = (handle: string, father: string | null, mother: string | null, children: string[], extra: Record<string, unknown> = {}) =>
@@ -67,11 +69,11 @@ describe("the Home person's family", () => {
 describe("is this the same one?", () => {
   it("finds the couple's wedding and someone's own birth", () => {
     const records = tree();
-    expect(existingEvent(OCCASIONS[0], "john", "ruth", records)).toEqual({ event: "E1", family: "F1" });
-    expect(existingEvent(OCCASIONS[0], "john", "mary", records)).toBeNull();
-    expect(existingEvent(OCCASIONS[1], "ruth", null, records)).toEqual({ event: "B1" });
-    expect(existingEvent(OCCASIONS[1], "anna", null, records)).toBeNull();
-    expect(existingEvent(OCCASIONS[6], "ruth", null, records)).toBeNull();
+    expect(existingEvent(occ("Wedding"), "john", "ruth", records)).toEqual({ event: "E1", family: "F1" });
+    expect(existingEvent(occ("Wedding"), "john", "mary", records)).toBeNull();
+    expect(existingEvent(occ("Birth"), "ruth", null, records)).toEqual({ event: "B1" });
+    expect(existingEvent(occ("Birth"), "anna", null, records)).toBeNull();
+    expect(existingEvent(occ("Reunion"), "ruth", null, records)).toBeNull();
   });
 });
 
@@ -115,7 +117,7 @@ describe("the guide's changes", () => {
     let records = tree();
     let ev = "";
     records = act(records, (b) => {
-      ev = addLeadEvent(b, { media: "M1", citation: "C1" }, OCCASIONS[0], { who1: "john", who2: "ruth", date: null, place: { name: "Xenia, Ohio" } }).event;
+      ev = addLeadEvent(b, { media: "M1", citation: "C1" }, occ("Wedding"), { who1: "john", who2: "ruth", date: null, place: { name: "Xenia, Ohio" } }).event;
     });
     const famEvents = (records.F1.event_ref_list as { ref: string }[]).map((r) => r.ref);
     expect(famEvents).toContain(ev);
@@ -132,9 +134,18 @@ describe("the guide's changes", () => {
     let records = tree();
     let ev = "";
     records = act(records, (b) => {
-      ev = addLeadEvent(b, { media: null, citation: null }, OCCASIONS[7], { who1: "anna", who2: null, date: null, place: null, otherName: "First communion" }).event;
+      ev = addLeadEvent(b, { media: null, citation: null }, occ("Other"), { who1: "anna", who2: null, date: null, place: null, otherName: "First communion" }).event;
     });
     expect((records[ev].type as { string: string }).string).toBe("First communion");
     expect((records.anna.event_ref_list as { ref: string }[]).map((r) => r.ref)).toContain(ev);
+  });
+
+  it("saves an unnamed \"Other\" occasion as an Unknown event", () => {
+    let records = tree();
+    let ev = "";
+    records = act(records, (b) => {
+      ev = addLeadEvent(b, { media: null, citation: null }, occ("Other"), { who1: "anna", who2: null, date: null, place: null, otherName: "  " }).event;
+    });
+    expect(isType(records[ev].type, "EventType", "UNKNOWN")).toBe(true);
   });
 });

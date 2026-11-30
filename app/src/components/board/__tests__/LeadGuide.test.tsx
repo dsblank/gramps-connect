@@ -40,7 +40,7 @@ describe("LeadGuide", () => {
     renderWithProviders(<LeadGuide lead={at("what")} records={records} home={null} actions={a} />);
     fireEvent.click(screen.getByText("Marriage certificate"));
     fireEvent.click(screen.getByText("Next"));
-    expect(a.onWhat).toHaveBeenCalledWith("Marriage certificate");
+    expect(a.onWhat).toHaveBeenCalledWith("Marriage certificate", "Marriage certificate");
   });
 
   it("asks who you are without a Home person, and lists the people in the document", () => {
@@ -48,6 +48,21 @@ describe("LeadGuide", () => {
     expect(screen.getByText("Who are you? Your family is suggested from there.")).toBeTruthy();
     expect(screen.getByText("In this document")).toBeTruthy();
     expect(screen.getAllByText("Anna Miller").length).toBeGreaterThan(0);
+  });
+
+  it("starts with the occasion the kind of document suggests", () => {
+    const a = actions();
+    renderWithProviders(<LeadGuide lead={at("occasion", { people: ["anna"], kind: "Death certificate" })} records={records} home="anna" actions={a} />);
+    fireEvent.click(screen.getByText("Add the death"));
+    expect(a.onEvent).toHaveBeenCalledWith(expect.objectContaining({ occasion: expect.objectContaining({ type: "DEATH" }) }));
+  });
+
+  it("adds an \"Other\" occasion without a name for it", () => {
+    const a = actions();
+    renderWithProviders(<LeadGuide lead={at("occasion", { people: ["anna"] })} records={records} home="anna" actions={a} />);
+    fireEvent.click(screen.getByText("Other"));
+    fireEvent.click(screen.getByText("Add the other"));
+    expect(a.onEvent).toHaveBeenCalledWith(expect.objectContaining({ otherName: "" }));
   });
 
   it("offers the occasions and adds one", () => {

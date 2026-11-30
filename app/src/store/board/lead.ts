@@ -24,11 +24,21 @@ export const OCCASIONS: { label: string; type: string; custom?: string }[] = [
   { label: "Birth", type: "BIRTH" },
   { label: "Baptism", type: "BAPTISM" },
   { label: "Graduation", type: "GRADUATION" },
+  { label: "Death", type: "DEATH" },
   { label: "Funeral", type: "BURIAL" },
   { label: "Census", type: "CENSUS" },
   { label: "Reunion", type: "CUSTOM", custom: "Reunion" },
   { label: "Other", type: "CUSTOM" },
 ];
+
+/** The occasion a kind of document is usually about, chosen ahead of time
+ * on "What's the occasion?" (it can still be changed there). */
+export const KIND_OCCASION: Record<string, string> = {
+  "Birth certificate": "Birth",
+  "Marriage certificate": "Wedding",
+  "Death certificate": "Death",
+  "Census page": "Census",
+};
 
 /** The part someone else played at the occasion, with its Gramps event role
  * (CUSTOM ones carry their own name) and how a loose end says it. */
@@ -228,8 +238,11 @@ export function addLeadEvent(
   occasion: { type: string; custom?: string },
   fields: { who1: string | null; who2: string | null; date: Record<string, unknown> | null; place: { handle: string } | { name: string } | null; otherName?: string },
 ): { event: string; family?: string; place?: string } {
-  const custom = occasion.type === "CUSTOM" ? (occasion.custom ?? fields.otherName ?? "Event") : undefined;
-  const event = newEvent(b, occasion.type, { ...(fields.date ? { date: fields.date } : {}), ...(custom ? { custom } : {}) });
+  // "Other" with nothing typed for what it was: Gramps' own Unknown type,
+  // rather than a custom type with no name.
+  const custom = occasion.type === "CUSTOM" ? (occasion.custom ?? fields.otherName?.trim() ?? "") : undefined;
+  const type = occasion.type === "CUSTOM" && !custom ? "UNKNOWN" : occasion.type;
+  const event = newEvent(b, type, { ...(fields.date ? { date: fields.date } : {}), ...(custom ? { custom } : {}) });
   let place: string | undefined;
   if (fields.place) {
     place = "handle" in fields.place ? fields.place.handle : newPlace(b, fields.place.name);

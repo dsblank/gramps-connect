@@ -7,7 +7,7 @@ import { Badge, Box, Button, Chip, FileButton, Group, Loader, Paper, Select, Sta
 import { notifications } from "@mantine/notifications";
 import { useEffect, useState } from "react";
 import { t } from "../../i18n/i18n";
-import { DOC_KINDS, eventsToLoad, existingEvent, familyToLoad, OCCASIONS, PART_ROLES, relationChoices, relativesOf, type RelationChoice } from "../../store/board/lead";
+import { DOC_KINDS, eventsToLoad, existingEvent, familyToLoad, KIND_OCCASION, OCCASIONS, PART_ROLES, relationChoices, relativesOf, type RelationChoice } from "../../store/board/lead";
 import { loadRecords, type GrampsClass, type Records } from "../../store/board/records";
 import { titleOf } from "../../store/board/view";
 import { parseDisplayDate, formatDisplayDate } from "../../store/placeIndex";
@@ -26,6 +26,8 @@ export interface LeadState {
   step: LeadStep;
   media: string | null;
   title: string;
+  /** What the document is (DOC_KINDS), when one was picked. */
+  kind: string | null;
   source: string | null;
   citation: string | null;
   /** Everyone in the document, in the order added. */
@@ -40,14 +42,14 @@ export interface LeadState {
   roles: Record<string, string>;
 }
 
-export const NEW_LEAD: LeadState = { step: "file", media: null, title: "", source: null, citation: null, people: [], newPeople: [], rels: {}, event: null, eventPeople: [], roles: {} };
+export const NEW_LEAD: LeadState = { step: "file", media: null, title: "", kind: null, source: null, citation: null, people: [], newPeople: [], rels: {}, event: null, eventPeople: [], roles: {} };
 
 export interface LeadActions {
   /** Uploads the file (into the tree at once) and pins it. */
   onFile: (file: File) => Promise<void>;
   /** A Media object already in the tree. */
   onMedia: (handle: string) => Promise<void>;
-  onWhat: (title: string) => void;
+  onWhat: (title: string, kind: string | null) => void;
   onWhere: (repo: { handle: string } | { name: string }) => void;
   onPerson: (who: { handle: string } | { first: string; surname: string; gender: "F" | "M" | "U" }) => void;
   /** `choice` null: "Not sure yet". `records`: the family it was worked out from. */
@@ -288,7 +290,7 @@ export function LeadGuide({ lead, records, home, actions }: {
           <TextInput size="xs" label={t("A short title")} placeholder={t("e.g. Photo of Mom and Dad's wedding")} value={title} onChange={(e) => setTitle(e.currentTarget.value)} />
           <Note>{t("This becomes the source that every fact from this document will cite.")}</Note>
           <Footer>
-            <Button size="xs" disabled={!title.trim()} rightSection={<TreeMark />} onClick={() => actions.onWhat(title.trim())}>{t("Next")}</Button>
+            <Button size="xs" disabled={!title.trim()} rightSection={<TreeMark />} onClick={() => actions.onWhat(title.trim(), kind)}>{t("Next")}</Button>
             <Button size="xs" variant="subtle" color="gray" onClick={() => actions.onStep("who")}>{t("Skip")}</Button>
           </Footer>
         </>
@@ -433,7 +435,7 @@ export function LeadGuide({ lead, records, home, actions }: {
  * same one?" (when the tree has it already) or when and where. */
 function OccasionStep({ lead, records, actions }: { lead: LeadState; records: Records; actions: LeadActions }) {
   const pool = lead.people.length ? lead.people : [];
-  const [occ, setOcc] = useState<string | null>(null);
+  const [occ, setOcc] = useState<string | null>(lead.kind ? KIND_OCCASION[lead.kind] ?? null : null);
   const [who1, setWho1] = useState<string | null>(pool[0] ?? null);
   const [who2, setWho2] = useState<string | null>(pool[1] ?? null);
   const [same, setSame] = useState<boolean | null>(null);
@@ -477,7 +479,7 @@ function OccasionStep({ lead, records, actions }: { lead: LeadState; records: Re
       </Chip.Group>
       {occasion && (
         <>
-          {occasion.label === "Other" && <TextInput size="xs" label={t("What was it?")} placeholder={t("e.g. First communion")} value={otherName} onChange={(e) => setOtherName(e.currentTarget.value)} />}
+          {occasion.label === "Other" && <TextInput size="xs" label={t("What was it?")} description={t("If you know")} placeholder={t("e.g. First communion")} value={otherName} onChange={(e) => setOtherName(e.currentTarget.value)} />}
           {pool.length === 0 ? <Note>{t("Nobody was added in the last step, so it won't be tied to anyone yet.")}</Note>
             : wedding ? <Group grow gap="xs">{personSelect(t("Whose wedding?"), who1, setWho1)}{personSelect(t("and"), who2, setWho2)}</Group>
             : personSelect(t("Whose is it?"), who1, setWho1)}
@@ -509,7 +511,7 @@ function OccasionStep({ lead, records, actions }: { lead: LeadState; records: Re
         </>
       )}
       <Footer>
-        <Button size="xs" disabled={!occasion || undecided || (occasion.label === "Other" && !otherName.trim())} rightSection={<TreeMark />}
+        <Button size="xs" disabled={!occasion || undecided} rightSection={<TreeMark />}
           onClick={() => occasion && actions.onEvent({
             occasion, who1, who2: wedding ? who2 : null, existing: usingExisting ? match : null,
             date: date as unknown as Record<string, unknown> | null,

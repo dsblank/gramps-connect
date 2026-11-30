@@ -495,14 +495,14 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
       await pickLeadMedia(media);
     },
     onMedia: pickLeadMedia,
-    onWhat(title) {
+    onWhat(title, kind) {
       let made = { source: "", citation: "" };
       const change = stage(`${t("New source")}: ${title}`, (b) => {
         made = addLeadSource(b, title, lead?.media ?? null);
       });
       if (!change) return;
       pinAround(change, [[made.source, 260, 0], [made.citation, 260, 240]], lead?.media ?? null);
-      setLead((l) => l && { ...l, title, source: made.source, citation: made.citation, step: "where" });
+      setLead((l) => l && { ...l, title, kind, source: made.source, citation: made.citation, step: "where" });
     },
     async onWhere(repo) {
       const source = lead?.source;
