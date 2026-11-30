@@ -9,6 +9,7 @@ import { DRAFT_TYPE_LABELS, EDITABLE_TYPES, type DraftType, type UseDraftStack }
 import type { ViewConfig } from "../../store/views";
 import { ParticipantsInput } from "./ParticipantsInput";
 import { NewBlogPostButton } from "./NewBlogPostDialog";
+import { NewStoryButton } from "./NewStoryButton";
 import { canChangeData } from "../../pyodidePoc/grampletCommit";
 import { newBoardHash } from "../../hash";
 import { t } from "../../i18n/i18n";
@@ -98,15 +99,16 @@ function NewTopicButton() {
  * and Blog aren't DraftTypes at all, so they render NewTopicButton's/
  * NewBlogPostButton's own dedicated dialogs instead.
  *
- * "story" is excluded the same way MenuBar.tsx excludes it from its own Add
- * dropdown: a blank story has no person to attach to, only the person-scoped
- * generate flow creates one. Media has no create dialog (not in
+ * "story" isn't a blank-form type either: a story is generated from a
+ * person or family, so its button (NewStoryButton.tsx) asks whose story it
+ * is and runs the same generate flow a record's own Stories "+" does. Media has no create dialog (not in
  * EDITABLE_TYPES) -- a new one starts from a file, so its button opens the
  * file picker instead (store/addMedia.ts), same as MenuBar's "Add Media…".
  * Output has neither, so nothing renders for it. */
 export function AddButton({ view, draftStack }: { view: ViewConfig; draftStack?: UseDraftStack }) {
   if (view.key === "topics") return <NewTopicButton />;
   if (view.key === "blog") return <NewBlogPostButton />;
+  if (view.key === "story") return <NewStoryButton />;
   if (view.key === "casefile") {
     // A new Evidence Board case starts as an empty, unsaved board; its first
     // Save makes the case file. Saving needs Editor rights, so only editors
