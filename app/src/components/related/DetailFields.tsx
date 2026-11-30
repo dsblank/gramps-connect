@@ -14,14 +14,16 @@ export function DetailFields({ type, detail }: { type: string; detail: ObjectDet
   // which can load or change after this renders.
   useNameGroupsVersion();
   const fields = DETAIL_FIELDS[type] ?? [];
-  const rows = fields.map((f) => ({ label: f.label, value: f.value(detail) })).filter((r) => r.value);
+  const rows = fields
+    .map((f) => ({ label: f.label, value: f.value(detail), Render: f.render }))
+    .filter((r) => r.value || r.Render);
   if (rows.length === 0) return null;
   return (
     <Stack gap={4}>
       {rows.map((r) => (
         <Group key={r.label} gap={6} wrap="nowrap" align="flex-start">
           <Text size="sm" c="dimmed">{t(r.label)}:</Text>
-          <Text size="sm">{r.value}</Text>
+          {r.Render ? <r.Render detail={detail} /> : <Text size="sm">{r.value}</Text>}
         </Group>
       ))}
     </Stack>

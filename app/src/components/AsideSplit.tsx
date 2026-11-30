@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { Box, Group, Stack, Text, UnstyledButton } from "@mantine/core";
 import { useViewStore } from "../hooks/useViewStore";
+import { useMediaFolderFocus, useMediaListMode } from "../store/mediaListMode";
+import { MediaFolderInfo } from "./MediaFolderInfo";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { formatHash } from "../hash";
 import { VIEWS, type ViewConfig } from "../store/views";
@@ -98,6 +100,10 @@ function stripLabel(subSelection: SubSelection | null): string {
  * just re-create the empty half-pane this is meant to avoid. */
 export function AsideSplit({ view, flow, draftStack }: AsideSplitProps) {
   const snapshot = useViewStore(view.key);
+  // A folder opened in the Media list's folders view shows its own details
+  // here until a file is picked (MediaFolderInfo.tsx).
+  const mediaListMode = useMediaListMode();
+  const folderFocus = useMediaFolderFocus();
   const [subSelection, setSubSelection] = useState<SubSelection | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
   const topPaneRef = useRef<HTMLDivElement>(null);
@@ -192,6 +198,14 @@ export function AsideSplit({ view, flow, draftStack }: AsideSplitProps) {
       ? `${t(view.label)} — Gramps Connect`
       : undefined
   );
+
+  if (view.key === "media" && mediaListMode === "folders" && folderFocus !== null) {
+    return (
+      <Box style={flow ? undefined : { height: "100%", overflow: "auto" }}>
+        <MediaFolderInfo folder={folderFocus} flow={flow} />
+      </Box>
+    );
+  }
 
   if (snapshot.selectedIndex === null || snapshot.selectedHandle === null) {
     // Now a genuinely exceptional state rather than the normal way a view

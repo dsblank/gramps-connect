@@ -30,6 +30,8 @@ import { HistoryNav } from "./components/HistoryNav";
 import { FilterBar } from "./components/FilterBar";
 import { ListHeader } from "./components/ListHeader";
 import { DataTable } from "./components/DataTable";
+import { MediaFolders } from "./components/MediaFolders";
+import { useMediaListMode } from "./store/mediaListMode";
 import { AsideSplit } from "./components/AsideSplit";
 import { StatusBar } from "./components/StatusBar";
 import { MapView } from "./components/visuals/MapView";
@@ -353,6 +355,7 @@ function AuthenticatedApp() {
   // mount AsideSplit in the aside -- that flash would fire the selected
   // record's whole detail fetch just to unmount it a tick later.
   const stacked = useMediaQuery(STACKED_QUERY, false, { getInitialValueInEffect: false });
+  const mediaListMode = useMediaListMode();
 
   // Drag-to-resize for the Main/Aside divider, one width per view.key (see
   // ASIDE_WIDTHS_KEY's doc comment). A view missing from the map means
@@ -626,7 +629,9 @@ function AuthenticatedApp() {
             <Box style={stacked ? undefined : { height: visualHeight, display: "flex", flexDirection: "column" }}>
               <ListHeader key={`header-${view.key}`} view={view} />
               <FilterBar key={`filter-${view.key}`} view={view} />
-              <DataTable key={`table-${view.key}`} view={view} />
+              {view.key === "media" && mediaListMode === "folders"
+                ? <MediaFolders key={`folders-${view.key}`} view={view} />
+                : <DataTable key={`table-${view.key}`} view={view} />}
               {/* Pyodide add-on PoC, see pyodidePoc/ -- every real Gramps
                   object-type list (not the synthetic generated/messages/
                   story views layered on Media/Note), since a Gramplet

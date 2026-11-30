@@ -13,6 +13,7 @@ import type { GqlFilterNamespace } from "../data/gqlFilterPresets";
 import { buildPersonSearchExpr } from "./personSearch";
 import { buildSimpleSearchExpr } from "./simpleSearch";
 import { GEOJSON_MIME, isMapFileMime } from "./mapFileMime";
+import { effectiveFolder } from "./mediaFolderPath";
 import { gtkColorToCss } from "../components/related/color";
 import iconPerson from "../assets/icons/gramps-person.svg";
 import iconFamily from "../assets/icons/gramps-family.svg";
@@ -803,6 +804,17 @@ export const MEDIA_VIEW: ViewConfig = {
     { key: "gramps_id", label: "Gramps ID", select: "gramps_id", sqlType: "TEXT", defaultHidden: true },
     { key: "desc", label: "Description", select: "desc", sqlType: "TEXT" },
     { key: "path", label: "Path", select: "path", sqlType: "TEXT" },
+    // The folder the file shows in under the list's folders mode
+    // (MediaFolders.tsx, mediaFolderPath.ts): its "Folder" attribute, else
+    // the folder part of `path`. Fetched as the whole attribute_list (a
+    // GOQL select can't pick one attribute out of a list) and reduced to
+    // the folder before it's cached. Not sortable: worked out here, so
+    // there's nothing on the server to sort by.
+    {
+      key: "folder", label: "Folder", select: "attribute_list as folder", sqlType: "TEXT",
+      toSql: (attributeList, item) => effectiveFolder(attributeList, item?.path),
+      sortBy: null, defaultHidden: true,
+    },
     // Hidden: kept as the raw MIME type -- visualData.ts's readColumns(["handle",
     // "mime"]) reads this column by name to find a place's attached KML
     // files, so its stored value can't become the category text below.
@@ -828,6 +840,13 @@ export const MEDIA_VIEW: ViewConfig = {
     tagCountColumn("is_custom_rule", "Is Custom Rule", CUSTOM_RULE_TAG_NAME),
     tagCountColumn("is_saved_filter", "Is Saved Filter", SAVED_FILTER_TAG_NAME),
     tagCountColumn("is_list_column", "Is List Column", TREE_COLUMN_TAG_NAME),
+    // Hidden: 0 or more -- a report or export kept as Media (the Output
+    // list, GENERATED_VIEW below), for the folders mode's System folder.
+    {
+      key: "is_output", label: "Is report or export",
+      select: "len([t for t in tags if t.name in ['report', 'export']]) as is_output",
+      sqlType: "INTEGER", hidden: true,
+    },
     // The MIME type column, but shown as what it means to the user
     // (Image/Map overlay/Document/...) rather than the raw string --
     // mediaCategory reads the sibling `mime`/`is_gramplet` columns above via

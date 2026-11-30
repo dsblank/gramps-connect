@@ -9,7 +9,7 @@ import {
 // number whose order isn't its name's), and columns whose shown value is
 // computed here or is one field of a stored JSON spec.
 const UNSORTABLE = new Set([
-  "event.event_type", "media.category", "topics.title", "story.title",
+  "event.event_type", "media.category", "media.folder", "topics.title", "story.title",
   // Each one field of a case file's stored JSON, like story.title.
   "casefile.name", "casefile.question", "casefile.cards", "casefile.started_by",
 ]);

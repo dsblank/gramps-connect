@@ -5,7 +5,9 @@
 // Source's author, a Citation's confidence, a Place's type. Same "data,
 // not code" shape as RELATED_CONFIG/views.ts, since there's no reason
 // these six types' handful of fields need six bespoke components.
+import type { ComponentType } from "react";
 import type { ObjectDetail } from "../../store/objectDetail";
+import { MediaFolderField } from "../MoveToFolder";
 import { displayConfidence } from "../../store/views";
 import { displayDate } from "./summary";
 import { formatDisplayName, nameFormatFor, type RawName } from "../../store/nameDisplay";
@@ -26,6 +28,10 @@ function formatName(name: Name): string {
 export interface DetailField {
   label: string;
   value: (detail: ObjectDetail) => string;
+  /** Renders the value itself, in place of `value`'s text, for a fact that
+   * comes with an action (the Media pane's Folder line and its Move...).
+   * Always shown: `value` isn't used to hide it. */
+  render?: ComponentType<{ detail: ObjectDetail }>;
 }
 
 /** Whether the primary name's display format (nameFormatFor) already shows
@@ -120,6 +126,8 @@ export const DETAIL_FIELDS: Record<string, DetailField[]> = {
   ],
   media: [
     { label: "Date", value: (d) => displayDate(d.date) },
+    // Where the folders view shows the file, with Move... (MoveToFolder.tsx).
+    { label: "Folder", value: () => "", render: MediaFolderField },
     { label: "Path", value: (d) => (d.path as string | undefined) ?? "" },
     { label: "MIME type", value: (d) => (d.mime as string | undefined) ?? "" },
   ],

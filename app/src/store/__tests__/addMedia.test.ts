@@ -9,7 +9,8 @@ vi.mock("@mantine/notifications", () => ({ notifications: { show: vi.fn() } }));
 
 import { notifications } from "@mantine/notifications";
 import { uploadMediaFile } from "../jobsApi";
-import { openFilePicker, pickAndAddMedia, uploadMediaFiles } from "../addMedia";
+import { addMediaFiles, openFilePicker, pickAndAddMedia, uploadMediaFiles } from "../addMedia";
+import { setMediaUploadFolder } from "../mediaListMode";
 
 function pickerInput(): HTMLInputElement {
   const input = document.querySelector<HTMLInputElement>('input[type="file"]');
@@ -76,5 +77,26 @@ describe("openFilePicker", () => {
     openFilePicker(() => {}, ".kml,.geojson,.gpx");
     expect(pickerInput().accept).toBe(".kml,.geojson,.gpx");
     click.mockRestore();
+  });
+});
+
+describe("uploads into the open folder", () => {
+  beforeEach(() => {
+    vi.mocked(uploadMediaFile).mockReset().mockResolvedValue("m1");
+    vi.mocked(notifications.show).mockReset();
+    setMediaUploadFolder(null);
+  });
+
+  it("files new media in the folders view's open folder", async () => {
+    setMediaUploadFolder("Photos/Smith family");
+    await addMediaFiles([new File(["a"], "a.jpg")]);
+    expect(vi.mocked(uploadMediaFile).mock.calls[0][2]).toEqual({ folder: "Photos/Smith family" });
+    expect(notifications.show).toHaveBeenCalledWith(expect.objectContaining({ message: "Added to the folder Photos / Smith family" }));
+  });
+
+  it("uses the top when the folders view isn't showing", async () => {
+    await addMediaFiles([new File(["a"], "a.jpg")]);
+    expect(vi.mocked(uploadMediaFile).mock.calls[0][2]).toEqual({ folder: "" });
+    expect(notifications.show).toHaveBeenCalledWith(expect.objectContaining({ message: "Added to the Media list" }));
   });
 });
