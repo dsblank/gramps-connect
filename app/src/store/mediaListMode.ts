@@ -81,3 +81,18 @@ export function setMediaFolderState(state: MediaFolderState): void {
     // Not remembered: the next visit starts at the top.
   }
 }
+
+/** The folder new uploads go into: the folders mode's open folder while
+ * it's showing (MediaFolders.tsx sets it, and clears it when it closes),
+ * else null -- the top. Read by addMedia.ts, so the Media pane's Add media,
+ * Add > Media... and files dropped on the window all land in the folder
+ * being looked at. */
+let uploadFolder: string | null = null;
+
+export function setMediaUploadFolder(folder: string | null): void {
+  uploadFolder = folder;
+}
+
+export function getMediaUploadFolder(): string | null {
+  return uploadFolder;
+}

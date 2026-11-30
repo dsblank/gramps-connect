@@ -22,7 +22,7 @@ import {
   folderAncestors, folderName, folderParent, isInFolder, normalizeFolder, withAncestorFolders,
 } from "../store/mediaFolderPath";
 import { settlePendingFolders, usePendingFolders } from "../store/mediaFolderPending";
-import { getMediaFolderState, setMediaFolderState } from "../store/mediaListMode";
+import { getMediaFolderState, setMediaFolderState, setMediaUploadFolder } from "../store/mediaListMode";
 import { getViewStore } from "../store/registry";
 import type { ViewConfig } from "../store/views";
 import { t } from "../i18n/i18n";
@@ -183,6 +183,13 @@ export function MediaFolders({ view }: { view: ViewConfig }) {
       expanded: Object.entries(tree.expandedState).filter(([, on]) => on).map(([value]) => folderOfValue(value)),
     });
   }, [open, tree.expandedState]);
+
+  // New uploads (Add media, Add > Media..., a drop on the window) go into the
+  // open folder while this shows -- the top, if that's System.
+  useEffect(() => {
+    setMediaUploadFolder(isSystemFolder(open) ? "" : open);
+  }, [open]);
+  useEffect(() => () => setMediaUploadFolder(null), []);
 
   /** Opens `folder`, expanding it and every folder above it so it's in view. */
   const openFolder = (folder: string) => {

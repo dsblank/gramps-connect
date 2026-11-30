@@ -20,7 +20,8 @@
 import { useEffect, useRef, useState } from "react";
 import { notifications } from "@mantine/notifications";
 import { getToken, hasPermissions } from "../auth/auth";
-import { addedFilesLabel, uploadMediaFiles } from "../store/addMedia";
+import { addedFilesLabel, addedToMessage, uploadMediaFiles } from "../store/addMedia";
+import { getMediaUploadFolder } from "../store/mediaListMode";
 import { attachRefListEntry } from "../store/refListApi";
 import { getViewStore } from "../store/registry";
 import { DRAFT_TYPE_LABELS, MEDIA_CAPABLE_TYPES, type DraftEntry, type DraftType, type UseDraftStack } from "../store/draftStack";
@@ -82,7 +83,9 @@ function hasFiles(e: DragEvent): boolean {
 
 async function handleDrop(files: File[], draftStack: UseDraftStack, activeKey: string) {
   const target = resolveDropTarget(draftStack, activeKey);
-  const uploaded = await uploadMediaFiles(files);
+  // Read before the upload's await, so the folder is the one dropped on.
+  const folder = getMediaUploadFolder() ?? "";
+  const uploaded = await uploadMediaFiles(files, folder);
   if (uploaded.length === 0) return;
   const plural = addedFilesLabel(uploaded.length);
 
@@ -121,7 +124,7 @@ async function handleDrop(files: File[], draftStack: UseDraftStack, activeKey: s
   }
 
   getViewStore("media").requeryDebounced();
-  notifications.show({ color: "green", title: `${plural} added`, message: "Added to the Media list" });
+  notifications.show({ color: "green", title: `${plural} added`, message: addedToMessage(folder) });
 }
 
 export function useMediaDrop(draftStack: UseDraftStack, activeKey: string): MediaDropState {
@@ -186,6 +189,8 @@ export function useMediaDrop(draftStack: UseDraftStack, activeKey: string): Medi
       ? `Attach to the open ${DRAFT_TYPE_LABELS[target.draft.type]} dialog`
       : target.kind === "viewed"
       ? `Attach to the selected ${DRAFT_TYPE_LABELS[target.view.key as DraftType]}`
+      : getMediaUploadFolder()
+      ? `Add to the folder ${getMediaUploadFolder()!.split("/").join(" / ")}`
       : "Add to the Media list";
   return { active: true, targetLabel };
 }

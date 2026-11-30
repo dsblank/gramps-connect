@@ -7,6 +7,7 @@ vi.mock("../objectsApi", () => ({
 }));
 
 import { apiFetch } from "../apiFetch";
+import { fetchPlainObject, updateObject } from "../objectsApi";
 import { uploadMediaFile } from "../jobsApi";
 
 const added = () => new Response(JSON.stringify([{ type: "add", handle: "m1" }]), { status: 201 });
@@ -43,5 +44,29 @@ describe("uploadMediaFile", () => {
     vi.mocked(apiFetch).mockResolvedValue(added());
     await uploadMediaFile("tok", new File(["x"], "photo.jpg", { type: "image/jpeg" }));
     expect(uploadTypes()).toEqual(["image/jpeg"]);
+  });
+
+  it("records the file's own name, and its folder when given one", async () => {
+    vi.mocked(apiFetch).mockResolvedValue(added());
+    vi.mocked(updateObject).mockClear();
+    // A fresh record each time: the module mock's shared {} collects edits.
+    vi.mocked(fetchPlainObject).mockResolvedValueOnce({});
+    await uploadMediaFile("tok", new File(["x"], "grandma 1923.jpg", { type: "image/jpeg" }), { folder: "Photos/ Smith " });
+    const obj = vi.mocked(updateObject).mock.calls[0][3] as Record<string, unknown>;
+    expect(obj.desc).toBe("grandma 1923.jpg");
+    expect(obj.attribute_list).toEqual([
+      { _class: "Attribute", type: "File name", value: "grandma 1923.jpg" },
+      { _class: "Attribute", type: "Folder", value: "Photos/Smith" },
+    ]);
+  });
+
+  it("adds no Folder attribute for the top folder", async () => {
+    vi.mocked(apiFetch).mockResolvedValue(added());
+    vi.mocked(updateObject).mockClear();
+    // A fresh record each time: the module mock's shared {} collects edits.
+    vi.mocked(fetchPlainObject).mockResolvedValueOnce({});
+    await uploadMediaFile("tok", new File(["x"], "a.jpg", { type: "image/jpeg" }), { folder: "" });
+    const obj = vi.mocked(updateObject).mock.calls[0][3] as Record<string, unknown>;
+    expect(obj.attribute_list).toEqual([{ _class: "Attribute", type: "File name", value: "a.jpg" }]);
   });
 });

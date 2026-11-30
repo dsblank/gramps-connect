@@ -9,6 +9,7 @@ import { fetchPlainObject, updateObject } from "./objectsApi";
 import { MEDIA_VIEW, TAG_VIEW } from "./views";
 import { apiFetch } from "./apiFetch";
 import { mapFileMimeForName } from "./mapFileMime";
+import { FOLDER_ATTRIBUTE, normalizeFolder } from "./mediaFolderPath";
 
 export type TaskState = "PENDING" | "STARTED" | "SUCCESS" | "FAILURE" | string;
 
@@ -170,8 +171,8 @@ async function uploadMediaAsType(token: string, file: File): Promise<UploadedMed
  * handler) so the description-setting isn't duplicated per call site.
  * Not fatal if the desc PUT fails; the Media object itself is already
  * created either way. */
-export async function uploadMediaFile(token: string, file: File): Promise<string> {
-  return (await uploadMediaFileDetailed(token, file)).handle;
+export async function uploadMediaFile(token: string, file: File, options: UploadOptions = {}): Promise<string> {
+  return (await uploadMediaFileDetailed(token, file, options)).handle;
 }
 
 /** A new Media object's handle and the type it was stored under. */
@@ -180,15 +181,33 @@ export interface UploadedMedia {
   mime: string;
 }
 
+/** Where an upload goes and what it's called -- see uploadMediaFileDetailed. */
+export interface UploadOptions {
+  /** The folder to file it in (mediaFolderPath.ts); "" or absent is the top. */
+  folder?: string;
+}
+
 /** uploadMediaFile(), also saying which type the file was stored as -- for
  * a caller that needs to know a map file fell back to a plain file on an
- * older server (see uploadMediaAsType). */
-export async function uploadMediaFileDetailed(token: string, file: File): Promise<UploadedMedia> {
+ * older server (see uploadMediaAsType).
+ *
+ * The server stores the upload as `<checksum>.<ext>` and never sees the
+ * file's own name, so a follow-up update records it: as `desc` (the title,
+ * which people may change) and as the FILE_NAME_ATTRIBUTE attribute (kept,
+ * so a download gets the original name back -- mediaDownload.ts), plus the
+ * Folder attribute when `options.folder` puts it in one. Best-effort: the
+ * Media object exists either way. */
+export async function uploadMediaFileDetailed(token: string, file: File, options: UploadOptions = {}): Promise<UploadedMedia> {
   const uploaded = await uploadMediaAsType(token, file);
   const handle = uploaded.handle;
   try {
     const obj = await fetchPlainObject(token, MEDIA_VIEW, handle);
     obj.desc = file.name;
+    const attributes = Array.isArray(obj.attribute_list) ? (obj.attribute_list as unknown[]) : [];
+    const added = [{ _class: "Attribute", type: FILE_NAME_ATTRIBUTE, value: file.name }];
+    const folder = normalizeFolder(options.folder ?? "");
+    if (folder) added.push({ _class: "Attribute", type: FOLDER_ATTRIBUTE, value: folder });
+    obj.attribute_list = [...attributes, ...added];
     await updateObject(token, MEDIA_VIEW, handle, obj);
   } catch {
     // best-effort, see above

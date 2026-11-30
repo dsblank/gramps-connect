@@ -6,20 +6,23 @@ import { getToken } from "../auth/auth";
 import { uploadMediaFile } from "./jobsApi";
 import { prepareImageUploads } from "./imageResize";
 import { getViewStore } from "./registry";
+import { getMediaUploadFolder } from "./mediaListMode";
 import { t } from "../i18n/i18n";
 
-/** Uploads each file as a new Media object, one at a time, returning the
+/** Uploads each file as a new Media object, one at a time, into `folder`
+ * (by default the Media folders view's open folder, if it's showing --
+ * mediaListMode.ts's getMediaUploadFolder), returning the
  * handles of those that succeeded. Large images are first offered a resize
  * (imageResize.ts); cancelling that uploads nothing. A failed file gets its
  * own red toast and doesn't stop the rest. */
-export async function uploadMediaFiles(files: File[]): Promise<string[]> {
+export async function uploadMediaFiles(files: File[], folder = getMediaUploadFolder() ?? ""): Promise<string[]> {
   const prepared = await prepareImageUploads(files);
   if (!prepared) return [];
   const token = await getToken();
   const uploaded: string[] = [];
   for (const file of prepared) {
     try {
-      uploaded.push(await uploadMediaFile(token, file));
+      uploaded.push(await uploadMediaFile(token, file, { folder }));
     } catch (err: any) {
       notifications.show({ color: "red", title: "Media upload failed", message: err.message ?? String(err) });
     }
@@ -35,10 +38,18 @@ export function addedFilesLabel(count: number): string {
 /** Uploads files as new, unattached Media -- the same result as dropping
  * them with nothing open or selected to attach them to. */
 export async function addMediaFiles(files: File[]): Promise<void> {
-  const uploaded = await uploadMediaFiles(files);
+  const folder = getMediaUploadFolder() ?? "";
+  const uploaded = await uploadMediaFiles(files, folder);
   if (uploaded.length === 0) return;
   getViewStore("media").requeryDebounced();
-  notifications.show({ color: "green", title: `${addedFilesLabel(uploaded.length)} added`, message: t("Added to the Media list") });
+  notifications.show({ color: "green", title: `${addedFilesLabel(uploaded.length)} added`, message: addedToMessage(folder) });
+}
+
+/** Where added files went, for the "... added" toast. */
+export function addedToMessage(folder: string): string {
+  return folder
+    ? t("Added to the folder {folder}").replace("{folder}", folder.split("/").join(" / "))
+    : t("Added to the Media list");
 }
 
 /** Opens the browser's file picker (several files allowed) and passes
