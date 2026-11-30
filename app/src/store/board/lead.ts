@@ -231,6 +231,15 @@ export function eventsToLoad(who1: string | null, records: Records): string[] {
 
 // --- the changes each step makes ------------------------------------------------
 
+/** "What is it?", part of a source already in the tree: a new citation of
+ * `source` (`page`: where in it), with the file attached to the citation
+ * only -- the source stands for the whole census or register, not this page. */
+export function addLeadCitation(b: ChangeBuilder, source: string, page: string, media: string | null): string {
+  const citation = newCitation(b, source, page);
+  if (media) addMediaRef(b, citation, media);
+  return citation;
+}
+
 /** "What is it?": the source the document is, and a citation of it that
  * every fact from it will cite. The file (if any) is attached to both. */
 export function addLeadSource(b: ChangeBuilder, title: string, media: string | null): { source: string; citation: string } {

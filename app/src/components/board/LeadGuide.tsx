@@ -11,7 +11,8 @@ import { closeFamilyOf, closeFamilyToLoad, DOC_KINDS, eventsToLoad, existingEven
 import { loadRecords, type GrampsClass, type Records } from "../../store/board/records";
 import { titleOf } from "../../store/board/view";
 import { parseDisplayDate, formatDisplayDate } from "../../store/placeIndex";
-import { MEDIA_VIEW, PERSON_VIEW, REPOSITORY_VIEW } from "../../store/views";
+import { MEDIA_VIEW, PERSON_VIEW, REPOSITORY_VIEW, SOURCE_VIEW } from "../../store/views";
+import { getVisits } from "../../store/visitedHistory";
 import { useListSearch } from "../../store/listSearch";
 import { RecordPicker } from "../RecordPicker";
 import { pickerResultLabel } from "../RefPickerField";
@@ -50,6 +51,9 @@ export interface LeadActions {
   /** A Media object already in the tree. */
   onMedia: (handle: string) => Promise<void>;
   onWhat: (title: string, kind: string | null) => void;
+  /** "Or part of a source already in the tree": a new citation of `source`
+   * (`page`: where in it), skipping "Where did you get it?". */
+  onSource: (source: string, page: string, kind: string | null) => void;
   onWhere: (repo: { handle: string } | { name: string }) => void;
   onPerson: (who: { handle: string } | { first: string; surname: string; gender: "F" | "M" | "U" }) => void;
   /** `choice` null: "Not sure yet". `records`: the family it was worked out from. */
@@ -93,7 +97,7 @@ async function loadRounds(start: Records, next: (r: Records) => string[]): Promi
 
 /** Search the tree for one kind of record, offering "New: <typed>" too. */
 function RecordSearch({ type, placeholder, exclude, onPick, newLabel }: {
-  type: "person" | "repository";
+  type: "person" | "repository" | "source";
   placeholder: string;
   exclude?: Set<string>;
   onPick: (pick: { handle: string; label: string } | { name: string }) => void;
@@ -101,7 +105,7 @@ function RecordSearch({ type, placeholder, exclude, onPick, newLabel }: {
 }) {
   const [query, setQuery] = useState("");
   // The record's own list search, as in every other picker.
-  const { items, loading } = useListSearch(type === "person" ? PERSON_VIEW : REPOSITORY_VIEW, query);
+  const { items, loading } = useListSearch(type === "person" ? PERSON_VIEW : type === "source" ? SOURCE_VIEW : REPOSITORY_VIEW, query);
   const found = items.map((item) => ({ value: item.handle, label: pickerResultLabel(type, item) }));
   const q = query.trim();
   const data = found.filter((o) => !exclude?.has(o.value));
@@ -260,6 +264,33 @@ export function LeadGuide({ lead, records, home, actions }: {
   const [busy, setBusy] = useState(false);
   const [title, setTitle] = useState(lead.title);
   const [kind, setKind] = useState<string | null>(null);
+  // "Or part of a source already in the tree": the chosen source, and where in it.
+  const [partOf, setPartOf] = useState<string | null>(null);
+  const [page, setPage] = useState("");
+  // Sources for "recently used": those on the board (a lead before this
+  // one), then ones recently visited, loaded for their titles.
+  const [recentSources, setRecentSources] = useState<Records>({});
+  const onBoardSources = Object.values(records).filter((r) => r._class === "Source").map((r) => r.handle);
+  const recent = [...new Set([...onBoardSources, ...Object.keys(recentSources)])].filter((h) => records[h] || recentSources[h]).slice(0, 6);
+  useEffect(() => {
+    if (lead.step !== "what") return;
+    const visited = getVisits().filter((v) => v.type === "source" && !records[v.handle]).map((v) => v.handle).slice(0, 6);
+    if (!visited.length) return;
+    let cancelled = false;
+    loadRecords("Source", visited).then((r) => !cancelled && setRecentSources(r)).catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lead.step]);
+  /** A found source's title, kept for showing it once chosen. */
+  function choosePartOf(handle: string, label?: string) {
+    if (label && !records[handle] && !recentSources[handle]) {
+      setRecentSources((r) => ({ ...r, [handle]: { _class: "Source", handle, gramps_id: "", title: label } }));
+    }
+    setPartOf(handle);
+    setPage("");
+  }
   const idx = STEPS.indexOf(lead.step);
   const docTitle = lead.title || t("the document");
 
@@ -327,26 +358,61 @@ export function LeadGuide({ lead, records, home, actions }: {
         </>
       );
       break;
-    case "what":
+    case "what": {
+      const pickedTitle = partOf ? titleOf(partOf, { ...recentSources, ...records }) : "";
       body = (
         <>
           <Question>{t("What is it?")}</Question>
           <Chip.Group value={kind ?? ""} onChange={(v) => {
             const k = String(v);
             setKind(k);
-            setTitle(k === "Other" ? "" : t(k));
+            if (!partOf) setTitle(k === "Other" ? "" : t(k));
           }}>
             <Group gap={6}>{DOC_KINDS.map((k) => <Chip key={k} value={k} size="xs">{t(k)}</Chip>)}</Group>
           </Chip.Group>
-          <TextInput size="xs" label={t("A short title")} placeholder={t("e.g. Photo of Mom and Dad's wedding")} value={title} onChange={(e) => setTitle(e.currentTarget.value)} />
-          <Note>{t("This becomes the source that every fact from this document will cite.")}</Note>
+          {partOf ? (
+            <>
+              <Paper withBorder p={6}>
+                <Group gap="xs" justify="space-between" wrap="nowrap">
+                  <Text size="sm" truncate><Text span size="xs" c="dimmed">{t("Part of")}: </Text>{pickedTitle}</Text>
+                  <Button size="compact-xs" variant="subtle" color="gray" onClick={() => setPartOf(null)}>{t("Change")}</Button>
+                </Group>
+              </Paper>
+              <TextInput size="xs" label={t("Where in it?")} placeholder={t("e.g. page 12, or the entry for the Brady household")} value={page} onChange={(e) => setPage(e.currentTarget.value)} />
+              <Note>{t("This becomes a new citation of that source, which every fact from this document will cite.")}</Note>
+            </>
+          ) : (
+            <>
+              <TextInput size="xs" label={t("A short title")} placeholder={t("e.g. Photo of Mom and Dad's wedding")} value={title} onChange={(e) => setTitle(e.currentTarget.value)} />
+              <Note>{t("This becomes the source that every fact from this document will cite.")}</Note>
+            </>
+          )}
           <Footer>
-            <Button size="xs" disabled={!title.trim()} rightSection={<TreeMark />} onClick={() => actions.onWhat(title.trim(), kind)}>{t("Next")}</Button>
+            {partOf ? (
+              <Button size="xs" rightSection={<TreeMark />} onClick={() => actions.onSource(partOf, page.trim(), kind)}>{t("Next")}</Button>
+            ) : (
+              <Button size="xs" disabled={!title.trim()} rightSection={<TreeMark />} onClick={() => actions.onWhat(title.trim(), kind)}>{t("Next")}</Button>
+            )}
             <Button size="xs" variant="subtle" color="gray" onClick={() => actions.onStep("who")}>{t("Skip")}</Button>
           </Footer>
+          {!partOf && (
+            <Stack gap={4}>
+              <Text size="xs" fw={600} c="dimmed" tt="uppercase">{t("Or part of a source already in the tree")}</Text>
+              {recent.length > 0 && (
+                <Group gap={6}>
+                  {recent.map((h) => (
+                    <Button key={h} size="compact-xs" variant="light" onClick={() => choosePartOf(h)}>{titleOf(h, { ...recentSources, ...records })}</Button>
+                  ))}
+                </Group>
+              )}
+              <RecordSearch type="source" placeholder={t("Search sources…")} onPick={(p) => "handle" in p && choosePartOf(p.handle, p.label)} />
+              <Note>{t("Another page of the same census or register, say: it cites that source again instead of making a new one.")}</Note>
+            </Stack>
+          )}
         </>
       );
       break;
+    }
     case "where":
       body = (
         <>

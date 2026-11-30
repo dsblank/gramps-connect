@@ -20,7 +20,7 @@ const records: Records = { anna: person("anna", "Anna"), ruth: person("ruth", "R
 
 function actions(): LeadActions {
   return {
-    onFile: vi.fn(async () => {}), onMedia: vi.fn(async () => {}), onWhat: vi.fn(), onWhere: vi.fn(), onPerson: vi.fn(), onRelate: vi.fn(), onEvent: vi.fn(),
+    onFile: vi.fn(async () => {}), onMedia: vi.fn(async () => {}), onWhat: vi.fn(), onSource: vi.fn(), onWhere: vi.fn(), onPerson: vi.fn(), onRelate: vi.fn(), onEvent: vi.fn(),
     onRole: vi.fn(), onHome: vi.fn(), onSave: vi.fn(), onStep: vi.fn(), onAnother: vi.fn(), onClose: vi.fn(),
   };
 }
@@ -41,6 +41,18 @@ describe("LeadGuide", () => {
     fireEvent.click(screen.getByText("Marriage certificate"));
     fireEvent.click(screen.getByText("Next"));
     expect(a.onWhat).toHaveBeenCalledWith("Marriage certificate", "Marriage certificate");
+  });
+
+  it("can be part of a source already on the board, asking where in it", () => {
+    const a = actions();
+    const withSource: Records = { ...records, S1: blank<GrampsRecord>("Source", { handle: "S1", gramps_id: "S1", title: "1870 census" }) };
+    renderWithProviders(<LeadGuide lead={at("what")} records={withSource} home={null} actions={a} />);
+    fireEvent.click(screen.getByText("Census page"));
+    fireEvent.click(screen.getByText("1870 census"));
+    fireEvent.change(screen.getByLabelText("Where in it?"), { target: { value: "page 12" } });
+    fireEvent.click(screen.getByText("Next"));
+    expect(a.onSource).toHaveBeenCalledWith("S1", "page 12", "Census page");
+    expect(a.onWhat).not.toHaveBeenCalled();
   });
 
   it("asks who you are without a Home person, and lists the people in the document", () => {

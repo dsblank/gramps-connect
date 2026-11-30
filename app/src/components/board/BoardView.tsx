@@ -40,7 +40,7 @@ import { hasPermissions } from "../../auth/auth";
 import { BoardCanvas, stickyKey, type BoardCanvasHandle, type BoardSelection, type Point } from "./BoardCanvas";
 import { createHandle } from "../../store/objectsApi";
 import { LeadGuide, NEW_LEAD, type LeadActions, type LeadState } from "./LeadGuide";
-import { addLeadEvent, addLeadPerson, addLeadRepository, addLeadSource, citeExistingEvent, setLeadRole } from "../../store/board/lead";
+import { addLeadEvent, addLeadPerson, addLeadRepository, addLeadCitation, addLeadSource, citeExistingEvent, setLeadRole } from "../../store/board/lead";
 import { uploadMediaFiles } from "../../store/addMedia";
 import { deleteObject } from "../../store/objectsApi";
 import { getHomePersonHandle, setHomePersonHandle } from "../../store/homePersonPreference";
@@ -503,6 +503,18 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
       if (!change) return;
       pinAround(change, [[made.source, 260, 0], [made.citation, 260, 240]], lead?.media ?? null);
       setLead((l) => l && { ...l, title, kind, source: made.source, citation: made.citation, step: "where" });
+    },
+    async onSource(source, page, kind) {
+      const loaded = await loadIntoBase([{ cls: "Source", handle: source }]);
+      if (!loaded[source]) return;
+      const sourceTitle = titleOf(source, loaded);
+      let citation = "";
+      const change = stage(`${t("New citation")}: ${sourceTitle}${page ? `, ${page}` : ""}`, (b) => {
+        citation = addLeadCitation(b, source, page, lead?.media ?? null);
+      }, false, loaded);
+      if (!change) return;
+      pinAround(change, [[source, 260, 0], [citation, 260, 240]], lead?.media ?? null, loaded);
+      setLead((l) => l && { ...l, title: page ? `${sourceTitle}, ${page}` : sourceTitle, kind, source, citation, step: "who" });
     },
     async onWhere(repo) {
       const source = lead?.source;

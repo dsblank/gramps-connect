@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { applyChanges, ChangeBuilder } from "../board/changes";
-import { addLeadEvent, closeFamilyOf, closeFamilyToLoad, addLeadPerson, addLeadRepository, addLeadSource, existingEvent, familyToLoad, OCCASIONS, relationChoices, relativesOf, setLeadRole } from "../board/lead";
+import { addLeadCitation, addLeadEvent, closeFamilyOf, closeFamilyToLoad, addLeadPerson, addLeadRepository, addLeadSource, existingEvent, familyToLoad, OCCASIONS, relationChoices, relativesOf, setLeadRole } from "../board/lead";
 import { blank, GENDER, grampsType, isType, type GrampsRecord, type Records } from "../board/records";
 
 const occ = (label: string) => OCCASIONS.find((o) => o.label === label)!;
@@ -167,5 +167,19 @@ describe("the guide's changes", () => {
       ev = addLeadEvent(b, { media: null, citation: null }, occ("Other"), { who1: "anna", who2: null, date: null, place: null, otherName: "  " }).event;
     });
     expect(isType(records[ev].type, "EventType", "UNKNOWN")).toBe(true);
+  });
+});
+
+describe("part of a source already in the tree", () => {
+  it("adds only a citation of it, with the file on the citation", () => {
+    const start: Records = { ...tree(), S1: blank<GrampsRecord>("Source", { handle: "S1", gramps_id: "S1", title: "1870 census" }) };
+    let citation = "";
+    const records = act(start, (b) => {
+      citation = addLeadCitation(b, "S1", "page 12", "M1");
+    });
+    expect(records[citation]).toMatchObject({ _class: "Citation", source_handle: "S1", page: "page 12" });
+    expect((records[citation].media_list as { ref: string }[]).map((m) => m.ref)).toEqual(["M1"]);
+    expect(records.S1.media_list ?? []).toEqual([]);
+    expect(Object.values(records).filter((r) => r._class === "Source")).toHaveLength(1);
   });
 });
