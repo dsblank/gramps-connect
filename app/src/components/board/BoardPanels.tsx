@@ -791,6 +791,29 @@ export function RelationPanel({ from, to, records, revision, unsaved, onPinPath,
 
 /** Several cards (and maybe sticky notes) selected at once: moved
  * together by dragging any of them, and resized or unpinned together here. */
+export type ArrangeHow = "tree" | "circles";
+
+/** The Arrange button: as a family tree, or in circles. */
+export function ArrangeMenu({ onArrange, disabled }: { onArrange: (how: ArrangeHow) => void; disabled?: boolean }) {
+  return (
+    <Menu position="bottom-end" width={300} withinPortal>
+      <Menu.Target>
+        <Button size="xs" variant="default" disabled={disabled}>{t("Arrange")} ▾</Button>
+      </Menu.Target>
+      <Menu.Dropdown>
+        <Menu.Item onClick={() => onArrange("tree")}>
+          <Text size="sm">{t("As a family tree")}</Text>
+          <Text size="xs" c="dimmed">{t("People and families a generation to a row, with their other cards beside them.")}</Text>
+        </Menu.Item>
+        <Menu.Item onClick={() => onArrange("circles")}>
+          <Text size="sm">{t("In circles")}</Text>
+          <Text size="xs" c="dimmed">{t("The card with the most ties in the middle, the cards tied to it around it, and so on outwards.")}</Text>
+        </Menu.Item>
+      </Menu.Dropdown>
+    </Menu>
+  );
+}
+
 export function GroupPanel({ cards, notes, size, onSize, onUnpin, onArrange, onShow, onClose }: {
   /** The selected cards, in board order. */
   cards: { handle: string; label: string; cls: GrampsClass }[];
@@ -800,8 +823,8 @@ export function GroupPanel({ cards, notes, size, onSize, onUnpin, onArrange, onS
   size: CardSize | null;
   onSize: (size: CardSize) => void;
   onUnpin: () => void;
-  /** Lays out just these cards as a family tree. */
-  onArrange: () => void;
+  /** Lays out just these cards (and selected notes). */
+  onArrange: (how: ArrangeHow) => void;
   /** Selects just this card. */
   onShow: (handle: string) => void;
   onClose: () => void;
@@ -824,9 +847,10 @@ export function GroupPanel({ cards, notes, size, onSize, onUnpin, onArrange, onS
         </Group>
       )}
       {cards.length > 0 && cards.length + notes > 1 && (
-        <Tooltip label={t("Lay out just these cards as a family tree, where they are now, with the selected sticky notes beside the cards they're about. The rest of the board stays put.")} multiline w={260} openDelay={400} withArrow>
-          <Button size="xs" variant="default" style={{ alignSelf: "flex-start" }} onClick={onArrange}>{t("Arrange as tree")}</Button>
-        </Tooltip>
+        <Box>
+          <ArrangeMenu onArrange={onArrange} />
+          <Text size="xs" c="dimmed" mt={4}>{t("Arranges just these cards and notes, where they are now. The rest of the board stays put.")}</Text>
+        </Box>
       )}
       {notes > 0 && cards.length > 0 && <Text size="xs" c="dimmed">{t("Sticky notes stay on the board when you unpin.")}</Text>}
       <Stack gap={2}>

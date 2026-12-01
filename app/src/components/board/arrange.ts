@@ -207,7 +207,12 @@ export function arrangeAsTree(items: ArrangeItem[], links: ArrangeLinks): Record
     height = Math.max(height, b.h + PIN_ROOM);
   }
 
-  // Start where the arranged cards started.
+  return startWhereTheyWere(items, out);
+}
+
+/** `out` moved so the arranged items' top-left corner is where it was
+ * before, so arranging part of the board leaves it about where it was. */
+export function startWhereTheyWere(items: ArrangeItem[], out: Record<string, { x: number; y: number }>): Record<string, { x: number; y: number }> {
   const corner = (pos: (i: ArrangeItem) => { x: number; y: number }) => ({
     x: Math.min(...items.map((i) => pos(i).x + i.box.x0)),
     y: Math.min(...items.map((i) => pos(i).y + i.box.y0)),

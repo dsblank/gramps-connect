@@ -15,7 +15,7 @@
 import { getCurrentUsername, getTreeId } from "../../auth/auth";
 import { boardDraftKey } from "../storageKeys";
 import type { Change } from "./changes";
-import type { CaseFile } from "./caseFile";
+import { CASE_FILE_VERSION, parseCaseFile, type CaseFile } from "./caseFile";
 import type { GrampsClass } from "./records";
 
 export const CASE_DRAFT_VERSION = 1;
@@ -51,7 +51,10 @@ export function readDraft(caseKey: string): CaseDraft | null {
     const text = storage()?.getItem(keyFor(caseKey));
     if (!text) return null;
     const draft = JSON.parse(text) as CaseDraft;
-    return draft && draft.version === CASE_DRAFT_VERSION && Array.isArray(draft.changes) ? draft : null;
+    if (!draft || draft.version !== CASE_DRAFT_VERSION || !Array.isArray(draft.changes)) return null;
+    // Read like a saved case file, so a draft kept from before a field
+    // existed (a case's status and conclusion) gets its default too.
+    return { ...draft, file: parseCaseFile(JSON.stringify({ ...draft.file, version: CASE_FILE_VERSION })) };
   } catch {
     return null; // unreadable: treat as no draft rather than block opening the case
   }

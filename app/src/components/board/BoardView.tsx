@@ -46,11 +46,12 @@ import { addLeadEvent, addLeadPerson, addLeadRepository, addLeadCitation, addLea
 import { uploadMediaFiles } from "../../store/addMedia";
 import { deleteObject } from "../../store/objectsApi";
 import { getHomePersonHandle, setHomePersonHandle } from "../../store/homePersonPreference";
-import { AddMenu, CardPanel, GroupPanel, PanelFrame, StickyPanel, CaseNotesPanel, CLASS_LABEL, FloatingMenu, InlineText, MenuChoice, RelationPanel, SaveDialog, WriteUpDialog, YarnPanel, type CardEdit, type OpenQuestion } from "./BoardPanels";
+import { AddMenu, CardPanel, GroupPanel, PanelFrame, StickyPanel, CaseNotesPanel, CLASS_LABEL, FloatingMenu, InlineText, MenuChoice, RelationPanel, SaveDialog, WriteUpDialog, YarnPanel, ArrangeMenu, type ArrangeHow, type CardEdit, type OpenQuestion } from "./BoardPanels";
 import { pathCards } from "../../store/board/relationPath";
 import type { PathStep } from "../../store/relationshipPath";
 import { cleanUp } from "./cleanUp";
 import { arrangeAsTree, type ArrangeLinks } from "./arrange";
+import { arrangeInCircles } from "./circles";
 import { TreeMark } from "./TreeMark";
 import caseBoardIcon from "../../assets/icons/case-board.svg";
 import { STORAGE_KEYS } from "../../store/storageKeys";
@@ -902,7 +903,7 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
 
   /** Cards and sticky notes `only`, by key (the toolbar: everything), as a
    * family tree. */
-  function arrangeTree(only?: string[]) {
+  function arrange(how: ArrangeHow, only?: string[]) {
     const keys = new Set(only ?? []);
     const which = only ? cards.filter((c) => keys.has(c.handle)) : cards;
     const notes = noteItems(only ? keys : undefined);
@@ -924,9 +925,12 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
       ...notes.map((n) => ({ handle: n.handle, cls: "Sticky" as const, x: n.x, y: n.y, box: n.box })),
     ];
     const all = !only;
+    const n = String(which.length);
     rearrange(
-      arrangeAsTree(items, links),
-      all ? t("Arranged the board as a family tree.") : t("Arranged {n} cards as a family tree.").replace("{n}", String(which.length)),
+      how === "tree" ? arrangeAsTree(items, links) : arrangeInCircles(items, links),
+      how === "tree"
+        ? all ? t("Arranged the board as a family tree.") : t("Arranged {n} cards as a family tree.").replace("{n}", n)
+        : all ? t("Arranged the board in circles.") : t("Arranged {n} cards in circles.").replace("{n}", n),
       () => (all ? canvas.current?.fit() : canvas.current?.reveal(items.map((i) => i.handle))),
     );
   }
@@ -1443,14 +1447,7 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
         <Tooltip label={t("Straighten the cards and move them closer together")} openDelay={400}>
           <Button size="xs" variant="default" onClick={tidy} disabled={cards.length < 2}>{t("Clean up")}</Button>
         </Tooltip>
-        <Tooltip
-          label={t("Lay out the whole board as a family tree: people and families a generation to a row, with their other cards beside them.")}
-          multiline
-          w={280}
-          openDelay={400}
-        >
-          <Button size="xs" variant="default" onClick={() => arrangeTree()} disabled={cards.length < 2}>{t("Arrange as tree")}</Button>
-        </Tooltip>
+        <ArrangeMenu onArrange={(how) => arrange(how)} disabled={cards.length + file.stickies.length < 2} />
         <Button size="xs" variant="default" onClick={() => canvas.current?.fit()}>{t("Fit")}</Button>
         {canSave && (
           <Text key={looseEnds} size="xs" c="dimmed" px={4} className={looseEnds ? boardCss.pulse : undefined}>
@@ -1635,7 +1632,7 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
             size={selectedGroup.size}
             onSize={(size) => resize(selectedGroup.cards.map((c) => c.handle), size)}
             onUnpin={() => takeOff(...selectedGroup.cards.map((c) => c.handle))}
-            onArrange={() => arrangeTree(selection?.kind === "group" ? selection.ids : [])}
+            onArrange={(how) => arrange(how, selection?.kind === "group" ? selection.ids : [])}
             onShow={(h) => {
               setSelection({ kind: "card", id: h });
               canvas.current?.reveal([h]);

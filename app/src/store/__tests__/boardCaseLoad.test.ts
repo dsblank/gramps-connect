@@ -56,6 +56,17 @@ beforeEach(() => {
   auth.hasPermissions.mockImplementation(() => true);
 });
 
+describe("unsaved work kept in the browser", () => {
+  it("gets defaults for fields added since it was kept", async () => {
+    const { status: _s, conclusion: _c, ...old } = emptyCaseFile("Old case", "doug");
+    writeDraft("new:x", { version: 1, noteChange: null, file: old as CaseFile, changes: [], seen: {} });
+    const draft = readDraft("new:x")!;
+    expect(draft.file.status).toBe("open");
+    expect(draft.file.conclusion).toBe("");
+    expect((await openUnsavedCase("new:x", "Old case", "doug")).file.conclusion).toBe("");
+  });
+});
+
 describe("opening a case file", () => {
   it("marks records changed since the case was last saved, and not the ones this case's own save changed", async () => {
       put(
