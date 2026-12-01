@@ -175,7 +175,7 @@ function firstImageRef(detail: ObjectDetail): { handle: string; mime?: string; r
  * be a pointless round trip, same treatment RefRow gives a self-reference
  * inside a section.
  *
- * Rendered in link-blue (var(--mantine-color-blue-6)) rather than the
+ * Rendered in the link color (var(--mantine-color-anchor)) rather than the
  * default heading color -- the same "blue text = clickable" convention as
  * any web link -- so the bottom (Reference detail) pane's title -- the
  * one case where onClick is ever set -- visibly reads as "leaves this
@@ -194,7 +194,7 @@ function ClickableTitle({ onClick, children }: { onClick?: () => void; children:
           border: "none",
           padding: 0,
           textAlign: "left",
-          color: "var(--mantine-color-blue-6)",
+          color: "var(--mantine-color-anchor)",
         }}
       >
         {children}

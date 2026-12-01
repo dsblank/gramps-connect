@@ -1,4 +1,4 @@
-import { Avatar, createTheme, type CSSVariablesResolver, type MantineColorsTuple } from "@mantine/core";
+import { Avatar, createTheme, DEFAULT_THEME, type CSSVariablesResolver, type MantineColorsTuple } from "@mantine/core";
 import avatarClasses from "./avatar.module.css";
 import * as tokens from "./design/tokens";
 
@@ -10,7 +10,12 @@ const selection = [...tokens.selection] as unknown as MantineColorsTuple;
 export const theme = createTheme({
   primaryColor: "grampsBlue",
   primaryShade: tokens.accentShade,
-  colors: { grampsBlue, selection },
+  // Mantine's own "blue" is the brand blue too, so color="blue" and
+  // --mantine-color-blue-* anywhere in the app can't drift to a second blue.
+  colors: { grampsBlue, selection, blue: grampsBlue },
+  // Filled buttons and badges pick black or white text by the color's
+  // lightness (white on blue and red, black on yellow), as tags already do.
+  autoContrast: true,
   fontFamily: tokens.font.body,
   fontFamilyMonospace: tokens.font.mono,
   // Mantine gives headings their own font stack unless told otherwise;
@@ -27,8 +32,20 @@ export const theme = createTheme({
 });
 
 /** CSS variables Mantine sets that the theme object has no field for. */
+const red = DEFAULT_THEME.colors.red;
 export const cssVariablesResolver: CSSVariablesResolver = () => ({
   variables: {},
-  light: { "--mantine-color-dimmed": tokens.textMuted.light },
-  dark: { "--mantine-color-dimmed": tokens.textMuted.dark },
+  light: {
+    "--mantine-color-dimmed": tokens.textMuted.light,
+    // Red buttons, and red text in light mode (Mantine derives it from
+    // "filled"); see dangerShade.
+    "--mantine-color-red-filled": red[tokens.dangerShade.light],
+    "--mantine-color-red-filled-hover": red[9],
+    "--mantine-color-red-light-color": red[tokens.dangerShade.light],
+  },
+  dark: {
+    "--mantine-color-dimmed": tokens.textMuted.dark,
+    "--mantine-color-red-filled": red[tokens.dangerShade.dark],
+    "--mantine-color-red-filled-hover": red[9],
+  },
 });

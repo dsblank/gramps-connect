@@ -71,7 +71,9 @@ Color has two jobs, kept apart:
      text. `gc-link` is for links on the page. `gc-selection` is the
      highlighted row in a list.
    - `gc-danger` is for Delete buttons and errors, never decoration. White
-     text on it is only 3.3:1 today, a known gap.
+     text on it clears 4.5:1.
+   - Filled colors pick black or white text by lightness (white on blue and
+     red, black on yellow), the same rule as tags.
    - Don't use the brand steps (`gc-brand-0` to `gc-brand-9`) directly in UI
      when a role token fits; they are for tints, the logo and charts.
 2. **Data**: the eight chart colors `gc-series-1` to `gc-series-8`, taken in

@@ -145,7 +145,7 @@ function RecordMark({
           background: "none",
           border: "none",
           padding: 0,
-          color: "var(--mantine-color-blue-6)",
+          color: "var(--mantine-color-anchor)",
         }}
       >
         {text}

@@ -12,5 +12,5 @@ switches it to the Gramps Object Query Language (GOQL) for exact filters.
   speaks to someone who has never seen GOQL.
 
 Static rendition of `FilterBar` (`app/src/components/FilterBar.tsx`). The
-app tints an applied search with Mantine's light blue; the preview mixes
-`gc-accent` into the surface instead.
+app tints an applied search with the brand blue's light shade; the preview
+mixes `gc-accent` into the surface, which looks the same.

@@ -99,7 +99,7 @@ export function ObjectCellButton({ cell }: { cell: ObjectCell }) {
           border: "none",
           padding: 0,
           textAlign: "left",
-          color: "var(--mantine-color-blue-6)",
+          color: "var(--mantine-color-anchor)",
         }}
       >
         {label}

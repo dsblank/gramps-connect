@@ -29,9 +29,8 @@ export function modeValues(mode: "light" | "dark"): [string, string][] {
     ["on-accent", DEFAULT_THEME.white],
     ["link", tokens.brandBlue[dark ? DARK_LINK_STEP : tokens.accentShade.light]],
     ["selection", tokens.selection[tokens.selectionShade[mode]]],
-    // Mantine's red at the same step as the accent (accentShade sets the
-    // filled step for every color): Delete buttons and error text.
-    ["danger", mantine.red[tokens.accentShade[mode]]],
+    // Delete buttons and error text: Mantine's red at dangerShade.
+    ["danger", mantine.red[tokens.dangerShade[mode]]],
     ...tokens.series.map((c, i): [string, string] => [`series-${i + 1}`, c[mode]]),
   ];
 }

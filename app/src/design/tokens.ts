@@ -50,6 +50,12 @@ export const accentShade = { light: 6, dark: 6 } as const;
  * step darker than buttons, so white row text has room to spare (5.8:1);
  * dark mode can't go darker than step 6 and still stand out from the page. */
 export const selectionShade = { light: 7, dark: 6 } as const;
+/** Which step of Mantine's red fills Delete buttons and colors error text
+ * (in light mode; dark mode's red text is Mantine's lighter step 4). Step
+ * 8 (#e03131) is the one step that holds white text at 4.5:1 and still
+ * stands out from the dark page (3.4:1); Mantine's default step 6 gave
+ * white text only 3.3:1. */
+export const dangerShade = { light: 8, dark: 8 } as const;
 
 // ---- Text ------------------------------------------------------------------
 

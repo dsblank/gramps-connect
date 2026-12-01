@@ -209,7 +209,7 @@ export function ObjectResultCard({ hit, extra, aside }: {
           )}
         </Group>
         <UnstyledButton onClick={() => goToHit(hit)}>
-          <Text size="lg" fw={500} c="var(--mantine-color-blue-6)" style={{ wordBreak: "break-word" }}>
+          <Text size="lg" fw={500} c="var(--mantine-color-anchor)" style={{ wordBreak: "break-word" }}>
             {summaryLine(hit.object_type, hit.object)}
           </Text>
         </UnstyledButton>
