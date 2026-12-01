@@ -55,6 +55,8 @@ export interface OpenedCase {
   /** The case was saved elsewhere since this browser's unsaved layout was
    * made, so the saved layout is shown instead. */
   layoutReplaced: boolean;
+  /** The draft's "Got a lead?" in progress, if any (see CaseDraft.lead). */
+  lead: unknown;
 }
 
 async function loadByClass(wanted: Map<string, GrampsClass>): Promise<Records> {
@@ -129,7 +131,7 @@ export async function openCase(noteHandle: string): Promise<OpenedCase> {
   const { changes, needsReview } = reapply(draft, base);
   // Guests can't see private records; everyone from Member up can.
   const canSeePrivate = hasPermissions("ViewPrivate");
-  return { caseKey: noteHandle, note, file, base, changes, needsReview, ...classify(file, changeOf(note), base, canSeePrivate, draftCurrent ? draft : null), layoutReplaced };
+  return { caseKey: noteHandle, note, file, base, changes, needsReview, ...classify(file, changeOf(note), base, canSeePrivate, draftCurrent ? draft : null), layoutReplaced, lead: draft?.lead ?? null };
 }
 
 /** A saved case file as seen from outside the board (the Case Files
@@ -162,13 +164,13 @@ export async function openUnsavedCase(caseKey: string, name: string, startedBy: 
   const base = await loadByClass(wanted);
   const { changes, needsReview } = reapply(draft, base);
   const canSeePrivate = hasPermissions("ViewPrivate");
-  return { caseKey, note: null, file, base, changes, needsReview, ...classify(file, 0, base, canSeePrivate, draft), layoutReplaced: false };
+  return { caseKey, note: null, file, base, changes, needsReview, ...classify(file, 0, base, canSeePrivate, draft), layoutReplaced: false, lead: draft?.lead ?? null };
 }
 
 /** The draft to keep for a board's current state: its layout and loose
  * ends, with the change time of every existing record those loose ends
  * touch (from the records as loaded). */
-export function draftOf(opened: Pick<OpenedCase, "note" | "base">, file: CaseFile, changes: Change[]): CaseDraft {
+export function draftOf(opened: Pick<OpenedCase, "note" | "base">, file: CaseFile, changes: Change[], lead?: unknown): CaseDraft {
   const seen: CaseDraft["seen"] = {};
   for (const change of changes) {
     for (const h of change.touches) {
@@ -176,5 +178,5 @@ export function draftOf(opened: Pick<OpenedCase, "note" | "base">, file: CaseFil
       if (record) seen[h] = { class: record._class, change: changeOf(record) };
     }
   }
-  return { version: 1, noteChange: opened.note ? changeOf(opened.note) : null, file, changes, seen };
+  return { version: 1, noteChange: opened.note ? changeOf(opened.note) : null, file, changes, seen, ...(lead ? { lead } : {}) };
 }

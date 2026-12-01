@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { applyChanges, ChangeBuilder } from "../board/changes";
-import { addLeadCitation, addLeadEvent, closeFamilyOf, closeFamilyToLoad, addLeadPerson, addLeadRepository, addLeadSource, existingEvent, familyToLoad, OCCASIONS, relationChoices, relativesOf, setLeadRole } from "../board/lead";
+import { addLeadCitation, addLeadEvent, attachDefaults, citeExistingEvent, closeFamilyOf, closeFamilyToLoad, addLeadPerson, addLeadRepository, addLeadSource, existingEvent, familyToLoad, OCCASIONS, relationChoices, relativesOf, setLeadRole } from "../board/lead";
 import { blank, GENDER, grampsType, isType, type GrampsRecord, type Records } from "../board/records";
 
 const occ = (label: string) => OCCASIONS.find((o) => o.label === label)!;
@@ -181,5 +181,40 @@ describe("part of a source already in the tree", () => {
     expect((records[citation].media_list as { ref: string }[]).map((m) => m.ref)).toEqual(["M1"]);
     expect(records.S1.media_list ?? []).toEqual([]);
     expect(Object.values(records).filter((r) => r._class === "Source")).toHaveLength(1);
+  });
+});
+
+describe("where the file goes", () => {
+  const refs = (r: GrampsRecord) => ((r.media_list ?? []) as { ref: string }[]).map((m) => m.ref);
+
+  it("puts a census page or certificate on its citation only", () => {
+    expect(attachDefaults("Census page")).toEqual(["citation"]);
+    expect(attachDefaults("Death certificate")).toEqual(["citation"]);
+    expect(attachDefaults("Photo")).toEqual(["source", "citation", "event", "people"]);
+    expect(attachDefaults(null)).toEqual(["source", "citation", "event", "people"]);
+    const attach = attachDefaults("Census page");
+    let source = "";
+    let citation = "";
+    let ev = "";
+    let records = act(tree(), (b) => ({ source, citation } = addLeadSource(b, "1900 census", "M1", attach)));
+    records = act(records, (b) => {
+      addLeadPerson(b, { media: "M1", citation, attach }, { handle: "anna" });
+      citeExistingEvent(b, "E1", { media: "M1", citation, attach });
+      ev = addLeadEvent(b, { media: "M1", citation, attach }, occ("Census"), { who1: "anna", who2: null, date: null, place: null }).event;
+    });
+    expect(refs(records[citation])).toEqual(["M1"]);
+    expect(refs(records[source])).toEqual([]);
+    expect(refs(records.anna)).toEqual([]);
+    expect(refs(records.E1)).toEqual([]);
+    expect(refs(records[ev])).toEqual([]);
+    expect(records.anna.citation_list).toEqual([citation]);
+  });
+
+  it("can leave the citation out too", () => {
+    let citation = "";
+    const records = act({ ...tree(), S1: blank<GrampsRecord>("Source", { handle: "S1", gramps_id: "S1" }) }, (b) => {
+      citation = addLeadCitation(b, "S1", "", "M1", ["people"]);
+    });
+    expect(refs(records[citation])).toEqual([]);
   });
 });

@@ -3,11 +3,11 @@
 // step stages). It lives in the sidebar, a step at a time; every answer
 // becomes loose ends and cards on the board at once, so stopping halfway
 // loses nothing and the rest can be done by hand.
-import { Badge, Box, Button, Chip, FileButton, Group, Loader, Paper, Select, Stack, Text, TextInput } from "@mantine/core";
+import { Badge, Box, Button, UnstyledButton, Chip, FileButton, Group, Loader, Paper, Select, Stack, Text, TextInput } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { useEffect, useState } from "react";
 import { t } from "../../i18n/i18n";
-import { closeFamilyOf, closeFamilyToLoad, DOC_KINDS, eventsToLoad, existingEvent, familyToLoad, KIND_OCCASION, OCCASIONS, PART_ROLES, relationChoices, relativesOf, type RelationChoice } from "../../store/board/lead";
+import { ATTACH_TARGETS, attachDefaults, closeFamilyOf, closeFamilyToLoad, DOC_KINDS, type AttachTarget, eventsToLoad, existingEvent, familyToLoad, KIND_OCCASION, OCCASIONS, PART_ROLES, relationChoices, relativesOf, type RelationChoice } from "../../store/board/lead";
 import { loadRecords, type GrampsClass, type Records } from "../../store/board/records";
 import { titleOf } from "../../store/board/view";
 import { parseDisplayDate, formatDisplayDate } from "../../store/placeIndex";
@@ -21,6 +21,23 @@ import { TreeMark } from "./TreeMark";
 
 export type LeadStep = "file" | "what" | "where" | "who" | "occasion" | "roles" | "done";
 const STEPS: LeadStep[] = ["file", "what", "where", "who", "occasion", "roles"];
+/** Each step's question, for the progress bar and for "Your answer". */
+const STEP_QUESTIONS: Record<LeadStep, string> = {
+  file: "Start with the evidence itself.",
+  what: "What is it?",
+  where: "Where did you get it?",
+  who: "Who is in it, or named in it?",
+  occasion: "What's the occasion?",
+  roles: "What part did the others play?",
+  done: "That's this document done.",
+};
+/** How each place the file can go is said in the guide. */
+const ATTACH_LABELS: Record<AttachTarget, string> = {
+  source: "The source",
+  citation: "This citation",
+  event: "The occasion",
+  people: "The people in it",
+};
 
 /** Where the guide is, and what it has made so far. */
 export interface LeadState {
@@ -41,9 +58,99 @@ export interface LeadState {
   eventPeople: string[];
   /** person -> PART_ROLES label. */
   roles: Record<string, string>;
+  /** What the file is attached to (#100); the kind of document chooses
+   * it to start with. */
+  attach: AttachTarget[];
+  /** The repository "Where did you get it?" chose, if any. */
+  repo: string | null;
+  /** The loose ends each answer made, by what they were for: "what",
+   * "where", "occasion", "person:<h>", "rel:<h>", "role:<h>". Taking one
+   * back (here, or from Case notes, or Ctrl+Z) takes its answer back too
+   * (pruneLead). */
+  made: Record<string, string[]>;
+  /** The steps visited, in order: Back and the progress bar go to these. */
+  trail: LeadStep[];
 }
 
-export const NEW_LEAD: LeadState = { step: "file", media: null, title: "", kind: null, source: null, citation: null, people: [], newPeople: [], rels: {}, event: null, eventPeople: [], roles: {} };
+export const NEW_LEAD: LeadState = {
+  step: "file", media: null, title: "", kind: null, source: null, citation: null, people: [], newPeople: [], rels: {}, event: null, eventPeople: [], roles: {},
+  attach: attachDefaults(null), repo: null, made: {}, trail: ["file"],
+};
+
+/** A lead read back from a draft, with any field it was kept without. */
+export function readLead(raw: unknown): LeadState | null {
+  if (!raw || typeof raw !== "object") return null;
+  const l = { ...NEW_LEAD, ...(raw as Partial<LeadState>) };
+  if (!STEPS.includes(l.step) && l.step !== "done") return null;
+  if (!l.trail.includes(l.step)) l.trail = [...l.trail, l.step];
+  return l;
+}
+
+/** `lead` moved on to `step`. */
+export function goTo(lead: LeadState, step: LeadStep): LeadState {
+  return { ...lead, step, trail: lead.trail.includes(step) ? lead.trail : [...lead.trail, step] };
+}
+
+/** `lead` with `ids` recorded as made for `key` (nothing, for no change). */
+export function madeFor(lead: LeadState, key: string, id: string | null | undefined): LeadState {
+  return id ? { ...lead, made: { ...lead.made, [key]: [...(lead.made[key] ?? []), id] } } : lead;
+}
+
+/** `lead` without the answers whose loose ends are gone (`alive`: the ids
+ * of every loose end still on the board, ticked or not). The same object
+ * when nothing went. */
+export function pruneLead(lead: LeadState, alive: Set<string>): LeadState {
+  const made: Record<string, string[]> = {};
+  const gone = new Set<string>();
+  let changed = false;
+  for (const [key, ids] of Object.entries(lead.made)) {
+    const kept = ids.filter((id) => alive.has(id));
+    if (kept.length !== ids.length) changed = true;
+    if (kept.length) made[key] = kept;
+    else gone.add(key);
+  }
+  if (!changed) return lead;
+  const lost = (h: string) => gone.has(`person:${h}`);
+  return {
+    ...lead,
+    made,
+    ...(gone.has("what") ? { source: null, citation: null } : {}),
+    ...(gone.has("where") ? { repo: null } : {}),
+    ...(gone.has("occasion") ? { event: null, eventPeople: [], roles: {} } : {}),
+    people: lead.people.filter((h) => !lost(h)),
+    newPeople: lead.newPeople.filter((h) => !lost(h)),
+    rels: Object.fromEntries(Object.entries(lead.rels).filter(([h]) => !lost(h) && !gone.has(`rel:${h}`))),
+    ...(gone.has("occasion") ? {} : { roles: Object.fromEntries(Object.entries(lead.roles).filter(([h]) => !lost(h) && !gone.has(`role:${h}`))) }),
+  };
+}
+
+/** Steps whose answer is shown as "Your answer" when gone back to, with
+ * "Answer again" (the others -- who's in it, their parts -- just add more). */
+export function answered(lead: LeadState, step: LeadStep): boolean {
+  if (step === "file") return !!lead.media;
+  if (step === "what") return !!lead.citation;
+  if (step === "where") return !!lead.repo;
+  if (step === "occasion") return !!lead.event;
+  return false;
+}
+
+/** The loose ends "Answer again" on `step` takes back (with whatever
+ * depends on them): what the step made, the occasion's parts with the
+ * occasion, and everything the file was attached to with the file.
+ * `changes`: the board's loose ends, for the file's. */
+export function againIds(lead: LeadState, step: LeadStep, changes: { id: string; touches: string[] }[]): string[] {
+  if (step === "file") return lead.media ? changes.filter((c) => c.touches.includes(lead.media!)).map((c) => c.id) : [];
+  if (step === "occasion") return [...(lead.made.occasion ?? []), ...Object.entries(lead.made).filter(([k]) => k.startsWith("role:")).flatMap(([, ids]) => ids)];
+  return lead.made[step] ?? [];
+}
+
+/** Where "Continue" goes from a step gone back to: the step that came
+ * after it last time, else the next one. */
+function nextAfter(lead: LeadState, step: LeadStep): LeadStep {
+  const i = lead.trail.indexOf(step);
+  if (i >= 0 && i + 1 < lead.trail.length) return lead.trail[i + 1];
+  return STEPS[STEPS.indexOf(step) + 1] ?? "done";
+}
 
 export interface LeadActions {
   /** Uploads the file (into the tree at once) and pins it. */
@@ -72,6 +179,10 @@ export interface LeadActions {
   onHome: (person: string) => void;
   onSave: () => void;
   onStep: (step: LeadStep) => void;
+  /** "Answer again" on a step gone back to: takes back what it made. */
+  onAgain: (step: LeadStep) => void;
+  /** What the file is attached to, from here on. */
+  onAttach: (targets: AttachTarget[]) => void;
   onAnother: () => void;
   onClose: () => void;
 }
@@ -254,8 +365,10 @@ const Question = ({ children }: { children: string }) => <Text fz="lg" fw={500}>
 const Footer = ({ children }: { children: React.ReactNode }) => <Group gap="xs" mt="xs">{children}</Group>;
 const Note = ({ children }: { children: React.ReactNode }) => <Text size="xs" c="dimmed">{children}</Text>;
 
-export function LeadGuide({ lead, records, home, actions }: {
+export function LeadGuide({ lead, records, home, actions, againCount = {} }: {
   lead: LeadState;
+  /** How many loose ends "Answer again" would take back, by step. */
+  againCount?: Partial<Record<LeadStep, number>>;
   /** The board's working records (with peeked ones), for names. */
   records: Records;
   home: string | null;
@@ -263,7 +376,7 @@ export function LeadGuide({ lead, records, home, actions }: {
 }) {
   const [busy, setBusy] = useState(false);
   const [title, setTitle] = useState(lead.title);
-  const [kind, setKind] = useState<string | null>(null);
+  const [kind, setKind] = useState<string | null>(lead.kind);
   // "Or part of a source already in the tree": the chosen source, and where in it.
   const [partOf, setPartOf] = useState<string | null>(null);
   const [page, setPage] = useState("");
@@ -292,6 +405,8 @@ export function LeadGuide({ lead, records, home, actions }: {
     setPage("");
   }
   const idx = STEPS.indexOf(lead.step);
+  // Back: the step visited before this one.
+  const back: LeadStep | null = lead.trail[lead.trail.indexOf(lead.step) - 1] ?? null;
   const docTitle = lead.title || t("the document");
 
   // The Home person's close family, for "Who is in it?" and "How are they related?".
@@ -323,7 +438,35 @@ export function LeadGuide({ lead, records, home, actions }: {
   }, [lead.step, named.join(",")]);
 
   let body: React.ReactNode;
-  switch (lead.step) {
+  if (answered(lead, lead.step)) {
+    const step = lead.step;
+    const summary = step === "file" ? (lead.media && titleOf(lead.media, records)) || t("The file")
+      : step === "what" ? docTitle
+      : step === "where" ? (lead.repo && titleOf(lead.repo, records)) || t("Somewhere new")
+      : (lead.event && titleOf(lead.event, records)) || t("The occasion");
+    const n = againCount[step] ?? 0;
+    // Nothing to take back: a file with nothing attached to it yet can just
+    // be swapped; an answer already saved is changed in the tree instead.
+    const canAgain = n > 0 || (step === "file" && !lead.citation && !lead.people.length && !lead.event);
+    body = (
+      <>
+        <Question>{t(STEP_QUESTIONS[step])}</Question>
+        <Paper withBorder p={6}>
+          <Text size="sm"><Text span size="xs" c="dimmed">{t("Your answer")}: </Text>{summary}</Text>
+        </Paper>
+        <Footer>
+          <Button size="xs" onClick={() => actions.onStep(nextAfter(lead, step))}>{t("Continue")}</Button>
+          {canAgain && <Button size="xs" variant="default" onClick={() => actions.onAgain(step)}>{t("Answer again")}</Button>}
+        </Footer>
+        <Note>
+          {!canAgain ? t("This answer is saved in the tree now. Change it there.")
+            : n === 0 ? t("Answering again lets you choose a different file.")
+            : n === 1 ? t("Answering again takes back the loose end this answer added.")
+            : t("Answering again takes back {n} loose ends: what this answer added, and what was added to it since.").replace("{n}", String(n))}
+        </Note>
+      </>
+    );
+  } else switch (lead.step) {
     case "file":
       body = (
         <>
@@ -367,6 +510,7 @@ export function LeadGuide({ lead, records, home, actions }: {
             const k = String(v);
             setKind(k);
             if (!partOf) setTitle(k === "Other" ? "" : t(k));
+            actions.onAttach(attachDefaults(k));
           }}>
             <Group gap={6}>{DOC_KINDS.map((k) => <Chip key={k} value={k} size="xs">{t(k)}</Chip>)}</Group>
           </Chip.Group>
@@ -386,6 +530,16 @@ export function LeadGuide({ lead, records, home, actions }: {
               <TextInput size="xs" label={t("A short title")} placeholder={t("e.g. Photo of Mom and Dad's wedding")} value={title} onChange={(e) => setTitle(e.currentTarget.value)} />
               <Note>{t("This becomes the source that every fact from this document will cite.")}</Note>
             </>
+          )}
+          {lead.media && (
+            <Stack gap={4}>
+              <Text size="xs" fw={600} c="dimmed" tt="uppercase">{t("Attach the file to")}</Text>
+              <Chip.Group multiple value={lead.attach} onChange={(v) => actions.onAttach(ATTACH_TARGETS.filter((x) => v.includes(x)))}>
+                <Group gap={6}>
+                  {ATTACH_TARGETS.filter((x) => !(partOf && x === "source")).map((x) => <Chip key={x} value={x} size="xs">{t(ATTACH_LABELS[x])}</Chip>)}
+                </Group>
+              </Chip.Group>
+            </Stack>
           )}
           <Footer>
             {partOf ? (
@@ -556,11 +710,22 @@ export function LeadGuide({ lead, records, home, actions }: {
 
   return (
     <Stack gap="sm">
-      {lead.step !== "done" && (
-        <Group gap={4} wrap="nowrap">
-          {STEPS.map((s, i) => <Box key={s} style={{ flex: 1, height: 4, borderRadius: 2, background: i <= idx ? "var(--mantine-color-red-7)" : "var(--mantine-color-default-border)" }} />)}
-        </Group>
-      )}
+      <Group gap="xs" wrap="nowrap">
+        {back && <Button size="compact-xs" variant="subtle" color="gray" onClick={() => actions.onStep(back)}>← {t("Back")}</Button>}
+        {lead.step !== "done" && (
+          <Group gap={4} wrap="nowrap" style={{ flex: 1 }}>
+            {STEPS.map((s, i) => {
+              const bar = <Box style={{ height: 4, borderRadius: 2, background: i <= idx ? "var(--mantine-color-red-7)" : "var(--mantine-color-default-border)" }} />;
+              // A step already visited is a way back to it (or forward again).
+              return lead.trail.includes(s) && s !== lead.step ? (
+                <UnstyledButton key={s} style={{ flex: 1, padding: "6px 0" }} title={t(STEP_QUESTIONS[s])} aria-label={t(STEP_QUESTIONS[s])} onClick={() => actions.onStep(s)}>{bar}</UnstyledButton>
+              ) : (
+                <Box key={s} style={{ flex: 1, padding: "6px 0" }} title={s === lead.step ? t(STEP_QUESTIONS[s]) : undefined}>{bar}</Box>
+              );
+            })}
+          </Group>
+        )}
+      </Group>
       {body}
       {lead.step !== "done" && <Note>{t("Everything you add here goes on the board as you go. You can stop at any point and finish on the board by hand.")}</Note>}
     </Stack>

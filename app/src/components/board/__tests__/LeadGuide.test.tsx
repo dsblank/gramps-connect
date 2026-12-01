@@ -8,7 +8,7 @@ vi.mock("../../../store/searchApi", () => ({ fetchSearch: vi.fn(async () => ({ h
 vi.mock("../../../store/board/records", async (orig) => ({ ...(await orig<object>()), loadRecords: vi.fn(async () => ({})) }));
 vi.mock("../../../auth/auth", async (orig) => ({ ...(await orig<object>()), getToken: vi.fn(async () => "tok") }));
 
-import { LeadGuide, NEW_LEAD, type LeadActions, type LeadState } from "../LeadGuide";
+import { againIds, answered, goTo, LeadGuide, madeFor, NEW_LEAD, pruneLead, readLead, type LeadActions, type LeadState } from "../LeadGuide";
 
 const person = (handle: string, first: string, extra: Record<string, unknown> = {}) =>
   blank<GrampsRecord>("Person", {
@@ -21,7 +21,7 @@ const records: Records = { anna: person("anna", "Anna"), ruth: person("ruth", "R
 function actions(): LeadActions {
   return {
     onFile: vi.fn(async () => {}), onMedia: vi.fn(async () => {}), onWhat: vi.fn(), onSource: vi.fn(), onWhere: vi.fn(), onPerson: vi.fn(), onRelate: vi.fn(), onEvent: vi.fn(),
-    onRole: vi.fn(), onHome: vi.fn(), onSave: vi.fn(), onStep: vi.fn(), onAnother: vi.fn(), onClose: vi.fn(),
+    onRole: vi.fn(), onHome: vi.fn(), onSave: vi.fn(), onStep: vi.fn(), onAnother: vi.fn(), onClose: vi.fn(), onAgain: vi.fn(), onAttach: vi.fn(),
   };
 }
 const at = (step: LeadState["step"], extra: Partial<LeadState> = {}): LeadState => ({ ...NEW_LEAD, step, ...extra });
@@ -102,5 +102,99 @@ describe("LeadGuide", () => {
     renderWithProviders(<LeadGuide lead={at("done", { title: "Wedding photo" })} records={records} home="anna" actions={a} />);
     fireEvent.click(screen.getByText("Another document"));
     expect(a.onAnother).toHaveBeenCalled();
+  });
+
+  it("lets the kind choose where the file goes, and changes it", () => {
+    const a = actions();
+    renderWithProviders(<LeadGuide lead={at("what", { media: "M1" })} records={records} home={null} actions={a} />);
+    expect(screen.getByText("Attach the file to")).toBeTruthy();
+    fireEvent.click(screen.getByText("Census page"));
+    expect(a.onAttach).toHaveBeenLastCalledWith(["citation"]);
+    fireEvent.click(screen.getByText("The people in it"));
+    expect(a.onAttach).toHaveBeenLastCalledWith(["source", "citation", "event"]);
+  });
+
+  it("doesn't ask where the file goes when there's no file", () => {
+    renderWithProviders(<LeadGuide lead={at("what")} records={records} home={null} actions={actions()} />);
+    expect(screen.queryByText("Attach the file to")).toBeNull();
+  });
+
+  it("goes back a step, and to any step visited from the progress bar", () => {
+    const a = actions();
+    const lead = goTo(goTo(goTo(at("file"), "what"), "where"), "who");
+    renderWithProviders(<LeadGuide lead={lead} records={records} home="anna" actions={a} />);
+    fireEvent.click(screen.getByText(/Back/));
+    expect(a.onStep).toHaveBeenLastCalledWith("where");
+    fireEvent.click(screen.getByRole("button", { name: "What is it?" }));
+    expect(a.onStep).toHaveBeenLastCalledWith("what");
+    // Steps not visited yet aren't a way to skip ahead.
+    expect(screen.queryByRole("button", { name: "What's the occasion?" })).toBeNull();
+  });
+
+  it("shows an earlier answer, to continue or answer again", () => {
+    const a = actions();
+    const lead = goTo(goTo(goTo(madeFor({ ...at("file"), title: "1900 census", source: "S1", citation: "C1" }, "what", "c1"), "what"), "where"), "who");
+    renderWithProviders(<LeadGuide lead={{ ...lead, step: "what" }} records={records} home={null} actions={a} againCount={{ what: 3 }} />);
+    expect(screen.getByText("1900 census")).toBeTruthy();
+    expect(screen.getByText(/takes back 3 loose ends/)).toBeTruthy();
+    fireEvent.click(screen.getByText("Continue"));
+    expect(a.onStep).toHaveBeenLastCalledWith("where");
+    fireEvent.click(screen.getByText("Answer again"));
+    expect(a.onAgain).toHaveBeenCalledWith("what");
+  });
+
+  it("doesn't offer to answer again once the answer is saved", () => {
+    renderWithProviders(<LeadGuide lead={at("what", { title: "1900 census", source: "S1", citation: "C1" })} records={records} home={null} actions={actions()} againCount={{ what: 0 }} />);
+    expect(screen.queryByText("Answer again")).toBeNull();
+    expect(screen.getByText("This answer is saved in the tree now. Change it there.")).toBeTruthy();
+  });
+});
+
+describe("the guide's answers and their loose ends", () => {
+  const full = (): LeadState => {
+    let l: LeadState = { ...NEW_LEAD, media: "M1", title: "Wedding photo", source: "S1", citation: "C1", repo: "R1", people: ["anna", "x"], newPeople: ["x"], rels: { x: "child of Anna" }, event: "E1", eventPeople: ["anna"], roles: { x: "Witness" } };
+    for (const [k, id] of [["what", "c-what"], ["where", "c-where"], ["person:anna", "c-anna"], ["person:x", "c-x"], ["rel:x", "c-rel"], ["occasion", "c-ev"], ["role:x", "c-role"]]) l = madeFor(l, k, id);
+    return l;
+  };
+  const ids = (l: LeadState) => new Set(Object.values(l.made).flat());
+
+  it("keeps the same answers while their loose ends are all there", () => {
+    const l = full();
+    expect(pruneLead(l, ids(l))).toBe(l);
+  });
+
+  it("drops an answer whose loose end was taken back, and what hangs on it", () => {
+    const l = full();
+    const alive = ids(l);
+    alive.delete("c-x");
+    alive.delete("c-rel");
+    alive.delete("c-role");
+    const p = pruneLead(l, alive);
+    expect(p.people).toEqual(["anna"]);
+    expect(p.newPeople).toEqual([]);
+    expect(p.rels).toEqual({});
+    expect(p.roles).toEqual({});
+    expect(p.citation).toBe("C1");
+  });
+
+  it("forgets the source, the repository and the occasion when theirs go", () => {
+    const l = full();
+    const p = pruneLead(l, new Set(["c-anna", "c-x", "c-rel", "c-role"]));
+    expect(p).toMatchObject({ source: null, citation: null, repo: null, event: null, eventPeople: [], roles: {} });
+  });
+
+  it("answering the occasion again takes back the parts too; the file, everything it's on", () => {
+    const l = full();
+    expect(againIds(l, "occasion", []).sort()).toEqual(["c-ev", "c-role"]);
+    expect(againIds(l, "file", [{ id: "a", touches: ["M1", "anna"] }, { id: "b", touches: ["anna"] }])).toEqual(["a"]);
+    expect(answered(l, "where")).toBe(true);
+    expect(answered({ ...l, repo: null }, "where")).toBe(false);
+  });
+
+  it("reads a lead kept before these fields existed", () => {
+    const l = readLead({ step: "who", media: "M1", title: "x", people: [] });
+    expect(l).toMatchObject({ step: "who", attach: ["source", "citation", "event", "people"], made: {}, trail: ["file", "who"] });
+    expect(readLead({ step: "nowhere" })).toBeNull();
+    expect(readLead(null)).toBeNull();
   });
 });

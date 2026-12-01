@@ -15,7 +15,7 @@ import { formatHash, isNewBoardHandle } from "../../hash";
 import { useDocumentTitle } from "../../hooks/useDocumentTitle";
 import { t } from "../../i18n/i18n";
 import { canChangeData } from "../../pyodidePoc/grampletCommit";
-import { applyChanges, ChangeBuilder, sameValue, takeBack, toggleChange, type Change } from "../../store/board/changes";
+import { applyChanges, ChangeBuilder, sameValue, takeBack, toggleChange, withDependents, type Change } from "../../store/board/changes";
 import { type CardSize, type CaseCard, type CaseFile } from "../../store/board/caseFile";
 import { clearDraft, writeDraft } from "../../store/board/caseDraft";
 import { AFTER_OWN_SAVE, draftOf, openCase, openUnsavedCase, type OpenedCase } from "../../store/board/caseLoad";
@@ -41,7 +41,7 @@ import { BoardCanvas, type BoardCanvasHandle, type Point } from "./BoardCanvas";
 import { afterClick, selectedKeys, selectionOf, stickyKey, type BoardSelection } from "./selection";
 import { showUndoAction } from "../undoNotice";
 import { createHandle } from "../../store/objectsApi";
-import { LeadGuide, NEW_LEAD, type LeadActions, type LeadState } from "./LeadGuide";
+import { againIds, goTo, LeadGuide, madeFor, NEW_LEAD, pruneLead, readLead, type LeadActions, type LeadState } from "./LeadGuide";
 import { addLeadEvent, addLeadPerson, addLeadRepository, addLeadCitation, addLeadSource, citeExistingEvent, setLeadRole } from "../../store/board/lead";
 import { uploadMediaFiles } from "../../store/addMedia";
 import { deleteObject } from "../../store/objectsApi";
@@ -207,6 +207,9 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
       setOpened(result);
       setFile(result.file);
       setChanges(result.changes);
+      // A guide left part way through picks up where it was (#90). Reloading
+      // after a Save keeps the one already open.
+      setLead((l) => l ?? readLead(result.lead));
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     }
@@ -386,13 +389,20 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
   /** Set when Close discards, so a pending autosave can't bring it back. */
   const discarded = useRef(false);
   const dirty = changes.length > 0 || layoutChanged || (!!opened && !opened.note && !!(file?.cards.length || file?.stickies.length));
+  /** A "Got a lead?" in progress is kept with the draft too, so it reopens
+   * where it was; this remembers that the last draft written had one, so
+   * closing the guide also clears it from the draft. */
+  const draftHadLead = useRef(false);
   useEffect(() => {
     if (!opened || !file) return;
     const timer = setTimeout(() => {
-      if (dirty && !discarded.current) writeDraft(opened.caseKey, draftOf(opened, file, changes));
+      if ((dirty || lead || draftHadLead.current) && !discarded.current) {
+        writeDraft(opened.caseKey, draftOf(opened, file, changes, lead));
+        draftHadLead.current = !!lead;
+      }
     }, 300);
     return () => clearTimeout(timer);
-  }, [opened, file, changes, dirty]);
+  }, [opened, file, changes, dirty, lead]);
 
   // --- staging loose ends -------------------------------------------------------------
   /** Stages one user action. `merge`: an edit that may replace the last loose
@@ -538,14 +548,30 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
     const a = (anchor && positions[anchor]) || canvas.current?.center() || { x: 0, y: 0 };
     addCards(spots.filter(([h]) => h && records[h]).map(([h, dx, dy]) => cardFor(h!, records[h!]._class, { x: a.x + dx, y: a.y + dy }, records)));
   }
-  const leadDoc = () => ({ media: lead?.media ?? null, citation: lead?.citation ?? null });
+  const leadDoc = () => ({ media: lead?.media ?? null, citation: lead?.citation ?? null, attach: lead?.attach });
+  // A loose end the guide made, taken back anywhere (Case notes, Ctrl+Z,
+  // "Answer again"), takes its answer out of the guide too.
+  useEffect(() => {
+    const alive = new Set(changes.map((c) => c.id));
+    setLead((l) => l && pruneLead(l, alive));
+  }, [changes]);
+  /** How many loose ends "Answer again" would take back, for each step. */
+  const leadAgainCount = useMemo(() => {
+    if (!lead) return {};
+    const out: Partial<Record<LeadState["step"], number>> = {};
+    for (const step of ["file", "what", "where", "occasion"] as const) {
+      const ids = againIds(lead, step, changes);
+      out[step] = ids.length ? withDependents(changes, ids).size : 0;
+    }
+    return out;
+  }, [lead, changes]);
   const leadAnchor = () => lead?.citation ?? lead?.media ?? lead?.source ?? null;
 
   /** Pins the guide's Media card and moves on to "What is it?". */
   async function pickLeadMedia(media: string) {
     const loaded = await loadIntoBase([{ cls: "Media", handle: media }]);
     pinAround(null, [[media, -240, -120]], null, loaded);
-    setLead((l) => l && { ...l, media, step: "what" });
+    setLead((l) => l && goTo({ ...l, media }, "what"));
   }
 
   const leadActions: LeadActions = {
@@ -561,11 +587,11 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
     onWhat(title, kind) {
       let made = { source: "", citation: "" };
       const change = stage(`${t("New source")}: ${title}`, (b) => {
-        made = addLeadSource(b, title, lead?.media ?? null);
+        made = addLeadSource(b, title, lead?.media ?? null, lead?.attach);
       });
       if (!change) return;
       pinAround(change, [[made.source, 260, 0], [made.citation, 260, 240]], lead?.media ?? null);
-      setLead((l) => l && { ...l, title, kind, source: made.source, citation: made.citation, step: "where" });
+      setLead((l) => l && goTo(madeFor({ ...l, title, kind, source: made.source, citation: made.citation }, "what", change.id), "where"));
     },
     async onSource(source, page, kind) {
       const loaded = await loadIntoBase([{ cls: "Source", handle: source }]);
@@ -573,22 +599,22 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
       const sourceTitle = titleOf(source, loaded);
       let citation = "";
       const change = stage(`${t("New citation")}: ${sourceTitle}${page ? `, ${page}` : ""}`, (b) => {
-        citation = addLeadCitation(b, source, page, lead?.media ?? null);
+        citation = addLeadCitation(b, source, page, lead?.media ?? null, lead?.attach);
       }, false, loaded);
       if (!change) return;
       pinAround(change, [[source, 260, 0], [citation, 260, 240]], lead?.media ?? null, loaded);
-      setLead((l) => l && { ...l, title: page ? `${sourceTitle}, ${page}` : sourceTitle, kind, source, citation, step: "who" });
+      setLead((l) => l && goTo(madeFor({ ...l, title: page ? `${sourceTitle}, ${page}` : sourceTitle, kind, source, citation }, "what", change.id), "who"));
     },
     async onWhere(repo) {
       const source = lead?.source;
-      if (!source) return setLead((l) => l && { ...l, step: "who" });
+      if (!source) return setLead((l) => l && goTo(l, "who"));
       const loaded = "handle" in repo ? await loadIntoBase([{ cls: "Repository", handle: repo.handle }]) : {};
       let made = "";
       const change = stage(`${t("Kept at")}: ${"handle" in repo ? titleOf(repo.handle, loaded) : repo.name}`, (b) => {
         made = addLeadRepository(b, source, repo);
       }, false, loaded);
       pinAround(change, [[made, 520, 0]], source, loaded);
-      setLead((l) => l && { ...l, step: "who" });
+      setLead((l) => l && goTo(change ? madeFor({ ...l, repo: made }, "where", change.id) : l, "who"));
     },
     async onPerson(who) {
       const loaded = "handle" in who ? await loadIntoBase([{ cls: "Person", handle: who.handle }]) : {};
@@ -603,17 +629,19 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
       const n = lead?.people.length ?? 0;
       pinAround(change, [[person, -260 + 220 * (n % 3), 260 + 220 * Math.floor(n / 3)]], leadAnchor(), loaded);
       const isNew = !("handle" in who);
-      setLead((l) => l && { ...l, people: [...l.people, person], newPeople: isNew ? [...l.newPeople, person] : l.newPeople });
+      setLead((l) => l && madeFor({ ...l, people: [...l.people, person], newPeople: isNew ? [...l.newPeople, person] : l.newPeople }, `person:${person}`, change?.id));
     },
     async onRelate(person, choice, label, recs) {
+      let made: Change | null = null;
       if (choice) {
         // Tying someone in needs their relatives' records (and families) on the board.
         const items = Object.values(recs).filter((r) => (r._class === "Person" || r._class === "Family") && !working[r.handle]).map((r) => ({ cls: r._class, handle: r.handle }));
         const loaded = items.length ? await loadIntoBase(items, recs) : {};
         const change = stage(`${titleOf(person, working)}: ${label}`, choice.build, false, loaded);
+        made = change;
         if (change && opened) pinMadeAlongTheWay(change.creates, [positions[person] ?? canvas.current?.center() ?? { x: 0, y: 0 }], applyChanges({ ...loaded, ...opened.base }, [...changes, change]));
       }
-      setLead((l) => l && { ...l, rels: { ...l.rels, [person]: label } });
+      setLead((l) => l && madeFor({ ...l, rels: { ...l.rels, [person]: label } }, `rel:${person}`, made?.id));
     },
     async onEvent({ occasion, who1, who2, existing, date, place, otherName, records: recs }) {
       const wedding = occasion.type === "MARRIAGE";
@@ -649,20 +677,30 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
       if (!event) return;
       pinAround(change ?? null, spots, leadAnchor(), loaded);
       const others = (lead?.people ?? []).filter((h) => !eventPeople.includes(h));
-      setLead((l) => l && { ...l, event, eventPeople, step: others.length ? "roles" : "done" });
+      setLead((l) => l && goTo(madeFor({ ...l, event, eventPeople }, "occasion", change?.id), others.length ? "roles" : "done"));
     },
     onRole(person, role) {
       const event = lead?.event;
       if (!event) return;
-      stage(`${titleOf(person, working)} ${t("was")} ${t(role.phrase)}: ${titleOf(event, { ...peek, ...working })}`, (b) => setLeadRole(b, person, event, role, !!lead?.roles[person]));
-      setLead((l) => l && { ...l, roles: { ...l.roles, [person]: role.label } });
+      const change = stage(`${titleOf(person, working)} ${t("was")} ${t(role.phrase)}: ${titleOf(event, { ...peek, ...working })}`, (b) => setLeadRole(b, person, event, role, !!lead?.roles[person]));
+      setLead((l) => l && madeFor({ ...l, roles: { ...l.roles, [person]: role.label } }, `role:${person}`, change?.id));
     },
     onHome(h) {
       setHomePersonHandle(h);
       setHome(h);
     },
     onSave: () => setSaveOpen(true),
-    onStep: (step) => setLead((l) => l && { ...l, step }),
+    onStep: (step) => setLead((l) => l && goTo(l, step)),
+    onAgain(step) {
+      if (!lead) return;
+      const ids = againIds(lead, step, changes);
+      const removed = ids.length ? takeBackChange(ids) : [];
+      if (removed.length) notifications.show({ message: removed.length === 1 ? `${t("Took back")}: ${removed[0].label}` : t("Took back {n} loose ends.").replace("{n}", String(removed.length)) });
+      // The rest of the answer goes when the board's loose ends update
+      // (pruneLead); the file isn't a loose end, so it goes here.
+      if (step === "file") setLead((l) => l && { ...l, media: null });
+    },
+    onAttach: (attach) => setLead((l) => l && { ...l, attach }),
     onAnother: () => setLead({ ...NEW_LEAD }),
     onClose: () => setLead(null),
   };
@@ -937,7 +975,7 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
 
   /** Takes back loose end `id` (and what depends on it), and takes the
    * cards of any records it had made off the board. */
-  function takeBackChange(id: string): Change[] {
+  function takeBackChange(id: string | string[]): Change[] {
     const result = takeBack(changes, id);
     const unmade = new Set(result.removed.flatMap((c) => c.creates));
     setChanges(result.changes);
@@ -1241,7 +1279,7 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
       setCloseAsk(true);
       return;
     }
-    if (opened && file && dirty && how !== "discard") writeDraft(opened.caseKey, draftOf(opened, file, changes));
+    if (opened && file && (dirty || lead) && how !== "discard") writeDraft(opened.caseKey, draftOf(opened, file, changes, lead));
     if (opened && how === "discard") {
       discarded.current = true;
       clearDraft(opened.caseKey);
@@ -1287,6 +1325,8 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
       const saved = await saveBoard(opened.base, changes, `Evidence Board: ${file.name}`, { caseFile: { note: opened.note, content } });
       clearDraft(opened.caseKey);
       setSaveOpen(false);
+      // What the guide made is in the tree now, not loose ends to take back.
+      setLead((l) => l && { ...l, made: {} });
       // The Case Files list shows the case's name and card count from the
       // case file: bring it up to date now rather than on the next poll.
       getViewStore(CASE_FILE_VIEW.key).requeryDebounced();
@@ -1571,7 +1611,7 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
         />
         {lead ? (
           <PanelFrame eyebrow={t("Got a lead?")} title={lead.title || t("A new lead")} onClose={() => setLead(null)}>
-            <LeadGuide lead={lead} records={{ ...peek, ...working }} home={home} actions={leadActions} />
+            <LeadGuide lead={lead} records={{ ...peek, ...working }} home={home} actions={leadActions} againCount={leadAgainCount} />
           </PanelFrame>
         ) : selectedCard ? (
           <CardPanel key={selectedCard.handle}

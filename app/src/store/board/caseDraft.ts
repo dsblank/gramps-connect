@@ -32,6 +32,9 @@ export interface CaseDraft {
   /** handle -> type and `change` time of each existing record the loose
    * ends touch, when they were made. */
   seen: Record<string, { class: GrampsClass; change: number }>;
+  /** A "Got a lead?" left part way through, to pick up where it was
+   * (components/board/LeadGuide.tsx's LeadState; read with its readLead()). */
+  lead?: unknown;
 }
 
 function storage(): Storage | null {

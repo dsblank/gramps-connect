@@ -17,6 +17,42 @@ import { GENDER, isType, type GrampsRecord, type Records } from "./records";
 /** What the document is: its kinds, as chips; the chosen one prefills the title. */
 export const DOC_KINDS = ["Photo", "Birth certificate", "Marriage certificate", "Death certificate", "Census page", "Letter", "Newspaper clipping", "Other"];
 
+/** What the file can be attached to: the source the document is, its
+ * citation, the occasion it records, and the people in it. */
+export type AttachTarget = "source" | "citation" | "event" | "people";
+export const ATTACH_TARGETS: AttachTarget[] = ["source", "citation", "event", "people"];
+
+/** Where the file goes for each kind of document, before anyone changes
+ * it. A photo goes everywhere (it's a picture of these people at this
+ * occasion); a record such as a census page or a certificate goes on its
+ * citation only, so it doesn't become everyone's picture or fill their
+ * galleries (#100). Kinds not listed, and no kind, go everywhere. */
+const KIND_ATTACH: Record<string, AttachTarget[]> = {
+  "Birth certificate": ["citation"],
+  "Marriage certificate": ["citation"],
+  "Death certificate": ["citation"],
+  "Census page": ["citation"],
+  "Newspaper clipping": ["citation"],
+  Letter: ["source", "citation", "people"],
+};
+
+export function attachDefaults(kind: string | null): AttachTarget[] {
+  return [...(kind && KIND_ATTACH[kind] ? KIND_ATTACH[kind] : ATTACH_TARGETS)];
+}
+
+/** The document a guide step works from: its file, its citation, and what
+ * the file is attached to (everything, when not said). */
+export interface LeadDoc {
+  media: string | null;
+  citation: string | null;
+  attach?: AttachTarget[];
+}
+
+/** The file to attach to a record of kind `target`, or null. */
+export function fileFor(lead: { media: string | null; attach?: AttachTarget[] }, target: AttachTarget): string | null {
+  return lead.media && (!lead.attach || lead.attach.includes(target)) ? lead.media : null;
+}
+
 /** The occasions a document records, in plain words, with their Gramps
  * event type (CUSTOM ones carry their own name). */
 export const OCCASIONS: { label: string; type: string; custom?: string }[] = [
@@ -234,21 +270,23 @@ export function eventsToLoad(who1: string | null, records: Records): string[] {
 /** "What is it?", part of a source already in the tree: a new citation of
  * `source` (`page`: where in it), with the file attached to the citation
  * only -- the source stands for the whole census or register, not this page. */
-export function addLeadCitation(b: ChangeBuilder, source: string, page: string, media: string | null): string {
+export function addLeadCitation(b: ChangeBuilder, source: string, page: string, media: string | null, attach?: AttachTarget[]): string {
   const citation = newCitation(b, source, page);
-  if (media) addMediaRef(b, citation, media);
+  const file = fileFor({ media, attach }, "citation");
+  if (file) addMediaRef(b, citation, file);
   return citation;
 }
 
 /** "What is it?": the source the document is, and a citation of it that
- * every fact from it will cite. The file (if any) is attached to both. */
-export function addLeadSource(b: ChangeBuilder, title: string, media: string | null): { source: string; citation: string } {
+ * every fact from it will cite. The file (if any) goes on each of them
+ * that `attach` names (both, when not said). */
+export function addLeadSource(b: ChangeBuilder, title: string, media: string | null, attach?: AttachTarget[]): { source: string; citation: string } {
   const source = newSource(b, title);
   const citation = newCitation(b, source);
-  if (media) {
-    addMediaRef(b, source, media);
-    addMediaRef(b, citation, media);
-  }
+  const onSource = fileFor({ media, attach }, "source");
+  const onCitation = fileFor({ media, attach }, "citation");
+  if (onSource) addMediaRef(b, source, onSource);
+  if (onCitation) addMediaRef(b, citation, onCitation);
   return { source, citation };
 }
 
@@ -261,21 +299,23 @@ export function addLeadRepository(b: ChangeBuilder, source: string, repo: { hand
 }
 
 /** "Who is in it?": someone in the tree, or a new person, now in the
- * photo (when there's one) and citing the document. */
-export function addLeadPerson(b: ChangeBuilder, lead: { media: string | null; citation: string | null }, who: { handle: string } | { first: string; surname: string; gender: "F" | "M" | "U" }): string {
+ * photo (when there's one, and it goes on people) and citing the document. */
+export function addLeadPerson(b: ChangeBuilder, lead: LeadDoc, who: { handle: string } | { first: string; surname: string; gender: "F" | "M" | "U" }): string {
   const person = "handle" in who ? who.handle : newPerson(b, who);
   const record = b.get(person);
   const has = (field: string, h: string) => Array.isArray(record?.[field]) && (record![field] as unknown[]).some((x) => x === h || (x as { ref?: string })?.ref === h);
-  if (lead.media && !has("media_list", lead.media)) addMediaRef(b, person, lead.media);
+  const file = fileFor(lead, "people");
+  if (file && !has("media_list", file)) addMediaRef(b, person, file);
   if (lead.citation && !has("citation_list", lead.citation)) cite(b, person, lead.citation);
   return person;
 }
 
 /** "What's the occasion?", when it's already in the tree: the document
  * becomes evidence for it. Nothing else about it changes. */
-export function citeExistingEvent(b: ChangeBuilder, event: string, lead: { media: string | null; citation: string | null }): void {
+export function citeExistingEvent(b: ChangeBuilder, event: string, lead: LeadDoc): void {
   if (lead.citation) cite(b, event, lead.citation);
-  if (lead.media) addMediaRef(b, event, lead.media);
+  const file = fileFor(lead, "event");
+  if (file) addMediaRef(b, event, file);
 }
 
 /** "What's the occasion?", when it's new: the event, citing the document,
@@ -283,7 +323,7 @@ export function citeExistingEvent(b: ChangeBuilder, event: string, lead: { media
  * family is made if there isn't one) or to the person whose it is. */
 export function addLeadEvent(
   b: ChangeBuilder,
-  lead: { media: string | null; citation: string | null },
+  lead: LeadDoc,
   occasion: { type: string; custom?: string },
   fields: { who1: string | null; who2: string | null; date: Record<string, unknown> | null; place: { handle: string } | { name: string } | null; otherName?: string },
 ): { event: string; family?: string; place?: string } {

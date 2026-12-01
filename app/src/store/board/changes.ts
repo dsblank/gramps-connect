@@ -212,8 +212,8 @@ export function toggleChange(changes: Change[], id: string): Change[] {
   return changes.map((c) => (need.has(c.id) ? { ...c, off: false } : c));
 }
 
-/** Takes back change `id` and everything that depends on it. */
-export function takeBack(changes: Change[], id: string): { changes: Change[]; removed: Change[] } {
-  const drop = withDependents(changes, [id]);
+/** Takes back change `id` (or each of several) and everything that depends on it. */
+export function takeBack(changes: Change[], id: string | string[]): { changes: Change[]; removed: Change[] } {
+  const drop = withDependents(changes, Array.isArray(id) ? id : [id]);
   return { changes: changes.filter((c) => !drop.has(c.id)), removed: changes.filter((c) => drop.has(c.id)) };
 }
