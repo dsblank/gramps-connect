@@ -24,4 +24,16 @@ describe("mediaDownloadName", () => {
     expect(mediaDownloadName({ handle: "H1", path: "dir/" , attribute_list: [{ type: FILE_NAME_ATTRIBUTE, value: "  " }] })).toBe("dir");
     expect(mediaDownloadName({ handle: "H1", path: "" })).toBe("H1");
   });
+
+  it("uses the title for a file the server named by its checksum", () => {
+    const path = "3f2a9c0b1d4e5f60718293a4b5c6d7e8.jpg";
+    expect(mediaDownloadName({ handle: "H1", path, desc: "Grandma 1923" })).toBe("Grandma 1923.jpg");
+    expect(mediaDownloadName({ handle: "H1", path, desc: "grandma.JPG" })).toBe("grandma.JPG");
+    expect(mediaDownloadName({ handle: "H1", path, desc: "Census: 1900/sheet 4?" })).toBe("Census- 1900-sheet 4-.jpg");
+    // No title: the stored name is all there is.
+    expect(mediaDownloadName({ handle: "H1", path, desc: "  " })).toBe(path);
+    // A recorded file name still comes first; a desktop file keeps its own name.
+    expect(mediaDownloadName({ handle: "H1", path, desc: "Grandma", attribute_list: [{ type: FILE_NAME_ATTRIBUTE, value: "scan01.jpg" }] })).toBe("scan01.jpg");
+    expect(mediaDownloadName({ handle: "H1", path: "photos/wedding.jpg", desc: "The wedding" })).toBe("wedding.jpg");
+  });
 });

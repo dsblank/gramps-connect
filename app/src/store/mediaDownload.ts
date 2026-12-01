@@ -18,13 +18,28 @@ type NameSource = {
   handle: string;
   path?: unknown;
   attribute_list?: unknown;
+  /** The title, for a file whose stored name means nothing. */
+  desc?: unknown;
 };
 
-/** The name a downloaded file is saved under: a generated item's recorded
- * original name (jobsApi.ts's FILE_NAME_ATTRIBUTE), else the last segment
- * of the Media object's stored `path` (Gramps paths can carry folders, and
- * a `download` attribute containing a separator is either rejected or
- * mangled by browsers), else the handle. */
+/** A name the Gramps Web API server made up for an upload: the file's MD5
+ * checksum and an extension. */
+const SERVER_MADE_NAME = /^[0-9a-f]{32}(\.[A-Za-z0-9]+)?$/i;
+
+/** `title` made safe as a file name: no path separators or characters
+ * Windows refuses, one space at a time, not too long. */
+function titleAsFileName(title: string): string {
+  return title.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, "-").replace(/\s+/g, " ").trim().slice(0, 120).trim();
+}
+
+/** The name a downloaded file is saved under, first that applies:
+ * 1. the name it was uploaded with (jobsApi.ts's FILE_NAME_ATTRIBUTE);
+ * 2. for a file the server named itself (`<checksum>.jpg`: uploads from
+ *    before that attribute was kept), its title plus that extension;
+ * 3. the last segment of the stored `path` (a tree from Gramps desktop
+ *    keeps its own names; folders are dropped, since a `download`
+ *    attribute containing a separator is rejected or mangled by browsers);
+ * 4. the handle. */
 export function mediaDownloadName(media: NameSource): string {
   const attributes = Array.isArray(media.attribute_list)
     ? (media.attribute_list as { type?: string; value?: string }[])
@@ -33,12 +48,18 @@ export function mediaDownloadName(media: NameSource): string {
   if (recorded) return recorded;
   const path = typeof media.path === "string" ? media.path : "";
   const base = path.split(/[\\/]/).filter(Boolean).pop()?.trim();
+  const title = titleAsFileName(typeof media.desc === "string" ? media.desc : "");
+  const madeUp = base ? SERVER_MADE_NAME.exec(base) : null;
+  if (madeUp && title) {
+    const ext = madeUp[1] ?? "";
+    return ext && title.toLowerCase().endsWith(ext.toLowerCase()) ? title : `${title}${ext}`;
+  }
   return base || media.handle;
 }
 
 async function fetchMediaNameSource(handle: string, token: string): Promise<NameSource> {
   const res = await apiFetch(
-    `${API_BASE}/api/media/${encodeURIComponent(handle)}?keys=handle,path,attribute_list`,
+    `${API_BASE}/api/media/${encodeURIComponent(handle)}?keys=handle,path,attribute_list,desc`,
     { headers: { Authorization: `Bearer ${token}` } }
   );
   if (!res.ok) throw new Error(await parseErrorMessage(res));
