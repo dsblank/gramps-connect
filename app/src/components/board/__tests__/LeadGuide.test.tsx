@@ -6,6 +6,12 @@ import { blank, GENDER, type GrampsRecord, type Records } from "../../../store/b
 // No network: searches and record loads come back empty.
 vi.mock("../../../store/searchApi", () => ({ fetchSearch: vi.fn(async () => ({ hits: [] })) }));
 vi.mock("../../../store/board/records", async (orig) => ({ ...(await orig<object>()), loadRecords: vi.fn(async () => ({})) }));
+// The tree's display settings, set per test (citation formats).
+const display = vi.hoisted(() => ({ citation: null as null | { formatter: string; templates: { id: string; name: string; source: string; citation: string }[] } }));
+vi.mock("../../../store/displaySettings", async (orig) => {
+  const mod = await orig<typeof import("../../../store/displaySettings")>();
+  return { ...mod, useDisplaySettings: () => mod.normalizeDisplaySettings(display.citation ? { citation: display.citation } : {}) };
+});
 vi.mock("../../../auth/auth", async (orig) => ({ ...(await orig<object>()), getToken: vi.fn(async () => "tok") }));
 
 import { againIds, answered, goTo, LeadGuide, madeFor, NEW_LEAD, pruneLead, readLead, type LeadActions, type LeadState } from "../LeadGuide";
@@ -40,7 +46,7 @@ describe("LeadGuide", () => {
     renderWithProviders(<LeadGuide lead={at("what")} records={records} home={null} actions={a} />);
     fireEvent.click(screen.getByText("Marriage certificate"));
     fireEvent.click(screen.getByText("Next"));
-    expect(a.onWhat).toHaveBeenCalledWith("Marriage certificate", "Marriage certificate");
+    expect(a.onWhat).toHaveBeenCalledWith("Marriage certificate", "Marriage certificate", [], null);
   });
 
   it("can be part of a source already on the board, asking where in it", () => {
@@ -51,7 +57,7 @@ describe("LeadGuide", () => {
     fireEvent.click(screen.getByText("1870 census"));
     fireEvent.change(screen.getByLabelText("Where in it?"), { target: { value: "page 12" } });
     fireEvent.click(screen.getByText("Next"));
-    expect(a.onSource).toHaveBeenCalledWith("S1", "page 12", "Census page");
+    expect(a.onSource).toHaveBeenCalledWith("S1", "page 12", "Census page", []);
     expect(a.onWhat).not.toHaveBeenCalled();
   });
 
@@ -147,6 +153,55 @@ describe("LeadGuide", () => {
     renderWithProviders(<LeadGuide lead={at("what", { title: "1900 census", source: "S1", citation: "C1" })} records={records} home={null} actions={actions()} againCount={{ what: 0 }} />);
     expect(screen.queryByText("Answer again")).toBeNull();
     expect(screen.getByText("This answer is saved in the tree now. Change it there.")).toBeTruthy();
+  });
+});
+
+describe("More details for the citation", () => {
+  it("is closed until asked for, then asks what the format writes out", () => {
+    const a = actions();
+    renderWithProviders(<LeadGuide lead={at("what")} records={records} home={null} actions={a} />);
+    expect(screen.queryByLabelText("Author")).toBeNull();
+    fireEvent.click(screen.getByText(/More details for the citation/));
+    // Gramps' standard format: the source's author, publication info and
+    // abbreviation, the citation's page and date.
+    for (const label of ["Author", "Publication info", "Abbreviation", "Page", "Date"]) expect(screen.getByLabelText(label)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("A short title"), { target: { value: "1900 census" } });
+    fireEvent.change(screen.getByLabelText("Page"), { target: { value: "sheet 4" } });
+    fireEvent.click(screen.getByText("Next"));
+    expect(a.onWhat).toHaveBeenCalledWith("1900 census", null, [{ on: "citation", key: "field:page", value: "sheet 4" }], null);
+    // Open stays open for next time.
+    expect(localStorage.getItem("gramps-connect:leadDetailsOpen") ?? Object.entries(localStorage).find(([k]) => k.endsWith("leadDetailsOpen"))?.[1]).toBe("1");
+    localStorage.clear();
+  });
+});
+
+describe("choosing a citation format by how it looks", () => {
+  it("shows each of the tree's formats writing this citation, as it's typed", async () => {
+    const { STARTER_TEMPLATES } = await import("../../../store/citationTemplateSyntax");
+    const archive = STARTER_TEMPLATES.find((x) => x.name === "Archive record")!;
+    const book = STARTER_TEMPLATES.find((x) => x.name === "Book")!;
+    display.citation = { formatter: "legacy", templates: [{ id: "t1", ...archive }, { id: "t2", ...book }] };
+    localStorage.setItem(Object.keys(localStorage).find((k) => k.endsWith("leadDetailsOpen")) ?? "gramps-connect:leadDetailsOpen", "1");
+    const a = actions();
+    try {
+      renderWithProviders(<LeadGuide lead={at("what")} records={records} home={null} actions={a} />);
+      if (!screen.queryByLabelText("Page")) fireEvent.click(screen.getByText(/More details for the citation/));
+      fireEvent.change(screen.getByLabelText("A short title"), { target: { value: "1900 census" } });
+      fireEvent.change(screen.getByLabelText("Page"), { target: { value: "sheet 4" } });
+      // The tree's own (Legacy) and each template, each writing this citation.
+      expect(screen.getByText("\"1900 census\"")).toBeTruthy();
+      expect(screen.getAllByText("sheet 4").length).toBeGreaterThan(1);
+      // Picking one asks for what it writes out, and shows it at once.
+      expect(screen.queryByLabelText("Film")).toBeNull();
+      fireEvent.click(screen.getByText("Archive record"));
+      fireEvent.change(screen.getByLabelText("Film"), { target: { value: "1241234" } });
+      expect(screen.getByText("sheet 4; microfilm 1241234")).toBeTruthy();
+      fireEvent.click(screen.getByText("Next"));
+      expect(a.onWhat).toHaveBeenCalledWith("1900 census", null, expect.arrayContaining([{ on: "citation", key: "attr:Film", value: "1241234" }]), "Archive record");
+    } finally {
+      display.citation = null;
+      localStorage.clear();
+    }
   });
 });
 

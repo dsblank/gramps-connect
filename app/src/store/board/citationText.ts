@@ -7,9 +7,11 @@
 // 3. the tree's citation format (Preferences > Citations).
 //
 // Legacy and Enhanced are written here from the board's records, so they
-// show unsaved board edits too. A tree template is rendered by the server
-// from what's saved, so that only works for a saved citation (and source)
-// the board hasn't changed; until it's saved, the board shows Gramps'
+// show unsaved board edits too, and so is a tree template whose
+// expressions templateLocal.ts can evaluate in memory (the paths templates
+// are documented to use). Only a template it can't (a GOQL function, or a
+// record the board hasn't loaded) is rendered by the server, from what's
+// saved; until a citation like that is saved, the board shows Gramps'
 // standard (Legacy) format instead and says so.
 import type { GrampsDate } from "@gramps-connect/gramps-date";
 import {
@@ -21,13 +23,15 @@ import {
 } from "../citationFormat";
 import type { TemplateRun } from "../citationTemplateSyntax";
 import { chooseCitationFormat, type DisplaySettings, type TreeCitationTemplate } from "../displaySettings";
+import { templateLines } from "../templateLocal";
 import type { GrampsRecord, Records } from "./records";
 
 export type BoardCitationText =
   /** Typed or pasted by hand, shown as entered. */
   | { kind: "manual"; lines: TemplateRun[][] }
-  /** Legacy or Enhanced, written from the board's records. */
-  | { kind: "builtin"; lines: TemplateRun[][] }
+  /** Written from the board's records: Legacy, Enhanced, or a tree
+   * template evaluated in memory. */
+  | { kind: "written"; lines: TemplateRun[][] }
   /** A tree template: the server renders `template` for the saved
    * citation and source. `lines` is the Legacy text to show until then,
    * or instead when `saved` is false (unsaved board changes or a draft). */
@@ -79,7 +83,9 @@ export function boardCitationText(handle: string, records: Records, base: Record
         formatter === "enhanced" ? repositoryOf(source, records) : null,
       ),
     );
-  if (!choice.template) return { kind: "builtin", lines: write(choice.formatter ?? "legacy") };
+  if (!choice.template) return { kind: "written", lines: write(choice.formatter ?? "legacy") };
+  const local = templateLinesLocal(choice.template, citation, records);
+  if (local) return { kind: "written", lines: local };
   // The server renders what's saved: right only while the board hasn't
   // changed the citation or its source (unchanged records are the very
   // same objects as the saved ones, see applyChanges).
@@ -90,4 +96,12 @@ export function boardCitationText(handle: string, records: Records, base: Record
 /** The lines as plain text, one string per line, for a card. */
 export function citationLinesText(lines: TemplateRun[][]): string[] {
   return lines.map((runs) => runs.map((r) => r.text).join("")).filter(Boolean);
+}
+
+/** A tree template's two lines (the source's, the citation's) for
+ * `citation`, written in memory from `records`, or null when the template
+ * needs the server (see templateLocal.ts). A citation with no source has
+ * no source line. */
+export function templateLinesLocal(template: TreeCitationTemplate, citation: GrampsRecord, records: Records): TemplateRun[][] | null {
+  return templateLines(template, { source: str(citation.source_handle) || null, citation: citation.handle as string }, (h) => (h === citation.handle ? citation : records[h]));
 }

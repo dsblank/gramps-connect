@@ -15,6 +15,14 @@ import { MEDIA_VIEW, PERSON_VIEW, REPOSITORY_VIEW, SOURCE_VIEW } from "../../sto
 import { getVisits } from "../../store/visitedHistory";
 import { useListSearch } from "../../store/listSearch";
 import { RecordPicker } from "../RecordPicker";
+import { formatChoices, leadFormat, treeFormatName, type DetailField, type DetailValue } from "../../store/board/citationDetails";
+import { applyChanges, ChangeBuilder } from "../../store/board/changes";
+import { boardCitationText } from "../../store/board/citationText";
+import { addLeadCitation, addLeadSource } from "../../store/board/lead";
+import type { TemplateRun } from "../../store/citationTemplateSyntax";
+import { CitationLinesView } from "../related/CitationLines";
+import { useDisplaySettings } from "../../store/displaySettings";
+import { STORAGE_KEYS } from "../../store/storageKeys";
 import { pickerResultLabel } from "../RefPickerField";
 import { EventPlacePicker } from "./BoardPanels";
 import { TreeMark } from "./TreeMark";
@@ -157,10 +165,12 @@ export interface LeadActions {
   onFile: (file: File) => Promise<void>;
   /** A Media object already in the tree. */
   onMedia: (handle: string) => Promise<void>;
-  onWhat: (title: string, kind: string | null) => void;
+  /** `details`: "More details for the citation" filled in; `format`: the
+   * citation format chosen for the new source, when not the tree's own. */
+  onWhat: (title: string, kind: string | null, details: DetailValue[], format: string | null) => void;
   /** "Or part of a source already in the tree": a new citation of `source`
    * (`page`: where in it), skipping "Where did you get it?". */
-  onSource: (source: string, page: string, kind: string | null) => void;
+  onSource: (source: string, page: string, kind: string | null, details: DetailValue[]) => void;
   onWhere: (repo: { handle: string } | { name: string }) => void;
   onPerson: (who: { handle: string } | { first: string; surname: string; gender: "F" | "M" | "U" }) => void;
   /** `choice` null: "Not sure yet". `records`: the family it was worked out from. */
@@ -361,6 +371,108 @@ function FileDropZone({ busy, onFile }: { busy: boolean; onFile: (file: File) =>
   );
 }
 
+function readDetailsOpen(): boolean {
+  try {
+    return localStorage.getItem(STORAGE_KEYS.leadDetailsOpen) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/** "More details for the citation" (#101): the fields the citation format
+ * writes out, closed until opened (and then kept open for next time), so
+ * it's no extra step for anyone who doesn't want it. For a new source the
+ * format can be chosen from the tree's own templates, each shown as it
+ * would write this citation (`preview`), as it's typed. */
+function CitationDetails({ fields, values, onValue, formatName, choices, format, onFormat, preview }: {
+  fields: DetailField[];
+  values: Record<string, string>;
+  onValue: (id: string, value: string) => void;
+  /** The format in use, or null for Gramps' standard ones. */
+  formatName: string | null;
+  /** Formats to choose from (a new source only); empty: no choice. */
+  choices: string[];
+  format: string | null;
+  onFormat: (name: string | null) => void;
+  /** This citation written in format `name` (null: the tree's own, or the
+   * existing source's); `standIn` when it's Gramps' standard format
+   * standing in for a template only the server can write. */
+  preview: (name: string | null) => { lines: TemplateRun[][]; standIn: boolean };
+}) {
+  const [open, setOpen] = useState(readDetailsOpen);
+  const toggle = () => {
+    setOpen(!open);
+    try {
+      localStorage.setItem(STORAGE_KEYS.leadDetailsOpen, open ? "0" : "1");
+    } catch {
+      // blocked storage: it just won't be remembered
+    }
+  };
+  if (!fields.length && !choices.length) return null;
+  const group = (on: "source" | "citation") => fields.filter((f) => f.on === on);
+  const both = group("source").length > 0 && group("citation").length > 0;
+  const input = (f: DetailField) => {
+    const id = `${f.on}:${f.key}`;
+    const value = values[id] ?? "";
+    const date = f.key === "field:date" && value.trim() ? parseDisplayDate(value.trim()) : null;
+    // Plain fields are Gramps' own, translated; attributes are named by the tree's template.
+    const label = f.key.startsWith("field:") ? t(f.label) : f.label;
+    return (
+      <TextInput key={id} size="xs" label={label} value={value} onChange={(e) => onValue(id, e.currentTarget.value)}
+        description={date ? `${t("Read as")}: ${formatDisplayDate(date)}` : undefined} />
+    );
+  };
+  return (
+    <Stack gap={4}>
+      <Group>
+        <Button size="compact-xs" variant="subtle" color="gray" onClick={toggle}>{open ? "▾" : "▸"} {t("More details for the citation")}</Button>
+      </Group>
+      {open && (
+        <Stack gap={6} pl="xs">
+          {(["source", "citation"] as const).map((on) => group(on).length > 0 && (
+            <Stack key={on} gap={4}>
+              {both && <Text size="xs" fw={600} c="dimmed">{on === "source" ? t("About the source") : t("About this citation")}</Text>}
+              {group(on).map(input)}
+            </Stack>
+          ))}
+          {choices.length > 0 ? (
+            <Stack gap={4}>
+              <Text size="xs" fw={600} c="dimmed">{t("Citation format")}</Text>
+              {[null, ...choices].map((name) => {
+                const { lines, standIn } = preview(name);
+                const selected = (format ?? null) === name;
+                return (
+                  <UnstyledButton key={name ?? ""} onClick={() => onFormat(name)} aria-pressed={selected}>
+                    <Paper withBorder p={6} style={selected ? { borderColor: "var(--mantine-primary-color-filled)", background: "var(--mantine-primary-color-light)" } : undefined}>
+                      <Text size="xs" fw={600}>{name ?? `${t("The tree's own")}${formatName && !format ? `: ${formatName}` : ""}`}</Text>
+                      {lines.length ? <CitationLinesView lines={lines} /> : <Note>{t("Nothing to show yet.")}</Note>}
+                      {standIn && <Note>{t("Shown in the standard format: this one is written by the server once saved.")}</Note>}
+                    </Paper>
+                  </UnstyledButton>
+                );
+              })}
+            </Stack>
+          ) : (
+            <Stack gap={2}>
+              <Text size="xs" fw={600} c="dimmed">{t("It will be written")}</Text>
+              {(() => {
+                const { lines, standIn } = preview(null);
+                return (
+                  <>
+                    {lines.length ? <CitationLinesView lines={lines} /> : <Note>{t("Nothing to show yet.")}</Note>}
+                    {standIn && <Note>{t("Shown in the standard format: this one is written by the server once saved.")}</Note>}
+                  </>
+                );
+              })()}
+            </Stack>
+          )}
+          <Note>{(formatName ? t("What the citation format “{name}” writes out.").replace("{name}", formatName) : t("What Gramps' standard citation format writes out.")) + " " + t("Fill in what you know; the rest can be added later.")}</Note>
+        </Stack>
+      )}
+    </Stack>
+  );
+}
+
 const Question = ({ children }: { children: string }) => <Text fz="lg" fw={500}>{children}</Text>;
 const Footer = ({ children }: { children: React.ReactNode }) => <Group gap="xs" mt="xs">{children}</Group>;
 const Note = ({ children }: { children: React.ReactNode }) => <Text size="xs" c="dimmed">{children}</Text>;
@@ -380,6 +492,11 @@ export function LeadGuide({ lead, records, home, actions, againCount = {} }: {
   // "Or part of a source already in the tree": the chosen source, and where in it.
   const [partOf, setPartOf] = useState<string | null>(null);
   const [page, setPage] = useState("");
+  // "More details for the citation": typed values by "<on>:<key>", and the
+  // format chosen for a new source (null: the tree's own).
+  const settings = useDisplaySettings();
+  const [detailValues, setDetailValues] = useState<Record<string, string>>({});
+  const [format, setFormat] = useState<string | null>(null);
   // Sources for "recently used": those on the board (a lead before this
   // one), then ones recently visited, loaded for their titles.
   const [recentSources, setRecentSources] = useState<Records>({});
@@ -400,6 +517,8 @@ export function LeadGuide({ lead, records, home, actions, againCount = {} }: {
   function choosePartOf(handle: string, label?: string) {
     if (label && !records[handle] && !recentSources[handle]) {
       setRecentSources((r) => ({ ...r, [handle]: { _class: "Source", handle, gramps_id: "", title: label } }));
+      // The whole record, for the citation format it asks for.
+      loadRecords("Source", [handle]).then((r) => setRecentSources((prev) => ({ ...prev, ...r }))).catch(() => {});
     }
     setPartOf(handle);
     setPage("");
@@ -503,6 +622,32 @@ export function LeadGuide({ lead, records, home, actions, againCount = {} }: {
       break;
     case "what": {
       const pickedTitle = partOf ? titleOf(partOf, { ...recentSources, ...records }) : "";
+      // An existing source keeps its own format and isn't changed from
+      // here: only the citation's details, and "Where in it?" is its page.
+      const existing = partOf ? (records[partOf] ?? recentSources[partOf] ?? null) : null;
+      const fmt = partOf ? leadFormat(settings, existing) : leadFormat(settings, null, format ?? "");
+      const fields = partOf ? fmt.fields.filter((f) => f.on === "citation" && f.key !== "field:page") : fmt.fields;
+      const details = (): DetailValue[] =>
+        fields.map((f) => {
+          const value = detailValues[`${f.on}:${f.key}`] ?? "";
+          const date = f.key === "field:date" && value.trim() ? (parseDisplayDate(value.trim()) as unknown as Record<string, unknown>) : null;
+          return { on: f.on, key: f.key, value, ...(f.key === "field:date" ? { date } : {}) };
+        }).filter((d) => d.value.trim());
+      const treeName = treeFormatName(settings);
+      const choices = partOf ? [] : formatChoices(settings).filter((c) => c !== treeName);
+      // Only a choice that differs from the tree's own is written on the source.
+      const chosenFormat = format && format !== treeName ? format : null;
+      // The citation as it would be written: the guide's own changes made on
+      // a scratch copy of the records and written out like a board card.
+      const all = { ...recentSources, ...records };
+      const preview = (name: string | null) => {
+        const b = new ChangeBuilder(all);
+        const made = partOf
+          ? { citation: addLeadCitation(b, partOf, page.trim(), null, [], details()) }
+          : addLeadSource(b, title.trim() || t("Untitled"), null, [], details(), name);
+        const text = boardCitationText(made.citation, applyChanges(all, [b.change("preview")]), {}, settings);
+        return { lines: text?.lines ?? [], standIn: text?.kind === "template" };
+      };
       body = (
         <>
           <Question>{t("What is it?")}</Question>
@@ -531,6 +676,16 @@ export function LeadGuide({ lead, records, home, actions, againCount = {} }: {
               <Note>{t("This becomes the source that every fact from this document will cite.")}</Note>
             </>
           )}
+          <CitationDetails
+            fields={fields}
+            values={detailValues}
+            onValue={(id, value) => setDetailValues((v) => ({ ...v, [id]: value }))}
+            formatName={fmt.name}
+            choices={choices}
+            format={format}
+            onFormat={setFormat}
+            preview={preview}
+          />
           {lead.media && (
             <Stack gap={4}>
               <Text size="xs" fw={600} c="dimmed" tt="uppercase">{t("Attach the file to")}</Text>
@@ -543,9 +698,9 @@ export function LeadGuide({ lead, records, home, actions, againCount = {} }: {
           )}
           <Footer>
             {partOf ? (
-              <Button size="xs" rightSection={<TreeMark />} onClick={() => actions.onSource(partOf, page.trim(), kind)}>{t("Next")}</Button>
+              <Button size="xs" rightSection={<TreeMark />} onClick={() => actions.onSource(partOf, page.trim(), kind, details())}>{t("Next")}</Button>
             ) : (
-              <Button size="xs" disabled={!title.trim()} rightSection={<TreeMark />} onClick={() => actions.onWhat(title.trim(), kind)}>{t("Next")}</Button>
+              <Button size="xs" disabled={!title.trim()} rightSection={<TreeMark />} onClick={() => actions.onWhat(title.trim(), kind, details(), chosenFormat)}>{t("Next")}</Button>
             )}
             <Button size="xs" variant="subtle" color="gray" onClick={() => actions.onStep("who")}>{t("Skip")}</Button>
           </Footer>

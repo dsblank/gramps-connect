@@ -24,7 +24,7 @@ describe("boardCitationText", () => {
   it("writes the tree's built-in format from the board's records", () => {
     const records = fixture();
     const legacy = text(records, records);
-    expect(legacy?.kind).toBe("builtin");
+    expect(legacy?.kind).toBe("written");
     expect(citationLinesText(legacy!.lines)).toEqual(['St Mary\'s, "Parish register"', "p. 14"]);
     const enhanced = text(records, records, "enhanced");
     expect(citationLinesText(enhanced!.lines)[0]).toBe('County Archive [PR/12], St Mary\'s, "Parish register"');
@@ -48,8 +48,17 @@ describe("boardCitationText", () => {
     expect(citationLinesText(text(records, records)!.lines)[0]).toMatch(/^County Archive/);
   });
 
-  it("asks the server for a template only while the citation and source are saved as shown", () => {
-    const tpl = { id: "t1", name: "Mine", source: "`title`", citation: "`page`" };
+  it("writes a tree template in memory, unsaved edits and all", () => {
+    const tpl = { id: "t1", name: "Mine", source: "`title`[; `repositories[0].name`]", citation: "`page`[ (`source.author`)]" };
+    const base = fixture();
+    const records = { ...base, C1: { ...base.C1, page: "p. 15" } };
+    const written = text(records, base, "t1", [tpl]);
+    expect(written?.kind).toBe("written");
+    expect(citationLinesText(written!.lines)).toEqual(["Parish register; County Archive", "p. 15 (St Mary's)"]);
+  });
+
+  it("asks the server for a template it can't write in memory, only while the citation and source are saved as shown", () => {
+    const tpl = { id: "t1", name: "Mine", source: "`title`", citation: "`len(attribute_list)`" };
     const base = fixture();
     const saved = text(base, base, "t1", [tpl]);
     expect(saved).toMatchObject({ kind: "template", saved: true, source: "S1", template: tpl });

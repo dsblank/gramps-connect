@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { loadTemplateRecords, templateLines } from "../store/templateLocal";
+import type { Records } from "../store/board/records";
 import { Loader, Stack, Text } from "@mantine/core";
 import type { GrampsDate } from "@gramps-connect/gramps-date";
 import { API_BASE } from "../config";
@@ -35,8 +37,11 @@ interface Sample {
  * still being edited), so a change shows at once. Generated text only: a
  * citation's pasted text isn't affected by the formatter. The samples are
  * fetched once per mount, repositories too, so switching built-ins costs no
- * requests; a template costs one request per line (all samples batched),
- * after typing pauses. */
+ * requests. A template is written out in memory from the samples' records
+ * (templateLocal.ts) as it's typed; the server is still asked once typing
+ * pauses (one request per line, all samples batched), for what it alone
+ * can say: a mistake in the template (an unknown field), and the text of
+ * a template that does more than read fields. */
 export function CitationFormatPreview({
   formatter,
   template,
@@ -82,6 +87,31 @@ export function CitationFormatPreview({
     })().catch(() => {});
     return () => controller.abort();
   }, []);
+
+  // The samples' records as stored, for writing templates out here.
+  const [local, setLocal] = useState<Records | null>(null);
+  useEffect(() => {
+    if (!samples) return;
+    let cancelled = false;
+    const sources = samples.map((s) => s.source?.handle).filter((h): h is string => !!h);
+    loadTemplateRecords(samples.map((s) => s.handle), sources)
+      .catch(() => ({}) as Records)
+      .then((r) => !cancelled && setLocal(r));
+    return () => {
+      cancelled = true;
+    };
+  }, [samples]);
+  /** Each sample written with `template` here, or null when any needs the server. */
+  const localLines = useMemo(() => {
+    if (!template || !samples || !local) return null;
+    const out = new Map<string, TemplateRun[][]>();
+    for (const s of samples) {
+      const lines = templateLines(template, { source: s.source?.handle ?? null, citation: s.handle }, (h) => local[h]);
+      if (!lines) return null;
+      out.set(s.handle, lines);
+    }
+    return out;
+  }, [template, samples, local]);
 
   const templateSource = template?.source ?? null;
   const templateCitation = template?.citation ?? null;
@@ -132,11 +162,12 @@ export function CitationFormatPreview({
       </Text>
     );
   }
-  if (template && !templated.lines && samples?.length) return <Loader size="xs" />;
+  const templateLinesShown = localLines ?? templated.lines;
+  if (template && !templateLinesShown && samples?.length) return <Loader size="xs" />;
 
   const shown = (samples ?? [])
     .map((s) => {
-      if (template) return { handle: s.handle, lines: templated.lines?.get(s.handle) ?? [] };
+      if (template) return { handle: s.handle, lines: templateLinesShown?.get(s.handle) ?? [] };
       const ref = s.source?.reporef_list?.[0];
       const repository = ref && s.repoName !== undefined ? { name: s.repoName, callNumber: ref.call_number } : null;
       return { handle: s.handle, lines: plainLines(formattedCitationLines(formatter, s, s.source?.handle ? s.source : null, repository)) };

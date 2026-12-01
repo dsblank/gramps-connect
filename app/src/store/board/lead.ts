@@ -11,6 +11,7 @@
 // Pure module: the records it reads are passed in, so the guide's UI loads
 // what it needs (the Home person's family) and tests use small trees.
 import type { ChangeBuilder } from "./changes";
+import { applyDetails, type DetailValue } from "./citationDetails";
 import { addEventRef, addMediaRef, addRepoRef, cite, linkParentChild, linkPartners, linkSiblings, newCitation, newEvent, newPerson, newPlace, newRepository, newSource, removeEventRef, setEventPlace } from "./links";
 import { GENDER, isType, type GrampsRecord, type Records } from "./records";
 
@@ -270,8 +271,10 @@ export function eventsToLoad(who1: string | null, records: Records): string[] {
 /** "What is it?", part of a source already in the tree: a new citation of
  * `source` (`page`: where in it), with the file attached to the citation
  * only -- the source stands for the whole census or register, not this page. */
-export function addLeadCitation(b: ChangeBuilder, source: string, page: string, media: string | null, attach?: AttachTarget[]): string {
+export function addLeadCitation(b: ChangeBuilder, source: string, page: string, media: string | null, attach?: AttachTarget[], details: DetailValue[] = []): string {
   const citation = newCitation(b, source, page);
+  // The source is someone else's record already in the tree: only the citation's details.
+  applyDetails(b, { source: null, citation }, details);
   const file = fileFor({ media, attach }, "citation");
   if (file) addMediaRef(b, citation, file);
   return citation;
@@ -279,10 +282,20 @@ export function addLeadCitation(b: ChangeBuilder, source: string, page: string, 
 
 /** "What is it?": the source the document is, and a citation of it that
  * every fact from it will cite. The file (if any) goes on each of them
- * that `attach` names (both, when not said). */
-export function addLeadSource(b: ChangeBuilder, title: string, media: string | null, attach?: AttachTarget[]): { source: string; citation: string } {
+ * that `attach` names (both, when not said). `details`: "More details for
+ * the citation"; `format`: the citation format chosen for the source, when
+ * it isn't the tree's own. */
+export function addLeadSource(
+  b: ChangeBuilder,
+  title: string,
+  media: string | null,
+  attach?: AttachTarget[],
+  details: DetailValue[] = [],
+  format: string | null = null,
+): { source: string; citation: string } {
   const source = newSource(b, title);
   const citation = newCitation(b, source);
+  applyDetails(b, { source, citation }, details, format);
   const onSource = fileFor({ media, attach }, "source");
   const onCitation = fileFor({ media, attach }, "citation");
   if (onSource) addMediaRef(b, source, onSource);

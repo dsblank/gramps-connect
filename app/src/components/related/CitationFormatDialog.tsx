@@ -21,6 +21,8 @@ import {
   type SourceFields,
 } from "../../store/citationFormat";
 import { renderTemplateFor, type TemplateRun } from "../../store/citationTemplate";
+import { loadTemplateRecords, templateLines } from "../../store/templateLocal";
+import type { Records } from "../../store/board/records";
 import { CITATION_VIEW, SOURCE_VIEW } from "../../store/views";
 import { CitationLinesView, plainLines } from "./CitationLines";
 import { t } from "../../i18n/i18n";
@@ -106,12 +108,32 @@ export function CitationFormatDialog({
     return () => controller.abort();
   }, [repoRef?.ref]);
 
+  // The records the templates read, loaded once, so each template is
+  // written here at once (templateLocal.ts); {} when they can't be loaded.
+  const [local, setLocal] = useState<Records | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    loadTemplateRecords(isCitation && citationHandle ? [citationHandle] : [], source.handle ? [source.handle] : [])
+      .catch(() => ({}) as Records)
+      .then((r) => !cancelled && setLocal(r));
+    return () => {
+      cancelled = true;
+    };
+  }, [source.handle, citationHandle, isCitation]);
+
   // Each template written for this record: its source line against the
-  // source, its citation line against the citation, all at once.
+  // source, its citation line against the citation. In memory where it
+  // can be; the server writes the rest (a GOQL function, a record not loaded).
   const [rendered, setRendered] = useState<Map<string, TemplateRun[][] | { error: string }>>(new Map());
   useEffect(() => {
+    if (!local) return;
     const controller = new AbortController();
     for (const tpl of settings.citation.templates) {
+      const here = templateLines(tpl, { source: source.handle, citation: isCitation ? citationHandle : null }, (h) => local[h]);
+      if (here) {
+        setRendered((r) => new Map(r).set(tpl.id, here));
+        continue;
+      }
       Promise.all([
         tpl.source.trim() && source.handle
           ? renderTemplateFor(SOURCE_VIEW.endpoint, tpl.source, [source.handle], controller.signal).then((m) => m.get(source.handle!) ?? [])
@@ -128,7 +150,7 @@ export function CitationFormatDialog({
         });
     }
     return () => controller.abort();
-  }, [settings.citation.templates, source.handle, citationHandle, isCitation]);
+  }, [settings.citation.templates, source.handle, citationHandle, isCitation, local]);
 
   function linesFor(choice: CitationFormatChoice): TemplateRun[][] | { error: string } | null {
     if (choice.template) return rendered.get(choice.template.id) ?? null;
