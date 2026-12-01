@@ -8,9 +8,13 @@ what else goes with it.
   (records that depend on it, a place's enclosed places, a discussion's
   messages).
 - Cancel (default) on the left, Delete (`gc-danger`) on the right.
-- Today it ends "This cannot be undone from here." The design direction is
-  an UndoNotice after the delete instead: the brand book's *Every change
-  can be taken back*. When that lands, this dialog should shrink or go.
+- It ends "You can undo this right after.": once deleted, an UndoNotice
+  ("Deleted Lincoln, Edward Baker." · Undo) brings the record back with
+  every reference that was cleaned up, as one step. Deleting a place also
+  puts back the places it enclosed.
+- Discussions and Outputs can't be undone this way (their messages and
+  report notes are deleted separately), so for them the dialog still says
+  "This cannot be undone from here."
 - Deleting more than 500 records at once asks for the person's password.
 
 Static rendition of `DeleteButton`'s dialog

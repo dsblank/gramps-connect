@@ -15,6 +15,7 @@ import { PAGE_SIZE, parseErrorMessage, queryWithOrderBy } from "./api";
 import { fetchPlainObject, updateObject } from "./objectsApi";
 import { toOrderByWire } from "./sql";
 import { PLACE_VIEW } from "./views";
+import type { TransactionItem } from "./transactionsApi";
 
 interface RawPlaceRef {
   _class?: string;
@@ -37,10 +38,13 @@ const HANDLE_CHUNK = 200;
  * Scales to any selection: both lookups below are /query/ calls in chunks
  * of HANDLE_CHUNK handles, each paged to the end, rather than one GET per
  * deleted place and a single first page of children (which silently
- * skipped every enclosed place past the first 1000). */
-export async function reconnectPlaceChildren(token: string, deletedHandles: string[]): Promise<void> {
+ * skipped every enclosed place past the first 1000). Resolves to the
+ * changes it wrote (one transaction per enclosed place), so a caller can
+ * undo them along with the delete. */
+export async function reconnectPlaceChildren(token: string, deletedHandles: string[]): Promise<TransactionItem[]> {
   const deletedSet = new Set(deletedHandles);
-  if (deletedSet.size === 0) return;
+  const written: TransactionItem[] = [];
+  if (deletedSet.size === 0) return written;
   const chunks: string[][] = [];
   const all = [...deletedSet];
   for (let i = 0; i < all.length; i += HANDLE_CHUNK) chunks.push(all.slice(i, i + HANDLE_CHUNK));
@@ -109,8 +113,9 @@ export async function reconnectPlaceChildren(token: string, deletedHandles: stri
       seen.add(r.ref);
       return true;
     });
-    await updateObject(token, PLACE_VIEW, childHandle, { ...existing, placeref_list: nextRefs });
+    written.push(...(await updateObject(token, PLACE_VIEW, childHandle, { ...existing, placeref_list: nextRefs })));
   }
+  return written;
 }
 
 /** Every place matching `whereExpr`, with its raw placeref_list -- one

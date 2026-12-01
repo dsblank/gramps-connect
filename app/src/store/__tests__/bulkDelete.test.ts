@@ -35,7 +35,7 @@ function serverVersion(webApiVersion: string) {
 beforeEach(() => {
   vi.mocked(deleteObjectsBulk).mockReset().mockResolvedValue(undefined);
   vi.mocked(deleteObjectsBulkBackground).mockReset();
-  vi.mocked(reconnectPlaceChildren).mockReset().mockResolvedValue(undefined);
+  vi.mocked(reconnectPlaceChildren).mockReset().mockResolvedValue([]);
   vi.mocked(waitForTask).mockReset();
   vi.mocked(fetchServerState).mockReset();
 });

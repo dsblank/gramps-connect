@@ -35,6 +35,7 @@ function serve(places: Place[]) {
   vi.mocked(fetchPlainObject).mockImplementation(async (_t, _v, handle) => structuredClone(db.get(handle)!));
   vi.mocked(updateObject).mockImplementation(async (_t, _v, handle, obj) => {
     db.set(handle, obj as unknown as Place);
+    return [];
   });
 }
 

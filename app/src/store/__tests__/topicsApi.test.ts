@@ -194,7 +194,7 @@ describe("fetchTopicMessages", () => {
 describe("deleteAllTopicMessages", () => {
   beforeEach(() => {
     vi.mocked(fetchPage).mockReset();
-    vi.mocked(deleteObject).mockReset().mockResolvedValue(undefined);
+    vi.mocked(deleteObject).mockReset().mockResolvedValue([]);
   });
 
   it("deletes nothing when the discussion has no messages", async () => {

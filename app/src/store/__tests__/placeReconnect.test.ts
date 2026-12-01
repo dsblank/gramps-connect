@@ -43,7 +43,7 @@ function serve(places: Place[]) {
 beforeEach(() => {
   vi.mocked(apiFetch).mockReset();
   vi.mocked(fetchPlainObject).mockReset();
-  vi.mocked(updateObject).mockReset().mockResolvedValue(undefined as never);
+  vi.mocked(updateObject).mockReset().mockResolvedValue([]);
 });
 
 describe("reconnectPlaceChildren", () => {

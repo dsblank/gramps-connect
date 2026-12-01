@@ -14,6 +14,15 @@ import { endpointBaseFor } from "./objectDetail";
 import type { ViewConfig } from "./views";
 import { assignGrampsIds } from "./grampsIds";
 import { apiFetch } from "./apiFetch";
+import type { TransactionItem } from "./transactionsApi";
+
+/** The transaction a write answered with (gramps-web-api returns every
+ * change it made, the record's own and any references it touched), in the
+ * form postTransaction(..., { undo: true }) takes back to reverse it. */
+async function transactionOf(res: Response): Promise<TransactionItem[]> {
+  const body: unknown = await res.json().catch(() => null);
+  return Array.isArray(body) ? (body as TransactionItem[]) : [];
+}
 
 export interface TransactionEntry {
   type: "add" | "update" | "delete";
@@ -114,13 +123,14 @@ export async function updateObject(
   view: ViewConfig,
   handle: string,
   data: Record<string, unknown>
-): Promise<void> {
+): Promise<TransactionItem[]> {
   const res = await apiFetch(`${API_BASE}${endpointBaseFor(view)}${encodeURIComponent(handle)}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
     body: JSON.stringify(repairForSave(data)),
   });
   if (!res.ok) throw new Error(await parseErrorMessage(res));
+  return transactionOf(res);
 }
 
 /** DELETEs a single object. Server-side (delete.py's per-type
@@ -128,11 +138,13 @@ export async function updateObject(
  * deleted handle out of every *other* object that referenced it -- but
  * never cascades the other way (deleting a Citation doesn't touch its
  * Source even if now unreferenced). No client-side orphan cleanup is
- * attempted here; see DeleteButton.tsx's doc comment. */
-export async function deleteObject(token: string, view: ViewConfig, handle: string): Promise<void> {
+ * attempted here; see DeleteButton.tsx's doc comment. Resolves to the
+ * delete's transaction, so it can be undone. */
+export async function deleteObject(token: string, view: ViewConfig, handle: string): Promise<TransactionItem[]> {
   const res = await apiFetch(`${API_BASE}${endpointBaseFor(view)}${encodeURIComponent(handle)}`, {
     method: "DELETE",
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!res.ok) throw new Error(await parseErrorMessage(res));
+  return transactionOf(res);
 }

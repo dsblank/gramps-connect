@@ -3,6 +3,9 @@ import { Alert, Button, Group, Modal, Stack, Text } from "@mantine/core";
 import { getToken, hasPermissions } from "../../auth/auth";
 import { getViewStore } from "../../store/registry";
 import { deleteObject } from "../../store/objectsApi";
+import { VIEW_KEY_TO_OBJ_CLASS } from "../../store/historyApi";
+import type { TransactionItem } from "../../store/transactionsApi";
+import { showUndoNotice } from "../undoNotice";
 import { reconnectPlaceChildren } from "../../store/placeReconnect";
 import { deleteAllTopicMessages } from "../../store/topicsApi";
 import { deleteNote, findJobReportNotes } from "../../store/jobsApi";
@@ -54,6 +57,14 @@ import { t } from "../../i18n/i18n";
  * deletable even where a create/edit dialog doesn't exist for it (e.g.
  * Media).
  *
+ * Undo: an ordinary Gramps record (VIEW_KEY_TO_OBJ_CLASS) gets an Undo
+ * notice afterwards. The DELETE answers with its own transaction -- the
+ * record and every reference it stripped or record it cascade-deleted --
+ * and Undo sends that back reversed, as one transaction. For a place, the
+ * enclosed places reattached to its parent first are reversed in the same
+ * Undo. Discussions and Outputs don't get one: their extra deletes
+ * (messages, report notes) are separate writes this can't put back.
+ *
  * No draftStack needed (unlike EditButton) -- deleting doesn't open a
  * dialog, so this works in both RelatedPanel's top-pane mount and
  * ReferenceDetail's bottom-pane one without any prop threading. */
@@ -73,6 +84,7 @@ export function DeleteButton({ view, detail }: { view: ViewConfig; detail: Objec
     view.key === "topics" ? "discussion" : view.key === "generated" ? "output" : view.key === "casefile" ? "case file" : view.key;
   const label = `Delete this ${singularKind}`;
   const summary = summaryLine(view.key, detail) || view.label;
+  const undoable = view.key in VIEW_KEY_TO_OBJ_CLASS;
 
   function openConfirm() {
     setError(null);
@@ -84,6 +96,7 @@ export function DeleteButton({ view, detail }: { view: ViewConfig; detail: Objec
     setError(null);
     try {
       const token = await getToken();
+      const written: TransactionItem[] = [];
       if (view.key === "place") {
         // Not something the server does on its own (delete_place strips
         // this place from Person/Family/Event references, but never looks
@@ -91,7 +104,7 @@ export function DeleteButton({ view, detail }: { view: ViewConfig; detail: Objec
         // run it first, so a child place that had this one as its
         // enclosing place is repointed at this place's own parent instead
         // of being left with a dangling reference once it's gone.
-        await reconnectPlaceChildren(token, [detail.handle]);
+        written.push(...((await reconnectPlaceChildren(token, [detail.handle])) ?? []));
       }
       if (view.key === "topics") {
         // Also not something the server does on its own: each message is
@@ -114,7 +127,7 @@ export function DeleteButton({ view, detail }: { view: ViewConfig; detail: Objec
         view.key === "generated"
           ? await findJobReportNotes(token, (detail.note_list as string[] | undefined) ?? [])
           : [];
-      await deleteObject(token, view, detail.handle);
+      written.push(...((await deleteObject(token, view, detail.handle)) ?? []));
       for (const note of reportNotes) {
         // Best-effort: the item itself is already gone.
         await deleteNote(token, note).catch((err) => console.error(`report note ${note} delete failed`, err));
@@ -136,6 +149,16 @@ export function DeleteButton({ view, detail }: { view: ViewConfig; detail: Objec
       // same way it already does for a live-sync delete notification.
       getViewStore(view.key).requeryDebounced();
       setConfirmOpen(false);
+      if (undoable && written.length) {
+        showUndoNotice({
+          message: t("Deleted {name}.").replace("{name}", summary),
+          transaction: written,
+          undoMessage: `Undo: delete ${summary}`,
+          undoneMessage: t("Restored {name}.").replace("{name}", summary),
+          conflictMessage: t("Something linked to it was changed since the delete, so it wasn't restored."),
+          onUndone: () => getViewStore(view.key).requeryDebounced(),
+        });
+      }
     } catch (err: any) {
       setError(err.message ?? String(err));
     } finally {
@@ -151,7 +174,7 @@ export function DeleteButton({ view, detail }: { view: ViewConfig; detail: Objec
       <Modal opened={confirmOpen} onClose={() => setConfirmOpen(false)} title={`Delete this ${singularKind}?`}>
         <Stack gap="md">
           <Text size="sm">
-            This permanently deletes <b>{summary}</b>. Every other reference to it is cleaned up
+            This deletes <b>{summary}</b>. Every other reference to it is cleaned up
             automatically -- but a record that <i>{t("requires")}</i> this one (e.g. a Citation's Source) is
             deleted right along with it, not just un-linked.
             {view.key === "place" && (
@@ -163,7 +186,7 @@ export function DeleteButton({ view, detail }: { view: ViewConfig; detail: Objec
             {view.key === "generated" && (
               <> {t("You can generate it again from the tree at any time.")}</>
             )}{" "}
-            {t("This cannot be undone from here.")}
+            {undoable ? t("You can undo this right after.") : t("This cannot be undone from here.")}
           </Text>
           {error && (
             <Alert color="red" title={t("Could not delete")}>
