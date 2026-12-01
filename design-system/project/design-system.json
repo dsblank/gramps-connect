@@ -22,8 +22,8 @@
   "docs": { "sections": [] },
   "lastChange": {
     "by": "Doug Blank",
-    "at": "2026-12-01T00:29:51Z",
-    "via": "Claude Code · GitHub · dsblank/gramps-connect@706089b",
-    "note": "First version, generated from app/src/design/tokens.ts"
+    "at": "2026-12-01T00:34:31Z",
+    "via": "Claude Code · GitHub · dsblank/gramps-connect@379bb1d",
+    "note": "Headings use the body font (system-ui)"
   }
 }
