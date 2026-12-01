@@ -11,7 +11,7 @@ import {
 const UNSORTABLE = new Set([
   "event.event_type", "media.category", "media.folder", "topics.title", "story.title",
   // Each one field of a case file's stored JSON, like story.title.
-  "casefile.name", "casefile.question", "casefile.cards", "casefile.started_by",
+  "casefile.name", "casefile.question", "casefile.status", "casefile.cards", "casefile.started_by",
 ]);
 
 const allViews: ViewConfig[] = [...VIEWS, TOPIC_MESSAGES_VIEW];

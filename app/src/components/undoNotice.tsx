@@ -9,6 +9,30 @@ import { t } from "../i18n/i18n";
 /** Long enough to reach Undo (Mantine's default 4 s isn't). */
 const UNDO_NOTICE_MS = 12000;
 
+/** The notice with an Undo link that runs `onUndo`: for a change that
+ * never reached the server (e.g. unpinning cards on the Evidence Board). */
+export function showUndoAction({ message, onUndo }: { message: string; onUndo: () => void | Promise<void> }): void {
+  const id = notifications.show({
+    color: "green",
+    autoClose: UNDO_NOTICE_MS,
+    message: (
+      <Group gap="xs">
+        <Text size="sm">{message}</Text>
+        <Anchor
+          component="button"
+          size="sm"
+          onClick={() => {
+            notifications.hide(id);
+            void onUndo();
+          }}
+        >
+          {t("Undo")}
+        </Anchor>
+      </Group>
+    ),
+  });
+}
+
 export function showUndoNotice({
   message,
   transaction,
@@ -29,34 +53,21 @@ export function showUndoNotice({
   conflictMessage: string;
   onUndone?: () => void;
 }): void {
-  const id = notifications.show({
-    color: "green",
-    autoClose: UNDO_NOTICE_MS,
-    message: (
-      <Group gap="xs">
-        <Text size="sm">{message}</Text>
-        <Anchor
-          component="button"
-          size="sm"
-          onClick={async () => {
-            notifications.hide(id);
-            try {
-              await postTransaction(transaction, { undo: true, message: undoMessage });
-              onUndone?.();
-              notifications.show({ color: "blue", message: undoneMessage });
-            } catch (err) {
-              notifications.show({
-                color: "red",
-                message: err instanceof TransactionConflictError
-                  ? conflictMessage
-                  : err instanceof Error ? err.message : String(err),
-              });
-            }
-          }}
-        >
-          {t("Undo")}
-        </Anchor>
-      </Group>
-    ),
+  showUndoAction({
+    message,
+    onUndo: async () => {
+      try {
+        await postTransaction(transaction, { undo: true, message: undoMessage });
+        onUndone?.();
+        notifications.show({ color: "blue", message: undoneMessage });
+      } catch (err) {
+        notifications.show({
+          color: "red",
+          message: err instanceof TransactionConflictError
+            ? conflictMessage
+            : err instanceof Error ? err.message : String(err),
+        });
+      }
+    },
   });
 }

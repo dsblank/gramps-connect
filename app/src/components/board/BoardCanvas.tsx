@@ -16,19 +16,14 @@ import type { Yarn } from "../../store/board/view";
 import { BoardPhysics, jiggle, swingTransform, yarnPath, type YarnGeometry } from "./physics";
 import type { BoardSkin, CardBox, CardView } from "./skin";
 import { LIFTED_CLASS } from "./corkboard/corkboardSkin";
+import { isStickyKey, selectedKeys, stickyKey, type BoardSelection } from "./selection";
 
 export interface Point {
   x: number;
   y: number;
 }
 
-/** One card, one yarn, or two people (Ctrl/Cmd+click the second) to see
- * how they're related. */
-export type BoardSelection = { kind: "card"; id: string } | { kind: "yarn"; id: string } | { kind: "pair"; ids: [string, string] } | { kind: "sticky"; id: string } | null;
-
-/** A sticky note's key among the board's positions (never a record handle). */
-export const stickyKey = (id: string) => `sticky:${id}`;
-const isStickyKey = (key: string) => key.startsWith("sticky:");
+export { isStickyKey, selectedKeys, stickyKey, type BoardSelection } from "./selection";
 
 export interface BoardCanvasHandle {
   fit: () => void;
@@ -59,10 +54,15 @@ interface Props {
    * `card`: the note is about that card. */
   onStickyLink?: (sticky: string, card: string) => void;
   selection: BoardSelection;
-  /** `additive`: Ctrl/Cmd was held (adds a second person). */
+  /** `additive`: Ctrl/Cmd or Shift was held (adds to, or takes out of,
+   * what's selected). */
   onSelect: (selection: BoardSelection, additive?: boolean) => void;
-  /** A card moved; `done` on the drop. */
-  onMove: (handle: string, to: Point, done: boolean) => void;
+  /** A box drawn with Shift+drag on the empty board: the cards and sticky
+   * notes it touches, by key. `additive`: Ctrl/Cmd was held too. */
+  onSelectMany?: (keys: string[], additive: boolean) => void;
+  /** Cards (and sticky notes) moved, by key; `done` on the drop. Dragging
+   * one of several selected moves them all. */
+  onMove: (moves: Record<string, Point>, done: boolean) => void;
   onCycleSize: (handle: string) => void;
   /** Yarn pulled from `from`'s pin and let go over card `to` (or empty board, null). */
   onPull?: (from: string, to: string | null, at: Point, screen: Point) => void;
@@ -73,7 +73,7 @@ interface Props {
 const reduceMotion = typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 export function BoardCanvas(props: Props) {
-  const { skin, cards, positions: cardPositions, yarn, newYarn, cutYarn = [], photoUrls, mapUrls = {}, stickies = [], onStickyLink, selection, onSelect, onMove, onCycleSize, onPull, canvasRef } = props;
+  const { skin, cards, positions: cardPositions, yarn, newYarn, cutYarn = [], photoUrls, mapUrls = {}, stickies = [], onStickyLink, selection, onSelect, onSelectMany, onMove, onCycleSize, onPull, canvasRef } = props;
   const positions = useMemo(
     () => ({ ...cardPositions, ...Object.fromEntries(stickies.map((n) => [stickyKey(n.id), { x: n.x, y: n.y }])) }),
     [cardPositions, stickies],
@@ -89,6 +89,12 @@ export function BoardCanvas(props: Props) {
   /** A line being drawn: yarn from a card's pin, or from a sticky note's
    * tape (`from` is then its stickyKey()). */
   const [pull, setPull] = useState<{ from: string; to: Point } | null>(null);
+  /** The Shift+drag selection box, in board coordinates. */
+  const [band, setBand] = useState<{ a: Point; b: Point } | null>(null);
+  /** The click that ends a selection box mustn't clear the selection. */
+  const bandJustEnded = useRef(false);
+  const selectionRef = useRef(selection);
+  selectionRef.current = selection;
 
   const boxes = useMemo(
     () => ({ ...Object.fromEntries(cards.map((c) => [c.handle, skin.cardBox(c)])), ...Object.fromEntries(stickies.map((n) => [stickyKey(n.id), skin.stickyBox(n.text)])) }),
@@ -117,7 +123,8 @@ export function BoardCanvas(props: Props) {
         const r = svg.getBoundingClientRect();
         return [[0, 0], [r.width || 1, r.height || 1]];
       })
-      .filter((e: Event) => e.type === "wheel" || (!(e.target as Element).closest("[data-nozoom]") && !(e as MouseEvent).button && !(e as MouseEvent).ctrlKey))
+      // Shift+drag draws a selection box instead of panning.
+      .filter((e: Event) => e.type === "wheel" || (!(e.target as Element).closest("[data-nozoom]") && !(e as MouseEvent).button && !(e as MouseEvent).ctrlKey && !(e as MouseEvent).shiftKey))
       .on("zoom", (e: { transform: ZoomTransform }) => setView(e.transform));
     select(svg).call(z).on("dblclick.zoom", null);
     select(svg).call(z.transform, viewRef.current);
@@ -222,11 +229,17 @@ export function BoardCanvas(props: Props) {
     e.stopPropagation();
     const start = { x: e.clientX, y: e.clientY };
     const from = positionsRef.current[handle];
+    // A card that's one of several selected brings the rest along.
+    const keys = selectedKeys(selectionRef.current);
+    const group = keys.length > 1 && keys.includes(handle) ? keys.filter((k) => positionsRef.current[k]) : [handle];
+    const froms = Object.fromEntries(group.map((k) => [k, positionsRef.current[k]]));
+    const movesBy = (dx: number, dy: number) => Object.fromEntries(group.map((k) => [k, { x: froms[k].x + dx, y: froms[k].y + dy }]));
     let moved = false;
     let last = { x: e.clientX, t: performance.now() };
     let vx = 0;
     let at = from;
-    const attached = yarn.filter((y) => y.a === handle || y.b === handle).map((y) => y.id);
+    let moves: Record<string, Point> = {};
+    const attached = yarn.filter((y) => group.includes(y.a) || group.includes(y.b)).map((y) => y.id);
     const move = (ev: PointerEvent) => {
       const dx = ev.clientX - start.x;
       const dy = ev.clientY - start.y;
@@ -243,23 +256,26 @@ export function BoardCanvas(props: Props) {
       for (const id of attached) physics.kickYarn(id, Math.max(-25, Math.min(25, Math.abs(vx) * 0.005)));
       const k = viewRef.current.k;
       at = { x: from.x + dx / k, y: from.y + dy / k };
-      onMove(handle, at, false);
+      moves = movesBy(dx / k, dy / k);
+      onMove(moves, false);
     };
     const up = () => {
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
       if (!moved) {
-        onSelect(selectAs, e.ctrlKey || e.metaKey);
+        onSelect(selectAs, e.ctrlKey || e.metaKey || e.shiftKey);
         physics.kickCard(handle, jiggle(40));
         return;
       }
       physics.endDrag(handle, vx);
       setDragging(null);
       for (const [other, p] of Object.entries(positionsRef.current)) {
-        if (other !== handle && Math.hypot(p.x - at.x, p.y - at.y) < 330) physics.kickCard(other, jiggle(22));
+        if (group.includes(other)) {
+          if (other !== handle) physics.kickCard(other, jiggle(30));
+        } else if (Math.hypot(p.x - at.x, p.y - at.y) < 330) physics.kickCard(other, jiggle(22));
       }
       for (const id of attached) physics.kickYarn(id, 70);
-      onMove(handle, at, true);
+      onMove(moves, true);
     };
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);
@@ -281,7 +297,7 @@ export function BoardCanvas(props: Props) {
       setPull(null);
       const end = toBoard(ev.clientX, ev.clientY);
       if (Math.hypot(end.x - start.x, end.y - start.y) < 8) {
-        onSelect({ kind: "card", id: handle }, ev.ctrlKey || ev.metaKey);
+        onSelect({ kind: "card", id: handle }, ev.ctrlKey || ev.metaKey || ev.shiftKey);
         return;
       }
       const r = svgRef.current!.getBoundingClientRect();
@@ -312,7 +328,7 @@ export function BoardCanvas(props: Props) {
       setPull(null);
       const end = toBoard(ev.clientX, ev.clientY);
       if (Math.hypot(end.x - start.x, end.y - start.y) < 8) {
-        onSelect({ kind: "sticky", id });
+        onSelect({ kind: "sticky", id }, ev.ctrlKey || ev.metaKey || ev.shiftKey);
         return;
       }
       const target = cardAt(end, key);
@@ -325,8 +341,41 @@ export function BoardCanvas(props: Props) {
     window.addEventListener("pointerup", up);
   };
 
+  /** Shift+drag on the empty board: a box that selects every card and
+   * sticky note it touches. */
+  const onBoardDown = (e: ReactPointerEvent<SVGSVGElement>) => {
+    if (e.button !== 0 || !e.shiftKey || !onSelectMany) return;
+    if (e.target !== svgRef.current && !(e.target as Element).hasAttribute("data-board-background")) return;
+    e.preventDefault();
+    const a = toBoard(e.clientX, e.clientY);
+    setBand({ a, b: a });
+    const move = (ev: PointerEvent) => setBand({ a, b: toBoard(ev.clientX, ev.clientY) });
+    const up = (ev: PointerEvent) => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      setBand(null);
+      const b = toBoard(ev.clientX, ev.clientY);
+      const [x0, x1] = [Math.min(a.x, b.x), Math.max(a.x, b.x)];
+      const [y0, y1] = [Math.min(a.y, b.y), Math.max(a.y, b.y)];
+      // A click with Shift held isn't a box: leave it to the click.
+      if ((x1 - x0) * viewRef.current.k < 4 && (y1 - y0) * viewRef.current.k < 4) return;
+      bandJustEnded.current = true;
+      setTimeout(() => (bandJustEnded.current = false), 0);
+      const keys = Object.entries(positionsRef.current)
+        .filter(([key, p]) => {
+          const box = boxesRef.current[key];
+          return box && p.x + box.x0 <= x1 && p.x + box.x0 + box.w >= x0 && p.y + box.y0 - 8 <= y1 && p.y + box.y0 + box.h >= y0;
+        })
+        .map(([key]) => key);
+      onSelectMany(keys, ev.ctrlKey || ev.metaKey);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+  };
+
   // --- drawing -----------------------------------------------------------------
   const showTags = view.k >= 0.5;
+  const selectedSet = new Set(selectedKeys(selection));
   const pairCount: Record<string, number> = {};
   const yarnEls = yarn.map((y) => {
     const A = positions[y.a];
@@ -341,7 +390,7 @@ export function BoardCanvas(props: Props) {
     const g: YarnGeometry = { x1: A.x, y1: A.y, x2: B.x, y2: B.y, ox: (-dy / len) * off, oy: (dx / len) * off, sag: Math.min(70, 8 + len * 0.09) };
     const { d, mx, my } = yarnPath(g, physics.wobble(y.id));
     const selected = selection?.kind === "yarn" && selection.id === y.id;
-    const touchesSelected = (selection?.kind === "card" && (selection.id === y.a || selection.id === y.b)) || (selection?.kind === "pair" && (selection.ids.includes(y.a) || selection.ids.includes(y.b)));
+    const touchesSelected = selectedSet.has(y.a) || selectedSet.has(y.b);
     return (
       <g
         key={y.id}
@@ -376,7 +425,7 @@ export function BoardCanvas(props: Props) {
     const p = positions[c.handle];
     const box: CardBox | undefined = boxes[c.handle];
     if (!p || !box) return null;
-    const selected = (selection?.kind === "card" && selection.id === c.handle) || (selection?.kind === "pair" && selection.ids.includes(c.handle));
+    const selected = selectedSet.has(c.handle);
     return (
       <g
         key={c.handle}
@@ -429,7 +478,7 @@ export function BoardCanvas(props: Props) {
         onPointerDown={(e) => onCardDown(e, key, { kind: "sticky", id: n.id })}
       >
         <g ref={(el) => physics.attachCard(key, el)} transform={swingTransform(physics.card(key))}>
-          {skin.renderSticky(n.text, box, { selected: selection?.kind === "sticky" && selection.id === n.id, placeholder: t("A hunch…") })}
+          {skin.renderSticky(n.text, box, { selected: selectedSet.has(key), placeholder: t("A hunch…") })}
         </g>
         {onStickyLink && (
           // The tape: drag from it to a card to say what the note is about.
@@ -452,7 +501,7 @@ export function BoardCanvas(props: Props) {
     (n.about ?? []).map((h) => {
       const B = positions[h];
       if (!B || isStickyKey(h)) return null;
-      const highlighted = (selection?.kind === "sticky" && selection.id === n.id) || (selection?.kind === "card" && selection.id === h) || (selection?.kind === "pair" && selection.ids.includes(h));
+      const highlighted = selectedSet.has(stickyKey(n.id)) || selectedSet.has(h);
       return (
         <g
           key={`about-${n.id}-${h}`}
@@ -484,7 +533,9 @@ export function BoardCanvas(props: Props) {
       ref={svgRef}
       className={skin.className}
       style={{ width: "100%", height: "100%", display: "block", userSelect: "none", touchAction: "none" }}
+      onPointerDown={onBoardDown}
       onClick={(e) => {
+        if (bandJustEnded.current) return;
         if (e.target === svgRef.current || (e.target as Element).hasAttribute("data-board-background")) onSelect(null);
       }}
     >
@@ -499,6 +550,20 @@ export function BoardCanvas(props: Props) {
         {still.map(pinEl)}
         {lifted && pinEl(lifted)}
         {pullEl}
+        {band && (
+          <rect
+            x={Math.min(band.a.x, band.b.x)}
+            y={Math.min(band.a.y, band.b.y)}
+            width={Math.abs(band.b.x - band.a.x)}
+            height={Math.abs(band.b.y - band.a.y)}
+            fill="var(--mantine-color-blue-filled)"
+            fillOpacity={0.08}
+            stroke="var(--mantine-color-blue-filled)"
+            strokeWidth={1.5 / view.k}
+            strokeDasharray={`${6 / view.k} ${4 / view.k}`}
+            pointerEvents="none"
+          />
+        )}
         {stickies.filter((n) => stickyKey(n.id) === dragging).map(stickyEl)}
       </g>
     </svg>

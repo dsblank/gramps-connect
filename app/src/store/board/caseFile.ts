@@ -25,6 +25,11 @@ export const CASE_FILE_VERSION = 1;
 
 export type CardSize = "icon" | "compact" | "expanded";
 
+/** Where a case stands: still being worked on, stuck for now (waiting for
+ * new evidence), or answered. A closed case can be reopened. */
+export type CaseStatus = "open" | "cold" | "closed";
+export const CASE_STATUSES: CaseStatus[] = ["open", "cold", "closed"];
+
 export interface CaseCard {
   handle: string;
   class: GrampsClass;
@@ -57,6 +62,11 @@ export interface CaseFile {
   /** What the case is trying to find out, e.g. "Who were Ruth Carter's parents?". */
   question: string;
   description: string;
+  /** Missing in case files from before cases had one: "open". */
+  status: CaseStatus;
+  /** What the case found out, written when it's closed (or along the way),
+   * kept apart from the working notes in `description`. */
+  conclusion: string;
   /** Who started the case (their display name), set once. Notes don't
    * record their creator, and the list view shouldn't dig through History. */
   startedBy: string;
@@ -72,7 +82,7 @@ export class CaseFileFormatError extends Error {
 }
 
 export function emptyCaseFile(name: string, startedBy: string): CaseFile {
-  return { version: CASE_FILE_VERSION, name, question: "", description: "", startedBy, cards: [], stickies: [] };
+  return { version: CASE_FILE_VERSION, name, question: "", description: "", status: "open", conclusion: "", startedBy, cards: [], stickies: [] };
 }
 
 /** Is `note` a case file (by its note type)? */
@@ -135,6 +145,8 @@ export function parseCaseFile(text: string): CaseFile {
     name: str(data.name, "Untitled case"),
     question: str(data.question),
     description: str(data.description),
+    status: CASE_STATUSES.includes(data.status as CaseStatus) ? (data.status as CaseStatus) : "open",
+    conclusion: str(data.conclusion),
     startedBy: str(data.startedBy),
     cards,
     stickies,

@@ -9,7 +9,7 @@ import { formatHash } from "../../hash";
 import { getToken } from "../../auth/auth";
 import { t } from "../../i18n/i18n";
 import type { Change } from "../../store/board/changes";
-import type { CardSize, CaseFile } from "../../store/board/caseFile";
+import type { CardSize, CaseFile, CaseStatus } from "../../store/board/caseFile";
 import { GENDER, type GrampsClass, type GrampsRecord, type Records } from "../../store/board/records";
 import { associationsOf, evidenceOf, leadsOf, shortDate, titleOf, typeName, unprovenEventsOf, whatsMissing, type Yarn } from "../../store/board/view";
 import type { GrampsDate } from "@gramps-connect/gramps-date";
@@ -32,6 +32,8 @@ import { boardSearchTerms } from "../../store/board/searchTerms";
 import type { ObjectDetail } from "../../store/objectDetail";
 import type { PathStep } from "../../store/relationshipPath";
 import { RelationshipBetween } from "../related/RelationshipBetween";
+import { CitationLinesView, CopyCitationButton } from "../related/CitationLines";
+import type { TemplateRun } from "../../store/citationTemplateSyntax";
 
 export const CLASS_LABEL: Record<GrampsClass, string> = {
   Person: "Person", Family: "Family", Event: "Event", Place: "Place", Source: "Source",
@@ -256,12 +258,12 @@ export function InlineText({ value, placeholder, onCommit, readOnly, strong }: {
 
 /** A text field that reports its value when it loses focus (one loose end
  * per edit, not one per keystroke). */
-function CommitField({ label, value, onCommit, multiline, readOnly }: { label: string; value: string; onCommit: (v: string) => void; multiline?: boolean; readOnly?: boolean }) {
+function CommitField({ label, value, onCommit, multiline, readOnly, placeholder }: { label: string; value: string; onCommit: (v: string) => void; multiline?: boolean; readOnly?: boolean; placeholder?: string }) {
   const [v, setV] = useState(value);
   useEffect(() => setV(value), [value]);
   const commit = () => v !== value && onCommit(v);
   return multiline ? (
-    <Textarea label={label} value={v} readOnly={readOnly} onChange={(e) => setV(e.currentTarget.value)} onBlur={commit} autosize minRows={3} />
+    <Textarea label={label} placeholder={readOnly ? undefined : placeholder} value={v} readOnly={readOnly} onChange={(e) => setV(e.currentTarget.value)} onBlur={commit} autosize minRows={3} />
   ) : (
     <TextInput label={label} value={v} readOnly={readOnly} onChange={(e) => setV(e.currentTarget.value)} onBlur={commit} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} />
   );
@@ -324,12 +326,16 @@ export function CardPanel(props: {
   onPinUp: (cls: GrampsClass, handle: string) => void;
   /** A "What's next?" gap, clicked (BoardView's fillGap). */
   onFill?: (what: string) => void;
+  /** For a citation: it written out in the tree's citation format, and
+   * whether that's the standard format standing in for the tree's own
+   * template until the board is saved. */
+  citationLines?: { lines: TemplateRun[][]; standIn: boolean } | null;
   onShow: (handle: string) => void;
   onTakeOff: () => void;
   onDiscard: () => void;
   onClose: () => void;
 }) {
-  const { handle, records, peek, onBoard, size, isDraft, changedHere, readOnly, onViewPhoto, photoUrl, inPhoto, faceUrl, onFace, onNotInPhoto, onMainPhoto, relatives, onRelate, onPinUpMany, onSize, onEdit, onPinUp, onShow, onTakeOff, onDiscard, onClose } = props;
+  const { handle, records, peek, onBoard, size, isDraft, changedHere, readOnly, onViewPhoto, photoUrl, inPhoto, faceUrl, onFace, onNotInPhoto, onMainPhoto, relatives, onRelate, onPinUpMany, onSize, onEdit, onPinUp, onShow, onTakeOff, onDiscard, onClose, citationLines } = props;
   const r = records[handle];
   if (!r) return null;
   const all = { ...peek, ...records };
@@ -418,7 +424,23 @@ export function CardPanel(props: {
       );
       break;
     case "Citation":
-      fields = <CommitField readOnly={readOnly} label={t("Where in the source (page, entry)")} value={String(r.page ?? "")} onCommit={(v) => onEdit({ kind: "field", field: "page", value: v, label: "page" })} />;
+      fields = (
+        <>
+          {!!citationLines?.lines.length && (
+            <Box>
+              <Group justify="space-between" wrap="nowrap" mb={4}>
+                <Text size="xs" fw={600} c="dimmed" tt="uppercase">{t("Formatted citation")}</Text>
+                <CopyCitationButton lines={citationLines.lines} />
+              </Group>
+              <CitationLinesView lines={citationLines.lines} />
+              {citationLines.standIn && (
+                <Text size="xs" c="dimmed" mt={4}>{t("Shown in the standard format until you save. The tree's own citation format will show after that.")}</Text>
+              )}
+            </Box>
+          )}
+          <CommitField readOnly={readOnly} label={t("Where in the source (page, entry)")} value={String(r.page ?? "")} onCommit={(v) => onEdit({ kind: "field", field: "page", value: v, label: "page" })} />
+        </>
+      );
       break;
     case "Repository":
       fields = <CommitField readOnly={readOnly} label={t("Name")} value={String(r.name ?? "")} onCommit={(v) => onEdit({ kind: "field", field: "name", value: v, label: "name" })} />;
@@ -766,6 +788,61 @@ export function RelationPanel({ from, to, records, revision, unsaved, onPinPath,
   );
 }
 
+/** Several cards (and maybe sticky notes) selected at once: moved
+ * together by dragging any of them, and resized or unpinned together here. */
+export function GroupPanel({ cards, notes, size, onSize, onUnpin, onArrange, onShow, onClose }: {
+  /** The selected cards, in board order. */
+  cards: { handle: string; label: string; cls: GrampsClass }[];
+  /** How many sticky notes are selected with them. */
+  notes: number;
+  /** The cards' size, when they all have the same one. */
+  size: CardSize | null;
+  onSize: (size: CardSize) => void;
+  onUnpin: () => void;
+  /** Lays out just these cards as a family tree. */
+  onArrange: () => void;
+  /** Selects just this card. */
+  onShow: (handle: string) => void;
+  onClose: () => void;
+}) {
+  const title = cards.length === 1 ? t("1 card") : t("{n} cards").replace("{n}", String(cards.length));
+  const withNotes = notes === 0 ? "" : notes === 1 ? t("and 1 sticky note") : t("and {n} sticky notes").replace("{n}", String(notes));
+  return (
+    <PanelFrame eyebrow={t("Selected")} title={[title, withNotes].filter(Boolean).join(" ")} sub={t("Drag any of them to move them all.")} onClose={onClose}>
+      {cards.length > 0 && (
+        <Group gap="xs" wrap="nowrap">
+          <SegmentedControl
+            size="xs"
+            value={size ?? ""}
+            onChange={(v) => onSize(v as CardSize)}
+            data={[{ value: "icon", label: t("Icon") }, { value: "compact", label: t("Card") }, { value: "expanded", label: t("Dossier") }]}
+          />
+          <Tooltip label={t("Unpinning a card never changes the tree.")} openDelay={400} withArrow>
+            <Button size="xs" variant="default" onClick={onUnpin}>{cards.length === 1 ? t("Unpin") : t("Unpin all")}</Button>
+          </Tooltip>
+        </Group>
+      )}
+      {cards.length > 0 && cards.length + notes > 1 && (
+        <Tooltip label={t("Lay out just these cards as a family tree, where they are now, with the selected sticky notes beside the cards they're about. The rest of the board stays put.")} multiline w={260} openDelay={400} withArrow>
+          <Button size="xs" variant="default" style={{ alignSelf: "flex-start" }} onClick={onArrange}>{t("Arrange as tree")}</Button>
+        </Tooltip>
+      )}
+      {notes > 0 && cards.length > 0 && <Text size="xs" c="dimmed">{t("Sticky notes stay on the board when you unpin.")}</Text>}
+      <Stack gap={2}>
+        {cards.map((c) => (
+          <Group key={c.handle} gap="xs" wrap="nowrap">
+            <Text size="xs" c="dimmed" style={{ flexShrink: 0 }}>{t(CLASS_LABEL[c.cls])}</Text>
+            <Button size="compact-xs" variant="subtle" style={{ minWidth: 0 }} onClick={() => onShow(c.handle)}>
+              <Text size="sm" truncate>{c.label}</Text>
+            </Button>
+          </Group>
+        ))}
+      </Stack>
+      <Text size="xs" c="dimmed">{t("Ctrl+click (⌘+click on a Mac) or Shift+click a card to add it or take it out. Shift+drag on the board to select with a box.")}</Text>
+    </PanelFrame>
+  );
+}
+
 /** A sticky note: a hunch, kept with the case and never in the tree, and
  * the cards on the board it's about. */
 export function StickyPanel({ text, about, cards, onText, onAbout, onRemove, onClose }: {
@@ -884,7 +961,7 @@ export interface OpenQuestion {
   pin?: GrampsClass;
 }
 
-export function CaseNotesPanel({ file, changes, questions, records, onCaseField, onTakeBack, onShowChange, onShow, onPinUp, onFill, onSave, onDownload, canSave, discussion, onDiscuss }: {
+export function CaseNotesPanel({ file, changes, questions, records, onCaseField, onStatus, onTakeBack, onShowChange, onShow, onPinUp, onFill, onSave, onDownload, canSave, discussion, onDiscuss }: {
   file: CaseFile;
   onDownload: () => void;
   /** The case's discussion: "unsaved" (case not saved yet), "loading",
@@ -894,7 +971,8 @@ export function CaseNotesPanel({ file, changes, questions, records, onCaseField,
   changes: Change[];
   questions: OpenQuestion[];
   records: Records;
-  onCaseField: (field: "name" | "question" | "description", value: string) => void;
+  onCaseField: (field: "name" | "question" | "description" | "conclusion", value: string) => void;
+  onStatus: (status: CaseStatus) => void;
   onTakeBack: (id: string) => void;
   onShowChange: (change: Change) => void;
   onShow: (handle: string) => void;
@@ -910,6 +988,32 @@ export function CaseNotesPanel({ file, changes, questions, records, onCaseField,
       <CommitField label={t("Name of this case")} readOnly={!canSave} value={file.name} onCommit={(v) => v.trim() && onCaseField("name", v.trim())} />
       <CommitField label={t("The question it's trying to answer")} readOnly={!canSave} value={file.question} onCommit={(v) => onCaseField("question", v)} />
       <CommitField label={t("Notes on the case")} readOnly={!canSave} multiline value={file.description} onCommit={(v) => onCaseField("description", v)} />
+      <Box>
+        <Text size="sm" fw={500} mb={4}>{t("Status")}</Text>
+        <SegmentedControl
+          size="xs"
+          fullWidth
+          disabled={!canSave}
+          value={file.status}
+          onChange={(v) => onStatus(v as CaseStatus)}
+          data={[{ value: "open", label: t("Open") }, { value: "cold", label: t("Cold case") }, { value: "closed", label: t("Closed") }]}
+        />
+        <Text size="xs" c="dimmed" mt={4}>
+          {file.status === "open"
+            ? t("Still being worked on.")
+            : file.status === "cold"
+              ? t("Stuck for now, waiting for new evidence. Set it back to Open to pick it up again.")
+              : t("Answered. Set it back to Open to reopen it.")}
+        </Text>
+      </Box>
+      <CommitField
+        label={t("Conclusion")}
+        readOnly={!canSave}
+        multiline
+        placeholder={t("What the evidence shows, and why")}
+        value={file.conclusion}
+        onCommit={(v) => onCaseField("conclusion", v)}
+      />
       <Divider />
       <Text size="xs" fw={600} c="dimmed" tt="uppercase">{t("Loose ends: not saved yet")} ({changes.length})</Text>
       {changes.length === 0 && <Text size="xs" c="dimmed">{t("Nothing waiting. Anything marked with the little tree (adding, connecting, removing a connection, editing) shows up here until you save.")}</Text>}

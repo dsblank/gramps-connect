@@ -27,7 +27,7 @@ import { saveBoard, undoSave } from "../../store/board/save";
 import { associationsOf, deriveYarn, detailsOf, isUndatedPhoto, isUnproven, leadsOf, unprovenEventsOf, whatsMissing, subtitleOf, titleOf, type Yarn } from "../../store/board/view";
 import { mediaThumbnailUrl } from "../../store/mediaCrop";
 import { TransactionConflictError } from "../../store/transactionsApi";
-import { CASE_FILE_VIEW, MEDIA_VIEW } from "../../store/views";
+import { CASE_FILE_VIEW, CITATION_VIEW, MEDIA_VIEW, SOURCE_VIEW } from "../../store/views";
 import { getViewStore } from "../../store/registry";
 import { fetchObjectExtended } from "../../store/objectDetail";
 import { openTopicWindow } from "../../store/topicWindows";
@@ -37,17 +37,20 @@ import { MediaRegionDialog } from "../related/MediaRegionDialog";
 import { subjectsFromBacklinks, subjectsOnBoard, type PhotoSubject } from "../../store/board/faces";
 import { buildFace, faceWhoLabel, type FaceWho } from "../../store/markFace";
 import { hasPermissions } from "../../auth/auth";
-import { BoardCanvas, stickyKey, type BoardCanvasHandle, type BoardSelection, type Point } from "./BoardCanvas";
+import { BoardCanvas, type BoardCanvasHandle, type Point } from "./BoardCanvas";
+import { afterClick, selectedKeys, selectionOf, stickyKey, type BoardSelection } from "./selection";
+import { showUndoAction } from "../undoNotice";
 import { createHandle } from "../../store/objectsApi";
 import { LeadGuide, NEW_LEAD, type LeadActions, type LeadState } from "./LeadGuide";
 import { addLeadEvent, addLeadPerson, addLeadRepository, addLeadCitation, addLeadSource, citeExistingEvent, setLeadRole } from "../../store/board/lead";
 import { uploadMediaFiles } from "../../store/addMedia";
 import { deleteObject } from "../../store/objectsApi";
 import { getHomePersonHandle, setHomePersonHandle } from "../../store/homePersonPreference";
-import { AddMenu, CardPanel, PanelFrame, StickyPanel, CaseNotesPanel, CLASS_LABEL, FloatingMenu, InlineText, MenuChoice, RelationPanel, SaveDialog, YarnPanel, type CardEdit, type OpenQuestion } from "./BoardPanels";
+import { AddMenu, CardPanel, GroupPanel, PanelFrame, StickyPanel, CaseNotesPanel, CLASS_LABEL, FloatingMenu, InlineText, MenuChoice, RelationPanel, SaveDialog, YarnPanel, type CardEdit, type OpenQuestion } from "./BoardPanels";
 import { pathCards } from "../../store/board/relationPath";
 import type { PathStep } from "../../store/relationshipPath";
 import { cleanUp } from "./cleanUp";
+import { arrangeAsTree, type ArrangeLinks } from "./arrange";
 import { TreeMark } from "./TreeMark";
 import caseBoardIcon from "../../assets/icons/case-board.svg";
 import { STORAGE_KEYS } from "../../store/storageKeys";
@@ -55,6 +58,10 @@ import boardCss from "./board.module.css";
 import { downloadCase } from "../../store/board/caseExport";
 import { corkboardSkin } from "./corkboard/corkboardSkin";
 import type { CardView } from "./skin";
+import { boardCitationText, citationLinesText, citationTextNeeds, type BoardCitationText } from "../../store/board/citationText";
+import { renderTemplateFor, type TemplateRun } from "../../store/citationTemplate";
+import { useDisplaySettings } from "../../store/displaySettings";
+import { useDisplayFormatVersion } from "../../store/placeIndex";
 
 /** A view key (as region and search results name types) to its class. */
 /** The board's typewriter face (bundled by the corkboard skin), for its own headings. */
@@ -225,13 +232,54 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
   // A family card names its whole family (parents and every child), pinned
   // or not: their records are loaded into `peek` below.
   const withKin = useMemo(() => ({ ...peek, ...working }), [peek, working]);
+  // Citations written out in the tree's citation format (Preferences >
+  // Citations), as the Citation panel shows them: on a citation's Dossier
+  // card and in its sidebar. A tree template is rendered by the server
+  // (templateLines, filled in below); see store/board/citationText.ts.
+  const displaySettings = useDisplaySettings();
+  const dateFormatVersion = useDisplayFormatVersion();
+  const citationTexts = useMemo(() => {
+    void dateFormatVersion; // dates follow the tree's date format
+    const out: Record<string, BoardCitationText | null> = {};
+    if (!opened) return out;
+    for (const c of file?.cards ?? []) {
+      if (working[c.handle]?._class === "Citation") out[c.handle] = boardCitationText(c.handle, withKin, opened.base, displaySettings);
+    }
+    return out;
+  }, [file, working, withKin, opened, displaySettings, dateFormatVersion]);
+  const [templateLines, setTemplateLines] = useState<Record<string, { key: string; lines: TemplateRun[][] }>>({});
+  const templateKey = useCallback(
+    (h: string) => {
+      const text = citationTexts[h];
+      if (text?.kind !== "template" || !text.saved) return null;
+      const { template } = text;
+      return [template.id, template.source, template.citation, working[h]?.change, text.source && withKin[text.source]?.change].join("\u0000");
+    },
+    [citationTexts, working, withKin],
+  );
+  /** A pinned citation's lines, and whether they're the Legacy stand-in
+   * for a template that can't be rendered until the board is saved. */
+  const citationLinesOf = useCallback(
+    (h: string): { lines: TemplateRun[][]; standIn: boolean } | null => {
+      const text = citationTexts[h];
+      if (!text) return null;
+      if (text.kind !== "template") return { lines: text.lines, standIn: false };
+      const rendered = templateLines[h];
+      if (text.saved && rendered && rendered.key === templateKey(h)) return { lines: rendered.lines, standIn: false };
+      // While the server renders a saved one, the Legacy text holds its place.
+      return { lines: text.lines, standIn: !text.saved };
+    },
+    [citationTexts, templateLines, templateKey],
+  );
   const dossierOf = useCallback(
     (h: string) => {
       const missing = whatsMissing(working[h], withKin);
       const details = detailsOf(h, working[h]._class === "Family" ? withKin : working);
-      return missing.length ? [...details, `What's next? ${missing.join(", ")}`] : details;
+      const cited = working[h]._class === "Citation" ? citationLinesText(citationLinesOf(h)?.lines ?? []) : [];
+      const all = [...cited, ...details];
+      return missing.length ? [...all, `What's next? ${missing.join(", ")}`] : all;
     },
-    [working, withKin],
+    [working, withKin, citationLinesOf],
   );
   const cards: CardView[] = useMemo(
     () =>
@@ -433,15 +481,8 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
     }
   }
 
-  // --- two people: how they're related --------------------------------------------
-  /** Ctrl/Cmd+click on a person while a person is selected selects both;
-   * anything else selects as usual. */
-  function withSecondPerson(s: BoardSelection, additive?: boolean): BoardSelection {
-    if (!additive || s?.kind !== "card" || working[s.id]?._class !== "Person") return s;
-    const first = selection?.kind === "card" ? selection.id : selection?.kind === "pair" ? selection.ids[0] : null;
-    if (!first || first === s.id || working[first]?._class !== "Person") return s;
-    return { kind: "pair", ids: [first, s.id] };
-  }
+  // --- selecting several cards -----------------------------------------------------
+  const isPersonCard = (key: string) => working[key]?._class === "Person";
 
   /** Pins everyone on a relationship path, with the families joining them,
    * in a line between its two ends (already on the board). Cards only: the
@@ -760,12 +801,19 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
     }
   }
 
-  /** Moves cards to `targets` over a moment, so the eye can follow them. */
+  /** Where every card and sticky note is, by key (stickyKey() for a note). */
+  const placesNow = (f: CaseFile): Record<string, Point> => ({
+    ...Object.fromEntries(f.cards.map((c) => [c.handle, { x: c.x, y: c.y }])),
+    ...Object.fromEntries(f.stickies.map((n) => [stickyKey(n.id), { x: n.x, y: n.y }])),
+  });
+
+  /** Moves cards and sticky notes (by key) to `targets` over a moment, so
+   * the eye can follow them. */
   const glide = useRef<number | null>(null);
   function glideTo(targets: Record<string, Point>, then?: () => void) {
     if (!file) return;
     if (glide.current) cancelAnimationFrame(glide.current);
-    const from = Object.fromEntries(file.cards.map((c) => [c.handle, { x: c.x, y: c.y }]));
+    const from = placesNow(file);
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     const start = performance.now();
     const ms = reduce ? 0 : 450;
@@ -779,6 +827,11 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
           const b = targets[c.handle];
           return a && b ? { ...c, x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e } : c;
         }),
+        stickies: f.stickies.map((n) => {
+          const a = from[stickyKey(n.id)];
+          const b = targets[stickyKey(n.id)];
+          return a && b ? { ...n, x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e } : n;
+        }),
       });
       if (k < 1) glide.current = requestAnimationFrame(step);
       else {
@@ -789,9 +842,59 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
     glide.current = requestAnimationFrame(step);
   }
 
+  /** Moves cards and notes to `targets`, with an Undo that glides them back. */
+  function rearrange(targets: Record<string, Point>, message: string, then?: () => void) {
+    if (!file) return;
+    const now = placesNow(file);
+    const before = Object.fromEntries(Object.keys(targets).filter((k) => now[k]).map((k) => [k, now[k]]));
+    glideTo(targets, then);
+    showUndoAction({ message, onUndo: () => glideTo(before) });
+  }
+
+  /** The sticky notes with these keys (all of them without `only`), laid
+   * out like cards: by key, with their outline. */
+  const noteItems = (only?: Set<string>) =>
+    (file?.stickies ?? [])
+      .filter((n) => !only || only.has(stickyKey(n.id)))
+      .map((n) => ({ handle: stickyKey(n.id), x: n.x, y: n.y, box: corkboardSkin.stickyBox(n.text), about: n.about ?? [] }));
+
   function tidy() {
-    const items = cards.map((c) => ({ handle: c.handle, x: positions[c.handle].x, y: positions[c.handle].y, box: corkboardSkin.cardBox(c) }));
-    glideTo(cleanUp(items), () => canvas.current?.fit());
+    const items = [
+      ...cards.map((c) => ({ handle: c.handle, x: positions[c.handle].x, y: positions[c.handle].y, box: corkboardSkin.cardBox(c) })),
+      ...noteItems(),
+    ];
+    rearrange(cleanUp(items), t("Cleaned up the board."), () => canvas.current?.fit());
+  }
+
+  /** Cards and sticky notes `only`, by key (the toolbar: everything), as a
+   * family tree. */
+  function arrangeTree(only?: string[]) {
+    const keys = new Set(only ?? []);
+    const which = only ? cards.filter((c) => keys.has(c.handle)) : cards;
+    const notes = noteItems(only ? keys : undefined);
+    if (which.length + notes.length < 2) return;
+    const handles = new Set(which.map((c) => c.handle));
+    const links: ArrangeLinks = { parents: [], children: [], ties: yarn.map((y) => [y.a, y.b] as [string, string]) };
+    for (const c of which) {
+      const r = working[c.handle];
+      if (r?._class !== "Family") continue;
+      for (const p of [r.father_handle, r.mother_handle]) if (typeof p === "string" && handles.has(p)) links.parents.push([c.handle, p]);
+      for (const ch of Array.isArray(r.child_ref_list) ? r.child_ref_list : []) {
+        const ref = (ch as { ref?: unknown }).ref;
+        if (typeof ref === "string" && handles.has(ref)) links.children.push([c.handle, ref]);
+      }
+    }
+    links.about = notes.flatMap((n) => n.about.filter((h) => handles.has(h)).map((h) => [n.handle, h] as [string, string]));
+    const items = [
+      ...which.map((c) => ({ handle: c.handle, cls: c.cls, x: positions[c.handle].x, y: positions[c.handle].y, box: corkboardSkin.cardBox(c) })),
+      ...notes.map((n) => ({ handle: n.handle, cls: "Sticky" as const, x: n.x, y: n.y, box: n.box })),
+    ];
+    const all = !only;
+    rearrange(
+      arrangeAsTree(items, links),
+      all ? t("Arranged the board as a family tree.") : t("Arranged {n} cards as a family tree.").replace("{n}", String(which.length)),
+      () => (all ? canvas.current?.fit() : canvas.current?.reveal(items.map((i) => i.handle))),
+    );
   }
 
   /** Takes back loose end `id` (and what depends on it), and takes the
@@ -811,10 +914,39 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
     stickies: f.stickies.map((n) => (n.about?.includes(handle) ? { ...n, about: n.about.filter((h) => h !== handle) } : n)),
   });
 
-  function takeOff(handle: string) {
-    setFile((f) => f && withoutCard(f, handle));
+  /** Takes cards off the board (the tree never changes), with an Undo that
+   * puts them back where they were, with sticky notes' lines to them. */
+  function takeOff(...handles: string[]) {
+    if (!file) return;
+    const gone = new Set(handles);
+    const removed = file.cards.filter((c) => gone.has(c.handle));
+    if (!removed.length) return;
+    const about = Object.fromEntries(
+      file.stickies.map((n) => [n.id, (n.about ?? []).filter((h) => gone.has(h))] as const).filter(([, hs]) => hs.length),
+    );
+    setFile((f) => f && handles.reduce(withoutCard, f));
     setSelection(null);
-    notifications.show({ message: t("Unpinned. Nothing in the tree changed.") });
+    showUndoAction({
+      message: removed.length === 1
+        ? t("Unpinned. Nothing in the tree changed.")
+        : t("Unpinned {n} cards. Nothing in the tree changed.").replace("{n}", String(removed.length)),
+      onUndo: () =>
+        setFile((f) => {
+          if (!f) return f;
+          const back = removed.filter((c) => !f.cards.some((x) => x.handle === c.handle));
+          return {
+            ...f,
+            cards: [...f.cards, ...back],
+            stickies: f.stickies.map((n) => (about[n.id] ? { ...n, about: [...new Set([...(n.about ?? []), ...about[n.id]])] } : n)),
+          };
+        }),
+    });
+  }
+
+  /** Sets the size of several cards at once. */
+  function resize(handles: string[], size: CardSize) {
+    const which = new Set(handles);
+    setFile((f) => f && { ...f, cards: f.cards.map((c) => (which.has(c.handle) ? { ...c, size } : c)) });
   }
 
   function discardDraft(handle: string) {
@@ -895,6 +1027,69 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
         if (Object.keys(found).length) setPeek((p) => ({ ...p, ...found }));
       });
   }, [working, onBoard]);
+
+  // Pinned citations' sources, and those sources' first repositories (for
+  // the Enhanced format), not pinned up: loaded so the citation can be
+  // written out. Tried once each, like family members below.
+  const citeTried = useRef(new Set<string>());
+  useEffect(() => {
+    const wanted: Record<"Source" | "Repository", Set<string>> = { Source: new Set(), Repository: new Set() };
+    for (const h of onBoard) {
+      const r = working[h];
+      if (r._class !== "Citation") continue;
+      const needs = citationTextNeeds(r, withKin);
+      if (needs.source && !withKin[needs.source] && !citeTried.current.has(needs.source)) wanted.Source.add(needs.source);
+      if (needs.repository && !withKin[needs.repository] && !citeTried.current.has(needs.repository)) wanted.Repository.add(needs.repository);
+    }
+    for (const cls of ["Source", "Repository"] as const) {
+      if (!wanted[cls].size) continue;
+      for (const h of wanted[cls]) citeTried.current.add(h);
+      loadRecords(cls, [...wanted[cls]])
+        .catch(() => ({}) as Records)
+        .then((found) => {
+          if (Object.keys(found).length) setPeek((p) => ({ ...p, ...found }));
+        });
+    }
+  }, [working, withKin, onBoard]);
+
+  // Citations in a tree template: the server renders the saved citation
+  // and source (store/citationTemplate.ts), one request per line per
+  // template for all of them.
+  useEffect(() => {
+    type Templated = Extract<BoardCitationText, { kind: "template" }>;
+    const jobs = new Map<string, { template: Templated["template"]; handles: string[]; sources: Set<string> }>();
+    for (const [h, text] of Object.entries(citationTexts)) {
+      if (text?.kind !== "template" || !text.saved) continue;
+      const key = templateKey(h);
+      if (!key || templateLines[h]?.key === key) continue;
+      const job = jobs.get(text.template.id) ?? { template: text.template, handles: [], sources: new Set<string>() };
+      job.handles.push(h);
+      if (text.source) job.sources.add(text.source);
+      jobs.set(text.template.id, job);
+    }
+    if (!jobs.size) return;
+    const controller = new AbortController();
+    for (const { template, handles, sources } of jobs.values()) {
+      const keys = Object.fromEntries(handles.map((h) => [h, templateKey(h)!]));
+      Promise.all([
+        template.source.trim() ? renderTemplateFor(SOURCE_VIEW.endpoint, template.source, [...sources], controller.signal) : new Map<string, TemplateRun[]>(),
+        template.citation.trim() ? renderTemplateFor(CITATION_VIEW.endpoint, template.citation, handles, controller.signal) : new Map<string, TemplateRun[]>(),
+      ])
+        .then(([sourceLines, citationLines]) => {
+          const out: Record<string, { key: string; lines: TemplateRun[][] }> = {};
+          for (const h of handles) {
+            const source = (citationTexts[h] as Templated).source;
+            const lines = [source ? sourceLines.get(source) ?? [] : [], citationLines.get(h) ?? []].filter((l) => l.some((run) => run.text));
+            out[h] = { key: keys[h], lines };
+          }
+          setTemplateLines((m) => ({ ...m, ...out }));
+        })
+        // A template that fails here keeps the Legacy stand-in; the
+        // Citation panel shows the error where it can be fixed.
+        .catch(() => {});
+    }
+    return () => controller.abort();
+  }, [citationTexts, templateKey, templateLines]);
 
   // Family cards' members (parents and children) not pinned up: loaded for
   // their names. Each handle is tried once, so ones the user can't see
@@ -1114,6 +1309,15 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
   const selectedCard = selection?.kind === "card" ? file.cards.find((c) => c.handle === selection.id) : undefined;
   const selectedSticky = selection?.kind === "sticky" ? file.stickies.find((n) => n.id === selection.id) : undefined;
   const selectedPair = selection?.kind === "pair" && selection.ids.every((h) => working[h]) ? selection.ids : undefined;
+  const selectedGroup = (() => {
+    if (selection?.kind !== "group") return undefined;
+    const keys = new Set(selection.ids);
+    const groupCards = cards.filter((c) => keys.has(c.handle));
+    const notes = file.stickies.filter((n) => keys.has(stickyKey(n.id))).length;
+    if (!groupCards.length && !notes) return undefined;
+    const sizes = new Set(groupCards.map((c) => c.size));
+    return { cards: groupCards, notes, size: sizes.size === 1 ? [...sizes][0] : null };
+  })();
   const selectedPhoto = selectedCard ? photoOf(selectedCard.handle) : null;
 
   let menuEl = null;
@@ -1183,6 +1387,14 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
         <Tooltip label={t("Straighten the cards and move them closer together")} openDelay={400}>
           <Button size="xs" variant="default" onClick={tidy} disabled={cards.length < 2}>{t("Clean up")}</Button>
         </Tooltip>
+        <Tooltip
+          label={t("Lay out the whole board as a family tree: people and families a generation to a row, with their other cards beside them.")}
+          multiline
+          w={280}
+          openDelay={400}
+        >
+          <Button size="xs" variant="default" onClick={() => arrangeTree()} disabled={cards.length < 2}>{t("Arrange as tree")}</Button>
+        </Tooltip>
         <Button size="xs" variant="default" onClick={() => canvas.current?.fit()}>{t("Fit")}</Button>
         {canSave && (
           <Text key={looseEnds} size="xs" c="dimmed" px={4} className={looseEnds ? boardCss.pulse : undefined}>
@@ -1223,16 +1435,28 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
           mapUrls={mapUrls}
           selection={selection}
           onSelect={(s, additive) => {
-            setSelection(withSecondPerson(s, additive));
+            setSelection(afterClick(selection, s, !!additive, isPersonCard));
+            setMenu(null);
+          }}
+          onSelectMany={(keys, additive) => {
+            setSelection(selectionOf(additive ? [...selectedKeys(selection), ...keys] : keys, isPersonCard));
             setMenu(null);
           }}
           stickies={file.stickies}
           onStickyLink={(id, card) =>
             setFile((f) => f && { ...f, stickies: f.stickies.map((n) => (n.id === id && !n.about?.includes(card) ? { ...n, about: [...(n.about ?? []), card] } : n)) })}
-          onMove={(h, to) =>
-            setFile((f) => f && (h.startsWith("sticky:")
-              ? { ...f, stickies: f.stickies.map((n) => (stickyKey(n.id) === h ? { ...n, x: to.x, y: to.y } : n)) }
-              : { ...f, cards: f.cards.map((c) => (c.handle === h ? { ...c, x: to.x, y: to.y } : c)) }))}
+          onMove={(moves) =>
+            setFile((f) => f && {
+              ...f,
+              stickies: f.stickies.map((n) => {
+                const to = moves[stickyKey(n.id)];
+                return to ? { ...n, x: to.x, y: to.y } : n;
+              }),
+              cards: f.cards.map((c) => {
+                const to = moves[c.handle];
+                return to ? { ...c, x: to.x, y: to.y } : c;
+              }),
+            })}
           onCycleSize={(h) => setFile((f) => f && { ...f, cards: f.cards.map((c) => (c.handle === h ? { ...c, size: NEXT_SIZE[c.size] } : c)) })}
           onPull={(from, to, at, screen) => {
             if (canSave) setMenu(to ? { kind: "connect", from, to, screen } : { kind: "new", from, at, screen });
@@ -1328,6 +1552,7 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
               setSelection({ kind: "card", id: h });
               canvas.current?.reveal([h]);
             }}
+            citationLines={citationLinesOf(selectedCard.handle)}
             onFill={(what) => fillGap(selectedCard.handle, what)}
             onTakeOff={() => takeOff(selectedCard.handle)}
             onDiscard={() => discardDraft(selectedCard.handle)}
@@ -1344,6 +1569,20 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
             onRemove={() => {
               setFile((f) => f && { ...f, stickies: f.stickies.filter((n) => n.id !== selectedSticky.id) });
               setSelection(null);
+            }}
+            onClose={() => setSelection(null)}
+          />
+        ) : selectedGroup ? (
+          <GroupPanel
+            cards={selectedGroup.cards.map((c) => ({ handle: c.handle, label: c.title, cls: c.cls }))}
+            notes={selectedGroup.notes}
+            size={selectedGroup.size}
+            onSize={(size) => resize(selectedGroup.cards.map((c) => c.handle), size)}
+            onUnpin={() => takeOff(...selectedGroup.cards.map((c) => c.handle))}
+            onArrange={() => arrangeTree(selection?.kind === "group" ? selection.ids : [])}
+            onShow={(h) => {
+              setSelection({ kind: "card", id: h });
+              canvas.current?.reveal([h]);
             }}
             onClose={() => setSelection(null)}
           />
@@ -1380,6 +1619,7 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
             records={withKin}
             canSave={canSave}
             onCaseField={(field, value) => setFile((f) => f && { ...f, [field]: value })}
+            onStatus={(status) => setFile((f) => f && { ...f, status })}
             onTakeBack={(id) => void takeBackChange(id)}
             onShowChange={(c) => {
               const h = c.touches.find((x) => onBoard.has(x));

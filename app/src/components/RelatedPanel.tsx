@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { Alert, Box, Button, Group, Loader, ScrollArea, Stack, Text, Title, Tooltip, UnstyledButton } from "@mantine/core";
+import { Alert, Badge, Box, Button, Group, Loader, ScrollArea, Stack, Text, Title, Tooltip, UnstyledButton } from "@mantine/core";
 import { getToken } from "../auth/auth";
 import { BOARD_KEY, formatHash } from "../hash";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
@@ -9,7 +9,7 @@ import { fetchPlainObject } from "../store/objectsApi";
 import { subscribeTreeChange } from "../store/treeChangeBus";
 import { useDisplayFormatVersion } from "../store/placeIndex";
 import { getDisplaySettings } from "../store/displaySettings";
-import type { ViewConfig } from "../store/views";
+import { CASE_STATUS_LABELS, type ViewConfig } from "../store/views";
 import { RELATED_CONFIG } from "./related/config";
 import { DetailFields } from "./related/DetailFields";
 import { MediaMissingNotice } from "./related/MediaMissingNotice";
@@ -37,7 +37,7 @@ import { ViewButton } from "./related/ViewButton";
 import { TopicLinksSection } from "./related/TopicLinksSection";
 import { LinkObjectControl } from "./related/LinkObjectControl";
 import { parseTopicSpec } from "../store/topicsApi";
-import { parseCaseFile, type CaseFile } from "../store/board/caseFile";
+import { parseCaseFile, type CaseFile, type CaseStatus } from "../store/board/caseFile";
 import { CaseFileSection } from "./related/CaseFileSection";
 import { getTopicActivityVersion, openTopicWindow, subscribeTopicActivity } from "../store/topicWindows";
 import { StoryActions } from "./related/StoryActions";
@@ -121,6 +121,8 @@ type LoadState =
 const SELECTION_FETCH_DEBOUNCE_MS = 200;
 
 const SEX_SYMBOL: Record<string, string> = { M: "♂", F: "♀", X: "⚧", U: "" };
+
+const CASE_STATUS_COLORS: Record<CaseStatus, string> = { open: "blue", cold: "gray", closed: "green" };
 
 /** This *record's own* private flag -- distinct from RefBadges' private
  * indicator, which is about a *reference's* private flag (a ChildRef,
@@ -315,8 +317,17 @@ function PanelHeader({ view, detail, onNavigate }: { view: ViewConfig; detail: O
           {typeof detail.gramps_id === "string" ? `[${detail.gramps_id}] ` : ""}{t("Case File")} <PrivateIndicator detail={detail} />
         </Text>
         <ClickableTitle onClick={navigateToSelf}>{file?.name || t("(case file)")}</ClickableTitle>
+        {file && (
+          <Badge size="sm" variant="light" color={CASE_STATUS_COLORS[file.status]}>{t(CASE_STATUS_LABELS[file.status])}</Badge>
+        )}
         {file?.question && <Text>{file.question}</Text>}
-        {file?.description && <Text c="dimmed">{file.description}</Text>}
+        {file?.description && <Text c="dimmed" style={{ whiteSpace: "pre-wrap" }}>{file.description}</Text>}
+        {file?.conclusion && (
+          <Box mt={4}>
+            <Text size="sm" fw={600}>{t("Conclusion")}</Text>
+            <Text style={{ whiteSpace: "pre-wrap" }}>{file.conclusion}</Text>
+          </Box>
+        )}
         <Text size="sm" c="dimmed">
           {[
             file?.startedBy ? t("Started by {name}").replace("{name}", file.startedBy) : "",

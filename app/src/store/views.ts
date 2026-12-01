@@ -15,6 +15,7 @@ import { buildSimpleSearchExpr } from "./simpleSearch";
 import { GEOJSON_MIME, isMapFileMime } from "./mapFileMime";
 import { effectiveFolder } from "./mediaFolderPath";
 import { gtkColorToCss } from "../components/related/color";
+import { t } from "../i18n/i18n";
 import iconPerson from "../assets/icons/gramps-person.svg";
 import iconFamily from "../assets/icons/gramps-family.svg";
 import iconEvent from "../assets/icons/gramps-event.svg";
@@ -1107,6 +1108,9 @@ const caseFileText = (field: string) => (raw: unknown): string => {
   return typeof value === "string" ? value : "";
 };
 
+/** A case's status as the list shows it (caseFile.ts's CaseStatus). */
+export const CASE_STATUS_LABELS: Record<string, string> = { open: "Open", cold: "Cold case", closed: "Closed" };
+
 export const CASE_FILE_VIEW: ViewConfig = {
   key: "casefile",
   label: "Case Files",
@@ -1127,6 +1131,15 @@ export const CASE_FILE_VIEW: ViewConfig = {
     // Not sortable: each value is one field of the stored JSON.
     { key: "name", label: "Name", select: { json_path: ["text", "string"] }, sqlType: "TEXT", toSql: (raw) => caseFileText("name")(raw) || "(case file)", sortBy: null },
     { key: "question", label: "Question", select: { json_path: ["text", "string"] }, sqlType: "TEXT", toSql: caseFileText("question"), sortBy: null },
+    {
+      // Case files from before cases had a status are open.
+      key: "status", label: "Status", select: { json_path: ["text", "string"] }, sqlType: "TEXT", sortBy: null,
+      toSql: (raw) => {
+        const status = caseFileText("status")(raw);
+        return status in CASE_STATUS_LABELS ? status : "open";
+      },
+      toDisplay: (value) => t(CASE_STATUS_LABELS[String(value)] ?? CASE_STATUS_LABELS.open),
+    },
     {
       key: "cards", label: "Cards", select: { json_path: ["text", "string"] }, sqlType: "INTEGER", sortBy: null,
       toSql: (raw) => {

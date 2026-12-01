@@ -66,7 +66,14 @@ describe("the case-file format", () => {
     );
     expect(file.cards).toHaveLength(1);
     expect(file.cards[0]).toMatchObject({ handle: "john", size: "compact", seenChange: 0, x: 0 });
-    expect(file).toMatchObject({ question: "", stickies: [], startedBy: "" });
+    expect(file).toMatchObject({ question: "", stickies: [], startedBy: "", status: "open", conclusion: "" });
+  });
+
+  it("keeps a case's status and conclusion; an unknown status is open", () => {
+    const closed = { ...caseWith([["john", "Person", 1000]]), status: "closed" as const, conclusion: "Ruth's parents were Ann and Tom Carter." };
+    expect(parseCaseFile(serializeCaseFile(closed))).toEqual(closed);
+    expect(parseCaseFile(JSON.stringify({ version: 1, status: "cold" })).status).toBe("cold");
+    expect(parseCaseFile(JSON.stringify({ version: 1, status: "solved" })).status).toBe("open");
   });
 
   it("keeps which cards a sticky note is about, dropping junk and repeats", () => {
