@@ -22,8 +22,8 @@
   "docs": { "sections": [] },
   "lastChange": {
     "by": "Doug Blank",
-    "at": "2026-12-01T01:02:58Z",
-    "via": "Claude Code · GitHub · dsblank/gramps-connect@8feb908",
-    "note": "Readable red (gc-danger step 8), one blue; delete is now undoable (DeleteConfirm, UndoNotice)"
+    "at": "2026-12-01T22:24:19Z",
+    "via": "Claude Code · GitHub · dsblank/gramps-connect@ddbccee",
+    "note": "TileBrowser (tree + tile grid, draggable divider, pins before folders) and MapPicture (map snapshot with pin)"
   }
 }
