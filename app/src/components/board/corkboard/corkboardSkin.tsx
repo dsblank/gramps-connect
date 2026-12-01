@@ -11,7 +11,7 @@ import "@fontsource/special-elite/400.css";
 import "@fontsource/caveat/500.css";
 import "@fontsource/caveat/700.css";
 import "@fontsource/playfair-display/900.css";
-import { SNAPSHOT_H, SNAPSHOT_W } from "../placeMapSnapshot";
+import { SNAPSHOT_H, SNAPSHOT_W } from "../../placeMapSnapshot";
 import { retryApiImageOnError } from "../../../store/apiImage";
 import type { ReactNode } from "react";
 import type { GrampsClass } from "../../../store/board/records";

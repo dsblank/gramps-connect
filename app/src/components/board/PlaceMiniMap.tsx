@@ -6,7 +6,8 @@ import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { mapStyleUrl } from "../visuals/mapStyles";
 
-export default function PlaceMiniMap({ lat, long }: { lat: number; long: number }) {
+/** `zoom` comes from the place's type (placeZoom.ts). */
+export default function PlaceMiniMap({ lat, long, zoom }: { lat: number; long: number; zoom: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markerRef = useRef<maplibregl.Marker | null>(null);
@@ -18,7 +19,7 @@ export default function PlaceMiniMap({ lat, long }: { lat: number; long: number 
       container: ref.current,
       style: mapStyleUrl(dark, null),
       center: [long, lat],
-      zoom: 9,
+      zoom,
       // Two fingers or Ctrl+scroll to zoom, so scrolling the sidebar still scrolls.
       cooperativeGestures: true,
       attributionControl: { compact: true },
@@ -35,9 +36,9 @@ export default function PlaceMiniMap({ lat, long }: { lat: number; long: number 
   }, []);
 
   useEffect(() => {
-    mapRef.current?.jumpTo({ center: [long, lat] });
+    mapRef.current?.jumpTo({ center: [long, lat], zoom });
     markerRef.current?.setLngLat([long, lat]);
-  }, [lat, long]);
+  }, [lat, long, zoom]);
 
   useEffect(() => {
     mapRef.current?.setStyle(mapStyleUrl(dark, null));

@@ -14,6 +14,7 @@ import { RELATED_CONFIG } from "./related/config";
 import { DetailFields } from "./related/DetailFields";
 import { MediaMissingNotice } from "./related/MediaMissingNotice";
 import { MediaThumbnail } from "./related/MediaThumbnail";
+import { PlaceMapPicture } from "./related/PlaceMapPicture";
 import { NoteText } from "./related/NoteText";
 import { SECTION_COMPONENTS } from "./related/sections";
 import { summaryLine } from "./related/summary";
@@ -386,7 +387,7 @@ function PanelHeader({ view, detail, onNavigate }: { view: ViewConfig; detail: O
 
   const sex = view.key === "person" ? (detail.profile as { sex?: string } | undefined)?.sex : undefined;
   const profilePic = firstImageRef(detail);
-  return (
+  const header = (
     <Group align="center" gap="md" wrap="nowrap">
       {profilePic && (
         <UnstyledButton onClick={() => onNavigate("media", profilePic.handle)}>
@@ -406,6 +407,17 @@ function PanelHeader({ view, detail, onNavigate }: { view: ViewConfig; detail: O
       </div>
     </Group>
   );
+  if (view.key === "place") {
+    // A place with coordinates shows where it is, below its name, the way
+    // a Media item shows its preview.
+    return (
+      <Stack gap="xs">
+        {header}
+        <PlaceMapPicture handle={detail.handle} lat={detail.lat} long={detail.long} placeType={detail.place_type} />
+      </Stack>
+    );
+  }
+  return header;
 }
 
 /** The upper-right ("Related") pane's per-type dispatcher -- replaces the

@@ -35,6 +35,7 @@ import { RelationshipBetween } from "../related/RelationshipBetween";
 import { CitationLinesView, CopyCitationButton } from "../related/CitationLines";
 import type { TemplateRun } from "../../store/citationTemplateSyntax";
 import { writeUpHtml, writeUpText, type WriteUpBlock, type WriteUpRun } from "../../store/board/writeUp";
+import { placeZoom } from "../../store/placeZoom";
 
 export const CLASS_LABEL: Record<GrampsClass, string> = {
   Person: "Person", Family: "Family", Event: "Event", Place: "Place", Source: "Source",
@@ -405,7 +406,7 @@ export function CardPanel(props: {
           {at && (
             <>
               <Suspense fallback={<Loader size="xs" />}>
-                <PlaceMiniMap lat={at[0]} long={at[1]} />
+                <PlaceMiniMap lat={at[0]} long={at[1]} zoom={placeZoom(r.place_type)} />
               </Suspense>
               {!isDraft && (
                 <Anchor size="xs" href={formatHash({ viewKey: "map", subject: { type: "place", handle } })}>{t("Open in Maps")}</Anchor>

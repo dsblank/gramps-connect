@@ -7,7 +7,8 @@
 // between visits (store/board/caseDraft.ts).
 import { Alert, Anchor, Badge, Box, Button, Checkbox, Divider, Group, Paper, Title, Loader, Modal, Stack, Text, Tooltip, useComputedColorScheme } from "@mantine/core";
 import { parseCoords } from "../../store/visualData";
-import { placeMapSnapshot } from "./placeMapSnapshot";
+import { placeMapSnapshot } from "../placeMapSnapshot";
+import { placeZoom } from "../../store/placeZoom";
 import { notifications } from "@mantine/notifications";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getCurrentUsername, getToken } from "../../auth/auth";
@@ -337,13 +338,15 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
   // Map pictures for place cards at the Dossier size.
   const dark = useComputedColorScheme("light") === "dark";
   const [mapUrls, setMapUrls] = useState<Record<string, string | null>>({});
-  const wantMaps = cards.filter((c) => c.size === "expanded" && c.coords).map((c) => `${c.handle}@${c.coords!.join(",")}`).join("|");
+  // Zoomed by place type, so a country card shows the country, not a field.
+  const zoomOf = (handle: string) => placeZoom(working[handle]?.place_type);
+  const wantMaps = cards.filter((c) => c.size === "expanded" && c.coords).map((c) => `${c.handle}@${c.coords!.join(",")}@${zoomOf(c.handle)}`).join("|");
   useEffect(() => {
     let cancelled = false;
     for (const c of cards) {
       if (c.size !== "expanded" || !c.coords) continue;
       const [lat, long] = c.coords;
-      placeMapSnapshot(lat, long, dark).then((url) => {
+      placeMapSnapshot(lat, long, dark, zoomOf(c.handle)).then((url) => {
         if (!cancelled) setMapUrls((m) => (m[c.handle] === url ? m : { ...m, [c.handle]: url }));
       });
     }
