@@ -17,21 +17,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title><xsl:value-of select="atom:title"/> (feed)</title>
 <link rel="icon" href="../app/public/favicon-32.png"/>
+<link rel="stylesheet" href="../app/src/design/tokens.css"/>
 <style>
+  /* Page colors and fonts come from the app's design tokens
+     (app/src/design/tokens.css, linked above), so this page matches the
+     app; the names below are just this page's shorthand for them. */
   :root {
-    --bg: #ffffff; --bg-alt: #f5f6f8; --fg: #1f2328; --muted: #59636e;
-    --border: #d8dee4; --accent: #2f6f4f;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #16191d; --bg-alt: #1e2228; --fg: #e6e8eb; --muted: #9aa4af;
-      --border: #333a42; --accent: #5fb38a;
-    }
+    --bg: var(--gc-surface); --bg-alt: var(--gc-surface-alt); --fg: var(--gc-text);
+    --muted: var(--gc-text-muted); --border: var(--gc-border);
+    --accent: var(--gc-link); --accent-bg: var(--gc-accent); --accent-fg: var(--gc-on-accent);
   }
   * { box-sizing: border-box; }
   body {
     margin: 0; background: var(--bg); color: var(--fg);
-    font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font: 16px/1.65 var(--gc-font-body);
   }
   a { color: var(--accent); }
   .wrap { max-width: 720px; margin: 0 auto; padding: 0 16px; }

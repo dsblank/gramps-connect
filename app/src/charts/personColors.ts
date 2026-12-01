@@ -6,26 +6,27 @@
 import type { TreePersonRaw } from "../store/treeData";
 import { gtkColorToCss, readableTextOn } from "../components/related/color";
 import { t } from "../i18n/i18n";
+import * as tokens from "../design/tokens";
 
 /** Fill for a person the scheme has nothing to say about (no tag, no value
  * for this attribute) -- the same neutral fanChart.ts's "Age at death"
  * already uses for an unknown age. */
-export const NO_DATA_COLOR = "#c9c2b3";
+export const NO_DATA_COLOR = tokens.noData;
 /** Fill for attribute values past the 8 categorical slots. Darker than
  * NO_DATA_COLOR so "has some other value" and "has none" stay apart. */
-export const OTHER_COLOR = "#8a877f";
+export const OTHER_COLOR = tokens.otherValue;
 
 /** The validated categorical palette's 8 slots (dataviz skill's
  * references/palette.md, light column), in their fixed order -- the order
  * is what keeps neighbours apart under color-vision deficiency. Light
  * values only, like fanChart.ts's own fills, which are the same hex in
  * both themes. */
-const CATEGORICAL = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"];
+const CATEGORICAL = tokens.series.map((c) => c.light);
 
 /** The palette's blue ramp, steps 250 -> 450 -> 700: one hue, light to
  * dark, for numeric attribute values. Starts at 250, the lightest step
  * that still clears 2:1 against the light surface. */
-const SEQUENTIAL: readonly [string, string, string] = ["#86b6ef", "#2a78d6", "#0d366b"];
+const SEQUENTIAL: readonly [string, string, string] = tokens.sequential;
 
 const NUMBER = /^[-+]?(\d+(\.\d*)?|\.\d+)$/;
 

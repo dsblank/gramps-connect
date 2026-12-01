@@ -1,5 +1,6 @@
 // Shared by the tree chart and RelationshipChart.tsx, so a person looks the
 // same wherever they're drawn.
+import * as tokens from "../design/tokens";
 
 /** Slots 1 (blue) and 5 (magenta) of the validated categorical palette
  * (dataviz skill's references/palette.md), not slots 1+2 in fixed order --
@@ -15,8 +16,8 @@
  * grey collides under CVD sim, and a bar with no identity to encode
  * shouldn't invent a third color to hold that place. */
 export const GENDER_FILL: Record<0 | 1, { light: string; dark: string }> = {
-  0: { light: "#e87ba4", dark: "#d55181" },
-  1: { light: "#2a78d6", dark: "#3987e5" },
+  0: tokens.gender.female,
+  1: tokens.gender.male,
 };
 export const GENDER_LABEL: Record<number, string> = { 0: "female", 1: "male", 2: "unknown gender", 3: "other gender" };
 

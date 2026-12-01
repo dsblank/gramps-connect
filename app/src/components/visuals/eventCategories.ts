@@ -15,6 +15,7 @@
 // Assignment is by category identity and fixed forever: Birth is slot 1
 // whether or not any births are in view, so filtering the legend never
 // repaints the categories that survive.
+import * as tokens from "../../design/tokens";
 
 export type EventCategory = "birth" | "death" | "marriage" | "other";
 
@@ -77,9 +78,9 @@ export const CATEGORIES: CategorySpec[] = [
  * different mark, not a fourth colour, so it recedes the way a catch-all
  * should and never enters the palette's pair math at all. */
 const FILL: Record<Exclude<EventCategory, "other">, { light: string; dark: string }> = {
-  birth: { light: "#2a78d6", dark: "#3987e5" },
-  death: { light: "#eb6834", dark: "#d95926" },
-  marriage: { light: "#1baf7a", dark: "#199e70" },
+  birth: tokens.eventCategory.birth,
+  death: tokens.eventCategory.death,
+  marriage: tokens.eventCategory.marriage,
 };
 
 /** Slot 1, for a visual whose marks are a single series and so need one
@@ -87,12 +88,13 @@ const FILL: Record<Exclude<EventCategory, "other">, { light: string; dark: strin
  * magnitude is carried by radius instead.
  *
  * Not the app's own accent (`--mantine-primary-color-filled`), which is what
- * this used to be: in dark mode Mantine resolves that to #0f5aa7, which
- * measures 2.25:1 against the dark body -- under the 3:1 floor a mark has to
+ * this used to be: in dark mode that then resolved to #0f5aa7, which
+ * measures 2.25:1 against the dark body (the accent is lighter now, but
+ * still isn't checked as a chart mark) -- under the 3:1 floor a mark has to
  * clear, and in practice invisible, a dark blue dot on a dark basemap. The
  * markers simply weren't there to a dark-mode reader. Slot 1 is stepped per
  * mode for exactly this and clears 3:1 on both Mantine surfaces. */
-export const SERIES_1 = { light: "#2a78d6", dark: "#3987e5" };
+export const SERIES_1 = tokens.series[0];
 
 export function seriesColor(dark: boolean): string {
   return dark ? SERIES_1.dark : SERIES_1.light;

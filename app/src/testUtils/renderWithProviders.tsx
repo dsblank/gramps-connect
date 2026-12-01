@@ -11,11 +11,11 @@ import type { ReactElement, ReactNode } from "react";
 import { MantineProvider } from "@mantine/core";
 import { Notifications } from "@mantine/notifications";
 import { render, type RenderOptions } from "@testing-library/react";
-import { theme } from "../theme";
+import { cssVariablesResolver, theme } from "../theme";
 
 function Providers({ children }: { children: ReactNode }) {
   return (
-    <MantineProvider theme={theme}>
+    <MantineProvider theme={theme} cssVariablesResolver={cssVariablesResolver}>
       <Notifications />
       {children}
     </MantineProvider>

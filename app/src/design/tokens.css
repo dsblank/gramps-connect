@@ -1,0 +1,108 @@
+/* Gramps Connect design tokens. Generated from app/src/design/tokens.ts
+   by `npm run build:tokens-css` -- edit tokens.ts, not this file. */
+
+:root {
+  --gc-font-body: system-ui, sans-serif;
+  --gc-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace;
+  --gc-font-size-xs: 0.75rem;
+  --gc-font-size-sm: 0.875rem;
+  --gc-font-size-md: 1rem;
+  --gc-font-size-lg: 1.125rem;
+  --gc-font-size-xl: 1.25rem;
+  --gc-line-height-xs: 1.4;
+  --gc-line-height-sm: 1.45;
+  --gc-line-height-md: 1.55;
+  --gc-line-height-lg: 1.6;
+  --gc-line-height-xl: 1.65;
+  --gc-spacing-xs: 0.625rem;
+  --gc-spacing-sm: 0.75rem;
+  --gc-spacing-md: 1rem;
+  --gc-spacing-lg: 1.25rem;
+  --gc-spacing-xl: 2rem;
+  --gc-radius-xs: 0.125rem;
+  --gc-radius-sm: 0.25rem;
+  --gc-radius-md: 0.5rem;
+  --gc-radius-lg: 1rem;
+  --gc-radius-xl: 2rem;
+  --gc-radius-default: var(--gc-radius-sm);
+  --gc-brand-0: #e7f1fb;
+  --gc-brand-1: #cfe0f5;
+  --gc-brand-2: #a4c6ec;
+  --gc-brand-3: #75a9e2;
+  --gc-brand-4: #4f91da;
+  --gc-brand-5: #3781d5;
+  --gc-brand-6: #2777d3;
+  --gc-brand-7: #1866ba;
+  --gc-brand-8: #0f5aa7;
+  --gc-brand-9: #004c93;
+  --gc-sequential-1: #86b6ef;
+  --gc-sequential-2: #2a78d6;
+  --gc-sequential-3: #0d366b;
+  --gc-no-data: #c9c2b3;
+  --gc-other-value: #8a877f;
+  --gc-gender-female: var(--gc-series-5);
+  --gc-gender-male: var(--gc-series-1);
+  --gc-event-birth: var(--gc-series-1);
+  --gc-event-death: var(--gc-series-2);
+  --gc-event-marriage: var(--gc-series-3);
+  --gc-surface: #fff;
+  --gc-text: #000;
+  --gc-text-muted: #59636e;
+  --gc-border: #ced4da;
+  --gc-surface-alt: #f8f9fa;
+  --gc-accent: #2777d3;
+  --gc-on-accent: #fff;
+  --gc-link: #2777d3;
+  --gc-selection: #1866ba;
+  --gc-series-1: #2a78d6;
+  --gc-series-2: #eb6834;
+  --gc-series-3: #1baf7a;
+  --gc-series-4: #eda100;
+  --gc-series-5: #e87ba4;
+  --gc-series-6: #008300;
+  --gc-series-7: #6250d6;
+  --gc-series-8: #e34948;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not([data-mantine-color-scheme="light"]) {
+    --gc-surface: #242424;
+    --gc-text: #c9c9c9;
+    --gc-text-muted: #a0a0a0;
+    --gc-border: #424242;
+    --gc-surface-alt: #2e2e2e;
+    --gc-accent: #2777d3;
+    --gc-on-accent: #fff;
+    --gc-link: #4f91da;
+    --gc-selection: #2777d3;
+    --gc-series-1: #3987e5;
+    --gc-series-2: #d95926;
+    --gc-series-3: #199e70;
+    --gc-series-4: #c98500;
+    --gc-series-5: #d55181;
+    --gc-series-6: #0ca30c;
+    --gc-series-7: #9085e9;
+    --gc-series-8: #e66767;
+  }
+}
+
+:root[data-theme="dark"],
+:root[data-mantine-color-scheme="dark"] {
+  --gc-surface: #242424;
+  --gc-text: #c9c9c9;
+  --gc-text-muted: #a0a0a0;
+  --gc-border: #424242;
+  --gc-surface-alt: #2e2e2e;
+  --gc-accent: #2777d3;
+  --gc-on-accent: #fff;
+  --gc-link: #4f91da;
+  --gc-selection: #2777d3;
+  --gc-series-1: #3987e5;
+  --gc-series-2: #d95926;
+  --gc-series-3: #199e70;
+  --gc-series-4: #c98500;
+  --gc-series-5: #d55181;
+  --gc-series-6: #0ca30c;
+  --gc-series-7: #9085e9;
+  --gc-series-8: #e66767;
+}

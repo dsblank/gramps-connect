@@ -1,29 +1,31 @@
-import { Avatar, createTheme, type MantineColorsTuple } from "@mantine/core";
+import { Avatar, createTheme, type CSSVariablesResolver, type MantineColorsTuple } from "@mantine/core";
 import avatarClasses from "./avatar.module.css";
+import * as tokens from "./design/tokens";
 
-// A blue accent close to the Gramps project's own branding (the tree-icon
-// logo), used for the app bar, active nav item, links -- and, as
-// `selection` below, the highlighted table row.
-const grampsBlue: MantineColorsTuple = [
-  "#e7f1fb", "#cfe0f5", "#a4c6ec", "#75a9e2", "#4f91da", "#3781d5",
-  "#2777d3", "#1866ba", "#0f5aa7", "#004c93",
-];
-
-// The selected table row. The Gramps desktop client highlights it in
-// orange, and this used to as well, but next to the blue rail and blue
-// links that orange read as a third, unrelated accent rather than as
-// "this row is active". Still its own semantic name -- selection and
-// brand-accent stay separate concerns, and this is the token to change if
-// they should ever diverge again -- but aliased to the accent rather than
-// spelling out a second tuple, so the two can't drift apart by halves.
-const selection: MantineColorsTuple = grampsBlue;
+// The Mantine theme, built from design/tokens.ts -- change values there,
+// not here. See tokens.ts for why selection is its own name.
+const grampsBlue = [...tokens.brandBlue] as unknown as MantineColorsTuple;
+const selection = [...tokens.selection] as unknown as MantineColorsTuple;
 
 export const theme = createTheme({
   primaryColor: "grampsBlue",
+  primaryShade: tokens.accentShade,
   colors: { grampsBlue, selection },
-  fontFamily: "system-ui, sans-serif",
-  defaultRadius: "sm",
+  fontFamily: tokens.font.body,
+  fontFamilyMonospace: tokens.font.mono,
+  fontSizes: tokens.fontSize,
+  lineHeights: tokens.lineHeight,
+  spacing: tokens.spacing,
+  radius: tokens.radius,
+  defaultRadius: tokens.defaultRadius,
   components: {
     Avatar: Avatar.extend({ classNames: { placeholder: avatarClasses.placeholder } }),
   },
+});
+
+/** CSS variables Mantine sets that the theme object has no field for. */
+export const cssVariablesResolver: CSSVariablesResolver = () => ({
+  variables: {},
+  light: { "--mantine-color-dimmed": tokens.textMuted.light },
+  dark: { "--mantine-color-dimmed": tokens.textMuted.dark },
 });
