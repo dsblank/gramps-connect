@@ -41,6 +41,7 @@ import { BoardCanvas, type BoardCanvasHandle, type Point } from "./BoardCanvas";
 import { afterClick, selectedKeys, selectionOf, stickyKey, type BoardSelection } from "./selection";
 import { showUndoAction } from "../undoNotice";
 import { createHandle } from "../../store/objectsApi";
+import { folderLabel } from "../MoveToFolder";
 import { againIds, goTo, LeadGuide, madeFor, NEW_LEAD, pruneLead, readLead, type LeadActions, type LeadState } from "./LeadGuide";
 import { addLeadEvent, addLeadPerson, addLeadRepository, addLeadCitation, addLeadSource, citeExistingEvent, setLeadRole } from "../../store/board/lead";
 import { uploadMediaFiles } from "../../store/addMedia";
@@ -575,12 +576,15 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
   }
 
   const leadActions: LeadActions = {
-    async onFile(f) {
-      const [media] = await uploadMediaFiles([f]);
+    async onFile(f, folder) {
+      const [media] = await uploadMediaFiles([f], folder);
       if (!media) return;
       uploaded.current.push(media);
       getViewStore(MEDIA_VIEW.key).requeryDebounced();
-      notifications.show({ color: "green", message: t("Added to the tree's Media: {name}").replace("{name}", f.name) });
+      notifications.show({
+        color: "green",
+        message: (folder ? t("Added to the tree's Media, in {folder}: {name}").replace("{folder}", folderLabel(folder)) : t("Added to the tree's Media: {name}")).replace("{name}", f.name),
+      });
       await pickLeadMedia(media);
     },
     onMedia: pickLeadMedia,

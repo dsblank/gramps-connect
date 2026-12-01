@@ -3,7 +3,7 @@
 // step stages). It lives in the sidebar, a step at a time; every answer
 // becomes loose ends and cards on the board at once, so stopping halfway
 // loses nothing and the rest can be done by hand.
-import { Badge, Box, Button, UnstyledButton, Chip, FileButton, Group, Loader, Paper, Select, Stack, Text, TextInput } from "@mantine/core";
+import { Autocomplete, Badge, Box, Button, UnstyledButton, Chip, FileButton, Group, Loader, Paper, Select, Stack, Text, TextInput } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { useEffect, useState } from "react";
 import { t } from "../../i18n/i18n";
@@ -23,6 +23,10 @@ import type { TemplateRun } from "../../store/citationTemplateSyntax";
 import { CitationLinesView } from "../related/CitationLines";
 import { useDisplaySettings } from "../../store/displaySettings";
 import { STORAGE_KEYS } from "../../store/storageKeys";
+import { getTreeId } from "../../auth/auth";
+import { normalizeFolder } from "../../store/mediaFolderPath";
+import { getViewStore } from "../../store/registry";
+import { knownMediaFolders } from "../MoveToFolder";
 import { pickerResultLabel } from "../RefPickerField";
 import { EventPlacePicker } from "./BoardPanels";
 import { TreeMark } from "./TreeMark";
@@ -161,8 +165,9 @@ function nextAfter(lead: LeadState, step: LeadStep): LeadStep {
 }
 
 export interface LeadActions {
-  /** Uploads the file (into the tree at once) and pins it. */
-  onFile: (file: File) => Promise<void>;
+  /** Uploads the file (into the tree at once, in Media folder `folder`,
+   * "" for the top) and pins it. */
+  onFile: (file: File, folder: string) => Promise<void>;
   /** A Media object already in the tree. */
   onMedia: (handle: string) => Promise<void>;
   /** `details`: "More details for the citation" filled in; `format`: the
@@ -371,6 +376,54 @@ function FileDropZone({ busy, onFile }: { busy: boolean; onFile: (file: File) =>
   );
 }
 
+/** The folder this tree's lead uploads went into last ("" for the top). */
+function readLeadFolder(): string {
+  try {
+    const all = JSON.parse(localStorage.getItem(STORAGE_KEYS.leadUploadFolder) ?? "{}") as Record<string, string>;
+    return typeof all[getTreeId() ?? ""] === "string" ? all[getTreeId() ?? ""] : "";
+  } catch {
+    return "";
+  }
+}
+
+function writeLeadFolder(folder: string): void {
+  try {
+    const all = JSON.parse(localStorage.getItem(STORAGE_KEYS.leadUploadFolder) ?? "{}") as Record<string, string>;
+    localStorage.setItem(STORAGE_KEYS.leadUploadFolder, JSON.stringify({ ...all, [getTreeId() ?? ""]: folder }));
+  } catch {
+    // blocked storage: it just won't be remembered
+  }
+}
+
+/** "Put it in folder": a Media Explorer folder for the upload (#94), from
+ * the tree's folders or a new one typed in ("Census/1900"). Folders are
+ * the Media list's own, kept in the tree, not on disk. */
+function LeadFolderInput({ value, onChange }: { value: string; onChange: (folder: string) => void }) {
+  const [folders, setFolders] = useState<string[]>([]);
+  useEffect(() => {
+    let cancelled = false;
+    // The Media list may not have been opened this session: load it for its folders.
+    void getViewStore("media").whenFullyLoaded().catch(() => {}).then(() => {
+      if (!cancelled) setFolders(knownMediaFolders().filter(Boolean));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  return (
+    <Autocomplete
+      size="xs"
+      label={t("Put it in folder")}
+      placeholder={t("Media (the top)")}
+      description={t("A folder in the tree's Media, or type a new one, such as Census/1900.")}
+      data={folders}
+      value={value}
+      onChange={onChange}
+      limit={12}
+    />
+  );
+}
+
 function readDetailsOpen(): boolean {
   try {
     return localStorage.getItem(STORAGE_KEYS.leadDetailsOpen) === "1";
@@ -487,6 +540,7 @@ export function LeadGuide({ lead, records, home, actions, againCount = {} }: {
   actions: LeadActions;
 }) {
   const [busy, setBusy] = useState(false);
+  const [folder, setFolder] = useState(readLeadFolder);
   const [title, setTitle] = useState(lead.title);
   const [kind, setKind] = useState<string | null>(lead.kind);
   // "Or part of a source already in the tree": the chosen source, and where in it.
@@ -590,10 +644,13 @@ export function LeadGuide({ lead, records, home, actions, againCount = {} }: {
       body = (
         <>
           <Question>{t("Start with the evidence itself.")}</Question>
+          <LeadFolderInput value={folder} onChange={setFolder} />
           <FileDropZone busy={busy} onFile={async (file) => {
             setBusy(true);
             try {
-              await actions.onFile(file);
+              const chosen = normalizeFolder(folder);
+              writeLeadFolder(chosen);
+              await actions.onFile(file, chosen);
             } finally {
               setBusy(false);
             }

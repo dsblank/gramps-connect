@@ -12,6 +12,11 @@ vi.mock("../../../store/displaySettings", async (orig) => {
   const mod = await orig<typeof import("../../../store/displaySettings")>();
   return { ...mod, useDisplaySettings: () => mod.normalizeDisplaySettings(display.citation ? { citation: display.citation } : {}) };
 });
+// The Media list (for its folders): no sql.js here, a stand-in with a few folders.
+vi.mock("../../../store/registry", async (orig) => ({
+  ...(await orig<object>()),
+  getViewStore: () => ({ whenFullyLoaded: async () => {}, readColumns: () => [["Census/1900", "", 0], ["Photos", "", 0]] }),
+}));
 vi.mock("../../../auth/auth", async (orig) => ({ ...(await orig<object>()), getToken: vi.fn(async () => "tok") }));
 
 import { againIds, answered, goTo, LeadGuide, madeFor, NEW_LEAD, pruneLead, readLead, type LeadActions, type LeadState } from "../LeadGuide";
@@ -39,6 +44,20 @@ describe("LeadGuide", () => {
     expect(screen.getByText("Start with the evidence itself.")).toBeTruthy();
     fireEvent.click(screen.getByText("I don't have a copy"));
     expect(a.onStep).toHaveBeenCalledWith("what");
+  });
+
+  it("uploads into the folder chosen, and remembers it", async () => {
+    const a = actions();
+    const { unmount } = renderWithProviders(<LeadGuide lead={at("file")} records={records} home={null} actions={a} />);
+    fireEvent.change(screen.getByPlaceholderText("Media (the top)"), { target: { value: " Census/1910/ " } });
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+    const file = new File(["x"], "page.jpg", { type: "image/jpeg" });
+    fireEvent.change(input, { target: { files: [file] } });
+    await vi.waitFor(() => expect(a.onFile).toHaveBeenCalledWith(file, "Census/1910"));
+    unmount();
+    renderWithProviders(<LeadGuide lead={at("file")} records={records} home={null} actions={actions()} />);
+    expect((screen.getByPlaceholderText("Media (the top)") as HTMLInputElement).value).toBe("Census/1910");
+    localStorage.clear();
   });
 
   it("prefills the title from the kind and passes it on", () => {

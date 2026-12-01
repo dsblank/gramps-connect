@@ -34,6 +34,8 @@ const DEFS = {
   boardSidebarWidth: { key: `${P}boardSidebarWidth`, tag: "setting" },
   // "Got a lead?": "More details for the citation" left open, for those who use it.
   leadDetailsOpen: { key: `${P}leadDetailsOpen`, tag: "setting" },
+  // "Got a lead?": the Media folder uploads went into last, per tree ({treeId: folder}).
+  leadUploadFolder: { key: `${P}leadUploadFolder`, tag: "setting" },
   columnWidths: { key: `${P}columnWidths`, tag: "setting" },
   columnLayouts: { key: `${P}columnLayouts`, tag: "setting" },
   mapViewport: { key: `${P}mapViewport`, tag: "setting" },
