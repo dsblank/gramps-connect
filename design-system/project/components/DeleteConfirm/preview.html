@@ -1,0 +1,26 @@
+<!-- @dsCard group="Feedback" height=230 subtitle="Before deleting one record" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>DeleteConfirm — preview</title>
+<style>
+  body { margin: 0; padding: var(--gc-spacing-md); background: var(--gc-surface-alt); color: var(--gc-text); font-family: var(--gc-font-body); }
+  .modal { max-width: 440px; background: var(--gc-surface); border: 1px solid var(--gc-border); border-radius: var(--gc-radius-sm); padding: var(--gc-spacing-md); }
+  .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--gc-spacing-md); }
+  .head h2 { margin: 0; font-size: var(--gc-font-size-md); font-weight: 400; }
+  .close { color: var(--gc-text-muted); }
+  p { margin: 0 0 var(--gc-spacing-md); font-size: var(--gc-font-size-sm); line-height: 1.45; }
+  .foot { display: flex; justify-content: flex-end; gap: var(--gc-spacing-sm); }
+  .btn { height: 36px; padding: 0 18px; border-radius: var(--gc-radius-sm); font: 600 var(--gc-font-size-sm)/1 var(--gc-font-body); border: 1px solid transparent; }
+  .default { background: var(--gc-surface); color: var(--gc-text); border-color: var(--gc-border); }
+  .danger { background: var(--gc-danger); color: #fff; }
+</style></head>
+<body>
+<div class="modal" role="dialog" aria-label="Delete this person?">
+  <div class="head"><h2>Delete this person?</h2><span class="close">✕</span></div>
+  <p>This permanently deletes <b>Lincoln, Edward Baker</b>. Every other reference to it is cleaned up
+     automatically -- but a record that <i>requires</i> this one (e.g. a Citation's Source) is deleted
+     right along with it, not just un-linked. This cannot be undone from here.</p>
+  <div class="foot"><button class="btn default">Cancel</button><button class="btn danger">Delete</button></div>
+</div>
+</body>
+</html>

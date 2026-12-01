@@ -1,0 +1,44 @@
+<!-- @dsCard group="Records" height=360 subtitle="A person: header, actions, sections" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>DetailPanel — preview</title>
+<style>
+  body { margin: 0; padding: var(--gc-spacing-md); background: var(--gc-surface); color: var(--gc-text); font: var(--gc-font-size-md)/1.55 var(--gc-font-body); }
+  .panel { max-width: 420px; display: flex; flex-direction: column; gap: var(--gc-spacing-md); }
+  .title { display: flex; align-items: center; gap: 6px; }
+  .title h4 { margin: 0; font-size: 1.125rem; line-height: 1.45; font-weight: 700; }
+  .star { color: var(--gc-text-muted); font-size: 18px; line-height: 1; }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--gc-spacing-xs); }
+  /* Mantine Button, variant "default", size "xs": 30px tall, 14px sides, 12px semibold. */
+  .btn { height: 30px; padding: 0 14px; border: 1px solid var(--gc-border); border-radius: var(--gc-radius-sm); background: var(--gc-surface);
+         color: var(--gc-text); font: 600 var(--gc-font-size-xs)/1 var(--gc-font-body); }
+  .label { font-weight: 600; display: flex; align-items: center; gap: var(--gc-spacing-xs); flex-wrap: wrap; }
+  .rows { padding: 4px 0 0 var(--gc-spacing-md); display: flex; flex-direction: column; gap: var(--gc-spacing-sm); }
+  a { color: var(--gc-link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .tag { display: inline-flex; align-items: center; height: 20px; padding: 0 10px; border-radius: 1000px; font: 700 11px/1 var(--gc-font-body);
+         text-transform: uppercase; letter-spacing: .25px; }
+</style></head>
+<body>
+<div class="panel">
+  <div class="title"><h4>Abraham Lincoln ♂</h4><span class="star" title="Bookmark">☆</span></div>
+  <div class="actions">
+    <button class="btn">Edit</button><button class="btn">Discuss</button><button class="btn">History</button><button class="btn">Merge</button><button class="btn">Delete</button>
+  </div>
+  <div>
+    <div class="label">Events</div>
+    <div class="rows"><a href="#">Birth: 1809-02-12</a><a href="#">Marriage: 1842-11-04</a><a href="#">Death: 1865-04-15</a></div>
+  </div>
+  <div>
+    <div class="label">Tags
+      <span class="tag" style="background:#2b8a3e;color:#fff">Verified</span>
+      <span class="tag" style="background:#ffd43b;color:#0b0b0b">To do</span>
+    </div>
+  </div>
+  <div>
+    <div class="label">Parents</div>
+    <div class="rows"><a href="#">Lincoln, Thomas</a><a href="#">Hanks, Nancy</a></div>
+  </div>
+</div>
+</body>
+</html>

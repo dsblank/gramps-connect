@@ -1,0 +1,34 @@
+<!-- @dsCard group="Data" height=120 subtitle="Empty, and with a search applied" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>SearchBar — preview</title>
+<style>
+  body { margin: 0; padding: var(--gc-spacing-md); background: var(--gc-surface); color: var(--gc-text); font-family: var(--gc-font-body); }
+  .bar { display: flex; align-items: center; gap: var(--gc-spacing-xs); max-width: 620px; margin-bottom: var(--gc-spacing-sm); }
+  .lbl { font: var(--gc-font-size-sm) var(--gc-font-mono); color: var(--gc-text-muted); }
+  .input { flex: 1; height: 36px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; padding: 0 12px;
+           border: 1px solid var(--gc-border); border-radius: var(--gc-radius-sm); background: var(--gc-surface);
+           font: var(--gc-font-size-sm) var(--gc-font-mono); }
+  .ph { color: var(--gc-text-muted); }
+  /* An applied search tints the box, so you can see the list is filtered. */
+  .applied { background: color-mix(in srgb, var(--gc-accent) 10%, var(--gc-surface)); }
+  .clear { color: var(--gc-text-muted); font-family: var(--gc-font-body); }
+  .check { width: 20px; height: 20px; box-sizing: border-box; border: 1px solid var(--gc-border); border-radius: var(--gc-radius-sm); }
+  .info { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--gc-border); display: grid; place-items: center;
+          font: 600 12px var(--gc-font-body); color: var(--gc-text-muted); }
+</style></head>
+<body>
+<div class="bar">
+  <span class="lbl">Search:</span>
+  <div class="input"><span class="ph">Enter a Gramps ID, or a name…</span></div>
+  <span class="check" title="Use Gramps Object Query Language"></span>
+  <span class="info" title="How to search People">i</span>
+</div>
+<div class="bar">
+  <span class="lbl">Search:</span>
+  <div class="input applied"><span>lincoln</span><span class="clear">✕</span></div>
+  <span class="check" title="Use Gramps Object Query Language"></span>
+  <span class="info" title="How to search People">i</span>
+</div>
+</body>
+</html>

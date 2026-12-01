@@ -1,0 +1,43 @@
+<!-- @dsCard group="Records" height=470 subtitle="Edit Person: the short form" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>EditDialog — preview</title>
+<style>
+  body { margin: 0; padding: var(--gc-spacing-md); background: var(--gc-surface-alt); color: var(--gc-text); font-family: var(--gc-font-body); }
+  .modal { max-width: 560px; background: var(--gc-surface); border: 1px solid var(--gc-border); border-radius: var(--gc-radius-sm); padding: var(--gc-spacing-md); }
+  .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--gc-spacing-md); }
+  .head h2 { margin: 0; font-size: var(--gc-font-size-md); font-weight: 400; }
+  .close { color: var(--gc-text-muted); }
+  .form { display: flex; flex-direction: column; gap: var(--gc-spacing-md); }
+  label { display: block; font-size: var(--gc-font-size-sm); font-weight: 500; margin-bottom: 2px; }
+  .input { height: 36px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; padding: 0 12px;
+           border: 1px solid var(--gc-border); border-radius: var(--gc-radius-sm); font-size: var(--gc-font-size-sm); background: var(--gc-surface); }
+  .input.focus { border-color: var(--gc-accent); }
+  .pair { display: flex; gap: var(--gc-spacing-xs); align-items: flex-end; }
+  .pair > div { flex: 1; }
+  .more { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--gc-border); display: grid; place-items: center; color: var(--gc-text-muted); }
+  .chev { color: var(--gc-text-muted); }
+  .details { color: var(--gc-link); font-size: var(--gc-font-size-sm); }
+  .foot { display: flex; justify-content: flex-end; gap: var(--gc-spacing-sm); }
+  .btn { height: 36px; padding: 0 18px; border-radius: var(--gc-radius-sm); font: 600 var(--gc-font-size-sm)/1 var(--gc-font-body); border: 1px solid transparent; }
+  .default { background: var(--gc-surface); color: var(--gc-text); border-color: var(--gc-border); }
+  .filled { background: var(--gc-accent); color: var(--gc-on-accent); }
+</style></head>
+<body>
+<div class="modal" role="dialog" aria-label="Edit Person">
+  <div class="head"><h2>Edit Person</h2><span class="close">✕</span></div>
+  <div class="form">
+    <div><label>Given name</label><div class="input focus">Abraham</div></div>
+    <div class="pair">
+      <div><label>Surname</label><div class="input">Lincoln</div></div>
+      <span class="more" title="Edit full name details">»</span>
+    </div>
+    <div><label>Gender</label><div class="input">Male <span class="chev">⌄</span></div></div>
+    <span class="details">▾ Details</span>
+    <div><label>Birth date</label><div class="input">1809-02-12</div></div>
+    <div><label>Birth place</label><div class="input">Hodgenville, Kentucky, USA</div></div>
+    <div class="foot"><button class="btn default">Cancel</button><button class="btn filled">Save</button></div>
+  </div>
+</div>
+</body>
+</html>

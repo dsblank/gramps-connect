@@ -70,6 +70,8 @@ Color has two jobs, kept apart:
    - `gc-accent` fills buttons and the active nav item, with `gc-on-accent`
      text. `gc-link` is for links on the page. `gc-selection` is the
      highlighted row in a list.
+   - `gc-danger` is for Delete buttons and errors, never decoration. White
+     text on it is only 3.3:1 today, a known gap.
    - Don't use the brand steps (`gc-brand-0` to `gc-brand-9`) directly in UI
      when a role token fits; they are for tints, the logo and charts.
 2. **Data**: the eight chart colors `gc-series-1` to `gc-series-8`, taken in

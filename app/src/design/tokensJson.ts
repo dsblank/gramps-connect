@@ -26,6 +26,7 @@ const SURFACE_USAGE: Record<string, string> = {
   "on-accent": "Text and icons on gc-accent or gc-selection (4.5:1 or better).",
   link: "Links and text-style buttons on the page background.",
   selection: "The highlighted (selected) row in a list, with gc-on-accent text.",
+  danger: "Delete buttons and error messages (Mantine's red). Known gap: white text on it is only 3.3:1, below the 4.5:1 text needs.",
 };
 
 function rem(css: string): string {

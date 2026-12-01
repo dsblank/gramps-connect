@@ -1,0 +1,23 @@
+<!-- @dsCard group="Records" height=72 subtitle="Tag colors people pick, black or white text" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>TagChip — preview</title>
+<style>
+  body { margin: 0; padding: var(--gc-spacing-md); background: var(--gc-surface); font-family: var(--gc-font-body); }
+  .row { display: flex; flex-wrap: wrap; gap: var(--gc-spacing-xs); align-items: center; }
+  /* Mantine Badge, filled, size "md": 20px pill, 11px bold uppercase. */
+  .tag { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 10px; border-radius: 1000px;
+         font: 700 11px/1 var(--gc-font-body); text-transform: uppercase; letter-spacing: .25px; cursor: pointer; }
+  .x { display: inline-grid; place-items: center; width: 14px; height: 14px; border-radius: 50%; background: rgba(0,0,0,.18); font-size: 11px; }
+  .none { background: var(--gc-text-muted); color: var(--gc-surface); }
+</style></head>
+<body>
+<div class="row">
+  <span class="tag" style="background:#2b8a3e;color:#ffffff">Verified</span>
+  <span class="tag" style="background:#ffd43b;color:#0b0b0b">To do <span class="x" aria-label="Remove tag">−</span></span>
+  <span class="tag" style="background:#c92a2a;color:#ffffff">Conflict</span>
+  <span class="tag" style="background:#a5d8ff;color:#0b0b0b">DNA match</span>
+  <span class="tag none">No color</span>
+</div>
+</body>
+</html>
