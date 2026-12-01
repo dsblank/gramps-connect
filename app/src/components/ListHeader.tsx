@@ -17,6 +17,7 @@ import { FilterPickerDialog } from "./FilterPickerDialog";
 import { ColumnSettingsDialog } from "./ColumnSettingsDialog";
 import { goqlNamespaceForEndpoint } from "../store/goqlCompletion";
 import { setMediaListMode, useMediaListMode, type MediaListMode } from "../store/mediaListMode";
+import { setPlaceListMode, usePlaceListMode, type PlaceListMode } from "../store/placeListMode";
 
 /** Row above FilterBar's search box, spanning just the list panel (App.tsx
  * mounts this inside the same Box as FilterBar/DataTable, not the aside) --
@@ -38,6 +39,7 @@ export function ListHeader({ view }: { view: ViewConfig }) {
   const [, forceRerender] = useState(0);
   const namespace = namespaceForViewKey(view.key);
   const mediaMode = useMediaListMode();
+  const placeMode = usePlaceListMode();
   // Not reactive to a picker Apply from *this* mount -- reopening the
   // dialog re-reads the current count anyway, and closing it re-renders
   // this component (setFiltersOpen), which is when this needs to be
@@ -102,8 +104,9 @@ export function ListHeader({ view }: { view: ViewConfig }) {
       <Group gap={4} wrap="nowrap" style={{ flexShrink: 0 }}>
         {view.key === "person" && <HomePersonButton />}
         {view.key === "media" && <MediaModeSwitch />}
-        {/* Columns are the table's; folders mode has none. */}
-        {goqlNamespaceForEndpoint(view.endpoint) && !(view.key === "media" && mediaMode === "folders") && (
+        {view.key === "place" && <PlaceModeSwitch />}
+        {/* Columns are the table's; the folders and tree modes have none. */}
+        {goqlNamespaceForEndpoint(view.endpoint) && !(view.key === "media" && mediaMode === "folders") && !(view.key === "place" && placeMode === "tree") && (
           <ColumnsButton onClick={() => setColumnsOpen(true)} />
         )}
       </Group>
@@ -121,32 +124,62 @@ export function ListHeader({ view }: { view: ViewConfig }) {
   );
 }
 
-/** The Media list as a table or as folders (MediaFolders.tsx). */
-function MediaModeSwitch() {
-  const mode = useMediaListMode();
-  const option = (value: MediaListMode, label: string, icon: ReactNode) => ({
-    value,
-    label: (
-      <Tooltip label={label} openDelay={400}>
-        <span style={{ display: "inline-flex" }}>
-          {icon}
-          <VisuallyHidden>{label}</VisuallyHidden>
-        </span>
-      </Tooltip>
-    ),
-  });
-  const svg = (children: ReactNode) => (
-    <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}
-      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
-  );
+const modeIcon = (children: ReactNode) => (
+  <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}
+    strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
+);
+const LIST_ICON = modeIcon(<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />);
+
+/** Icon-only choice between a list's ways of showing itself, each with a
+ * tooltip: the Media list's folders, the Places list's tree. */
+function ListModeSwitch<M extends string>({ value, onChange, options }: { value: M; onChange: (mode: M) => void; options: { value: M; label: string; icon: ReactNode }[] }) {
   return (
     <SegmentedControl
       size="xs"
+      value={value}
+      onChange={(next) => onChange(next as M)}
+      data={options.map((o) => ({
+        value: o.value,
+        label: (
+          <Tooltip label={o.label} openDelay={400}>
+            <span style={{ display: "inline-flex" }}>
+              {o.icon}
+              <VisuallyHidden>{o.label}</VisuallyHidden>
+            </span>
+          </Tooltip>
+        ),
+      }))}
+    />
+  );
+}
+
+/** The Media list as a table or as folders (MediaFolders.tsx). */
+function MediaModeSwitch() {
+  const mode = useMediaListMode();
+  return (
+    <ListModeSwitch<MediaListMode>
       value={mode}
-      onChange={(value) => setMediaListMode(value as MediaListMode)}
-      data={[
-        option("folders", t("Show as folders"), svg(<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />)),
-        option("list", t("Show as a list"), svg(<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />)),
+      onChange={setMediaListMode}
+      options={[
+        { value: "folders", label: t("Show as folders"), icon: modeIcon(<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />) },
+        { value: "list", label: t("Show as a list"), icon: LIST_ICON },
+      ]}
+    />
+  );
+}
+
+/** The Places list as a table or as a hierarchy of places inside places
+ * (PlacesTree.tsx). In the same order as the Media switch, so the list
+ * option sits next to the Columns button it brings back. */
+function PlaceModeSwitch() {
+  const mode = usePlaceListMode();
+  return (
+    <ListModeSwitch<PlaceListMode>
+      value={mode}
+      onChange={setPlaceListMode}
+      options={[
+        { value: "tree", label: t("Show as hierarchy"), icon: modeIcon(<><rect x="3" y="3" width="7" height="5" rx="1" /><rect x="14" y="10" width="7" height="5" rx="1" /><rect x="14" y="17" width="7" height="5" rx="1" /><path d="M6.5 8v4.5a1 1 0 0 0 1 1H14M6.5 12v6.5a1 1 0 0 0 1 1H14" /></>) },
+        { value: "list", label: t("Show as a list"), icon: LIST_ICON },
       ]}
     />
   );

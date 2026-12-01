@@ -10,9 +10,8 @@
 // (mediaFolders.ts, MoveToFolder.tsx). The cached rows only catch up on the
 // next live-sync poll, so a move shows at once through the shared pending
 // folders (mediaFolderPending.ts) until they do.
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent as ReactDragEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent as ReactDragEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent } from "react";
 import { Anchor, Breadcrumbs, Button, Group, Modal, Stack, Text, TextInput, Tree, useTree, type TreeNodeData } from "@mantine/core";
-import { useVirtualizer } from "@tanstack/react-virtual";
 import { getToken } from "../auth/auth";
 import { useViewStore } from "../hooks/useViewStore";
 import { canChangeData } from "../pyodidePoc/grampletCommit";
@@ -28,11 +27,8 @@ import { t } from "../i18n/i18n";
 import { isThumbnailable } from "./related/MediaThumbnail";
 import { folderLabel, folderTitle, isSystemFolder, moveFilesToFolder, MoveToFolderDialog, systemPlace, type SystemKind } from "./MoveToFolder";
 import { useMediaFolderFiles, type FolderFile } from "./mediaFolderFiles";
-import classes from "./MediaFolders.module.css";
+import { FolderIcon, Tile, TileBrowser, tileBrowserClasses, TileThumb, TreeRow } from "./browse/TileBrowser";
 
-const TILE_MIN_WIDTH = 150;
-const TILE_HEIGHT = 176;
-const GAP = 12;
 /** How long a collapsed folder has to be hovered while dragging before it
  * springs open, as in most file managers. */
 const SPRING_OPEN_MS = 700;
@@ -47,14 +43,6 @@ type GridItem =
 const nodeValue = (folder: string) => `/${folder}`;
 const folderOfValue = (value: string) => value.slice(1);
 
-
-function FolderIcon({ size = 18 }: { size?: number }) {
-  return (
-    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={size > 24 ? 1.4 : 1.8} strokeLinecap="round" strokeLinejoin="round">
-      <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-    </svg>
-  );
-}
 
 /** Stroke paths (24x24) per System kind, so those tiles say what they are. */
 const SYSTEM_ICON_PATHS: Record<SystemKind, string[]> = {
@@ -81,7 +69,7 @@ function FileIcon({ mime, system }: { mime: string; system: SystemKind | null })
 
 /** A file tile's picture: the server's thumbnail over a plain type icon, so
  * a file without one (audio, text, a missing file) still shows something. */
-function TileThumb({ handle, mime, system }: { handle: string; mime: string; system: SystemKind | null }) {
+function FileThumb({ handle, mime, system }: { handle: string; mime: string; system: SystemKind | null }) {
   const [token, setToken] = useState<string | null>(null);
   useEffect(() => {
     if (!isThumbnailable(mime)) return;
@@ -91,12 +79,12 @@ function TileThumb({ handle, mime, system }: { handle: string; mime: string; sys
   }, [mime]);
   const image = useApiImageSrc(token && isThumbnailable(mime) ? mediaThumbnailUrl(handle, 240, token) : null);
   return (
-    <div className={classes.thumb}>
-      <FileIcon mime={mime} system={system} />
-      {image.src && !image.failed && (
-        <img className={classes.thumbImage} src={image.src} alt="" loading="lazy" draggable={false} onError={image.onError} />
+    <TileThumb
+      icon={<FileIcon mime={mime} system={system} />}
+      picture={image.src && !image.failed && (
+        <img className={tileBrowserClasses.thumbImage} src={image.src} alt="" loading="lazy" draggable={false} onError={image.onError} />
       )}
-    </div>
+    />
   );
 }
 
@@ -311,27 +299,6 @@ export function MediaFolders({ view }: { view: ViewConfig }) {
     openFolder(folder);
   };
 
-  // ---- grid layout (virtualized rows of tiles) -------------------------
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(800);
-  useLayoutEffect(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const observer = new ResizeObserver(() => setWidth(el.clientWidth - 24));
-    observer.observe(el);
-    setWidth(el.clientWidth - 24);
-    return () => observer.disconnect();
-  }, []);
-  const columns = Math.max(1, Math.floor((width + GAP) / (TILE_MIN_WIDTH + GAP)));
-  const rowCount = Math.ceil(items.length / columns);
-  const virtualizer = useVirtualizer({
-    count: rowCount,
-    getScrollElement: () => scrollRef.current,
-    estimateSize: () => TILE_HEIGHT + GAP,
-    overscan: 3,
-  });
-  useEffect(() => { scrollRef.current?.scrollTo({ top: 0 }); }, [open]);
-
   // A record selected from elsewhere (a link from a person, Back/Forward,
   // History) that isn't among the files shown: open its folder and scroll
   // to it, as a file manager's "show in folder" does. Each selection is
@@ -352,165 +319,138 @@ export function MediaFolders({ view }: { view: ViewConfig }) {
     revealHandle.current = handle;
     openFolder(file.folder, false);
   }, [snapshot.selectedHandle, snapshot.selectionIsDefault, files, fileItems]);
-  useEffect(() => {
-    const handle = revealHandle.current;
-    if (!handle) return;
-    const index = items.findIndex((item) => item.kind === "file" && item.row.handle === handle);
-    if (index < 0) return;
-    revealHandle.current = null;
-    virtualizer.scrollToIndex(Math.floor(index / columns), { align: "center" });
-  }, [items, columns, virtualizer]);
+  const revealIndex = revealHandle.current
+    ? items.findIndex((item) => item.kind === "file" && item.row.handle === revealHandle.current)
+    : null;
+  const onRevealed = useCallback(() => { revealHandle.current = null; }, []);
 
   const crumbs = ["", ...folderAncestors(open).slice(1), ...(open ? [open] : [])];
   const loading = snapshot.loadedCount < snapshot.totalCount;
   const emptyNew = newFolders.includes(open) && !items.length;
 
-  return (
-    <div className={classes.root}>
-      <div className={classes.treePane}>
-        <Tree
-          data={treeData}
-          tree={tree}
-          expandOnClick={false}
-          selectOnClick={false}
-          aria-label={t("Folders")}
-          levelOffset={14}
-          onKeyDown={(e) => {
-            if (e.key !== "Enter") return;
-            const value = (e.target as HTMLElement).closest("[role=treeitem]")?.querySelector("[data-value]")?.getAttribute("data-value");
-            if (value) { e.preventDefault(); openFolder(folderOfValue(value)); }
-          }}
-          renderNode={({ node, expanded, hasChildren, elementProps }) => {
-            const folder = folderOfValue(node.value);
-            const count = directCounts.get(folder);
-            return (
-              <div
-                {...elementProps}
-                className={`${elementProps.className} ${classes.treeRow} ${dropTarget === folder ? classes.drop : ""}`}
-                data-open={folder === open || undefined}
-                onClick={() => openFolder(folder)}
-                {...dropProps(folder)}
-              >
-                {hasChildren ? (
-                  <span
-                    className={classes.chevron}
-                    data-expanded={expanded || undefined}
-                    title={expanded ? t("Collapse") : t("Expand")}
-                    onClick={(e) => { e.stopPropagation(); tree.toggleExpanded(node.value); }}
-                  >
-                    <svg aria-hidden="true" width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round"><path d="M9 6l6 6-6 6" /></svg>
-                  </span>
-                ) : (
-                  <span className={classes.chevron} aria-hidden="true" />
-                )}
-                <FolderIcon />
-                <Text size="sm" truncate style={{ flex: 1, minWidth: 0, fontWeight: "inherit", color: "inherit" }}>{node.label}</Text>
-                {count ? <Text size="xs" c="dimmed">{count}</Text> : null}
-              </div>
-            );
-          }}
-        />
-      </div>
+  const treePane = (
+    <Tree
+      data={treeData}
+      tree={tree}
+      expandOnClick={false}
+      selectOnClick={false}
+      aria-label={t("Folders")}
+      levelOffset={14}
+      onKeyDown={(e) => {
+        if (e.key !== "Enter") return;
+        const value = (e.target as HTMLElement).closest("[role=treeitem]")?.querySelector("[data-value]")?.getAttribute("data-value");
+        if (value) { e.preventDefault(); openFolder(folderOfValue(value)); }
+      }}
+      renderNode={({ node, expanded, hasChildren, elementProps }) => {
+        const folder = folderOfValue(node.value);
+        return (
+          <TreeRow
+            elementProps={elementProps}
+            expanded={expanded}
+            hasChildren={hasChildren}
+            onToggle={() => tree.toggleExpanded(node.value)}
+            onOpen={() => openFolder(folder)}
+            icon={<FolderIcon />}
+            label={node.label}
+            count={directCounts.get(folder)}
+            open={folder === open}
+            drop={dropTarget === folder}
+            dropProps={dropProps(folder)}
+          />
+        );
+      }}
+    />
+  );
 
-      <div className={classes.filesPane}>
-        <Group className={classes.toolbar} justify="space-between" gap="xs">
-          <Breadcrumbs separator="/" separatorMargin={4} style={{ flexWrap: "wrap", minWidth: 0 }}>
-            {crumbs.map((folder) => (
-              folder === open ? (
-                <Text key={folder || "/"} size="sm" fw={600} className={dropTarget === folder ? classes.drop : undefined} {...dropProps(folder)}>
-                  {folderTitle(folder)}
-                </Text>
-              ) : (
-                <Anchor key={folder || "/"} component="button" size="sm" onClick={() => openFolder(folder)} className={dropTarget === folder ? classes.drop : undefined} {...dropProps(folder)}>
-                  {folderTitle(folder)}
-                </Anchor>
-              )
-            ))}
-          </Breadcrumbs>
-          {canMove && (
-            <Group gap="xs">
-              <Button size="xs" variant="default" disabled={isSystemFolder(open)} onClick={() => setNewOpen(true)}>{t("New folder")}</Button>
-              <Button size="xs" variant={selectedRows.length ? "filled" : "default"} disabled={!selectedRows.length} onClick={openMoveDialog}>
-                {selectedRows.length > 1 ? t("Move {count} files to…").replace("{count}", String(selectedRows.length)) : t("Move to folder…")}
-              </Button>
-            </Group>
-          )}
-        </Group>
-
-        <div ref={scrollRef} className={classes.scroll} tabIndex={-1} onKeyDown={onGridKeyDown}>
-          {(filtered || loading) && (
-            <Text size="xs" c="dimmed" mb="xs">
-              {filtered && t("Search results in this folder and the folders inside it.")}
-              {filtered && loading && " "}
-              {loading && t("Loading {loaded} of {total}…").replace("{loaded}", String(snapshot.loadedCount)).replace("{total}", String(snapshot.totalCount))}
+  const toolbar = (
+    <Group justify="space-between" gap="xs">
+      <Breadcrumbs separator="/" separatorMargin={4} style={{ flexWrap: "wrap", minWidth: 0 }}>
+        {crumbs.map((folder) => (
+          folder === open ? (
+            <Text key={folder || "/"} size="sm" fw={600} className={dropTarget === folder ? tileBrowserClasses.drop : undefined} {...dropProps(folder)}>
+              {folderTitle(folder)}
             </Text>
-          )}
-          {items.length === 0 && !loading && (
-            <Stack align="center" gap={4} py="xl">
-              <Text fw={600}>{filtered ? t("No matches here") : t("This folder is empty")}</Text>
-              <Text size="sm" c="dimmed" ta="center" maw={420}>
-                {emptyNew
-                  ? t("Move files into it to keep it. An empty folder isn't saved.")
-                  : filtered ? t("Try the top folder, Media, to search everywhere.") : ""}
-              </Text>
-            </Stack>
-          )}
-          <div style={{ height: virtualizer.getTotalSize(), position: "relative" }}>
-            {virtualizer.getVirtualItems().map((vrow) => (
-              <div
-                key={vrow.key}
-                style={{
-                  position: "absolute", top: 0, left: 0, right: 0, height: TILE_HEIGHT,
-                  transform: `translateY(${vrow.start}px)`,
-                  display: "grid", gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, gap: GAP,
-                }}
-              >
-                {items.slice(vrow.index * columns, vrow.index * columns + columns).map((item) => (
-                  item.kind === "folder" ? (
-                    <button
-                      key={`f:${item.folder}`}
-                      type="button"
-                      className={`${classes.tile} ${dropTarget === item.folder ? classes.drop : ""}`}
-                      onClick={() => openFolder(item.folder)}
-                      {...dropProps(item.folder)}
-                    >
-                      <div className={`${classes.thumb} ${classes.folderThumb}`}><FolderIcon size={44} /></div>
-                      <div className={classes.tileText}>
-                        <Text size="sm" fw={600} truncate>{folderTitle(item.folder)}</Text>
-                        <Text size="xs" c="dimmed">
-                          {item.count === 1 ? t("1 file") : t("{count} files").replace("{count}", String(item.count))}
-                        </Text>
-                      </div>
-                    </button>
-                  ) : (
-                    <button
-                      key={item.row.handle}
-                      type="button"
-                      className={classes.tile}
-                      data-selected={selected.has(item.row.handle) || undefined}
-                      data-dragging={draggingSet.has(item.row.handle) || undefined}
-                      aria-pressed={selected.has(item.row.handle)}
-                      title={item.row.path}
-                      draggable={canMove && !item.row.system}
-                      onDragStart={(e) => startDrag(item.row, e)}
-                      onDragEnd={endDrag}
-                      onClick={(e) => clickFile(item.row, e)}
-                    >
-                      <TileThumb handle={item.row.handle} mime={item.row.mime} system={item.row.system} />
-                      <div className={classes.tileText}>
-                        <Text size="sm" fw={600} truncate>{item.row.desc || folderName(item.row.path.replace(/\\/g, "/")) || t("(no title)")}</Text>
-                        <Text size="xs" c="dimmed" truncate>
-                          {filtered && item.row.folder !== open ? folderLabel(item.row.folder) : folderName(item.row.path.replace(/\\/g, "/"))}
-                        </Text>
-                      </div>
-                    </button>
-                  )
-                ))}
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
+          ) : (
+            <Anchor key={folder || "/"} component="button" size="sm" onClick={() => openFolder(folder)} className={dropTarget === folder ? tileBrowserClasses.drop : undefined} {...dropProps(folder)}>
+              {folderTitle(folder)}
+            </Anchor>
+          )
+        ))}
+      </Breadcrumbs>
+      {canMove && (
+        <Group gap="xs">
+          <Button size="xs" variant="default" disabled={isSystemFolder(open)} onClick={() => setNewOpen(true)}>{t("New folder")}</Button>
+          <Button size="xs" variant={selectedRows.length ? "filled" : "default"} disabled={!selectedRows.length} onClick={openMoveDialog}>
+            {selectedRows.length > 1 ? t("Move {count} files to…").replace("{count}", String(selectedRows.length)) : t("Move to folder…")}
+          </Button>
+        </Group>
+      )}
+    </Group>
+  );
+
+  const notes = (
+    <>
+      {(filtered || loading) && (
+        <Text size="xs" c="dimmed" mb="xs">
+          {filtered && t("Search results in this folder and the folders inside it.")}
+          {filtered && loading && " "}
+          {loading && t("Loading {loaded} of {total}…").replace("{loaded}", String(snapshot.loadedCount)).replace("{total}", String(snapshot.totalCount))}
+        </Text>
+      )}
+      {items.length === 0 && !loading && (
+        <Stack align="center" gap={4} py="xl">
+          <Text fw={600}>{filtered ? t("No matches here") : t("This folder is empty")}</Text>
+          <Text size="sm" c="dimmed" ta="center" maw={420}>
+            {emptyNew
+              ? t("Move files into it to keep it. An empty folder isn't saved.")
+              : filtered ? t("Try the top folder, Media, to search everywhere.") : ""}
+          </Text>
+        </Stack>
+      )}
+    </>
+  );
+
+  const renderItem = (item: GridItem) => (
+    item.kind === "folder" ? (
+      <Tile
+        thumb={<TileThumb icon={<FolderIcon size={44} />} tint="folder" />}
+        title={folderTitle(item.folder)}
+        subtitle={item.count === 1 ? t("1 file") : t("{count} files").replace("{count}", String(item.count))}
+        drop={dropTarget === item.folder}
+        onClick={() => openFolder(item.folder)}
+        {...dropProps(item.folder)}
+      />
+    ) : (
+      <Tile
+        thumb={<FileThumb handle={item.row.handle} mime={item.row.mime} system={item.row.system} />}
+        title={item.row.desc || folderName(item.row.path.replace(/\\/g, "/")) || t("(no title)")}
+        subtitle={filtered && item.row.folder !== open ? folderLabel(item.row.folder) : folderName(item.row.path.replace(/\\/g, "/"))}
+        hint={item.row.path}
+        selected={selected.has(item.row.handle)}
+        dragging={draggingSet.has(item.row.handle)}
+        draggable={canMove && !item.row.system}
+        onDragStart={(e) => startDrag(item.row, e)}
+        onDragEnd={endDrag}
+        onClick={(e) => clickFile(item.row, e)}
+      />
+    )
+  );
+
+  return (
+    <>
+      <TileBrowser
+        widthKey={view.key}
+        tree={treePane}
+        toolbar={toolbar}
+        notes={notes}
+        items={items}
+        itemKey={(item) => (item.kind === "folder" ? `f:${item.folder}` : item.row.handle)}
+        renderItem={renderItem}
+        onKeyDown={onGridKeyDown}
+        scrollKey={open}
+        revealIndex={revealIndex}
+        onRevealed={onRevealed}
+      />
 
       <MoveToFolderDialog
         opened={moveOpen}
@@ -532,6 +472,6 @@ export function MediaFolders({ view }: { view: ViewConfig }) {
           </Stack>
         </form>
       </Modal>
-    </div>
+    </>
   );
 }

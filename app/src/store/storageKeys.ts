@@ -58,6 +58,13 @@ const DEFS = {
   // which folders are expanded (mediaListMode.ts).
   mediaListMode: { key: `${P}mediaListMode`, tag: "setting" },
   mediaFolderState: { key: `${P}mediaFolderState`, tag: "setting" },
+  // Places list as a table or as a tree, and per tree the open place and
+  // which places are expanded (placeListMode.ts).
+  placeListMode: { key: `${P}placeListMode`, tag: "setting" },
+  placeTreeState: { key: `${P}placeTreeState`, tag: "setting" },
+  // Width of the tree beside the tiles (browse/TileBrowser.tsx), per list:
+  // Media folders, Places tree.
+  tileBrowserTreeWidths: { key: `${P}tileBrowserTreeWidths`, tag: "setting" },
   // Built-in saved filters hidden in this browser, per tree.
   hiddenBuiltinFilters: { key: `${P}hiddenBuiltinFilters`, tag: "setting" },
   // localStorage, excluded

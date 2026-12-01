@@ -1,0 +1,27 @@
+<!-- @dsCard group="Records" height=200 subtitle="A place's map with its pin; the map here is a stand-in" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>MapPicture — preview</title>
+<style>
+  body { margin: 0; padding: var(--gc-spacing-md); background: var(--gc-surface); color: var(--gc-text); font: var(--gc-font-size-sm)/1.3 var(--gc-font-body); }
+  .pic { position: relative; width: 300px; aspect-ratio: 260 / 140; border: 1px solid var(--gc-border); border-radius: var(--gc-radius-md); overflow: hidden; }
+  .pic svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .land { fill: #e8eee4; } [data-theme="dark"] .land { fill: #2b3530; }
+  .road { stroke: #fff; } [data-theme="dark"] .road { stroke: #4a5550; }
+  .credit { position: absolute; right: 3px; bottom: 2px; font: 9px system-ui, sans-serif; color: #333; background: rgba(255,255,255,.7); padding: 0 2px; border-radius: 2px; }
+  .title { font-weight: 600; font-size: var(--gc-font-size-lg); margin-bottom: 6px; }
+</style></head>
+<body>
+<div class="title">Springfield</div>
+<div class="pic">
+  <svg viewBox="0 0 260 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect class="land" width="260" height="140"/>
+    <path d="M0 95 C60 75 120 115 260 85" stroke="#a5c8e8" stroke-width="12" fill="none"/>
+    <path class="road" d="M0 45 H260 M95 0 V140 M185 0 V140 M20 140 L240 0" stroke-width="3" fill="none"/>
+    <path d="M130 70c-5 -6 -8 -10 -8 -14a8 8 0 0 1 16 0c0 4 -3 8 -8 14z" fill="#c0392b" stroke="#fff" stroke-width="1.2"/>
+    <circle cx="130" cy="56" r="2.6" fill="#fff"/>
+  </svg>
+  <span class="credit">© OpenStreetMap</span>
+</div>
+</body>
+</html>

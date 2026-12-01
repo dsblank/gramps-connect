@@ -1,4 +1,5 @@
-/* The Media list's folders mode (MediaFolders.tsx). */
+/* TileBrowser.tsx: a tree of containers beside a grid of tiles -- the Media
+   list's folders mode (MediaFolders.tsx) and the Places tree (PlacesTree.tsx). */
 
 .root {
   /* Fills what's left of App.tsx's height-bounded flex column under
@@ -18,7 +19,23 @@
   min-height: 0;
   overflow: auto;
   padding: 6px;
-  border-right: 1px solid var(--mantine-color-default-border);
+}
+
+/* The draggable line between the tree and the tiles: a 1px border drawn
+   in the middle of an 8px grab strip that overlaps both panes, as the
+   app's other dividers do (App.tsx's Main/Aside). */
+.divider {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 8px;
+  margin: 0 -4px;
+  cursor: col-resize;
+  touch-action: none;
+  background: linear-gradient(to right, transparent 3.5px, var(--mantine-color-default-border) 3.5px, var(--mantine-color-default-border) 4.5px, transparent 4.5px);
+}
+
+.divider[data-resizing] {
+  background: var(--mantine-color-blue-4);
 }
 
 /* Below App.tsx's stacked breakpoint the list isn't inside that flex
@@ -33,10 +50,12 @@
     flex-direction: column;
   }
   .treePane {
-    flex: 0 1 auto;
+    flex: 0 1 auto !important;
     max-height: 35%;
-    border-right: 0;
     border-bottom: 1px solid var(--mantine-color-default-border);
+  }
+  .divider {
+    display: none;
   }
 }
 
@@ -65,7 +84,9 @@
   align-items: center;
   gap: 6px;
   min-height: 32px;
-  padding: 0 6px 0 2px;
+  /* Mantine indents each level through --label-offset on the label's
+     padding; a plain padding here would flatten every level. */
+  padding: 0 6px 0 calc(var(--label-offset, 0px) + 2px);
   border-radius: var(--mantine-radius-sm);
   cursor: pointer;
   user-select: none;
