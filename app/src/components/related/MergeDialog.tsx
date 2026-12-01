@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
-import { Alert, Button, Group, Loader, Modal, Radio, Stack, Text } from "@mantine/core";
+import { Alert, Button, Checkbox, Group, Loader, Modal, Radio, Stack, Text } from "@mantine/core";
+import { notifications } from "@mantine/notifications";
 import { getToken } from "../../auth/auth";
 import { getViewStore } from "../../store/registry";
-import { fetchPlainObject } from "../../store/objectsApi";
+import { fetchPlainObject, updateObject } from "../../store/objectsApi";
+import { nameMergeWouldAdd, namesLookAlike, withoutMergedName } from "../../store/placeMergeNames";
 import { mergeObjects, mergeTags, mergeMessageFor } from "../../store/mergeApi";
 import { PERSON_VIEW } from "../../store/views";
 import type { ViewConfig } from "../../store/views";
@@ -121,6 +123,9 @@ export function MergeDialog({
   const [conflicts, setConflicts] = useState<ParentConflict[]>([]);
   const [roleOverride, setRoleOverride] = useState<Partial<Record<"father" | "mother", "handle0" | "handle1">>>({});
   const [loadingConflicts, setLoadingConflicts] = useState(false);
+  // Places: whether to keep the removed place's name as an alternate name
+  // (placeMergeNames.ts). null = the default for the chosen survivor.
+  const [keepName, setKeepName] = useState<boolean | null>(null);
 
   useEffect(() => {
     if (!opened) return;
@@ -129,6 +134,7 @@ export function MergeDialog({
     setPhoenix(null);
     setConflicts([]);
     setRoleOverride({});
+    setKeepName(null);
     let cancelled = false;
     (async () => {
       try {
@@ -175,9 +181,18 @@ export function MergeDialog({
     return forcedSide(c) ?? roleOverride[c.role] ?? "handle0";
   }
 
+  // The removed place's name the merge would add to the kept place's
+  // alternate names, and whether to keep it there: by default not when
+  // it's the same name written differently (capitals, spaces, commas).
+  const keptObj = objs && phoenix ? objs[phoenix === handles[0] ? 0 : 1] : null;
+  const removedObj = objs && phoenix ? objs[phoenix === handles[0] ? 1 : 0] : null;
+  const addedName = view.key === "place" && keptObj && removedObj ? nameMergeWouldAdd(keptObj, removedObj) : null;
+  const keepAddedName = keepName ?? !(addedName && keptObj && namesLookAlike(addedName, keptObj.name));
+
   async function handleMergeClick() {
     if (phoenix === null) return;
     const titanic = phoenix === handles[0] ? handles[1] : handles[0];
+    const dropName = addedName && !keepAddedName ? addedName : null;
     setMerging(true);
     setError(null);
     try {
@@ -195,6 +210,23 @@ export function MergeDialog({
           }
         }
         await mergeObjects(token, view, phoenix, titanic, Object.keys(args).length ? args : undefined);
+        if (dropName) {
+          // Gramps' merge always adds it; take it back out. The merge is
+          // done by now, so a failure here is reported, not undone.
+          try {
+            const merged = await fetchPlainObject(token, view, phoenix);
+            const altNames = withoutMergedName(merged.alt_names, dropName);
+            if (altNames) await updateObject(token, view, phoenix, { ...merged, alt_names: altNames });
+          } catch (err: any) {
+            notifications.show({
+              color: "red",
+              title: t("Merged, but the other name was kept"),
+              message: t("\"{name}\" couldn't be removed from the alternate names ({error}). Remove it in the place's editor.")
+                .replace("{name}", String(dropName.value ?? ""))
+                .replace("{error}", err?.message ?? String(err)),
+            });
+          }
+        }
       }
       getViewStore(view.key).requeryDebounced();
       getViewStore(view.key).clearSelection();
@@ -228,12 +260,20 @@ export function MergeDialog({
             <Loader size="sm" />
           </Group>
         ) : (
-          <Radio.Group value={phoenix ?? ""} onChange={setPhoenix} label={t(mergeMessageFor(view.key))}>
+          <Radio.Group value={phoenix ?? ""} onChange={(v) => { setPhoenix(v); setKeepName(null); }} label={t(mergeMessageFor(view.key))}>
             <Stack gap={4} mt="xs">
               <Radio value={handles[0]} label={labels[0]} />
               <Radio value={handles[1]} label={labels[1]} />
             </Stack>
           </Radio.Group>
+        )}
+        {addedName && (
+          <Checkbox
+            checked={keepAddedName}
+            onChange={(e) => setKeepName(e.currentTarget.checked)}
+            label={t("Keep \"{name}\" as an alternate name").replace("{name}", String(addedName.value ?? ""))}
+            description={t("Untick it when it's a misspelling or the same name written differently.")}
+          />
         )}
         {loadingConflicts && (
           <Group justify="center">
