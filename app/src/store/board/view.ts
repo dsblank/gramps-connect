@@ -305,9 +305,20 @@ export function whatsMissing(record: GrampsRecord | undefined, records: Records,
   return out;
 }
 
-/** A photo with no date: the board pencils "date?" on it. */
-export function isUndatedPhoto(record: GrampsRecord | undefined): boolean {
-  return !!record && record._class === "Media" && !yearOf(record.date) && !(record.date as { text?: string } | undefined)?.text;
+const hasDate = (r: GrampsRecord | undefined) => !!r && (!!yearOf(r.date) || !!(r.date as { text?: string } | undefined)?.text?.trim());
+
+/** A photo or document with no date of its own and none from an event or
+ * citation it's attached to (among `records`): the board pencils "date?"
+ * on it. */
+export function isUndatedMedia(record: GrampsRecord | undefined, records: Records): boolean {
+  if (!record || record._class !== "Media" || hasDate(record)) return false;
+  return !Object.values(records).some((x) => (x._class === "Event" || x._class === "Citation") && hasDate(x) && refs(x.media_list).some((m) => m.ref === record.handle));
+}
+
+/** Whether a media record is a picture ("When was it taken?") rather than
+ * a document, recording or other file ("When is it from?"). */
+export function isPicture(record: GrampsRecord | undefined): boolean {
+  return typeof record?.mime === "string" && record.mime.startsWith("image/");
 }
 
 /** The extra lines a card shows at its largest size ("dossier"): dates,

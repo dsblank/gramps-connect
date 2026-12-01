@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { applyChanges, ChangeBuilder } from "../board/changes";
 import { addEventRef, addMediaRef, addRepoRef, cite, linkParentChild, linkPartners, newCitation, newEvent, newPerson, newPlace, newRepository, newSource, setEventPlace } from "../board/links";
 import { blank, type GrampsRecord, type Records } from "../board/records";
-import { associationsOf, deriveYarn, detailsOf, evidenceOf, isUndatedPhoto, isUnproven, leadsOf, subtitleOf, titleOf, unprovenEventsOf, whatsMissing } from "../board/view";
+import { associationsOf, deriveYarn, detailsOf, evidenceOf, isPicture, isUndatedMedia, isUnproven, leadsOf, subtitleOf, titleOf, unprovenEventsOf, whatsMissing } from "../board/view";
 
 /** The Miller case: John & Ruth's family with child Anna, their wedding (cited from
  * a source kept at a court) at Springfield, Anna's birth, and a photo of Ruth. */
@@ -61,7 +61,20 @@ describe("card titles", () => {
     const m = miller();
     expect(isUnproven(m.records[m.wed])).toBe(false);
     expect(isUnproven(m.records[m.birth])).toBe(true);
-    expect(isUndatedPhoto(m.records.M1)).toBe(true);
+    expect(isUndatedMedia(m.records.M1, m.records)).toBe(true);
+  });
+
+  it("takes a photo's date from a dated event it's attached to", () => {
+    const m = miller();
+    const wed = { ...m.records[m.wed], media_list: [blank("MediaRef", { ref: "M1" })] };
+    expect(isUndatedMedia(m.records.M1, { ...m.records, [m.wed]: wed })).toBe(false);
+    const undatedWed = { ...wed, date: blank("Date", {}) };
+    expect(isUndatedMedia(m.records.M1, { ...m.records, [m.wed]: undatedWed })).toBe(true);
+  });
+
+  it("tells a picture from other files", () => {
+    expect(isPicture(blank<GrampsRecord>("Media", { mime: "image/jpeg" }))).toBe(true);
+    expect(isPicture(blank<GrampsRecord>("Media", { mime: "application/pdf" }))).toBe(false);
   });
 
   it("counts a person's or family's events with no evidence, among those loaded", () => {

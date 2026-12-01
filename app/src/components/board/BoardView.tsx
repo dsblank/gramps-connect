@@ -24,7 +24,7 @@ import { GAP_FILLS, makeMainPhoto, setAssociationRel, newEvent, newNote, newPers
 import { makeDate, type GrampsDate } from "@gramps-connect/gramps-date";
 import { GRAMPS_CLASSES, loadRecords, type GrampsClass, type Records } from "../../store/board/records";
 import { saveBoard, undoSave } from "../../store/board/save";
-import { associationsOf, deriveYarn, detailsOf, isUndatedPhoto, isUnproven, leadsOf, shortDate, unprovenEventsOf, whatsMissing, subtitleOf, titleOf, type Yarn } from "../../store/board/view";
+import { associationsOf, deriveYarn, detailsOf, isPicture, isUndatedMedia, isUnproven, leadsOf, shortDate, unprovenEventsOf, whatsMissing, subtitleOf, titleOf, type Yarn } from "../../store/board/view";
 import { mediaThumbnailUrl } from "../../store/mediaCrop";
 import { TransactionConflictError } from "../../store/transactionsApi";
 import { CASE_FILE_VIEW, CITATION_VIEW, MEDIA_VIEW, SOURCE_VIEW } from "../../store/views";
@@ -320,7 +320,7 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
           size: c.size,
           unproven: isUnproven(working[c.handle]),
           unprovenEvents: unprovenEventsOf(working[c.handle], withKin).length,
-          undated: isUndatedPhoto(working[c.handle]),
+          undated: isUndatedMedia(working[c.handle], withKin),
           draft: !opened?.base[c.handle],
           updated: updated.has(c.handle),
           photo: photoOf(c.handle),
@@ -381,7 +381,9 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
       const missing = whatsMissing(working[h], withKin);
       if (missing.length) out.push({ group: "What's next?", handle: h, what: missing });
     }
-    for (const h of onBoard) if (isUndatedPhoto(working[h])) out.push({ group: "When was it taken?", handle: h });
+    for (const h of onBoard) {
+      if (isUndatedMedia(working[h], withKin)) out.push({ group: isPicture(working[h]) ? "When was it taken?" : "When is it from?", handle: h });
+    }
     return out;
   }, [yarn, onBoard, working, withKin]);
 

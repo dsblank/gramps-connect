@@ -1058,7 +1058,7 @@ export function CaseNotesPanel({ file, changes, questions, records, onCaseField,
       {changes.length > 0 && canSave && <Button size="xs" onClick={onSave}>{t("Save…")}</Button>}
       <Divider />
       <Text size="xs" fw={600} c="dimmed" tt="uppercase">{t("Open questions")} ({questions.length})</Text>
-      {questions.length === 0 && <Text size="xs" c="dimmed">{t("Every card is tied to something, every event has evidence, every photo has a date, and nothing is missing.")}</Text>}
+      {questions.length === 0 && <Text size="xs" c="dimmed">{t("Every card is tied to something, every event has evidence, every photo and document has a date, and nothing is missing.")}</Text>}
       {groups.map((g) => (
         <Box key={g}>
           <Text size="sm" fw={600}>{t(g)}</Text>
