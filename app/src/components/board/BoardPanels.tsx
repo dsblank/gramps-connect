@@ -34,6 +34,7 @@ import type { PathStep } from "../../store/relationshipPath";
 import { RelationshipBetween } from "../related/RelationshipBetween";
 import { CitationLinesView, CopyCitationButton } from "../related/CitationLines";
 import type { TemplateRun } from "../../store/citationTemplateSyntax";
+import { writeUpHtml, writeUpText, type WriteUpBlock, type WriteUpRun } from "../../store/board/writeUp";
 
 export const CLASS_LABEL: Record<GrampsClass, string> = {
   Person: "Person", Family: "Family", Event: "Event", Place: "Place", Source: "Source",
@@ -961,9 +962,10 @@ export interface OpenQuestion {
   pin?: GrampsClass;
 }
 
-export function CaseNotesPanel({ file, changes, questions, records, onCaseField, onStatus, onTakeBack, onShowChange, onShow, onPinUp, onFill, onSave, onDownload, canSave, discussion, onDiscuss }: {
+export function CaseNotesPanel({ file, changes, questions, records, onCaseField, onStatus, onTakeBack, onShowChange, onShow, onPinUp, onFill, onSave, onDownload, onWriteUp, canSave, discussion, onDiscuss }: {
   file: CaseFile;
   onDownload: () => void;
+  onWriteUp: () => void;
   /** The case's discussion: "unsaved" (case not saved yet), "loading",
    * "none" yet, "cantStart" (none, and no right to start one), or "open". */
   discussion: "unsaved" | "loading" | "none" | "cantStart" | "open";
@@ -1068,10 +1070,120 @@ export function CaseNotesPanel({ file, changes, questions, records, onCaseField,
       )}
       <Divider />
       <Box>
+        <Button size="xs" variant="default" onClick={onWriteUp}>{t("Write up the case")}</Button>
+        <Text size="xs" c="dimmed" mt={4}>{t("The case as a short document, with endnotes for its citations, to copy into a word processor or save as a note.")}</Text>
+      </Box>
+      <Box>
         <Button size="xs" variant="default" onClick={onDownload}>{t("Download this case file")}</Button>
         <Text size="xs" c="dimmed" mt={4}>{t("A file with the case, its board and a copy of every pinned record, to keep or share. Loose ends not saved yet are only listed.")}</Text>
       </Box>
     </PanelFrame>
+  );
+}
+
+/** Puts the write-up on the clipboard as formatted text (HTML) and plain
+ * text, or only plain text where the browser can't write both. */
+async function copyWriteUp(blocks: WriteUpBlock[]): Promise<void> {
+  const text = writeUpText(blocks);
+  if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
+    try {
+      await navigator.clipboard.write([
+        new ClipboardItem({
+          "text/plain": new Blob([text], { type: "text/plain" }),
+          "text/html": new Blob([writeUpHtml(blocks)], { type: "text/html" }),
+        }),
+      ]);
+      return;
+    } catch {
+      /* fall back to plain text */
+    }
+  }
+  await navigator.clipboard.writeText(text);
+}
+
+function WriteUpRuns({ runs }: { runs: WriteUpRun[] }) {
+  return (
+    <>
+      {runs.map((r, i) =>
+        r.note ? (
+          <sup key={i}>{r.note}</sup>
+        ) : (
+          <Text key={i} component="span" inherit fs={r.italic ? "italic" : undefined} fw={r.bold ? 700 : undefined}>{r.text}</Text>
+        ),
+      )}
+    </>
+  );
+}
+
+/** "Write up the case": a preview of the write-up, to copy or save as a note. */
+export function WriteUpDialog({ opened, blocks, all, onAll, standIn, canSave, onSaveNote, onClose }: {
+  opened: boolean;
+  blocks: WriteUpBlock[];
+  /** Endnotes for citations that aren't pinned, too. */
+  all: boolean;
+  onAll: (all: boolean) => void;
+  /** Some citations show in the standard format until the board is saved. */
+  standIn: boolean;
+  canSave: boolean;
+  onSaveNote: () => void;
+  onClose: () => void;
+}) {
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 1500);
+    return () => clearTimeout(timer);
+  }, [copied]);
+  return (
+    <Modal opened={opened} onClose={onClose} title={t("Write up the case")} size="xl">
+      <Stack>
+        <Checkbox size="xs" checked={all} onChange={(e) => onAll(e.currentTarget.checked)} label={t("Endnotes for every citation on these records, not only the pinned ones")} />
+        <Paper withBorder p="md" mah="60vh" style={{ overflowY: "auto", userSelect: "text" }}>
+          <Stack gap={6}>
+            {blocks.map((b, i) => {
+              switch (b.kind) {
+                case "title":
+                  return <Title key={i} order={3}>{b.text}</Title>;
+                case "heading":
+                  return <Title key={i} order={5} mt="xs">{b.text}</Title>;
+                case "para":
+                  return <Text key={i} size="sm"><WriteUpRuns runs={b.runs} /></Text>;
+                case "item":
+                  return <Text key={i} size="sm" pl="md" style={{ textIndent: "-0.8em" }}>• <WriteUpRuns runs={b.runs} /></Text>;
+                case "endnote":
+                  return (
+                    <Group key={i} gap={6} wrap="nowrap" align="flex-start">
+                      <Text size="sm" w="1.6em" ta="right">{b.n}.</Text>
+                      <Box style={{ flex: 1 }}><CitationLinesView lines={b.lines} /></Box>
+                    </Group>
+                  );
+              }
+            })}
+          </Stack>
+        </Paper>
+        <Text size="xs" c="dimmed">
+          {t("Written from the board as it is now, including changes not saved yet.")}
+          {standIn ? ` ${t("Some citations are shown in the standard format until you save. The tree's own citation format will show after that.")}` : ""}
+        </Text>
+        <Group justify="flex-end">
+          <Button variant="default" onClick={onClose}>{t("Close")}</Button>
+          {canSave && (
+            <Tooltip label={t("Adds it to the tree as a note pinned on the board. Like other loose ends, it goes into the tree when you save.")} multiline w={260} openDelay={400}>
+              <Button variant="default" onClick={onSaveNote}>{t("Save as a note")}</Button>
+            </Tooltip>
+          )}
+          <Button
+            onClick={() => {
+              copyWriteUp(blocks)
+                .then(() => setCopied(true))
+                .catch(() => {});
+            }}
+          >
+            {copied ? t("Copied") : t("Copy")}
+          </Button>
+        </Group>
+      </Stack>
+    </Modal>
   );
 }
 

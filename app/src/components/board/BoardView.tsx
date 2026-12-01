@@ -21,10 +21,10 @@ import { clearDraft, writeDraft } from "../../store/board/caseDraft";
 import { AFTER_OWN_SAVE, draftOf, openCase, openUnsavedCase, type OpenedCase } from "../../store/board/caseLoad";
 import { connectOptions, newTypesFor, snip, standIn, type ConnectOption } from "../../store/board/connect";
 import { GAP_FILLS, makeMainPhoto, setAssociationRel, newEvent, newNote, newPerson, newPlace, newRepository, newSource, removeMediaRef, setEventPlace, setEventType, setMediaRegion, setPersonName, type Region } from "../../store/board/links";
-import { makeDate } from "@gramps-connect/gramps-date";
+import { makeDate, type GrampsDate } from "@gramps-connect/gramps-date";
 import { GRAMPS_CLASSES, loadRecords, type GrampsClass, type Records } from "../../store/board/records";
 import { saveBoard, undoSave } from "../../store/board/save";
-import { associationsOf, deriveYarn, detailsOf, isUndatedPhoto, isUnproven, leadsOf, unprovenEventsOf, whatsMissing, subtitleOf, titleOf, type Yarn } from "../../store/board/view";
+import { associationsOf, deriveYarn, detailsOf, isUndatedPhoto, isUnproven, leadsOf, shortDate, unprovenEventsOf, whatsMissing, subtitleOf, titleOf, type Yarn } from "../../store/board/view";
 import { mediaThumbnailUrl } from "../../store/mediaCrop";
 import { TransactionConflictError } from "../../store/transactionsApi";
 import { CASE_FILE_VIEW, CITATION_VIEW, MEDIA_VIEW, SOURCE_VIEW } from "../../store/views";
@@ -46,7 +46,7 @@ import { addLeadEvent, addLeadPerson, addLeadRepository, addLeadCitation, addLea
 import { uploadMediaFiles } from "../../store/addMedia";
 import { deleteObject } from "../../store/objectsApi";
 import { getHomePersonHandle, setHomePersonHandle } from "../../store/homePersonPreference";
-import { AddMenu, CardPanel, GroupPanel, PanelFrame, StickyPanel, CaseNotesPanel, CLASS_LABEL, FloatingMenu, InlineText, MenuChoice, RelationPanel, SaveDialog, YarnPanel, type CardEdit, type OpenQuestion } from "./BoardPanels";
+import { AddMenu, CardPanel, GroupPanel, PanelFrame, StickyPanel, CaseNotesPanel, CLASS_LABEL, FloatingMenu, InlineText, MenuChoice, RelationPanel, SaveDialog, WriteUpDialog, YarnPanel, type CardEdit, type OpenQuestion } from "./BoardPanels";
 import { pathCards } from "../../store/board/relationPath";
 import type { PathStep } from "../../store/relationshipPath";
 import { cleanUp } from "./cleanUp";
@@ -59,9 +59,10 @@ import { downloadCase } from "../../store/board/caseExport";
 import { corkboardSkin } from "./corkboard/corkboardSkin";
 import type { CardView } from "./skin";
 import { boardCitationText, citationLinesText, citationTextNeeds, type BoardCitationText } from "../../store/board/citationText";
+import { caseWriteUp, writeUpCitations, writeUpText, WRITE_UP_NOTE_TYPE } from "../../store/board/writeUp";
 import { renderTemplateFor, type TemplateRun } from "../../store/citationTemplate";
 import { useDisplaySettings } from "../../store/displaySettings";
-import { useDisplayFormatVersion } from "../../store/placeIndex";
+import { formatDisplayDate, useDisplayFormatVersion } from "../../store/placeIndex";
 
 /** A view key (as region and search results name types) to its class. */
 /** The board's typewriter face (bundled by the corkboard skin), for its own headings. */
@@ -238,15 +239,23 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
   // (templateLines, filled in below); see store/board/citationText.ts.
   const displaySettings = useDisplaySettings();
   const dateFormatVersion = useDisplayFormatVersion();
+  // "Write up the case" (store/board/writeUp.ts): open, and whether its
+  // endnotes include citations that aren't pinned.
+  const [writeUp, setWriteUp] = useState<{ all: boolean } | null>(null);
+  /** The citations to write out: the pinned ones, and while a write-up
+   * with every citation is open, those on the facts it tells about. */
+  const citedHandles = useMemo(() => {
+    const pinned = (file?.cards ?? []).map((c) => c.handle).filter((h) => working[h]?._class === "Citation");
+    if (!writeUp?.all || !file) return pinned;
+    return [...new Set([...pinned, ...writeUpCitations(file, withKin).filter((h) => withKin[h]?._class === "Citation")])];
+  }, [file, working, withKin, writeUp]);
   const citationTexts = useMemo(() => {
     void dateFormatVersion; // dates follow the tree's date format
     const out: Record<string, BoardCitationText | null> = {};
     if (!opened) return out;
-    for (const c of file?.cards ?? []) {
-      if (working[c.handle]?._class === "Citation") out[c.handle] = boardCitationText(c.handle, withKin, opened.base, displaySettings);
-    }
+    for (const h of citedHandles) out[h] = boardCitationText(h, withKin, opened.base, displaySettings);
     return out;
-  }, [file, working, withKin, opened, displaySettings, dateFormatVersion]);
+  }, [citedHandles, withKin, opened, displaySettings, dateFormatVersion]);
   const [templateLines, setTemplateLines] = useState<Record<string, { key: string; lines: TemplateRun[][] }>>({});
   const templateKey = useCallback(
     (h: string) => {
@@ -281,6 +290,18 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
     },
     [working, withKin, citationLinesOf],
   );
+  const writeUpBlocks = useMemo(() => {
+    void dateFormatVersion;
+    if (!writeUp || !file) return [];
+    return caseWriteUp({
+      file,
+      records: withKin,
+      citationLines: (h) => citationLinesOf(h)?.lines ?? null,
+      allCitations: writeUp.all,
+      dateText: (d) => formatDisplayDate(d as GrampsDate) || shortDate(d),
+    });
+  }, [writeUp, file, withKin, citationLinesOf, dateFormatVersion]);
+  const writeUpStandIn = !!writeUp && citedHandles.some((h) => citationLinesOf(h)?.standIn);
   const cards: CardView[] = useMemo(
     () =>
       (file?.cards ?? [])
@@ -695,6 +716,19 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
     }
   }
 
+  /** The write-up, as a new note pinned on the board (a loose end). */
+  function saveWriteUp() {
+    if (!file) return;
+    const text = writeUpText(writeUpBlocks);
+    let made = "";
+    const change = stage(`${t("New note")}: ${t("write-up of")} ${file.name}`, (b) => {
+      made = newNote(b, text, WRITE_UP_NOTE_TYPE);
+    });
+    if (!change) return;
+    setWriteUp(null);
+    addCards([cardFor(made, "Note", canvas.current?.center() ?? { x: 0, y: 0 }, {})], made);
+  }
+
   function createLoose(cls: GrampsClass) {
     let made = "";
     const change = stage(t(`New ${CLASS_LABEL[cls].toLowerCase()}`), (b) => {
@@ -1030,13 +1064,35 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
 
   // Pinned citations' sources, and those sources' first repositories (for
   // the Enhanced format), not pinned up: loaded so the citation can be
-  // written out. Tried once each, like family members below.
+  // written out. Tried once each, like family members below. A write-up
+  // with every citation also needs those citations themselves, and the
+  // places of the events it tells about.
   const citeTried = useRef(new Set<string>());
   useEffect(() => {
+    if (!file) return;
+    const wanted: Record<"Citation" | "Place", Set<string>> = { Citation: new Set(), Place: new Set() };
+    if (writeUp?.all) for (const h of writeUpCitations(file, withKin)) if (!withKin[h] && !citeTried.current.has(h)) wanted.Citation.add(h);
+    if (writeUp) {
+      for (const r of Object.values(withKin)) {
+        const place = r._class === "Event" ? r.place : null;
+        if (typeof place === "string" && place && !withKin[place] && !citeTried.current.has(place)) wanted.Place.add(place);
+      }
+    }
+    for (const cls of ["Citation", "Place"] as const) {
+      if (!wanted[cls].size) continue;
+      for (const h of wanted[cls]) citeTried.current.add(h);
+      loadRecords(cls, [...wanted[cls]])
+        .catch(() => ({}) as Records)
+        .then((found) => {
+          if (Object.keys(found).length) setPeek((p) => ({ ...p, ...found }));
+        });
+    }
+  }, [file, withKin, writeUp]);
+  useEffect(() => {
     const wanted: Record<"Source" | "Repository", Set<string>> = { Source: new Set(), Repository: new Set() };
-    for (const h of onBoard) {
-      const r = working[h];
-      if (r._class !== "Citation") continue;
+    for (const h of citedHandles) {
+      const r = withKin[h];
+      if (r?._class !== "Citation") continue;
       const needs = citationTextNeeds(r, withKin);
       if (needs.source && !withKin[needs.source] && !citeTried.current.has(needs.source)) wanted.Source.add(needs.source);
       if (needs.repository && !withKin[needs.repository] && !citeTried.current.has(needs.repository)) wanted.Repository.add(needs.repository);
@@ -1050,7 +1106,7 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
           if (Object.keys(found).length) setPeek((p) => ({ ...p, ...found }));
         });
     }
-  }, [working, withKin, onBoard]);
+  }, [withKin, citedHandles]);
 
   // Citations in a tree template: the server renders the saved citation
   // and source (store/citationTemplate.ts), one request per line per
@@ -1636,6 +1692,7 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
             onFill={fillGap}
             onSave={() => setSaveOpen(true)}
             onDownload={() => downloadCase(file, opened.base, changes.map((c) => c.label))}
+            onWriteUp={() => setWriteUp({ all: false })}
             discussion={!opened.note ? "unsaved" : topic === null ? "loading" : topic !== "none" ? "open" : hasPermissions("AddObject") ? "none" : "cantStart"}
             onDiscuss={() => void discuss()}
           />
@@ -1719,6 +1776,16 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
           </Group>
         </Stack>
       </Modal>
+      <WriteUpDialog
+        opened={!!writeUp}
+        blocks={writeUpBlocks}
+        all={!!writeUp?.all}
+        onAll={(all) => setWriteUp({ all })}
+        standIn={writeUpStandIn}
+        canSave={canSave}
+        onSaveNote={saveWriteUp}
+        onClose={() => setWriteUp(null)}
+      />
       <SaveDialog
         opened={saveOpen}
         changes={changes}
