@@ -1,4 +1,4 @@
-<!-- @dsCard group="Records" height=200 subtitle="A place's map with its pin; the map here is a stand-in" -->
+<!-- @dsCard group="Records" height=440 subtitle="A place's map with its pin, and a pin map of the places inside one; the maps here are stand-ins" -->
 <!doctype html>
 <html>
 <head><meta charset="utf-8"><title>MapPicture — preview</title>
@@ -10,6 +10,8 @@
   .road { stroke: #fff; } [data-theme="dark"] .road { stroke: #4a5550; }
   .credit { position: absolute; right: 3px; bottom: 2px; font: 9px system-ui, sans-serif; color: #333; background: rgba(255,255,255,.7); padding: 0 2px; border-radius: 2px; }
   .title { font-weight: 600; font-size: var(--gc-font-size-lg); margin-bottom: 6px; }
+  .pins { width: 420px; max-width: 100%; aspect-ratio: 480 / 220; margin-top: var(--gc-spacing-lg); }
+  .note { font-size: var(--gc-font-size-xs); color: var(--gc-text-muted); margin-top: 4px; max-width: 420px; }
 </style></head>
 <body>
 <div class="title">Springfield</div>
@@ -23,5 +25,17 @@
   </svg>
   <span class="credit">© OpenStreetMap</span>
 </div>
+<div class="title" style="margin-top: var(--gc-spacing-lg)">Sangamon County <span style="font-weight:400;color:var(--gc-text-muted)">: the places inside it</span></div>
+<div class="pic pins">
+  <svg viewBox="0 0 480 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect class="land" width="480" height="220"/>
+    <path d="M0 150 C120 120 260 190 480 130" stroke="#a5c8e8" stroke-width="12" fill="none"/>
+    <path class="road" d="M0 60 H480 M160 0 V220 M330 0 V220 M40 220 L440 0" stroke-width="3" fill="none"/>
+    <g fill="none"><circle cx="240" cy="105" r="7" stroke="#fff" stroke-width="4.5"/><circle cx="240" cy="105" r="7" stroke="#1c7ed6" stroke-width="2.5"/></g>
+    <g transform="translate(110 70) scale(0.8)"><path d="M0 0c-5 -6 -8 -10 -8 -14a8 8 0 0 1 16 0c0 4 -3 8 -8 14z" fill="#c0392b" stroke="#fff" stroke-width="1.2"/><circle cx="0" cy="-14" r="2.6" fill="#fff"/></g><g transform="translate(300 64) scale(0.8)"><path d="M0 0c-5 -6 -8 -10 -8 -14a8 8 0 0 1 16 0c0 4 -3 8 -8 14z" fill="#c0392b" stroke="#fff" stroke-width="1.2"/><circle cx="0" cy="-14" r="2.6" fill="#fff"/></g><g transform="translate(205 120) scale(0.8)"><path d="M0 0c-5 -6 -8 -10 -8 -14a8 8 0 0 1 16 0c0 4 -3 8 -8 14z" fill="#c0392b" stroke="#fff" stroke-width="1.2"/><circle cx="0" cy="-14" r="2.6" fill="#fff"/></g><g transform="translate(150 170) scale(0.8)"><path d="M0 0c-5 -6 -8 -10 -8 -14a8 8 0 0 1 16 0c0 4 -3 8 -8 14z" fill="#c0392b" stroke="#fff" stroke-width="1.2"/><circle cx="0" cy="-14" r="2.6" fill="#fff"/></g><g transform="translate(370 150) scale(0.8)"><path d="M0 0c-5 -6 -8 -10 -8 -14a8 8 0 0 1 16 0c0 4 -3 8 -8 14z" fill="#c0392b" stroke="#fff" stroke-width="1.2"/><circle cx="0" cy="-14" r="2.6" fill="#fff"/></g>
+  </svg>
+  <span class="credit">© OpenStreetMap</span>
+</div>
+<div class="note">5 of 7 places are on the map; 2 have no coordinates.</div>
 </body>
 </html>

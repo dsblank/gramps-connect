@@ -13,19 +13,20 @@
 // handles from the top, and each row in the left-hand tree is keyed by
 // that path.
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
-import { Anchor, Breadcrumbs, Group, Stack, Text, Tree, useTree, type TreeNodeData } from "@mantine/core";
+import { Anchor, Box, Breadcrumbs, Group, Stack, Text, Tree, useTree, type TreeNodeData } from "@mantine/core";
 import { useViewStore } from "../hooks/useViewStore";
 import { t } from "../i18n/i18n";
 import { typeName } from "../store/board/view";
 import { formatDisplayDate, useDisplayFormatVersion } from "../store/placeIndex";
 import { getPlaceTreeState, setPlaceTreeState } from "../store/placeListMode";
-import { buildPlaceTree, linkDates, pathTo, type PlaceLink, type PlaceNode } from "../store/placeTree";
+import { PLACE_NODE_COLUMNS, placeNodeFromRow } from "../store/placeNodes";
+import { buildPlaceTree, linkDates, pathTo, type PlaceNode } from "../store/placeTree";
 import { placeZoom } from "../store/placeZoom";
 import { getViewStore } from "../store/registry";
-import { parseCoords } from "../store/visualData";
 import type { ViewConfig } from "../store/views";
 import { FolderIcon, Tile, TileBrowser, TileThumb, TreeRow } from "./browse/TileBrowser";
 import { MAP_CREDIT, MapPicture, usePlaceMapPicture } from "./MapPicture";
+import { PinMapPicture } from "./PinMapPicture";
 
 /** Single places listed per level in the left-hand tree before a "more"
  * row (the grid lists them all). */
@@ -63,8 +64,6 @@ function PlaceThumb({ node }: { node: PlaceNode }) {
   );
 }
 
-const NODE_COLUMNS = ["handle", "name_value", "title", "gramps_id", "place_type", "lat", "long", "placerefs"];
-
 /** The Places cache's rows as tree nodes. `whole` reads the whole tree's
  * rows, which the list keeps aside while it's searched, instead of the
  * list's own (null when it has no complete copy); their `index` is -1, as
@@ -78,26 +77,7 @@ function usePlaceNodes(viewKey: string, whole = false): PlaceNode[] | null {
       const counts = store.unfilteredCounts();
       if (counts.loaded < counts.total) return null;
     }
-    return store.readColumns(NODE_COLUMNS, { unfiltered: whole }).map((r, index): PlaceNode => {
-      let parents: PlaceLink[] = [];
-      if (typeof r[7] === "string") {
-        try {
-          const parsed: unknown = JSON.parse(r[7]);
-          if (Array.isArray(parsed)) parents = parsed.filter((p): p is PlaceLink => !!p && typeof (p as PlaceLink).ref === "string");
-        } catch {
-          // Unreadable: treated as having no enclosing places.
-        }
-      }
-      const text = (v: unknown) => (typeof v === "string" ? v.trim() : "");
-      return {
-        handle: String(r[0]),
-        label: text(r[1]) || text(r[2]) || (text(r[3]) ? `[${text(r[3])}]` : t("(no name)")),
-        type: typeof r[4] === "number" ? r[4] : null,
-        coords: parseCoords(text(r[5]) || null, text(r[6]) || null),
-        index: whole ? -1 : index,
-        parents,
-      };
-    });
+    return store.readColumns(PLACE_NODE_COLUMNS, { unfiltered: whole }).map((r, index) => placeNodeFromRow(r, whole ? -1 : index));
     // revision covers live-sync patches that leave the counts unchanged.
   }, [store, whole, snapshot.revision, snapshot.loadedCount]);
 }
@@ -396,8 +376,20 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
     </Group>
   );
 
+  // The open place's pin map: where the places directly inside it are.
+  const pinPlaces = useMemo(
+    () => (openHandle && !flatSearch ? (children.get(openHandle) ?? []).map((h) => byHandle.get(h)!) : []),
+    [openHandle, flatSearch, children, byHandle],
+  );
+  const ownCoords = openHandle ? byHandle.get(openHandle)?.coords ?? null : null;
+
   const notes = (
     <>
+      {openHandle && pinPlaces.length > 0 && (
+        <Box mb="sm">
+          <PinMapPicture handle={openHandle} places={pinPlaces} own={ownCoords} />
+        </Box>
+      )}
       {(filtered || loading || flat) && (
         <Text size="xs" c="dimmed" mb="xs">
           {flatSearch && t("Search results, from every place. Clear the search to browse the hierarchy.")}

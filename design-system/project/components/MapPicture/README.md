@@ -20,10 +20,23 @@ this" and doesn't need a map you can pan.
   Maps. On a tile, the tile's own click applies.
 - **No coordinates, no picture.** Show the place's icon or nothing. Never
   show a map of somewhere else, and never show an empty frame.
+- **A pin map** shows the places inside a place: above an open place's
+  tiles in the Places hierarchy, and instead of the single pin in the
+  side panel of a place with places inside it. It's wider (480 x 220),
+  fitted to the places that have coordinates but zoomed in no further
+  than the broadest of them allows (`app/src/store/pinMap.ts`), with a
+  smaller pin for each (smaller still past 40). The enclosing place's own
+  spot is a blue ring (`#1c7ed6` on a white halo) rather than a pin, and
+  isn't part of the fit. The pins only show; clicking the picture opens
+  the place in Maps. A muted line under it says what's missing ("5 of 7
+  places are on the map; 2 have no coordinates."), names places far
+  from all the others (often a sign typed wrong), and past 300 places
+  the pins are left out.
 - Pictures follow light and dark mode. Each is drawn once per session.
   The one someone is looking at by itself is drawn before tiles waiting
   in a grid, and tiles scrolled out of view aren't drawn.
 
 Code: `app/src/components/MapPicture.tsx` (MapPicture,
-`usePlaceMapPicture`) and `placeMapSnapshot.ts`, which draws each picture
-with one hidden map and copies it out.
+`usePlaceMapPicture`, `usePinMapPicture`), `PinMapPicture.tsx`, and
+`placeMapSnapshot.ts`, which draws each picture with one hidden map and
+copies it out.
