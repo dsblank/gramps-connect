@@ -22,8 +22,8 @@
   "docs": { "sections": [] },
   "lastChange": {
     "by": "Doug Blank",
-    "at": "2026-12-01T00:34:31Z",
-    "via": "Claude Code · GitHub · dsblank/gramps-connect@379bb1d",
-    "note": "Headings use the body font (system-ui)"
+    "at": "2026-12-01T00:53:09Z",
+    "via": "Claude Code · GitHub · dsblank/gramps-connect@baf316b",
+    "note": "Five more component previews (DetailPanel, EditDialog, TagChip, SearchBar, DeleteConfirm); gc-danger token"
   }
 }
