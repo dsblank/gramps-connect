@@ -22,8 +22,8 @@
   "docs": { "sections": [] },
   "lastChange": {
     "by": "Doug Blank",
-    "at": "2026-12-01T22:24:19Z",
-    "via": "Claude Code · GitHub · dsblank/gramps-connect@ddbccee",
-    "note": "TileBrowser (tree + tile grid, draggable divider, pins before folders) and MapPicture (map snapshot with pin)"
+    "at": "2026-12-01T22:44:16Z",
+    "via": "Claude Code · GitHub · dsblank/gramps-connect@77aee55",
+    "note": "TileBrowser: Ctrl/Cmd- or Shift-click selects folders that are records (places)"
   }
 }
