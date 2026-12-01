@@ -95,8 +95,8 @@ reads better on that color.
 
 ## Type
 
-One family: the system's own UI font (`system-ui`), so the app looks native
-on every computer. Most interface text is **text-sm** (14px); stories and
+One family for everything, headings included: the system's own UI font
+(`system-ui`), so the app looks native on every computer. Most interface text is **text-sm** (14px); stories and
 notes use **text-md** (16px). Headings h1 to h6 follow Mantine's scale at
 weight 700. Code, GOQL queries and Gramplet source use the monospace stack.
 
@@ -120,8 +120,6 @@ something has a tooltip and an accessible name.
 - **Components are static renditions.** The app's components are React and
   Mantine; the previews here are plain HTML drawn with these tokens, to show
   how a component looks, not to be imported.
-- **Headings use Mantine's own font stack**, not `system-ui`; on Linux the
-  two can differ. Recorded here as it is in the app (`headings` family).
 - **Mantine's other color scales** (grays, reds, ...) that the app uses
   directly are not listed as tokens.
 - **The Evidence Board's corkboard look** and the fan chart's named palettes

@@ -13,6 +13,9 @@ export const theme = createTheme({
   colors: { grampsBlue, selection },
   fontFamily: tokens.font.body,
   fontFamilyMonospace: tokens.font.mono,
+  // Mantine gives headings their own font stack unless told otherwise;
+  // one family for the whole app.
+  headings: { fontFamily: tokens.font.body },
   fontSizes: tokens.fontSize,
   lineHeights: tokens.lineHeight,
   spacing: tokens.spacing,

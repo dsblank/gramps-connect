@@ -64,6 +64,7 @@ export const textMuted: ModeColor = { light: "#59636e", dark: "#a0a0a0" };
 // ---- Type, spacing, shape (Mantine's defaults, stated) -------------------
 
 export const font = {
+  /** Everything, headings included. */
   body: "system-ui, sans-serif",
   /** Code, GOQL queries, Gramplet source. */
   mono: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace",

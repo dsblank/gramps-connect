@@ -96,14 +96,12 @@ export function buildTokensJson(): string {
       fonts: [],
       families: {
         body: tokens.font.body,
-        // Mantine's own heading stack: the app's theme doesn't set one.
-        headings: headings.fontFamily!,
         mono: tokens.font.mono,
       },
       groups: [
         {
           name: "Headings",
-          family: "headings",
+          family: "body",
           styles: (["h1", "h2", "h3", "h4", "h5", "h6"] as const).map((h) => ({
             name: h,
             fontSize: rem(headings.sizes[h].fontSize!),
