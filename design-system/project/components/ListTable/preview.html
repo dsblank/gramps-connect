@@ -1,0 +1,29 @@
+<!-- @dsCard group="Data" height=200 subtitle="Header, striped rows, hover, selected row" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>ListTable — preview</title>
+<style>
+  body { margin: 0; padding: var(--gc-spacing-md); background: var(--gc-surface); color: var(--gc-text); font: var(--gc-font-size-sm)/1 var(--gc-font-body); }
+  .table { border: 1px solid var(--gc-border); max-width: 560px; }
+  .r { display: grid; grid-template-columns: 2fr 1fr 1.4fr; height: 28px; line-height: 28px; border-bottom: 1px solid var(--gc-border); }
+  .r > span { padding: 0 8px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .head { background: var(--gc-surface-alt); font-weight: 600; border-bottom-width: 2px; }
+  .arrow { color: var(--gc-accent); font-size: 0.7em; margin-left: 4px; }
+  .r:nth-child(odd):not(.head) { background: var(--gc-surface-alt); }
+  .r.hover { background: var(--gc-brand-0); }
+  [data-theme="dark"] .r.hover { background: var(--gc-surface-alt); }
+  .r.sel { background: var(--gc-selection); color: var(--gc-on-accent); }
+  .muted { color: var(--gc-text-muted); }
+  .r.sel .muted { color: inherit; }
+</style></head>
+<body>
+<div class="table" role="table">
+  <div class="r head"><span>Name<span class="arrow">▲</span></span><span>Gramps ID</span><span>Birth date</span></div>
+  <div class="r"><span>Lincoln, Abraham</span><span class="muted">I0001</span><span>1809-02-12</span></div>
+  <div class="r sel"><span>Lincoln, Mary Todd</span><span class="muted">I0002</span><span>1818-12-13</span></div>
+  <div class="r hover"><span>Lincoln, Robert Todd</span><span class="muted">I0003</span><span>1843-08-01</span></div>
+  <div class="r"><span>Lincoln, Edward Baker</span><span class="muted">I0004</span><span>1846-03-10</span></div>
+  <div class="r"><span>Lincoln, William Wallace</span><span class="muted">I0005</span><span>1850-12-21</span></div>
+</div>
+</body>
+</html>

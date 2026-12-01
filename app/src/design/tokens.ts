@@ -1,10 +1,11 @@
 // Gramps Connect's design tokens: the one place the app's colors, type,
 // spacing and corner radius are written down. theme.ts builds the Mantine
-// theme from these, chart code reads its palettes from here, and (next) a
-// script turns this file into a plain tokens.css that the Design System
-// artifact, the blog and the story site can use without Mantine. Change a
-// value here and every one of those follows; don't copy a hex value out of
-// this file into a component.
+// theme from these, chart code reads its palettes from here, and
+// `npm run build:tokens` turns this file into a plain tokens.css (for the
+// blog, the landing page and anything else without Mantine) and the Design
+// System artifact's tokens.json. Change a value here, run that, and every
+// one of those follows; don't copy a hex value out of this file into a
+// component.
 //
 // Plain data only -- no imports, no Mantine -- so a build script can read
 // it without loading the app.

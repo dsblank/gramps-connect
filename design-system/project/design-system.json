@@ -1,0 +1,29 @@
+{
+  "v": 3,
+  "layout": "files",
+  "createdOnFiles": { "v": 1, "at": "2026-12-01T00:29:51Z" },
+  "title": "Gramps Connect",
+  "namespace": "GrampsConnect",
+  "libraries": [],
+  "sections": {},
+  "groups": ["Logos"],
+  "assetGroups": {
+    "Logos": {
+      "name": "Logos",
+      "tile": "m",
+      "order": ["gramps-connect-logo.svg", "favicon.svg"],
+      "files": {
+        "gramps-connect-logo.svg": { "name": "gramps-connect-logo.svg", "blob": "395684b0c7831d0b52f712af442d3fe3", "size": 493, "type": "image/svg+xml" },
+        "favicon.svg": { "name": "favicon.svg", "blob": "973599fbe2a135db0158fd0a680d7e55", "size": 609, "type": "image/svg+xml" }
+      }
+    }
+  },
+  "blobs": {},
+  "docs": { "sections": [] },
+  "lastChange": {
+    "by": "Doug Blank",
+    "at": "2026-12-01T00:29:51Z",
+    "via": "Claude Code · GitHub · dsblank/gramps-connect@706089b",
+    "note": "First version, generated from app/src/design/tokens.ts"
+  }
+}

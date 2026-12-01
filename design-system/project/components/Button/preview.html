@@ -1,0 +1,24 @@
+<!-- @dsCard group="Actions" height=88 subtitle="Filled, default, subtle, disabled" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Button — preview</title>
+<style>
+  body { margin: 0; padding: var(--gc-spacing-md); background: var(--gc-surface); font-family: var(--gc-font-body); }
+  .row { display: flex; flex-wrap: wrap; gap: var(--gc-spacing-sm); align-items: center; }
+  /* Mantine Button, size "sm" (the app's default): 36px tall, 18px sides, 14px semibold. */
+  .btn { height: 36px; padding: 0 18px; border-radius: var(--gc-radius-sm); font: 600 var(--gc-font-size-sm)/1 var(--gc-font-body);
+         border: 1px solid transparent; cursor: pointer; }
+  .filled { background: var(--gc-accent); color: var(--gc-on-accent); }
+  .default { background: var(--gc-surface); color: var(--gc-text); border-color: var(--gc-border); }
+  .subtle { background: transparent; color: var(--gc-link); }
+  .btn:disabled { background: var(--gc-surface-alt); color: var(--gc-text-muted); border-color: transparent; cursor: not-allowed; }
+</style></head>
+<body>
+<div class="row">
+  <button class="btn filled">Save</button>
+  <button class="btn default">Cancel</button>
+  <button class="btn subtle">Add the birth</button>
+  <button class="btn filled" disabled>Save</button>
+</div>
+</body>
+</html>

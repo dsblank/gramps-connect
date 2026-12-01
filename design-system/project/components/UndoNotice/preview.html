@@ -1,0 +1,22 @@
+<!-- @dsCard group="Feedback" height=96 subtitle="After a change that can be undone" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>UndoNotice — preview</title>
+<style>
+  body { margin: 0; padding: var(--gc-spacing-md); background: var(--gc-surface-alt); color: var(--gc-text); font-family: var(--gc-font-body); }
+  /* Mantine Notification: a card with a 6px color bar inset at the start. */
+  .note { position: relative; max-width: 420px; box-sizing: border-box; padding: var(--gc-spacing-xs) var(--gc-spacing-xs) var(--gc-spacing-xs) 22px;
+          background: var(--gc-surface); border: 1px solid var(--gc-border); border-radius: var(--gc-radius-sm);
+          display: flex; gap: var(--gc-spacing-xs); align-items: center; font-size: var(--gc-font-size-sm); }
+  .note::before { content: ""; position: absolute; width: 6px; top: 4px; bottom: 4px; left: 4px; border-radius: var(--gc-radius-sm);
+                  background: #40c057; /* Mantine green-6, the app's "done" color; not a token */ }
+  [data-theme="dark"] .note::before { background: #2f9e44; /* Mantine green-8 */ }
+  .undo { background: none; border: 0; padding: 0; font: inherit; color: var(--gc-link); cursor: pointer; text-decoration: underline; }
+</style></head>
+<body>
+<div class="note" role="status">
+  <span>3 files moved to “Census records”.</span>
+  <button class="undo">Undo</button>
+</div>
+</body>
+</html>

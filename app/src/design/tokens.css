@@ -1,5 +1,5 @@
 /* Gramps Connect design tokens. Generated from app/src/design/tokens.ts
-   by `npm run build:tokens-css` -- edit tokens.ts, not this file. */
+   by `npm run build:tokens` -- edit tokens.ts, not this file. */
 
 :root {
   --gc-font-body: system-ui, sans-serif;

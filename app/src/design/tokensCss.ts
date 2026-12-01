@@ -1,8 +1,9 @@
 // Turns design/tokens.ts into plain CSS custom properties (--gc-*), for
 // pages that can't use Mantine: the Design System artifact, the blog, the
-// story site. scripts/build-tokens-css.ts writes the result to
-// design/tokens.css, and tokensCss.test.ts fails if that file is out of
-// date, so tokens.ts stays the only place a value is changed. The app
+// story site. `npm run build:tokens` (scripts/build-tokens.ts) writes the
+// result to design/tokens.css, and tokensCss.test.ts fails if that file is
+// out of date, so tokens.ts stays the only place a value is changed. The
+// Design System artifact gets the same values as tokens.json (tokensJson.ts). The app
 // loads tokens.css too (main.tsx), so its own CSS can use --gc-* directly.
 //
 // The surface colors (page backgrounds, text, borders, links) aren't in
@@ -16,7 +17,7 @@ const mantine = DEFAULT_THEME.colors;
 // the accent shade for them in light mode.
 const DARK_LINK_STEP = 4;
 
-function modeValues(mode: "light" | "dark"): [string, string][] {
+export function modeValues(mode: "light" | "dark"): [string, string][] {
   const dark = mode === "dark";
   return [
     ["surface", dark ? mantine.dark[7] : DEFAULT_THEME.white],
@@ -79,7 +80,7 @@ export function buildTokensCss(): string {
 
   return [
     "/* Gramps Connect design tokens. Generated from app/src/design/tokens.ts",
-    "   by `npm run build:tokens-css` -- edit tokens.ts, not this file. */",
+    "   by `npm run build:tokens` -- edit tokens.ts, not this file. */",
     "",
     block(":root", fixed),
     "",

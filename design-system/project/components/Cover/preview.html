@@ -1,0 +1,71 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gramps Connect</title>
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--gc-surface); color: var(--gc-text); font-family: var(--gc-font-body); overflow: hidden; }
+  .cover { position: relative; height: 288px; overflow: hidden; }
+  .art { position: absolute; top: 0; left: 480px; width: 480px; height: 288px; overflow: hidden; }
+  .art svg { display: block; width: 480px; height: 288px; }
+  .b7 { fill: var(--gc-brand-7); }
+  .b5 { fill: var(--gc-brand-5); }
+  .b2 { fill: var(--gc-brand-2); }
+  .ink { fill: var(--gc-text); }
+  .blk { rx: var(--gc-radius-md); }
+  .box { rx: var(--gc-radius-sm); fill: var(--gc-surface); }
+  .box.on-tint { fill: var(--gc-brand-7); }
+  .line { fill: none; stroke: var(--gc-surface); stroke-width: 4; stroke-linecap: round; }
+  .line.on-tint { stroke: var(--gc-brand-7); }
+  .words { position: absolute; left: 32px; bottom: 32px; max-width: 440px; }
+  .name { margin: 0; font-size: 96px; line-height: .95; font-weight: 700; letter-spacing: -.02em; color: var(--gc-text); }
+  .tag { margin: var(--gc-spacing-xs) 0 0 4px; font-size: 14px; line-height: 20px; color: var(--gc-text-muted); }
+</style>
+</head>
+<body>
+<div class="cover">
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 480 288" width="480" height="288">
+<!--
+  blocks      gc-brand-7 160×304 slab bled off top and bottom (the brand blue, largest) · gc-brand-5 144×144 · gc-brand-2 tint 144×112 · gc-text 64×64 ink, small — about a third of 960×288
+  arrangement one tall slab with satellites to its right, gutters gc-spacing-md (16px), the tint bleeding off the right edge
+  pattern     a literal motif: the logo's pedigree (one box, a bracket, the generation before), "a pedigree chart cut to three boxes" — three of them, knocked out of the blocks
+  scales      sides in 16px (gc-spacing-md) multiples; corners gc-radius-md on blocks, gc-radius-sm on pedigree boxes; stroke 4px
+-->
+<rect class="b7 blk" x="80" y="-8" width="160" height="304" rx="8"/>
+<rect class="b5 blk" x="256" y="32" width="144" height="144" rx="8"/>
+<rect class="b2 blk" x="256" y="192" width="240" height="112" rx="8"/>
+<rect class="ink blk" x="416" y="96" width="64" height="64" rx="8"/>
+
+<!-- pedigree 1, on the slab -->
+<g transform="translate(104 40)">
+  <rect class="box" x="0" y="36" width="44" height="28" rx="4"/>
+  <path class="line" d="M44 50h14M58 18v64M58 18h14M58 82h14"/>
+  <rect class="box" x="72" y="4" width="44" height="28" rx="4"/>
+  <rect class="box" x="72" y="68" width="44" height="28" rx="4"/>
+</g>
+<!-- pedigree 2, on the slab, smaller -->
+<g transform="translate(120 176) scale(.7)">
+  <rect class="box" x="0" y="36" width="44" height="28" rx="4"/>
+  <path class="line" d="M44 50h14M58 18v64M58 18h14M58 82h14"/>
+  <rect class="box" x="72" y="4" width="44" height="28" rx="4"/>
+  <rect class="box" x="72" y="68" width="44" height="28" rx="4"/>
+</g>
+<!-- pedigree 3, on the tint -->
+<g transform="translate(280 204) scale(.8)">
+  <rect class="box on-tint" x="0" y="36" width="44" height="28" rx="4"/>
+  <path class="line on-tint" d="M44 50h14M58 18v64M58 18h14M58 82h14"/>
+  <rect class="box on-tint" x="72" y="4" width="44" height="28" rx="4"/>
+  <rect class="box on-tint" x="72" y="68" width="44" height="28" rx="4"/>
+</g>
+</svg>
+</div>
+<div class="words">
+  <h1 class="name">Gramps<br>Connect</h1>
+  <p class="tag">Work on your family tree together.</p>
+</div>
+</div>
+</body>
+</html>
