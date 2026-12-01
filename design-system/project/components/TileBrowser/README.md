@@ -38,8 +38,10 @@ the Places tree (places inside places).
   176px tall.
 - **Selected tiles** get a 2px accent ring. Shift and Ctrl/Cmd extend the
   selection, as in a list. Clicking a tile selects it, and its details
-  open beside the grid as for a list row. Folders aren't selected; they
-  open.
+  open beside the grid as for a list row. A plain click opens a folder,
+  but where folders are records too (places), Ctrl/Cmd- or Shift-click
+  selects them, so two can be picked for a merge. In the tree, a
+  Ctrl/Cmd-clicked row joins the selection and gets the same ring.
 - **Drag and drop:** a tile being dragged fades to 45%. Where it would
   land gets a dashed accent outline on a light accent tint.
 - **Notes** about what's shown (search results, still loading) go in one

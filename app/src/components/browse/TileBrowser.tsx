@@ -13,7 +13,7 @@
 //   count), for a Tree's renderNode.
 // - Tile and TileThumb: one tile, a button with a picture over an icon,
 //   a name and a dim second line.
-import { useEffect, useLayoutEffect, useRef, useState, type ComponentPropsWithoutRef, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentPropsWithoutRef, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { Text } from "@mantine/core";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { t } from "../../i18n/i18n";
@@ -190,7 +190,8 @@ export interface TreeRowProps {
   expanded: boolean;
   hasChildren: boolean;
   onToggle: () => void;
-  onOpen: () => void;
+  /** A click on the row (the event, for its Ctrl/Shift keys). */
+  onOpen: (e: ReactMouseEvent) => void;
   /** Left out where every row is the same kind of thing (the Places tree's
    * rows are all folders of places), where an icon would only be clutter. */
   icon?: ReactNode;
@@ -198,18 +199,21 @@ export interface TreeRowProps {
   count?: number;
   /** The container the grid is showing. */
   open: boolean;
+  /** Part of the selection (Ctrl/Cmd-clicked), shown with a ring. */
+  selected?: boolean;
   /** Highlighted as where a drag would drop. */
   drop?: boolean;
   /** Drag-and-drop handlers, when the row is a drop target. */
   dropProps?: ComponentPropsWithoutRef<"div">;
 }
 
-export function TreeRow({ elementProps, expanded, hasChildren, onToggle, onOpen, icon, label, count, open, drop, dropProps }: TreeRowProps) {
+export function TreeRow({ elementProps, expanded, hasChildren, onToggle, onOpen, icon, label, count, open, selected, drop, dropProps }: TreeRowProps) {
   return (
     <div
       {...elementProps}
       className={`${elementProps.className ?? ""} ${classes.treeRow} ${drop ? classes.drop : ""}`}
       data-open={open || undefined}
+      data-selected={selected || undefined}
       onClick={onOpen}
       {...dropProps}
     >

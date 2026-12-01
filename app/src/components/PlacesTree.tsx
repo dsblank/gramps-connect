@@ -258,11 +258,24 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
     // An enclosing place that doesn't match the search is only its folder.
     return self && self.index >= 0 ? [{ kind: "self", node: self }, ...inside] : inside;
   }, [flatSearch, nodes, openHandle, open, levelParts, byHandle]);
-  /** The tiles that select (the places, not folders): what Shift ranges
-   * and Ctrl+A cover. */
-  const placeItems = useMemo(() => items.flatMap((item) => ((item.kind === "self" || item.kind === "place") && item.node.index >= 0 ? [item.node] : [])), [items]);
+  /** The tiles that can be selected: what Shift ranges and Ctrl+A cover.
+   * Folders too: a plain click opens one, but Ctrl/Cmd- or Shift-click
+   * selects it, so two places can be picked for a merge wherever they
+   * are. A dimmed place (not matching a search) isn't a row of the list,
+   * so it can't be. */
+  const placeItems = useMemo(() => items.flatMap((item) => (item.node.index >= 0 ? [item.node] : [])), [items]);
+  /** Adds a place to the selection, or takes it out, without moving: the
+   * tree's Ctrl/Cmd-click. */
+  const toggleInSelection = (node: PlaceNode) => {
+    if (node.index < 0) return;
+    seenSelection.current = node.handle; // not "selected elsewhere": don't go to it
+    store.toggleSelect(node.index);
+    rangeStart.current = node.handle;
+  };
 
   const selected = useMemo(() => new Set(snapshot.selectedHandles), [snapshot.selectedHandles]);
+  /** Rows in a selection of several get a ring in the tree, as tiles do. */
+  const multiple = selected.size > 1;
 
   const clickPlace = (node: PlaceNode, e: ReactMouseEvent) => {
     if (e.shiftKey && rangeStart.current) {
@@ -346,7 +359,8 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
         thumb={<TileThumb icon={<FolderIcon size={44} />} tint="folder" />}
         title={dimUnmatched(item.node.handle, item.node.label)}
         subtitle={subtitleOf(item) || " "}
-        onClick={() => openPath([...open, item.node.handle])}
+        selected={selected.has(item.node.handle)}
+        onClick={(e) => (e.ctrlKey || e.metaKey || e.shiftKey ? clickPlace(item.node, e) : openPath([...open, item.node.handle]))}
       />
     ) : (
       <Tile
@@ -446,9 +460,10 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
               expanded={false}
               hasChildren={false}
               onToggle={() => {}}
-              onOpen={() => {
+              onOpen={(e) => {
                 const target = byHandle.get(handle);
                 if (!target) return;
+                if (e.ctrlKey || e.metaKey) { toggleInSelection(target); return; }
                 openPath(folder, false, true);
                 revealHandle.current = handle;
                 seenSelection.current = handle;
@@ -458,6 +473,7 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
               icon={<PinIcon size={18} />}
               label={dimUnmatched(handle, node.label)}
               open={highlighted === node.value}
+              selected={multiple && selected.has(handle)}
             />
           );
         }
@@ -469,11 +485,16 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
             // any comes from the tree itself.
             hasChildren={handle ? (children.get(handle) ?? []).some((h) => !path.includes(h)) : top.length > 0}
             onToggle={() => tree.toggleExpanded(node.value)}
-            onOpen={() => openPath(path)}
+            onOpen={(e) => {
+              const target = handle ? byHandle.get(handle) : undefined;
+              if (target && (e.ctrlKey || e.metaKey)) toggleInSelection(target);
+              else openPath(path);
+            }}
             icon={<FolderIcon />}
             label={handle ? dimUnmatched(handle, node.label) : node.label}
             count={handle ? children.get(handle)?.length : top.length}
             open={highlighted === node.value}
+            selected={multiple && !!handle && selected.has(handle)}
           />
         );
       }}

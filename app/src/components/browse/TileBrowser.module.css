@@ -96,6 +96,10 @@
   background: var(--mantine-color-default-hover);
 }
 
+.treeRow[data-selected] {
+  box-shadow: inset 0 0 0 2px var(--mantine-primary-color-filled);
+}
+
 .treeRow[data-open] {
   background: var(--mantine-primary-color-light);
   color: var(--mantine-primary-color-light-color);
