@@ -11,9 +11,8 @@ vi.mock("../../../store/mergeApi", () => ({
   mergeTags: vi.fn(async () => {}),
   mergeMessageFor: () => "Choose the place to keep.",
 }));
-vi.mock("../../../store/registry", () => ({
-  getViewStore: vi.fn(() => ({ requeryDebounced: vi.fn(), clearSelection: vi.fn() })),
-}));
+const store = { requeryDebounced: vi.fn(), removeDeleted: vi.fn(), navigateToHandle: vi.fn(async () => true) };
+vi.mock("../../../store/registry", () => ({ getViewStore: vi.fn(() => store) }));
 
 import { fetchPlainObject, updateObject } from "../../../store/objectsApi";
 import { mergeObjects } from "../../../store/mergeApi";
@@ -68,6 +67,20 @@ describe("MergeDialog: the removed place's name", () => {
 
     await vi.waitFor(() => expect(mergeObjects).toHaveBeenCalled());
     expect(updateObject).not.toHaveBeenCalled();
+  });
+
+  it("selects the place that was kept, not the first row", async () => {
+    serve(place("A", "Kentucky", "Kentucky, USA"), place("B", "Kentuky", "Kentuky"));
+    store.navigateToHandle.mockClear();
+    store.removeDeleted.mockClear();
+    const user = userEvent.setup();
+    renderWithProviders(<MergeDialog opened onClose={() => {}} view={PLACE_VIEW} handles={["B", "A"]} onMerged={() => {}} />);
+
+    await user.click(await screen.findByRole("radio", { name: /Kentucky, USA/ }));
+    await user.click(screen.getByRole("button", { name: "Merge" }));
+
+    await vi.waitFor(() => expect(store.navigateToHandle).toHaveBeenCalledWith("A", { dropWhereExpr: false, dropPickerFilter: false }));
+    expect(store.removeDeleted).toHaveBeenCalledWith(["B"]);
   });
 
   it("isn't offered when the kept place already has that name", async () => {

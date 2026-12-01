@@ -228,8 +228,14 @@ export function MergeDialog({
           }
         }
       }
-      getViewStore(view.key).requeryDebounced();
-      getViewStore(view.key).clearSelection();
+      // The kept record is the one to look at now: take the removed one out
+      // of the list first (so its rows line up with the server's), select
+      // the kept one where it is (unless the search hides it), then refresh
+      // for the kept one's merged details.
+      const store = getViewStore(view.key);
+      store.removeDeleted([titanic]);
+      await store.navigateToHandle(phoenix, { dropWhereExpr: false, dropPickerFilter: false }).catch(() => false);
+      store.requeryDebounced();
       onMerged();
     } catch (err: any) {
       setError(err.message ?? String(err));
