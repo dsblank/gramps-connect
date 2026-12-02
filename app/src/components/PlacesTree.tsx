@@ -29,7 +29,7 @@ import { t } from "../i18n/i18n";
 import { typeName } from "../store/board/view";
 import { formatDisplayDate, useDisplayFormatVersion } from "../store/placeIndex";
 import { getPlaceTreeState, setPlaceTreeState } from "../store/placeListMode";
-import { PLACE_NODE_COLUMNS, placeNodeFromRow } from "../store/placeNodes";
+import { PLACE_NODE_COLUMNS, placeLabel, placeNodeFromRow } from "../store/placeNodes";
 import { buildPlaceTree, linkDates, pathTo, type PlaceNode } from "../store/placeTree";
 import { placeZoom } from "../store/placeZoom";
 import { getViewStore } from "../store/registry";
@@ -352,7 +352,8 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
 
   const runMove = async (handles: string[], from: string | null, to: string | null, mode: MoveMode) => {
     if (!handles.length) return;
-    const target = to ? byHandle.get(to)?.label ?? "…" : null;
+    // From the whole tree: a search may not show the target.
+    const target = to ? byHandle.get(to)?.label ?? placeLabel(store, to) ?? "…" : null;
     const one = handles.length === 1 ? byHandle.get(handles[0])?.label ?? "…" : null;
     const what = one ?? `${handles.length} places`;
     const message = mode === "also"
@@ -410,6 +411,11 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
   /** Props that make an element a drop target for `to`; `springValue`, a
    * tree row's value, is expanded after a moment's hover. */
   const dropProps = (to: string | null, springValue?: string) => (canMove ? {
+    // Accepted on enter as well as over: a drop released straight after
+    // entering a target, before the next dragover, would otherwise be lost.
+    onDragEnter: (e: ReactDragEvent) => {
+      if (canDropOn(to)) e.preventDefault();
+    },
     onDragOver: (e: ReactDragEvent) => {
       if (!canDropOn(to)) return;
       e.preventDefault();
@@ -496,8 +502,12 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
         subtitle={subtitleOf(item) || " "}
         selected={selected.has(item.node.handle)}
         dragging={draggingSet.has(item.node.handle)}
+        drop={item.kind === "place" && dropTarget === item.node.handle}
         onClick={(e) => clickPlace(item.node, e)}
         {...(item.kind === "place" ? dragProps(item.node) : {})}
+        // A place with nothing inside it yet takes a drop too: that's how
+        // it becomes a folder. (Not "This place": that's where they are.)
+        {...(item.kind === "place" ? dropProps(item.node.handle) : {})}
       />
     )
   );

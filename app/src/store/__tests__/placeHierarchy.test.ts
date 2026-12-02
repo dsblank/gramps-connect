@@ -5,7 +5,7 @@ vi.mock("../registry", () => ({ getViewStore: () => ({ requeryDebounced: vi.fn()
 // Title rebuilding is placeIndex.ts's own concern (tested there); here a
 // title "follows" only when blank, and rebuilds to "<name> < <parents>".
 vi.mock("../placeIndex", () => ({
-  placeTitleFollowsName: (data: Record<string, unknown>) => !data.title,
+  placeTitleFollowsName: (data: Record<string, unknown>) => !data.title || data.title === (data.name as { value: string }).value,
   draftPlaceTitle: (data: Record<string, unknown>) =>
     `${(data.name as { value: string }).value} < ${(data.placeref_list as { ref: string }[]).map((r) => r.ref).join(",")}`,
 }));
@@ -13,7 +13,7 @@ vi.mock("../placeIndex", () => ({
 import { fetchPlainObject, updateObject } from "../objectsApi";
 import {
   addEnclosingPlace, insertEnclosingLevel, moveEnclosingPlace, removeEnclosingPlace, setEnclosingPlaceDate,
-  wouldCreateCycle,
+  withRefs, wouldCreateCycle,
 } from "../placeHierarchy";
 
 type Ref = { _class: string; ref: string; date?: unknown };
@@ -128,5 +128,20 @@ describe("add/remove/move/date", () => {
     serve([place("A"), place("B"), place("C", ["A", "B"])]);
     await expect(removeEnclosingPlace("t", "C", 0, "B")).rejects.toThrow(/changed/);
     expect(updateObject).not.toHaveBeenCalled();
+  });
+});
+
+describe("withRefs", () => {
+  const ref = { _class: "PlaceRef", ref: "LON" };
+
+  it("rebuilds a title that is just the name", () => {
+    expect(withRefs({ name: { value: "Frankfort" }, title: "Frankfort" }, [ref]).title).toBe("Frankfort < LON");
+  });
+
+  it("leaves a whole title imported as the name, so its places aren't repeated", () => {
+    const place = { name: { value: "17 Bruton St., London, England" }, title: "17 Bruton St., London, England" };
+    expect(withRefs(place, [ref]).title).toBe("17 Bruton St., London, England");
+    // …or a blank title beside it.
+    expect(withRefs({ ...place, title: "" }, [ref]).title).toBe("");
   });
 });

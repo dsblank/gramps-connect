@@ -178,6 +178,9 @@ export function RecordPicker({
         onChange={(e) => setQuery(e.currentTarget.value)}
         rightSection={loading ? <Loader size="xs" /> : null}
         autoFocus
+        // Inside a Modal, Mantine focuses the first focusable element (its
+        // close button) unless one is marked; this is where typing goes.
+        data-autofocus
       />
       {results.length > 0 && (
         <Card withBorder padding={0} style={{ overflow: "hidden" }}>

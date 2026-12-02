@@ -47,7 +47,12 @@ function refsOf(place: Record<string, unknown>): RawPlaceRef[] {
  * Also what a move in the Places hierarchy builds its records with
  * (placeMoves.ts), so both edit places the same way. */
 export function withRefs(place: Record<string, unknown>, refs: RawPlaceRef[]): Record<string, unknown> {
-  const follows = placeTitleFollowsName(place);
+  // A name with commas ("17 Bruton St., London, England") is a whole title
+  // imported as a name: building a title from it would repeat its places
+  // ("…, England, London, England"), whether the stored title is that name
+  // or blank. Such a title is left as it is.
+  const name = (((place.name ?? {}) as { value?: string }).value ?? "").trim();
+  const follows = placeTitleFollowsName(place) && !name.includes(",");
   const next: Record<string, unknown> = { ...place, placeref_list: refs };
   if (follows) {
     const rebuilt = draftPlaceTitle(next);

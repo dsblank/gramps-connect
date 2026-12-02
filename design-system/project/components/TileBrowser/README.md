@@ -45,7 +45,10 @@ the Places tree (places inside places).
 - **Drag and drop:** a tile being dragged fades to 45%. Where it would
   land gets a dashed accent outline on a light accent tint.
   Targets are container tiles, tree rows (a closed one opens after a
-  moment's hover) and breadcrumbs; somewhere a drop can't go (into
+  moment's hover) and breadcrumbs, and, for places, a single place's tile
+  too, since any place can hold others (that's how it becomes a folder).
+  A target accepts on dragenter as well as dragover, so a quick drop
+  isn't lost; somewhere a drop can't go (into
   itself, or where it already is) isn't highlighted. Places also take
   Ctrl/Cmd-drag, which adds the target as another enclosing place
   instead of moving. Every drop is one change with an UndoNotice.

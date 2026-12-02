@@ -32,6 +32,13 @@ export function placeNodeFromRow(r: unknown[], index: number): PlaceNode {
   };
 }
 
+/** What the Places hierarchy calls `handle` (its name, else title, else
+ * ID), from the whole tree's cached places, or null when it isn't there. */
+export function placeLabel(store: ViewStore, handle: string): string | null {
+  const row = store.readRowByHandle(handle, PLACE_NODE_COLUMNS, { unfiltered: true });
+  return row ? placeNodeFromRow(row, -1).label : null;
+}
+
 // Built once per change to the cache and shared by every caller.
 let childIndex: { store: ViewStore; revision: number; loadedCount: number; children: Map<string, PlaceNode[]> } | null = null;
 
