@@ -13,11 +13,21 @@
 // record as read just before, so the server refuses the whole move if
 // someone changed one meanwhile (TransactionConflictError). Titles that
 // were following the hierarchy are rebuilt with placeHierarchy.ts's
-// withRefs, as editing enclosing places one at a time does; places below
-// the moved ones keep their stored titles (the existing rule).
+// withRefs, as editing enclosing places one at a time does. Places below
+// the moved ones whose stored title was the one built from the hierarchy
+// (not blank, not just the name, not typed by hand) get it rebuilt too,
+// in the same transaction, so their titles don't go stale and one Undo
+// still takes everything back.
+//
+// Loops and the places below are worked out from the whole tree's cached
+// places (placeNodes.ts's placeChildren), not the hierarchy on screen,
+// which a search cuts down to its matches.
 import { canChangeData } from "../pyodidePoc/grampletCommit";
-import { loadRecords } from "./board/records";
+import { loadRecords, type GrampsRecord } from "./board/records";
 import { withRefs, type RawPlaceRef } from "./placeHierarchy";
+import { draftPlaceTitle } from "./placeIndex";
+import { placeChildren } from "./placeNodes";
+import { getViewStore } from "./registry";
 import { postTransaction, type TransactionItem } from "./transactionsApi";
 
 export type MoveMode = "move" | "also";
@@ -63,39 +73,69 @@ export function movedRefs(refs: RawPlaceRef[], from: string | null, to: string |
   return next;
 }
 
-/** Whether `target` is `handle` itself or somewhere inside it, by the
- * cached hierarchy (`children`: each place's places directly inside it):
- * putting `handle` inside `target` would then close a loop. */
-export function isInside(children: Map<string, string[]>, handle: string, target: string): boolean {
-  const stack = [handle];
-  const seen = new Set<string>();
+/** Each place's places directly inside it: a map, or a lookup. */
+export type ChildrenOf = Map<string, string[]> | ((handle: string) => string[]);
+
+function childrenOf(children: ChildrenOf, handle: string): string[] {
+  return typeof children === "function" ? children(handle) : children.get(handle) ?? [];
+}
+
+/** Every place below `handles` (not themselves, unless one is below
+ * another), each once; stops on a stored loop. */
+export function placesBelow(children: ChildrenOf, handles: string[]): Set<string> {
+  const below = new Set<string>();
+  const stack = handles.flatMap((h) => childrenOf(children, h));
   while (stack.length) {
     const current = stack.pop()!;
-    if (current === target) return true;
-    if (seen.has(current)) continue;
-    seen.add(current);
-    stack.push(...(children.get(current) ?? []));
+    if (below.has(current)) continue;
+    below.add(current);
+    stack.push(...childrenOf(children, current));
   }
-  return false;
+  return below;
+}
+
+/** Whether `target` is `handle` itself or somewhere inside it: putting
+ * `handle` inside `target` would then close a loop. */
+export function isInside(children: ChildrenOf, handle: string, target: string): boolean {
+  return handle === target || placesBelow(children, [handle]).has(target);
+}
+
+/** The title a place below a move should get, or null to leave it: only
+ * when its stored title is the one built from the hierarchy (not blank,
+ * not just its name, not typed by hand) and the rebuilt one differs.
+ * `oldTitle` and `newTitle` are what's built before and after the move. */
+export function titleBelowMove(stored: unknown, name: string, oldTitle: string | null, newTitle: string | null): string | null {
+  const title = typeof stored === "string" ? stored.trim() : "";
+  if (!title || title === name.trim() || oldTitle == null || newTitle == null) return null;
+  if (title !== oldTitle.trim() || newTitle.trim() === title) return null;
+  return newTitle;
+}
+
+/** The whole tree's cached hierarchy, as a lookup. */
+function wholeTreeChildren(): ChildrenOf {
+  const store = getViewStore("place");
+  return (handle) => placeChildren(store, handle).map((n) => n.handle);
 }
 
 /** A move as the server recorded it: what Undo sends back. */
 export interface PlacesMove {
   message: string;
   transaction: TransactionItem[];
-  /** How many places actually changed. */
+  /** How many places actually moved. */
   moved: number;
+  /** How many places below them had their titles rebuilt. */
+  retitled: number;
 }
 
 /** Moves `moves` to `to` (null: the top level) as one transaction labelled
  * `message`. Resolves to null when nothing changes. Rejects when a move
- * would close a loop (`children`, as for isInside), or with
- * TransactionConflictError when a place was changed meanwhile; nothing is
- * written then. */
+ * would close a loop, or with TransactionConflictError when a place was
+ * changed meanwhile; nothing is written then. */
 export async function movePlaces(
-  moves: PlaceMove[], to: string | null, mode: MoveMode, children: Map<string, string[]>, message: string,
+  moves: PlaceMove[], to: string | null, mode: MoveMode, message: string,
 ): Promise<PlacesMove | null> {
   if (!canChangeData()) throw new Error("Moving places needs Editor rights or above.");
+  const children = wholeTreeChildren();
   if (to !== null && moves.some((m) => isInside(children, m.handle, to))) {
     throw new Error("A place can't go inside itself, or inside a place that's inside it.");
   }
@@ -110,8 +150,20 @@ export async function movePlaces(
     items.push({ type: "update", _class: "Place", handle, old, new: withRefs(old, next) });
   }
   if (!items.length) return null;
+  const moved = items.length;
+
+  // The places below: their titles are built through the moved ones.
+  const pending = new Map(items.map((i) => [i.handle, i.new as GrampsRecord]));
+  const below = [...placesBelow(children, [...pending.keys()])].filter((h) => !pending.has(h));
+  const belowRecords = below.length ? await loadRecords("Place", below) : {};
+  for (const old of Object.values(belowRecords)) {
+    const name = ((old.name ?? {}) as { value?: string }).value ?? "";
+    const title = titleBelowMove(old.title, name, draftPlaceTitle(old), draftPlaceTitle(old, pending));
+    if (title != null) items.push({ type: "update", _class: "Place", handle: old.handle, old, new: { ...old, title } });
+  }
+
   const transaction = await postTransaction(items, { message });
-  return { message, transaction, moved: items.length };
+  return { message, transaction, moved, retitled: items.length - moved };
 }
 
 /** Takes a whole move back as one transaction ("Undo: <message>"). */

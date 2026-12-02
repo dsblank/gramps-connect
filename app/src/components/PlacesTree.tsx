@@ -359,16 +359,18 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
       ? `Add ${what} to ${target}`
       : target ? `Move ${what} into ${target}` : `Move ${what} to the top level`;
     try {
-      const done = await movePlaces(handles.map((handle) => ({ handle, from })), to, mode, children, message);
+      const done = await movePlaces(handles.map((handle) => ({ handle, from })), to, mode, message);
       if (!done) return;
       store.requeryDebounced();
       const notice = mode === "also"
         ? t("{what} is now also inside {place}.")
         : target ? t("Moved {what} into {place}.") : t("Moved {what} to the top level.");
+      const retitled = done.retitled === 0 ? ""
+        : " " + (done.retitled === 1 ? t("1 title below it was updated.") : t("{count} titles below were updated.").replace("{count}", String(done.retitled)));
       showUndoNotice({
         message: notice
           .replace("{what}", one ?? t("{count} places").replace("{count}", String(done.moved)))
-          .replace("{place}", target ?? ""),
+          .replace("{place}", target ?? "") + retitled,
         transaction: done.transaction,
         undoMessage: `Undo: ${message}`,
         undoneMessage: t("Move undone."),

@@ -109,6 +109,25 @@ describe("draftPlaceTitle", () => {
     expect(title).toBe("Indianapolis, Marion County, Indiana, United States");
   });
 
+  it("reads an enclosing place's pending change instead of its cached one (a move)", () => {
+    attachDisplayStores({
+      place: loadedStore([
+        ["US", "United States", null],
+        ["IN", "Indiana", "US"],
+        ["OH", "Ohio", "US"],
+        ["CL", "Clinton County", "IN"],
+        // A fifth row: the index is cached by row count and revision, and the
+        // test above has four.
+        ["FR", "Frankfort", "CL"],
+      ]),
+      event: unloadedStore().store,
+    });
+    const frankfort = { name: { value: "Frankfort" }, placeref_list: [{ ref: "CL" }] };
+    expect(draftPlaceTitle(frankfort)).toBe("Frankfort, Clinton County, Indiana, United States");
+    const moved = new Map([["CL", { name: { value: "Clinton County" }, placeref_list: [{ ref: "OH" }] }]]);
+    expect(draftPlaceTitle(frankfort, moved)).toBe("Frankfort, Clinton County, Ohio, United States");
+  });
+
   it("is just the name when the place has no enclosing place", () => {
     expect(draftPlaceTitle({ name: { value: "Somewhere" } })).toBe("Somewhere");
   });

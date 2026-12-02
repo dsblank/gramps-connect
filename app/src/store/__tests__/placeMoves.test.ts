@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isInside, movedRefs } from "../placeMoves";
+import { isInside, movedRefs, placesBelow, titleBelowMove } from "../placeMoves";
 import type { RawPlaceRef } from "../placeHierarchy";
 
 const until1850 = { _class: "Date", dateval: [0, 0, 1850, false], modifier: 1 } as unknown as RawPlaceRef["date"];
@@ -61,5 +61,37 @@ describe("isInside", () => {
   it("stops on a stored loop", () => {
     const loop = new Map([["A", ["B"]], ["B", ["A"]]]);
     expect(isInside(loop, "A", "C")).toBe(false);
+  });
+});
+
+describe("placesBelow", () => {
+  const children = new Map([["USA", ["IN", "OH"]], ["IN", ["Clinton"]], ["Clinton", ["Frankfort"]]]);
+
+  it("lists every place below, not the places themselves", () => {
+    expect([...placesBelow(children, ["IN"])].sort()).toEqual(["Clinton", "Frankfort"]);
+  });
+
+  it("takes a lookup as well as a map", () => {
+    expect(placesBelow((h) => children.get(h) ?? [], ["Clinton"])).toEqual(new Set(["Frankfort"]));
+  });
+});
+
+describe("titleBelowMove", () => {
+  const before = "Frankfort, Clinton, Indiana, USA";
+  const after = "Frankfort, Clinton, Ohio, USA";
+
+  it("rebuilds a title that was the one built from the hierarchy", () => {
+    expect(titleBelowMove(before, "Frankfort", before, after)).toBe(after);
+  });
+
+  it("leaves a title typed by hand, a blank one, or just the name", () => {
+    expect(titleBelowMove("Frankfort (the old town)", "Frankfort", before, after)).toBeNull();
+    expect(titleBelowMove("", "Frankfort", before, after)).toBeNull();
+    expect(titleBelowMove("Frankfort", "Frankfort", "Frankfort", "Frankfort")).toBeNull();
+  });
+
+  it("leaves it when nothing changes or a title can't be built yet", () => {
+    expect(titleBelowMove(before, "Frankfort", before, before)).toBeNull();
+    expect(titleBelowMove(before, "Frankfort", before, null)).toBeNull();
   });
 });

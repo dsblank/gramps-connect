@@ -170,7 +170,7 @@ export function formatPlaceWith(handle: string, fmt: PlaceFormatDef): string | n
  * cache has no complete hierarchy yet (see getIndex) and an enclosing
  * place hasn't been fetched either (missingEnclosingPlaces) -- a title
  * built then would be cut short, so callers leave the title alone instead. */
-export function draftPlaceTitle(data: Record<string, unknown>): string | null {
+export function draftPlaceTitle(data: Record<string, unknown>, overrides?: Map<string, Record<string, unknown>>): string | null {
   const name = (data.name ?? null) as PlaceNameJson | null;
   const bare = name?.value ?? "";
   const refs = (data.placeref_list as { ref?: string }[] | undefined) ?? [];
@@ -179,7 +179,7 @@ export function draftPlaceTitle(data: Record<string, unknown>): string | null {
   // wait for it instead -- see missingEnclosingPlaces for how the editor
   // fills it in.
   if (missingEnclosingPlaces(data).length) return null;
-  const lookup = draftLookup(data, placeIndexOrNull());
+  const lookup = draftLookup(data, placeIndexOrNull(), overrides);
   const settings = getDisplaySettings();
   const fmt = settings.place.formats[settings.place.active] ?? settings.place.formats[0];
   return formatPlace(lookup, DRAFT_KEY, fmt) ?? bare;
@@ -230,9 +230,12 @@ export function clearFetchedPlaces(): void {
   unfetchablePlaces = new Set();
 }
 
-function draftLookup(data: Record<string, unknown>, places: Map<string, PlaceRecord> | null) {
+/** `overrides`: places as they're about to be saved (a move in the Places
+ * hierarchy), read instead of their cached state. */
+function draftLookup(data: Record<string, unknown>, places: Map<string, PlaceRecord> | null, overrides?: Map<string, Record<string, unknown>>) {
   const draft = placeRecordFromJson(data);
-  return (h: string) => (h === DRAFT_KEY ? draft : places?.get(h) ?? fetchedPlaces.get(h));
+  const pending = overrides ? new Map([...overrides].map(([h, record]) => [h, placeRecordFromJson(record)])) : null;
+  return (h: string) => (h === DRAFT_KEY ? draft : pending?.get(h) ?? places?.get(h) ?? fetchedPlaces.get(h));
 }
 
 /** Handles of enclosing places (at any depth) draftPlaceTitle needs but
