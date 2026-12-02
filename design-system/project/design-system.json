@@ -22,8 +22,8 @@
   "docs": { "sections": [] },
   "lastChange": {
     "by": "Doug Blank",
-    "at": "2026-12-01T22:55:27Z",
-    "via": "Claude Code · GitHub · dsblank/gramps-connect@fddb7dc",
-    "note": "MapPicture: pin maps of the places inside a place (pins, a ring for the place itself, a summary line)"
+    "at": "2026-12-02T01:10:31Z",
+    "via": "Claude Code · GitHub · dsblank/gramps-connect@db37b8f",
+    "note": "TileBrowser: drag-and-drop targets, Ctrl/Cmd-drag for places, and TileBrowserActions (New / Move to)"
   }
 }
