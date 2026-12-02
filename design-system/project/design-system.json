@@ -22,8 +22,8 @@
   "docs": { "sections": [] },
   "lastChange": {
     "by": "Doug Blank",
-    "at": "2026-12-02T01:10:31Z",
-    "via": "Claude Code · GitHub · dsblank/gramps-connect@db37b8f",
-    "note": "TileBrowser: drag-and-drop targets, Ctrl/Cmd-drag for places, and TileBrowserActions (New / Move to)"
+    "at": "2026-12-02T16:24:47Z",
+    "via": "Claude Code · GitHub · dsblank/gramps-connect@f342f04",
+    "note": "TileBrowser: a single place's tile takes a drop; targets accept on dragenter too"
   }
 }
