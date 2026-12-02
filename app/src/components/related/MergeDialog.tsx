@@ -5,6 +5,10 @@ import { getToken } from "../../auth/auth";
 import { getViewStore } from "../../store/registry";
 import { fetchPlainObject, updateObject } from "../../store/objectsApi";
 import { nameMergeWouldAdd, namesLookAlike, withoutMergedName } from "../../store/placeMergeNames";
+import { VIEW_KEY_TO_OBJ_CLASS } from "../../store/historyApi";
+import { collapseChanges, fetchMergeTransaction } from "../../store/mergeUndo";
+import type { TransactionItem } from "../../store/transactionsApi";
+import { showUndoNotice } from "../undoNotice";
 import { mergeObjects, mergeTags, mergeMessageFor } from "../../store/mergeApi";
 import { PERSON_VIEW } from "../../store/views";
 import type { ViewConfig } from "../../store/views";
@@ -193,6 +197,8 @@ export function MergeDialog({
     if (phoenix === null) return;
     const titanic = phoenix === handles[0] ? handles[1] : handles[0];
     const dropName = addedName && !keepAddedName ? addedName : null;
+    // For the notice: the merge, and any follow-up change, to undo as one.
+    let undoItems: TransactionItem[] | null = null;
     setMerging(true);
     setError(null);
     try {
@@ -210,13 +216,19 @@ export function MergeDialog({
           }
         }
         await mergeObjects(token, view, phoenix, titanic, Object.keys(args).length ? args : undefined);
+        // Read back from History; no Undo when it can't be found.
+        const className = VIEW_KEY_TO_OBJ_CLASS[view.key];
+        undoItems = className ? await fetchMergeTransaction(token, className, titanic).catch(() => null) : null;
         if (dropName) {
           // Gramps' merge always adds it; take it back out. The merge is
           // done by now, so a failure here is reported, not undone.
           try {
             const merged = await fetchPlainObject(token, view, phoenix);
             const altNames = withoutMergedName(merged.alt_names, dropName);
-            if (altNames) await updateObject(token, view, phoenix, { ...merged, alt_names: altNames });
+            if (altNames) {
+              const written = await updateObject(token, view, phoenix, { ...merged, alt_names: altNames });
+              if (undoItems) undoItems = [...undoItems, ...written];
+            }
           } catch (err: any) {
             notifications.show({
               color: "red",
@@ -237,6 +249,18 @@ export function MergeDialog({
       await store.navigateToHandle(phoenix, { dropWhereExpr: false, dropPickerFilter: false }).catch(() => false);
       store.requeryDebounced();
       onMerged();
+      if (undoItems?.length && labels) {
+        const kept = labels[phoenix === handles[0] ? 0 : 1];
+        const removed = labels[phoenix === handles[0] ? 1 : 0];
+        showUndoNotice({
+          message: t("Merged {removed} into {kept}.").replace("{removed}", removed).replace("{kept}", kept),
+          transaction: collapseChanges(undoItems),
+          undoMessage: `Undo: merge ${removed} into ${kept}`,
+          undoneMessage: t("Merge undone: {removed} is back.").replace("{removed}", removed),
+          conflictMessage: t("One of these records was changed since the merge, so it wasn't undone."),
+          onUndone: () => store.requeryDebounced(),
+        });
+      }
     } catch (err: any) {
       setError(err.message ?? String(err));
     } finally {

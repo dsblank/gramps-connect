@@ -147,7 +147,9 @@ most useful first:
   transaction (e.g. Merge Places) with the transaction's *first* change to
   it, not its last, so it reports a conflict that isn't there. Hit 7 times
   restoring Blank Family on 2026-11-18 (e.g. the undo of merge 2401 into
-  P0337). Becomes our problem if gramps-connect adds an Undo button.
+  P0337). The merge Undo notice (`store/mergeUndo.ts`) works round it by
+  collapsing each record's changes before sending the undo through
+  `/api/transactions/`.
 - **Drop the `order_by` fallback** — every supported server takes string
   `order_by` now; `serverCapabilities.ts`'s `supportsOrderByStrings()` /
   `withOrderByFallback()` (c7ab940, 11 call sites) can go.
@@ -210,6 +212,10 @@ Test only on the :5102 bench tree, undoing only ids created there.
   carrying Undo of that delete's transaction (no dialog; a conflict falls
   back to the full dialog). Check first that the DELETE response gives the
   transaction id.
+- **Undo for merging tags** — `mergeTags()` (`mergeApi.ts`) retags every
+  object and deletes the tag in separate requests, so there's no one
+  transaction to reverse and the merge notice has no Undo for tags. Doing
+  it as one `postTransaction()` would give it one.
 - **Reason for change** — optional message stored in the transaction
   description, like a commit message: a field above Save in every editor
   and in the bulk Tag/Privacy/Delete, Merge and Undo dialogs, with recent

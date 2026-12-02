@@ -11,11 +11,18 @@ vi.mock("../../../store/mergeApi", () => ({
   mergeTags: vi.fn(async () => {}),
   mergeMessageFor: () => "Choose the place to keep.",
 }));
+vi.mock("../../../store/mergeUndo", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../../store/mergeUndo")>()),
+  fetchMergeTransaction: vi.fn(async () => null),
+}));
+vi.mock("../../undoNotice", () => ({ showUndoNotice: vi.fn() }));
 const store = { requeryDebounced: vi.fn(), removeDeleted: vi.fn(), navigateToHandle: vi.fn(async () => true) };
 vi.mock("../../../store/registry", () => ({ getViewStore: vi.fn(() => store) }));
 
 import { fetchPlainObject, updateObject } from "../../../store/objectsApi";
 import { mergeObjects } from "../../../store/mergeApi";
+import { fetchMergeTransaction } from "../../../store/mergeUndo";
+import { showUndoNotice } from "../../undoNotice";
 import { MergeDialog } from "../MergeDialog";
 
 const name = (value: string) => ({ _class: "PlaceName", value, date: null, lang: "" });
@@ -90,5 +97,30 @@ describe("MergeDialog: the removed place's name", () => {
 
     await user.click(await screen.findByRole("radio", { name: /Kentucky, USA/ }));
     expect(screen.queryByRole("checkbox")).toBeNull();
+  });
+
+  it("offers one Undo for the merge and the name taken back out", async () => {
+    serve(place("A", "Indiana", "Indiana, USA"), place("B", ", , indiana", ", , Indiana"));
+    const mergeTx = [
+      { type: "update" as const, _class: "Place", handle: "A", old: { v: 0 }, new: { v: 1 } },
+      { type: "delete" as const, _class: "Place", handle: "B", old: { v: "b" }, new: null },
+    ];
+    vi.mocked(fetchMergeTransaction).mockResolvedValueOnce(mergeTx);
+    vi.mocked(updateObject).mockResolvedValueOnce([{ type: "update", _class: "Place", handle: "A", old: { v: 1 }, new: { v: 2 } }]);
+    vi.mocked(showUndoNotice).mockClear();
+    const user = userEvent.setup();
+    renderWithProviders(<MergeDialog opened onClose={() => {}} view={PLACE_VIEW} handles={["A", "B"]} onMerged={() => {}} />);
+
+    await user.click(await screen.findByRole("radio", { name: /Indiana, USA/ }));
+    await user.click(screen.getByRole("button", { name: "Merge" }));
+
+    await vi.waitFor(() => expect(showUndoNotice).toHaveBeenCalled());
+    expect(fetchMergeTransaction).toHaveBeenCalledWith("tok", "Place", "B");
+    const { transaction, message } = vi.mocked(showUndoNotice).mock.calls[0][0];
+    expect(message).toBe("Merged [B] , , Indiana into [A] Indiana, USA.");
+    expect(transaction).toEqual([
+      { type: "update", _class: "Place", handle: "A", old: { v: 0 }, new: { v: 2 } },
+      { type: "delete", _class: "Place", handle: "B", old: { v: "b" }, new: null },
+    ]);
   });
 });
