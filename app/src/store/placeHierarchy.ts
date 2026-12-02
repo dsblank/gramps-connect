@@ -43,8 +43,10 @@ function refsOf(place: Record<string, unknown>): RawPlaceRef[] {
 }
 
 /** `place` with `refs` as its placeref_list, rebuilding its stored title
- * when it was still following the old hierarchy (see this file's header). */
-function withRefs(place: Record<string, unknown>, refs: RawPlaceRef[]): Record<string, unknown> {
+ * when it was still following the old hierarchy (see this file's header).
+ * Also what a move in the Places hierarchy builds its records with
+ * (placeMoves.ts), so both edit places the same way. */
+export function withRefs(place: Record<string, unknown>, refs: RawPlaceRef[]): Record<string, unknown> {
   const follows = placeTitleFollowsName(place);
   const next: Record<string, unknown> = { ...place, placeref_list: refs };
   if (follows) {

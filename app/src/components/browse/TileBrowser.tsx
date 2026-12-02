@@ -13,8 +13,9 @@
 //   count), for a Tree's renderNode.
 // - Tile and TileThumb: one tile, a button with a picture over an icon,
 //   a name and a dim second line.
+// - TileBrowserActions: the toolbar's "New …" and "Move … to …" buttons.
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentPropsWithoutRef, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
-import { Text } from "@mantine/core";
+import { Button, Group, Text } from "@mantine/core";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { t } from "../../i18n/i18n";
 import { STORAGE_KEYS } from "../../store/storageKeys";
@@ -275,5 +276,31 @@ export function TileThumb({ icon, picture, tint }: { icon: ReactNode; picture?: 
       {icon}
       {picture}
     </div>
+  );
+}
+
+/** The toolbar's two buttons beside the breadcrumbs: make a new container
+ * (or record) in the open one, and move the selection, the way people who
+ * don't drag do. "Move" is filled once something is selected and greyed
+ * out until then. Either is left out when its handler is. */
+export function TileBrowserActions({ newLabel, onNew, newDisabled, moveLabel, onMove, selectedCount }: {
+  newLabel: string;
+  onNew?: () => void;
+  newDisabled?: boolean;
+  /** Says what moves: "Move to folder…", "Move 3 places to…". */
+  moveLabel: string;
+  onMove?: () => void;
+  selectedCount: number;
+}) {
+  if (!onNew && !onMove) return null;
+  return (
+    <Group gap="xs" wrap="nowrap" style={{ flexShrink: 0 }}>
+      {onNew && <Button size="xs" variant="default" disabled={newDisabled} onClick={onNew}>{newLabel}</Button>}
+      {onMove && (
+        <Button size="xs" variant={selectedCount ? "filled" : "default"} disabled={!selectedCount} onClick={onMove}>
+          {moveLabel}
+        </Button>
+      )}
+    </Group>
   );
 }

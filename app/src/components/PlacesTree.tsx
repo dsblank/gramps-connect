@@ -12,8 +12,18 @@
 // the path it was reached by, not the place alone: "open" is a list of
 // handles from the top, and each row in the left-hand tree is keyed by
 // that path.
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
-import { Anchor, Box, Breadcrumbs, Group, Stack, Text, Tree, useTree, type TreeNodeData } from "@mantine/core";
+import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent as ReactDragEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
+import { Anchor, Box, Breadcrumbs, Button, Group, Modal, Stack, Text, Tree, useTree, type TreeNodeData } from "@mantine/core";
+import { notifications } from "@mantine/notifications";
+import { hasPermissions } from "../auth/auth";
+import { canChangeData } from "../pyodidePoc/grampletCommit";
+import { useDraftStackContext } from "../store/draftStackContext";
+import { isInside, movePlaces, type MoveMode } from "../store/placeMoves";
+import { TransactionConflictError } from "../store/transactionsApi";
+import { PLACE_VIEW } from "../store/views";
+import { RecordPicker } from "./RecordPicker";
+import { pickerResultLabel } from "./RefPickerField";
+import { showUndoNotice } from "./undoNotice";
 import { useViewStore } from "../hooks/useViewStore";
 import { t } from "../i18n/i18n";
 import { typeName } from "../store/board/view";
@@ -24,7 +34,7 @@ import { buildPlaceTree, linkDates, pathTo, type PlaceNode } from "../store/plac
 import { placeZoom } from "../store/placeZoom";
 import { getViewStore } from "../store/registry";
 import type { ViewConfig } from "../store/views";
-import { FolderIcon, Tile, TileBrowser, TileThumb, TreeRow } from "./browse/TileBrowser";
+import { FolderIcon, Tile, TileBrowser, TileBrowserActions, tileBrowserClasses, TileThumb, TreeRow } from "./browse/TileBrowser";
 import { MAP_CREDIT, MapPicture, usePlaceMapPicture } from "./MapPicture";
 import { PinMapPicture } from "./PinMapPicture";
 
@@ -33,6 +43,9 @@ import { PinMapPicture } from "./PinMapPicture";
 const MAX_TREE_PLACES = 200;
 /** The last part of a "more" row's value; never a handle. */
 const MORE = "+more";
+/** How long a dragged tile hovers over a tree row before it opens. */
+const SPRING_OPEN_MS = 700;
+const PERM_ADD_OBJ = "AddObject";
 
 /** A tile: a place with places inside it (a folder), the open place
  * itself (first inside its own folder), or any other place. */
@@ -318,6 +331,134 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
   const revealIndex = revealHandle.current ? items.findIndex((item) => (item.kind === "self" || item.kind === "place") && item.node.handle === revealHandle.current) : null;
   const onRevealed = useCallback(() => { revealHandle.current = null; }, []);
 
+  // ---- moving -------------------------------------------------------------
+  // Drag tiles onto a place (a folder tile, a tree row, a breadcrumb; the
+  // "Places" ones are the top level) to move them there; Ctrl/Cmd-drag
+  // adds it as another enclosing place instead. "Move to…" does the same
+  // through a place picker. Each move is one transaction with an Undo
+  // notice (placeMoves.ts). Not while a search shows matches on their own.
+  const canMove = canChangeData() && !flatSearch;
+  /** The places being dragged, and the place they're shown in. */
+  const dragging = useRef<{ handles: string[]; from: string | null } | null>(null);
+  const [draggingSet, setDraggingSet] = useState<Set<string>>(new Set());
+  /** The place a drop would go into ("/" for the top level). */
+  const [dropTarget, setDropTarget] = useState<string | null>(null);
+  const springTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(springTimer.current), []);
+
+  /** The selected places shown here that can move (not the open place's
+   * own "This place" tile, nor a dimmed one). */
+  const movable = items.flatMap((item) => (item.kind !== "self" && item.node.index >= 0 && selected.has(item.node.handle) ? [item.node.handle] : []));
+
+  const runMove = async (handles: string[], from: string | null, to: string | null, mode: MoveMode) => {
+    if (!handles.length) return;
+    const target = to ? byHandle.get(to)?.label ?? "…" : null;
+    const one = handles.length === 1 ? byHandle.get(handles[0])?.label ?? "…" : null;
+    const what = one ?? `${handles.length} places`;
+    const message = mode === "also"
+      ? `Add ${what} to ${target}`
+      : target ? `Move ${what} into ${target}` : `Move ${what} to the top level`;
+    try {
+      const done = await movePlaces(handles.map((handle) => ({ handle, from })), to, mode, children, message);
+      if (!done) return;
+      store.requeryDebounced();
+      const notice = mode === "also"
+        ? t("{what} is now also inside {place}.")
+        : target ? t("Moved {what} into {place}.") : t("Moved {what} to the top level.");
+      showUndoNotice({
+        message: notice
+          .replace("{what}", one ?? t("{count} places").replace("{count}", String(done.moved)))
+          .replace("{place}", target ?? ""),
+        transaction: done.transaction,
+        undoMessage: `Undo: ${message}`,
+        undoneMessage: t("Move undone."),
+        conflictMessage: t("One of these places was changed since the move, so it wasn't undone."),
+        onUndone: () => store.requeryDebounced(),
+      });
+    } catch (err) {
+      notifications.show({
+        color: "red",
+        message: err instanceof TransactionConflictError
+          ? t("One of these places was changed by someone else just now, so nothing was moved. Try again.")
+          : err instanceof Error ? err.message : String(err),
+      });
+    }
+  };
+
+  const startDrag = (node: PlaceNode, e: ReactDragEvent) => {
+    const handles = selected.has(node.handle) && movable.includes(node.handle) ? movable : [node.handle];
+    dragging.current = { handles, from: openHandle };
+    setDraggingSet(new Set(handles));
+    e.dataTransfer.effectAllowed = "copyMove";
+    e.dataTransfer.setData("text/plain", handles.map((h) => byHandle.get(h)?.label ?? h).join("\n"));
+  };
+  const endDrag = () => {
+    dragging.current = null;
+    setDraggingSet(new Set());
+    setDropTarget(null);
+    window.clearTimeout(springTimer.current);
+  };
+  /** Whether what's being dragged can go into `to` (null: the top level):
+   * not where it already is, and not into itself or a place inside it. */
+  const canDropOn = (to: string | null) => {
+    const drag = dragging.current;
+    if (!drag || to === drag.from) return false;
+    return to === null || !drag.handles.some((h) => isInside(children, h, to));
+  };
+  /** Props that make an element a drop target for `to`; `springValue`, a
+   * tree row's value, is expanded after a moment's hover. */
+  const dropProps = (to: string | null, springValue?: string) => (canMove ? {
+    onDragOver: (e: ReactDragEvent) => {
+      if (!canDropOn(to)) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = e.ctrlKey || e.metaKey ? "copy" : "move";
+      const key = to ?? "/";
+      if (dropTarget !== key) {
+        setDropTarget(key);
+        window.clearTimeout(springTimer.current);
+        if (springValue && !tree.expandedState[springValue]) springTimer.current = window.setTimeout(() => tree.expand(springValue), SPRING_OPEN_MS);
+      }
+    },
+    onDragLeave: (e: ReactDragEvent) => {
+      if (!(e.currentTarget as HTMLElement).contains(e.relatedTarget as Node | null)) {
+        setDropTarget((current) => (current === (to ?? "/") ? null : current));
+      }
+    },
+    onDrop: (e: ReactDragEvent) => {
+      e.preventDefault();
+      const drag = dragging.current;
+      const ok = canDropOn(to);
+      endDrag();
+      if (drag && ok) void runMove(drag.handles, drag.from, to, (e.ctrlKey || e.metaKey) && to !== null ? "also" : "move");
+    },
+  } : {});
+  /** A tile's drag props, when it can be moved. */
+  const dragProps = (node: PlaceNode) => (canMove && node.index >= 0 ? {
+    draggable: true,
+    onDragStart: (e: ReactDragEvent) => startDrag(node, e),
+    onDragEnd: endDrag,
+  } : {});
+
+  // "Move to…": the selected places, through a place picker.
+  const [moveOpen, setMoveOpen] = useState(false);
+  const moveTo = (to: string | null) => {
+    setMoveOpen(false);
+    if (to !== null && movable.some((h) => isInside(children, h, to))) {
+      notifications.show({ color: "red", message: t("A place can't go inside itself, or inside a place that's inside it.") });
+      return;
+    }
+    void runMove(movable, openHandle, to, "move");
+  };
+
+  // "New place here": the Place editor, already inside the open place.
+  const draftStack = useDraftStackContext();
+  const canAdd = !!draftStack && hasPermissions(PERM_ADD_OBJ) && !flatSearch;
+  const newPlaceHere = () => {
+    draftStack?.openDraft("place", undefined, {
+      data: openHandle ? { placeref_list: [{ _class: "PlaceRef", ref: openHandle }] } : {},
+    });
+  };
+
   // ---- tiles --------------------------------------------------------------
   const subtitleOf = ({ kind, node }: { kind: GridItem["kind"]; node: PlaceNode }): string => {
     if (loops.has(node.handle) && !openHandle) return t("In a loop: inside a place that's inside it");
@@ -340,7 +481,11 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
         title={dimUnmatched(item.node.handle, item.node.label)}
         subtitle={subtitleOf(item) || " "}
         selected={selected.has(item.node.handle)}
+        dragging={draggingSet.has(item.node.handle)}
+        drop={dropTarget === item.node.handle}
         onClick={(e) => (e.ctrlKey || e.metaKey || e.shiftKey ? clickPlace(item.node, e) : openPath([...open, item.node.handle]))}
+        {...dragProps(item.node)}
+        {...dropProps(item.node.handle)}
       />
     ) : (
       <Tile
@@ -348,7 +493,9 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
         title={item.node.label}
         subtitle={subtitleOf(item) || " "}
         selected={selected.has(item.node.handle)}
+        dragging={draggingSet.has(item.node.handle)}
         onClick={(e) => clickPlace(item.node, e)}
+        {...(item.kind === "place" ? dragProps(item.node) : {})}
       />
     )
   );
@@ -368,11 +515,29 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
           i === crumbs.length - 1 ? (
             <Text key={nodeValue(crumb.path)} size="sm" fw={600}>{crumb.label}</Text>
           ) : (
-            <Anchor key={nodeValue(crumb.path)} component="button" size="sm" onClick={() => openPath(crumb.path)}>{crumb.label}</Anchor>
+            <Anchor
+              key={nodeValue(crumb.path)}
+              component="button"
+              size="sm"
+              onClick={() => openPath(crumb.path)}
+              className={dropTarget === (crumb.path[crumb.path.length - 1] ?? "/") ? tileBrowserClasses.drop : undefined}
+              {...dropProps(crumb.path[crumb.path.length - 1] ?? null)}
+            >
+              {crumb.label}
+            </Anchor>
           )
         ))}
       </Breadcrumbs>
-      {anyMap && <Text size="xs" c="dimmed" style={{ flexShrink: 0 }}>{t("Maps {credit}").replace("{credit}", MAP_CREDIT)}</Text>}
+      <Group gap="xs" wrap="nowrap" style={{ flexShrink: 0 }}>
+        {anyMap && <Text size="xs" c="dimmed">{t("Maps {credit}").replace("{credit}", MAP_CREDIT)}</Text>}
+        <TileBrowserActions
+          newLabel={openHandle ? t("New place here") : t("New place")}
+          onNew={canAdd ? newPlaceHere : undefined}
+          moveLabel={movable.length > 1 ? t("Move {count} places to…").replace("{count}", String(movable.length)) : t("Move to place…")}
+          onMove={canMove ? () => setMoveOpen(true) : undefined}
+          selectedCount={movable.length}
+        />
+      </Group>
     </Group>
   );
 
@@ -466,6 +631,8 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
               label={dimUnmatched(handle, node.label)}
               open={highlighted === node.value}
               selected={multiple && selected.has(handle)}
+              drop={dropTarget === handle}
+              dropProps={dropProps(handle)}
             />
           );
         }
@@ -487,6 +654,8 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
             count={handle ? children.get(handle)?.length : top.length}
             open={highlighted === node.value}
             selected={multiple && !!handle && selected.has(handle)}
+            drop={dropTarget === (handle ?? "/")}
+            dropProps={dropProps(handle ?? null, node.value)}
           />
         );
       }}
@@ -494,6 +663,7 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
   );
 
   return (
+    <>
     <TileBrowser
       widthKey={view.key}
       tree={treePane}
@@ -507,5 +677,24 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
       revealIndex={revealIndex}
       onRevealed={onRevealed}
     />
+    <Modal opened={moveOpen} onClose={() => setMoveOpen(false)} title={t("Move {count} to…").replace("{count}", movable.length === 1 ? byHandle.get(movable[0])?.label ?? "" : t("{count} places").replace("{count}", String(movable.length)))}>
+      <Stack gap="sm">
+        <RecordPicker
+          view={PLACE_VIEW}
+          searchField="gramps_id"
+          placeholder={PLACE_VIEW.simpleSearch?.placeholder ?? t("Search…")}
+          buildExpr={PLACE_VIEW.simpleSearch?.buildExpr}
+          renderLabel={(item) => pickerResultLabel("place", item)}
+          onPick={(item) => moveTo(item.handle)}
+          confirmWithButton
+        />
+        {openHandle && (
+          <Button variant="subtle" size="compact-sm" onClick={() => moveTo(null)} style={{ alignSelf: "flex-start" }}>
+            {t("Not inside any place (the top level)")}
+          </Button>
+        )}
+      </Stack>
+    </Modal>
+    </>
   );
 }

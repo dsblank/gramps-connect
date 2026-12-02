@@ -44,6 +44,17 @@ the Places tree (places inside places).
   Ctrl/Cmd-clicked row joins the selection and gets the same ring.
 - **Drag and drop:** a tile being dragged fades to 45%. Where it would
   land gets a dashed accent outline on a light accent tint.
+  Targets are container tiles, tree rows (a closed one opens after a
+  moment's hover) and breadcrumbs; somewhere a drop can't go (into
+  itself, or where it already is) isn't highlighted. Places also take
+  Ctrl/Cmd-drag, which adds the target as another enclosing place
+  instead of moving. Every drop is one change with an UndoNotice.
+- **Actions** (`TileBrowserActions`), at the right of the breadcrumb row:
+  a default-style "New …" button ("New folder", "New place here") and a
+  "Move … to…" button ("Move to folder…", "Move 3 places to…") that is
+  greyed out until something is selected and filled once it is. Both are
+  the small (`xs`) size. They do what dragging does, for people who
+  don't drag, and are left out for people who can't change the tree.
 - **Notes** about what's shown (search results, still loading) go in one
   muted `text-xs` line above the grid. They aren't put in a dialog.
 - **Searching** keeps the hierarchy: the matches, inside the containers
@@ -51,5 +62,5 @@ the Places tree (places inside places).
   doesn't match itself has its name dimmed (`dimmed` text).
 
 The code is `app/src/components/browse/TileBrowser.tsx`: TileBrowser,
-TreeRow, Tile and TileThumb. The grid only builds the rows in view, so a
+TreeRow, Tile, TileThumb and TileBrowserActions. The grid only builds the rows in view, so a
 container with thousands of tiles scrolls smoothly.

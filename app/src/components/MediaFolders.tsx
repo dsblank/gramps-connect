@@ -27,7 +27,7 @@ import { t } from "../i18n/i18n";
 import { isThumbnailable } from "./related/MediaThumbnail";
 import { folderLabel, folderTitle, isSystemFolder, moveFilesToFolder, MoveToFolderDialog, systemPlace, type SystemKind } from "./MoveToFolder";
 import { useMediaFolderFiles, type FolderFile } from "./mediaFolderFiles";
-import { FolderIcon, Tile, TileBrowser, tileBrowserClasses, TileThumb, TreeRow } from "./browse/TileBrowser";
+import { FolderIcon, Tile, TileBrowser, TileBrowserActions, tileBrowserClasses, TileThumb, TreeRow } from "./browse/TileBrowser";
 
 /** How long a collapsed folder has to be hovered while dragging before it
  * springs open, as in most file managers. */
@@ -378,12 +378,14 @@ export function MediaFolders({ view }: { view: ViewConfig }) {
         ))}
       </Breadcrumbs>
       {canMove && (
-        <Group gap="xs">
-          <Button size="xs" variant="default" disabled={isSystemFolder(open)} onClick={() => setNewOpen(true)}>{t("New folder")}</Button>
-          <Button size="xs" variant={selectedRows.length ? "filled" : "default"} disabled={!selectedRows.length} onClick={openMoveDialog}>
-            {selectedRows.length > 1 ? t("Move {count} files to…").replace("{count}", String(selectedRows.length)) : t("Move to folder…")}
-          </Button>
-        </Group>
+        <TileBrowserActions
+          newLabel={t("New folder")}
+          onNew={() => setNewOpen(true)}
+          newDisabled={isSystemFolder(open)}
+          moveLabel={selectedRows.length > 1 ? t("Move {count} files to…").replace("{count}", String(selectedRows.length)) : t("Move to folder…")}
+          onMove={openMoveDialog}
+          selectedCount={selectedRows.length}
+        />
       )}
     </Group>
   );

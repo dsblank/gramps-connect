@@ -13,7 +13,11 @@
   .name { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .count { color: var(--gc-text-muted); font-size: var(--gc-font-size-xs); }
   .files { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-  .bar { padding: 8px 12px; border-bottom: 1px solid var(--gc-border); }
+  .bar { padding: 8px 12px; border-bottom: 1px solid var(--gc-border); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .actions button { height: 30px; padding: 0 12px; border-radius: var(--gc-radius-sm); font: 600 var(--gc-font-size-xs)/1 var(--gc-font-body); cursor: pointer; }
+  .actions .default { background: var(--gc-surface); color: var(--gc-text); border: 1px solid var(--gc-border); }
+  .actions .filled { background: var(--gc-accent); color: var(--gc-on-accent); border: 1px solid var(--gc-accent); }
   .bar a { color: var(--gc-link); text-decoration: none; }
   .bar .sep { color: var(--gc-text-muted); margin: 0 4px; }
   .bar b { font-weight: 600; }
@@ -40,7 +44,7 @@
     <div class="row" style="padding-left:30px"><span class="chev">▸</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="name">Kentucky</span><span class="count">5</span></div>
   </div>
   <div class="files">
-    <div class="bar"><a href="#">Places</a><span class="sep">/</span><a href="#">USA</a><span class="sep">/</span><b>Illinois</b></div>
+    <div class="bar"><span><a href="#">Places</a><span class="sep">/</span><a href="#">USA</a><span class="sep">/</span><b>Illinois</b></span><span class="actions"><button class="default">New place here</button><button class="filled">Move to place…</button></span></div>
     <div class="grid">
       <div class="tile sel"><div class="thumb">
         <svg class="map" viewBox="0 0 260 140" preserveAspectRatio="xMidYMid slice"><path d="M0 90 C60 70 120 110 260 80" stroke="#a5c8e8" stroke-width="10" fill="none"/><path d="M0 40 H260 M90 0 V140 M180 0 V140" stroke="#fff" stroke-width="3"/><path d="M130 70c-5 -6 -8 -10 -8 -14a8 8 0 0 1 16 0c0 4 -3 8 -8 14z" fill="#c0392b" stroke="#fff" stroke-width="1.2"/><circle cx="130" cy="56" r="2.6" fill="#fff"/></svg>
