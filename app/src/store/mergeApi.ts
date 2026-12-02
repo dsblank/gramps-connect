@@ -4,7 +4,10 @@
 import { API_BASE } from "../config";
 import { parseErrorMessage } from "./api";
 import { endpointBaseFor, fetchObjectExtended, getBacklinks } from "./objectDetail";
-import { fetchPlainObject, updateObject, deleteObject } from "./objectsApi";
+import { fetchPlainObject } from "./objectsApi";
+import { GRAMPS_CLASSES, loadRecords, type GrampsClass } from "./board/records";
+import { VIEW_KEY_TO_OBJ_CLASS } from "./historyApi";
+import { postTransaction, type TransactionItem } from "./transactionsApi";
 import { VIEWS, TAG_VIEW } from "./views";
 import type { ViewConfig } from "./views";
 import { apiFetch } from "./apiFetch";
@@ -141,40 +144,34 @@ export async function deleteObjectsBulkBackground(
   return { kind: "done", result: await res.json().catch(() => null) };
 }
 
-const VIEW_BY_KEY = new Map(VIEWS.map((v) => [v.key, v]));
-
 /** Gramps has no MergeTagQuery and gramps-web-api has no merge route for
  * Tags (a Tag is just a name/color/priority label, not a PrimaryObject with
- * its own merge semantics) -- so unlike every other mergeable type, this is
- * entirely client-orchestrated, one PATCH per object that referenced the
- * losing tag rather than a single atomic server-side transaction. Mirrors
- * what MergePersonQuery/MergeFamilyQuery/etc. do server-side via
- * find_backlink_handles + replace_handle_reference, just re-implemented
- * here against the REST API's own backlinks (fetchObjectExtended's
- * `backlinks=1`, already used by BacklinksSection.tsx) and tag_list
- * (refListApi.ts's own attach/detach convention, inlined here since this
- * touches every backlinked object rather than one).
+ * its own merge semantics), so the app does it: every record tagged with
+ * the losing tag gets the kept one instead (found through the losing tag's
+ * backlinks, fetchObjectExtended's `backlinks=1`), and the losing tag is
+ * deleted -- all as ONE transaction through POST /api/transactions/, so it
+ * happens all or not at all, is one entry in History, and one Undo takes it
+ * back (MergeDialog.tsx). Each record's `old` is as read just before, so the
+ * whole merge is refused if one was changed meanwhile.
  *
- * Not atomic -- if a PATCH partway through fails, whatever was already
- * repointed stays repointed and the error propagates (same "no rollback,
- * surface the error" tradeoff as DeleteButton/BulkDeleteButton elsewhere in
- * this app). `titanicHandle` is only deleted once every backlink has been
- * repointed successfully. */
-export async function mergeTags(token: string, phoenixHandle: string, titanicHandle: string): Promise<void> {
+ * Resolves to the transaction as the server recorded it. */
+export async function mergeTags(token: string, phoenixHandle: string, titanicHandle: string): Promise<TransactionItem[]> {
   const detail = await fetchObjectExtended(token, TAG_VIEW, titanicHandle);
   const backlinks = getBacklinks(detail);
-  for (const [type, items] of Object.entries(backlinks)) {
-    const view = VIEW_BY_KEY.get(type);
-    if (!view) continue; // a backlink type this app doesn't know a ViewConfig for -- shouldn't happen for a real object type, skip defensively rather than fail the whole merge
-    await Promise.all(
-      (items as { handle: string }[]).map(async ({ handle }) => {
-        const obj = await fetchPlainObject(token, view, handle);
-        const tagList = ((obj.tag_list as string[] | undefined) ?? []).filter((h) => h !== titanicHandle);
-        if (!tagList.includes(phoenixHandle)) tagList.push(phoenixHandle);
-        obj.tag_list = tagList;
-        await updateObject(token, view, handle, obj);
-      })
-    );
+  const items: TransactionItem[] = [];
+  for (const [type, links] of Object.entries(backlinks)) {
+    const cls = VIEW_KEY_TO_OBJ_CLASS[type] as GrampsClass | undefined;
+    if (!cls || !GRAMPS_CLASSES.includes(cls)) continue; // not a record type: skip rather than fail the merge
+    // Read through the query API, which gives records exactly as stored --
+    // what the transaction's "unchanged since" check compares with.
+    const records = await loadRecords(cls, (links as { handle: string }[]).map((l) => l.handle));
+    for (const old of Object.values(records)) {
+      const tagList = ((old.tag_list as string[] | undefined) ?? []).filter((h) => h !== titanicHandle);
+      if (!tagList.includes(phoenixHandle)) tagList.push(phoenixHandle);
+      items.push({ type: "update", _class: cls, handle: old.handle, old, new: { ...old, tag_list: tagList } });
+    }
   }
-  await deleteObject(token, TAG_VIEW, titanicHandle);
+  const tag = await fetchPlainObject(token, TAG_VIEW, titanicHandle);
+  items.push({ type: "delete", _class: "Tag", handle: titanicHandle, old: tag, new: null });
+  return postTransaction(items, { message: `Merge tag ${String(tag.name ?? titanicHandle)}` });
 }

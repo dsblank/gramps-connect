@@ -204,7 +204,8 @@ export function MergeDialog({
     try {
       const token = await getToken();
       if (view.key === "tag") {
-        await mergeTags(token, phoenix, titanic);
+        // One transaction: its own record is the Undo.
+        undoItems = await mergeTags(token, phoenix, titanic);
       } else {
         const args: Record<string, unknown> = {};
         for (const c of conflicts) {

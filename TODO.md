@@ -212,10 +212,6 @@ Test only on the :5102 bench tree, undoing only ids created there.
   carrying Undo of that delete's transaction (no dialog; a conflict falls
   back to the full dialog). Check first that the DELETE response gives the
   transaction id.
-- **Undo for merging tags** — `mergeTags()` (`mergeApi.ts`) retags every
-  object and deletes the tag in separate requests, so there's no one
-  transaction to reverse and the merge notice has no Undo for tags. Doing
-  it as one `postTransaction()` would give it one.
 - **Reason for change** — optional message stored in the transaction
   description, like a commit message: a field above Save in every editor
   and in the bulk Tag/Privacy/Delete, Merge and Undo dialogs, with recent
