@@ -11,6 +11,8 @@ import { displayName, getUserDirectoryVersion, subscribeUserDirectory } from "..
 import type { ObjectDetail } from "../../store/objectDetail";
 import type { ViewConfig } from "../../store/views";
 import { ViewButton } from "./ViewButton";
+import { UndoChangeModal } from "./UndoChangeModal";
+import { canChangeData } from "../../pyodidePoc/grampletCommit";
 import { t } from "../../i18n/i18n";
 
 const PAGE_SIZE = 10;
@@ -72,8 +74,12 @@ const DIFF_VALUE_OPTIONS: DiffValueOptions = {
  * who/when/what-type for a bounded page of changes, and clicking a row
  * opens a second Modal with the actual field-level before/after -- the same
  * drill-down shape used elsewhere in this app (a click always promotes to
- * more detail, the list itself stays compact). Undo is not offered here --
- * see this repo's wiki (Data-Model-and-Editing.md) for why. */
+ * more detail, the list itself stays compact).
+ *
+ * For people who may change data, each row also has Undo: it takes back
+ * the whole change that row was part of, any change in the list, not only
+ * the latest, as long as nothing changed its records since (see
+ * UndoChangeModal.tsx and store/historyUndo.ts). */
 export function HistoryButton({ view, detail }: { view: ViewConfig; detail: ObjectDetail }) {
   const objClass = objClassFor(view);
   const [open, setOpen] = useState(false);
@@ -83,6 +89,8 @@ export function HistoryButton({ view, detail }: { view: ViewConfig; detail: Obje
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<ObjectChange | null>(null);
+  const [undoing, setUndoing] = useState<number | null>(null);
+  const mayUndo = canChangeData();
 
   // Re-renders once the background user-directory load resolves, same as
   // ChatBubble.tsx -- displayName() below would otherwise be stuck showing
@@ -154,40 +162,47 @@ export function HistoryButton({ view, detail }: { view: ViewConfig; detail: Obje
                 // Added/Deleted badge already says what happened.
                 const pathSummary =
                   change.trans_type === 1 ? summarizeDiffPaths(diffObjects(change.old_data, change.new_data)) : "";
+                const transactionId = change.transaction_id;
                 return (
-                  <UnstyledButton
-                    key={change.id}
-                    onClick={() => setSelected(change)}
-                    p="xs"
-                    style={{ borderRadius: 4 }}
-                  >
-                    <Group gap="sm" wrap="nowrap">
-                      <Avatar
-                        radius="xl"
-                        size="sm"
-                        color={username ? colorForUsername(username) : undefined}
-                        variant="filled"
-                      >
-                        {username ? initialsFor(displayName(username)) : "?"}
-                      </Avatar>
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <Text size="sm" truncate>
-                          {username ? displayName(username) : t("Unknown user")}
-                        </Text>
-                        <Text size="xs" c="dimmed" title={formatChangeTitle(change.timestamp)}>
-                          {formatChange(change.timestamp)}
-                        </Text>
-                        {pathSummary && (
-                          <Text size="xs" c="dimmed" ff="monospace" truncate title={pathSummary}>
-                            {pathSummary}
+                  <Group key={`${change.transaction_id ?? "x"}-${change.id}-${change.timestamp}`} gap={4} wrap="nowrap">
+                    <UnstyledButton
+                      onClick={() => setSelected(change)}
+                      p="xs"
+                      style={{ borderRadius: 4, flex: 1, minWidth: 0 }}
+                    >
+                      <Group gap="sm" wrap="nowrap">
+                        <Avatar
+                          radius="xl"
+                          size="sm"
+                          color={username ? colorForUsername(username) : undefined}
+                          variant="filled"
+                        >
+                          {username ? initialsFor(displayName(username)) : "?"}
+                        </Avatar>
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <Text size="sm" truncate>
+                            {username ? displayName(username) : t("Unknown user")}
                           </Text>
-                        )}
-                      </div>
-                      <Badge variant="light" color={transTypeColor(change.trans_type)}>
-                        {transTypeLabel(change.trans_type)}
-                      </Badge>
-                    </Group>
-                  </UnstyledButton>
+                          <Text size="xs" c="dimmed" title={formatChangeTitle(change.timestamp)}>
+                            {formatChange(change.timestamp)}
+                          </Text>
+                          {pathSummary && (
+                            <Text size="xs" c="dimmed" ff="monospace" truncate title={pathSummary}>
+                              {pathSummary}
+                            </Text>
+                          )}
+                        </div>
+                        <Badge variant="light" color={transTypeColor(change.trans_type)}>
+                          {transTypeLabel(change.trans_type)}
+                        </Badge>
+                      </Group>
+                    </UnstyledButton>
+                    {mayUndo && transactionId != null && (
+                      <Button variant="subtle" size="compact-xs" onClick={() => setUndoing(transactionId)}>
+                        {t("Undo")}
+                      </Button>
+                    )}
+                  </Group>
                 );
               })}
               {earlier && (
@@ -237,6 +252,7 @@ export function HistoryButton({ view, detail }: { view: ViewConfig; detail: Obje
         </Stack>
       </Modal>
       <HistoryDiffModal change={selected} onClose={() => setSelected(null)} />
+      <UndoChangeModal transactionId={undoing} onClose={() => setUndoing(null)} onUndone={() => void loadPage(1)} />
     </>
   );
 }

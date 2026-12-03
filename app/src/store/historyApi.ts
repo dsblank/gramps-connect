@@ -39,6 +39,8 @@ export function objClassFor(view: ViewConfig): string | undefined {
 /** A single change to one object, as gramps-web-api's ObjectChangeSchema
  * returns it (only the fields this app reads). */
 export interface ObjectChange {
+  /** The change's position within its transaction, not a unique ID: two
+   * rows can share it, so a row's React key needs transaction_id too. */
   id: number;
   /** Nullable: no covering transaction was found for this change (see
    * gramps-web-api PR #970's doc comment) -- not used yet in this app

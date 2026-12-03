@@ -51,7 +51,7 @@ const MERGE_MESSAGES: Record<string, string> = {
   citation: "Choose the citation whose page and date will be used -- the other's are discarded, not combined. Notes, media, and attributes are combined either way.",
   media: "Choose the media object whose file and date will be used -- the other's are discarded, not combined. Notes, citations, and attributes are combined either way.",
   note: "Choose the note whose text will be used -- the other's wording is permanently discarded, not combined. Only privacy and tags carry over from the one you don't pick.",
-  tag: "Choose the tag to keep. Every object tagged with the other one is retagged with this one, then the other tag is deleted -- nothing is combined, since a tag has no content of its own beyond its name and color.",
+  tag: "Choose the tag to keep. Every object tagged with the other one is retagged with this one, then the other tag is deleted. Nothing is combined, since a tag has no content of its own beyond its name and color.",
 };
 
 export function mergeMessageFor(viewKey: string): string {

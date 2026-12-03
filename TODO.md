@@ -176,16 +176,13 @@ Test only on the :5102 bench tree, undoing only ids created there.
   **Records | Changes** toggle on View > Change Log (`ChangedView.tsx`; list
   history with `page=`, never the whole listing). A change already undone
   shows "Undone by change #N".
-- **Undo whole change** on the Change page — `GET …/undo` check, then
-  `POST` as a task with progress; `?message=` "Undo of change #N" so the
-  Undone-by link can be found. Three outcomes: clean → confirm; the
-  server's false alarm (record changed twice in one transaction, compared
-  with its first change — see the 3.26 item above) → verify each record
-  against the transaction's *last* write for it, and only then force; a
-  real conflict → list the records changed later (who, when, link to that
-  change), no Force button. Password above 500 records, as bulk delete.
-  Needs Add+Edit+Delete permission (Editor and up); others see the page
-  without the button.
+- **Undo whole change** on the Change page — the check and the undo
+  itself are done (`store/historyUndo.ts`, `UndoChangeModal.tsx`, reached
+  from each row of a record's History): records changed since are named
+  and block it, an undone add that later records point at is refused, and
+  each record's changes are collapsed first. Past 500 records it already
+  runs as a background task; still to do: show its progress, and ask for
+  the password above 500 records as bulk delete does.
 - **Revert this record** in What changed — an ordinary save in the app, so
   it shows in History and can itself be reverted. Applies the inverse of
   that entry's diff only (lists item by item: "remove tag Calendar", not
@@ -207,11 +204,6 @@ Test only on the :5102 bench tree, undoing only ids created there.
   with who/when and what was removed, linking to its Change page and its
   Undo. `LatestChangeColumns.tsx`'s red "Deleted" badge is unreachable
   until then.
-- **Undo after delete** — replace "This cannot be undone from here." in
-  `DeleteButton.tsx` / `BulkDeleteButton.tsx` with a ~10 s notification
-  carrying Undo of that delete's transaction (no dialog; a conflict falls
-  back to the full dialog). Check first that the DELETE response gives the
-  transaction id.
 - **Reason for change** — optional message stored in the transaction
   description, like a commit message: a field above Save in every editor
   and in the bulk Tag/Privacy/Delete, Merge and Undo dialogs, with recent

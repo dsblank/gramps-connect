@@ -23,7 +23,7 @@ const TRANS_TYPES: Record<number, TransactionItem["type"]> = { 0: "add", 1: "upd
 /** gramps.gen.db.REFERENCE_KEY: backlink bookkeeping, not a record. */
 const REFERENCE_CLASS = "7";
 
-interface HistoryChange {
+export interface HistoryChange {
   obj_class: string | number;
   obj_handle: string;
   trans_type: number;
@@ -31,7 +31,7 @@ interface HistoryChange {
   new_data?: unknown;
 }
 
-interface HistoryTransaction {
+export interface HistoryTransaction {
   id: number;
   changes: HistoryChange[];
 }
