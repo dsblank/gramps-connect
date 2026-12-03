@@ -1244,6 +1244,7 @@ def _reset_table():
     _gramplet_blocks = []
     _gramplet_sink_stack = [_gramplet_blocks]
     _gramplet_print_buffer = []
+    _unlabeled_family_cells.clear()
 
 def set_column_titles(*names):
     # NOT the same thing as st.columns() (stBootstrap.ts) -- this one only
@@ -1861,6 +1862,13 @@ def _summary_fields(value):
             fields[rel] = {k: v for k, v in nested.items() if k in ("primary_name", "title", "gramps_id")}
     return fields
 
+# Family cells row() made from a record without its parents' names (a
+# whole record, or a real Family, has only father_handle/mother_handle):
+# _label_families() looks those names up for the whole run in one request
+# once it ends, so the link reads "[F0001] Ann Smith & John Smith" rather
+# than "[F0001] Family". Cleared per run by _reset_table().
+_unlabeled_family_cells = []
+
 def _cell(value):
     if _is_primary_dict(value) or _is_primary_object(value):
         cls = value.get("_class") if isinstance(value, dict) else type(value).__name__
@@ -1873,8 +1881,46 @@ def _cell(value):
         fields = _summary_fields(value)
         if fields:
             cell["fields"] = fields
+        if (
+            cls == "Family"
+            and cell["handle"]
+            and not (_related(value, "father") or _related(value, "mother"))
+            and (_field(value, "father_handle") or _field(value, "mother_handle"))
+        ):
+            _unlabeled_family_cells.append(cell)
         return cell
     return _pp(value)
+
+async def _label_families():
+    # See _unlabeled_family_cells above. The same fields a filter() call
+    # with what=["father.primary_name", ...] gets, so the cell is then
+    # labeled exactly as that one would be. Calls the bridge directly, not
+    # filter(): a Gramplet can rebind that name. A parent this user can't
+    # see just leaves that name out, as elsewhere.
+    global _unlabeled_family_cells
+    import json as _json
+    cells, _unlabeled_family_cells = _unlabeled_family_cells, []
+    handles = sorted({cell["handle"] for cell in cells})
+    found = {}
+    for i in range(0, len(handles), 100):
+        chunk = handles[i : i + 100]
+        args = {
+            "where": "handle in [%s]" % ", ".join("'%s'" % h for h in chunk),
+            "what": ["gramps_id", "father.primary_name", "mother.primary_name"],
+            "order": None,
+            "limit": None,
+        }
+        for item in _json.loads(await _bridge.filter("family", _json.dumps(args))):
+            item["_class"] = "Family"
+            found[item["handle"]] = item
+    for cell in cells:
+        item = found.get(cell["handle"])
+        if item is None or not (_related(item, "father") or _related(item, "mother")):
+            continue
+        cell["text"] = _describe_object(item)
+        fields = _summary_fields(item)
+        if fields:
+            cell["fields"] = {**cell.get("fields", {}), **fields}
 
 def _cell_kind(value):
     # What a default (un-set_column_titles()'d) header should call this column, if
@@ -2149,6 +2195,9 @@ async function runOne(request: RunGrampletRequest): Promise<void> {
     // (see pyodideWorker's BOOTSTRAP_PY) and hands back every block the
     // run produced -- one per table, per html() call, and per run of
     // consecutive print() calls, all in call order.
+    // Fills in the parents' names on family links (one request for the
+    // whole run) before the blocks go out -- see _label_families().
+    await pyodide.runPythonAsync("await _label_families()");
     const blocksJson = (await pyodide.runPythonAsync("_finalize_blocks()")) as string;
     const blocks = JSON.parse(blocksJson) as GrampletBlock[];
     // The code's own trailing expression value, if it has one -- appended
