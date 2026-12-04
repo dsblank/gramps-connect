@@ -34,8 +34,13 @@ function renderDialog(stack = fakeDraftStack()) {
     </DraftStackContext.Provider>,
   );
   const box = screen.getByRole("textbox", { name: "Pasted citation" });
-  fireEvent.paste(box, { clipboardData: { getData: () => FIND_A_GRAVE } });
+  fireEvent.change(box, { target: { value: FIND_A_GRAVE, selectionEnd: FIND_A_GRAVE.length } });
   return { stack, onClose };
+}
+
+/** Waits for the reading of the text, then marks it with Format. */
+async function format() {
+  await userEvent.setup().click(await screen.findByRole("button", { name: "Format" }));
 }
 
 beforeEach(() => findSourcesByTitle.mockReset());
@@ -44,7 +49,11 @@ describe("CitationPasteDialog", () => {
   it("marks a pasted Find a Grave citation and opens a new citation with a new source", async () => {
     findSourcesByTitle.mockResolvedValue([]);
     const { stack, onClose } = renderDialog();
-    expect(screen.getByText(/it looks like a/)).toHaveTextContent("Marked automatically: it looks like a Find a Grave citation (high confidence).");
+    // Nothing is marked until Format.
+    expect(await screen.findByRole("textbox", { name: "Citation format it looks like" })).toHaveValue("Find a Grave");
+    expect(screen.getByText("(high confidence)")).toBeInTheDocument();
+    expect(document.querySelector("mark")).toBeNull();
+    await format();
     expect(document.querySelector('mark[data-tag="Page or number"]')).toHaveTextContent(/^229749789$/);
 
     const user = userEvent.setup();
@@ -67,6 +76,7 @@ describe("CitationPasteDialog", () => {
   it("adds the citation to a source already in the tree", async () => {
     findSourcesByTitle.mockResolvedValue([{ handle: "S1", grampsId: "S0012", title: "Find a Grave" }]);
     const { stack } = renderDialog();
+    await format();
     expect(await screen.findByText(/Already in your tree:/)).toHaveTextContent("S0012");
     await userEvent.setup().click(screen.getByRole("button", { name: "Continue" }));
     expect(stack.openDraft).toHaveBeenCalledTimes(1);
@@ -76,6 +86,7 @@ describe("CitationPasteDialog", () => {
   it("relabels a mark from the toolbar", async () => {
     findSourcesByTitle.mockResolvedValue([]);
     renderDialog();
+    await format();
     const user = userEvent.setup();
     // The cursor put inside a mark picks it.
     const box = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Pasted citation" });
@@ -93,7 +104,6 @@ describe("CitationPasteDialog", () => {
     findSourcesByTitle.mockResolvedValue([]);
     renderDialog();
     const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: "Clear marks" }));
     const box = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Pasted citation" });
     const start = FIND_A_GRAVE.indexOf("Samuel Etter");
     box.setSelectionRange(start, start + "Samuel Etter".length);

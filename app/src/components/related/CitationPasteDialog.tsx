@@ -3,11 +3,11 @@
 // filled in (step 2), where they are reviewed and saved as one change.
 // How the saved citation is shown is the format choice, separate from this.
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Anchor, Button, Group, Modal, SimpleGrid, Stack, Text } from "@mantine/core";
+import { Anchor, Button, Group, Modal, Select, SimpleGrid, Stack, Text } from "@mantine/core";
 import {
   addMark,
   CITATION_PARTS,
-  guessMarks,
+  guessAll,
   partSide,
   partsOfMarks,
   relabelMark,
@@ -50,7 +50,7 @@ export const partName = (part: PartKey): string => t(PART_NAMES[part] ?? part.sp
  * marks are coloured. Selecting text (to mark it) and putting the cursor
  * in a mark (to change it) are the textarea's own selection. */
 function MarkupEditor({
-  text, marks, selected, placeholder, onEdit, onPaste, onSelectRange, onSelectMark,
+  text, marks, selected, placeholder, onEdit, onSelectRange, onSelectMark,
 }: {
   text: string;
   marks: Mark[];
@@ -58,8 +58,6 @@ function MarkupEditor({
   placeholder: string;
   /** The text as edited, and where the cursor is after the edit. */
   onEdit: (text: string, caret: number) => void;
-  /** Text pasted over all of it (or into it while empty): read afresh. */
-  onPaste: (text: string) => void;
   onSelectRange: (range: [number, number] | null) => void;
   onSelectMark: (index: number | null) => void;
 }) {
@@ -108,47 +106,17 @@ function MarkupEditor({
         spellCheck={false}
         data-autofocus
         onChange={(e) => onEdit(e.currentTarget.value, e.currentTarget.selectionEnd)}
-        onPaste={(e) => {
-          const area = e.currentTarget;
-          const pasted = e.clipboardData.getData("text/plain");
-          const all = area.selectionStart === 0 && area.selectionEnd === text.length;
-          if (pasted && (!text.trim() || all)) {
-            e.preventDefault();
-            onPaste(pasted);
-          }
-        }}
         onSelect={(e) => readSelection(e.currentTarget)}
       />
     </div>
   );
 }
 
-function guessLine(guess: Guess | null, reopened: boolean): { text: ReactNode; warn: boolean } {
-  if (reopened) return { text: t("Each saved part was found in the original text and marked again."), warn: false };
-  if (!guess) {
-    return {
-      text: t("Not recognised, so nothing was marked automatically. Select pieces of the text and choose what they are."),
-      warn: true,
-    };
-  }
-  const how =
-    guess.confidence === "high"
-      ? t("high confidence")
-      : guess.confidence === "low"
-        ? t("low confidence, so check the marks")
-        : t("unsure: it can be split several ways, so check the marks");
-  const [before, after] = t("Marked automatically: it looks like a {name} citation ({how}).").split("{name}");
-  return {
-    text: (
-      <>
-        {before}
-        <b>{guess.name}</b>
-        {after.replace("{how}", how)}
-      </>
-    ),
-    warn: guess.confidence !== "high",
-  };
-}
+const CONFIDENCE: Record<Guess["confidence"], string> = {
+  high: "high confidence",
+  low: "low confidence: check the marks after",
+  unsure: "unsure: it can be split several ways, so check the marks after",
+};
 
 export interface CitationPasteDialogProps {
   opened: boolean;
@@ -170,8 +138,11 @@ export function CitationPasteDialog({ opened, onClose, afterSave, onFill, stackI
   const settings = useDisplaySettings();
   const [text, setText] = useState("");
   const [marks, setMarks] = useState<Mark[]>([]);
-  // Undefined until automatic marking has been tried on this text.
-  const [guess, setGuess] = useState<Guess | null | undefined>(undefined);
+  // What the text may be, worked out as it's typed or pasted (for `readFor`),
+  // and which of them Format uses: the best, unless another is chosen.
+  const [readings, setReadings] = useState<Guess[]>([]);
+  const [readFor, setReadFor] = useState("");
+  const [chosen, setChosen] = useState<string | null>(null);
   const [range, setRange] = useState<[number, number] | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const [matches, setMatches] = useState<ExistingSource[] | null>(null);
@@ -187,7 +158,9 @@ export function CitationPasteDialog({ opened, onClose, afterSave, onFill, stackI
     if (!opened) return;
     setText("");
     setMarks([]);
-    setGuess(undefined);
+    setReadings([]);
+    setReadFor("");
+    setChosen(null);
     setRange(null);
     setSelected(null);
   }, [opened]);
@@ -215,10 +188,29 @@ export function CitationPasteDialog({ opened, onClose, afterSave, onFill, stackI
     };
   }, [title]);
 
-  function markAutomatically(value: string) {
-    const g = guessMarks(value, templates);
-    setGuess(g);
-    setMarks(g?.marks ?? []);
+  // Read the text a moment after it stops changing: reading takes a
+  // little while, and only marks anything when Format is clicked.
+  useEffect(() => {
+    if (!text.trim()) {
+      setReadings([]);
+      setReadFor(text);
+      return;
+    }
+    const timer = setTimeout(() => {
+      const found = guessAll(text, templates);
+      setReadings(found);
+      setReadFor(text);
+      setChosen((c) => (c && found.some((g) => g.name === c) ? c : found[0]?.name ?? null));
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [text, templates]);
+
+  const reading = readFor === text ? readings.find((g) => g.name === chosen) ?? null : null;
+
+  /** Marks the text the way the chosen reading splits it. */
+  function format() {
+    if (!reading) return;
+    setMarks(reading.marks);
     setRange(null);
     setSelected(null);
   }
@@ -228,13 +220,6 @@ export function CitationPasteDialog({ opened, onClose, afterSave, onFill, stackI
     setMarks((m) => shiftMarks(text, next, m, caret));
     setText(next);
     setSelected(null);
-    if (!next.trim()) setGuess(undefined);
-  }
-
-  /** A whole new citation pasted in: read it afresh. */
-  function pasteAll(pasted: string) {
-    setText(pasted);
-    markAutomatically(pasted);
   }
 
   function choosePart(part: PartKey) {
@@ -270,7 +255,6 @@ export function CitationPasteDialog({ opened, onClose, afterSave, onFill, stackI
 
   const current = selected !== null ? marks[selected]?.part : null;
   const canMark = !!range || selected !== null;
-  const line = guess === undefined || !text.trim() ? null : guessLine(guess, false);
 
   const partButtons = (list: PartKey[], side: "source" | "citation") => (
     <Group gap={6}>
@@ -313,11 +297,34 @@ export function CitationPasteDialog({ opened, onClose, afterSave, onFill, stackI
           selected={selected}
           placeholder={t("Paste a citation copied from a website")}
           onEdit={edit}
-          onPaste={pasteAll}
           onSelectRange={setRange}
           onSelectMark={setSelected}
         />
-        {line && <Text size="sm" c={line.warn ? "orange.8" : undefined}>{line.text}</Text>}
+        {text.trim() && readFor === text && (
+          readings.length === 0 ? (
+            <Text size="sm" c="orange.8">
+              {t("Not recognised. Select pieces of the text and choose what they are.")}
+            </Text>
+          ) : (
+            <Group gap={6} wrap="wrap">
+              <Text size="sm">{t("Looks like")}</Text>
+              <Select
+                size="xs"
+                w={190}
+                aria-label={t("Citation format it looks like")}
+                data={readings.map((g) => g.name)}
+                value={chosen}
+                onChange={(v) => v && setChosen(v)}
+                allowDeselect={false}
+                comboboxProps={{ withinPortal: true, zIndex: 1000 }}
+              />
+              {reading && <Text size="sm" c={reading.confidence === "high" ? "dimmed" : "orange.8"}>({t(CONFIDENCE[reading.confidence])})</Text>}
+              <Button size="compact-sm" onClick={format} disabled={!reading}>
+                {t("Format")}
+              </Button>
+            </Group>
+          )
+        )}
         <Stack gap={6} role="toolbar" aria-label={t("Mark the selected text as")}>
           {partButtons(SOURCE_PARTS, "source")}
           {partButtons(CITATION_PARTS, "citation")}
@@ -334,7 +341,6 @@ export function CitationPasteDialog({ opened, onClose, afterSave, onFill, stackI
                 onClick={() => { setMarks(relabelMark(marks, selected!, null)); setSelected(null); }}>
                 {t("Remove mark")}
               </Button>
-              <Button size="compact-xs" variant="default" disabled={!text.trim()} onClick={() => markAutomatically(text)}>{t("Mark automatically")}</Button>
               <Button size="compact-xs" variant="default" onClick={() => { setMarks([]); setSelected(null); }}>{t("Clear marks")}</Button>
             </Group>
           </Group>

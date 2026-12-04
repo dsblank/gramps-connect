@@ -112,17 +112,29 @@ export interface Guess {
   reading: Reading;
 }
 
+/** What `text` may be: the best reading by each of `templates` that
+ * recognises enough of it, best first. The first is the guess; the others
+ * are there to choose instead when it's wrong. */
+export function guessAll(text: string, templates: NamedTemplate[]): Guess[] {
+  const out: Guess[] = [];
+  const seen = new Set<string>();
+  for (const r of readCitation(text, templates)) {
+    if (r.coverage < MIN_COVERAGE || seen.has(r.template.name)) continue;
+    seen.add(r.template.name);
+    out.push({
+      name: r.template.name,
+      confidence: r.ties > 1 ? "unsure" : r.coverage >= HIGH_COVERAGE ? "high" : "low",
+      marks: marksForParts(text, partsOfValues(r.values)),
+      reading: r,
+    });
+  }
+  return out;
+}
+
 /** Marks `text` automatically with the best reading by `templates`, or
  * null when nothing recognises enough of it. */
 export function guessMarks(text: string, templates: NamedTemplate[]): Guess | null {
-  const best = readCitation(text, templates).find((r) => r.coverage >= MIN_COVERAGE);
-  if (!best) return null;
-  return {
-    name: best.template.name,
-    confidence: best.ties > 1 ? "unsure" : best.coverage >= HIGH_COVERAGE ? "high" : "low",
-    marks: marksForParts(text, partsOfValues(best.values)),
-    reading: best,
-  };
+  return guessAll(text, templates)[0] ?? null;
 }
 
 type Attr = { type?: { string?: string } | string; value?: string };

@@ -4,6 +4,7 @@ import { STARTER_TEMPLATES } from "../citationTemplateSyntax";
 import { partTarget, partKey, recordsFromParts, SITE_TEMPLATES } from "../citationPaste";
 import {
   addMark,
+  guessAll,
   guessMarks,
   marksForParts,
   partsOfMarks,
@@ -127,5 +128,16 @@ describe("shiftMarks", () => {
   it("drops a mark the edit cuts across, or deletes", () => {
     expect(after("Smith family page 3")).toEqual({ "citation:page": "page 3" });
     expect(after(", page 3")).toEqual({ "citation:page": "page 3" });
+  });
+});
+
+describe("guessAll", () => {
+  it("lists each format that fits once, best first", () => {
+    const copy = { ...SITE_TEMPLATES[0], name: "My Find a Grave" };
+    const all = guessAll(FIND_A_GRAVE, [...templates, copy]);
+    // The generic starters recognise too little of it to be offered.
+    expect(all.map((g) => g.name)).toEqual(["Find a Grave", "My Find a Grave"]);
+    expect(all[1].marks).toEqual(all[0].marks);
+    expect(guessMarks(FIND_A_GRAVE, templates)?.name).toBe("Find a Grave");
   });
 });
