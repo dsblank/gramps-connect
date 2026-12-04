@@ -68,6 +68,8 @@
   content: attr(data-tag);
   position: absolute;
   left: 0;
+  /* Moved left when it would end past the box (useTagsInside). */
+  transform: translateX(var(--tag-shift, 0px));
   top: -1.05em;
   font-size: 10px;
   line-height: 1.2;
@@ -119,6 +121,8 @@
   border-top-width: 3px;
   border-radius: var(--mantine-radius-sm);
   padding: 8px 12px;
+  /* A web address is one long word. */
+  overflow-wrap: anywhere;
 }
 .boxSource {
   border-top-color: var(--paste-source);

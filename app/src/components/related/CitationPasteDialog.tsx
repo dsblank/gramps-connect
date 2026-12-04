@@ -2,7 +2,7 @@
 // up into its parts (step 1), then the parts open the New Citation editor
 // filled in (step 2), where they are reviewed and saved as one change.
 // How the saved citation is shown is the format choice, separate from this.
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Alert, Anchor, Button, Group, Modal, Select, SimpleGrid, Stack, Text } from "@mantine/core";
 import {
   addMark,
@@ -50,10 +50,44 @@ function markedPieces(text: string, marks: Mark[], name: PartNamer, selected: nu
   return pieces;
 }
 
+/** Each mark's name sits above where the mark starts, so a mark starting
+ * near the end of a line would push its name past the box's right edge.
+ * This shifts such a name left (`--tag-shift`, used by .mark::before) to
+ * end at the edge. Names are drawn by CSS, so their width is measured
+ * with a canvas in the same font. Again on every change and resize. */
+function useTagsInside(box: RefObject<HTMLElement | null>, deps: unknown[]) {
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const canvas = document.createElement("canvas").getContext("2d");
+    function place() {
+      if (!el || !canvas) return;
+      const style = getComputedStyle(el);
+      const right = el.getBoundingClientRect().right - parseFloat(style.borderRightWidth) - 2;
+      canvas.font = `10px ${style.fontFamily}`;
+      for (const mark of el.querySelectorAll<HTMLElement>("mark[data-tag]")) {
+        const first = mark.getClientRects()[0];
+        if (!first) continue;
+        // 8px: the name's left and right padding.
+        const width = canvas.measureText(mark.dataset.tag ?? "").width + 8;
+        const over = first.left + width - right;
+        mark.style.setProperty("--tag-shift", over > 0 ? `${-Math.ceil(over)}px` : "0px");
+      }
+    }
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(el);
+    return () => observer.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps);
+}
+
 /** Marked text to look at, not edit (e.g. how a template splits a sample). */
 export function MarkedTextView({ text, marks, name }: { text: string; marks: Mark[]; name: PartNamer }) {
+  const box = useRef<HTMLDivElement>(null);
+  useTagsInside(box, [text, marks]);
   return (
-    <div className={`${classes.root} ${classes.text} ${classes.view}`} aria-label={t("The text split into elements")}>
+    <div ref={box} className={`${classes.root} ${classes.text} ${classes.view}`} aria-label={t("The text split into elements")}>
       {markedPieces(text, marks, name)}
     </div>
   );
@@ -77,6 +111,8 @@ function MarkupEditor({
   onSelectMark: (index: number | null) => void;
 }) {
   const pieces = markedPieces(text, marks, name, selected);
+  const behind = useRef<HTMLDivElement>(null);
+  useTagsInside(behind, [text, marks]);
 
   function readSelection(area: HTMLTextAreaElement) {
     const { selectionStart: a, selectionEnd: b } = area;
@@ -94,7 +130,7 @@ function MarkupEditor({
     <div className={classes.editor}>
       {/* What the textarea shows, with the marks: sizes the box too. The
           trailing space keeps a final empty line as tall as the textarea's. */}
-      <div className={`${classes.text} ${classes.behind}`} aria-hidden>
+      <div ref={behind} className={`${classes.text} ${classes.behind}`} aria-hidden>
         {pieces}
         {" "}
       </div>
