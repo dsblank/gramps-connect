@@ -159,6 +159,11 @@ function normalizeCitationTemplate(raw: unknown): TreeCitationTemplate | null {
   return { id, name: name.trim(), source, citation };
 }
 
+/** A fresh id for a tree citation template. */
+export function newTemplateId(): string {
+  return `tpl-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+}
+
 /** Gramps' own default for behavior.max-age-prob-alive. */
 export const DEFAULT_MAX_AGE_PROB_ALIVE = 110;
 

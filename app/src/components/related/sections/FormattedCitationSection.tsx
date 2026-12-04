@@ -29,6 +29,7 @@ import {
 import { SectionShell } from "./shared";
 import { CitationLinesView, CopyCitationButton, plainLines } from "../CitationLines";
 import { CitationFormatDialog } from "../CitationFormatDialog";
+import { AsPastedSuggestion } from "../AsPastedSuggestion";
 import { InfoButton } from "../../InfoButton";
 import { DocumentationDialog } from "../../DocumentationDialog";
 import type { SectionProps } from "../types";
@@ -211,6 +212,18 @@ export function FormattedCitationSection({ type, view, detail, onRefetch }: Sect
         <Text size="xs" c="dimmed">
           {status}
         </Text>
+      )}
+      {pasted && canEdit && source?.handle && (
+        <AsPastedSuggestion
+          settings={settings}
+          pasted={pasted}
+          citationHandle={detail.handle}
+          sourceHandle={source.handle}
+          sourceTitle={source.title || t("this source")}
+          version={`${detail.change}:${source.change}`}
+          onUseForCitation={(name) => chooseFormat("citation", name)}
+          onChanged={() => onRefetch?.()}
+        />
       )}
       {choosing && source?.handle && (
         <CitationFormatDialog

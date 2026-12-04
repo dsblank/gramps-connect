@@ -7,6 +7,7 @@ import { Button, Combobox, Group, Modal, Select, Stack, Text, Textarea, TextInpu
 import {
   CITATION_FORMATTERS,
   isBuiltinFormatter,
+  newTemplateId,
   type DisplaySettings,
   type TreeCitationTemplate,
 } from "../store/displaySettings";
@@ -25,10 +26,6 @@ import { GoqlCompletionDropdown, useGoqlCompletion, COMPLETION_Z_INDEX } from ".
 import { t } from "../i18n/i18n";
 
 type CitationSettings = DisplaySettings["citation"];
-
-function newTemplateId(): string {
-  return `tpl-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-}
 
 function describe(citation: CitationSettings): string {
   switch (citation.formatter) {
