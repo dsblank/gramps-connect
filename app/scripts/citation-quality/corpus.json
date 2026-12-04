@@ -43,6 +43,37 @@
       }
     },
     {
+      "id": "familysearch-numident",
+      "origin": "copied",
+      "kind": "FamilySearch record (Copy Citation)",
+      "text": "\"United States, Social Security Numerical Identification Files (NUMIDENT), 1936-2007\", FamilySearch (https://www.familysearch.org/ark:/61903/1:1:6K3G-8D53 : Tue Jul 07 06:10:55 UTC 2026), Frederick E Blank.",
+      "expect": {
+        "format": "FamilySearch",
+        "elements": {
+          "Title": "United States, Social Security Numerical Identification Files (NUMIDENT), 1936-2007",
+          "Web address": "https://www.familysearch.org/ark:/61903/1:1:6K3G-8D53",
+          "Date looked at": "Tue Jul 07 06:10:55 UTC 2026",
+          "What the record is": "Frederick E Blank"
+        }
+      }
+    },
+    {
+      "id": "familysearch-draft-ww2",
+      "origin": "copied",
+      "kind": "FamilySearch record (Copy Citation), with a date",
+      "text": "\"New York, New York City, World War II Draft Registration Cards, 1940-1947\", FamilySearch (https://www.familysearch.org/ark:/61903/1:1:W4MZ-BXMM : Sat Apr 12 15:05:09 UTC 2025), Robert Frederick Blank, 16 Oct 1940.",
+      "expect": {
+        "format": "FamilySearch",
+        "elements": {
+          "Title": "New York, New York City, World War II Draft Registration Cards, 1940-1947",
+          "Web address": "https://www.familysearch.org/ark:/61903/1:1:W4MZ-BXMM",
+          "Date looked at": "Sat Apr 12 15:05:09 UTC 2025",
+          "What the record is": "Robert Frederick Blank",
+          "Date of the record": "16 Oct 1940"
+        }
+      }
+    },
+    {
       "id": "familysearch-census-1900",
       "origin": "constructed",
       "kind": "FamilySearch record",

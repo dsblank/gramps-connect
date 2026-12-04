@@ -90,6 +90,16 @@ export const SITE_TEMPLATES: StarterTemplate[] = [
     citation:
       "[(`attribute_list['URL'].value`[: accessed `attribute_list['Accessed'].value`])][, memorial page for `attribute_list['Item'].value`][, Find a Grave Memorial ID `page`][, citing `attribute_list['Original'].value`][; Maintained by `attribute_list['Contributor'].value`]",
   },
+  {
+    // From a citation copied with a FamilySearch record's "Copy Citation", Dec 2026:
+    // "Collection", FamilySearch (record URL : when copied), person[, date of the record].
+    // Older and fuller ones add "database with images" and "; citing ...".
+    name: "FamilySearch",
+    description: "As FamilySearch's Copy Citation writes a record's citation.",
+    source: "\"`title`\"[, `attribute_list['Medium'].value`], FamilySearch",
+    citation:
+      "[(`attribute_list['URL'].value`[ : `attribute_list['Accessed'].value`])][, `attribute_list['Item'].value`][, `date`][; citing `attribute_list['Original'].value`]",
+  },
 ];
 
 /** Layered source citations for common kinds of record, offered under

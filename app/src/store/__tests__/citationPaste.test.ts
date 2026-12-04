@@ -139,3 +139,14 @@ describe("text on several lines", () => {
   });
 });
 
+describe("FamilySearch's Copy Citation", () => {
+  const text = '"United States, Social Security Numerical Identification Files (NUMIDENT), 1936-2007", FamilySearch (https://www.familysearch.org/ark:/61903/1:1:6K3G-8D53 : Tue Jul 07 06:10:55 UTC 2026), Frederick E Blank.';
+  it("reads one way: \" : \" after the web address, not the \":\" inside it", () => {
+    const best = readCitation(text, SITE_TEMPLATES.filter((tpl) => tpl.name === "FamilySearch"))[0];
+    expect(best.ties).toBe(1);
+    expect(best.values.get("citation:attribute_list['URL'].value")).toBe("https://www.familysearch.org/ark:/61903/1:1:6K3G-8D53");
+    expect(best.values.get("citation:attribute_list['Accessed'].value")).toBe("Tue Jul 07 06:10:55 UTC 2026");
+    expect(best.values.get("citation:attribute_list['Item'].value")).toBe("Frederick E Blank");
+  });
+});
+

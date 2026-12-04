@@ -111,6 +111,10 @@ export interface Fit {
   values: Map<string, string>;
   /** Characters matched by the template's own words (not spaces). */
   anchored: number;
+  /** Spaces in the template's own words that met whitespace in the text
+   * (spacing is matched loosely; this breaks ties: " : " is likelier the
+   * gap after a web address than the ":" inside it). */
+  spaced: number;
   /** The source and citation lines meet at a line break in the text
    * (null: the template writes only one line). */
   onBreak: boolean | null;
@@ -128,10 +132,11 @@ const LEADING_SEPARATORS = /^[\s,;:.\-–—]+/;
  * renderer would tidy away (before a closing quote or bracket) may be
  * missing. New position and the number of
  * non-space characters matched, or null. */
-function matchLiteral(text: string, pos: number, lit: string): { pos: number; anchored: number } | null {
+function matchLiteral(text: string, pos: number, lit: string): { pos: number; anchored: number; spaced: number } | null {
   const spacesOnly = lit.trim() === "";
   let p = pos;
   let anchored = 0;
+  let spaced = 0;
   for (let i = 0; i < lit.length; i++) {
     const c = lit[i];
     if (SPACE.test(c)) {
@@ -139,6 +144,7 @@ function matchLiteral(text: string, pos: number, lit: string): { pos: number; an
       const start = p;
       while (p < text.length && SPACE.test(text[p])) p++;
       if (spacesOnly && p === start) return null;
+      if (p > start) spaced++;
       continue;
     }
     if (p < text.length && norm(text[p]) === norm(c)) {
@@ -152,7 +158,7 @@ function matchLiteral(text: string, pos: number, lit: string): { pos: number; an
     }
     return null;
   }
-  return { pos: p, anchored };
+  return { pos: p, anchored, spaced };
 }
 
 /** Does `nodes` (a group's children) hold a slot directly? A group with
@@ -182,7 +188,7 @@ export function fitTemplate(template: CitationTemplate, text: string): Fit[] | n
   const fits: Fit[] = [];
   const seen = new Set<string>();
   let steps = 0;
-  type State = { values: Map<string, string>; anchored: number; line: Line; lineStart: number; inGroup: boolean; onBreak: boolean | null };
+  type State = { values: Map<string, string>; anchored: number; spaced: number; line: Line; lineStart: number; inGroup: boolean; onBreak: boolean | null };
   type Next = (pos: number, s: State) => void;
 
   const seq = (nodes: TemplateNode[], i: number, pos: number, s: State, k: Next): void => {
@@ -196,7 +202,7 @@ export function fitTemplate(template: CitationTemplate, text: string): Fit[] | n
       const lit = s.inGroup && pos === s.lineStart ? node.text.replace(LEADING_SEPARATORS, "") : node.text;
       if (!lit) return next(pos, s);
       const m = matchLiteral(input, pos, lit);
-      if (m) next(m.pos, { ...s, anchored: s.anchored + m.anchored });
+      if (m) next(m.pos, { ...s, anchored: s.anchored + m.anchored, spaced: s.spaced + m.spaced });
       return;
     }
     if (node.kind === "expr") {
@@ -225,7 +231,7 @@ export function fitTemplate(template: CitationTemplate, text: string): Fit[] | n
       const sig = [...s.values].sort().map(([k, v]) => `${k}=${v}`).join("\u0000");
       if (!seen.has(sig)) {
         seen.add(sig);
-        fits.push({ values: s.values, anchored: s.anchored, onBreak: s.onBreak });
+        fits.push({ values: s.values, anchored: s.anchored, spaced: s.spaced, onBreak: s.onBreak });
       }
       return;
     }
@@ -242,7 +248,7 @@ export function fitTemplate(template: CitationTemplate, text: string): Fit[] | n
     const { line, nodes } = lines[li];
     seq(nodes, 0, start, { ...s, line, lineStart: start, inGroup: false, onBreak }, (p, s2) => runLine(li + 1, p, s2));
   };
-  runLine(0, 0, { values: new Map(), anchored: 0, line: lines[0]?.line ?? "citation", lineStart: 0, inGroup: false, onBreak: null });
+  runLine(0, 0, { values: new Map(), anchored: 0, spaced: 0, line: lines[0]?.line ?? "citation", lineStart: 0, inGroup: false, onBreak: null });
   return fits;
 }
 
@@ -358,6 +364,7 @@ export interface Reading {
   /** Rendered text equals the pasted text (normalizeCitationText). */
   roundTrip: boolean;
   anchored: number;
+  spaced: number;
   /** How many ways this template fit the text. More than one: the split
    * between some slots is a guess. */
   fitsForTemplate: number;
@@ -408,6 +415,7 @@ export function readCitation(text: string, templates: NamedTemplate[]): Reading[
         rendered,
         roundTrip,
         anchored: fit.anchored,
+        spaced: fit.spaced,
         fitsForTemplate: fits.length,
         coverage: fit.anchored / Math.max(1, text.replace(/\s/g, "").length),
         ties: 0,
@@ -415,9 +423,9 @@ export function readCitation(text: string, templates: NamedTemplate[]): Reading[
     }
   }
   for (const r of readings) {
-    r.ties = readings.filter((o) => o.template === r.template && o.anchored === r.anchored).length;
+    r.ties = readings.filter((o) => o.template === r.template && o.anchored === r.anchored && o.spaced === r.spaced).length;
   }
   return readings.sort(
-    (a, b) => b.anchored - a.anchored || b.values.size - a.values.size,
+    (a, b) => b.anchored - a.anchored || b.spaced - a.spaced || b.values.size - a.values.size,
   );
 }

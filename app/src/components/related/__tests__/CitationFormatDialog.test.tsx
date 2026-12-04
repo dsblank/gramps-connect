@@ -91,6 +91,7 @@ describe("CitationFormatDialog", () => {
         citationHandle="C1" citationFields={{ page: "p. 14" }} sourceAsks="" citationAsks="" onCancel={() => {}} onApply={async () => {}} />,
     );
     expect(screen.getAllByRole("button", { name: /find a grave/i })).toHaveLength(1);
-    expect(screen.queryByText("Websites")).toBeNull();
+    // Websites still lists FamilySearch, but not Find a Grave again.
+    expect(screen.getAllByRole("button", { name: /FamilySearch/ })).toHaveLength(1);
   });
 });
