@@ -190,7 +190,7 @@ export function CitationTemplateSettings({
   return (
     <Stack gap="md">
       <Select
-        label={t("Default template")}
+        label={t("Default display template")}
         description={describe(citation, builtin)}
         // Under the choice, so it reads as describing what was chosen.
         inputWrapperOrder={["label", "input", "description", "error"]}
@@ -229,7 +229,7 @@ export function CitationTemplateSettings({
           )}
         </Group>
         <Text size="xs" c="dimmed">
-          {t("Every template a citation can be written in, with its two lines: the source line is written for the source, the citation line for the citation. The same lines also recognise citations pasted from a website. A citation or source can ask for any of them by name; the default is used for the rest.")}
+          {t("Each template has two lines: the source line is written for the source, the citation line for the citation. A template does two jobs. Display: a citation or source can ask for any template by name; the rest use the default display template. Reading: every template is tried on a citation pasted from a website, to split it into its elements.")}
         </Text>
 
         <Text size="sm" fw={600} mt={4}>{t("Gramps' own")}</Text>
