@@ -5,7 +5,7 @@
 // what pasting uses is shown, and editable, here. Everything edits the
 // Preferences draft; nothing is stored until the panel's Save.
 import { useRef, useState, type ReactNode } from "react";
-import { ActionIcon, Badge, Button, Code, Combobox, Group, Modal, NumberInput, Select, Stack, Table, Text, Textarea, TextInput } from "@mantine/core";
+import { ActionIcon, Badge, Button, Code, Collapse, Combobox, Group, List, Modal, NumberInput, Select, Stack, Table, Text, Textarea, TextInput } from "@mantine/core";
 import {
   BUILTIN_TEMPLATES,
   CITATION_FORMATTERS,
@@ -34,6 +34,7 @@ import { namesForLine, templateFromNames, templateToNames } from "../store/citat
 import { TemplateSampleTest } from "./TemplateSampleTest";
 import { SITE_TEMPLATES } from "../store/citationTemplateSyntax";
 import { GoqlCompletionDropdown, useGoqlCompletion, COMPLETION_Z_INDEX } from "./goqlCompletion/useGoqlCompletion";
+import { InfoButton } from "./InfoButton";
 import { t } from "../i18n/i18n";
 
 type CitationSettings = DisplaySettings["citation"];
@@ -490,6 +491,7 @@ function TemplateEditDialog({
   // The server's verdict on the expressions (unknown field, ...), from the
   // preview; OK waits for it to clear.
   const [serverError, setServerError] = useState<string | null>(null);
+  const [helpOpen, setHelpOpen] = useState(false);
   const sourceError = templateError(draft.source);
   const citationError = templateError(draft.citation);
   const valid = !!draft.name.trim() && !sourceError && !citationError && !serverError;
@@ -516,9 +518,19 @@ function TemplateEditDialog({
   return (
     <Modal opened onClose={onCancel} title={isNew ? t("New citation template") : t("Edit citation template")} size="xl">
       <Stack gap="sm">
-        <Text size="sm">
-          {t("Between backticks, write a citation element's name, as listed under Citation elements: `Title`, `Web address`, `Page or number`. For anything else, write GOQL, as in a list column: `attribute_list['Film'].value`, `len(notes)`. Text in [ ] is left out when a value in it is empty, and a separator such as \", \" at its start is left out at the start of a line. *Italic* and **bold** work as in Markdown. Write \\[ \\] \\` \\* for the characters themselves. <Tab> completes inside backticks.")}
-        </Text>
+        <Group gap={6} wrap="nowrap">
+          <Text size="sm">{t("<Tab> completes inside backticks.")}</Text>
+          <InfoButton size="xs" label={t("How to write a template")} onClick={() => setHelpOpen((o) => !o)} />
+        </Group>
+        <Collapse in={helpOpen}>
+          <List size="sm" spacing={2}>
+            <List.Item>{t("Between backticks, write a citation element's name, as listed under Citation elements: `Title`, `Web address`, `Page or number`.")}</List.Item>
+            <List.Item>{t("For anything else, write GOQL, as in a list column: `attribute_list['Film'].value`, `len(notes)`.")}</List.Item>
+            <List.Item>{t("Text in [ ] is left out when a value in it is empty; a separator such as \", \" at its start is left out at the start of a line.")}</List.Item>
+            <List.Item>{t("*Italic* and **bold** work as in Markdown.")}</List.Item>
+            <List.Item>{t("Write \\[ \\] \\` \\* for the characters themselves.")}</List.Item>
+          </List>
+        </Collapse>
         <TextInput
           label={t("Name")}
           required
