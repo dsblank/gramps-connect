@@ -17,7 +17,16 @@ describe("trySample", () => {
     if (r.kind === "read") expect(r.guess.marks.map((m) => m.part)).toContain("citation:page");
   });
   it("says which blank can't be read back", () => {
-    expect(trySample(LEGACY_TEMPLATE, FIND_A_GRAVE)).toEqual({ kind: "unreadable", expr: expect.any(String) });
+    const calc = { source: "`title`", citation: "`page`, `len(attribute_list)` attributes" };
+    expect(trySample(calc, "Smith Bible, 12, 3 attributes")).toEqual({ kind: "unreadable", expr: "len(attribute_list)" });
+  });
+  it("reads Gramps' Legacy format, confidence included", () => {
+    const r = trySample(LEGACY_TEMPLATE, 'Smith, "1881 census" p. 12 - 3 Apr 1881 [High]');
+    expect(r.kind).toBe("read");
+    if (r.kind === "read") {
+      const parts = Object.fromEntries(r.guess.marks.map((m) => [m.part, 'Smith, "1881 census" p. 12 - 3 Apr 1881 [High]'.slice(m.start, m.end)]));
+      expect(parts).toMatchObject({ "source:author": "Smith", "source:title": "1881 census", "citation:page": "p. 12", "citation:confidence": "High" });
+    }
   });
   it("says when its words aren't in the text", () => {
     expect(trySample(SITE_TEMPLATES[0], "Smith family Bible, page 3")).toEqual({ kind: "no-fit" });

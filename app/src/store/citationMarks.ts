@@ -6,7 +6,7 @@
 // a search for its saved values (marksForParts).
 import type { GrampsRecord } from "./board/records";
 import { CITATION_TEMPLATE_ATTRIBUTE, CITATION_TEXT_ATTRIBUTE } from "./citationFormat";
-import { partsOfValues, partTarget, readCitation, type NamedTemplate, type PartKey, type Reading } from "./citationPaste";
+import { confidenceLabel, partsOfValues, partTarget, readCitation, type NamedTemplate, type PartKey, type Reading } from "./citationPaste";
 
 /** One marked stretch of text: [start, end) labelled `part`. */
 export interface Mark {
@@ -36,6 +36,7 @@ export const CITATION_PARTS: PartKey[] = [
   "citation:date",
   "citation:attr:Original",
   "citation:attr:Contributor",
+  "citation:confidence",
 ];
 
 /** Marks for `parts` found in `text`. Longest values first, and a value
@@ -163,6 +164,7 @@ export function partsOfRecords(
   if (repository) put("repo:name", repository.name);
   put("citation:page", citation.page);
   put("citation:date", (citation.date as { text?: string } | undefined)?.text);
+  put("citation:confidence", confidenceLabel(citation.confidence));
   for (const a of (citation.attribute_list ?? []) as Attr[]) put(`citation:attr:${attrName(a)}`, a.value);
   return parts;
 }

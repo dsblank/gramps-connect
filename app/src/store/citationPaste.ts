@@ -22,6 +22,7 @@ import {
 import { parsePath, templateLines } from "./templateLocal";
 import { Modifier } from "@gramps-connect/gramps-date";
 import { parseDisplayDate } from "./placeIndex";
+import { t } from "../i18n/i18n";
 
 /** A template to read with, by name. */
 export interface NamedTemplate extends CitationTemplate {
@@ -42,13 +43,32 @@ export const SITE_TEMPLATES: NamedTemplate[] = [
 
 export type Line = "source" | "citation";
 
+/** Gramps' confidence levels (CONF_VERY_LOW..CONF_VERY_HIGH), as a
+ * template writes them (citationTemplate.ts's formatTemplateValue, which
+ * leaves Normal out). */
+const CONFIDENCE_LABELS = ["Very Low", "Low", "Normal", "High", "Very High"];
+export const CONF_NORMAL = 2;
+
+/** The confidence level a label written by a template stands for, in
+ * this language or English, or null when it isn't one. */
+export function confidenceLevel(label: string): number | null {
+  const want = label.trim().toLowerCase();
+  const i = CONFIDENCE_LABELS.findIndex((l) => l.toLowerCase() === want || t(l).toLowerCase() === want);
+  return i < 0 ? null : i;
+}
+
+/** A confidence level as a template writes it ("" for Normal). */
+export function confidenceLabel(level: unknown): string {
+  return typeof level === "number" && level !== CONF_NORMAL && CONFIDENCE_LABELS[level] ? t(CONFIDENCE_LABELS[level]) : "";
+}
+
 /** Where a readable slot writes. */
 export type Target =
   | { record: "source"; field: "title" | "author" | "pubinfo" | "abbrev" }
   | { record: "source"; attribute: string }
   | { record: "repository"; field: "name" }
   | { record: "reporef"; field: "call_number" }
-  | { record: "citation"; field: "page" | "date" }
+  | { record: "citation"; field: "page" | "date" | "confidence" }
   | { record: "citation"; attribute: string };
 
 const SOURCE_FIELDS = new Set(["title", "author", "pubinfo", "abbrev"]);
@@ -73,7 +93,7 @@ export function pathTarget(expr: string, line: Line): Target | null {
     if (sig === "reporef_list.[0].call_number") return { record: "reporef", field: "call_number" };
     return null;
   }
-  if (sig === "page" || sig === "date") return { record: "citation", field: sig };
+  if (sig === "page" || sig === "date" || sig === "confidence") return { record: "citation", field: sig };
   return null;
 }
 
@@ -270,7 +290,7 @@ export function partTarget(key: PartKey): Target | null {
     return SOURCE_FIELDS.has(m[3]) ? { record: "source", field: m[3] as "title" } : null;
   }
   if (m[2]) return { record: "citation", attribute: m[2] };
-  return m[3] === "page" || m[3] === "date" ? { record: "citation", field: m[3] } : null;
+  return m[3] === "page" || m[3] === "date" || m[3] === "confidence" ? { record: "citation", field: m[3] } : null;
 }
 
 /** The parts a template reading found, by part key. */
@@ -302,7 +322,13 @@ export function recordsFromParts(parts: Map<PartKey, string>): Candidate {
     } else if (target.record === "citation") {
       if ("attribute" in target) citAttrs.push(attribute(target.attribute, value));
       else if (target.field === "page") citation.page = value;
-      else citation.date = parseDisplayDate(value);
+      else if (target.field === "date") citation.date = parseDisplayDate(value);
+      else {
+        // Not a confidence label: left unset, so the reading won't write
+        // the text back and is dropped.
+        const level = confidenceLevel(value);
+        if (level !== null) citation.confidence = level;
+      }
     } else if (target.record === "repository") {
       repository = blank<GrampsRecord>("Repository", { handle: tempHandle("R"), gramps_id: "", name: value });
     } else {

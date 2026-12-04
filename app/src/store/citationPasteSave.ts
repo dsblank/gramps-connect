@@ -8,7 +8,7 @@ import { getToken } from "../auth/auth";
 import { fetchPage } from "./api";
 import { CITATION_TEXT_ATTRIBUTE } from "./citationFormat";
 import type { PartKey } from "./citationPaste";
-import { partTarget } from "./citationPaste";
+import { confidenceLevel, partTarget } from "./citationPaste";
 import { goqlLikeTerm } from "./goqlText";
 import { createHandle } from "./objectsApi";
 import { parseDisplayDate } from "./placeIndex";
@@ -50,7 +50,11 @@ export function pasteDrafts(original: string, parts: Map<PartKey, string>, exist
     if (target.record === "citation") {
       if ("attribute" in target) citAttrs.push(attribute(target.attribute, value));
       else if (target.field === "page") citation.page = value;
-      else citation.date = parseDisplayDate(value);
+      else if (target.field === "date") citation.date = parseDisplayDate(value);
+      else {
+        const level = confidenceLevel(value);
+        if (level !== null) citation.confidence = level;
+      }
     } else if (target.record === "source") {
       if ("attribute" in target) srcAttrs.push(attribute(target.attribute, value));
       else source[target.field] = value;

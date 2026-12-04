@@ -9,7 +9,7 @@ import { blank, type GrampsRecord, type Records } from "./board/records";
 import { validateRecords } from "./board/validate";
 import { AS_PASTED, CITATION_TEMPLATE_ATTRIBUTE, CITATION_TEXT_ATTRIBUTE, pastedCitationText } from "./citationFormat";
 import { marksForParts, partSide, partsOfRecords, type Mark } from "./citationMarks";
-import { partTarget, recordsFromParts, type PartKey } from "./citationPaste";
+import { CONF_NORMAL, confidenceLevel, partTarget, recordsFromParts, type PartKey } from "./citationPaste";
 import type { ExistingSource } from "./citationPasteSave";
 import { assignGrampsIds } from "./grampsIds";
 import { createHandle } from "./objectsApi";
@@ -77,7 +77,8 @@ export function updatedCitation(
     const value = (parts.get(key) ?? "").trim();
     if ("attribute" in target) c.attribute_list = withStoredAttribute(c.attribute_list, target.attribute, value);
     else if (target.field === "page") c.page = value;
-    else c.date = value ? parseDisplayDate(value) : blank<GrampsRecord>("Citation").date;
+    else if (target.field === "date") c.date = value ? parseDisplayDate(value) : blank<GrampsRecord>("Citation").date;
+    else c.confidence = (value && confidenceLevel(value)) ?? CONF_NORMAL;
   }
   // The text: saving text where there was none shows it as pasted, as
   // writing it by hand does; removing it leaves nothing to show so.

@@ -23,7 +23,7 @@ const marked = (text: string, marks: Mark[]) => Object.fromEntries(marks.map((m)
 
 describe("part keys", () => {
   it("round-trip through targets", () => {
-    for (const key of ["source:title", "source:attr:Medium", "repo:name", "repo:call", "citation:page", "citation:date", "citation:attr:URL"]) {
+    for (const key of ["source:title", "source:attr:Medium", "repo:name", "repo:call", "citation:page", "citation:date", "citation:confidence", "citation:attr:URL"]) {
       expect(partKey(partTarget(key)!)).toBe(key);
     }
     expect(partTarget("source:page")).toBeNull();

@@ -40,6 +40,7 @@ const PART_NAMES: Record<string, string> = {
   "citation:attr:URL": "Web address",
   "citation:attr:Accessed": "Date looked at",
   "citation:date": "Date of the record",
+  "citation:confidence": "Confidence",
   "citation:attr:Original": "Where the original is",
   "citation:attr:Contributor": "Contributor",
 };

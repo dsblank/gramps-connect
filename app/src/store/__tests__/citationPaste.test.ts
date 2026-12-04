@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { blank, type GrampsRecord, type Records } from "../board/records";
-import { LEGACY_TEMPLATE, linesToText, STARTER_TEMPLATES } from "../citationTemplateSyntax";
+import { linesToText, STARTER_TEMPLATES } from "../citationTemplateSyntax";
 import { fitTemplate, pathTarget, readCitation, SITE_TEMPLATES } from "../citationPaste";
 import { templateLines } from "../templateLocal";
 
@@ -27,12 +27,14 @@ describe("pathTarget", () => {
     expect(pathTarget("page", "citation")).toEqual({ record: "citation", field: "page" });
   });
   it("refuses what can't be read back", () => {
-    expect(pathTarget("confidence", "citation")).toBeNull();
     expect(pathTarget("page", "source")).toBeNull();
     expect(pathTarget("len(notes)", "citation")).toBeNull();
   });
+  it("reads confidence by its label", () => {
+    expect(pathTarget("confidence", "citation")).toEqual({ record: "citation", field: "confidence" });
+  });
   it("skips a template with an unreadable slot", () => {
-    expect(fitTemplate(LEGACY_TEMPLATE, "anything")).toBeNull();
+    expect(fitTemplate({ source: "`title`", citation: "`len(notes)`" }, "anything")).toBeNull();
   });
 });
 
