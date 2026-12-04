@@ -1,7 +1,7 @@
 {
   "_about": [
     "Sample citations for scripts/citation-quality/measure.ts. Each has what a person would mark: the format it was written in (null when none of the app's formats is it) and its elements, by their default names (Preferences > Citations > Citation elements), each an exact piece of the text.",
-    "origin: 'copied' = pasted from the website as it gives it; 'constructed' = written to look like that site's style, to be replaced by real copied ones over time.",
+    "origin: 'copied' = pasted from the website as it gives it; 'written' = a real citation written by a person (a blog, a tree, a guide; 'from' says where); 'constructed' = written by us to look like a site's style, to be replaced by real ones over time. 'excerpt': only the start of a longer citation (a page we could quote only in part).",
     "Add real copied citations freely -- especially ones that go wrong. Don't tune formats to this file alone: 100% here would mean formats fitted to these samples, not to the sites."
   ],
   "citations": [
@@ -351,6 +351,522 @@
           "What the record is": "Letter from Aunt May to my mother",
           "Date of the record": "1952",
           "Where the original is": "in the family box"
+        }
+      }
+    },
+    {
+      "id": "vital-death-certificate",
+      "origin": "written",
+      "kind": "Death certificate",
+      "text": "Abbie A. Smith, death certificate (Certificate of Vital Record) No. 31-050190",
+      "from": "https://www.geneamusings.com/p/sample-source-citations.html",
+      "expect": {
+        "format": null,
+        "elements": {
+          "What the record is": "Abbie A. Smith, death certificate",
+          "Kind of record": "Certificate of Vital Record",
+          "Page or number": "No. 31-050190"
+        }
+      }
+    },
+    {
+      "id": "marriage-certificate-framed",
+      "origin": "written",
+      "kind": "Marriage certificate, privately held",
+      "text": "Mr. Henry A. Carringer and Miss Della A. Smith marriage, 11 September 1887, Congregational Church, Wano, Kansas.",
+      "from": "https://www.geneamusings.com/p/sample-source-citations.html",
+      "expect": {
+        "format": null,
+        "elements": {
+          "What the record is": "Mr. Henry A. Carringer and Miss Della A. Smith marriage",
+          "Date of the record": "11 September 1887",
+          "Original record": "Congregational Church, Wano, Kansas"
+        }
+      }
+    },
+    {
+      "id": "county-marriages-microfilm",
+      "origin": "written",
+      "kind": "County marriage register",
+      "text": "Dodge County, Wisconsin, Marriages, 1860-1865, 1842-1852: page 195, David Smith and Abigal Vanse marriage entry;",
+      "from": "https://www.geneamusings.com/p/sample-source-citations.html",
+      "expect": {
+        "format": null,
+        "elements": {
+          "Title": "Dodge County, Wisconsin, Marriages, 1860-1865, 1842-1852",
+          "Page or number": "page 195",
+          "What the record is": "David Smith and Abigal Vanse marriage entry"
+        }
+      }
+    },
+    {
+      "id": "county-vitals-volume",
+      "origin": "written",
+      "kind": "County vital records volume",
+      "text": "\"Births, marr., deaths, Sussex County, Vol. AF, 1848-1867,\" page 655, line 16, William Knapp entry",
+      "from": "https://www.geneamusings.com/p/sample-source-citations.html",
+      "expect": {
+        "format": null,
+        "elements": {
+          "Title": "Births, marr., deaths, Sussex County, Vol. AF, 1848-1867",
+          "Page or number": "page 655, line 16",
+          "What the record is": "William Knapp entry"
+        }
+      }
+    },
+    {
+      "id": "ancestry-town-vitals",
+      "origin": "written",
+      "kind": "Ancestry database",
+      "text": "Massachusetts, Town and Vital Records, 1620-1988, digital images, Ancestry.com",
+      "from": "https://www.geneamusings.com/p/sample-source-citations.html",
+      "expect": {
+        "format": null,
+        "elements": {
+          "Title": "Massachusetts, Town and Vital Records, 1620-1988",
+          "Kind of record": "digital images",
+          "Website or archive": "Ancestry.com"
+        }
+      },
+      "excerpt": true
+    },
+    {
+      "id": "bishops-transcripts",
+      "origin": "written",
+      "kind": "Parish register (Bishop's Transcripts)",
+      "text": "Church of England, Parish Church of Hilperton (Wiltshire, England), Bishop's Transcripts, 1622-1880,",
+      "from": "https://www.geneamusings.com/p/sample-source-citations.html",
+      "expect": {
+        "format": null,
+        "elements": {
+          "Author": "Church of England",
+          "Title": "Bishop's Transcripts, 1622-1880"
+        }
+      },
+      "excerpt": true
+    },
+    {
+      "id": "norway-church-book",
+      "origin": "written",
+      "kind": "Norwegian church book",
+      "text": "Voss (Vangen) Parish Church (Voss, Norway), Voss: 1823-1837, Ministerialbok A 12, Deaths and Burials, Page 324",
+      "from": "https://www.geneamusings.com/p/sample-source-citations.html",
+      "expect": {
+        "format": null,
+        "elements": {
+          "Author": "Voss (Vangen) Parish Church (Voss, Norway)",
+          "Title": "Ministerialbok A 12",
+          "Page or number": "Page 324"
+        }
+      },
+      "excerpt": true
+    },
+    {
+      "id": "county-marriage-entry",
+      "origin": "written",
+      "kind": "County marriage register entry",
+      "text": "Hamilton County Marriage Records, Volume 199, Page 80, No. 30, Joseph N. Seaver and Frances Dunican, 26 June 1907",
+      "from": "https://www.geneamusings.com/p/sample-source-citations.html",
+      "expect": {
+        "format": null,
+        "elements": {
+          "Title": "Hamilton County Marriage Records",
+          "Page or number": "Volume 199, Page 80, No. 30",
+          "What the record is": "Joseph N. Seaver and Frances Dunican",
+          "Date of the record": "26 June 1907"
+        }
+      },
+      "excerpt": true
+    },
+    {
+      "id": "ancestry-ma-deaths",
+      "origin": "written",
+      "kind": "Ancestry database",
+      "text": "Massachusetts, Death Records, 1841-1915, indexed database and digital images,",
+      "from": "https://www.geneamusings.com/p/sample-source-citations.html",
+      "expect": {
+        "format": null,
+        "elements": {
+          "Title": "Massachusetts, Death Records, 1841-1915",
+          "Kind of record": "indexed database and digital images"
+        }
+      },
+      "excerpt": true
+    },
+    {
+      "id": "town-deaths-entry",
+      "origin": "written",
+      "kind": "Town death register entry",
+      "text": "Deaths, Volume 507, Page 371, Leominster, 1901: Isaac Seaver 3d entry.",
+      "from": "https://www.geneamusings.com/p/sample-source-citations.html",
+      "expect": {
+        "format": null,
+        "elements": {
+          "Page or number": "Volume 507, Page 371",
+          "What the record is": "Isaac Seaver 3d entry"
+        }
+      },
+      "excerpt": true
+    },
+    {
+      "id": "findagrave-own-words",
+      "origin": "written",
+      "kind": "Find a Grave, in a person's own words",
+      "text": "memorial page # 6954404 for Henry Carringer (1801-1879) with gravestone images",
+      "from": "https://www.geneamusings.com/p/sample-source-citations.html",
+      "expect": {
+        "format": null,
+        "elements": {
+          "Page or number": "6954404",
+          "What the record is": "Henry Carringer (1801-1879)"
+        }
+      },
+      "excerpt": true
+    },
+    {
+      "id": "census-1850",
+      "origin": "written",
+      "kind": "US census, 1850",
+      "text": "1850 United States Federal Census, Windham County, Connecticut, population schedule, Killingly town;",
+      "from": "https://www.geneamusings.com/p/sample-source-citations.html",
+      "expect": {
+        "format": null,
+        "elements": {
+          "Title": "1850 United States Federal Census",
+          "Kind of record": "population schedule"
+        }
+      },
+      "excerpt": true
+    },
+    {
+      "id": "census-1940",
+      "origin": "written",
+      "kind": "US census, 1940",
+      "text": "1940 United States Census, Worcester County, Massachusetts, population schedule, Leominster",
+      "from": "https://www.geneamusings.com/p/sample-source-citations.html",
+      "expect": {
+        "format": null,
+        "elements": {
+          "Title": "1940 United States Census",
+          "Kind of record": "population schedule"
+        }
+      },
+      "excerpt": true
+    },
+    {
+      "id": "census-1841-england",
+      "origin": "written",
+      "kind": "England census, 1841",
+      "text": "1841 England, Wales and Scotland Census, Wiltshire, Hilperton [parish], Folio 24, Page 9 (printed), Lines 7-10",
+      "from": "https://www.geneamusings.com/p/sample-source-citations.html",
+      "expect": {
+        "format": null,
+        "elements": {
+          "Title": "1841 England, Wales and Scotland Census",
+          "Page or number": "Folio 24, Page 9 (printed), Lines 7-10"
+        }
+      },
+      "excerpt": true
+    },
+    {
+      "id": "census-1901-canada",
+      "origin": "written",
+      "kind": "Canada census, 1901",
+      "text": "Census of Canada, 1901, Norfolk County, Ontario, Schedule No. 1 (population), District 93, North Norfolk, Division No. G",
+      "from": "https://www.geneamusings.com/p/sample-source-citations.html",
+      "expect": {
+        "format": null,
+        "elements": {
+          "Title": "Census of Canada, 1901",
+          "Kind of record": "Schedule No. 1 (population)",
+          "Page or number": "District 93, North Norfolk, Division No. G"
+        }
+      },
+      "excerpt": true
+    },
+    {
+      "id": "obituary",
+      "origin": "written",
+      "kind": "Newspaper obituary",
+      "text": "\"Mrs. Emily Carringer,\" obituary, San Diego [CA] Union, 24 June 1977, page A11, column 1;",
+      "from": "https://www.geneamusings.com/p/sample-source-citations.html",
+      "expect": {
+        "format": null,
+        "elements": {
+          "What the record is": "Mrs. Emily Carringer",
+          "Kind of record": "obituary",
+          "Title": "San Diego [CA] Union",
+          "Date of the record": "24 June 1977",
+          "Page or number": "page A11, column 1"
+        }
+      }
+    },
+    {
+      "id": "clipping",
+      "origin": "written",
+      "kind": "Newspaper clipping, privately held",
+      "text": "\"Mrs. James Richmond,\" undated clipping, 9 August 1911, from unidentified newspaper;",
+      "from": "https://www.geneamusings.com/p/sample-source-citations.html",
+      "expect": {
+        "format": null,
+        "elements": {
+          "What the record is": "Mrs. James Richmond",
+          "Kind of record": "undated clipping",
+          "Date of the record": "9 August 1911"
+        }
+      }
+    },
+    {
+      "id": "draft-card",
+      "origin": "written",
+      "kind": "WWI draft card",
+      "text": "Worcester County, Massachusetts, Leominster City, Draft Board 14, Frederick Walton Seaver entry, dated 18 September 1918;",
+      "from": "https://www.geneamusings.com/p/sample-source-citations.html",
+      "expect": {
+        "format": null,
+        "elements": {
+          "What the record is": "Frederick Walton Seaver entry",
+          "Date of the record": "18 September 1918"
+        }
+      },
+      "excerpt": true
+    },
+    {
+      "id": "pension-file",
+      "origin": "written",
+      "kind": "Civil War pension file",
+      "text": "Isaac Seaver, Pension File No.1,117,272, Declaration for an Invalid Pension on 11 June 1892, received 2010.",
+      "from": "https://www.geneamusings.com/p/sample-source-citations.html",
+      "expect": {
+        "format": null,
+        "elements": {
+          "Page or number": "No.1,117,272",
+          "What the record is": "Declaration for an Invalid Pension",
+          "Date of the record": "11 June 1892"
+        }
+      }
+    },
+    {
+      "id": "will",
+      "origin": "written",
+      "kind": "Will",
+      "text": "Jacob Wilhelm will, written 17 August 1771, registered 16 October 1773;",
+      "from": "https://www.geneamusings.com/p/sample-source-citations.html",
+      "expect": {
+        "format": null,
+        "elements": {
+          "What the record is": "Jacob Wilhelm will",
+          "Date of the record": "17 August 1771"
+        }
+      },
+      "excerpt": true
+    },
+    {
+      "id": "heirship-petition",
+      "origin": "written",
+      "kind": "Probate petition",
+      "text": "Petition for Determination of Heirship by John E. Kelley, 25 November 1929",
+      "from": "https://www.geneamusings.com/p/sample-source-citations.html",
+      "expect": {
+        "format": null,
+        "elements": {
+          "What the record is": "Petition for Determination of Heirship by John E. Kelley",
+          "Date of the record": "25 November 1929"
+        }
+      },
+      "excerpt": true
+    },
+    {
+      "id": "deed-familysearch",
+      "origin": "written",
+      "kind": "Deed book on FamilySearch",
+      "text": "\"Erie County New York Deeds, 1844-1850, Volumes 78-79,\" image 184 of 792, in Volume 78, Page 396",
+      "from": "https://www.geneamusings.com/p/sample-source-citations.html",
+      "expect": {
+        "format": null,
+        "elements": {
+          "Title": "Erie County New York Deeds, 1844-1850, Volumes 78-79",
+          "Page or number": "image 184 of 792, in Volume 78, Page 396"
+        }
+      },
+      "excerpt": true
+    },
+    {
+      "id": "land-patent",
+      "origin": "written",
+      "kind": "Land patent database",
+      "text": "U.S. Bureau of Land Management, \"Land Patent Search,\" indexed database, General Land Office Records",
+      "from": "https://www.geneamusings.com/p/sample-source-citations.html",
+      "expect": {
+        "format": null,
+        "elements": {
+          "Author": "U.S. Bureau of Land Management",
+          "Title": "Land Patent Search",
+          "Kind of record": "indexed database"
+        }
+      },
+      "excerpt": true
+    },
+    {
+      "id": "deed-registry",
+      "origin": "written",
+      "kind": "Deed registry collection",
+      "text": "\"New Brunswick, County Deed Registry Books, 1780-1941,\"",
+      "from": "https://www.geneamusings.com/p/sample-source-citations.html",
+      "expect": {
+        "format": null,
+        "elements": {
+          "Title": "New Brunswick, County Deed Registry Books, 1780-1941"
+        }
+      },
+      "excerpt": true
+    },
+    {
+      "id": "passenger-list",
+      "origin": "written",
+      "kind": "Passenger list, Ancestry",
+      "text": "\"New York Passenger Lists, 1820-1957,\" digital image, Ancestry.com",
+      "from": "https://www.geneamusings.com/p/sample-source-citations.html",
+      "expect": {
+        "format": null,
+        "elements": {
+          "Title": "New York Passenger Lists, 1820-1957",
+          "Kind of record": "digital image",
+          "Website or archive": "Ancestry.com"
+        }
+      },
+      "excerpt": true
+    },
+    {
+      "id": "family-bible-real",
+      "origin": "written",
+      "kind": "Family Bible, privately held",
+      "text": "Devier J. Smith Family Bible Records, 1889-1920, Unknown title, Unknown edition",
+      "from": "https://www.geneamusings.com/p/sample-source-citations.html",
+      "expect": {
+        "format": null,
+        "elements": {
+          "Title": "Devier J. Smith Family Bible Records, 1889-1920"
+        }
+      },
+      "excerpt": true
+    },
+    {
+      "id": "oral-interview",
+      "origin": "written",
+      "kind": "Oral interview",
+      "text": "\"Oral interview with Frederick W. Seaver,\" 1980–1983 by Randall J. Seaver",
+      "from": "https://www.geneamusings.com/p/sample-source-citations.html",
+      "expect": {
+        "format": null,
+        "elements": {
+          "Title": "Oral interview with Frederick W. Seaver",
+          "Author": "Randall J. Seaver"
+        }
+      },
+      "excerpt": true
+    },
+    {
+      "id": "email",
+      "origin": "written",
+      "kind": "Personal email",
+      "text": "xxxxx Dill, San Diego, Calif., [e-mail for private use], to Randy Seaver, e-mail, 1 May 2012,",
+      "from": "https://www.geneamusings.com/p/sample-source-citations.html",
+      "expect": {
+        "format": null,
+        "elements": {
+          "Date of the record": "1 May 2012"
+        }
+      },
+      "excerpt": true
+    },
+    {
+      "id": "city-directory",
+      "origin": "written",
+      "kind": "City directory, Ancestry",
+      "text": "\"U.S. City Directories, 1821-1989\", indexed database and digital images, Ancestry.com",
+      "from": "https://www.geneamusings.com/p/sample-source-citations.html",
+      "expect": {
+        "format": null,
+        "elements": {
+          "Title": "U.S. City Directories, 1821-1989",
+          "Kind of record": "indexed database and digital images",
+          "Website or archive": "Ancestry.com"
+        }
+      },
+      "excerpt": true
+    },
+    {
+      "id": "sanborn-map",
+      "origin": "written",
+      "kind": "Fire insurance map",
+      "text": "Insurance Maps of San Diego, California (New York: Sanborn Map Co., 1921), Volume 2, page 231",
+      "from": "https://www.geneamusings.com/p/sample-source-citations.html",
+      "expect": {
+        "format": null,
+        "elements": {
+          "Title": "Insurance Maps of San Diego, California",
+          "Publisher, year": "New York: Sanborn Map Co., 1921",
+          "Page or number": "Volume 2, page 231"
+        }
+      },
+      "excerpt": true
+    },
+    {
+      "id": "photograph",
+      "origin": "written",
+      "kind": "Photograph, privately held",
+      "text": "John Richman (1788-1867), Ambrotype Cased Photograph, taken in Hilperton, Wiltshire, England, in about 1865;",
+      "from": "https://www.geneamusings.com/p/sample-source-citations.html",
+      "expect": {
+        "format": null,
+        "elements": {
+          "What the record is": "John Richman (1788-1867)",
+          "Kind of record": "Ambrotype Cased Photograph"
+        }
+      },
+      "excerpt": true
+    },
+    {
+      "id": "familysearch-image-cover",
+      "origin": "written",
+      "kind": "FamilySearch image, the physical record cited",
+      "text": "Russell County, Alabama, Orphan's Court Docket from December 4, 1943 to July 1848, front cover;",
+      "from": "https://familylocket.com/citing-digitized-records-on-familysearch",
+      "excerpt": true,
+      "expect": {
+        "format": null,
+        "elements": {
+          "Title": "Orphan's Court Docket from December 4, 1943 to July 1848",
+          "Page or number": "front cover"
+        }
+      }
+    },
+    {
+      "id": "bare-url",
+      "origin": "written",
+      "kind": "Just a link",
+      "text": "https://www.familysearch.org/ark:/61903/3:1:33S7-LB3Y-Q7Q?view=explore",
+      "from": "https://familylocket.com/citing-digitized-records-on-familysearch",
+      "expect": {
+        "format": null,
+        "elements": {
+          "Web address": "https://www.familysearch.org/ark:/61903/3:1:33S7-LB3Y-Q7Q?view=explore"
+        }
+      }
+    },
+    {
+      "id": "census-1901-canada-myheritage",
+      "origin": "written",
+      "kind": "Canada census, 1901",
+      "text": "“1901 Census of Canada,” Ontario, Middlesex, London, district 87, sub-district C, division 13, p. 6, dwelling 59",
+      "from": "https://www.myheritage.com/wiki/How_to_write_genealogy_source_citations",
+      "excerpt": true,
+      "expect": {
+        "format": null,
+        "elements": {
+          "Title": "1901 Census of Canada",
+          "Page or number": "district 87, sub-district C, division 13, p. 6, dwelling 59"
         }
       }
     }

@@ -30,7 +30,8 @@ const record = process.argv.includes("--record");
 
 interface Sample {
   id: string;
-  origin: "copied" | "constructed";
+  origin: "copied" | "written" | "constructed";
+  excerpt?: boolean;
   kind: string;
   text: string;
   expect: { format: string | null; elements: Record<string, string> };
@@ -167,6 +168,7 @@ const n = corpus.length;
 const summary = {
   samples: n,
   copied: corpus.filter((s) => s.origin === "copied").length,
+  written: corpus.filter((s) => s.origin === "written").length,
   recognised: pct(recognised, n),
   rightFormat: pct(formatRight, n),
   offered: pct(offered, n),
@@ -182,7 +184,7 @@ console.log("\nWriting citations (every built-in format, records with all / some
 console.log(writingRows.join("\n"));
 if (problems.length) console.log(`\nProblems in corpus.json:\n  ${problems.join("\n  ")}`);
 console.log(`
-Samples:            ${summary.samples} (${summary.copied} copied from websites, the rest constructed)
+Samples:            ${summary.samples} (${summary.copied} copied from websites, ${summary.written} written by people, the rest constructed)
 Recognised:         ${summary.recognised}  (some format fits; the rest are Plain text)
 Right format:       ${summary.rightFormat}  (chosen without asking; incl. Plain text where no format is expected)
 Offered:            ${summary.offered}  (the right format is in Looks like's list to choose)
@@ -194,7 +196,7 @@ Writing, flagged:   ${summary.writingFlagged} lines with leftovers`);
 
 if (record) {
   const file = join(here, "history.tsv");
-  if (!existsSync(file)) writeFileSync(file, "date\tcommit\tsamples\tcopied\trecognised\tright_format\toffered\tif_chosen\telements_found\telements_wrong\tmarks_right\twriting_flagged\n");
+  if (!existsSync(file)) writeFileSync(file, "date\tcommit\tsamples\tcopied\twritten\trecognised\tright_format\toffered\tif_chosen\telements_found\telements_wrong\tmarks_right\twriting_flagged\n");
   let commit = "?";
   try {
     commit = execSync("git rev-parse --short HEAD", { encoding: "utf8" }).trim() + (execSync("git status --porcelain -- src", { encoding: "utf8" }).trim() ? "+" : "");
