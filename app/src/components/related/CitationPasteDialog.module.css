@@ -1,0 +1,88 @@
+/* "Paste a citation": blue for the source side (shared by every citation
+ * of the source), orange for this one citation. */
+.root {
+  --paste-source: var(--gc-series-1);
+  --paste-citation: var(--gc-series-2);
+}
+
+.text {
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-sm);
+  padding: 10px 12px;
+  line-height: 2.1;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  cursor: text;
+  min-height: 3.5em;
+}
+
+.mark {
+  position: relative;
+  border-radius: 3px;
+  padding: 1px 0;
+  cursor: pointer;
+}
+
+/* The part's name, above the mark; not text, so it can't be selected. */
+.mark::before {
+  content: attr(data-tag);
+  position: absolute;
+  left: 0;
+  top: -1.05em;
+  font-size: 10px;
+  line-height: 1.2;
+  padding: 0 4px;
+  border-radius: 3px;
+  color: #fff;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
+.source {
+  background: color-mix(in srgb, var(--paste-source) 16%, transparent);
+  box-shadow: inset 0 -2px 0 var(--paste-source);
+}
+.source::before {
+  background: var(--paste-source);
+}
+
+.citation {
+  background: color-mix(in srgb, var(--paste-citation) 16%, transparent);
+  box-shadow: inset 0 -2px 0 var(--paste-citation);
+}
+.citation::before {
+  background: var(--paste-citation);
+}
+
+.selected {
+  outline: 2px solid var(--mantine-color-text);
+  outline-offset: 1px;
+}
+
+.partButton {
+  border-left-width: 4px;
+}
+.partSource {
+  border-left-color: var(--paste-source);
+}
+.partCitation {
+  border-left-color: var(--paste-citation);
+}
+
+.current {
+  font-weight: 700;
+}
+
+.box {
+  border: 1px solid var(--mantine-color-default-border);
+  border-top-width: 3px;
+  border-radius: var(--mantine-radius-sm);
+  padding: 8px 12px;
+}
+.boxSource {
+  border-top-color: var(--paste-source);
+}
+.boxCitation {
+  border-top-color: var(--paste-citation);
+}

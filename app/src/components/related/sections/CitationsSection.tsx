@@ -3,12 +3,13 @@ import { Anchor, Group, Loader, Stack, Text } from "@mantine/core";
 import type { GrampsDate } from "@gramps-connect/gramps-date";
 import { getToken, hasPermissions } from "../../../auth/auth";
 import { confirmDialog } from "../../../store/confirmDialog";
-import { detachRefListEntry } from "../../../store/refListApi";
+import { attachRefListEntry, detachRefListEntry } from "../../../store/refListApi";
 import { fetchCitationsWithSources, getCachedCitations, type CitationWithSource } from "../../../store/citationsApi";
 import { isEmptyDate } from "../../../store/placeDisplay";
 import { STORAGE_KEYS } from "../../../store/storageKeys";
 import { CITATION_VIEW } from "../../../store/views";
 import { AttachControl } from "../AttachControl";
+import { CitationPasteDialog } from "../CitationPasteDialog";
 import { collectCitations, type CollectedCitation, type CitationVia } from "../citationSources";
 import { displayDate, summaryLine } from "../summary";
 import { SectionShell, RefRow, LINK_STYLE } from "./shared";
@@ -114,6 +115,8 @@ export function CitationsSection({ view, detail, onNavigate, onRefetch }: Sectio
   const handles = useMemo(() => collected.map((c) => c.handle), [collected]);
   const handlesKey = handles.join(",");
   const canAttach = hasPermissions("EditObject");
+  const canCreate = canAttach && hasPermissions("AddObject");
+  const [pasting, setPasting] = useState(false);
   const [open, setOpen] = useState(readOpen);
   const [citations, setCitations] = useState<CitationWithSource[] | null>(() => getCachedCitations(handles) ?? null);
   const [error, setError] = useState<string | null>(null);
@@ -144,6 +147,14 @@ export function CitationsSection({ view, detail, onNavigate, onRefetch }: Sectio
   }, [open, handlesKey, retry]);
 
   if (collected.length === 0 && !canAttach) return null;
+
+  function attached() {
+    if (!open) {
+      setOpen(true);
+      writeOpen(true);
+    }
+    onRefetch?.();
+  }
 
   function toggle() {
     setOpen((o) => {
@@ -207,21 +218,32 @@ export function CitationsSection({ view, detail, onNavigate, onRefetch }: Sectio
       onToggle={collected.length > 0 ? toggle : undefined}
       count={collected.length}
       action={canAttach && (
-        <AttachControl
-          targetView={view}
-          targetHandle={detail.handle}
-          pickerView={CITATION_VIEW}
-          listField="citation_list"
-          itemLabel="a citation"
-          createType="citation"
-          onAttached={() => {
-            if (!open) {
-              setOpen(true);
-              writeOpen(true);
-            }
-            onRefetch?.();
-          }}
-        />
+        <>
+          <AttachControl
+            targetView={view}
+            targetHandle={detail.handle}
+            pickerView={CITATION_VIEW}
+            listField="citation_list"
+            itemLabel="a citation"
+            createType="citation"
+            extraCreateAction={canCreate ? { label: t("Paste a citation…"), glyph: "❝", onClick: () => setPasting(true) } : undefined}
+            onAttached={attached}
+          />
+          {canCreate && (
+            <CitationPasteDialog
+              opened={pasting}
+              onClose={() => setPasting(false)}
+              afterSave={{
+                run: async (handle) => {
+                  const token = await getToken();
+                  await attachRefListEntry(token, view, detail.handle, "citation_list", handle);
+                  attached();
+                },
+                failureText: `add it to this ${view.key}`,
+              }}
+            />
+          )}
+        </>
       )}
     >
       {body}

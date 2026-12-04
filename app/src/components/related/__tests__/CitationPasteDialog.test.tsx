@@ -1,0 +1,87 @@
+// @vitest-environment jsdom
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import userEvent from "@testing-library/user-event";
+import { fireEvent } from "@testing-library/react";
+import { renderWithProviders, screen } from "../../../testUtils/renderWithProviders";
+import { DraftStackContext } from "../../../store/draftStackContext";
+import type { UseDraftStack } from "../../../store/draftStack";
+
+const findSourcesByTitle = vi.hoisted(() => vi.fn());
+vi.mock("../../../store/citationPasteSave", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../../store/citationPasteSave")>()),
+  findSourcesByTitle,
+}));
+
+import { CitationPasteDialog } from "../CitationPasteDialog";
+
+const FIND_A_GRAVE =
+  "Find a Grave, database and images (https://www.findagrave.com/memorial/229749789/samuel-etter: accessed 26 Nov 2026), memorial page for Samuel Etter (2 Jan 1758–15 Jan 1840), Find a Grave Memorial ID 229749789, citing Engle Farm Cemetery, South Annville Township, Lebanon County, Pennsylvania, USA; Maintained by Mosslady (contributor 48895586).";
+
+function fakeDraftStack() {
+  let n = 0;
+  return {
+    openDraft: vi.fn(() => `D${++n}`),
+    hideDraft: vi.fn(),
+    setExtraObjects: vi.fn(),
+  } as unknown as UseDraftStack & Record<"openDraft" | "hideDraft" | "setExtraObjects", ReturnType<typeof vi.fn>>;
+}
+
+function renderDialog(stack = fakeDraftStack()) {
+  const onClose = vi.fn();
+  renderWithProviders(
+    <DraftStackContext.Provider value={stack}>
+      <CitationPasteDialog opened onClose={onClose} />
+    </DraftStackContext.Provider>,
+  );
+  const box = screen.getByRole("textbox", { name: "Pasted citation" });
+  fireEvent.paste(box, { clipboardData: { getData: () => FIND_A_GRAVE } });
+  return { stack, onClose };
+}
+
+beforeEach(() => findSourcesByTitle.mockReset());
+
+describe("CitationPasteDialog", () => {
+  it("marks a pasted Find a Grave citation and opens a new citation with a new source", async () => {
+    findSourcesByTitle.mockResolvedValue([]);
+    const { stack, onClose } = renderDialog();
+    expect(screen.getByText(/it looks like a/)).toHaveTextContent("Marked automatically: it looks like a Find a Grave citation (high confidence).");
+    expect(document.querySelector('mark[data-tag="Page or number"]')).toHaveTextContent(/^229749789$/);
+
+    const user = userEvent.setup();
+    const go = screen.getByRole("button", { name: "Continue" });
+    await vi.waitFor(() => expect(go).toBeEnabled());
+    expect(findSourcesByTitle).toHaveBeenCalledWith("Find a Grave", expect.anything());
+    await user.click(go);
+
+    const [type, openedFrom, options] = stack.openDraft.mock.calls[0];
+    expect(type).toBe("citation");
+    expect(openedFrom).toBeUndefined();
+    expect(options.data.page).toBe("229749789");
+    expect(stack.openDraft.mock.calls[1]).toEqual([
+      "source", { handle: "D1", field: "source_handle" }, { data: expect.objectContaining({ title: "Find a Grave" }) },
+    ]);
+    expect(stack.hideDraft).toHaveBeenCalledWith("D2");
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it("adds the citation to a source already in the tree", async () => {
+    findSourcesByTitle.mockResolvedValue([{ handle: "S1", grampsId: "S0012", title: "Find a Grave" }]);
+    const { stack } = renderDialog();
+    expect(await screen.findByText(/Already in your tree:/)).toHaveTextContent("S0012");
+    await userEvent.setup().click(screen.getByRole("button", { name: "Continue" }));
+    expect(stack.openDraft).toHaveBeenCalledTimes(1);
+    expect(stack.openDraft.mock.calls[0][2].data.source_handle).toBe("S1");
+  });
+
+  it("relabels a mark from the toolbar", async () => {
+    findSourcesByTitle.mockResolvedValue([]);
+    renderDialog();
+    const user = userEvent.setup();
+    await user.click(document.querySelector('mark[data-tag="Contributor"]')!);
+    await user.click(screen.getByRole("button", { name: "What the record is" }));
+    expect(document.querySelector('mark[data-tag="Contributor"]')).toBeNull();
+    // A part has one value: the old "What the record is" mark gave way.
+    expect(document.querySelectorAll('mark[data-tag="What the record is"]')).toHaveLength(1);
+    expect(document.querySelector('mark[data-tag="What the record is"]')).toHaveTextContent("Mosslady (contributor 48895586)");
+  });
+});
