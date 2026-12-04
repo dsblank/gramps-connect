@@ -22,6 +22,8 @@ import {
   type SourceFields,
 } from "../../store/citationFormat";
 import { renderTemplateFor, type TemplateRun } from "../../store/citationTemplate";
+import { treeTemplateFor } from "../../store/citationAsPasted";
+import { SITE_TEMPLATES } from "../../store/citationPaste";
 import { loadTemplateRecords, templateLines } from "../../store/templateLocal";
 import type { Records } from "../../store/board/records";
 import { CITATION_VIEW, SOURCE_VIEW } from "../../store/views";
@@ -41,6 +43,8 @@ interface Option {
   label: string;
   /** Null for "As pasted", which shows the citation's own text. */
   choice: CitationFormatChoice | null;
+  /** A built-in website format the tree doesn't have yet: Apply adds it. */
+  website?: boolean;
 }
 
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
@@ -88,6 +92,17 @@ export function CitationFormatDialog({
       choice: { formatter: null, template: tpl } as CitationFormatChoice,
     })),
   ];
+  // The built-in website formats (Find a Grave, ...) the tree doesn't have
+  // yet, for those who may add formats: choosing one adds it to the tree.
+  const websites: Option[] = hasPermissions("EditTree")
+    ? SITE_TEMPLATES.filter((st) => !settings.citation.templates.some((tpl) => same(tpl.name, st.name))).map((st) => ({
+        value: st.name,
+        label: st.name,
+        choice: { formatter: null, template: { id: `site:${st.name}`, name: st.name, source: st.source, citation: st.citation } } as CitationFormatChoice,
+        website: true,
+      }))
+    : [];
+  const templates = [...settings.citation.templates, ...websites.map((w) => w.choice!.template!)];
   const fallback: Option =
     scope === "citation"
       ? { value: "", label: t("Same as its source"), choice: chooseCitationFormat(settings, sourceAsks).choice }
@@ -98,7 +113,7 @@ export function CitationFormatDialog({
         };
   // "As pasted" is one citation's own text, so only for "Only this citation".
   const asPasted: Option = { value: AS_PASTED, label: t("As pasted"), choice: null };
-  const options = scope === "citation" ? [fallback, ...named, asPasted] : [fallback, ...named];
+  const options = scope === "citation" ? [fallback, ...named, asPasted, ...websites] : [fallback, ...named, ...websites];
 
   // Enhanced needs the first repository's name.
   const [repoName, setRepoName] = useState<string | null | undefined>(undefined);
@@ -135,7 +150,7 @@ export function CitationFormatDialog({
   useEffect(() => {
     if (!local) return;
     const controller = new AbortController();
-    for (const tpl of settings.citation.templates) {
+    for (const tpl of templates) {
       const here = templateLines(tpl, { source: source.handle, citation: isCitation ? citationHandle : null }, (h) => local[h]);
       if (here) {
         setRendered((r) => new Map(r).set(tpl.id, here));
@@ -157,6 +172,8 @@ export function CitationFormatDialog({
         });
     }
     return () => controller.abort();
+    // `templates` is settings.citation.templates plus the fixed website ones.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settings.citation.templates, source.handle, citationHandle, isCitation, local]);
 
   function linesFor(choice: CitationFormatChoice | null): TemplateRun[][] | { error: string } | null {
@@ -186,11 +203,11 @@ export function CitationFormatDialog({
           {t("How the citation is written: from its fields in a format, or as pasted. Each one is shown with this record written out in it: pick one, then Apply.")}
         </Text>
         <Stack gap={6}>
-          {options.map((option) => {
+          {options.map((option, i) => {
             const active = option.value === "" ? selected === "" : selected !== "" && same(selected, option.value);
             const lines = linesFor(option.choice);
             const unavailable = option.choice === null && !pastedText;
-            return (
+            const card = (
               <UnstyledButton
                 key={option.value || "default"}
                 disabled={unavailable}
@@ -214,11 +231,22 @@ export function CitationFormatDialog({
                 ) : lines.length ? (
                   <CitationLinesView lines={lines} />
                 ) : unavailable ? (
-                  <Text size="xs" c="dimmed">{t("This citation has no pasted text. Add it with Write manually.")}</Text>
+                  <Text size="xs" c="dimmed">{t("This citation has no pasted text. Add it with Paste its text.")}</Text>
                 ) : (
                   <Text size="xs" c="dimmed">{t("Nothing to show for this record")}</Text>
                 )}
               </UnstyledButton>
+            );
+            // A heading before the first website format.
+            return option.website && !options[i - 1]?.website ? (
+              <Stack key="websites" gap={6}>
+                <Text size="xs" fw={600} c="dimmed" mt={4}>
+                  {t("Websites: added to this tree's formats when you apply one")}
+                </Text>
+                {card}
+              </Stack>
+            ) : (
+              card
             );
           })}
         </Stack>
@@ -252,6 +280,9 @@ export function CitationFormatDialog({
             onClick={async () => {
               setApplying(true);
               try {
+                // A website format becomes one of the tree's first.
+                const site = websites.find((w) => same(w.value, selected));
+                if (site) await treeTemplateFor(site.choice!.template!);
                 await onApply(scope, selected);
               } finally {
                 setApplying(false);
