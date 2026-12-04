@@ -190,8 +190,6 @@ export function CitationTemplateSettings({
 
   return (
     <Stack gap="md">
-      {/* First: templates are written with these names. */}
-      <CitationElementsSettings citation={citation} canEdit={canEdit} onChange={onChange} />
       <Select
         label={t("Default template")}
         description={describe(citation, builtin)}
@@ -213,6 +211,8 @@ export function CitationTemplateSettings({
         template={active}
       />
 
+      {/* Before the templates: they're written with these names. */}
+      <CitationElementsSettings citation={citation} canEdit={canEdit} onChange={onChange} />
       <Stack gap="xs">
         <Group justify="space-between">
           <Text fw={600}>{t("Templates")}</Text>
