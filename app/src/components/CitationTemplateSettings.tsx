@@ -190,7 +190,7 @@ export function CitationTemplateSettings({
   return (
     <Stack gap="md">
       <Select
-        label={t("Citation template")}
+        label={t("Default template")}
         description={describe(citation, builtin)}
         // Under the choice, so it reads as describing what was chosen.
         inputWrapperOrder={["label", "input", "description", "error"]}

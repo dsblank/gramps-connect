@@ -26,7 +26,7 @@ describe("PreferencesDialog", () => {
     fireEvent.change(age, { target: { value: "95" } });
     await waitFor(() => expect(screen.getByRole("tab", { name: "Living people •" })).toBeInTheDocument());
     await user.click(screen.getByRole("tab", { name: "Citations" }));
-    expect(screen.getByRole("textbox", { name: /Citation template/ })).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: /Default template/ })).toBeInTheDocument();
     expect(screen.queryByRole("textbox", { name: /Living age limit/ })).toBeNull();
     await user.click(screen.getByRole("tab", { name: "General" }));
     await user.click(screen.getByRole("tab", { name: /^Living people/ }));
