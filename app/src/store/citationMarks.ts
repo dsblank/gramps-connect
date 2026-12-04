@@ -133,9 +133,13 @@ export function guessAll(text: string, templates: NamedTemplate[], minCoverage =
   return out;
 }
 
-/** "Looks like"'s two lists. Recognised: the guesses whose own words
- * cover at least `minCoverage` of the text, best first (the first is
- * chosen without asking). Also fits: the rest, to choose by hand, with
+/** "Looks like"'s two lists. Recognised: the best guess, when its own
+ * words cover at least `minCoverage` of the text and `minLead` times as
+ * much as the next guess that reads it differently (a template written
+ * for the text stands far above the rest; one that only fits loosely has
+ * close rivals), and which splits it only one way. It is chosen
+ * without asking. Also fits: the rest, to
+ * choose by hand, with
  * the tree's own format (`preferred`) first: there every score is low and
  * close, and a few commas decide it -- Enhanced outscores Legacy on
  * Legacy's own text by splitting "Hart, Thomas" into a repository and an
@@ -143,10 +147,18 @@ export function guessAll(text: string, templates: NamedTemplate[], minCoverage =
 export function groupGuesses(
   guesses: Guess[],
   minCoverage: number,
+  minLead: number,
   preferred: string,
 ): { recognised: Guess[]; alsoFits: Guess[] } {
-  const recognised = guesses.filter((g) => g.reading.coverage >= minCoverage);
-  const rest = guesses.filter((g) => g.reading.coverage < minCoverage);
+  const best = guesses[0];
+  const same = (a: Guess, b: Guess) => [...a.reading.values.values()].join("\u0000") === [...b.reading.values.values()].join("\u0000");
+  const rival = best ? guesses.slice(1).find((g) => !same(g, best)) : undefined;
+  // ... and splits the text only one way (several equally good splits:
+  // it fits loosely, and the split would be a guess).
+  const sure =
+    !!best && best.reading.ties <= 1 && best.reading.coverage >= minCoverage && best.reading.coverage >= minLead * (rival?.reading.coverage ?? 0);
+  const recognised = sure ? [best] : [];
+  const rest = guesses.filter((g) => !recognised.includes(g));
   const isPreferred = (g: Guess) => g.name.trim().toLowerCase() === preferred.trim().toLowerCase();
   return { recognised, alsoFits: [...rest.filter(isPreferred), ...rest.filter((g) => !isPreferred(g))] };
 }

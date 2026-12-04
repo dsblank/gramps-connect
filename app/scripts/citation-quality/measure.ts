@@ -67,7 +67,7 @@ for (const s of corpus) {
   // As the paste dialog: every format that fits is offered; one whose own
   // words cover enough of the text is chosen without asking.
   const all = guessAll(s.text, templates, 0);
-  const groups = groupGuesses(all, settings.citation.minCoverage / 100, treeFormatName(settings));
+  const groups = groupGuesses(all, settings.citation.minCoverage / 100, settings.citation.minLead, treeFormatName(settings));
   const fits = [...groups.recognised, ...groups.alsoFits];
   const guess = groups.recognised[0] ?? null;
   if (s.expect.format === null || fits.some((g) => g.name === s.expect.format)) offered++;

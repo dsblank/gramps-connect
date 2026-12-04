@@ -146,12 +146,24 @@ describe("guessAll", () => {
 });
 
 describe("groupGuesses", () => {
-  const g = (name: string, coverage: number) => ({ name, reading: { coverage } }) as unknown as Guess;
-  it("splits at the cutoff, putting the tree's own format first among the rest", () => {
-    const { recognised, alsoFits } = groupGuesses([g("Find a Grave", 0.23), g("Enhanced", 0.06), g("Legacy", 0.05)], 0.12, "legacy");
-    expect(recognised.map((x) => x.name)).toEqual(["Find a Grave"]);
+  const g = (name: string, coverage: number, values = name, ties = 1) => ({ name, reading: { coverage, ties, values: new Map([["x", values]]) } }) as unknown as Guess;
+  it("recognises the best only when it is well ahead of the next", () => {
+    // FamilySearch's own Copy Citation: 10% against 1.6%.
+    expect(groupGuesses([g("FamilySearch", 0.102), g("Archive record", 0.016)], 0.05, 3, "legacy").recognised.map((x) => x.name)).toEqual(["FamilySearch"]);
+    // Online record fitting a Wikipedia citation loosely: 10% against 8%.
+    expect(groupGuesses([g("Online record", 0.101), g("Newspaper", 0.079)], 0.05, 3, "legacy").recognised).toEqual([]);
+    // Split several equally good ways: a guess.
+    expect(groupGuesses([g("Online record", 0.07, "x", 17), g("Book", 0.01)], 0.05, 3, "legacy").recognised).toEqual([]);
+    // Too little of the text, however far ahead.
+    expect(groupGuesses([g("Archive record", 0.04)], 0.05, 3, "legacy").recognised).toEqual([]);
+  });
+  it("doesn't count a template that reads the text the same way as a rival", () => {
+    const groups = groupGuesses([g("FamilySearch", 0.1, "same"), g("My FamilySearch", 0.1, "same"), g("Book", 0.01)], 0.05, 3, "legacy");
+    expect(groups.recognised.map((x) => x.name)).toEqual(["FamilySearch"]);
+  });
+  it("puts the tree's own template first among the rest", () => {
+    const { alsoFits } = groupGuesses([g("Enhanced", 0.06), g("Legacy", 0.05)], 0.05, 3, "legacy");
     expect(alsoFits.map((x) => x.name)).toEqual(["Legacy", "Enhanced"]);
-    expect(coverageLabel(recognised[0])).toBe("23%");
+    expect(coverageLabel(alsoFits[1])).toBe("6%");
   });
 });
-

@@ -12,8 +12,10 @@ import {
   CITATION_ELEMENT_KEY,
   DEFAULT_CITATION_ELEMENTS,
   DEFAULT_MIN_COVERAGE,
+  DEFAULT_MIN_LEAD,
   isBuiltinFormatter,
   isValidMinCoverage,
+  isValidMinLead,
   newTemplateId,
   type CitationElement,
   type DisplaySettings,
@@ -289,7 +291,7 @@ export function CitationTemplateSettings({
           size="xs"
           w={220}
           label={t("Fixed words needed")}
-          description={t("A template recognises a pasted citation when its own words (outside the backticks) make up at least this share of the text. Lower finds more, but generic templates then match by putting nearly everything in one element.")}
+          description={t("A template's own words (outside the backticks) must make up at least this share of a pasted citation.")}
           disabled={!canEdit}
           min={1}
           max={90}
@@ -299,6 +301,24 @@ export function CitationTemplateSettings({
           error={isValidMinCoverage(citation.minCoverage) ? undefined : t("A whole number from 1 to 90")}
           onChange={(value) => onChange({ ...citation, minCoverage: typeof value === "number" ? value : DEFAULT_MIN_COVERAGE })}
         />
+        <NumberInput
+          size="xs"
+          w={220}
+          label={t("Ahead of the next template")}
+          description={t("...and this many times the share of the next template that splits it differently. A template written for the citation stands far above the rest; one that only fits loosely has close rivals.")}
+          disabled={!canEdit}
+          min={1}
+          max={20}
+          step={0.5}
+          decimalScale={1}
+          prefix="×"
+          value={citation.minLead}
+          error={isValidMinLead(citation.minLead) ? undefined : t("A number from 1 to 20")}
+          onChange={(value) => onChange({ ...citation, minLead: typeof value === "number" ? value : DEFAULT_MIN_LEAD })}
+        />
+        <Text size="xs" c="dimmed">
+          {t("It must also split the citation only one way. Templates that fit but aren't recognised are still offered under Looks like › Also fits.")}
+        </Text>
       </Stack>
 
       {editing && (

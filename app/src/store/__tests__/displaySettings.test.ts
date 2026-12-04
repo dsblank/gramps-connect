@@ -5,6 +5,7 @@ import {
   DEFAULT_CITATION_ELEMENTS,
   DEFAULT_DISPLAY_SETTINGS,
   DEFAULT_MIN_COVERAGE,
+  DEFAULT_MIN_LEAD,
   FULL_PLACE_FORMAT,
   activeCitationTemplate,
   builtinTemplateId,
@@ -46,7 +47,7 @@ describe("normalizeDisplaySettings", () => {
       place: { auto: false, active: 1, formats: [FULL_PLACE_FORMAT, custom] },
       ids: DEFAULT_DISPLAY_SETTINGS.ids,
       living: { maxAge: 110 },
-      citation: { formatter: "legacy", templates: [], elements: DEFAULT_CITATION_ELEMENTS, minCoverage: DEFAULT_MIN_COVERAGE },
+      citation: { formatter: "legacy", templates: [], elements: DEFAULT_CITATION_ELEMENTS, minCoverage: DEFAULT_MIN_COVERAGE, minLead: DEFAULT_MIN_LEAD },
     });
   });
 
@@ -243,5 +244,7 @@ describe("citation elements and recognition", () => {
     ]);
     expect(settings.citation.minCoverage).toBe(12);
     expect(normalizeDisplaySettings({ citation: { minCoverage: 0 } }).citation.minCoverage).toBe(DEFAULT_MIN_COVERAGE);
+    expect(normalizeDisplaySettings({ citation: { minLead: 2.5 } }).citation.minLead).toBe(2.5);
+    expect(normalizeDisplaySettings({ citation: { minLead: 0.5 } }).citation.minLead).toBe(DEFAULT_MIN_LEAD);
   });
 });

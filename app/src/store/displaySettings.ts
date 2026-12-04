@@ -95,6 +95,9 @@ export interface DisplaySettings {
     /** How much of a pasted citation a format's own words must cover, in
      * percent, for it to count as recognised (citationMarks.ts). */
     minCoverage: number;
+    /** ... and how many times the next template's share it must be,
+     * the next one that reads the text differently (citationMarks.ts). */
+    minLead: number;
   };
 }
 
@@ -126,10 +129,14 @@ export const DEFAULT_CITATION_ELEMENTS: CitationElement[] = [
   { key: "citation:attr:Contributor", name: "Contributor" },
   { key: "citation:confidence", name: "Confidence" },
 ];
-/** 12%: at 8% the generic Online record format took Wikipedia and
- * newspaper citations by a few words (scripts/citation-quality). */
-export const DEFAULT_MIN_COVERAGE = 12;
+/** A share alone couldn't tell FamilySearch's real Copy Citation (its
+ * own words 10% of the text) from Online record fitting a Wikipedia
+ * citation loosely (10%); the lead over the next template can (6x against
+ * 1.3x). So: at least 5%, and 3x the next (scripts/citation-quality). */
+export const DEFAULT_MIN_COVERAGE = 5;
+export const DEFAULT_MIN_LEAD = 3;
 export const isValidMinCoverage = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v >= 1 && v <= 90;
+export const isValidMinLead = (v: unknown): v is number => typeof v === "number" && v >= 1 && v <= 20;
 
 /** Element `key`'s name in `elements`, else -- an attribute no element
  * names -- the attribute's own name. */
@@ -298,7 +305,7 @@ export const DEFAULT_DISPLAY_SETTINGS: DisplaySettings = {
   place: { auto: true, active: 0, formats: [FULL_PLACE_FORMAT] },
   ids: Object.fromEntries(ID_TYPES.map((type) => [type, ""])) as Record<IdType, string>,
   living: { maxAge: DEFAULT_MAX_AGE_PROB_ALIVE },
-  citation: { formatter: "legacy", templates: [], elements: DEFAULT_CITATION_ELEMENTS, minCoverage: DEFAULT_MIN_COVERAGE },
+  citation: { formatter: "legacy", templates: [], elements: DEFAULT_CITATION_ELEMENTS, minCoverage: DEFAULT_MIN_COVERAGE, minLead: DEFAULT_MIN_LEAD },
 };
 
 /** Desktop's own defaults (gen/config.py's preferences.*prefix). */
@@ -419,6 +426,7 @@ export function normalizeDisplaySettings(raw: unknown): DisplaySettings {
     templates,
     elements: normalizeCitationElements(r.citation?.elements),
     minCoverage: isValidMinCoverage(r.citation?.minCoverage) ? r.citation.minCoverage : DEFAULT_MIN_COVERAGE,
+    minLead: isValidMinLead(r.citation?.minLead) ? r.citation.minLead : DEFAULT_MIN_LEAD,
   };
 
   return { version: 1, date, name, place, ids, living, citation };
