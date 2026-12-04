@@ -16,7 +16,7 @@ import {
   type Mark,
 } from "../../store/citationMarks";
 import { SITE_TEMPLATES, type NamedTemplate, type PartKey } from "../../store/citationPaste";
-import { findSourcesByTitle, pasteDrafts, type ExistingSource } from "../../store/citationPasteSave";
+import { findSourcesByTitle, pasteDrafts, type ExistingSource, type PasteDrafts } from "../../store/citationPasteSave";
 import { STARTER_TEMPLATES } from "../../store/citationTemplateSyntax";
 import { useDisplaySettings } from "../../store/displaySettings";
 import type { AfterSave } from "../../store/draftStack";
@@ -145,11 +145,14 @@ export interface CitationPasteDialogProps {
   onClose: () => void;
   /** Links the saved citation to the record it was added from, if any. */
   afterSave?: AfterSave;
+  /** Fills in a New Citation editor that is already open, instead of
+   * opening one (the editor's own "Paste a citation…"). */
+  onFill?: (drafts: PasteDrafts) => void;
 }
 
 /** Paste a citation copied from a website, mark its parts, and continue to
  * the New Citation editor with them filled in. */
-export function CitationPasteDialog({ opened, onClose, afterSave }: CitationPasteDialogProps) {
+export function CitationPasteDialog({ opened, onClose, afterSave, onFill }: CitationPasteDialogProps) {
   const draftStack = useDraftStackContext();
   const settings = useDisplaySettings();
   const [text, setText] = useState("");
@@ -228,8 +231,13 @@ export function CitationPasteDialog({ opened, onClose, afterSave }: CitationPast
   const existing = matches?.find((m) => m.handle === useExisting) ?? null;
 
   function continueToEditor() {
-    if (!draftStack) return;
     const drafts = pasteDrafts(text, parts, existing);
+    if (onFill) {
+      onFill(drafts);
+      onClose();
+      return;
+    }
+    if (!draftStack) return;
     const citationHandle = draftStack.openDraft("citation", undefined, { data: drafts.citation, afterSave });
     if (drafts.source) {
       const sourceHandle = draftStack.openDraft("source", { handle: citationHandle, field: "source_handle" }, { data: drafts.source });
@@ -396,7 +404,7 @@ export function CitationPasteDialog({ opened, onClose, afterSave }: CitationPast
 
             <Group justify="flex-end">
               <Button variant="default" onClick={onClose}>{t("Cancel")}</Button>
-              <Button onClick={continueToEditor} disabled={!title || matches === null || !draftStack}>
+              <Button onClick={continueToEditor} disabled={!title || matches === null || (!draftStack && !onFill)}>
                 {t("Continue")}
               </Button>
             </Group>

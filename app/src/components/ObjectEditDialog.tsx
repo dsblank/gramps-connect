@@ -23,6 +23,7 @@ import { NoteEditor } from "./notes/NoteEditor";
 import type { StyledText } from "../store/styledText";
 import { NewPlaceChoice, WikidataPlaceLookupButton } from "./WikidataPlaceLookupDialog";
 import { CoordinateFields } from "./CoordinateFields";
+import { CitationPasteField } from "./CitationPasteField";
 import { PlaceTitleFields } from "./PlaceTitleFields";
 import { GrampsTypeInput } from "./GrampsTypeInput";
 import type { GrampsTypeKind } from "../store/grampsTypes";
@@ -54,6 +55,8 @@ type FieldSpec =
   | { kind: "placeNameDate"; label: string }
   | { kind: "placeNameLang"; label: string }
   | { kind: "wikidataLookup" }
+  // A new citation's "Paste a citation…" (CitationPasteField.tsx).
+  | { kind: "citationPaste" }
   // Place.lat + Place.long together (CoordinateFields.tsx): the pair is
   // checked as one, and pasting "lat, long" into either fills both.
   | { kind: "coordinates" }
@@ -210,6 +213,7 @@ const FIELD_SPECS: Partial<Record<DraftType, { quick: FieldSpec[]; details: Fiel
   },
   citation: {
     quick: [
+      { kind: "citationPaste" },
       {
         kind: "reference", key: "source_handle", label: "Source", refView: SOURCE_VIEW, refField: "title",
         required: true, nestedType: "source",
@@ -619,6 +623,17 @@ export function ObjectEditDialog({
             stackId={`${draft.handle}-wikidata`}
             data={draft.data}
             onChange={onChange}
+          />
+        );
+      case "citationPaste":
+        return (
+          <CitationPasteField
+            key="citationPaste"
+            draft={draft}
+            stack={stack}
+            onChange={onChange}
+            onCloseDraft={onCloseDraft}
+            onFilled={() => setShowDetails(true)}
           />
         );
       case "coordinates":
