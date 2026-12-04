@@ -27,7 +27,7 @@ describe("Preferences > Citations", () => {
     for (const heading of ["Gramps' own", "Websites", "General"]) expect(screen.getAllByText(heading).length).toBeGreaterThan(0);
     // Find a Grave's citation line, with the tree's part names.
     expect(screen.getByText(/Find a Grave Memorial ID `Page or number`/)).toBeInTheDocument();
-    expect(screen.getByText("In use")).toBeInTheDocument();
+    expect(screen.getByText("Default")).toBeInTheDocument();
   });
 
   it("renames an element and adds an attribute as one", async () => {

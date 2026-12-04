@@ -111,7 +111,7 @@ function FormatRow({
           {name}
           {inUse && (
             <Badge size="xs" ml={6} variant="light">
-              {t("In use")}
+              {t("Default")}
             </Badge>
           )}
         </Text>
@@ -227,7 +227,7 @@ export function CitationTemplateSettings({
           )}
         </Group>
         <Text size="xs" c="dimmed">
-          {t("Every template a citation can be written in, with its two lines: the source line is written for the source, the citation line for the citation. The same lines also recognise citations pasted from a website. A citation or source can ask for any of them by name; the one in use is for the rest.")}
+          {t("Every template a citation can be written in, with its two lines: the source line is written for the source, the citation line for the citation. The same lines also recognise citations pasted from a website. A citation or source can ask for any of them by name; the default is used for the rest.")}
         </Text>
 
         <Text size="sm" fw={600} mt={4}>{t("Gramps' own")}</Text>
