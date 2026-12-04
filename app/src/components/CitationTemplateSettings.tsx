@@ -44,7 +44,7 @@ const LEGACY_DESCRIPTION = "Gramps' own template: author, title, publication inf
 const ENHANCED_DESCRIPTION = "As Legacy, but starting with the source's first repository and its call number.";
 
 function describe(citation: CitationSettings, builtin: Builtin | null): string {
-  if (builtin) return `${t(builtin.description)} ${t("Comes with Gramps Connect; Edit a copy to change it for this tree.")}`;
+  if (builtin) return `${t(builtin.description)} ${t("Comes with Gramps Connect. To change it for this tree, make a New template that starts from it, with the same name.")}`;
   switch (citation.formatter) {
     case "legacy":
       return `${t(LEGACY_DESCRIPTION)} ${t("Shown on each citation and source.")}`;
@@ -185,7 +185,6 @@ export function CitationTemplateSettings({
     });
   }
 
-  const copy = (name: string, tpl: CitationTemplate) => setEditing({ id: newTemplateId(), name, source: tpl.source, citation: tpl.citation });
   const group = (g: "website" | "general") => builtins.filter((b) => b.group === g);
 
   return (
@@ -243,13 +242,7 @@ export function CitationTemplateSettings({
             template={f === "legacy" ? LEGACY_TEMPLATE : ENHANCED_TEMPLATE}
             inUse={inUse(f)}
             note={t("Written by Gramps' own code; these lines write the same, and are what reads pasted citations.")}
-          >
-            {canEdit && (
-              <Button size="compact-xs" variant="subtle" onClick={() => copy("", f === "legacy" ? LEGACY_TEMPLATE : ENHANCED_TEMPLATE)}>
-                {t("Edit a copy")}
-              </Button>
-            )}
-          </FormatRow>
+          />
         ))}
 
         {citation.templates.length > 0 && <Text size="sm" fw={600} mt={4}>{t("This tree's")}</Text>}
@@ -283,14 +276,7 @@ export function CitationTemplateSettings({
             <Stack key={g} gap="xs">
               <Text size="sm" fw={600} mt={4}>{g === "website" ? t("Websites") : t("General")}</Text>
               {group(g).map((b) => (
-                <FormatRow key={b.id} parts={citation.elements} name={g === "general" ? t(b.name) : b.name} description={t(b.description)} template={b} inUse={inUse(b.id)}>
-                  {canEdit && (
-                    // The tree's own copy, under the same name, replaces it.
-                    <Button size="compact-xs" variant="subtle" onClick={() => copy(b.name, b)}>
-                      {t("Edit a copy")}
-                    </Button>
-                  )}
-                </FormatRow>
+                <FormatRow key={b.id} parts={citation.elements} name={g === "general" ? t(b.name) : b.name} description={t(b.description)} template={b} inUse={inUse(b.id)} />
               ))}
             </Stack>
           ) : null,

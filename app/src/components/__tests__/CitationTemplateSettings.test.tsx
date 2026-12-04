@@ -53,9 +53,11 @@ describe("Preferences > Citations", () => {
   it("writes templates with part names, completes them with Tab, and stores paths", async () => {
     const user = userEvent.setup();
     renderWithProviders(<Harness />);
-    // The last "Edit a copy" is a built-in's: Find a Grave's group comes first, General last.
-    const copies = screen.getAllByRole("button", { name: "Edit a copy" });
-    await user.click(copies[copies.length - 1]);
+    await user.click(screen.getByRole("button", { name: "New template" }));
+    await user.click(screen.getByRole("textbox", { name: /Start from/ }));
+    // The Start from list's (the Default template menu has one too).
+    const options = await screen.findAllByRole("option", { name: /^Gravestone/, hidden: true });
+    await user.click(options[options.length - 1]);
     const citationLine = (await screen.findByRole("textbox", { name: /Citation line/ })) as HTMLTextAreaElement;
     expect(citationLine.value).toContain("`Page or number`");
     // Add a part by name, completed with Tab.
