@@ -2,7 +2,8 @@
 // writes it (the Citation panel's "Formatted citation", which follows
 // Gramps' citation formatters). Which format, first match wins, as in
 // FormattedCitationSection:
-// 1. the citation's own manual text (its "Citation text" attribute);
+// 1. the citation's pasted text, when it's shown "As pasted"
+//    (citationFormatRequest);
 // 2. the format its "Citation template" attribute names, else its source's;
 // 3. the tree's citation format (Preferences > Citations).
 //
@@ -14,13 +15,7 @@
 // saved; until a citation like that is saved, the board shows Gramps'
 // standard (Legacy) format instead and says so.
 import type { GrampsDate } from "@gramps-connect/gramps-date";
-import {
-  CITATION_TEMPLATE_ATTRIBUTE,
-  attributeText,
-  formattedCitationLines,
-  pastedCitationText,
-  type RepositoryFields,
-} from "../citationFormat";
+import { citationFormatRequest, formattedCitationLines, type RepositoryFields } from "../citationFormat";
 import type { TemplateRun } from "../citationTemplateSyntax";
 import { chooseCitationFormat, type DisplaySettings, type TreeCitationTemplate } from "../displaySettings";
 import { templateLines } from "../templateLocal";
@@ -66,13 +61,10 @@ export function citationTextNeeds(citation: GrampsRecord, records: Records): { s
 export function boardCitationText(handle: string, records: Records, base: Records, settings: DisplaySettings): BoardCitationText | null {
   const citation = records[handle];
   if (!citation || citation._class !== "Citation") return null;
-  const pasted = pastedCitationText(citation.attribute_list);
-  if (pasted) return { kind: "manual", lines: plain([pasted]) };
-
   const sourceHandle = str(citation.source_handle) || null;
   const source = sourceHandle ? records[sourceHandle] : undefined;
-  const requested =
-    attributeText(citation.attribute_list, CITATION_TEMPLATE_ATTRIBUTE) || attributeText(source?.attribute_list, CITATION_TEMPLATE_ATTRIBUTE);
+  const { pasted, requested } = citationFormatRequest(citation.attribute_list, source?.attribute_list);
+  if (pasted) return { kind: "manual", lines: plain([pasted]) };
   const { choice } = chooseCitationFormat(settings, requested);
   const write = (formatter: "legacy" | "enhanced") =>
     plain(

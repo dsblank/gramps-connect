@@ -14,6 +14,7 @@ import {
   type DisplaySettings,
 } from "../../store/displaySettings";
 import {
+  AS_PASTED,
   citationFormatterLabel,
   citationFormatterName,
   fetchRepositoryName,
@@ -35,10 +36,11 @@ interface RawSource extends SourceFields {
 }
 
 interface Option {
-  /** What Apply stores: a format's name, or "" for the default. */
+  /** What Apply stores: a format's name, AS_PASTED, or "" for the default. */
   value: string;
   label: string;
-  choice: CitationFormatChoice;
+  /** Null for "As pasted", which shows the citation's own text. */
+  choice: CitationFormatChoice | null;
 }
 
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
@@ -51,6 +53,7 @@ export function CitationFormatDialog({
   citationFields,
   sourceAsks,
   citationAsks,
+  pastedText = "",
   onCancel,
   onApply,
 }: {
@@ -61,6 +64,8 @@ export function CitationFormatDialog({
   citationFields: { page?: string; date?: GrampsDate; confidence?: number } | null;
   sourceAsks: string;
   citationAsks: string;
+  /** The citation's pasted text, shown by "As pasted". */
+  pastedText?: string;
   onCancel: () => void;
   onApply: (scope: FormatScope, name: string) => Promise<void>;
 }) {
@@ -91,7 +96,9 @@ export function CitationFormatDialog({
           label: `${t("The tree's format")} (${citationFormatterName(settings.citation)})`,
           choice: chooseCitationFormat(settings, "").choice,
         };
-  const options = [fallback, ...named];
+  // "As pasted" is one citation's own text, so only for "Only this citation".
+  const asPasted: Option = { value: AS_PASTED, label: t("As pasted"), choice: null };
+  const options = scope === "citation" ? [fallback, ...named, asPasted] : [fallback, ...named];
 
   // Enhanced needs the first repository's name.
   const [repoName, setRepoName] = useState<string | null | undefined>(undefined);
@@ -152,7 +159,8 @@ export function CitationFormatDialog({
     return () => controller.abort();
   }, [settings.citation.templates, source.handle, citationHandle, isCitation, local]);
 
-  function linesFor(choice: CitationFormatChoice): TemplateRun[][] | { error: string } | null {
+  function linesFor(choice: CitationFormatChoice | null): TemplateRun[][] | { error: string } | null {
+    if (!choice) return pastedText ? plainLines([pastedText]) : [];
     if (choice.template) return rendered.get(choice.template.id) ?? null;
     if (choice.formatter === "enhanced" && repoName === undefined) return null;
     const repository = repoRef && repoName != null ? { name: repoName, callNumber: repoRef.call_number } : null;
@@ -162,7 +170,7 @@ export function CitationFormatDialog({
   const changed = !same(selected, asked) || (selected === "") !== (asked === "");
 
   return (
-    <Modal opened onClose={onCancel} title={t("Auto format")} size="lg">
+    <Modal opened onClose={onCancel} title={t("Format")} size="lg">
       <Stack gap="sm">
         {isCitation && (
           <SegmentedControl
@@ -175,15 +183,17 @@ export function CitationFormatDialog({
           />
         )}
         <Text size="xs" c="dimmed">
-          {t("Which format writes the citation from its fields. Each one is shown with this record written out in it: pick one, then Apply.")}
+          {t("How the citation is written: from its fields in a format, or as pasted. Each one is shown with this record written out in it: pick one, then Apply.")}
         </Text>
         <Stack gap={6}>
           {options.map((option) => {
             const active = option.value === "" ? selected === "" : selected !== "" && same(selected, option.value);
             const lines = linesFor(option.choice);
+            const unavailable = option.choice === null && !pastedText;
             return (
               <UnstyledButton
                 key={option.value || "default"}
+                disabled={unavailable}
                 onClick={() => setSelected(option.value)}
                 aria-pressed={active}
                 p="xs"
@@ -203,6 +213,8 @@ export function CitationFormatDialog({
                   <Text size="xs" c="red">{lines.error}</Text>
                 ) : lines.length ? (
                   <CitationLinesView lines={lines} />
+                ) : unavailable ? (
+                  <Text size="xs" c="dimmed">{t("This citation has no pasted text. Add it with Write manually.")}</Text>
                 ) : (
                   <Text size="xs" c="dimmed">{t("Nothing to show for this record")}</Text>
                 )}

@@ -82,10 +82,11 @@ export function formatCitationText(citation: CitationFields | null | undefined):
 
 /** The SrcAttribute type a Citation's own pasted text is kept under --
  * the formatted citation a website hands out (FamilySearch's "Cite this
- * record", Ancestry, WikiTree Sourcer...). When a Citation has one, it is
- * shown as-is instead of the formatter's text, the override Nick Hall
- * suggested for Gramps' formatters (discourse "Citation formatter"). A
- * plain custom attribute, so desktop Gramps keeps and shows it. */
+ * record", Ancestry, WikiTree Sourcer...), kept as where the citation's
+ * parts came from. It is shown as-is by the "As pasted" format (see
+ * citationFormatRequest), the override Nick Hall suggested for Gramps'
+ * formatters (discourse "Citation formatter"). A plain custom attribute,
+ * so desktop Gramps keeps and shows it. */
 export const CITATION_TEXT_ATTRIBUTE = "Citation text";
 
 /** The SrcAttribute type naming which format a Source's citations use
@@ -124,6 +125,53 @@ export function withAttributeText(attributeList: unknown, type: string, text: st
   if (index >= 0) list[index] = { ...(list[index] as object), value };
   else list.push({ _class: "SrcAttribute", type, value, private: false });
   return list;
+}
+
+/** The format that shows a Citation's "Citation text" exactly as pasted.
+ * Only a Citation can ask for it. */
+export const AS_PASTED = "As pasted";
+
+/** On a Citation that has pasted text: use its source's format instead.
+ * Needed because such a citation with no format of its own is shown as
+ * pasted (see citationFormatRequest). */
+export const SAME_AS_SOURCE = "Same as its source";
+
+const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/** What a Citation asks to be shown as, from its own attributes and its
+ * source's:
+ * - `pasted`: its pasted text, when that is what's shown -- it asks for
+ *   "As pasted", or has pasted text and no format of its own (every
+ *   citation written manually before "As pasted" existed, and a new
+ *   pasted one until a format is chosen);
+ * - otherwise `requested`: the format name to write it in (its own, else
+ *   its source's; "" for the tree's), for chooseCitationFormat;
+ * - `citationAsks`: the citation's own choice as the format dialog shows
+ *   it: AS_PASTED, a format's name, or "" for "Same as its source". */
+export function citationFormatRequest(
+  citationAttributes: unknown,
+  sourceAttributes: unknown,
+): { pasted: string; requested: string; citationAsks: string; sourceAsks: string } {
+  const text = attributeText(citationAttributes, CITATION_TEXT_ATTRIBUTE);
+  const own = attributeText(citationAttributes, CITATION_TEMPLATE_ATTRIBUTE);
+  const sourceAsks = attributeText(sourceAttributes, CITATION_TEMPLATE_ATTRIBUTE);
+  const asksPasted = sameName(own, AS_PASTED) || (!own && !!text);
+  const followsSource = !own || sameName(own, AS_PASTED) || sameName(own, SAME_AS_SOURCE);
+  return {
+    pasted: asksPasted ? text : "",
+    requested: followsSource ? sourceAsks : own,
+    citationAsks: asksPasted ? AS_PASTED : followsSource ? "" : own,
+    sourceAsks,
+  };
+}
+
+/** What a Citation's "Citation template" attribute is set to for the
+ * dialog's choice `asks` (AS_PASTED, a format, or "" for its source's),
+ * given whether it has pasted text. "" removes the attribute. */
+export function citationTemplateValue(asks: string, hasPastedText: boolean): string {
+  if (sameName(asks, AS_PASTED)) return hasPastedText ? "" : AS_PASTED;
+  if (!asks) return hasPastedText ? SAME_AS_SOURCE : "";
+  return asks;
 }
 
 /** The Citation's pasted text, or "" when it has none. */

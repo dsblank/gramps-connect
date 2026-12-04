@@ -2,8 +2,8 @@
 // Gramps' reports print endnotes: each source once, numbered, with the
 // citations of it lettered below (1. Source / a. page, date). Drawn for a
 // Gramplet's bibliography(...) call (GrampletResultView.tsx). Every
-// citation is written exactly as its own panel writes it: manual text,
-// else this citation's format, else its source's, else the tree's.
+// citation is written exactly as its own panel writes it: as pasted, else
+// this citation's format, else its source's, else the tree's.
 import { useEffect, useMemo, useState } from "react";
 import { Group, Loader, Stack, Text } from "@mantine/core";
 import type { GrampsDate } from "@gramps-connect/gramps-date";
@@ -14,9 +14,9 @@ import {
   type DisplaySettings,
 } from "../../store/displaySettings";
 import {
-  CITATION_TEMPLATE_ATTRIBUTE,
-  CITATION_TEXT_ATTRIBUTE,
   attributeText,
+  CITATION_TEMPLATE_ATTRIBUTE,
+  citationFormatRequest,
   formatCitationText,
   formatSourceText,
 } from "../../store/citationFormat";
@@ -85,22 +85,21 @@ function buildEntries(settings: DisplaySettings, order: string[], citations: Map
   for (const handle of order) {
     const row = citations.get(handle);
     if (!row) continue; // private, or deleted since
-    const manual = attributeText(row.attributes, CITATION_TEXT_ATTRIBUTE);
-    if (manual) {
-      entries.push({ kind: "manual", row, text: manual });
+    const source = row.source ? sources.get(row.source) : undefined;
+    const { pasted, requested } = citationFormatRequest(row.attributes, source?.attributes);
+    if (pasted) {
+      entries.push({ kind: "manual", row, text: pasted });
       continue;
     }
-    const source = row.source ? sources.get(row.source) : undefined;
     if (!source) continue;
     const sourceAsks = attributeText(source.attributes, CITATION_TEMPLATE_ATTRIBUTE);
-    const citationAsks = attributeText(row.attributes, CITATION_TEMPLATE_ATTRIBUTE);
     let entry = bySource.get(source.handle);
     if (!entry) {
       entry = { kind: "source", source, choice: chooseCitationFormat(settings, sourceAsks).choice, citations: [] };
       bySource.set(source.handle, entry);
       entries.push(entry);
     }
-    entry.citations.push({ row, choice: chooseCitationFormat(settings, citationAsks || sourceAsks).choice });
+    entry.citations.push({ row, choice: chooseCitationFormat(settings, requested).choice });
   }
   return entries;
 }

@@ -11,10 +11,13 @@ import { zipRefs } from "../../../store/objectDetail";
 import { fetchPlainObject, updateObject } from "../../../store/objectsApi";
 import { SOURCE_VIEW, type ViewConfig } from "../../../store/views";
 import {
+  AS_PASTED,
   CITATION_TEMPLATE_ATTRIBUTE,
   attributeText,
+  citationFormatRequest,
   citationFormatterLabel,
   citationFormatterName,
+  citationTemplateValue,
   fetchRepositoryName,
   formattedCitationLines,
   pastedCitationText,
@@ -48,7 +51,9 @@ async function setRecordAttribute(view: ViewConfig, handle: string, type: string
 }
 
 /** The record written out as a citation. Which format, first match wins:
- * 1. a Citation's own pasted text (its "Citation text" attribute);
+ * 1. "As pasted": a Citation's own pasted text (its "Citation text"
+ *    attribute), when it asks for that or has no format of its own
+ *    (citationFormatRequest in store/citationFormat.ts);
  * 2. the format its "Citation template" attribute names, else its
  *    Source's (a tree template's name, or Legacy/Enhanced);
  * 3. the tree's Citation formatter (Preferences > Citations).
@@ -67,11 +72,13 @@ export function FormattedCitationSection({ type, view, detail, onRefetch }: Sect
 
   const source: RawSource | undefined =
     type === "citation" ? (detail.extended?.source as RawSource | undefined) : (detail as RawSource);
-  const pasted = type === "citation" ? pastedCitationText(detail.attribute_list) : "";
-
-  const citationAsks = type === "citation" ? attributeText(detail.attribute_list, CITATION_TEMPLATE_ATTRIBUTE) : "";
-  const sourceAsks = attributeText(source?.attribute_list, CITATION_TEMPLATE_ATTRIBUTE);
-  const requested = citationAsks || sourceAsks;
+  // The pasted text, whether or not it's what's shown.
+  const pastedText = type === "citation" ? pastedCitationText(detail.attribute_list) : "";
+  const asked =
+    type === "citation"
+      ? citationFormatRequest(detail.attribute_list, source?.attribute_list)
+      : { pasted: "", requested: attributeText(source?.attribute_list, CITATION_TEMPLATE_ATTRIBUTE), citationAsks: "", sourceAsks: attributeText(source?.attribute_list, CITATION_TEMPLATE_ATTRIBUTE) };
+  const { pasted, requested, citationAsks, sourceAsks } = asked;
   const { choice, unknown } = chooseCitationFormat(settings, requested);
   const template = choice.template;
   const formatter = choice.formatter ?? "legacy";
@@ -130,7 +137,7 @@ export function FormattedCitationSection({ type, view, detail, onRefetch }: Sect
         if (!source?.handle) return;
         await setRecordAttribute(SOURCE_VIEW, source.handle, CITATION_TEMPLATE_ATTRIBUTE, name);
       } else {
-        await setRecordAttribute(view, detail.handle, CITATION_TEMPLATE_ATTRIBUTE, name);
+        await setRecordAttribute(view, detail.handle, CITATION_TEMPLATE_ATTRIBUTE, citationTemplateValue(name, !!pastedText));
       }
       onRefetch?.();
     } catch (e) {
@@ -138,13 +145,13 @@ export function FormattedCitationSection({ type, view, detail, onRefetch }: Sect
     }
   }
 
-  // One line saying how the text above came about: manual text, or auto
-  // formatted, and with which format, chosen where.
+  // One line saying how the text above came about: as pasted, or which
+  // format wrote it, chosen where.
   const chosenName = template?.name ?? citationFormatterLabel(formatter);
   const treeFormat = citationFormatterName(settings.citation);
   let status: string;
   if (pasted) {
-    status = t("Written manually, shown exactly as entered.");
+    status = t("As pasted: shown exactly as entered, for this citation only.");
   } else if (unknown) {
     status = (citationAsks
       ? t('Set to "{name}" for this citation only, which this tree doesn\'t have, so it\'s auto formatted using the tree\'s format ({tree}).')
@@ -171,10 +178,10 @@ export function FormattedCitationSection({ type, view, detail, onRefetch }: Sect
               multiline
               w={300}
               openDelay={400}
-              label={t("Type or paste the citation's text yourself, e.g. a website's own citation. It's shown exactly as entered, instead of being formatted automatically, and won't change when the source, the citation or the format does.")}
+              label={t("Type or paste the citation's text yourself, e.g. a website's own citation. It's kept on the citation and shown exactly as entered by the \"As pasted\" format.")}
             >
               <Button size="compact-xs" variant="subtle" onClick={() => setEditing(true)}>
-                {pasted ? t("Edit manual text") : t("Write manually")}
+                {pastedText ? t("Edit manual text") : t("Write manually")}
               </Button>
             </Tooltip>
           )}
@@ -183,18 +190,11 @@ export function FormattedCitationSection({ type, view, detail, onRefetch }: Sect
               multiline
               w={300}
               openDelay={400}
-              label={
-                pasted
-                  ? t("This citation is written manually. Remove the manual text to format it automatically.")
-                  : t("Choose the format used to write this source's citations, or this one citation, from their fields.")
-              }
+              label={t("Choose how this source's citations, or this one citation, are written: from their fields in a format, or as pasted.")}
             >
-              {/* A span, so the tooltip still shows on the disabled button. */}
-              <span>
-                <Button size="compact-xs" variant="subtle" disabled={!!pasted} onClick={() => setChoosing(true)}>
-                  {t("Auto format")}
-                </Button>
-              </span>
+              <Button size="compact-xs" variant="subtle" onClick={() => setChoosing(true)}>
+                {t("Format")}
+              </Button>
             </Tooltip>
           )}
         </Group>
@@ -221,6 +221,7 @@ export function FormattedCitationSection({ type, view, detail, onRefetch }: Sect
           citationFields={citationFields}
           sourceAsks={sourceAsks}
           citationAsks={citationAsks}
+          pastedText={pastedText}
           onCancel={() => setChoosing(false)}
           onApply={async (scope, name) => {
             await chooseFormat(scope, name);
@@ -231,13 +232,20 @@ export function FormattedCitationSection({ type, view, detail, onRefetch }: Sect
       <DocumentationDialog opened={helpOpen} onClose={() => setHelpOpen(false)} initialPage="Citations" />
       {editing && (
         <PastedTextDialog
-          initial={pasted}
+          initial={pastedText}
           generated={linesToText(generated)}
           onClose={() => setEditing(false)}
           onSave={async (text) => {
             const token = await getToken();
             const obj = await fetchPlainObject(token, view, detail.handle);
-            obj.attribute_list = withPastedCitationText(obj.attribute_list, text);
+            let list = withPastedCitationText(obj.attribute_list, text);
+            // Saving text shows it as pasted (no format of its own);
+            // removing it leaves nothing to show as pasted.
+            const own = attributeText(list, CITATION_TEMPLATE_ATTRIBUTE);
+            if (text.trim() || own.trim().toLowerCase() === AS_PASTED.toLowerCase()) {
+              list = withAttributeText(list, CITATION_TEMPLATE_ATTRIBUTE, "");
+            }
+            obj.attribute_list = list;
             await updateObject(token, view, detail.handle, obj);
             setEditing(false);
             onRefetch?.();
@@ -273,7 +281,7 @@ function PastedTextDialog({ initial, generated, onClose, onSave }: {
     <Modal opened onClose={onClose} title={t("Manual citation text")} size="lg">
       <Stack gap="sm">
         <Text size="sm">
-          {t('Type the citation, or paste the one a website gives you (FamilySearch\'s "Cite this record", Ancestry\'s source citation). It\'s shown and copied exactly as entered, instead of being formatted automatically: it won\'t change when the source or citation is edited, or when a different format is chosen.')}
+          {t('Type the citation, or paste the one a website gives you (FamilySearch\'s "Cite this record", Ancestry\'s source citation). Saving it shows the citation "As pasted": exactly as entered, unchanged when the source or citation is edited. Choose a different format with Format; the text stays on the citation.')}
         </Text>
         <Textarea
           autosize
@@ -291,7 +299,7 @@ function PastedTextDialog({ initial, generated, onClose, onSave }: {
         <Group justify="space-between">
           {initial ? (
             <Button variant="subtle" color="red" disabled={saving} onClick={() => save("")}>
-              {t("Remove manual text and format automatically")}
+              {t("Remove the text")}
             </Button>
           ) : (
             <span />

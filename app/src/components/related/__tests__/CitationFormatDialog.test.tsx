@@ -42,4 +42,22 @@ describe("CitationFormatDialog", () => {
     // Only "Counting" went to the server: its two lines.
     expect(server.mock.calls.map((c) => c[1])).toEqual(["`title`", "`len(attribute_list)`"]);
   });
+
+  it("offers \"As pasted\" only for this one citation, with its pasted text", async () => {
+    stored.records = records;
+    const settings = normalizeDisplaySettings({ citation: { formatter: "legacy", templates: [] } });
+    const onApply = vi.fn(async () => {});
+    const user = (await import("@testing-library/user-event")).default.setup();
+    renderWithProviders(
+      <CitationFormatDialog settings={settings} isCitation source={{ handle: "S1", title: "Parish register" }}
+        citationHandle="C1" citationFields={{ page: "p. 14" }} sourceAsks="" citationAsks="As pasted"
+        pastedText="Parish register of St Mary, page 14, as the website wrote it." onCancel={() => {}} onApply={onApply} />,
+    );
+    // It asks for "As pasted", so the dialog opens on "Only this citation".
+    const card = screen.getByRole("button", { name: /As pasted/ });
+    expect(card).toHaveAttribute("aria-pressed", "true");
+    expect(card).toHaveTextContent("as the website wrote it");
+    await user.click(screen.getByRole("radio", { name: "All citations of this source" }));
+    expect(screen.queryByRole("button", { name: /As pasted/ })).toBeNull();
+  });
 });

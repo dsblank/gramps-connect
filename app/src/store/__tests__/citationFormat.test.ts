@@ -1,7 +1,17 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 import { parseDate } from "@gramps-connect/gramps-date";
-import { formatCitationText, formatSourceText, formattedCitationLines, pastedCitationText, withPastedCitationText } from "../citationFormat";
+import {
+  AS_PASTED,
+  SAME_AS_SOURCE,
+  citationFormatRequest,
+  citationTemplateValue,
+  formatCitationText,
+  formatSourceText,
+  formattedCitationLines,
+  pastedCitationText,
+  withPastedCitationText,
+} from "../citationFormat";
 import { formatDisplayDate } from "../placeIndex";
 
 // Expected strings follow gramps/plugins/cite/legacy.py and addons-source's
@@ -72,5 +82,47 @@ describe("formattedCitationLines", () => {
     expect(formattedCitationLines("legacy", { page: "p. 3", confidence: 2 }, { title: "T" })).toEqual(['"T"', "p. 3"]);
     expect(formattedCitationLines("legacy", { confidence: 2 }, { title: "T" })).toEqual(['"T"']);
     expect(formattedCitationLines("legacy", null, null)).toEqual([]);
+  });
+});
+
+describe("citationFormatRequest", () => {
+  const attrs = (o: Record<string, string>) => Object.entries(o).map(([type, value]) => ({ type, value }));
+  const source = attrs({ "Citation template": "Find a Grave" });
+
+  it("shows pasted text when the citation has no format of its own", () => {
+    expect(citationFormatRequest(attrs({ "Citation text": "As the site wrote it" }), source)).toEqual({
+      pasted: "As the site wrote it", requested: "Find a Grave", citationAsks: AS_PASTED, sourceAsks: "Find a Grave",
+    });
+  });
+  it("shows pasted text when asked to", () => {
+    expect(citationFormatRequest(attrs({ "Citation text": "Text", "Citation template": "as pasted" }), source).pasted).toBe("Text");
+  });
+  it("follows its source when asked to, keeping the text", () => {
+    const r = citationFormatRequest(attrs({ "Citation text": "Text", "Citation template": SAME_AS_SOURCE }), source);
+    expect(r).toEqual({ pasted: "", requested: "Find a Grave", citationAsks: "", sourceAsks: "Find a Grave" });
+  });
+  it("uses its own format over the pasted text", () => {
+    const r = citationFormatRequest(attrs({ "Citation text": "Text", "Citation template": "Enhanced" }), source);
+    expect(r).toMatchObject({ pasted: "", requested: "Enhanced", citationAsks: "Enhanced" });
+  });
+  it("with no pasted text, \"As pasted\" falls back to the source's format", () => {
+    expect(citationFormatRequest(attrs({ "Citation template": AS_PASTED }), source)).toMatchObject({ pasted: "", requested: "Find a Grave" });
+  });
+  it("a citation with neither follows its source", () => {
+    expect(citationFormatRequest([], source)).toMatchObject({ pasted: "", requested: "Find a Grave", citationAsks: "" });
+  });
+});
+
+describe("citationTemplateValue", () => {
+  it("stores what makes the choice come back the same", () => {
+    expect(citationTemplateValue(AS_PASTED, true)).toBe("");
+    expect(citationTemplateValue("", true)).toBe(SAME_AS_SOURCE);
+    expect(citationTemplateValue("", false)).toBe("");
+    expect(citationTemplateValue("Enhanced", true)).toBe("Enhanced");
+    for (const [asks, has] of [[AS_PASTED, true], ["", true], ["", false], ["Enhanced", true]] as const) {
+      const own = citationTemplateValue(asks, has);
+      const list = [...(has ? [{ type: "Citation text", value: "Text" }] : []), ...(own ? [{ type: "Citation template", value: own }] : [])];
+      expect(citationFormatRequest(list, []).citationAsks).toBe(asks);
+    }
   });
 });
