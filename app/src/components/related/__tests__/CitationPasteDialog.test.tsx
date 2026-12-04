@@ -41,9 +41,9 @@ function renderDialog(stack = fakeDraftStack()) {
   return { stack, onClose };
 }
 
-/** Waits for the reading of the text, then marks it with Format. */
+/** Waits for the reading of the text, then marks it with "Split into parts". */
 async function format() {
-  const button = screen.getByRole("button", { name: "Format" });
+  const button = screen.getByRole("button", { name: "Split into parts" });
   await vi.waitFor(() => expect(button).toBeEnabled());
   await userEvent.setup().click(button);
 }
@@ -54,7 +54,7 @@ describe("CitationPasteDialog", () => {
   it("marks a pasted Find a Grave citation and opens a new citation with a new source", async () => {
     findSourcesByTitle.mockResolvedValue([]);
     const { stack, onClose } = renderDialog();
-    // Nothing is marked until Format.
+    // Nothing is marked until "Split into parts".
     await vi.waitFor(() => expect(screen.getByRole("textbox", { name: "Citation format it looks like" })).toHaveValue("Find a Grave"));
     expect(document.querySelector("mark")).toBeNull();
     await format();
@@ -134,12 +134,12 @@ describe("CitationPasteDialog", () => {
     const user = userEvent.setup();
     await user.click(screen.getByRole("textbox", { name: "Citation format it looks like" }));
     await user.click(await screen.findByRole("option", { name: "Plain text", hidden: true }));
-    await user.click(screen.getByRole("button", { name: "Format" }));
+    await user.click(screen.getByRole("button", { name: "Split into parts" }));
     expect(document.querySelector("mark")).toBeNull();
 
     const box = screen.getByRole("textbox", { name: "Pasted citation" });
     fireEvent.change(box, { target: { value: "Letter from Aunt May, 1952, in the family box." } });
-    await vi.waitFor(() => expect(screen.getByRole("button", { name: "Format" })).toBeEnabled());
+    await vi.waitFor(() => expect(screen.getByRole("button", { name: "Split into parts" })).toBeEnabled());
     expect(screen.getByRole("textbox", { name: "Citation format it looks like" })).toHaveValue("Plain text");
   });
 
@@ -150,6 +150,6 @@ describe("CitationPasteDialog", () => {
       </DraftStackContext.Provider>,
     );
     expect(screen.getByRole("textbox", { name: "Citation format it looks like" })).toHaveValue("Plain text");
-    expect(screen.getByRole("button", { name: "Format" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Split into parts" })).toBeDisabled();
   });
 });

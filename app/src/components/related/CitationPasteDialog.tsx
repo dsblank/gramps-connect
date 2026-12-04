@@ -136,7 +136,7 @@ export function CitationPasteDialog({ opened, onClose, afterSave, onFill, stackI
   const [text, setText] = useState("");
   const [marks, setMarks] = useState<Mark[]>([]);
   // What the text may be, worked out as it's typed or pasted (for `readFor`),
-  // and which of them Format uses: the best, unless another is chosen.
+  // and which of them "Split into parts" uses: the best, unless another is chosen.
   const [readings, setReadings] = useState<Guess[]>([]);
   const [readFor, setReadFor] = useState("");
   const [chosen, setChosen] = useState<string | null>(null);
@@ -186,7 +186,7 @@ export function CitationPasteDialog({ opened, onClose, afterSave, onFill, stackI
   }, [title]);
 
   // Read the text a moment after it stops changing: reading takes a
-  // little while, and only marks anything when Format is clicked.
+  // little while, and only marks anything on "Split into parts".
   useEffect(() => {
     if (!text.trim()) {
       setReadings([]);
@@ -203,7 +203,7 @@ export function CitationPasteDialog({ opened, onClose, afterSave, onFill, stackI
   }, [text, templates]);
 
   // Until the latest text is read, the line keeps showing the last reading
-  // (so it doesn't flicker while typing) but Format waits for it.
+  // (so it doesn't flicker while typing) but "Split into parts" waits for it.
   const ready = readFor === text;
   const empty = !text.trim();
   const plain = empty || chosen === PLAIN || readings.length === 0;
@@ -303,7 +303,7 @@ export function CitationPasteDialog({ opened, onClose, afterSave, onFill, stackI
           onSelectRange={setRange}
           onSelectMark={setSelected}
         />
-        {/* Always shown: what the text looks like, and Format. Low confidence
+        {/* Always shown: what the text looks like, and "Split into parts". Low confidence
             or several possible splits aren't spelled out: the marks show it. */}
         <Group gap={6} wrap="wrap">
           <Text size="sm">{t("Looks like")}</Text>
@@ -318,7 +318,7 @@ export function CitationPasteDialog({ opened, onClose, afterSave, onFill, stackI
             comboboxProps={{ withinPortal: true, zIndex: 1000 }}
           />
           <Button size="compact-sm" onClick={format} disabled={empty || !ready}>
-            {t("Format")}
+            {t("Split into parts")}
           </Button>
         </Group>
         <Stack gap={6} role="toolbar" aria-label={t("Mark the selected text as")}>
