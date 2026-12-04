@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_CITATION_PARTS } from "../displaySettings";
+import { DEFAULT_CITATION_ELEMENTS } from "../displaySettings";
 import { LEGACY_TEMPLATE, SITE_TEMPLATES, STARTER_TEMPLATES } from "../citationTemplateSyntax";
 import { lineFromNames, lineToNames, namesForLine, templateFromNames, templateToNames } from "../citationTemplateNames";
 
-const parts = DEFAULT_CITATION_PARTS;
+const parts = DEFAULT_CITATION_ELEMENTS;
 
 describe("citation templates written with part names", () => {
   it("shows paths a part names by its name, and keeps the rest", () => {

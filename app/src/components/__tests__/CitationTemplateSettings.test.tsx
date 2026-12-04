@@ -30,16 +30,16 @@ describe("Preferences > Citations", () => {
     expect(screen.getByText("In use")).toBeInTheDocument();
   });
 
-  it("renames a part and adds an attribute as a part", async () => {
+  it("renames an element and adds an attribute as one", async () => {
     const user = userEvent.setup();
     renderWithProviders(<Harness />);
     fireEvent.change(screen.getByRole("textbox", { name: "Name of page" }), { target: { value: "Memorial ID" } });
-    expect(latest.parts.find((p) => p.key === "citation:page")?.name).toBe("Memorial ID");
-    await user.click(screen.getByRole("textbox", { name: "Add a part" }));
+    expect(latest.elements.find((p) => p.key === "citation:page")?.name).toBe("Memorial ID");
+    await user.click(screen.getByRole("textbox", { name: "Add an element" }));
     await user.click(await screen.findByRole("option", { name: "An attribute of the citation", hidden: true }));
     await user.type(screen.getByRole("textbox", { name: "Attribute" }), "Cemetery");
     await user.click(screen.getByRole("button", { name: "Add" }));
-    expect(latest.parts[latest.parts.length - 1]).toEqual({ key: "citation:attr:Cemetery", name: "Cemetery" });
+    expect(latest.elements[latest.elements.length - 1]).toEqual({ key: "citation:attr:Cemetery", name: "Cemetery" });
     const row = screen.getByRole("textbox", { name: "Name of attribute_list['Cemetery'].value" }).closest("tr")!;
     expect(within(row).getByText("Citation")).toBeInTheDocument();
   });

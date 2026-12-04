@@ -44,7 +44,7 @@ describe("CitationPasteField", () => {
     const user = userEvent.setup();
     await user.click(screen.getByRole("button", { name: "Paste a citation…" }));
     fireEvent.change(await screen.findByRole("textbox", { name: "Pasted citation" }), { target: { value: FIND_A_GRAVE } });
-    const formatButton = screen.getByRole("button", { name: "Split into parts" });
+    const formatButton = screen.getByRole("button", { name: "Split into elements" });
     await vi.waitFor(() => expect(formatButton).toBeEnabled());
     await user.click(formatButton);
     const go = screen.getByRole("button", { name: "Continue" });

@@ -7,7 +7,7 @@
 // function, an unnamed attribute, a path through another record) stays
 // a path, which still works -- names are a way to write paths, not a
 // replacement for them.
-import type { CitationPart } from "./displaySettings";
+import type { CitationElement } from "./displaySettings";
 import { partKey, pathTarget, type Line } from "./citationPaste";
 
 /** Where part `key` is kept, as the source line writes it: a source
@@ -28,21 +28,21 @@ const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLow
 
 /** The part `name` stands for on `line`: the citation line's own parts
  * first, then the source's. */
-function partNamed(name: string, line: Line, parts: CitationPart[]): CitationPart | null {
+function partNamed(name: string, line: Line, parts: CitationElement[]): CitationElement | null {
   const on = (side: "source" | "citation") => parts.find((p) => same(p.name, name) && (p.key.startsWith("citation:") ? "citation" : "source") === side);
   return line === "source" ? on("source") ?? null : on("citation") ?? on("source") ?? null;
 }
 
 /** The path `expr` stands for on `line`: a part's path when it's a
  * part's name, else `expr` itself. */
-export function exprFromName(expr: string, line: Line, parts: CitationPart[]): string {
+export function exprFromName(expr: string, line: Line, parts: CitationElement[]): string {
   const part = partNamed(expr, line, parts);
   return (part && partPathOn(part.key, line)) ?? expr;
 }
 
 /** The name `expr` can be written as on `line`: the name of the part it
  * keeps, when writing that name gives the same part back; else null. */
-export function nameForExpr(expr: string, line: Line, parts: CitationPart[]): string | null {
+export function nameForExpr(expr: string, line: Line, parts: CitationElement[]): string | null {
   const target = pathTarget(expr, line);
   if (!target) return null;
   const key = partKey(target);
@@ -79,29 +79,29 @@ function swapExpressions(template: string, swap: (expr: string) => string): stri
 
 /** A stored template line as the editor shows it: paths a part names
  * written as the part's name. */
-export function lineToNames(template: string, line: Line, parts: CitationPart[]): string {
+export function lineToNames(template: string, line: Line, parts: CitationElement[]): string {
   return swapExpressions(template, (expr) => nameForExpr(expr, line, parts) ?? expr);
 }
 
 /** A template line as written in the editor, as it's stored: part names
  * written as their paths. */
-export function lineFromNames(template: string, line: Line, parts: CitationPart[]): string {
+export function lineFromNames(template: string, line: Line, parts: CitationElement[]): string {
   return swapExpressions(template, (expr) => exprFromName(expr, line, parts));
 }
 
 /** Both lines of a template, as the editor shows them. */
-export function templateToNames<T extends { source: string; citation: string }>(template: T, parts: CitationPart[]): T {
+export function templateToNames<T extends { source: string; citation: string }>(template: T, parts: CitationElement[]): T {
   return { ...template, source: lineToNames(template.source, "source", parts), citation: lineToNames(template.citation, "citation", parts) };
 }
 
 /** Both lines of a template, as stored. */
-export function templateFromNames<T extends { source: string; citation: string }>(template: T, parts: CitationPart[]): T {
+export function templateFromNames<T extends { source: string; citation: string }>(template: T, parts: CitationElement[]): T {
   return { ...template, source: lineFromNames(template.source, "source", parts), citation: lineFromNames(template.citation, "citation", parts) };
 }
 
 /** The part names `line` can use, for Tab completion: each with the path
  * it stands for. */
-export function namesForLine(line: Line, parts: CitationPart[]): { name: string; path: string }[] {
+export function namesForLine(line: Line, parts: CitationElement[]): { name: string; path: string }[] {
   return parts
     .map((p) => ({ name: p.name, path: partPathOn(p.key, line), ok: nameForExpr(partPathOn(p.key, line) ?? "", line, parts) === p.name }))
     .filter((x): x is { name: string; path: string; ok: true } => !!x.path && x.ok)

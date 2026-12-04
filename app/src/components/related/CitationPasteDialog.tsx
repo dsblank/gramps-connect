@@ -16,7 +16,7 @@ import {
 } from "../../store/citationMarks";
 import { type NamedTemplate, type PartKey } from "../../store/citationPaste";
 import { findSourcesByTitle, pasteDrafts, type ExistingSource, type PasteDrafts } from "../../store/citationPasteSave";
-import { allCitationTemplates, citationPartName, useDisplaySettings } from "../../store/displaySettings";
+import { allCitationTemplates, citationElementName, useDisplaySettings } from "../../store/displaySettings";
 import type { AfterSave } from "../../store/draftStack";
 import { useDraftStackContext } from "../../store/draftStackContext";
 import { t } from "../../i18n/i18n";
@@ -51,7 +51,7 @@ function markedPieces(text: string, marks: Mark[], name: PartNamer, selected: nu
 /** Marked text to look at, not edit (e.g. how a template splits a sample). */
 export function MarkedTextView({ text, marks, name }: { text: string; marks: Mark[]; name: PartNamer }) {
   return (
-    <div className={`${classes.root} ${classes.text} ${classes.view}`} aria-label={t("The text split into parts")}>
+    <div className={`${classes.root} ${classes.text} ${classes.view}`} aria-label={t("The text split into elements")}>
       {markedPieces(text, marks, name)}
     </div>
   );
@@ -145,7 +145,7 @@ export function CitationPasteDialog({
   const [text, setText] = useState("");
   const [marks, setMarks] = useState<Mark[]>([]);
   // What the text may be, worked out as it's typed or pasted (for `readFor`),
-  // and which of them "Split into parts" uses: the best, unless another is chosen.
+  // and which of them "Split into elements" uses: the best, unless another is chosen.
   const [readings, setReadings] = useState<Guess[]>([]);
   const [readFor, setReadFor] = useState("");
   const [chosen, setChosen] = useState<string | null>(null);
@@ -157,8 +157,8 @@ export function CitationPasteDialog({
   const [error, setError] = useState<string | null>(null);
 
   // The tree's part names, and the toolbar's parts in their order.
-  const partName: PartNamer = (part) => citationPartName(settings.citation.parts, part);
-  const toolbar = settings.citation.parts.map((p) => p.key as PartKey);
+  const partName: PartNamer = (part) => citationElementName(settings.citation.elements, part);
+  const toolbar = settings.citation.elements.map((p) => p.key as PartKey);
   // Every format: the tree's own first, then the built-in ones.
   const templates = useMemo<NamedTemplate[]>(() => allCitationTemplates(settings), [settings]);
 
@@ -201,7 +201,7 @@ export function CitationPasteDialog({
   }, [title]);
 
   // Read the text a moment after it stops changing: reading takes a
-  // little while, and only marks anything on "Split into parts".
+  // little while, and only marks anything on "Split into elements".
   useEffect(() => {
     if (!text.trim()) {
       setReadings([]);
@@ -218,7 +218,7 @@ export function CitationPasteDialog({
   }, [text, templates]);
 
   // Until the latest text is read, the line keeps showing the last reading
-  // (so it doesn't flicker while typing) but "Split into parts" waits for it.
+  // (so it doesn't flicker while typing) but "Split into elements" waits for it.
   const ready = readFor === text;
   const empty = !text.trim();
   const plain = empty || chosen === PLAIN || readings.length === 0;
@@ -319,7 +319,7 @@ export function CitationPasteDialog({
           onSelectRange={setRange}
           onSelectMark={setSelected}
         />
-        {/* Always shown: what the text looks like, and "Split into parts". Low confidence
+        {/* Always shown: what the text looks like, and "Split into elements". Low confidence
             or several possible splits aren't spelled out: the marks show it. */}
         <Group gap={6} wrap="wrap">
           <Text size="sm">{t("Looks like")}</Text>
@@ -334,7 +334,7 @@ export function CitationPasteDialog({
             comboboxProps={{ withinPortal: true, zIndex: 1000 }}
           />
           <Button size="compact-sm" onClick={format} disabled={empty || !ready}>
-            {t("Split into parts")}
+            {t("Split into elements")}
           </Button>
         </Group>
         <Stack gap={6} role="toolbar" aria-label={t("Mark the selected text as")}>
@@ -343,7 +343,7 @@ export function CitationPasteDialog({
           <Group justify="space-between" gap="xs">
             <Text size="xs" c="dimmed">
               {selected !== null
-                ? t("Choose a new part for this mark, or remove it.")
+                ? t("Choose a new element for this mark, or remove it.")
                 : range
                   ? t("Choose what the selected text is.")
                   : t("Select some text, then choose what it is. Click in a mark to change it. The text can be edited too.")}

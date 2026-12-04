@@ -8,7 +8,7 @@ import { Stack, Text, Textarea } from "@mantine/core";
 import { guessAll, type Guess } from "../store/citationMarks";
 import { unreadableSlot } from "../store/citationPaste";
 import type { CitationTemplate } from "../store/citationTemplateSyntax";
-import { DEFAULT_CITATION_PARTS, DEFAULT_MIN_COVERAGE, citationPartName, type CitationPart } from "../store/displaySettings";
+import { DEFAULT_CITATION_ELEMENTS, DEFAULT_MIN_COVERAGE, citationElementName, type CitationElement } from "../store/displaySettings";
 import { MarkedTextView } from "./related/CitationPasteDialog";
 import { t } from "../i18n/i18n";
 
@@ -33,14 +33,14 @@ export function trySample(template: CitationTemplate, sample: string, minCoverag
 
 export function TemplateSampleTest({
   template,
-  parts = DEFAULT_CITATION_PARTS,
+  parts = DEFAULT_CITATION_ELEMENTS,
   minCoverage = DEFAULT_MIN_COVERAGE,
 }: {
   template: CitationTemplate;
-  parts?: CitationPart[];
+  parts?: CitationElement[];
   minCoverage?: number;
 }) {
-  const name = (key: string) => citationPartName(parts, key);
+  const name = (key: string) => citationElementName(parts, key);
   const [sample, setSample] = useState("");
   const [result, setResult] = useState<Result | null>(null);
 
@@ -77,7 +77,7 @@ export function TemplateSampleTest({
       )}
       {result?.kind === "too-little" && (
         <Text size="sm" c="orange.8">
-          {t("It matches only by putting nearly all of the text in one part: its own words cover {percent}% of it. Pasted citations need more of its words to be recognised.").replace("{percent}", String(result.percent))}
+          {t("It matches only by putting nearly all of the text in one element: its own words cover {percent}% of it. Pasted citations need more of its words to be recognised.").replace("{percent}", String(result.percent))}
         </Text>
       )}
       {result?.kind === "read" && (

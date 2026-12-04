@@ -180,7 +180,7 @@ export function FormattedCitationSection({ type, view, detail, onRefetch }: Sect
               multiline
               w={300}
               openDelay={400}
-              label={t("The citation's text as a website gives it (or typed), split into its parts. It's kept on the citation, and shown exactly as entered by the \"As pasted\" format.")}
+              label={t("The citation's text as a website gives it (or typed), split into its elements. It's kept on the citation, and shown exactly as entered by the \"As pasted\" format.")}
             >
               <Button
                 size="compact-xs"
@@ -261,11 +261,11 @@ export function FormattedCitationSection({ type, view, detail, onRefetch }: Sect
           initial={reopened}
           onClose={() => setReopened(null)}
           onSave={async (text, parts, existing) => {
-            const message = t("Split a pasted citation into parts");
+            const message = t("Split a pasted citation into elements");
             const transaction = await saveReopened(detail.handle, text, parts, reopened.found, existing, message);
             onRefetch?.();
             showUndoNotice({
-              message: t("Saved the citation's parts."),
+              message: t("Saved the citation's elements."),
               transaction,
               undoMessage: `${t("Undo")}: ${message}`,
               undoneMessage: t("Undone."),

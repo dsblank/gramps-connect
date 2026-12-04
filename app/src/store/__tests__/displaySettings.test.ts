@@ -2,7 +2,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { DateFormat, loadLocale } from "@gramps-connect/gramps-date";
 import {
   BUILTIN_TEMPLATES,
-  DEFAULT_CITATION_PARTS,
+  DEFAULT_CITATION_ELEMENTS,
   DEFAULT_DISPLAY_SETTINGS,
   FULL_PLACE_FORMAT,
   activeCitationTemplate,
@@ -45,7 +45,7 @@ describe("normalizeDisplaySettings", () => {
       place: { auto: false, active: 1, formats: [FULL_PLACE_FORMAT, custom] },
       ids: DEFAULT_DISPLAY_SETTINGS.ids,
       living: { maxAge: 110 },
-      citation: { formatter: "legacy", templates: [], parts: DEFAULT_CITATION_PARTS, minCoverage: 8 },
+      citation: { formatter: "legacy", templates: [], elements: DEFAULT_CITATION_ELEMENTS, minCoverage: 8 },
     });
   });
 
@@ -225,18 +225,18 @@ describe("chooseCitationFormat", () => {
   });
 });
 
-describe("citation parts and recognition", () => {
+describe("citation elements and recognition", () => {
   it("defaults when nothing is stored, and keeps valid stored ones", () => {
-    expect(normalizeDisplaySettings({}).citation.parts).toEqual(DEFAULT_CITATION_PARTS);
-    const parts = [
+    expect(normalizeDisplaySettings({}).citation.elements).toEqual(DEFAULT_CITATION_ELEMENTS);
+    const elements = [
       { key: "citation:attr:Cemetery", name: " Cemetery " },
       { key: "citation:page", name: "Memorial ID" },
       { key: "citation:page", name: "Twice" },
       { key: "source:nonsense", name: "Bad key" },
       { key: "citation:attr:Empty", name: " " },
     ];
-    const settings = normalizeDisplaySettings({ citation: { parts, minCoverage: 12 } });
-    expect(settings.citation.parts).toEqual([
+    const settings = normalizeDisplaySettings({ citation: { elements, minCoverage: 12 } });
+    expect(settings.citation.elements).toEqual([
       { key: "citation:attr:Cemetery", name: "Cemetery" },
       { key: "citation:page", name: "Memorial ID" },
     ]);

@@ -9,13 +9,13 @@ import { ActionIcon, Badge, Button, Code, Combobox, Group, Modal, NumberInput, S
 import {
   BUILTIN_TEMPLATES,
   CITATION_FORMATTERS,
-  CITATION_PART_KEY,
-  DEFAULT_CITATION_PARTS,
+  CITATION_ELEMENT_KEY,
+  DEFAULT_CITATION_ELEMENTS,
   DEFAULT_MIN_COVERAGE,
   isBuiltinFormatter,
   isValidMinCoverage,
   newTemplateId,
-  type CitationPart,
+  type CitationElement,
   type DisplaySettings,
   type TreeCitationTemplate,
 } from "../store/displaySettings";
@@ -64,7 +64,7 @@ export function partPath(key: string): { line: string; path: string } {
   return { line: side === "source" ? t("Source") : t("Citation"), path: field };
 }
 
-/** The fields a part can be besides attributes (CITATION_PART_KEY). */
+/** The fields a part can be besides attributes (CITATION_ELEMENT_KEY). */
 const FIELD_PARTS: { key: string; name: string }[] = [
   { key: "source:title", name: "Title" },
   { key: "source:author", name: "Author" },
@@ -91,7 +91,7 @@ function FormatRow({
   description?: string;
   template: CitationTemplate;
   /** Its lines are shown with these part names. */
-  parts: CitationPart[];
+  parts: CitationElement[];
   inUse: boolean;
   note?: string;
   children?: ReactNode;
@@ -231,7 +231,7 @@ export function CitationTemplateSettings({
         <Text size="sm" fw={600} mt={4}>{t("Gramps' own")}</Text>
         {CITATION_FORMATTERS.map((f) => (
           <FormatRow
-            parts={citation.parts}
+            parts={citation.elements}
             key={f}
             name={citationFormatterLabel(f)}
             description={t(f === "legacy" ? LEGACY_DESCRIPTION : ENHANCED_DESCRIPTION)}
@@ -252,7 +252,7 @@ export function CitationTemplateSettings({
           const base = replaces(tpl);
           return (
             <FormatRow
-              parts={citation.parts}
+              parts={citation.elements}
               key={tpl.id}
               name={tpl.name}
               template={tpl}
@@ -278,7 +278,7 @@ export function CitationTemplateSettings({
             <Stack key={g} gap="xs">
               <Text size="sm" fw={600} mt={4}>{g === "website" ? t("Websites") : t("General")}</Text>
               {group(g).map((b) => (
-                <FormatRow key={b.id} parts={citation.parts} name={g === "general" ? t(b.name) : b.name} description={t(b.description)} template={b} inUse={inUse(b.id)}>
+                <FormatRow key={b.id} parts={citation.elements} name={g === "general" ? t(b.name) : b.name} description={t(b.description)} template={b} inUse={inUse(b.id)}>
                   {canEdit && (
                     // The tree's own copy, under the same name, replaces it.
                     <Button size="compact-xs" variant="subtle" onClick={() => copy(b.name, b)}>
@@ -292,7 +292,7 @@ export function CitationTemplateSettings({
         )}
       </Stack>
 
-      <CitationPartsSettings citation={citation} canEdit={canEdit} onChange={onChange} />
+      <CitationElementsSettings citation={citation} canEdit={canEdit} onChange={onChange} />
 
       <Stack gap={4}>
         <Text fw={600}>{t("Recognising pasted citations")}</Text>
@@ -300,7 +300,7 @@ export function CitationTemplateSettings({
           size="xs"
           w={220}
           label={t("Fixed words needed")}
-          description={t("A format recognises a pasted citation when its own words (outside the backticks) make up at least this share of the text. Lower finds more, but generic formats then match by putting nearly everything in one part.")}
+          description={t("A format recognises a pasted citation when its own words (outside the backticks) make up at least this share of the text. Lower finds more, but generic formats then match by putting nearly everything in one element.")}
           disabled={!canEdit}
           min={1}
           max={90}
@@ -316,7 +316,7 @@ export function CitationTemplateSettings({
         <TemplateEditDialog
           initial={editing}
           isNew={!citation.templates.some((tpl) => tpl.id === editing.id)}
-          parts={citation.parts}
+          parts={citation.elements}
           minCoverage={citation.minCoverage}
           onCancel={() => setEditing(null)}
           onSave={saveTemplate}
@@ -329,7 +329,7 @@ export function CitationTemplateSettings({
 /** The parts a pasted citation is split into: each one's name (shown on
  * its marks and in the marking toolbar, in this order) and where it's
  * kept, as a template writes it. Attributes can be added. */
-function CitationPartsSettings({
+function CitationElementsSettings({
   citation,
   canEdit,
   onChange,
@@ -340,12 +340,12 @@ function CitationPartsSettings({
 }) {
   const [adding, setAdding] = useState<string | null>(null);
   const [attribute, setAttribute] = useState("");
-  const parts = citation.parts;
-  const set = (next: CitationPart[]) => onChange({ ...citation, parts: next });
+  const parts = citation.elements;
+  const set = (next: CitationElement[]) => onChange({ ...citation, elements: next });
   const missing = FIELD_PARTS.filter((f) => !parts.some((p) => p.key === f.key));
   const addKey =
     adding === "source:attr" || adding === "citation:attr" ? (attribute.trim() ? `${adding}:${attribute.trim()}` : null) : adding;
-  const addValid = !!addKey && CITATION_PART_KEY.test(addKey) && !parts.some((p) => p.key === addKey);
+  const addValid = !!addKey && CITATION_ELEMENT_KEY.test(addKey) && !parts.some((p) => p.key === addKey);
 
   function move(i: number, by: number) {
     const next = [...parts];
@@ -357,15 +357,15 @@ function CitationPartsSettings({
   return (
     <Stack gap="xs">
       <Group justify="space-between">
-        <Text fw={600}>{t("Parts of a pasted citation")}</Text>
+        <Text fw={600}>{t("Citation elements")}</Text>
         {canEdit && (
-          <Button variant="default" size="xs" onClick={() => set(DEFAULT_CITATION_PARTS)}>
+          <Button variant="default" size="xs" onClick={() => set(DEFAULT_CITATION_ELEMENTS)}>
             {t("Reset to the defaults")}
           </Button>
         )}
       </Group>
       <Text size="xs" c="dimmed">
-        {t("What a pasted citation can be split into: the name shown on its marks and in the marking toolbar (in this order), and where it's kept, as a template writes it. Blue parts are on the source, shared by all its citations; orange ones on the citation. An attribute with no name here is shown by its own name.")}
+        {t("The pieces a citation is made of, as Evidence Explained calls them: templates are written with these names, and pasted citations are split into them (the marking toolbar lists them in this order). Each is kept in a field or attribute, shown as a template would write it without the name. Blue elements are on the source, shared by all its citations; orange ones on the citation. An attribute with no name here is shown by its own name.")}
       </Text>
       <Table withTableBorder verticalSpacing={4}>
         <Table.Thead>
@@ -383,7 +383,7 @@ function CitationPartsSettings({
                 <Table.Td>
                   <TextInput
                     size="xs"
-                    aria-label={t("Name of {part}").replace("{part}", where.path)}
+                    aria-label={t("Name of {element}").replace("{element}", where.path)}
                     disabled={!canEdit}
                     value={p.name}
                     error={p.name.trim() ? undefined : t("Needs a name")}
@@ -423,7 +423,7 @@ function CitationPartsSettings({
           <Select
             size="xs"
             w={240}
-            label={t("Add a part")}
+            label={t("Add an element")}
             placeholder={t("Where it's kept")}
             value={adding}
             onChange={(v) => setAdding(v)}
@@ -477,7 +477,7 @@ function TemplateEditDialog({
   initial: TreeCitationTemplate;
   isNew: boolean;
   /** The tree's part names and recognition share, as edited, for trying it out. */
-  parts: CitationPart[];
+  parts: CitationElement[];
   minCoverage: number;
   onCancel: () => void;
   onSave: (tpl: TreeCitationTemplate) => void;
@@ -515,7 +515,7 @@ function TemplateEditDialog({
     <Modal opened onClose={onCancel} title={isNew ? t("New citation template") : t("Edit citation template")} size="xl">
       <Stack gap="sm">
         <Text size="sm">
-          {t("Between backticks, write a part's name, as listed under Parts of a pasted citation: `Title`, `Web address`, `Page or number`. For anything else, write GOQL, as in a list column: `attribute_list['Film'].value`, `len(notes)`. A part in [ ] is left out when a value in it is empty, and a separator such as \", \" at its start is left out at the start of a line. *Italic* and **bold** work as in Markdown. Write \\[ \\] \\` \\* for the characters themselves. <Tab> completes inside backticks.")}
+          {t("Between backticks, write a citation element's name, as listed under Citation elements: `Title`, `Web address`, `Page or number`. For anything else, write GOQL, as in a list column: `attribute_list['Film'].value`, `len(notes)`. Text in [ ] is left out when a value in it is empty, and a separator such as \", \" at its start is left out at the start of a line. *Italic* and **bold** work as in Markdown. Write \\[ \\] \\` \\* for the characters themselves. <Tab> completes inside backticks.")}
         </Text>
         <TextInput
           label={t("Name")}
@@ -570,7 +570,7 @@ function TemplateEditDialog({
         />
         <TemplateLineInput
           label={t("Citation line")}
-          description={t("Written for the citation: `Page or number`, `Web address`, `Date of the record`, and the source's parts too, ...")}
+          description={t("Written for the citation: `Page or number`, `Web address`, `Date of the record`, and the source's elements too, ...")}
           namespace="Citation"
           names={namesForLine("citation", parts)}
           value={draft.citation}

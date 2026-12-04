@@ -86,27 +86,29 @@ export interface DisplaySettings {
   citation: {
     formatter: string;
     templates: TreeCitationTemplate[];
-    /** The parts a pasted citation is split into, in the marking
-     * toolbar's order, each with the name it's shown by (citationMarks.ts's
-     * part keys: "source:title", "citation:attr:URL", ...). */
-    parts: CitationPart[];
+    /** The citation elements (as Evidence Explained calls them): what
+     * templates are written with and pasted citations are split into, in
+     * the marking toolbar's order, each with the name it's shown and
+     * written by (citationMarks.ts's part keys: "source:title",
+     * "citation:attr:URL", ...). */
+    elements: CitationElement[];
     /** How much of a pasted citation a format's own words must cover, in
      * percent, for it to count as recognised (citationMarks.ts). */
     minCoverage: number;
   };
 }
 
-/** One part a pasted citation can be split into. */
-export interface CitationPart {
+/** One citation element: a template's blank and a piece of a pasted citation. */
+export interface CitationElement {
   key: string;
   name: string;
 }
 
 /** What a part key may be: a source or citation field the paste reads
  * back, the repository's name or call number, or any attribute. */
-export const CITATION_PART_KEY = /^(source:(title|author|pubinfo|abbrev)|repo:(name|call)|citation:(page|date|confidence)|(source|citation):attr:[^:].{0,59})$/;
+export const CITATION_ELEMENT_KEY = /^(source:(title|author|pubinfo|abbrev)|repo:(name|call)|citation:(page|date|confidence)|(source|citation):attr:[^:].{0,59})$/;
 
-export const DEFAULT_CITATION_PARTS: CitationPart[] = [
+export const DEFAULT_CITATION_ELEMENTS: CitationElement[] = [
   { key: "source:title", name: "Title" },
   { key: "source:author", name: "Author" },
   { key: "source:pubinfo", name: "Publisher, year" },
@@ -127,10 +129,10 @@ export const DEFAULT_CITATION_PARTS: CitationPart[] = [
 export const DEFAULT_MIN_COVERAGE = 8;
 export const isValidMinCoverage = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v >= 1 && v <= 90;
 
-/** Part `key`'s name in `parts`, else -- an attribute no part names --
- * the attribute's own name. */
-export function citationPartName(parts: CitationPart[], key: string): string {
-  return parts.find((p) => p.key === key)?.name ?? key.split(":").pop() ?? key;
+/** Element `key`'s name in `elements`, else -- an attribute no element
+ * names -- the attribute's own name. */
+export function citationElementName(elements: CitationElement[], key: string): string {
+  return elements.find((p) => p.key === key)?.name ?? key.split(":").pop() ?? key;
 }
 
 /** Which of Gramps' citation formatters to imitate (citationFormat.ts):
@@ -228,14 +230,14 @@ function parses(template: string): boolean {
   }
 }
 
-/** The stored parts, each key once, or the defaults when none are stored. */
-function normalizeCitationParts(raw: unknown): CitationPart[] {
-  if (!Array.isArray(raw)) return DEFAULT_CITATION_PARTS;
+/** The stored elements, each key once, or the defaults when none are stored. */
+function normalizeCitationElements(raw: unknown): CitationElement[] {
+  if (!Array.isArray(raw)) return DEFAULT_CITATION_ELEMENTS;
   const seen = new Set<string>();
   return raw
-    .filter((p): p is CitationPart => !!p && typeof p.key === "string" && typeof p.name === "string")
+    .filter((p): p is CitationElement => !!p && typeof p.key === "string" && typeof p.name === "string")
     .map((p) => ({ key: p.key, name: p.name.trim() }))
-    .filter((p) => CITATION_PART_KEY.test(p.key) && p.name && !seen.has(p.key) && !!seen.add(p.key));
+    .filter((p) => CITATION_ELEMENT_KEY.test(p.key) && p.name && !seen.has(p.key) && !!seen.add(p.key));
 }
 
 function normalizeCitationTemplate(raw: unknown): TreeCitationTemplate | null {
@@ -279,7 +281,7 @@ export const DEFAULT_DISPLAY_SETTINGS: DisplaySettings = {
   place: { auto: true, active: 0, formats: [FULL_PLACE_FORMAT] },
   ids: Object.fromEntries(ID_TYPES.map((type) => [type, ""])) as Record<IdType, string>,
   living: { maxAge: DEFAULT_MAX_AGE_PROB_ALIVE },
-  citation: { formatter: "legacy", templates: [], parts: DEFAULT_CITATION_PARTS, minCoverage: DEFAULT_MIN_COVERAGE },
+  citation: { formatter: "legacy", templates: [], elements: DEFAULT_CITATION_ELEMENTS, minCoverage: DEFAULT_MIN_COVERAGE },
 };
 
 /** Desktop's own defaults (gen/config.py's preferences.*prefix). */
@@ -398,7 +400,7 @@ export function normalizeDisplaySettings(raw: unknown): DisplaySettings {
         ? formatter
         : d.citation.formatter,
     templates,
-    parts: normalizeCitationParts(r.citation?.parts),
+    elements: normalizeCitationElements(r.citation?.elements),
     minCoverage: isValidMinCoverage(r.citation?.minCoverage) ? r.citation.minCoverage : DEFAULT_MIN_COVERAGE,
   };
 
