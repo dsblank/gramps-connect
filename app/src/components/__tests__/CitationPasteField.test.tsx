@@ -2,6 +2,7 @@
 import { describe, expect, it, vi } from "vitest";
 import userEvent from "@testing-library/user-event";
 import { fireEvent } from "@testing-library/react";
+import { Modal } from "@mantine/core";
 import { renderWithProviders, screen } from "../../testUtils/renderWithProviders";
 import { DraftStackContext } from "../../store/draftStackContext";
 import type { DraftEntry, UseDraftStack } from "../../store/draftStack";
@@ -61,5 +62,27 @@ describe("CitationPasteField", () => {
   it("only on a new citation that has no pasted text yet", () => {
     setup({ ...draft(), mode: "edit" } as DraftEntry);
     expect(screen.queryByRole("button", { name: "Paste a citation…" })).toBeNull();
+  });
+
+  it("opens in front of the editor it was opened from", async () => {
+    const draftStack = { openDraft: vi.fn(), hideDraft: vi.fn(), setExtraObjects: vi.fn() };
+    renderWithProviders(
+      <DraftStackContext.Provider value={draftStack as unknown as UseDraftStack}>
+        <Modal.Stack>
+          <Modal opened onClose={() => {}} title="New Citation" stackId="C1">
+            <CitationPasteField draft={draft()} stack={[]} onChange={vi.fn()} onCloseDraft={vi.fn()} onFilled={vi.fn()} />
+          </Modal>
+        </Modal.Stack>
+      </DraftStackContext.Provider>,
+    );
+    await userEvent.setup().click(screen.getByRole("button", { name: "Paste a citation…" }));
+    const paste = await screen.findByRole("dialog", { name: "Paste a citation" });
+    const editor = screen.getByRole("dialog", { name: "New Citation" });
+    // Mantine writes a stacked modal's z-index as calc(base + position + 1).
+    const z = (dialog: HTMLElement) => {
+      const value = dialog.closest<HTMLElement>(".mantine-Modal-root")!.style.getPropertyValue("--mb-z-index");
+      return (value.match(/\d+/g) ?? []).map(Number).reduce((a, b) => a + b, 0);
+    };
+    expect(z(paste)).toBeGreaterThan(z(editor));
   });
 });

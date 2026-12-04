@@ -2,7 +2,7 @@
 // website, marked up into its parts (CitationPasteDialog.tsx), fills in
 // this editor -- its source (an existing one with the same title, or a
 // new one opened from its Source field), page, date and attributes. The
-// pasted text is kept on the citation. Shown until it has pasted text.
+// pasted text is kept on the citation. Offered until it has pasted text.
 import { useState } from "react";
 import { Button, Group, Text } from "@mantine/core";
 import { pastedCitationText } from "../store/citationFormat";
@@ -27,7 +27,7 @@ export function CitationPasteField({
 }) {
   const draftStack = useDraftStackContext();
   const [opened, setOpened] = useState(false);
-  if (draft.mode !== "new" || pastedCitationText(draft.data.attribute_list)) return null;
+  const offered = draft.mode === "new" && !pastedCitationText(draft.data.attribute_list);
 
   function fill(drafts: PasteDrafts) {
     // A source already being made here gives way to the pasted one.
@@ -48,15 +48,19 @@ export function CitationPasteField({
 
   return (
     <>
-      <Group gap="xs" wrap="nowrap">
-        <Button size="compact-sm" variant="light" onClick={() => setOpened(true)}>
-          {t("Paste a citation…")}
-        </Button>
-        <Text size="xs" c="dimmed">
-          {t("Copied one from a website? Paste it to fill this in.")}
-        </Text>
-      </Group>
-      <CitationPasteDialog opened={opened} onClose={() => setOpened(false)} onFill={fill} />
+      {offered && (
+        <Group gap="xs" wrap="nowrap">
+          <Button size="compact-sm" variant="light" onClick={() => setOpened(true)}>
+            {t("Paste a citation…")}
+          </Button>
+          <Text size="xs" c="dimmed">
+            {t("Copied one from a website? Paste it to fill this in.")}
+          </Text>
+        </Group>
+      )}
+      {/* Always mounted: a Modal in a Modal.Stack must not be unmounted
+          (see EditDialogs.tsx). Its stack is the editors'. */}
+      <CitationPasteDialog opened={opened} onClose={() => setOpened(false)} onFill={fill} stackId={`${draft.handle}-paste`} />
     </>
   );
 }

@@ -148,11 +148,14 @@ export interface CitationPasteDialogProps {
   /** Fills in a New Citation editor that is already open, instead of
    * opening one (the editor's own "Paste a citation…"). */
   onFill?: (drafts: PasteDrafts) => void;
+  /** When opened from a dialog in a Modal.Stack (an editor): its id in
+   * that stack, so it opens in front. */
+  stackId?: string;
 }
 
 /** Paste a citation copied from a website, mark its parts, and continue to
  * the New Citation editor with them filled in. */
-export function CitationPasteDialog({ opened, onClose, afterSave, onFill }: CitationPasteDialogProps) {
+export function CitationPasteDialog({ opened, onClose, afterSave, onFill, stackId }: CitationPasteDialogProps) {
   const draftStack = useDraftStackContext();
   const settings = useDisplaySettings();
   const [text, setText] = useState("");
@@ -286,7 +289,7 @@ export function CitationPasteDialog({ opened, onClose, afterSave, onFill }: Cita
   };
 
   return (
-    <Modal opened={opened} onClose={onClose} title={t("Paste a citation")} size="xl">
+    <Modal opened={opened} onClose={onClose} title={t("Paste a citation")} size="xl" stackId={stackId}>
       <Stack gap="sm" className={classes.root}>
         {editing ? (
           <>
