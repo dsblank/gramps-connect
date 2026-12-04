@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ActionIcon, Alert, Button, Checkbox, Group, NumberInput, Select, SimpleGrid, Stack, Switch, Table, Text, TextInput, Title } from "@mantine/core";
+import { ActionIcon, Alert, Button, Checkbox, Group, NumberInput, Select, SimpleGrid, Stack, Switch, Table, Text, TextInput } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { getLocale } from "@gramps-connect/gramps-date";
 import { describeDateFormat, describeGrampsFormat } from "./displayFormatLabels";
@@ -48,12 +48,33 @@ const STREET_OPTIONS = [
   { value: "2", label: "Street Number" },
 ];
 
-/** Per-tree display settings editor -- PreferencesDialog.tsx's "Family
- * tree" tab, open to every user. Only EditTree (Owner/Admin) can change
- * them, which PUT /api/trees/-/config requires; everyone else sees the
- * same controls read-only. Edits are local until Save, which
- * writes all three sections in one PUT (see displaySettings.ts). */
-export function DisplaySettingsPanel({ active, scrollTo }: { active: boolean; scrollTo?: string }) {
+/** The tree's settings, one Preferences tab each. */
+export type TreeSection = "dates" | "names" | "places" | "citations" | "living" | "ids";
+export const TREE_SECTIONS: { value: TreeSection; label: string }[] = [
+  { value: "dates", label: "Dates" },
+  { value: "names", label: "Names" },
+  { value: "places", label: "Places" },
+  { value: "citations", label: "Citations" },
+  { value: "living", label: "Living people" },
+  { value: "ids", label: "New records" },
+];
+
+/** Per-tree display settings editor -- PreferencesDialog.tsx's tree tabs
+ * (one `section` at a time), open to every user. Only EditTree
+ * (Owner/Admin) can change them, which PUT /api/trees/-/config requires;
+ * everyone else sees the same controls read-only. It stays mounted while
+ * the tabs change, so edits on several tabs are kept until Save, which
+ * writes them all in one PUT (see displaySettings.ts). `onDirty` says
+ * which sections have unsaved edits, to mark their tabs. */
+export function DisplaySettingsPanel({
+  active,
+  section,
+  onDirty,
+}: {
+  active: boolean;
+  section: TreeSection;
+  onDirty?: (sections: TreeSection[]) => void;
+}) {
   const [saved, setSaved] = useState<DisplaySettings | null>(null);
   const [draft, setDraft] = useState<DisplaySettings | null>(null);
   const [customNameFormats, setCustomNameFormats] = useState<CustomNameFormat[]>([]);
@@ -79,13 +100,21 @@ export function DisplaySettingsPanel({ active, scrollTo }: { active: boolean; sc
       .catch(() => setCustomNameFormats([]));
   }, [active]);
 
-  // Opened to show one section (preferencesOpener.ts): once the settings
-  // have loaded and the section exists, bring it into view.
-  const loaded = draft !== null;
-  useEffect(() => {
-    if (!active || !scrollTo || !loaded) return;
-    document.getElementById(`preferences-${scrollTo}`)?.scrollIntoView({ block: "start" });
-  }, [active, scrollTo, loaded]);
+  // Which sections differ from what's saved, for their tabs.
+  const dirtySections = useMemo(() => {
+    if (!draft || !saved) return [] as TreeSection[];
+    const differs = (a: unknown, b: unknown) => JSON.stringify(a) !== JSON.stringify(b);
+    const out: TreeSection[] = [];
+    if (differs(draft.date, saved.date)) out.push("dates");
+    if (differs(draft.name, saved.name)) out.push("names");
+    if (differs(draft.place, saved.place)) out.push("places");
+    if (differs(draft.citation, saved.citation)) out.push("citations");
+    if (differs(draft.living, saved.living)) out.push("living");
+    if (differs(draft.ids, saved.ids)) out.push("ids");
+    return out;
+  }, [draft, saved]);
+  const dirtyKey = dirtySections.join(",");
+  useEffect(() => onDirty?.(dirtySections), [dirtyKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const nameOptions = useMemo(
     () => [
@@ -197,180 +226,203 @@ export function DisplaySettingsPanel({ active, scrollTo }: { active: boolean; sc
         }}
       />
 
-      <Title order={5}>{t("Dates")}</Title>
-      <Select
-        label={t("Date format")}
-        disabled={!canEdit}
-        allowDeselect={false}
-        value={String(dateIndex)}
-        onChange={(value) => value != null && update((d) => chooseGrampsFormat(d, localeCode, Number(value)))}
-        data={getLocale(localeCode).formatNames.map((_, index) => ({
-          value: String(index),
-          label: describeGrampsFormat(localeCode, index),
-        }))}
-        description={
-          sharedFormatFor(localeCode, dateIndex) === undefined
-            ? `${t("This format only exists in this language, so only people using Gramps Connect in it see it. Everyone else gets:")} ${describeDateFormat(draft.date.format)}`
-            : undefined
-        }
-      />
-
-      <Title order={5}>{t("Names")}</Title>
-      <Select
-        label={t("Name format")}
-        disabled={!canEdit}
-        allowDeselect={false}
-        value={selectedName?.value ?? "stored"}
-        onChange={(value) => {
-          const opt = nameSelectData.find((o) => o.value === value);
-          if (opt) update((d) => ({ ...d, name: { format: opt.format } }));
-        }}
-        data={nameSelectData.map(({ value, label, disabled }) => ({ value, label, disabled }))}
-      />
-
-      <Title order={5}>{t("Places")}</Title>
-      <Switch
-        label={t("Enable automatic place title generation")}
-        disabled={!canEdit}
-        checked={draft.place.auto}
-        onChange={(e) => {
-          const auto = e.currentTarget.checked;
-          update((d) => ({ ...d, place: { ...d.place, auto } }));
-        }}
-      />
-      <Select
-        label={t("Place format")}
-        disabled={!canEdit || !draft.place.auto}
-        allowDeselect={false}
-        value={String(draft.place.active)}
-        onChange={(value) => value != null && update((d) => ({ ...d, place: { ...d.place, active: Number(value) } }))}
-        data={draft.place.formats.map((f, i) => ({ value: String(i), label: f.name || t("(unnamed)") }))}
-      />
-      <Table withTableBorder verticalSpacing={4}>
-        <Table.Thead>
-          <Table.Tr>
-            <Table.Th>{t("Name")}</Table.Th>
-            <Table.Th>{t("Levels")}</Table.Th>
-            <Table.Th>{t("Language")}</Table.Th>
-            <Table.Th>{t("Street format")}</Table.Th>
-            <Table.Th>{t("Reverse")}</Table.Th>
-            <Table.Th>{t("Example")}</Table.Th>
-            <Table.Th />
-          </Table.Tr>
-        </Table.Thead>
-        <Table.Tbody>
-          {draft.place.formats.map((fmt, i) => {
-            // Format 0 is desktop's fixed "Full" -- not editable there either.
-            const locked = i === 0 || !canEdit;
-            return (
-              <Table.Tr key={i}>
-                <Table.Td>
-                  <TextInput size="xs" value={fmt.name} disabled={locked} onChange={(e) => updatePlaceFormat(i, { name: e.currentTarget.value })} />
-                </Table.Td>
-                <Table.Td>
-                  <TextInput size="xs" value={fmt.levels} disabled={locked} onChange={(e) => updatePlaceFormat(i, { levels: e.currentTarget.value })} />
-                </Table.Td>
-                <Table.Td>
-                  <TextInput size="xs" w={70} value={fmt.language} disabled={locked} onChange={(e) => updatePlaceFormat(i, { language: e.currentTarget.value })} />
-                </Table.Td>
-                <Table.Td>
-                  <Select
-                    size="xs"
-                    allowDeselect={false}
-                    disabled={locked}
-                    value={String(fmt.street)}
-                    onChange={(value) => value != null && updatePlaceFormat(i, { street: Number(value) as 0 | 1 | 2 })}
-                    data={STREET_OPTIONS.map((o) => ({ value: o.value, label: t(o.label) }))}
-                  />
-                </Table.Td>
-                <Table.Td>
-                  <Checkbox checked={fmt.reverse} disabled={locked} onChange={(e) => updatePlaceFormat(i, { reverse: e.currentTarget.checked })} />
-                </Table.Td>
-                <Table.Td>
-                  <Text size="xs" c="dimmed">
-                    {sampleHandle ? formatPlaceWith(sampleHandle, fmt) ?? "…" : "…"}
-                  </Text>
-                </Table.Td>
-                <Table.Td>
-                  {!locked && (
-                    <ActionIcon variant="subtle" color="red" onClick={() => removePlaceFormat(i)} aria-label={t("Remove")}>
-                      ✕
-                    </ActionIcon>
-                  )}
-                </Table.Td>
-              </Table.Tr>
-            );
-          })}
-        </Table.Tbody>
-      </Table>
-      <Text size="xs" c="dimmed">
-        {t('Levels selects which parts of the place hierarchy to show, counting from the place itself (0) upward: ":" is all, "0:2" the first two, "-1" the last. A "p" prefix counts from the populated place (city, town, village…), e.g. "p:".')}
-      </Text>
-      {canEdit && (
-        <Group>
-          <Button variant="default" size="xs" onClick={addPlaceFormat}>
-            {t("Add place format")}
-          </Button>
-        </Group>
+      {section === "dates" && (
+        <>
+          <Select
+            label={t("Date format")}
+            disabled={!canEdit}
+            allowDeselect={false}
+            value={String(dateIndex)}
+            onChange={(value) => value != null && update((d) => chooseGrampsFormat(d, localeCode, Number(value)))}
+            data={getLocale(localeCode).formatNames.map((_, index) => ({
+              value: String(index),
+              label: describeGrampsFormat(localeCode, index),
+            }))}
+            description={
+              sharedFormatFor(localeCode, dateIndex) === undefined
+                ? `${t("This format only exists in this language, so only people using Gramps Connect in it see it. Everyone else gets:")} ${describeDateFormat(draft.date.format)}`
+                : undefined
+            }
+          />
+        </>
       )}
 
-      <Title order={5} id="preferences-citations">{t("Citations")}</Title>
-      <CitationTemplateSettings
-        citation={draft.citation}
-        canEdit={canEdit}
-        onChange={(citation) => update((d) => ({ ...d, citation }))}
-      />
+      {section === "names" && (
+        <>
+          <Select
+            label={t("Name format")}
+            disabled={!canEdit}
+            allowDeselect={false}
+            value={selectedName?.value ?? "stored"}
+            onChange={(value) => {
+              const opt = nameSelectData.find((o) => o.value === value);
+              if (opt) update((d) => ({ ...d, name: { format: opt.format } }));
+            }}
+            data={nameSelectData.map(({ value, label, disabled }) => ({ value, label, disabled }))}
+          />
+        </>
+      )}
 
-      <Title order={5}>{t("Living people")}</Title>
-      <NumberInput
-        size="xs"
-        w={220}
-        label={t("Living age limit")}
-        description={t("Someone with no death recorded counts as living until this many years after their birth, as in Gramps' own preferences. Used by the Home page's anniversaries.")}
-        disabled={!canEdit}
-        min={1}
-        max={200}
-        allowDecimal={false}
-        value={draft.living.maxAge}
-        error={isValidMaxAge(draft.living.maxAge) ? undefined : t("A whole number from 1 to 200")}
-        onChange={(value) => update((d) => ({ ...d, living: { maxAge: typeof value === "number" ? value : DEFAULT_MAX_AGE_PROB_ALIVE } }))}
-      />
+      {section === "places" && (
+        <>
+          <Switch
+            label={t("Enable automatic place title generation")}
+            disabled={!canEdit}
+            checked={draft.place.auto}
+            onChange={(e) => {
+              const auto = e.currentTarget.checked;
+              update((d) => ({ ...d, place: { ...d.place, auto } }));
+            }}
+          />
+          <Select
+            label={t("Place format")}
+            disabled={!canEdit || !draft.place.auto}
+            allowDeselect={false}
+            value={String(draft.place.active)}
+            onChange={(value) => value != null && update((d) => ({ ...d, place: { ...d.place, active: Number(value) } }))}
+            data={draft.place.formats.map((f, i) => ({ value: String(i), label: f.name || t("(unnamed)") }))}
+          />
+          <Table withTableBorder verticalSpacing={4}>
+            <Table.Thead>
+              <Table.Tr>
+                <Table.Th>{t("Name")}</Table.Th>
+                <Table.Th>{t("Levels")}</Table.Th>
+                <Table.Th>{t("Language")}</Table.Th>
+                <Table.Th>{t("Street format")}</Table.Th>
+                <Table.Th>{t("Reverse")}</Table.Th>
+                <Table.Th>{t("Example")}</Table.Th>
+                <Table.Th />
+              </Table.Tr>
+            </Table.Thead>
+            <Table.Tbody>
+              {draft.place.formats.map((fmt, i) => {
+                // Format 0 is desktop's fixed "Full" -- not editable there either.
+                const locked = i === 0 || !canEdit;
+                return (
+                  <Table.Tr key={i}>
+                    <Table.Td>
+                      <TextInput size="xs" value={fmt.name} disabled={locked} onChange={(e) => updatePlaceFormat(i, { name: e.currentTarget.value })} />
+                    </Table.Td>
+                    <Table.Td>
+                      <TextInput size="xs" value={fmt.levels} disabled={locked} onChange={(e) => updatePlaceFormat(i, { levels: e.currentTarget.value })} />
+                    </Table.Td>
+                    <Table.Td>
+                      <TextInput size="xs" w={70} value={fmt.language} disabled={locked} onChange={(e) => updatePlaceFormat(i, { language: e.currentTarget.value })} />
+                    </Table.Td>
+                    <Table.Td>
+                      <Select
+                        size="xs"
+                        allowDeselect={false}
+                        disabled={locked}
+                        value={String(fmt.street)}
+                        onChange={(value) => value != null && updatePlaceFormat(i, { street: Number(value) as 0 | 1 | 2 })}
+                        data={STREET_OPTIONS.map((o) => ({ value: o.value, label: t(o.label) }))}
+                      />
+                    </Table.Td>
+                    <Table.Td>
+                      <Checkbox checked={fmt.reverse} disabled={locked} onChange={(e) => updatePlaceFormat(i, { reverse: e.currentTarget.checked })} />
+                    </Table.Td>
+                    <Table.Td>
+                      <Text size="xs" c="dimmed">
+                        {sampleHandle ? formatPlaceWith(sampleHandle, fmt) ?? "…" : "…"}
+                      </Text>
+                    </Table.Td>
+                    <Table.Td>
+                      {!locked && (
+                        <ActionIcon variant="subtle" color="red" onClick={() => removePlaceFormat(i)} aria-label={t("Remove")}>
+                          ✕
+                        </ActionIcon>
+                      )}
+                    </Table.Td>
+                  </Table.Tr>
+                );
+              })}
+            </Table.Tbody>
+          </Table>
+          <Text size="xs" c="dimmed">
+            {t('Levels selects which parts of the place hierarchy to show, counting from the place itself (0) upward: ":" is all, "0:2" the first two, "-1" the last. A "p" prefix counts from the populated place (city, town, village…), e.g. "p:".')}
+          </Text>
+          {canEdit && (
+            <Group>
+              <Button variant="default" size="xs" onClick={addPlaceFormat}>
+                {t("Add place format")}
+              </Button>
+            </Group>
+          )}
+        </>
+      )}
 
-      <Title order={5}>{t("New records")}</Title>
-      <Text size="xs" c="dimmed">
-        {t('The Gramps ID given to each new record, like Gramps\' own "I%04d" (I0001, I0002, ...). Gramps Connect picks the next unused number. Leave a type empty to let the server number it the standard Gramps way (I0001, F0001, ...). Imported files keep their own IDs.')}
-      </Text>
-      <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="xs" verticalSpacing="xs">
-        {ID_TYPES.map((type) => {
-          const value = draft.ids[type];
-          const valid = value === "" || isValidIdTemplate(value);
-          return (
-            <TextInput
-              key={type}
-              size="xs"
-              label={t(ID_TYPE_LABELS[type])}
-              placeholder={t("Server default")}
-              disabled={!canEdit}
-              value={value}
-              error={valid ? undefined : t('Needs one number field, e.g. "I%04d"')}
-              description={value && valid ? `${t("e.g.")} ${formatGrampsId(value, 42)}` : undefined}
-              onChange={(e) => {
-                const next = e.currentTarget.value.trim();
-                update((d) => ({ ...d, ids: { ...d.ids, [type]: next } }));
-              }}
-            />
-          );
-        })}
-      </SimpleGrid>
+      {section === "citations" && (
+        <>
+          <CitationTemplateSettings
+            citation={draft.citation}
+            canEdit={canEdit}
+            onChange={(citation) => update((d) => ({ ...d, citation }))}
+          />
+        </>
+      )}
+
+      {section === "living" && (
+        <>
+          <NumberInput
+            size="xs"
+            w={220}
+            label={t("Living age limit")}
+            description={t("Someone with no death recorded counts as living until this many years after their birth, as in Gramps' own preferences. Used by the Home page's anniversaries.")}
+            disabled={!canEdit}
+            min={1}
+            max={200}
+            allowDecimal={false}
+            value={draft.living.maxAge}
+            error={isValidMaxAge(draft.living.maxAge) ? undefined : t("A whole number from 1 to 200")}
+            onChange={(value) => update((d) => ({ ...d, living: { maxAge: typeof value === "number" ? value : DEFAULT_MAX_AGE_PROB_ALIVE } }))}
+          />
+        </>
+      )}
+
+      {section === "ids" && (
+        <>
+          <Text size="xs" c="dimmed">
+            {t('The Gramps ID given to each new record, like Gramps\' own "I%04d" (I0001, I0002, ...). Gramps Connect picks the next unused number. Leave a type empty to let the server number it the standard Gramps way (I0001, F0001, ...). Imported files keep their own IDs.')}
+          </Text>
+          <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="xs" verticalSpacing="xs">
+            {ID_TYPES.map((type) => {
+              const value = draft.ids[type];
+              const valid = value === "" || isValidIdTemplate(value);
+              return (
+                <TextInput
+                  key={type}
+                  size="xs"
+                  label={t(ID_TYPE_LABELS[type])}
+                  placeholder={t("Server default")}
+                  disabled={!canEdit}
+                  value={value}
+                  error={valid ? undefined : t('Needs one number field, e.g. "I%04d"')}
+                  description={value && valid ? `${t("e.g.")} ${formatGrampsId(value, 42)}` : undefined}
+                  onChange={(e) => {
+                    const next = e.currentTarget.value.trim();
+                    update((d) => ({ ...d, ids: { ...d.ids, [type]: next } }));
+                  }}
+                />
+              );
+            })}
+          </SimpleGrid>
+          {canEdit && (
+            <Group>
+              <Button variant="default" size="xs" onClick={() => update((d) => ({ ...d, ids: { ...GRAMPS_DEFAULT_ID_TEMPLATES } }))}>
+                {t("Use Gramps' default IDs")}
+              </Button>
+            </Group>
+          )}
+        </>
+      )}
+
       {canEdit && (
         <Group justify="space-between">
-          <Button
-            variant="default"
-            size="xs"
-            onClick={() => update((d) => ({ ...d, ids: { ...GRAMPS_DEFAULT_ID_TEMPLATES } }))}
-          >
-            {t("Use Gramps' default IDs")}
-          </Button>
+          <Text size="xs" c="dimmed">
+            {dirtySections.length > 0 &&
+              `${t("Unsaved changes:")} ${TREE_SECTIONS.filter((x) => dirtySections.includes(x.value)).map((x) => t(x.label)).join(", ")}`}
+          </Text>
           <Group gap="xs">
             <Button variant="default" disabled={!dirty || saving} onClick={() => setDraft(saved)}>
               {t("Revert")}

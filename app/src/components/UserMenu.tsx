@@ -89,7 +89,6 @@ export function UserMenu() {
         opened={preferencesOpened}
         onClose={() => setPreferencesOpened(false)}
         initialTab={preferencesTarget?.tab}
-        section={preferencesTarget?.section}
       />
       <ProfileDialog opened={profileOpened} onClose={() => setProfileOpened(false)} />
       <ApiKeysDialog opened={apiKeysOpened} onClose={() => setApiKeysOpened(false)} />

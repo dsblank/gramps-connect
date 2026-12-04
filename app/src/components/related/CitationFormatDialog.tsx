@@ -257,7 +257,7 @@ export function CitationFormatDialog({
                 size="xs"
                 onClick={() => {
                   onCancel();
-                  openPreferences({ tab: "tree", section: "citations" });
+                  openPreferences({ tab: "citations" });
                 }}
               >
                 {t("Make one in Preferences")}

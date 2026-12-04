@@ -9,7 +9,7 @@ import {
   Text,
   useMantineColorScheme,
 } from "@mantine/core";
-import { DisplaySettingsPanel } from "./DisplaySettingsPanel";
+import { DisplaySettingsPanel, TREE_SECTIONS, type TreeSection } from "./DisplaySettingsPanel";
 import { LocalSettingsSection } from "./LocalSettingsSection";
 import { getI18nSnapshot, setLanguage, subscribe as subscribeI18n, t } from "../i18n/i18n";
 import { fetchLanguages } from "../store/translationsApi";
@@ -176,49 +176,62 @@ function NewsCheckToggle() {
 interface PreferencesDialogProps {
   opened: boolean;
   onClose: () => void;
-  /** The tab it opens on (General by default). */
-  initialTab?: "general" | "tree";
-  /** A Family tree section to scroll to, e.g. "citations". */
-  section?: string;
+  /** The tab it opens on: "general" (the default) or a tree section. */
+  initialTab?: string;
 }
 
+const isTreeSection = (tab: string | undefined): tab is TreeSection => TREE_SECTIONS.some((s) => s.value === tab);
+
 /** Edit > Preferences' counterpart, first in UserMenu.tsx for every user.
- * Two tabs, because the two halves are saved in very different places:
+ * Its tabs are saved in very different places:
  * - General: this browser's own choices (light/dark, language, desktop
  *   notifications), kept in localStorage and applied immediately -- no Save.
  *   Ends with LocalSettingsSection's Download / Load / Reset settings.
- * - Family tree: DisplaySettingsPanel.tsx, the tree-wide settings stored in
+ * - The tree's tabs (Dates, Names, Places, Citations, Living people, New
+ *   records): DisplaySettingsPanel.tsx, the tree-wide settings stored in
  *   /api/trees/-/config. Everyone can read them (they shape everything the
  *   app shows); only EditTree (Owner/Admin) can change them -- the panel
- *   goes read-only otherwise. */
-export function PreferencesDialog({ opened, onClose, initialTab, section }: PreferencesDialogProps) {
-  const [tab, setTab] = useState<string | null>(initialTab ?? "general");
+ *   goes read-only otherwise. One panel serves them all and stays mounted
+ *   while the tabs change, so one Save keeps edits made on any of them. */
+export function PreferencesDialog({ opened, onClose, initialTab }: PreferencesDialogProps) {
+  const start = isTreeSection(initialTab) ? initialTab : "general";
+  const [tab, setTab] = useState<string>(start);
+  const [dirty, setDirty] = useState<TreeSection[]>([]);
   useEffect(() => {
-    if (opened) setTab(initialTab ?? "general");
-  }, [opened, initialTab]);
+    if (opened) setTab(start);
+  }, [opened, start]);
+  const section = isTreeSection(tab) ? tab : null;
   return (
     <Modal opened={opened} onClose={onClose} title={t("Preferences")} size="60rem">
-      <Tabs value={tab} onChange={setTab} keepMounted={false}>
+      <Tabs value={tab} onChange={(v) => v && setTab(v)}>
         <Tabs.List>
           <Tabs.Tab value="general">{t("General")}</Tabs.Tab>
-          <Tabs.Tab value="tree">{t("Family tree")}</Tabs.Tab>
+          {TREE_SECTIONS.map((s) => (
+            <Tabs.Tab key={s.value} value={s.value}>
+              {t(s.label)}
+              {dirty.includes(s.value) ? " •" : ""}
+            </Tabs.Tab>
+          ))}
         </Tabs.List>
-        <Tabs.Panel value="general" pt="sm">
-          <Stack gap="md">
-            <Text size="sm" c="dimmed">
-              {t("These settings are just for you, in this browser.")}
-            </Text>
-            <ColorSchemeToggle />
-            <LanguagePicker />
-            <BrowserNotificationsToggle />
-            <NewsCheckToggle />
-            <LocalSettingsSection />
-          </Stack>
-        </Tabs.Panel>
-        <Tabs.Panel value="tree" pt="sm">
-          <DisplaySettingsPanel active={opened} scrollTo={section} />
-        </Tabs.Panel>
       </Tabs>
+      {section === null && (
+        <Stack gap="md" pt="sm">
+          <Text size="sm" c="dimmed">
+            {t("These settings are just for you, in this browser.")}
+          </Text>
+          <ColorSchemeToggle />
+          <LanguagePicker />
+          <BrowserNotificationsToggle />
+          <NewsCheckToggle />
+          <LocalSettingsSection />
+        </Stack>
+      )}
+      {/* Kept mounted on General too, so unsaved tree edits survive a look there. */}
+      <div style={section === null ? { display: "none" } : undefined}>
+        <div style={{ paddingTop: "var(--mantine-spacing-sm)" }}>
+          <DisplaySettingsPanel active={opened} section={section ?? "dates"} onDirty={setDirty} />
+        </div>
+      </div>
     </Modal>
   );
 }

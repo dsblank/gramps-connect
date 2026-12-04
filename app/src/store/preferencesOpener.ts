@@ -3,10 +3,9 @@
 // here, so a caller needs no reference to it.
 
 export interface PreferencesTarget {
-  tab: "general" | "tree";
-  /** A section of the tab to scroll to: DisplaySettingsPanel's
-   * `preferences-<section>` ids, e.g. "citations". */
-  section?: string;
+  /** "general", or one of the tree's tabs (DisplaySettingsPanel's
+   * TreeSection), e.g. "citations". */
+  tab: string;
 }
 
 type Listener = (target: PreferencesTarget) => void;
