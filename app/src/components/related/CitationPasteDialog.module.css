@@ -5,22 +5,57 @@
   --paste-citation: var(--gc-series-2);
 }
 
+/* The editable text: a transparent textarea (.input) laid exactly over a
+ * copy of the text with the marks drawn in (.behind). Both get .text, so
+ * they wrap the same; .behind sizes the box. */
+.editor {
+  position: relative;
+}
+
 .text {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
   border: 1px solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-sm);
-  padding: 10px 12px;
+  padding: 14px 12px 8px;
+  font: inherit;
+  font-size: var(--mantine-font-size-sm);
+  letter-spacing: normal;
   line-height: 2.1;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  cursor: text;
-  min-height: 3.5em;
+  min-height: 7em;
+}
+
+.behind {
+  color: var(--mantine-color-text);
+}
+
+.input {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  resize: none;
+  overflow: hidden;
+  background: transparent;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  caret-color: var(--mantine-color-text);
+}
+.input::placeholder {
+  color: var(--mantine-color-placeholder);
+  -webkit-text-fill-color: var(--mantine-color-placeholder);
+}
+.input:focus {
+  outline: none;
+  border-color: var(--mantine-primary-color-filled);
 }
 
 .mark {
   position: relative;
   border-radius: 3px;
-  padding: 1px 0;
-  cursor: pointer;
+  color: inherit;
 }
 
 /* The part's name, above the mark; not text, so it can't be selected. */

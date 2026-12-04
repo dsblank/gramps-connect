@@ -2,8 +2,8 @@
 // up into its parts (step 1), then the parts open the New Citation editor
 // filled in (step 2), where they are reviewed and saved as one change.
 // How the saved citation is shown is the format choice, separate from this.
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Anchor, Button, Group, Modal, SimpleGrid, Stack, Text, Textarea } from "@mantine/core";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { Anchor, Button, Group, Modal, SimpleGrid, Stack, Text } from "@mantine/core";
 import {
   addMark,
   CITATION_PARTS,
@@ -11,6 +11,7 @@ import {
   partSide,
   partsOfMarks,
   relabelMark,
+  shiftMarks,
   SOURCE_PARTS,
   type Guess,
   type Mark,
@@ -44,71 +45,80 @@ const PART_NAMES: Record<string, string> = {
 };
 export const partName = (part: PartKey): string => t(PART_NAMES[part] ?? part.split(":").pop() ?? part);
 
-/** Where a point in the marked text is, as an offset into the text: every
- * piece of it is an element carrying its own start offset. */
-function textOffset(container: HTMLElement, node: Node, offset: number): number | null {
-  if (!container.contains(node)) return null;
-  const element = node.nodeType === Node.TEXT_NODE ? node.parentElement : (node as HTMLElement);
-  const piece = element?.closest<HTMLElement>("[data-start]");
-  if (!piece || !container.contains(piece)) return null;
-  const start = Number(piece.dataset.start);
-  return node.nodeType === Node.TEXT_NODE ? start + offset : start + (offset > 0 ? (piece.textContent ?? "").length : 0);
-}
-
-function MarkedText({
-  text, marks, selected, onSelectRange, onSelectMark,
+/** The pasted text, editable, with its marks drawn behind it: a
+ * transparent textarea laid exactly over a copy of the text in which the
+ * marks are coloured. Selecting text (to mark it) and putting the cursor
+ * in a mark (to change it) are the textarea's own selection. */
+function MarkupEditor({
+  text, marks, selected, placeholder, onEdit, onPaste, onSelectRange, onSelectMark,
 }: {
   text: string;
   marks: Mark[];
   selected: number | null;
+  placeholder: string;
+  /** The text as edited, and where the cursor is after the edit. */
+  onEdit: (text: string, caret: number) => void;
+  /** Text pasted over all of it (or into it while empty): read afresh. */
+  onPaste: (text: string) => void;
   onSelectRange: (range: [number, number] | null) => void;
-  onSelectMark: (index: number) => void;
+  onSelectMark: (index: number | null) => void;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
   const pieces: ReactNode[] = [];
   let pos = 0;
   marks.forEach((m, i) => {
-    if (m.start > pos) pieces.push(<span key={`t${pos}`} data-start={pos}>{text.slice(pos, m.start)}</span>);
-    const side = partSide(m.part);
+    if (m.start > pos) pieces.push(text.slice(pos, m.start));
     pieces.push(
       <mark
         key={`m${m.start}`}
-        data-start={m.start}
         data-tag={partName(m.part)}
-        className={`${classes.mark} ${side === "source" ? classes.source : classes.citation} ${selected === i ? classes.selected : ""}`}
-        onClick={(e) => {
-          if (window.getSelection()?.isCollapsed) {
-            e.stopPropagation();
-            onSelectMark(i);
-          }
-        }}
+        className={`${classes.mark} ${partSide(m.part) === "source" ? classes.source : classes.citation} ${selected === i ? classes.selected : ""}`}
       >
         {text.slice(m.start, m.end)}
       </mark>,
     );
     pos = m.end;
   });
-  if (pos < text.length) pieces.push(<span key={`t${pos}`} data-start={pos}>{text.slice(pos)}</span>);
+  pieces.push(text.slice(pos));
 
-  function readSelection() {
-    const container = ref.current;
-    const sel = window.getSelection();
-    if (!container || !sel || sel.rangeCount === 0 || sel.isCollapsed) return onSelectRange(null);
-    const range = sel.getRangeAt(0);
-    const a = textOffset(container, range.startContainer, range.startOffset);
-    const b = textOffset(container, range.endContainer, range.endOffset);
-    onSelectRange(a === null || b === null || a === b ? null : [Math.min(a, b), Math.max(a, b)]);
+  function readSelection(area: HTMLTextAreaElement) {
+    const { selectionStart: a, selectionEnd: b } = area;
+    if (a !== b) {
+      onSelectRange([a, b]);
+      return;
+    }
+    // The cursor inside a mark picks that mark, to change or remove it.
+    const at = marks.findIndex((m) => m.start < a && a < m.end);
+    onSelectRange(null);
+    onSelectMark(at < 0 ? null : at);
   }
 
   return (
-    <div
-      ref={ref}
-      className={classes.text}
-      onMouseUp={readSelection}
-      onKeyUp={readSelection}
-      aria-label={t("Pasted citation, marked up")}
-    >
-      {pieces}
+    <div className={classes.editor}>
+      {/* What the textarea shows, with the marks: sizes the box too. The
+          trailing space keeps a final empty line as tall as the textarea's. */}
+      <div className={`${classes.text} ${classes.behind}`} aria-hidden>
+        {pieces}
+        {" "}
+      </div>
+      <textarea
+        className={`${classes.text} ${classes.input}`}
+        value={text}
+        placeholder={placeholder}
+        aria-label={t("Pasted citation")}
+        spellCheck={false}
+        data-autofocus
+        onChange={(e) => onEdit(e.currentTarget.value, e.currentTarget.selectionEnd)}
+        onPaste={(e) => {
+          const area = e.currentTarget;
+          const pasted = e.clipboardData.getData("text/plain");
+          const all = area.selectionStart === 0 && area.selectionEnd === text.length;
+          if (pasted && (!text.trim() || all)) {
+            e.preventDefault();
+            onPaste(pasted);
+          }
+        }}
+        onSelect={(e) => readSelection(e.currentTarget)}
+      />
     </div>
   );
 }
@@ -159,9 +169,9 @@ export function CitationPasteDialog({ opened, onClose, afterSave, onFill, stackI
   const draftStack = useDraftStackContext();
   const settings = useDisplaySettings();
   const [text, setText] = useState("");
-  const [editing, setEditing] = useState(true);
   const [marks, setMarks] = useState<Mark[]>([]);
-  const [guess, setGuess] = useState<Guess | null>(null);
+  // Undefined until automatic marking has been tried on this text.
+  const [guess, setGuess] = useState<Guess | null | undefined>(undefined);
   const [range, setRange] = useState<[number, number] | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const [matches, setMatches] = useState<ExistingSource[] | null>(null);
@@ -176,9 +186,8 @@ export function CitationPasteDialog({ opened, onClose, afterSave, onFill, stackI
   useEffect(() => {
     if (!opened) return;
     setText("");
-    setEditing(true);
     setMarks([]);
-    setGuess(null);
+    setGuess(undefined);
     setRange(null);
     setSelected(null);
   }, [opened]);
@@ -214,10 +223,18 @@ export function CitationPasteDialog({ opened, onClose, afterSave, onFill, stackI
     setSelected(null);
   }
 
-  function finishEditing() {
-    if (!text.trim()) return;
-    setEditing(false);
-    markAutomatically(text);
+  /** The text was edited: the marks move with it. */
+  function edit(next: string, caret: number) {
+    setMarks((m) => shiftMarks(text, next, m, caret));
+    setText(next);
+    setSelected(null);
+    if (!next.trim()) setGuess(undefined);
+  }
+
+  /** A whole new citation pasted in: read it afresh. */
+  function pasteAll(pasted: string) {
+    setText(pasted);
+    markAutomatically(pasted);
   }
 
   function choosePart(part: PartKey) {
@@ -226,7 +243,6 @@ export function CitationPasteDialog({ opened, onClose, afterSave, onFill, stackI
       setSelected(null);
     } else if (range) {
       setMarks(addMark(text, marks, range[0], range[1], part));
-      window.getSelection()?.removeAllRanges();
       setRange(null);
     }
   }
@@ -254,7 +270,7 @@ export function CitationPasteDialog({ opened, onClose, afterSave, onFill, stackI
 
   const current = selected !== null ? marks[selected]?.part : null;
   const canMark = !!range || selected !== null;
-  const line = guessLine(guess, false);
+  const line = guess === undefined || !text.trim() ? null : guessLine(guess, false);
 
   const partButtons = (list: PartKey[], side: "source" | "citation") => (
     <Group gap={6}>
@@ -291,128 +307,96 @@ export function CitationPasteDialog({ opened, onClose, afterSave, onFill, stackI
   return (
     <Modal opened={opened} onClose={onClose} title={t("Paste a citation")} size="xl" stackId={stackId}>
       <Stack gap="sm" className={classes.root}>
-        {editing ? (
-          <>
-            <Textarea
-              autosize
-              minRows={4}
-              autoFocus
-              value={text}
-              onChange={(e) => setText(e.currentTarget.value)}
-              placeholder={t("Paste a citation copied from a website")}
-              aria-label={t("Pasted citation")}
-              onPaste={(e) => {
-                const pasted = e.clipboardData.getData("text/plain");
-                if (pasted && !text.trim()) {
-                  e.preventDefault();
-                  setText(pasted);
-                  setEditing(false);
-                  markAutomatically(pasted);
-                }
-              }}
-            />
-            <Group justify="flex-end">
-              <Button onClick={finishEditing} disabled={!text.trim()}>{t("Mark up")}</Button>
+        <MarkupEditor
+          text={text}
+          marks={marks}
+          selected={selected}
+          placeholder={t("Paste a citation copied from a website")}
+          onEdit={edit}
+          onPaste={pasteAll}
+          onSelectRange={setRange}
+          onSelectMark={setSelected}
+        />
+        {line && <Text size="sm" c={line.warn ? "orange.8" : undefined}>{line.text}</Text>}
+        <Stack gap={6} role="toolbar" aria-label={t("Mark the selected text as")}>
+          {partButtons(SOURCE_PARTS, "source")}
+          {partButtons(CITATION_PARTS, "citation")}
+          <Group justify="space-between" gap="xs">
+            <Text size="xs" c="dimmed">
+              {selected !== null
+                ? t("Choose a new part for this mark, or remove it.")
+                : range
+                  ? t("Choose what the selected text is.")
+                  : t("Select some text, then choose what it is. Click in a mark to change it. The text can be edited too.")}
+            </Text>
+            <Group gap={6}>
+              <Button size="compact-xs" variant="default" disabled={selected === null}
+                onClick={() => { setMarks(relabelMark(marks, selected!, null)); setSelected(null); }}>
+                {t("Remove mark")}
+              </Button>
+              <Button size="compact-xs" variant="default" disabled={!text.trim()} onClick={() => markAutomatically(text)}>{t("Mark automatically")}</Button>
+              <Button size="compact-xs" variant="default" onClick={() => { setMarks([]); setSelected(null); }}>{t("Clear marks")}</Button>
             </Group>
-          </>
-        ) : (
-          <>
-            <Text size="sm" c={line.warn ? "orange.8" : undefined}>{line.text}</Text>
-            <MarkedText
-              text={text}
-              marks={marks}
-              selected={selected}
-              onSelectRange={(r) => {
-                setRange(r);
-                if (r) setSelected(null);
-              }}
-              onSelectMark={(i) => {
-                setSelected(i === selected ? null : i);
-                setRange(null);
-              }}
-            />
-            <Stack gap={6} role="toolbar" aria-label={t("Mark the selected text as")}>
-              {partButtons(SOURCE_PARTS, "source")}
-              {partButtons(CITATION_PARTS, "citation")}
-              <Group justify="space-between" gap="xs">
-                <Text size="xs" c="dimmed">
-                  {selected !== null
-                    ? t("Choose a new part for this mark, or remove it.")
-                    : range
-                      ? t("Choose what the selected text is.")
-                      : t("Select some text, then choose what it is. Click a mark to change it.")}
-                </Text>
-                <Group gap={6}>
-                  <Button size="compact-xs" variant="default" disabled={selected === null}
-                    onClick={() => { setMarks(relabelMark(marks, selected!, null)); setSelected(null); }}>
-                    {t("Remove mark")}
-                  </Button>
-                  <Button size="compact-xs" variant="default" onClick={() => markAutomatically(text)}>{t("Mark automatically")}</Button>
-                  <Button size="compact-xs" variant="default" onClick={() => { setMarks([]); setSelected(null); }}>{t("Clear marks")}</Button>
-                  <Button size="compact-xs" variant="subtle" onClick={() => setEditing(true)}>{t("Edit text")}</Button>
-                </Group>
-              </Group>
-            </Stack>
+          </Group>
+        </Stack>
 
-            <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm">
-              <div className={`${classes.box} ${classes.boxSource}`}>
-                <Text size="sm" fw={600} mb={4}>{t("Source")}</Text>
-                {!title ? (
-                  <Text size="sm" c="dimmed">{t("Mark the source's title to continue.")}</Text>
-                ) : matches === null ? (
-                  <Text size="sm" c="dimmed">{t("Looking for it in your tree…")}</Text>
-                ) : matches.length > 0 ? (
-                  <Stack gap={4}>
-                    {matches.map((m) => (
-                      <Text key={m.handle} size="sm">
-                        {useExisting === m.handle ? (
-                          <>
-                            {t("Already in your tree:")} <b>{m.title}</b> ({m.grampsId}).{" "}
-                            <Text span c="dimmed">{t("The new citation is added to it; nothing on it changes.")}</Text>
-                          </>
-                        ) : (
-                          <Anchor component="button" type="button" size="sm" onClick={() => setUseExisting(m.handle)}>
-                            {t("Use")} {m.title} ({m.grampsId})
-                          </Anchor>
-                        )}
-                      </Text>
-                    ))}
-                    {useExisting ? (
-                      <Anchor component="button" type="button" size="sm" onClick={() => setUseExisting(null)}>
-                        {t("Make a new source instead")}
-                      </Anchor>
-                    ) : (
+        <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm">
+          <div className={`${classes.box} ${classes.boxSource}`}>
+            <Text size="sm" fw={600} mb={4}>{t("Source")}</Text>
+            {!title ? (
+              <Text size="sm" c="dimmed">{t("Mark the source's title to continue.")}</Text>
+            ) : matches === null ? (
+              <Text size="sm" c="dimmed">{t("Looking for it in your tree…")}</Text>
+            ) : matches.length > 0 ? (
+              <Stack gap={4}>
+                {matches.map((m) => (
+                  <Text key={m.handle} size="sm">
+                    {useExisting === m.handle ? (
                       <>
-                        <Text size="sm">{t("A new source:")}</Text>
-                        {partList("source")}
+                        {t("Already in your tree:")} <b>{m.title}</b> ({m.grampsId}).{" "}
+                        <Text span c="dimmed">{t("The new citation is added to it; nothing on it changes.")}</Text>
                       </>
+                    ) : (
+                      <Anchor component="button" type="button" size="sm" onClick={() => setUseExisting(m.handle)}>
+                        {t("Use")} {m.title} ({m.grampsId})
+                      </Anchor>
                     )}
-                  </Stack>
+                  </Text>
+                ))}
+                {useExisting ? (
+                  <Anchor component="button" type="button" size="sm" onClick={() => setUseExisting(null)}>
+                    {t("Make a new source instead")}
+                  </Anchor>
                 ) : (
-                  <Stack gap={4}>
+                  <>
                     <Text size="sm">{t("A new source:")}</Text>
                     {partList("source")}
-                  </Stack>
+                  </>
                 )}
-              </div>
-              <div className={`${classes.box} ${classes.boxCitation}`}>
-                <Text size="sm" fw={600} mb={4}>{t("Citation")}</Text>
-                <Stack gap={4}>
-                  <Text size="sm">{t("A new citation:")}</Text>
-                  {partList("citation")}
-                  <Text size="xs" c="dimmed">{t("The pasted text is kept on the citation.")}</Text>
-                </Stack>
-              </div>
-            </SimpleGrid>
+              </Stack>
+            ) : (
+              <Stack gap={4}>
+                <Text size="sm">{t("A new source:")}</Text>
+                {partList("source")}
+              </Stack>
+            )}
+          </div>
+          <div className={`${classes.box} ${classes.boxCitation}`}>
+            <Text size="sm" fw={600} mb={4}>{t("Citation")}</Text>
+            <Stack gap={4}>
+              <Text size="sm">{t("A new citation:")}</Text>
+              {partList("citation")}
+              <Text size="xs" c="dimmed">{t("The pasted text is kept on the citation.")}</Text>
+            </Stack>
+          </div>
+        </SimpleGrid>
 
-            <Group justify="flex-end">
-              <Button variant="default" onClick={onClose}>{t("Cancel")}</Button>
-              <Button onClick={continueToEditor} disabled={!title || matches === null || (!draftStack && !onFill)}>
-                {t("Continue")}
-              </Button>
-            </Group>
-          </>
-        )}
+        <Group justify="flex-end">
+          <Button variant="default" onClick={onClose}>{t("Cancel")}</Button>
+          <Button onClick={continueToEditor} disabled={!title || matches === null || (!draftStack && !onFill)}>
+            {t("Continue")}
+          </Button>
+        </Group>
       </Stack>
     </Modal>
   );

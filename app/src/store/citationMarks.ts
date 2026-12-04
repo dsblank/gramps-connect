@@ -154,3 +154,42 @@ export function partsOfRecords(
   for (const a of (citation.attribute_list ?? []) as Attr[]) put(`citation:attr:${attrName(a)}`, a.value);
   return parts;
 }
+
+/** `marks` after `before` was edited into `after`: marks before the edit
+ * stay, marks after it move with the text, a mark the edit is inside of
+ * grows or shrinks with it, and a mark the edit cuts across is dropped
+ * (its text is no longer what was marked). `caret`, where the cursor is
+ * after the edit, says where the edit was when the text alone can't
+ * ("p. page" from "page": typed before "page", not after its "p"). */
+export function shiftMarks(before: string, after: string, marks: Mark[], caret?: number): Mark[] {
+  if (before === after) return marks;
+  const max = Math.min(before.length, after.length);
+  const sameAtEnd = (n: number) => before[before.length - 1 - n] === after[after.length - 1 - n];
+  let start = 0;
+  let tail = 0;
+  if (caret !== undefined) {
+    // The edit ends at the cursor: the text after it is unchanged.
+    const limit = Math.min(max, after.length - caret);
+    while (tail < limit && sameAtEnd(tail)) tail++;
+    while (start < max - tail && before[start] === after[start]) start++;
+  } else {
+    while (start < max && before[start] === after[start]) start++;
+    while (tail < max - start && sameAtEnd(tail)) tail++;
+  }
+  const oldEnd = before.length - tail; // [start, oldEnd) of `before` was replaced
+  const delta = after.length - before.length;
+  const out: Mark[] = [];
+  for (const m of marks) {
+    // Typing right after a mark leaves it alone; right before one, moves it.
+    if (m.end <= start) {
+      out.push(m); // wholly before the edit
+    } else if (m.start >= oldEnd) {
+      out.push({ ...m, start: m.start + delta, end: m.end + delta }); // wholly after
+    } else if (m.start <= start && oldEnd <= m.end) {
+      const end = m.end + delta;
+      if (end > m.start) out.push({ ...m, end }); // inside it
+    }
+    // else: the edit cuts across it
+  }
+  return out;
+}

@@ -77,11 +77,38 @@ describe("CitationPasteDialog", () => {
     findSourcesByTitle.mockResolvedValue([]);
     renderDialog();
     const user = userEvent.setup();
-    await user.click(document.querySelector('mark[data-tag="Contributor"]')!);
+    // The cursor put inside a mark picks it.
+    const box = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Pasted citation" });
+    const at = FIND_A_GRAVE.indexOf("Mosslady") + 2;
+    box.setSelectionRange(at, at);
+    fireEvent.select(box);
     await user.click(screen.getByRole("button", { name: "What the record is" }));
     expect(document.querySelector('mark[data-tag="Contributor"]')).toBeNull();
     // A part has one value: the old "What the record is" mark gave way.
     expect(document.querySelectorAll('mark[data-tag="What the record is"]')).toHaveLength(1);
     expect(document.querySelector('mark[data-tag="What the record is"]')).toHaveTextContent("Mosslady (contributor 48895586)");
+  });
+
+  it("marks selected text, and the marks move with edits", async () => {
+    findSourcesByTitle.mockResolvedValue([]);
+    renderDialog();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Clear marks" }));
+    const box = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Pasted citation" });
+    const start = FIND_A_GRAVE.indexOf("Samuel Etter");
+    box.setSelectionRange(start, start + "Samuel Etter".length);
+    fireEvent.select(box);
+    await user.click(screen.getByRole("button", { name: "What the record is" }));
+    expect(document.querySelector('mark[data-tag="What the record is"]')).toHaveTextContent(/^Samuel Etter$/);
+
+    // Typing inside the mark grows it; typing before it moves it.
+    const type = (value: string, caret: number) => fireEvent.change(box, { target: { value, selectionEnd: caret } });
+    const grown = FIND_A_GRAVE.replace("Samuel Etter", "Samuel B. Etter");
+    type(grown, grown.indexOf("B. ") + 3);
+    expect(document.querySelector('mark[data-tag="What the record is"]')).toHaveTextContent(/^Samuel B\. Etter$/);
+    const moved = grown.replace("memorial page for", "the memorial page for");
+    type(moved, moved.indexOf("the ") + 4);
+    expect(box.value).toBe(moved);
+    expect(document.querySelector('mark[data-tag="What the record is"]')).toHaveTextContent(/^Samuel B\. Etter$/);
   });
 });

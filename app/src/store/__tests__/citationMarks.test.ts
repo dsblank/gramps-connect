@@ -10,6 +10,7 @@ import {
   partsOfRecords,
   partSide,
   relabelMark,
+  shiftMarks,
   type Mark,
 } from "../citationMarks";
 
@@ -98,5 +99,33 @@ describe("marking saved records again", () => {
       attribute_list: [attr("Citation text", "Book, page 12"), attr("Citation template", "Book")],
     });
     expect([...partsOfRecords(null, citation, null)]).toEqual([["citation:page", "12"]]);
+  });
+});
+
+describe("shiftMarks", () => {
+  const text = "Smith family Bible, page 3";
+  const marks: Mark[] = [
+    { start: 0, end: 18, part: "source:title" },
+    { start: 20, end: 26, part: "citation:page" },
+  ];
+  // The cursor ends after the typed text, which is where the edit was.
+  const after = (next: string, caret?: number) => marked(next, shiftMarks(text, next, marks, caret));
+  it("moves marks after an edit and keeps marks before it", () => {
+    expect(after("Smith family Bible, see page 3")).toEqual({ "source:title": "Smith family Bible", "citation:page": "page 3" });
+  });
+  it("grows or shrinks the mark an edit is inside of", () => {
+    expect(after("Smith Family Holy Bible, page 3")).toEqual({ "source:title": "Smith Family Holy Bible", "citation:page": "page 3" });
+    expect(after("Smith Bible, page 3")).toEqual({ "source:title": "Smith Bible", "citation:page": "page 3" });
+  });
+  it("leaves a mark alone when typing right after it, and moves it when typing right before it", () => {
+    expect(after("Smith family Bible (KJV), page 3")).toEqual({ "source:title": "Smith family Bible", "citation:page": "page 3" });
+    expect(after("Smith family Bible, p. page 3", 23)).toEqual({ "source:title": "Smith family Bible", "citation:page": "page 3" });
+  });
+  it("without the cursor, takes the longest unchanged start", () => {
+    expect(after("Smith family Bible, p. page 3")).toEqual({ "source:title": "Smith family Bible", "citation:page": "p. page 3" });
+  });
+  it("drops a mark the edit cuts across, or deletes", () => {
+    expect(after("Smith family page 3")).toEqual({ "citation:page": "page 3" });
+    expect(after(", page 3")).toEqual({ "citation:page": "page 3" });
   });
 });
