@@ -97,6 +97,8 @@ export interface Vocabulary {
 export type CompletionKind =
   /** A list's column, named in backticks (goqlColumnRefs.ts). */
   | "list_column"
+  /** A citation template part's name, standing for its path. */
+  | "part_name"
   | "column"
   | "field"
   | "relationship"

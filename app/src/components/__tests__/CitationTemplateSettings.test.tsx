@@ -10,6 +10,8 @@ vi.mock("../CitationFormatPreview", () => ({ CitationFormatPreview: () => null }
 
 import { CitationTemplateSettings } from "../CitationTemplateSettings";
 
+Element.prototype.scrollIntoView ??= () => {};
+
 type Citation = DisplaySettings["citation"];
 let latest: Citation = DEFAULT_DISPLAY_SETTINGS.citation;
 
@@ -23,8 +25,8 @@ describe("Preferences > Citations", () => {
   it("lists every format with its lines, Gramps' own and the built-in ones", () => {
     renderWithProviders(<Harness />);
     for (const heading of ["Gramps' own", "Websites", "General"]) expect(screen.getAllByText(heading).length).toBeGreaterThan(0);
-    // Find a Grave's citation line, as written.
-    expect(screen.getByText(/Find a Grave Memorial ID `page`/)).toBeInTheDocument();
+    // Find a Grave's citation line, with the tree's part names.
+    expect(screen.getByText(/Find a Grave Memorial ID `Page or number`/)).toBeInTheDocument();
     expect(screen.getByText("In use")).toBeInTheDocument();
   });
 
@@ -46,5 +48,26 @@ describe("Preferences > Citations", () => {
     renderWithProviders(<Harness />);
     fireEvent.change(screen.getByRole("textbox", { name: /Fixed words needed/ }), { target: { value: "15%" } });
     expect(latest.minCoverage).toBe(15);
+  });
+
+  it("writes templates with part names, completes them with Tab, and stores paths", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<Harness />);
+    // The last "Edit a copy" is a built-in's: Find a Grave's group comes first, General last.
+    const copies = screen.getAllByRole("button", { name: "Edit a copy" });
+    await user.click(copies[copies.length - 1]);
+    const citationLine = (await screen.findByRole("textbox", { name: /Citation line/ })) as HTMLTextAreaElement;
+    expect(citationLine.value).toContain("`Page or number`");
+    // Add a part by name, completed with Tab.
+    await user.click(citationLine);
+    await user.keyboard("{End} `Web a");
+    await user.keyboard("{Tab}");
+    expect(citationLine.value.endsWith("`Web address")).toBe(true);
+    await user.keyboard("`");
+    await user.click(screen.getByRole("button", { name: "OK" }));
+    const saved = latest.templates[0];
+    expect(saved.citation).toContain("`page`");
+    expect(saved.citation.endsWith("`attribute_list['URL'].value`")).toBe(true);
+    expect(saved.citation).not.toContain("Page or number");
   });
 });

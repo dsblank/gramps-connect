@@ -35,6 +35,9 @@ export interface GoqlSpot {
   viewKey?: string;
   /** Only columns shared with the tree (a Custom Rule). */
   sharedColumnsOnly?: boolean;
+  /** Names that stand for a whole expression, each with the path it
+   * means (a citation template's part names: `Web address`). */
+  names?: { name: string; path: string }[];
 }
 
 /** Locate the GOQL expression containing `cursor` in `value`, or null when
@@ -120,6 +123,13 @@ export function useGoqlCompletion({
         .filter((c) => c.title.toLowerCase().startsWith(typed))
         .map((c) => ({ name: `${c.title}\``, kind: "list_column" as const, detail: c.expr, start: nameStart + spot.offset }));
     }
+    // A part name stands for the whole expression; it may have spaces.
+    const typedExpr = spot.source.slice(0, local).trimStart();
+    const named = (spot.names ?? [])
+      .filter((n) => !/[.[(]/.test(typedExpr) && n.name.toLowerCase().startsWith(typedExpr.toLowerCase()))
+      .map((n) => ({ name: n.name, kind: "part_name" as const, detail: n.path, start: cursor - typedExpr.length }));
+    // Typing a name with a space in it: only names fit.
+    if (spot.names && /\s/.test(typedExpr) && named.length) return named;
     const results = completeGoql(spot.namespace, spot.viewKey ? maskColumnRefs(spot.source) : spot.source, local, NO_ENV).map((c) => ({
       ...c,
       // A quote inside a Python "..." string would end it; use '...' there.
@@ -130,12 +140,12 @@ export function useGoqlCompletion({
     const word = /[A-Za-z0-9_]*$/.exec(spot.source.slice(0, local))?.[0] ?? "";
     const atName = !/\.$/.test(spot.source.slice(0, local - word.length)) &&
       results.some((r) => r.kind === "field" || r.kind === "column" || r.kind === "relationship" || r.kind === "collection");
-    if (!atName || columns.length === 0) return results;
+    if (!atName || columns.length === 0) return [...named, ...results];
     const start = local - word.length + spot.offset;
     const titled = columns
       .filter((c) => c.title.toLowerCase().startsWith(word.toLowerCase()))
       .map((c) => ({ name: `\`${c.title}\``, kind: "list_column" as const, detail: c.expr, start }));
-    return [...titled, ...results];
+    return [...named, ...titled, ...results];
   }
 
   function close() {
@@ -259,6 +269,7 @@ function completionDetail(c: Completion): string {
   if (c.kind === "type_name") return String(c.detail);
   if (c.kind === "field") return Array.isArray(c.detail) ? c.detail.join(" | ") : (c.detail ?? "");
   if (c.kind === "list_column") return t("list column");
+  if (c.kind === "part_name") return String(c.detail);
   return completionKindLabel(c.kind);
 }
 

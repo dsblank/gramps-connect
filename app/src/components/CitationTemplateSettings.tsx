@@ -30,6 +30,7 @@ import {
   type CitationTemplate,
 } from "../store/citationTemplateSyntax";
 import { CitationFormatPreview } from "./CitationFormatPreview";
+import { namesForLine, templateFromNames, templateToNames } from "../store/citationTemplateNames";
 import { TemplateSampleTest } from "./TemplateSampleTest";
 import { SITE_TEMPLATES } from "../store/citationTemplateSyntax";
 import { GoqlCompletionDropdown, useGoqlCompletion, COMPLETION_Z_INDEX } from "./goqlCompletion/useGoqlCompletion";
@@ -81,6 +82,7 @@ function FormatRow({
   name,
   description,
   template,
+  parts,
   inUse,
   note,
   children,
@@ -88,10 +90,13 @@ function FormatRow({
   name: string;
   description?: string;
   template: CitationTemplate;
+  /** Its lines are shown with these part names. */
+  parts: CitationPart[];
   inUse: boolean;
   note?: string;
   children?: ReactNode;
 }) {
+  const shown = templateToNames(template, parts);
   return (
     <Stack
       gap={4}
@@ -122,11 +127,11 @@ function FormatRow({
       <Text size="xs" c="dimmed">
         {t("Source line")}
       </Text>
-      <Code block>{template.source || " "}</Code>
+      <Code block>{shown.source || " "}</Code>
       <Text size="xs" c="dimmed">
         {t("Citation line")}
       </Text>
-      <Code block>{template.citation || " "}</Code>
+      <Code block>{shown.citation || " "}</Code>
       {note && (
         <Text size="xs" c="dimmed">
           {note}
@@ -226,6 +231,7 @@ export function CitationTemplateSettings({
         <Text size="sm" fw={600} mt={4}>{t("Gramps' own")}</Text>
         {CITATION_FORMATTERS.map((f) => (
           <FormatRow
+            parts={citation.parts}
             key={f}
             name={citationFormatterLabel(f)}
             description={t(f === "legacy" ? LEGACY_DESCRIPTION : ENHANCED_DESCRIPTION)}
@@ -246,6 +252,7 @@ export function CitationTemplateSettings({
           const base = replaces(tpl);
           return (
             <FormatRow
+              parts={citation.parts}
               key={tpl.id}
               name={tpl.name}
               template={tpl}
@@ -271,7 +278,7 @@ export function CitationTemplateSettings({
             <Stack key={g} gap="xs">
               <Text size="sm" fw={600} mt={4}>{g === "website" ? t("Websites") : t("General")}</Text>
               {group(g).map((b) => (
-                <FormatRow key={b.id} name={g === "general" ? t(b.name) : b.name} description={t(b.description)} template={b} inUse={inUse(b.id)}>
+                <FormatRow key={b.id} parts={citation.parts} name={g === "general" ? t(b.name) : b.name} description={t(b.description)} template={b} inUse={inUse(b.id)}>
                   {canEdit && (
                     // The tree's own copy, under the same name, replaces it.
                     <Button size="compact-xs" variant="subtle" onClick={() => copy(b.name, b)}>
@@ -475,7 +482,9 @@ function TemplateEditDialog({
   onCancel: () => void;
   onSave: (tpl: TreeCitationTemplate) => void;
 }) {
-  const [draft, setDraft] = useState(initial);
+  // Edited with the tree's part names (`Web address`); stored as paths.
+  const [draft, setDraft] = useState(() => templateToNames(initial, parts));
+  const stored = templateFromNames(draft, parts);
   // The server's verdict on the expressions (unknown field, ...), from the
   // preview; OK waits for it to clear.
   const [serverError, setServerError] = useState<string | null>(null);
@@ -492,10 +501,11 @@ function TemplateEditDialog({
   const startFrom = (key: string) => {
     const base = bases[key];
     if (!base) return;
+    const named = templateToNames(base, parts);
     setDraft((d) => ({
       ...d,
-      source: base.source,
-      citation: base.citation,
+      source: named.source,
+      citation: named.citation,
       name: d.name.trim() || !(key.startsWith("starter:") || key.startsWith("site:")) ? d.name : base.name ?? d.name,
     }));
   };
@@ -505,7 +515,7 @@ function TemplateEditDialog({
     <Modal opened onClose={onCancel} title={isNew ? t("New citation template") : t("Edit citation template")} size="xl">
       <Stack gap="sm">
         <Text size="sm">
-          {t("Write GOQL between backticks, as in a list column: `title`, `repositories[0].name`, `attribute_list['Film'].value`. A part in [ ] is left out when a value in it is empty, and a separator such as \", \" at its start is left out at the start of a line. *Italic* and **bold** work as in Markdown. Write \\[ \\] \\` \\* for the characters themselves. <Tab> completes inside backticks.")}
+          {t("Between backticks, write a part's name, as listed under Parts of a pasted citation: `Title`, `Web address`, `Page or number`. For anything else, write GOQL, as in a list column: `attribute_list['Film'].value`, `len(notes)`. A part in [ ] is left out when a value in it is empty, and a separator such as \", \" at its start is left out at the start of a line. *Italic* and **bold** work as in Markdown. Write \\[ \\] \\` \\* for the characters themselves. <Tab> completes inside backticks.")}
         </Text>
         <TextInput
           label={t("Name")}
@@ -551,16 +561,18 @@ function TemplateEditDialog({
         />
         <TemplateLineInput
           label={t("Source line")}
-          description={t("Written for the source: `author`, `title`, `pubinfo`, `abbrev`, `repositories[0].name`, ...")}
+          description={t("Written for the source: `Title`, `Author`, `Website or archive`, ...")}
           namespace="Source"
+          names={namesForLine("source", parts)}
           value={draft.source}
           error={sourceError}
           onChange={(source) => setDraft({ ...draft, source })}
         />
         <TemplateLineInput
           label={t("Citation line")}
-          description={t("Written for the citation: `page`, `date`, `confidence`, `source.title`, ...")}
+          description={t("Written for the citation: `Page or number`, `Web address`, `Date of the record`, and the source's parts too, ...")}
           namespace="Citation"
+          names={namesForLine("citation", parts)}
           value={draft.citation}
           error={citationError}
           onChange={(citation) => setDraft({ ...draft, citation })}
@@ -568,16 +580,16 @@ function TemplateEditDialog({
         {!sourceError && !citationError && (
           <CitationFormatPreview
             formatter="legacy"
-            template={{ source: draft.source, citation: draft.citation }}
+            template={{ source: stored.source, citation: stored.citation }}
             onError={setServerError}
           />
         )}
-        {!sourceError && !citationError && <TemplateSampleTest template={{ source: draft.source, citation: draft.citation }} parts={parts} minCoverage={minCoverage} />}
+        {!sourceError && !citationError && <TemplateSampleTest template={{ source: stored.source, citation: stored.citation }} parts={parts} minCoverage={minCoverage} />}
         <Group justify="flex-end">
           <Button variant="default" onClick={onCancel}>
             {t("Cancel")}
           </Button>
-          <Button disabled={!valid} onClick={() => onSave({ ...draft, name: draft.name.trim() })}>
+          <Button disabled={!valid} onClick={() => onSave({ ...stored, name: draft.name.trim() })}>
             {t("OK")}
           </Button>
         </Group>
@@ -590,6 +602,7 @@ function TemplateLineInput({
   label,
   description,
   namespace,
+  names,
   value,
   error,
   onChange,
@@ -597,6 +610,8 @@ function TemplateLineInput({
   label: string;
   description: string;
   namespace: string;
+  /** The part names that can stand for a whole expression, for Tab. */
+  names: { name: string; path: string }[];
   value: string;
   error: TemplateError | null;
   onChange: (value: string) => void;
@@ -608,7 +623,7 @@ function TemplateLineInput({
     fieldRef: ref,
     locate: (text, cursor) => {
       const spot = locateTemplateExpression(text, cursor);
-      return spot && { namespace, ...spot };
+      return spot && { namespace, names, ...spot };
     },
   });
   return (
