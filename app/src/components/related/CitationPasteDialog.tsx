@@ -3,7 +3,7 @@
 // filled in (step 2), where they are reviewed and saved as one change.
 // How the saved citation is shown is the format choice, separate from this.
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Anchor, Button, Group, Modal, Select, SimpleGrid, Stack, Text } from "@mantine/core";
+import { Alert, Anchor, Button, Group, Modal, Select, SimpleGrid, Stack, Text } from "@mantine/core";
 import {
   addMark,
   CITATION_PARTS,
@@ -126,11 +126,22 @@ export interface CitationPasteDialogProps {
   /** When opened from a dialog in a Modal.Stack (an editor): its id in
    * that stack, so it opens in front. */
   stackId?: string;
+  /** A saved citation opened again: its text and marks to start from, and
+   * its source, preferred when matching the marked title. */
+  initial?: { text: string; marks: Mark[]; sourceHandle: string | null };
+  /** Saves instead of continuing to an editor (a saved citation opened
+   * again). With no title marked, `existing` is null: the source stays. */
+  onSave?: (text: string, parts: Map<PartKey, string>, existing: ExistingSource | null) => Promise<void>;
+  /** The dialog's title; "Paste a citation" by default. */
+  title?: string;
 }
 
 /** Paste a citation copied from a website, mark its parts, and continue to
- * the New Citation editor with them filled in. */
-export function CitationPasteDialog({ opened, onClose, afterSave, onFill, stackId }: CitationPasteDialogProps) {
+ * the New Citation editor with them filled in -- or, for a saved citation
+ * opened again, save them. */
+export function CitationPasteDialog({
+  opened, onClose, afterSave, onFill, stackId, initial, onSave, title: dialogTitle,
+}: CitationPasteDialogProps) {
   const draftStack = useDraftStackContext();
   const settings = useDisplaySettings();
   const [text, setText] = useState("");
@@ -144,6 +155,8 @@ export function CitationPasteDialog({ opened, onClose, afterSave, onFill, stackI
   const [selected, setSelected] = useState<number | null>(null);
   const [matches, setMatches] = useState<ExistingSource[] | null>(null);
   const [useExisting, setUseExisting] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   // The tree's own templates first, then the built-in ones not shadowed by name.
   const templates = useMemo<NamedTemplate[]>(() => {
@@ -153,13 +166,16 @@ export function CitationPasteDialog({ opened, onClose, afterSave, onFill, stackI
 
   useEffect(() => {
     if (!opened) return;
-    setText("");
-    setMarks([]);
+    setText(initial?.text ?? "");
+    setMarks(initial?.marks ?? []);
+    setError(null);
     setReadings([]);
     setReadFor("");
     setChosen(null);
     setRange(null);
     setSelected(null);
+    // `initial` is read once, as the dialog opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [opened]);
 
   const parts = useMemo(() => partsOfMarks(text, marks), [text, marks]);
@@ -175,7 +191,8 @@ export function CitationPasteDialog({ opened, onClose, afterSave, onFill, stackI
         .then((found) => {
           if (controller.signal.aborted) return;
           setMatches(found);
-          setUseExisting(found[0]?.handle ?? null);
+          const own = found.find((m) => m.handle === initial?.sourceHandle);
+          setUseExisting((own ?? found[0])?.handle ?? null);
         })
         .catch(() => !controller.signal.aborted && setMatches([]));
     }, 300);
@@ -292,7 +309,7 @@ export function CitationPasteDialog({ opened, onClose, afterSave, onFill, stackI
   };
 
   return (
-    <Modal opened={opened} onClose={onClose} title={t("Paste a citation")} size="xl" stackId={stackId}>
+    <Modal opened={opened} onClose={onClose} title={dialogTitle ?? t("Paste a citation")} size="xl" stackId={stackId}>
       <Stack gap="sm" className={classes.root}>
         <MarkupEditor
           text={text}
@@ -346,7 +363,9 @@ export function CitationPasteDialog({ opened, onClose, afterSave, onFill, stackI
           <div className={`${classes.box} ${classes.boxSource}`}>
             <Text size="sm" fw={600} mb={4}>{t("Source")}</Text>
             {!title ? (
-              <Text size="sm" c="dimmed">{t("Mark the source's title to continue.")}</Text>
+              <Text size="sm" c="dimmed">
+                {onSave ? t("Mark the source's title to change its source; otherwise it keeps its source.") : t("Mark the source's title to continue.")}
+              </Text>
             ) : matches === null ? (
               <Text size="sm" c="dimmed">{t("Looking for it in your tree…")}</Text>
             ) : matches.length > 0 ? (
@@ -354,10 +373,19 @@ export function CitationPasteDialog({ opened, onClose, afterSave, onFill, stackI
                 {matches.map((m) => (
                   <Text key={m.handle} size="sm">
                     {useExisting === m.handle ? (
-                      <>
-                        {t("Already in your tree:")} <b>{m.title}</b> ({m.grampsId}).{" "}
-                        <Text span c="dimmed">{t("The new citation is added to it; nothing on it changes.")}</Text>
-                      </>
+                      m.handle === initial?.sourceHandle ? (
+                        <>
+                          {t("Its source:")} <b>{m.title}</b> ({m.grampsId}).{" "}
+                          <Text span c="dimmed">{t("Nothing on it changes.")}</Text>
+                        </>
+                      ) : (
+                        <>
+                          {t("Already in your tree:")} <b>{m.title}</b> ({m.grampsId}).{" "}
+                          <Text span c="dimmed">
+                            {onSave ? t("The citation moves to it; nothing on it changes.") : t("The new citation is added to it; nothing on it changes.")}
+                          </Text>
+                        </>
+                      )
                     ) : (
                       <Anchor component="button" type="button" size="sm" onClick={() => setUseExisting(m.handle)}>
                         {t("Use")} {m.title} ({m.grampsId})
@@ -386,18 +414,40 @@ export function CitationPasteDialog({ opened, onClose, afterSave, onFill, stackI
           <div className={`${classes.box} ${classes.boxCitation}`}>
             <Text size="sm" fw={600} mb={4}>{t("Citation")}</Text>
             <Stack gap={4}>
-              <Text size="sm">{t("A new citation:")}</Text>
+              <Text size="sm">{onSave ? t("This citation:") : t("A new citation:")}</Text>
               {partList("citation")}
               <Text size="xs" c="dimmed">{t("The pasted text is kept on the citation.")}</Text>
             </Stack>
           </div>
         </SimpleGrid>
 
+        {error && <Alert color="red">{error}</Alert>}
         <Group justify="flex-end">
           <Button variant="default" onClick={onClose}>{t("Cancel")}</Button>
-          <Button onClick={continueToEditor} disabled={!title || matches === null || (!draftStack && !onFill)}>
-            {t("Continue")}
-          </Button>
+          {onSave ? (
+            <Button
+              loading={saving}
+              disabled={!!title && matches === null}
+              onClick={async () => {
+                setSaving(true);
+                setError(null);
+                try {
+                  await onSave(text, parts, title ? existing : null);
+                  onClose();
+                } catch (e) {
+                  setError(e instanceof Error ? e.message : String(e));
+                } finally {
+                  setSaving(false);
+                }
+              }}
+            >
+              {t("Save")}
+            </Button>
+          ) : (
+            <Button onClick={continueToEditor} disabled={!title || matches === null || (!draftStack && !onFill)}>
+              {t("Continue")}
+            </Button>
+          )}
         </Group>
       </Stack>
     </Modal>

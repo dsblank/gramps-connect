@@ -152,4 +152,29 @@ describe("CitationPasteDialog", () => {
     expect(screen.getByRole("textbox", { name: "Citation format it looks like" })).toHaveValue("Plain text");
     expect(screen.getByRole("button", { name: "Split into parts" })).toBeDisabled();
   });
+
+  it("opens a saved citation marked again, keeps its source, and saves", async () => {
+    findSourcesByTitle.mockResolvedValue([
+      { handle: "S2", grampsId: "S0002", title: "Find a Grave" },
+      { handle: "S1", grampsId: "S0001", title: "Find a Grave" },
+    ]);
+    const { guessMarks } = await import("../../../store/citationMarks");
+    const { SITE_TEMPLATES } = await import("../../../store/citationPaste");
+    const marks = guessMarks(FIND_A_GRAVE, SITE_TEMPLATES)!.marks;
+    const onSave = vi.fn(async () => {});
+    const onClose = vi.fn();
+    renderWithProviders(
+      <DraftStackContext.Provider value={fakeDraftStack()}>
+        <CitationPasteDialog opened onClose={onClose} initial={{ text: FIND_A_GRAVE, marks, sourceHandle: "S1" }} onSave={onSave} />
+      </DraftStackContext.Provider>,
+    );
+    expect(document.querySelector('mark[data-tag="Page or number"]')).toHaveTextContent(/^229749789$/);
+    expect(await screen.findByText(/Its source:/)).toHaveTextContent("S0001");
+    await userEvent.setup().click(screen.getByRole("button", { name: "Save" }));
+    const [text, parts, existing] = (onSave.mock.calls[0] as unknown) as [string, Map<string, string>, { handle: string }];
+    expect(text).toBe(FIND_A_GRAVE);
+    expect(parts.get("citation:page")).toBe("229749789");
+    expect(existing.handle).toBe("S1");
+    expect(onClose).toHaveBeenCalled();
+  });
 });

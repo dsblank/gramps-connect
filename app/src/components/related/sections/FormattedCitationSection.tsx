@@ -1,17 +1,15 @@
 import { useEffect, useState } from "react";
-import { Alert, Button, Group, Loader, Modal, Stack, Text, Textarea, Tooltip } from "@mantine/core";
+import { Button, Group, Loader, Text, Tooltip } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import type { GrampsDate } from "@gramps-connect/gramps-date";
 import { getToken, hasPermissions } from "../../../auth/auth";
 import { chooseCitationFormat, useDisplaySettings } from "../../../store/displaySettings";
 import { useCitationTemplateLines } from "../useCitationTemplateLines";
-import { linesToText } from "../../../store/citationTemplateSyntax";
 import { useDisplayFormatVersion } from "../../../store/placeIndex";
 import { zipRefs } from "../../../store/objectDetail";
 import { fetchPlainObject, updateObject } from "../../../store/objectsApi";
 import { SOURCE_VIEW, type ViewConfig } from "../../../store/views";
 import {
-  AS_PASTED,
   CITATION_TEMPLATE_ATTRIBUTE,
   attributeText,
   citationFormatRequest,
@@ -22,13 +20,15 @@ import {
   formattedCitationLines,
   pastedCitationText,
   withAttributeText,
-  withPastedCitationText,
   type RepositoryFields,
   type SourceFields,
 } from "../../../store/citationFormat";
 import { SectionShell } from "./shared";
 import { CitationLinesView, CopyCitationButton, plainLines } from "../CitationLines";
 import { CitationFormatDialog } from "../CitationFormatDialog";
+import { CitationPasteDialog } from "../CitationPasteDialog";
+import { reopenCitation, saveReopened, type Reopened } from "../../../store/citationReopen";
+import { showUndoNotice } from "../../undoNotice";
 import { AsPastedSuggestion } from "../AsPastedSuggestion";
 import { InfoButton } from "../../InfoButton";
 import { DocumentationDialog } from "../../DocumentationDialog";
@@ -67,7 +67,8 @@ async function setRecordAttribute(view: ViewConfig, handle: string, type: string
 export function FormattedCitationSection({ type, view, detail, onRefetch }: SectionProps) {
   const settings = useDisplaySettings();
   useDisplayFormatVersion(); // dates follow the tree's date format
-  const [editing, setEditing] = useState(false);
+  // The pasted text, split into parts again, while its dialog is open.
+  const [reopened, setReopened] = useState<Reopened | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
   const [choosing, setChoosing] = useState(false);
 
@@ -179,10 +180,20 @@ export function FormattedCitationSection({ type, view, detail, onRefetch }: Sect
               multiline
               w={300}
               openDelay={400}
-              label={t("Type or paste the citation's text yourself, e.g. a website's own citation. It's kept on the citation and shown exactly as entered by the \"As pasted\" format.")}
+              label={t("The citation's text as a website gives it (or typed), split into its parts. It's kept on the citation, and shown exactly as entered by the \"As pasted\" format.")}
             >
-              <Button size="compact-xs" variant="subtle" onClick={() => setEditing(true)}>
-                {pastedText ? t("Edit manual text") : t("Write manually")}
+              <Button
+                size="compact-xs"
+                variant="subtle"
+                onClick={async () => {
+                  try {
+                    setReopened(await reopenCitation(detail.handle));
+                  } catch (e) {
+                    notifications.show({ color: "red", message: e instanceof Error ? e.message : String(e) });
+                  }
+                }}
+              >
+                {pastedText ? t("Edit pasted text") : t("Paste its text")}
               </Button>
             </Tooltip>
           )}
@@ -243,90 +254,27 @@ export function FormattedCitationSection({ type, view, detail, onRefetch }: Sect
         />
       )}
       <DocumentationDialog opened={helpOpen} onClose={() => setHelpOpen(false)} initialPage="Citations" />
-      {editing && (
-        <PastedTextDialog
-          initial={pastedText}
-          generated={linesToText(generated)}
-          onClose={() => setEditing(false)}
-          onSave={async (text) => {
-            const token = await getToken();
-            const obj = await fetchPlainObject(token, view, detail.handle);
-            let list = withPastedCitationText(obj.attribute_list, text);
-            // Saving text shows it as pasted (no format of its own);
-            // removing it leaves nothing to show as pasted.
-            const own = attributeText(list, CITATION_TEMPLATE_ATTRIBUTE);
-            if (text.trim() || own.trim().toLowerCase() === AS_PASTED.toLowerCase()) {
-              list = withAttributeText(list, CITATION_TEMPLATE_ATTRIBUTE, "");
-            }
-            obj.attribute_list = list;
-            await updateObject(token, view, detail.handle, obj);
-            setEditing(false);
+      {reopened && (
+        <CitationPasteDialog
+          opened
+          title={pastedText ? t("Edit pasted text") : t("Paste its text")}
+          initial={reopened}
+          onClose={() => setReopened(null)}
+          onSave={async (text, parts, existing) => {
+            const message = t("Split a pasted citation into parts");
+            const transaction = await saveReopened(detail.handle, text, parts, reopened.found, existing, message);
             onRefetch?.();
+            showUndoNotice({
+              message: t("Saved the citation's parts."),
+              transaction,
+              undoMessage: `${t("Undo")}: ${message}`,
+              undoneMessage: t("Undone."),
+              conflictMessage: t("Couldn't undo: this citation was changed since."),
+              onUndone: () => onRefetch?.(),
+            });
           }}
         />
       )}
     </SectionShell>
-  );
-}
-
-function PastedTextDialog({ initial, generated, onClose, onSave }: {
-  initial: string;
-  generated: string;
-  onClose: () => void;
-  onSave: (text: string) => Promise<void>;
-}) {
-  const [text, setText] = useState(initial);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function save(value: string) {
-    setSaving(true);
-    setError(null);
-    try {
-      await onSave(value);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
-      setSaving(false);
-    }
-  }
-
-  return (
-    <Modal opened onClose={onClose} title={t("Manual citation text")} size="lg">
-      <Stack gap="sm">
-        <Text size="sm">
-          {t('Type the citation, or paste the one a website gives you (FamilySearch\'s "Cite this record", Ancestry\'s source citation). Saving it shows the citation "As pasted": exactly as entered, unchanged when the source or citation is edited. Choose a different format with Format; the text stays on the citation.')}
-        </Text>
-        <Textarea
-          autosize
-          minRows={3}
-          maxRows={10}
-          data-autofocus
-          value={text}
-          placeholder={generated}
-          onChange={(e) => setText(e.currentTarget.value)}
-        />
-        <Text size="xs" c="dimmed">
-          {t('Kept as this citation\'s "Citation text" attribute, which Gramps desktop shows too.')}
-        </Text>
-        {error && <Alert color="red">{error}</Alert>}
-        <Group justify="space-between">
-          {initial ? (
-            <Button variant="subtle" color="red" disabled={saving} onClick={() => save("")}>
-              {t("Remove the text")}
-            </Button>
-          ) : (
-            <span />
-          )}
-          <Group gap="xs">
-            <Button variant="default" onClick={onClose} disabled={saving}>
-              {t("Cancel")}
-            </Button>
-            <Button loading={saving} disabled={text.trim() === initial} onClick={() => save(text)}>
-              {t("Save")}
-            </Button>
-          </Group>
-        </Group>
-      </Stack>
-    </Modal>
   );
 }
