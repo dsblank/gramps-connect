@@ -192,6 +192,8 @@ export function CitationTemplateSettings({
       <Select
         label={t("Citation formatter")}
         description={describe(citation, builtin)}
+        // Under the choice, so it reads as describing what was chosen.
+        inputWrapperOrder={["label", "input", "description", "error"]}
         disabled={!canEdit}
         allowDeselect={false}
         value={citation.formatter}
