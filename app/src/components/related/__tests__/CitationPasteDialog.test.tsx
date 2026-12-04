@@ -70,7 +70,7 @@ describe("CitationPasteDialog", () => {
     findSourcesByTitle.mockResolvedValue([]);
     const { stack, onClose } = renderDialog();
     // Nothing is marked until "Split into elements".
-    await vi.waitFor(() => expect(screen.getByRole("textbox", { name: "Citation format it looks like" })).toHaveValue("Find a Grave"));
+    await vi.waitFor(() => expect(screen.getByRole("textbox", { name: "Citation format it looks like" })).toHaveValue("Find a Grave 23%"));
     expect(document.querySelector("mark")).toBeNull();
     await format();
     expect(document.querySelector('mark[data-tag="Page or number"]')).toHaveTextContent(/^229749789$/);
@@ -222,7 +222,10 @@ describe("CitationPasteDialog", () => {
     expect(looks).toHaveValue("Plain text");
     await userEvent.setup().click(looks);
     expect(await screen.findByText("Also fits")).toBeInTheDocument();
-    expect(screen.getByRole("option", { name: "Legacy", hidden: true })).toBeInTheDocument();
+    // The tree's own format (Legacy) first there, though Enhanced scores a little higher.
+    const options = screen.getAllByRole("option", { hidden: true }).map((o) => o.textContent);
+    expect(options.findIndex((o) => o?.startsWith("Legacy "))).toBeLessThan(options.findIndex((o) => o?.startsWith("Enhanced ")));
+    expect(options.find((o) => o?.startsWith("Legacy "))).toMatch(/^Legacy \d+%$/);
   });
 });
 

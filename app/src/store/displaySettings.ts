@@ -232,6 +232,12 @@ export function chooseCitationFormat(
   return { choice: fallback, unknown: wanted ? requested.trim() : null };
 }
 
+/** The name of the format the tree uses by default ("Legacy", a template's name). */
+export function treeFormatName(settings: DisplaySettings): string {
+  const { choice } = chooseCitationFormat(settings, "");
+  return choice.template ? choice.template.name : BUILTIN_NAMES[choice.formatter];
+}
+
 function parses(template: string): boolean {
   try {
     parseTemplate(template);

@@ -17,9 +17,9 @@ import { execSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { blank, type GrampsRecord } from "../../src/store/board/records";
-import { guessAll, partsOfMarks } from "../../src/store/citationMarks";
+import { groupGuesses, guessAll, partsOfMarks } from "../../src/store/citationMarks";
 import { linesToText, LEGACY_TEMPLATE, ENHANCED_TEMPLATE } from "../../src/store/citationTemplateSyntax";
-import { allCitationTemplates, readingTemplates, DEFAULT_CITATION_ELEMENTS, DEFAULT_DISPLAY_SETTINGS, citationElementName } from "../../src/store/displaySettings";
+import { allCitationTemplates, readingTemplates, DEFAULT_CITATION_ELEMENTS, DEFAULT_DISPLAY_SETTINGS, citationElementName, treeFormatName } from "../../src/store/displaySettings";
 import { templateLines } from "../../src/store/templateLocal";
 import { parseDisplayDate } from "../../src/store/placeIndex";
 import { leftoversIn } from "../../src/store/citationLeftovers";
@@ -65,8 +65,10 @@ for (const s of corpus) {
   }
   // As the paste dialog: every format that fits is offered; one whose own
   // words cover enough of the text is chosen without asking.
-  const fits = guessAll(s.text, templates, 0);
-  const guess = fits.find((g) => g.reading.coverage * 100 >= settings.citation.minCoverage) ?? null;
+  const all = guessAll(s.text, templates, 0);
+  const groups = groupGuesses(all, settings.citation.minCoverage / 100, treeFormatName(settings));
+  const fits = [...groups.recognised, ...groups.alsoFits];
+  const guess = groups.recognised[0] ?? null;
   if (s.expect.format === null || fits.some((g) => g.name === s.expect.format)) offered++;
   let chosenNote = "";
   if (s.expect.format !== null) {
@@ -80,7 +82,8 @@ for (const s of corpus) {
     }
     chosenExpected += Object.keys(s.expect.elements).length;
     chosenFound += hitsIfChosen;
-    if (right && right !== guess) chosenNote = `  — ${hitsIfChosen}/${Object.keys(s.expect.elements).length} once ${right.name} is chosen${right.reading.ties > 1 ? ` (${right.reading.ties} ways)` : ""}`;
+    const place = groups.alsoFits.indexOf(right!) + 1;
+    if (right && right !== guess) chosenNote = `  — ${place ? `Also fits #${place}; ` : ""}${hitsIfChosen}/${Object.keys(s.expect.elements).length} once ${right.name} is chosen${right.reading.ties > 1 ? ` (${right.reading.ties} ways)` : ""}`;
   }
   const got = guess ? partsOfMarks(s.text, guess.marks) : new Map<string, string>();
   if (guess) recognised++;

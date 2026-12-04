@@ -13,6 +13,9 @@ import {
   relabelMark,
   shiftMarks,
   type Mark,
+  type Guess,
+  coverageLabel,
+  groupGuesses,
 } from "../citationMarks";
 
 const FIND_A_GRAVE =
@@ -141,3 +144,14 @@ describe("guessAll", () => {
     expect(guessMarks(FIND_A_GRAVE, templates)?.name).toBe("Find a Grave");
   });
 });
+
+describe("groupGuesses", () => {
+  const g = (name: string, coverage: number) => ({ name, reading: { coverage } }) as unknown as Guess;
+  it("splits at the cutoff, putting the tree's own format first among the rest", () => {
+    const { recognised, alsoFits } = groupGuesses([g("Find a Grave", 0.23), g("Enhanced", 0.06), g("Legacy", 0.05)], 0.12, "legacy");
+    expect(recognised.map((x) => x.name)).toEqual(["Find a Grave"]);
+    expect(alsoFits.map((x) => x.name)).toEqual(["Legacy", "Enhanced"]);
+    expect(coverageLabel(recognised[0])).toBe("23%");
+  });
+});
+

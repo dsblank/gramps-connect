@@ -6,6 +6,8 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Alert, Anchor, Button, Group, Modal, Select, SimpleGrid, Stack, Text } from "@mantine/core";
 import {
   addMark,
+  coverageLabel,
+  groupGuesses,
   guessAll,
   partSide,
   partsOfMarks,
@@ -16,7 +18,7 @@ import {
 } from "../../store/citationMarks";
 import { type NamedTemplate, type PartKey } from "../../store/citationPaste";
 import { findSourcesByTitle, pasteDrafts, type ExistingSource, type PasteDrafts } from "../../store/citationPasteSave";
-import { citationElementName, readingTemplates, useDisplaySettings } from "../../store/displaySettings";
+import { citationElementName, readingTemplates, treeFormatName, useDisplaySettings } from "../../store/displaySettings";
 import type { AfterSave } from "../../store/draftStack";
 import { useDraftStackContext } from "../../store/draftStackContext";
 import { t } from "../../i18n/i18n";
@@ -212,7 +214,7 @@ export function CitationPasteDialog({
       // Every format that fits at all, to choose from; only one whose own
       // words cover enough of the text is chosen without asking.
       const found = guessAll(text, templates, 0);
-      const sure = found.filter((g) => g.reading.coverage * 100 >= settings.citation.minCoverage);
+      const sure = groupGuesses(found, settings.citation.minCoverage / 100, treeFormatName(settings)).recognised;
       setReadings(found);
       setReadFor(text);
       setChosen((c) => (c === PLAIN || (c && found.some((g) => g.name === c)) ? c : sure[0]?.name ?? PLAIN));
@@ -223,7 +225,9 @@ export function CitationPasteDialog({
   // Until the latest text is read, the line keeps showing the last reading
   // (so it doesn't flicker while typing) but "Split into elements" waits for it.
   const ready = readFor === text;
-  const isSure = (g: Guess) => g.reading.coverage * 100 >= settings.citation.minCoverage;
+  const groups = groupGuesses(readings, settings.citation.minCoverage / 100, treeFormatName(settings));
+  // Each with its share, so the order and the cutoff can be seen.
+  const option = (g: Guess) => ({ value: g.name, label: `${g.name} ${coverageLabel(g)}` });
   const empty = !text.trim();
   const plain = empty || chosen === PLAIN || readings.length === 0;
   const reading = plain ? null : readings.find((g) => g.name === chosen) ?? null;
@@ -334,9 +338,9 @@ export function CitationPasteDialog({
             data={[
               {
                 group: t("Recognised"),
-                items: [...(empty ? [] : readings.filter(isSure)).map((g) => ({ value: g.name, label: g.name })), { value: PLAIN, label: t("Plain text") }],
+                items: [...(empty ? [] : groups.recognised).map(option), { value: PLAIN, label: t("Plain text") }],
               },
-              ...(empty ? [] : [{ group: t("Also fits"), items: readings.filter((g) => !isSure(g)).map((g) => ({ value: g.name, label: g.name })) }]),
+              ...(empty ? [] : [{ group: t("Also fits"), items: groups.alsoFits.map(option) }]),
             ].filter((g) => g.items.length)}
             value={plain ? PLAIN : chosen}
             onChange={(v) => v && setChosen(v)}

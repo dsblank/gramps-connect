@@ -133,6 +133,29 @@ export function guessAll(text: string, templates: NamedTemplate[], minCoverage =
   return out;
 }
 
+/** "Looks like"'s two lists. Recognised: the guesses whose own words
+ * cover at least `minCoverage` of the text, best first (the first is
+ * chosen without asking). Also fits: the rest, to choose by hand, with
+ * the tree's own format (`preferred`) first: there every score is low and
+ * close, and a few commas decide it -- Enhanced outscores Legacy on
+ * Legacy's own text by splitting "Hart, Thomas" into a repository and an
+ * author. */
+export function groupGuesses(
+  guesses: Guess[],
+  minCoverage: number,
+  preferred: string,
+): { recognised: Guess[]; alsoFits: Guess[] } {
+  const recognised = guesses.filter((g) => g.reading.coverage >= minCoverage);
+  const rest = guesses.filter((g) => g.reading.coverage < minCoverage);
+  const isPreferred = (g: Guess) => g.name.trim().toLowerCase() === preferred.trim().toLowerCase();
+  return { recognised, alsoFits: [...rest.filter(isPreferred), ...rest.filter((g) => !isPreferred(g))] };
+}
+
+/** A guess's share of the text matched by its format's own words, as "23%". */
+export function coverageLabel(g: Guess): string {
+  return `${Math.round(g.reading.coverage * 100)}%`;
+}
+
 /** Marks `text` automatically with the best reading by `templates`, or
  * null when nothing recognises enough of it. */
 export function guessMarks(text: string, templates: NamedTemplate[]): Guess | null {
