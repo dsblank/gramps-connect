@@ -8,7 +8,7 @@
 // second list of attribute names to keep in step with them.
 import { CITATION_TEMPLATE_ATTRIBUTE } from "../citationFormat";
 import { ENHANCED_TEMPLATE, LEGACY_TEMPLATE, parseTemplate, templateExpressions, type CitationTemplate } from "../citationTemplateSyntax";
-import { chooseCitationFormat, type DisplaySettings } from "../displaySettings";
+import { allCitationTemplates, chooseCitationFormat, type DisplaySettings } from "../displaySettings";
 import type { ChangeBuilder } from "./changes";
 import { blank, type GrampsRecord } from "./records";
 
@@ -74,11 +74,10 @@ export function detailFields(template: CitationTemplate): DetailField[] {
   return out.sort((a, b) => (a.on === b.on ? 0 : a.on === "source" ? -1 : 1));
 }
 
-/** The formats a lead can choose for a new source: the tree's own
- * templates, by name. Empty when the tree has none (Legacy or Enhanced
- * only), so there's nothing to choose. */
+/** The formats a lead can choose for a new source, by name: the tree's
+ * own templates and the built-in ones. */
 export function formatChoices(settings: DisplaySettings): string[] {
-  return settings.citation.templates.map((tpl) => tpl.name);
+  return allCitationTemplates(settings).map((tpl) => tpl.name);
 }
 
 /** The format a citation of `source` (a record, or null for a new one

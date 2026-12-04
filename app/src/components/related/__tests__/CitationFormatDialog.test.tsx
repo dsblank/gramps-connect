@@ -13,13 +13,6 @@ const server = vi.hoisted(() => vi.fn(async (_endpoint: string, _source: string,
 vi.mock("../../../store/citationTemplate", async (orig) => ({ ...(await orig<object>()), renderTemplateFor: server }));
 vi.mock("../../../store/citationFormat", async (orig) => ({ ...(await orig<object>()), fetchRepositoryName: vi.fn(async () => "County Archive") }));
 
-const perms = vi.hoisted(() => ({ editTree: false }));
-vi.mock("../../../auth/auth", async (orig) => ({
-  ...(await orig<object>()),
-  hasPermissions: (p: string) => (p === "EditTree" ? perms.editTree : true),
-}));
-const treeTemplateFor = vi.hoisted(() => vi.fn(async (tpl: { name: string }) => ({ id: "new", ...tpl })));
-vi.mock("../../../store/citationAsPasted", async (orig) => ({ ...(await orig<object>()), treeTemplateFor }));
 
 import { CitationFormatDialog } from "../CitationFormatDialog";
 
@@ -45,7 +38,7 @@ describe("CitationFormatDialog", () => {
       <CitationFormatDialog settings={settings} isCitation source={{ handle: "S1", title: "Parish register", reporef_list: [{ ref: "R1" }] }}
         citationHandle="C1" citationFields={{ page: "p. 14" }} sourceAsks="" citationAsks="" onCancel={() => {}} onApply={async () => {}} />,
     );
-    await waitFor(() => expect(screen.getByText("Parish register; County Archive")).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole("button", { name: /^Plain/ })).toHaveTextContent("Parish register; County Archive"));
     await waitFor(() => expect(screen.getAllByText("from the server").length).toBeGreaterThan(0));
     // Only "Counting" went to the server: its two lines.
     expect(server.mock.calls.map((c) => c[1])).toEqual(["`title`", "`len(attribute_list)`"]);
@@ -69,48 +62,35 @@ describe("CitationFormatDialog", () => {
     expect(screen.queryByRole("button", { name: /As pasted/ })).toBeNull();
   });
 
-  it("lists the website formats for those who may add formats, and adds the one applied", async () => {
-    stored.records = records;
-    perms.editTree = true;
-    try {
-      const settings = normalizeDisplaySettings({ citation: { formatter: "legacy", templates: [] } });
-      const onApply = vi.fn(async () => {});
-      const user = (await import("@testing-library/user-event")).default.setup();
-      renderWithProviders(
-        <CitationFormatDialog settings={settings} isCitation source={{ handle: "S1", title: "Parish register" }}
-          citationHandle="C1" citationFields={{ page: "p. 14" }} sourceAsks="" citationAsks="" onCancel={() => {}} onApply={onApply} />,
-      );
-      expect(screen.getByText(/^Websites: added to this tree's formats/)).toBeInTheDocument();
-      // Written out for this record, like any other format.
-      const card = screen.getByRole("button", { name: /Find a Grave/ });
-      await waitFor(() => expect(card).toHaveTextContent("Parish register"));
-      await user.click(card);
-      await user.click(screen.getByRole("button", { name: "Apply" }));
-      expect(treeTemplateFor).toHaveBeenCalledWith(expect.objectContaining({ name: "Find a Grave" }));
-      expect(onApply).toHaveBeenCalledWith("source", "Find a Grave");
-    } finally {
-      perms.editTree = false;
-    }
-  });
-
-  it("doesn't list a website format the tree already has, or for those who can't add formats", async () => {
+  it("lists the built-in formats, by group, and applies one by name", async () => {
     stored.records = records;
     const settings = normalizeDisplaySettings({ citation: { formatter: "legacy", templates: [] } });
-    const props = { isCitation: true, source: { handle: "S1", title: "Parish register" }, citationHandle: "C1", citationFields: { page: "p. 14" },
-      sourceAsks: "", citationAsks: "", onCancel: () => {}, onApply: async () => {} };
-    const { unmount } = renderWithProviders(<CitationFormatDialog settings={settings} {...props} />);
-    expect(screen.queryByText(/^Websites:/)).toBeNull();
-    unmount();
-    perms.editTree = true;
-    try {
-      const has = normalizeDisplaySettings({
-        citation: { formatter: "legacy", templates: [{ id: "t", name: "find a grave", source: "`title`", citation: "`page`" }] },
-      });
-      renderWithProviders(<CitationFormatDialog settings={has} {...props} />);
-      expect(screen.queryByText(/^Websites:/)).toBeNull();
-      expect(screen.getAllByRole("button", { name: /find a grave/i })).toHaveLength(1);
-    } finally {
-      perms.editTree = false;
-    }
+    const onApply = vi.fn(async () => {});
+    const user = (await import("@testing-library/user-event")).default.setup();
+    renderWithProviders(
+      <CitationFormatDialog settings={settings} isCitation source={{ handle: "S1", title: "Parish register" }}
+        citationHandle="C1" citationFields={{ page: "p. 14" }} sourceAsks="" citationAsks="" onCancel={() => {}} onApply={onApply} />,
+    );
+    expect(screen.getByText("Websites")).toBeInTheDocument();
+    expect(screen.getByText("General")).toBeInTheDocument();
+    // Written out for this record, like any other format.
+    const card = screen.getByRole("button", { name: /Find a Grave/ });
+    await waitFor(() => expect(card).toHaveTextContent("Parish register"));
+    await user.click(card);
+    await user.click(screen.getByRole("button", { name: "Apply" }));
+    expect(onApply).toHaveBeenCalledWith("source", "Find a Grave");
+  });
+
+  it("lists the tree's own copy of a built-in instead of it", async () => {
+    stored.records = records;
+    const has = normalizeDisplaySettings({
+      citation: { formatter: "legacy", templates: [{ id: "t", name: "find a grave", source: "`title`", citation: "`page`" }] },
+    });
+    renderWithProviders(
+      <CitationFormatDialog settings={has} isCitation source={{ handle: "S1", title: "Parish register" }}
+        citationHandle="C1" citationFields={{ page: "p. 14" }} sourceAsks="" citationAsks="" onCancel={() => {}} onApply={async () => {}} />,
+    );
+    expect(screen.getAllByRole("button", { name: /find a grave/i })).toHaveLength(1);
+    expect(screen.queryByText("Websites")).toBeNull();
   });
 });

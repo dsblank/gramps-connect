@@ -208,7 +208,7 @@ describe("choosing a citation format by how it looks", () => {
       fireEvent.change(screen.getByLabelText("A short title"), { target: { value: "1900 census" } });
       fireEvent.change(screen.getByLabelText("Page"), { target: { value: "sheet 4" } });
       // The tree's own (Legacy) and each template, each writing this citation.
-      expect(screen.getByText("\"1900 census\"")).toBeTruthy();
+      expect(screen.getAllByText("\"1900 census\"").length).toBeGreaterThan(0);
       expect(screen.getAllByText("sheet 4").length).toBeGreaterThan(1);
       // Picking one asks for what it writes out, and shows it at once.
       expect(screen.queryByLabelText("Film")).toBeNull();

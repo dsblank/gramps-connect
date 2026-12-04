@@ -22,7 +22,7 @@ import { API_BASE } from "../config";
 import { getToken } from "../auth/auth";
 import { parseErrorMessage } from "./api";
 import { apiFetch } from "./apiFetch";
-import { parseTemplate } from "./citationTemplateSyntax";
+import { parseTemplate, SITE_TEMPLATES, STARTER_TEMPLATES } from "./citationTemplateSyntax";
 
 /** One entry of Gramps' place_formats.xml (gen/display/place.py's
  * PlaceFormat). `levels` is desktop's slice syntax ("1:", ":-1", "p" offsets
@@ -104,10 +104,42 @@ export interface TreeCitationTemplate {
   citation: string;
 }
 
-/** The template `settings` format citations with, or null for a built-in. */
+/** A built-in template's id: never a tree template's (those have no ":"). */
+export const builtinTemplateId = (name: string) => `builtin:${name}`;
+export const isBuiltinTemplateId = (id: string) => id.startsWith("builtin:");
+
+/** The templates that come with the app -- the website formats, then the
+ * general ones -- always available by name, like Legacy and Enhanced.
+ * They change with the app; a tree that wants one fixed makes its own
+ * copy (a tree template of the same name wins). */
+export const BUILTIN_TEMPLATES: (TreeCitationTemplate & { group: "website" | "general"; description: string })[] = [
+  ...SITE_TEMPLATES.map((st) => ({ ...st, group: "website" as const })),
+  ...STARTER_TEMPLATES.map((st) => ({ ...st, group: "general" as const })),
+].map((st) => ({ id: builtinTemplateId(st.name), name: st.name, source: st.source, citation: st.citation, group: st.group, description: st.description }));
+
+const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/** The built-in templates the tree hasn't replaced with its own copy. */
+export function builtinTemplatesFor(settings: DisplaySettings): typeof BUILTIN_TEMPLATES {
+  return BUILTIN_TEMPLATES.filter((b) => !settings.citation.templates.some((tpl) => sameName(tpl.name, b.name)));
+}
+
+/** Every template the tree can format with: its own, then the built-ins
+ * it hasn't replaced. */
+export function allCitationTemplates(settings: DisplaySettings): TreeCitationTemplate[] {
+  return [...settings.citation.templates, ...builtinTemplatesFor(settings)];
+}
+
+/** The template `settings` format citations with, or null for Legacy or
+ * Enhanced. A built-in chosen by id falls to the tree's copy of the same
+ * name, if it has one. */
 export function activeCitationTemplate(settings: DisplaySettings): TreeCitationTemplate | null {
   const { formatter, templates } = settings.citation;
-  return isBuiltinFormatter(formatter) ? null : templates.find((tpl) => tpl.id === formatter) ?? null;
+  if (isBuiltinFormatter(formatter)) return null;
+  const own = templates.find((tpl) => tpl.id === formatter);
+  if (own) return own;
+  const builtin = BUILTIN_TEMPLATES.find((b) => b.id === formatter);
+  return builtin ? allCitationTemplates(settings).find((tpl) => sameName(tpl.name, builtin.name)) ?? null : null;
 }
 
 /** How one citation is formatted: a built-in, or a tree template. */
@@ -118,7 +150,7 @@ export type CitationFormatChoice =
 const BUILTIN_NAMES: Record<CitationFormatter, string> = { legacy: "Legacy", enhanced: "Enhanced" };
 
 /** The format a record asks for by name (its "Citation template"
- * attribute: a tree template's name, or Legacy/Enhanced, ignoring case
+ * attribute: a tree template's name, a built-in one's, or Legacy/Enhanced, ignoring case
  * and surrounding spaces), else the tree's own choice. `unknown` is the
  * name asked for when nothing has it (a renamed or deleted template), so
  * the panel can say why the default is used. */
@@ -128,7 +160,7 @@ export function chooseCitationFormat(
 ): { choice: CitationFormatChoice; unknown: string | null } {
   const wanted = requested.trim().toLowerCase();
   if (wanted) {
-    const template = settings.citation.templates.find((tpl) => tpl.name.trim().toLowerCase() === wanted);
+    const template = allCitationTemplates(settings).find((tpl) => tpl.name.trim().toLowerCase() === wanted);
     if (template) return { choice: { formatter: null, template }, unknown: null };
     const builtin = CITATION_FORMATTERS.find((f) => f === wanted || BUILTIN_NAMES[f].toLowerCase() === wanted);
     if (builtin) return { choice: { formatter: builtin, template: null }, unknown: null };
@@ -304,7 +336,8 @@ export function normalizeDisplaySettings(raw: unknown): DisplaySettings {
   const formatter = r.citation?.formatter;
   const citation = {
     formatter:
-      typeof formatter === "string" && (isBuiltinFormatter(formatter) || templates.some((tpl) => tpl.id === formatter))
+      typeof formatter === "string" &&
+      (isBuiltinFormatter(formatter) || templates.some((tpl) => tpl.id === formatter) || BUILTIN_TEMPLATES.some((b) => b.id === formatter))
         ? formatter
         : d.citation.formatter,
     templates,

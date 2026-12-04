@@ -29,17 +29,7 @@ export interface NamedTemplate extends CitationTemplate {
   name: string;
 }
 
-/** Templates written to a website's own layout, so they match the
- * citations it gives out. DRAFTS: each needs real copied samples. */
-export const SITE_TEMPLATES: NamedTemplate[] = [
-  {
-    // From a citation copied from a Find a Grave memorial page, Nov 2026.
-    name: "Find a Grave",
-    source: "`title`, `attribute_list['Medium'].value`",
-    citation:
-      "(`attribute_list['URL'].value`[: accessed `attribute_list['Accessed'].value`]), memorial page for `attribute_list['Item'].value`, Find a Grave Memorial ID `page`[, citing `attribute_list['Original'].value`][; Maintained by `attribute_list['Contributor'].value`]",
-  },
-];
+export { SITE_TEMPLATES } from "./citationTemplateSyntax";
 
 export type Line = "source" | "citation";
 

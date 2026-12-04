@@ -1,10 +1,11 @@
 // Preferences > Family tree > Citations: the formatter choice (Legacy,
-// Enhanced, or one of the tree's own templates), the templates themselves,
-// and their editor. Everything here edits the Preferences draft; nothing
+// Enhanced, a built-in template, or one of the tree's own), the tree's
+// templates themselves, and their editor. Everything here edits the Preferences draft; nothing
 // is stored until the panel's Save.
 import { useRef, useState } from "react";
 import { Button, Combobox, Group, Modal, Select, Stack, Text, Textarea, TextInput } from "@mantine/core";
 import {
+  BUILTIN_TEMPLATES,
   CITATION_FORMATTERS,
   isBuiltinFormatter,
   newTemplateId,
@@ -23,13 +24,14 @@ import {
 } from "../store/citationTemplateSyntax";
 import { CitationFormatPreview } from "./CitationFormatPreview";
 import { TemplateSampleTest } from "./TemplateSampleTest";
-import { SITE_TEMPLATES } from "../store/citationPaste";
+import { SITE_TEMPLATES } from "../store/citationTemplateSyntax";
 import { GoqlCompletionDropdown, useGoqlCompletion, COMPLETION_Z_INDEX } from "./goqlCompletion/useGoqlCompletion";
 import { t } from "../i18n/i18n";
 
 type CitationSettings = DisplaySettings["citation"];
 
-function describe(citation: CitationSettings): string {
+function describe(citation: CitationSettings, builtin: (typeof BUILTIN_TEMPLATES)[number] | null): string {
+  if (builtin) return `${t(builtin.description)} ${t("Comes with Gramps Connect; Edit a copy to change it for this tree.")}`;
   switch (citation.formatter) {
     case "legacy":
       return t("Gramps' own format: author, title, publication info and abbreviation, then page, date and confidence. Shown on each citation and source.");
@@ -51,9 +53,12 @@ export function CitationTemplateSettings({
 }) {
   // null: closed; a template with an id not in the list: a new one.
   const [editing, setEditing] = useState<TreeCitationTemplate | null>(null);
-  const active = isBuiltinFormatter(citation.formatter)
-    ? null
-    : citation.templates.find((tpl) => tpl.id === citation.formatter) ?? null;
+  // The template in use: the tree's own, or a built-in one.
+  const builtin = BUILTIN_TEMPLATES.find((b) => b.id === citation.formatter) ?? null;
+  const own = isBuiltinFormatter(citation.formatter) ? null : citation.templates.find((tpl) => tpl.id === citation.formatter) ?? null;
+  const active = own ?? builtin;
+  // Built-ins the tree has its own copy of are listed as the tree's.
+  const builtins = BUILTIN_TEMPLATES.filter((b) => !citation.templates.some((tpl) => tpl.name.trim().toLowerCase() === b.name.trim().toLowerCase()));
 
   function saveTemplate(tpl: TreeCitationTemplate) {
     const exists = citation.templates.some((other) => other.id === tpl.id);
@@ -76,15 +81,17 @@ export function CitationTemplateSettings({
     <Stack gap="xs">
       <Select
         label={t("Citation formatter")}
-        description={describe(citation)}
+        description={describe(citation, builtin)}
         disabled={!canEdit}
         allowDeselect={false}
         value={citation.formatter}
         onChange={(value) => value && onChange({ ...citation, formatter: value })}
         data={[
-          ...CITATION_FORMATTERS.map((f) => ({ value: f, label: citationFormatterLabel(f) })),
-          ...citation.templates.map((tpl) => ({ value: tpl.id, label: tpl.name })),
-        ]}
+          { group: t("Gramps' own"), items: CITATION_FORMATTERS.map((f) => ({ value: f, label: citationFormatterLabel(f) })) },
+          ...(citation.templates.length ? [{ group: t("This tree's"), items: citation.templates.map((tpl) => ({ value: tpl.id, label: tpl.name })) }] : []),
+          { group: t("Websites"), items: builtins.filter((b) => b.group === "website").map((b) => ({ value: b.id, label: b.name })) },
+          { group: t("General"), items: builtins.filter((b) => b.group === "general").map((b) => ({ value: b.id, label: t(b.name) })) },
+        ].filter((g) => g.items.length)}
       />
       {citation.templates.length > 0 && (
         <Stack gap={4}>
@@ -109,6 +116,12 @@ export function CitationTemplateSettings({
       )}
       {canEdit && (
         <Group>
+          {builtin && (
+            // The tree's own copy, under the same name, replaces it.
+            <Button variant="default" size="xs" onClick={() => setEditing({ id: newTemplateId(), name: builtin.name, source: builtin.source, citation: builtin.citation })}>
+              {t("Edit a copy")}
+            </Button>
+          )}
           <Button
             variant="default"
             size="xs"

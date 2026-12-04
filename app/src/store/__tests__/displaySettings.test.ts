@@ -1,8 +1,11 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { DateFormat, loadLocale } from "@gramps-connect/gramps-date";
 import {
+  BUILTIN_TEMPLATES,
   DEFAULT_DISPLAY_SETTINGS,
   FULL_PLACE_FORMAT,
+  activeCitationTemplate,
+  builtinTemplateId,
   chooseCitationFormat,
   chooseGrampsFormat,
   grampsFormatFor,
@@ -199,5 +202,24 @@ describe("chooseCitationFormat", () => {
     });
     const withTemplate = normalizeDisplaySettings({ citation: { formatter: "tpl-a", templates: [mine] } });
     expect(chooseCitationFormat(withTemplate, "Gone").choice).toEqual({ formatter: null, template: mine });
+  });
+  it("finds a built-in template by name without the tree having it", () => {
+    const fag = BUILTIN_TEMPLATES.find((b) => b.name === "Find a Grave")!;
+    expect(chooseCitationFormat(settings, "find a grave").choice.template?.citation).toBe(fag.citation);
+    expect(chooseCitationFormat(settings, "Book").choice.template?.name).toBe("Book");
+  });
+
+  it("a tree template of the same name replaces the built-in", () => {
+    const copy = { id: "tpl-b", name: "Find a Grave", source: "`title`", citation: "Memorial `page`" };
+    const own = normalizeDisplaySettings({ citation: { formatter: builtinTemplateId("Find a Grave"), templates: [copy] } });
+    expect(chooseCitationFormat(own, "Find a Grave").choice.template).toEqual(copy);
+    // Chosen in Preferences by the built-in's id, it's the tree's copy that's used.
+    expect(activeCitationTemplate(own)).toEqual(copy);
+  });
+
+  it("keeps a built-in template chosen as the tree's format", () => {
+    const chosen = normalizeDisplaySettings({ citation: { formatter: builtinTemplateId("Online record"), templates: [] } });
+    expect(chosen.citation.formatter).toBe(builtinTemplateId("Online record"));
+    expect(chooseCitationFormat(chosen, "").choice.template?.name).toBe("Online record");
   });
 });

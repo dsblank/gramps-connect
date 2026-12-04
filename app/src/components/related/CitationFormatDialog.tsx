@@ -9,6 +9,8 @@ import { openPreferences } from "../../store/preferencesOpener";
 import type { GrampsDate } from "@gramps-connect/gramps-date";
 import {
   CITATION_FORMATTERS,
+  allCitationTemplates,
+  builtinTemplatesFor,
   chooseCitationFormat,
   type CitationFormatChoice,
   type DisplaySettings,
@@ -22,8 +24,6 @@ import {
   type SourceFields,
 } from "../../store/citationFormat";
 import { renderTemplateFor, type TemplateRun } from "../../store/citationTemplate";
-import { treeTemplateFor } from "../../store/citationAsPasted";
-import { SITE_TEMPLATES } from "../../store/citationPaste";
 import { loadTemplateRecords, templateLines } from "../../store/templateLocal";
 import type { Records } from "../../store/board/records";
 import { CITATION_VIEW, SOURCE_VIEW } from "../../store/views";
@@ -43,8 +43,8 @@ interface Option {
   label: string;
   /** Null for "As pasted", which shows the citation's own text. */
   choice: CitationFormatChoice | null;
-  /** A built-in website format the tree doesn't have yet: Apply adds it. */
-  website?: boolean;
+  /** The heading it's listed under, for a built-in template. */
+  group?: string;
 }
 
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
@@ -92,17 +92,14 @@ export function CitationFormatDialog({
       choice: { formatter: null, template: tpl } as CitationFormatChoice,
     })),
   ];
-  // The built-in website formats (Find a Grave, ...) the tree doesn't have
-  // yet, for those who may add formats: choosing one adds it to the tree.
-  const websites: Option[] = hasPermissions("EditTree")
-    ? SITE_TEMPLATES.filter((st) => !settings.citation.templates.some((tpl) => same(tpl.name, st.name))).map((st) => ({
-        value: st.name,
-        label: st.name,
-        choice: { formatter: null, template: { id: `site:${st.name}`, name: st.name, source: st.source, citation: st.citation } } as CitationFormatChoice,
-        website: true,
-      }))
-    : [];
-  const templates = [...settings.citation.templates, ...websites.map((w) => w.choice!.template!)];
+  // The ones that come with the app (Find a Grave, Book, ...), by name.
+  const builtins: Option[] = builtinTemplatesFor(settings).map((b) => ({
+    value: b.name,
+    label: b.group === "general" ? t(b.name) : b.name,
+    choice: { formatter: null, template: b } as CitationFormatChoice,
+    group: b.group === "website" ? t("Websites") : t("General"),
+  }));
+  const templates = allCitationTemplates(settings);
   const fallback: Option =
     scope === "citation"
       ? { value: "", label: t("Same as its source"), choice: chooseCitationFormat(settings, sourceAsks).choice }
@@ -113,7 +110,7 @@ export function CitationFormatDialog({
         };
   // "As pasted" is one citation's own text, so only for "Only this citation".
   const asPasted: Option = { value: AS_PASTED, label: t("As pasted"), choice: null };
-  const options = scope === "citation" ? [fallback, ...named, asPasted, ...websites] : [fallback, ...named, ...websites];
+  const options = scope === "citation" ? [fallback, ...named, asPasted, ...builtins] : [fallback, ...named, ...builtins];
 
   // Enhanced needs the first repository's name.
   const [repoName, setRepoName] = useState<string | null | undefined>(undefined);
@@ -172,7 +169,7 @@ export function CitationFormatDialog({
         });
     }
     return () => controller.abort();
-    // `templates` is settings.citation.templates plus the fixed website ones.
+    // `templates` is settings.citation.templates plus the fixed built-ins.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settings.citation.templates, source.handle, citationHandle, isCitation, local]);
 
@@ -237,11 +234,11 @@ export function CitationFormatDialog({
                 )}
               </UnstyledButton>
             );
-            // A heading before the first website format.
-            return option.website && !options[i - 1]?.website ? (
-              <Stack key="websites" gap={6}>
+            // A heading before the first of each group of built-ins.
+            return option.group && options[i - 1]?.group !== option.group ? (
+              <Stack key={`group:${option.group}`} gap={6}>
                 <Text size="xs" fw={600} c="dimmed" mt={4}>
-                  {t("Websites: added to this tree's formats when you apply one")}
+                  {option.group}
                 </Text>
                 {card}
               </Stack>
@@ -280,9 +277,6 @@ export function CitationFormatDialog({
             onClick={async () => {
               setApplying(true);
               try {
-                // A website format becomes one of the tree's first.
-                const site = websites.find((w) => same(w.value, selected));
-                if (site) await treeTemplateFor(site.choice!.template!);
                 await onApply(scope, selected);
               } finally {
                 setApplying(false);

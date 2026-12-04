@@ -76,6 +76,21 @@ export interface StarterTemplate extends CitationTemplate {
   description: string;
 }
 
+/** Templates written to a website's own layout, so they match the
+ * citations it gives out: they format citations like the site, and
+ * recognise its citations pasted (citationPaste.ts). Each needs real
+ * copied samples to be written from. */
+export const SITE_TEMPLATES: StarterTemplate[] = [
+  {
+    // From a citation copied from a Find a Grave memorial page, Nov 2026.
+    name: "Find a Grave",
+    description: "As Find a Grave writes a memorial page's citation.",
+    source: "`title`, `attribute_list['Medium'].value`",
+    citation:
+      "(`attribute_list['URL'].value`[: accessed `attribute_list['Accessed'].value`]), memorial page for `attribute_list['Item'].value`, Find a Grave Memorial ID `page`[, citing `attribute_list['Original'].value`][; Maintained by `attribute_list['Contributor'].value`]",
+  },
+];
+
 /** Layered source citations for common kinds of record, offered under
  * the template editor's "Start from". They use Gramps' own fields where
  * there is one and these attributes for the rest (see the Citations wiki

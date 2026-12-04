@@ -28,7 +28,11 @@ describe("the details a citation format asks for", () => {
     expect(leadFormat(settings("legacy"), null, "online record").name).toBe("Online record");
     const source = blank<GrampsRecord>("Source", { handle: "S1", attribute_list: [{ type: { _class: "SrcAttributeType", value: 0, string: "Citation template" }, value: "Online record" }] });
     expect(leadFormat(settings("t1"), source).name).toBe("Online record");
-    expect(formatChoices(settings("legacy"))).toEqual(["Archive record", "Online record"]);
+    // The tree's own first, then the built-in ones it hasn't its own copy of.
+    const choices = formatChoices(settings("legacy"));
+    expect(choices.slice(0, 2)).toEqual(["Archive record", "Online record"]);
+    expect(choices).toContain("Find a Grave");
+    expect(choices.filter((c) => c === "Online record")).toHaveLength(1);
   });
 
   it("writes them on the new source and citation, and names a chosen format", () => {

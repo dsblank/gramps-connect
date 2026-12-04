@@ -16,10 +16,9 @@ import {
   type Guess,
   type Mark,
 } from "../../store/citationMarks";
-import { SITE_TEMPLATES, type NamedTemplate, type PartKey } from "../../store/citationPaste";
+import { type NamedTemplate, type PartKey } from "../../store/citationPaste";
 import { findSourcesByTitle, pasteDrafts, type ExistingSource, type PasteDrafts } from "../../store/citationPasteSave";
-import { STARTER_TEMPLATES } from "../../store/citationTemplateSyntax";
-import { useDisplaySettings } from "../../store/displaySettings";
+import { allCitationTemplates, useDisplaySettings } from "../../store/displaySettings";
 import type { AfterSave } from "../../store/draftStack";
 import { useDraftStackContext } from "../../store/draftStackContext";
 import { t } from "../../i18n/i18n";
@@ -175,11 +174,8 @@ export function CitationPasteDialog({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // The tree's own templates first, then the built-in ones not shadowed by name.
-  const templates = useMemo<NamedTemplate[]>(() => {
-    const all: NamedTemplate[] = [...settings.citation.templates, ...SITE_TEMPLATES, ...STARTER_TEMPLATES];
-    return all.filter((tpl, i) => all.findIndex((o) => o.name === tpl.name) === i);
-  }, [settings.citation.templates]);
+  // Every format: the tree's own first, then the built-in ones.
+  const templates = useMemo<NamedTemplate[]>(() => allCitationTemplates(settings), [settings]);
 
   useEffect(() => {
     if (!opened) return;

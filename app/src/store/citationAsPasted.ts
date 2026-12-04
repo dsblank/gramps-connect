@@ -1,5 +1,5 @@
 // "<Format> writes this citation exactly as pasted": for a citation shown
-// "As pasted", the tree's formats that write the very same text from its
+// "As pasted", the formats (the tree's and the built-in ones) that write the very same text from its
 // fields, so it can be formatted instead (and its source's other
 // citations with it) without changing how it reads. The pasted text stays
 // on the citation either way.
@@ -7,7 +7,6 @@ import { blank, type GrampsRecord, type Records } from "./board/records";
 import { CITATION_TEMPLATE_ATTRIBUTE, SAME_AS_SOURCE } from "./citationFormat";
 import { normalizeCitationText } from "./citationPaste";
 import { linesToText, type CitationTemplate } from "./citationTemplateSyntax";
-import { getDisplaySettings, newTemplateId, saveDisplaySettings, type TreeCitationTemplate } from "./displaySettings";
 import { loadTemplateRecords, templateLines } from "./templateLocal";
 import { postTransaction, type TransactionItem } from "./transactionsApi";
 
@@ -70,17 +69,4 @@ export async function useFormatForSource(citation: string, source: string, name:
     ],
     { message },
   );
-}
-
-/** The tree's format named like `template`, adding a copy of it to the
- * tree's formats first when there is none (a built-in one, such as a
- * website's). A tree setting, not a record: removed again in Preferences. */
-export async function treeTemplateFor(template: CitationTemplate & { name: string }): Promise<TreeCitationTemplate> {
-  const settings = getDisplaySettings();
-  const same = (n: string) => n.trim().toLowerCase() === template.name.trim().toLowerCase();
-  const found = settings.citation.templates.find((tpl) => same(tpl.name));
-  if (found) return found;
-  const added: TreeCitationTemplate = { id: newTemplateId(), name: template.name, source: template.source, citation: template.citation };
-  await saveDisplaySettings({ ...settings, citation: { ...settings.citation, templates: [...settings.citation.templates, added] } });
-  return added;
 }
