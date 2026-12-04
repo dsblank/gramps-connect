@@ -111,6 +111,9 @@ export interface Fit {
   values: Map<string, string>;
   /** Characters matched by the template's own words (not spaces). */
   anchored: number;
+  /** The source and citation lines meet at a line break in the text
+   * (null: the template writes only one line). */
+  onBreak: boolean | null;
 }
 
 const QUOTES: Record<string, string> = { "“": '"', "”": '"', "„": '"', "‘": "'", "’": "'" };
@@ -179,7 +182,7 @@ export function fitTemplate(template: CitationTemplate, text: string): Fit[] | n
   const fits: Fit[] = [];
   const seen = new Set<string>();
   let steps = 0;
-  type State = { values: Map<string, string>; anchored: number; line: Line; lineStart: number; inGroup: boolean };
+  type State = { values: Map<string, string>; anchored: number; line: Line; lineStart: number; inGroup: boolean; onBreak: boolean | null };
   type Next = (pos: number, s: State) => void;
 
   const seq = (nodes: TemplateNode[], i: number, pos: number, s: State, k: Next): void => {
@@ -222,22 +225,24 @@ export function fitTemplate(template: CitationTemplate, text: string): Fit[] | n
       const sig = [...s.values].sort().map(([k, v]) => `${k}=${v}`).join("\u0000");
       if (!seen.has(sig)) {
         seen.add(sig);
-        fits.push({ values: s.values, anchored: s.anchored });
+        fits.push({ values: s.values, anchored: s.anchored, onBreak: s.onBreak });
       }
       return;
     }
     let start = pos;
+    let onBreak = s.onBreak;
     if (li > 0) {
       // Between the lines: whitespace and at most one separator, at
       // least one of them.
       const m = /^(?:\s+[,;.]?|[,;.])\s*/.exec(input.slice(pos));
       if (!m) return;
       start = pos + m[0].length;
+      onBreak = m[0].includes("\n");
     }
     const { line, nodes } = lines[li];
-    seq(nodes, 0, start, { ...s, line, lineStart: start, inGroup: false }, (p, s2) => runLine(li + 1, p, s2));
+    seq(nodes, 0, start, { ...s, line, lineStart: start, inGroup: false, onBreak }, (p, s2) => runLine(li + 1, p, s2));
   };
-  runLine(0, 0, { values: new Map(), anchored: 0, line: lines[0]?.line ?? "citation", lineStart: 0, inGroup: false });
+  runLine(0, 0, { values: new Map(), anchored: 0, line: lines[0]?.line ?? "citation", lineStart: 0, inGroup: false, onBreak: null });
   return fits;
 }
 
@@ -372,9 +377,18 @@ export interface Reading {
  * first: most text matched by template words, then most parts filled. */
 export function readCitation(text: string, templates: NamedTemplate[]): Reading[] {
   const readings: Reading[] = [];
+  const broken = text.trim().includes("\n");
   for (const template of templates) {
-    const fits = fitTemplate(template, text);
+    let fits = fitTemplate(template, text);
     if (!fits?.length) continue;
+    if (broken) {
+      // Text on several lines (copied from a report): where the source
+      // and the citation meet is a line break, when any reading puts it
+      // there; and a piece that runs across one is less likely.
+      if (fits.some((f) => f.onBreak)) fits = fits.filter((f) => f.onBreak !== false);
+      const whole = fits.filter((f) => ![...f.values.values()].some((v) => v.includes("\n")));
+      if (whole.length) fits = whole;
+    }
     for (const fit of fits) {
       const candidate = candidateRecords(fit.values);
       // Text that isn't a date becomes a text-only date, which renders

@@ -49,6 +49,8 @@ const templates = readingTemplates(settings);
 let recognised = 0;
 let formatRight = 0;
 let offered = 0; // the expected format among those offered to choose from
+let chosenExpected = 0; // elements expected where a format is expected
+let chosenFound = 0; // ... found right once that format is chosen (by hand, if need be)
 let expectedTotal = 0;
 let found = 0; // expected elements found with the right text
 let foundWrong = 0; // marked, but with other text
@@ -66,6 +68,20 @@ for (const s of corpus) {
   const fits = guessAll(s.text, templates, 0);
   const guess = fits.find((g) => g.reading.coverage * 100 >= settings.citation.minCoverage) ?? null;
   if (s.expect.format === null || fits.some((g) => g.name === s.expect.format)) offered++;
+  let chosenNote = "";
+  if (s.expect.format !== null) {
+    const right = fits.find((g) => g.name === s.expect.format);
+    const mine = right ? partsOfMarks(s.text, right.marks) : new Map<string, string>();
+    let hitsIfChosen = 0;
+    for (const [name, value] of Object.entries(s.expect.elements)) {
+      const key = keyOf(name);
+      const v = key ? mine.get(key) : undefined;
+      if (v !== undefined && clean(v) === clean(value)) hitsIfChosen++;
+    }
+    chosenExpected += Object.keys(s.expect.elements).length;
+    chosenFound += hitsIfChosen;
+    if (right && right !== guess) chosenNote = `  — ${hitsIfChosen}/${Object.keys(s.expect.elements).length} once ${right.name} is chosen${right.reading.ties > 1 ? ` (${right.reading.ties} ways)` : ""}`;
+  }
   const got = guess ? partsOfMarks(s.text, guess.marks) : new Map<string, string>();
   if (guess) recognised++;
   const formatOk = (guess?.name ?? null) === s.expect.format;
@@ -92,7 +108,7 @@ for (const s of corpus) {
   const looks = guess ? `${guess.name} ${Math.round(guess.reading.coverage * 100)}%${guess.reading.ties > 1 ? ` (${guess.reading.ties} ways)` : ""}` : "Plain text";
   rows.push(
     `${formatOk ? "✓" : "✗"} ${s.id.padEnd(28)} ${looks.padEnd(26)} elements ${hits}/${Object.keys(s.expect.elements).length}  [${s.origin}] ${s.kind}` +
-      (formatOk ? "" : `  — expected ${s.expect.format ?? "Plain text"}`),
+      (formatOk ? "" : `  — expected ${s.expect.format ?? "Plain text"}`) + chosenNote,
   );
   if (verbose) rows.push(...detail);
 }
@@ -151,6 +167,7 @@ const summary = {
   recognised: pct(recognised, n),
   rightFormat: pct(formatRight, n),
   offered: pct(offered, n),
+  elementsIfChosen: pct(chosenFound, chosenExpected),
   elementsFound: pct(found, expectedTotal),
   elementsWrong: pct(foundWrong, expectedTotal),
   marksRight: pct(found, marksTotal),
@@ -166,6 +183,7 @@ Samples:            ${summary.samples} (${summary.copied} copied from websites, 
 Recognised:         ${summary.recognised}  (some format fits; the rest are Plain text)
 Right format:       ${summary.rightFormat}  (chosen without asking; incl. Plain text where no format is expected)
 Offered:            ${summary.offered}  (the right format is in Looks like's list to choose)
+If chosen:          ${summary.elementsIfChosen}  of the elements of samples with a format, once it's chosen
 Elements found:     ${summary.elementsFound}  of those a person would mark, with the right text
 Elements wrong:     ${summary.elementsWrong}  marked, but with other text
 Marks right:        ${summary.marksRight}  of all marks made
@@ -173,7 +191,7 @@ Writing, flagged:   ${summary.writingFlagged} lines with leftovers`);
 
 if (record) {
   const file = join(here, "history.tsv");
-  if (!existsSync(file)) writeFileSync(file, "date\tcommit\tsamples\tcopied\trecognised\tright_format\toffered\telements_found\telements_wrong\tmarks_right\twriting_flagged\n");
+  if (!existsSync(file)) writeFileSync(file, "date\tcommit\tsamples\tcopied\trecognised\tright_format\toffered\tif_chosen\telements_found\telements_wrong\tmarks_right\twriting_flagged\n");
   let commit = "?";
   try {
     commit = execSync("git rev-parse --short HEAD", { encoding: "utf8" }).trim() + (execSync("git status --porcelain -- src", { encoding: "utf8" }).trim() ? "+" : "");

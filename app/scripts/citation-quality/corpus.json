@@ -255,6 +255,21 @@
       }
     },
     {
+      "id": "gramps-legacy-two-lines",
+      "origin": "constructed",
+      "kind": "Gramps report (Legacy), source and page on their own lines",
+      "text": "Hart, Thomas, \"The Hart Family of Sangamon County\", Springfield: Privately printed, 1931\np. 47",
+      "expect": {
+        "format": "Legacy",
+        "elements": {
+          "Author": "Hart, Thomas",
+          "Title": "The Hart Family of Sangamon County",
+          "Publisher, year": "Springfield: Privately printed, 1931",
+          "Page or number": "p. 47"
+        }
+      }
+    },
+    {
       "id": "gravestone",
       "origin": "constructed",
       "kind": "Gravestone",

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { blank, type GrampsRecord, type Records } from "../board/records";
-import { linesToText, STARTER_TEMPLATES } from "../citationTemplateSyntax";
+import { LEGACY_TEMPLATE, linesToText, STARTER_TEMPLATES } from "../citationTemplateSyntax";
 import { fitTemplate, pathTarget, readCitation, SITE_TEMPLATES } from "../citationPaste";
 import { templateLines } from "../templateLocal";
 
@@ -115,3 +115,27 @@ describe("round trip through a starter", () => {
     expect(readings[0].ties).toBeGreaterThan(1);
   });
 });
+
+describe("text on several lines", () => {
+  const legacy = { name: "Legacy", ...LEGACY_TEMPLATE };
+  const oneLine = 'Hart, Thomas, "The Hart Family of Sangamon County", Springfield: Privately printed, 1931 p. 47';
+  const twoLines = 'Hart, Thomas, "The Hart Family of Sangamon County", Springfield: Privately printed, 1931\np. 47';
+  it("takes the line break as where the source and the citation meet", () => {
+    const best = readCitation(twoLines, [legacy])[0];
+    expect(best.ties).toBe(1);
+    expect(Object.fromEntries(best.values)).toEqual({
+      "source:author": "Hart, Thomas",
+      "source:title": "The Hart Family of Sangamon County",
+      "source:pubinfo": "Springfield: Privately printed, 1931",
+      "citation:page": "p. 47",
+    });
+  });
+  it("on one line, can't tell", () => {
+    expect(readCitation(oneLine, [legacy])[0].ties).toBeGreaterThan(1);
+  });
+  it("still reads text whose line break isn't between source and citation", () => {
+    const wrapped = FIND_A_GRAVE_SAMPLE.replace(", memorial page for", ",\nmemorial page for");
+    expect(readCitation(wrapped, SITE_TEMPLATES)[0]?.values.get("citation:page")).toBe("229749789");
+  });
+});
+
