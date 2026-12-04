@@ -12,6 +12,21 @@ vi.mock("../../../store/citationPasteSave", async (importOriginal) => ({
   findSourcesByTitle,
 }));
 
+const display = vi.hoisted(() => ({ parts: null as { key: string; name: string }[] | null }));
+vi.mock("../../../store/displaySettings", async (orig) => {
+  const real = await orig<typeof import("../../../store/displaySettings")>();
+  // The same object while the parts don't change, as the real store gives.
+  let cached: { parts: unknown; settings: typeof real.DEFAULT_DISPLAY_SETTINGS } | null = null;
+  const settings = () => {
+    if (!display.parts) return real.DEFAULT_DISPLAY_SETTINGS;
+    if (cached?.parts !== display.parts) {
+      cached = { parts: display.parts, settings: { ...real.DEFAULT_DISPLAY_SETTINGS, citation: { ...real.DEFAULT_DISPLAY_SETTINGS.citation, parts: display.parts } } };
+    }
+    return cached.settings;
+  };
+  return { ...real, useDisplaySettings: settings, getDisplaySettings: settings };
+});
+
 import { CitationPasteDialog } from "../CitationPasteDialog";
 
 // jsdom has none; Mantine's Select dropdown calls it.
@@ -176,5 +191,21 @@ describe("CitationPasteDialog", () => {
     expect(parts.get("citation:page")).toBe("229749789");
     expect(existing.handle).toBe("S1");
     expect(onClose).toHaveBeenCalled();
+  });
+
+  it("names parts, and orders the toolbar, as the tree's Preferences say", async () => {
+    display.parts = [
+      { key: "citation:page", name: "Memorial ID" },
+      { key: "source:title", name: "Title" },
+    ];
+    try {
+      renderDialog();
+      await format();
+      expect(document.querySelector('mark[data-tag="Memorial ID"]')).toHaveTextContent(/^229749789$/);
+      const toolbar = screen.getByRole("toolbar");
+      expect([...toolbar.querySelectorAll("button")].map((b) => b.textContent).slice(0, 2)).toEqual(["Title", "Memorial ID"]);
+    } finally {
+      display.parts = null;
+    }
   });
 });

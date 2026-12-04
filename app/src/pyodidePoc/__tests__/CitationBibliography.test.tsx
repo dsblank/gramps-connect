@@ -57,6 +57,7 @@ apiFetch.mockImplementation(async (url: string, init: { body: string }) => {
 const SETTINGS: DisplaySettings = {
   ...DEFAULT_DISPLAY_SETTINGS,
   citation: {
+    ...DEFAULT_DISPLAY_SETTINGS.citation,
     formatter: "legacy",
     templates: [{ id: "tpl-mine", name: "Mine", source: "*`title`*", citation: "`page`" }],
   },

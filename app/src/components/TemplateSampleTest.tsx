@@ -5,10 +5,11 @@
 // exactly.
 import { useEffect, useState } from "react";
 import { Stack, Text, Textarea } from "@mantine/core";
-import { MIN_COVERAGE, guessAll, type Guess } from "../store/citationMarks";
+import { guessAll, type Guess } from "../store/citationMarks";
 import { unreadableSlot } from "../store/citationPaste";
 import type { CitationTemplate } from "../store/citationTemplateSyntax";
-import { MarkedTextView, partName } from "./related/CitationPasteDialog";
+import { DEFAULT_CITATION_PARTS, DEFAULT_MIN_COVERAGE, citationPartName, type CitationPart } from "../store/displaySettings";
+import { MarkedTextView } from "./related/CitationPasteDialog";
 import { t } from "../i18n/i18n";
 
 type Result =
@@ -17,20 +18,29 @@ type Result =
   | { kind: "too-little"; percent: number }
   | { kind: "read"; guess: Guess };
 
-/** How `template` reads `sample`. */
-export function trySample(template: CitationTemplate, sample: string): Result {
+/** How `template` reads `sample`; `minCoverage` is the tree's share (percent). */
+export function trySample(template: CitationTemplate, sample: string, minCoverage = DEFAULT_MIN_COVERAGE): Result {
   const slot = unreadableSlot(template);
   if (slot) return { kind: "unreadable", expr: slot.expr };
-  // guessAll leaves out readings below MIN_COVERAGE; ask for every one.
+  // guessAll leaves out readings below the share; ask for every one.
   const named = { ...template, name: "" };
   const all = guessAll(sample, [named], 0);
   if (!all.length) return { kind: "no-fit" };
   const best = all[0];
-  if (best.reading.coverage < MIN_COVERAGE) return { kind: "too-little", percent: Math.round(best.reading.coverage * 100) };
+  if (best.reading.coverage * 100 < minCoverage) return { kind: "too-little", percent: Math.round(best.reading.coverage * 100) };
   return { kind: "read", guess: best };
 }
 
-export function TemplateSampleTest({ template }: { template: CitationTemplate }) {
+export function TemplateSampleTest({
+  template,
+  parts = DEFAULT_CITATION_PARTS,
+  minCoverage = DEFAULT_MIN_COVERAGE,
+}: {
+  template: CitationTemplate;
+  parts?: CitationPart[];
+  minCoverage?: number;
+}) {
+  const name = (key: string) => citationPartName(parts, key);
   const [sample, setSample] = useState("");
   const [result, setResult] = useState<Result | null>(null);
 
@@ -40,9 +50,9 @@ export function TemplateSampleTest({ template }: { template: CitationTemplate })
       setResult(null);
       return;
     }
-    const timer = setTimeout(() => setResult(trySample(template, sample)), 300);
+    const timer = setTimeout(() => setResult(trySample(template, sample, minCoverage)), 300);
     return () => clearTimeout(timer);
-  }, [sample, template.source, template.citation]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [sample, template.source, template.citation, minCoverage]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <Stack gap={6}>
@@ -72,11 +82,11 @@ export function TemplateSampleTest({ template }: { template: CitationTemplate })
       )}
       {result?.kind === "read" && (
         <>
-          <MarkedTextView text={sample} marks={result.guess.marks} />
+          <MarkedTextView text={sample} marks={result.guess.marks} name={name} />
           <Stack gap={0}>
             {result.guess.marks.map((m) => (
               <Text key={m.part} size="xs">
-                <Text span c="dimmed">{partName(m.part)}:</Text> {sample.slice(m.start, m.end)}
+                <Text span c="dimmed">{name(m.part)}:</Text> {sample.slice(m.start, m.end)}
               </Text>
             ))}
           </Stack>

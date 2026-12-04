@@ -83,7 +83,54 @@ export interface DisplaySettings {
    * Citation and Source panels write a citation out. `formatter` is a
    * built-in (citationFormat.ts) or the id of one of `templates`
    * (citationTemplate.ts). */
-  citation: { formatter: string; templates: TreeCitationTemplate[] };
+  citation: {
+    formatter: string;
+    templates: TreeCitationTemplate[];
+    /** The parts a pasted citation is split into, in the marking
+     * toolbar's order, each with the name it's shown by (citationMarks.ts's
+     * part keys: "source:title", "citation:attr:URL", ...). */
+    parts: CitationPart[];
+    /** How much of a pasted citation a format's own words must cover, in
+     * percent, for it to count as recognised (citationMarks.ts). */
+    minCoverage: number;
+  };
+}
+
+/** One part a pasted citation can be split into. */
+export interface CitationPart {
+  key: string;
+  name: string;
+}
+
+/** What a part key may be: a source or citation field the paste reads
+ * back, the repository's name or call number, or any attribute. */
+export const CITATION_PART_KEY = /^(source:(title|author|pubinfo|abbrev)|repo:(name|call)|citation:(page|date|confidence)|(source|citation):attr:[^:].{0,59})$/;
+
+export const DEFAULT_CITATION_PARTS: CitationPart[] = [
+  { key: "source:title", name: "Title" },
+  { key: "source:author", name: "Author" },
+  { key: "source:pubinfo", name: "Publisher, year" },
+  { key: "source:abbrev", name: "Short title" },
+  { key: "source:attr:Medium", name: "Kind of record" },
+  { key: "repo:name", name: "Website or archive" },
+  { key: "repo:call", name: "Call number" },
+  { key: "source:attr:Original", name: "Where the original is" },
+  { key: "citation:attr:Item", name: "What the record is" },
+  { key: "citation:page", name: "Page or number" },
+  { key: "citation:attr:URL", name: "Web address" },
+  { key: "citation:attr:Accessed", name: "Date looked at" },
+  { key: "citation:date", name: "Date of the record" },
+  { key: "citation:attr:Original", name: "Where the original is" },
+  { key: "citation:attr:Contributor", name: "Contributor" },
+  { key: "citation:confidence", name: "Confidence" },
+];
+export const DEFAULT_MIN_COVERAGE = 8;
+export const isValidMinCoverage = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v >= 1 && v <= 90;
+
+/** Part `key`'s name in `parts`, else -- an attribute no part names --
+ * the attribute's own name. */
+export function citationPartName(parts: CitationPart[], key: string): string {
+  return parts.find((p) => p.key === key)?.name ?? key.split(":").pop() ?? key;
 }
 
 /** Which of Gramps' citation formatters to imitate (citationFormat.ts):
@@ -181,6 +228,16 @@ function parses(template: string): boolean {
   }
 }
 
+/** The stored parts, each key once, or the defaults when none are stored. */
+function normalizeCitationParts(raw: unknown): CitationPart[] {
+  if (!Array.isArray(raw)) return DEFAULT_CITATION_PARTS;
+  const seen = new Set<string>();
+  return raw
+    .filter((p): p is CitationPart => !!p && typeof p.key === "string" && typeof p.name === "string")
+    .map((p) => ({ key: p.key, name: p.name.trim() }))
+    .filter((p) => CITATION_PART_KEY.test(p.key) && p.name && !seen.has(p.key) && !!seen.add(p.key));
+}
+
 function normalizeCitationTemplate(raw: unknown): TreeCitationTemplate | null {
   if (!raw || typeof raw !== "object") return null;
   const r = raw as Record<string, unknown>;
@@ -222,7 +279,7 @@ export const DEFAULT_DISPLAY_SETTINGS: DisplaySettings = {
   place: { auto: true, active: 0, formats: [FULL_PLACE_FORMAT] },
   ids: Object.fromEntries(ID_TYPES.map((type) => [type, ""])) as Record<IdType, string>,
   living: { maxAge: DEFAULT_MAX_AGE_PROB_ALIVE },
-  citation: { formatter: "legacy", templates: [] },
+  citation: { formatter: "legacy", templates: [], parts: DEFAULT_CITATION_PARTS, minCoverage: DEFAULT_MIN_COVERAGE },
 };
 
 /** Desktop's own defaults (gen/config.py's preferences.*prefix). */
@@ -341,6 +398,8 @@ export function normalizeDisplaySettings(raw: unknown): DisplaySettings {
         ? formatter
         : d.citation.formatter,
     templates,
+    parts: normalizeCitationParts(r.citation?.parts),
+    minCoverage: isValidMinCoverage(r.citation?.minCoverage) ? r.citation.minCoverage : DEFAULT_MIN_COVERAGE,
   };
 
   return { version: 1, date, name, place, ids, living, citation };

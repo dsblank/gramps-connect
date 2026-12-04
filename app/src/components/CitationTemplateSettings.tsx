@@ -1,14 +1,21 @@
-// Preferences > Family tree > Citations: the formatter choice (Legacy,
-// Enhanced, a built-in template, or one of the tree's own), the tree's
-// templates themselves, and their editor. Everything here edits the Preferences draft; nothing
-// is stored until the panel's Save.
-import { useRef, useState } from "react";
-import { Button, Combobox, Group, Modal, Select, Stack, Text, Textarea, TextInput } from "@mantine/core";
+// Preferences > Citations: the formatter in use, every format there is
+// (Gramps' own, the tree's, and the built-in ones) with its lines, the
+// template editor, the parts a pasted citation is split into, and how
+// much a format must match to recognise one. Nothing is hidden in code:
+// what pasting uses is shown, and editable, here. Everything edits the
+// Preferences draft; nothing is stored until the panel's Save.
+import { useRef, useState, type ReactNode } from "react";
+import { ActionIcon, Badge, Button, Code, Combobox, Group, Modal, NumberInput, Select, Stack, Table, Text, Textarea, TextInput } from "@mantine/core";
 import {
   BUILTIN_TEMPLATES,
   CITATION_FORMATTERS,
+  CITATION_PART_KEY,
+  DEFAULT_CITATION_PARTS,
+  DEFAULT_MIN_COVERAGE,
   isBuiltinFormatter,
+  isValidMinCoverage,
   newTemplateId,
+  type CitationPart,
   type DisplaySettings,
   type TreeCitationTemplate,
 } from "../store/displaySettings";
@@ -29,17 +36,104 @@ import { GoqlCompletionDropdown, useGoqlCompletion, COMPLETION_Z_INDEX } from ".
 import { t } from "../i18n/i18n";
 
 type CitationSettings = DisplaySettings["citation"];
+type Builtin = (typeof BUILTIN_TEMPLATES)[number];
 
-function describe(citation: CitationSettings, builtin: (typeof BUILTIN_TEMPLATES)[number] | null): string {
+const LEGACY_DESCRIPTION = "Gramps' own format: author, title, publication info and abbreviation, then page, date and confidence.";
+const ENHANCED_DESCRIPTION = "As Legacy, but starting with the source's first repository and its call number.";
+
+function describe(citation: CitationSettings, builtin: Builtin | null): string {
   if (builtin) return `${t(builtin.description)} ${t("Comes with Gramps Connect; Edit a copy to change it for this tree.")}`;
   switch (citation.formatter) {
     case "legacy":
-      return t("Gramps' own format: author, title, publication info and abbreviation, then page, date and confidence. Shown on each citation and source.");
+      return `${t(LEGACY_DESCRIPTION)} ${t("Shown on each citation and source.")}`;
     case "enhanced":
-      return t("As Legacy, but starting with the source's first repository and its call number. Shown on each citation and source.");
+      return `${t(ENHANCED_DESCRIPTION)} ${t("Shown on each citation and source.")}`;
     default:
       return t("This tree's own template. Shown on each citation and source.");
   }
+}
+
+/** Where part `key` is kept, as a template writes it, and on which line. */
+export function partPath(key: string): { line: string; path: string } {
+  const attr = /^(source|citation):attr:(.+)$/.exec(key);
+  if (attr) return { line: attr[1] === "source" ? t("Source") : t("Citation"), path: `attribute_list['${attr[2]}'].value` };
+  if (key === "repo:name") return { line: t("Source"), path: "repositories[0].name" };
+  if (key === "repo:call") return { line: t("Source"), path: "reporef_list[0].call_number" };
+  const [side, field] = key.split(":");
+  return { line: side === "source" ? t("Source") : t("Citation"), path: field };
+}
+
+/** The fields a part can be besides attributes (CITATION_PART_KEY). */
+const FIELD_PARTS: { key: string; name: string }[] = [
+  { key: "source:title", name: "Title" },
+  { key: "source:author", name: "Author" },
+  { key: "source:pubinfo", name: "Publisher, year" },
+  { key: "source:abbrev", name: "Short title" },
+  { key: "repo:name", name: "Website or archive" },
+  { key: "repo:call", name: "Call number" },
+  { key: "citation:page", name: "Page or number" },
+  { key: "citation:date", name: "Date of the record" },
+  { key: "citation:confidence", name: "Confidence" },
+];
+
+/** One format in the list: its name, what it's for, and its two lines. */
+function FormatRow({
+  name,
+  description,
+  template,
+  inUse,
+  note,
+  children,
+}: {
+  name: string;
+  description?: string;
+  template: CitationTemplate;
+  inUse: boolean;
+  note?: string;
+  children?: ReactNode;
+}) {
+  return (
+    <Stack
+      gap={4}
+      p="xs"
+      style={{
+        border: `1px solid ${inUse ? "var(--mantine-primary-color-filled)" : "var(--mantine-color-default-border)"}`,
+        borderRadius: "var(--mantine-radius-sm)",
+      }}
+    >
+      <Group justify="space-between" wrap="nowrap" gap="xs">
+        <Text size="sm" fw={600}>
+          {name}
+          {inUse && (
+            <Badge size="xs" ml={6} variant="light">
+              {t("In use")}
+            </Badge>
+          )}
+        </Text>
+        <Group gap={4} wrap="nowrap">
+          {children}
+        </Group>
+      </Group>
+      {description && (
+        <Text size="xs" c="dimmed">
+          {description}
+        </Text>
+      )}
+      <Text size="xs" c="dimmed">
+        {t("Source line")}
+      </Text>
+      <Code block>{template.source || " "}</Code>
+      <Text size="xs" c="dimmed">
+        {t("Citation line")}
+      </Text>
+      <Code block>{template.citation || " "}</Code>
+      {note && (
+        <Text size="xs" c="dimmed">
+          {note}
+        </Text>
+      )}
+    </Stack>
+  );
 }
 
 export function CitationTemplateSettings({
@@ -59,10 +153,17 @@ export function CitationTemplateSettings({
   const active = own ?? builtin;
   // Built-ins the tree has its own copy of are listed as the tree's.
   const builtins = BUILTIN_TEMPLATES.filter((b) => !citation.templates.some((tpl) => tpl.name.trim().toLowerCase() === b.name.trim().toLowerCase()));
+  // The built-in a tree template of the same name replaces, if any.
+  const replaces = (tpl: TreeCitationTemplate) =>
+    BUILTIN_TEMPLATES.find((b) => b.name.trim().toLowerCase() === tpl.name.trim().toLowerCase()) ?? null;
+  // A built-in chosen by id is written by the tree's copy, if it has one.
+  const copyOfBuiltin = builtin ? citation.templates.find((tpl) => replaces(tpl)?.id === builtin.id) : undefined;
+  const inUse = (id: string) => (copyOfBuiltin ?? own ?? builtin)?.id === id || (citation.formatter === id && isBuiltinFormatter(id));
 
   function saveTemplate(tpl: TreeCitationTemplate) {
     const exists = citation.templates.some((other) => other.id === tpl.id);
     onChange({
+      ...citation,
       // A new template becomes the one in use; an edited one keeps the choice.
       formatter: exists ? citation.formatter : tpl.id,
       templates: exists ? citation.templates.map((other) => (other.id === tpl.id ? tpl : other)) : [...citation.templates, tpl],
@@ -72,13 +173,17 @@ export function CitationTemplateSettings({
 
   function removeTemplate(id: string) {
     onChange({
+      ...citation,
       formatter: citation.formatter === id ? "legacy" : citation.formatter,
       templates: citation.templates.filter((tpl) => tpl.id !== id),
     });
   }
 
+  const copy = (name: string, tpl: CitationTemplate) => setEditing({ id: newTemplateId(), name, source: tpl.source, citation: tpl.citation });
+  const group = (g: "website" | "general") => builtins.filter((b) => b.group === g);
+
   return (
-    <Stack gap="xs">
+    <Stack gap="md">
       <Select
         label={t("Citation formatter")}
         description={describe(citation, builtin)}
@@ -89,17 +194,64 @@ export function CitationTemplateSettings({
         data={[
           { group: t("Gramps' own"), items: CITATION_FORMATTERS.map((f) => ({ value: f, label: citationFormatterLabel(f) })) },
           ...(citation.templates.length ? [{ group: t("This tree's"), items: citation.templates.map((tpl) => ({ value: tpl.id, label: tpl.name })) }] : []),
-          { group: t("Websites"), items: builtins.filter((b) => b.group === "website").map((b) => ({ value: b.id, label: b.name })) },
-          { group: t("General"), items: builtins.filter((b) => b.group === "general").map((b) => ({ value: b.id, label: t(b.name) })) },
+          { group: t("Websites"), items: group("website").map((b) => ({ value: b.id, label: b.name })) },
+          { group: t("General"), items: group("general").map((b) => ({ value: b.id, label: t(b.name) })) },
         ].filter((g) => g.items.length)}
       />
-      {citation.templates.length > 0 && (
-        <Stack gap={4}>
-          {citation.templates.map((tpl) => (
-            <Group key={tpl.id} gap="xs" wrap="nowrap">
-              <Text size="sm" style={{ flex: 1, minWidth: 0 }} truncate>
-                {tpl.name}
-              </Text>
+      <CitationFormatPreview
+        formatter={isBuiltinFormatter(citation.formatter) ? citation.formatter : "legacy"}
+        template={active}
+      />
+
+      <Stack gap="xs">
+        <Group justify="space-between">
+          <Text fw={600}>{t("Formats")}</Text>
+          {canEdit && (
+            <Button
+              variant="default"
+              size="xs"
+              onClick={() => {
+                const base = active ?? LEGACY_TEMPLATE;
+                setEditing({ id: newTemplateId(), name: "", source: base.source, citation: base.citation });
+              }}
+            >
+              {t("New template")}
+            </Button>
+          )}
+        </Group>
+        <Text size="xs" c="dimmed">
+          {t("Every format a citation can be written in, with its two lines: the source line is written for the source, the citation line for the citation. The same lines also recognise citations pasted from a website. A citation or source can ask for any of them by name; the one in use is for the rest.")}
+        </Text>
+
+        <Text size="sm" fw={600} mt={4}>{t("Gramps' own")}</Text>
+        {CITATION_FORMATTERS.map((f) => (
+          <FormatRow
+            key={f}
+            name={citationFormatterLabel(f)}
+            description={t(f === "legacy" ? LEGACY_DESCRIPTION : ENHANCED_DESCRIPTION)}
+            template={f === "legacy" ? LEGACY_TEMPLATE : ENHANCED_TEMPLATE}
+            inUse={inUse(f)}
+            note={t("Written by Gramps' own code; these lines write the same, and are what reads pasted citations.")}
+          >
+            {canEdit && (
+              <Button size="compact-xs" variant="subtle" onClick={() => copy("", f === "legacy" ? LEGACY_TEMPLATE : ENHANCED_TEMPLATE)}>
+                {t("Edit a copy")}
+              </Button>
+            )}
+          </FormatRow>
+        ))}
+
+        {citation.templates.length > 0 && <Text size="sm" fw={600} mt={4}>{t("This tree's")}</Text>}
+        {citation.templates.map((tpl) => {
+          const base = replaces(tpl);
+          return (
+            <FormatRow
+              key={tpl.id}
+              name={tpl.name}
+              template={tpl}
+              inUse={inUse(tpl.id)}
+              note={base ? t("Replaces the built-in format of the same name for this tree. Delete it to use the built-in one again.") : undefined}
+            >
               {canEdit && (
                 <>
                   <Button size="compact-xs" variant="subtle" onClick={() => setEditing(tpl)}>
@@ -110,41 +262,189 @@ export function CitationTemplateSettings({
                   </Button>
                 </>
               )}
-            </Group>
-          ))}
-        </Stack>
-      )}
-      {canEdit && (
-        <Group>
-          {builtin && (
-            // The tree's own copy, under the same name, replaces it.
-            <Button variant="default" size="xs" onClick={() => setEditing({ id: newTemplateId(), name: builtin.name, source: builtin.source, citation: builtin.citation })}>
-              {t("Edit a copy")}
-            </Button>
-          )}
-          <Button
-            variant="default"
-            size="xs"
-            onClick={() => {
-              const base = active ?? LEGACY_TEMPLATE;
-              setEditing({ id: newTemplateId(), name: "", source: base.source, citation: base.citation });
-            }}
-          >
-            {t("New template")}
-          </Button>
-        </Group>
-      )}
-      <CitationFormatPreview
-        formatter={isBuiltinFormatter(citation.formatter) ? citation.formatter : "legacy"}
-        template={active}
-      />
+            </FormatRow>
+          );
+        })}
+
+        {(["website", "general"] as const).map((g) =>
+          group(g).length ? (
+            <Stack key={g} gap="xs">
+              <Text size="sm" fw={600} mt={4}>{g === "website" ? t("Websites") : t("General")}</Text>
+              {group(g).map((b) => (
+                <FormatRow key={b.id} name={g === "general" ? t(b.name) : b.name} description={t(b.description)} template={b} inUse={inUse(b.id)}>
+                  {canEdit && (
+                    // The tree's own copy, under the same name, replaces it.
+                    <Button size="compact-xs" variant="subtle" onClick={() => copy(b.name, b)}>
+                      {t("Edit a copy")}
+                    </Button>
+                  )}
+                </FormatRow>
+              ))}
+            </Stack>
+          ) : null,
+        )}
+      </Stack>
+
+      <CitationPartsSettings citation={citation} canEdit={canEdit} onChange={onChange} />
+
+      <Stack gap={4}>
+        <Text fw={600}>{t("Recognising pasted citations")}</Text>
+        <NumberInput
+          size="xs"
+          w={220}
+          label={t("Fixed words needed")}
+          description={t("A format recognises a pasted citation when its own words (outside the backticks) make up at least this share of the text. Lower finds more, but generic formats then match by putting nearly everything in one part.")}
+          disabled={!canEdit}
+          min={1}
+          max={90}
+          suffix="%"
+          allowDecimal={false}
+          value={citation.minCoverage}
+          error={isValidMinCoverage(citation.minCoverage) ? undefined : t("A whole number from 1 to 90")}
+          onChange={(value) => onChange({ ...citation, minCoverage: typeof value === "number" ? value : DEFAULT_MIN_COVERAGE })}
+        />
+      </Stack>
+
       {editing && (
         <TemplateEditDialog
           initial={editing}
           isNew={!citation.templates.some((tpl) => tpl.id === editing.id)}
+          parts={citation.parts}
+          minCoverage={citation.minCoverage}
           onCancel={() => setEditing(null)}
           onSave={saveTemplate}
         />
+      )}
+    </Stack>
+  );
+}
+
+/** The parts a pasted citation is split into: each one's name (shown on
+ * its marks and in the marking toolbar, in this order) and where it's
+ * kept, as a template writes it. Attributes can be added. */
+function CitationPartsSettings({
+  citation,
+  canEdit,
+  onChange,
+}: {
+  citation: CitationSettings;
+  canEdit: boolean;
+  onChange: (next: CitationSettings) => void;
+}) {
+  const [adding, setAdding] = useState<string | null>(null);
+  const [attribute, setAttribute] = useState("");
+  const parts = citation.parts;
+  const set = (next: CitationPart[]) => onChange({ ...citation, parts: next });
+  const missing = FIELD_PARTS.filter((f) => !parts.some((p) => p.key === f.key));
+  const addKey =
+    adding === "source:attr" || adding === "citation:attr" ? (attribute.trim() ? `${adding}:${attribute.trim()}` : null) : adding;
+  const addValid = !!addKey && CITATION_PART_KEY.test(addKey) && !parts.some((p) => p.key === addKey);
+
+  function move(i: number, by: number) {
+    const next = [...parts];
+    const [p] = next.splice(i, 1);
+    next.splice(i + by, 0, p);
+    set(next);
+  }
+
+  return (
+    <Stack gap="xs">
+      <Group justify="space-between">
+        <Text fw={600}>{t("Parts of a pasted citation")}</Text>
+        {canEdit && (
+          <Button variant="default" size="xs" onClick={() => set(DEFAULT_CITATION_PARTS)}>
+            {t("Reset to the defaults")}
+          </Button>
+        )}
+      </Group>
+      <Text size="xs" c="dimmed">
+        {t("What a pasted citation can be split into: the name shown on its marks and in the marking toolbar (in this order), and where it's kept, as a template writes it. Blue parts are on the source, shared by all its citations; orange ones on the citation. An attribute with no name here is shown by its own name.")}
+      </Text>
+      <Table withTableBorder verticalSpacing={4}>
+        <Table.Thead>
+          <Table.Tr>
+            <Table.Th>{t("Name")}</Table.Th>
+            <Table.Th>{t("Kept in")}</Table.Th>
+            <Table.Th />
+          </Table.Tr>
+        </Table.Thead>
+        <Table.Tbody>
+          {parts.map((p, i) => {
+            const where = partPath(p.key);
+            return (
+              <Table.Tr key={p.key}>
+                <Table.Td>
+                  <TextInput
+                    size="xs"
+                    aria-label={t("Name of {part}").replace("{part}", where.path)}
+                    disabled={!canEdit}
+                    value={p.name}
+                    error={p.name.trim() ? undefined : t("Needs a name")}
+                    onChange={(e) => set(parts.map((x) => (x.key === p.key ? { ...x, name: e.currentTarget.value } : x)))}
+                  />
+                </Table.Td>
+                <Table.Td>
+                  <Group gap={6} wrap="nowrap">
+                    <Badge size="xs" variant="light" color={p.key.startsWith("citation:") ? "orange" : "blue"}>
+                      {where.line}
+                    </Badge>
+                    <Code>{where.path}</Code>
+                  </Group>
+                </Table.Td>
+                <Table.Td>
+                  {canEdit && (
+                    <Group gap={2} wrap="nowrap" justify="flex-end">
+                      <ActionIcon size="sm" variant="subtle" disabled={i === 0} onClick={() => move(i, -1)} aria-label={t("Move up")}>
+                        ↑
+                      </ActionIcon>
+                      <ActionIcon size="sm" variant="subtle" disabled={i === parts.length - 1} onClick={() => move(i, 1)} aria-label={t("Move down")}>
+                        ↓
+                      </ActionIcon>
+                      <ActionIcon size="sm" variant="subtle" color="red" onClick={() => set(parts.filter((x) => x.key !== p.key))} aria-label={t("Remove")}>
+                        ✕
+                      </ActionIcon>
+                    </Group>
+                  )}
+                </Table.Td>
+              </Table.Tr>
+            );
+          })}
+        </Table.Tbody>
+      </Table>
+      {canEdit && (
+        <Group gap="xs" align="flex-end">
+          <Select
+            size="xs"
+            w={240}
+            label={t("Add a part")}
+            placeholder={t("Where it's kept")}
+            value={adding}
+            onChange={(v) => setAdding(v)}
+            data={[
+              { group: t("Attributes"), items: [
+                { value: "source:attr", label: t("An attribute of the source") },
+                { value: "citation:attr", label: t("An attribute of the citation") },
+              ] },
+              ...(missing.length ? [{ group: t("Fields"), items: missing.map((f) => ({ value: f.key, label: `${t(f.name)} (${partPath(f.key).path})` })) }] : []),
+            ]}
+          />
+          {(adding === "source:attr" || adding === "citation:attr") && (
+            <TextInput size="xs" w={180} label={t("Attribute")} placeholder="Cemetery" value={attribute} onChange={(e) => setAttribute(e.currentTarget.value)} />
+          )}
+          <Button
+            size="xs"
+            variant="default"
+            disabled={!addValid}
+            onClick={() => {
+              const field = FIELD_PARTS.find((f) => f.key === addKey);
+              set([...parts, { key: addKey!, name: field ? t(field.name) : attribute.trim() }]);
+              setAdding(null);
+              setAttribute("");
+            }}
+          >
+            {t("Add")}
+          </Button>
+        </Group>
       )}
     </Stack>
   );
@@ -162,11 +462,16 @@ function templateError(template: string): TemplateError | null {
 function TemplateEditDialog({
   initial,
   isNew,
+  parts,
+  minCoverage,
   onCancel,
   onSave,
 }: {
   initial: TreeCitationTemplate;
   isNew: boolean;
+  /** The tree's part names and recognition share, as edited, for trying it out. */
+  parts: CitationPart[];
+  minCoverage: number;
   onCancel: () => void;
   onSave: (tpl: TreeCitationTemplate) => void;
 }) {
@@ -267,7 +572,7 @@ function TemplateEditDialog({
             onError={setServerError}
           />
         )}
-        {!sourceError && !citationError && <TemplateSampleTest template={{ source: draft.source, citation: draft.citation }} />}
+        {!sourceError && !citationError && <TemplateSampleTest template={{ source: draft.source, citation: draft.citation }} parts={parts} minCoverage={minCoverage} />}
         <Group justify="flex-end">
           <Button variant="default" onClick={onCancel}>
             {t("Cancel")}

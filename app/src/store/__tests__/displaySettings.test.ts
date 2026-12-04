@@ -2,6 +2,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { DateFormat, loadLocale } from "@gramps-connect/gramps-date";
 import {
   BUILTIN_TEMPLATES,
+  DEFAULT_CITATION_PARTS,
   DEFAULT_DISPLAY_SETTINGS,
   FULL_PLACE_FORMAT,
   activeCitationTemplate,
@@ -44,7 +45,7 @@ describe("normalizeDisplaySettings", () => {
       place: { auto: false, active: 1, formats: [FULL_PLACE_FORMAT, custom] },
       ids: DEFAULT_DISPLAY_SETTINGS.ids,
       living: { maxAge: 110 },
-      citation: { formatter: "legacy", templates: [] },
+      citation: { formatter: "legacy", templates: [], parts: DEFAULT_CITATION_PARTS, minCoverage: 8 },
     });
   });
 
@@ -63,7 +64,7 @@ describe("normalizeDisplaySettings", () => {
         ],
       },
     });
-    expect(settings.citation).toEqual({ formatter: "tpl-a", templates: [{ ...good, name: "Mine" }] });
+    expect(settings.citation).toMatchObject({ formatter: "tpl-a", templates: [{ ...good, name: "Mine" }] });
     expect(normalizeDisplaySettings({ citation: { formatter: "tpl-b", templates: [good] } }).citation.formatter).toBe("legacy");
   });
 
@@ -221,5 +222,25 @@ describe("chooseCitationFormat", () => {
     const chosen = normalizeDisplaySettings({ citation: { formatter: builtinTemplateId("Online record"), templates: [] } });
     expect(chosen.citation.formatter).toBe(builtinTemplateId("Online record"));
     expect(chooseCitationFormat(chosen, "").choice.template?.name).toBe("Online record");
+  });
+});
+
+describe("citation parts and recognition", () => {
+  it("defaults when nothing is stored, and keeps valid stored ones", () => {
+    expect(normalizeDisplaySettings({}).citation.parts).toEqual(DEFAULT_CITATION_PARTS);
+    const parts = [
+      { key: "citation:attr:Cemetery", name: " Cemetery " },
+      { key: "citation:page", name: "Memorial ID" },
+      { key: "citation:page", name: "Twice" },
+      { key: "source:nonsense", name: "Bad key" },
+      { key: "citation:attr:Empty", name: " " },
+    ];
+    const settings = normalizeDisplaySettings({ citation: { parts, minCoverage: 12 } });
+    expect(settings.citation.parts).toEqual([
+      { key: "citation:attr:Cemetery", name: "Cemetery" },
+      { key: "citation:page", name: "Memorial ID" },
+    ]);
+    expect(settings.citation.minCoverage).toBe(12);
+    expect(normalizeDisplaySettings({ citation: { minCoverage: 0 } }).citation.minCoverage).toBe(8);
   });
 });

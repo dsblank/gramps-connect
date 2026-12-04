@@ -6,48 +6,29 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Alert, Anchor, Button, Group, Modal, Select, SimpleGrid, Stack, Text } from "@mantine/core";
 import {
   addMark,
-  CITATION_PARTS,
   guessAll,
   partSide,
   partsOfMarks,
   relabelMark,
   shiftMarks,
-  SOURCE_PARTS,
   type Guess,
   type Mark,
 } from "../../store/citationMarks";
 import { type NamedTemplate, type PartKey } from "../../store/citationPaste";
 import { findSourcesByTitle, pasteDrafts, type ExistingSource, type PasteDrafts } from "../../store/citationPasteSave";
-import { allCitationTemplates, useDisplaySettings } from "../../store/displaySettings";
+import { allCitationTemplates, citationPartName, useDisplaySettings } from "../../store/displaySettings";
 import type { AfterSave } from "../../store/draftStack";
 import { useDraftStackContext } from "../../store/draftStackContext";
 import { t } from "../../i18n/i18n";
 import classes from "./CitationPasteDialog.module.css";
 
 /** Plain names for the parts, for people who don't know Gramps' fields. */
-const PART_NAMES: Record<string, string> = {
-  "source:title": "Title",
-  "source:author": "Author",
-  "source:pubinfo": "Publisher, year",
-  "source:abbrev": "Short title",
-  "source:attr:Medium": "Kind of record",
-  "source:attr:Original": "Where the original is",
-  "repo:name": "Website or archive",
-  "repo:call": "Call number",
-  "citation:attr:Item": "What the record is",
-  "citation:page": "Page or number",
-  "citation:attr:URL": "Web address",
-  "citation:attr:Accessed": "Date looked at",
-  "citation:date": "Date of the record",
-  "citation:confidence": "Confidence",
-  "citation:attr:Original": "Where the original is",
-  "citation:attr:Contributor": "Contributor",
-};
-export const partName = (part: PartKey): string => t(PART_NAMES[part] ?? part.split(":").pop() ?? part);
+/** Names parts by key: the tree's part names (Preferences > Citations). */
+type PartNamer = (part: PartKey) => string;
 
 /** `text` with `marks` drawn in: each part tinted blue (source) or orange
  * (citation), its name above it. */
-function markedPieces(text: string, marks: Mark[], selected: number | null = null): ReactNode[] {
+function markedPieces(text: string, marks: Mark[], name: PartNamer, selected: number | null = null): ReactNode[] {
   const pieces: ReactNode[] = [];
   let pos = 0;
   marks.forEach((m, i) => {
@@ -55,7 +36,7 @@ function markedPieces(text: string, marks: Mark[], selected: number | null = nul
     pieces.push(
       <mark
         key={`m${m.start}`}
-        data-tag={partName(m.part)}
+        data-tag={name(m.part)}
         className={`${classes.mark} ${partSide(m.part) === "source" ? classes.source : classes.citation} ${selected === i ? classes.selected : ""}`}
       >
         {text.slice(m.start, m.end)}
@@ -68,10 +49,10 @@ function markedPieces(text: string, marks: Mark[], selected: number | null = nul
 }
 
 /** Marked text to look at, not edit (e.g. how a template splits a sample). */
-export function MarkedTextView({ text, marks }: { text: string; marks: Mark[] }) {
+export function MarkedTextView({ text, marks, name }: { text: string; marks: Mark[]; name: PartNamer }) {
   return (
     <div className={`${classes.root} ${classes.text} ${classes.view}`} aria-label={t("The text split into parts")}>
-      {markedPieces(text, marks)}
+      {markedPieces(text, marks, name)}
     </div>
   );
 }
@@ -81,10 +62,11 @@ export function MarkedTextView({ text, marks }: { text: string; marks: Mark[] })
  * marks are coloured. Selecting text (to mark it) and putting the cursor
  * in a mark (to change it) are the textarea's own selection. */
 function MarkupEditor({
-  text, marks, selected, placeholder, onEdit, onSelectRange, onSelectMark,
+  text, marks, name, selected, placeholder, onEdit, onSelectRange, onSelectMark,
 }: {
   text: string;
   marks: Mark[];
+  name: PartNamer;
   selected: number | null;
   placeholder: string;
   /** The text as edited, and where the cursor is after the edit. */
@@ -92,7 +74,7 @@ function MarkupEditor({
   onSelectRange: (range: [number, number] | null) => void;
   onSelectMark: (index: number | null) => void;
 }) {
-  const pieces = markedPieces(text, marks, selected);
+  const pieces = markedPieces(text, marks, name, selected);
 
   function readSelection(area: HTMLTextAreaElement) {
     const { selectionStart: a, selectionEnd: b } = area;
@@ -174,6 +156,9 @@ export function CitationPasteDialog({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // The tree's part names, and the toolbar's parts in their order.
+  const partName: PartNamer = (part) => citationPartName(settings.citation.parts, part);
+  const toolbar = settings.citation.parts.map((p) => p.key as PartKey);
   // Every format: the tree's own first, then the built-in ones.
   const templates = useMemo<NamedTemplate[]>(() => allCitationTemplates(settings), [settings]);
 
@@ -224,7 +209,7 @@ export function CitationPasteDialog({
       return;
     }
     const timer = setTimeout(() => {
-      const found = guessAll(text, templates);
+      const found = guessAll(text, templates, settings.citation.minCoverage / 100);
       setReadings(found);
       setReadFor(text);
       setChosen((c) => (c === PLAIN || (c && found.some((g) => g.name === c)) ? c : found[0]?.name ?? PLAIN));
@@ -327,6 +312,7 @@ export function CitationPasteDialog({
         <MarkupEditor
           text={text}
           marks={marks}
+          name={partName}
           selected={selected}
           placeholder={t("Paste a citation copied from a website")}
           onEdit={edit}
@@ -352,8 +338,8 @@ export function CitationPasteDialog({
           </Button>
         </Group>
         <Stack gap={6} role="toolbar" aria-label={t("Mark the selected text as")}>
-          {partButtons(SOURCE_PARTS, "source")}
-          {partButtons(CITATION_PARTS, "citation")}
+          {partButtons(toolbar.filter((k) => partSide(k) === "source"), "source")}
+          {partButtons(toolbar.filter((k) => partSide(k) === "citation"), "citation")}
           <Group justify="space-between" gap="xs">
             <Text size="xs" c="dimmed">
               {selected !== null
