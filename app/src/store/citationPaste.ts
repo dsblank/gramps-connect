@@ -227,17 +227,56 @@ const tempHandle = (prefix: string) => `${prefix}_paste_${++handleCounter}`;
 const attribute = (name: string, value: string) =>
   blank("SrcAttribute", { type: { _class: "SrcAttributeType", value: 0, string: name }, value });
 
-export function candidateRecords(values: Map<string, string>): Candidate {
+/** A part of a citation, by where it is stored:
+ *  "source:title" | "source:author" | "source:pubinfo" | "source:abbrev" |
+ *  "source:attr:<name>" | "repo:name" | "repo:call" | "citation:page" |
+ *  "citation:date" | "citation:attr:<name>".
+ * Marks in pasted text, template readings and saved records all use it. */
+export type PartKey = string;
+
+export function partKey(target: Target): PartKey {
+  if (target.record === "repository") return "repo:name";
+  if (target.record === "reporef") return "repo:call";
+  return "attribute" in target ? `${target.record}:attr:${target.attribute}` : `${target.record}:${target.field}`;
+}
+
+/** Where a part is stored, or null for a key that names nothing. */
+export function partTarget(key: PartKey): Target | null {
+  if (key === "repo:name") return { record: "repository", field: "name" };
+  if (key === "repo:call") return { record: "reporef", field: "call_number" };
+  const m = /^(source|citation):(?:attr:(.+)|(\w+))$/.exec(key);
+  if (!m) return null;
+  if (m[1] === "source") {
+    if (m[2]) return { record: "source", attribute: m[2] };
+    return SOURCE_FIELDS.has(m[3]) ? { record: "source", field: m[3] as "title" } : null;
+  }
+  if (m[2]) return { record: "citation", attribute: m[2] };
+  return m[3] === "page" || m[3] === "date" ? { record: "citation", field: m[3] } : null;
+}
+
+/** The parts a template reading found, by part key. */
+export function partsOfValues(values: Map<string, string>): Map<PartKey, string> {
+  const parts = new Map<PartKey, string>();
+  for (const [key, value] of values) {
+    const i = key.indexOf(":");
+    const target = pathTarget(key.slice(i + 1), key.slice(0, i) as Line);
+    if (target) parts.set(partKey(target), value);
+  }
+  return parts;
+}
+
+/** New, unsaved records holding `parts`: a Citation, its Source and,
+ * when a website/archive or call number is given, a Repository. */
+export function recordsFromParts(parts: Map<PartKey, string>): Candidate {
   const source = blank<GrampsRecord>("Source", { handle: tempHandle("S"), gramps_id: "" });
   const citation = blank<GrampsRecord>("Citation", { handle: tempHandle("C"), gramps_id: "", source_handle: source.handle });
   let repository: GrampsRecord | null = null;
   let callNumber = "";
   const srcAttrs: unknown[] = [];
   const citAttrs: unknown[] = [];
-  for (const [key, value] of values) {
-    const [line, expr] = [key.slice(0, key.indexOf(":")), key.slice(key.indexOf(":") + 1)] as [Line, string];
-    const target = pathTarget(expr, line);
-    if (!target) continue;
+  for (const [key, value] of parts) {
+    const target = partTarget(key);
+    if (!target || !value) continue;
     if (target.record === "source") {
       if ("attribute" in target) srcAttrs.push(attribute(target.attribute, value));
       else source[target.field] = value;
@@ -258,6 +297,10 @@ export function candidateRecords(values: Map<string, string>): Candidate {
     source.reporef_list = [blank("RepoRef", { ref: repository.handle, call_number: callNumber })];
   }
   return { citation, source, repository };
+}
+
+export function candidateRecords(values: Map<string, string>): Candidate {
+  return recordsFromParts(partsOfValues(values));
 }
 
 /** Whitespace collapsed, curly quotes straightened, a final "." dropped. */
