@@ -10,6 +10,7 @@ import type { ViewConfig } from "../../store/views";
 import { ParticipantsInput } from "./ParticipantsInput";
 import { NewBlogPostButton } from "./NewBlogPostDialog";
 import { NewStoryButton } from "./NewStoryButton";
+import { CitationPasteDialog } from "./CitationPasteDialog";
 import { canChangeData } from "../../pyodidePoc/grampletCommit";
 import { newBoardHash } from "../../hash";
 import { t } from "../../i18n/i18n";
@@ -128,9 +129,32 @@ export function AddButton({ view, draftStack }: { view: ViewConfig; draftStack?:
     hasPermissions(...(type === "family" ? [PERM_ADD_OBJ, PERM_EDIT_OBJ] : [PERM_ADD_OBJ]));
   if (!canAdd || !draftStack) return null;
 
-  return (
+  const add = (
     <Button size="xs" onClick={() => draftStack.openDraft(type)}>
       Add {withArticle(DRAFT_TYPE_LABELS[type])}
     </Button>
+  );
+  if (type !== "citation") return add;
+  // One row, also where the buttons are stacked (AsideSplit's empty list).
+  return (
+    <Group gap="xs" wrap="nowrap">
+      {add}
+      <PasteCitationButton />
+    </Group>
+  );
+}
+
+/** Beside the Citations list's "Add a Citation": a citation copied from a
+ * website, marked up into its parts (CitationPasteDialog.tsx). Made here,
+ * it isn't attached to any record. */
+function PasteCitationButton() {
+  const [opened, setOpened] = useState(false);
+  return (
+    <>
+      <Button size="xs" variant="default" onClick={() => setOpened(true)}>
+        {t("Paste a citation…")}
+      </Button>
+      <CitationPasteDialog opened={opened} onClose={() => setOpened(false)} />
+    </>
   );
 }
