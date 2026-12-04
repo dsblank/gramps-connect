@@ -120,7 +120,7 @@ export const DEFAULT_CITATION_PARTS: CitationPart[] = [
   { key: "citation:attr:URL", name: "Web address" },
   { key: "citation:attr:Accessed", name: "Date looked at" },
   { key: "citation:date", name: "Date of the record" },
-  { key: "citation:attr:Original", name: "Where the original is" },
+  { key: "citation:attr:Original", name: "Original record" },
   { key: "citation:attr:Contributor", name: "Contributor" },
   { key: "citation:confidence", name: "Confidence" },
 ];

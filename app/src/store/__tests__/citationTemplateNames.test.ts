@@ -20,11 +20,20 @@ describe("citation templates written with part names", () => {
     expect(lineFromNames("`Kind of record`", "citation", parts)).toBe("`source.attribute_list['Medium'].value`");
   });
 
-  it("a name used on both sides means the citation's on the citation line; the source's stays a path", () => {
-    // "Where the original is" names both source:attr:Original and citation:attr:Original.
-    expect(lineToNames("`attribute_list['Original'].value`", "citation", parts)).toBe("`Where the original is`");
-    expect(lineToNames("`source.attribute_list['Original'].value`", "citation", parts)).toBe("`source.attribute_list['Original'].value`");
+  it("names both Originals by default: the citation's is \"Original record\"", () => {
+    expect(lineToNames("`attribute_list['Original'].value`", "citation", parts)).toBe("`Original record`");
+    expect(lineToNames("`source.attribute_list['Original'].value`", "citation", parts)).toBe("`Where the original is`");
     expect(lineToNames("`attribute_list['Original'].value`", "source", parts)).toBe("`Where the original is`");
+  });
+
+  it("a name used on both sides means the citation's on the citation line; the source's stays a path", () => {
+    const clash = [
+      { key: "source:attr:Original", name: "Original" },
+      { key: "citation:attr:Original", name: "Original" },
+    ];
+    expect(lineToNames("`attribute_list['Original'].value`", "citation", clash)).toBe("`Original`");
+    expect(lineToNames("`source.attribute_list['Original'].value`", "citation", clash)).toBe("`source.attribute_list['Original'].value`");
+    expect(lineToNames("`attribute_list['Original'].value`", "source", clash)).toBe("`Original`");
   });
 
   it("round-trips every built-in template", () => {
