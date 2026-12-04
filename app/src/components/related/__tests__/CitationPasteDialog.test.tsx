@@ -14,6 +14,9 @@ vi.mock("../../../store/citationPasteSave", async (importOriginal) => ({
 
 import { CitationPasteDialog } from "../CitationPasteDialog";
 
+// jsdom has none; Mantine's Select dropdown calls it.
+Element.prototype.scrollIntoView ??= () => {};
+
 const FIND_A_GRAVE =
   "Find a Grave, database and images (https://www.findagrave.com/memorial/229749789/samuel-etter: accessed 26 Nov 2026), memorial page for Samuel Etter (2 Jan 1758–15 Jan 1840), Find a Grave Memorial ID 229749789, citing Engle Farm Cemetery, South Annville Township, Lebanon County, Pennsylvania, USA; Maintained by Mosslady (contributor 48895586).";
 
@@ -40,7 +43,9 @@ function renderDialog(stack = fakeDraftStack()) {
 
 /** Waits for the reading of the text, then marks it with Format. */
 async function format() {
-  await userEvent.setup().click(await screen.findByRole("button", { name: "Format" }));
+  const button = screen.getByRole("button", { name: "Format" });
+  await vi.waitFor(() => expect(button).toBeEnabled());
+  await userEvent.setup().click(button);
 }
 
 beforeEach(() => findSourcesByTitle.mockReset());
@@ -50,7 +55,7 @@ describe("CitationPasteDialog", () => {
     findSourcesByTitle.mockResolvedValue([]);
     const { stack, onClose } = renderDialog();
     // Nothing is marked until Format.
-    expect(await screen.findByRole("textbox", { name: "Citation format it looks like" })).toHaveValue("Find a Grave");
+    await vi.waitFor(() => expect(screen.getByRole("textbox", { name: "Citation format it looks like" })).toHaveValue("Find a Grave"));
     expect(screen.getByText("(high confidence)")).toBeInTheDocument();
     expect(document.querySelector("mark")).toBeNull();
     await format();
@@ -120,5 +125,34 @@ describe("CitationPasteDialog", () => {
     type(moved, moved.indexOf("the ") + 4);
     expect(box.value).toBe(moved);
     expect(document.querySelector('mark[data-tag="What the record is"]')).toHaveTextContent(/^Samuel B\. Etter$/);
+  });
+
+  it("\"Plain text\" when no format fits, and to undo a format", async () => {
+    findSourcesByTitle.mockResolvedValue([]);
+    renderDialog();
+    await format();
+    expect(document.querySelectorAll("mark").length).toBeGreaterThan(0);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("textbox", { name: "Citation format it looks like" }));
+    await user.click(await screen.findByRole("option", { name: "Plain text", hidden: true }));
+    expect(screen.getByText(/not split into parts/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Format" }));
+    expect(document.querySelector("mark")).toBeNull();
+
+    const box = screen.getByRole("textbox", { name: "Pasted citation" });
+    fireEvent.change(box, { target: { value: "Letter from Aunt May, 1952, in the family box." } });
+    expect(await screen.findByText(/no format recognises it/)).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Citation format it looks like" })).toHaveValue("Plain text");
+  });
+
+  it("always shows the \"Looks like\" line", async () => {
+    renderWithProviders(
+      <DraftStackContext.Provider value={fakeDraftStack()}>
+        <CitationPasteDialog opened onClose={vi.fn()} />
+      </DraftStackContext.Provider>,
+    );
+    expect(screen.getByRole("textbox", { name: "Citation format it looks like" })).toHaveValue("Plain text");
+    expect(screen.getByText("(paste or type a citation above)")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Format" })).toBeDisabled();
   });
 });

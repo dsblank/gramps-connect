@@ -112,6 +112,9 @@ function MarkupEditor({
   );
 }
 
+/** The dropdown's last choice: no format, the text as it is. */
+const PLAIN = "\u0000plain";
+
 const CONFIDENCE: Record<Guess["confidence"], string> = {
   high: "high confidence",
   low: "low confidence: check the marks after",
@@ -200,17 +203,23 @@ export function CitationPasteDialog({ opened, onClose, afterSave, onFill, stackI
       const found = guessAll(text, templates);
       setReadings(found);
       setReadFor(text);
-      setChosen((c) => (c && found.some((g) => g.name === c) ? c : found[0]?.name ?? null));
+      setChosen((c) => (c === PLAIN || (c && found.some((g) => g.name === c)) ? c : found[0]?.name ?? PLAIN));
     }, 300);
     return () => clearTimeout(timer);
   }, [text, templates]);
 
-  const reading = readFor === text ? readings.find((g) => g.name === chosen) ?? null : null;
+  // Until the latest text is read, the line keeps showing the last reading
+  // (so it doesn't flicker while typing) but Format waits for it.
+  const ready = readFor === text;
+  const empty = !text.trim();
+  const plain = empty || chosen === PLAIN || readings.length === 0;
+  const reading = plain ? null : readings.find((g) => g.name === chosen) ?? null;
 
-  /** Marks the text the way the chosen reading splits it. */
+  /** Marks the text the way the chosen reading splits it; "Plain text"
+   * leaves it unmarked, to mark by hand. */
   function format() {
-    if (!reading) return;
-    setMarks(reading.marks);
+    if (!ready || empty) return;
+    setMarks(reading?.marks ?? []);
     setRange(null);
     setSelected(null);
   }
@@ -300,31 +309,36 @@ export function CitationPasteDialog({ opened, onClose, afterSave, onFill, stackI
           onSelectRange={setRange}
           onSelectMark={setSelected}
         />
-        {text.trim() && readFor === text && (
-          readings.length === 0 ? (
-            <Text size="sm" c="orange.8">
-              {t("Not recognised. Select pieces of the text and choose what they are.")}
-            </Text>
+        {/* Always shown: what the text looks like, and Format. */}
+        <Group gap={6} wrap="wrap">
+          <Text size="sm">{t("Looks like")}</Text>
+          <Select
+            size="xs"
+            w={190}
+            aria-label={t("Citation format it looks like")}
+            data={[...(empty ? [] : readings).map((g) => ({ value: g.name, label: g.name })), { value: PLAIN, label: t("Plain text") }]}
+            value={plain ? PLAIN : chosen}
+            onChange={(v) => v && setChosen(v)}
+            allowDeselect={false}
+            comboboxProps={{ withinPortal: true, zIndex: 1000 }}
+          />
+          {empty ? (
+            <Text size="sm" c="dimmed">({t("paste or type a citation above")})</Text>
+          ) : !ready && !readFor.trim() ? (
+            <Text size="sm" c="dimmed">({t("reading…")})</Text>
+          ) : reading ? (
+            <Text size="sm" c={reading.confidence === "high" ? "dimmed" : "orange.8"}>({t(CONFIDENCE[reading.confidence])})</Text>
           ) : (
-            <Group gap={6} wrap="wrap">
-              <Text size="sm">{t("Looks like")}</Text>
-              <Select
-                size="xs"
-                w={190}
-                aria-label={t("Citation format it looks like")}
-                data={readings.map((g) => g.name)}
-                value={chosen}
-                onChange={(v) => v && setChosen(v)}
-                allowDeselect={false}
-                comboboxProps={{ withinPortal: true, zIndex: 1000 }}
-              />
-              {reading && <Text size="sm" c={reading.confidence === "high" ? "dimmed" : "orange.8"}>({t(CONFIDENCE[reading.confidence])})</Text>}
-              <Button size="compact-sm" onClick={format} disabled={!reading}>
-                {t("Format")}
-              </Button>
-            </Group>
-          )
-        )}
+            <Text size="sm" c={readings.length === 0 ? "orange.8" : "dimmed"}>
+              ({readings.length === 0
+                ? t("no format recognises it: select pieces of the text and choose what they are")
+                : t("not split into parts: select pieces of the text and choose what they are")})
+            </Text>
+          )}
+          <Button size="compact-sm" onClick={format} disabled={empty || !ready}>
+            {t("Format")}
+          </Button>
+        </Group>
         <Stack gap={6} role="toolbar" aria-label={t("Mark the selected text as")}>
           {partButtons(SOURCE_PARTS, "source")}
           {partButtons(CITATION_PARTS, "citation")}
