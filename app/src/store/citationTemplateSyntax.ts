@@ -85,9 +85,10 @@ export const SITE_TEMPLATES: StarterTemplate[] = [
     // From a citation copied from a Find a Grave memorial page, Nov 2026.
     name: "Find a Grave",
     description: "As Find a Grave writes a memorial page's citation.",
-    source: "`title`, `attribute_list['Medium'].value`",
+    // Each piece in [ ], so a citation without it reads cleanly.
+    source: "`title`[, `attribute_list['Medium'].value`]",
     citation:
-      "(`attribute_list['URL'].value`[: accessed `attribute_list['Accessed'].value`]), memorial page for `attribute_list['Item'].value`, Find a Grave Memorial ID `page`[, citing `attribute_list['Original'].value`][; Maintained by `attribute_list['Contributor'].value`]",
+      "[(`attribute_list['URL'].value`[: accessed `attribute_list['Accessed'].value`])][, memorial page for `attribute_list['Item'].value`][, Find a Grave Memorial ID `page`][, citing `attribute_list['Original'].value`][; Maintained by `attribute_list['Contributor'].value`]",
   },
 ];
 

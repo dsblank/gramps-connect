@@ -14,7 +14,8 @@
     "build:gramplet-catalog": "node scripts/build-gramplet-catalog.mjs",
     "build:tokens": "vite-node scripts/build-tokens.ts",
     "update:wikidata-place-types": "node scripts/update-wikidata-place-types.mjs",
-    "export:gql-presets": "node scripts/export-gql-presets.mjs"
+    "export:gql-presets": "node scripts/export-gql-presets.mjs",
+    "measure:citations": "vite-node scripts/citation-quality/measure.ts --"
   },
   "dependencies": {
     "@fontsource/caveat": "^5.3.0",

@@ -1,0 +1,343 @@
+{
+  "_about": [
+    "Sample citations for scripts/citation-quality/measure.ts. Each has what a person would mark: the format it was written in (null when none of the app's formats is it) and its elements, by their default names (Preferences > Citations > Citation elements), each an exact piece of the text.",
+    "origin: 'copied' = pasted from the website as it gives it; 'constructed' = written to look like that site's style, to be replaced by real copied ones over time.",
+    "Add real copied citations freely -- especially ones that go wrong. Don't tune formats to this file alone: 100% here would mean formats fitted to these samples, not to the sites."
+  ],
+  "citations": [
+    {
+      "id": "findagrave-etter",
+      "origin": "copied",
+      "kind": "Find a Grave memorial",
+      "text": "Find a Grave, database and images (https://www.findagrave.com/memorial/229749789/samuel-etter: accessed 26 Nov 2026), memorial page for Samuel Etter (2 Jan 1758–15 Jan 1840), Find a Grave Memorial ID 229749789, citing Engle Farm Cemetery, South Annville Township, Lebanon County, Pennsylvania, USA; Maintained by Mosslady (contributor 48895586).",
+      "expect": {
+        "format": "Find a Grave",
+        "elements": {
+          "Title": "Find a Grave",
+          "Kind of record": "database and images",
+          "Web address": "https://www.findagrave.com/memorial/229749789/samuel-etter",
+          "Date looked at": "26 Nov 2026",
+          "What the record is": "Samuel Etter (2 Jan 1758–15 Jan 1840)",
+          "Page or number": "229749789",
+          "Original record": "Engle Farm Cemetery, South Annville Township, Lebanon County, Pennsylvania, USA",
+          "Contributor": "Mosslady (contributor 48895586)"
+        }
+      }
+    },
+    {
+      "id": "findagrave-no-maintainer",
+      "origin": "constructed",
+      "kind": "Find a Grave memorial",
+      "text": "Find a Grave, database and images (https://www.findagrave.com/memorial/5872/abraham-lincoln: accessed 3 January 2025), memorial page for Abraham Lincoln (12 Feb 1809–15 Apr 1865), Find a Grave Memorial ID 5872, citing Oak Ridge Cemetery, Springfield, Sangamon County, Illinois, USA.",
+      "expect": {
+        "format": "Find a Grave",
+        "elements": {
+          "Title": "Find a Grave",
+          "Kind of record": "database and images",
+          "Web address": "https://www.findagrave.com/memorial/5872/abraham-lincoln",
+          "Date looked at": "3 January 2025",
+          "What the record is": "Abraham Lincoln (12 Feb 1809–15 Apr 1865)",
+          "Page or number": "5872",
+          "Original record": "Oak Ridge Cemetery, Springfield, Sangamon County, Illinois, USA"
+        }
+      }
+    },
+    {
+      "id": "familysearch-census-1900",
+      "origin": "constructed",
+      "kind": "FamilySearch record",
+      "text": "\"United States Census, 1900,\" database with images, FamilySearch (https://www.familysearch.org/ark:/61903/1:1:M3BX-7QK : accessed 12 March 2024), Mary Ellen Hart in household of Thomas Hart, Ward 3, Springfield, Sangamon, Illinois, United States; citing enumeration district (ED) 123, sheet 4A, family 87, NARA microfilm publication T623; FHL microfilm 1,240,345.",
+      "expect": {
+        "format": null,
+        "elements": {
+          "Title": "United States Census, 1900",
+          "Kind of record": "database with images",
+          "Website or archive": "FamilySearch",
+          "Web address": "https://www.familysearch.org/ark:/61903/1:1:M3BX-7QK",
+          "Date looked at": "12 March 2024",
+          "What the record is": "Mary Ellen Hart in household of Thomas Hart, Ward 3, Springfield, Sangamon, Illinois, United States",
+          "Original record": "enumeration district (ED) 123, sheet 4A, family 87, NARA microfilm publication T623; FHL microfilm 1,240,345"
+        }
+      }
+    },
+    {
+      "id": "familysearch-christenings",
+      "origin": "constructed",
+      "kind": "FamilySearch record",
+      "text": "\"England Births and Christenings, 1538-1975,\" database, FamilySearch (https://www.familysearch.org/ark:/61903/1:1:NKQ1-2ZT : 6 December 2023), William Barnes, 1823; citing Saint Mary, Whitechapel, London, England, reference 2:1J5Q3T4; FHL microfilm 845,231.",
+      "expect": {
+        "format": null,
+        "elements": {
+          "Title": "England Births and Christenings, 1538-1975",
+          "Kind of record": "database",
+          "Website or archive": "FamilySearch",
+          "Web address": "https://www.familysearch.org/ark:/61903/1:1:NKQ1-2ZT",
+          "Date looked at": "6 December 2023",
+          "What the record is": "William Barnes, 1823",
+          "Original record": "Saint Mary, Whitechapel, London, England, reference 2:1J5Q3T4; FHL microfilm 845,231"
+        }
+      }
+    },
+    {
+      "id": "familysearch-marriages",
+      "origin": "constructed",
+      "kind": "FamilySearch record",
+      "text": "\"Illinois, County Marriages, 1810-1940,\" database with images, FamilySearch (https://www.familysearch.org/ark:/61903/1:1:KDXX-123 : 22 February 2023), Thomas Hart and Mary Ellen Smith, 12 May 1895; citing Sangamon, Illinois, United States, county offices, Illinois; FHL microfilm 1,234,890.",
+      "expect": {
+        "format": null,
+        "elements": {
+          "Title": "Illinois, County Marriages, 1810-1940",
+          "Kind of record": "database with images",
+          "Website or archive": "FamilySearch",
+          "Web address": "https://www.familysearch.org/ark:/61903/1:1:KDXX-123",
+          "Date looked at": "22 February 2023",
+          "What the record is": "Thomas Hart and Mary Ellen Smith, 12 May 1895",
+          "Original record": "Sangamon, Illinois, United States, county offices, Illinois; FHL microfilm 1,234,890"
+        }
+      }
+    },
+    {
+      "id": "ancestry-database-census",
+      "origin": "constructed",
+      "kind": "Ancestry database",
+      "text": "Ancestry.com. 1900 United States Federal Census [database on-line]. Provo, UT, USA: Ancestry.com Operations Inc, 2004.",
+      "expect": {
+        "format": null,
+        "elements": {
+          "Author": "Ancestry.com",
+          "Title": "1900 United States Federal Census",
+          "Kind of record": "database on-line",
+          "Publisher, year": "Provo, UT, USA: Ancestry.com Operations Inc, 2004"
+        }
+      }
+    },
+    {
+      "id": "ancestry-database-deaths",
+      "origin": "constructed",
+      "kind": "Ancestry database",
+      "text": "Ancestry.com. England & Wales, Civil Registration Death Index, 1916-2007 [database on-line]. Provo, UT, USA: Ancestry.com Operations Inc, 2007.",
+      "expect": {
+        "format": null,
+        "elements": {
+          "Author": "Ancestry.com",
+          "Title": "England & Wales, Civil Registration Death Index, 1916-2007",
+          "Kind of record": "database on-line",
+          "Publisher, year": "Provo, UT, USA: Ancestry.com Operations Inc, 2007"
+        }
+      }
+    },
+    {
+      "id": "ancestry-entry",
+      "origin": "constructed",
+      "kind": "Ancestry record",
+      "text": "Ancestry.com, \"U.S., Civil War Pension Index: General Index to Pension Files, 1861-1934,\" database, entry for Thomas Hart (https://www.ancestry.com/search/collections/4654/ : accessed 15 April 2024).",
+      "expect": {
+        "format": null,
+        "elements": {
+          "Website or archive": "Ancestry.com",
+          "Title": "U.S., Civil War Pension Index: General Index to Pension Files, 1861-1934",
+          "Kind of record": "database",
+          "What the record is": "Thomas Hart",
+          "Web address": "https://www.ancestry.com/search/collections/4654/",
+          "Date looked at": "15 April 2024"
+        }
+      }
+    },
+    {
+      "id": "freebmd",
+      "origin": "constructed",
+      "kind": "FreeBMD index",
+      "text": "FreeBMD. England & Wales, Civil Registration Index: Births, March quarter 1881, Barnes, William, Whitechapel, volume 1c, page 245. https://www.freebmd.org.uk : accessed 4 May 2024.",
+      "expect": {
+        "format": null,
+        "elements": {
+          "Website or archive": "FreeBMD",
+          "Title": "England & Wales, Civil Registration Index: Births",
+          "What the record is": "Barnes, William, Whitechapel",
+          "Page or number": "volume 1c, page 245",
+          "Web address": "https://www.freebmd.org.uk",
+          "Date looked at": "4 May 2024"
+        }
+      }
+    },
+    {
+      "id": "myheritage",
+      "origin": "constructed",
+      "kind": "MyHeritage record",
+      "text": "MyHeritage, \"1921 England & Wales Census,\" database, entry for Alice Barnes, born about 1890, Whitechapel, London (https://www.myheritage.com/research/collection-10153 : accessed 9 June 2024).",
+      "expect": {
+        "format": null,
+        "elements": {
+          "Website or archive": "MyHeritage",
+          "Title": "1921 England & Wales Census",
+          "Kind of record": "database",
+          "What the record is": "Alice Barnes, born about 1890, Whitechapel, London",
+          "Web address": "https://www.myheritage.com/research/collection-10153",
+          "Date looked at": "9 June 2024"
+        }
+      }
+    },
+    {
+      "id": "chronicling-america",
+      "origin": "constructed",
+      "kind": "Newspaper online",
+      "text": "\"Local Brevities,\" The Daily Tribune (Springfield, Ill.), 14 June 1898, p. 3, col. 2; digital images, Chronicling America (https://chroniclingamerica.loc.gov : accessed 2 February 2024).",
+      "expect": {
+        "format": null,
+        "elements": {
+          "Title": "The Daily Tribune",
+          "What the record is": "Local Brevities",
+          "Date of the record": "14 June 1898",
+          "Page or number": "p. 3, col. 2",
+          "Website or archive": "Chronicling America",
+          "Web address": "https://chroniclingamerica.loc.gov",
+          "Date looked at": "2 February 2024"
+        }
+      }
+    },
+    {
+      "id": "wikipedia",
+      "origin": "constructed",
+      "kind": "Wikipedia article",
+      "text": "\"Ernest I, Duke of Saxe-Coburg and Gotha,\" Wikipedia (https://en.wikipedia.org/wiki/Ernest_I,_Duke_of_Saxe-Coburg_and_Gotha : accessed 1 December 2026).",
+      "expect": {
+        "format": null,
+        "elements": {
+          "Title": "Wikipedia",
+          "What the record is": "Ernest I, Duke of Saxe-Coburg and Gotha",
+          "Web address": "https://en.wikipedia.org/wiki/Ernest_I,_Duke_of_Saxe-Coburg_and_Gotha",
+          "Date looked at": "1 December 2026"
+        }
+      }
+    },
+    {
+      "id": "book-chicago",
+      "origin": "constructed",
+      "kind": "Book",
+      "text": "Mills, Elizabeth Shown. Evidence Explained: Citing History Sources from Artifacts to Cyberspace. 3rd ed. Baltimore: Genealogical Publishing Co., 2015.",
+      "expect": {
+        "format": null,
+        "elements": {
+          "Author": "Mills, Elizabeth Shown",
+          "Title": "Evidence Explained: Citing History Sources from Artifacts to Cyberspace",
+          "Publisher, year": "3rd ed. Baltimore: Genealogical Publishing Co., 2015"
+        }
+      }
+    },
+    {
+      "id": "book-with-page",
+      "origin": "constructed",
+      "kind": "Book",
+      "text": "Hart, Thomas. The Hart Family of Sangamon County. Springfield: Privately printed, 1931, p. 47.",
+      "expect": {
+        "format": null,
+        "elements": {
+          "Author": "Hart, Thomas",
+          "Title": "The Hart Family of Sangamon County",
+          "Publisher, year": "Springfield: Privately printed, 1931",
+          "Page or number": "p. 47"
+        }
+      }
+    },
+    {
+      "id": "gramps-legacy",
+      "origin": "constructed",
+      "kind": "Gramps report (Legacy)",
+      "text": "Hart, Thomas, \"The Hart Family of Sangamon County\", Springfield: Privately printed, 1931 p. 47",
+      "expect": {
+        "format": "Legacy",
+        "elements": {
+          "Author": "Hart, Thomas",
+          "Title": "The Hart Family of Sangamon County",
+          "Publisher, year": "Springfield: Privately printed, 1931",
+          "Page or number": "p. 47"
+        }
+      }
+    },
+    {
+      "id": "gravestone",
+      "origin": "constructed",
+      "kind": "Gravestone",
+      "text": "Gravestone of Mary Ellen Hart (1872–1950), Oak Ridge Cemetery, Springfield, Illinois; photographed by the author, 10 May 2019.",
+      "expect": {
+        "format": null,
+        "elements": {
+          "What the record is": "Gravestone of Mary Ellen Hart (1872–1950)",
+          "Title": "Oak Ridge Cemetery, Springfield, Illinois",
+          "Date of the record": "10 May 2019"
+        }
+      }
+    },
+    {
+      "id": "family-bible",
+      "origin": "constructed",
+      "kind": "Family record",
+      "text": "Hart Family Bible, records 1850–1950, in possession of Jane Doe, Springfield, Illinois, 2020.",
+      "expect": {
+        "format": null,
+        "elements": {
+          "Title": "Hart Family Bible",
+          "What the record is": "records 1850–1950",
+          "Where the original is": "in possession of Jane Doe, Springfield, Illinois"
+        }
+      }
+    },
+    {
+      "id": "probate-will",
+      "origin": "constructed",
+      "kind": "Archive record",
+      "text": "Will of Thomas Hart, 1902, Sangamon County Probate Court, Springfield, Illinois, Will Book F, p. 112; FHL microfilm 1,234,567.",
+      "expect": {
+        "format": null,
+        "elements": {
+          "What the record is": "Will of Thomas Hart, 1902",
+          "Title": "Will Book F",
+          "Website or archive": "Sangamon County Probate Court, Springfield, Illinois",
+          "Page or number": "p. 112"
+        }
+      }
+    },
+    {
+      "id": "nara-pension",
+      "origin": "constructed",
+      "kind": "Archive record",
+      "text": "Pension file of Thomas Hart, Private, Co. B, 10th Illinois Infantry, Civil War; Case Files of Approved Pension Applications, Record Group 15; National Archives, Washington, D.C.",
+      "expect": {
+        "format": null,
+        "elements": {
+          "What the record is": "Pension file of Thomas Hart, Private, Co. B, 10th Illinois Infantry, Civil War",
+          "Title": "Case Files of Approved Pension Applications",
+          "Call number": "Record Group 15",
+          "Website or archive": "National Archives, Washington, D.C."
+        }
+      }
+    },
+    {
+      "id": "interview",
+      "origin": "constructed",
+      "kind": "Interview",
+      "text": "Interview with Jane Doe by the author, 3 March 2021, Springfield, Illinois; notes in author's files.",
+      "expect": {
+        "format": null,
+        "elements": {
+          "What the record is": "Interview with Jane Doe by the author",
+          "Date of the record": "3 March 2021"
+        }
+      }
+    },
+    {
+      "id": "letter-note",
+      "origin": "constructed",
+      "kind": "Family record",
+      "text": "Letter from Aunt May to my mother, 1952, in the family box.",
+      "expect": {
+        "format": null,
+        "elements": {
+          "What the record is": "Letter from Aunt May to my mother",
+          "Date of the record": "1952",
+          "Where the original is": "in the family box"
+        }
+      }
+    }
+  ]
+}
