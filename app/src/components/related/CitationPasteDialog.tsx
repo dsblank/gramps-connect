@@ -45,22 +45,9 @@ const PART_NAMES: Record<string, string> = {
 };
 export const partName = (part: PartKey): string => t(PART_NAMES[part] ?? part.split(":").pop() ?? part);
 
-/** The pasted text, editable, with its marks drawn behind it: a
- * transparent textarea laid exactly over a copy of the text in which the
- * marks are coloured. Selecting text (to mark it) and putting the cursor
- * in a mark (to change it) are the textarea's own selection. */
-function MarkupEditor({
-  text, marks, selected, placeholder, onEdit, onSelectRange, onSelectMark,
-}: {
-  text: string;
-  marks: Mark[];
-  selected: number | null;
-  placeholder: string;
-  /** The text as edited, and where the cursor is after the edit. */
-  onEdit: (text: string, caret: number) => void;
-  onSelectRange: (range: [number, number] | null) => void;
-  onSelectMark: (index: number | null) => void;
-}) {
+/** `text` with `marks` drawn in: each part tinted blue (source) or orange
+ * (citation), its name above it. */
+function markedPieces(text: string, marks: Mark[], selected: number | null = null): ReactNode[] {
   const pieces: ReactNode[] = [];
   let pos = 0;
   marks.forEach((m, i) => {
@@ -77,6 +64,35 @@ function MarkupEditor({
     pos = m.end;
   });
   pieces.push(text.slice(pos));
+  return pieces;
+}
+
+/** Marked text to look at, not edit (e.g. how a template splits a sample). */
+export function MarkedTextView({ text, marks }: { text: string; marks: Mark[] }) {
+  return (
+    <div className={`${classes.root} ${classes.text} ${classes.view}`} aria-label={t("The text split into parts")}>
+      {markedPieces(text, marks)}
+    </div>
+  );
+}
+
+/** The pasted text, editable, with its marks drawn behind it: a
+ * transparent textarea laid exactly over a copy of the text in which the
+ * marks are coloured. Selecting text (to mark it) and putting the cursor
+ * in a mark (to change it) are the textarea's own selection. */
+function MarkupEditor({
+  text, marks, selected, placeholder, onEdit, onSelectRange, onSelectMark,
+}: {
+  text: string;
+  marks: Mark[];
+  selected: number | null;
+  placeholder: string;
+  /** The text as edited, and where the cursor is after the edit. */
+  onEdit: (text: string, caret: number) => void;
+  onSelectRange: (range: [number, number] | null) => void;
+  onSelectMark: (index: number | null) => void;
+}) {
+  const pieces = markedPieces(text, marks, selected);
 
   function readSelection(area: HTMLTextAreaElement) {
     const { selectionStart: a, selectionEnd: b } = area;

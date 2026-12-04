@@ -22,6 +22,8 @@ import {
   type CitationTemplate,
 } from "../store/citationTemplateSyntax";
 import { CitationFormatPreview } from "./CitationFormatPreview";
+import { TemplateSampleTest } from "./TemplateSampleTest";
+import { SITE_TEMPLATES } from "../store/citationPaste";
 import { GoqlCompletionDropdown, useGoqlCompletion, COMPLETION_Z_INDEX } from "./goqlCompletion/useGoqlCompletion";
 import { t } from "../i18n/i18n";
 
@@ -166,6 +168,7 @@ function TemplateEditDialog({
     legacy: LEGACY_TEMPLATE,
     enhanced: ENHANCED_TEMPLATE,
     ...Object.fromEntries(STARTER_TEMPLATES.map((st) => [`starter:${st.name}`, st])),
+    ...Object.fromEntries(SITE_TEMPLATES.map((st) => [`site:${st.name}`, st])),
   };
   // Both lines from the chosen base; a starter also names an unnamed draft.
   const startFrom = (key: string) => {
@@ -175,7 +178,7 @@ function TemplateEditDialog({
       ...d,
       source: base.source,
       citation: base.citation,
-      name: d.name.trim() || !key.startsWith("starter:") ? d.name : base.name ?? d.name,
+      name: d.name.trim() || !(key.startsWith("starter:") || key.startsWith("site:")) ? d.name : base.name ?? d.name,
     }));
   };
   const descriptions = Object.fromEntries(STARTER_TEMPLATES.map((st) => [`starter:${st.name}`, st.description]));
@@ -210,6 +213,11 @@ function TemplateEditDialog({
             {
               group: t("Starters"),
               items: STARTER_TEMPLATES.map((st) => ({ value: `starter:${st.name}`, label: t(st.name) })),
+            },
+            {
+              // Written to a website's own citations, so they also recognise them pasted.
+              group: t("Websites"),
+              items: SITE_TEMPLATES.map((st) => ({ value: `site:${st.name}`, label: st.name })),
             },
           ]}
           renderOption={({ option }) => (
@@ -246,6 +254,7 @@ function TemplateEditDialog({
             onError={setServerError}
           />
         )}
+        {!sourceError && !citationError && <TemplateSampleTest template={{ source: draft.source, citation: draft.citation }} />}
         <Group justify="flex-end">
           <Button variant="default" onClick={onCancel}>
             {t("Cancel")}

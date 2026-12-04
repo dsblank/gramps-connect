@@ -15,6 +15,7 @@ import { blank, type GrampsRecord, type Records } from "./board/records";
 import {
   linesToText,
   parseTemplate,
+  templateExpressions,
   type CitationTemplate,
   type TemplateNode,
 } from "./citationTemplateSyntax";
@@ -39,7 +40,7 @@ export const SITE_TEMPLATES: NamedTemplate[] = [
   },
 ];
 
-type Line = "source" | "citation";
+export type Line = "source" | "citation";
 
 /** Where a readable slot writes. */
 export type Target =
@@ -73,6 +74,24 @@ export function pathTarget(expr: string, line: Line): Target | null {
     return null;
   }
   if (sig === "page" || sig === "date") return { record: "citation", field: sig };
+  return null;
+}
+
+/** The first blank in `template` that can't be read back from pasted
+ * text (a function, `confidence`, ...), as "<line>: <expr>", or null when
+ * every blank can be. Such a template formats citations but doesn't
+ * recognise pasted ones. Null too for a template that doesn't parse. */
+export function unreadableSlot(template: CitationTemplate): { line: Line; expr: string } | null {
+  for (const line of ["source", "citation"] as Line[]) {
+    let exprs: string[];
+    try {
+      exprs = templateExpressions(parseTemplate(template[line]));
+    } catch {
+      return null;
+    }
+    const bad = exprs.find((e) => !pathTarget(e, line));
+    if (bad !== undefined) return { line, expr: bad };
+  }
   return null;
 }
 

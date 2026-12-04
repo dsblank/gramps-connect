@@ -32,6 +32,11 @@
   color: var(--mantine-color-text);
 }
 
+/* Read-only: sized by its text, not a box to type in. */
+.view {
+  min-height: 0;
+}
+
 .input {
   position: absolute;
   inset: 0;

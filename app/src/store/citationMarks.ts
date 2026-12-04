@@ -113,13 +113,13 @@ export interface Guess {
 }
 
 /** What `text` may be: the best reading by each of `templates` that
- * recognises enough of it, best first. The first is the guess; the others
- * are there to choose instead when it's wrong. */
-export function guessAll(text: string, templates: NamedTemplate[]): Guess[] {
+ * recognises enough of it (`minCoverage`), best first. The first is the
+ * guess; the others are there to choose instead when it's wrong. */
+export function guessAll(text: string, templates: NamedTemplate[], minCoverage = MIN_COVERAGE): Guess[] {
   const out: Guess[] = [];
   const seen = new Set<string>();
   for (const r of readCitation(text, templates)) {
-    if (r.coverage < MIN_COVERAGE || seen.has(r.template.name)) continue;
+    if (r.coverage < minCoverage || seen.has(r.template.name)) continue;
     seen.add(r.template.name);
     out.push({
       name: r.template.name,
