@@ -115,12 +115,6 @@ function MarkupEditor({
 /** The dropdown's last choice: no format, the text as it is. */
 const PLAIN = "\u0000plain";
 
-const CONFIDENCE: Record<Guess["confidence"], string> = {
-  high: "high confidence",
-  low: "low confidence: check the marks after",
-  unsure: "unsure: it can be split several ways, so check the marks after",
-};
-
 export interface CitationPasteDialogProps {
   opened: boolean;
   onClose: () => void;
@@ -309,7 +303,8 @@ export function CitationPasteDialog({ opened, onClose, afterSave, onFill, stackI
           onSelectRange={setRange}
           onSelectMark={setSelected}
         />
-        {/* Always shown: what the text looks like, and Format. */}
+        {/* Always shown: what the text looks like, and Format. Low confidence
+            or several possible splits aren't spelled out: the marks show it. */}
         <Group gap={6} wrap="wrap">
           <Text size="sm">{t("Looks like")}</Text>
           <Select
@@ -322,19 +317,6 @@ export function CitationPasteDialog({ opened, onClose, afterSave, onFill, stackI
             allowDeselect={false}
             comboboxProps={{ withinPortal: true, zIndex: 1000 }}
           />
-          {empty ? (
-            <Text size="sm" c="dimmed">({t("paste or type a citation above")})</Text>
-          ) : !ready && !readFor.trim() ? (
-            <Text size="sm" c="dimmed">({t("reading…")})</Text>
-          ) : reading ? (
-            <Text size="sm" c={reading.confidence === "high" ? "dimmed" : "orange.8"}>({t(CONFIDENCE[reading.confidence])})</Text>
-          ) : (
-            <Text size="sm" c={readings.length === 0 ? "orange.8" : "dimmed"}>
-              ({readings.length === 0
-                ? t("no format recognises it: select pieces of the text and choose what they are")
-                : t("not split into parts: select pieces of the text and choose what they are")})
-            </Text>
-          )}
           <Button size="compact-sm" onClick={format} disabled={empty || !ready}>
             {t("Format")}
           </Button>

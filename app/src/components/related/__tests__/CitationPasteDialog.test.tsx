@@ -56,7 +56,6 @@ describe("CitationPasteDialog", () => {
     const { stack, onClose } = renderDialog();
     // Nothing is marked until Format.
     await vi.waitFor(() => expect(screen.getByRole("textbox", { name: "Citation format it looks like" })).toHaveValue("Find a Grave"));
-    expect(screen.getByText("(high confidence)")).toBeInTheDocument();
     expect(document.querySelector("mark")).toBeNull();
     await format();
     expect(document.querySelector('mark[data-tag="Page or number"]')).toHaveTextContent(/^229749789$/);
@@ -135,13 +134,12 @@ describe("CitationPasteDialog", () => {
     const user = userEvent.setup();
     await user.click(screen.getByRole("textbox", { name: "Citation format it looks like" }));
     await user.click(await screen.findByRole("option", { name: "Plain text", hidden: true }));
-    expect(screen.getByText(/not split into parts/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Format" }));
     expect(document.querySelector("mark")).toBeNull();
 
     const box = screen.getByRole("textbox", { name: "Pasted citation" });
     fireEvent.change(box, { target: { value: "Letter from Aunt May, 1952, in the family box." } });
-    expect(await screen.findByText(/no format recognises it/)).toBeInTheDocument();
+    await vi.waitFor(() => expect(screen.getByRole("button", { name: "Format" })).toBeEnabled());
     expect(screen.getByRole("textbox", { name: "Citation format it looks like" })).toHaveValue("Plain text");
   });
 
@@ -152,7 +150,6 @@ describe("CitationPasteDialog", () => {
       </DraftStackContext.Provider>,
     );
     expect(screen.getByRole("textbox", { name: "Citation format it looks like" })).toHaveValue("Plain text");
-    expect(screen.getByText("(paste or type a citation above)")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Format" })).toBeDisabled();
   });
 });
