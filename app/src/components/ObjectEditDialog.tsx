@@ -311,6 +311,7 @@ export function ObjectEditDialog({
 }: ObjectEditDialogProps) {
   const [showDetails, setShowDetails] = useState(false);
   const [pickedLabels, setPickedLabels] = useState<Record<string, string>>({});
+  const labelTried = useRef(new Set<string>());
   // Whether a brand-new Place draft has moved past the "how do you want to
   // add this place?" choice (see showPlaceChoice below) by picking "Add
   // manually" -- a successful Wikidata Apply also counts (it patches the
@@ -333,6 +334,7 @@ export function ObjectEditDialog({
     sessionRef.current = draft.session;
     setShowDetails(false);
     setPickedLabels({});
+    labelTried.current.clear();
     setManualChosen(false);
   }, [draft.session]);
 
@@ -355,18 +357,24 @@ export function ObjectEditDialog({
   // server GET, with no entry yet in pickedLabels (only ever populated by
   // an in-session pick) -- without this, RefSlot/RefListField would show
   // an empty state for an already-set field, indistinguishable from a
-  // genuinely empty one. Each field kind labels its results differently
+  // genuinely empty one. A new draft can arrive with a value set too
+  // (a pasted citation's existing source), so this runs for both modes;
+  // `labelTried` keeps a handle that finds nothing from being fetched again
+  // on every keystroke. Each field kind labels its results differently
   // (a `reference` field's own `refField` column vs. `pickerResultLabel`'s
   // per-type convention for a list), so this collects `{handle, view,
   // label}` triples up front and fetches them all the same way.
   useEffect(() => {
-    if (draft.mode !== "edit" || draft.status !== "ready" || !spec) return;
+    if (draft.status !== "ready" || !spec) return;
     const draftHandles = new Set(
       stack.filter((d) => d.active && d.openedFrom?.handle === draft.handle).map((d) => d.handle)
     );
     const pending: { handle: string; view: ViewConfig; label: (item: QueryItem) => string }[] = [];
     function maybeAdd(handle: string | undefined, view: ViewConfig, label: (item: QueryItem) => string) {
-      if (handle && !(handle in pickedLabels) && !draftHandles.has(handle)) pending.push({ handle, view, label });
+      if (handle && !(handle in pickedLabels) && !draftHandles.has(handle) && !labelTried.current.has(handle)) {
+        labelTried.current.add(handle);
+        pending.push({ handle, view, label });
+      }
     }
     for (const f of allFields(draft.type)) {
       if (f.kind === "reference") {
