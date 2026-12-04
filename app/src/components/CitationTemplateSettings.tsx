@@ -190,6 +190,8 @@ export function CitationTemplateSettings({
 
   return (
     <Stack gap="md">
+      {/* First: templates are written with these names. */}
+      <CitationElementsSettings citation={citation} canEdit={canEdit} onChange={onChange} />
       <Select
         label={t("Default template")}
         description={describe(citation, builtin)}
@@ -294,8 +296,6 @@ export function CitationTemplateSettings({
           ) : null,
         )}
       </Stack>
-
-      <CitationElementsSettings citation={citation} canEdit={canEdit} onChange={onChange} />
 
       <Stack gap={4}>
         <Text fw={600}>{t("Recognising pasted citations")}</Text>
