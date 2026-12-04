@@ -4,6 +4,7 @@ import {
   BUILTIN_TEMPLATES,
   DEFAULT_CITATION_ELEMENTS,
   DEFAULT_DISPLAY_SETTINGS,
+  DEFAULT_MIN_COVERAGE,
   FULL_PLACE_FORMAT,
   activeCitationTemplate,
   builtinTemplateId,
@@ -45,7 +46,7 @@ describe("normalizeDisplaySettings", () => {
       place: { auto: false, active: 1, formats: [FULL_PLACE_FORMAT, custom] },
       ids: DEFAULT_DISPLAY_SETTINGS.ids,
       living: { maxAge: 110 },
-      citation: { formatter: "legacy", templates: [], elements: DEFAULT_CITATION_ELEMENTS, minCoverage: 8 },
+      citation: { formatter: "legacy", templates: [], elements: DEFAULT_CITATION_ELEMENTS, minCoverage: DEFAULT_MIN_COVERAGE },
     });
   });
 
@@ -241,6 +242,6 @@ describe("citation elements and recognition", () => {
       { key: "citation:page", name: "Memorial ID" },
     ]);
     expect(settings.citation.minCoverage).toBe(12);
-    expect(normalizeDisplaySettings({ citation: { minCoverage: 0 } }).citation.minCoverage).toBe(8);
+    expect(normalizeDisplaySettings({ citation: { minCoverage: 0 } }).citation.minCoverage).toBe(DEFAULT_MIN_COVERAGE);
   });
 });

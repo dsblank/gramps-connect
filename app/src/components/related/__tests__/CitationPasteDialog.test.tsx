@@ -208,4 +208,21 @@ describe("CitationPasteDialog", () => {
       display.parts = null;
     }
   });
+
+  it("offers a format that fits but isn't recognised on its own, without choosing it", async () => {
+    renderWithProviders(
+      <DraftStackContext.Provider value={fakeDraftStack()}>
+        <CitationPasteDialog opened onClose={() => {}} />
+      </DraftStackContext.Provider>,
+    );
+    const legacy = 'Hart, Thomas, "The Hart Family of Sangamon County", Springfield, 1931 p. 47';
+    fireEvent.change(screen.getByRole("textbox", { name: "Pasted citation" }), { target: { value: legacy, selectionEnd: legacy.length } });
+    const looks = screen.getByRole("textbox", { name: "Citation format it looks like" });
+    await vi.waitFor(() => expect(screen.getByRole("button", { name: "Split into elements" })).toBeEnabled());
+    expect(looks).toHaveValue("Plain text");
+    await userEvent.setup().click(looks);
+    expect(await screen.findByText("Also fits")).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "Legacy", hidden: true })).toBeInTheDocument();
+  });
 });
+

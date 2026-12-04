@@ -19,7 +19,7 @@ import { fileURLToPath } from "node:url";
 import { blank, type GrampsRecord } from "../../src/store/board/records";
 import { guessAll, partsOfMarks } from "../../src/store/citationMarks";
 import { linesToText, LEGACY_TEMPLATE, ENHANCED_TEMPLATE } from "../../src/store/citationTemplateSyntax";
-import { allCitationTemplates, DEFAULT_CITATION_ELEMENTS, DEFAULT_DISPLAY_SETTINGS, citationElementName } from "../../src/store/displaySettings";
+import { allCitationTemplates, readingTemplates, DEFAULT_CITATION_ELEMENTS, DEFAULT_DISPLAY_SETTINGS, citationElementName } from "../../src/store/displaySettings";
 import { templateLines } from "../../src/store/templateLocal";
 import { parseDisplayDate } from "../../src/store/placeIndex";
 import { leftoversIn } from "../../src/store/citationLeftovers";
@@ -45,9 +45,10 @@ const pct = (n: number, d: number) => (d ? `${Math.round((100 * n) / d)}%` : "â€
 
 // -- Reading --
 
-const templates = allCitationTemplates(settings);
+const templates = readingTemplates(settings);
 let recognised = 0;
 let formatRight = 0;
+let offered = 0; // the expected format among those offered to choose from
 let expectedTotal = 0;
 let found = 0; // expected elements found with the right text
 let foundWrong = 0; // marked, but with other text
@@ -60,7 +61,11 @@ for (const s of corpus) {
     if (!keyOf(name)) problems.push(`${s.id}: no element named "${name}"`);
     if (!s.text.includes(value)) problems.push(`${s.id}: "${value}" isn't in the text`);
   }
-  const guess = guessAll(s.text, templates, settings.citation.minCoverage / 100)[0] ?? null;
+  // As the paste dialog: every format that fits is offered; one whose own
+  // words cover enough of the text is chosen without asking.
+  const fits = guessAll(s.text, templates, 0);
+  const guess = fits.find((g) => g.reading.coverage * 100 >= settings.citation.minCoverage) ?? null;
+  if (s.expect.format === null || fits.some((g) => g.name === s.expect.format)) offered++;
   const got = guess ? partsOfMarks(s.text, guess.marks) : new Map<string, string>();
   if (guess) recognised++;
   const formatOk = (guess?.name ?? null) === s.expect.format;
@@ -115,7 +120,7 @@ const shapes: Shape[] = [
   { name: "page and web address", source: blank<GrampsRecord>("Source", { handle: "S", title: "Parish register of St Mary" }), citation: blank<GrampsRecord>("Citation", { handle: "C", source_handle: "S", page: "folio 12", attribute_list: [attr("URL", "https://example.org/record/12")] }) },
   { name: "no source", source: null, citation: blank<GrampsRecord>("Citation", { handle: "C", page: "folio 12" }) },
 ];
-const formats = [{ name: "Legacy", ...LEGACY_TEMPLATE }, { name: "Enhanced", ...ENHANCED_TEMPLATE }, ...templates];
+const formats = [{ name: "Legacy", ...LEGACY_TEMPLATE }, { name: "Enhanced", ...ENHANCED_TEMPLATE }, ...allCitationTemplates(settings)];
 let renders = 0;
 let flagged = 0;
 const writingRows: string[] = [];
@@ -145,6 +150,7 @@ const summary = {
   copied: corpus.filter((s) => s.origin === "copied").length,
   recognised: pct(recognised, n),
   rightFormat: pct(formatRight, n),
+  offered: pct(offered, n),
   elementsFound: pct(found, expectedTotal),
   elementsWrong: pct(foundWrong, expectedTotal),
   marksRight: pct(found, marksTotal),
@@ -158,7 +164,8 @@ if (problems.length) console.log(`\nProblems in corpus.json:\n  ${problems.join(
 console.log(`
 Samples:            ${summary.samples} (${summary.copied} copied from websites, the rest constructed)
 Recognised:         ${summary.recognised}  (some format fits; the rest are Plain text)
-Right format:       ${summary.rightFormat}  (incl. Plain text where no format is expected)
+Right format:       ${summary.rightFormat}  (chosen without asking; incl. Plain text where no format is expected)
+Offered:            ${summary.offered}  (the right format is in Looks like's list to choose)
 Elements found:     ${summary.elementsFound}  of those a person would mark, with the right text
 Elements wrong:     ${summary.elementsWrong}  marked, but with other text
 Marks right:        ${summary.marksRight}  of all marks made
@@ -166,7 +173,7 @@ Writing, flagged:   ${summary.writingFlagged} lines with leftovers`);
 
 if (record) {
   const file = join(here, "history.tsv");
-  if (!existsSync(file)) writeFileSync(file, "date\tcommit\tsamples\tcopied\trecognised\tright_format\telements_found\telements_wrong\tmarks_right\twriting_flagged\n");
+  if (!existsSync(file)) writeFileSync(file, "date\tcommit\tsamples\tcopied\trecognised\tright_format\toffered\telements_found\telements_wrong\tmarks_right\twriting_flagged\n");
   let commit = "?";
   try {
     commit = execSync("git rev-parse --short HEAD", { encoding: "utf8" }).trim() + (execSync("git status --porcelain -- src", { encoding: "utf8" }).trim() ? "+" : "");

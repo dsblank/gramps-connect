@@ -16,7 +16,7 @@ import {
 } from "../../store/citationMarks";
 import { type NamedTemplate, type PartKey } from "../../store/citationPaste";
 import { findSourcesByTitle, pasteDrafts, type ExistingSource, type PasteDrafts } from "../../store/citationPasteSave";
-import { allCitationTemplates, citationElementName, useDisplaySettings } from "../../store/displaySettings";
+import { citationElementName, readingTemplates, useDisplaySettings } from "../../store/displaySettings";
 import type { AfterSave } from "../../store/draftStack";
 import { useDraftStackContext } from "../../store/draftStackContext";
 import { t } from "../../i18n/i18n";
@@ -159,8 +159,8 @@ export function CitationPasteDialog({
   // The tree's part names, and the toolbar's parts in their order.
   const partName: PartNamer = (part) => citationElementName(settings.citation.elements, part);
   const toolbar = settings.citation.elements.map((p) => p.key as PartKey);
-  // Every format: the tree's own first, then the built-in ones.
-  const templates = useMemo<NamedTemplate[]>(() => allCitationTemplates(settings), [settings]);
+  // Every format: the tree's own first, then the built-in ones, then Legacy and Enhanced.
+  const templates = useMemo<NamedTemplate[]>(() => readingTemplates(settings), [settings]);
 
   useEffect(() => {
     if (!opened) return;
@@ -209,10 +209,13 @@ export function CitationPasteDialog({
       return;
     }
     const timer = setTimeout(() => {
-      const found = guessAll(text, templates, settings.citation.minCoverage / 100);
+      // Every format that fits at all, to choose from; only one whose own
+      // words cover enough of the text is chosen without asking.
+      const found = guessAll(text, templates, 0);
+      const sure = found.filter((g) => g.reading.coverage * 100 >= settings.citation.minCoverage);
       setReadings(found);
       setReadFor(text);
-      setChosen((c) => (c === PLAIN || (c && found.some((g) => g.name === c)) ? c : found[0]?.name ?? PLAIN));
+      setChosen((c) => (c === PLAIN || (c && found.some((g) => g.name === c)) ? c : sure[0]?.name ?? PLAIN));
     }, 300);
     return () => clearTimeout(timer);
   }, [text, templates]);
@@ -220,6 +223,7 @@ export function CitationPasteDialog({
   // Until the latest text is read, the line keeps showing the last reading
   // (so it doesn't flicker while typing) but "Split into elements" waits for it.
   const ready = readFor === text;
+  const isSure = (g: Guess) => g.reading.coverage * 100 >= settings.citation.minCoverage;
   const empty = !text.trim();
   const plain = empty || chosen === PLAIN || readings.length === 0;
   const reading = plain ? null : readings.find((g) => g.name === chosen) ?? null;
@@ -327,7 +331,13 @@ export function CitationPasteDialog({
             size="xs"
             w={190}
             aria-label={t("Citation format it looks like")}
-            data={[...(empty ? [] : readings).map((g) => ({ value: g.name, label: g.name })), { value: PLAIN, label: t("Plain text") }]}
+            data={[
+              {
+                group: t("Recognised"),
+                items: [...(empty ? [] : readings.filter(isSure)).map((g) => ({ value: g.name, label: g.name })), { value: PLAIN, label: t("Plain text") }],
+              },
+              ...(empty ? [] : [{ group: t("Also fits"), items: readings.filter((g) => !isSure(g)).map((g) => ({ value: g.name, label: g.name })) }]),
+            ].filter((g) => g.items.length)}
             value={plain ? PLAIN : chosen}
             onChange={(v) => v && setChosen(v)}
             allowDeselect={false}

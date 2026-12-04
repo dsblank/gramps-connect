@@ -6,6 +6,7 @@
 // a search for its saved values (marksForParts).
 import type { GrampsRecord } from "./board/records";
 import { CITATION_TEMPLATE_ATTRIBUTE, CITATION_TEXT_ATTRIBUTE } from "./citationFormat";
+import { DEFAULT_MIN_COVERAGE } from "./displaySettings";
 import { confidenceLabel, partsOfValues, partTarget, readCitation, type NamedTemplate, type PartKey, type Reading } from "./citationPaste";
 
 /** One marked stretch of text: [start, end) labelled `part`. */
@@ -99,7 +100,7 @@ export type Confidence = "high" | "low" | "unsure";
 /** Below this share of the text matched by a template's own words, a
  * reading is not used at all (a generic template that fits by putting
  * nearly everything in one part). To tune with real samples. */
-export const MIN_COVERAGE = 0.08;
+export const MIN_COVERAGE = DEFAULT_MIN_COVERAGE / 100;
 /** At or above this share, a reading with no ties is "high". */
 export const HIGH_COVERAGE = 0.18;
 

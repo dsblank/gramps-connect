@@ -22,7 +22,7 @@ import { API_BASE } from "../config";
 import { getToken } from "../auth/auth";
 import { parseErrorMessage } from "./api";
 import { apiFetch } from "./apiFetch";
-import { parseTemplate, SITE_TEMPLATES, STARTER_TEMPLATES } from "./citationTemplateSyntax";
+import { ENHANCED_TEMPLATE, LEGACY_TEMPLATE, parseTemplate, SITE_TEMPLATES, STARTER_TEMPLATES } from "./citationTemplateSyntax";
 
 /** One entry of Gramps' place_formats.xml (gen/display/place.py's
  * PlaceFormat). `levels` is desktop's slice syntax ("1:", ":-1", "p" offsets
@@ -126,7 +126,9 @@ export const DEFAULT_CITATION_ELEMENTS: CitationElement[] = [
   { key: "citation:attr:Contributor", name: "Contributor" },
   { key: "citation:confidence", name: "Confidence" },
 ];
-export const DEFAULT_MIN_COVERAGE = 8;
+/** 12%: at 8% the generic Online record format took Wikipedia and
+ * newspaper citations by a few words (scripts/citation-quality). */
+export const DEFAULT_MIN_COVERAGE = 12;
 export const isValidMinCoverage = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v >= 1 && v <= 90;
 
 /** Element `key`'s name in `elements`, else -- an attribute no element
@@ -177,6 +179,15 @@ export function builtinTemplatesFor(settings: DisplaySettings): typeof BUILTIN_T
  * it hasn't replaced. */
 export function allCitationTemplates(settings: DisplaySettings): TreeCitationTemplate[] {
   return [...settings.citation.templates, ...builtinTemplatesFor(settings)];
+}
+
+/** What pasted citations are read with: every template, then Gramps' own
+ * Legacy and Enhanced as templates (what Gramps' reports write), unless
+ * the tree has a template of the same name. */
+export function readingTemplates(settings: DisplaySettings): TreeCitationTemplate[] {
+  const all = allCitationTemplates(settings);
+  const own = CITATION_FORMATTERS.map((f) => ({ id: f, name: BUILTIN_NAMES[f], ...(f === "legacy" ? LEGACY_TEMPLATE : ENHANCED_TEMPLATE) }));
+  return [...all, ...own.filter((o) => !all.some((tpl) => sameName(tpl.name, o.name)))];
 }
 
 /** The template `settings` format citations with, or null for Legacy or
