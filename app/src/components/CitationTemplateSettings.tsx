@@ -5,7 +5,7 @@
 // what pasting uses is shown, and editable, here. Everything edits the
 // Preferences draft; nothing is stored until the panel's Save.
 import { useRef, useState, type ReactNode } from "react";
-import { ActionIcon, Badge, Button, Code, Collapse, Combobox, Group, List, Modal, NumberInput, Select, Stack, Table, Text, Textarea, TextInput } from "@mantine/core";
+import { ActionIcon, Badge, Button, Code, Collapse, Combobox, Group, List, Modal, Paper, NumberInput, Select, Stack, Table, Text, Textarea, TextInput } from "@mantine/core";
 import {
   BUILTIN_TEMPLATES,
   CITATION_FORMATTERS,
@@ -518,19 +518,6 @@ function TemplateEditDialog({
   return (
     <Modal opened onClose={onCancel} title={isNew ? t("New citation template") : t("Edit citation template")} size="xl">
       <Stack gap="sm">
-        <Group gap={6} wrap="nowrap">
-          <Text size="sm">{t("<Tab> completes inside backticks.")}</Text>
-          <InfoButton size="xs" label={t("How to write a template")} onClick={() => setHelpOpen((o) => !o)} />
-        </Group>
-        <Collapse in={helpOpen}>
-          <List size="sm" spacing={2}>
-            <List.Item>{t("Between backticks, write a citation element's name, as listed under Citation elements: `Title`, `Web address`, `Page or number`.")}</List.Item>
-            <List.Item>{t("For anything else, write GOQL, as in a list column: `attribute_list['Film'].value`, `len(notes)`.")}</List.Item>
-            <List.Item>{t("Text in [ ] is left out when a value in it is empty; a separator such as \", \" at its start is left out at the start of a line.")}</List.Item>
-            <List.Item>{t("*Italic* and **bold** work as in Markdown.")}</List.Item>
-            <List.Item>{t("Write \\[ \\] \\` \\* for the characters themselves.")}</List.Item>
-          </List>
-        </Collapse>
         <TextInput
           label={t("Name")}
           required
@@ -573,24 +560,42 @@ function TemplateEditDialog({
             </Stack>
           )}
         />
-        <TemplateLineInput
-          label={t("Source line")}
-          description={t("Written for the source: `Title`, `Author`, `Website or archive`, ...")}
-          namespace="Source"
-          names={namesForLine("source", parts)}
-          value={draft.source}
-          error={sourceError}
-          onChange={(source) => setDraft({ ...draft, source })}
-        />
-        <TemplateLineInput
-          label={t("Citation line")}
-          description={t("Written for the citation: `Page or number`, `Web address`, `Date of the record`, and the source's elements too, ...")}
-          namespace="Citation"
-          names={namesForLine("citation", parts)}
-          value={draft.citation}
-          error={citationError}
-          onChange={(citation) => setDraft({ ...draft, citation })}
-        />
+        {/* The template itself: its two lines, and how to write them. */}
+        <Paper withBorder p="sm" radius="sm">
+          <Stack gap="sm">
+            <Group gap={6} wrap="nowrap">
+              <Text size="sm">{t("<Tab> completes inside backticks.")}</Text>
+              <InfoButton size="xs" label={t("How to write a template")} onClick={() => setHelpOpen((o) => !o)} />
+            </Group>
+            <Collapse in={helpOpen}>
+              <List size="sm" spacing={2}>
+                <List.Item>{t("Between backticks, write a citation element's name, as listed under Citation elements: `Title`, `Web address`, `Page or number`.")}</List.Item>
+                <List.Item>{t("For anything else, write GOQL, as in a list column: `attribute_list['Film'].value`, `len(notes)`.")}</List.Item>
+                <List.Item>{t("Text in [ ] is left out when a value in it is empty; a separator such as \", \" at its start is left out at the start of a line.")}</List.Item>
+                <List.Item>{t("*Italic* and **bold** work as in Markdown.")}</List.Item>
+                <List.Item>{t("Write \\[ \\] \\` \\* for the characters themselves.")}</List.Item>
+              </List>
+            </Collapse>
+            <TemplateLineInput
+              label={t("Source line")}
+              description={t("Written for the source: `Title`, `Author`, `Website or archive`, ...")}
+              namespace="Source"
+              names={namesForLine("source", parts)}
+              value={draft.source}
+              error={sourceError}
+              onChange={(source) => setDraft({ ...draft, source })}
+            />
+            <TemplateLineInput
+              label={t("Citation line")}
+              description={t("Written for the citation: `Page or number`, `Web address`, `Date of the record`, and the source's elements too, ...")}
+              namespace="Citation"
+              names={namesForLine("citation", parts)}
+              value={draft.citation}
+              error={citationError}
+              onChange={(citation) => setDraft({ ...draft, citation })}
+            />
+          </Stack>
+        </Paper>
         {!sourceError && !citationError && (
           <CitationFormatPreview
             formatter="legacy"
