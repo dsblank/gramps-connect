@@ -72,7 +72,9 @@ export function DisplaySettingsPanel({
   onDirty,
 }: {
   active: boolean;
-  section: TreeSection;
+  /** null: General's "This tree" part -- what these settings are, and
+   * Import from Gramps desktop -- instead of a section. */
+  section: TreeSection | null;
   onDirty?: (sections: TreeSection[]) => void;
 }) {
   const [saved, setSaved] = useState<DisplaySettings | null>(null);
@@ -204,17 +206,25 @@ export function DisplaySettingsPanel({
 
   return (
     <Stack gap="md">
-      <Group justify="space-between" align="flex-start" wrap="nowrap">
-        <Text size="sm" c="dimmed">
-          {t("These settings apply to everyone using this tree in Gramps Connect. Reports, exports, and other text the server formats keep the server's own settings.")}
-          {!canEdit && ` ${t("Only the tree's owner can change them.")}`}
-        </Text>
-        {canEdit && (
-          <Button variant="default" size="xs" style={{ flexShrink: 0 }} onClick={() => setImportOpened(true)}>
-            {t("Import from Gramps desktop…")}
-          </Button>
-        )}
-      </Group>
+      {section === null ? (
+        <Group justify="space-between" align="flex-start" wrap="nowrap">
+          <Text size="sm" c="dimmed">
+            {t("The other tabs apply to everyone using this tree in Gramps Connect. Reports, exports, and other text the server formats keep the server's own settings.")}
+            {!canEdit && ` ${t("Only the tree's owner can change them.")}`}
+          </Text>
+          {canEdit && (
+            <Button variant="default" size="xs" style={{ flexShrink: 0 }} onClick={() => setImportOpened(true)}>
+              {t("Import from Gramps desktop…")}
+            </Button>
+          )}
+        </Group>
+      ) : (
+        !canEdit && (
+          <Text size="sm" c="dimmed">
+            {t("Only the tree's owner can change these settings.")}
+          </Text>
+        )
+      )}
       <ImportDesktopSettingsDialog
         opened={importOpened}
         onClose={() => setImportOpened(false)}

@@ -1,5 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import {
+  Divider,
   Modal,
   SegmentedControl,
   Select,
@@ -224,13 +225,13 @@ export function PreferencesDialog({ opened, onClose, initialTab }: PreferencesDi
           <BrowserNotificationsToggle />
           <NewsCheckToggle />
           <LocalSettingsSection />
+          <Divider label={t("This tree")} labelPosition="left" />
         </Stack>
       )}
-      {/* Kept mounted on General too, so unsaved tree edits survive a look there. */}
-      <div style={section === null ? { display: "none" } : undefined}>
-        <div style={{ paddingTop: "var(--mantine-spacing-sm)" }}>
-          <DisplaySettingsPanel active={opened} section={section ?? "dates"} onDirty={setDirty} />
-        </div>
+      {/* Always mounted, so unsaved tree edits survive a look at another tab.
+          On General it shows what the tree's tabs are, and Import. */}
+      <div style={{ paddingTop: "var(--mantine-spacing-sm)" }}>
+        <DisplaySettingsPanel active={opened} section={section} onDirty={setDirty} />
       </div>
     </Modal>
   );

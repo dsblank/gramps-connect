@@ -28,7 +28,10 @@ describe("PreferencesDialog", () => {
     await user.click(screen.getByRole("tab", { name: "Citations" }));
     expect(screen.getByRole("textbox", { name: /Default template/ })).toBeInTheDocument();
     expect(screen.queryByRole("textbox", { name: /Living age limit/ })).toBeNull();
+    // What the tree's tabs are is said once, on General, not on each tab.
+    expect(screen.queryByText(/apply to everyone using this tree/)).toBeNull();
     await user.click(screen.getByRole("tab", { name: "General" }));
+    expect(screen.getByText(/The other tabs apply to everyone using this tree/)).toBeVisible();
     await user.click(screen.getByRole("tab", { name: /^Living people/ }));
     // The edit is still there, and saved with the rest.
     expect(screen.getByRole("textbox", { name: /Living age limit/ })).toHaveValue("95");
