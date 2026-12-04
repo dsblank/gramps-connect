@@ -105,7 +105,7 @@ export function CitationFormatDialog({
       ? { value: "", label: t("Same as its source"), choice: chooseCitationFormat(settings, sourceAsks).choice }
       : {
           value: "",
-          label: `${t("The tree's format")} (${citationFormatterName(settings.citation)})`,
+          label: `${t("The tree's template")} (${citationFormatterName(settings.citation)})`,
           choice: chooseCitationFormat(settings, "").choice,
         };
   // "As pasted" is one citation's own text, so only for "Only this citation".
@@ -184,7 +184,7 @@ export function CitationFormatDialog({
   const changed = !same(selected, asked) || (selected === "") !== (asked === "");
 
   return (
-    <Modal opened onClose={onCancel} title={t("Format")} size="lg">
+    <Modal opened onClose={onCancel} title={t("Template")} size="lg">
       <Stack gap="sm">
         {isCitation && (
           <SegmentedControl
@@ -197,7 +197,7 @@ export function CitationFormatDialog({
           />
         )}
         <Text size="xs" c="dimmed">
-          {t("How the citation is written: from its fields in a format, or as pasted. Each one is shown with this record written out in it: pick one, then Apply.")}
+          {t("How the citation is written: from its fields with a template, or as pasted. Each one is shown with this record written out in it: pick one, then Apply.")}
         </Text>
         <Stack gap={6}>
           {options.map((option, i) => {
@@ -250,7 +250,7 @@ export function CitationFormatDialog({
         <Text size="xs" c="dimmed">
           {hasPermissions("EditTree") ? (
             <>
-              {t("Need another format?")}{" "}
+              {t("Need another template?")}{" "}
               <Anchor
                 component="button"
                 type="button"
@@ -264,7 +264,7 @@ export function CitationFormatDialog({
               </Anchor>
             </>
           ) : (
-            t("A tree owner can add more formats in Preferences.")
+            t("A tree owner can add more templates in Preferences.")
           )}
         </Text>
         <Group justify="flex-end">

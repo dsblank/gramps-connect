@@ -67,7 +67,7 @@ export function TemplateSampleTest({
       />
       {result?.kind === "unreadable" && (
         <Text size="sm" c="orange.8">
-          {t("It can't read pasted citations: `{expr}` isn't a plain field, so it can only be written, not read back. It still formats citations.").replace("{expr}", result.expr)}
+          {t("It can't read pasted citations: `{expr}` isn't a plain field, so it can only be written, not read back. It still writes citations.").replace("{expr}", result.expr)}
         </Text>
       )}
       {result?.kind === "no-fit" && (

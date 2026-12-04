@@ -436,7 +436,7 @@ export function CardPanel(props: {
               </Group>
               <CitationLinesView lines={citationLines.lines} />
               {citationLines.standIn && (
-                <Text size="xs" c="dimmed" mt={4}>{t("Shown in the standard format until you save. The tree's own citation format will show after that.")}</Text>
+                <Text size="xs" c="dimmed" mt={4}>{t("Shown with the standard template until you save. The tree's own citation template will show after that.")}</Text>
               )}
             </Box>
           )}
@@ -1188,7 +1188,7 @@ export function WriteUpDialog({ opened, blocks, all, onAll, standIn, canSave, on
         </Paper>
         <Text size="xs" c="dimmed">
           {t("Written from the board as it is now, including changes not saved yet.")}
-          {standIn ? ` ${t("Some citations are shown in the standard format until you save. The tree's own citation format will show after that.")}` : ""}
+          {standIn ? ` ${t("Some citations are shown with the standard template until you save. The tree's own citation template will show after that.")}` : ""}
         </Text>
         <Group justify="flex-end">
           <Button variant="default" onClick={onClose}>{t("Close")}</Button>

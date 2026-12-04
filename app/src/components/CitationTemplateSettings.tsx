@@ -39,7 +39,7 @@ import { t } from "../i18n/i18n";
 type CitationSettings = DisplaySettings["citation"];
 type Builtin = (typeof BUILTIN_TEMPLATES)[number];
 
-const LEGACY_DESCRIPTION = "Gramps' own format: author, title, publication info and abbreviation, then page, date and confidence.";
+const LEGACY_DESCRIPTION = "Gramps' own template: author, title, publication info and abbreviation, then page, date and confidence.";
 const ENHANCED_DESCRIPTION = "As Legacy, but starting with the source's first repository and its call number.";
 
 function describe(citation: CitationSettings, builtin: Builtin | null): string {
@@ -190,7 +190,7 @@ export function CitationTemplateSettings({
   return (
     <Stack gap="md">
       <Select
-        label={t("Citation formatter")}
+        label={t("Citation template")}
         description={describe(citation, builtin)}
         // Under the choice, so it reads as describing what was chosen.
         inputWrapperOrder={["label", "input", "description", "error"]}
@@ -212,7 +212,7 @@ export function CitationTemplateSettings({
 
       <Stack gap="xs">
         <Group justify="space-between">
-          <Text fw={600}>{t("Formats")}</Text>
+          <Text fw={600}>{t("Templates")}</Text>
           {canEdit && (
             <Button
               variant="default"
@@ -227,7 +227,7 @@ export function CitationTemplateSettings({
           )}
         </Group>
         <Text size="xs" c="dimmed">
-          {t("Every format a citation can be written in, with its two lines: the source line is written for the source, the citation line for the citation. The same lines also recognise citations pasted from a website. A citation or source can ask for any of them by name; the one in use is for the rest.")}
+          {t("Every template a citation can be written in, with its two lines: the source line is written for the source, the citation line for the citation. The same lines also recognise citations pasted from a website. A citation or source can ask for any of them by name; the one in use is for the rest.")}
         </Text>
 
         <Text size="sm" fw={600} mt={4}>{t("Gramps' own")}</Text>
@@ -259,7 +259,7 @@ export function CitationTemplateSettings({
               name={tpl.name}
               template={tpl}
               inUse={inUse(tpl.id)}
-              note={base ? t("Replaces the built-in format of the same name for this tree. Delete it to use the built-in one again.") : undefined}
+              note={base ? t("Replaces the built-in template of the same name for this tree. Delete it to use the built-in one again.") : undefined}
             >
               {canEdit && (
                 <>
@@ -302,7 +302,7 @@ export function CitationTemplateSettings({
           size="xs"
           w={220}
           label={t("Fixed words needed")}
-          description={t("A format recognises a pasted citation when its own words (outside the backticks) make up at least this share of the text. Lower finds more, but generic formats then match by putting nearly everything in one element.")}
+          description={t("A template recognises a pasted citation when its own words (outside the backticks) make up at least this share of the text. Lower finds more, but generic templates then match by putting nearly everything in one element.")}
           disabled={!canEdit}
           min={1}
           max={90}
@@ -528,8 +528,8 @@ function TemplateEditDialog({
         />
         <Select
           label={t("Start from")}
-          description={t("Replaces both lines below with a ready-made format, to adjust as you like.")}
-          placeholder={t("Choose a format to start from")}
+          description={t("Replaces both lines below with a ready-made template, to adjust as you like.")}
+          placeholder={t("Choose a template to start from")}
           value={null}
           onChange={(key) => key && startFrom(key)}
           data={[

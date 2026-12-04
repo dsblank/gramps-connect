@@ -334,7 +334,7 @@ export function CitationPasteDialog({
           <Select
             size="xs"
             w={190}
-            aria-label={t("Citation format it looks like")}
+            aria-label={t("Citation template it looks like")}
             data={[
               {
                 group: t("Recognised"),

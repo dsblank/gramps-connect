@@ -156,16 +156,16 @@ export function FormattedCitationSection({ type, view, detail, onRefetch }: Sect
     status = t("As pasted: shown exactly as entered, for this citation only.");
   } else if (unknown) {
     status = (citationAsks
-      ? t('Set to "{name}" for this citation only, which this tree doesn\'t have, so it\'s auto formatted using the tree\'s format ({tree}).')
-      : t('Set to "{name}" for this source, which this tree doesn\'t have, so it\'s auto formatted using the tree\'s format ({tree}).'))
+      ? t('Set to "{name}" for this citation only, which this tree doesn\'t have, so it\'s written with the tree\'s template ({tree}).')
+      : t('Set to "{name}" for this source, which this tree doesn\'t have, so it\'s written with the tree\'s template ({tree}).'))
       .replace("{name}", unknown)
       .replace("{tree}", treeFormat);
   } else if (citationAsks) {
-    status = t("Auto formatted using {name}, set for this citation only.").replace("{name}", chosenName);
+    status = t("Written with the {name} template, set for this citation only.").replace("{name}", chosenName);
   } else if (sourceAsks) {
-    status = t("Auto formatted using {name}, set for this source.").replace("{name}", chosenName);
+    status = t("Written with the {name} template, set for this source.").replace("{name}", chosenName);
   } else {
-    status = t("Auto formatted using the tree's format ({name}).").replace("{name}", treeFormat);
+    status = t("Written with the tree's template ({name}).").replace("{name}", treeFormat);
   }
 
   return (
@@ -180,7 +180,7 @@ export function FormattedCitationSection({ type, view, detail, onRefetch }: Sect
               multiline
               w={300}
               openDelay={400}
-              label={t("The citation's text as a website gives it (or typed), split into its elements. It's kept on the citation, and shown exactly as entered by the \"As pasted\" format.")}
+              label={t("The citation's text as a website gives it (or typed), split into its elements. It's kept on the citation, and shown exactly as entered when \"As pasted\" is chosen.")}
             >
               <Button
                 size="compact-xs"
@@ -202,10 +202,10 @@ export function FormattedCitationSection({ type, view, detail, onRefetch }: Sect
               multiline
               w={300}
               openDelay={400}
-              label={t("Choose how this source's citations, or this one citation, are written: from their fields in a format, or as pasted.")}
+              label={t("Choose how this source's citations, or this one citation, are written: from their fields with a template, or as pasted.")}
             >
               <Button size="compact-xs" variant="subtle" onClick={() => setChoosing(true)}>
-                {t("Format")}
+                {t("Template")}
               </Button>
             </Tooltip>
           )}

@@ -70,7 +70,7 @@ describe("CitationPasteDialog", () => {
     findSourcesByTitle.mockResolvedValue([]);
     const { stack, onClose } = renderDialog();
     // Nothing is marked until "Split into elements".
-    await vi.waitFor(() => expect(screen.getByRole("textbox", { name: "Citation format it looks like" })).toHaveValue("Find a Grave 23%"));
+    await vi.waitFor(() => expect(screen.getByRole("textbox", { name: "Citation template it looks like" })).toHaveValue("Find a Grave 23%"));
     expect(document.querySelector("mark")).toBeNull();
     await format();
     expect(document.querySelector('mark[data-tag="Page or number"]')).toHaveTextContent(/^229749789$/);
@@ -147,7 +147,7 @@ describe("CitationPasteDialog", () => {
     await format();
     expect(document.querySelectorAll("mark").length).toBeGreaterThan(0);
     const user = userEvent.setup();
-    await user.click(screen.getByRole("textbox", { name: "Citation format it looks like" }));
+    await user.click(screen.getByRole("textbox", { name: "Citation template it looks like" }));
     await user.click(await screen.findByRole("option", { name: "Plain text", hidden: true }));
     await user.click(screen.getByRole("button", { name: "Split into elements" }));
     expect(document.querySelector("mark")).toBeNull();
@@ -155,7 +155,7 @@ describe("CitationPasteDialog", () => {
     const box = screen.getByRole("textbox", { name: "Pasted citation" });
     fireEvent.change(box, { target: { value: "Letter from Aunt May, 1952, in the family box." } });
     await vi.waitFor(() => expect(screen.getByRole("button", { name: "Split into elements" })).toBeEnabled());
-    expect(screen.getByRole("textbox", { name: "Citation format it looks like" })).toHaveValue("Plain text");
+    expect(screen.getByRole("textbox", { name: "Citation template it looks like" })).toHaveValue("Plain text");
   });
 
   it("always shows the \"Looks like\" line", async () => {
@@ -164,7 +164,7 @@ describe("CitationPasteDialog", () => {
         <CitationPasteDialog opened onClose={vi.fn()} />
       </DraftStackContext.Provider>,
     );
-    expect(screen.getByRole("textbox", { name: "Citation format it looks like" })).toHaveValue("Plain text");
+    expect(screen.getByRole("textbox", { name: "Citation template it looks like" })).toHaveValue("Plain text");
     expect(screen.getByRole("button", { name: "Split into elements" })).toBeDisabled();
   });
 
@@ -217,7 +217,7 @@ describe("CitationPasteDialog", () => {
     );
     const legacy = 'Hart, Thomas, "The Hart Family of Sangamon County", Springfield, 1931 p. 47';
     fireEvent.change(screen.getByRole("textbox", { name: "Pasted citation" }), { target: { value: legacy, selectionEnd: legacy.length } });
-    const looks = screen.getByRole("textbox", { name: "Citation format it looks like" });
+    const looks = screen.getByRole("textbox", { name: "Citation template it looks like" });
     await vi.waitFor(() => expect(screen.getByRole("button", { name: "Split into elements" })).toBeEnabled());
     expect(looks).toHaveValue("Plain text");
     await userEvent.setup().click(looks);

@@ -490,7 +490,7 @@ function CitationDetails({ fields, values, onValue, formatName, choices, format,
           ))}
           {choices.length > 0 ? (
             <Stack gap={4}>
-              <Text size="xs" fw={600} c="dimmed">{t("Citation format")}</Text>
+              <Text size="xs" fw={600} c="dimmed">{t("Citation template")}</Text>
               {[null, ...choices].map((name) => {
                 const { lines, standIn } = preview(name);
                 const selected = (format ?? null) === name;
@@ -499,7 +499,7 @@ function CitationDetails({ fields, values, onValue, formatName, choices, format,
                     <Paper withBorder p={6} style={selected ? { borderColor: "var(--mantine-primary-color-filled)", background: "var(--mantine-primary-color-light)" } : undefined}>
                       <Text size="xs" fw={600}>{name ?? `${t("The tree's own")}${formatName && !format ? `: ${formatName}` : ""}`}</Text>
                       {lines.length ? <CitationLinesView lines={lines} /> : <Note>{t("Nothing to show yet.")}</Note>}
-                      {standIn && <Note>{t("Shown in the standard format: this one is written by the server once saved.")}</Note>}
+                      {standIn && <Note>{t("Shown with the standard template: this one is written by the server once saved.")}</Note>}
                     </Paper>
                   </UnstyledButton>
                 );
@@ -513,13 +513,13 @@ function CitationDetails({ fields, values, onValue, formatName, choices, format,
                 return (
                   <>
                     {lines.length ? <CitationLinesView lines={lines} /> : <Note>{t("Nothing to show yet.")}</Note>}
-                    {standIn && <Note>{t("Shown in the standard format: this one is written by the server once saved.")}</Note>}
+                    {standIn && <Note>{t("Shown with the standard template: this one is written by the server once saved.")}</Note>}
                   </>
                 );
               })()}
             </Stack>
           )}
-          <Note>{(formatName ? t("What the citation format “{name}” writes out.").replace("{name}", formatName) : t("What Gramps' standard citation format writes out.")) + " " + t("Fill in what you know; the rest can be added later.")}</Note>
+          <Note>{(formatName ? t("What the citation template “{name}” writes out.").replace("{name}", formatName) : t("What Gramps' standard citation template writes out.")) + " " + t("Fill in what you know; the rest can be added later.")}</Note>
         </Stack>
       )}
     </Stack>
