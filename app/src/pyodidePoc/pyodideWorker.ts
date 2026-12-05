@@ -400,6 +400,13 @@ const bridge = {
   // the round trip here (a handle map, {"family": [...], "citation": [...],
   // ...}), so this discards the rest of the response rather than also
   // reconstructing a whole object get_object() already exists for.
+  // sync_db.get_dbname(): the tree's own name, from /api/metadata/.
+  async getDbName(): Promise<string> {
+    const res = await authFetch("get_dbname", `${API_BASE}/api/metadata/`);
+    if (!res.ok) throw await bridgeError("get_dbname", res);
+    const data = (await res.json()) as { database?: { name?: string } };
+    return data.database?.name ?? "";
+  },
   async getBacklinks(objectType: string, handle: string): Promise<string> {
     const base = objectEndpointBase(objectType);
     if (!base) throw new Error(`get_backlinks(): unknown object type ${JSON.stringify(objectType)}`);
@@ -1210,7 +1217,13 @@ class SyncDb:
         await asyncio.gather(*(batch(wanted[i:i + 200]) for i in range(0, len(wanted), 200)))
 
     def get_dbname(self):
-        return ""
+        """The tree's name, as Gramps Connect shows it ("" in browsers
+        without JSPI). Fetched once per run."""
+        if "dbname" not in self._cache:
+            from pyodide.ffi import can_run_sync, run_sync
+            self._cache["dbname"] = (run_sync(_bridge.getDbName())
+                                     if self._jspi is not False and can_run_sync() else "")
+        return self._cache["dbname"]
 
     def get_name_group_mapping(self, surname):
         # No server-side name grouping table: each surname is its own group.
