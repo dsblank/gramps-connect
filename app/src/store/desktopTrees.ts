@@ -1,0 +1,121 @@
+// Gramps trees used in place, in the desktop app only.
+//
+// The desktop launcher (standalone/gramps_trees.py) can link a desktop
+// Gramps tree's own folder and media folder in as a tree of this app, with
+// nothing copied. It adds /api/desktop/* to its server for that; any other
+// server answers 404 there, which is how the app knows the feature is
+// absent (fetchDesktopStatus() then resolves to null).
+import { API_BASE } from "../config";
+import { getToken } from "../auth/auth";
+import { parseErrorMessage } from "./api";
+import { apiFetch } from "./apiFetch";
+
+/** Why a Gramps tree can't be used here (gramps_trees.py's problem codes). */
+export type GrampsTreeProblem =
+  | "schema_older"
+  | "schema_newer"
+  | "not_found"
+  | "not_a_tree"
+  | "not_sqlite"
+  | "unreadable"
+  | "own_tree"
+  | "already_linked";
+
+export interface DesktopTreeStatus {
+  /** Whether the current tree is a Gramps tree used in place. */
+  linked: boolean;
+  db_path?: string;
+  media_path?: string;
+  /** Gramps has the tree open: nothing can be changed here meanwhile. */
+  open_in_gramps?: boolean;
+  /** Moves whenever the tree was changed in Gramps. Cached views stamped
+   * with an older value are out of date (see cacheMeta.ts). */
+  changed?: string;
+  /** Set when the tree can't be used now, e.g. Gramps upgraded it. */
+  problem?: GrampsTreeProblem | null;
+}
+
+export interface MediaReport {
+  total: number;
+  shown: number;
+  absolute: number;
+  outside: number;
+  missing: number;
+  examples: { absolute: string[]; outside: string[]; missing: string[] };
+}
+
+export interface GrampsTreeInfo {
+  path: string;
+  name: string;
+  people: number | null;
+  schema: number | null;
+  media_path: string;
+  open_in_gramps: boolean;
+  problem: GrampsTreeProblem | null;
+  /** Plain-words reason, when `problem` is set. */
+  message?: string;
+  /** This app's tree id, if the tree is already in use here. */
+  linked_as?: string | null;
+  /** From a check: the media folder that would be used, and what it holds. */
+  chosen_media_path?: string;
+  media_problem?: "media_not_found";
+  media?: MediaReport;
+}
+
+export interface GrampsTreeListing {
+  schema: number;
+  folders: string[];
+  trees: GrampsTreeInfo[];
+  linked: Record<string, { db_path: string; media_path: string }>;
+}
+
+async function desktopFetch(path: string, init: RequestInit = {}): Promise<Response> {
+  const token = await getToken();
+  return apiFetch(`${API_BASE}/api/desktop${path}`, {
+    ...init,
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", ...(init.headers ?? {}) },
+  });
+}
+
+/** The current tree's in-place status, or null on a server without the
+ * feature (anything but the desktop app). */
+export async function fetchDesktopStatus(): Promise<DesktopTreeStatus | null> {
+  const res = await desktopFetch("/status");
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(await parseErrorMessage(res));
+  return res.json();
+}
+
+/** The trees found in desktop Gramps' folders, and those already in use. */
+export async function fetchGrampsTrees(): Promise<GrampsTreeListing | null> {
+  const res = await desktopFetch("/gramps-trees");
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(await parseErrorMessage(res));
+  return res.json();
+}
+
+/** What using this tree would do, without doing it. */
+export async function checkGrampsTree(dbPath: string, mediaPath: string): Promise<GrampsTreeInfo> {
+  const res = await desktopFetch("/gramps-trees/check", {
+    method: "POST",
+    body: JSON.stringify({ db_path: dbPath, media_path: mediaPath || null }),
+  });
+  if (!res.ok) throw new Error(await parseErrorMessage(res));
+  return res.json();
+}
+
+/** Start using a Gramps tree in place. Resolves to the new tree's id. */
+export async function linkGrampsTree(dbPath: string, mediaPath: string): Promise<string> {
+  const res = await desktopFetch("/gramps-trees", {
+    method: "POST",
+    body: JSON.stringify({ db_path: dbPath, media_path: mediaPath || null }),
+  });
+  if (!res.ok) throw new Error(await parseErrorMessage(res));
+  return (await res.json()).tree_id;
+}
+
+/** Stop using a Gramps tree here. Its files are left exactly as they are. */
+export async function unlinkGrampsTree(treeId: string): Promise<void> {
+  const res = await desktopFetch(`/gramps-trees/${encodeURIComponent(treeId)}`, { method: "DELETE" });
+  if (!res.ok) throw new Error(await parseErrorMessage(res));
+}

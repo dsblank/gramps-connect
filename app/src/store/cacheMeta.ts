@@ -21,6 +21,7 @@ import { getToken, getTreeId, getCurrentUsername } from "../auth/auth";
 import { fetchMetadata } from "./metadataApi";
 import type { ViewConfig } from "./views";
 import { apiFetch } from "./apiFetch";
+import { fetchDesktopStatus } from "./desktopTrees";
 
 const META_TABLE = "_cache_meta";
 
@@ -60,6 +61,10 @@ interface ServerState {
    * happens to be the same size). Both are checked: the counts are the
    * fallback when this is null, and the cursor catches what counts miss. */
   cursor: number | null;
+  /** For a desktop Gramps tree used in place, when it was last changed in
+   * Gramps itself (desktopTrees.ts) -- changes the undo log above never
+   * sees. "" everywhere else. */
+  outsideChange: string;
 }
 
 /** /api/metadata/'s object_counts keys -> this app's view/table keys. */
@@ -169,7 +174,11 @@ export function resetServerState(): void {
 
 async function loadServerState(): Promise<ServerState> {
   const token = await getToken();
-  const [metadata, cursor] = await Promise.all([fetchMetadata(token), fetchCursor(token)]);
+  const [metadata, cursor, outsideChange] = await Promise.all([
+    fetchMetadata(token),
+    fetchCursor(token),
+    fetchOutsideChange(),
+  ]);
   const counts = countsFromMetadata(metadata);
   return {
     dbName: String(metadata?.database?.name ?? ""),
@@ -178,7 +187,19 @@ async function loadServerState(): Promise<ServerState> {
     webApiVersion: String(metadata?.gramps_webapi?.version ?? ""),
     counts,
     cursor,
+    outsideChange,
   };
+}
+
+/** ServerState.outsideChange: "" unless this is a Gramps tree used in place
+ * (or the answer can't be had, which mustn't stop a cache from loading). */
+async function fetchOutsideChange(): Promise<string> {
+  try {
+    const status = await fetchDesktopStatus();
+    return status?.linked ? (status.changed ?? "") : "";
+  } catch {
+    return "";
+  }
 }
 
 interface LatestTransactionIdResult {
@@ -340,6 +361,7 @@ export function writeCacheMeta(db: Database, view: ViewConfig, server: ServerSta
     dbId: server.dbId,
     schema: schemaSignature(view),
     cursor: server.cursor === null ? "" : String(server.cursor),
+    outsideChange: server.outsideChange,
     rowCount: String(rowCount),
   };
   db.run(`CREATE TABLE IF NOT EXISTS ${META_TABLE} (key TEXT PRIMARY KEY, value TEXT);`);
@@ -425,6 +447,9 @@ export async function isCacheStale(db: Database, view: ViewConfig): Promise<Cach
   }
 
   if (meta.dbName !== server.dbName || meta.dbId !== server.dbId) return { stale: true };
+  // Changed in desktop Gramps since this cache was written. A cache from
+  // before this key existed reads as "", the value every other tree has.
+  if ((meta.outsideChange ?? "") !== server.outsideChange) return { stale: true };
 
   // Both cursors known: an unchanged newest transaction id means nothing
   // has been committed to this *tree* since the cache was written -- the

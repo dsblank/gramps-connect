@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import { Alert, Badge, Button, Group, Modal, ScrollArea, Stack, Table, Text, TextInput } from "@mantine/core";
+import { Alert, Badge, Button, Group, Modal, ScrollArea, Stack, Table, Text, TextInput, Tooltip } from "@mantine/core";
 import { getCurrentUsername, getToken, getTreeId, hasPermissions, refreshTokenNow } from "../auth/auth";
 import { fetchServerMetadata } from "../store/metadataApi";
 import { type Tree, createTree, fetchTrees, renameTree, setTreeEnabled, updateUser } from "../store/adminApi";
+import { fetchGrampsTrees, unlinkGrampsTree } from "../store/desktopTrees";
+import { UseGrampsTreeDialog } from "./UseGrampsTreeDialog";
 import { t } from "../i18n/i18n";
 
 interface ManageTreesDialogProps {
@@ -53,7 +55,11 @@ export function ManageTreesDialog({ opened, onClose, onTreeRenamed }: ManageTree
   const [error, setError] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [pendingAction, setPendingAction] = useState<"new" | "rename" | null>(null);
+  const [pendingAction, setPendingAction] = useState<"new" | "rename" | "unlink" | null>(null);
+  /** Desktop app only: trees that are desktop Gramps trees used in place,
+   * by id, with their folder. null on any other server. */
+  const [grampsLinked, setGrampsLinked] = useState<Record<string, { db_path: string }> | null>(null);
+  const [fromGrampsOpen, setFromGrampsOpen] = useState(false);
   const [draftName, setDraftName] = useState("");
   const [sort, setSort] = useState<SortState>({ key: "name", dir: "asc" });
 
@@ -78,8 +84,13 @@ export function ManageTreesDialog({ opened, onClose, onTreeRenamed }: ManageTree
     setError(null);
     try {
       const token = await getToken();
-      const [treeList, metadata] = await Promise.all([fetchTrees(token), fetchServerMetadata(token)]);
+      const [treeList, metadata, gramps] = await Promise.all([
+        fetchTrees(token),
+        fetchServerMetadata(token),
+        hasPermissions("AddTree") ? fetchGrampsTrees().catch(() => null) : Promise.resolve(null),
+      ]);
       setTrees(treeList);
+      setGrampsLinked(gramps ? gramps.linked : null);
       setMultiTree(metadata.server?.multi_tree ?? false);
       setSelectedId((prev) => (treeList.some((tree) => tree.id === prev) ? prev : null));
     } catch (err: any) {
@@ -140,6 +151,26 @@ export function ManageTreesDialog({ opened, onClose, onTreeRenamed }: ManageTree
       await reload();
       if (selected.id === currentTreeId) onTreeRenamed();
       setPendingAction(null);
+    } catch (err: any) {
+      setError(err.message ?? String(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleLinked(treeId: string) {
+    await reload();
+    setSelectedId(treeId);
+  }
+
+  async function handleUnlink() {
+    if (!selected) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await unlinkGrampsTree(selected.id);
+      setPendingAction(null);
+      await reload();
     } catch (err: any) {
       setError(err.message ?? String(err));
     } finally {
@@ -230,6 +261,13 @@ export function ManageTreesDialog({ opened, onClose, onTreeRenamed }: ManageTree
                     >
                       <Table.Td>
                         {tree.name}
+                        {grampsLinked?.[tree.id] && (
+                          <Tooltip label={grampsLinked[tree.id].db_path} withArrow>
+                            <Badge size="xs" variant="light" ml={6}>
+                              {t("Gramps")}
+                            </Badge>
+                          </Tooltip>
+                        )}
                         {tree.id === currentTreeId && (
                           <Text span size="xs" c="dimmed">
                             {" "}
@@ -255,6 +293,11 @@ export function ManageTreesDialog({ opened, onClose, onTreeRenamed }: ManageTree
                 {t("New…")}
               </Button>
             )}
+            {canCreate && grampsLinked !== null && (
+              <Button variant="default" size="sm" onClick={() => setFromGrampsOpen(true)} disabled={!multiTree || busy}>
+                {t("From Gramps…")}
+              </Button>
+            )}
             {canRename && (
               <Button variant="default" size="sm" onClick={startRename} disabled={!selected || busy}>
                 {t("Rename…")}
@@ -271,9 +314,39 @@ export function ManageTreesDialog({ opened, onClose, onTreeRenamed }: ManageTree
                 {selected && !selected.enabled ? t("Enable") : t("Disable")}
               </Button>
             )}
+            {canCreate && selected && grampsLinked?.[selected.id] && (
+              <Button
+                variant="default"
+                size="sm"
+                onClick={() => setPendingAction("unlink")}
+                disabled={busy || selected.id === currentTreeId}
+              >
+                {t("Stop using…")}
+              </Button>
+            )}
           </Stack>
         </Group>
-        {pendingAction && (
+        {pendingAction === "unlink" && selected && (
+          <Alert color="yellow">
+            <Stack gap="xs">
+              <Text size="sm">
+                {t("Gramps Connect will stop using \"{name}\". Its files stay exactly as they are in Gramps, and you can use it here again later.").replace(
+                  "{name}",
+                  selected.name,
+                )}
+              </Text>
+              <Group gap="xs">
+                <Button size="xs" onClick={handleUnlink} loading={busy}>
+                  {t("Stop using")}
+                </Button>
+                <Button size="xs" variant="default" onClick={() => setPendingAction(null)} disabled={busy}>
+                  {t("Cancel")}
+                </Button>
+              </Group>
+            </Stack>
+          </Alert>
+        )}
+        {(pendingAction === "new" || pendingAction === "rename") && (
           <Group align="flex-end" gap="xs">
             <TextInput
               label={pendingAction === "new" ? t("New tree name") : t("Rename to")}
@@ -309,6 +382,7 @@ export function ManageTreesDialog({ opened, onClose, onTreeRenamed }: ManageTree
           )}
         </Group>
       </Stack>
+      <UseGrampsTreeDialog opened={fromGrampsOpen} onClose={() => setFromGrampsOpen(false)} onLinked={handleLinked} />
     </Modal>
   );
 }

@@ -25,6 +25,7 @@ import { Sidebar } from "./components/Sidebar";
 import { HomeView } from "./components/HomeView";
 import { MenuBar } from "./components/MenuBar";
 import { UserMenu } from "./components/UserMenu";
+import { GrampsTreeStatus } from "./components/GrampsTreeStatus";
 import { ActiveUsers } from "./components/ActiveUsers";
 import { HistoryNav } from "./components/HistoryNav";
 import { FilterBar } from "./components/FilterBar";
@@ -539,6 +540,7 @@ function AuthenticatedApp() {
                   <HistoryNav />
                 </Group>
                 <Group gap="xs" wrap="nowrap">
+                  <GrampsTreeStatus />
                   <ActiveUsers />
                   <UserMenu />
                 </Group>
@@ -560,6 +562,7 @@ function AuthenticatedApp() {
                 <MenuBar draftStack={draftStack} onTreeRenamed={refreshTreeName} />
               </Group>
               <Group gap="xs" wrap="nowrap">
+                <GrampsTreeStatus />
                 <ActiveUsers />
                 <UserMenu />
               </Group>

@@ -85,6 +85,8 @@ if os.path.isdir(_gramps_mo_dir):
 # not a normal dotted import modulegraph would follow on its own, so their
 # own *dependencies* (like libformatting) need to be force-included too.
 hiddenimports = collect_submodules("gramps") + collect_submodules("celery") + [
+    # launcher.py's own helper module, imported inside a function.
+    "gramps_trees",
     # Not celery itself (collect_submodules above) -- celery.Task.__call__
     # lazily finalizes celery's default app on first real task invocation
     # (import/export run synchronously in-process here since CELERY_CONFIG

@@ -65,6 +65,9 @@ def data_path(*parts: str) -> str:
 # process (gramps.gen.const computes USER_HOME/USER_DATA at import time) --
 # this isolates gramps-connect-desktop's data from any real Gramps install
 # on the tester's machine, so it's safe to try and safe to delete.
+# The person's own setting is kept first: it says where desktop Gramps keeps
+# its trees, which gramps_trees.py offers to use in place.
+ORIGINAL_GRAMPSHOME = os.environ.get("GRAMPSHOME")
 os.environ["GRAMPSHOME"] = data_path()
 
 # Only meaningful for a source checkout (see gramps.gen.utils.resourcepath) --
@@ -599,6 +602,22 @@ def migrate_to_multi_tree(tree_id: str) -> None:
         )
 
 
+def install_gramps_trees(app) -> None:
+    """Let the admin use desktop Gramps' own trees in place (gramps_trees.py)."""
+    import gramps_trees
+
+    trees = gramps_trees.GrampsTrees(
+        data_path, gramps_trees.default_gramps_dirs(ORIGINAL_GRAMPSHOME)
+    )
+    watcher = gramps_trees.TreeWatcher(trees)
+    gramps_trees.install(app, trees, watcher, ADMIN_USER)
+    watcher.start()
+    for tree_id, entry in trees.state.items():
+        problem = watcher.problem.get(tree_id)
+        note = f" -- {gramps_trees.problem_message(problem)}" if problem else ""
+        print(f"Using Gramps tree {entry['db_path']} in place{note}")
+
+
 def ensure_setup(app) -> None:
     """Idempotently ensure the tree and admin user exist.
 
@@ -657,6 +676,7 @@ def main() -> None:
 
     app = create_app(config=config, config_from_env=False)
     install_avif_transcoder(app)
+    install_gramps_trees(app)
 
     print(
         f"{'First run -- setting up' if first_run else 'Checking'} "

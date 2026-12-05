@@ -43,6 +43,9 @@ interface FakeServer {
   bulkTransaction?: boolean;
   /** Changes with handles, for a view's dependsOn walk. */
   changes?: { obj_class: string; obj_handle: string }[];
+  /** The desktop app's "changed in Gramps" stamp for a Gramps tree used
+   * in place. Undefined => any other server, where /api/desktop/ 404s. */
+  outsideChange?: string;
 }
 
 /** Stands in for the two endpoints fetchServerState() reads, plus the
@@ -58,6 +61,7 @@ function mockServer({
   changedClasses = [],
   bulkTransaction = false,
   changes = [],
+  outsideChange,
 }: FakeServer = {}) {
   vi.stubGlobal(
     "fetch",
@@ -82,6 +86,10 @@ function mockServer({
             ...changes.map((change) => ({ changes: [change] })),
           ],
         } as unknown as Response;
+      }
+      if (url.includes("/api/desktop/status")) {
+        if (outsideChange === undefined) return { ok: false, status: 404 } as unknown as Response;
+        return { ok: true, status: 200, json: async () => ({ linked: true, changed: outsideChange }) } as unknown as Response;
       }
       throw new Error(`unexpected fetch: ${url}`);
     })
@@ -112,6 +120,20 @@ describe("isCacheStale", () => {
 
     resetServerState(); // next page load refetches, same answers
     expect(await isCacheStale(db, TAG_VIEW)).toEqual({ stale: false });
+  });
+
+  it("rejects a cache of a Gramps tree that was changed in Gramps since", async () => {
+    mockServer({ outsideChange: "100.000" });
+    const db = await cachedDb();
+
+    resetServerState();
+    mockServer({ outsideChange: "100.000" });
+    expect(await isCacheStale(db, TAG_VIEW)).toEqual({ stale: false });
+
+    // Same undo log, same counts: only the stamp says Gramps edited it.
+    resetServerState();
+    mockServer({ outsideChange: "200.000" });
+    expect(await isCacheStale(db, TAG_VIEW)).toEqual({ stale: true });
   });
 
   it("rejects a cache with no meta table at all (written before this existed)", async () => {
