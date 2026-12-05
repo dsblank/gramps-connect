@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds two tiny, real, pip-installable wheels -- "gi" and "orjson" --
+"""Builds small, real, pip-installable wheels -- "gi", "orjson" and "cairo" --
 that stand in for gramps.gen.lib's two unmet native dependencies in
 Pyodide. Real PyGObject (gi) is a C/GObject-introspection binding and real
 orjson is a compiled Rust extension; neither is buildable for Pyodide/
@@ -93,6 +93,15 @@ def dumps(obj, default=None):
     return _json.dumps(obj, default=default).encode()
 '''
 
+# The larger stand-ins (cairo, Pango, PangoCairo) live as real files under
+# scripts/pyodide-stubs/, so they can be read, linted and tested directly.
+STUBS_DIR = Path(__file__).resolve().parent / "pyodide-stubs"
+
+
+def _stub_file(rel: str) -> str:
+    return (STUBS_DIR / rel).read_text(encoding="utf-8")
+
+
 # name -> {relative path: content}. Each becomes its own wheel, named and
 # versioned as if it were the real PyPI package it stands in for -- so a
 # Gramplet that happens to `import orjson`/`import gi` for its own
@@ -104,9 +113,15 @@ PACKAGES = {
         "gi/__init__.py": GI_INIT_PY,
         "gi/repository/__init__.py": "",
         "gi/repository/GLib.py": GLIB_PY,
+        "gi/repository/Pango.py": _stub_file("gi/repository/Pango.py"),
+        "gi/repository/PangoCairo.py": _stub_file("gi/repository/PangoCairo.py"),
     },
     "orjson": {
         "orjson/__init__.py": ORJSON_INIT_PY,
+    },
+    # Draws to SVG; see that file's docstring.
+    "cairo": {
+        "cairo/__init__.py": _stub_file("cairo/__init__.py"),
     },
 }
 

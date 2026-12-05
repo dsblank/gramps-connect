@@ -91,6 +91,14 @@ INCLUDE_FILES = [
     # 'gramps.gen.utils.maclocale'. Pure stdlib (os/subprocess/locale/
     # logging, confirmed against the real file), same as win32locale.py.
     "gen/utils/maclocale.py",
+    # For the synchronous `sync_db` (pyodideWorker.ts) and Gramps code
+    # written against it: get_birth_or_fallback() & co. and the name
+    # displayer, plus what they import (same empirical derivation).
+    "gen/utils/db.py",
+    "gen/utils/location.py",
+    "gen/display/__init__.py",
+    "gen/display/name.py",
+    "gen/display/place.py",
     # gen/utils/resourcepath.py deliberately isn't copied from the real
     # checkout -- RESOURCEPATH_STUB_PY below is written in its place.
 ]
@@ -190,6 +198,10 @@ def verify_wheel(wheel_path: Path, stub_wheels_dir: Path) -> None:
             data = object_to_dict(person)
             restored = data_to_object(data)
             assert restored.gramps_id == "I0001", restored.gramps_id
+            import gramps.gen.utils.db  # noqa: F401 -- sync_db's helpers
+            from gramps.gen.display.name import displayer
+
+            assert displayer.display(person) == "", displayer.display(person)
             print(f"verify: OK -- round-tripped a Person via the installed wheel ({lib.__file__})")
         finally:
             sys.path[:] = old_path

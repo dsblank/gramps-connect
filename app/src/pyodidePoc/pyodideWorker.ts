@@ -11,7 +11,7 @@ import { preprocessPipInstalls } from "./pipInstall";
 import { CHANGES_BOOTSTRAP_PY } from "./changesBootstrap";
 import { ST_BOOTSTRAP_PY } from "./stBootstrap";
 import type { ChangeGroup, GrampletBlock, PyodideWorkerRequest, TransactionItem, PyodideWorkerResponse, RunGrampletRequest } from "./types";
-import { apiFetch } from "../store/apiFetch";
+import { apiFetch, MAX_RETRIES, retryDelayMs } from "../store/apiFetch";
 import { DEFAULT_IN_LAW_PATTERN, getRelationshipPaths, type PathPerson, type ServerPath } from "../store/relationshipPath";
 import { supportsOrderByStrings, withOrderByFallback } from "../store/serverCapabilities";
 
@@ -170,6 +170,10 @@ const pendingTokens = new Map<string, { resolve: (token: string) => void; reject
 let sessionExpired = false;
 const SESSION_EXPIRED_TEXT = "Your session has expired. Sign in again, then rerun this Gramplet.";
 
+// The most recent token from requestToken(), for bridge.getObjectSync(),
+// which can't wait for the main thread to send one.
+let syncToken: string | null = null;
+
 /** An access token from the main thread (see `need-token` in types.ts) --
  * the worker can't call getToken() itself (sessionStorage isn't available
  * inside a Worker), and asking per call rather than keeping a copy is what
@@ -196,6 +200,7 @@ async function authFetch(
     let token: string;
     try {
       token = await requestToken(force);
+      syncToken = token;
     } catch {
       sessionExpired = true;
       throw new Error(`${name}(): ${SESSION_EXPIRED_TEXT}`);
@@ -344,6 +349,41 @@ const bridge = {
   // `missingOk`: a 404 comes back as "null" instead of an error -- for a
   // handle the app itself remembered (get_home_person()), which may no
   // longer exist, rather than one the Gramplet asked for.
+  // get_object() for sync_db, in browsers without JavaScript Promise
+  // Integration (JSPI), where Python can't wait on the async getObject().
+  // A synchronous XMLHttpRequest (allowed in workers in every browser), so
+  // it can't go through apiFetch(): it repeats apiFetch()'s 429 retry here,
+  // and only ever has one request in flight. Uses the token runOne() fetched
+  // when the run started; one that expires mid-run means rerunning.
+  getObjectSync(objectType: string, handle: string, missingOk = false): string {
+    const base = objectEndpointBase(objectType);
+    if (!base) throw new Error(`get_object(): unknown object type ${JSON.stringify(objectType)}`);
+    const url = `${API_BASE}${base}${encodeURIComponent(handle)}`;
+    for (let attempt = 0; ; attempt++) {
+      const xhr = new XMLHttpRequest();
+      xhr.open("GET", url, false);
+      if (syncToken) xhr.setRequestHeader("Authorization", `Bearer ${syncToken}`);
+      xhr.send();
+      if (xhr.status === 429 && attempt < MAX_RETRIES) {
+        const wait = retryDelayMs(xhr.getResponseHeader("Retry-After"), attempt);
+        if (wait !== null) {
+          // No way to sleep synchronously without SharedArrayBuffer; this
+          // only blocks the worker, and only after a rate-limit reply.
+          const until = Date.now() + wait;
+          while (Date.now() < until) {
+            /* wait */
+          }
+          continue;
+        }
+      }
+      if (xhr.status === 404 && missingOk) return "null";
+      if (xhr.status === 401) throw new Error("get_object(): your sign-in expired during this run. Rerun this Gramplet.");
+      if (xhr.status < 200 || xhr.status >= 300) {
+        throw new Error(`get_object(): ${xhr.status} ${xhr.statusText || "request failed"}`.trim());
+      }
+      return xhr.responseText;
+    }
+  },
   async getObject(objectType: string, handle: string, missingOk = false): Promise<string> {
     const base = objectEndpointBase(objectType);
     if (!base) throw new Error(`get_object(): unknown object type ${JSON.stringify(objectType)}`);
@@ -1061,6 +1101,85 @@ del _object_type
 db = Db()
 
 
+class SyncDb:
+    """A synchronous, read-only database for Gramps code written against
+    Gramps desktop's own DbReadBase (gramps.gen.utils.db's
+    get_birth_or_fallback() & co., or an addon's own code), which calls
+    db.get_person_from_handle() and friends without awaiting. Each call
+    blocks on the same get_object() round trip \`db\` uses, through
+    pyodide.ffi.run_sync() where the browser supports JavaScript Promise
+    Integration (JSPI), else through a synchronous request
+    (_get_object_sync(), below), so it works in every browser. Results are
+    cached for the rest of the run, since such code tends to look the same
+    record up repeatedly. A single instance (\`sync_db\`, below) is what a
+    Gramplet uses."""
+
+    # None: use run_sync() where the browser supports it, else the
+    # synchronous-request fallback. False forces the fallback (for testing).
+    _jspi = None
+
+    def __init__(self):
+        self._cache = {}
+
+    def _clear(self):
+        self._cache.clear()
+
+    def _get(self, object_type, handle):
+        if not handle:
+            return None
+        key = (object_type, handle)
+        if key not in self._cache:
+            from pyodide.ffi import can_run_sync, run_sync
+            if self._jspi is not False and can_run_sync():
+                self._cache[key] = run_sync(get_object(object_type, handle, True))
+            else:
+                self._cache[key] = _get_object_sync(object_type, handle)
+        return self._cache[key]
+
+    def get_dbname(self):
+        return ""
+
+    def get_name_group_mapping(self, surname):
+        # No server-side name grouping table: each surname is its own group.
+        return surname
+
+
+def _get_object_sync(object_type, handle):
+    """get_object(), but blocking: bridge.getObjectSync() in the worker."""
+    import json as _json
+    known = _changes_lookup(object_type, handle, "object")
+    if known is not _CH_MISS:
+        return known
+    raw_json = _bridge.getObjectSync(object_type, handle, True)
+    if raw_json == "null":
+        return None
+    data = _json.loads(raw_json)
+    return _changes_track_object(object_type, handle, _fix_object_dict(data, object_type.capitalize()))
+
+
+def _bind_sync_db_methods(object_type):
+    def get_from_handle(self, handle):
+        return self._get(object_type, handle)
+
+    def has_handle(self, handle):
+        return self._get(object_type, handle) is not None
+
+    get_from_handle.__name__ = f"get_{object_type}_from_handle"
+    has_handle.__name__ = f"has_{object_type}_handle"
+    setattr(SyncDb, get_from_handle.__name__, get_from_handle)
+    setattr(SyncDb, has_handle.__name__, has_handle)
+
+
+for _object_type in (
+    "person", "family", "event", "place", "repository",
+    "source", "citation", "media", "note", "tag",
+):
+    _bind_sync_db_methods(_object_type)
+del _object_type
+
+sync_db = SyncDb()
+
+
 # The run context -- what the app told this particular run about the view
 # it's running under (see RunGrampletRequest in types.ts): which record is
 # selected, which filter is applied, and which person the user has set as
@@ -1245,6 +1364,7 @@ def _reset_table():
     _gramplet_sink_stack = [_gramplet_blocks]
     _gramplet_print_buffer = []
     _unlabeled_family_cells.clear()
+    sync_db._clear()
 
 def set_column_titles(*names):
     # NOT the same thing as st.columns() (stBootstrap.ts) -- this one only
@@ -2086,6 +2206,15 @@ async function runOne(request: RunGrampletRequest): Promise<void> {
   const { code, runId } = request;
   currentRunId = runId;
   sessionExpired = false;
+  // sync_db's fallback (bridge.getObjectSync()) can't ask for a token
+  // mid-call, so have a fresh one ready when the code uses it.
+  if (code.includes("sync_db")) {
+    try {
+      syncToken = await requestToken(false);
+    } catch {
+      syncToken = null;
+    }
+  }
   // A previous run's throttled-away progress belongs to that run --
   // drop it rather than send it tagged with this one's runId.
   if (pendingRunProgressTimer !== null) clearTimeout(pendingRunProgressTimer);

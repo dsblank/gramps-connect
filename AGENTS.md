@@ -95,7 +95,10 @@ makes sense to one of them, that's fine, but decide that on purpose.
   Pass `{ lane: "long" }` as the third argument for a request the server
   works on before replying at all (uploads, synchronous report/export
   generation), so it can't hold up ordinary requests; plain downloads
-  don't need it.
+  don't need it. The one exception is `bridge.getObjectSync()` in
+  `pyodideWorker.ts`: `sync_db`'s fallback for browsers without JSPI,
+  which must use a synchronous `XMLHttpRequest` and repeats
+  `apiFetch()`'s 429 retry itself.
 - API images shown straight from a URL (`<img src>`, SVG `<image>`, e.g.
   `mediaThumbnailUrl()`) can't go through `apiFetch()`; use
   `useApiImageSrc()` (React) or `retryApiImageOnError()` (D3) from
