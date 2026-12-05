@@ -408,3 +408,35 @@ def test_data_folder_can_be_moved(tmp_path, monkeypatch):
     assert launcher.data_path("media") == str(tmp_path / "gc-data" / "media")
     monkeypatch.delenv("GRAMPS_CONNECT_DESKTOP_DIR")
     assert launcher.data_path() == os.path.join(os.path.expanduser("~"), ".gramps-connect-desktop")
+
+
+@pytest.mark.parametrize("schema", [22, 23])  # Gramps 6.1, and master after it
+def test_gramps_61_and_later_trees_are_refused(gramps_tree, data_path, schema):
+    folder, _ = gramps_tree
+    set_schema(folder, schema)
+    trees = gramps_trees.GrampsTrees(data_path, [os.path.dirname(folder)])
+    assert trees.available()[0]["problem"] == "schema_newer"
+    assert trees.check(folder, None)["problem"] == "schema_newer"
+    with pytest.raises(ValueError, match="schema_newer"):
+        trees.link(folder, None)
+
+
+def test_upgraded_tree_refused_before_the_watcher_notices(api):
+    """Gramps 6.1 upgrades an added tree: the very next request is refused,
+    without waiting for the watcher's poll, and nothing opens the tree."""
+    app, client, login, trees, watcher, folder, media = api
+    headers = login()
+    tree_id = client.post("/api/desktop/gramps-trees", headers=headers, json={"db_path": folder}).json["tree_id"]
+    _use_tree(app, tree_id)
+    headers = login()
+    watcher.poll()
+    assert client.get("/api/people/", headers=headers).status_code == 200
+    set_schema(folder, 22)  # no poll after this
+    for method, path in [("get", "/api/people/"), ("get", "/api/metadata/"), ("post", "/api/notes/")]:
+        rv = getattr(client, method)(path, headers=headers, json={} if method == "post" else None)
+        assert rv.status_code == 409, path
+        assert rv.json["error"] == "schema_newer"
+    con = sqlite3.connect(os.path.join(folder, "sqlite.db"))
+    version = con.execute("SELECT json_data FROM metadata WHERE setting = 'version'").fetchone()[0]
+    con.close()
+    assert json.loads(version)["value"] == "22"  # never downgraded or touched

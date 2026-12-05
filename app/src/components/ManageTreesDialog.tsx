@@ -86,12 +86,15 @@ export function ManageTreesDialog({ opened, onClose, onTreeRenamed }: ManageTree
       const token = await getToken();
       const [treeList, metadata, gramps] = await Promise.all([
         fetchTrees(token),
-        fetchServerMetadata(token),
+        // Can fail while the current tree itself can't be opened (a desktop
+        // Gramps tree upgraded by a newer Gramps): switching away from it
+        // must still work, and only a multi-tree server lists trees at all.
+        fetchServerMetadata(token).catch(() => null),
         hasPermissions("AddTree") ? fetchGrampsTrees().catch(() => null) : Promise.resolve(null),
       ]);
       setTrees(treeList);
       setGrampsLinked(gramps ? gramps.linked : null);
-      setMultiTree(metadata.server?.multi_tree ?? false);
+      setMultiTree(metadata ? (metadata.server?.multi_tree ?? false) : true);
       setSelectedId((prev) => (treeList.some((tree) => tree.id === prev) ? prev : null));
     } catch (err: any) {
       setError(err.message ?? String(err));

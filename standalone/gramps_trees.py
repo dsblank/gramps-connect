@@ -215,6 +215,24 @@ def read_tree(path: str) -> dict:
     return info
 
 
+def current_problem(path: str) -> str | None:
+    """Why the tree can't be used right now, checked straight from its
+    files: cheap enough for every request (one read-only query), so a tree
+    Gramps upgraded a moment ago is refused before the server opens it."""
+    db_file = os.path.join(path, "sqlite.db")
+    if not os.path.isfile(db_file):
+        return "not_found" if not os.path.isdir(path) else "not_a_tree"
+    try:
+        con = _connect_ro(db_file)
+        try:
+            version = _metadata(con, "version")
+        finally:
+            con.close()
+        return schema_problem(int(version) if version is not None else None)
+    except (sqlite3.Error, ValueError, TypeError):
+        return "unreadable"
+
+
 def schema_problem(schema: int | None) -> str | None:
     """None if this app can use a tree with this schema version."""
     if schema is None:
@@ -488,7 +506,10 @@ class TreeWatcher:
                 info = read_tree(tree_dir)
                 problem = info["problem"]
                 if problem == "unreadable" and info["open_in_gramps"]:
-                    problem = None  # mid-write in Gramps; judge it on a later poll
+                    # Possibly mid-write in Gramps: keep what was known
+                    # until a later poll can tell. Requests are checked on
+                    # their own anyway (current_problem()).
+                    problem = self.problem.get(tree_id, problem)
                 self.problem[tree_id] = problem
                 if self.in_flight:
                     continue
@@ -604,7 +625,8 @@ def webview_folder_picker() -> FolderPicker:
 
 # Requests a tree that can't be used must still be able to make: signing
 # in, the tree list and switching trees, and this module's own endpoints.
-_ALWAYS_ALLOWED = ("/api/desktop/", "/api/token/", "/api/trees/", "/api/users/", "/api/metadata/")
+# Not /api/metadata/: answering it opens the tree.
+_ALWAYS_ALLOWED = ("/api/desktop/", "/api/token/", "/api/trees/", "/api/users/")
 
 _PROBLEM_MESSAGES = {
     "schema_older": "This family tree was made by an older version of Gramps. "
@@ -664,9 +686,13 @@ def install(app, trees: GrampsTrees, watcher: TreeWatcher, admin_user: str) -> N
         if not path.startswith("/api/") or path.startswith(_ALWAYS_ALLOWED):
             return None
         tree_id = tree_of_request()
-        if not tree_id or tree_id not in trees.state:
+        entry = trees.state.get(tree_id or "")
+        if entry is None:
             return None
-        problem = watcher.problem.get(tree_id)
+        # Straight from the files, not the watcher's last poll: a tree made
+        # or upgraded by a newer Gramps (6.1 writes schema 22) must never be
+        # opened by the bundled Gramps, not even for a moment.
+        problem = current_problem(entry["db_path"])
         if problem:
             return error(409, problem, problem_message(problem))
         return None
