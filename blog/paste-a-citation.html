@@ -83,14 +83,18 @@
   article blockquote { margin: 16px 0; padding: 0 16px; color: var(--muted);
                        border-left: 3px solid var(--border); }
   article img.zoomable { cursor: zoom-in; }
+  /* Sized by the picture alone: the caption wraps to the picture's width
+     (width 0, min-width 100%) and the picture leaves room for it, so the
+     window never needs a scrollbar, whatever the browser's fonts. */
   dialog.lightbox { padding: 0; border: 0; background: transparent;
-                    max-width: 100vw; max-height: 100vh; }
+                    max-width: 100vw; max-height: 100vh; overflow: hidden; }
   dialog.lightbox::backdrop { background: rgba(0, 0, 0, 0.85); }
-  dialog.lightbox img { display: block; max-width: 96vw; max-height: 92vh;
+  dialog.lightbox img { display: block; max-width: 96vw;
+                        max-height: calc(96vh - 4.5em);
                         width: auto; height: auto; cursor: zoom-out;
                         border-radius: 6px; }
-  dialog.lightbox p { margin: 8px auto 0; max-width: 90vw; color: #e6e8eb;
-                      font-size: 0.92rem; text-align: center; }
+  dialog.lightbox p { margin: 8px 0 0; width: 0; min-width: 100%;
+                      color: #e6e8eb; font-size: 0.92rem; text-align: center; }
   .back { margin: 0 0 48px; }
   footer { padding: 32px 0 48px; border-top: 1px solid var(--border);
            color: var(--muted); font-size: 0.9rem; text-align: center; }
