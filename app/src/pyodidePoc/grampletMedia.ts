@@ -30,6 +30,8 @@ import { validateGrampletKindFields } from "./grampletManifest";
 import { OBJECT_TYPES } from "./objectEndpoints";
 import type { Gramplet } from "./types";
 import { apiFetch } from "../store/apiFetch";
+import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
+import { t } from "../i18n/i18n";
 import { grampletAddedViewsKey } from "../store/storageKeys";
 
 export const GRAMPLET_TAG_NAME = "Gramplet";
@@ -145,6 +147,76 @@ function normalizeGramplet(gramplet: Gramplet, handle: string): Gramplet {
   };
 }
 
+/** A zip Gramplet's settings and its code (see MULTIFILE_GRAMPLETS_PLAN.md);
+ * every other file in the zip is a module or data the code may use. */
+const ZIP_MANIFEST = "gramplet.json";
+const ZIP_CODE = "gramplet.py";
+const GRAMPLET_ZIP_MIME = "application/zip";
+
+function isZip(bytes: Uint8Array): boolean {
+  return bytes[0] === 0x50 && bytes[1] === 0x4b;
+}
+
+/** A Gramplet's Media file: a JSON manifest, or a zip holding
+ * gramplet.json (the manifest without `code`), gramplet.py, and other
+ * files the code imports. */
+function parseGrampletFile(bytes: Uint8Array, checksum: string): unknown {
+  if (!isZip(bytes)) return JSON.parse(strFromU8(bytes));
+  const entries = unzipSync(bytes, { filter: (f) => f.name === ZIP_MANIFEST || f.name === ZIP_CODE });
+  if (!entries[ZIP_MANIFEST] || !entries[ZIP_CODE]) throw new Error(t("The zip has no {0} or {1}.").replace("{0}", ZIP_MANIFEST).replace("{1}", ZIP_CODE));
+  const manifest = JSON.parse(strFromU8(entries[ZIP_MANIFEST]));
+  return { ...manifest, code: strFromU8(entries[ZIP_CODE]), zip: bytes, zipChecksum: checksum };
+}
+
+/** The zip's other files (not gramplet.json / gramplet.py), name -> size,
+ * in name order. Empty for a Gramplet that isn't a zip. */
+export function grampletZipFiles(gramplet: Gramplet): { name: string; size: number }[] {
+  if (!gramplet.zip) return [];
+  const files: { name: string; size: number }[] = [];
+  unzipSync(gramplet.zip, {
+    filter: (f) => {
+      if (f.name !== ZIP_MANIFEST && f.name !== ZIP_CODE && !f.name.endsWith("/")) files.push({ name: f.name, size: f.originalSize });
+      return false;
+    },
+  });
+  return files.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** One file of a zip Gramplet, as text (shown read-only in the editor). */
+export function grampletZipFileText(gramplet: Gramplet, name: string): string {
+  if (!gramplet.zip) return "";
+  const entries = unzipSync(gramplet.zip, { filter: (f) => f.name === name });
+  return entries[name] ? strFromU8(entries[name]) : "";
+}
+
+/** What to store as a Gramplet's Media file: a zip Gramplet is written back
+ * as a zip (its other files kept as they were), any other as JSON. */
+function grampletFile(gramplet: Gramplet): { blob: Blob; mime: string } {
+  const { handle: _handle, addedViews: _addedViews, zip, zipChecksum: _zipChecksum, ...manifest } = gramplet;
+  if (!zip) return { blob: new Blob([JSON.stringify(manifest, null, 2)], { type: GRAMPLET_MIME }), mime: GRAMPLET_MIME };
+  const { code, ...settings } = manifest;
+  const entries: Record<string, Uint8Array> = unzipSync(zip);
+  entries[ZIP_MANIFEST] = strToU8(JSON.stringify(settings, null, 2));
+  entries[ZIP_CODE] = strToU8(code);
+  const bytes = zipSync(entries);
+  return { blob: new Blob([bytes as BlobPart], { type: GRAMPLET_ZIP_MIME }), mime: GRAMPLET_ZIP_MIME };
+}
+
+/** Asks for a Gramplet zip file and adds it to the tree as a new Gramplet
+ * (MenuBar.tsx's "Upload Gramplet Zip…"): checked the way a loaded one is,
+ * then uploaded unchanged as one "Gramplet"-tagged Media object. */
+export async function uploadGrampletZip(file: File): Promise<string> {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (!isZip(bytes)) throw new Error(t("That file is not a zip file."));
+  const gramplet = parseGrampletFile(bytes, "");
+  if (!isGramplet(gramplet)) throw new Error(t("The zip's {0} is not a valid Gramplet.").replace("{0}", ZIP_MANIFEST));
+  const token = await getToken();
+  const handle = await uploadMedia(token, new Blob([bytes as BlobPart], { type: GRAMPLET_ZIP_MIME }), GRAMPLET_ZIP_MIME);
+  const tagHandle = await getOrCreateTagHandle(token, GRAMPLET_TAG_NAME);
+  await tagAndDescribeMedia(token, handle, gramplet.label, tagHandle);
+  return handle;
+}
+
 /** The only column fetchGramplets()'s tag query needs beyond `handle`
  * (which fetchPage() always selects): the Media object's file checksum,
  * which gramps-web-api recomputes on every file PUT (and serves as that
@@ -208,13 +280,13 @@ async function loadGramplets(): Promise<Gramplet[]> {
       const checksum = typeof item.checksum === "string" ? item.checksum : "";
       const cached = manifestCache.get(item.handle);
       if (cached && checksum && cached.checksum === checksum) return cached.gramplet;
-      let text: string;
+      let bytes: Uint8Array;
       try {
         const res = await apiFetch(`${API_BASE}/api/media/${encodeURIComponent(item.handle)}/file`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (!res.ok) throw new Error(await parseErrorMessage(res));
-        text = await res.text();
+        bytes = new Uint8Array(await res.arrayBuffer());
       } catch (err) {
         // A failed download isn't cached -- it's retried next load.
         console.warn(`[gramplets] skipping ${item.handle}:`, err);
@@ -222,7 +294,7 @@ async function loadGramplets(): Promise<Gramplet[]> {
       }
       let gramplet: Gramplet | null = null;
       try {
-        const manifest: unknown = JSON.parse(text);
+        const manifest = parseGrampletFile(bytes, checksum);
         if (!isGramplet(manifest)) throw new Error("not a valid Gramplet manifest");
         gramplet = normalizeGramplet(manifest, item.handle);
       } catch (err) {
@@ -248,7 +320,7 @@ export async function fetchGrampletManifest(handle: string): Promise<Gramplet> {
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!res.ok) throw new Error(await parseErrorMessage(res));
-  const manifest: unknown = JSON.parse(await res.text());
+  const manifest = parseGrampletFile(new Uint8Array(await res.arrayBuffer()), res.headers.get("ETag")?.replace(/"/g, "") ?? "");
   if (!isGramplet(manifest)) throw new Error("not a valid Gramplet manifest");
   return normalizeGramplet(manifest, handle);
 }
@@ -263,9 +335,8 @@ export async function fetchGrampletManifest(handle: string): Promise<Gramplet> {
  * PyodidePocPanel tab layout onto every other viewer's. */
 export async function saveGrampletManifest(handle: string, gramplet: Gramplet): Promise<void> {
   const token = await getToken();
-  const { handle: _handle, addedViews: _addedViews, ...manifest } = gramplet;
-  const blob = new Blob([JSON.stringify(manifest, null, 2)], { type: GRAMPLET_MIME });
-  await updateMediaFile(token, handle, blob, GRAMPLET_MIME);
+  const { blob, mime } = grampletFile(gramplet);
+  await updateMediaFile(token, handle, blob, mime);
   await setMediaDesc(token, handle, gramplet.label);
 }
 
@@ -281,9 +352,8 @@ export async function saveGrampletManifest(handle: string, gramplet: Gramplet): 
  * not-yet-uploaded object -- see GrampletEditDialog.tsx's handleSave(). */
 export async function uploadGramplet(gramplet: Gramplet): Promise<string> {
   const token = await getToken();
-  const { addedViews: _addedViews, ...manifest } = gramplet;
-  const blob = new Blob([JSON.stringify(manifest, null, 2)], { type: GRAMPLET_MIME });
-  const handle = await uploadMedia(token, blob, GRAMPLET_MIME);
+  const { blob, mime } = grampletFile(gramplet);
+  const handle = await uploadMedia(token, blob, mime);
   const tagHandle = await getOrCreateTagHandle(token, GRAMPLET_TAG_NAME);
   await tagAndDescribeMedia(token, handle, gramplet.label, tagHandle);
   return handle;

@@ -122,6 +122,13 @@ export interface Gramplet {
    * `await filter(...)`/`await get_object(...)`) -- see this file's
    * top comment. */
   code: string;
+  /** Set when the Gramplet's Media file is a zip (gramplet.json + code.py
+   * + other modules): the zip's bytes, put on sys.path by the worker so
+   * `code` can import its other modules. Not saved back into a manifest. */
+  zip?: Uint8Array;
+  /** The zip's Media checksum: names its copy in the worker, so changed
+   * content gets a new path and is imported fresh. */
+  zipChecksum?: string;
   /** Object-type view keys (objectEndpoints.ts's OBJECT_QUERY_ENDPOINTS)
    * this Gramplet declares it can run on -- edited via a checkbox group in
    * GrampletEditDialog. Normalized to "every type" by
@@ -251,6 +258,9 @@ export interface CatalogEntry {
 export interface RunGrampletRequest {
   type: "run-gramplet";
   code: string;
+  /** Gramplet.zip / zipChecksum, when the Gramplet is a zip. */
+  zip?: Uint8Array;
+  zipChecksum?: string;
   /** Generated fresh by the caller (PyodidePocPanel.tsx/GrampletEditDialog.
    * tsx) for every request, e.g. a switched-to tab's own run -- echoed back
    * on every PyodideWorkerResponse for this run (see below) so the caller

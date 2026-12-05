@@ -108,6 +108,24 @@ function transitivePackageClosure(lock: LockFile, packageNames: string[]): strin
 // (not swallowed the way loadPackagesFromImports()'s internal per-package
 // handling does) -- surfaces as a clear error instead of a bare
 // ModuleNotFoundError several lines into the Gramplet's own code.
+// See runOne(): puts one Gramplet's zip on sys.path (or none) and
+// returns the text of its other .py files.
+const USE_GRAMPLET_ZIP_PY = `
+def _use_gramplet_zip(z):
+    import sys, zipfile, importlib
+    sys.path[:] = [p for p in sys.path if not p.startswith("/gramplets/")]
+    for name, m in list(sys.modules.items()):
+        f = getattr(m, "__file__", None) or ""
+        if f.startswith("/gramplets/") and not (z and f.startswith(z + "/")):
+            del sys.modules[name]
+    importlib.invalidate_caches()
+    if not z:
+        return ""
+    sys.path.insert(0, z)
+    with zipfile.ZipFile(z) as zf:
+        return "\\n".join(zf.read(n).decode("utf-8", "replace") for n in zf.namelist() if n.endswith(".py") and n != "gramplet.py")
+`;
+
 async function ensureCatalogPackagesForCode(pyodide: PyodideInterface, code: string): Promise<void> {
   await pyodide.loadPackagesFromImports(code, { messageCallback: () => {} });
 
@@ -2408,7 +2426,19 @@ async function runOne(request: RunGrampletRequest): Promise<void> {
     // (and so not something BOOTSTRAP_PY's redefined print() ever sees
     // either) -- suppressed purely so it doesn't spam the real browser
     // console for every run.
-    await ensureCatalogPackagesForCode(pyodide, code);
+    // A zip Gramplet (MULTIFILE_GRAMPLETS_PLAN.md): its zip goes first on
+    // sys.path, named by checksum so changed content is imported fresh;
+    // other Gramplets' zips and modules come off. Its other .py files are
+    // scanned for package imports along with the code.
+    let zipPath = "";
+    if (request.zip) {
+      zipPath = `/gramplets/${request.grampletId.replace(/[^A-Za-z0-9_-]/g, "_")}-${request.zipChecksum || "0"}.zip`;
+      pyodide.FS.mkdirTree("/gramplets");
+      if (!pyodide.FS.analyzePath(zipPath).exists) pyodide.FS.writeFile(zipPath, request.zip);
+    }
+    pyodide.runPython(USE_GRAMPLET_ZIP_PY);
+    const zipHelperCode: string = pyodide.runPython(`_use_gramplet_zip(${JSON.stringify(zipPath)})`);
+    await ensureCatalogPackagesForCode(pyodide, zipHelperCode ? code + "\n" + zipHelperCode : code);
     // `%pip install ...` lines (Jupyter-magic syntax, not real Python) get
     // rewritten to `await micropip.install([...])` before _run_gramplet()
     // parses it -- micropip itself isn't part of the catalog scan above (it's

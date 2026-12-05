@@ -19,10 +19,10 @@
 // unconstrained half of that pair: free text, not unique, never shown on
 // the tab, purely what that same menu puts under the name to say what
 // this Gramplet actually does.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Alert, Box, Button, Checkbox, Group, Loader, Modal, Radio, Select, Stack, Switch, Text, TextInput, Textarea } from "@mantine/core";
 import { InfoButton } from "../components/InfoButton";
-import { canAuthorGramplets, fetchGramplets, fetchGrampletManifest, saveGrampletManifest, uploadGramplet } from "./grampletMedia";
+import { canAuthorGramplets, fetchGramplets, fetchGrampletManifest, grampletZipFiles, grampletZipFileText, saveGrampletManifest, uploadGramplet } from "./grampletMedia";
 import { getHomePersonHandle } from "../store/homePersonPreference";
 import { GrampletHelpDialog } from "./GrampletHelpDialog";
 import { grampletKind } from "./grampletManifest";
@@ -110,6 +110,9 @@ function newGramplet(defaultViewKey?: string, defaultKind: GrampletKind = "view"
   };
 }
 
+/** How a zip Gramplet's own code file is named in the file chooser. */
+const ZIP_CODE_NAME = "gramplet.py";
+
 export function GrampletEditDialog({
   target,
   onClose,
@@ -133,6 +136,10 @@ export function GrampletEditDialog({
     target.kind === "new" ? newGramplet(target.defaultViewKey, target.defaultKind) : null
   );
   const [saving, setSaving] = useState(false);
+  // A zip Gramplet's other files (none for any other Gramplet): while it
+  // has any, its code is shown read-only, and `shownFile` picks which file.
+  const zipFiles = useMemo(() => (gramplet ? grampletZipFiles(gramplet) : []), [gramplet?.zip]);
+  const [shownFile, setShownFile] = useState(ZIP_CODE_NAME);
   const [runStatus, setRunStatus] = useState<RunStatus>("idle");
   const [runResponse, setRunResponse] = useState<GrampletOutputResponse | null>(null);
   // Every other Gramplet's own name -- the "+ Add Gramplet" menu
@@ -247,6 +254,8 @@ export function GrampletEditDialog({
       worker.postMessage({
         type: "run-gramplet",
         code: gramplet.code,
+        zip: gramplet.zip,
+        zipChecksum: gramplet.zipChecksum,
         runId,
         grampletId: gramplet.id,
         // No view context here -- this is the standalone preview, not
@@ -442,9 +451,25 @@ export function GrampletEditDialog({
             </Text>
             <InfoButton label={t("How to write a Gramplet")} onClick={() => setHelpOpen(true)} />
           </Group>
+          {zipFiles.length > 0 && (
+            <>
+              <Text size="xs" c="dimmed">
+                {t("This Gramplet has other files, so its code can't be changed here. To change it, change its source and upload or install a new version.")}
+              </Text>
+              <Select
+                size="xs"
+                label={t("File")}
+                data={[ZIP_CODE_NAME, ...zipFiles.map((f) => ({ value: f.name, label: `${f.name} (${Math.ceil(f.size / 1024)} KB)` }))]}
+                value={shownFile}
+                onChange={(v) => setShownFile(v ?? ZIP_CODE_NAME)}
+                allowDeselect={false}
+              />
+            </>
+          )}
           <PythonCodeEditor
-            value={gramplet.code}
+            value={zipFiles.length > 0 && shownFile !== ZIP_CODE_NAME ? grampletZipFileText(gramplet, shownFile) : gramplet.code}
             onChange={(code) => setGramplet({ ...gramplet, code })}
+            readOnly={zipFiles.length > 0}
             minHeight={320}
           />
           <Group justify="center">

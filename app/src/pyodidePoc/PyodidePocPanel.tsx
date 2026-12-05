@@ -562,6 +562,8 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
     getWorker().postMessage({
       type: "run-gramplet",
       code: gramplet.code,
+      zip: gramplet.zip,
+      zipChecksum: gramplet.zipChecksum,
       runId,
       grampletId: gramplet.id,
       selectedType,
@@ -622,6 +624,8 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
     getWorker().postMessage({
       type: "run-gramplet",
       code: gramplet.code,
+      zip: gramplet.zip,
+      zipChecksum: gramplet.zipChecksum,
       runId,
       grampletId: gramplet.id,
       selectedType,

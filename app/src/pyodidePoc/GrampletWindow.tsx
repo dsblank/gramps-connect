@@ -231,6 +231,8 @@ export function GrampletWindow({
     postRun({
       type: "run-gramplet",
       code: gramplet.code,
+      zip: gramplet.zip,
+      zipChecksum: gramplet.zipChecksum,
       grampletId: gramplet.id,
       selectedType: ctx.selectedHandle ? ctx.viewKey : null,
       selectedHandle: ctx.selectedHandle,
