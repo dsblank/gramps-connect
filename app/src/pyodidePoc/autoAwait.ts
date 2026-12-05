@@ -4,7 +4,8 @@
 // (both fetch the record lazily, on first call in a run), the 10
 // filter()+get_raw_object() convenience functions (`people`/`families`/
 // `events`/`places`/`repositories`/`sources`/`citations`/`media`/`notes`/
-// `tags`), `begin_changes`/`end_changes`, and any `db.<method>(...)` call
+// `tags`), `begin_changes`/`end_changes`, `sync_db.preload()`, and any
+// `db.<method>(...)` call
 // (every method pyodideWorker.ts's `Db` class binds is `async def`, as is
 // `db.get_relationship()` on the class itself). Those are the *only*
 // things in a Gramplet's namespace that ever need awaiting, so this is a
@@ -250,7 +251,10 @@ class _AutoAwait(_ast.NodeTransformer):
     def _needs_await(self, node):
         func = node.func
         if isinstance(func, _ast.Attribute):
-            return isinstance(func.value, _ast.Name) and func.value.id == "db" and not self._shadowed("db")
+            if not isinstance(func.value, _ast.Name) or self._shadowed(func.value.id):
+                return False
+            # sync_db's lookups are synchronous; only its preload() is async.
+            return func.value.id == "db" or (func.value.id == "sync_db" and func.attr == "preload")
         if not isinstance(func, _ast.Name) or self._shadowed(func.id):
             return False
         if func.id in self.promoted:

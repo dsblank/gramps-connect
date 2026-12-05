@@ -1136,12 +1136,61 @@ class SyncDb:
                 self._cache[key] = _get_object_sync(object_type, handle)
         return self._cache[key]
 
+    async def preload(self, object_type, handles):
+        """Fetches many records at once into this run's cache, so the
+        lookups that follow don't each wait on their own request. Uses
+        filter() (one /query/ request per 200 handles, several in flight
+        at once) and reads each record whole, in the form Gramps stores
+        it. Handles already cached, or empty, are skipped; ones that don't
+        exist are left to the normal lookup. Async: Gramplet code needn't
+        write await (autoAwait.ts adds it)."""
+        import asyncio
+        import json as _json
+        wanted = []
+        for handle in dict.fromkeys(handles):
+            if not handle or (object_type, handle) in self._cache:
+                continue
+            known = _changes_lookup(object_type, handle, "object")
+            if known is not _CH_MISS:
+                self._cache[(object_type, handle)] = known
+                continue
+            wanted.append(handle)
+        if not wanted:
+            return
+        class_name, fields = _sync_db_fields(object_type)
+
+        async def batch(chunk):
+            rows = await filter(object_type, where="handle in " + _json.dumps(chunk),
+                                what=fields, limit=None)
+            for row in rows:
+                stored = {"_class": class_name, "handle": row["handle"]}
+                stored.update((k, row[k]) for k in fields)
+                self._cache[(object_type, row["handle"])] = _changes_track_object(
+                    object_type, row["handle"], stored)
+
+        await asyncio.gather(*(batch(wanted[i:i + 200]) for i in range(0, len(wanted), 200)))
+
     def get_dbname(self):
         return ""
 
     def get_name_group_mapping(self, surname):
         # No server-side name grouping table: each surname is its own group.
         return surname
+
+
+_SYNC_DB_FIELDS = {}
+
+
+def _sync_db_fields(object_type):
+    """(class name, top-level field names but handle) of a record type."""
+    if object_type not in _SYNC_DB_FIELDS:
+        import gramps.gen.lib
+        from gramps.gen.lib.json_utils import object_to_dict
+        class_name = {"repository": "Repository", "media": "Media"}.get(object_type, object_type.capitalize())
+        fields = [k for k in object_to_dict(getattr(gramps.gen.lib, class_name)())
+                  if k not in ("_class", "handle")]
+        _SYNC_DB_FIELDS[object_type] = (class_name, fields)
+    return _SYNC_DB_FIELDS[object_type]
 
 
 def _get_object_sync(object_type, handle):

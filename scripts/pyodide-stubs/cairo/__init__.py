@@ -326,7 +326,10 @@ class Surface:
         w, h = self._width, self._height
         size = ""
         if w and h:
-            size = ' width="%s" height="%s" viewBox="0 0 %s %s"' % (_fmt(w), _fmt(h), _fmt(w), _fmt(h))
+            # Full size where it fits; shrinks evenly (viewBox) to fit a
+            # narrower page or window, rather than adding a scrollbar.
+            size = (' width="%s" height="%s" viewBox="0 0 %s %s" style="max-width:100%%;height:auto"'
+                    % (_fmt(w), _fmt(h), _fmt(w), _fmt(h)))
         return ('<svg xmlns="http://www.w3.org/2000/svg"%s>' % size
                 + "".join(self._elements) + "</g>" * self._open_groups + "</svg>")
 
