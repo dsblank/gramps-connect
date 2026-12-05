@@ -17,6 +17,7 @@ Not supported: gradients and image sources (set_source() takes only a
 SolidPattern), PNG/PDF output, operators, and reset_clip().
 """
 import math
+import re
 from collections import namedtuple
 
 # --- constants (pycairo exposes both enums and flat FORMAT_* names) ---------
@@ -264,6 +265,10 @@ class ToyFontFace:
 
 
 # --- surfaces ---------------------------------------------------------------
+
+
+TAG_LINK = "Link"
+TAG_DEST = "cairo.dest"
 
 
 def _fmt(v):
@@ -712,6 +717,23 @@ class Context:
 
     def _emit(self, element):
         self._surface._elements.append(element)
+
+    def tag_begin(self, tag_name, attributes=""):
+        """Real cairo marks links this way for PDF output; here a link
+        becomes an SVG <a>, so what's drawn until tag_end() can be clicked.
+        Attributes as cairo writes them: uri='...'. An extra
+        title='...' (ignored by real cairo) shows on hover."""
+        if tag_name != TAG_LINK:
+            return
+        found = dict(re.findall(r"(\w+)='((?:[^'\\]|\\.)*)'", attributes or ""))
+        uri = found.get("uri", "").replace("\\'", "'")
+        self._emit('<a href="%s">' % _escape(uri))
+        if found.get("title"):
+            self._emit("<title>%s</title>" % _escape(found["title"].replace("\\'", "'")))
+
+    def tag_end(self, tag_name):
+        if tag_name == TAG_LINK:
+            self._emit("</a>")
 
     def _fill(self):
         if not self._path:
