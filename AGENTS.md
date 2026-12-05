@@ -10,9 +10,14 @@
   `Overview.md` is only a short tour linking to those pages; touch it only
   for a whole new area. Give each feature its own `###` heading with a few
   short paragraphs, not one long bullet.
-  Commit and push the wiki change alongside the code change, not as a
-  separate follow-up. A pure refactor, internal fix, or doc-comment change
-  with no visible effect doesn't need this.
+  Write the wiki change together with the code change, but don't put it
+  on the wiki's `master` or push it until the code change is merged into
+  gramps-connect's `main`. Until then, keep it on a branch of the same
+  name in `../gramps-connect.wiki/` and mention it in the pull request,
+  so the wiki never describes features people can't use yet. Once the
+  code is merged, merge that branch into the wiki's `master` and push.
+  A pure refactor, internal fix, or doc-comment change with no visible
+  effect doesn't need this.
 
 ## Principles
 
