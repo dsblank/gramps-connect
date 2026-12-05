@@ -395,6 +395,8 @@ class GrampsTrees:
         info["chosen_media_path"] = media
         if info["problem"] is None:
             if media and not os.path.isdir(media):
+                # Not a reason to refuse the tree: it's used without its
+                # media, which then shows as missing.
                 info["media_problem"] = "media_not_found"
             info["media"] = media_report(info["path"], media if media and os.path.isdir(media) else "")
         return info
@@ -404,8 +406,6 @@ class GrampsTrees:
             info = self.check(db_path, media_path)
             if info["problem"]:
                 raise ValueError(info["problem"])
-            if info.get("media_problem"):
-                raise ValueError(info["media_problem"])
             # The link's name is the tree's id in multi-tree mode, which
             # gramps-web-api requires to match [a-zA-Z0-9_-]+. A Gramps
             # folder name usually does, but not one renamed by hand, so the
@@ -420,6 +420,8 @@ class GrampsTrees:
                     raise ValueError("name_taken")
                 os.rmdir(media_link)  # an empty folder made for an earlier tree of that name
             media = info["chosen_media_path"]
+            if media and not os.path.isdir(media):
+                media = ""  # can't be found: the tree gets an empty media folder of its own
             make_dir_link(info["path"], link)
             try:
                 if media:

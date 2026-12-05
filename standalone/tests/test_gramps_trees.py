@@ -440,3 +440,21 @@ def test_upgraded_tree_refused_before_the_watcher_notices(api):
     version = con.execute("SELECT json_data FROM metadata WHERE setting = 'version'").fetchone()[0]
     con.close()
     assert json.loads(version)["value"] == "22"  # never downgraded or touched
+
+
+def test_missing_media_folder_does_not_stop_the_tree(gramps_tree, data_path, tmp_path):
+    folder, _ = gramps_tree
+    trees = gramps_trees.GrampsTrees(data_path, [])
+    gone = str(tmp_path / "unplugged-drive" / "media")
+    check = trees.check(folder, gone)
+    assert check["problem"] is None
+    assert check["media_problem"] == "media_not_found"
+    assert check["media"]["shown"] == 0
+    tree_id = trees.link(folder, gone)["tree_id"]
+    media_link = trees.media_link(tree_id)
+    assert os.path.isdir(media_link) and not gramps_trees.is_dir_link(media_link)
+    assert trees.state[tree_id]["media_path"] == ""
+    # Stop using removes only links: the tree's own media folder, and
+    # anything added to it here, is left alone.
+    trees.unlink(tree_id)
+    assert os.path.isdir(media_link)

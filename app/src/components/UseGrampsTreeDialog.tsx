@@ -20,8 +20,21 @@ interface UseGrampsTreeDialogProps {
 
 function MediaSummary({ info }: { info: GrampsTreeInfo }) {
   const media = info.media;
+  // Neither stops the tree being used: its photos and documents just show
+  // as missing.
   if (info.media_problem === "media_not_found") {
-    return <Alert color="red">{t("The media folder can't be found.")}</Alert>;
+    return (
+      <Alert color="yellow">
+        {t("The media folder can't be found, so the tree's photos and documents won't show here. You can still use the tree.")}
+      </Alert>
+    );
+  }
+  if (!info.chosen_media_path) {
+    return (
+      <Alert color="yellow">
+        {t("This family tree has no media folder, so its photos and documents won't show here. You can still use the tree.")}
+      </Alert>
+    );
   }
   if (!media) return null;
   if (media.total === 0) return <Text size="sm">{t("This family tree has no media files.")}</Text>;
@@ -151,7 +164,7 @@ export function UseGrampsTreeDialog({ opened, onClose, onLinked }: UseGrampsTree
   }
 
   const current = checked && checkedKey === `${dbPath.trim()}\n${mediaPath.trim()}` ? checked : null;
-  const ready = !!current && !current.problem && !current.media_problem;
+  const ready = !!current && !current.problem;
 
   return (
     // Opens on top of Family Trees: above its default zIndex (200).
