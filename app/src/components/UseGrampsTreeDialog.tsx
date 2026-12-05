@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Alert, Badge, Button, Group, List, Loader, Modal, ScrollArea, Stack, Table, Text, TextInput } from "@mantine/core";
+import { Alert, Badge, Button, Group, List, Loader, Modal, ScrollArea, Stack, Table, Text, TextInput, Tooltip } from "@mantine/core";
 import {
   type GrampsTreeInfo,
   type GrampsTreeListing,
@@ -7,8 +7,9 @@ import {
   fetchGrampsTrees,
   linkGrampsTree,
   pickFolder,
+  unlockGrampsTree,
 } from "../store/desktopTrees";
-import { grampsProblemText } from "./GrampsTreeStatus";
+import { GrampsLockNotice, grampsProblemText } from "./GrampsTreeStatus";
 import { t } from "../i18n/i18n";
 
 interface UseGrampsTreeDialogProps {
@@ -190,7 +191,9 @@ export function UseGrampsTreeDialog({ opened, onClose, onLinked }: UseGrampsTree
                 <Table.Tr>
                   <Table.Th>{t("Name")}</Table.Th>
                   <Table.Th>{t("People")}</Table.Th>
-                  <Table.Th />
+                  {/* Wide enough that "Locked" and "Already here" never shrink
+                      to an ellipsis beside a long folder path. */}
+                  <Table.Th style={{ width: 130, minWidth: 130 }} />
                 </Table.Tr>
               </Table.Thead>
               <Table.Tbody>
@@ -218,11 +221,18 @@ export function UseGrampsTreeDialog({ opened, onClose, onLinked }: UseGrampsTree
                         )}
                       </Table.Td>
                       <Table.Td>{tree.people ?? "—"}</Table.Td>
-                      <Table.Td>
+                      <Table.Td style={{ width: 130, minWidth: 130, whiteSpace: "nowrap" }}>
                         {tree.linked_as ? (
                           <Badge color="gray">{t("Already here")}</Badge>
                         ) : tree.open_in_gramps ? (
-                          <Badge color="yellow">{t("Open in Gramps")}</Badge>
+                          <Tooltip
+                            label={t("Gramps has this family tree open, or Gramps stopped without unlocking it. Opening and closing the tree in Gramps unlocks it.")}
+                            multiline
+                            w={280}
+                            withArrow
+                          >
+                            <Badge color="yellow">{t("Locked")}</Badge>
+                          </Tooltip>
                         ) : null}
                       </Table.Td>
                     </Table.Tr>
@@ -269,6 +279,21 @@ export function UseGrampsTreeDialog({ opened, onClose, onLinked }: UseGrampsTree
         </Group>
         {checking && <Loader size="sm" />}
         {current?.problem && <Alert color="red">{grampsProblemText(current.problem)}</Alert>}
+        {current && !current.problem && current.open_in_gramps && (
+          <Alert color="yellow" title={t("Locked")}>
+            <Stack gap={6}>
+              <Text size="sm">{t("You can use this tree, but nothing can be changed in it here while it's locked.")}</Text>
+              <GrampsLockNotice
+                lock={current.lock}
+                onUnlock={async () => {
+                  await unlockGrampsTree({ dbPath: dbPath.trim() });
+                  await runCheck(dbPath, mediaPath);
+                  setListing(await fetchGrampsTrees());
+                }}
+              />
+            </Stack>
+          </Alert>
+        )}
         {current && !current.problem && <MediaSummary info={current} />}
         <Group justify="flex-end" gap="xs">
           <Button variant="default" onClick={onClose} disabled={busy}>

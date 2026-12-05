@@ -1,8 +1,16 @@
 import { useEffect, useRef, useState } from "react";
-import { Badge, Button, Group, Text, Tooltip } from "@mantine/core";
+import { Alert, Badge, Button, Group, Popover, Stack, Text, Tooltip, UnstyledButton } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { type DesktopTreeStatus, type GrampsTreeProblem, fetchDesktopStatus } from "../store/desktopTrees";
+import { getTreeId, hasPermissions } from "../auth/auth";
+import {
+  type DesktopTreeStatus,
+  type GrampsLock,
+  type GrampsTreeProblem,
+  fetchDesktopStatus,
+  unlockGrampsTree,
+} from "../store/desktopTrees";
 import { clearAllOpfs } from "../store/opfs";
+import { confirmDialog } from "../store/confirmDialog";
 import { t } from "../i18n/i18n";
 
 const POLL_MS = 5000;
@@ -28,6 +36,68 @@ export function grampsProblemText(problem: GrampsTreeProblem | string): string {
     default:
       return t("This family tree's database can't be read.");
   }
+}
+
+const LOCKED_EXPLANATION =
+  "Gramps has this family tree open, or Gramps stopped without unlocking it. Opening and closing the tree in Gramps unlocks it.";
+
+/** "Locked by dsblank@precision since 26 Aug 2025, 06:24". */
+function lockedSince(lock: GrampsLock | null | undefined): string {
+  if (!lock) return t("Locked by Gramps.");
+  const when = new Date(lock.since);
+  const date = Number.isNaN(when.getTime())
+    ? lock.since
+    : when.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  return t("Locked by {who} since {when}.").replace("{who}", lock.by || t("Gramps")).replace("{when}", date);
+}
+
+/** What a lock means, and (for the site admin) a way to remove it, asked
+ * first like every other risky step (confirmDialog): Gramps' own "break
+ * lock". */
+export function GrampsLockNotice({
+  lock,
+  onUnlock,
+}: {
+  lock: GrampsLock | null | undefined;
+  /** Removes the lock; omitted for someone who may not. */
+  onUnlock?: () => Promise<void>;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function unlock() {
+    if (!onUnlock) return;
+    const ok = await confirmDialog(
+      `${lockedSince(lock)} ${t("Only unlock it if Gramps isn't using this tree, on this computer or any other. If Gramps does have it open, Gramps and Gramps Connect could both change it at the same time.")}`,
+      t("Unlock"),
+    );
+    if (!ok) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await onUnlock();
+    } catch (err: any) {
+      setError(err.message ?? String(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Stack gap={6}>
+      <Text size="sm">
+        {lockedSince(lock)} {t(LOCKED_EXPLANATION)}
+      </Text>
+      {error && <Alert color="red">{error}</Alert>}
+      {onUnlock && (
+        <Group>
+          <Button size="xs" variant="default" onClick={unlock} loading={busy}>
+            {t("Unlock…")}
+          </Button>
+        </Group>
+      )}
+    </Stack>
+  );
 }
 
 /** Shown in the header while the current tree is a desktop Gramps tree used
@@ -96,17 +166,35 @@ export function GrampsTreeStatus() {
     );
   }
   if (status.open_in_gramps) {
+    const badge = (
+      <Badge color="yellow" variant="light" style={{ cursor: "pointer" }}>
+        {t("Read-only: locked by Gramps")}
+      </Badge>
+    );
     return (
-      <Tooltip
-        label={t("Gramps has this family tree open, so nothing can be changed here. Close the tree in Gramps to make changes.")}
-        multiline
-        w={300}
-        withArrow
-      >
-        <Badge color="yellow" variant="light">
-          {t("Read-only: open in Gramps")}
-        </Badge>
-      </Tooltip>
+      <Popover width={340} withArrow shadow="md" position="bottom-end">
+        <Popover.Target>
+          <UnstyledButton aria-label={t("Read-only: locked by Gramps")}>{badge}</UnstyledButton>
+        </Popover.Target>
+        <Popover.Dropdown>
+          <Stack gap={6}>
+            <Text size="sm" fw={500}>
+              {t("Nothing can be changed here while the tree is locked.")}
+            </Text>
+            <GrampsLockNotice
+              lock={status.lock}
+              onUnlock={
+                hasPermissions("AddTree")
+                  ? async () => {
+                      await unlockGrampsTree({ treeId: getTreeId() ?? "" });
+                      setStatus({ ...status, open_in_gramps: false, lock: null });
+                    }
+                  : undefined
+              }
+            />
+          </Stack>
+        </Popover.Dropdown>
+      </Popover>
     );
   }
   return null;

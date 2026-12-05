@@ -161,6 +161,35 @@ def expand_media_path(raw: str | None, tree_dir: str) -> str:
     return os.path.normpath(path)
 
 
+def lock_info(tree_dir: str) -> dict | None:
+    """Who locked the tree and since when, from Gramps' lock file, or None.
+
+    Gramps writes "user@host" into it while the tree is open. A lock left
+    behind when Gramps (or a script) stopped without closing the tree
+    looks exactly the same, which is why unlocking is offered at all.
+    """
+    path = os.path.join(tree_dir, LOCK_FILE)
+    try:
+        since = os.path.getmtime(path)
+        with open(path, encoding="utf8", errors="replace") as f:
+            by = f.read().strip()
+    except OSError:
+        return None
+    return {"by": by, "since": time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(since))}
+
+
+def unlock(tree_dir: str) -> bool:
+    """Remove Gramps' lock file from a tree folder, as Gramps' own "break
+    lock" does. Only ever that file, and only in a Gramps tree folder."""
+    if not os.path.isfile(os.path.join(tree_dir, "database.txt")):
+        raise ValueError("not_a_tree")
+    path = os.path.join(tree_dir, LOCK_FILE)
+    if not os.path.isfile(path):
+        return False
+    os.remove(path)
+    return True
+
+
 def read_tree(path: str) -> dict:
     """Describe a Gramps tree folder, and say why it can't be used, if so.
 
@@ -175,6 +204,7 @@ def read_tree(path: str) -> dict:
         "schema": None,
         "media_path": "",
         "open_in_gramps": os.path.exists(os.path.join(path, LOCK_FILE)),
+        "lock": lock_info(path),
         "problem": None,
     }
     try:
@@ -550,6 +580,7 @@ class TreeWatcher:
             "db_path": entry["db_path"],
             "media_path": entry["media_path"],
             "open_in_gramps": bool(self.open.get(tree_id, False)),
+            "lock": lock_info(entry["db_path"]) if self.open.get(tree_id) else None,
             "changed": entry.get("changed", ""),
             "problem": self.problem.get(tree_id),
             "schema": GRAMPS_SCHEMA,
@@ -708,8 +739,9 @@ def install(app, trees: GrampsTrees, watcher: TreeWatcher, admin_user: str) -> N
         return error(
             423,
             "open_in_gramps",
-            "Gramps has this family tree open, so nothing can be changed here. "
-            "Close the tree in Gramps to make changes.",
+            "This family tree is locked by Gramps, so nothing can be changed here. "
+            "Gramps has it open, or stopped without unlocking it: close the tree in "
+            "Gramps, or open and close it there, to make changes.",
         )
 
     @app.errorhandler(DbVersionError)
@@ -836,6 +868,34 @@ def install(app, trees: GrampsTrees, watcher: TreeWatcher, admin_user: str) -> N
         response = jsonify(_with_messages(result))
         response.status_code = 201
         return response
+
+    @bp.post("/gramps-trees/unlock")
+    def unlock_tree():
+        """Remove Gramps' lock from a tree: given by folder, or by the id of
+        a tree used here. The admin is asked first, in the app."""
+        denied = require_admin()
+        if denied:
+            return denied
+        data = request.get_json(silent=True) or {}
+        tree_id = str(data.get("tree_id") or "")
+        if tree_id:
+            entry = trees.state.get(tree_id)
+            if entry is None:
+                return error(404, "not_linked")
+            path = entry["db_path"]
+        else:
+            path = os.path.abspath(os.path.expanduser(str(data.get("db_path") or "")))
+        try:
+            removed = unlock(path)
+        except ValueError as exc:
+            return error(409, str(exc), problem_message(str(exc)))
+        except OSError as exc:
+            return error(500, "unlock_failed", f"Couldn't remove the lock: {exc}")
+        linked = tree_id or trees.linked_id_for(path)
+        if linked:
+            watcher._lock_polls[linked] = 0
+            watcher.open[linked] = False
+        return jsonify({"unlocked": removed})
 
     @bp.delete("/gramps-trees/<tree_id>")
     def unlink_tree(tree_id: str):

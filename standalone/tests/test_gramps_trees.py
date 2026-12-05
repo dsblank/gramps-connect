@@ -458,3 +458,50 @@ def test_missing_media_folder_does_not_stop_the_tree(gramps_tree, data_path, tmp
     # anything added to it here, is left alone.
     trees.unlink(tree_id)
     assert os.path.isdir(media_link)
+
+
+def test_lock_info_and_unlock(gramps_tree, tmp_path):
+    folder, _ = gramps_tree
+    assert gramps_trees.lock_info(folder) is None
+    with open(os.path.join(folder, "lock"), "w") as f:
+        f.write("someone@laptop")
+    info = gramps_trees.read_tree(folder)
+    assert info["open_in_gramps"] is True
+    assert info["lock"]["by"] == "someone@laptop" and info["lock"]["since"]
+    assert gramps_trees.unlock(folder) is True
+    assert not os.path.exists(os.path.join(folder, "lock"))
+    assert gramps_trees.unlock(folder) is False  # nothing left to remove
+    # Never removes a file called "lock" from a folder that isn't a tree.
+    other = tmp_path / "not-a-tree"
+    other.mkdir()
+    (other / "lock").write_text("x")
+    with pytest.raises(ValueError, match="not_a_tree"):
+        gramps_trees.unlock(str(other))
+    assert (other / "lock").exists()
+
+
+def test_unlock_through_the_api(api):
+    app, client, login, trees, watcher, folder, media = api
+    headers = login()
+    tree_id = client.post("/api/desktop/gramps-trees", headers=headers, json={"db_path": folder}).json["tree_id"]
+    _use_tree(app, tree_id)
+    headers = login()
+    with open(os.path.join(folder, "lock"), "w") as f:
+        f.write("dsblank@precision")  # left behind by a Gramps that stopped
+    watcher.poll()
+    watcher.poll()
+    status = client.get("/api/desktop/status", headers=headers).json
+    assert status["open_in_gramps"] is True and status["lock"]["by"] == "dsblank@precision"
+    rv = _add_note(client, headers, "while locked")
+    assert rv.status_code == 423 and "locked by Gramps" in rv.json["message"]
+
+    rv = client.post("/api/desktop/gramps-trees/unlock", headers=headers, json={"tree_id": tree_id})
+    assert rv.json == {"unlocked": True}
+    assert client.get("/api/desktop/status", headers=headers).json["open_in_gramps"] is False
+    assert _add_note(client, headers, "after unlock").status_code == 201
+
+    # by folder, for a tree not in use here
+    with open(os.path.join(folder, "lock"), "w") as f:
+        f.write("x")
+    rv = client.post("/api/desktop/gramps-trees/unlock", headers=headers, json={"db_path": folder})
+    assert rv.json == {"unlocked": True}

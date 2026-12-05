@@ -21,6 +21,13 @@ export type GrampsTreeProblem =
   | "own_tree"
   | "already_linked";
 
+/** Gramps' lock on a tree: who (Gramps writes "user@host") and since when. */
+export interface GrampsLock {
+  by: string;
+  /** Local time, ISO without zone. */
+  since: string;
+}
+
 export interface DesktopTreeStatus {
   /** Whether the current tree is a Gramps tree used in place. */
   linked: boolean;
@@ -28,6 +35,8 @@ export interface DesktopTreeStatus {
   media_path?: string;
   /** Gramps has the tree open: nothing can be changed here meanwhile. */
   open_in_gramps?: boolean;
+  /** While locked: Gramps' lock (it may have been left behind). */
+  lock?: GrampsLock | null;
   /** Moves whenever the tree was changed in Gramps. Cached views stamped
    * with an older value are out of date (see cacheMeta.ts). */
   changed?: string;
@@ -51,6 +60,7 @@ export interface GrampsTreeInfo {
   schema: number | null;
   media_path: string;
   open_in_gramps: boolean;
+  lock: GrampsLock | null;
   problem: GrampsTreeProblem | null;
   /** Plain-words reason, when `problem` is set. */
   message?: string;
@@ -129,4 +139,13 @@ export async function pickFolder(kind: "tree" | "media", start: string): Promise
   const res = await desktopFetch("/pick-folder", { method: "POST", body: JSON.stringify({ kind, start }) });
   if (!res.ok) throw new Error(await parseErrorMessage(res));
   return (await res.json()).path ?? null;
+}
+
+/** Remove Gramps' lock from a tree (a tree used here, or a folder), as
+ * Gramps' own "break lock" does. Resolves to whether there was one. */
+export async function unlockGrampsTree(target: { treeId: string } | { dbPath: string }): Promise<boolean> {
+  const body = "treeId" in target ? { tree_id: target.treeId } : { db_path: target.dbPath };
+  const res = await desktopFetch("/gramps-trees/unlock", { method: "POST", body: JSON.stringify(body) });
+  if (!res.ok) throw new Error(await parseErrorMessage(res));
+  return (await res.json()).unlocked;
 }
