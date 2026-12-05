@@ -1118,22 +1118,60 @@ class SyncDb:
     # synchronous-request fallback. False forces the fallback (for testing).
     _jspi = None
 
+    # Most records one lookup miss fetches at once (see _get()).
+    _batch = 200
+
     def __init__(self):
         self._cache = {}
+        # Handles the loaded records refer to, not loaded yet: type -> {handle: None}.
+        self._nearby = {}
+        self.requests = 0  # round trips this run, for measuring
 
     def _clear(self):
         self._cache.clear()
+        self._nearby.clear()
+        self.requests = 0
+
+    def _keep(self, object_type, handle, obj):
+        """Caches a record, and notes the records it refers to as nearby."""
+        self._cache[(object_type, handle)] = obj
+        self._nearby.get(object_type, {}).pop(handle, None)
+        if obj is None:
+            return
+        try:
+            refs = obj.get_referenced_handles_recursively()
+        except Exception:
+            return
+        for class_name, ref in refs:
+            ref_type = class_name.lower()
+            if ref and (ref_type, ref) not in self._cache:
+                self._nearby.setdefault(ref_type, {})[ref] = None
 
     def _get(self, object_type, handle):
+        """One record. On a miss, fetches it together with the other
+        records of that type the loaded ones refer to (a family's children,
+        a person's parents' families...), in one request: code written for
+        desktop Gramps looks records up one at a time, and is usually about
+        to ask for those next. Wrong guesses only cost fetching a record
+        that isn't used."""
         if not handle:
             return None
         key = (object_type, handle)
         if key not in self._cache:
             from pyodide.ffi import can_run_sync, run_sync
             if self._jspi is not False and can_run_sync():
-                self._cache[key] = run_sync(get_object(object_type, handle, True))
+                nearby = [h for h in self._nearby.get(object_type, {})
+                          if h != handle and (object_type, h) not in self._cache]
+                if nearby:
+                    run_sync(self.preload(object_type, [handle] + nearby[:self._batch - 1]))
+                    if key not in self._cache:  # not found, or not visible
+                        self._keep(object_type, handle, None)
+                else:
+                    self.requests += 1
+                    self._keep(object_type, handle, run_sync(get_object(object_type, handle, True)))
             else:
-                self._cache[key] = _get_object_sync(object_type, handle)
+                self.requests += 1
+                self._keep(object_type, handle, _get_object_sync(object_type, handle))
         return self._cache[key]
 
     async def preload(self, object_type, handles):
@@ -1152,7 +1190,7 @@ class SyncDb:
                 continue
             known = _changes_lookup(object_type, handle, "object")
             if known is not _CH_MISS:
-                self._cache[(object_type, handle)] = known
+                self._keep(object_type, handle, known)
                 continue
             wanted.append(handle)
         if not wanted:
@@ -1160,13 +1198,14 @@ class SyncDb:
         class_name, fields = _sync_db_fields(object_type)
 
         async def batch(chunk):
+            self.requests += 1
             rows = await filter(object_type, where="handle in " + _json.dumps(chunk),
                                 what=fields, limit=None)
             for row in rows:
                 stored = {"_class": class_name, "handle": row["handle"]}
                 stored.update((k, row[k]) for k in fields)
-                self._cache[(object_type, row["handle"])] = _changes_track_object(
-                    object_type, row["handle"], stored)
+                self._keep(object_type, row["handle"], _changes_track_object(
+                    object_type, row["handle"], stored))
 
         await asyncio.gather(*(batch(wanted[i:i + 200]) for i in range(0, len(wanted), 200)))
 
