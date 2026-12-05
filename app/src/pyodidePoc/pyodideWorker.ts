@@ -1229,6 +1229,17 @@ class SyncDb:
         # No server-side name grouping table: each surname is its own group.
         return surname
 
+    def is_open(self):
+        return True
+
+    # Gramps desktop code connects to database signals (person-update and
+    # so on). A run never sees a later change: the app re-runs the Gramplet.
+    def connect(self, signal, method):
+        return 0
+
+    def disconnect(self, signal_id):
+        pass
+
 
 _SYNC_DB_FIELDS = {}
 
@@ -1325,6 +1336,11 @@ def _set_run_context(new_selected_type, new_selected_handle, new_home_person_han
     _filter_type = new_filter_type
     _selected_object = _UNFETCHED
     _home_person_object = _UNFETCHED
+    # Desktop Gramplet classes left from a run that failed before
+    # _run_desktop_gramplets() took them.
+    import sys
+    if "gramps.gen.plug._gramplet" in sys.modules:
+        sys.modules["gramps.gen.plug._gramplet"]._DEFINED.clear()
 
 
 async def get_selected():
@@ -2251,6 +2267,33 @@ def _report_progress():
         blocks.append(_print_buffer_block())
     _bridge.reportProgress(_json.dumps(blocks))
 
+class _DesktopGrampletHost:
+    """What gramps.gen.plug.Gramplet (Gramps Connect's stand-in, see
+    scripts/pyodide-stubs/gramps/gen/plug/_gramplet.py) needs from the
+    app: the synchronous database and the selected record."""
+
+    db = sync_db
+
+    def get_active(self, nav_type):
+        if _selected_type is not None and _selected_type.lower() == str(nav_type).lower():
+            return _selected_handle
+        return None
+
+
+def _run_desktop_gramplets():
+    # A Gramps desktop text Gramplet (a subclass of gramps.gen.plug's
+    # Gramplet defined by this run's code) is constructed and run here,
+    # after the code itself, and its text becomes an html() block.
+    import sys
+    module = sys.modules.get("gramps.gen.plug._gramplet")
+    if module is None:
+        return
+    for cls in module._take_defined("__main__"):
+        markup = module.run(cls, _DesktopGrampletHost())
+        if markup:
+            html(markup)
+
+
 def _finalize_blocks():
     # Called once from onmessage after the code has finished running --
     # flushes any print buffer and/or table still pending (the common
@@ -2423,6 +2466,9 @@ async function runOne(request: RunGrampletRequest): Promise<void> {
     // autoAwait.ts's _run_gramplet() adds the missing `await`s on the parsed
     // AST, then runs it.
     const result = await pyodide.runPythonAsync(`await _run_gramplet(${JSON.stringify(pipInstalledCode)})`);
+    // A Gramps desktop Gramplet class the code defined runs now; see
+    // _run_desktop_gramplets().
+    await pyodide.runPythonAsync("_run_desktop_gramplets()");
     // Closes the group still open, if any -- after the code's own result
     // but before its blocks are collected, so a validation error lands on
     // the error path below with the output so far.

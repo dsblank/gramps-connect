@@ -145,6 +145,9 @@ class ResourcePath:
 '''
 
 
+STUBS_DIR = Path(__file__).resolve().parent / "pyodide-stubs" / "gramps"
+
+
 def stage_source(build_root: Path) -> None:
     pkg_root = build_root / "gramps"
     pkg_root.mkdir(parents=True)
@@ -157,6 +160,13 @@ def stage_source(build_root: Path) -> None:
     resourcepath_dest = pkg_root / "gen/utils/resourcepath.py"
     resourcepath_dest.parent.mkdir(parents=True, exist_ok=True)
     resourcepath_dest.write_text(RESOURCEPATH_STUB_PY, encoding="utf-8")
+    # Gramps Connect's own versions of a few Gramps modules (gen.plug's
+    # Gramplet base class), kept as real files under
+    # scripts/pyodide-stubs/gramps/.
+    for src in sorted(STUBS_DIR.rglob("*.py")):
+        dest = pkg_root / src.relative_to(STUBS_DIR)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src, dest)
     (build_root / "pyproject.toml").write_text(PYPROJECT_TOML, encoding="utf-8")
 
 
@@ -202,6 +212,7 @@ def verify_wheel(wheel_path: Path, stub_wheels_dir: Path) -> None:
             from gramps.gen.display.name import displayer
 
             assert displayer.display(person) == "", displayer.display(person)
+            from gramps.gen.plug import Gramplet  # noqa: F401 -- desktop Gramplets
             print(f"verify: OK -- round-tripped a Person via the installed wheel ({lib.__file__})")
         finally:
             sys.path[:] = old_path

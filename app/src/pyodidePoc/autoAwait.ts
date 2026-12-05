@@ -376,12 +376,26 @@ def _explain_await_error(err, tree, source):
                               lineno, (end + 1) if end is not None else None))
 
 
+def _imports_gramps_plug(tree):
+    for node in _ast.walk(tree):
+        if isinstance(node, _ast.ImportFrom) and (node.module or "").startswith("gramps.gen.plug"):
+            return True
+        if isinstance(node, _ast.Import) and any(a.name.startswith("gramps.gen.plug") for a in node.names):
+            return True
+    return False
+
+
 async def _run_gramplet(source):
     # "<gramplet>", not runPythonAsync's "<exec>": the bootstrap code
     # (this function included) is "<exec>" too, so tracebacks would mix
     # their line numbers with the Gramplet's own.
     runner = _CodeRunner(source, filename="<gramplet>", flags=_ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)
-    runner.ast = _auto_await_tree(runner.ast)
+    # Code written for Gramps desktop (it imports gramps.gen.plug's
+    # Gramplet) uses sync_db through self.dbstate.db and never awaits, and
+    # often names it db (db = self.dbstate.db), which would be mistaken for
+    # the async db. Its code runs as written.
+    if not _imports_gramps_plug(runner.ast):
+        runner.ast = _auto_await_tree(runner.ast)
     try:
         runner.compile()
     except SyntaxError as err:

@@ -12,7 +12,6 @@ import { select } from "d3-selection";
 import { zoom, zoomIdentity, type ZoomBehavior } from "d3-zoom";
 import "d3-transition";
 import { t } from "../i18n/i18n";
-import { formatHash, parseHash } from "../hash";
 
 const MAX_ZOOM = 8;
 const STEP = 1.5;
@@ -50,15 +49,6 @@ function setUp(svg: SVGSVGElement): () => void {
     frame.appendChild(svg);
   }
   frame.querySelector(":scope > .gramplet-drawing-controls")?.remove();
-
-  // Links to a record ("#/person/<handle>", e.g. from cairo's tag_begin)
-  // get this session's tree, as every link the app builds does.
-  svg.querySelectorAll("a[href^='#/']").forEach((a) => {
-    const href = a.getAttribute("href") ?? "";
-    if (href.startsWith("#/t/")) return;
-    const route = parseHash(href);
-    a.setAttribute("href", formatHash({ ...route, treeId: undefined }));
-  });
   const zoomContent = content;
   const zoomFrame = frame;
 
