@@ -328,7 +328,10 @@ class Surface:
         if w and h:
             # Full size where it fits; shrinks evenly (viewBox) to fit a
             # narrower page or window, rather than adding a scrollbar.
+            # data-gramplet-drawing: the app adds zoom and pan to it
+            # (app/src/pyodidePoc/drawingZoom.ts).
             size = (' width="%s" height="%s" viewBox="0 0 %s %s" style="max-width:100%%;height:auto"'
+                    ' data-gramplet-drawing=""'
                     % (_fmt(w), _fmt(h), _fmt(w), _fmt(h)))
         return ('<svg xmlns="http://www.w3.org/2000/svg"%s>' % size
                 + "".join(self._elements) + "</g>" * self._open_groups + "</svg>")
