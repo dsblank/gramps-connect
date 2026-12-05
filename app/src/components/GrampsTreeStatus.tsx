@@ -24,7 +24,7 @@ export function grampsProblemText(problem: GrampsTreeProblem | string): string {
     case "own_tree":
       return t("This folder already belongs to Gramps Connect.");
     case "already_linked":
-      return t("This family tree is already in use here.");
+      return t("Gramps Connect is already using this family tree: it's in the Family Trees list, marked Gramps. To add it again, select it there and click Stop using first.");
     default:
       return t("This family tree's database can't be read.");
   }

@@ -617,7 +617,9 @@ _PROBLEM_MESSAGES = {
     "not_sqlite": "Only family trees stored in SQLite, the Gramps 6 default, can be used.",
     "unreadable": "This family tree's database can't be read.",
     "own_tree": "This folder already belongs to Gramps Connect.",
-    "already_linked": "This family tree is already in use here.",
+    "already_linked": "Gramps Connect is already using this family tree: it's in "
+    "the Family Trees list, marked Gramps. To add it again, select it there and "
+    "click Stop using first.",
     "name_taken": "A tree with this name is already here.",
     "media_not_found": "The media folder can't be found.",
 }
