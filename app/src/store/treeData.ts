@@ -277,7 +277,7 @@ const HANDLES_PER_REQUEST = 100;
 /** GET /api/people/?handles=... -- each person looked up directly, no
  * filtering pass over the whole tree. A handle that's gone (deleted since)
  * is just left out, as the endpoint does. */
-async function fetchPeopleByHandles(token: string, handles: string[]): Promise<TreePersonRaw[]> {
+export async function fetchPeopleByHandles(token: string, handles: string[]): Promise<TreePersonRaw[]> {
   const chunks: string[][] = [];
   for (let i = 0; i < handles.length; i += HANDLES_PER_REQUEST) chunks.push(handles.slice(i, i + HANDLES_PER_REQUEST));
   const pages = await Promise.all(

@@ -8,7 +8,7 @@ import { RecordPicker } from "../RecordPicker";
 import type { QueryItem } from "../../store/api";
 import {
   buildAncestorTree, buildDescendantTree, buildFamilyClusterTree, computeSpouseHandles, ensureClusterLoaded,
-  fetchBatchAncestorExpansion, fetchPersonExpansion, fetchTreeData, mergeTreeData,
+  fetchBatchAncestorExpansion, fetchPeopleByHandles, fetchPersonExpansion, fetchTreeData, mergeTreeData,
   parentPairKey, resolveTreeRoot,
   type FamilyClusterNode, type TreeNode, type TreePersonRaw, type TreeRoot,
 } from "../../store/treeData";
@@ -524,6 +524,48 @@ export function TreeView({ subject }: { subject: VisualSubject | null }) {
     if (!data || !familyFocusHandle || chartStyle !== "family") return null;
     return buildDescendantTree(data, familyFocusHandle, BASE_DESC, expandedDescendant, collapsedDescendant, "all");
   }, [data, familyFocusHandle, chartStyle, expandedDescendant, collapsedDescendant]);
+
+  // Each children box on the Generations chart names the children's other
+  // parent when that parent has no card of their own (FamilyGraphView's
+  // OtherParentCaption) -- someone the chart's own loading (parents,
+  // siblings, children) usually never fetched. One batched request for
+  // whoever's missing. Not cancelled when `data` changes (it changes all the
+  // time); the merge is functional, so a late reply is still safe. A handle
+  // that comes back empty (deleted since) isn't asked for again.
+  const otherParentsPendingRef = useRef<Set<string>>(new Set());
+  const otherParentsGoneRef = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    if (!data || !familyDescendantTree) return;
+    const loaded = new Set(data.map((p) => p.handle));
+    const missing = new Set<string>();
+    const walk = (n: TreeNode) => {
+      n.children?.forEach((child) => {
+        const h = child.familySpouseHandle;
+        if (h && !loaded.has(h) && !otherParentsPendingRef.current.has(h) && !otherParentsGoneRef.current.has(h)) {
+          missing.add(h);
+        }
+        walk(child);
+      });
+    };
+    walk(familyDescendantTree);
+    if (missing.size === 0) return;
+    missing.forEach((h) => otherParentsPendingRef.current.add(h));
+    (async () => {
+      const rows = await fetchPeopleByHandles(await getToken(), [...missing]);
+      const found = new Set(rows.map((p) => p.handle));
+      missing.forEach((h) => { if (!found.has(h)) otherParentsGoneRef.current.add(h); });
+      // `prev` null means the chart was re-rooted meanwhile: drop the reply.
+      if (rows.length > 0) setData((prev) => (prev ? mergeTreeData(prev, rows) : prev));
+    })().catch(() => {
+      // Only a caption is missing; a later render tries again.
+    }).finally(() => {
+      missing.forEach((h) => otherParentsPendingRef.current.delete(h));
+    });
+  }, [data, familyDescendantTree]);
+  const getLoadedPerson = useCallback(
+    (handle: string) => data?.find((p) => p.handle === handle),
+    [data],
+  );
 
   // "Make this person the root" while on the Family tab: recenter this
   // graph's own focus locally rather than navigating (see
@@ -1284,6 +1326,8 @@ export function TreeView({ subject }: { subject: VisualSubject | null }) {
           onCollapseUp={collapseFamilyUp}
           onCollapseDown={collapseFamilyDown}
           spouseClustersByHandle={spouseClustersByHandle}
+          getPerson={getLoadedPerson}
+          onSelectedHidden={() => setSelectedHandle(null)}
           compact={familyCompact}
           personColoring={personColoring}
           exportRootRef={familyGraphRef}

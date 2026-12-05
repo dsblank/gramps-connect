@@ -430,6 +430,7 @@ function FamilySquareCard({
   return (
     <Paper
       ref={cardRef}
+      data-person-handle={person.handle}
       withBorder
       shadow={selected ? "md" : undefined}
       p="xs"
@@ -542,6 +543,9 @@ interface SharedProps {
    * component has no access to the flat person list (or
    * `buildFamilyClusterTree`) needed to build one. */
   spouseClustersByHandle: ReadonlyMap<string, FamilyClusterNode[]>;
+  /** Any loaded person by handle -- a children box's other parent
+   * (OtherParentCaption) is usually loaded without having a card. */
+  getPerson: (handle: string) => TreePersonRaw | undefined;
   /** See FamilySquareCardProps' own doc comment. Threaded through every
    * level the same way `token`/`selectedHandle` already are, since compact
    * mode applies uniformly across the whole graph, not per-branch. */
@@ -635,11 +639,30 @@ function SiblingGroupBox({
 /** Descendant-side mirror of SiblingGroupBox: one bordered box holding a
  * row of siblings-as-children -- all direct kids of whichever person this
  * level is about. */
+/** "with Jane Smith *1850 †1910" across the top of a children box: who
+ * these children's other parent is, when that parent has no card of their
+ * own on the graph (spouses not expanded), so the line from one parent
+ * down to the box doesn't leave the other one a mystery. */
+function OtherParentCaption({ person }: { person: TreePersonRaw }) {
+  useDisplayFormatVersion();
+  const name = [person.profile?.name_given, person.profile?.name_surname].filter(Boolean).join(" ") || t("(unnamed person)");
+  return (
+    <Group gap={4} mb={8} justify="center" wrap="wrap">
+      <Text size="xs" c="dimmed">{t("with")}</Text>
+      <Text size="xs" fw={500}>{name}</Text>
+      {personDateBadges(person)}
+    </Group>
+  );
+}
+
 function ChildrenGroupBox({
-  boxKey, childNodes, onExpandDown, expandingDownKeys, onCollapseDown, expandedDownKeys, shared,
+  boxKey, childNodes, otherParent, onExpandDown, expandingDownKeys, onCollapseDown, expandedDownKeys, shared,
 }: {
   boxKey: string;
   childNodes: TreeNode[];
+  /** See OtherParentCaption; undefined when they already have a card here
+   * (or the family has no other parent, or they're still loading). */
+  otherParent?: TreePersonRaw;
   onExpandDown: (label: string, handle: string) => void;
   expandingDownKeys: ReadonlySet<string>;
   onCollapseDown: (label: string) => void;
@@ -651,6 +674,7 @@ function ChildrenGroupBox({
       ref={shared.getBoxRef(boxKey)}
       style={{ border: "1px dashed var(--mantine-color-default-border)", borderRadius: 10, padding: 10 }}
     >
+      {otherParent && <OtherParentCaption person={otherParent} />}
       {shared.compact ? (
         <Stack gap="xs">
           {childNodes.map((child) => (child.person ? (
@@ -834,15 +858,19 @@ function collectDescendantChildren(
 ) {
   for (const group of groupChildrenByFamily(childNodes)) {
     const boxKey = `desc:${parentHandle}:${group.key}`;
-    connectors.push({
-      fromHandles: familyParentHandles(parentHandle, group.otherParentHandle, shared.spouseClustersByHandle),
-      toBoxKey: boxKey,
-    });
+    const fromHandles = familyParentHandles(parentHandle, group.otherParentHandle, shared.spouseClustersByHandle);
+    connectors.push({ fromHandles, toBoxKey: boxKey });
+    // Only one line comes in (the other parent has no card here), so name
+    // them on the box instead.
+    const otherParent = group.otherParentHandle && !fromHandles.includes(group.otherParentHandle)
+      ? shared.getPerson(group.otherParentHandle)
+      : undefined;
     pushRow(rows, generation, (
       <ChildrenGroupBox
         key={boxKey}
         boxKey={boxKey}
         childNodes={group.children}
+        otherParent={otherParent}
         onExpandDown={onExpandDown}
         expandingDownKeys={expandingDownKeys}
         onCollapseDown={onCollapseDown}
@@ -915,6 +943,11 @@ export interface FamilyGraphViewProps extends Omit<SharedProps, "getCardRef" | "
    * a later re-expand of the exact same branch is instant, no re-fetch. */
   onCollapseUp: (boxKey: string) => void;
   onCollapseDown: (label: string) => void;
+  /** The selected person (`selectedHandle`) has no card on the graph any
+   * more -- moving the focus or collapsing a branch took them off it -- so
+   * TreeView's details card for them should close too, instead of staying
+   * up for someone who's no longer shown. */
+  onSelectedHidden?: () => void;
 }
 
 /** Ancestors read top-to-bottom as physically "up," the root's own
@@ -947,7 +980,7 @@ export interface FamilyGraphViewProps extends Omit<SharedProps, "getCardRef" | "
  * motion visible at all instead of being masked by a hard redraw. */
 export function FamilyGraphView({
   ancestorCluster, descendantTree, onExpandUp, onExpandDown, expandedUpKeys, expandingUpKeys, expandingDownKeys,
-  expandedDownKeys, onCollapseUp, onCollapseDown, rootHandle, exportRootRef, ...shared
+  expandedDownKeys, onCollapseUp, onCollapseDown, rootHandle, exportRootRef, onSelectedHidden, ...shared
 }: FamilyGraphViewProps) {
   const cardNodes = useRef<Map<string, HTMLDivElement>>(new Map());
   const refCallbacks = useRef<Map<string, (el: HTMLDivElement | null) => void>>(new Map());
@@ -1088,7 +1121,7 @@ export function FamilyGraphView({
   // still runs unconditionally either way, same as every render.
   const sharedProps: SharedProps = {
     token: shared.token, selectedHandle: shared.selectedHandle, onSelectPerson: shared.onSelectPerson,
-    getCardRef, getCardNode, pulsingHandle, spouseClustersByHandle: shared.spouseClustersByHandle,
+    getCardRef, getCardNode, pulsingHandle, spouseClustersByHandle: shared.spouseClustersByHandle, getPerson: shared.getPerson,
     compact: shared.compact, getBoxRef, getBoxNode, personColoring: shared.personColoring,
   };
   const rows = new Map<number, ReactNode[]>();
@@ -1116,6 +1149,16 @@ export function FamilyGraphView({
     () => connectors.flatMap((c) => c.fromHandles.map((h) => ({ from: getCardNode(h), to: getBoxNode(c.toBoxKey) }))),
     shared.compact,
   );
+
+  // After every render: is the selected person still drawn somewhere? Read
+  // from the DOM (not the card registry, which keeps one entry per handle
+  // even when pedigree collapse draws someone twice).
+  const selectedHandle = shared.selectedHandle;
+  useEffect(() => {
+    const container = graphContainerRef.current;
+    if (!selectedHandle || !container || !onSelectedHidden) return;
+    if (!container.querySelector(`[data-person-handle="${CSS.escape(selectedHandle)}"]`)) onSelectedHidden();
+  });
 
   if (!ancestorCluster) return null;
 
