@@ -78,6 +78,11 @@ _AUTO_AWAIT_NAMES = frozenset({
     "begin_changes", "end_changes",
 })
 
+# db methods that are plain (synchronous) functions, so never awaited: the
+# ones Gramps code calls for a value it has no reason to wait on. They're
+# sync_db's, on db too (pyodideWorker.ts's Db).
+_DB_SYNC = frozenset({"get_dbname", "get_name_group_mapping"})
+
 _SCOPES = (_ast.FunctionDef, _ast.AsyncFunctionDef, _ast.Lambda, _ast.ClassDef)
 
 # Builtins that consume a whole iterable at once, so a generator expression
@@ -254,7 +259,10 @@ class _AutoAwait(_ast.NodeTransformer):
             if not isinstance(func.value, _ast.Name) or self._shadowed(func.value.id):
                 return False
             # sync_db's lookups are synchronous; only its preload() is async.
-            return func.value.id == "db" or (func.value.id == "sync_db" and func.attr == "preload")
+            # db's methods are async, except the few in _DB_SYNC.
+            if func.value.id == "db":
+                return func.attr not in _DB_SYNC
+            return func.value.id == "sync_db" and func.attr == "preload"
         if not isinstance(func, _ast.Name) or self._shadowed(func.id):
             return False
         if func.id in self.promoted:

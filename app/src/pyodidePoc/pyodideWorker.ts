@@ -1258,6 +1258,12 @@ def _get_object_sync(object_type, handle):
     return _changes_track_object(object_type, handle, _fix_object_dict(data, object_type.capitalize()))
 
 
+# Synchronous like Gramps' own, and never awaited (autoAwait.ts's _DB_SYNC):
+# the same as sync_db's.
+Db.get_dbname = lambda self: sync_db.get_dbname()
+Db.get_name_group_mapping = lambda self, surname: sync_db.get_name_group_mapping(surname)
+
+
 def _bind_sync_db_methods(object_type):
     def get_from_handle(self, handle):
         return self._get(object_type, handle)
