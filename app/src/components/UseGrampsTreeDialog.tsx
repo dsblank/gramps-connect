@@ -163,11 +163,19 @@ export function UseGrampsTreeDialog({ opened, onClose, onLinked }: UseGrampsTree
         {error && <Alert color="red">{error}</Alert>}
         {listing === null && !error && <Loader size="sm" />}
         {listing && listing.trees.length > 0 && (
+          <Text size="sm" fw={500}>
+            {t("Family trees found in Gramps")}
+            <Text span size="xs" c="dimmed" ml={6} style={{ wordBreak: "break-all" }}>
+              {[...new Set(listing.trees.map((tree) => tree.path.replace(/[\\/][^\\/]+$/, "")))].join(", ")}
+            </Text>
+          </Text>
+        )}
+        {listing && listing.trees.length > 0 && (
           <ScrollArea.Autosize mah={220} type="auto" offsetScrollbars>
             <Table verticalSpacing={6} highlightOnHover>
               <Table.Thead>
                 <Table.Tr>
-                  <Table.Th>{t("Family Tree name")}</Table.Th>
+                  <Table.Th>{t("Name")}</Table.Th>
                   <Table.Th>{t("People")}</Table.Th>
                   <Table.Th />
                 </Table.Tr>

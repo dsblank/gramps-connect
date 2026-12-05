@@ -57,7 +57,12 @@ def resource_path(*parts: str) -> str:
 
 
 def data_path(*parts: str) -> str:
-    base = os.path.join(os.path.expanduser("~"), f".{APP_NAME}")
+    # GRAMPS_CONNECT_DESKTOP_DIR keeps the app's data somewhere else, e.g.
+    # to try a change without touching your own data, while the folder
+    # dialogs and the search for desktop Gramps' trees still use your home.
+    base = os.environ.get("GRAMPS_CONNECT_DESKTOP_DIR") or os.path.join(
+        os.path.expanduser("~"), f".{APP_NAME}"
+    )
     return os.path.join(base, *parts) if parts else base
 
 

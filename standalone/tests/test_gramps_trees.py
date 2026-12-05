@@ -399,3 +399,12 @@ def test_system_programs_get_the_original_library_path(monkeypatch):
     monkeypatch.setenv("LD_LIBRARY_PATH", "/bundle/libs")
     monkeypatch.setenv("LD_LIBRARY_PATH_ORIG", "/usr/lib/custom")
     assert gramps_trees._system_env()["LD_LIBRARY_PATH"] == "/usr/lib/custom"
+
+
+def test_data_folder_can_be_moved(tmp_path, monkeypatch):
+    import launcher
+
+    monkeypatch.setenv("GRAMPS_CONNECT_DESKTOP_DIR", str(tmp_path / "gc-data"))
+    assert launcher.data_path("media") == str(tmp_path / "gc-data" / "media")
+    monkeypatch.delenv("GRAMPS_CONNECT_DESKTOP_DIR")
+    assert launcher.data_path() == os.path.join(os.path.expanduser("~"), ".gramps-connect-desktop")
