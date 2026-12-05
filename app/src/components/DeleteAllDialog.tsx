@@ -98,7 +98,6 @@ export function DeleteAllDialog({ opened, onClose }: DeleteAllDialogProps) {
         opened={opened}
         onClose={handleClose}
         title={t("Delete")}
-        closeOnClickOutside={stage !== "deleting"}
         closeOnEscape={stage !== "deleting"}
       >
         <Stack gap="md">

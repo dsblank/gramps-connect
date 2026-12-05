@@ -101,7 +101,6 @@ export function ImportMediaDialog({ opened, onClose }: ImportMediaDialogProps) {
       opened={opened}
       onClose={handleClose}
       title={t("Import Media")}
-      closeOnClickOutside={stage !== "uploading"}
       closeOnEscape={stage !== "uploading"}
     >
       <Stack gap="md">

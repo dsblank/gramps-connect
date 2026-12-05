@@ -77,7 +77,6 @@ export function BulkTagButton({ view, handles }: { view: ViewConfig; handles: st
       <Modal
         opened={opened}
         onClose={() => { if (!applying) setOpened(false); }}
-        closeOnClickOutside={!applying}
         closeOnEscape={!applying}
         withCloseButton={!applying}
         title={`${mode === "add" ? t("Adding a tag") : t("Removing a tag")} — ${count} ${t("objects")}`}

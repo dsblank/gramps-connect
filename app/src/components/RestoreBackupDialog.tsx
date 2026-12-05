@@ -118,7 +118,6 @@ export function RestoreBackupDialog({ opened, onClose }: RestoreBackupDialogProp
         opened={opened}
         onClose={handleClose}
         title={t("Restore from Backup")}
-        closeOnClickOutside={!BUSY_STAGES.has(stage)}
         closeOnEscape={!BUSY_STAGES.has(stage)}
       >
         <Stack gap="md">

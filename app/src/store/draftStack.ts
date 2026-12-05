@@ -242,6 +242,45 @@ function stableStringify(value: unknown): string {
   return JSON.stringify(value);
 }
 
+/** `value` without its empty parts (null, "", [], and objects left with
+ * nothing but their `_class`), so that a field typed and then cleared, or
+ * an empty list an editor adds when it opens, doesn't count as a change. */
+function withoutEmpty(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    const items = value.map(withoutEmpty).filter((v) => v !== undefined);
+    return items.length ? items : undefined;
+  }
+  if (value !== null && typeof value === "object") {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      const kept = withoutEmpty(v);
+      if (kept !== undefined) out[k] = kept;
+    }
+    const keys = Object.keys(out);
+    return keys.length === 0 || (keys.length === 1 && keys[0] === "_class") ? undefined : out;
+  }
+  return value === null || value === "" ? undefined : value;
+}
+
+const sameData = (a: unknown, b: unknown) => stableStringify(withoutEmpty(a)) === stableStringify(withoutEmpty(b));
+
+/** Whether closing draft `handle` would throw away work: its own fields
+ * differ from what it started as (a new record: a blank one, so a pasted
+ * citation counts; an edit: as loaded), it holds extra records or name
+ * groups to save, or a draft opened from it (a new source from a citation's
+ * Source field, say) has changes of its own. */
+export function draftHasChanges(stack: DraftEntry[], handle: string): boolean {
+  const draft = stack.find((d) => d.handle === handle);
+  if (!draft || !draft.active || draft.status !== "ready") return false;
+  const start = draft.mode === "edit" ? draft.originalData : defaultDataFor(draft.type, draft.handle);
+  if (!sameData(draft.data, start)) return true;
+  if (draft.extraCreate.length) return true;
+  // The person editor always lists its birth and death events here, changed or not.
+  if (draft.extraUpdate.some((u) => !sameData(u.data, u.originalData))) return true;
+  if (draft.nameGroups && Object.keys(draft.nameGroups).length) return true;
+  return stack.some((d) => d.openedFrom?.handle === handle && draftHasChanges(stack, d.handle));
+}
+
 /** One saved draft's identity, handed back by saveAll() so the caller
  * (EditDialogs.tsx) can announce it -- a toast with a link to the object's
  * view -- without draftStack.ts itself reaching into components/related's

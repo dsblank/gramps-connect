@@ -75,7 +75,6 @@ export function BulkDeleteButton({ view, handles }: { view: ViewConfig; handles:
       <Modal
         opened={confirmOpen}
         onClose={() => { if (!deleting) setConfirmOpen(false); }}
-        closeOnClickOutside={!deleting}
         closeOnEscape={!deleting}
         withCloseButton={!deleting}
         title={`${t("Delete")} ${count} ${t("objects")}?`}

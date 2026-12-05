@@ -66,7 +66,6 @@ export function ConfirmTaskDialog({
       opened={opened}
       onClose={handleClose}
       title={title}
-      closeOnClickOutside={stage !== "running"}
       closeOnEscape={stage !== "running"}
     >
       <Stack gap="md">

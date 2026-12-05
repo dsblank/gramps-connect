@@ -60,7 +60,6 @@ export function PlaceLanguageRepairDialog({ opened, onClose }: PlaceLanguageRepa
       onClose={handleClose}
       title={t("Fix Place Name Languages")}
       size="xl"
-      closeOnClickOutside={stage !== "running"}
       closeOnEscape={stage !== "running"}
     >
       <Stack gap="md">

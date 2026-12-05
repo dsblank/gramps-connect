@@ -21,6 +21,7 @@ import { findSourcesByTitle, pasteDrafts, type ExistingSource, type PasteDrafts 
 import { citationElementName, readingTemplates, treeFormatName, useDisplaySettings } from "../../store/displaySettings";
 import type { AfterSave } from "../../store/draftStack";
 import { useDraftStackContext } from "../../store/draftStackContext";
+import { confirmDialog, confirmShowing } from "../../store/confirmDialog";
 import { t } from "../../i18n/i18n";
 import classes from "./CitationPasteDialog.module.css";
 
@@ -194,6 +195,18 @@ export function CitationPasteDialog({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  /** ×, Cancel and Escape: pasted or marked work asks before it's thrown
+   * away; an untouched dialog just closes. */
+  async function dismiss() {
+    if (confirmShowing()) return;
+    const changed = text !== (initial?.text ?? "") || JSON.stringify(marks) !== JSON.stringify(initial?.marks ?? []);
+    if (changed && text.trim()) {
+      const ok = await confirmDialog(t("Discard this pasted citation? Its text and marks will be lost."), "Discard", { cancelLabel: "Keep editing" });
+      if (!ok) return;
+    }
+    onClose();
+  }
+
   // The tree's part names, and the toolbar's parts in their order.
   const partName: PartNamer = (part) => citationElementName(settings.citation.elements, part);
   const toolbar = settings.citation.elements.map((p) => p.key as PartKey);
@@ -351,7 +364,7 @@ export function CitationPasteDialog({
   };
 
   return (
-    <Modal opened={opened} onClose={onClose} title={dialogTitle ?? t("Paste a citation")} size="xl" stackId={stackId}>
+    <Modal opened={opened} onClose={dismiss} title={dialogTitle ?? t("Paste a citation")} size="xl" stackId={stackId}>
       <Stack gap="sm" className={classes.root}>
         <MarkupEditor
           text={text}
@@ -472,7 +485,7 @@ export function CitationPasteDialog({
 
         {error && <Alert color="red">{error}</Alert>}
         <Group justify="flex-end">
-          <Button variant="default" onClick={onClose}>{t("Cancel")}</Button>
+          <Button variant="default" onClick={dismiss}>{t("Cancel")}</Button>
           {onSave ? (
             <Button
               loading={saving}

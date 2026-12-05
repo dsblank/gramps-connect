@@ -1,4 +1,4 @@
-import { Avatar, createTheme, DEFAULT_THEME, type CSSVariablesResolver, type MantineColorsTuple } from "@mantine/core";
+import { Avatar, createTheme, Modal, DEFAULT_THEME, type CSSVariablesResolver, type MantineColorsTuple } from "@mantine/core";
 import avatarClasses from "./avatar.module.css";
 import * as tokens from "./design/tokens";
 
@@ -28,6 +28,9 @@ export const theme = createTheme({
   defaultRadius: tokens.defaultRadius,
   components: {
     Avatar: Avatar.extend({ classNames: { placeholder: avatarClasses.placeholder } }),
+    // A click outside a dialog never closes it: one stray click would
+    // throw away whatever was typed in it. ×, Cancel and Escape still do.
+    Modal: Modal.extend({ defaultProps: { closeOnClickOutside: false } }),
   },
 });
 

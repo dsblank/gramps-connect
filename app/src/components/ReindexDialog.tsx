@@ -62,7 +62,6 @@ export function ReindexDialog({ opened, onClose, defaultFull = false, onDone }: 
       opened={opened}
       onClose={handleClose}
       title={t("Rebuild Search Index")}
-      closeOnClickOutside={stage !== "running"}
       closeOnEscape={stage !== "running"}
     >
       <Stack gap="md">

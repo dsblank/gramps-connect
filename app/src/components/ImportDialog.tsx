@@ -185,7 +185,6 @@ export function ImportDialog({ opened, onClose }: ImportDialogProps) {
       onClose={handleClose}
       title={t("Import Family Tree")}
       size={(stage === "preview" && preview?.messages.length) || stage === "done" ? "lg" : "md"}
-      closeOnClickOutside={!BUSY_STAGES.has(stage)}
       closeOnEscape={!BUSY_STAGES.has(stage)}
     >
       <Stack gap="md">

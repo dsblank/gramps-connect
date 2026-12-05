@@ -1,7 +1,9 @@
 import { Anchor, Modal } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { DRAFT_TYPE_LABELS, type SavedDraft, type UseDraftStack } from "../store/draftStack";
+import { DRAFT_TYPE_LABELS, draftHasChanges, type SavedDraft, type UseDraftStack } from "../store/draftStack";
+import { confirmDialog, confirmShowing } from "../store/confirmDialog";
 import { formatHash } from "../hash";
+import { t } from "../i18n/i18n";
 import { summaryLine } from "./related/summary";
 import { PersonEditDialog } from "./PersonEditDialog";
 import { FamilyEditDialog } from "./FamilyEditDialog";
@@ -63,6 +65,20 @@ export function EditDialogs({ draftStack }: EditDialogsProps) {
     announceSaved(await saveAll());
   }
 
+  /** ×, Cancel and Escape: an editor holding changes asks before they're
+   * thrown away; one with nothing new just closes. */
+  async function cancel(handle: string) {
+    if (confirmShowing()) return;
+    const draft = stack.find((d) => d.handle === handle);
+    if (draft && draftHasChanges(stack, handle)) {
+      const message = draft.mode === "new"
+        ? t("Discard this new record? What you've entered here will be lost.")
+        : t("Discard your changes? What you've changed here will be lost.");
+      if (!(await confirmDialog(message, "Discard", { cancelLabel: "Keep editing" }))) return;
+    }
+    closeDraft(handle);
+  }
+
   return (
     <Modal.Stack>
       {stack.map((draft) => {
@@ -86,7 +102,7 @@ export function EditDialogs({ draftStack }: EditDialogsProps) {
               onOpenEditDraft={(type, targetHandle, field) => openEditDraft(type, targetHandle, { handle, field })}
               onShowDraft={showDraft}
               onCloseDraft={closeDraft}
-              onCancel={() => closeDraft(handle)}
+              onCancel={() => cancel(handle)}
               primaryLabel={primaryLabel}
               onPrimary={onPrimary}
               saving={isTopLevel && saving}
@@ -106,7 +122,7 @@ export function EditDialogs({ draftStack }: EditDialogsProps) {
               onOpenEditDraft={(type, targetHandle, field) => openEditDraft(type, targetHandle, { handle, field })}
               onShowDraft={showDraft}
               onCloseDraft={closeDraft}
-              onCancel={() => closeDraft(handle)}
+              onCancel={() => cancel(handle)}
               primaryLabel={primaryLabel}
               onPrimary={onPrimary}
               saving={isTopLevel && saving}
@@ -125,7 +141,7 @@ export function EditDialogs({ draftStack }: EditDialogsProps) {
             onOpenEditDraft={(type, targetHandle, field) => openEditDraft(type, targetHandle, { handle, field })}
             onShowDraft={showDraft}
             onCloseDraft={closeDraft}
-            onCancel={() => closeDraft(handle)}
+            onCancel={() => cancel(handle)}
             primaryLabel={primaryLabel}
             onPrimary={onPrimary}
             saving={isTopLevel && saving}

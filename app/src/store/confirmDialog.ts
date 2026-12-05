@@ -65,7 +65,19 @@ export function confirmDialog(message: string, confirmLabel?: string, options?: 
   });
 }
 
+/** When the last question was answered, for confirmShowing(). */
+let answeredAt = -Infinity;
+
+/** Whether a question is showing, or was answered a moment ago. Every open
+ * dialog hears Escape (Mantine listens on the window), so the Escape that
+ * answers "Discard…?" also reaches the dialog behind it, which would only
+ * ask again; a dialog that asks on Escape checks this first. */
+export function confirmShowing(): boolean {
+  return pending != null || performance.now() - answeredAt < 300;
+}
+
 export function resolveConfirmDialog(ok: boolean): void {
+  answeredAt = performance.now();
   pending?.resolve(ok);
   pending = null;
   notify();

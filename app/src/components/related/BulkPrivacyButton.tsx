@@ -50,7 +50,6 @@ export function BulkPrivacyButton({ view, handles }: { view: ViewConfig; handles
       <Modal
         opened={opened}
         onClose={() => { if (!busy) setOpened(false); }}
-        closeOnClickOutside={!busy}
         closeOnEscape={!busy}
         withCloseButton={!busy}
         title={`${t("Privacy")} — ${handles.length.toLocaleString()} ${t("objects")}`}
