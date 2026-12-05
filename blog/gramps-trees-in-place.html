@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Use your Gramps family tree, as it is · Gramps Connect</title>
+<meta name="description" content="Gramps Connect on your own computer can now open the family tree you already keep in Gramps, with the same database and the same photos. Nothing is exported, imported or copied, so changes you make in either program are in the other one too.">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Use your Gramps family tree, as it is">
+<meta property="og:description" content="Gramps Connect on your own computer can now open the family tree you already keep in Gramps, with the same database and the same photos. Nothing is exported, imported or copied, so changes you make in either program are in the other one too.">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/blog/gramps-trees-in-place.html">
+<meta property="og:image" content="https://dsblank.github.io/gramps-connect/blog/img/use-family-tree-from-gramps.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/blog/gramps-trees-in-place.html">
+<link rel="icon" href="../app/public/favicon-32.png">
+<link rel="stylesheet" href="../app/src/design/tokens.css">
+<link rel="alternate" type="application/atom+xml" title="Gramps Connect blog" href="feed.xml">
+<style>
+  /* Page colors and fonts come from the app's design tokens
+     (app/src/design/tokens.css, linked above), so this page matches the
+     app; the names below are just this page's shorthand for them. */
+  :root {
+    --bg: var(--gc-surface); --bg-alt: var(--gc-surface-alt); --fg: var(--gc-text);
+    --muted: var(--gc-text-muted); --border: var(--gc-border);
+    --accent: var(--gc-link); --accent-bg: var(--gc-accent); --accent-fg: var(--gc-on-accent);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.65 var(--gc-font-body);
+  }
+  a { color: var(--accent); }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+  nav { display: flex; align-items: center; gap: 16px; padding: 20px 0;
+        border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  nav .home { display: flex; align-items: center; gap: 8px; font-weight: 700;
+              color: var(--fg); text-decoration: none; margin-right: auto; }
+  nav .home img { width: 28px; height: 28px; }
+  nav a { text-decoration: none; }
+  h1 { font-size: 2rem; line-height: 1.25; margin: 40px 0 8px; }
+  .meta { color: var(--muted); font-size: 0.95rem; margin: 0 0 32px; }
+  .post-list { list-style: none; padding: 0; margin: 0 0 48px; }
+  .post-list li { padding: 24px 0; border-bottom: 1px solid var(--border);
+                  display: flex; gap: 20px; align-items: flex-start; }
+  .post-list .text { flex: 1; min-width: 0; }
+  .post-list .thumb { flex: none; width: 168px; aspect-ratio: 4 / 3;
+                      border: 1px solid var(--border); border-radius: 8px;
+                      overflow: hidden; background: var(--bg-alt); }
+  .post-list .thumb img { display: block; width: 100%; height: 100%;
+                          object-fit: cover; object-position: top left; }
+  @media (max-width: 560px) {
+    .post-list li { flex-direction: column-reverse; gap: 12px; }
+    .post-list .thumb { width: 100%; aspect-ratio: 2 / 1; }
+  }
+  .post-list h2 { font-size: 1.35rem; margin: 0 0 4px; }
+  .post-list h2 a { color: var(--fg); text-decoration: none; }
+  .post-list h2 a:hover { color: var(--accent); }
+  .post-list p { margin: 6px 0 0; }
+  .post-list .meta { margin: 0; }
+  article { margin-bottom: 48px; }
+  article h2 { font-size: 1.4rem; margin: 36px 0 8px; }
+  article h3 { font-size: 1.15rem; margin: 28px 0 8px; }
+  article img { max-width: 100%; height: auto; border: 1px solid var(--border);
+                border-radius: 8px; }
+  article figure { margin: 24px 0; }
+  article figure img { display: block; }
+  article figcaption { margin-top: 6px; color: var(--muted); font-size: 0.92rem;
+                       text-align: center; }
+  article pre { position: relative; background: var(--bg-alt);
+                border: 1px solid var(--border); border-radius: 6px;
+                padding: 12px 44px 12px 16px; white-space: pre-wrap;
+                overflow-wrap: anywhere; }
+  article pre .copy { position: absolute; top: 6px; right: 6px;
+                      display: flex; padding: 5px; border-radius: 5px;
+                      border: 1px solid var(--border); background: var(--bg);
+                      color: var(--muted); cursor: pointer; opacity: 0.7; }
+  article pre:hover .copy, article pre .copy:focus-visible { opacity: 1; }
+  article pre .copy:hover { color: var(--fg); }
+  article pre .copy.done { color: var(--accent); opacity: 1; }
+  article pre .copy svg { width: 16px; height: 16px; }
+  article code { font-size: 0.92em; }
+  article blockquote { margin: 16px 0; padding: 0 16px; color: var(--muted);
+                       border-left: 3px solid var(--border); }
+  article img.zoomable { cursor: zoom-in; }
+  dialog.lightbox { padding: 0; border: 0; background: transparent;
+                    max-width: 100vw; max-height: 100vh; }
+  dialog.lightbox::backdrop { background: rgba(0, 0, 0, 0.85); }
+  dialog.lightbox img { display: block; max-width: 96vw; max-height: 92vh;
+                        width: auto; height: auto; cursor: zoom-out;
+                        border-radius: 6px; }
+  dialog.lightbox p { margin: 8px auto 0; max-width: 90vw; color: #e6e8eb;
+                      font-size: 0.92rem; text-align: center; }
+  .back { margin: 0 0 48px; }
+  footer { padding: 32px 0 48px; border-top: 1px solid var(--border);
+           color: var(--muted); font-size: 0.9rem; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <a class="home" href="../"><img src="../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+  <a href="./">Blog</a>
+  <a href="../tour/">Tour</a>
+  <a href="https://github.com/dsblank/gramps-connect/wiki">Documentation</a>
+  <a href="feed.xml">Feed</a>
+</nav>
+<article>
+<h1>Use your Gramps family tree, as it is</h1>
+<p class="meta"><time datetime="2026-12-05">December 5, 2026</time> · Doug Blank</p>
+<p>This morning <a href="https://gramps.discourse.group/u/stuck/summary">stuck</a> asked what they called a
+<a href="https://gramps.discourse.group/t/a-really-basic-question-about-gramps-connect/10315">really basic question</a>
+on the Gramps forum. In fact, it&rsquo;s a great question! They had installed Gramps Connect on their Windows
+laptop, next to a copy of the family tree they keep in Gramps. They
+wanted to try the new <a href="paste-a-citation.html">pasted citations</a> on their
+real tree. How, they asked, do I get Gramps Connect to read my Gramps
+data? Do I really have to export it from Gramps, import it into Gramps
+Connect, and then do the same thing in reverse to get my new citations
+back?</p>
+<p>Until today, yes, unless you set up a way to keep two copies in step,
+such as <a href="https://www.grampsweb.org/administration/sync/">syncing with Gramps Web</a>
+or <a href="https://gramps.discourse.group/t/i-made-a-thing-grampswebapidb/9802">GrampsWebApiDB</a>. That&rsquo;s a lot of work for something that should be
+simple, and they weren&rsquo;t missing anything. Now there&rsquo;s a better answer:
+Gramps Connect on your own computer can use the tree you already keep in
+Gramps, exactly as it is.</p>
+<h2>One tree, two programs</h2>
+<p>Gramps keeps each family tree in a folder of its own: a database file,
+plus a folder of photos and documents somewhere on your computer. Gramps
+Connect can now use both of them directly. Nothing is exported,
+imported or copied. Add a citation in Gramps Connect and it&rsquo;s in Gramps
+the next time you open the tree there; fix a date in Gramps and Gramps
+Connect shows the fix.</p>
+<p>Open <strong>Family Trees → Manage Family Trees…</strong> and click <strong>From Gramps…</strong>:</p>
+<figure><img alt="The Family Trees window in Gramps Connect, listing four trees, with buttons on the right for New, From Gramps, Rename and Disable" src="img/family-tree-manager.png" /><figcaption>The Family Trees window, with the new From Gramps… button.</figcaption></figure>
+<p>Gramps Connect looks where Gramps keeps its trees and lists them, with
+how many people each one has. Pick one, and Gramps Connect fills in the
+tree&rsquo;s media folder for you, the same one Gramps uses. Keep your trees
+somewhere else? <strong>Choose…</strong> opens your computer&rsquo;s own folder window, so
+you can point it at any tree and any media folder.</p>
+<figure><img alt="The Use a family tree from Gramps window, listing the trees found in Gramps with their folders and number of people, with a family tree folder and a media folder below, each with a Choose button, and a note that this tree has no media folder but can still be used" src="img/use-family-tree-from-gramps.png" /><figcaption>Picking a tree from Gramps. Before anything happens, it says what to expect, such as how many of the tree&rsquo;s photos can be shown.</figcaption></figure>
+<p>Click <strong>Use this tree</strong>, and it joins your other trees. A small
+<strong>Gramps</strong> label shows which ones are shared with Gramps:</p>
+<figure><img alt="The Family Trees window again, now listing five trees, four of them marked with a Gramps label" src="img/from-gramps.png" /><figcaption>Trees marked Gramps are the ones Gramps Connect shares with Gramps.</figcaption></figure>
+<p>Select it like any other tree, and that&rsquo;s it.</p>
+<h2>Taking turns</h2>
+<p>Two programs changing the same tree at the same moment would be asking
+for trouble, so they take turns. While Gramps has the tree open, Gramps
+marks it as locked, and Gramps Connect shows <strong>Read-only: locked by
+Gramps</strong> at the top. You can still look around, search and make charts,
+but you can&rsquo;t change anything until you close the tree in Gramps.</p>
+<p>When you do close it, Gramps Connect notices whatever you changed in
+Gramps, brings its search up to date, and offers to reload so you see
+the changes.</p>
+<p>Every so often Gramps leaves a lock behind, for example if it was
+closed suddenly. Opening and closing the tree in Gramps clears it. Or
+click the read-only label and choose <strong>Unlock…</strong>: it tells you who locked
+the tree and when, and asks before removing the lock.</p>
+<h2>Your tree stays yours</h2>
+<p>A few promises, because this is your real family tree:</p>
+<ul>
+<li><strong>Gramps Connect never upgrades your tree.</strong> It works with trees from
+  Gramps 6.0. If you later move to a newer Gramps and it upgrades the
+  tree, Gramps Connect says it can&rsquo;t open it and leaves it alone.</li>
+<li><strong>Your photos stay where they are.</strong> Gramps Connect shows the photos
+  and documents whose paths in Gramps are relative to the media folder.
+  It never rewrites your paths, so ones it can&rsquo;t follow simply show as
+  missing. (Gramps&rsquo; own Media Manager can convert full paths to relative
+  ones, if you&rsquo;d like them to appear.)</li>
+<li><strong>Stopping is safe.</strong> <strong>Stop using…</strong> removes the tree from Gramps
+  Connect and leaves every file exactly as it was.</li>
+</ul>
+<p>The one thing to know: changes you make in Gramps don&rsquo;t appear in Gramps
+Connect&rsquo;s History, so undo those in Gramps. History is a list Gramps
+Connect keeps of its own changes, with each record as it was before, and
+that&rsquo;s what makes Undo possible. Gramps keeps its own undo list in
+memory and forgets it when you close the tree, so Gramps Connect only
+ever sees the result, not the change itself.</p>
+<h2>Try it</h2>
+<ul>
+<li><a href="https://github.com/dsblank/gramps-connect/releases/latest">Download Gramps Connect</a>
+  for Windows, macOS or Linux. This is for Gramps Connect on your own
+  computer; a shared tree on a server works differently.</li>
+<li><a href="https://github.com/dsblank/gramps-connect/wiki/Installing#using-a-family-tree-from-desktop-gramps">Using a family tree from desktop Gramps</a>
+  in the documentation has all the details.</li>
+<li>I don&rsquo;t have a Windows or Mac computer to test on, so if you try it
+  there, please tell me how it goes on
+  <a href="https://github.com/dsblank/gramps-connect/issues">GitHub</a> or the
+  <a href="https://gramps.discourse.group/c/gramps-connect/35">Gramps Discourse forum</a>.
+  And as with anything new, keep a backup of your tree.</li>
+</ul>
+</article>
+<p class="back"><a href="./">&larr; All posts</a></p>
+<footer>
+  <!-- Generated by scripts/build-blog.py from blog/posts/; edit the .md, not this file. -->
+  Gramps Connect is free software under the AGPL-3.0-or-later licence.
+</footer>
+</div>
+<script>
+(function () {
+  var box = document.createElement("dialog");
+  box.className = "lightbox";
+  box.innerHTML = "<img alt=''><p></p>";
+  document.body.appendChild(box);
+  var big = box.querySelector("img"), caption = box.querySelector("p");
+  box.addEventListener("click", function () { box.close(); });
+  function setup(img) {
+    if (img.naturalWidth <= img.clientWidth + 1) return;
+    img.classList.add("zoomable");
+    img.addEventListener("click", function () {
+      if (!img.classList.contains("zoomable")) return;
+      big.src = img.currentSrc || img.src;
+      big.alt = img.alt;
+      var fig = img.closest("figure");
+      var cap = fig && fig.querySelector("figcaption");
+      caption.textContent = cap ? cap.textContent : "";
+      caption.hidden = !cap;
+      box.showModal();
+    });
+  }
+  document.querySelectorAll("article img").forEach(function (img) {
+    if (img.complete) setup(img);
+    else img.addEventListener("load", function () { setup(img); });
+  });
+
+  var svg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  var COPY = svg + '<rect x="9" y="9" width="12" height="12" rx="2"/>' +
+    '<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+  var DONE = svg + '<path d="M20 6 9 17l-5-5"/></svg>';
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext)
+      return navigator.clipboard.writeText(text);
+    var area = document.createElement("textarea");
+    area.value = text;
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    var ok = document.execCommand("copy");
+    area.remove();
+    return ok ? Promise.resolve() : Promise.reject();
+  }
+  document.querySelectorAll("article pre").forEach(function (pre) {
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "copy";
+    button.title = "Copy";
+    button.setAttribute("aria-label", "Copy");
+    button.innerHTML = COPY;
+    button.addEventListener("click", function () {
+      var code = pre.querySelector("code") || pre;
+      copyText(code.textContent).then(function () {
+        button.innerHTML = DONE;
+        button.classList.add("done");
+        button.title = "Copied";
+        setTimeout(function () {
+          button.innerHTML = COPY;
+          button.classList.remove("done");
+          button.title = "Copy";
+        }, 1500);
+      });
+    });
+    pre.appendChild(button);
+  });
+})();
+</script>
+</body>
+</html>
