@@ -1,0 +1,460 @@
+[
+  {
+    "id": "age-at-death-by-decade",
+    "name": "Age at Death by Decade",
+    "description": "A chart of the typical (median) age at death for each decade of birth or death, with how many people each bar is based on. Uses the current People filter, if there is one.",
+    "version": "1.0.0",
+    "author": "Gramps Connect",
+    "category": "chart",
+    "kind": "window",
+    "iconUrl": "../icons/age-at-death-by-decade.svg",
+    "url": "../download/age-at-death-by-decade-1.0.0.zip",
+    "sha256": "c1e1046c37c9acb3953b5a1791fe5481fb4ce2a53e60d74975e36aaf14cdb311"
+  },
+  {
+    "id": "age-at-death-histogram",
+    "name": "Age-at-Death Histogram",
+    "description": "An interactive plotly histogram of age at death across everyone in the tree (or the current filtered list) with both a birth and death date recorded.",
+    "version": "1.3.0",
+    "author": "Gramps Connect",
+    "category": "chart",
+    "views": [
+      "person"
+    ],
+    "listensToFilter": true,
+    "iconUrl": "../icons/age-at-death-histogram.svg",
+    "url": "../download/age-at-death-histogram-1.3.0.zip",
+    "sha256": "59c17540fb4ed53497bca7dd96c373a3922f226f7deb78b623279774ffd74f3b"
+  },
+  {
+    "id": "all-relationships",
+    "name": "All Relationships to Home Person",
+    "description": "Every way the selected person is related to your Home person, with the common ancestor(s) each path goes through.",
+    "version": "1.1.0",
+    "author": "Gramps Connect",
+    "category": "detail",
+    "views": [
+      "person"
+    ],
+    "listensToSelection": true,
+    "iconUrl": "../icons/all-relationships.svg",
+    "url": "../download/all-relationships-1.1.0.zip",
+    "sha256": "0a82bc1d0ebdb8fdc07a35354417dd468fed518fd636ce2ca6879e26903ccc46"
+  },
+  {
+    "id": "attribute-usage",
+    "name": "Attribute Usage",
+    "description": "Every attribute type in use in the tree, with how many records have it. Click one to see the people, families, events, media, sources and citations that have it, with their values.",
+    "version": "1.2.0",
+    "author": "Gramps Connect",
+    "category": "utility",
+    "kind": "window",
+    "iconUrl": "../icons/attribute-usage.svg",
+    "url": "../download/attribute-usage-1.2.0.zip",
+    "sha256": "a956fedbc5549bc530f29f2e7b7e7a0266901cc84bbffbaa3503a956bb6bf35d"
+  },
+  {
+    "id": "attributes",
+    "name": "Attributes",
+    "description": "Every attribute recorded on the selected person.",
+    "version": "1.1.0",
+    "author": "Gramps Connect",
+    "category": "detail",
+    "views": [
+      "person"
+    ],
+    "listensToSelection": true,
+    "iconUrl": "../icons/attributes.svg",
+    "url": "../download/attributes-1.1.0.zip",
+    "sha256": "7c969652a56fc4c663c83e271166539140be8cb41c7c3f792df96b460b12bb79"
+  },
+  {
+    "id": "backlinks",
+    "name": "Backlinks",
+    "description": "Every other record in the tree that refers to the selected person.",
+    "version": "1.1.0",
+    "author": "Gramps Connect",
+    "category": "detail",
+    "views": [
+      "person"
+    ],
+    "listensToSelection": true,
+    "iconUrl": "../icons/backlinks.svg",
+    "url": "../download/backlinks-1.1.0.zip",
+    "sha256": "c7207b0ce3eabdfe390df615a6e44fd721ce8131920673a3fbbd100a2c8f8376"
+  },
+  {
+    "id": "bibliography",
+    "name": "Bibliography",
+    "description": "Every source behind the selected record -- its own citations and those of its names, events and families -- as a numbered bibliography in the tree's citation formats, ready to copy.",
+    "version": "1.0.1",
+    "author": "Gramps Connect",
+    "category": "detail",
+    "views": [
+      "person",
+      "family",
+      "event",
+      "place",
+      "media",
+      "source",
+      "citation"
+    ],
+    "listensToSelection": true,
+    "iconUrl": "../icons/bibliography.svg",
+    "url": "../download/bibliography-1.0.1.zip",
+    "sha256": "1f01946241c716be7a410d27d13afafdef70fefd88353c83f47848170099d6ee"
+  },
+  {
+    "id": "births-by-country-choropleth",
+    "name": "Births by Country (Choropleth)",
+    "description": "An interactive plotly choropleth map colored by how many people (across the tree, or the current filtered list) were born in each country -- no ISO codes needed, just each birthplace's own recorded enclosing country.",
+    "version": "1.3.0",
+    "author": "Gramps Connect",
+    "category": "chart",
+    "views": [
+      "person"
+    ],
+    "listensToFilter": true,
+    "iconUrl": "../icons/births-by-country-choropleth.svg",
+    "url": "../download/births-by-country-choropleth-1.3.0.zip",
+    "sha256": "c64d5efcc44f9f70ed56003c659d7a14187faaf2f88a61df063a85e9161b1d44"
+  },
+  {
+    "id": "born-in",
+    "name": "Born In…",
+    "description": "Find everyone born in a given place, with a burial column you name yourself.",
+    "version": "1.2.0",
+    "author": "Gramps Connect",
+    "category": "example",
+    "views": [
+      "person"
+    ],
+    "listensToFilter": true,
+    "iconUrl": "../icons/born-in.svg",
+    "url": "../download/born-in-1.2.0.zip",
+    "sha256": "2eace51cf984439f396a57a4c0fee9564d1244d92f6104b18eb8751043048086"
+  },
+  {
+    "id": "children",
+    "name": "Children",
+    "description": "The children of the selected person, with their birth and death dates and other parent.",
+    "version": "1.1.0",
+    "author": "Gramps Connect",
+    "category": "detail",
+    "views": [
+      "person"
+    ],
+    "listensToSelection": true,
+    "iconUrl": "../icons/children.svg",
+    "url": "../download/children-1.1.0.zip",
+    "sha256": "531a6f7503acf6abd660a6335a854e6bb0f6a5f9af01eeb0d08a3e7dced638ef"
+  },
+  {
+    "id": "citations",
+    "name": "Citations",
+    "description": "The citations attached to the selected person, with source, page and confidence.",
+    "version": "1.1.0",
+    "author": "Gramps Connect",
+    "category": "detail",
+    "views": [
+      "person"
+    ],
+    "listensToSelection": true,
+    "iconUrl": "../icons/citations.svg",
+    "url": "../download/citations-1.1.0.zip",
+    "sha256": "c289742c14f6f983bf1cde1f03ea0ab28658d77f10c8a1346816d25ea3a84a86"
+  },
+  {
+    "id": "coordinates",
+    "name": "Coordinates",
+    "description": "Latitude and longitude of every place the selected person (and their families) have an event at.",
+    "version": "1.1.0",
+    "author": "Gramps Connect",
+    "category": "detail",
+    "views": [
+      "person"
+    ],
+    "listensToSelection": true,
+    "iconUrl": "../icons/coordinates.svg",
+    "url": "../download/coordinates-1.1.0.zip",
+    "sha256": "ecd3fa44d17e794d84f06918bbfe0e2ddfe4ccf179602348420269b4b869ec2b"
+  },
+  {
+    "id": "crossing-relationships",
+    "name": "Crossing Relationships",
+    "description": "People born and died in the same place, well-sourced people with no notes, and families with more than 4 children.",
+    "version": "1.2.0",
+    "author": "Gramps Connect",
+    "category": "example",
+    "views": [
+      "person"
+    ],
+    "listensToFilter": true,
+    "iconUrl": "../icons/crossing-relationships.svg",
+    "url": "../download/crossing-relationships-1.2.0.zip",
+    "sha256": "19820556ec4fa36bfe909b7ad9cdfab858b06ec28a9eff6403fef3dc7c87a42a"
+  },
+  {
+    "id": "events",
+    "name": "Events",
+    "description": "Every event the selected person takes part in, with role, date and place.",
+    "version": "1.1.0",
+    "author": "Gramps Connect",
+    "category": "detail",
+    "views": [
+      "person"
+    ],
+    "listensToSelection": true,
+    "iconUrl": "../icons/events.svg",
+    "url": "../download/events-1.1.0.zip",
+    "sha256": "8ff5efb6ff906d2e6d1862a70d7fa2e81ccd40941e7873c0ca706f89e13bc8fc"
+  },
+  {
+    "id": "gallery",
+    "name": "Gallery",
+    "description": "The media records attached to the selected person.",
+    "version": "1.1.0",
+    "author": "Gramps Connect",
+    "category": "detail",
+    "views": [
+      "person"
+    ],
+    "listensToSelection": true,
+    "iconUrl": "../icons/gallery.svg",
+    "url": "../download/gallery-1.1.0.zip",
+    "sha256": "b022ac2249af8745657b5a3f3c091311bfaeae78d62096691437a9c5f3f444bd"
+  },
+  {
+    "id": "goql-query",
+    "name": "GOQL Query",
+    "description": "Type a raw GOQL where clause, and name exactly which field expressions come back as columns.",
+    "version": "1.2.1",
+    "author": "Gramps Connect",
+    "category": "example",
+    "views": [
+      "person"
+    ],
+    "listensToFilter": true,
+    "iconUrl": "../icons/goql-query.svg",
+    "url": "../download/goql-query-1.2.1.zip",
+    "sha256": "508c28af5a96e35a789dab4152a501ed62395cbf595dffeadf68181a4c1e38ea"
+  },
+  {
+    "id": "hello-table",
+    "name": "Hello Table",
+    "description": "The smallest useful Gramplet: run a query against the tree and list the results as a table.",
+    "version": "1.2.0",
+    "author": "Gramps Connect",
+    "category": "example",
+    "views": [
+      "person"
+    ],
+    "listensToFilter": true,
+    "iconUrl": "../icons/hello-table.svg",
+    "url": "../download/hello-table-1.2.0.zip",
+    "sha256": "bf9c26b7946b8c00eaf701fc9a5299811a1bdfc840905ba6444c357a51378f81"
+  },
+  {
+    "id": "mark-unsourced-private",
+    "name": "Mark Unsourced People Private",
+    "description": "Marks everyone with no source at all -- no citation on the person, on their event references, or on any of their events -- as private. Opening it is a dry run that lists who would change; Run saves it. Uses the current People filter, if there is one.",
+    "version": "1.1.0",
+    "author": "Gramps Connect",
+    "category": "data quality",
+    "kind": "window",
+    "allowChanges": true,
+    "iconUrl": "../icons/mark-unsourced-private.svg",
+    "url": "../download/mark-unsourced-private-1.1.0.zip",
+    "sha256": "ff255abc14ad97c4691a1154bd03ab8f5b27d83a85c88fe146320c84cb68e9a5"
+  },
+  {
+    "id": "notes",
+    "name": "Notes",
+    "description": "The notes attached to the selected person.",
+    "version": "1.1.0",
+    "author": "Gramps Connect",
+    "category": "detail",
+    "views": [
+      "person"
+    ],
+    "listensToSelection": true,
+    "iconUrl": "../icons/notes.svg",
+    "url": "../download/notes-1.1.0.zip",
+    "sha256": "9f882f20e63de9f027fd8192248ae4bf97b19d5d7db524e5524c108f4ac1263b"
+  },
+  {
+    "id": "interactive-search",
+    "name": "People Search",
+    "description": "A live search over People: given name, surname, gender, no recorded death date and sort order, within the current filter if one is applied -- with a reset button.",
+    "version": "2.0.0",
+    "author": "Gramps Connect",
+    "category": "example",
+    "views": [
+      "person"
+    ],
+    "listensToFilter": true,
+    "iconUrl": "../icons/interactive-search.svg",
+    "url": "../download/interactive-search-2.0.0.zip",
+    "sha256": "152b248059d42a591718f0c234f0e3751b39b53503a9cc8e49620f33fd8453f3"
+  },
+  {
+    "id": "people-without-sources",
+    "name": "People Without Sources",
+    "description": "Everyone with no source at all -- no citation on the person, on their event references, or on any of their events. Uses the current People filter, if there is one.",
+    "version": "1.1.0",
+    "author": "Gramps Connect",
+    "category": "data quality",
+    "kind": "window",
+    "iconUrl": "../icons/people-without-sources.svg",
+    "url": "../download/people-without-sources-1.1.0.zip",
+    "sha256": "4f25472b9effcf8e685addd5c79a054eedc415cc5a78e4f2cf823fbf65895a64"
+  },
+  {
+    "id": "person-details",
+    "name": "Person Details",
+    "description": "A summary of the selected person: IDs, gender, alternate names, parents, life events and key attributes.",
+    "version": "1.1.0",
+    "author": "Gramps Connect",
+    "category": "detail",
+    "views": [
+      "person"
+    ],
+    "listensToSelection": true,
+    "iconUrl": "../icons/person-details.svg",
+    "url": "../download/person-details-1.1.0.zip",
+    "sha256": "0b724cc3ca8887594a25d2db937aca0926154f1445a907aa972e44d23c733840"
+  },
+  {
+    "id": "person-lookup",
+    "name": "Person Lookup",
+    "description": "Look up one person by their Gramps ID and list every event they're part of.",
+    "version": "1.1.0",
+    "author": "Gramps Connect",
+    "category": "example",
+    "views": [
+      "person"
+    ],
+    "iconUrl": "../icons/person-lookup.svg",
+    "url": "../download/person-lookup-1.1.0.zip",
+    "sha256": "eb25f81c5145a32ca7b28fd5b3136077f3c25e20a1d7c6bdb7adab1eb021e6e8"
+  },
+  {
+    "id": "phonebook-surname-sort",
+    "name": "Phonebook Surname Sort",
+    "description": "Sorts surnames the way a phone book does, ignoring accents (Muller/Müller land together), via a %pip-installed package.",
+    "version": "1.1.0",
+    "author": "Gramps Connect",
+    "category": "example",
+    "iconUrl": "../icons/phonebook-surname-sort.svg",
+    "url": "../download/phonebook-surname-sort-1.1.0.zip",
+    "sha256": "bea3b1b62721a59fbd6fce55592ac433a26d744e05123697f51765901fb67e6c"
+  },
+  {
+    "id": "possible-duplicate-people",
+    "name": "Possible Duplicate People",
+    "description": "Pairs of people with the same name (ignoring accents and case) born within a few years of each other -- candidates to check and merge.",
+    "version": "1.1.0",
+    "author": "Gramps Connect",
+    "category": "data quality",
+    "kind": "window",
+    "iconUrl": "../icons/possible-duplicate-people.svg",
+    "url": "../download/possible-duplicate-people-1.1.0.zip",
+    "sha256": "252d6379c11ae8870c3294dd6bc1d30bb008d183639134cafa54cd715f3e8191"
+  },
+  {
+    "id": "pygal-charts",
+    "name": "Pygal Charts",
+    "description": "Top-10 surnames as a bar chart and a gender split as a pie chart, drawn with the offline pygal library, within the current filter if one is applied.",
+    "version": "1.2.0",
+    "author": "Gramps Connect",
+    "category": "chart",
+    "views": [
+      "person"
+    ],
+    "listensToFilter": true,
+    "iconUrl": "../icons/pygal-charts.svg",
+    "url": "../download/pygal-charts-1.2.0.zip",
+    "sha256": "4afa5759695964a78a67dc359bf8bc40bad5cf269e9c40af515a55e32dac973b"
+  },
+  {
+    "id": "relationship",
+    "name": "Relationship to Home Person",
+    "description": "How the selected person is related to your Home person -- the same wording Gramps Desktop uses, in-laws and connections through marriages included -- with a chart of the people the relationship goes through.",
+    "version": "2.0.0",
+    "author": "Gramps Connect",
+    "category": "detail",
+    "views": [
+      "person"
+    ],
+    "listensToSelection": true,
+    "iconUrl": "../icons/relationship.svg",
+    "url": "../download/relationship-2.0.0.zip",
+    "sha256": "9e2da551e13beb0624ac263d50e7213e727d765a4b480883af533d46c9b98715"
+  },
+  {
+    "id": "todo-tracker",
+    "name": "Research To-Do Tracker",
+    "description": "Research notes across the tree, with a toggle to only show ones mentioning TODO.",
+    "version": "1.2.0",
+    "author": "Gramps Connect",
+    "category": "utility",
+    "views": [
+      "note"
+    ],
+    "listensToFilter": true,
+    "iconUrl": "../icons/todo-tracker.svg",
+    "url": "../download/todo-tracker-1.2.0.zip",
+    "sha256": "8a870a8b8273578f054beff2ceed1d3865f55ff38a4c7984c7a903ce5a49e76c"
+  },
+  {
+    "id": "selected-record",
+    "name": "Selected Record Detail",
+    "description": "Extra detail about whichever record is currently selected -- works across every object type (Person, Family, and everything else).",
+    "version": "1.1.0",
+    "author": "Gramps Connect",
+    "category": "utility",
+    "listensToSelection": true,
+    "iconUrl": "../icons/selected-record.svg",
+    "url": "../download/selected-record-1.1.0.zip",
+    "sha256": "fefb68d5bba0eb3fa926767e6112eae370ea02dcfc789e7f3a8ce4b713023d44"
+  },
+  {
+    "id": "tag-people",
+    "name": "Tag People",
+    "description": "Adds a tag you choose to everyone in the current People filter. Opening it is a dry run that lists who would change; Run saves it.",
+    "version": "1.1.0",
+    "author": "Gramps Connect",
+    "category": "utility",
+    "kind": "window",
+    "allowChanges": true,
+    "iconUrl": "../icons/tag-people.svg",
+    "url": "../download/tag-people-1.1.0.zip",
+    "sha256": "ba5456d976271d1c7bbd353dc2289f94c25975593acb0e7603b0b40354f43f7c"
+  },
+  {
+    "id": "to-do",
+    "name": "To Do",
+    "description": "The To Do notes attached to the selected person.",
+    "version": "1.1.0",
+    "author": "Gramps Connect",
+    "category": "detail",
+    "views": [
+      "person"
+    ],
+    "listensToSelection": true,
+    "iconUrl": "../icons/to-do.svg",
+    "url": "../download/to-do-1.1.0.zip",
+    "sha256": "84768b0ebb5074a033fec6415186bf036976595f7fbbd79d654630d09f4ba2ea"
+  },
+  {
+    "id": "tree-statistics",
+    "name": "Tree Statistics",
+    "description": "A quick summary of how big this tree is: counts of people, families, events and more, plus a gender/missing-birth-date breakdown.",
+    "version": "1.1.0",
+    "author": "Gramps Connect",
+    "category": "utility",
+    "iconUrl": "../icons/tree-statistics.svg",
+    "url": "../download/tree-statistics-1.1.0.zip",
+    "sha256": "988b130c7a9686b92677b548197a96f9a0b32fc82ee9147f3a83912b6a9b21e3"
+  }
+]

@@ -27,6 +27,7 @@ import { hashCode } from "../store/hash";
 export { hashCode };
 import { saveGrampletManifest, uploadGramplet } from "./grampletMedia";
 import type { CatalogEntry, Gramplet } from "./types";
+import { strFromU8, unzipSync } from "fflate";
 
 // Provisional -- points at GitHub Pages serving this repo's own
 // gramplet-store/ directory once Pages is enabled for it (see
@@ -34,7 +35,13 @@ import type { CatalogEntry, Gramplet } from "./types";
 // normal network error, which the Store panel (not yet built) shows as
 // "Couldn't reach the Gramplet Store" rather than crashing -- see its own
 // doc comment.
-export const DEFAULT_CATALOG_URL = "https://dsblank.github.io/gramps-connect/gramplet-store/catalog.json";
+/** The Store's listing: every entry's details, never its code
+ * (MULTIFILE_GRAMPLETS_PLAN.md). The dev server reads the repo's own
+ * gramplet-store/ instead, so Store changes can be tried before they're
+ * published. */
+export const DEFAULT_CATALOG_URL = import.meta.env.DEV
+  ? new URL(`/@fs${__GRAMPLET_STORE_DIR__}/listings/gramplets-en.json`, globalThis.location?.origin ?? "http://localhost").toString()
+  : "https://dsblank.github.io/gramps-connect/gramplet-store/listings/gramplets-en.json";
 
 /** Fetches and parses the catalog at `catalogUrl` -- plain, unauthenticated
  * fetch() (public static content, unlike every other request this app
@@ -122,12 +129,44 @@ export function wasEditedSinceInstall(gramplet: Gramplet): boolean {
  * Gramplet" flow already does) -- omitted, it's installed usable
  * everywhere but shown nowhere yet, same "deliberate curation" default
  * newGramplet() uses. */
-export function buildGrampletFromCatalogEntry(entry: CatalogEntry, defaultViewKey?: string): Gramplet {
+/** What Install / Update download: the entry's zip, checked against the
+ * listing's SHA-256. A zip holding only gramplet.json and gramplet.py is
+ * installed as an ordinary single-file Gramplet (stored as JSON, which
+ * older Gramps Connect versions can read too); one with other files is
+ * kept as a zip. */
+export interface CatalogEntryContent {
+  code: string;
+  zip?: Uint8Array;
+}
+
+export async function fetchCatalogEntryContent(entry: CatalogEntry, catalogUrl: string = DEFAULT_CATALOG_URL): Promise<CatalogEntryContent> {
+  if (!entry.url || !entry.sha256) throw new Error(`The Gramplet Store entry "${entry.name}" has no download.`);
+  const res = await fetch(resolveCatalogAssetUrl(catalogUrl, entry.url), { cache: "no-cache" });
+  if (!res.ok) throw new Error(`Gramplet Store returned ${res.status} ${res.statusText} for "${entry.name}"`);
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes as BufferSource));
+  const hex = Array.from(digest, (b) => b.toString(16).padStart(2, "0")).join("");
+  if (hex !== entry.sha256) throw new Error(`The download for "${entry.name}" doesn't match the Gramplet Store's listing, so it wasn't installed.`);
+  const names: string[] = [];
+  const entries = unzipSync(bytes, {
+    filter: (f) => {
+      if (!f.name.endsWith("/")) names.push(f.name);
+      return f.name === "gramplet.py";
+    },
+  });
+  if (!entries["gramplet.py"]) throw new Error(`The download for "${entry.name}" has no gramplet.py.`);
+  const code = strFromU8(entries["gramplet.py"]);
+  const onlyCode = names.every((n) => n === "gramplet.py" || n === "gramplet.json");
+  return onlyCode ? { code } : { code, zip: bytes };
+}
+
+export function buildGrampletFromCatalogEntry(entry: CatalogEntry, content: CatalogEntryContent, defaultViewKey?: string): Gramplet {
   return {
     id: crypto.randomUUID(),
     label: entry.name,
     description: entry.description,
-    code: entry.code,
+    code: content.code,
+    zip: content.zip,
     views: defaultViewKey ? [defaultViewKey] : entry.views,
     addedViews: defaultViewKey ? [defaultViewKey] : [],
     listensToSelection: entry.listensToSelection,
@@ -137,7 +176,7 @@ export function buildGrampletFromCatalogEntry(entry: CatalogEntry, defaultViewKe
     allowChanges: entry.allowChanges,
     sourceId: entry.id,
     sourceVersion: entry.version,
-    sourceCodeHash: hashCode(entry.code),
+    sourceCodeHash: hashCode(content.code),
   };
 }
 
@@ -152,7 +191,7 @@ export function buildGrampletFromCatalogEntry(entry: CatalogEntry, defaultViewKe
  * sourceId" would need tracking removal history to not just re-block a
  * reinstall after someone deletes their only copy. */
 export async function installFromCatalog(entry: CatalogEntry, defaultViewKey?: string): Promise<Gramplet> {
-  const built = buildGrampletFromCatalogEntry(entry, defaultViewKey);
+  const built = buildGrampletFromCatalogEntry(entry, await fetchCatalogEntryContent(entry), defaultViewKey);
   const handle = await uploadGramplet(built);
   return { ...built, handle };
 }
@@ -174,10 +213,12 @@ export async function updateFromCatalog(installed: Gramplet, entry: CatalogEntry
   if (!installed.handle) {
     throw new Error("Cannot update a Gramplet that hasn't been uploaded yet");
   }
+  const content = await fetchCatalogEntryContent(entry);
   const updated: Gramplet = {
     ...installed,
     description: entry.description,
-    code: entry.code,
+    code: content.code,
+    zip: content.zip,
     views: entry.views,
     listensToSelection: entry.listensToSelection,
     listensToFilter: entry.listensToFilter,
@@ -185,7 +226,7 @@ export async function updateFromCatalog(installed: Gramplet, entry: CatalogEntry
     category: entry.category,
     allowChanges: entry.allowChanges,
     sourceVersion: entry.version,
-    sourceCodeHash: hashCode(entry.code),
+    sourceCodeHash: hashCode(content.code),
   };
   await saveGrampletManifest(installed.handle, updated);
   return updated;

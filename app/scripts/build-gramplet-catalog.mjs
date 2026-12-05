@@ -24,11 +24,18 @@ import esbuild from "esbuild";
 import { copyFile, mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { createHash } from "node:crypto";
+import { strToU8, unzipSync, zipSync } from "fflate";
 
 const appDir = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const repoRoot = path.dirname(appDir);
 const storeDir = path.join(repoRoot, "gramplet-store");
 const iconsDir = path.join(storeDir, "icons");
+// The listing (metadata only, no code) and one zip per entry version
+// (MULTIFILE_GRAMPLETS_PLAN.md). A published zip is never replaced.
+const listingsDir = path.join(storeDir, "listings");
+const downloadDir = path.join(storeDir, "download");
+const NOT_ENTRIES = new Set(["icons", "listings", "download"]);
 
 // The app's own validator for the window-Gramplet fields (kind/
 // category/allowChanges), so a Store entry and a tree manifest are held to the same
@@ -111,6 +118,23 @@ async function loadEntry(slug) {
     }
   }
 
+  // Every other file in the folder goes into the zip as it is.
+  const files = {};
+  async function collect(dir, prefix) {
+    for (const d of await readdir(dir, { withFileTypes: true })) {
+      const rel = prefix + d.name;
+      if (d.isDirectory()) {
+        if (d.name !== "__pycache__") await collect(path.join(dir, d.name), rel + "/");
+      } else if (!(prefix === "" && (d.name === "manifest.json" || d.name === "code.py" || /^icon\./.test(d.name)))) {
+        files[rel] = new Uint8Array(await readFile(path.join(dir, d.name)));
+      }
+    }
+  }
+  await collect(entryDir, "");
+  if (files["gramplet.py"] || files["gramplet.json"]) {
+    throw new Error(`gramplet-store/${slug}: gramplet.py and gramplet.json are made from code.py and manifest.json`);
+  }
+
   const { id, name, description, version, author, category, views, listensToSelection, listensToFilter, kind, allowChanges } =
     manifest;
   return {
@@ -127,11 +151,50 @@ async function loadEntry(slug) {
     allowChanges,
     iconUrl,
     code,
+    files,
   };
 }
 
+/** Same date on every file, so the same content always makes the same zip. */
+const ZIP_MTIME = new Date("1980-01-02T00:00:00Z");
+
+/** The entry's zip: gramplet.json (the Gramplet's settings, as an installed
+ * Gramplet has them), gramplet.py (code.py) and its other files. */
+function entryZip(entry) {
+  const settings = {
+    id: entry.id,
+    label: entry.name,
+    description: entry.description,
+    kind: entry.kind,
+    category: entry.category,
+    views: entry.views,
+    listensToSelection: entry.listensToSelection,
+    listensToFilter: entry.listensToFilter,
+    allowChanges: entry.allowChanges,
+    sourceId: entry.id,
+    sourceVersion: entry.version,
+  };
+  const zipEntries = {
+    "gramplet.json": strToU8(JSON.stringify(settings, null, 2) + "\n"),
+    "gramplet.py": strToU8(entry.code),
+    ...entry.files,
+  };
+  const sorted = {};
+  for (const name of Object.keys(zipEntries).sort()) sorted[name] = [zipEntries[name], { mtime: ZIP_MTIME }];
+  return zipSync(sorted, { level: 9 });
+}
+
+/** True when two zips hold the same files with the same content. */
+function sameZipContent(a, b) {
+  const x = unzipSync(a);
+  const y = unzipSync(b);
+  const names = Object.keys(x).sort();
+  if (names.join("\n") !== Object.keys(y).sort().join("\n")) return false;
+  return names.every((n) => Buffer.from(x[n]).equals(Buffer.from(y[n])));
+}
+
 const slugs = (await readdir(storeDir, { withFileTypes: true }))
-  .filter((d) => d.isDirectory() && d.name !== "icons")
+  .filter((d) => d.isDirectory() && !NOT_ENTRIES.has(d.name))
   .map((d) => d.name)
   .sort();
 
@@ -154,6 +217,40 @@ for (const slug of slugs) {
 // re-sorted client-side for any other ordering (category, author, ...).
 entries.sort((a, b) => a.name.localeCompare(b.name));
 
+// The listing, and a zip for each entry version not published yet. An
+// existing zip with different content means the entry changed without a
+// version bump.
+await mkdir(listingsDir, { recursive: true });
+await mkdir(downloadDir, { recursive: true });
+const listing = [];
+for (const entry of entries) {
+  const zipName = `${entry.id}-${entry.version}.zip`;
+  const zipPath = path.join(downloadDir, zipName);
+  let bytes = entryZip(entry);
+  if (await fileExists(zipPath)) {
+    const published = new Uint8Array(await readFile(zipPath));
+    if (!sameZipContent(published, bytes)) {
+      throw new Error(`gramplet-store/${entry.id} changed but its version is still ${entry.version}: bump "version" in manifest.json`);
+    }
+    bytes = published;
+  } else {
+    await writeFile(zipPath, bytes);
+  }
+  const { code: _code, files: _files, iconUrl, ...meta } = entry;
+  listing.push({
+    ...meta,
+    ...(iconUrl ? { iconUrl: `../${iconUrl}` } : {}),
+    url: `../download/${zipName}`,
+    sha256: createHash("sha256").update(bytes).digest("hex"),
+  });
+}
+const listingPath = path.join(listingsDir, "gramplets-en.json");
+await writeFile(listingPath, JSON.stringify(listing, null, 2) + "\n");
+console.log(`build-gramplet-catalog: wrote ${listing.length} entries to ${path.relative(repoRoot, listingPath)}`);
+
+// Older Gramps Connect versions read catalog.json, with the code inside.
+// Only single-file entries can go there.
 const catalogPath = path.join(storeDir, "catalog.json");
-await writeFile(catalogPath, JSON.stringify(entries, null, 2) + "\n");
-console.log(`build-gramplet-catalog: wrote ${entries.length} entries to ${path.relative(repoRoot, catalogPath)}`);
+const singleFile = entries.filter((e) => Object.keys(e.files).length === 0).map(({ files: _files, ...e }) => e);
+await writeFile(catalogPath, JSON.stringify(singleFile, null, 2) + "\n");
+console.log(`build-gramplet-catalog: wrote ${singleFile.length} entries to ${path.relative(repoRoot, catalogPath)}`);

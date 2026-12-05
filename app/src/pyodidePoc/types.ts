@@ -252,7 +252,12 @@ export interface CatalogEntry {
   iconUrl?: string;
   /** The Gramplet's Python source -- becomes an installed Gramplet's own
    * `code` verbatim. */
-  code: string;
+  /** Only in the old catalog.json (with the code inside), which older
+   * Gramps Connect versions read; the listing has `url` / `sha256` instead. */
+  code?: string;
+  /** The entry's zip, relative to the listing, and its SHA-256 (hex). */
+  url?: string;
+  sha256?: string;
 }
 
 export interface RunGrampletRequest {

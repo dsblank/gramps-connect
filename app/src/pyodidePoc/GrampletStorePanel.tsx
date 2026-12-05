@@ -13,7 +13,7 @@
 // box and the Install/Update/Remove all buttons apply to the open tab.
 import { useEffect, useState } from "react";
 import {
-  Alert, Badge, Button, Card, Collapse, Group, Loader, Modal, SimpleGrid, Stack, Tabs, Text, TextInput,
+  Alert, Badge, Button, Card, Group, Loader, Modal, SimpleGrid, Stack, Tabs, Text, TextInput,
 } from "@mantine/core";
 import { canAuthorGramplets, fetchGramplets } from "./grampletMedia";
 import { grampletKind } from "./grampletManifest";
@@ -30,7 +30,6 @@ import {
   wasEditedSinceInstall,
 } from "./grampletStore";
 import { acknowledgeGrampletStoreNews } from "./grampletStoreNews";
-import { PythonCodeEditor } from "./PythonCodeEditor";
 import { OBJECT_TYPE_LABELS } from "./objectEndpoints";
 import { t } from "../i18n/i18n";
 import type { CatalogEntry, Gramplet, GrampletKind } from "./types";
@@ -65,7 +64,6 @@ export function GrampletStorePanel({ onClose }: { onClose: () => void }) {
   const [installed, setInstalled] = useState<Gramplet[]>([]);
   const [query, setQuery] = useState("");
   const [tab, setTab] = useState<GrampletKind>("window");
-  const [expandedId, setExpandedId] = useState<string | null>(null);
   // Which entry's Install/Update/Remove button is mid-request -- disables
   // just that one row's buttons rather than the whole dialog, so browsing
   // (or acting on a different entry) isn't blocked by one in-flight call.
@@ -335,7 +333,6 @@ export function GrampletStorePanel({ onClose }: { onClose: () => void }) {
             {visible.map((entry) => {
               const gramplet = findInstalledEntry(installed, entry.id);
               const updateAvailable = gramplet ? hasCatalogUpdate(gramplet, entry) : false;
-              const expanded = expandedId === entry.id;
               const busy = busyId === entry.id;
               return (
                 <Card key={entry.id} withBorder padding="sm">
@@ -344,8 +341,7 @@ export function GrampletStorePanel({ onClose }: { onClose: () => void }) {
                       gap="sm"
                       wrap="nowrap"
                       align="flex-start"
-                      style={{ cursor: "pointer", flex: 1, minWidth: 0 }}
-                      onClick={() => setExpandedId(expanded ? null : entry.id)}
+                      style={{ flex: 1, minWidth: 0 }}
                     >
                       {entry.iconUrl && (
                         <img
@@ -426,14 +422,6 @@ export function GrampletStorePanel({ onClose }: { onClose: () => void }) {
                       {actionError.message}
                     </Alert>
                   )}
-                  <Collapse in={expanded}>
-                    <Stack gap="xs" mt="sm">
-                      <Text size="sm" fw={500}>
-                        {t("Code preview")}
-                      </Text>
-                      <PythonCodeEditor value={entry.code} onChange={() => {}} minHeight={200} readOnly />
-                    </Stack>
-                  </Collapse>
                 </Card>
               );
             })}

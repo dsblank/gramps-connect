@@ -46,8 +46,7 @@ button in the app's own Gramplet editor for the full runtime API
 
 ## Rebuilding the catalog
 
-After adding or editing an entry, regenerate `catalog.json` (the single
-file the app actually fetches):
+After adding or editing an entry, rebuild the Store:
 
 ```
 npm --prefix app run build:gramplet-catalog
@@ -56,3 +55,20 @@ npm --prefix app run build:gramplet-catalog
 This validates every entry (required fields present, `id` matches its
 folder, `version` looks like semver, `code.py` non-empty) and fails loudly
 on the first problem rather than publishing a broken catalog.
+
+It writes:
+
+- `download/<id>-<version>.zip`: the entry as the app installs it --
+  `gramplet.json` (made from `manifest.json`), `gramplet.py` (`code.py`),
+  and every other file in the entry's folder (modules, packages, data), so
+  a Gramplet can have several files. A published zip is never replaced: if
+  an entry changes but its `version` doesn't, the build stops and asks for
+  a version bump.
+- `listings/gramplets-en.json`: what the Store shows -- each entry's details,
+  the address of its zip and the zip's SHA-256. No code. The app downloads
+  a zip only on Install or Update, and refuses one that doesn't match.
+- `catalog.json`: the old format, with the code inside, read by older
+  Gramps Connect versions. Single-file entries only.
+
+The dev server's Store reads this folder directly, so changes can be tried
+before they're published.

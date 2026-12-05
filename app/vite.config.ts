@@ -9,6 +9,7 @@ import react from "@vitejs/plugin-react";
 // instead of reporting whatever version it started with until restarted
 // by hand.
 import { version } from "./package.json";
+import { fileURLToPath } from "node:url";
 
 export default defineConfig({
   plugins: [react()],
@@ -19,6 +20,10 @@ export default defineConfig({
   resolve: { conditions: ["source"] },
   define: {
     __APP_VERSION__: JSON.stringify(version),
+    // The repo's own gramplet-store/, which the dev server's Gramplet Store
+    // reads instead of the published one (grampletStore.ts). Unused, and
+    // dropped, in a production build.
+    __GRAMPLET_STORE_DIR__: JSON.stringify(fileURLToPath(new URL("../gramplet-store", import.meta.url))),
   },
   // Default worker output format ("iife") can't code-split -- pyodideWorker.ts
   // (PoC, see src/pyodidePoc/) imports "pyodide", whose loader dynamically
