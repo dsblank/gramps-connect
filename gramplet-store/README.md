@@ -12,10 +12,10 @@ One folder per Gramplet, named by its `id` (the folder name and the
 manifest's own `id` field must match):
 
 ```
-gramplet-store/
+gramplet-store/source/
   <slug>/
     manifest.json   # required
-    code.py         # required -- the Gramplet's Python source
+    gramplet.py         # required -- the Gramplet's Python source
     icon.png        # optional (png/jpg/jpeg/svg/webp)
 ```
 
@@ -26,7 +26,7 @@ gramplet-store/
 | `id` | yes | Must match the folder name. |
 | `name` | yes | Shown as the entry's title in the Store. |
 | `description` | yes | Shown under the name in the Store. |
-| `version` | yes | Plain semver, e.g. `"1.0.0"` -- bump it whenever `code.py` or the manifest changes, so installed copies can detect an update is available. |
+| `version` | yes | Plain semver, e.g. `"1.0.0"` -- bump it whenever `gramplet.py` or the manifest changes, so installed copies can detect an update is available. |
 | `author` | yes | Shown in the Store. |
 | `category` | yes | A short tag (`"example"`, `"detail"`, `"utility"`, `"chart"`, ...) used to group/filter entries. |
 | `views` | no | Which object-type views (`"person"`, `"family"`, ...) this Gramplet can be added to -- see `app/src/pyodidePoc/objectEndpoints.ts`'s `OBJECT_TYPES`. Omit for "every type". |
@@ -40,7 +40,7 @@ for input first, draw it with the `st.*` widgets and do the real work
 behind an `st.button`. A long-running one can show a bar with
 `st.progress(value, text=None)` (Streamlit's own API). `category` also groups Gramplets into submenus in the Gramplets menu.
 
-`code.py` is plain Gramplet Python -- see the (i) "Writing a Gramplet" help
+`gramplet.py` is plain Gramplet Python -- see the (i) "Writing a Gramplet" help
 button in the app's own Gramplet editor for the full runtime API
 (`people()`/`filter()`/`get_selected()`/`db`/`row()`/`html()`/...).
 
@@ -53,13 +53,13 @@ npm --prefix app run build:gramplet-catalog
 ```
 
 This validates every entry (required fields present, `id` matches its
-folder, `version` looks like semver, `code.py` non-empty) and fails loudly
+folder, `version` looks like semver, `gramplet.py` non-empty) and fails loudly
 on the first problem rather than publishing a broken catalog.
 
 It writes:
 
 - `download/<id>-<version>.zip`: the entry as the app installs it --
-  `gramplet.json` (made from `manifest.json`), `gramplet.py` (`code.py`),
+  `gramplet.json` (made from `manifest.json`), `gramplet.py`,
   and every other file in the entry's folder (modules, packages, data), so
   a Gramplet can have several files. A published zip is never replaced: if
   an entry changes but its `version` doesn't, the build stops and asks for

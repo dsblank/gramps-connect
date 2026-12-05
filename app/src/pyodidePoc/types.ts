@@ -122,7 +122,7 @@ export interface Gramplet {
    * `await filter(...)`/`await get_object(...)`) -- see this file's
    * top comment. */
   code: string;
-  /** Set when the Gramplet's Media file is a zip (gramplet.json + code.py
+  /** Set when the Gramplet's Media file is a zip (gramplet.json + gramplet.py
    * + other modules): the zip's bytes, put on sys.path by the worker so
    * `code` can import its other modules. Not saved back into a manifest. */
   zip?: Uint8Array;
@@ -210,7 +210,7 @@ export interface Gramplet {
 
 /** One entry in the Gramplet Store's catalog (gramplet-store/catalog.json,
  * built by app/scripts/build-gramplet-catalog.mjs from gramplet-store/
- * <id>/manifest.json + code.py -- see that directory's own README for the
+ * <id>/manifest.json + gramplet.py -- see that directory's own README for the
  * source format) -- fetched by grampletStore.ts's fetchCatalog() over
  * plain, unauthenticated fetch() (public static content, unlike every
  * other request this app makes). Shaped closely after `Gramplet` above
@@ -222,7 +222,7 @@ export interface Gramplet {
  * use for. */
 export interface CatalogEntry {
   /** Stable across versions -- becomes an installed Gramplet's own
-   * `sourceId`. Must match the catalog's own gramplet-store/<id>/ folder
+   * `sourceId`. Must match the catalog's own gramplet-store/source/<id>/ folder
    * name (enforced at build time by build-gramplet-catalog.mjs). */
   id: string;
   /** Becomes an installed Gramplet's `label`. */

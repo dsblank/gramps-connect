@@ -1,4 +1,4 @@
-// Aggregates gramplet-store/<slug>/{manifest.json,code.py,icon.*} (one
+// Aggregates gramplet-store/source/<slug>/{manifest.json,gramplet.py,icon.*} (one
 // folder per published Gramplet -- see that directory's own README) into a
 // single gramplet-store/catalog.json: a plain JSON array of CatalogEntry
 // objects (app/src/pyodidePoc/types.ts), each manifest's fields plus its
@@ -35,7 +35,8 @@ const iconsDir = path.join(storeDir, "icons");
 // (MULTIFILE_GRAMPLETS_PLAN.md). A published zip is never replaced.
 const listingsDir = path.join(storeDir, "listings");
 const downloadDir = path.join(storeDir, "download");
-const NOT_ENTRIES = new Set(["icons", "listings", "download"]);
+// The entries themselves, one folder each.
+const sourceDir = path.join(storeDir, "source");
 
 // The app's own validator for the window-Gramplet fields (kind/
 // category/allowChanges), so a Store entry and a tree manifest are held to the same
@@ -66,44 +67,44 @@ async function fileExists(p) {
 }
 
 async function loadEntry(slug) {
-  const entryDir = path.join(storeDir, slug);
+  const entryDir = path.join(sourceDir, slug);
   const manifestPath = path.join(entryDir, "manifest.json");
-  const codePath = path.join(entryDir, "code.py");
+  const codePath = path.join(entryDir, "gramplet.py");
 
   let manifest;
   try {
     manifest = JSON.parse(await readFile(manifestPath, "utf8"));
   } catch (err) {
-    throw new Error(`gramplet-store/${slug}/manifest.json: ${err.message}`);
+    throw new Error(`gramplet-store/source/${slug}/manifest.json: ${err.message}`);
   }
 
   for (const field of REQUIRED_MANIFEST_FIELDS) {
     if (typeof manifest[field] !== "string" || manifest[field].trim() === "") {
-      throw new Error(`gramplet-store/${slug}/manifest.json: missing or empty required field "${field}"`);
+      throw new Error(`gramplet-store/source/${slug}/manifest.json: missing or empty required field "${field}"`);
     }
   }
   if (manifest.id !== slug) {
-    throw new Error(`gramplet-store/${slug}/manifest.json: id "${manifest.id}" must match its folder name "${slug}"`);
+    throw new Error(`gramplet-store/source/${slug}/manifest.json: id "${manifest.id}" must match its folder name "${slug}"`);
   }
   if (!/^\d+\.\d+\.\d+$/.test(manifest.version)) {
-    throw new Error(`gramplet-store/${slug}/manifest.json: version "${manifest.version}" isn't a plain semver string (e.g. "1.0.0")`);
+    throw new Error(`gramplet-store/source/${slug}/manifest.json: version "${manifest.version}" isn't a plain semver string (e.g. "1.0.0")`);
   }
   if (manifest.views !== undefined && (!Array.isArray(manifest.views) || !manifest.views.every((v) => typeof v === "string"))) {
-    throw new Error(`gramplet-store/${slug}/manifest.json: "views", if present, must be an array of strings`);
+    throw new Error(`gramplet-store/source/${slug}/manifest.json: "views", if present, must be an array of strings`);
   }
   const kindFieldsError = validateGrampletKindFields(manifest);
   if (kindFieldsError) {
-    throw new Error(`gramplet-store/${slug}/manifest.json: ${kindFieldsError}`);
+    throw new Error(`gramplet-store/source/${slug}/manifest.json: ${kindFieldsError}`);
   }
 
   let code;
   try {
     code = await readFile(codePath, "utf8");
   } catch (err) {
-    throw new Error(`gramplet-store/${slug}/code.py: ${err.message}`);
+    throw new Error(`gramplet-store/source/${slug}/gramplet.py: ${err.message}`);
   }
   if (code.trim() === "") {
-    throw new Error(`gramplet-store/${slug}/code.py: empty`);
+    throw new Error(`gramplet-store/source/${slug}/gramplet.py: empty`);
   }
 
   let iconUrl;
@@ -125,14 +126,14 @@ async function loadEntry(slug) {
       const rel = prefix + d.name;
       if (d.isDirectory()) {
         if (d.name !== "__pycache__") await collect(path.join(dir, d.name), rel + "/");
-      } else if (!(prefix === "" && (d.name === "manifest.json" || d.name === "code.py" || /^icon\./.test(d.name)))) {
+      } else if (!(prefix === "" && (d.name === "manifest.json" || d.name === "gramplet.py" || /^icon\./.test(d.name)))) {
         files[rel] = new Uint8Array(await readFile(path.join(dir, d.name)));
       }
     }
   }
   await collect(entryDir, "");
-  if (files["gramplet.py"] || files["gramplet.json"]) {
-    throw new Error(`gramplet-store/${slug}: gramplet.py and gramplet.json are made from code.py and manifest.json`);
+  if (files["gramplet.json"]) {
+    throw new Error(`gramplet-store/source/${slug}: gramplet.json is made from manifest.json; don't add one`);
   }
 
   const { id, name, description, version, author, category, views, listensToSelection, listensToFilter, kind, allowChanges } =
@@ -159,7 +160,7 @@ async function loadEntry(slug) {
 const ZIP_MTIME = new Date("1980-01-02T00:00:00Z");
 
 /** The entry's zip: gramplet.json (the Gramplet's settings, as an installed
- * Gramplet has them), gramplet.py (code.py) and its other files. */
+ * Gramplet has them), gramplet.py and its other files. */
 function entryZip(entry) {
   const settings = {
     id: entry.id,
@@ -193,13 +194,13 @@ function sameZipContent(a, b) {
   return names.every((n) => Buffer.from(x[n]).equals(Buffer.from(y[n])));
 }
 
-const slugs = (await readdir(storeDir, { withFileTypes: true }))
-  .filter((d) => d.isDirectory() && !NOT_ENTRIES.has(d.name))
+const slugs = (await readdir(sourceDir, { withFileTypes: true }))
+  .filter((d) => d.isDirectory())
   .map((d) => d.name)
   .sort();
 
 if (slugs.length === 0) {
-  throw new Error(`gramplet-store/ has no entries (looked in ${storeDir})`);
+  throw new Error(`gramplet-store/source/ has no entries (looked in ${sourceDir})`);
 }
 
 const entries = [];
@@ -230,7 +231,7 @@ for (const entry of entries) {
   if (await fileExists(zipPath)) {
     const published = new Uint8Array(await readFile(zipPath));
     if (!sameZipContent(published, bytes)) {
-      throw new Error(`gramplet-store/${entry.id} changed but its version is still ${entry.version}: bump "version" in manifest.json`);
+      throw new Error(`gramplet-store/source/${entry.id} changed but its version is still ${entry.version}: bump "version" in manifest.json`);
     }
     bytes = published;
   } else {
