@@ -82,7 +82,7 @@ export function UserMenu() {
           )}
           {showApiKeys && <Menu.Item onClick={() => setApiKeysOpened(true)}>{t("API keys…")}</Menu.Item>}
           <Menu.Item onClick={openHandoffWindow}>{t("Open another window")}</Menu.Item>
-          <Menu.Item onClick={logout}>{t("Sign out")}</Menu.Item>
+          <Menu.Item onClick={() => logout({ toRoot: true })}>{t("Sign out")}</Menu.Item>
         </Menu.Dropdown>
       </Menu>
       <PreferencesDialog

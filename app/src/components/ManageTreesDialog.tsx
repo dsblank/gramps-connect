@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Alert, Badge, Button, Group, Modal, ScrollArea, Stack, Table, Text, TextInput, Tooltip } from "@mantine/core";
-import { getCurrentUsername, getToken, getTreeId, hasPermissions, refreshTokenNow } from "../auth/auth";
+import { getCurrentUsername, getToken, getTreeId, hasPermissions, refreshTokenNow, reloadAtRoot } from "../auth/auth";
 import { fetchServerMetadata } from "../store/metadataApi";
 import { type Tree, createTree, fetchTrees, renameTree, setTreeEnabled, updateUser } from "../store/adminApi";
 import { fetchGrampsTrees, unlinkGrampsTree } from "../store/desktopTrees";
@@ -205,7 +205,7 @@ export function ManageTreesDialog({ opened, onClose, onTreeRenamed }: ManageTree
       const token = await getToken();
       await updateUser(token, username, { tree: selected.id });
       await refreshTokenNow();
-      window.location.reload();
+      reloadAtRoot();
     } catch (err: any) {
       setError(err.message ?? String(err));
       setBusy(false);

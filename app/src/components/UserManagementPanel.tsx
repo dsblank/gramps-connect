@@ -1,7 +1,25 @@
 import { useEffect, useState } from "react";
 import { Alert, Badge, Button, Group, Modal, PasswordInput, Select, Stack, Table, Text, TextInput } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { getCurrentUsername, getToken, hasPermissions, refreshTokenNow, setCurrentUsername } from "../auth/auth";
+import {
+  getCurrentUsername,
+  getToken,
+  getTreeId,
+  hasPermissions,
+  refreshTokenNow,
+  reloadAtRoot,
+  setCurrentUsername,
+} from "../auth/auth";
+
+/** After editing one's own account: a fresh token, then a reload -- at the
+ * start page if the edit moved this account to another tree, since the
+ * address names the old one (see reloadAtRoot()). */
+async function reloadAfterSelfEdit(): Promise<void> {
+  const treeBefore = getTreeId();
+  await refreshTokenNow();
+  if (getTreeId() !== treeBefore) reloadAtRoot();
+  else window.location.reload();
+}
 import { confirmDialog } from "../store/confirmDialog";
 import {
   ROLE_LABELS, type AdminUser, type Tree,
@@ -107,8 +125,7 @@ export function UserManagementPanel({ active }: { active: boolean }) {
   // ImportDialog.tsx, RestoreBackupDialog.tsx).
   async function afterUpdate(user: AdminUser) {
     if (user.name === getCurrentUsername()) {
-      await refreshTokenNow();
-      window.location.reload();
+      await reloadAfterSelfEdit();
       return;
     }
     await reload();
@@ -308,8 +325,7 @@ export function UserManagementPanel({ active }: { active: boolean }) {
               setCurrentUsername(newName);
             }
             if (isSelf) {
-              await refreshTokenNow();
-              window.location.reload();
+              await reloadAfterSelfEdit();
               return;
             }
             await reload();

@@ -127,7 +127,7 @@ export function adoptSessionTokens(accessToken: string, refreshToken: string): v
  * already in memory from the old session -- same class of staleness
  * ManageTreesDialog.tsx/UserManagementPanel.tsx/ImportDialog.tsx etc.
  * already reload for after a tree-affecting change. */
-export function logout(): void {
+export function logout({ toRoot = false }: { toRoot?: boolean } = {}): void {
   cachedToken = null;
   cachedRefreshToken = null;
   cachedUsername = null;
@@ -140,6 +140,19 @@ export function logout(): void {
     // nothing to clear
   }
   emit();
+  if (toRoot) reloadAtRoot();
+  else window.location.reload();
+}
+
+/** Reloads the app at its start page, dropping the tree and record in the
+ * address (hash.ts's `#/t/<tree>/...`). For a change of tree or user --
+ * switching trees, signing out -- where the old address belongs to the old
+ * session: reloading it would only ask whether to stay on the new tree or
+ * sign in to the old one (ForeignTreeDialog.tsx). Callers that want the
+ * address kept (a session that expired, "sign in there") use a plain
+ * reload. */
+export function reloadAtRoot(): void {
+  window.history.replaceState(null, "", window.location.pathname + window.location.search);
   window.location.reload();
 }
 
