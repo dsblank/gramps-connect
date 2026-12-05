@@ -352,3 +352,50 @@ def test_change_made_while_not_running(gramps_tree, data_path):
     gramps_trees.TreeWatcher(restarted).poll()
     assert restarted.state[tree_id]["changed"] != stamp
     assert restarted.state[tree_id]["needs_reindex"] is True
+
+
+def test_folder_dialog_only_for_this_computer(api):
+    app, client, login, trees, watcher, folder, media = api
+    headers = login()
+    assert client.get("/api/desktop/gramps-trees", headers=headers).json["can_pick_folder"] is False
+    assert client.post("/api/desktop/pick-folder", headers=headers, json={"kind": "tree"}).status_code == 404
+
+    asked = []
+    trees.pick_folder = lambda title, start: asked.append((title, start)) or folder
+    assert client.get("/api/desktop/gramps-trees", headers=headers).json["can_pick_folder"] is True
+    rv = client.post("/api/desktop/pick-folder", headers=headers, json={"kind": "tree"})
+    assert rv.json == {"path": folder}
+    # starts in Gramps' own tree folder
+    assert asked == [("Choose the family tree folder", os.path.dirname(folder))]
+    rv = client.post("/api/desktop/pick-folder", headers=headers, json={"kind": "media", "start": media})
+    assert asked[-1] == ("Choose the media folder", media)
+
+    trees.pick_folder = lambda title, start: None  # cancelled
+    assert client.post("/api/desktop/pick-folder", headers=headers, json={"kind": "media"}).json == {"path": None}
+
+    # Never pops up a dialog for another computer on the network.
+    remote = {"REMOTE_ADDR": "192.168.1.20"}
+    assert client.get("/api/desktop/gramps-trees", headers=headers, environ_base=remote).json["can_pick_folder"] is False
+    assert client.post("/api/desktop/pick-folder", headers=headers, json={}, environ_base=remote).status_code == 404
+
+
+def test_linux_picker_uses_zenity(tmp_path, monkeypatch):
+    fake = tmp_path / "zenity"
+    fake.write_text('#!/bin/sh\nprintf "%s\\n" "$@" > "$(dirname "$0")/args"; echo /chosen/folder\n')
+    fake.chmod(0o755)
+    monkeypatch.setattr(gramps_trees.shutil, "which", lambda name: str(fake) if name == "zenity" else None)
+    pick = gramps_trees.linux_folder_picker()
+    assert pick("Choose the media folder", str(tmp_path)) == "/chosen/folder"
+    args = (tmp_path / "args").read_text().split("\n")
+    assert "--directory" in args and f"--filename={tmp_path}/" in args
+
+
+def test_no_linux_picker_without_zenity_or_kdialog(monkeypatch):
+    monkeypatch.setattr(gramps_trees.shutil, "which", lambda name: None)
+    assert gramps_trees.linux_folder_picker() is None
+
+
+def test_system_programs_get_the_original_library_path(monkeypatch):
+    monkeypatch.setenv("LD_LIBRARY_PATH", "/bundle/libs")
+    monkeypatch.setenv("LD_LIBRARY_PATH_ORIG", "/usr/lib/custom")
+    assert gramps_trees._system_env()["LD_LIBRARY_PATH"] == "/usr/lib/custom"

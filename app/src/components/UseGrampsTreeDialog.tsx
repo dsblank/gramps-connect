@@ -6,6 +6,7 @@ import {
   checkGrampsTree,
   fetchGrampsTrees,
   linkGrampsTree,
+  pickFolder,
 } from "../store/desktopTrees";
 import { grampsProblemText } from "./GrampsTreeStatus";
 import { t } from "../i18n/i18n";
@@ -115,6 +116,25 @@ export function UseGrampsTreeDialog({ opened, onClose, onLinked }: UseGrampsTree
     runCheck(tree.path, tree.media_path);
   }
 
+  async function choose(kind: "tree" | "media") {
+    setError(null);
+    try {
+      const chosen = await pickFolder(kind, kind === "tree" ? dbPath : mediaPath);
+      if (!chosen) return;
+      if (kind === "tree") {
+        // A different tree: its own media folder is the starting point.
+        setDbPath(chosen);
+        setMediaPath("");
+        runCheck(chosen, "");
+      } else {
+        setMediaPath(chosen);
+        runCheck(dbPath, chosen);
+      }
+    } catch (err: any) {
+      setError(err.message ?? String(err));
+    }
+  }
+
   async function handleUse() {
     if (!ready) return;
     setBusy(true);
@@ -196,20 +216,36 @@ export function UseGrampsTreeDialog({ opened, onClose, onLinked }: UseGrampsTree
             {t("No Gramps family trees were found in the usual places. Enter the folder of one below.")}
           </Text>
         )}
-        <TextInput
-          label={t("Family tree folder")}
-          description={t("The folder Gramps keeps the tree in, the one holding sqlite.db.")}
-          value={dbPath}
-          onChange={(e) => setDbPath(e.currentTarget.value)}
-          onBlur={() => !current && runCheck(dbPath, mediaPath)}
-        />
-        <TextInput
-          label={t("Media folder")}
-          description={t("Where the tree's photos and documents are. Gramps calls it the base path for relative media paths.")}
-          value={mediaPath}
-          onChange={(e) => setMediaPath(e.currentTarget.value)}
-          onBlur={() => !current && runCheck(dbPath, mediaPath)}
-        />
+        <Group align="flex-end" gap="xs" wrap="nowrap">
+          <TextInput
+            style={{ flex: 1 }}
+            label={t("Family tree folder")}
+            description={t("The folder Gramps keeps the tree in, the one holding sqlite.db.")}
+            value={dbPath}
+            onChange={(e) => setDbPath(e.currentTarget.value)}
+            onBlur={() => !current && runCheck(dbPath, mediaPath)}
+          />
+          {listing?.can_pick_folder && (
+            <Button variant="default" onClick={() => choose("tree")}>
+              {t("Choose…")}
+            </Button>
+          )}
+        </Group>
+        <Group align="flex-end" gap="xs" wrap="nowrap">
+          <TextInput
+            style={{ flex: 1 }}
+            label={t("Media folder")}
+            description={t("Where the tree's photos and documents are. Gramps calls it the base path for relative media paths.")}
+            value={mediaPath}
+            onChange={(e) => setMediaPath(e.currentTarget.value)}
+            onBlur={() => !current && runCheck(dbPath, mediaPath)}
+          />
+          {listing?.can_pick_folder && (
+            <Button variant="default" onClick={() => choose("media")}>
+              {t("Choose…")}
+            </Button>
+          )}
+        </Group>
         {checking && <Loader size="sm" />}
         {current?.problem && <Alert color="red">{grampsProblemText(current.problem)}</Alert>}
         {current && !current.problem && <MediaSummary info={current} />}

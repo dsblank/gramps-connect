@@ -40,7 +40,9 @@ import configparser
 import json
 import os
 import re
+import shutil
 import sqlite3
+import subprocess
 import sys
 import threading
 import time
@@ -323,6 +325,8 @@ class GrampsTrees:
     def __init__(self, data_path: Callable[..., str], gramps_dirs: list[str]):
         self.data_path = data_path
         self.gramps_dirs = gramps_dirs
+        # Set by the launcher once it knows how the app is shown.
+        self.pick_folder: FolderPicker | None = None
         self.lock = threading.RLock()
         self.state: dict[str, dict] = self._load()
 
@@ -529,6 +533,72 @@ class TreeWatcher:
         }
 
 
+# ---------------------------------------------------------------- folder dialogs
+
+# A page can't learn a folder's path from the browser's own folder picker
+# (it gets the folder's contents, never where it is), so the launcher shows
+# the operating system's folder dialog instead and returns the path. It
+# runs on the computer the launcher runs on, so install() only offers it to
+# requests from that same computer.
+
+FolderPicker = Callable[[str, str], "str | None"]
+
+
+def _system_env() -> dict:
+    """The environment for a system program started from a frozen build.
+
+    PyInstaller points LD_LIBRARY_PATH at the bundle's own libraries, which
+    can break system programs such as zenity; it keeps the original in
+    LD_LIBRARY_PATH_ORIG.
+    """
+    env = dict(os.environ)
+    if "LD_LIBRARY_PATH_ORIG" in env:
+        env["LD_LIBRARY_PATH"] = env["LD_LIBRARY_PATH_ORIG"]
+    elif getattr(sys, "frozen", False):
+        env.pop("LD_LIBRARY_PATH", None)
+    return env
+
+
+def linux_folder_picker() -> FolderPicker | None:
+    """The desktop's own folder dialog through zenity (GNOME and most
+    others) or kdialog (KDE), or None if neither is installed."""
+    zenity = shutil.which("zenity")
+    kdialog = shutil.which("kdialog")
+    if not zenity and not kdialog:
+        return None
+
+    def pick(title: str, start: str) -> str | None:
+        start = start if start and os.path.isdir(start) else os.path.expanduser("~")
+        if zenity:
+            cmd = [zenity, "--file-selection", "--directory", f"--title={title}",
+                   f"--filename={os.path.join(start, '')}"]
+        else:
+            cmd = [kdialog, "--getexistingdirectory", start, "--title", title]
+        result = subprocess.run(cmd, capture_output=True, text=True, env=_system_env())
+        chosen = result.stdout.strip()
+        return chosen if result.returncode == 0 and chosen else None
+
+    return pick
+
+
+def webview_folder_picker() -> FolderPicker:
+    """pywebview's native folder dialog, for the app's own window (macOS,
+    Windows)."""
+
+    def pick(title: str, start: str) -> str | None:
+        import webview
+
+        if not webview.windows:
+            return None
+        start = start if start and os.path.isdir(start) else os.path.expanduser("~")
+        chosen = webview.windows[0].create_file_dialog(webview.FileDialog.FOLDER, directory=start)
+        if not chosen:
+            return None
+        return chosen[0] if isinstance(chosen, (list, tuple)) else str(chosen)
+
+    return pick
+
+
 # ---------------------------------------------------------------- server
 
 
@@ -657,6 +727,9 @@ def install(app, trees: GrampsTrees, watcher: TreeWatcher, admin_user: str) -> N
         except Exception as exc:
             print(f"Updating the search index of {tree_id}: {exc}")
 
+    def from_this_computer() -> bool:
+        return request.remote_addr in ("127.0.0.1", "::1", "::ffff:127.0.0.1")
+
     @bp.get("/gramps-trees")
     def list_trees():
         denied = require_admin()
@@ -665,6 +738,7 @@ def install(app, trees: GrampsTrees, watcher: TreeWatcher, admin_user: str) -> N
         return jsonify(
             {
                 "schema": GRAMPS_SCHEMA,
+                "can_pick_folder": trees.pick_folder is not None and from_this_computer(),
                 "folders": trees.gramps_dirs,
                 "trees": trees.available(),
                 "linked": {
@@ -684,6 +758,25 @@ def install(app, trees: GrampsTrees, watcher: TreeWatcher, admin_user: str) -> N
         if info.get("problem"):
             info["message"] = problem_message(info["problem"])
         return info
+
+    @bp.post("/pick-folder")
+    def pick_folder():
+        """Show a folder dialog on this computer; {"path": chosen or null}."""
+        denied = require_admin()
+        if denied:
+            return denied
+        if trees.pick_folder is None or not from_this_computer():
+            return error(404, "no_folder_dialog", "Choosing a folder isn't available here.")
+        data = request.get_json(silent=True) or {}
+        kind = data.get("kind")
+        title = "Choose the media folder" if kind == "media" else "Choose the family tree folder"
+        start = str(data.get("start") or "").strip()
+        if not start and kind != "media":
+            start = next((d for d in trees.gramps_dirs if os.path.isdir(d)), "")
+        try:
+            return jsonify({"path": trees.pick_folder(title, os.path.expanduser(start))})
+        except Exception as exc:
+            return error(500, "folder_dialog_failed", f"The folder dialog couldn't be shown: {exc}")
 
     @bp.post("/gramps-trees/check")
     def check_tree():

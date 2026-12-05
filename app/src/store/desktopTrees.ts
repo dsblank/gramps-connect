@@ -64,6 +64,9 @@ export interface GrampsTreeInfo {
 
 export interface GrampsTreeListing {
   schema: number;
+  /** Whether "Choose…" can show a folder dialog (pickFolder()): only on the
+   * computer the desktop app runs on, and where it has a dialog to show. */
+  can_pick_folder: boolean;
   folders: string[];
   trees: GrampsTreeInfo[];
   linked: Record<string, { db_path: string; media_path: string }>;
@@ -118,4 +121,12 @@ export async function linkGrampsTree(dbPath: string, mediaPath: string): Promise
 export async function unlinkGrampsTree(treeId: string): Promise<void> {
   const res = await desktopFetch(`/gramps-trees/${encodeURIComponent(treeId)}`, { method: "DELETE" });
   if (!res.ok) throw new Error(await parseErrorMessage(res));
+}
+
+/** Show the computer's own folder dialog (the browser can't give a page a
+ * folder's path) and resolve to the chosen folder, or null if cancelled. */
+export async function pickFolder(kind: "tree" | "media", start: string): Promise<string | null> {
+  const res = await desktopFetch("/pick-folder", { method: "POST", body: JSON.stringify({ kind, start }) });
+  if (!res.ok) throw new Error(await parseErrorMessage(res));
+  return (await res.json()).path ?? null;
 }

@@ -602,7 +602,7 @@ def migrate_to_multi_tree(tree_id: str) -> None:
         )
 
 
-def install_gramps_trees(app) -> None:
+def install_gramps_trees(app):
     """Let the admin use desktop Gramps' own trees in place (gramps_trees.py)."""
     import gramps_trees
 
@@ -616,6 +616,16 @@ def install_gramps_trees(app) -> None:
         problem = watcher.problem.get(tree_id)
         note = f" -- {gramps_trees.problem_message(problem)}" if problem else ""
         print(f"Using Gramps tree {entry['db_path']} in place{note}")
+    return trees
+
+
+def browser_folder_picker():
+    """The folder dialog for "Choose..." when the app is in a browser tab:
+    the desktop's own on Linux, none elsewhere (pywebview's needs its
+    window), where typing the folder still works."""
+    import gramps_trees
+
+    return gramps_trees.linux_folder_picker() if sys.platform.startswith("linux") else None
 
 
 def ensure_setup(app) -> None:
@@ -676,7 +686,7 @@ def main() -> None:
 
     app = create_app(config=config, config_from_env=False)
     install_avif_transcoder(app)
-    install_gramps_trees(app)
+    gramps_trees_in_place = install_gramps_trees(app)
 
     print(
         f"{'First run -- setting up' if first_run else 'Checking'} "
@@ -743,6 +753,7 @@ def main() -> None:
         # deliberately, on any platform.
         reason = "Linux" if sys.platform.startswith("linux") else "--browser was given"
         print(f"{reason}: opening in your default browser instead of a native window ...")
+        gramps_trees_in_place.pick_folder = browser_folder_picker()
         webbrowser.open(local_url())
         print("Press Control+C to quit")
         wait_for_shutdown(server_thread)
@@ -760,6 +771,9 @@ def main() -> None:
     webview.settings["ALLOW_DOWNLOADS"] = True
 
     webview.create_window(APP_NAME, local_url())
+    import gramps_trees
+
+    gramps_trees_in_place.pick_folder = gramps_trees.webview_folder_picker()
     try:
         # webview.start() resolves the platform backend (WKWebView on
         # macOS, WebView2 on Windows) before showing anything -- it raises
@@ -790,6 +804,7 @@ def main() -> None:
         # Anything here means no working native window either way, so fall
         # back the same way rather than crashing.
         print(f"Native webview backend unavailable ({exc}) -- opening in your browser instead.")
+        gramps_trees_in_place.pick_folder = browser_folder_picker()
         webbrowser.open(local_url())
         print("Press Control+C to quit")
         wait_for_shutdown(server_thread)
