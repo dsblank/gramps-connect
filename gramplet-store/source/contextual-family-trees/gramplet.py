@@ -6,7 +6,7 @@ from datetime import date
 from gi.repository import Pango, PangoCairo
 from cft_gramps_adapter import snapshot
 from cft_preprocessing import compute, marriage_date_key
-from cft_cairo_renderer import paint, visual_options
+from cft_cairo_renderer import paint, visual_options, PAPER_DOI_URL
 
 # The addon's settings, as controls below the drawing: their values are
 # read first (a control's value is kept under its label), and the
@@ -64,6 +64,11 @@ def draw(start):
         cr.fill()
         cr.tag_end(cairo.TAG_LINK)
     html(surface.to_svg())
+    # The addon's own credit below the drawing, as in Gramps desktop.
+    html('<div style="text-align:center;font-size:small;color:var(--mantine-color-dimmed)">CFT design: '
+         f'<a href="{PAPER_DOI_URL}" target="_blank" rel="noopener" '
+         'title="A contextual family tree visualization design (DOI)">Borges (2019)</a>'
+         ' — <i>Information Visualization</i></div>')
     if len(choices) > 1:
         st.selectbox("Couple", list(choices), index=list(choices).index(label))
 
