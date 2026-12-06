@@ -193,3 +193,47 @@
   background: var(--mantine-color-red-light);
   color: var(--mantine-color-red-light-color);
 }
+
+/* A Gramplet's Cairo drawing, with zoom and pan (drawingZoom.ts). */
+.gramplet-drawing {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  line-height: 0;
+}
+.gramplet-drawing > svg {
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+.gramplet-drawing > svg:active {
+  cursor: grabbing;
+}
+.gramplet-drawing-controls {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  display: flex;
+  gap: 2px;
+  line-height: normal;
+  opacity: 0.55;
+  transition: opacity 0.15s;
+}
+.gramplet-drawing:hover .gramplet-drawing-controls,
+.gramplet-drawing-controls:focus-within {
+  opacity: 1;
+}
+.gramplet-drawing-controls button {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  font-size: 15px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-sm);
+  background: var(--mantine-color-body);
+  color: var(--mantine-color-text);
+  cursor: pointer;
+}
+.gramplet-drawing-controls button:hover {
+  background: var(--mantine-color-default-hover);
+}

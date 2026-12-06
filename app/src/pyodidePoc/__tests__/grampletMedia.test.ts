@@ -112,7 +112,7 @@ describe("fetchGramplets", () => {
       const handle = String(url).match(/media\/([^/]+)\/file/)![1];
       const entry = server.get(handle);
       if (!entry) return { ok: false, status: 404, json: async () => ({}), text: async () => "" } as unknown as Response;
-      return { ok: true, status: 200, text: async () => entry[1] } as unknown as Response;
+      return { ok: true, status: 200, text: async () => entry[1], arrayBuffer: async () => new TextEncoder().encode(entry[1]).buffer } as unknown as Response;
     });
     vi.stubGlobal("fetch", fetchMock);
     vi.spyOn(console, "warn").mockImplementation(() => {});

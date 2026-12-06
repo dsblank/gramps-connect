@@ -122,6 +122,22 @@ export interface Gramplet {
    * `await filter(...)`/`await get_object(...)`) -- see this file's
    * top comment. */
   code: string;
+  /** Set when the Gramplet's Media file is a zip (gramplet.json + gramplet.py
+   * + other modules): the zip's bytes, put on sys.path by the worker so
+   * `code` can import its other modules. Not saved back into a manifest. */
+  zip?: Uint8Array;
+  /** Who wrote the code, from its Store entry; kept so an installed
+   * Gramplet still says who wrote it. */
+  author?: string;
+  /** For a Store Gramplet carrying code from another repository: which
+   * repository and exact commit its files came from. */
+  source?: GrampletSource;
+  /** A page explaining how to use it (desktop Gramps' help_url), from its
+   * Store entry; opened by the Gramplet's (?) button. */
+  help?: string;
+  /** The zip's Media checksum: names its copy in the worker, so changed
+   * content gets a new path and is imported fresh. */
+  zipChecksum?: string;
   /** Object-type view keys (objectEndpoints.ts's OBJECT_QUERY_ENDPOINTS)
    * this Gramplet declares it can run on -- edited via a checkbox group in
    * GrampletEditDialog. Normalized to "every type" by
@@ -203,7 +219,7 @@ export interface Gramplet {
 
 /** One entry in the Gramplet Store's catalog (gramplet-store/catalog.json,
  * built by app/scripts/build-gramplet-catalog.mjs from gramplet-store/
- * <id>/manifest.json + code.py -- see that directory's own README for the
+ * <id>/manifest.json + gramplet.py -- see that directory's own README for the
  * source format) -- fetched by grampletStore.ts's fetchCatalog() over
  * plain, unauthenticated fetch() (public static content, unlike every
  * other request this app makes). Shaped closely after `Gramplet` above
@@ -213,9 +229,15 @@ export interface Gramplet {
  * catalog entry is never itself a tree object, and carries a few fields
  * (`version`, `author`, `category`, `iconUrl`) a Gramplet manifest has no
  * use for. */
+/** A repository and the exact commit some of a Gramplet's files came from. */
+export interface GrampletSource {
+  from: string;
+  commit: string;
+}
+
 export interface CatalogEntry {
   /** Stable across versions -- becomes an installed Gramplet's own
-   * `sourceId`. Must match the catalog's own gramplet-store/<id>/ folder
+   * `sourceId`. Must match the catalog's own gramplet-store/source/<id>/ folder
    * name (enforced at build time by build-gramplet-catalog.mjs). */
   id: string;
   /** Becomes an installed Gramplet's `label`. */
@@ -245,12 +267,29 @@ export interface CatalogEntry {
   iconUrl?: string;
   /** The Gramplet's Python source -- becomes an installed Gramplet's own
    * `code` verbatim. */
-  code: string;
+  /** Only in the old catalog.json (with the code inside), which older
+   * Gramps Connect versions read; the listing has `url` / `sha256` instead. */
+  code?: string;
+  /** The entry's zip, relative to the listing, and its SHA-256 (hex). */
+  url?: string;
+  sha256?: string;
+  /** Where its other files come from, when they're kept in another
+   * repository (pinned to a commit). */
+  source?: GrampletSource;
+  license?: string;
+  homepage?: string;
+  /** The oldest Gramps Connect version it works with, e.g. "1.16". */
+  requires?: string;
+  /** A page explaining how to use it (desktop Gramps' help_url). */
+  help?: string;
 }
 
 export interface RunGrampletRequest {
   type: "run-gramplet";
   code: string;
+  /** Gramplet.zip / zipChecksum, when the Gramplet is a zip. */
+  zip?: Uint8Array;
+  zipChecksum?: string;
   /** Generated fresh by the caller (PyodidePocPanel.tsx/GrampletEditDialog.
    * tsx) for every request, e.g. a switched-to tab's own run -- echoed back
    * on every PyodideWorkerResponse for this run (see below) so the caller

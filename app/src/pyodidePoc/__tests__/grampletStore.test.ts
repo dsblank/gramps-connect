@@ -21,12 +21,23 @@ import {
   hasCatalogUpdate,
   hashCode,
   installFromCatalog,
+  needsNewerApp,
   removeGramplet,
   resolveCatalogAssetUrl,
   updateFromCatalog,
   wasEditedSinceInstall,
 } from "../grampletStore";
 import type { CatalogEntry, Gramplet } from "../types";
+import { createHash } from "node:crypto";
+import { strToU8, zipSync } from "fflate";
+
+/** Serves a Store zip of `files` from a stubbed fetch(); returns the
+ * listing fields that point at it. */
+function served(files: Record<string, string>): { url: string; sha256: string } {
+  const zip = zipSync(Object.fromEntries(Object.entries(files).map(([n, t]) => [n, strToU8(t)])));
+  vi.stubGlobal("fetch", vi.fn(async () => new Response(zip as BlobPart)));
+  return { url: "../download/x.zip", sha256: createHash("sha256").update(zip).digest("hex") };
+}
 
 function entry(overrides: Partial<CatalogEntry> = {}): CatalogEntry {
   return {
@@ -126,12 +137,12 @@ describe("hasCatalogUpdate", () => {
 
 describe("wasEditedSinceInstall", () => {
   it("is false right after install (hash still matches)", () => {
-    const installed = buildGrampletFromCatalogEntry(entry());
+    const installed = buildGrampletFromCatalogEntry(entry(), { code: "people()" });
     expect(wasEditedSinceInstall(installed)).toBe(false);
   });
 
   it("is true once the code diverges from the installed hash", () => {
-    const installed = buildGrampletFromCatalogEntry(entry());
+    const installed = buildGrampletFromCatalogEntry(entry(), { code: "people()" });
     expect(wasEditedSinceInstall({ ...installed, code: "people(); print('customized')" })).toBe(true);
   });
 
@@ -142,7 +153,7 @@ describe("wasEditedSinceInstall", () => {
 
 describe("buildGrampletFromCatalogEntry", () => {
   it("carries the entry's content and stamps provenance fields", () => {
-    const built = buildGrampletFromCatalogEntry(entry({ views: ["person"], listensToSelection: true }));
+    const built = buildGrampletFromCatalogEntry(entry({ views: ["person"], listensToSelection: true }), { code: "people()" });
     expect(built.label).toBe("Hello Table");
     expect(built.description).toBe("Run a query and show a table.");
     expect(built.code).toBe("people()");
@@ -155,20 +166,20 @@ describe("buildGrampletFromCatalogEntry", () => {
   });
 
   it("scopes views/addedViews to defaultViewKey when given", () => {
-    const built = buildGrampletFromCatalogEntry(entry({ views: undefined }), "family");
+    const built = buildGrampletFromCatalogEntry(entry({ views: undefined }), { code: "people()" }, "family");
     expect(built.views).toEqual(["family"]);
     expect(built.addedViews).toEqual(["family"]);
   });
 
   it("carries a window Gramplet's kind and category", () => {
-    const built = buildGrampletFromCatalogEntry(entry({ kind: "window", category: "chart" }));
+    const built = buildGrampletFromCatalogEntry(entry({ kind: "window", category: "chart" }), { code: "people()" });
     expect(built.kind).toBe("window");
     expect(built.category).toBe("chart");
   });
 
   it("gives every install its own id, even for the same entry", () => {
-    const a = buildGrampletFromCatalogEntry(entry());
-    const b = buildGrampletFromCatalogEntry(entry());
+    const a = buildGrampletFromCatalogEntry(entry(), { code: "people()" });
+    const b = buildGrampletFromCatalogEntry(entry(), { code: "people()" });
     expect(a.id).not.toBe(b.id);
   });
 });
@@ -176,12 +187,29 @@ describe("buildGrampletFromCatalogEntry", () => {
 describe("installFromCatalog", () => {
   it("uploads the built Gramplet and returns it with its new handle attached", async () => {
     vi.mocked(uploadGramplet).mockResolvedValue("new-handle");
-    const result = await installFromCatalog(entry());
+    const result = await installFromCatalog(entry(served({ "gramplet.json": "{}", "gramplet.py": "people()" })));
     expect(uploadGramplet).toHaveBeenCalledTimes(1);
     const uploaded = vi.mocked(uploadGramplet).mock.calls[0][0];
     expect(uploaded.sourceId).toBe("hello-table");
     expect(result.handle).toBe("new-handle");
     expect(result.sourceId).toBe("hello-table");
+    // Only gramplet.py: installed as a single-file Gramplet, not a zip.
+    expect(uploaded.code).toBe("people()");
+    expect(uploaded.zip).toBeUndefined();
+  });
+
+  it("keeps a zip with other files as a zip", async () => {
+    vi.mocked(uploadGramplet).mockResolvedValue("new-handle");
+    await installFromCatalog(entry(served({ "gramplet.json": "{}", "gramplet.py": "import utils", "utils.py": "X = 1" })));
+    const uploaded = vi.mocked(uploadGramplet).mock.calls[0][0];
+    expect(uploaded.code).toBe("import utils");
+    expect(uploaded.zip).toBeInstanceOf(Uint8Array);
+  });
+
+  it("refuses a download that doesn't match the listing's hash", async () => {
+    const listed = served({ "gramplet.json": "{}", "gramplet.py": "people()" });
+    await expect(installFromCatalog(entry({ ...listed, sha256: "0".repeat(64) }))).rejects.toThrow(/doesn't match/);
+    expect(uploadGramplet).not.toHaveBeenCalled();
   });
 });
 
@@ -197,7 +225,7 @@ describe("updateFromCatalog", () => {
       sourceCodeHash: hashCode("old code"),
       addedViews: ["person"],
     });
-    const newEntry = entry({ version: "1.1.0", code: "new code", description: "Now with more detail." });
+    const newEntry = entry({ version: "1.1.0", description: "Now with more detail.", ...served({ "gramplet.json": "{}", "gramplet.py": "new code" }) });
 
     const result = await updateFromCatalog(installed, newEntry);
 
@@ -223,5 +251,18 @@ describe("removeGramplet", () => {
     vi.mocked(getToken).mockResolvedValue("tok");
     await removeGramplet("h1");
     expect(deleteMedia).toHaveBeenCalledWith("tok", "h1");
+  });
+});
+
+describe("needsNewerApp", () => {
+  it("compares versions part by part, as numbers", () => {
+    expect(needsNewerApp(entry({ requires: "1.16" }), "1.15.0")).toBe(true);
+    expect(needsNewerApp(entry({ requires: "1.16" }), "1.16.0")).toBe(false);
+    expect(needsNewerApp(entry({ requires: "1.9" }), "1.10.0")).toBe(false);
+    expect(needsNewerApp(entry({ requires: "2.0" }), "1.99.3")).toBe(true);
+  });
+
+  it("is false when the entry doesn't say", () => {
+    expect(needsNewerApp(entry(), "0.1.0")).toBe(false);
   });
 });

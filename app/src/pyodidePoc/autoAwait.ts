@@ -4,7 +4,8 @@
 // (both fetch the record lazily, on first call in a run), the 10
 // filter()+get_raw_object() convenience functions (`people`/`families`/
 // `events`/`places`/`repositories`/`sources`/`citations`/`media`/`notes`/
-// `tags`), `begin_changes`/`end_changes`, and any `db.<method>(...)` call
+// `tags`), `begin_changes`/`end_changes`, `sync_db.preload()`, and any
+// `db.<method>(...)` call
 // (every method pyodideWorker.ts's `Db` class binds is `async def`, as is
 // `db.get_relationship()` on the class itself). Those are the *only*
 // things in a Gramplet's namespace that ever need awaiting, so this is a
@@ -76,6 +77,11 @@ _AUTO_AWAIT_NAMES = frozenset({
     "repositories", "sources", "citations", "media", "notes", "tags",
     "begin_changes", "end_changes",
 })
+
+# db methods that are plain (synchronous) functions, so never awaited: the
+# ones Gramps code calls for a value it has no reason to wait on. They're
+# sync_db's, on db too (pyodideWorker.ts's Db).
+_DB_SYNC = frozenset({"get_dbname", "get_name_group_mapping"})
 
 _SCOPES = (_ast.FunctionDef, _ast.AsyncFunctionDef, _ast.Lambda, _ast.ClassDef)
 
@@ -250,7 +256,13 @@ class _AutoAwait(_ast.NodeTransformer):
     def _needs_await(self, node):
         func = node.func
         if isinstance(func, _ast.Attribute):
-            return isinstance(func.value, _ast.Name) and func.value.id == "db" and not self._shadowed("db")
+            if not isinstance(func.value, _ast.Name) or self._shadowed(func.value.id):
+                return False
+            # sync_db's lookups are synchronous; only its preload() is async.
+            # db's methods are async, except the few in _DB_SYNC.
+            if func.value.id == "db":
+                return func.attr not in _DB_SYNC
+            return func.value.id == "sync_db" and func.attr == "preload"
         if not isinstance(func, _ast.Name) or self._shadowed(func.id):
             return False
         if func.id in self.promoted:
@@ -364,12 +376,26 @@ def _explain_await_error(err, tree, source):
                               lineno, (end + 1) if end is not None else None))
 
 
+def _imports_gramps_plug(tree):
+    for node in _ast.walk(tree):
+        if isinstance(node, _ast.ImportFrom) and (node.module or "").startswith("gramps.gen.plug"):
+            return True
+        if isinstance(node, _ast.Import) and any(a.name.startswith("gramps.gen.plug") for a in node.names):
+            return True
+    return False
+
+
 async def _run_gramplet(source):
     # "<gramplet>", not runPythonAsync's "<exec>": the bootstrap code
     # (this function included) is "<exec>" too, so tracebacks would mix
     # their line numbers with the Gramplet's own.
     runner = _CodeRunner(source, filename="<gramplet>", flags=_ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)
-    runner.ast = _auto_await_tree(runner.ast)
+    # Code written for Gramps desktop (it imports gramps.gen.plug's
+    # Gramplet) uses sync_db through self.dbstate.db and never awaits, and
+    # often names it db (db = self.dbstate.db), which would be mistaken for
+    # the async db. Its code runs as written.
+    if not _imports_gramps_plug(runner.ast):
+        runner.ast = _auto_await_tree(runner.ast)
     try:
         runner.compile()
     except SyntaxError as err:

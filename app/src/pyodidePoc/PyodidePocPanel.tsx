@@ -17,7 +17,7 @@ import { CircleGlyphButton } from "../components/CircleGlyphButton";
 import { getHomePersonHandle } from "../store/homePersonPreference";
 import { getViewStore } from "../store/registry";
 import { subscribeTreeChange } from "../store/treeChangeBus";
-import { canAuthorGramplets, effectiveAddedViews, fetchGramplets, writeLocalAddedViews } from "./grampletMedia";
+import { canAuthorGramplets, effectiveAddedViews, fetchGramplets, openGrampletHelp, writeLocalAddedViews } from "./grampletMedia";
 import { grampletFilterExpr } from "./grampletContext";
 import { grampletKind } from "./grampletManifest";
 import { GrampletResultView, type RunStatus } from "./GrampletResultView";
@@ -562,6 +562,8 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
     getWorker().postMessage({
       type: "run-gramplet",
       code: gramplet.code,
+      zip: gramplet.zip,
+      zipChecksum: gramplet.zipChecksum,
       runId,
       grampletId: gramplet.id,
       selectedType,
@@ -622,6 +624,8 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
     getWorker().postMessage({
       type: "run-gramplet",
       code: gramplet.code,
+      zip: gramplet.zip,
+      zipChecksum: gramplet.zipChecksum,
       runId,
       grampletId: gramplet.id,
       selectedType,
@@ -754,6 +758,18 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
                                 CircleGlyphButton's default <button> would
                                 otherwise nest inside it, invalid HTML (see
                                 its own doc comment on this prop). */}
+                            {gramplet.help && (
+                              <CircleGlyphButton
+                                component="span"
+                                glyph="?"
+                                label={t("Help")}
+                                size={14}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  openGrampletHelp(gramplet);
+                                }}
+                              />
+                            )}
                             {canAuthor && (
                               <CircleGlyphButton
                                 component="span"

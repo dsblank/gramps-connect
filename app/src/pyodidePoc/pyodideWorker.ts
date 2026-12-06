@@ -11,7 +11,7 @@ import { preprocessPipInstalls } from "./pipInstall";
 import { CHANGES_BOOTSTRAP_PY } from "./changesBootstrap";
 import { ST_BOOTSTRAP_PY } from "./stBootstrap";
 import type { ChangeGroup, GrampletBlock, PyodideWorkerRequest, TransactionItem, PyodideWorkerResponse, RunGrampletRequest } from "./types";
-import { apiFetch } from "../store/apiFetch";
+import { apiFetch, MAX_RETRIES, retryDelayMs } from "../store/apiFetch";
 import { DEFAULT_IN_LAW_PATTERN, getRelationshipPaths, type PathPerson, type ServerPath } from "../store/relationshipPath";
 import { supportsOrderByStrings, withOrderByFallback } from "../store/serverCapabilities";
 
@@ -108,6 +108,24 @@ function transitivePackageClosure(lock: LockFile, packageNames: string[]): strin
 // (not swallowed the way loadPackagesFromImports()'s internal per-package
 // handling does) -- surfaces as a clear error instead of a bare
 // ModuleNotFoundError several lines into the Gramplet's own code.
+// See runOne(): puts one Gramplet's zip on sys.path (or none) and
+// returns the text of its other .py files.
+const USE_GRAMPLET_ZIP_PY = `
+def _use_gramplet_zip(z):
+    import sys, zipfile, importlib
+    sys.path[:] = [p for p in sys.path if not p.startswith("/gramplets/")]
+    for name, m in list(sys.modules.items()):
+        f = getattr(m, "__file__", None) or ""
+        if f.startswith("/gramplets/") and not (z and f.startswith(z + "/")):
+            del sys.modules[name]
+    importlib.invalidate_caches()
+    if not z:
+        return ""
+    sys.path.insert(0, z)
+    with zipfile.ZipFile(z) as zf:
+        return "\\n".join(zf.read(n).decode("utf-8", "replace") for n in zf.namelist() if n.endswith(".py") and n != "gramplet.py")
+`;
+
 async function ensureCatalogPackagesForCode(pyodide: PyodideInterface, code: string): Promise<void> {
   await pyodide.loadPackagesFromImports(code, { messageCallback: () => {} });
 
@@ -170,6 +188,10 @@ const pendingTokens = new Map<string, { resolve: (token: string) => void; reject
 let sessionExpired = false;
 const SESSION_EXPIRED_TEXT = "Your session has expired. Sign in again, then rerun this Gramplet.";
 
+// The most recent token from requestToken(), for bridge.getObjectSync(),
+// which can't wait for the main thread to send one.
+let syncToken: string | null = null;
+
 /** An access token from the main thread (see `need-token` in types.ts) --
  * the worker can't call getToken() itself (sessionStorage isn't available
  * inside a Worker), and asking per call rather than keeping a copy is what
@@ -196,6 +218,7 @@ async function authFetch(
     let token: string;
     try {
       token = await requestToken(force);
+      syncToken = token;
     } catch {
       sessionExpired = true;
       throw new Error(`${name}(): ${SESSION_EXPIRED_TEXT}`);
@@ -344,6 +367,41 @@ const bridge = {
   // `missingOk`: a 404 comes back as "null" instead of an error -- for a
   // handle the app itself remembered (get_home_person()), which may no
   // longer exist, rather than one the Gramplet asked for.
+  // get_object() for sync_db, in browsers without JavaScript Promise
+  // Integration (JSPI), where Python can't wait on the async getObject().
+  // A synchronous XMLHttpRequest (allowed in workers in every browser), so
+  // it can't go through apiFetch(): it repeats apiFetch()'s 429 retry here,
+  // and only ever has one request in flight. Uses the token runOne() fetched
+  // when the run started; one that expires mid-run means rerunning.
+  getObjectSync(objectType: string, handle: string, missingOk = false): string {
+    const base = objectEndpointBase(objectType);
+    if (!base) throw new Error(`get_object(): unknown object type ${JSON.stringify(objectType)}`);
+    const url = `${API_BASE}${base}${encodeURIComponent(handle)}`;
+    for (let attempt = 0; ; attempt++) {
+      const xhr = new XMLHttpRequest();
+      xhr.open("GET", url, false);
+      if (syncToken) xhr.setRequestHeader("Authorization", `Bearer ${syncToken}`);
+      xhr.send();
+      if (xhr.status === 429 && attempt < MAX_RETRIES) {
+        const wait = retryDelayMs(xhr.getResponseHeader("Retry-After"), attempt);
+        if (wait !== null) {
+          // No way to sleep synchronously without SharedArrayBuffer; this
+          // only blocks the worker, and only after a rate-limit reply.
+          const until = Date.now() + wait;
+          while (Date.now() < until) {
+            /* wait */
+          }
+          continue;
+        }
+      }
+      if (xhr.status === 404 && missingOk) return "null";
+      if (xhr.status === 401) throw new Error("get_object(): your sign-in expired during this run. Rerun this Gramplet.");
+      if (xhr.status < 200 || xhr.status >= 300) {
+        throw new Error(`get_object(): ${xhr.status} ${xhr.statusText || "request failed"}`.trim());
+      }
+      return xhr.responseText;
+    }
+  },
   async getObject(objectType: string, handle: string, missingOk = false): Promise<string> {
     const base = objectEndpointBase(objectType);
     if (!base) throw new Error(`get_object(): unknown object type ${JSON.stringify(objectType)}`);
@@ -360,6 +418,13 @@ const bridge = {
   // the round trip here (a handle map, {"family": [...], "citation": [...],
   // ...}), so this discards the rest of the response rather than also
   // reconstructing a whole object get_object() already exists for.
+  // sync_db.get_dbname(): the tree's own name, from /api/metadata/.
+  async getDbName(): Promise<string> {
+    const res = await authFetch("get_dbname", `${API_BASE}/api/metadata/`);
+    if (!res.ok) throw await bridgeError("get_dbname", res);
+    const data = (await res.json()) as { database?: { name?: string } };
+    return data.database?.name ?? "";
+  },
   async getBacklinks(objectType: string, handle: string): Promise<string> {
     const base = objectEndpointBase(objectType);
     if (!base) throw new Error(`get_backlinks(): unknown object type ${JSON.stringify(objectType)}`);
@@ -1061,6 +1126,196 @@ del _object_type
 db = Db()
 
 
+class SyncDb:
+    """A synchronous, read-only database for Gramps code written against
+    Gramps desktop's own DbReadBase (gramps.gen.utils.db's
+    get_birth_or_fallback() & co., or an addon's own code), which calls
+    db.get_person_from_handle() and friends without awaiting. Each call
+    blocks on the same get_object() round trip \`db\` uses, through
+    pyodide.ffi.run_sync() where the browser supports JavaScript Promise
+    Integration (JSPI), else through a synchronous request
+    (_get_object_sync(), below), so it works in every browser. Results are
+    cached for the rest of the run, since such code tends to look the same
+    record up repeatedly. A single instance (\`sync_db\`, below) is what a
+    Gramplet uses."""
+
+    # None: use run_sync() where the browser supports it, else the
+    # synchronous-request fallback. False forces the fallback (for testing).
+    _jspi = None
+
+    # Most records one lookup miss fetches at once (see _get()).
+    _batch = 200
+
+    def __init__(self):
+        self._cache = {}
+        # Handles the loaded records refer to, not loaded yet: type -> {handle: None}.
+        self._nearby = {}
+        self.requests = 0  # round trips this run, for measuring
+
+    def _clear(self):
+        self._cache.clear()
+        self._nearby.clear()
+        self.requests = 0
+
+    def _keep(self, object_type, handle, obj):
+        """Caches a record, and notes the records it refers to as nearby."""
+        self._cache[(object_type, handle)] = obj
+        self._nearby.get(object_type, {}).pop(handle, None)
+        if obj is None:
+            return
+        try:
+            refs = obj.get_referenced_handles_recursively()
+        except Exception:
+            return
+        for class_name, ref in refs:
+            ref_type = class_name.lower()
+            if ref and (ref_type, ref) not in self._cache:
+                self._nearby.setdefault(ref_type, {})[ref] = None
+
+    def _get(self, object_type, handle):
+        """One record. On a miss, fetches it together with the other
+        records of that type the loaded ones refer to (a family's children,
+        a person's parents' families...), in one request: code written for
+        desktop Gramps looks records up one at a time, and is usually about
+        to ask for those next. Wrong guesses only cost fetching a record
+        that isn't used."""
+        if not handle:
+            return None
+        key = (object_type, handle)
+        if key not in self._cache:
+            from pyodide.ffi import can_run_sync, run_sync
+            if self._jspi is not False and can_run_sync():
+                nearby = [h for h in self._nearby.get(object_type, {})
+                          if h != handle and (object_type, h) not in self._cache]
+                if nearby:
+                    run_sync(self.preload(object_type, [handle] + nearby[:self._batch - 1]))
+                    if key not in self._cache:  # not found, or not visible
+                        self._keep(object_type, handle, None)
+                else:
+                    self.requests += 1
+                    self._keep(object_type, handle, run_sync(get_object(object_type, handle, True)))
+            else:
+                self.requests += 1
+                self._keep(object_type, handle, _get_object_sync(object_type, handle))
+        return self._cache[key]
+
+    async def preload(self, object_type, handles):
+        """Fetches many records at once into this run's cache, so the
+        lookups that follow don't each wait on their own request. Uses
+        filter() (one /query/ request per 200 handles, several in flight
+        at once) and reads each record whole, in the form Gramps stores
+        it. Handles already cached, or empty, are skipped; ones that don't
+        exist are left to the normal lookup. Async: Gramplet code needn't
+        write await (autoAwait.ts adds it)."""
+        import asyncio
+        import json as _json
+        wanted = []
+        for handle in dict.fromkeys(handles):
+            if not handle or (object_type, handle) in self._cache:
+                continue
+            known = _changes_lookup(object_type, handle, "object")
+            if known is not _CH_MISS:
+                self._keep(object_type, handle, known)
+                continue
+            wanted.append(handle)
+        if not wanted:
+            return
+        class_name, fields = _sync_db_fields(object_type)
+
+        async def batch(chunk):
+            self.requests += 1
+            rows = await filter(object_type, where="handle in " + _json.dumps(chunk),
+                                what=fields, limit=None)
+            for row in rows:
+                stored = {"_class": class_name, "handle": row["handle"]}
+                stored.update((k, row[k]) for k in fields)
+                self._keep(object_type, row["handle"], _changes_track_object(
+                    object_type, row["handle"], stored))
+
+        await asyncio.gather(*(batch(wanted[i:i + 200]) for i in range(0, len(wanted), 200)))
+
+    def get_dbname(self):
+        """The tree's name, as Gramps Connect shows it ("" in browsers
+        without JSPI). Fetched once per run."""
+        if "dbname" not in self._cache:
+            from pyodide.ffi import can_run_sync, run_sync
+            self._cache["dbname"] = (run_sync(_bridge.getDbName())
+                                     if self._jspi is not False and can_run_sync() else "")
+        return self._cache["dbname"]
+
+    def get_name_group_mapping(self, surname):
+        # No server-side name grouping table: each surname is its own group.
+        return surname
+
+    def is_open(self):
+        return True
+
+    # Gramps desktop code connects to database signals (person-update and
+    # so on). A run never sees a later change: the app re-runs the Gramplet.
+    def connect(self, signal, method):
+        return 0
+
+    def disconnect(self, signal_id):
+        pass
+
+
+_SYNC_DB_FIELDS = {}
+
+
+def _sync_db_fields(object_type):
+    """(class name, top-level field names but handle) of a record type."""
+    if object_type not in _SYNC_DB_FIELDS:
+        import gramps.gen.lib
+        from gramps.gen.lib.json_utils import object_to_dict
+        class_name = {"repository": "Repository", "media": "Media"}.get(object_type, object_type.capitalize())
+        fields = [k for k in object_to_dict(getattr(gramps.gen.lib, class_name)())
+                  if k not in ("_class", "handle")]
+        _SYNC_DB_FIELDS[object_type] = (class_name, fields)
+    return _SYNC_DB_FIELDS[object_type]
+
+
+def _get_object_sync(object_type, handle):
+    """get_object(), but blocking: bridge.getObjectSync() in the worker."""
+    import json as _json
+    known = _changes_lookup(object_type, handle, "object")
+    if known is not _CH_MISS:
+        return known
+    raw_json = _bridge.getObjectSync(object_type, handle, True)
+    if raw_json == "null":
+        return None
+    data = _json.loads(raw_json)
+    return _changes_track_object(object_type, handle, _fix_object_dict(data, object_type.capitalize()))
+
+
+# Synchronous like Gramps' own, and never awaited (autoAwait.ts's _DB_SYNC):
+# the same as sync_db's.
+Db.get_dbname = lambda self: sync_db.get_dbname()
+Db.get_name_group_mapping = lambda self, surname: sync_db.get_name_group_mapping(surname)
+
+
+def _bind_sync_db_methods(object_type):
+    def get_from_handle(self, handle):
+        return self._get(object_type, handle)
+
+    def has_handle(self, handle):
+        return self._get(object_type, handle) is not None
+
+    get_from_handle.__name__ = f"get_{object_type}_from_handle"
+    has_handle.__name__ = f"has_{object_type}_handle"
+    setattr(SyncDb, get_from_handle.__name__, get_from_handle)
+    setattr(SyncDb, has_handle.__name__, has_handle)
+
+
+for _object_type in (
+    "person", "family", "event", "place", "repository",
+    "source", "citation", "media", "note", "tag",
+):
+    _bind_sync_db_methods(_object_type)
+del _object_type
+
+sync_db = SyncDb()
+
+
 # The run context -- what the app told this particular run about the view
 # it's running under (see RunGrampletRequest in types.ts): which record is
 # selected, which filter is applied, and which person the user has set as
@@ -1099,6 +1354,11 @@ def _set_run_context(new_selected_type, new_selected_handle, new_home_person_han
     _filter_type = new_filter_type
     _selected_object = _UNFETCHED
     _home_person_object = _UNFETCHED
+    # Desktop Gramplet classes left from a run that failed before
+    # _run_desktop_gramplets() took them.
+    import sys
+    if "gramps.gen.plug._gramplet" in sys.modules:
+        sys.modules["gramps.gen.plug._gramplet"]._DEFINED.clear()
 
 
 async def get_selected():
@@ -1245,6 +1505,7 @@ def _reset_table():
     _gramplet_sink_stack = [_gramplet_blocks]
     _gramplet_print_buffer = []
     _unlabeled_family_cells.clear()
+    sync_db._clear()
 
 def set_column_titles(*names):
     # NOT the same thing as st.columns() (stBootstrap.ts) -- this one only
@@ -2024,6 +2285,33 @@ def _report_progress():
         blocks.append(_print_buffer_block())
     _bridge.reportProgress(_json.dumps(blocks))
 
+class _DesktopGrampletHost:
+    """What gramps.gen.plug.Gramplet (Gramps Connect's stand-in, see
+    scripts/pyodide-stubs/gramps/gen/plug/_gramplet.py) needs from the
+    app: the synchronous database and the selected record."""
+
+    db = sync_db
+
+    def get_active(self, nav_type):
+        if _selected_type is not None and _selected_type.lower() == str(nav_type).lower():
+            return _selected_handle
+        return None
+
+
+def _run_desktop_gramplets():
+    # A Gramps desktop text Gramplet (a subclass of gramps.gen.plug's
+    # Gramplet defined by this run's code) is constructed and run here,
+    # after the code itself, and its text becomes an html() block.
+    import sys
+    module = sys.modules.get("gramps.gen.plug._gramplet")
+    if module is None:
+        return
+    for cls in module._take_defined("__main__"):
+        markup = module.run(cls, _DesktopGrampletHost())
+        if markup:
+            html(markup)
+
+
 def _finalize_blocks():
     # Called once from onmessage after the code has finished running --
     # flushes any print buffer and/or table still pending (the common
@@ -2086,6 +2374,15 @@ async function runOne(request: RunGrampletRequest): Promise<void> {
   const { code, runId } = request;
   currentRunId = runId;
   sessionExpired = false;
+  // sync_db's fallback (bridge.getObjectSync()) can't ask for a token
+  // mid-call, so have a fresh one ready when the code uses it.
+  if (code.includes("sync_db")) {
+    try {
+      syncToken = await requestToken(false);
+    } catch {
+      syncToken = null;
+    }
+  }
   // A previous run's throttled-away progress belongs to that run --
   // drop it rather than send it tagged with this one's runId.
   if (pendingRunProgressTimer !== null) clearTimeout(pendingRunProgressTimer);
@@ -2129,7 +2426,19 @@ async function runOne(request: RunGrampletRequest): Promise<void> {
     // (and so not something BOOTSTRAP_PY's redefined print() ever sees
     // either) -- suppressed purely so it doesn't spam the real browser
     // console for every run.
-    await ensureCatalogPackagesForCode(pyodide, code);
+    // A zip Gramplet (MULTIFILE_GRAMPLETS_PLAN.md): its zip goes first on
+    // sys.path, named by checksum so changed content is imported fresh;
+    // other Gramplets' zips and modules come off. Its other .py files are
+    // scanned for package imports along with the code.
+    let zipPath = "";
+    if (request.zip) {
+      zipPath = `/gramplets/${request.grampletId.replace(/[^A-Za-z0-9_-]/g, "_")}-${request.zipChecksum || "0"}.zip`;
+      pyodide.FS.mkdirTree("/gramplets");
+      if (!pyodide.FS.analyzePath(zipPath).exists) pyodide.FS.writeFile(zipPath, request.zip);
+    }
+    pyodide.runPython(USE_GRAMPLET_ZIP_PY);
+    const zipHelperCode: string = pyodide.runPython(`_use_gramplet_zip(${JSON.stringify(zipPath)})`);
+    await ensureCatalogPackagesForCode(pyodide, zipHelperCode ? code + "\n" + zipHelperCode : code);
     // `%pip install ...` lines (Jupyter-magic syntax, not real Python) get
     // rewritten to `await micropip.install([...])` before _run_gramplet()
     // parses it -- micropip itself isn't part of the catalog scan above (it's
@@ -2187,6 +2496,9 @@ async function runOne(request: RunGrampletRequest): Promise<void> {
     // autoAwait.ts's _run_gramplet() adds the missing `await`s on the parsed
     // AST, then runs it.
     const result = await pyodide.runPythonAsync(`await _run_gramplet(${JSON.stringify(pipInstalledCode)})`);
+    // A Gramps desktop Gramplet class the code defined runs now; see
+    // _run_desktop_gramplets().
+    await pyodide.runPythonAsync("_run_desktop_gramplets()");
     // Closes the group still open, if any -- after the code's own result
     // but before its blocks are collected, so a validation error lands on
     // the error path below with the output so far.

@@ -1,4 +1,4 @@
-// Aggregates gramplet-store/<slug>/{manifest.json,code.py,icon.*} (one
+// Aggregates gramplet-store/source/<slug>/{manifest.json,gramplet.py,icon.*} (one
 // folder per published Gramplet -- see that directory's own README) into a
 // single gramplet-store/catalog.json: a plain JSON array of CatalogEntry
 // objects (app/src/pyodidePoc/types.ts), each manifest's fields plus its
@@ -24,11 +24,19 @@ import esbuild from "esbuild";
 import { copyFile, mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { createHash } from "node:crypto";
+import { strToU8, unzipSync, zipSync } from "fflate";
 
 const appDir = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const repoRoot = path.dirname(appDir);
 const storeDir = path.join(repoRoot, "gramplet-store");
 const iconsDir = path.join(storeDir, "icons");
+// The listing (metadata only, no code) and one zip per entry version
+// (MULTIFILE_GRAMPLETS_PLAN.md). A published zip is never replaced.
+const listingsDir = path.join(storeDir, "listings");
+const downloadDir = path.join(storeDir, "download");
+// The entries themselves, one folder each.
+const sourceDir = path.join(storeDir, "source");
 
 // The app's own validator for the window-Gramplet fields (kind/
 // category/allowChanges), so a Store entry and a tree manifest are held to the same
@@ -59,44 +67,44 @@ async function fileExists(p) {
 }
 
 async function loadEntry(slug) {
-  const entryDir = path.join(storeDir, slug);
+  const entryDir = path.join(sourceDir, slug);
   const manifestPath = path.join(entryDir, "manifest.json");
-  const codePath = path.join(entryDir, "code.py");
+  const codePath = path.join(entryDir, "gramplet.py");
 
   let manifest;
   try {
     manifest = JSON.parse(await readFile(manifestPath, "utf8"));
   } catch (err) {
-    throw new Error(`gramplet-store/${slug}/manifest.json: ${err.message}`);
+    throw new Error(`gramplet-store/source/${slug}/manifest.json: ${err.message}`);
   }
 
   for (const field of REQUIRED_MANIFEST_FIELDS) {
     if (typeof manifest[field] !== "string" || manifest[field].trim() === "") {
-      throw new Error(`gramplet-store/${slug}/manifest.json: missing or empty required field "${field}"`);
+      throw new Error(`gramplet-store/source/${slug}/manifest.json: missing or empty required field "${field}"`);
     }
   }
   if (manifest.id !== slug) {
-    throw new Error(`gramplet-store/${slug}/manifest.json: id "${manifest.id}" must match its folder name "${slug}"`);
+    throw new Error(`gramplet-store/source/${slug}/manifest.json: id "${manifest.id}" must match its folder name "${slug}"`);
   }
   if (!/^\d+\.\d+\.\d+$/.test(manifest.version)) {
-    throw new Error(`gramplet-store/${slug}/manifest.json: version "${manifest.version}" isn't a plain semver string (e.g. "1.0.0")`);
+    throw new Error(`gramplet-store/source/${slug}/manifest.json: version "${manifest.version}" isn't a plain semver string (e.g. "1.0.0")`);
   }
   if (manifest.views !== undefined && (!Array.isArray(manifest.views) || !manifest.views.every((v) => typeof v === "string"))) {
-    throw new Error(`gramplet-store/${slug}/manifest.json: "views", if present, must be an array of strings`);
+    throw new Error(`gramplet-store/source/${slug}/manifest.json: "views", if present, must be an array of strings`);
   }
   const kindFieldsError = validateGrampletKindFields(manifest);
   if (kindFieldsError) {
-    throw new Error(`gramplet-store/${slug}/manifest.json: ${kindFieldsError}`);
+    throw new Error(`gramplet-store/source/${slug}/manifest.json: ${kindFieldsError}`);
   }
 
   let code;
   try {
     code = await readFile(codePath, "utf8");
   } catch (err) {
-    throw new Error(`gramplet-store/${slug}/code.py: ${err.message}`);
+    throw new Error(`gramplet-store/source/${slug}/gramplet.py: ${err.message}`);
   }
   if (code.trim() === "") {
-    throw new Error(`gramplet-store/${slug}/code.py: empty`);
+    throw new Error(`gramplet-store/source/${slug}/gramplet.py: empty`);
   }
 
   let iconUrl;
@@ -111,7 +119,66 @@ async function loadEntry(slug) {
     }
   }
 
-  const { id, name, description, version, author, category, views, listensToSelection, listensToFilter, kind, allowChanges } =
+  // Every other file in the folder goes into the zip as it is.
+  const files = {};
+  async function collect(dir, prefix) {
+    for (const d of await readdir(dir, { withFileTypes: true })) {
+      const rel = prefix + d.name;
+      if (d.isDirectory()) {
+        if (d.name !== "__pycache__") await collect(path.join(dir, d.name), rel + "/");
+      } else if (!(prefix === "" && (d.name === "manifest.json" || d.name === "gramplet.py" || /^icon\./.test(d.name)))) {
+        files[rel] = new Uint8Array(await readFile(path.join(dir, d.name)));
+      }
+    }
+  }
+  await collect(entryDir, "");
+
+  // Files kept in another repository, pinned to an exact commit (never a
+  // branch): downloaded from that commit when the Store is built, so the
+  // zip carries them and nothing is fetched when the Gramplet runs.
+  let source;
+  if (manifest.files !== undefined) {
+    const f = manifest.files;
+    const where = `gramplet-store/source/${slug}/manifest.json "files"`;
+    const repo = typeof f.from === "string" && /^https:\/\/github\.com\/([\w.-]+\/[\w.-]+?)\/?$/.exec(f.from);
+    if (!repo) throw new Error(`${where}: "from" must be a https://github.com/<owner>/<repo> address`);
+    if (typeof f.commit !== "string" || !/^[0-9a-f]{40}$/.test(f.commit)) {
+      throw new Error(`${where}: "commit" must be a full 40-character commit id, not a branch or tag`);
+    }
+    if (typeof f.path !== "string" || f.path.startsWith("/") || f.path.includes("..")) {
+      throw new Error(`${where}: "path" must be a folder inside the repository`);
+    }
+    if (!Array.isArray(f.names) || f.names.length === 0 || !f.names.every((n) => typeof n === "string" && /^[\w.-]+$/.test(n))) {
+      throw new Error(`${where}: "names" must list plain file names`);
+    }
+    for (const name of f.names) {
+      if (files[name] || name === "gramplet.py" || name === "gramplet.json") {
+        throw new Error(`${where}: "${name}" is also a file in the entry's own folder`);
+      }
+      const url = `https://raw.githubusercontent.com/${repo[1]}/${f.commit}/${f.path ? f.path.replace(/\/$/, "") + "/" : ""}${name}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`${where}: couldn't download ${url} (${res.status})`);
+      files[name] = new Uint8Array(await res.arrayBuffer());
+    }
+    source = { from: f.from, commit: f.commit };
+  }
+  if (files["gramplet.json"]) {
+    throw new Error(`gramplet-store/source/${slug}: gramplet.json is made from manifest.json; don't add one`);
+  }
+
+  for (const field of ["license", "homepage", "requires", "help"]) {
+    if (manifest[field] !== undefined && (typeof manifest[field] !== "string" || manifest[field].trim() === "")) {
+      throw new Error(`gramplet-store/source/${slug}/manifest.json: "${field}", if present, must be a non-empty string`);
+    }
+  }
+
+  for (const field of ["homepage", "help"]) {
+    if (manifest[field] !== undefined && !/^https:\/\//.test(manifest[field])) {
+      throw new Error(`gramplet-store/source/${slug}/manifest.json: "${field}" must be an https:// address`);
+    }
+  }
+
+  const { id, name, description, version, author, category, views, listensToSelection, listensToFilter, kind, allowChanges, license, homepage, requires, help } =
     manifest;
   return {
     id,
@@ -125,18 +192,65 @@ async function loadEntry(slug) {
     listensToFilter,
     kind,
     allowChanges,
+    license,
+    homepage,
+    requires,
+    help,
+    source,
     iconUrl,
     code,
+    files,
   };
 }
 
-const slugs = (await readdir(storeDir, { withFileTypes: true }))
-  .filter((d) => d.isDirectory() && d.name !== "icons")
+/** Same date on every file, so the same content always makes the same zip. */
+const ZIP_MTIME = new Date("1980-01-02T00:00:00Z");
+
+/** The entry's zip: gramplet.json (the Gramplet's settings, as an installed
+ * Gramplet has them), gramplet.py and its other files. */
+function entryZip(entry) {
+  const settings = {
+    id: entry.id,
+    label: entry.name,
+    description: entry.description,
+    author: entry.author,
+    kind: entry.kind,
+    category: entry.category,
+    views: entry.views,
+    listensToSelection: entry.listensToSelection,
+    listensToFilter: entry.listensToFilter,
+    allowChanges: entry.allowChanges,
+    sourceId: entry.id,
+    sourceVersion: entry.version,
+    source: entry.source,
+    help: entry.help,
+  };
+  const zipEntries = {
+    "gramplet.json": strToU8(JSON.stringify(settings, null, 2) + "\n"),
+    "gramplet.py": strToU8(entry.code),
+    ...entry.files,
+  };
+  const sorted = {};
+  for (const name of Object.keys(zipEntries).sort()) sorted[name] = [zipEntries[name], { mtime: ZIP_MTIME }];
+  return zipSync(sorted, { level: 9 });
+}
+
+/** True when two zips hold the same files with the same content. */
+function sameZipContent(a, b) {
+  const x = unzipSync(a);
+  const y = unzipSync(b);
+  const names = Object.keys(x).sort();
+  if (names.join("\n") !== Object.keys(y).sort().join("\n")) return false;
+  return names.every((n) => Buffer.from(x[n]).equals(Buffer.from(y[n])));
+}
+
+const slugs = (await readdir(sourceDir, { withFileTypes: true }))
+  .filter((d) => d.isDirectory())
   .map((d) => d.name)
   .sort();
 
 if (slugs.length === 0) {
-  throw new Error(`gramplet-store/ has no entries (looked in ${storeDir})`);
+  throw new Error(`gramplet-store/source/ has no entries (looked in ${sourceDir})`);
 }
 
 const entries = [];
@@ -154,6 +268,40 @@ for (const slug of slugs) {
 // re-sorted client-side for any other ordering (category, author, ...).
 entries.sort((a, b) => a.name.localeCompare(b.name));
 
+// The listing, and a zip for each entry version not published yet. An
+// existing zip with different content means the entry changed without a
+// version bump.
+await mkdir(listingsDir, { recursive: true });
+await mkdir(downloadDir, { recursive: true });
+const listing = [];
+for (const entry of entries) {
+  const zipName = `${entry.id}-${entry.version}.zip`;
+  const zipPath = path.join(downloadDir, zipName);
+  let bytes = entryZip(entry);
+  if (await fileExists(zipPath)) {
+    const published = new Uint8Array(await readFile(zipPath));
+    if (!sameZipContent(published, bytes)) {
+      throw new Error(`gramplet-store/source/${entry.id} changed but its version is still ${entry.version}: bump "version" in manifest.json`);
+    }
+    bytes = published;
+  } else {
+    await writeFile(zipPath, bytes);
+  }
+  const { code: _code, files: _files, iconUrl, ...meta } = entry;
+  listing.push({
+    ...meta,
+    ...(iconUrl ? { iconUrl: `../${iconUrl}` } : {}),
+    url: `../download/${zipName}`,
+    sha256: createHash("sha256").update(bytes).digest("hex"),
+  });
+}
+const listingPath = path.join(listingsDir, "gramplets-en.json");
+await writeFile(listingPath, JSON.stringify(listing, null, 2) + "\n");
+console.log(`build-gramplet-catalog: wrote ${listing.length} entries to ${path.relative(repoRoot, listingPath)}`);
+
+// Older Gramps Connect versions read catalog.json, with the code inside.
+// Only single-file entries can go there.
 const catalogPath = path.join(storeDir, "catalog.json");
-await writeFile(catalogPath, JSON.stringify(entries, null, 2) + "\n");
-console.log(`build-gramplet-catalog: wrote ${entries.length} entries to ${path.relative(repoRoot, catalogPath)}`);
+const singleFile = entries.filter((e) => Object.keys(e.files).length === 0).map(({ files: _files, ...e }) => e);
+await writeFile(catalogPath, JSON.stringify(singleFile, null, 2) + "\n");
+console.log(`build-gramplet-catalog: wrote ${singleFile.length} entries to ${path.relative(repoRoot, catalogPath)}`);

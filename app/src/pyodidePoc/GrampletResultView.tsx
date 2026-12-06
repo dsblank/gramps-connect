@@ -15,6 +15,8 @@ import { ObjectCellButton, objectCellLabel, objectCellSortKeys } from "./ObjectC
 import { RelationshipChart } from "./RelationshipChart";
 import { CitationBibliography } from "../components/related/CitationBibliography";
 import "./stWidgets.css";
+import { attachDrawingZoom } from "./drawingZoom";
+import { formatHash, parseHash } from "../hash";
 import type { GrampletBlock, GrampletOutputResponse, TableCell } from "./types";
 
 // "queued": posted to the worker but not yet actually running -- another
@@ -256,6 +258,21 @@ function HtmlOutput({
     return () => {
       cancelled = true;
     };
+  }, [markup]);
+
+  // Cairo drawings (data-gramplet-drawing): zoom and pan in the browser.
+  // Before that, links to a record ("#/person/<handle>", from cairo's
+  // tag_begin or a desktop Gramplet's link()) get this session's tree, as
+  // every link the app builds does.
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    container.querySelectorAll("a[href^='#/']").forEach((a) => {
+      const href = a.getAttribute("href") ?? "";
+      if (href.startsWith("#/t/")) return;
+      a.setAttribute("href", formatHash({ ...parseHash(href), treeId: undefined }));
+    });
+    return attachDrawingZoom(container);
   }, [markup]);
 
   return (

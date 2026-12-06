@@ -13,3 +13,4 @@ interface ImportMeta {
  * read from package.json directly so the file itself (dependency list,
  * scripts) stays out of the shipped bundle. */
 declare const __APP_VERSION__: string;
+declare const __GRAMPLET_STORE_DIR__: string;

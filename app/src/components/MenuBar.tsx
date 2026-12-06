@@ -28,8 +28,8 @@ import { getBlogNewsCount, markBlogNewsSeen, subscribeBlogNews } from "../store/
 import { listReports, REPORT_CATEGORIES, type ReportSummary } from "../store/reportsApi";
 import { DRAFT_TYPE_LABELS, EDITABLE_TYPES, type UseDraftStack } from "../store/draftStack";
 import { startMediaExport } from "../store/startExport";
-import { pickAndAddMedia } from "../store/addMedia";
-import { fetchGramplets, GRAMPLET_AUTHOR_PERMISSION } from "../pyodidePoc/grampletMedia";
+import { openFilePicker, pickAndAddMedia } from "../store/addMedia";
+import { fetchGramplets, GRAMPLET_AUTHOR_PERMISSION, uploadGrampletZip } from "../pyodidePoc/grampletMedia";
 import { grampletMenuGroups } from "../pyodidePoc/grampletMenu";
 import {
   getGrampletStoreNews,
@@ -582,6 +582,27 @@ export function MenuBar({ draftStack, onTreeRenamed }: MenuBarProps) {
               label: "New Gramplet…",
               perm: GRAMPLET_AUTHOR_PERMISSION,
               onClick: () => setGrampletOpened(true),
+            },
+            {
+              // A Gramplet with several files, built outside the app
+              // (gramplet.json, gramplet.py, and its other modules).
+              label: "Upload Gramplet Zip…",
+              perm: GRAMPLET_AUTHOR_PERMISSION,
+              onClick: () =>
+                openFilePicker(
+                  ([file]) => {
+                    if (!file) return;
+                    uploadGrampletZip(file)
+                      .then(() => {
+                        void fetchGramplets({ fresh: true });
+                        notifications.show({ message: t("Gramplet added: {0}").replace("{0}", file.name) });
+                      })
+                      .catch((err: unknown) =>
+                        notifications.show({ color: "red", message: err instanceof Error ? err.message : String(err) }));
+                  },
+                  ".zip",
+                  false
+                ),
             },
           ]}
           onOpen={loadWindowGramplets}

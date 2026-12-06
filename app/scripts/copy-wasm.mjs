@@ -368,7 +368,8 @@ const EXTRA_PACKAGES = [
 // this discovers it the same way the old gramps-wheel-only version of
 // this block did: newest matching file in the directory, sorted).
 const LOCAL_PACKAGES = [
-  { name: "gi", srcDir: "stub-wheels", filePrefix: "gi-", imports: ["gi"], depends: [], buildHint: "scripts/build-stub-wheels.py" },
+  { name: "cairo", srcDir: "stub-wheels", filePrefix: "cairo-", imports: ["cairo"], depends: [], buildHint: "scripts/build-stub-wheels.py" },
+  { name: "gi", srcDir: "stub-wheels", filePrefix: "gi-", imports: ["gi"], depends: ["cairo"], buildHint: "scripts/build-stub-wheels.py" },
   { name: "orjson", srcDir: "stub-wheels", filePrefix: "orjson-", imports: ["orjson"], depends: [], buildHint: "scripts/build-stub-wheels.py" },
   {
     name: "gramps-gen-lib", srcDir: "gramps-wheel", filePrefix: "gramps_gen_lib-",
