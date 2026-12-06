@@ -14,6 +14,14 @@ the wiki are the record of what shipped.
   `dmstraub/gramps-webapi` image), but pulling that multi-GB base image on
   every push may be worth scoping to changes under `deploy/` or `app/`.
 
+## Gramplet Store
+
+- **Tests for every Store Gramplet.** Each entry should come with tests the
+  Store build (or CI) runs, so a change to the app or to a Gramplet that
+  breaks one is caught before it's published. Not designed yet.
+- **`network` field.** A Store entry should say which other sites it
+  contacts, shown before installing. No entry needs it yet.
+
 ## Architecture / product
 
 - **Presence layer** (who's viewing/editing what) — deliberately ephemeral,

@@ -386,6 +386,14 @@ export function GrampletStorePanel({ onClose }: { onClose: () => void }) {
                         <Text size="xs" c="dimmed">
                           {entry.author} · v{entry.version}
                           {entry.license && <> · {entry.license}</>}
+                          {entry.help && (
+                            <>
+                              {" · "}
+                              <Anchor href={entry.help} target="_blank" rel="noopener noreferrer" size="xs">
+                                {t("Help")}
+                              </Anchor>
+                            </>
+                          )}
                           {entry.homepage && (
                             <>
                               {" · "}

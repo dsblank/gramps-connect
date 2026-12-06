@@ -30,7 +30,7 @@ import { getHomePersonHandle } from "../store/homePersonPreference";
 import { readMainViewContext } from "./grampletContext";
 import { grampletKind } from "./grampletManifest";
 import { canChangeData, commitChangeGroup, undoCommittedGroups, type CommittedGroup } from "./grampletCommit";
-import { canAuthorGramplets } from "./grampletMedia";
+import { canAuthorGramplets, openGrampletHelp } from "./grampletMedia";
 import { GrampletResultView, type RunStatus } from "./GrampletResultView";
 import {
   closeGrampletWindow, focusGrampletWindow, forgetWorker, GRAMPLET_CHIP_WIDTH, markWorkerIdle, setGrampletRunning,
@@ -322,10 +322,12 @@ export function GrampletWindow({
           )
         }
         headerButtons={
-          canAuthorGramplets() &&
-          gramplet.handle && (
-            <CircleGlyphButton glyph="✎" label={t("Edit Gramplet")} onClick={() => setEditing(true)} size={18} />
-          )
+          <>
+            {gramplet.help && <CircleGlyphButton glyph="?" label={t("Help")} onClick={() => openGrampletHelp(gramplet)} size={18} />}
+            {canAuthorGramplets() && gramplet.handle && (
+              <CircleGlyphButton glyph="✎" label={t("Edit Gramplet")} onClick={() => setEditing(true)} size={18} />
+            )}
+          </>
         }
       >
           <Stack gap="sm">

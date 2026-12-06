@@ -132,6 +132,9 @@ export interface Gramplet {
   /** For a Store Gramplet carrying code from another repository: which
    * repository and exact commit its files came from. */
   source?: GrampletSource;
+  /** A page explaining how to use it (desktop Gramps' help_url), from its
+   * Store entry; opened by the Gramplet's (?) button. */
+  help?: string;
   /** The zip's Media checksum: names its copy in the worker, so changed
    * content gets a new path and is imported fresh. */
   zipChecksum?: string;
@@ -277,6 +280,8 @@ export interface CatalogEntry {
   homepage?: string;
   /** The oldest Gramps Connect version it works with, e.g. "1.16". */
   requires?: string;
+  /** A page explaining how to use it (desktop Gramps' help_url). */
+  help?: string;
 }
 
 export interface RunGrampletRequest {

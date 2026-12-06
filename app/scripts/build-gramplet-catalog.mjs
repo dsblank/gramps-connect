@@ -166,13 +166,19 @@ async function loadEntry(slug) {
     throw new Error(`gramplet-store/source/${slug}: gramplet.json is made from manifest.json; don't add one`);
   }
 
-  for (const field of ["license", "homepage", "requires"]) {
+  for (const field of ["license", "homepage", "requires", "help"]) {
     if (manifest[field] !== undefined && (typeof manifest[field] !== "string" || manifest[field].trim() === "")) {
       throw new Error(`gramplet-store/source/${slug}/manifest.json: "${field}", if present, must be a non-empty string`);
     }
   }
 
-  const { id, name, description, version, author, category, views, listensToSelection, listensToFilter, kind, allowChanges, license, homepage, requires } =
+  for (const field of ["homepage", "help"]) {
+    if (manifest[field] !== undefined && !/^https:\/\//.test(manifest[field])) {
+      throw new Error(`gramplet-store/source/${slug}/manifest.json: "${field}" must be an https:// address`);
+    }
+  }
+
+  const { id, name, description, version, author, category, views, listensToSelection, listensToFilter, kind, allowChanges, license, homepage, requires, help } =
     manifest;
   return {
     id,
@@ -189,6 +195,7 @@ async function loadEntry(slug) {
     license,
     homepage,
     requires,
+    help,
     source,
     iconUrl,
     code,
@@ -216,6 +223,7 @@ function entryZip(entry) {
     sourceId: entry.id,
     sourceVersion: entry.version,
     source: entry.source,
+    help: entry.help,
   };
   const zipEntries = {
     "gramplet.json": strToU8(JSON.stringify(settings, null, 2) + "\n"),

@@ -27,13 +27,18 @@ gramplet-store/source/
 | `name` | yes | Shown as the entry's title in the Store. |
 | `description` | yes | Shown under the name in the Store. |
 | `version` | yes | Plain semver, e.g. `"1.0.0"` -- bump it whenever `gramplet.py` or the manifest changes, so installed copies can detect an update is available. |
-| `author` | yes | Shown in the Store. |
 | `category` | yes | A short tag (`"example"`, `"detail"`, `"utility"`, `"chart"`, ...) used to group/filter entries. |
 | `views` | no | Which object-type views (`"person"`, `"family"`, ...) this Gramplet can be added to -- see `app/src/pyodidePoc/objectEndpoints.ts`'s `OBJECT_TYPES`. Omit for "every type". |
 | `listensToSelection` | no | Whether this Gramplet should re-run when the selected record changes. |
 | `listensToFilter` | no | Whether this Gramplet should re-run when the active filter changes. |
 | `kind` | no | `"view"` (default) for a View Gramplet, shown in the panel below a list; `"window"` for a Gramplet run from the Gramplets menu in its own window. `views`/`listensTo*` only apply to `"view"`. |
 | `allowChanges` | no | `true` installs it with "Allow data changes" on, letting its code change and delete records (dry run first, then Run in its window). Only allowed with `"kind": "window"`. |
+| `author` | yes | Who wrote the code (for code from another repository, its author). Kept in the installed Gramplet and shown in its editor. |
+| `help` | no | An `https://` page explaining how to use it (desktop Gramps' `help_url`). Shown as Help in the Store and as a (?) button on the installed Gramplet. |
+| `homepage` | no | An `https://` page where its code lives and problems are reported. Shown in the Store. |
+| `license` | no | e.g. `"GPL-2.0-or-later"`. Shown in the Store. |
+| `requires` | no | The oldest Gramps Connect version it works with, e.g. `"1.16"`. A too-old app won't install or update it. |
+| `files` | no | Files kept in another GitHub repository, pinned to a commit: `{"from": "https://github.com/<owner>/<repo>", "commit": "<full 40-character id>", "path": "<folder>", "names": ["a.py", ...]}`. Downloaded into the zip when the Store is built. |
 
 A Gramplet (`"kind": "window"`) runs as soon as its window opens; to ask
 for input first, draw it with the `st.*` widgets and do the real work

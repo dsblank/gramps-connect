@@ -118,6 +118,7 @@ function isGramplet(value: unknown): value is Gramplet {
     (g.listensToFilter === undefined || typeof g.listensToFilter === "boolean") &&
     (g.sourceId === undefined || typeof g.sourceId === "string") &&
     (g.author === undefined || typeof g.author === "string") &&
+    (g.help === undefined || typeof g.help === "string") &&
     (g.sourceVersion === undefined || typeof g.sourceVersion === "string") &&
     (g.sourceCodeHash === undefined || typeof g.sourceCodeHash === "string") &&
     validateGrampletKindFields(g) === null
@@ -368,4 +369,10 @@ export async function uploadGramplet(gramplet: Gramplet): Promise<string> {
   const tagHandle = await getOrCreateTagHandle(token, GRAMPLET_TAG_NAME);
   await tagAndDescribeMedia(token, handle, gramplet.label, tagHandle);
   return handle;
+}
+
+/** Opens a Gramplet's help page (its `help`, from its Store entry) in a
+ * new tab. Only an https:// address is opened. */
+export function openGrampletHelp(gramplet: Gramplet): void {
+  if (gramplet.help && /^https:\/\//.test(gramplet.help)) window.open(gramplet.help, "_blank", "noopener,noreferrer");
 }
