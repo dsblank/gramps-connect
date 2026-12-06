@@ -8,7 +8,7 @@
 import { API_BASE } from "../config";
 import { getToken } from "../auth/auth";
 import { parseErrorMessage } from "./api";
-import { apiFetch } from "./apiFetch";
+import { apiFetch, type ApiFetchOptions } from "./apiFetch";
 
 /** Why a Gramps tree can't be used here (gramps_trees.py's problem codes). */
 export type GrampsTreeProblem =
@@ -82,12 +82,16 @@ export interface GrampsTreeListing {
   linked: Record<string, { db_path: string; media_path: string }>;
 }
 
-async function desktopFetch(path: string, init: RequestInit = {}): Promise<Response> {
+async function desktopFetch(path: string, init: RequestInit = {}, options?: ApiFetchOptions): Promise<Response> {
   const token = await getToken();
-  return apiFetch(`${API_BASE}/api/desktop${path}`, {
-    ...init,
-    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", ...(init.headers ?? {}) },
-  });
+  return apiFetch(
+    `${API_BASE}/api/desktop${path}`,
+    {
+      ...init,
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", ...(init.headers ?? {}) },
+    },
+    options,
+  );
 }
 
 /** The current tree's in-place status, or null on a server without the
@@ -119,10 +123,15 @@ export async function checkGrampsTree(dbPath: string, mediaPath: string): Promis
 
 /** Start using a Gramps tree in place. Resolves to the new tree's id. */
 export async function linkGrampsTree(dbPath: string, mediaPath: string): Promise<string> {
-  const res = await desktopFetch("/gramps-trees", {
-    method: "POST",
-    body: JSON.stringify({ db_path: dbPath, media_path: mediaPath || null }),
-  });
+  // The long lane: linking also builds the tree's search index.
+  const res = await desktopFetch(
+    "/gramps-trees",
+    {
+      method: "POST",
+      body: JSON.stringify({ db_path: dbPath, media_path: mediaPath || null }),
+    },
+    { lane: "long" },
+  );
   if (!res.ok) throw new Error(await parseErrorMessage(res));
   return (await res.json()).tree_id;
 }
