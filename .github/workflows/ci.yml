@@ -57,3 +57,17 @@ jobs:
 
       - name: Build app/
         run: npm run build -w app
+
+      # A Gramplet changed in gramplet-store/source/ needs a version bump
+      # and a rebuilt catalog, with the new zip committed -- otherwise the
+      # live Store lists a zip that 404s (CFT 1.0.2, fixed in 70d2dc8).
+      # The build fails on a changed entry whose version wasn't bumped; the
+      # status check catches a rebuild that was never run or committed.
+      - name: Check the Gramplet Store is rebuilt and committed
+        run: |
+          npm --prefix app run build:gramplet-catalog
+          if [ -n "$(git status --porcelain gramplet-store)" ]; then
+            git status --short gramplet-store
+            echo "::error::gramplet-store/ is out of date: run 'npm --prefix app run build:gramplet-catalog' and commit everything it writes (new zips included)."
+            exit 1
+          fi

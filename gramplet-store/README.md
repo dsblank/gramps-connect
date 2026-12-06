@@ -77,3 +77,8 @@ It writes:
 
 The dev server's Store reads this folder directly, so changes can be tried
 before they're published.
+
+Commit everything the build writes, the new zip included (it starts out
+untracked). CI rebuilds the Store on every push and fails if
+`gramplet-store/` comes out different from what was committed, or if an
+entry changed without a version bump.
