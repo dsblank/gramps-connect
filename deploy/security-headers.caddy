@@ -1,0 +1,15 @@
+# Which sites the app's code may connect to (fetch, XHR, WebSocket,
+# sendBeacon), in pages and in workers. Limits where a Gramplet -- code
+# anyone with Gramplet or Media write access can put in the tree -- can
+# send data. Links people click (External Search, homepages) aren't
+# affected. Add a site here when the app starts downloading from it.
+#
+#   'self' blob: data:      this server (API, /pyodide/, /lang/), in-memory files
+#   wss://{host}            live sync
+#   www.wikidata.org, *.wikipedia.org, *.wikimedia.org   Wikidata lookups
+#   cdn.jsdelivr.net        Pyodide packages not bundled with the app
+#   pypi.org, files.pythonhosted.org                     %pip install in Gramplets
+#   dsblank.github.io       Gramplet Store, blog
+#   raw.githubusercontent.com                            in-app documentation (wiki)
+#   cartocdn, openfreemap, openhistoricalmap             map styles and tiles
+header Content-Security-Policy "connect-src 'self' blob: data: wss://{host} https://www.wikidata.org https://*.wikipedia.org https://*.wikimedia.org https://cdn.jsdelivr.net https://pypi.org https://files.pythonhosted.org https://dsblank.github.io https://raw.githubusercontent.com https://basemaps.cartocdn.com https://tiles.basemaps.cartocdn.com https://tiles.openfreemap.org https://www.openhistoricalmap.org https://vtiles.openhistoricalmap.org https://static-tiles.openhistoricalmap.org"

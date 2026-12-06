@@ -23,6 +23,7 @@
 #
 #   example.com {
 #       import ratelimit.caddy
+#       import security-headers.caddy
 #       reverse_proxy app:5000
 #   }
 #
@@ -40,6 +41,7 @@
 
 	# Per-client limits on /api/* -- see ratelimit.caddy.
 	import ratelimit.caddy
+	import security-headers.caddy
 
 	reverse_proxy app:5000
 }

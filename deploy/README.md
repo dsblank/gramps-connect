@@ -227,7 +227,7 @@ a real domain). Port 80 redirects to 443.
 
 **Once a real domain points at this server**, edit `deploy/Caddyfile`:
 replace the `:443 { tls internal ... }` block with an `example.com { ... }` block
-holding two lines, `import ratelimit.caddy` and `reverse_proxy app:5000`, and delete the `:80` block — Caddy handles ACME
+holding three lines, `import ratelimit.caddy`, `import security-headers.caddy` and `reverse_proxy app:5000`, and delete the `:80` block — Caddy handles ACME
 issuance, renewal, and the port-80 redirect automatically for a real
 domain, no `tls` directive needed. Also update `PUBLIC_URL` in
 `deploy/.env` to the real `https://` domain, then `docker compose -f
@@ -266,8 +266,12 @@ The stock Caddy image doesn't include rate limiting, so `caddy` runs
 `ghcr.io/<owner>/gramps-connect-caddy`, built from
 `deploy/Dockerfile.caddy` by the same `build-docker.yml` workflow as the
 app image. If you replace `deploy/Caddyfile` with your own (a real
-domain, see [TLS](#tls)), keep the `import ratelimit.caddy` line inside
-each site block, or the limits silently stop applying.
+domain, see [TLS](#tls)), keep the `import ratelimit.caddy` and `import security-headers.caddy`
+lines inside each site block, or the limits silently stop applying.
+`security-headers.caddy` limits which outside sites the app's code may
+connect to (a Content-Security-Policy `connect-src`), so a Gramplet can't
+simply send tree data elsewhere; add a site there if the app starts
+downloading from it.
 
 ## Notes
 

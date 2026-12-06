@@ -182,6 +182,7 @@ services:
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./ratelimit.caddy:/etc/caddy/ratelimit.caddy:ro
+      - ./security-headers.caddy:/etc/caddy/security-headers.caddy:ro
       - caddy-data:/data
       - caddy-config:/config
     ports:
