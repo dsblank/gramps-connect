@@ -3,8 +3,10 @@
 // data-gramplet-drawing). Done in the browser on the finished SVG, not by
 // re-running the Gramplet: the drawing is vector, so it scales with no
 // redraw. Same d3-zoom handling as the tree and fan charts (scroll to zoom,
-// drag to pan, with no limit on how far), plus a small -/+/fit control. Double-click is left alone
-// for the Gramplet's own use.
+// drag to pan, with no limit on how far), plus a small -/+/fit control and,
+// when the caller passes onExport, an "Export image" button (the same
+// ChartExportDialog the other charts use). Double-click is left alone for
+// the Gramplet's own use.
 //
 // The markup arrives through dangerouslySetInnerHTML (GrampletResultView's
 // HtmlOutput), so this works on the DOM directly, after each render.
@@ -16,12 +18,16 @@ import { t } from "../i18n/i18n";
 const MAX_ZOOM = 8;
 const STEP = 1.5;
 
-/** Adds zoom and pan to every Cairo drawing inside `container`. Returns a
- * function that removes it again. */
-export function attachDrawingZoom(container: HTMLElement): () => void {
+/** Adds zoom and pan to every Cairo drawing inside `container`, and an
+ * export button calling `onExport` with that drawing's `<svg>` when given.
+ * Returns a function that removes it again. */
+export function attachDrawingZoom(
+  container: HTMLElement,
+  onExport?: (svg: SVGSVGElement) => void,
+): () => void {
   const cleanups: Array<() => void> = [];
   container.querySelectorAll<SVGSVGElement>("svg[data-gramplet-drawing]").forEach((svg) => {
-    cleanups.push(setUp(svg));
+    cleanups.push(setUp(svg, onExport));
   });
   return () => cleanups.forEach((undo) => undo());
 }
@@ -30,12 +36,15 @@ export function attachDrawingZoom(container: HTMLElement): () => void {
  * then cleaned up (React runs an effect, its cleanup, and the effect again
  * in development): the wrapper and content group are reused, and the zoom
  * starts again from fit. */
-function setUp(svg: SVGSVGElement): () => void {
-  // Everything drawn goes into one group that carries the zoom.
+function setUp(svg: SVGSVGElement, onExport?: (svg: SVGSVGElement) => void): () => void {
+  // Everything drawn goes into one group that carries the zoom. Marked
+  // data-export-content too, so "Whole chart" export frames the drawing
+  // itself rather than the current zoom (prepareSvg.ts).
   let content = svg.querySelector<SVGGElement>(":scope > g[data-zoom-content]");
   if (!content) {
     content = document.createElementNS("http://www.w3.org/2000/svg", "g");
     content.setAttribute("data-zoom-content", "");
+    content.setAttribute("data-export-content", "");
     while (svg.firstChild) content.appendChild(svg.firstChild);
     svg.appendChild(content);
   }
@@ -83,6 +92,7 @@ function setUp(svg: SVGSVGElement): () => void {
   button("−", t("Zoom out"), () => selection.transition().duration(200).call(behavior.scaleBy, 1 / STEP));
   button("+", t("Zoom in"), () => selection.transition().duration(200).call(behavior.scaleBy, STEP));
   button("⤢", t("Fit"), () => selection.transition().duration(200).call(behavior.transform, zoomIdentity));
+  if (onExport) button("⭳", t("Export image"), () => onExport(svg));
   frame.appendChild(controls);
 
   return () => {

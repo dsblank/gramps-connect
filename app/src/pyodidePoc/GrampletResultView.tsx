@@ -16,6 +16,7 @@ import { RelationshipChart } from "./RelationshipChart";
 import { CitationBibliography } from "../components/related/CitationBibliography";
 import "./stWidgets.css";
 import { attachDrawingZoom } from "./drawingZoom";
+import { ChartExportDialog } from "../components/visuals/ChartExportDialog";
 import { DrawingPersonPopup, type PersonPopupAt } from "./DrawingPersonPopup";
 import { formatHash, parseHash } from "../hash";
 import type { GrampletBlock, GrampletOutputResponse, TableCell } from "./types";
@@ -109,6 +110,8 @@ function HtmlOutput({
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [popup, setPopup] = useState<PersonPopupAt | null>(null);
+  // The drawing whose "Export image" button was pressed, if any.
+  const [exportSvg, setExportSvg] = useState<SVGSVGElement | null>(null);
 
   // A person link in a Cairo drawing: one click shows their details (the
   // app's popup, or the Gramplet's own via clickKey), a double-click makes
@@ -306,12 +309,18 @@ function HtmlOutput({
       if (href.startsWith("#/t/")) return;
       a.setAttribute("href", formatHash({ ...parseHash(href), treeId: undefined }));
     });
-    return attachDrawingZoom(container);
+    return attachDrawingZoom(container, setExportSvg);
   }, [markup]);
 
   return (
     <div style={{ position: "relative" }}>
     {popup && <DrawingPersonPopup at={popup} onClose={() => setPopup(null)} />}
+    <ChartExportDialog
+      opened={exportSvg !== null}
+      onClose={() => setExportSvg(null)}
+      getSvg={() => (exportSvg?.isConnected ? exportSvg : null)}
+      filename="gramplet-drawing"
+    />
     <div
       ref={containerRef}
       style={{ marginBottom: "var(--mantine-spacing-xs)" }}
