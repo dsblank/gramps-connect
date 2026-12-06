@@ -74,6 +74,7 @@ RUN git clone --depth 1 --branch maintenance/gramps60 \
     pip install --no-cache-dir -e /src/gramps --no-deps
 
 COPY scripts/build-stub-wheels.py scripts/build-gramps-wheel.py /tmp/
+COPY scripts/pyodide-stubs /tmp/pyodide-stubs
 RUN python /tmp/build-stub-wheels.py --out /dist/stub-wheels && \
     python /tmp/build-gramps-wheel.py --out /dist/gramps-wheel --stub-wheels-dir /dist/stub-wheels
 
