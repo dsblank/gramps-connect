@@ -3,7 +3,7 @@
 // data-gramplet-drawing). Done in the browser on the finished SVG, not by
 // re-running the Gramplet: the drawing is vector, so it scales with no
 // redraw. Same d3-zoom handling as the tree and fan charts (scroll to zoom,
-// drag to pan), plus a small -/+/fit control. Double-click is left alone
+// drag to pan, with no limit on how far), plus a small -/+/fit control. Double-click is left alone
 // for the Gramplet's own use.
 //
 // The markup arrives through dangerouslySetInnerHTML (GrampletResultView's
@@ -52,18 +52,13 @@ function setUp(svg: SVGSVGElement): () => void {
   const zoomContent = content;
   const zoomFrame = frame;
 
-  const box = svg.viewBox.baseVal;
-  const width = box && box.width ? box.width : svg.clientWidth;
-  const height = box && box.height ? box.height : svg.clientHeight;
-
   const behavior: ZoomBehavior<SVGSVGElement, unknown> = zoom<SVGSVGElement, unknown>()
     .scaleExtent([1, MAX_ZOOM])
     // A click that moves a pixel or two is still a click (on a link), not a pan.
     .clickDistance(4)
-    .translateExtent([
-      [0, 0],
-      [width, height],
-    ])
+    // No translateExtent: as in CFT's own Gramps view (and the tree and fan
+    // charts), the drawing can be dragged past the frame's edges; Fit brings
+    // it back.
     .on("zoom", (event) => {
       zoomContent.setAttribute("transform", event.transform.toString());
       zoomFrame.classList.toggle("zoomed", event.transform.k > 1);
