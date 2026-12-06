@@ -263,6 +263,13 @@ another room. The terminal then prints the address to open on the other
 machine, such as `http://192.168.1.20:5050`. Your firewall may need to
 allow that port.
 
+The other machine can use that IP address or this computer's own name
+(such as `http://mypc.local:5050`). Any other name is refused, so a web
+page can't trick a browser into reaching Gramps Connect under a name of
+its own. If your router gives this computer another name, add it with
+`--allow-host`, for example
+`./gramps-connect-desktop --host 0.0.0.0 --allow-host genealogy.home`.
+
 Anyone who can reach that address can log in, so change the `admin`
 password first (user menu → **Profile**). Only do this on a network you
 trust. The connection is plain HTTP, and a laptop on public Wi-Fi isn't a

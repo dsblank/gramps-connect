@@ -270,3 +270,74 @@ def test_build_config_uses_own_secret_and_no_cors(data_dir):
     config = launcher.build_config()
     assert config["SECRET_KEY"] == (data_dir / launcher.SECRET_FILE).read_text()
     assert not config.get("CORS_ORIGINS")
+
+
+# --- Host header check (DNS rebinding) --------------------------------------
+
+NAMES = {"localhost", "mybox", "mybox.local", "genealogy.home"}
+
+
+@pytest.mark.parametrize(
+    "host",
+    [
+        "127.0.0.1:5050",
+        "127.0.0.1",
+        "[::1]:5050",
+        "192.168.1.20:5050",
+        "[fe80::1]:5050",
+        "localhost:5050",
+        "LOCALHOST:5050",
+        "localhost.:5050",
+        "app.localhost:5050",
+        "mybox:5050",
+        "mybox.local:5050",
+        "genealogy.home:5050",
+    ],
+)
+def test_host_allowed(host):
+    assert launcher.host_is_allowed(host, NAMES)
+
+
+@pytest.mark.parametrize(
+    "host",
+    [
+        "attacker.example:5050",
+        "attacker.example",
+        "localhost.attacker.example:5050",
+        "127.0.0.1.attacker.example:5050",
+        "mybox.attacker.example",
+        "",
+        ":5050",
+    ],
+)
+def test_host_refused(host):
+    assert not launcher.host_is_allowed(host, NAMES)
+
+
+def test_allowed_host_names_includes_own_and_extra(monkeypatch):
+    monkeypatch.setattr(launcher.socket, "gethostname", lambda: "MyBox")
+    monkeypatch.setattr(launcher.socket, "getfqdn", lambda: "mybox.lan")
+    names = launcher.allowed_host_names(["Genealogy.Home."])
+    assert {"localhost", "mybox", "mybox.local", "mybox.lan", "genealogy.home"} <= names
+
+
+def test_parse_args_allow_host_repeats():
+    assert parse_args(["--allow-host", "a.home", "--allow-host", "b.home"]).allow_host == ["a.home", "b.home"]
+    assert parse_args([]).allow_host == []
+
+
+def test_install_host_check_refuses_rebound_name():
+    flask_app = Flask(__name__)
+
+    @flask_app.route("/api/token/", methods=["POST"])
+    def token():
+        return {"access_token": "t"}
+
+    launcher.install_host_check(flask_app, NAMES)
+    client = flask_app.test_client()
+    ok = client.post("/api/token/", headers={"Host": "127.0.0.1:5050"})
+    assert ok.status_code == 200
+    bad = client.post("/api/token/", headers={"Host": "attacker.example:5050"})
+    assert bad.status_code == 400
+    assert "attacker.example" in bad.get_data(as_text=True)
+    assert "access_token" not in bad.get_data(as_text=True)

@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import io
+import ipaddress
 import os
 import secrets
 import shutil
@@ -259,6 +260,17 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
             "on your network -- change the admin password first."
         ),
     )
+    parser.add_argument(
+        "--allow-host",
+        action="append",
+        default=[],
+        metavar="NAME",
+        help=(
+            "Another name this computer is reached by, e.g. a name from your "
+            "router's DNS (repeatable). IP addresses, localhost and this "
+            "computer's own name always work."
+        ),
+    )
     args = parser.parse_args(argv)
     if not 1 <= args.port <= 65535:
         parser.error(f"--port must be between 1 and 65535, not {args.port}")
@@ -371,6 +383,66 @@ def wait_for_shutdown(server_thread: Thread) -> None:
         server_thread.join()
     except KeyboardInterrupt:
         print("\nShutting down ...")
+
+
+def allowed_host_names(extra: list[str] | None = None) -> set[str]:
+    """Names (not IP addresses) the server answers to: localhost, this
+    computer's own names, and any given with --allow-host."""
+    names = {"localhost"}
+    for name in (socket.gethostname(), socket.getfqdn()):
+        if name:
+            names.add(name)
+            names.add(name.split(".")[0] + ".local")
+    names.update(extra or [])
+    return {name.lower().rstrip(".") for name in names if name}
+
+
+def host_is_allowed(host: str, names: set[str]) -> bool:
+    """Whether a request's Host header names this server.
+
+    Guards against DNS rebinding: a web page at attacker.example can point
+    that name at 127.0.0.1, and the browser then treats this server as part
+    of attacker.example and lets the page read its replies. Such requests
+    still carry the attacker's name in Host. Any IP address is fine (a
+    rebinding attack needs a name), as are localhost and *.localhost
+    (browsers never look those up) and the given names."""
+    host = (host or "").strip().lower()
+    if host.startswith("["):  # [::1]:5050
+        host = host[1:].partition("]")[0]
+    elif host.count(":") == 1:  # name:5050 or 1.2.3.4:5050
+        host = host.partition(":")[0]
+    host = host.rstrip(".")
+    if not host:
+        return False
+    try:
+        ipaddress.ip_address(host)
+        return True
+    except ValueError:
+        pass
+    return host in names or host.endswith(".localhost")
+
+
+def install_host_check(app, names: set[str]) -> None:
+    """Refuse requests addressed to a name this server doesn't go by, before
+    gramps-web-api sees them (see host_is_allowed())."""
+    inner = app.wsgi_app
+
+    def wsgi_app(environ, start_response):
+        host = environ.get("HTTP_HOST") or ""
+        if host_is_allowed(host, names):
+            return inner(environ, start_response)
+        body = (
+            f"Gramps Connect Desktop doesn't answer to the address {host!r}. "
+            f"Open {local_url()} instead, or start it with --allow-host NAME "
+            "to use another name for this computer.\n"
+        ).encode("utf-8")
+        start_response(
+            "400 Bad Request",
+            [("Content-Type", "text/plain; charset=utf-8"), ("Content-Length", str(len(body)))],
+        )
+        return [body]
+
+    app.wsgi_app = wsgi_app
 
 
 def install_avif_transcoder(app) -> None:
@@ -722,6 +794,7 @@ def main() -> None:
 
     app = create_app(config=config, config_from_env=False)
     install_avif_transcoder(app)
+    install_host_check(app, allowed_host_names(args.allow_host))
     gramps_trees_in_place = install_gramps_trees(app)
 
     print(
