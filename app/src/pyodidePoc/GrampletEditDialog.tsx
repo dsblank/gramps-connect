@@ -139,7 +139,8 @@ export function GrampletEditDialog({
   );
   const [saving, setSaving] = useState(false);
   // A zip Gramplet's other files (none for any other Gramplet): while it
-  // has any, its code is shown read-only, and `shownFile` picks which file.
+  // has any, `shownFile` picks which file is shown. Its own code
+  // (gramplet.py) stays editable; the others are read-only.
   const zipFiles = useMemo(() => (gramplet ? grampletZipFiles(gramplet) : []), [gramplet?.zip]);
   const [shownFile, setShownFile] = useState(ZIP_CODE_NAME);
   const [runStatus, setRunStatus] = useState<RunStatus>("idle");
@@ -478,7 +479,7 @@ export function GrampletEditDialog({
           {zipFiles.length > 0 && (
             <>
               <Text size="xs" c="dimmed">
-                {t("This Gramplet has other files, so its code can't be changed here. To change it, change its source and upload or install a new version.")}
+                {t("This Gramplet has other files. Its own code ({0}) can be changed here; the other files are shown read-only. To change them, change its source and upload or install a new version.").replace("{0}", ZIP_CODE_NAME)}
               </Text>
               <Select
                 size="xs"
@@ -493,7 +494,7 @@ export function GrampletEditDialog({
           <PythonCodeEditor
             value={zipFiles.length > 0 && shownFile !== ZIP_CODE_NAME ? grampletZipFileText(gramplet, shownFile) : gramplet.code}
             onChange={(code) => setGramplet({ ...gramplet, code })}
-            readOnly={zipFiles.length > 0}
+            readOnly={zipFiles.length > 0 && shownFile !== ZIP_CODE_NAME}
             minHeight={320}
           />
           <Group justify="center">
