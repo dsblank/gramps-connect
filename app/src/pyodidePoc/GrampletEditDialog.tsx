@@ -24,6 +24,8 @@ import { Alert, Box, Button, Checkbox, Group, Loader, Modal, Radio, Select, Stac
 import { InfoButton } from "../components/InfoButton";
 import { canAuthorGramplets, fetchGramplets, fetchGrampletManifest, grampletZipFiles, grampletZipFileText, saveGrampletManifest, uploadGramplet } from "./grampletMedia";
 import { getHomePersonHandle } from "../store/homePersonPreference";
+import { fetchOwnUser } from "../store/usersApi";
+import { getToken } from "../auth/auth";
 import { GrampletHelpDialog } from "./GrampletHelpDialog";
 import { grampletKind } from "./grampletManifest";
 import { GrampletResultView, type RunStatus } from "./GrampletResultView";
@@ -163,6 +165,23 @@ export function GrampletEditDialog({
       .then((list) => setOtherNames(list.map((g) => ({ handle: g.handle, label: g.label }))))
       .catch((err) => console.error("[gramplets] failed to check for duplicate names", err));
   }, []);
+
+  // A new Gramplet's author is whoever writes it: their full name, or their
+  // user name if they haven't set one.
+  useEffect(() => {
+    if (target.kind !== "new") return;
+    let cancelled = false;
+    getToken()
+      .then((token) => fetchOwnUser(token))
+      .then((user) => {
+        const author = user.full_name?.trim() || user.name;
+        if (!cancelled && author) setGramplet((g) => (g && !g.author ? { ...g, author } : g));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [target.kind]);
 
   useEffect(() => {
     if (target.kind !== "edit") return;
@@ -361,6 +380,11 @@ export function GrampletEditDialog({
             onChange={(e) => setGramplet({ ...gramplet, label: e.currentTarget.value })}
             error={isDuplicateName ? t("Another Gramplet already has this name") : undefined}
           />
+          {gramplet.author && (
+            <Text size="sm" c="dimmed">
+              {t("Written by {0}").replace("{0}", gramplet.author)}
+            </Text>
+          )}
           <Radio.Group
             label={t("Kind")}
             value={isWindow ? "window" : "view"}

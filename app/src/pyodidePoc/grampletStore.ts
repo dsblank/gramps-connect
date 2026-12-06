@@ -165,6 +165,7 @@ export function buildGrampletFromCatalogEntry(entry: CatalogEntry, content: Cata
     id: crypto.randomUUID(),
     label: entry.name,
     description: entry.description,
+    author: entry.author,
     code: content.code,
     zip: content.zip,
     views: defaultViewKey ? [defaultViewKey] : entry.views,
@@ -217,6 +218,7 @@ export async function updateFromCatalog(installed: Gramplet, entry: CatalogEntry
   const updated: Gramplet = {
     ...installed,
     description: entry.description,
+    author: entry.author,
     code: content.code,
     zip: content.zip,
     views: entry.views,

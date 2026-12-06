@@ -116,6 +116,7 @@ function isGramplet(value: unknown): value is Gramplet {
     (g.listensToSelection === undefined || typeof g.listensToSelection === "boolean") &&
     (g.listensToFilter === undefined || typeof g.listensToFilter === "boolean") &&
     (g.sourceId === undefined || typeof g.sourceId === "string") &&
+    (g.author === undefined || typeof g.author === "string") &&
     (g.sourceVersion === undefined || typeof g.sourceVersion === "string") &&
     (g.sourceCodeHash === undefined || typeof g.sourceCodeHash === "string") &&
     validateGrampletKindFields(g) === null

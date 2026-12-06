@@ -126,6 +126,9 @@ export interface Gramplet {
    * + other modules): the zip's bytes, put on sys.path by the worker so
    * `code` can import its other modules. Not saved back into a manifest. */
   zip?: Uint8Array;
+  /** Who wrote the code, from its Store entry; kept so an installed
+   * Gramplet still says who wrote it. */
+  author?: string;
   /** The zip's Media checksum: names its copy in the worker, so changed
    * content gets a new path and is imported fresh. */
   zipChecksum?: string;

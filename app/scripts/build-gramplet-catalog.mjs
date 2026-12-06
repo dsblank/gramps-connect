@@ -166,6 +166,7 @@ function entryZip(entry) {
     id: entry.id,
     label: entry.name,
     description: entry.description,
+    author: entry.author,
     kind: entry.kind,
     category: entry.category,
     views: entry.views,
