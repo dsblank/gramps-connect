@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contextual Family Trees, and Gramps Gramplets in your browser · Gramps Connect</title>
+<meta name="description" content="Contextual Family Trees, a Gramplet written for Gramps, now runs in Gramps Connect without changes. Making that possible opens the door to many more of the Gramplets people have written for Gramps.">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Contextual Family Trees, and Gramps Gramplets in your browser">
+<meta property="og:description" content="Contextual Family Trees, a Gramplet written for Gramps, now runs in Gramps Connect without changes. Making that possible opens the door to many more of the Gramplets people have written for Gramps.">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/blog/contextual-family-trees.html">
+<meta property="og:image" content="https://dsblank.github.io/gramps-connect/blog/img/cft-chart.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/blog/contextual-family-trees.html">
+<link rel="icon" href="../app/public/favicon-32.png">
+<link rel="stylesheet" href="../app/src/design/tokens.css">
+<link rel="alternate" type="application/atom+xml" title="Gramps Connect blog" href="feed.xml">
+<style>
+  /* Page colors and fonts come from the app's design tokens
+     (app/src/design/tokens.css, linked above), so this page matches the
+     app; the names below are just this page's shorthand for them. */
+  :root {
+    --bg: var(--gc-surface); --bg-alt: var(--gc-surface-alt); --fg: var(--gc-text);
+    --muted: var(--gc-text-muted); --border: var(--gc-border);
+    --accent: var(--gc-link); --accent-bg: var(--gc-accent); --accent-fg: var(--gc-on-accent);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.65 var(--gc-font-body);
+  }
+  a { color: var(--accent); }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+  nav { display: flex; align-items: center; gap: 16px; padding: 20px 0;
+        border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  nav .home { display: flex; align-items: center; gap: 8px; font-weight: 700;
+              color: var(--fg); text-decoration: none; margin-right: auto; }
+  nav .home img { width: 28px; height: 28px; }
+  nav a { text-decoration: none; }
+  h1 { font-size: 2rem; line-height: 1.25; margin: 40px 0 8px; }
+  .meta { color: var(--muted); font-size: 0.95rem; margin: 0 0 32px; }
+  .post-list { list-style: none; padding: 0; margin: 0 0 48px; }
+  .post-list li { padding: 24px 0; border-bottom: 1px solid var(--border);
+                  display: flex; gap: 20px; align-items: flex-start; }
+  .post-list .text { flex: 1; min-width: 0; }
+  .post-list .thumb { flex: none; width: 168px; aspect-ratio: 4 / 3;
+                      border: 1px solid var(--border); border-radius: 8px;
+                      overflow: hidden; background: var(--bg-alt); }
+  .post-list .thumb img { display: block; width: 100%; height: 100%;
+                          object-fit: cover; object-position: top left; }
+  @media (max-width: 560px) {
+    .post-list li { flex-direction: column-reverse; gap: 12px; }
+    .post-list .thumb { width: 100%; aspect-ratio: 2 / 1; }
+  }
+  .post-list h2 { font-size: 1.35rem; margin: 0 0 4px; }
+  .post-list h2 a { color: var(--fg); text-decoration: none; }
+  .post-list h2 a:hover { color: var(--accent); }
+  .post-list p { margin: 6px 0 0; }
+  .post-list .meta { margin: 0; }
+  article { margin-bottom: 48px; }
+  article h2 { font-size: 1.4rem; margin: 36px 0 8px; }
+  article h3 { font-size: 1.15rem; margin: 28px 0 8px; }
+  article img { max-width: 100%; height: auto; border: 1px solid var(--border);
+                border-radius: 8px; }
+  article figure { margin: 24px 0; }
+  article figure img { display: block; }
+  article figcaption { margin-top: 6px; color: var(--muted); font-size: 0.92rem;
+                       text-align: center; }
+  article pre { position: relative; background: var(--bg-alt);
+                border: 1px solid var(--border); border-radius: 6px;
+                padding: 12px 44px 12px 16px; white-space: pre-wrap;
+                overflow-wrap: anywhere; }
+  article pre .copy { position: absolute; top: 6px; right: 6px;
+                      display: flex; padding: 5px; border-radius: 5px;
+                      border: 1px solid var(--border); background: var(--bg);
+                      color: var(--muted); cursor: pointer; opacity: 0.7; }
+  article pre:hover .copy, article pre .copy:focus-visible { opacity: 1; }
+  article pre .copy:hover { color: var(--fg); }
+  article pre .copy.done { color: var(--accent); opacity: 1; }
+  article pre .copy svg { width: 16px; height: 16px; }
+  article code { font-size: 0.92em; }
+  article blockquote { margin: 16px 0; padding: 0 16px; color: var(--muted);
+                       border-left: 3px solid var(--border); }
+  article img.zoomable { cursor: zoom-in; }
+  /* Sized by the picture alone: the caption wraps to the picture's width
+     (width 0, min-width 100%) and the picture leaves room for it, so the
+     window never needs a scrollbar, whatever the browser's fonts. */
+  dialog.lightbox { padding: 0; border: 0; background: transparent;
+                    max-width: 100vw; max-height: 100vh; overflow: hidden; }
+  dialog.lightbox::backdrop { background: rgba(0, 0, 0, 0.85); }
+  dialog.lightbox img { display: block; max-width: 96vw;
+                        max-height: calc(96vh - 4.5em);
+                        width: auto; height: auto; cursor: zoom-out;
+                        border-radius: 6px; }
+  dialog.lightbox p { margin: 8px 0 0; width: 0; min-width: 100%;
+                      color: #e6e8eb; font-size: 0.92rem; text-align: center; }
+  .back { margin: 0 0 48px; }
+  footer { padding: 32px 0 48px; border-top: 1px solid var(--border);
+           color: var(--muted); font-size: 0.9rem; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <a class="home" href="../"><img src="../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+  <a href="./">Blog</a>
+  <a href="../tour/">Tour</a>
+  <a href="https://github.com/dsblank/gramps-connect/wiki">Documentation</a>
+  <a href="feed.xml">Feed</a>
+</nav>
+<article>
+<h1>Contextual Family Trees, and Gramps Gramplets in your browser</h1>
+<p class="meta"><time datetime="2026-12-06">December 6, 2026</time> · Doug Blank</p>
+<p>A few weeks ago, José Luís Cabral de Moura Borges
+<a href="https://gramps.discourse.group/t/introducing-the-contextual-family-tree-cft-gramplet-beta-0-9-1/10288">introduced Contextual Family Trees</a>
+on the Gramps forum. It&rsquo;s an ancestor chart built around a couple: the
+selected person and their partner at the bottom, with their parents,
+grandparents and earlier generations above them, each generation shown
+as couples. What makes it different from an ordinary ancestor chart is
+the context it adds to every couple. Each person&rsquo;s box is as tall as
+their life was long, so you can compare lifespans at a glance. Small
+marks below each couple stand for their children, in birth order, so
+you can see how big each family was and who died young. Gaps in your
+research show up too, such as a person with no dates, drawn as a dashed
+box. José Luís introduced the
+design in a <a href="https://doi.org/10.1177/1473871619845095">research paper</a>
+in 2019.</p>
+<figure><img alt="Contextual Family Trees showing George V and Mary of Teck at the bottom, with three generations of their ancestors above them as couples, each person's box as tall as their life was long" src="img/cft-chart.jpg" /><figcaption>George V and Mary of Teck, with three generations of their ancestors.</figcaption></figure>
+<p>Contextual Family Trees was written for Gramps, the desktop program. It
+now also runs in Gramps Connect, in your web browser, and it
+runs José Luís&rsquo;s own code, unchanged. This post is about what that took,
+and why it matters for far more than one chart.</p>
+<h2>Using it in Gramps Connect</h2>
+<p>In Gramps Connect, open <strong>Gramplets → Gramplet Store</strong>, find Contextual
+Family Trees, and click <strong>Install</strong>. It appears in Gramps Connect&rsquo;s
+People view, below the list. Select a person, and the chart is drawn for
+them and their partner; select someone else, and it redraws. Below the
+chart you can choose how many generations to show, and, for someone with
+more than one partner, which couple to draw.</p>
+<p>(If you use Gramps itself, José Luís&rsquo;s addon installs there too: see his
+<a href="https://github.com/jlmborges/ContextualFamilyTrees">project page</a> for
+how.)</p>
+<p>Inside the drawing in Gramps Connect:</p>
+<ul>
+<li><strong>Click a person</strong> to see their birth, marriages and death, with
+  buttons to edit them or to move the chart to them.</li>
+<li><strong>Double-click a person</strong> to move the chart to them straight away.</li>
+<li><strong>Scroll to zoom and drag to move around</strong>, as in the other charts.
+  The buttons in the corner zoom in and out, fit the whole family back
+  in view, and save the drawing as an image or as a document to print.</li>
+<li><strong>Expand it into its own window</strong>, which you can move, resize, or
+  dock to the side of the screen while you work elsewhere.</li>
+</ul>
+<figure><img alt="Clicking Mary of Teck in the chart shows a small window with her birth, marriage and death, and buttons to edit her or make her the root of the chart" src="img/cft-person-popup.jpg" /><figcaption>Clicking a person shows their details.</figcaption></figure>
+<p>The Store entry credits José Luís as the author, links to his help page
+and his project, and shows the license his work is shared under.</p>
+<figure><img alt="The Gramplet Store entry for Contextual Family Trees, showing its author, version, license, links to its help and homepage, and the version of his project it includes" src="img/cft-store-entry.jpg" /><figcaption>The Store entry says who wrote it and exactly which version of his work it includes.</figcaption></figure>
+<p>The Gramplet&rsquo;s code comes straight from José Luís&rsquo;s own project. Gramps
+Connect doesn&rsquo;t keep a copy of Contextual Family Trees that someone has
+changed to make it work. When the Store is built, his files are taken
+directly from his project, from a version he published, and packed into
+the Gramplet unchanged. Only a short starting file is ours: it tells his
+code which person is selected and shows what it draws. When he publishes
+a new version, the Store can move to it the same way.</p>
+<h2>Differences from the Gramps version</h2>
+<p>The chart itself is drawn by the same code in both programs, but the
+controls around it are different, and some of what the Gramps version
+offers isn&rsquo;t in Gramps Connect yet:</p>
+<ul>
+<li><strong>No Settings yet.</strong> In Gramps, a Settings window changes how the
+  chart looks: fonts, colors (including using your Gramps colors for
+  men and women), lines, how names and dates are shown, and how tall a
+  year of life is drawn. Gramps Connect uses the standard look for now.
+  Only the number of generations and the maximum assumed age can be
+  changed.</li>
+<li><strong>No annotations yet.</strong> The Gramps version can add your own text to
+  the chart.</li>
+<li><strong>No legend yet.</strong> The Gramps version has a Legend button explaining
+  each mark. Until Gramps Connect has one, his
+  <a href="https://github.com/jlmborges/ContextualFamilyTrees/blob/main/source/CFTGramplet/Help.md#understanding-the-visualization">help page</a>
+  explains them.</li>
+<li><strong>Only in the People view.</strong> In Gramps it can be added to the People,
+  Relationships and Charts views. In Gramps Connect it&rsquo;s in the People
+  view, and not yet in Graphs.</li>
+<li><strong>Saving the chart works differently.</strong> The Gramps version has its own
+  Save As window, with its own page layouts and choices for the title
+  and legend. In Gramps Connect, the chart uses the same Export image
+  button as the other charts, which saves the whole chart or what&rsquo;s on
+  screen, as an image or as a document to print.</li>
+</ul>
+<p>Some of these may come as more of Gramps is rebuilt for the browser (see
+below). For now, his help page describes the Gramps version, so not
+everything in it applies here.</p>
+<h2>Why this was hard</h2>
+<p>Gramps is written in Python, and Gramps Connect can run Python too: a
+version of Python that runs inside your web browser, the same one that
+runs the Gramplets in the Gramplet Store. So in principle, a Gramplet
+written for Gramps should run in Gramps Connect. In practice, almost
+none could, for one reason: Gtk.</p>
+<p>Gtk is the toolkit Gramps uses to put things on your screen. Every
+window, button and list in Gramps is made with it, and so is every
+drawing: Gtk draws with a library called Cairo, and lays out text with
+one called Pango. A Gramplet written for Gramps writes its text into a
+Gtk text box, or draws its chart with Cairo and Pango. Gtk is built for
+desktop computers, and it can&rsquo;t run inside a web browser.</p>
+<h2>Rebuilding the parts that matter</h2>
+<p>So Gramps Connect now has its own version of those parts of Gtk, written
+for the browser. When a Gramplet asks Cairo to draw a line or a box, or
+asks Pango to write a name in a certain font, it gets the same answers
+it would get in Gramps. But instead of painting pixels in a desktop
+window, the drawing is recorded as a picture the browser can show. The
+browser measures the text, so names fit their boxes as they would in
+Gramps. A name in the drawing becomes a link, so clicking a person works.
+And because the result is a drawing rather than a photograph of one, it
+stays sharp however far you zoom in.</p>
+<p>The Gramplet can&rsquo;t tell the difference. As far as Contextual Family
+Trees knows, it&rsquo;s drawing on a Gramps window.</p>
+<p>This doesn&rsquo;t cover all of Gtk. Gramplets that build their own buttons,
+lists and option panels still need more of it, and those parts will
+come as Gramplets need them.</p>
+<h2>Gramplets as Gramps writes them</h2>
+<p>Drawing was one piece. Three others were needed to run a Gramplet as
+Gramps would.</p>
+<p><strong>The Gramplet itself.</strong> In Gramps, a Gramplet is built on a common
+foundation that Gramps provides, which handles things like starting up,
+noticing when you select a different person, and writing text with
+links in it. Gramps Connect now provides that same foundation, so a
+Gramplet that follows the Gramps pattern runs as it is. Some of the
+simpler Gramplets that come with Gramps, such as Relatives, already do.</p>
+<p><strong>The family tree.</strong> A Gramplet in Gramps asks the database a question
+and has its answer immediately, because the database is on the same
+computer. In Gramps Connect, the tree lives on a server and answers
+arrive over the network. Gramps Connect now lets Gramplet code ask its
+questions the usual Gramps way, and fetches the answers behind the
+scenes, gathering nearby records together so a whole family arrives at
+once rather than one person at a time.</p>
+<p><strong>Several files.</strong> Larger Gramplets, Contextual Family Trees among them,
+are made of several files that work together. A Gramplet in Gramps
+Connect can now be a set of files, packed together into one zip file,
+and the Store can assemble one from an author&rsquo;s own project, recording
+exactly which version it uses.</p>
+<h2>Sharing a Gramplet without the Store</h2>
+<p>A Gramplet doesn&rsquo;t have to come from the Store. Someone who has written
+one can send its zip file to a cousin, a fellow researcher or their
+family history society, by email or any other way they share files. The
+tree&rsquo;s owner adds it with <strong>Gramplets → Upload Gramplet Zip…</strong>, and from
+then on everyone using that tree has it.</p>
+<p><img alt="The Gramplets menu, with Gramplet Store, New Gramplet and Upload Gramplet Zip at the bottom" src="img/cft-gramplets-menu.jpg" />
+<em>Upload Gramplet Zip… adds a Gramplet someone has sent you.</em>
+ Like any other change to the
+tree, adding it can be undone from History.</p>
+<p>That makes it easy to try a Gramplet with a few people before it&rsquo;s ready
+for everyone, or to share one that&rsquo;s only useful to your own family.</p>
+<h2>What this means going forward</h2>
+<p>Over the years, people have written a great many addons for Gramps:
+charts, reports, research tools, Gramplets that each do one useful
+thing. Until now, Gramps Connect could only run Gramplets written
+specially for it, so all of that work was out of reach.</p>
+<p>That&rsquo;s starting to change. Gramplets that write text, or draw with
+Cairo and Pango, can now run with few or no changes. Others will need a
+small change at the top, where they set up their window, while the rest
+of their code stays the same. And as more of Gtk is filled in, more of
+them will work as they are.</p>
+<p>It also matters for the people who write Gramplets. Someone who writes a
+Gramplet for Gramps can now reach Gramps Connect users too, from the
+same code, without learning a different way of doing things or keeping
+two versions in step.</p>
+<h2>What&rsquo;s next</h2>
+<p><strong>More Gramplets.</strong> Contextual Family Trees is the first. Next are more
+of the Gramplets that come with Gramps, and the addons people use most.
+Each one tried shows which part of Gtk or Gramps is still missing, and
+filling that in helps every Gramplet that needs the same thing.</p>
+<p><strong>Other stores.</strong> Today Gramps Connect has one Gramplet Store. The plan
+is to let it read others too, so that an author, a project or a family
+history society could publish their own collection of Gramplets, and
+people could add it alongside the main one.</p>
+<p><strong>What&rsquo;s your favorite?</strong> Is there a Gramplet or addon you rely on in
+Gramps that you&rsquo;d like to use in Gramps Connect? Tell us which one, and
+what you use it for. That&rsquo;s the best way to decide what comes next.</p>
+<p><strong>Where to send ideas.</strong> Ideas about the chart itself, such as how
+something is drawn or what it should show, are best sent to José Luís,
+on the <a href="https://gramps.discourse.group/t/introducing-the-contextual-family-tree-cft-gramplet-beta-0-9-1/10288">Gramps forum</a>
+or on <a href="https://github.com/jlmborges/ContextualFamilyTrees/issues">his project</a>.
+Anything about how it works in Gramps Connect, such as the differences
+above, goes to the
+<a href="https://github.com/dsblank/gramps-connect/issues">Gramps Connect issues</a>.</p>
+<p>Thanks to José Luís for Contextual Family Trees, and for agreeing to
+have it included this way, straight from his own project.</p>
+<h2>Try it</h2>
+<ul>
+<li><a href="https://github.com/dsblank/gramps-connect/releases/latest">Download Gramps Connect</a>
+  for Windows, macOS or Linux.</li>
+<li>The <a href="https://github.com/dsblank/gramps-connect/wiki/Gramplets">Gramplets</a>
+  page in the documentation covers the Store, View Gramplets, drawings
+  and uploading a Gramplet in more detail.</li>
+<li>Contextual Family Trees has its own
+  <a href="https://github.com/jlmborges/ContextualFamilyTrees/blob/main/source/CFTGramplet/Help.md">help page</a>
+  (written for the Gramps version) and
+  <a href="https://github.com/jlmborges/ContextualFamilyTrees">project</a>.
+  Suggestions for the chart go to José Luís, on the
+  <a href="https://gramps.discourse.group/t/introducing-the-contextual-family-tree-cft-gramplet-beta-0-9-1/10288">forum</a>
+  or <a href="https://github.com/jlmborges/ContextualFamilyTrees/issues">his project</a>.</li>
+<li>Anything about how it works in Gramps Connect goes to the
+  <a href="https://github.com/dsblank/gramps-connect/issues">Gramps Connect issues</a>.
+  This work started as <a href="https://github.com/dsblank/gramps-connect/issues/118">issue 118</a>;
+  tell us your favorite Gramplet there, or on the
+  <a href="https://gramps.discourse.group/c/gramps-connect/35">Gramps Discourse forum</a>.</li>
+</ul>
+</article>
+<p class="back"><a href="./">&larr; All posts</a></p>
+<footer>
+  <!-- Generated by scripts/build-blog.py from blog/posts/; edit the .md, not this file. -->
+  Gramps Connect is free software under the AGPL-3.0-or-later licence.
+</footer>
+</div>
+<script>
+(function () {
+  var box = document.createElement("dialog");
+  box.className = "lightbox";
+  box.innerHTML = "<img alt=''><p></p>";
+  document.body.appendChild(box);
+  var big = box.querySelector("img"), caption = box.querySelector("p");
+  box.addEventListener("click", function () { box.close(); });
+  function setup(img) {
+    if (img.naturalWidth <= img.clientWidth + 1) return;
+    img.classList.add("zoomable");
+    img.addEventListener("click", function () {
+      if (!img.classList.contains("zoomable")) return;
+      big.src = img.currentSrc || img.src;
+      big.alt = img.alt;
+      var fig = img.closest("figure");
+      var cap = fig && fig.querySelector("figcaption");
+      caption.textContent = cap ? cap.textContent : "";
+      caption.hidden = !cap;
+      box.showModal();
+    });
+  }
+  document.querySelectorAll("article img").forEach(function (img) {
+    if (img.complete) setup(img);
+    else img.addEventListener("load", function () { setup(img); });
+  });
+
+  var svg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  var COPY = svg + '<rect x="9" y="9" width="12" height="12" rx="2"/>' +
+    '<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+  var DONE = svg + '<path d="M20 6 9 17l-5-5"/></svg>';
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext)
+      return navigator.clipboard.writeText(text);
+    var area = document.createElement("textarea");
+    area.value = text;
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    var ok = document.execCommand("copy");
+    area.remove();
+    return ok ? Promise.resolve() : Promise.reject();
+  }
+  document.querySelectorAll("article pre").forEach(function (pre) {
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "copy";
+    button.title = "Copy";
+    button.setAttribute("aria-label", "Copy");
+    button.innerHTML = COPY;
+    button.addEventListener("click", function () {
+      var code = pre.querySelector("code") || pre;
+      copyText(code.textContent).then(function () {
+        button.innerHTML = DONE;
+        button.classList.add("done");
+        button.title = "Copied";
+        setTimeout(function () {
+          button.innerHTML = COPY;
+          button.classList.remove("done");
+          button.title = "Copy";
+        }, 1500);
+      });
+    });
+    pre.appendChild(button);
+  });
+})();
+</script>
+</body>
+</html>
