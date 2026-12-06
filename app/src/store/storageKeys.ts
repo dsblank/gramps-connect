@@ -43,6 +43,7 @@ const DEFS = {
   relationshipWindowGeometry: { key: `${P}relationshipWindowGeometry`, tag: "setting" },
   viewGrampletPanelHeight: { key: `${P}viewGrampletPanelHeight`, tag: "setting" },
   viewGrampletPanelCollapsed: { key: `${P}viewGrampletPanelCollapsed:`, prefix: true, tag: "setting" },
+  viewGrampletWindowGeometry: { key: `${P}viewGrampletWindowGeometry`, tag: "setting" },
   grampletWindowGeometry: { key: `${P}grampletWindowGeometry:`, prefix: true, tag: "setting" },
   grampletAddedViews: { key: `${P}grampletAddedViews:`, prefix: true, tag: "setting" },
   chartExport: { key: `${P}chartExport`, tag: "setting" },

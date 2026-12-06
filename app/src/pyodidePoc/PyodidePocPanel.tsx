@@ -10,10 +10,14 @@
 // themselves are real tree data -- "Gramplet"-tagged Media objects,
 // fetched fresh on mount (see grampletMedia.ts) -- not a hardcoded list,
 // so this panel looks the same to every client/session on the same tree.
-import { lazy, Suspense, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent } from "react";
 import { createPortal } from "react-dom";
-import { ActionIcon, Alert, Box, Group, Loader, Menu, ScrollArea, Tabs, Text, Tooltip, UnstyledButton } from "@mantine/core";
+import { ActionIcon, Alert, Box, Button, Group, Loader, Menu, ScrollArea, Tabs, Text, Tooltip, UnstyledButton } from "@mantine/core";
 import { CircleGlyphButton } from "../components/CircleGlyphButton";
+import { FloatingWindow } from "../components/FloatingWindow";
+import { dock, DOCK_MARGIN, dockOffsets, getDock, subscribeDock, undock } from "../store/bottomDock";
+import { GRAMPLET_CHIP_WIDTH } from "../store/grampletWindows";
+import { getWindowStack, raiseWindow, removeWindow, subscribeWindowStack, windowZIndex } from "../store/windowStack";
 import { getHomePersonHandle } from "../store/homePersonPreference";
 import { getViewStore } from "../store/registry";
 import { subscribeTreeChange } from "../store/treeChangeBus";
@@ -27,6 +31,11 @@ import { answerTokenRequest } from "./workerToken";
 import classes from "./PyodidePocPanel.module.css";
 import { t } from "../i18n/i18n";
 import { STORAGE_KEYS, viewGrampletPanelCollapsedKey } from "../store/storageKeys";
+
+/** The expanded View Gramplet's floating window -- its id in the shared
+ * window stack and bottom dock (store/windowStack.ts, store/bottomDock.ts).
+ * One at a time: it shows whichever tab is active. */
+const EXPANDED_WINDOW_ID = "view-gramplet";
 
 // Pulls in prismjs/react-simple-code-editor -- lazy for the same reason
 // MenuBar.tsx's own "Add Gramplet…" import is, so a session that never
@@ -81,17 +90,22 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [runStatus, setRunStatus] = useState<RunStatus>("loading");
   const [response, setResponse] = useState<GrampletOutputResponse | null>(null);
-  // "Expand" overlay -- state, not props, so the single <GrampletResultView>
+  // "Expand" floating window -- state, not props, so the single <GrampletResultView>
   // element further down stays at the exact same position in the JSX tree
   // whether expanded or not (only which container its createPortal() call
   // targets changes); that's what lets React move its already-rendered DOM
-  // into the overlay and back without unmounting it -- no rerun, no lost
+  // into the window and back without unmounting it -- no rerun, no lost
   // widget state (a not-yet-blurred text input, scroll position, ...), only
   // a DOM reparent. Callback-ref state (not useRef) for both containers,
   // since a plain ref wouldn't be readable during render before its first
   // paint, and resultExpandedHost in particular doesn't exist at all until
-  // the overlay below actually mounts.
+  // the window below actually mounts.
   const [resultExpanded, setResultExpanded] = useState(false);
+  // Minimized to a chip in the bottom dock -- the window (and the result
+  // portaled into it) stays mounted, just hidden.
+  const [expandedMinimized, setExpandedMinimized] = useState(false);
+  const windowStack = useSyncExternalStore(subscribeWindowStack, getWindowStack);
+  const dockOffsetMap = dockOffsets(useSyncExternalStore(subscribeDock, getDock));
   const [resultInlineHost, setResultInlineHost] = useState<HTMLDivElement | null>(null);
   const [resultExpandedHost, setResultExpandedHost] = useState<HTMLDivElement | null>(null);
   const [height, setHeight] = useState<number>(readStoredHeight);
@@ -165,6 +179,11 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
   const shownGrampletRef = useRef<string | null>(null);
   const collapsedRef = useRef(collapsed);
   collapsedRef.current = collapsed;
+  // The expanded window counts as showing the result even with the panel
+  // collapsed -- you can collapse the panel to give the list its room back
+  // and keep the Gramplet up in its window.
+  const expandedRef = useRef(resultExpanded);
+  expandedRef.current = resultExpanded;
   // Kept in sync every render (same pattern as collapsedRef above) so
   // getWorker()'s own onmessage handler -- set up once, long-lived -- can
   // read the *current* activeId without closing over a stale one.
@@ -295,7 +314,7 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
         }, 300);
         return;
       }
-      if (collapsedRef.current || rerunTimerRef.current) return;
+      if ((collapsedRef.current && !expandedRef.current) || rerunTimerRef.current) return;
       rerunTimerRef.current = setTimeout(() => {
         rerunTimerRef.current = null;
         setRunNonce((n) => n + 1);
@@ -386,16 +405,47 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
     setCollapsed(readStoredCollapsed(viewKey));
   }, [viewKey]);
 
-  // Escape closes the "expand" overlay, same as clicking its backdrop/close
-  // button below -- only listens while it's actually open.
-  useEffect(() => {
-    if (!resultExpanded) return;
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") setResultExpanded(false);
+  // The expanded window, like every other floating window, takes part in
+  // the shared stacking order and bottom dock. Leaving every list view
+  // (a chart, say) unmounts this panel, and the window with it -- this
+  // gives back its place in both.
+  function openExpanded() {
+    setResultExpanded(true);
+    setExpandedMinimized(false);
+    undock(EXPANDED_WINDOW_ID);
+    raiseWindow(EXPANDED_WINDOW_ID);
+  }
+
+  function closeExpanded() {
+    setResultExpanded(false);
+    setExpandedMinimized(false);
+    undock(EXPANDED_WINDOW_ID);
+    removeWindow(EXPANDED_WINDOW_ID);
+  }
+
+  function minimizeExpanded(minimized: boolean) {
+    setExpandedMinimized(minimized);
+    if (minimized) {
+      dock(EXPANDED_WINDOW_ID, GRAMPLET_CHIP_WIDTH);
+    } else {
+      undock(EXPANDED_WINDOW_ID);
+      raiseWindow(EXPANDED_WINDOW_ID);
     }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [resultExpanded]);
+  }
+
+  // A view with no View Gramplet tabs has nothing to show in the window.
+  useEffect(() => {
+    if (resultExpanded && listStatus === "ready" && !activeId) closeExpanded();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resultExpanded, listStatus, activeId]);
+
+  useEffect(
+    () => () => {
+      undock(EXPANDED_WINDOW_ID);
+      removeWindow(EXPANDED_WINDOW_ID);
+    },
+    []
+  );
 
   // Local-only now (F9) -- no permission needed, no tree write, and no
   // `gramplet.handle` guard either (this browser's own tab layout isn't
@@ -471,7 +521,8 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
   //     selection change) and record it in runningRef. getWorker()'s own
   //     onmessage handler (set up once, not here) tracks it from here on,
   //     whether or not this tab stays selected until it finishes.
-  // Nothing runs while the panel is collapsed -- a result nobody can see
+  // Nothing runs while the panel is collapsed (unless the result is up in
+  // its expanded window) -- a result nobody can see
   // isn't worth booting Pyodide for (a first run downloads ~12MB of
   // wasm/stdlib, plus any packages the Gramplet imports), the same
   // reasoning the tree-change rerun above already skips collapsed panels
@@ -483,7 +534,7 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
   // view's value (toggleCollapsed() writes both together, so the stored
   // value is never behind the state).
   useEffect(() => {
-    if (readStoredCollapsed(viewKey)) return;
+    if (readStoredCollapsed(viewKey) && !resultExpanded) return;
     const gramplet = gramplets.find((g) => g.id === activeId);
     if (!gramplet) return;
     const cacheKey = gramplet.id;
@@ -574,7 +625,7 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
       inLawPattern: t("{0}'s {1}"),
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeId, gramplets, runNonce, selectionNonce, viewKey, collapsed]);
+  }, [activeId, gramplets, runNonce, selectionNonce, viewKey, collapsed, resultExpanded]);
 
   // A click on an st.*-widget in the active tab's own rendered output (see
   // GrampletResultView's onWidgetEvent prop / stBootstrap.ts's st.button())
@@ -848,6 +899,17 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
                   </Text>
                 ) : (
                   <>
+                    {resultExpanded && (
+                      <Group gap="xs" wrap="nowrap">
+                        <Text size="xs" c="dimmed">
+                          {t("Shown in its own window.")}
+                        </Text>
+                        <Button size="compact-xs" variant="default" onClick={closeExpanded}>
+                          {t("Show here")}
+                        </Button>
+                      </Group>
+                    )}
+                    {!resultExpanded && (
                     <ActionIcon
                       variant="filled"
                       color="gray.6"
@@ -855,7 +917,7 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
                       radius="xl"
                       aria-label={t("Expand")}
                       title={t("Expand")}
-                      onClick={() => setResultExpanded(true)}
+                      onClick={openExpanded}
                       className={classes.expandButton}
                       // Solid + round, not the subtle default -- this
                       // sits directly over whatever the Gramplet rendered
@@ -869,11 +931,12 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
                         ⤢
                       </Text>
                     </ActionIcon>
+                    )}
                     {/* The actual result content mounts here (see the
                         createPortal() call below) -- kept as a plain empty
                         div rather than rendering <GrampletResultView>
                         directly so there's exactly one of it, portaled into
-                        either this div or the overlay's div below. */}
+                        either this div or the expanded window's div below. */}
                     <div ref={setResultInlineHost} />
                   </>
                 )}
@@ -900,81 +963,43 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
           />
         </Suspense>
       )}
-      {/* Hand-rolled rather than Mantine's own <Modal> -- Modal unmounts its
-          content whenever closed, so resultExpandedHost would never be
-          ready in time for the very render that flips resultExpanded to
-          true, and every close would throw away + recreate the dialog's own
-          DOM instead of just detaching it (defeating the point below). */}
+      {/* The expanded result, in the same kind of floating window as a
+          (window) Gramplet: drag, resize, maximize, or minimize it to a chip
+          in the bottom dock. Not Mantine's <Modal> -- that unmounts its
+          content whenever closed, and the window has to stay mounted while
+          minimized so the result portaled into it is still there. */}
       {resultExpanded &&
         createPortal(
-          <Box
-            pos="fixed"
-            style={{
-              top: 0,
-              left: 0,
-              right: 0,
-              bottom: 0,
-              zIndex: 300,
-              background: "rgba(0, 0, 0, 0.5)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-            onClick={() => setResultExpanded(false)}
+          <FloatingWindow
+            storageKey={STORAGE_KEYS.viewGrampletWindowGeometry}
+            title={tabGramplets.find((g) => g.id === activeId)?.label ?? t("View Gramplets")}
+            zIndex={windowZIndex(windowStack, EXPANDED_WINDOW_ID)}
+            minimized={expandedMinimized}
+            chipRight={dockOffsetMap.get(EXPANDED_WINDOW_ID) ?? DOCK_MARGIN}
+            chipWidth={GRAMPLET_CHIP_WIDTH}
+            defaultWidth={Math.min(900, Math.round(window.innerWidth * 0.7))}
+            defaultHeight={Math.min(700, Math.round(window.innerHeight * 0.7))}
+            onFocus={() => raiseWindow(EXPANDED_WINDOW_ID)}
+            onMinimize={minimizeExpanded}
+            onClose={closeExpanded}
           >
-            <Box
-              onClick={(e) => e.stopPropagation()}
-              p="md"
-              pos="relative"
-              style={{
-                background: "var(--mantine-color-body)",
-                borderRadius: "var(--mantine-radius-md)",
-                width: "90vw",
-                height: "85vh",
-                maxWidth: 1200,
-                overflow: "auto",
-              }}
-            >
-              <ActionIcon
-                variant="filled"
-                color="dark"
-                size={32}
-                radius="xl"
-                aria-label={t("Close")}
-                title={t("Close")}
-                onClick={() => setResultExpanded(false)}
-                style={{ position: "absolute", top: 18, right: 18, zIndex: 1, opacity: 0.85 }}
-              >
-                <Text size="lg" c="white">
-                  ✕
-                </Text>
-              </ActionIcon>
-              <div ref={setResultExpandedHost} />
-            </Box>
-          </Box>,
+            <div ref={setResultExpandedHost} />
+          </FloatingWindow>,
           // Not document.body -- React (since v17) scopes its synthetic
           // event delegation to the DOM node createRoot() was given
-          // (main.tsx: document.getElementById("root")), not to `document`
-          // globally. A portal mounted directly under document.body sits
-          // outside that node's subtree, so React's own onClick/onChange
-          // never fire for anything inside it -- found live: closing this
-          // overlay via Escape (a plain window keydown listener) and the
-          // st.*-widgets inside it (real addEventListener, see
-          // GrampletResultView.tsx's HtmlOutput) both still worked, but
-          // ObjectCellButton's table-row click (a normal React onClick)
-          // silently didn't. document.getElementById("root") is that same
-          // node main.tsx renders into, so portaling into it instead keeps
-          // this overlay inside React's delegation scope while still
-          // escaping the tab's own scrolling/clipped container for
-          // position: fixed to cover the full viewport.
+          // (main.tsx: document.getElementById("root")), so a portal under
+          // document.body would never see React's own onClick (found live:
+          // ObjectCellButton's table-row click silently didn't fire).
+          // Portaling into #root keeps the window inside React's
+          // delegation scope while escaping this panel's own clipped
+          // container.
           document.getElementById("root") ?? document.body,
         )}
       {/* The one and only <GrampletResultView> -- always at this same
           position in the tree (see resultExpanded's own doc comment above),
           portaled into whichever of the two divs above is currently live.
           resultInlineHost stays mounted (just empty, once its content has
-          moved) the whole time the overlay's open -- not just hidden behind
-          it -- specifically so it's still there as a fallback target on the
+          moved) the whole time the window's open -- specifically so it's still there as a fallback target on the
           one render where resultExpanded has already flipped true but
           resultExpandedHost's own div hasn't committed/fired its ref
           callback yet: falling straight to resultExpandedHost there (null,
