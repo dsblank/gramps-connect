@@ -132,11 +132,47 @@ async function loadEntry(slug) {
     }
   }
   await collect(entryDir, "");
+
+  // Files kept in another repository, pinned to an exact commit (never a
+  // branch): downloaded from that commit when the Store is built, so the
+  // zip carries them and nothing is fetched when the Gramplet runs.
+  let source;
+  if (manifest.files !== undefined) {
+    const f = manifest.files;
+    const where = `gramplet-store/source/${slug}/manifest.json "files"`;
+    const repo = typeof f.from === "string" && /^https:\/\/github\.com\/([\w.-]+\/[\w.-]+?)\/?$/.exec(f.from);
+    if (!repo) throw new Error(`${where}: "from" must be a https://github.com/<owner>/<repo> address`);
+    if (typeof f.commit !== "string" || !/^[0-9a-f]{40}$/.test(f.commit)) {
+      throw new Error(`${where}: "commit" must be a full 40-character commit id, not a branch or tag`);
+    }
+    if (typeof f.path !== "string" || f.path.startsWith("/") || f.path.includes("..")) {
+      throw new Error(`${where}: "path" must be a folder inside the repository`);
+    }
+    if (!Array.isArray(f.names) || f.names.length === 0 || !f.names.every((n) => typeof n === "string" && /^[\w.-]+$/.test(n))) {
+      throw new Error(`${where}: "names" must list plain file names`);
+    }
+    for (const name of f.names) {
+      if (files[name] || name === "gramplet.py" || name === "gramplet.json") {
+        throw new Error(`${where}: "${name}" is also a file in the entry's own folder`);
+      }
+      const url = `https://raw.githubusercontent.com/${repo[1]}/${f.commit}/${f.path ? f.path.replace(/\/$/, "") + "/" : ""}${name}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`${where}: couldn't download ${url} (${res.status})`);
+      files[name] = new Uint8Array(await res.arrayBuffer());
+    }
+    source = { from: f.from, commit: f.commit };
+  }
   if (files["gramplet.json"]) {
     throw new Error(`gramplet-store/source/${slug}: gramplet.json is made from manifest.json; don't add one`);
   }
 
-  const { id, name, description, version, author, category, views, listensToSelection, listensToFilter, kind, allowChanges } =
+  for (const field of ["license", "homepage", "requires"]) {
+    if (manifest[field] !== undefined && (typeof manifest[field] !== "string" || manifest[field].trim() === "")) {
+      throw new Error(`gramplet-store/source/${slug}/manifest.json: "${field}", if present, must be a non-empty string`);
+    }
+  }
+
+  const { id, name, description, version, author, category, views, listensToSelection, listensToFilter, kind, allowChanges, license, homepage, requires } =
     manifest;
   return {
     id,
@@ -150,6 +186,10 @@ async function loadEntry(slug) {
     listensToFilter,
     kind,
     allowChanges,
+    license,
+    homepage,
+    requires,
+    source,
     iconUrl,
     code,
     files,
@@ -175,6 +215,7 @@ function entryZip(entry) {
     allowChanges: entry.allowChanges,
     sourceId: entry.id,
     sourceVersion: entry.version,
+    source: entry.source,
   };
   const zipEntries = {
     "gramplet.json": strToU8(JSON.stringify(settings, null, 2) + "\n"),

@@ -129,6 +129,9 @@ export interface Gramplet {
   /** Who wrote the code, from its Store entry; kept so an installed
    * Gramplet still says who wrote it. */
   author?: string;
+  /** For a Store Gramplet carrying code from another repository: which
+   * repository and exact commit its files came from. */
+  source?: GrampletSource;
   /** The zip's Media checksum: names its copy in the worker, so changed
    * content gets a new path and is imported fresh. */
   zipChecksum?: string;
@@ -223,6 +226,12 @@ export interface Gramplet {
  * catalog entry is never itself a tree object, and carries a few fields
  * (`version`, `author`, `category`, `iconUrl`) a Gramplet manifest has no
  * use for. */
+/** A repository and the exact commit some of a Gramplet's files came from. */
+export interface GrampletSource {
+  from: string;
+  commit: string;
+}
+
 export interface CatalogEntry {
   /** Stable across versions -- becomes an installed Gramplet's own
    * `sourceId`. Must match the catalog's own gramplet-store/source/<id>/ folder
@@ -261,6 +270,13 @@ export interface CatalogEntry {
   /** The entry's zip, relative to the listing, and its SHA-256 (hex). */
   url?: string;
   sha256?: string;
+  /** Where its other files come from, when they're kept in another
+   * repository (pinned to a commit). */
+  source?: GrampletSource;
+  license?: string;
+  homepage?: string;
+  /** The oldest Gramps Connect version it works with, e.g. "1.16". */
+  requires?: string;
 }
 
 export interface RunGrampletRequest {

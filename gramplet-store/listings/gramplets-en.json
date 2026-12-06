@@ -165,6 +165,28 @@
     "sha256": "24ffba006f8f7ce4ad34bd3e51953de273d8638837bed2fe01b66a03ac11ed21"
   },
   {
+    "id": "contextual-family-trees",
+    "name": "Contextual Family Trees",
+    "description": "The selected person's family drawn in context: parents, partners and children, with each couple's own families around them. Click a person to move to them.",
+    "version": "1.0.0",
+    "author": "José Luís Cabral de Moura Borges",
+    "category": "chart",
+    "views": [
+      "person"
+    ],
+    "listensToSelection": true,
+    "kind": "view",
+    "license": "GPL-2.0-or-later",
+    "homepage": "https://github.com/jlmborges/ContextualFamilyTrees",
+    "requires": "1.16",
+    "source": {
+      "from": "https://github.com/jlmborges/ContextualFamilyTrees",
+      "commit": "c31170180e39a8dad9c0ac0f92847e2b61d234c5"
+    },
+    "url": "../download/contextual-family-trees-1.0.0.zip",
+    "sha256": "f57245768982b38dcf1ea2918c5a1983fe929a96b3755569d902992132ff7c36"
+  },
+  {
     "id": "coordinates",
     "name": "Coordinates",
     "description": "Latitude and longitude of every place the selected person (and their families) have an event at.",
