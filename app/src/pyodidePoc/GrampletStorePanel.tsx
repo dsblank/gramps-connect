@@ -13,7 +13,7 @@
 // box and the Install/Update/Remove all buttons apply to the open tab.
 import { useEffect, useState } from "react";
 import {
-  Alert, Badge, Button, Card, Group, Loader, Modal, SimpleGrid, Stack, Tabs, Text, TextInput,
+  Alert, Anchor, Badge, Button, Card, Group, Loader, Modal, SimpleGrid, Stack, Tabs, Text, TextInput,
 } from "@mantine/core";
 import { canAuthorGramplets, fetchGramplets } from "./grampletMedia";
 import { grampletKind } from "./grampletManifest";
@@ -23,6 +23,7 @@ import {
   fetchCatalog,
   findInstalledEntry,
   hasCatalogUpdate,
+  needsNewerApp,
   installFromCatalog,
   removeGramplet,
   resolveCatalogAssetUrl,
@@ -118,7 +119,7 @@ export function GrampletStorePanel({ onClose }: { onClose: () => void }) {
     if (
       wasEditedSinceInstall(gramplet) &&
       !(await confirmDialog(
-        `Update "${gramplet.label}"? You've customized this Gramplet's code since installing it -- updating will overwrite your changes with the Store's current version. There is no undo.`,
+        `Update "${gramplet.label}"? You've customized this Gramplet's code since installing it -- updating will overwrite your changes with the Store's current version. You can undo it from History.`,
         "Update"
       ))
     ) {
@@ -138,7 +139,7 @@ export function GrampletStorePanel({ onClose }: { onClose: () => void }) {
 
   async function handleRemove(entry: CatalogEntry, gramplet: Gramplet) {
     if (!canAuthorGramplets() || !gramplet.handle) return;
-    if (!(await confirmDialog(`Delete "${gramplet.label}"? This removes it from the tree entirely. There is no undo.`, "Delete"))) return;
+    if (!(await confirmDialog(`Delete "${gramplet.label}"? This removes it from the tree. You can undo it from History.`, "Delete"))) return;
     setBusyId(entry.id);
     setActionError(null);
     try {
@@ -155,13 +156,13 @@ export function GrampletStorePanel({ onClose }: { onClose: () => void }) {
   const countOf = (kind: GrampletKind) => matching.filter((entry) => grampletKind(entry) === kind).length;
   const visible = matching.filter((entry) => grampletKind(entry) === tab);
   const canAuthor = canAuthorGramplets();
-  const pending = visible.filter((entry) => !findInstalledEntry(installed, entry.id));
+  const pending = visible.filter((entry) => !findInstalledEntry(installed, entry.id) && !needsNewerApp(entry));
   // Same "scoped to the filtered list" behavior as Install all above --
   // narrowing with the search box first scopes Update all/Remove all too.
   const installedVisible = visible
     .map((entry) => ({ entry, gramplet: findInstalledEntry(installed, entry.id) }))
     .filter((x): x is { entry: CatalogEntry; gramplet: Gramplet } => !!x.gramplet);
-  const updatableVisible = installedVisible.filter(({ entry, gramplet }) => hasCatalogUpdate(gramplet, entry));
+  const updatableVisible = installedVisible.filter(({ entry, gramplet }) => hasCatalogUpdate(gramplet, entry) && !needsNewerApp(entry));
 
   async function handleInstallAll() {
     if (!canAuthorGramplets() || pending.length === 0) return;
@@ -190,7 +191,7 @@ export function GrampletStorePanel({ onClose }: { onClose: () => void }) {
           editedCount === 1 ? "has" : "have"
         } been customized since installing -- updating will overwrite ${
           editedCount === 1 ? "its" : "their"
-        } changes with the Store's current version. There is no undo.`,
+        } changes with the Store's current version. Each update can be undone from History, one at a time.`,
         "Update"
       ))
     ) {
@@ -215,7 +216,7 @@ export function GrampletStorePanel({ onClose }: { onClose: () => void }) {
     if (!canAuthorGramplets() || installedVisible.length === 0) return;
     if (
       !(await confirmDialog(
-        `Remove all ${installedVisible.length} installed Gramplet(s)? This removes them from the tree entirely, including any you've customized since installing. There is no undo.`
+        `Remove all ${installedVisible.length} installed Gramplet(s)? This removes them from the tree entirely, including any you've customized since installing. Each one can be undone from History, one at a time.`
       ))
     ) {
       return;
@@ -384,7 +385,28 @@ export function GrampletStorePanel({ onClose }: { onClose: () => void }) {
                         </Text>
                         <Text size="xs" c="dimmed">
                           {entry.author} · v{entry.version}
+                          {entry.license && <> · {entry.license}</>}
+                          {entry.homepage && (
+                            <>
+                              {" · "}
+                              <Anchor href={entry.homepage} target="_blank" rel="noopener noreferrer" size="xs">
+                                {t("Homepage")}
+                              </Anchor>
+                            </>
+                          )}
                         </Text>
+                        {entry.source && (
+                          <Text size="xs" c="dimmed">
+                            {t("Includes code from {0}, at commit {1}")
+                              .replace("{0}", entry.source.from.replace(/^https:\/\/github\.com\//, ""))
+                              .replace("{1}", entry.source.commit.slice(0, 7))}
+                          </Text>
+                        )}
+                        {needsNewerApp(entry) && (
+                          <Text size="xs" c="orange">
+                            {t("Needs Gramps Connect {0} or newer.").replace("{0}", entry.requires ?? "")}
+                          </Text>
+                        )}
                         {gramplet && tab === "window" && (
                           <Text size="xs" c="green">
                             {t("Open it from the Gramplets menu.")}
@@ -394,12 +416,12 @@ export function GrampletStorePanel({ onClose }: { onClose: () => void }) {
                     </Group>
                     <Group gap="xs" wrap="nowrap">
                       {!gramplet && (
-                        <Button size="xs" onClick={() => handleInstall(entry)} loading={busy} disabled={!canAuthor}>
+                        <Button size="xs" onClick={() => handleInstall(entry)} loading={busy} disabled={!canAuthor || needsNewerApp(entry)}>
                           {t("Install")}
                         </Button>
                       )}
                       {gramplet && updateAvailable && (
-                        <Button size="xs" onClick={() => handleUpdate(entry, gramplet)} loading={busy} disabled={!canAuthor}>
+                        <Button size="xs" onClick={() => handleUpdate(entry, gramplet)} loading={busy} disabled={!canAuthor || needsNewerApp(entry)}>
                           {t("Update")}
                         </Button>
                       )}

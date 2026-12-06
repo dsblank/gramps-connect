@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3f9e6e"/>
+      <stop offset="1" stop-color="#2a7550"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+  <!-- Two parent couples, each a pair of boxes side by side, joined down to the couple in the middle -->
+  <path d="M17 22 V30 Q17 33 20 33 H25 Q28 33 28 36 V38" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+  <path d="M47 22 V30 Q47 33 44 33 H39 Q36 33 36 36 V38" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+  <rect x="9" y="11" width="8" height="11" rx="2" fill="#ffffff"/>
+  <rect x="17" y="11" width="8" height="11" rx="2" fill="#ffffff" opacity="0.7"/>
+  <rect x="39" y="11" width="8" height="11" rx="2" fill="#ffffff"/>
+  <rect x="47" y="11" width="8" height="11" rx="2" fill="#ffffff" opacity="0.7"/>
+  <rect x="21" y="38" width="11" height="15" rx="2.5" fill="#ffffff"/>
+  <rect x="32" y="38" width="11" height="15" rx="2.5" fill="#ffffff" opacity="0.7"/>
+</svg>

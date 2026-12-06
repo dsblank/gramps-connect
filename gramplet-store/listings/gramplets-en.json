@@ -178,11 +178,11 @@
     "kind": "view",
     "license": "GPL-2.0-or-later",
     "homepage": "https://github.com/jlmborges/ContextualFamilyTrees",
-    "requires": "1.16",
     "source": {
       "from": "https://github.com/jlmborges/ContextualFamilyTrees",
       "commit": "c31170180e39a8dad9c0ac0f92847e2b61d234c5"
     },
+    "iconUrl": "../icons/contextual-family-trees.svg",
     "url": "../download/contextual-family-trees-1.0.0.zip",
     "sha256": "f57245768982b38dcf1ea2918c5a1983fe929a96b3755569d902992132ff7c36"
   },

@@ -21,6 +21,7 @@ import {
   hasCatalogUpdate,
   hashCode,
   installFromCatalog,
+  needsNewerApp,
   removeGramplet,
   resolveCatalogAssetUrl,
   updateFromCatalog,
@@ -250,5 +251,18 @@ describe("removeGramplet", () => {
     vi.mocked(getToken).mockResolvedValue("tok");
     await removeGramplet("h1");
     expect(deleteMedia).toHaveBeenCalledWith("tok", "h1");
+  });
+});
+
+describe("needsNewerApp", () => {
+  it("compares versions part by part, as numbers", () => {
+    expect(needsNewerApp(entry({ requires: "1.16" }), "1.15.0")).toBe(true);
+    expect(needsNewerApp(entry({ requires: "1.16" }), "1.16.0")).toBe(false);
+    expect(needsNewerApp(entry({ requires: "1.9" }), "1.10.0")).toBe(false);
+    expect(needsNewerApp(entry({ requires: "2.0" }), "1.99.3")).toBe(true);
+  });
+
+  it("is false when the entry doesn't say", () => {
+    expect(needsNewerApp(entry(), "0.1.0")).toBe(false);
   });
 });

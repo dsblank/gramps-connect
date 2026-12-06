@@ -91,6 +91,21 @@ export function resolveCatalogAssetUrl(catalogUrl: string, relativeUrl: string):
  * "Update available" for a given catalog entry. A catalog entry installed
  * more than once (nothing prevents that -- see installFromCatalog()'s own
  * doc comment) returns whichever match `installed` lists first. */
+/** Whether this Gramps Connect is too old for `entry`: its `requires`
+ * (e.g. "1.16") is newer than the running version. Compared as numbers,
+ * part by part; a missing part counts as 0. */
+export function needsNewerApp(entry: CatalogEntry, appVersion: string = __APP_VERSION__): boolean {
+  if (!entry.requires) return false;
+  const need = entry.requires.split(".").map((n) => parseInt(n, 10) || 0);
+  const have = appVersion.split(".").map((n) => parseInt(n, 10) || 0);
+  for (let i = 0; i < Math.max(need.length, have.length); i++) {
+    const a = need[i] ?? 0;
+    const b = have[i] ?? 0;
+    if (a !== b) return a > b;
+  }
+  return false;
+}
+
 export function findInstalledEntry(installed: Gramplet[], catalogId: string): Gramplet | undefined {
   return installed.find((g) => g.sourceId === catalogId);
 }

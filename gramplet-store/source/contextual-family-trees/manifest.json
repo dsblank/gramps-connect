@@ -10,7 +10,6 @@
   "listensToSelection": true,
   "license": "GPL-2.0-or-later",
   "homepage": "https://github.com/jlmborges/ContextualFamilyTrees",
-  "requires": "1.16",
   "files": {
     "from": "https://github.com/jlmborges/ContextualFamilyTrees",
     "commit": "c31170180e39a8dad9c0ac0f92847e2b61d234c5",
