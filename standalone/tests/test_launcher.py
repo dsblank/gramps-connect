@@ -10,6 +10,7 @@ AVIF-encoded bytes -- no webview, gramps-web-api, or display required.
 
 import io
 import socket
+import sys
 
 import pytest
 from flask import Flask, Response
@@ -226,3 +227,46 @@ def test_check_port_available_on_wildcard_host(monkeypatch):
     monkeypatch.setattr(launcher, "HOST", "0.0.0.0")
     monkeypatch.setattr(launcher, "PORT", free_port)
     check_port_available()
+
+
+# --- secret key and CORS ---------------------------------------------------
+
+
+@pytest.fixture
+def data_dir(tmp_path, monkeypatch):
+    monkeypatch.setenv("GRAMPS_CONNECT_DESKTOP_DIR", str(tmp_path))
+    return tmp_path
+
+
+def test_secret_key_is_made_once_and_kept(data_dir):
+    first = launcher.secret_key()
+    assert len(first) >= 40
+    assert (data_dir / launcher.SECRET_FILE).read_text() == first
+    assert launcher.secret_key() == first
+
+
+@pytest.mark.skipif(sys.platform.startswith("win"), reason="POSIX file modes")
+def test_secret_key_file_is_private(data_dir):
+    launcher.secret_key()
+    mode = (data_dir / launcher.SECRET_FILE).stat().st_mode & 0o777
+    assert mode == 0o600
+
+
+def test_secret_key_differs_between_installs(tmp_path, monkeypatch):
+    keys = set()
+    for name in ("a", "b"):
+        (tmp_path / name).mkdir()
+        monkeypatch.setenv("GRAMPS_CONNECT_DESKTOP_DIR", str(tmp_path / name))
+        keys.add(launcher.secret_key())
+    assert len(keys) == 2
+
+
+def test_empty_secret_file_is_replaced(data_dir):
+    (data_dir / launcher.SECRET_FILE).write_text("")
+    assert launcher.secret_key()
+
+
+def test_build_config_uses_own_secret_and_no_cors(data_dir):
+    config = launcher.build_config()
+    assert config["SECRET_KEY"] == (data_dir / launcher.SECRET_FILE).read_text()
+    assert not config.get("CORS_ORIGINS")

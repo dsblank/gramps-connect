@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import io
 import os
+import secrets
 import shutil
 import socket
 import sys
@@ -39,6 +40,12 @@ ADMIN_PASSWORD = "admin"
 # launches find the tree, by id rather than by name, so renaming the tree
 # in the app doesn't make the next launch create a new empty one.
 TREE_ID_FILE = "tree-id"
+# This install's own Flask secret key, which signs every login token. Made
+# once, on first launch, and kept so logins survive a restart -- the same
+# thing deploy/docker-entrypoint.sh does for the Docker server. A key
+# shared by every install would let anyone sign their own admin token for
+# any running copy, password or not.
+SECRET_FILE = "secret"
 # Defaults for --host/--port; main() overwrites these from the CLI flags
 # before anything else reads them.
 HOST = "127.0.0.1"
@@ -149,6 +156,27 @@ def ensure_media_dir(path: str) -> None:
         os.makedirs(path)
 
 
+def secret_key() -> str:
+    """This install's secret key (SECRET_FILE), made on first use.
+
+    Readable only by this user where the OS supports it. An install from
+    before this used a fixed key; switching only means logging in once
+    more."""
+    path = data_path(SECRET_FILE)
+    try:
+        with open(path, encoding="ascii") as f:
+            key = f.read().strip()
+        if key:
+            return key
+    except FileNotFoundError:
+        pass
+    key = secrets.token_urlsafe(32)
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="ascii") as f:
+        f.write(key)
+    return key
+
+
 def build_config() -> dict:
     os.makedirs(data_path(), exist_ok=True)
     # gramps_webapi.api.file.FileHandler raises ValueError if this doesn't
@@ -183,7 +211,7 @@ def build_config() -> dict:
         # migrate_to_multi_tree().
         "TREE": "*",
         "MEDIA_PREFIX_TREE": True,
-        "SECRET_KEY": "gramps-connect-desktop-not-a-real-secret",
+        "SECRET_KEY": secret_key(),
         "USER_DB_URI": f"sqlite:///{data_path('users.sqlite')}",
         "STATIC_PATH": resource_path("frontend"),
         "MEDIA_BASE_DIR": data_path("media"),
@@ -194,7 +222,10 @@ def build_config() -> dict:
         "REPORT_DIR": data_path("report_cache"),
         "EXPORT_DIR": data_path("export_cache"),
         "DISABLE_TELEMETRY": True,
-        "CORS_ORIGINS": "*",
+        # No CORS_ORIGINS: the app's pages come from this same server, also
+        # when other machines on the network connect, so they never need
+        # it. Allowing other origins would let any web page open in a
+        # browser on this computer read and change the tree through it.
         **email_config_from_env(),
     }
 
