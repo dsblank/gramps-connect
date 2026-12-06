@@ -304,6 +304,35 @@ class _St:
         _st_progress_changed(percent, text)
         return bar
 
+    def dialog(self, title):
+        """Decorator, as Streamlit's own: calling the decorated function
+        opens a dialog titled 'title' whose contents are whatever that
+        call writes (print()/html()/row()/st.* widgets). E.g. on a click
+        reported by html(svg, key="chart"):
+            @st.dialog("Person")
+            def show(handle): ...
+            clicked = html(svg, key="chart")
+            if clicked: show(clicked)
+        Closing it needs no rerun; a widget inside it reruns the Gramplet
+        as usual, and the dialog stays shut unless that run opens it again."""
+        def decorator(fn):
+            def wrapper(*args, **kwargs):
+                blocks = []
+                _flush_print()
+                _flush_table()
+                _gramplet_sink_stack[-1].append({"type": "dialog", "title": str(title), "blocks": blocks})
+                _gramplet_sink_stack.append(blocks)
+                try:
+                    return fn(*args, **kwargs)
+                finally:
+                    _flush_print()
+                    _flush_table()
+                    _gramplet_sink_stack.pop()
+            wrapper.__name__ = getattr(fn, "__name__", "dialog")
+            wrapper.__doc__ = fn.__doc__
+            return wrapper
+        return decorator
+
     def columns(self, spec, gap=None):
         """Lays out spec side-by-side regions (equal widths for an int,
         proportional to the given weights for a list, e.g. st.columns([2, 1]))

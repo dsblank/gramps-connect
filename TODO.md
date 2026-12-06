@@ -22,6 +22,13 @@ the wiki are the record of what shipped.
 - **`network` field.** A Store entry should say which other sites it
   contacts, shown before installing. No entry needs it yet.
 
+- **GTK dialogs in desktop Gramplets.** Stand-ins for `Gtk.Popover`,
+  `Gtk.Dialog`, `Box`, `Label`, `Button` and `ScrolledWindow` that turn
+  what desktop code builds into an `@st.dialog` block, with `clicked`
+  callbacks matched across reruns like `st.button`, and `EditPerson`
+  opening the app's editor. CFT's own `show_person()` would also need its
+  `DrawingArea` mouse events.
+
 ## Architecture / product
 
 - **Presence layer** (who's viewing/editing what) — deliberately ephemeral,

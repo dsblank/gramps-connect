@@ -1524,7 +1524,7 @@ def set_column_titles(*names):
     _flush_print()
     _gramplet_columns = [str(n) for n in names]
 
-def html(markup):
+def html(markup, key=None):
     # Adds a block to the result, for raw HTML/SVG -- e.g. an SVG string
     # built by hand, or a chart library's own .render() output (pygal's Pie,
     # say): html(chart.render(is_unicode=True)). Unsanitized here, and
@@ -1544,7 +1544,17 @@ def html(markup):
         markup = markup.decode("utf-8")
     _flush_print()
     _flush_table()
-    _gramplet_sink_stack[-1].append({"type": "html", "markup": str(markup)})
+    # With a key, a click on a record link in this markup (e.g. a person
+    # in a Cairo drawing, from tag_begin(cairo.TAG_LINK, ...)) reruns the
+    # Gramplet instead of showing the app's own popup, and this call
+    # returns that record's handle on that rerun (None on every other).
+    block = {"type": "html", "markup": str(markup)}
+    if key is not None:
+        block["key"] = str(key)
+    _gramplet_sink_stack[-1].append(block)
+    if key is not None and _st_event_key == str(key):
+        return _st_event_value
+    return None
 
 def relationship_chart(paths, start_label=None):
     """Draws paths from db.get_relationship_paths() as the app's own

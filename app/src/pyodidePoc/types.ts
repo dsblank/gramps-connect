@@ -484,7 +484,10 @@ export type GrampletBlock =
    * HTML-escaped before landing here (unlike an explicit html() call's
    * markup), simply because there's no reason for those specifically to
    * ever contain markup. */
-  | { type: "html"; markup: string }
+  | { type: "html"; markup: string; key?: string }
+  /** `@st.dialog(title)` (stBootstrap.ts) -- what the decorated function
+   * wrote, shown in a dialog over the result. */
+  | { type: "dialog"; title: string; blocks: GrampletBlock[] }
   /** `st.columns(spec)` (stBootstrap.ts) -- one entry per side-by-side
    * region, each its own nested block list (whatever that column's `with
    * col:` block, or direct `col.write(...)`-style call, wrote into it, in

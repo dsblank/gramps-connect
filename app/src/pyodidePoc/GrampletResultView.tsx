@@ -8,7 +8,7 @@
 // single Code block -- the whole point of that quartet existing, mirroring
 // Gramps desktop's own GrampyScript addon.
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Alert, Code, Table, Text } from "@mantine/core";
+import { Alert, Code, Modal, Table, Text } from "@mantine/core";
 import { t } from "../i18n/i18n";
 import { ChangeSummary } from "./ChangeSummary";
 import { ObjectCellButton, objectCellLabel, objectCellSortKeys } from "./ObjectCellButton";
@@ -16,6 +16,7 @@ import { RelationshipChart } from "./RelationshipChart";
 import { CitationBibliography } from "../components/related/CitationBibliography";
 import "./stWidgets.css";
 import { attachDrawingZoom } from "./drawingZoom";
+import { DrawingPersonPopup, type PersonPopupAt } from "./DrawingPersonPopup";
 import { formatHash, parseHash } from "../hash";
 import type { GrampletBlock, GrampletOutputResponse, TableCell } from "./types";
 
@@ -95,14 +96,47 @@ function widgetEventValue(el: HTMLElement): unknown {
 
 function HtmlOutput({
   markup,
+  clickKey,
   interactive,
   onWidgetEvent,
 }: {
   markup: string;
+  /** html(markup, key=...): a person clicked in a drawing goes to the
+   * Gramplet as this key's event, instead of the app's own popup. */
+  clickKey?: string;
   interactive: boolean;
   onWidgetEvent?: (key: string, value: unknown) => void;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const [popup, setPopup] = useState<PersonPopupAt | null>(null);
+
+  // A person link in a Cairo drawing: one click shows their details (the
+  // app's popup, or the Gramplet's own via clickKey), a double-click makes
+  // them the root by following the link, as in the desktop CFT addon.
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container || !interactive) return;
+    function handleLink(event: MouseEvent) {
+      const a = (event.target as Element).closest("svg[data-gramplet-drawing] a");
+      const href = a?.getAttribute("href") ?? a?.getAttribute("xlink:href") ?? "";
+      const route = href.startsWith("#/") ? parseHash(href) : null;
+      if (!route || route.viewKey !== "person" || !route.handle) return;
+      event.preventDefault();
+      if (event.detail >= 2) {
+        setPopup(null);
+        window.location.hash = href;
+        return;
+      }
+      if (clickKey !== undefined && onWidgetEvent) {
+        onWidgetEvent(clickKey, route.handle);
+        return;
+      }
+      const box = container!.getBoundingClientRect();
+      setPopup({ handle: route.handle, href, x: event.clientX - box.left + 8, y: event.clientY - box.top + 8 });
+    }
+    container.addEventListener("click", handleLink);
+    return () => container.removeEventListener("click", handleLink);
+  }, [interactive, clickKey, onWidgetEvent]);
 
   // Delegated on the wrapping div itself (never re-attached when `markup`
   // changes -- new/replaced children still bubble up to the same stable
@@ -276,6 +310,8 @@ function HtmlOutput({
   }, [markup]);
 
   return (
+    <div style={{ position: "relative" }}>
+    {popup && <DrawingPersonPopup at={popup} onClose={() => setPopup(null)} />}
     <div
       ref={containerRef}
       style={{ marginBottom: "var(--mantine-spacing-xs)" }}
@@ -290,6 +326,29 @@ function HtmlOutput({
       }
       dangerouslySetInnerHTML={{ __html: markup }}
     />
+    </div>
+  );
+}
+
+/** `@st.dialog(title)`: shown open each time a run produces it; closing
+ * it needs no rerun. */
+function DialogOutput({
+  block,
+  interactive,
+  onWidgetEvent,
+}: {
+  block: Extract<GrampletBlock, { type: "dialog" }>;
+  interactive: boolean;
+  onWidgetEvent?: (key: string, value: unknown) => void;
+}) {
+  const [opened, setOpened] = useState(true);
+  useEffect(() => setOpened(true), [block]);
+  return (
+    <Modal opened={opened} onClose={() => setOpened(false)} title={block.title}>
+      {block.blocks.map((b, i) => (
+        <BlockOutput key={i} block={b} interactive={interactive} onWidgetEvent={onWidgetEvent} />
+      ))}
+    </Modal>
   );
 }
 
@@ -449,7 +508,10 @@ function BlockOutput({
     return <RelationshipChart paths={block.paths} startLabel={block.startLabel} interactive={interactive} />;
   }
   if (block.type === "html") {
-    return <HtmlOutput markup={block.markup} interactive={interactive} onWidgetEvent={onWidgetEvent} />;
+    return <HtmlOutput markup={block.markup} clickKey={block.key} interactive={interactive} onWidgetEvent={onWidgetEvent} />;
+  }
+  if (block.type === "dialog") {
+    return <DialogOutput block={block} interactive={interactive} onWidgetEvent={onWidgetEvent} />;
   }
   if (block.type === "columns") {
     return (
