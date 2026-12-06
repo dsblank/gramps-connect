@@ -32,6 +32,7 @@ import type { Gramplet } from "./types";
 import { apiFetch } from "../store/apiFetch";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { t } from "../i18n/i18n";
+import { fetchOwnUser } from "../store/usersApi";
 import { grampletAddedViewsKey } from "../store/storageKeys";
 
 export const GRAMPLET_TAG_NAME = "Gramplet";
@@ -212,7 +213,16 @@ export async function uploadGrampletZip(file: File): Promise<string> {
   const gramplet = parseGrampletFile(bytes, "");
   if (!isGramplet(gramplet)) throw new Error(t("The zip's {0} is not a valid Gramplet.").replace("{0}", ZIP_MANIFEST));
   const token = await getToken();
-  const handle = await uploadMedia(token, new Blob([bytes as BlobPart], { type: GRAMPLET_ZIP_MIME }), GRAMPLET_ZIP_MIME);
+  // A zip that doesn't say who wrote it is taken to be the uploader's own,
+  // like a Gramplet written in the editor; gramplet.json is rewritten to
+  // say so, the other files kept as they are.
+  let blob = new Blob([bytes as BlobPart], { type: GRAMPLET_ZIP_MIME });
+  if (!gramplet.author) {
+    const user = await fetchOwnUser(token).catch(() => null);
+    const author = user ? user.full_name?.trim() || user.name : "";
+    if (author) blob = grampletFile({ ...gramplet, author }).blob;
+  }
+  const handle = await uploadMedia(token, blob, GRAMPLET_ZIP_MIME);
   const tagHandle = await getOrCreateTagHandle(token, GRAMPLET_TAG_NAME);
   await tagAndDescribeMedia(token, handle, gramplet.label, tagHandle);
   return handle;
