@@ -499,9 +499,16 @@ jobs:
         run: |
           gem install --no-document fpm
           VERSION=$(node -p "require('../app/package.json').version")
+          # The bundled Python (built in the manylinux_2_28 container above)
+          # needs glibc 2.28+. Declaring it makes apt/dnf refuse the install
+          # on an older system, instead of the app failing at launch with
+          # "GLIBC_2.28 not found" (issue #127). The package is named libc6
+          # on Debian/Ubuntu and glibc on Fedora/RHEL/openSUSE.
           for target in deb rpm; do
+            if [ "$target" = deb ]; then libc=libc6; else libc=glibc; fi
             fpm -s dir -t "$target" \
               -n gramps-connect-desktop \
+              --depends "$libc >= 2.28" \
               -v "$VERSION" \
               --license AGPL-3.0-or-later \
               --description "gramps-connect-desktop -- local-first genealogy client + bundled server, no separate install required." \
