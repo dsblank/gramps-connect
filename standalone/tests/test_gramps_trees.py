@@ -332,6 +332,26 @@ def test_in_place_through_the_api(api):
     assert os.path.isfile(os.path.join(media, "photos", "rel.jpg"))
 
 
+def test_linking_builds_the_search_index_even_while_open_in_gramps(api):
+    """Issue #122: a tree linked while Gramps had it open searched empty,
+    because nothing built its search index."""
+    from gramps.gen.db.utils import make_database
+
+    app, client, login, trees, watcher, folder, media = api
+    gramps = make_database("sqlite")
+    gramps.load(folder)  # Gramps has it open: read-only here
+    try:
+        rv = client.post("/api/desktop/gramps-trees", headers=login(), json={"db_path": folder})
+        assert rv.status_code == 201
+        tree_id = rv.json["tree_id"]
+        _use_tree(app, tree_id)
+        headers = login()
+        hits = client.get("/api/search/?query=Ada", headers=headers).json
+        assert [h["object_type"] for h in hits] == ["person"]
+    finally:
+        gramps.close()
+
+
 def test_change_made_while_not_running(gramps_tree, data_path):
     from gramps.gen.db import DbTxn
     from gramps.gen.db.utils import make_database

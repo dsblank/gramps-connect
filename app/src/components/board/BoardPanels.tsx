@@ -19,6 +19,8 @@ import { fetchSearch, type SearchHit } from "../../store/searchApi";
 import { summaryLine } from "../related/summary";
 import { useApiImageSrc } from "../../store/apiImage";
 import { snippetFor } from "../visuals/searchSnippet";
+import { checkIndex, IndexNotice, type IndexState } from "../visuals/ObjectResultList";
+import { ReindexDialog } from "../ReindexDialog";
 import { TreeMark } from "./TreeMark";
 import { useListSearch } from "../../store/listSearch";
 import { PLACE_VIEW } from "../../store/views";
@@ -1262,9 +1264,19 @@ export function AddMenu({ opened, onClose, onPick, onCreate, onSticky, canCreate
   const [query, setQuery] = useState("");
   const [hits, setHits] = useState<SearchHit[]>([]);
   const [loading, setLoading] = useState(false);
+  // An empty search index finds nothing, so say so (with the way to build
+  // it) instead of "Nothing matches.", as View > Search does (#122).
+  const [indexState, setIndexState] = useState<IndexState>("unknown");
+  const [reindexOpened, setReindexOpened] = useState(false);
+  const [searchRun, setSearchRun] = useState(0);
+  function refreshIndexState() {
+    checkIndex().then(setIndexState, () => setIndexState("ok"));
+  }
   useEffect(() => {
     if (!opened) setQuery("");
+    else refreshIndexState();
   }, [opened]);
+  const indexEmpty = indexState === "missing" || indexState === "building";
   useEffect(() => {
     const q = query.trim();
     if (q.length < 2) {
@@ -1287,53 +1299,68 @@ export function AddMenu({ opened, onClose, onPick, onCreate, onSticky, canCreate
       clearTimeout(timer);
       ctrl.abort();
     };
-  }, [query]);
+  }, [query, searchRun]);
   return (
-    <Modal opened={opened} onClose={onClose} title={t("Add to the board")} size="lg">
-      <Stack>
-        <Text size="xs" fw={600} c="dimmed" tt="uppercase">{t("Pin from the tree")}</Text>
-        <TextInput
-          data-autofocus
-          placeholder={t("Find a person, place, source…")}
-          value={query}
-          onChange={(e) => setQuery(e.currentTarget.value)}
-          rightSection={loading ? <Loader size="xs" /> : null}
-        />
-        <Stack gap={2}>
-          {hits.map((h) => (
-            <MenuChoice key={h.handle} onClick={() => onPick(SEARCH_TYPE[h.object_type], h.handle)}>
-              <Group gap="xs" wrap="nowrap" align="flex-start">
-                <Badge size="xs" variant="light" mt={2}>{t(CLASS_LABEL[SEARCH_TYPE[h.object_type]])}</Badge>
-                <Box>
-                  <Text size="sm">{summaryLine(h.object_type, h.object)}</Text>
-                  {snippetFor(h.object_type, h.object).slice(0, 1).map((line) => (
-                    <Text key={line} size="xs" c="dimmed">{line}</Text>
-                  ))}
-                </Box>
+    <>
+      <Modal opened={opened} onClose={onClose} title={t("Add to the board")} size="lg">
+        <Stack>
+          <Text size="xs" fw={600} c="dimmed" tt="uppercase">{t("Pin from the tree")}</Text>
+          <TextInput
+            data-autofocus
+            placeholder={t("Find a person, place, source…")}
+            value={query}
+            onChange={(e) => setQuery(e.currentTarget.value)}
+            rightSection={loading ? <Loader size="xs" /> : null}
+          />
+          <Stack gap={2}>
+            {hits.map((h) => (
+              <MenuChoice key={h.handle} onClick={() => onPick(SEARCH_TYPE[h.object_type], h.handle)}>
+                <Group gap="xs" wrap="nowrap" align="flex-start">
+                  <Badge size="xs" variant="light" mt={2}>{t(CLASS_LABEL[SEARCH_TYPE[h.object_type]])}</Badge>
+                  <Box>
+                    <Text size="sm">{summaryLine(h.object_type, h.object)}</Text>
+                    {snippetFor(h.object_type, h.object).slice(0, 1).map((line) => (
+                      <Text key={line} size="xs" c="dimmed">{line}</Text>
+                    ))}
+                  </Box>
+                </Group>
+              </MenuChoice>
+            ))}
+            {indexEmpty && hits.length === 0 ? (
+              <IndexNotice state={indexState} onBuild={() => setReindexOpened(true)} />
+            ) : (
+              query.trim().length >= 2 && !loading && hits.length === 0 && <Text size="xs" c="dimmed">{t("Nothing matches.")}</Text>
+            )}
+          </Stack>
+          <Divider display={canCreate ? undefined : "none"} />
+          <Text size="xs" fw={600} c="dimmed" tt="uppercase" display={canCreate ? undefined : "none"}>{t("Create something new")}</Text>
+          <Group gap="xs" display={canCreate ? undefined : "none"}>
+            {(["Person", "Family", "Event", "Place", "Source", "Citation", "Repository", "Note"] as GrampsClass[]).map((cls) => (
+              <Button key={cls} size="xs" variant="light" onClick={() => onCreate(cls)} rightSection={<TreeMark />}>{t(`New ${CLASS_LABEL[cls].toLowerCase()}`)}</Button>
+            ))}
+          </Group>
+          {onSticky && (
+            <>
+              <Divider />
+              <Text size="xs" fw={600} c="dimmed" tt="uppercase">{t("On this board only")}</Text>
+              <Group gap="xs" wrap="nowrap" align="center">
+                <Button size="xs" variant="light" color="yellow" onClick={onSticky}>{t("Sticky note")}</Button>
+                <Text size="xs" c="dimmed">{t("A hunch to keep in mind. Saved with the case, never in the tree.")}</Text>
               </Group>
-            </MenuChoice>
-          ))}
-          {query.trim().length >= 2 && !loading && hits.length === 0 && <Text size="xs" c="dimmed">{t("Nothing matches.")}</Text>}
+            </>
+          )}
         </Stack>
-        <Divider display={canCreate ? undefined : "none"} />
-        <Text size="xs" fw={600} c="dimmed" tt="uppercase" display={canCreate ? undefined : "none"}>{t("Create something new")}</Text>
-        <Group gap="xs" display={canCreate ? undefined : "none"}>
-          {(["Person", "Family", "Event", "Place", "Source", "Citation", "Repository", "Note"] as GrampsClass[]).map((cls) => (
-            <Button key={cls} size="xs" variant="light" onClick={() => onCreate(cls)} rightSection={<TreeMark />}>{t(`New ${CLASS_LABEL[cls].toLowerCase()}`)}</Button>
-          ))}
-        </Group>
-        {onSticky && (
-          <>
-            <Divider />
-            <Text size="xs" fw={600} c="dimmed" tt="uppercase">{t("On this board only")}</Text>
-            <Group gap="xs" wrap="nowrap" align="center">
-              <Button size="xs" variant="light" color="yellow" onClick={onSticky}>{t("Sticky note")}</Button>
-              <Text size="xs" c="dimmed">{t("A hunch to keep in mind. Saved with the case, never in the tree.")}</Text>
-            </Group>
-          </>
-        )}
-      </Stack>
-    </Modal>
+      </Modal>
+      <ReindexDialog
+        opened={reindexOpened}
+        onClose={() => setReindexOpened(false)}
+        defaultFull
+        onDone={() => {
+          refreshIndexState();
+          setSearchRun((n) => n + 1);
+        }}
+      />
+    </>
   );
 }
 

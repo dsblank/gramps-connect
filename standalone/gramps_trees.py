@@ -771,7 +771,8 @@ def install(app, trees: GrampsTrees, watcher: TreeWatcher, admin_user: str) -> N
 
         Runs in the request, like every other database access here (the
         server is single-threaded on purpose, see launcher.main()). An
-        index that was never built is left to the app's own "build the
+        index that was never built (a tree linked before linking built
+        one, or whose build failed) is left to the app's own "build the
         search index" prompt.
         """
         from gramps_webapi.api.search import get_search_indexer
@@ -788,6 +789,25 @@ def install(app, trees: GrampsTrees, watcher: TreeWatcher, admin_user: str) -> N
                     trees.save()
         except Exception as exc:
             print(f"Updating the search index of {tree_id}: {exc}")
+
+    def _build_index(tree_id: str) -> None:
+        """Build a newly linked tree's search index, so searching it (View >
+        Search, the board's "Add to the board") finds records from the
+        start. Reading is all it needs, so it works while Gramps has the
+        tree open too. Runs in the link request, which the dialog already
+        waits on; if it fails, the app's own "build the search index"
+        prompt is still there.
+        """
+        from gramps_webapi.api.search import get_search_indexer
+        from gramps_webapi.api.tasks import _search_reindex_full
+        from gramps_webapi.auth import User, user_db
+
+        try:
+            if not get_search_indexer(tree_id).is_built():
+                admin = user_db.session.query(User).filter_by(name=admin_user).first()
+                _search_reindex_full(tree=tree_id, user_id=str(admin.id) if admin else "")
+        except Exception as exc:
+            print(f"Building the search index of {tree_id}: {exc}")
 
     def from_this_computer() -> bool:
         return request.remote_addr in ("127.0.0.1", "::1", "::ffff:127.0.0.1")
@@ -865,6 +885,7 @@ def install(app, trees: GrampsTrees, watcher: TreeWatcher, admin_user: str) -> N
         except OSError as exc:
             return error(500, "link_failed", f"Couldn't link the folder: {exc}")
         watcher.problem[result["tree_id"]] = None
+        _build_index(result["tree_id"])
         response = jsonify(_with_messages(result))
         response.status_code = 201
         return response
