@@ -576,7 +576,8 @@ issues and pull requests against this repo are welcome.
 
 Gramps Connect is free and open source. If it's useful to you, you can
 support its development through
-[GitHub Sponsors](https://github.com/sponsors/dsblank), monthly or once.
+[GitHub Sponsors](https://github.com/sponsors/dsblank), monthly or once,
+or with a gift on [Ko-fi](https://ko-fi.com/dsblank), which needs no account.
 
 ## License
 
