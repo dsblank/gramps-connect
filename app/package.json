@@ -26,6 +26,7 @@
     "@mantine/hooks": "^8.3.18",
     "@mantine/notifications": "^8.3.18",
     "@mantine/tiptap": "^8.3.18",
+    "@noble/hashes": "^2.5.0",
     "@openhistoricalmap/maplibre-gl-dates": "^1.4.0",
     "@tanstack/react-virtual": "^3.13.0",
     "@tiptap/core": "^3.32.0",
