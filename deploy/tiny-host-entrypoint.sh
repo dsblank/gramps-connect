@@ -19,9 +19,14 @@ if [ "$(id -u)" = 0 ]; then
     PGID="${PGID:-1000}"
     # shellcheck disable=SC2086
     mkdir -p $DIRS
-    # Only walks the whole volume when its owner is wrong: on first start,
-    # on a folder Docker created as root, or after PUID/PGID changed.
-    if [ "$(stat -c %u:%g /data)" != "$PUID:$PGID" ]; then
+    # Only walks the whole volume when an owner is wrong: on first start, on
+    # a folder Docker created as root, or after PUID/PGID changed. Checks the
+    # folders just made too, not only /data: when /data already belongs to
+    # the app user (Umbrel and other platforms create it that way, as does
+    # anyone bind-mounting a folder of their own), mkdir above has just
+    # created its subfolders as root. Two levels covers every folder in DIRS
+    # without reading through a large media folder on every start.
+    if [ -n "$(find /data -maxdepth 2 \( ! -user "$PUID" -o ! -group "$PGID" \) -print -quit)" ]; then
         echo "Giving /data to $PUID:$PGID"
         chown -R "$PUID:$PGID" /data
     fi

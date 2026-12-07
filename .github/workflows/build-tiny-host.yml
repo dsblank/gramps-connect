@@ -107,6 +107,23 @@ jobs:
           echo "Architecture: $(docker exec smoke uname -m)"
           [ -n "$ok" ] || { echo "The app did not answer within 3 minutes" >&2; exit 1; }
 
+      - name: Smoke test with a data folder the app user already owns
+        # How Umbrel and anyone bind-mounting their own folder start it: /data
+        # already belongs to uid 1000, so the entrypoint must still hand the
+        # subfolders it creates to that user.
+        run: |
+          mkdir owned-data && sudo chown 1000:1000 owned-data
+          docker run -d --name smoke-owned -v "$PWD/owned-data:/data" "${{ env.IMAGE }}@${{ steps.build.outputs.digest }}"
+          ok=
+          for i in $(seq 1 90); do
+            if docker exec smoke-owned python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/', timeout=5)" 2>/dev/null; then
+              ok=1; break
+            fi
+            sleep 2
+          done
+          docker logs smoke-owned 2>&1 | tail -20
+          [ -n "$ok" ] || { echo "The app did not answer within 3 minutes" >&2; exit 1; }
+
       - name: Record the digest
         run: |
           mkdir -p /tmp/digests
