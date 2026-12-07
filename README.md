@@ -572,6 +572,13 @@ needs a manual `t(...)` at whatever component renders it instead.
 Discussion happens on the [Gramps Discourse forum](https://gramps.discourse.group/);
 issues and pull requests against this repo are welcome.
 
+### Supporting Gramps Connect
+
+Gramps Connect is free and open source. If it's useful to you, you can
+support its development through
+[GitHub Sponsors](https://github.com/sponsors/dsblank), monthly or once,
+or with a gift on [Ko-fi](https://ko-fi.com/dsblank), which needs no account.
+
 ## License
 
 AGPL-3.0-or-later, matching `gramps-web-api` and `gramps-web`. See
