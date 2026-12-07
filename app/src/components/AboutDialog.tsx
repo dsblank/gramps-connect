@@ -1,5 +1,5 @@
 import { Anchor, Group, Image, Modal, Stack, Text, Title } from "@mantine/core";
-import { API_BASE } from "../config";
+import { API_BASE, SUPPORT_URL } from "../config";
 import { getCurrentUsername } from "../auth/auth";
 import logo from "../assets/icons/gramps-connect-logo.svg";
 import { t } from "../i18n/i18n";
@@ -73,6 +73,11 @@ export function AboutDialog({ opened, onClose }: AboutDialogProps) {
           Free software under the AGPL-3.0-or-later licence. Source, issues and discussion:{" "}
           <Anchor href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer">
             {t("github.com/dsblank/gramps-connect")}
+          </Anchor>
+          .{" "}
+          {t("If it's useful to you,")}{" "}
+          <Anchor href={SUPPORT_URL} target="_blank" rel="noreferrer">
+            {t("you can support its development")}
           </Anchor>
           .
         </Text>

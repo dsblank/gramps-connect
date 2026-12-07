@@ -11,6 +11,11 @@ export const DISCUSSION_FORUM_URL = "https://gramps.discourse.group/c/gramps-con
 /** The project's home page (GitHub Pages), linked from the sign-in page. */
 export const PROJECT_HOME_URL = "https://dsblank.github.io/gramps-connect/";
 
+/** The ways to support Gramps Connect (GitHub Sponsors, Ko-fi), linked from
+ * Help > About. A wiki page rather than one platform's URL, so the choices
+ * can change without a release. */
+export const SUPPORT_URL = "https://github.com/dsblank/gramps-connect/wiki/FAQ#how-can-i-support-gramps-connect";
+
 /** The Gramps Connect blog, opened by Help > Gramps Connect Blog; its Atom feed is what
  * store/blogNews.ts checks daily for new posts. */
 export const BLOG_URL = `${PROJECT_HOME_URL}blog/`;
