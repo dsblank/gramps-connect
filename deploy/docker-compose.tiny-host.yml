@@ -1,0 +1,43 @@
+# Gramps Connect in one container (deploy/Dockerfile.tiny-host), for a
+# small server or NAS. Everything is kept in one volume, mounted at /data.
+#
+#   cd deploy
+#   GRAMPSWEB_ADMIN_USER=admin GRAMPSWEB_ADMIN_PASSWORD=... \
+#     docker compose -f docker-compose.tiny-host.yml up -d --build
+#
+# Then open http://<server>:5000 and sign in as that admin to create a
+# tree. Put an HTTPS proxy in front before opening it to the internet.
+#
+# For the full multi-service stack (Postgres, Redis, Caddy), use
+# docker-compose.yml instead.
+
+services:
+  gramps-connect:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.tiny-host
+    image: gramps-connect:tiny-host
+    restart: unless-stopped
+    environment:
+      # First site admin, created on first start.
+      GRAMPSWEB_ADMIN_USER: ${GRAMPSWEB_ADMIN_USER:?set GRAMPSWEB_ADMIN_USER}
+      GRAMPSWEB_ADMIN_PASSWORD: ${GRAMPSWEB_ADMIN_PASSWORD:?set GRAMPSWEB_ADMIN_PASSWORD}
+      # The address people use to reach it; used in emailed links.
+      GRAMPSWEB_BASE_URL: ${PUBLIC_URL:-http://localhost:5000}
+      # Owner of the files in /data on the host.
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      # Optional: email for password resets and invitations.
+      # GRAMPSWEB_EMAIL_HOST: smtp.example.com
+      # GRAMPSWEB_EMAIL_PORT: "587"
+      # GRAMPSWEB_EMAIL_HOST_USER: ...
+      # GRAMPSWEB_EMAIL_HOST_PASSWORD: ...
+      # GRAMPSWEB_EMAIL_USE_STARTTLS: "true"
+      # GRAMPSWEB_DEFAULT_FROM_EMAIL: gramps@example.com
+    volumes:
+      - tiny-host-data:/data
+    ports:
+      - "5000:5000"
+
+volumes:
+  tiny-host-data: {}

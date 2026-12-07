@@ -1,0 +1,210 @@
+# syntax=docker/dockerfile:1
+#
+# tiny-host: Gramps Connect in one container, for small servers, NAS boxes
+# and home-server app stores (Umbrel, CasaOS, TrueNAS, Unraid, ...).
+#
+#   docker build -f deploy/Dockerfile.tiny-host -t gramps-connect:tiny-host .
+#   docker compose -f deploy/docker-compose.tiny-host.yml up -d
+#
+# Compared with deploy/docker-compose.yml's five services, this is one
+# container with one volume (/data) and no Postgres, Redis or Caddy:
+#
+#   - Trees use Gramps' stock SQLite backend, opened in WAL mode so pages
+#     keep loading while an import writes (see deploy/patches/).
+#   - Imports, exports, reports and search rebuilds still run in the
+#     background with progress, on a Celery worker inside this container
+#     whose queue and results are plain files under /data/celery.
+#   - No HTTPS of its own: app stores and NAS systems put their own proxy
+#     in front. Serves plain HTTP on port 5000.
+#
+# Tested on a 7,000-person tree: about 380 MB of memory idle and 680 MB at
+# peak, every job answering in under 0.1 s, and no "database is locked"
+# errors during an import. It suits one family's trees; very large trees
+# are better served by the full stack.
+#
+# The build is deploy/Dockerfile.slim's, with these differences:
+#   - Gramps is the v6.0.8 release plus deploy/patches/, and gramps-web-api
+#     is a release tag (the same one the desktop build uses), not a branch.
+#   - No PostgreSQL client or addons, and no psycopg2.
+#   - Runs as a non-root user (PUID/PGID, default 1000), under tini.
+
+ARG GRAMPS_TAG=v6.0.8
+ARG GRAMPS_WEB_API_TAG=v3.26.2
+
+# --- Stage 0: build Pyodide wheels for Gramplets ------------------------
+# Same as Dockerfile.slim's stage 0 (see the reason there). Only needs a
+# bare `import gramps`, so the patch isn't needed here.
+FROM python:3.13-slim AS gramps-wheels
+ARG GRAMPS_TAG
+
+RUN apt-get update && apt-get install -y --no-install-recommends git && \
+    rm -rf /var/lib/apt/lists/*
+
+RUN git clone --depth 1 --branch ${GRAMPS_TAG} \
+      https://github.com/gramps-project/gramps /src/gramps && \
+    pip install --no-cache-dir -e /src/gramps --no-deps
+
+COPY scripts/build-stub-wheels.py scripts/build-gramps-wheel.py /tmp/
+COPY scripts/pyodide-stubs /tmp/pyodide-stubs
+RUN python /tmp/build-stub-wheels.py --out /dist/stub-wheels && \
+    python /tmp/build-gramps-wheel.py --out /dist/gramps-wheel --stub-wheels-dir /dist/stub-wheels
+
+# --- Stage 1: build the frontend ---------------------------------------
+FROM node:20-slim AS frontend-build
+
+WORKDIR /src
+
+COPY package.json package-lock.json ./
+COPY packages ./packages
+COPY app ./app
+COPY --from=gramps-wheels /dist ./dist
+
+# Same-origin: the API server also serves the frontend.
+ENV VITE_API_BASE=""
+
+RUN npm ci
+RUN npm run build -w app
+
+# --- Stage 2: Gramps addons ---------------------------------------------
+# FilterRules and JSON, as in the official image. The PostgreSQL addons
+# aren't needed: trees are SQLite.
+FROM debian:trixie-slim AS addons
+
+ENV GRAMPS_VERSION=60
+
+RUN apt-get update && apt-get install -y --no-install-recommends wget unzip ca-certificates && \
+    rm -rf /var/lib/apt/lists/*
+
+RUN mkdir -p /gramps-home/gramps/gramps${GRAMPS_VERSION}/plugins && \
+    wget -q https://github.com/gramps-project/addons/archive/refs/heads/master.zip && \
+    for addon in FilterRules JSON; do \
+      unzip -p master.zip addons-master/gramps${GRAMPS_VERSION}/download/$addon.addon.tgz | \
+      tar -xz -C /gramps-home/gramps/gramps${GRAMPS_VERSION}/plugins; \
+    done && \
+    rm master.zip
+
+# --- Stage 3: build the Python environment ------------------------------
+FROM python:3.13-slim AS builder
+ARG GRAMPS_TAG
+ARG GRAMPS_WEB_API_TAG
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      git gcc g++ pkg-config \
+      libgirepository1.0-dev libcairo2-dev libicu-dev \
+      gettext && \
+    rm -rf /var/lib/apt/lists/*
+
+RUN python -m venv /venv
+ENV PATH=/venv/bin:$PATH
+
+# Compiled here; see Dockerfile.slim for why each is needed.
+RUN pip install --no-cache-dir "PYGObject<=3.50.0" PyICU
+
+# Gramps from its release tag, with deploy/patches/ applied. `git apply`
+# fails the build if a patch no longer applies, rather than shipping an
+# unpatched Gramps.
+COPY deploy/patches /tmp/patches
+RUN git clone --depth 1 --branch ${GRAMPS_TAG} \
+      https://github.com/gramps-project/gramps /src/gramps && \
+    git -C /src/gramps apply /tmp/patches/*.patch && \
+    pip install --no-cache-dir /src/gramps --no-deps
+
+RUN git clone --depth 1 --branch ${GRAMPS_WEB_API_TAG} \
+      https://github.com/gramps-project/gramps-web-api /src/gramps-web-api && \
+    pip install --no-cache-dir /src/gramps-web-api --no-deps
+
+# gramps-web-api's own dependency list, minus the optional features this
+# image leaves out (see deploy/webapi-requirements.py and Dockerfile.slim).
+COPY deploy/webapi-requirements.py /tmp/webapi-requirements.py
+RUN python /tmp/webapi-requirements.py /src/gramps-web-api/pyproject.toml \
+      > /tmp/requirements.txt && cat /tmp/requirements.txt
+
+RUN pip install --no-cache-dir -r /tmp/requirements.txt gunicorn
+# Same pin as deploy/Dockerfile, Dockerfile.slim and
+# .github/workflows/build-standalone.yml; bump them together.
+RUN pip install --no-cache-dir "gramps-object-query-language>=0.5.23"
+
+# --- Stage 4: runtime ----------------------------------------------------
+FROM python:3.13-slim
+
+WORKDIR /app
+
+# Runtime libraries for what stage 3 compiled (see Dockerfile.slim), plus
+# tini to pass signals on and reap processes.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      libgirepository-1.0-1 gir1.2-gtk-3.0 libcairo2 graphviz \
+      libicu76 poppler-utils tini && \
+    rm -rf /var/lib/apt/lists/*
+
+ENV PATH=/venv/bin:$PATH
+COPY --from=builder /venv /venv
+COPY --from=addons /gramps-home /opt/gramps-home
+
+# `gramps_webapi user migrate` reads alembic.ini from the working
+# directory, which deploy/docker-entrypoint.sh sets to /app/src.
+COPY --from=builder /src/gramps-web-api/alembic.ini /app/src/alembic.ini
+COPY --from=builder /src/gramps-web-api/alembic_users /app/src/alembic_users
+
+COPY --from=frontend-build /src/app/dist /app/static
+
+# The shared entrypoint keeps its generated secret key in /app/secret;
+# point that into the volume so it survives updates.
+RUN ln -s /data/secret /app/secret && \
+    groupadd --gid 1000 gramps && \
+    useradd --uid 1000 --gid 1000 --home-dir /opt/gramps-home --no-create-home gramps
+
+# Every tree is a SQLite database under /data/trees. WAL lets pages keep
+# loading while an import or edit writes; busy_timeout makes a request
+# wait up to 30 s for a write to finish instead of failing after 5 s.
+# Read by deploy/patches/gramps-database-config.patch.
+ENV GRAMPS_DATABASE_CONFIG='{"pragmas": {"journal_mode": "WAL", "synchronous": "NORMAL", "busy_timeout": "30000"}}'
+
+ENV GRAMPSWEB_TREE="*" \
+    GRAMPSWEB_MEDIA_PREFIX_TREE="True" \
+    GRAMPSWEB_DISABLE_TELEMETRY="True" \
+    GRAMPSWEB_STATIC_PATH=/app/static \
+    GRAMPS_DATABASE_PATH=/data/trees \
+    GRAMPSWEB_USER_DB_URI=sqlite:////data/users/users.sqlite \
+    GRAMPSWEB_MEDIA_BASE_DIR=/data/media \
+    GRAMPSWEB_SEARCH_INDEX_DB_URI=sqlite:////data/search/search_index.db \
+    GRAMPSWEB_THUMBNAIL_CACHE_CONFIG__CACHE_DIR=/data/cache/thumbnails \
+    GRAMPSWEB_REQUEST_CACHE_CONFIG__CACHE_DIR=/data/cache/requests \
+    GRAMPSWEB_PERSISTENT_CACHE_CONFIG__CACHE_DIR=/data/cache/persistent \
+    GRAMPSWEB_REPORT_DIR=/data/cache/reports \
+    GRAMPSWEB_EXPORT_DIR=/data/cache/exports
+
+# Background jobs: a Celery worker in this container (deploy/
+# tiny-host-start.sh), with its queue and results stored as files instead
+# of in Redis. acks_late + prefetch 1 means a queued job survives the
+# worker restarting; finished results are deleted after a day.
+ENV GRAMPSWEB_CELERY_CONFIG__broker_url=filesystem:// \
+    GRAMPSWEB_CELERY_CONFIG__broker_transport_options__data_folder_in=/data/celery/queue \
+    GRAMPSWEB_CELERY_CONFIG__broker_transport_options__data_folder_out=/data/celery/queue \
+    GRAMPSWEB_CELERY_CONFIG__result_backend=file:///data/celery/results \
+    GRAMPSWEB_CELERY_CONFIG__task_acks_late=true \
+    GRAMPSWEB_CELERY_CONFIG__worker_prefetch_multiplier=1 \
+    GRAMPSWEB_CELERY_CONFIG__result_expires=86400
+
+# Gramps' own settings and the addons above.
+ENV GRAMPSHOME=/opt/gramps-home \
+    LANG=C.UTF-8 \
+    LC_ALL=C.UTF-8 \
+    OMP_NUM_THREADS=1
+
+COPY deploy/docker-entrypoint.sh /docker-entrypoint.sh
+COPY deploy/tiny-host-entrypoint.sh /tiny-host-entrypoint.sh
+COPY deploy/tiny-host-start.sh /tiny-host-start.sh
+RUN chmod +x /docker-entrypoint.sh /tiny-host-entrypoint.sh /tiny-host-start.sh
+
+VOLUME /data
+EXPOSE 5000
+
+# Healthy once the web server answers (it starts after the user database
+# migration has finished).
+HEALTHCHECK --interval=30s --timeout=10s --start-period=120s --retries=3 \
+  CMD python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/', timeout=5)"
+
+# tini -g sends a stop signal to the whole process group, so the worker
+# shuts down along with the web server.
+ENTRYPOINT ["tini", "-g", "--", "/tiny-host-entrypoint.sh"]
+CMD ["/tiny-host-start.sh"]

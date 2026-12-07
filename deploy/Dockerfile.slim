@@ -5,9 +5,11 @@
 # official, upstream-published dmstraub/gramps-webapi image) is what those
 # use by default now. Kept here, unwired, as a reference for anyone who'd
 # rather trade "not tracking a hand-built image" for a much smaller one --
-# this image runs ~671MB vs. ~4.5GB for deploy/Dockerfile's, because it
-# builds gramps + gramps-web-api from source instead of inheriting
-# ghcr.io/gramps-project/gramps-web-base (see below for what that costs).
+# this image runs ~670MB vs. ~1.9GB for deploy/Dockerfile's, because it
+# builds gramps + gramps-web-api from source instead of inheriting the
+# official image's base (see below for what that costs).
+# deploy/Dockerfile.tiny-host builds the same way, for a one-container
+# SQLite setup.
 # To use it: `docker build -f deploy/Dockerfile.slim -t <tag> .` from the
 # repo root, then point deploy/docker-compose.yml's `x-app-image.image` at
 # that tag (or override `dockerfile:` in its `build:` block). Also change
@@ -15,13 +17,14 @@
 # sets GRAMPS_DATABASE_PATH=/app/db (below), not deploy/Dockerfile's
 # /root/.gramps/grampsdb.
 #
-# The size difference is entirely the base. gramps-web-base is ~4.3GB
-# before its first instruction: torch, sentence-transformers and a
-# downloaded embedding model (~2.0GB) for the semantic-search/chat
-# features, opencv (~0.3GB), 45 tesseract language packs, ffmpeg, poppler
-# and GTK2/mesa dev headers. This deployment enables none of that -- there
-# is no vector/embedding/chat configuration in deploy/.env or
-# deploy/docker-compose.yml, and the client never calls those endpoints.
+# The size difference is almost entirely the base. As of December 2026,
+# dmstraub/gramps-webapi:latest is ~1.9GB, mostly opencv (~170MB, face
+# detection), AI chat clients, S3 storage (boto3), OCR (tesseract and its
+# language packs) and ffmpeg. (Earlier versions were ~4.5GB with torch and
+# an embedding model, which upstream has since dropped.) This deployment
+# enables none of that -- there is no AI/chat configuration in
+# deploy/.env or deploy/docker-compose.yml, and the client never calls
+# those endpoints.
 # Inherited layers can't be slimmed after the fact (deleting a file in a
 # later layer only adds a whiteout), so the only way to drop the weight is
 # to not inherit it: build on python:3.13-slim and add back, by hand, the
