@@ -180,6 +180,7 @@ ENV GRAMPSWEB_TREE="*" \
 ENV GRAMPSWEB_CELERY_CONFIG__broker_url=filesystem:// \
     GRAMPSWEB_CELERY_CONFIG__broker_transport_options__data_folder_in=/data/celery/queue \
     GRAMPSWEB_CELERY_CONFIG__broker_transport_options__data_folder_out=/data/celery/queue \
+    GRAMPSWEB_CELERY_CONFIG__broker_transport_options__control_folder=/data/celery/control \
     GRAMPSWEB_CELERY_CONFIG__result_backend=file:///data/celery/results \
     GRAMPSWEB_CELERY_CONFIG__task_acks_late=true \
     GRAMPSWEB_CELERY_CONFIG__worker_prefetch_multiplier=1 \

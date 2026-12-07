@@ -12,7 +12,7 @@ set -e
 DIRS="/data/trees /data/users /data/media /data/search /data/secret
       /data/cache/thumbnails /data/cache/requests /data/cache/persistent
       /data/cache/reports /data/cache/exports
-      /data/celery/queue /data/celery/results"
+      /data/celery/queue /data/celery/control /data/celery/results"
 
 if [ "$(id -u)" = 0 ]; then
     PUID="${PUID:-1000}"
