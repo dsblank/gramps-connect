@@ -16,6 +16,7 @@
 
 import type { GqlFilterNamespace, GqlFilterPreset } from "../data/gqlFilterPresets";
 import { combineFilters, FilterCombineError, type CombinedFilter, type FilterNode } from "./goqlFilterCombiner";
+import { newId } from "../newId";
 
 export type FilterConnector = "and" | "or";
 
@@ -74,14 +75,14 @@ export function createRuleRow(
   presetId: string,
   values?: Record<string, string>,
 ): FilterRuleRow {
-  return { kind: "rule", id: crypto.randomUUID(), presetId, negate: false, values };
+  return { kind: "rule", id: newId(), presetId, negate: false, values };
 }
 
 export function createRuleGroup(
   connector: FilterConnector = "and",
   children: FilterTreeNode[] = [],
 ): FilterRuleGroup {
-  return { kind: "rule-group", id: crypto.randomUUID(), connector, negate: false, children };
+  return { kind: "rule-group", id: newId(), connector, negate: false, children };
 }
 
 export function createEmptyTree(namespace: GqlFilterNamespace): FilterTree {

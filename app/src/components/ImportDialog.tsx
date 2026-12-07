@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Alert, Button, Code, CopyButton, FileButton, Group, List, Loader, Modal, ScrollArea, Stack, Text } from "@mantine/core";
+import { Alert, Button, Code, FileButton, Group, List, Loader, Modal, ScrollArea, Stack, Text } from "@mantine/core";
 import { getToken } from "../auth/auth";
 import {
   IMPORT_EXTENSIONS,
@@ -14,6 +14,7 @@ import { clearAllOpfs } from "../store/opfs";
 import { describeTaskFailure, waitForTask } from "../store/taskApi";
 import { rememberIndexTasks } from "../store/searchIndexWatch";
 import { t } from "../i18n/i18n";
+import { CopyTextButton } from "./CopyTextButton";
 
 type Stage = "select" | "previewing" | "preview" | "importing" | "done" | "error";
 
@@ -68,13 +69,13 @@ function ImportReport({ messages, intro }: { messages: string[]; intro: string }
           </Code>
         </ScrollArea.Autosize>
         <Group justify="flex-end">
-          <CopyButton value={text}>
+          <CopyTextButton value={text}>
             {({ copied, copy }) => (
               <Button size="xs" variant="subtle" onClick={copy}>
                 {copied ? t("Copied") : t("Copy report")}
               </Button>
             )}
-          </CopyButton>
+          </CopyTextButton>
         </Group>
       </Stack>
     </Alert>

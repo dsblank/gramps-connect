@@ -28,6 +28,7 @@ export { hashCode };
 import { saveGrampletManifest, uploadGramplet } from "./grampletMedia";
 import type { CatalogEntry, Gramplet } from "./types";
 import { strFromU8, unzipSync } from "fflate";
+import { newId } from "../newId";
 
 // Provisional -- points at GitHub Pages serving this repo's own
 // gramplet-store/ directory once Pages is enabled for it (see
@@ -177,7 +178,7 @@ export async function fetchCatalogEntryContent(entry: CatalogEntry, catalogUrl: 
 
 export function buildGrampletFromCatalogEntry(entry: CatalogEntry, content: CatalogEntryContent, defaultViewKey?: string): Gramplet {
   return {
-    id: crypto.randomUUID(),
+    id: newId(),
     label: entry.name,
     description: entry.description,
     author: entry.author,

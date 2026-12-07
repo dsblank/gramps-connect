@@ -39,6 +39,7 @@ import {
 import type { GrampletOutputResponse, PyodideWorkerResponse, RunGrampletRequest } from "./types";
 import { answerTokenRequest } from "./workerToken";
 import { grampletWindowGeometryKey } from "../store/storageKeys";
+import { newId } from "../newId";
 
 // Pulls in prismjs/react-simple-code-editor -- lazy, like every other
 // GrampletEditDialog opener, so a window that's never edited never loads it.
@@ -205,7 +206,7 @@ export function GrampletWindow({
   }
 
   function postRun(request: Omit<RunGrampletRequest, "runId">) {
-    const runId = crypto.randomUUID();
+    const runId = newId();
     activeRunIdRef.current = runId;
     savedForRunRef.current = { runId, groups: [] };
     setSaved([]);

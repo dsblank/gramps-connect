@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Alert, Button, Code, CopyButton, Group, Modal, Stack, Text, TextInput } from "@mantine/core";
+import { Alert, Button, Code, Group, Modal, Stack, Text, TextInput } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { getApiKey, getToken, composeApiKey, hasPermissions } from "../auth/auth";
 import {
@@ -12,6 +12,8 @@ import {
 } from "../store/apiKeysApi";
 import { confirmDialog } from "../store/confirmDialog";
 import { t } from "../i18n/i18n";
+import { CopyTextButton } from "./CopyTextButton";
+import { copyText } from "../clipboard";
 
 function formatWhen(iso: string | null): string {
   return iso ? parseServerUtc(iso).toLocaleString() : t("Never");
@@ -27,10 +29,8 @@ async function copySessionKey() {
   const apiKey = getApiKey();
   if (!apiKey) return;
   try {
-    await navigator.clipboard.writeText(apiKey);
+    await copyText(apiKey);
   } catch {
-    // Clipboard access needs a secure context (https or localhost); on a
-    // plain-http deployment there's nothing to fall back to.
     notifications.show({
       color: "red",
       title: t("Couldn't copy API key"),
@@ -164,11 +164,11 @@ export function ApiKeysDialog({ opened, onClose }: ApiKeysDialogProps) {
                   </Text>
                   <Code block style={{ whiteSpace: "pre-wrap", wordBreak: "break-all" }}>{created.key}</Code>
                   <Group justify="flex-end">
-                    <CopyButton value={created.key}>
+                    <CopyTextButton value={created.key}>
                       {({ copied, copy }) => (
                         <Button size="xs" onClick={copy}>{copied ? t("Copied") : t("Copy")}</Button>
                       )}
-                    </CopyButton>
+                    </CopyTextButton>
                     <Button size="xs" variant="default" onClick={() => setCreated(null)}>{t("Done")}</Button>
                   </Group>
                 </Stack>

@@ -3,7 +3,6 @@ import {
   Alert,
   Button,
   Code,
-  CopyButton,
   Group,
   Loader,
   Modal,
@@ -13,6 +12,7 @@ import {
 import { getToken } from "../auth/auth";
 import { deprecationWarnings, fetchServerMetadata, systemInfoLines, type Deprecation } from "../store/metadataApi";
 import { t } from "../i18n/i18n";
+import { CopyTextButton } from "./CopyTextButton";
 
 interface SystemInfoDialogProps {
   opened: boolean;
@@ -127,13 +127,13 @@ export function SystemInfoDialog({ opened, onClose }: SystemInfoDialogProps) {
 
         <Group justify="flex-end">
           {stage === "ready" && (
-            <CopyButton value={text}>
+            <CopyTextButton value={text}>
               {({ copied, copy }) => (
                 <Button variant={copied ? "light" : "filled"} color={copied ? "teal" : undefined} onClick={copy}>
                   {copied ? "Copied" : "Copy"}
                 </Button>
               )}
-            </CopyButton>
+            </CopyTextButton>
           )}
           <Button variant="default" onClick={onClose}>
             {t("Close")}

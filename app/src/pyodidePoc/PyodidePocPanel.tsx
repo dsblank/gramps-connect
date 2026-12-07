@@ -31,6 +31,7 @@ import { answerTokenRequest } from "./workerToken";
 import classes from "./PyodidePocPanel.module.css";
 import { t } from "../i18n/i18n";
 import { STORAGE_KEYS, viewGrampletPanelCollapsedKey } from "../store/storageKeys";
+import { newId } from "../newId";
 
 /** The expanded View Gramplet's floating window -- its id in the shared
  * window stack and bottom dock (store/windowStack.ts, store/bottomDock.ts).
@@ -595,7 +596,7 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
     // the "Running…" flicker, not the setResponse(null) above.
     const priorResponse = rerunningSameGramplet ? response : null;
 
-    const runId = crypto.randomUUID();
+    const runId = newId();
     setRunStatus("queued");
     if (!rerunningSameGramplet) {
       setResponse(null);
@@ -640,7 +641,7 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
     const gramplet = gramplets.find((g) => g.id === activeId);
     if (!gramplet) return;
     const cacheKey = gramplet.id;
-    const runId = crypto.randomUUID();
+    const runId = newId();
     // Read fresh, same as the run-effect above -- a widget click always
     // carries whatever's currently selected/filtered, regardless of
     // listensToSelection/listensToFilter (those flags only govern whether
