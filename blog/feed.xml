@@ -5,8 +5,194 @@
   <link href="https://dsblank.github.io/gramps-connect/blog/"/>
   <link rel="self" href="https://dsblank.github.io/gramps-connect/blog/feed.xml"/>
   <id>https://dsblank.github.io/gramps-connect/blog/</id>
-  <updated>2026-12-06T00:00:00Z</updated>
+  <updated>2026-12-07T00:00:00Z</updated>
   <author><name>Gramps Connect</name></author>
+  <entry>
+    <title>Gramps Connect on a small server at home</title>
+    <link href="https://dsblank.github.io/gramps-connect/blog/tiny-host.html"/>
+    <id>https://dsblank.github.io/gramps-connect/blog/tiny-host.html</id>
+    <updated>2026-12-07T00:00:00Z</updated>
+    <author><name>Doug Blank</name></author>
+    <media:thumbnail url="https://dsblank.github.io/gramps-connect/blog/img/umbrel-hosting.png"/>
+    <summary>tiny-host puts all of Gramps Connect in one small container, for a family&#x27;s tree on a home server, a NAS or a Raspberry Pi. You can install it on Umbrel today, and I&#x27;d like to hear which other home-server systems you&#x27;d use. Plus: two new ways to support Gramps Connect.</summary>
+    <content type="html">&lt;p&gt;Until now there were two ways to run Gramps Connect. The desktop app is
+one program for one person on one computer. The full server is a stack
+of five services, with a database server and automatic HTTPS, for
+hosting a tree that many people use at once. Many families sit in
+between: a few relatives who&amp;rsquo;d like to look at the tree, add a photo or
+fix a date, and a small machine at home that&amp;rsquo;s on anyway.&lt;/p&gt;
+&lt;p&gt;That&amp;rsquo;s what &lt;strong&gt;tiny-host&lt;/strong&gt; is for. It packs all of Gramps Connect into a
+single container, with a single folder for your data, small enough for a
+home server, a NAS or a Raspberry Pi.&lt;/p&gt;
+&lt;h2&gt;What&amp;rsquo;s in the box&lt;/h2&gt;
+&lt;p&gt;tiny-host is the same Gramps Connect, with everything a family needs:
+several trees, an account for each relative with a role from view-only
+up to editing, imports and exports, reports, charts and maps, photos and
+stories, the Gramplet Store, and a history of every change that can be
+undone. Edits still show up for everyone straight away.&lt;/p&gt;
+&lt;p&gt;What makes it small is what it leaves out. Trees are stored as SQLite
+files, as in the desktop app, instead of in a separate database server.
+Imports, exports and reports still run in the background with a progress
+bar, but on one worker inside the same container, one job at a time.
+There&amp;rsquo;s no web server of its own for HTTPS; the system it runs on
+usually provides one.&lt;/p&gt;
+&lt;p&gt;It needs about 1 GB of memory (it can manage with 768 MB), one processor
+core and about 650 MB of disk, plus room for your trees and photos. In
+my tests, two 7,000-person trees used about 400 MB of memory at rest and
+about 700 MB while importing. It runs on ordinary PCs and servers, and
+on 64-bit ARM machines such as a Raspberry Pi 4 or 5.&lt;/p&gt;
+&lt;h2&gt;tiny-host or the full server?&lt;/h2&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;&lt;/th&gt;
+&lt;th&gt;tiny-host&lt;/th&gt;
+&lt;th&gt;Full server&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;strong&gt;Made for&lt;/strong&gt;&lt;/td&gt;
+&lt;td&gt;one family&lt;/td&gt;
+&lt;td&gt;a society, a big shared project, or hosting for others&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;strong&gt;Users at once&lt;/strong&gt;&lt;/td&gt;
+&lt;td&gt;a handful&lt;/td&gt;
+&lt;td&gt;many&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;strong&gt;Where it runs&lt;/strong&gt;&lt;/td&gt;
+&lt;td&gt;a home server, NAS, Raspberry Pi or small VPS&lt;/td&gt;
+&lt;td&gt;a VPS or dedicated server&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;strong&gt;Parts&lt;/strong&gt;&lt;/td&gt;
+&lt;td&gt;one container&lt;/td&gt;
+&lt;td&gt;five services: Gramps Connect, PostgreSQL, Redis, background workers, Caddy&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;strong&gt;Memory&lt;/strong&gt;&lt;/td&gt;
+&lt;td&gt;about 1 GB&lt;/td&gt;
+&lt;td&gt;2 GB and up&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;strong&gt;Trees stored in&lt;/strong&gt;&lt;/td&gt;
+&lt;td&gt;SQLite&lt;/td&gt;
+&lt;td&gt;PostgreSQL&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;strong&gt;Background jobs&lt;/strong&gt;&lt;/td&gt;
+&lt;td&gt;one at a time&lt;/td&gt;
+&lt;td&gt;several at once&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;strong&gt;HTTPS&lt;/strong&gt;&lt;/td&gt;
+&lt;td&gt;from the system it runs on&lt;/td&gt;
+&lt;td&gt;built in, with automatic certificates&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;If many people will be using the tree at the same time, or you&amp;rsquo;re
+hosting trees for people outside your family, use the
+&lt;a href=&quot;https://github.com/dsblank/gramps-connect/wiki/Deploying&quot;&gt;full server&lt;/a&gt;.
+It&amp;rsquo;s built for that load, and moving a tree from one to the other is an
+export and an import away.&lt;/p&gt;
+&lt;h2&gt;Install it on Umbrel today&lt;/h2&gt;
+&lt;p&gt;&lt;a href=&quot;https://umbrel.com&quot;&gt;Umbrel&lt;/a&gt; is a home-server system with an app store.
+It runs on Umbrel&amp;rsquo;s own hardware, on a Raspberry Pi 4 or 5, or on an
+old PC. Gramps Connect isn&amp;rsquo;t in Umbrel&amp;rsquo;s own App Store yet, but it
+installs from a small store of its own:&lt;/p&gt;
+&lt;figure&gt;&lt;img alt=&quot;The Gramps Connect app store in umbrelOS, a Community App Store listing one app, Gramps Connect, with its tagline &amp;quot;Your family tree in the browser, shared with your family&amp;quot; and an Open button&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/umbrel-hosting.png&quot; /&gt;&lt;figcaption&gt;The Gramps Connect store, added to umbrelOS.&lt;/figcaption&gt;&lt;/figure&gt;
+&lt;ol&gt;
+&lt;li&gt;In umbrelOS, open the &lt;strong&gt;App Store&lt;/strong&gt;, open its &lt;strong&gt;⋯&lt;/strong&gt; menu and choose
+   &lt;strong&gt;Community App Stores&lt;/strong&gt;.&lt;/li&gt;
+&lt;li&gt;Paste &lt;code&gt;https://github.com/dsblank/gramps-connect-umbrel&lt;/code&gt; and click
+   &lt;strong&gt;Add&lt;/strong&gt;.&lt;/li&gt;
+&lt;li&gt;Open &lt;strong&gt;Gramps Connect&lt;/strong&gt; from the new store and click &lt;strong&gt;Install&lt;/strong&gt;.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;The first time you open it, it asks you to create the administrator
+account. Your Home page then offers to create your first tree, where you
+can import a GEDCOM or Gramps file. Add your relatives under
+&lt;strong&gt;Administration → Users&lt;/strong&gt;. The store&amp;rsquo;s
+&lt;a href=&quot;https://github.com/dsblank/gramps-connect-umbrel&quot;&gt;README&lt;/a&gt; walks through
+it, including how to let relatives in without giving them your Umbrel
+password, and how to keep a backup. New versions show up as an update in
+Umbrel, like any other app.&lt;/p&gt;
+&lt;h2&gt;Or anywhere that runs Docker&lt;/h2&gt;
+&lt;p&gt;tiny-host is an ordinary Docker image, so any machine that runs Docker
+can run it, whatever its operating system version:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-sh&quot;&gt;docker run -d --name gramps-connect --restart unless-stopped \
+  -p 5000:5000 -v gramps-connect-data:/data \
+  ghcr.io/dsblank/gramps-connect:tiny-host
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Then open &lt;code&gt;http://&amp;lt;your server&amp;gt;:5000&lt;/code&gt; and create the administrator
+account. Many NAS systems, such as Synology&amp;rsquo;s Container Manager, QNAP&amp;rsquo;s
+Container Station and TrueNAS, can run the same image from their own
+web pages. The &lt;a href=&quot;https://github.com/dsblank/gramps-connect/wiki/Deploying#one-container-for-a-small-server-tiny-host&quot;&gt;tiny-host page on the wiki&lt;/a&gt;
+has the details, including where your data lives and how to update.&lt;/p&gt;
+&lt;p&gt;One caution: the container itself serves plain HTTP. That&amp;rsquo;s fine on your
+home network, but before you open it to the internet, put it behind
+HTTPS, such as your NAS&amp;rsquo;s own reverse proxy, or reach it privately with
+something like Tailscale.&lt;/p&gt;
+&lt;h2&gt;Where else would you like it?&lt;/h2&gt;
+&lt;p&gt;Umbrel is the first home-server app store, but it shouldn&amp;rsquo;t be the
+last. Because tiny-host is one container with one folder, adding it to
+others is mostly a matter of writing a small listing. These are the ones
+I&amp;rsquo;m looking at:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;CasaOS and ZimaOS&lt;/strong&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Runtipi&lt;/strong&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Cosmos Cloud&lt;/strong&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Unraid&lt;/strong&gt; Community Applications&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;TrueNAS&lt;/strong&gt; apps&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;CapRover, Coolify and Dokploy&lt;/strong&gt;, for people running their own small
+  server in the cloud&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;YunoHost&lt;/strong&gt;, which needs its own kind of package, so it&amp;rsquo;s a bigger
+  job&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Which do you use? Is there one I&amp;rsquo;ve missed? Tell me on the
+&lt;a href=&quot;https://gramps.discourse.group/c/gramps-connect/35&quot;&gt;Gramps Discourse forum&lt;/a&gt;
+or in an &lt;a href=&quot;https://github.com/dsblank/gramps-connect/issues&quot;&gt;issue&lt;/a&gt;.&lt;/p&gt;
+&lt;h2&gt;A way to support Gramps Connect&lt;/h2&gt;
+&lt;p&gt;One more piece of news. Gramps Connect is free and open source, and it
+will stay that way. If you&amp;rsquo;d like to help pay for its development,
+there are now two ways to chip in:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;&lt;a href=&quot;https://ko-fi.com/dsblank&quot;&gt;Ko-fi&lt;/a&gt;&lt;/strong&gt; takes a one-time or monthly
+  gift by card or PayPal, and needs no account. It&amp;rsquo;s the easy one to
+  pass along to relatives who enjoy the tree.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;&lt;a href=&quot;https://github.com/sponsors/dsblank&quot;&gt;GitHub Sponsors&lt;/a&gt;&lt;/strong&gt; is for
+  people who already have a GitHub account, monthly or once.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;You&amp;rsquo;ll find both on the &lt;a href=&quot;https://github.com/dsblank/gramps-connect&quot;&gt;project page&lt;/a&gt;
+(the &lt;strong&gt;Sponsor&lt;/strong&gt; button), in Gramps Connect under &lt;strong&gt;Help → About&lt;/strong&gt;, and
+from now on at the bottom of every post here. Telling others about
+Gramps Connect, reporting problems and helping translate it help just as
+much.&lt;/p&gt;
+&lt;aside class=&quot;support&quot;&gt;
+&lt;p&gt;&lt;strong&gt;Support Gramps Connect.&lt;/strong&gt; It&#x27;s free and open source, and stays that way. If it&#x27;s useful to you or your family, you can help pay for its development.&lt;/p&gt;
+&lt;p class=&quot;buttons&quot;&gt;&lt;a class=&quot;ko-fi&quot; href=&quot;https://ko-fi.com/dsblank&quot;&gt;Give on Ko-fi&lt;/a&gt; &lt;a class=&quot;sponsors&quot; href=&quot;https://github.com/sponsors/dsblank&quot;&gt;Sponsor on GitHub&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;Ko-fi takes a card or PayPal and needs no account. GitHub Sponsors is for people who already have a GitHub account.&lt;/p&gt;
+&lt;/aside&gt;
+&lt;h2&gt;Try it&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;On Umbrel: add the
+  &lt;a href=&quot;https://github.com/dsblank/gramps-connect-umbrel&quot;&gt;Gramps Connect store&lt;/a&gt;
+  and install it, as above. Its README has the first steps.&lt;/li&gt;
+&lt;li&gt;On a NAS or anything else that runs Docker:
+  &lt;a href=&quot;https://github.com/dsblank/gramps-connect/wiki/Deploying#one-container-for-a-small-server-tiny-host&quot;&gt;tiny-host&lt;/a&gt;
+  in the documentation has the details.&lt;/li&gt;
+&lt;li&gt;Just for you, on your own computer:
+  &lt;a href=&quot;https://github.com/dsblank/gramps-connect/releases/latest&quot;&gt;download Gramps Connect&lt;/a&gt;
+  for Windows, macOS or Linux. For many users at once, see the
+  &lt;a href=&quot;https://github.com/dsblank/gramps-connect/wiki/Deploying&quot;&gt;full server&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;I&amp;rsquo;ve tested tiny-host on a PC, but not yet on a real Raspberry Pi. If
+  you try it on one, or have any questions, please tell me on
+  &lt;a href=&quot;https://github.com/dsblank/gramps-connect/issues&quot;&gt;GitHub&lt;/a&gt; or the
+  &lt;a href=&quot;https://gramps.discourse.group/c/gramps-connect/35&quot;&gt;Gramps Discourse forum&lt;/a&gt;.&lt;/li&gt;
+&lt;/ul&gt;</content>
+  </entry>
   <entry>
     <title>Contextual Family Trees, and Gramps Gramplets in your browser</title>
     <link href="https://dsblank.github.io/gramps-connect/blog/contextual-family-trees.html"/>
@@ -190,6 +376,11 @@ above, goes to the
 &lt;a href=&quot;https://github.com/dsblank/gramps-connect/issues&quot;&gt;Gramps Connect issues&lt;/a&gt;.&lt;/p&gt;
 &lt;p&gt;Thanks to José Luís for Contextual Family Trees, and for agreeing to
 have it included this way, straight from his own project.&lt;/p&gt;
+&lt;aside class=&quot;support&quot;&gt;
+&lt;p&gt;&lt;strong&gt;Support Gramps Connect.&lt;/strong&gt; It&#x27;s free and open source, and stays that way. If it&#x27;s useful to you or your family, you can help pay for its development.&lt;/p&gt;
+&lt;p class=&quot;buttons&quot;&gt;&lt;a class=&quot;ko-fi&quot; href=&quot;https://ko-fi.com/dsblank&quot;&gt;Give on Ko-fi&lt;/a&gt; &lt;a class=&quot;sponsors&quot; href=&quot;https://github.com/sponsors/dsblank&quot;&gt;Sponsor on GitHub&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;Ko-fi takes a card or PayPal and needs no account. GitHub Sponsors is for people who already have a GitHub account.&lt;/p&gt;
+&lt;/aside&gt;
 &lt;h2&gt;Try it&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;a href=&quot;https://github.com/dsblank/gramps-connect/releases/latest&quot;&gt;Download Gramps Connect&lt;/a&gt;
@@ -286,6 +477,11 @@ Connect keeps of its own changes, with each record as it was before, and
 that&amp;rsquo;s what makes Undo possible. Gramps keeps its own undo list in
 memory and forgets it when you close the tree, so Gramps Connect only
 ever sees the result, not the change itself.&lt;/p&gt;
+&lt;aside class=&quot;support&quot;&gt;
+&lt;p&gt;&lt;strong&gt;Support Gramps Connect.&lt;/strong&gt; It&#x27;s free and open source, and stays that way. If it&#x27;s useful to you or your family, you can help pay for its development.&lt;/p&gt;
+&lt;p class=&quot;buttons&quot;&gt;&lt;a class=&quot;ko-fi&quot; href=&quot;https://ko-fi.com/dsblank&quot;&gt;Give on Ko-fi&lt;/a&gt; &lt;a class=&quot;sponsors&quot; href=&quot;https://github.com/sponsors/dsblank&quot;&gt;Sponsor on GitHub&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;Ko-fi takes a card or PayPal and needs no account. GitHub Sponsors is for people who already have a GitHub account.&lt;/p&gt;
+&lt;/aside&gt;
 &lt;h2&gt;Try it&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;a href=&quot;https://github.com/dsblank/gramps-connect/releases/latest&quot;&gt;Download Gramps Connect&lt;/a&gt;
@@ -441,6 +637,11 @@ site&amp;rsquo;s citations can be both read and written from then on.&lt;/p&gt;
 &lt;p&gt;A template of your own takes the place of a built-in one with the same
 name, so you can also adjust the Find a Grave or FamilySearch template
 for your tree.&lt;/p&gt;
+&lt;aside class=&quot;support&quot;&gt;
+&lt;p&gt;&lt;strong&gt;Support Gramps Connect.&lt;/strong&gt; It&#x27;s free and open source, and stays that way. If it&#x27;s useful to you or your family, you can help pay for its development.&lt;/p&gt;
+&lt;p class=&quot;buttons&quot;&gt;&lt;a class=&quot;ko-fi&quot; href=&quot;https://ko-fi.com/dsblank&quot;&gt;Give on Ko-fi&lt;/a&gt; &lt;a class=&quot;sponsors&quot; href=&quot;https://github.com/sponsors/dsblank&quot;&gt;Sponsor on GitHub&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;Ko-fi takes a card or PayPal and needs no account. GitHub Sponsors is for people who already have a GitHub account.&lt;/p&gt;
+&lt;/aside&gt;
 &lt;h2&gt;Try it&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;a href=&quot;https://github.com/dsblank/gramps-connect/releases/latest&quot;&gt;Download Gramps Connect&lt;/a&gt;
@@ -537,6 +738,11 @@ spelling doesn&amp;rsquo;t stay forever.&lt;/p&gt;
 &lt;p&gt;After the merge, the place you kept is selected, and a notice offers
 &lt;strong&gt;Undo&lt;/strong&gt;, which puts both places back as they were. Merges of every
 kind, people, events, sources and tags included, now come with Undo.&lt;/p&gt;
+&lt;aside class=&quot;support&quot;&gt;
+&lt;p&gt;&lt;strong&gt;Support Gramps Connect.&lt;/strong&gt; It&#x27;s free and open source, and stays that way. If it&#x27;s useful to you or your family, you can help pay for its development.&lt;/p&gt;
+&lt;p class=&quot;buttons&quot;&gt;&lt;a class=&quot;ko-fi&quot; href=&quot;https://ko-fi.com/dsblank&quot;&gt;Give on Ko-fi&lt;/a&gt; &lt;a class=&quot;sponsors&quot; href=&quot;https://github.com/sponsors/dsblank&quot;&gt;Sponsor on GitHub&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;Ko-fi takes a card or PayPal and needs no account. GitHub Sponsors is for people who already have a GitHub account.&lt;/p&gt;
+&lt;/aside&gt;
 &lt;h2&gt;Try it&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;a href=&quot;https://github.com/dsblank/gramps-connect/releases/latest&quot;&gt;Download Gramps Connect&lt;/a&gt;
@@ -647,6 +853,11 @@ photos still pointing to a location on someone&amp;rsquo;s computer such as
 &lt;em&gt;C:\Users\…&lt;/em&gt;, and the same file added twice (with a way to merge them).
 Fixes that change many records at once come with &lt;strong&gt;Undo&lt;/strong&gt; as well.&lt;/p&gt;
 &lt;figure&gt;&lt;img alt=&quot;The Check Media Files dialog: no missing files, no full computer locations, and 16 records that are the same file added twice, each pair with a Compare and merge button&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/media-folders-check.jpg&quot; /&gt;&lt;/figure&gt;
+&lt;aside class=&quot;support&quot;&gt;
+&lt;p&gt;&lt;strong&gt;Support Gramps Connect.&lt;/strong&gt; It&#x27;s free and open source, and stays that way. If it&#x27;s useful to you or your family, you can help pay for its development.&lt;/p&gt;
+&lt;p class=&quot;buttons&quot;&gt;&lt;a class=&quot;ko-fi&quot; href=&quot;https://ko-fi.com/dsblank&quot;&gt;Give on Ko-fi&lt;/a&gt; &lt;a class=&quot;sponsors&quot; href=&quot;https://github.com/sponsors/dsblank&quot;&gt;Sponsor on GitHub&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;Ko-fi takes a card or PayPal and needs no account. GitHub Sponsors is for people who already have a GitHub account.&lt;/p&gt;
+&lt;/aside&gt;
 &lt;h2&gt;Try it&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;a href=&quot;https://github.com/dsblank/gramps-connect/releases/latest&quot;&gt;Download Gramps Connect&lt;/a&gt;
@@ -1316,7 +1527,12 @@ in the Gramps Connect wiki cover GOQL as it&amp;rsquo;s used in the app, and the
 &lt;a href=&quot;https://github.com/dsblank/gramps-object-query-language/blob/main/docs/where_expr.md&quot;&gt;complete reference&lt;/a&gt;
 in the gramps-object-query-language project covers everything else.&lt;/p&gt;
 &lt;p&gt;Start with one column you&amp;rsquo;ve always wanted to see, add it to a list, and
-press Tab when you get stuck.&lt;/p&gt;</content>
+press Tab when you get stuck.&lt;/p&gt;
+&lt;aside class=&quot;support&quot;&gt;
+&lt;p&gt;&lt;strong&gt;Support Gramps Connect.&lt;/strong&gt; It&#x27;s free and open source, and stays that way. If it&#x27;s useful to you or your family, you can help pay for its development.&lt;/p&gt;
+&lt;p class=&quot;buttons&quot;&gt;&lt;a class=&quot;ko-fi&quot; href=&quot;https://ko-fi.com/dsblank&quot;&gt;Give on Ko-fi&lt;/a&gt; &lt;a class=&quot;sponsors&quot; href=&quot;https://github.com/sponsors/dsblank&quot;&gt;Sponsor on GitHub&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;Ko-fi takes a card or PayPal and needs no account. GitHub Sponsors is for people who already have a GitHub account.&lt;/p&gt;
+&lt;/aside&gt;</content>
   </entry>
   <entry>
     <title>Gramps Connect 1.7: the Evidence Board</title>
@@ -1414,6 +1630,11 @@ are marked, and deleted ones are crossed out.&lt;/p&gt;
 &lt;li&gt;The bar between the two detail panes can be dragged to give either one
   more room.&lt;/li&gt;
 &lt;/ul&gt;
+&lt;aside class=&quot;support&quot;&gt;
+&lt;p&gt;&lt;strong&gt;Support Gramps Connect.&lt;/strong&gt; It&#x27;s free and open source, and stays that way. If it&#x27;s useful to you or your family, you can help pay for its development.&lt;/p&gt;
+&lt;p class=&quot;buttons&quot;&gt;&lt;a class=&quot;ko-fi&quot; href=&quot;https://ko-fi.com/dsblank&quot;&gt;Give on Ko-fi&lt;/a&gt; &lt;a class=&quot;sponsors&quot; href=&quot;https://github.com/sponsors/dsblank&quot;&gt;Sponsor on GitHub&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;Ko-fi takes a card or PayPal and needs no account. GitHub Sponsors is for people who already have a GitHub account.&lt;/p&gt;
+&lt;/aside&gt;
 &lt;h2&gt;Try it&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;a href=&quot;https://github.com/dsblank/gramps-connect/releases/tag/v1.7.0&quot;&gt;Download Gramps Connect 1.7&lt;/a&gt;
@@ -1499,6 +1720,11 @@ settings in this browser.&lt;/p&gt;
 &lt;li&gt;If you open a record that someone just deleted, the panel says so
   calmly instead of showing an error.&lt;/li&gt;
 &lt;/ul&gt;
+&lt;aside class=&quot;support&quot;&gt;
+&lt;p&gt;&lt;strong&gt;Support Gramps Connect.&lt;/strong&gt; It&#x27;s free and open source, and stays that way. If it&#x27;s useful to you or your family, you can help pay for its development.&lt;/p&gt;
+&lt;p class=&quot;buttons&quot;&gt;&lt;a class=&quot;ko-fi&quot; href=&quot;https://ko-fi.com/dsblank&quot;&gt;Give on Ko-fi&lt;/a&gt; &lt;a class=&quot;sponsors&quot; href=&quot;https://github.com/sponsors/dsblank&quot;&gt;Sponsor on GitHub&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;Ko-fi takes a card or PayPal and needs no account. GitHub Sponsors is for people who already have a GitHub account.&lt;/p&gt;
+&lt;/aside&gt;
 &lt;h2&gt;Try it&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;a href=&quot;https://github.com/dsblank/gramps-connect/releases/tag/v1.6.0&quot;&gt;Download Gramps Connect 1.6&lt;/a&gt;
@@ -1610,6 +1836,11 @@ for the whole list.&lt;/p&gt;
 source, pasted citations and the extra details are all kept as
 attributes that Gramps desktop keeps and shows, so nothing is lost if you
 move between Gramps Connect and Gramps on your computer.&lt;/p&gt;
+&lt;aside class=&quot;support&quot;&gt;
+&lt;p&gt;&lt;strong&gt;Support Gramps Connect.&lt;/strong&gt; It&#x27;s free and open source, and stays that way. If it&#x27;s useful to you or your family, you can help pay for its development.&lt;/p&gt;
+&lt;p class=&quot;buttons&quot;&gt;&lt;a class=&quot;ko-fi&quot; href=&quot;https://ko-fi.com/dsblank&quot;&gt;Give on Ko-fi&lt;/a&gt; &lt;a class=&quot;sponsors&quot; href=&quot;https://github.com/sponsors/dsblank&quot;&gt;Sponsor on GitHub&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;Ko-fi takes a card or PayPal and needs no account. GitHub Sponsors is for people who already have a GitHub account.&lt;/p&gt;
+&lt;/aside&gt;
 &lt;h2&gt;Try it&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;The &lt;a href=&quot;https://github.com/dsblank/gramps-connect/wiki/Citations&quot;&gt;Citations&lt;/a&gt;
@@ -1648,6 +1879,11 @@ Gramplets.&lt;/p&gt;
   so several people can work on one tree.&lt;/li&gt;
 &lt;li&gt;Ask questions and share ideas on the
   &lt;a href=&quot;https://gramps.discourse.group/c/gramps-connect/35&quot;&gt;Gramps Discourse forum&lt;/a&gt;.&lt;/li&gt;
-&lt;/ul&gt;</content>
+&lt;/ul&gt;
+&lt;aside class=&quot;support&quot;&gt;
+&lt;p&gt;&lt;strong&gt;Support Gramps Connect.&lt;/strong&gt; It&#x27;s free and open source, and stays that way. If it&#x27;s useful to you or your family, you can help pay for its development.&lt;/p&gt;
+&lt;p class=&quot;buttons&quot;&gt;&lt;a class=&quot;ko-fi&quot; href=&quot;https://ko-fi.com/dsblank&quot;&gt;Give on Ko-fi&lt;/a&gt; &lt;a class=&quot;sponsors&quot; href=&quot;https://github.com/sponsors/dsblank&quot;&gt;Sponsor on GitHub&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;Ko-fi takes a card or PayPal and needs no account. GitHub Sponsors is for people who already have a GitHub account.&lt;/p&gt;
+&lt;/aside&gt;</content>
   </entry>
 </feed>

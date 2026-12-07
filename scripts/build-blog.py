@@ -23,6 +23,11 @@ starting with a small header:
     pick a different one, add "thumbnail: img/other.jpg" to the header;
     "thumbnail: none" leaves the post without one.
 
+    Every post gets the same "Support Gramps Connect" box (SUPPORT_HTML
+    below), so posts don't need to repeat it. It goes just above a post's
+    closing "## Try it" section, which stays the very end of the post, or
+    at the end of a post without one.
+
 Running
 
     python scripts/build-blog.py
@@ -187,6 +192,16 @@ STYLE = """
                         border-radius: 6px; }
   dialog.lightbox p { margin: 8px 0 0; width: 0; min-width: 100%;
                       color: #e6e8eb; font-size: 0.92rem; text-align: center; }
+  .support { margin: 40px 0 0; padding: 16px 20px; border: 1px solid var(--border);
+             border-radius: 8px; background: var(--bg-alt); }
+  .support p { margin: 0 0 12px; }
+  .support p:last-child { margin-bottom: 0; }
+  .support .buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+  .support .buttons a { display: inline-block; padding: 7px 14px; border-radius: 6px;
+                        color: #fff; font-weight: 600; text-decoration: none; }
+  .support .buttons a:hover { filter: brightness(1.08); }
+  .support .ko-fi { background: #c0392b; }
+  .support .sponsors { background: #b5397f; }
   .back { margin: 0 0 48px; }
   footer { padding: 32px 0 48px; border-top: 1px solid var(--border);
            color: var(--muted); font-size: 0.9rem; text-align: center; }
@@ -367,10 +382,38 @@ def build_index(posts):
     )
 
 
+# The ways to support the project, at the bottom of every post and its feed
+# entry. Ko-fi first: it needs no account, so it's the one for family
+# members. Same links as the README, FUNDING.yml and the wiki's FAQ.
+SUPPORT_HTML = (
+    '<aside class="support">\n'
+    "<p><strong>Support Gramps Connect.</strong> It's free and open source, "
+    "and stays that way. If it's useful to you or your family, you can help "
+    "pay for its development.</p>\n"
+    '<p class="buttons">'
+    '<a class="ko-fi" href="https://ko-fi.com/dsblank">Give on Ko-fi</a> '
+    '<a class="sponsors" href="https://github.com/sponsors/dsblank">Sponsor on GitHub</a>'
+    "</p>\n"
+    "<p>Ko-fi takes a card or PayPal and needs no account. GitHub Sponsors is "
+    "for people who already have a GitHub account.</p>\n"
+    "</aside>"
+)
+
+
+def with_support(body):
+    """The post's HTML with the support box added: just before its closing
+    "Try it" section (where to get Gramps Connect and ask questions), which
+    stays the very end of the post, or at the end when it has none."""
+    i = body.rfind("<h2>Try it</h2>")
+    if i == -1:
+        return f"{body}\n{SUPPORT_HTML}"
+    return f"{body[:i]}{SUPPORT_HTML}\n{body[i:]}"
+
+
 def build_post(post):
     body = (
         f"<article>\n<h1>{html.escape(post['title'])}</h1>\n"
-        f'<p class="meta">{byline(post)}</p>\n{post["html"]}\n</article>\n'
+        f'<p class="meta">{byline(post)}</p>\n{with_support(post["html"])}\n</article>\n'
         '<p class="back"><a href="./">&larr; All posts</a></p>'
     )
     description = post["summary"] or post["title"]
@@ -416,7 +459,7 @@ def build_feed(posts):
     {author}
     {thumb}
     <summary>{html.escape(p['summary'])}</summary>
-    <content type="html">{html.escape(absolute_urls(p['html'], url))}</content>
+    <content type="html">{html.escape(absolute_urls(with_support(p['html']), url))}</content>
   </entry>"""
         )
     return f"""<?xml version="1.0" encoding="utf-8"?>

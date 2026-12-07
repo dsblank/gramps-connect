@@ -95,6 +95,16 @@
                         border-radius: 6px; }
   dialog.lightbox p { margin: 8px 0 0; width: 0; min-width: 100%;
                       color: #e6e8eb; font-size: 0.92rem; text-align: center; }
+  .support { margin: 40px 0 0; padding: 16px 20px; border: 1px solid var(--border);
+             border-radius: 8px; background: var(--bg-alt); }
+  .support p { margin: 0 0 12px; }
+  .support p:last-child { margin-bottom: 0; }
+  .support .buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+  .support .buttons a { display: inline-block; padding: 7px 14px; border-radius: 6px;
+                        color: #fff; font-weight: 600; text-decoration: none; }
+  .support .buttons a:hover { filter: brightness(1.08); }
+  .support .ko-fi { background: #c0392b; }
+  .support .sponsors { background: #b5397f; }
   .back { margin: 0 0 48px; }
   footer { padding: 32px 0 48px; border-top: 1px solid var(--border);
            color: var(--muted); font-size: 0.9rem; text-align: center; }
@@ -179,6 +189,11 @@ settings in this browser.</p>
 <li>If you open a record that someone just deleted, the panel says so
   calmly instead of showing an error.</li>
 </ul>
+<aside class="support">
+<p><strong>Support Gramps Connect.</strong> It's free and open source, and stays that way. If it's useful to you or your family, you can help pay for its development.</p>
+<p class="buttons"><a class="ko-fi" href="https://ko-fi.com/dsblank">Give on Ko-fi</a> <a class="sponsors" href="https://github.com/sponsors/dsblank">Sponsor on GitHub</a></p>
+<p>Ko-fi takes a card or PayPal and needs no account. GitHub Sponsors is for people who already have a GitHub account.</p>
+</aside>
 <h2>Try it</h2>
 <ul>
 <li><a href="https://github.com/dsblank/gramps-connect/releases/tag/v1.6.0">Download Gramps Connect 1.6</a>
