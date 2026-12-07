@@ -544,6 +544,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      # To start build-tiny-host.yml after publishing (last step below).
+      actions: write
     steps:
       - name: Check out gramps-connect
         uses: actions/checkout@v7
@@ -642,3 +644,12 @@ jobs:
             artifacts/gramps-connect-desktop-macos-intel.zip \
             artifacts/gramps-connect-desktop-linux/*.deb \
             artifacts/gramps-connect-desktop-linux/*.rpm
+
+      - name: Build the tiny-host image for this release
+        # On the release's own tag, so the image is tagged
+        # tiny-host-<that commit> as well as tiny-host-<version>. The Umbrel
+        # store (dsblank/gramps-connect-umbrel) looks for exactly that tag,
+        # and lists the release once the image is published.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run build-tiny-host.yml --repo "$GITHUB_REPOSITORY" --ref "v$VERSION"
