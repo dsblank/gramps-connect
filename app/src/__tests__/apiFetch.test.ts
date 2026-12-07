@@ -202,6 +202,58 @@ describe("apiFetch 401 renewal", () => {
   });
 });
 
+describe("apiFetch: a token the server can't verify (422)", () => {
+  afterEach(() => {
+    setTokenRenewer(null);
+    vi.unstubAllGlobals();
+  });
+
+  const json = (body: unknown) => new Response(JSON.stringify(body), { status: 422, headers: { "Content-Type": "application/json" } });
+
+  it("renews like a 401 when the sign-in library rejected the token (e.g. after a server reinstall)", async () => {
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(json({ message: "Signature verification failed" }))
+      .mockResolvedValueOnce(new Response("ok"));
+    vi.stubGlobal("fetch", fetch);
+    const renewer = vi.fn(async () => "new");
+    setTokenRenewer(renewer);
+    const res = await apiFetch("/api/metadata/", { headers: { Authorization: "Bearer old" } });
+    expect(res.status).toBe(200);
+    expect(renewer).toHaveBeenCalledWith("old");
+  });
+
+  it("returns that 422 when renewing fails too, so the session can end", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => json({ message: "Signature verification failed" })));
+    setTokenRenewer(async () => null);
+    const res = await apiFetch("/api/metadata/", { headers: { Authorization: "Bearer old" } });
+    expect(res.status).toBe(422);
+    expect(await res.json()).toEqual({ message: "Signature verification failed" });
+  });
+
+  it("passes the server's own 422s (bad request data) through untouched", async () => {
+    const body = { error: { code: 422, message: "Invalid date_format for locale" } };
+    const fetch = vi.fn(async () => json(body));
+    vi.stubGlobal("fetch", fetch);
+    const renewer = vi.fn(async () => "new");
+    setTokenRenewer(renewer);
+    const res = await apiFetch("/api/people/", { headers: { Authorization: "Bearer old" } });
+    expect(res.status).toBe(422);
+    expect(await res.json()).toEqual(body);
+    expect(renewer).not.toHaveBeenCalled();
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("passes through a 422 whose body isn't JSON", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("nope", { status: 422 })));
+    const renewer = vi.fn(async () => "new");
+    setTokenRenewer(renewer);
+    const res = await apiFetch("/api/x", { headers: { Authorization: "Bearer old" } });
+    expect(res.status).toBe(422);
+    expect(await res.text()).toBe("nope");
+    expect(renewer).not.toHaveBeenCalled();
+  });
+});
+
 describe("retryDelayMs", () => {
   beforeEach(() => vi.spyOn(Math, "random").mockReturnValue(0));
   afterEach(() => vi.restoreAllMocks());

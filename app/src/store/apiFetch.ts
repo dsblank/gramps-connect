@@ -145,7 +145,7 @@ export function retryDelayMs(retryAfter: string | null, attempt: number, now = D
 }
 
 /** Given the access token a server just rejected, a token to replay the
- * request with -- or null to give up and return the 401. */
+ * request with -- or null to give up and return the 401 (or 422). */
 export type TokenRenewer = (rejected: string) => Promise<string | null>;
 
 let renewToken: TokenRenewer | null = null;
@@ -155,6 +155,24 @@ let renewToken: TokenRenewer | null = null;
  * Gramplet worker uses apiFetch without auth.ts at all). */
 export function setTokenRenewer(renewer: TokenRenewer | null): void {
   renewToken = renewer;
+}
+
+/** Whether the server refused the request's sign-in token itself, rather
+ * than the request. 401 is the usual answer (expired, revoked). A token it
+ * can't verify at all -- signed with another secret key, as after a server
+ * is reinstalled -- gets 422 from gramps-web-api's JWT library instead, as a
+ * bare `{"message": "..."}` (JWT_ERROR_MESSAGE_KEY). The server's own 422s
+ * (bad request data) are wrapped as `{"error": {...}}`, so they're told
+ * apart by shape. Reads a clone, leaving the response's body for the caller. */
+async function isRejectedToken(res: Response): Promise<boolean> {
+  if (res.status === 401) return true;
+  if (res.status !== 422) return false;
+  try {
+    const body = await res.clone().json();
+    return !!body && typeof body === "object" && typeof body.message === "string" && !("error" in body);
+  } catch {
+    return false;
+  }
 }
 
 /** The token a "Bearer <token>" Authorization header carries, if any. */
@@ -175,7 +193,7 @@ export async function apiFetch(input: string | URL, init?: RequestInit, options?
     } finally {
       releaseSlot(lane);
     }
-    if (res.status === 401 && !renewed && renewToken) {
+    if ((res.status === 401 || res.status === 422) && !renewed && renewToken && (await isRejectedToken(res))) {
       renewed = true;
       const rejected = bearerToken(init);
       const token = rejected ? await renewToken(rejected) : null;
