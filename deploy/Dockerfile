@@ -92,7 +92,8 @@ COPY --from=frontend-build /src/app/dist /app/static
 # (baked into the base image) plus: waiting for Postgres to actually accept
 # connections (not just for its container to start), skipping migrate/seed
 # on the worker service to avoid a concurrent-alembic race, and seeding the
-# site admin from GRAMPSWEB_ADMIN_USER/PASSWORD. It runs its migrate step
+# site admin from GRAMPSWEB_ADMIN_USER/PASSWORD when both are set (otherwise
+# the first visitor creates it). It runs its migrate step
 # from /app/src, matching where the base image's own Dockerfile (`COPY . /app/src`)
 # puts the gramps-web-api checkout that alembic.ini lives at the root of.
 COPY deploy/docker-entrypoint.sh /docker-entrypoint.sh

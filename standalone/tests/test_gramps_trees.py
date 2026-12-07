@@ -220,7 +220,7 @@ def api(gramps_tree, data_path, tmp_path, monkeypatch):
     )
     trees = gramps_trees.GrampsTrees(data_path, [os.path.dirname(folder)])
     watcher = gramps_trees.TreeWatcher(trees)
-    gramps_trees.install(app, trees, watcher, "admin")
+    gramps_trees.install(app, trees, watcher)
     with app.app_context():
         user_db.create_all()
         add_user(name="admin", password="admin", role=ROLE_ADMIN)

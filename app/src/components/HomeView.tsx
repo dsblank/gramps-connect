@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { ActionIcon, Alert, Anchor, Box, Button, Checkbox, Group, Image, Loader, Modal, Paper, SimpleGrid, Stack, Text, Title } from "@mantine/core";
-import { getToken, isGuest } from "../auth/auth";
+import { getToken, getTreeId, isGuest } from "../auth/auth";
 import { useDisplaySettings } from "../store/displaySettings";
 import type { QueryItem } from "../store/api";
 import { formatHash } from "../hash";
@@ -29,6 +29,7 @@ import iconBlog from "../assets/icons/blog-post.svg";
 import { t } from "../i18n/i18n";
 import { RecentActivityRows } from "./visuals/ActivityList";
 import { showActivityTab, showRecordsTab } from "./visuals/VisitedView";
+import { ManageTreesDialog } from "./ManageTreesDialog";
 
 const RECENT_LIMIT = 8;
 const TOPIC_LIMIT = 5;
@@ -56,6 +57,34 @@ function navigateAway(type: string, handle: string): void {
  * a table a user filters or sorts, so there's no cache worth keeping. */
 export function HomeView() {
   useDocumentTitle("Home — Gramps Connect");
+  // A site admin with no tree yet -- typically right after creating the
+  // server's first account -- has no tree to show an overview of.
+  if (getTreeId() === null) return <NoTreeYet />;
+  return <TreeHome />;
+}
+
+/** Home for a site admin who isn't in a tree yet: says what to do next and
+ * opens the same Manage Family Trees dialog as the Family Trees menu. */
+function NoTreeYet() {
+  const [manageOpened, setManageOpened] = useState(false);
+  return (
+    <Box p="md">
+      <Title order={2} mb="md">{t("Home")}</Title>
+      <Paper withBorder p="lg" radius="md" maw={560}>
+        <Stack gap="sm" align="flex-start">
+          <Title order={4}>{t("Create your first family tree")}</Title>
+          <Text size="sm">
+            {t("You're signed in as the administrator, but there's no family tree here yet. Create one, then open it to start adding people or to import a GEDCOM or Gramps file.")}
+          </Text>
+          <Button onClick={() => setManageOpened(true)}>{t("Create a family tree…")}</Button>
+        </Stack>
+      </Paper>
+      <ManageTreesDialog opened={manageOpened} onClose={() => setManageOpened(false)} onTreeRenamed={() => {}} />
+    </Box>
+  );
+}
+
+function TreeHome() {
   const guest = isGuest();
   const [stage, setStage] = useState<Stage>("loading");
   const [error, setError] = useState("");

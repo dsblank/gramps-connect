@@ -34,6 +34,54 @@ export async function login(username: string, password: string): Promise<{ acces
   return { accessToken: access_token as string, refreshToken: refresh_token as string };
 }
 
+/** Asks whether this server still needs its first account, and if so returns
+ * the one-time token that lets the sign-in page create it (gramps-web-api's
+ * POST /api/token/create_owner/). The server only issues one while no
+ * account exists at all; otherwise it answers 405 "Users already exist".
+ * Anything but a token -- 405, an older server without the POST form, a
+ * network error -- means "show the normal sign-in", so this never throws. */
+export async function requestFirstAccountToken(): Promise<string | null> {
+  try {
+    const res = await apiFetch(`${API_BASE}/api/token/create_owner/`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{}",
+    });
+    if (res.status !== 201) return null;
+    const { access_token } = await res.json();
+    return typeof access_token === "string" ? access_token : null;
+  } catch {
+    return null;
+  }
+}
+
+export interface FirstAccount {
+  username: string;
+  password: string;
+  email: string;
+  fullName: string;
+}
+
+/** Creates the server's first account with the token from
+ * requestFirstAccountToken() (POST /api/users/<name>/create_owner/). On a
+ * multi-tree server it is a site admin, who can then create trees and
+ * invite others. */
+export async function createFirstAccount(token: string, account: FirstAccount): Promise<void> {
+  const res = await apiFetch(
+    `${API_BASE}/api/users/${encodeURIComponent(account.username)}/create_owner/`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({
+        email: account.email,
+        full_name: account.fullName,
+        password: account.password,
+      }),
+    }
+  );
+  if (!res.ok) throw new Error(await parseErrorMessage(res));
+}
+
 /** Exchanges the (long-lived) refresh token for a new access token. Gramps-
  * web-api rejects this with 401/422 once the refresh token itself is
  * invalid, or 403 (v3.25.0+) once a password change or disabling the user
