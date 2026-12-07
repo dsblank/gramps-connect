@@ -34,6 +34,7 @@ import { t } from "../i18n/i18n";
 import { PythonCodeEditor } from "./PythonCodeEditor";
 import type { Gramplet, GrampletKind, GrampletOutputResponse, PyodideWorkerResponse } from "./types";
 import { answerTokenRequest } from "./workerToken";
+import { newId } from "../newId";
 
 export type GrampletEditorTarget =
   | {
@@ -102,7 +103,7 @@ function newGramplet(defaultViewKey?: string, defaultKind: GrampletKind = "view"
   const views = defaultViewKey ? [defaultViewKey] : OBJECT_TYPES;
   const addedViews = defaultViewKey ? [defaultViewKey] : [];
   return {
-    id: crypto.randomUUID(),
+    id: newId(),
     ...(defaultKind === "window" ? { kind: "window" as const } : {}),
     label: defaultKind === "window" ? "New Gramplet" : "New View Gramplet",
     description: "",
@@ -222,7 +223,7 @@ export function GrampletEditDialog({
   // st.button()) rather than the Execute button itself.
   async function handleExecute(widgetEvent?: { key: string; value: unknown }) {
     if (!gramplet) return;
-    const runId = crypto.randomUUID();
+    const runId = newId();
     activeRunIdRef.current = runId;
     setRunStatus("loading");
     // Only for a genuine Execute click, not a widget rerun of the exact

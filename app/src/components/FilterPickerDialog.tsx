@@ -46,6 +46,7 @@ import { InfoButton } from "./InfoButton";
 import { SearchHelpDialog } from "./SearchHelpDialog";
 import { GoqlCompletionDropdown, useGoqlCompletion, COMPLETION_Z_INDEX } from "./goqlCompletion/useGoqlCompletion";
 import { maskTemplateFields } from "../store/goqlLocate";
+import { newId } from "../newId";
 
 const CATEGORIES: GqlFilterCategory[] = ["Dates", "Properties", "Associations", "Tags", "Privacy", "Saved filters", "Custom"];
 
@@ -460,7 +461,7 @@ export function FilterPickerDialog({
   // for both "Save…" (nothing loaded) and "Copy…" (something loaded;
   // keeps the original untouched under its own handle).
   async function handleSaveAsNew(name: string) {
-    const filter: SavedFilter = { id: crypto.randomUUID(), name, namespace, tree };
+    const filter: SavedFilter = { id: newId(), name, namespace, tree };
     const handle = await uploadSavedFilter(filter);
     setSavedFilters((prev) => [...prev, { ...filter, handle }]);
     setSavedFilterHandle(handle);
@@ -588,7 +589,7 @@ export function FilterPickerDialog({
   async function handleCreateCustomRule(
     name: string, whereExpr: string, params: GqlFilterParam[] | undefined,
   ): Promise<void> {
-    const rule: CustomRule = { id: crypto.randomUUID(), name, namespace, whereExpr, params };
+    const rule: CustomRule = { id: newId(), name, namespace, whereExpr, params };
     const handle = await uploadCustomRule(rule);
     setCustomRules((prev) => {
       const next = [...prev, { ...rule, handle }];
@@ -601,7 +602,7 @@ export function FilterPickerDialog({
     handle: string, name: string, whereExpr: string, params: GqlFilterParam[] | undefined,
   ): Promise<void> {
     const existing = customRules.find((c) => c.handle === handle);
-    const rule: CustomRule = { id: existing?.id ?? crypto.randomUUID(), name, namespace, whereExpr, params };
+    const rule: CustomRule = { id: existing?.id ?? newId(), name, namespace, whereExpr, params };
     await saveCustomRuleManifest(handle, rule);
     setCustomRules((prev) => {
       const next = prev.map((c) => (c.handle === handle ? { ...rule, handle } : c));

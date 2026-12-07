@@ -14,6 +14,7 @@ import type { ChangeGroup, GrampletBlock, PyodideWorkerRequest, TransactionItem,
 import { apiFetch, MAX_RETRIES, retryDelayMs } from "../store/apiFetch";
 import { DEFAULT_IN_LAW_PATTERN, getRelationshipPaths, type PathPerson, type ServerPath } from "../store/relationshipPath";
 import { supportsOrderByStrings, withOrderByFallback } from "../store/serverCapabilities";
+import { newId } from "../newId";
 
 // Loaded once per worker instance and reused across messages -- the ~14MB
 // fetch + WASM instantiation is a several-hundred-ms-to-few-seconds cost
@@ -197,7 +198,7 @@ let syncToken: string | null = null;
  * inside a Worker), and asking per call rather than keeping a copy is what
  * lets auth.ts refresh it ahead of expiry for a run of any length. */
 function requestToken(force: boolean): Promise<string> {
-  const requestId = crypto.randomUUID();
+  const requestId = newId();
   return new Promise((resolve, reject) => {
     pendingTokens.set(requestId, { resolve, reject });
     reply({ type: "need-token", runId: currentRunId, requestId, force });
@@ -530,7 +531,7 @@ const bridge = {
   // saved transaction for Undo.
   commitChanges(argsJson: string): Promise<void> {
     const { message, items } = JSON.parse(argsJson) as { message: string; items: TransactionItem[] };
-    const requestId = crypto.randomUUID();
+    const requestId = newId();
     return new Promise((resolve, reject) => {
       pendingCommits.set(requestId, { resolve, reject });
       reply({ type: "commit-changes", runId: currentRunId, requestId, message, items });

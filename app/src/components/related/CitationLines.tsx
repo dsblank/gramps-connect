@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Button, Stack, Text } from "@mantine/core";
 import { linesToHtml, linesToText, type TemplateRun } from "../../store/citationTemplateSyntax";
 import { t } from "../../i18n/i18n";
+import { copyRichText } from "../../clipboard";
 
 /** Plain lines as runs, for formats that have no styles. */
 export function plainLines(lines: string[]): TemplateRun[][] {
@@ -35,20 +36,7 @@ export function CitationLinesView({ lines }: { lines: TemplateRun[][] }) {
  * write both. */
 export async function copyCitationLines(lines: TemplateRun[][]): Promise<void> {
   const text = linesToText(lines);
-  if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
-    try {
-      await navigator.clipboard.write([
-        new ClipboardItem({
-          "text/plain": new Blob([text], { type: "text/plain" }),
-          "text/html": new Blob([linesToHtml(lines)], { type: "text/html" }),
-        }),
-      ]);
-      return;
-    } catch {
-      // Fall through to plain text.
-    }
-  }
-  await navigator.clipboard.writeText(text);
+  await copyRichText(text, linesToHtml(lines));
 }
 
 export function CopyCitationButton({ lines }: { lines: TemplateRun[][] }) {

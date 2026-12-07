@@ -38,6 +38,7 @@ import { CitationLinesView, CopyCitationButton } from "../related/CitationLines"
 import type { TemplateRun } from "../../store/citationTemplateSyntax";
 import { writeUpHtml, writeUpText, type WriteUpBlock, type WriteUpRun } from "../../store/board/writeUp";
 import { placeZoom } from "../../store/placeZoom";
+import { copyRichText } from "../../clipboard";
 
 export const CLASS_LABEL: Record<GrampsClass, string> = {
   Person: "Person", Family: "Family", Event: "Event", Place: "Place", Source: "Source",
@@ -1112,20 +1113,7 @@ export function CaseNotesPanel({ file, changes, questions, records, onCaseField,
  * text, or only plain text where the browser can't write both. */
 async function copyWriteUp(blocks: WriteUpBlock[]): Promise<void> {
   const text = writeUpText(blocks);
-  if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
-    try {
-      await navigator.clipboard.write([
-        new ClipboardItem({
-          "text/plain": new Blob([text], { type: "text/plain" }),
-          "text/html": new Blob([writeUpHtml(blocks)], { type: "text/html" }),
-        }),
-      ]);
-      return;
-    } catch {
-      /* fall back to plain text */
-    }
-  }
-  await navigator.clipboard.writeText(text);
+  await copyRichText(text, writeUpHtml(blocks));
 }
 
 function WriteUpRuns({ runs }: { runs: WriteUpRun[] }) {
