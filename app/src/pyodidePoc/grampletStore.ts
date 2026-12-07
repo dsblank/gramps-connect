@@ -29,6 +29,7 @@ import { saveGrampletManifest, uploadGramplet } from "./grampletMedia";
 import type { CatalogEntry, Gramplet } from "./types";
 import { strFromU8, unzipSync } from "fflate";
 import { newId } from "../newId";
+import { sha256Hex } from "../sha256";
 
 // Provisional -- points at GitHub Pages serving this repo's own
 // gramplet-store/ directory once Pages is enabled for it (see
@@ -160,8 +161,7 @@ export async function fetchCatalogEntryContent(entry: CatalogEntry, catalogUrl: 
   const res = await fetch(resolveCatalogAssetUrl(catalogUrl, entry.url), { cache: "no-cache" });
   if (!res.ok) throw new Error(`Gramplet Store returned ${res.status} ${res.statusText} for "${entry.name}"`);
   const bytes = new Uint8Array(await res.arrayBuffer());
-  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes as BufferSource));
-  const hex = Array.from(digest, (b) => b.toString(16).padStart(2, "0")).join("");
+  const hex = await sha256Hex(bytes);
   if (hex !== entry.sha256) throw new Error(`The download for "${entry.name}" doesn't match the Gramplet Store's listing, so it wasn't installed.`);
   const names: string[] = [];
   const entries = unzipSync(bytes, {
