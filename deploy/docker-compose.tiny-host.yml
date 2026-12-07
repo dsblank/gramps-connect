@@ -1,22 +1,26 @@
 # Gramps Connect in one container (deploy/Dockerfile.tiny-host), for a
-# small server or NAS. Everything is kept in one volume, mounted at /data.
+# small server, NAS or Raspberry Pi (64-bit). Everything is kept in one
+# volume, mounted at /data.
 #
-#   cd deploy
-#   docker compose -f docker-compose.tiny-host.yml up -d --build
+#   docker compose -f docker-compose.tiny-host.yml up -d
+#
+# That pulls the published image (x86_64 and 64-bit ARM). To build it from
+# this checkout instead, from the repository root:
+#
+#   docker build -f deploy/Dockerfile.tiny-host -t ghcr.io/dsblank/gramps-connect:tiny-host .
 #
 # Then open http://<server>:5000 right away: the first visit creates the
 # administrator account, which then creates trees and invites others. Put
 # an HTTPS proxy in front before opening it to the internet.
+#
+# To update: docker compose -f docker-compose.tiny-host.yml pull, then up -d.
 #
 # For the full multi-service stack (Postgres, Redis, Caddy), use
 # docker-compose.yml instead.
 
 services:
   gramps-connect:
-    build:
-      context: ..
-      dockerfile: deploy/Dockerfile.tiny-host
-    image: gramps-connect:tiny-host
+    image: ghcr.io/dsblank/gramps-connect:tiny-host
     restart: unless-stopped
     environment:
       # Optional: create the first admin on first start instead of on the

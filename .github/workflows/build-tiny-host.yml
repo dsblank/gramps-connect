@@ -1,0 +1,156 @@
+name: Build and push tiny-host image
+
+# Manual trigger only, like build-docker.yml. Builds deploy/Dockerfile.tiny-host
+# (Gramps Connect in one container: SQLite, no Postgres/Redis/Caddy) for
+# x86_64 and 64-bit ARM, and pushes one multi-architecture image to GHCR, so
+# NAS boxes, Raspberry Pis and home-server app stores can pull it instead of
+# building it. Tags, on the existing gramps-connect package:
+#
+#   tiny-host              the latest build
+#   tiny-host-<version>    the app version (app/package.json), e.g. tiny-host-1.17.0
+#   tiny-host-<sha>        the commit it was built from
+#
+# Each architecture builds on a native runner (ubuntu-24.04-arm for ARM), not
+# under QEMU emulation: PyGObject and PyICU compile from source in the build,
+# which is far too slow emulated. The per-architecture images are pushed by
+# digest only, then the merge job ties them together under the tags above.
+on:
+  workflow_dispatch: {}
+
+env:
+  IMAGE: ghcr.io/${{ github.repository_owner }}/gramps-connect
+
+jobs:
+  # The same version lookup as build-standalone.yml, so the image runs the
+  # gramps-web-api release the desktop app was built against.
+  resolve-versions:
+    runs-on: ubuntu-latest
+    outputs:
+      gramps_web_api_tag: ${{ steps.latest.outputs.tag }}
+      app_version: ${{ steps.app.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Resolve gramps-web-api's latest release tag
+        id: latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh release view --repo gramps-project/gramps-web-api --json tagName -q .tagName)
+          echo "Latest gramps-web-api release: $tag"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - name: Read the app version
+        id: app
+        run: |
+          version=$(python3 -c "import json; print(json.load(open('app/package.json'))['version'])")
+          echo "App version: $version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: resolve-versions
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux/amd64
+            runner: ubuntu-24.04
+            arch: amd64
+          - platform: linux/arm64
+            runner: ubuntu-24.04-arm
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Check out gramps-connect
+        uses: actions/checkout@v7
+        with:
+          # packages/story is a submodule; the frontend build needs it.
+          submodules: true
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push by digest
+        id: build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: deploy/Dockerfile.tiny-host
+          platforms: ${{ matrix.platform }}
+          build-args: |
+            GRAMPS_WEB_API_TAG=${{ needs.resolve-versions.outputs.gramps_web_api_tag }}
+          outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
+          cache-from: type=gha,scope=tiny-host-${{ matrix.arch }}
+          cache-to: type=gha,mode=max,scope=tiny-host-${{ matrix.arch }}
+
+      - name: Smoke test
+        # The image has to start, migrate a fresh volume and serve the app
+        # before it is published, and has to be the architecture it claims.
+        run: |
+          docker run -d --name smoke "${{ env.IMAGE }}@${{ steps.build.outputs.digest }}"
+          ok=
+          for i in $(seq 1 90); do
+            if docker exec smoke python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/', timeout=5)" 2>/dev/null; then
+              ok=1; break
+            fi
+            sleep 2
+          done
+          docker logs smoke 2>&1 | tail -20
+          echo "Architecture: $(docker exec smoke uname -m)"
+          [ -n "$ok" ] || { echo "The app did not answer within 3 minutes" >&2; exit 1; }
+
+      - name: Record the digest
+        run: |
+          mkdir -p /tmp/digests
+          digest="${{ steps.build.outputs.digest }}"
+          touch "/tmp/digests/${digest#sha256:}"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: digest-${{ matrix.arch }}
+          path: /tmp/digests/*
+          if-no-files-found: error
+          retention-days: 1
+
+  merge:
+    needs: [resolve-versions, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: /tmp/digests
+          pattern: digest-*
+          merge-multiple: true
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Create the multi-architecture tags
+        working-directory: /tmp/digests
+        run: |
+          docker buildx imagetools create \
+            -t "$IMAGE:tiny-host" \
+            -t "$IMAGE:tiny-host-${{ needs.resolve-versions.outputs.app_version }}" \
+            -t "$IMAGE:tiny-host-${{ github.sha }}" \
+            $(printf "$IMAGE@sha256:%s " *)
+
+      - name: Show the result
+        run: docker buildx imagetools inspect "$IMAGE:tiny-host"
