@@ -686,7 +686,21 @@ def problem_message(problem: str) -> str:
     return _PROBLEM_MESSAGES.get(problem, problem).format(gramps=VERSION)
 
 
-def install(app, trees: GrampsTrees, watcher: TreeWatcher, admin_user: str) -> None:
+def _site_admin(User, user_db):
+    """The first site admin account, to record as the user behind the
+    background search-index updates for trees used in place. None if there
+    is no admin yet, which those updates accept."""
+    from gramps_webapi.auth.const import ROLE_ADMIN
+
+    return (
+        user_db.session.query(User)
+        .filter(User.role >= ROLE_ADMIN)
+        .order_by(User.id)
+        .first()
+    )
+
+
+def install(app, trees: GrampsTrees, watcher: TreeWatcher) -> None:
     """Add the endpoints and request hooks to gramps-web-api's Flask app."""
     from flask import Blueprint, jsonify, request
     from flask_jwt_extended import verify_jwt_in_request
@@ -781,7 +795,7 @@ def install(app, trees: GrampsTrees, watcher: TreeWatcher, admin_user: str) -> N
 
         try:
             if get_search_indexer(tree_id).is_built():
-                admin = user_db.session.query(User).filter_by(name=admin_user).first()
+                admin = _site_admin(User, user_db)
                 _search_reindex_incremental(tree=tree_id, user_id=str(admin.id) if admin else "")
             with trees.lock:
                 if tree_id in trees.state:
@@ -804,7 +818,7 @@ def install(app, trees: GrampsTrees, watcher: TreeWatcher, admin_user: str) -> N
 
         try:
             if not get_search_indexer(tree_id).is_built():
-                admin = user_db.session.query(User).filter_by(name=admin_user).first()
+                admin = _site_admin(User, user_db)
                 _search_reindex_full(tree=tree_id, user_id=str(admin.id) if admin else "")
         except Exception as exc:
             print(f"Building the search index of {tree_id}: {exc}")

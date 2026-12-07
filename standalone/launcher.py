@@ -33,8 +33,13 @@ from PIL import Image
 
 APP_NAME = "gramps-connect-desktop"
 TREE_NAME = "gramps-connect-desktop"
-ADMIN_USER = "admin"
-ADMIN_PASSWORD = "admin"
+# The account earlier versions created on first launch, with the password
+# "admin". New installs don't get it: the first person to open the window
+# creates their own account instead (see install_first_account_tree()).
+# Kept for installs that still have it: migrate_to_multi_tree() converts
+# it, and warn_default_password() warns while it still has that password.
+LEGACY_ADMIN_USER = "admin"
+LEGACY_ADMIN_PASSWORD = "admin"
 # Written once this install runs in multi-tree mode (see
 # migrate_to_multi_tree()), holding the desktop tree's id. Its presence is
 # what says the one-time migration is done; its content is how later
@@ -257,7 +262,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help=(
             f"Address to listen on (default {HOST}, this computer only). "
             "Use 0.0.0.0 to also accept connections from other machines "
-            "on your network -- change the admin password first."
+            "on your network -- create your account (or change the built-in "
+            "admin password) first."
         ),
     )
     parser.add_argument(
@@ -680,9 +686,9 @@ def migrate_to_multi_tree(tree_id: str) -> None:
 
     changed = 0
     for user in user_db.session.query(User).filter(User.tree.is_(None)):
-        if user.name == ADMIN_USER and (user.role or 0) <= ROLE_OWNER:
+        if user.name == LEGACY_ADMIN_USER and (user.role or 0) <= ROLE_OWNER:
             user.role = ROLE_ADMIN
-        if (user.role or 0) < ROLE_ADMIN or user.name == ADMIN_USER:
+        if (user.role or 0) < ROLE_ADMIN or user.name == LEGACY_ADMIN_USER:
             user.tree = tree_id
             changed += 1
     user_db.session.commit()
@@ -718,7 +724,7 @@ def install_gramps_trees(app):
         data_path, gramps_trees.default_gramps_dirs(ORIGINAL_GRAMPSHOME)
     )
     watcher = gramps_trees.TreeWatcher(trees)
-    gramps_trees.install(app, trees, watcher, ADMIN_USER)
+    gramps_trees.install(app, trees, watcher)
     watcher.start()
     for tree_id, entry in trees.state.items():
         problem = watcher.problem.get(tree_id)
@@ -736,43 +742,82 @@ def browser_folder_picker():
     return gramps_trees.linux_folder_picker() if sys.platform.startswith("linux") else None
 
 
-def ensure_setup(app) -> None:
-    """Idempotently ensure the tree and admin user exist.
+def ensure_setup(app) -> str:
+    """Idempotently ensure the desktop tree exists; returns its id.
+
+    No account is created here: the first person to open the window creates
+    one (see install_first_account_tree()).
 
     Called on *every* launch, not gated behind a "first run" flag: a run
     that crashes partway through this exact function (disk full, or a
     startup bug like the since-fixed locale.textdomain crash hitting
     before this even got a chance to run) can leave users.sqlite created
-    but no admin user yet, or an admin user but no tree yet. Gating this
-    behind a boolean computed from one file's existence made every later
-    launch wrongly conclude setup had already finished and skip the rest
-    forever, with no way to recover short of deleting the whole data
-    directory by hand. Each step here is safe to repeat instead: the user
-    database itself is created/upgraded by migrate_user_db() before the
-    app is built (see main()); find_or_create_tree() opens an existing tree
-    rather than recreating it; add_user() raises ValueError("User already
-    exists") if it does, caught below; and migrate_to_multi_tree() runs
-    once, finishing on a later launch if interrupted.
+    but no tree yet. Gating this behind a boolean computed from one file's
+    existence made every later launch wrongly conclude setup had already
+    finished and skip the rest forever, with no way to recover short of
+    deleting the whole data directory by hand. Each step here is safe to
+    repeat instead: the user database itself is created/upgraded by
+    migrate_user_db() before the app is built (see main());
+    find_or_create_tree() opens an existing tree rather than recreating it;
+    and migrate_to_multi_tree() runs once, finishing on a later launch if
+    interrupted.
     """
-    from gramps_webapi.auth import add_user
-    from gramps_webapi.auth.const import ROLE_ADMIN
-
     with app.app_context():
         tree_id = find_or_create_tree()
-        try:
-            add_user(
-                ADMIN_USER,
-                ADMIN_PASSWORD,
-                fullname="Admin",
-                role=ROLE_ADMIN,
-                tree=tree_id,
-            )
-        except ValueError as exc:
-            if "already exists" not in str(exc):
-                raise
         migrate_to_multi_tree(tree_id)
         # Uploads create it on demand, but other media requests expect it.
         ensure_media_dir(data_path("media", tree_id))
+    return tree_id
+
+
+def install_first_account_tree(app, tree_id: str) -> None:
+    """Give the first account, created in the window, the desktop tree.
+
+    While no account exists, the sign-in page offers to create one through
+    gramps-web-api's POST /api/users/<name>/create_owner/, which makes a
+    site admin with no tree. On the desktop that account should open the
+    desktop tree straight away, as the built-in admin account of earlier
+    versions did, so right after the server creates it, it is given the
+    tree. The client signs in only after that request returns, so its token
+    already carries the tree.
+    """
+    from flask import request
+
+    @app.after_request
+    def _assign_tree(response):
+        if (
+            request.method == "POST"
+            and request.endpoint == "api.user_create_owner"
+            and response.status_code == 201
+        ):
+            from gramps_webapi.auth import User, user_db
+
+            name = (request.view_args or {}).get("user_name")
+            user = user_db.session.query(User).filter_by(name=name).first()
+            if user is not None and user.tree is None:
+                user.tree = tree_id
+                user_db.session.commit()
+        return response
+
+
+def count_accounts(app) -> int:
+    """How many accounts exist (0 until someone creates the first one)."""
+    from gramps_webapi.auth import User, user_db
+
+    with app.app_context():
+        return user_db.session.query(User).count()
+
+
+def has_default_admin_password(app) -> bool:
+    """True while the account earlier versions created still has its
+    built-in password."""
+    from gramps_webapi.auth import authorized
+
+    with app.app_context():
+        try:
+            return authorized(LEGACY_ADMIN_USER, LEGACY_ADMIN_PASSWORD)
+        except Exception:
+            return False
 
 
 def main() -> None:
@@ -801,7 +846,8 @@ def main() -> None:
         f"{'First run -- setting up' if first_run else 'Checking'} "
         f"tree in {data_path()} ..."
     )
-    ensure_setup(app)
+    tree_id = ensure_setup(app)
+    install_first_account_tree(app, tree_id)
 
     # Flask's dev server blocks, so it runs on a background thread; the
     # webview needs the main thread for its native event loop (required on
@@ -831,16 +877,29 @@ def main() -> None:
     server_thread.start()
     wait_for_server(server_thread)
     print(f"Gramps Connect Desktop running at {local_url()}")
-    print(f"Log in as {ADMIN_USER} / {ADMIN_PASSWORD}")
+    no_accounts = count_accounts(app) == 0
+    default_password = not no_accounts and has_default_admin_password(app)
+    if no_accounts:
+        print("No account yet: create yours in the window that opens.")
+    elif default_password:
+        print(
+            f"The '{LEGACY_ADMIN_USER}' account still has its built-in password "
+            f"'{LEGACY_ADMIN_PASSWORD}': change it (your user menu -> Profile)."
+        )
     if not is_loopback(HOST):
         lan = lan_address() if HOST in _WILDCARD_HOSTS else HOST
         if lan:
             print(f"Other machines on your network can connect at http://{lan}:{PORT}")
-        print(
-            "WARNING: listening beyond this computer -- anyone who can reach "
-            f"it can log in, so change the {ADMIN_USER} password (your user menu "
-            "-> Profile) if you haven't already."
-        )
+        if no_accounts:
+            print(
+                "WARNING: listening beyond this computer -- whoever opens it "
+                "first creates the administrator account, so create yours now."
+            )
+        elif default_password:
+            print(
+                "WARNING: listening beyond this computer -- anyone who can reach "
+                f"it can sign in as '{LEGACY_ADMIN_USER}' until you change that password."
+            )
 
     # --browser is an opt-in escape hatch for the native window on
     # macOS/Windows -- e.g. a tester who prefers their browser's

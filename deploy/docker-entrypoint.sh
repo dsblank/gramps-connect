@@ -41,25 +41,31 @@ if [ -z "$SKIP_MIGRATE_AND_SEED" ]; then
     # at /app/src -- matching gramps-web-api's own docker-entrypoint.sh.
     (cd /app/src && python3 -m gramps_webapi user migrate)
 
-    # Seed the site admin user on first boot. Idempotent: a rerun on
-    # container restart hits "User already exists" and is treated as
-    # success; any other failure (e.g. required env vars unset, DB
+    # The first site admin. Optional: with neither variable set, nobody is
+    # created here, and the first person to open the site creates the
+    # account there instead (the sign-in page offers it while no account
+    # exists). Setting both seeds it on first boot instead, for scripted
+    # installs. Idempotent: a rerun on container restart hits "User already
+    # exists" and is treated as success; any other failure (e.g. DB
     # unreachable) aborts startup.
-    if [ -z "$GRAMPSWEB_ADMIN_USER" ] || [ -z "$GRAMPSWEB_ADMIN_PASSWORD" ]; then
-        echo "GRAMPSWEB_ADMIN_USER and GRAMPSWEB_ADMIN_PASSWORD must both be set" >&2
+    if [ -n "$GRAMPSWEB_ADMIN_USER" ] && [ -n "$GRAMPSWEB_ADMIN_PASSWORD" ]; then
+        # ROLE_ADMIN = 5 (gramps_webapi.auth.const) -- site admin, not tied
+        # to a single tree, required in multi-tree (GRAMPSWEB_TREE=*) mode.
+        if ! OUTPUT=$(python3 -m gramps_webapi user add "$GRAMPSWEB_ADMIN_USER" "$GRAMPSWEB_ADMIN_PASSWORD" --role 5 2>&1); then
+            case "$OUTPUT" in
+                *"already exists"*)
+                    ;;
+                *)
+                    echo "$OUTPUT" >&2
+                    exit 1
+                    ;;
+            esac
+        fi
+    elif [ -n "$GRAMPSWEB_ADMIN_USER" ] || [ -n "$GRAMPSWEB_ADMIN_PASSWORD" ]; then
+        echo "Set both GRAMPSWEB_ADMIN_USER and GRAMPSWEB_ADMIN_PASSWORD, or neither" >&2
         exit 1
-    fi
-    # ROLE_ADMIN = 5 (gramps_webapi.auth.const) -- site admin, not tied to a
-    # single tree, required in multi-tree (GRAMPSWEB_TREE=*) mode.
-    if ! OUTPUT=$(python3 -m gramps_webapi user add "$GRAMPSWEB_ADMIN_USER" "$GRAMPSWEB_ADMIN_PASSWORD" --role 5 2>&1); then
-        case "$OUTPUT" in
-            *"already exists"*)
-                ;;
-            *)
-                echo "$OUTPUT" >&2
-                exit 1
-                ;;
-        esac
+    else
+        echo "No admin account configured: if none exists yet, open the site to create it."
     fi
 fi
 

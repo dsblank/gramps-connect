@@ -98,79 +98,42 @@ docker compose -f deploy/docker-compose.yml down -v
 docker compose -f deploy/docker-compose.yml exec app sh
 ```
 
-### Login credentials: this deploy vs. the standalone build
+### The first account
 
-This docker deploy has **no default password** — you set
-`GRAMPSWEB_ADMIN_USER`/`GRAMPSWEB_ADMIN_PASSWORD` yourself in `deploy/.env`
-before first boot (see below), and that's what the entrypoint seeds. Nothing
-generates or prints a password for you.
+There's no built-in login, in this deploy or in the standalone build. On a
+new server, the first person to open the site is asked to create the
+administrator account (username, name, email, password), then signed in.
+Once any account exists, the page only offers sign-in. So open the site
+yourself right after the first start, before telling anyone the address.
 
-That's different from `standalone/` (the single-user PyInstaller demo build,
-unrelated to this docker deploy): it always seeds a fixed `admin`/`admin`
-account (`standalone/launcher.py`), which is fine there since it's a
-throwaway local demo, not something exposed on a real server.
+To create that account at startup instead (scripted installs), set both
+`GRAMPSWEB_ADMIN_USER` and `GRAMPSWEB_ADMIN_PASSWORD` in `deploy/.env`
+before the first boot; the entrypoint then seeds it as a site admin.
 
-## First-time setup: the seeded admin
+## First-time setup
 
 On first boot (first time the `app-users`/`app-db` volumes are empty), the
 entrypoint:
 - generates and persists a Flask secret key if `GRAMPSWEB_SECRET_KEY` was left blank
 - runs user-database migrations
-- seeds a **site admin** user (treeless, role 5) from `GRAMPSWEB_ADMIN_USER` /
-  `GRAMPSWEB_ADMIN_PASSWORD` (both required in `deploy/.env` — no
-  `admin`/`admin` fallback)
+- creates a **site admin** (role 5, not in any tree) only if both
+  `GRAMPSWEB_ADMIN_USER` and `GRAMPSWEB_ADMIN_PASSWORD` are set; otherwise
+  the first visitor creates it
 
-A treeless site admin can create/list/delete trees via the API, but — since
-`app/`'s frontend has no tree-selection UI and always expects the logged-in
-user's JWT to already carry a tree — **cannot browse a tree's data until
-assigned to one**. There's no CLI command for tree creation in multi-tree
-mode, so create the first tree via the API (one-time):
-
-```sh
-TOKEN=$(curl -sk -X POST https://localhost/api/token/ \
-  -H 'Content-Type: application/json' \
-  -d '{"username":"<admin>","password":"<admin password>"}' \
-  | python3 -c "import sys,json;print(json.load(sys.stdin)['access_token'])")
-
-TREE_ID=$(curl -sk -X POST https://localhost/api/trees/ \
-  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
-  -d '{"name":"My Family Tree"}' \
-  | python3 -c "import sys,json;print(json.load(sys.stdin)['id'])")
-
-echo "$TREE_ID"
-```
-
-Then either assign the site admin itself to that tree, or (recommended —
-keeps site administration and tree ownership separate) create a dedicated
-tree-scoped user:
-
-```sh
-# Option A: assign the existing site admin to the tree.
-curl -sk -X PUT "https://localhost/api/users/<admin>/" \
-  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
-  -d "{\"tree\":\"$TREE_ID\"}"
-
-# Option B: create a separate regular user tied to the tree instead.
-# email and full_name are required by the schema even if unused.
-curl -sk -X POST "https://localhost/api/users/<username>/" \
-  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
-  -d "{\"email\":\"<email>\",\"full_name\":\"<full name>\",\"password\":\"<password>\",\"role\":4,\"tree\":\"$TREE_ID\"}"
-```
+A site admin starts without a tree. Their Home page says so and has a
+**Create a family tree…** button, which opens **Family Trees → Manage
+Family Trees…**: **New…**, name it, **Create**, then **Select Family Tree**.
 
 `role` is an integer (`gramps_webapi.auth.const`):
 
-| Role        | Value | Notes                                              |
-|-------------|-------|-----------------------------------------------------|
-| ADMIN       | 5     | Site admin; only role allowed to be treeless        |
-| OWNER       | 4     | Full control of their tree                          |
-| EDITOR      | 3     | Can edit tree data                                  |
-| CONTRIBUTOR | 2     | Can add data                                         |
-| MEMBER      | 1     | Read access                                          |
-| GUEST       | 0     | Minimal read access                                  |
-
-Then log in at `https://localhost/` as whichever user you just created
-— existing tokens issued before a tree assignment won't carry it, so log
-out/in again if you reused an already-open session.
+| Role        | Value | Notes                                       |
+|-------------|-------|----------------------------------------------|
+| ADMIN       | 5     | Site admin; only role allowed to be treeless  |
+| OWNER       | 4     | Full control of their tree                    |
+| EDITOR      | 3     | Can edit tree data                            |
+| CONTRIBUTOR | 2     | Can add data                                  |
+| MEMBER      | 1     | Read access                                   |
+| GUEST       | 0     | Minimal read access                           |
 
 ## Importing data (e.g. `example.gramps`, with media)
 

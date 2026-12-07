@@ -76,8 +76,8 @@ gramps-connect-desktop is the standalone build (see Installing, below).
 One file bundles `app/`'s frontend and
 `gramps-web-api`'s backend together with SQLite, runs entirely on your
 own machine, and only listens on `127.0.0.1` — nothing about it is
-reachable over a network, and it always has exactly one hardcoded user
-(`admin`/`admin`). It's for trying Gramps Connect on your own machine,
+reachable over a network, and on first start you create its
+administrator account yourself. It's for trying Gramps Connect on your own machine,
 not for sharing a tree with anyone else.
 
 `deploy/` (see Deploying, below) is the real multi-user shape: a
@@ -131,7 +131,8 @@ package, no separate install,
 server, or database setup beyond what's noted per platform. Every variant
 starts with an empty tree — import your own Gramps XML (`.gramps`) or
 GEDCOM (`.ged`) file via the app's own Family Trees → Import... screen
-once it's running — and shares one login: **`admin`** / **`admin`**.
+once it's running. There's no built-in login: the first time it starts,
+it asks you to create your own administrator account.
 
 First run creates a small data directory in your home folder
 (`.gramps-connect-desktop`) holding that tree; later runs reuse it. Delete that
@@ -149,8 +150,8 @@ below — not a sign anything is wrong.
 3. Windows will likely show a **SmartScreen** warning ("Windows protected
    your PC") because this isn't a signed executable. Click **More info**,
    then **Run anyway**.
-4. A window opens automatically, running the app. Log in as `admin` /
-   `admin`.
+4. A window opens automatically, running the app. The first time, create
+   your account; after that, sign in with it.
 
 ### macOS (Apple Silicon)
 
@@ -163,8 +164,8 @@ For M1/M2/M3/M4 Macs.
 2. Double-click `gramps-connect-desktop.app`. This build is signed with a
    Developer ID and notarized by Apple, so it should open normally with no
    Gatekeeper warning at all. If you see one anyway, see Troubleshooting.
-3. A window opens automatically, running the app. Log in as `admin` /
-   `admin`.
+3. A window opens automatically, running the app. The first time, create
+   your account; after that, sign in with it.
 
 ### macOS (Intel)
 
@@ -184,7 +185,7 @@ above, but download `gramps-connect-desktop-macos-intel.zip` instead.
    your system (common on Linux desktops — many apps depend on them
    already; neither is bundled by this package). If your system doesn't
    have them, it opens in a **browser tab** instead (see Troubleshooting).
-   Log in as `admin` / `admin`.
+   The first time, create your account; after that, sign in with it.
 5. To uninstall: `sudo apt remove gramps-connect-desktop`.
 
 ### Linux (.rpm — Fedora, RHEL, AlmaLinux, and derivatives)
@@ -199,7 +200,7 @@ above, but download `gramps-connect-desktop-macos-intel.zip` instead.
 3. Run `gramps-connect-desktop` from a terminal, or find "Gramps Connect Desktop"
    in your applications menu.
 4. This opens in its own **native window** (or falls back to a browser tab)
-   — same as the `.deb` above. Log in as `admin` / `admin`.
+   — same as the `.deb` above. The first time, create your account.
 5. To uninstall: `sudo dnf remove gramps-connect-desktop`.
 
 ## Configuration
@@ -270,8 +271,10 @@ its own. If your router gives this computer another name, add it with
 `--allow-host`, for example
 `./gramps-connect-desktop --host 0.0.0.0 --allow-host genealogy.home`.
 
-Anyone who can reach that address can log in, so change the `admin`
-password first (user menu → **Profile**). Only do this on a network you
+Create your account before you do this: until an account exists, whoever
+opens the app first creates it. If you still have the `admin` account of
+earlier versions with its password `admin`, change that password first
+(user menu → **Profile**). Only do this on a network you
 trust. The connection is plain HTTP, and a laptop on public Wi-Fi isn't a
 safe place for it. To share a tree properly, see [Deploying](#deploying).
 
@@ -510,9 +513,9 @@ Point a domain at the host and edit `deploy/Caddyfile` (one block swap) to
 get a real certificate instead of the self-signed one — see
 [deploy/README.md](deploy/README.md#tls).
 
-Either way, first boot seeds a site admin from `deploy/.env` but creating
-the first tree and assigning a user to it is a one-time API call, not a UI
-flow yet — **[deploy/README.md](deploy/README.md)** covers that, plus
+Either way, open the site right after the first start: the first visit
+creates the administrator account, whose Home page then offers to create
+the first tree. **[deploy/README.md](deploy/README.md)** covers that, plus
 importing existing Gramps data, day-to-day `docker compose` commands, and
 deployment-specific gotchas.
 
