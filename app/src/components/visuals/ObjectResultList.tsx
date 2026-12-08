@@ -80,15 +80,33 @@ function goToHit(hit: SearchHit) {
  * /api/metadata/: "missing" when it holds nothing although the tree has
  * records. A server without a task queue never builds it by itself (with
  * one, fetching the metadata starts the build), and then every search
- * finds nothing with no hint why. */
-export type IndexState = "unknown" | "ok" | "missing" | "building";
+ * finds nothing with no hint why.
+ *
+ * "incomplete" when it holds less than half of the tree's records: a tree
+ * whose index was never built still gets each record saved through this
+ * app added to it, so one case file or edited person is enough to make it
+ * look built (#144). The server doesn't say whether the index was fully
+ * built, only how many records it holds, so this compares counts; the
+ * margin leaves room for small differences (records just changed in
+ * desktop Gramps, private records) that don't need a rebuild. */
+export type IndexState = "unknown" | "ok" | "missing" | "incomplete" | "building";
 
 export async function checkIndex(): Promise<IndexState> {
   const metadata = await fetchMetadata(await getToken());
   const indexed = metadata.search?.sifts?.count;
-  const records = Object.values(metadata.object_counts ?? {}).reduce((sum, n) => sum + (n || 0), 0);
-  if (typeof indexed !== "number" || indexed > 0 || records === 0) return "ok";
-  return metadata.search?.building ? "building" : "missing";
+  // Tags have no place in the search index, so they don't count here.
+  const records = Object.entries(metadata.object_counts ?? {})
+    .filter(([kind]) => kind !== "tags")
+    .reduce((sum, [, n]) => sum + (n || 0), 0);
+  if (typeof indexed !== "number" || records === 0 || indexed * 2 >= records) return "ok";
+  if (metadata.search?.building) return "building";
+  return indexed === 0 ? "missing" : "incomplete";
+}
+
+/** Whether searches can't be trusted yet, so an empty result shows
+ * IndexNotice instead of "Nothing matches." */
+export function indexNotReady(state: IndexState): boolean {
+  return state === "missing" || state === "incomplete" || state === "building";
 }
 
 /** Shown in place of the results while the index is empty: owners and
@@ -103,6 +121,20 @@ export function IndexNotice({ state, onBuild }: { state: IndexState; onBuild: ()
     );
   }
   const canBuild = hasPermissions("TriggerReindex");
+  if (state === "incomplete") {
+    return (
+      <Alert color="yellow" title={t("This tree's search index is missing most of its records")} maw={520}>
+        <Stack gap="sm" align="flex-start">
+          <Text size="sm">
+            {canBuild
+              ? t("Until it's rebuilt, searches here miss most of the tree. Rebuilding can take a few minutes on a large tree.")
+              : t("Until it's rebuilt, searches here miss most of the tree. Ask the tree's owner to rebuild it from Tools > Rebuild Search Index.")}
+          </Text>
+          {canBuild && <Button size="xs" onClick={onBuild}>{t("Rebuild search index")}</Button>}
+        </Stack>
+      </Alert>
+    );
+  }
   return (
     <Alert color="yellow" title={t("This tree's search index hasn't been built")} maw={520}>
       <Stack gap="sm" align="flex-start">
