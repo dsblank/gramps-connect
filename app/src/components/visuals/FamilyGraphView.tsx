@@ -137,7 +137,7 @@ function linePosEqual(a: LinePos[], b: LinePos[]): boolean {
  *
  * `getPairs` is a *function*, called only from inside `recompute` itself,
  * deliberately not a pre-built array evaluated by the caller up front. A
- * newly-added card (e.g. "Expand spouses" mounting a spouse's card for the
+ * newly-added card (e.g. "Show spouses" mounting a spouse's card for the
  * first time) doesn't get its `cardRef` attached until React's commit
  * phase, which runs *after* render but *before* this hook's own
  * `useLayoutEffect` -- so building the pairs array during render (looking
@@ -508,7 +508,7 @@ function FamilySquareCard({
 
 /** `personHandle` plus that specific family's `otherParentHandle` -- but
  * only if that other parent is actually visible in the graph right now (an
- * "Expand spouses" click made a card for them). Each children-box's
+ * "Show spouses" click made a card for them). Each children-box's
  * connector uses this as its set of *sources*, so a box only ever gets a
  * line from the two parents who are actually that family's own -- e.g.
  * wife #1's box never gets a line from wife #2's card, even once she's been
@@ -537,7 +537,7 @@ interface SharedProps {
   getCardNode: (handle: string) => HTMLDivElement | undefined;
   pulsingHandle: string | null;
   /** Each spouse's own pre-built cluster, for whichever handles have had
-   * "Expand spouses" clicked (TreeView.tsx's PersonCard) -- collected via
+   * "Show spouses" clicked (TreeView.tsx's PersonCard) -- collected via
    * spouseClusterInfos right alongside that person's own box, at the same
    * generation, wherever it appears. Provided externally since this
    * component has no access to the flat person list (or
@@ -725,15 +725,15 @@ function ChildrenGroupBox({
   );
 }
 
-/** `person`'s own spouse cluster(s) -- see PersonCard's "Expand spouses"
+/** `person`'s own spouse cluster(s) -- see PersonCard's "Show spouses"
  * (TreeView.tsx) -- each one is its own full sibling-group cluster (the
  * same shape collectAncestorCluster already walks for any other cluster in
  * this graph), collected at the *same* generation as `person` themselves,
  * so it lands right alongside their own box in that generation's row.
  *
  * `visited` is every handle already collected somewhere earlier in the
- * current spouse-cluster descent -- e.g. once A's "Expand spouses" has
- * shown B, and B's own "Expand spouses" has shown A back,
+ * current spouse-cluster descent -- e.g. once A's "Show spouses" has
+ * shown B, and B's own "Show spouses" has shown A back,
  * `spouseClustersByHandle` has a cluster for each pointing at the other.
  * Without this guard, collecting A's cluster reaches B's card, whose own
  * spouse cluster reaches A's card again, forever -- an infinite recursion
