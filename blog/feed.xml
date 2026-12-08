@@ -119,6 +119,14 @@ can import a GEDCOM or Gramps file. Add your relatives under
 it, including how to let relatives in without giving them your Umbrel
 password, and how to keep a backup. New versions show up as an update in
 Umbrel, like any other app.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Update, December 8:&lt;/strong&gt; Gramps Connect now installs on &lt;strong&gt;YunoHost&lt;/strong&gt; too.
+It isn&amp;rsquo;t in YunoHost&amp;rsquo;s app catalog yet, so in the admin page you paste
+the address of its &lt;a href=&quot;https://github.com/dsblank/gramps_connect_ynh&quot;&gt;package&lt;/a&gt;
+into the box for installing a custom app. It needs a domain or subdomain
+of its own. YunoHost provides HTTPS and backups, and the app sends its
+password resets and invitations through YunoHost&amp;rsquo;s own mail server, with
+nothing to set up. The package&amp;rsquo;s
+&lt;a href=&quot;https://github.com/dsblank/gramps_connect_ynh&quot;&gt;README&lt;/a&gt; has the steps.&lt;/p&gt;
 &lt;h2&gt;Or anywhere that runs Docker&lt;/h2&gt;
 &lt;p&gt;tiny-host is an ordinary Docker image, so any machine that runs Docker
 can run it, whatever its operating system version:&lt;/p&gt;
@@ -148,8 +156,7 @@ I&amp;rsquo;m looking at:&lt;/p&gt;
 &lt;li&gt;&lt;strong&gt;TrueNAS&lt;/strong&gt; apps&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;CapRover, Coolify and Dokploy&lt;/strong&gt;, for people running their own small
   server in the cloud&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;YunoHost&lt;/strong&gt;, which needs its own kind of package, so it&amp;rsquo;s a bigger
-  job&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;YunoHost&lt;/strong&gt;: done, see the update above&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;Which do you use? Is there one I&amp;rsquo;ve missed? Tell me on the
 &lt;a href=&quot;https://gramps.discourse.group/c/gramps-connect/35&quot;&gt;Gramps Discourse forum&lt;/a&gt;
@@ -180,6 +187,9 @@ much.&lt;/p&gt;
 &lt;li&gt;On Umbrel: add the
   &lt;a href=&quot;https://github.com/dsblank/gramps-connect-umbrel&quot;&gt;Gramps Connect store&lt;/a&gt;
   and install it, as above. Its README has the first steps.&lt;/li&gt;
+&lt;li&gt;On YunoHost: install its
+  &lt;a href=&quot;https://github.com/dsblank/gramps_connect_ynh&quot;&gt;package&lt;/a&gt;, as in the
+  update above.&lt;/li&gt;
 &lt;li&gt;On a NAS or anything else that runs Docker:
   &lt;a href=&quot;https://github.com/dsblank/gramps-connect/wiki/Deploying#one-container-for-a-small-server-tiny-host&quot;&gt;tiny-host&lt;/a&gt;
   in the documentation has the details.&lt;/li&gt;
