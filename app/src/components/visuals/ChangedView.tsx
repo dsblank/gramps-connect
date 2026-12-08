@@ -6,7 +6,7 @@ import { isExcludedFromRecent } from "../../store/homeStats";
 import { AGE_GROUP_LABELS, groupByAge } from "../../store/ageGroups";
 import { t } from "../../i18n/i18n";
 import { VisualFrame } from "./VisualFrame";
-import { checkIndex, IndexNotice, ObjectResultCard, TypeTabs, type IndexState } from "./ObjectResultList";
+import { checkIndex, IndexNotice, indexNotReady, ObjectResultCard, TypeTabs, type IndexState } from "./ObjectResultList";
 import { ReindexDialog } from "../ReindexDialog";
 import { LatestChangeColumns } from "./LatestChangeColumns";
 
@@ -100,7 +100,7 @@ export function ChangedView() {
   // Measured in server rows, not visible ones: the excluded notes still
   // count against `total`.
   const hasMore = ready ? ready.page * PAGE_SIZE < ready.total : false;
-  const indexEmpty = indexState === "missing" || indexState === "building";
+  const indexEmpty = indexNotReady(indexState);
   const empty =
     indexEmpty && visible.length === 0 ? (
       <IndexNotice state={indexState} onBuild={() => setReindexOpened(true)} />

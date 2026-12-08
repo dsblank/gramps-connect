@@ -9,7 +9,7 @@ import { formatHash } from "../../hash";
 import { getToken } from "../../auth/auth";
 import { t } from "../../i18n/i18n";
 import type { Change } from "../../store/board/changes";
-import type { CardSize, CaseFile, CaseStatus } from "../../store/board/caseFile";
+import { CASE_FILE_NOTE_TYPE, type CardSize, type CaseFile, type CaseStatus } from "../../store/board/caseFile";
 import { GENDER, type GrampsClass, type GrampsRecord, type Records } from "../../store/board/records";
 import { associationsOf, evidenceOf, leadsOf, shortDate, titleOf, typeName, unprovenEventsOf, whatsMissing, type Yarn } from "../../store/board/view";
 import type { GrampsDate } from "@gramps-connect/gramps-date";
@@ -19,7 +19,7 @@ import { fetchSearch, type SearchHit } from "../../store/searchApi";
 import { summaryLine } from "../related/summary";
 import { useApiImageSrc } from "../../store/apiImage";
 import { snippetFor } from "../visuals/searchSnippet";
-import { checkIndex, IndexNotice, type IndexState } from "../visuals/ObjectResultList";
+import { checkIndex, IndexNotice, indexNotReady, type IndexState } from "../visuals/ObjectResultList";
 import { ReindexDialog } from "../ReindexDialog";
 import { TreeMark } from "./TreeMark";
 import { useListSearch } from "../../store/listSearch";
@@ -54,6 +54,11 @@ const SEARCH_TYPE: Record<string, GrampsClass> = {
   person: "Person", family: "Family", event: "Event", place: "Place", source: "Source",
   citation: "Citation", repository: "Repository", media: "Media", note: "Note",
 };
+
+/** Search hits carry a note's type as its plain name. */
+function isCaseFileHit(hit: SearchHit): boolean {
+  return hit.object_type === "note" && String(hit.object.type) === CASE_FILE_NOTE_TYPE;
+}
 
 const PlaceMiniMap = lazy(() => import("./PlaceMiniMap"));
 const NEW_PLACE = "\u0000new";
@@ -1264,7 +1269,7 @@ export function AddMenu({ opened, onClose, onPick, onCreate, onSticky, canCreate
     if (!opened) setQuery("");
     else refreshIndexState();
   }, [opened]);
-  const indexEmpty = indexState === "missing" || indexState === "building";
+  const indexEmpty = indexNotReady(indexState);
   useEffect(() => {
     const q = query.trim();
     if (q.length < 2) {
@@ -1276,7 +1281,9 @@ export function AddMenu({ opened, onClose, onPick, onCreate, onSticky, canCreate
     const timer = setTimeout(async () => {
       try {
         const { hits: found } = await fetchSearch(await getToken(), q, 1, 12, null, ctrl.signal);
-        setHits(found.filter((h) => SEARCH_TYPE[h.object_type]));
+        // A case file is this board's own save, stored as a Note of JSON:
+        // never something to pin (#144).
+        setHits(found.filter((h) => SEARCH_TYPE[h.object_type] && !isCaseFileHit(h)));
       } catch {
         /* aborted or failed: keep the last results */
       } finally {

@@ -5,7 +5,7 @@ import { fetchSearch, sortByRelevance, type SearchHit } from "../../store/search
 import { t } from "../../i18n/i18n";
 import { VisualFrame } from "./VisualFrame";
 import { logActivity } from "../../store/activityLog";
-import { checkIndex, IndexNotice, ObjectResultCard, TypeTabs, type IndexState } from "./ObjectResultList";
+import { checkIndex, IndexNotice, indexNotReady, ObjectResultCard, TypeTabs, type IndexState } from "./ObjectResultList";
 import { ReindexDialog } from "../ReindexDialog";
 
 // Point 5 of the "make it a Google results page" request this view was
@@ -134,7 +134,7 @@ export function SearchView() {
   const loading = state.status === "loading";
   const error = state.status === "error" ? state.message : null;
   const hits = state.status === "ready" ? state.hits : [];
-  const indexEmpty = indexState === "missing" || indexState === "building";
+  const indexEmpty = indexNotReady(indexState);
   const empty =
     indexEmpty && hits.length === 0 ? (
       <IndexNotice state={indexState} onBuild={() => setReindexOpened(true)} />
