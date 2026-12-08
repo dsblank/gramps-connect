@@ -103,6 +103,41 @@ export interface TreeNode {
    * distinction from birth ones at all. */
   frel?: string;
   mrel?: string;
+  /** Set only on a descendant-tree child node whose person is also listed
+   * as a child in another of the same parent's families (e.g. a birth child
+   * of the first marriage, listed again as a stepchild in the second) --
+   * this is the second listing. The person is shown once, under the family
+   * descendantNode prefers (see pickPreferredListings); this node carries
+   * no children of its own and is drawn as a short "also stepchild" note,
+   * not a second card. */
+  listedElsewhere?: boolean;
+}
+
+/** For each child listed in more than one of the same parent's families,
+ * the index (into `refs`) of the one listing the child is shown under: the
+ * family where they are a birth child of both parents (a remarried
+ * father's own child is still "Birth" to him in the second family, so his
+ * relationship alone can't decide it), then the family matching the
+ * child's own main parents, then the first listing. Every other listing of
+ * that child gets `listedElsewhere`. Returns the indexes to keep. */
+function pickPreferredListings(
+  data: TreePersonRaw[],
+  refs: { handle: string; frel?: string; mrel?: string; fatherHandle?: string; motherHandle?: string }[],
+): Set<number> {
+  const best = new Map<string, { idx: number; score: number }>();
+  refs.forEach((ref, idx) => {
+    const child = findPerson(data, ref.handle);
+    const primary = child?.extended?.primary_parent_family;
+    const isPrimary = !!primary
+      && (primary.father_handle ?? undefined) === (ref.fatherHandle ?? undefined)
+      && (primary.mother_handle ?? undefined) === (ref.motherHandle ?? undefined);
+    const birthParents = (ref.fatherHandle && ref.frel === "Birth" ? 1 : 0) + (ref.motherHandle && ref.mrel === "Birth" ? 1 : 0);
+    const parents = (ref.fatherHandle ? 1 : 0) + (ref.motherHandle ? 1 : 0);
+    const score = (birthParents === parents ? 4 : 0) + birthParents * 2 + (isPrimary ? 1 : 0);
+    const current = best.get(ref.handle);
+    if (!current || score > current.score) best.set(ref.handle, { idx, score });
+  });
+  return new Set(Array.from(best.values(), (b) => b.idx));
 }
 
 function findPerson(data: TreePersonRaw[], handle: string | undefined): TreePersonRaw | undefined {
@@ -225,8 +260,13 @@ function descendantNode(
     const otherParentHandle = isFather ? fam.mother_handle : fam.father_handle;
     return refs.map((ref) => ({
       handle: ref.ref, familyHandle: fam.handle, otherParentHandle, frel: ref.frel, mrel: ref.mrel,
+      fatherHandle: fam.father_handle, motherHandle: fam.mother_handle,
     }));
   });
+  // Relaxed, the same child can be listed in two of this person's families
+  // (a birth child of the first marriage, also a stepchild of the second).
+  // Show them once; the other listing becomes a note (TreeNode.listedElsewhere).
+  const preferred = isRelaxed ? pickPreferredListings(data, childRefs) : null;
   // See ancestorNode's matching comment -- `collapsed` forces the same
   // boundary within base depth, unless a later re-expand of this exact
   // label overrides it.
@@ -236,6 +276,15 @@ function descendantNode(
     return node;
   }
   node.children = childRefs.map((childRef, idx) => {
+    if (preferred && !preferred.has(idx)) {
+      const target = findPerson(data, childRef.handle);
+      return {
+        id: `${label}c${idx}`, depth: i + 1, person: target ?? null,
+        nameGiven: target?.profile?.name_given ?? null, nameSurname: target?.profile?.name_surname ?? null,
+        familyHandle: childRef.familyHandle, familySpouseHandle: childRef.otherParentHandle,
+        frel: childRef.frel, mrel: childRef.mrel, listedElsewhere: true,
+      };
+    }
     const childNode = descendantNode(data, childRef.handle, i + 1, baseDepth, expanded, collapsed, relaxed, `${label}c${idx}`);
     childNode.familyHandle = childRef.familyHandle;
     childNode.familySpouseHandle = childRef.otherParentHandle;

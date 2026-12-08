@@ -74,4 +74,29 @@ describe("FamilyGraphView", () => {
     renderWithProviders(<FamilyGraphView {...props(data, { selectedHandle: "SOMEONE-ELSE", onSelectedHidden: hidden })} />);
     expect(hidden).toHaveBeenCalled();
   });
+
+  it("notes a child listed in a second family of the same parent instead of drawing them twice", () => {
+    const f2 = { handle: "F2", father_handle: "P", mother_handle: "W2", child_ref_list: [{ ref: "C", frel: "Birth", mrel: "Stepchild" }] };
+    const p2: TreePersonRaw = { ...father, extended: { families: [family, f2] } };
+    const w2: TreePersonRaw = { handle: "W2", gramps_id: "I4", gender: 0, profile: { name_given: "Ann", name_surname: "Gray" }, extended: { families: [f2] } };
+    renderWithProviders(<FamilyGraphView {...props([p2, mother, w2, child])} />);
+    expect(screen.getAllByText("Carl Smith")).toHaveLength(2); // one card, one note
+    expect(screen.getByText(/Also listed here \(Stepchild\):/)).toBeTruthy();
+    expect(document.querySelectorAll('[data-person-handle="C"]')).toHaveLength(1);
+  });
+
+  it("doesn't add a second card for a spouse who is already on the chart", () => {
+    // Rooted on the child, parents expanded: both P and M have cards.
+    // "Show spouses" on P would add M again.
+    const data = [father, mother, child];
+    const expandedUp = new Set(["fc:P:M"]);
+    const spouseCluster = buildFamilyClusterTree(data, "M", expandedUp, "spouse:P:M")!;
+    renderWithProviders(<FamilyGraphView {...props(data, {
+      ancestorCluster: buildFamilyClusterTree(data, "C", expandedUp),
+      descendantTree: null,
+      rootHandle: "C",
+      spouseClustersByHandle: new Map([["P", [spouseCluster]]]),
+    })} />);
+    expect(document.querySelectorAll('[data-person-handle="M"]')).toHaveLength(1);
+  });
 });
