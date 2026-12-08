@@ -1,0 +1,39 @@
+# Overlay on deploy/docker-compose.yml that shapes the stack like one
+# production box, for capacity testing. Always run it under its own project
+# name so it gets its own volumes and never touches a real deployment's:
+#
+#   docker-compose -p gc-loadtest -f deploy/docker-compose.yml \
+#     -f deploy/loadtest/docker-compose.loadtest.yml \
+#     --env-file deploy/loadtest/.env up -d app worker postgres redis
+#
+# (caddy is left out on purpose: its per-IP rate limits would throttle the
+# load generator, which is a single IP, and that's not the limit being
+# measured. Locust talks to gunicorn directly on 127.0.0.1:5100.)
+#
+# Every server-side container is pinned to the same LOADTEST_CPUS cpuset, so
+# together they compete for those cores exactly as they would on a droplet
+# with that many vCPUs. Run Locust on the remaining cores (see README.md).
+# Memory caps add up to ~8 GB, the size being priced.
+
+services:
+  app:
+    environment:
+      # 2 x vCPUs + 1 is gunicorn's usual starting point; the live 1-vCPU
+      # droplet runs the Dockerfile's default of 4.
+      GUNICORN_NUM_WORKERS: ${GUNICORN_NUM_WORKERS:-9}
+    ports:
+      - "127.0.0.1:5100:5000"
+    cpuset: ${LOADTEST_CPUS:-0-3}
+    mem_limit: 3g
+
+  worker:
+    cpuset: ${LOADTEST_CPUS:-0-3}
+    mem_limit: 2g
+
+  postgres:
+    cpuset: ${LOADTEST_CPUS:-0-3}
+    mem_limit: 2560m
+
+  redis:
+    cpuset: ${LOADTEST_CPUS:-0-3}
+    mem_limit: 256m
