@@ -290,7 +290,7 @@ export function TreeView({ subject }: { subject: VisualSubject | null }) {
   // reset it, same as this file's other per-style expansion state.
   const [familyFocusHandle, setFamilyFocusHandle] = useState<string | null>(null);
 
-  // The Family graph's own "Expand spouses" state: person handles whose
+  // The Family graph's own "Show spouses" state: person handles whose
   // spouse(s) are now shown, each as their own full sibling-group cluster
   // (see spouseClustersByHandle below) beside their own card, wherever it
   // appears (a sibling-group box, or a children box). Keyed globally by
@@ -613,8 +613,8 @@ export function TreeView({ subject }: { subject: VisualSubject | null }) {
     [data, expandedFamilyUp],
   );
 
-  // The Family graph's own "Expand spouses" trigger, fired from PersonCard
-  // (not a per-card marker -- see PersonCard's own "Expand spouses"
+  // The Family graph's own "Show spouses" trigger, fired from PersonCard
+  // (not a per-card marker -- see PersonCard's own "Show spouses"
   // button). Every person here belongs in a sibling group -- a spouse is
   // no exception -- so this loads each spouse's own *cluster* (their own
   // row, parents, and siblings) via ensureClusterLoaded, the exact same
@@ -649,6 +649,18 @@ export function TreeView({ subject }: { subject: VisualSubject | null }) {
     },
     [data, expandedSpouses],
   );
+
+  // "Hide spouses" -- the way back from expandSpousesFor. Only forgets that
+  // this person's spouses are shown; the loaded rows stay in `data`, so
+  // showing them again is instant.
+  const hideSpousesFor = useCallback((person: TreePersonRaw) => {
+    setExpandedSpouses((prev) => {
+      if (!prev.has(person.handle)) return prev;
+      const next = new Set(prev);
+      next.delete(person.handle);
+      return next;
+    });
+  }, []);
 
   // Each spouse's own *cluster* (their own sibling group, expandable "up"
   // exactly like any other person in this graph -- see the user's own
@@ -1364,8 +1376,11 @@ export function TreeView({ subject }: { subject: VisualSubject | null }) {
           onMakeRoot={() => (chartStyle === "family" ? focusFamilyOn(selectedPerson.handle) : makeRoot(selectedPerson.handle))}
           canMakeRoot={chartStyle === "family" ? selectedPerson.handle !== familyFocusHandle : selectedPerson.handle !== root?.handle}
           showSpouseControl={chartStyle === "family"}
-          onExpandSpouses={() => expandSpousesFor(selectedPerson)}
-          canExpandSpouses={!expandedSpouses.has(selectedPerson.handle) && computeSpouseHandles(selectedPerson).length > 0}
+          spousesShown={expandedSpouses.has(selectedPerson.handle)}
+          onToggleSpouses={() =>
+            expandedSpouses.has(selectedPerson.handle) ? hideSpousesFor(selectedPerson) : expandSpousesFor(selectedPerson)
+          }
+          hasSpouses={computeSpouseHandles(selectedPerson).length > 0}
           expandingSpouses={expandingSpouses.has(selectedPerson.handle)}
         />
       )}
@@ -1379,13 +1394,15 @@ interface PersonCardProps {
   onClose: () => void;
   onMakeRoot: () => void;
   canMakeRoot: boolean;
-  /** Family tab only -- "Expand spouses" shows the selected person's own
+  /** Family tab only -- "Show spouses" shows the selected person's own
    * spouse(s), each as their own sibling-group cluster, beside their card,
    * wherever it appears (see TreeView.tsx's own
-   * spouseClustersByHandle/expandSpousesFor). */
+   * spouseClustersByHandle/expandSpousesFor); once shown, the same button
+   * reads "Hide spouses" and takes them away again (hideSpousesFor). */
   showSpouseControl: boolean;
-  onExpandSpouses: () => void;
-  canExpandSpouses: boolean;
+  spousesShown: boolean;
+  onToggleSpouses: () => void;
+  hasSpouses: boolean;
   expandingSpouses: boolean;
 }
 
@@ -1400,7 +1417,7 @@ interface PersonCardProps {
  * the tree the way that filled button does. */
 function PersonCard({
   person, onOpen, onClose, onMakeRoot, canMakeRoot,
-  showSpouseControl, onExpandSpouses, canExpandSpouses, expandingSpouses,
+  showSpouseControl, spousesShown, onToggleSpouses, hasSpouses, expandingSpouses,
 }: PersonCardProps) {
   useDisplayFormatVersion();
   const name = [person.profile?.name_given, person.profile?.name_surname].filter(Boolean).join(" ") || "(unnamed person)";
@@ -1425,8 +1442,8 @@ function PersonCard({
           {t("Make this person the root")}
         </Button>
         {showSpouseControl && (
-          <Button size="xs" fullWidth variant="default" onClick={onExpandSpouses} disabled={!canExpandSpouses} loading={expandingSpouses}>
-            {t("Expand spouses")}
+          <Button size="xs" fullWidth variant="default" onClick={onToggleSpouses} disabled={!hasSpouses} loading={expandingSpouses}>
+            {spousesShown ? t("Hide spouses") : t("Show spouses")}
           </Button>
         )}
       </Stack>

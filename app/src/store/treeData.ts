@@ -719,7 +719,7 @@ function familyClusterNode(
  * the up-direction counterpart to buildAncestorTree/buildDescendantTree's
  * own expanded-label-set recursion. `rootLabel` lets a caller building more
  * than one independent cluster in the same graph (e.g. TreeView.tsx's own
- * "Expand spouses" -- a spouse gets their own cluster, not the main one)
+ * "Show spouses" -- a spouse gets their own cluster, not the main one)
  * give each its own namespaced label prefix, so their expand states and
  * per-node ids never collide. */
 export function buildFamilyClusterTree(
