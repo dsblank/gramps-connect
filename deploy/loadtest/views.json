@@ -1,0 +1,465 @@
+{
+  "name_format_param": "name_format=%25l%2C%20%25f%20%25s",
+  "views": [
+    {
+      "key": "person",
+      "endpoint": "/api/people/query/",
+      "detail_base": "/api/people/",
+      "body": {
+        "select": [
+          "handle",
+          "gramps_id",
+          {
+            "json_path": [
+              "primary_name"
+            ],
+            "as": "primary_name"
+          },
+          "surname",
+          "given_name",
+          {
+            "json_path": [
+              "birth",
+              "date"
+            ],
+            "as": "birth_date"
+          },
+          {
+            "json_path": [
+              "death",
+              "date"
+            ],
+            "as": "death_date"
+          },
+          "change",
+          {
+            "json_path": [
+              "event_ref_list"
+            ],
+            "as": "event_refs"
+          },
+          {
+            "json_path": [
+              "family_list"
+            ],
+            "as": "family_list"
+          }
+        ],
+        "order_by": [
+          {
+            "column": "surname",
+            "direction": "asc"
+          },
+          {
+            "column": "given_name",
+            "direction": "asc"
+          }
+        ]
+      },
+      "search_where_expr": "(like(given_name, '%smith%') or like(surname, '%smith%') or like(gramps_id, '%smith%'))"
+    },
+    {
+      "key": "family",
+      "endpoint": "/api/families/query/",
+      "detail_base": "/api/families/",
+      "body": {
+        "select": [
+          "handle",
+          "gramps_id",
+          {
+            "json_path": [
+              "father",
+              "primary_name"
+            ],
+            "as": "father_name"
+          },
+          {
+            "json_path": [
+              "mother",
+              "primary_name"
+            ],
+            "as": "mother_name"
+          },
+          "change",
+          {
+            "json_path": [
+              "event_ref_list"
+            ],
+            "as": "event_refs"
+          },
+          "father_handle",
+          "mother_handle"
+        ],
+        "order_by": [
+          {
+            "column": "gramps_id",
+            "direction": "asc"
+          }
+        ]
+      },
+      "search_where_expr": "like(gramps_id, '%smith%') or like(father.surname, '%smith%') or like(father.given_name, '%smith%') or like(mother.surname, '%smith%') or like(mother.given_name, '%smith%')"
+    },
+    {
+      "key": "event",
+      "endpoint": "/api/events/query/",
+      "detail_base": "/api/events/",
+      "body": {
+        "select": [
+          "handle",
+          "gramps_id",
+          {
+            "json_path": [
+              "type"
+            ],
+            "as": "event_type"
+          },
+          "description",
+          {
+            "json_path": [
+              "date"
+            ],
+            "as": "date"
+          },
+          {
+            "json_path": [
+              "place",
+              "title"
+            ],
+            "as": "place_title"
+          },
+          {
+            "json_path": [
+              "place",
+              "name"
+            ],
+            "as": "place_name"
+          },
+          "place",
+          "change"
+        ],
+        "order_by": [
+          {
+            "column": "gramps_id",
+            "direction": "asc"
+          }
+        ]
+      },
+      "search_where_expr": "like(gramps_id, '%smith%') or like(description, '%smith%') or like(place.title, '%smith%')"
+    },
+    {
+      "key": "place",
+      "endpoint": "/api/places/query/",
+      "detail_base": "/api/places/",
+      "body": {
+        "select": [
+          "handle",
+          "gramps_id",
+          "title",
+          "lat",
+          "long",
+          "change",
+          {
+            "json_path": [
+              "name"
+            ],
+            "as": "name"
+          },
+          {
+            "json_path": [
+              "placeref_list"
+            ],
+            "as": "enclosed_by"
+          },
+          {
+            "json_path": [
+              "media_list"
+            ],
+            "as": "media_refs"
+          },
+          {
+            "json_path": [
+              "name",
+              "value"
+            ],
+            "as": "name_value"
+          },
+          {
+            "json_path": [
+              "place_type",
+              "value"
+            ],
+            "as": "place_type"
+          },
+          {
+            "json_path": [
+              "alt_names"
+            ],
+            "as": "alt_names"
+          },
+          {
+            "json_path": [
+              "placeref_list"
+            ],
+            "as": "placerefs"
+          }
+        ],
+        "order_by": [
+          {
+            "column": "name.value",
+            "direction": "asc"
+          },
+          {
+            "column": "title",
+            "direction": "asc"
+          }
+        ]
+      },
+      "search_where_expr": "like(gramps_id, '%smith%') or like(title, '%smith%') or like(name.value, '%smith%')"
+    },
+    {
+      "key": "repository",
+      "endpoint": "/api/repositories/query/",
+      "detail_base": "/api/repositories/",
+      "body": {
+        "select": [
+          "handle",
+          "gramps_id",
+          "name",
+          "change"
+        ],
+        "order_by": [
+          {
+            "column": "name",
+            "direction": "asc"
+          }
+        ]
+      },
+      "search_where_expr": "like(gramps_id, '%smith%') or like(name, '%smith%')"
+    },
+    {
+      "key": "source",
+      "endpoint": "/api/sources/query/",
+      "detail_base": "/api/sources/",
+      "body": {
+        "select": [
+          "handle",
+          "gramps_id",
+          "title",
+          "author",
+          "change"
+        ],
+        "order_by": [
+          {
+            "column": "title",
+            "direction": "asc"
+          }
+        ]
+      },
+      "search_where_expr": "like(gramps_id, '%smith%') or like(title, '%smith%') or like(author, '%smith%')"
+    },
+    {
+      "key": "citation",
+      "endpoint": "/api/citations/query/",
+      "detail_base": "/api/citations/",
+      "body": {
+        "select": [
+          "handle",
+          "gramps_id",
+          {
+            "json_path": [
+              "source",
+              "title"
+            ],
+            "as": "source_title"
+          },
+          "page",
+          "confidence",
+          "change"
+        ],
+        "order_by": [
+          {
+            "column": "gramps_id",
+            "direction": "asc"
+          }
+        ]
+      },
+      "search_where_expr": "like(gramps_id, '%smith%') or like(page, '%smith%') or like(source.title, '%smith%')"
+    },
+    {
+      "key": "media",
+      "endpoint": "/api/media/query/",
+      "detail_base": "/api/media/",
+      "body": {
+        "select": [
+          "handle",
+          "gramps_id",
+          "desc",
+          "path",
+          "mime",
+          "len(tags, name == \"Gramplet\") as is_gramplet",
+          "len(tags, name == \"Map overlay\") as is_map_overlay",
+          {
+            "json_path": [
+              "mime"
+            ],
+            "as": "category"
+          },
+          "change"
+        ],
+        "order_by": [
+          {
+            "column": "desc",
+            "direction": "asc"
+          }
+        ]
+      },
+      "search_where_expr": "like(gramps_id, '%smith%') or like(desc, '%smith%') or like(path, '%smith%')"
+    },
+    {
+      "key": "note",
+      "endpoint": "/api/notes/query/",
+      "detail_base": "/api/notes/",
+      "body": {
+        "select": [
+          "handle",
+          "gramps_id",
+          {
+            "json_path": [
+              "text",
+              "string"
+            ],
+            "as": "text"
+          },
+          "change"
+        ],
+        "order_by": [
+          {
+            "column": "gramps_id",
+            "direction": "asc"
+          }
+        ],
+        "where_expr": "type.string != 'topic' and type.string != 'story' and type.string != 'topic-message'"
+      },
+      "search_where_expr": "like(gramps_id, '%smith%') or like(text.string, '%smith%')"
+    },
+    {
+      "key": "tag",
+      "endpoint": "/api/tags/query/",
+      "detail_base": "/api/tags/",
+      "body": {
+        "select": [
+          "handle",
+          "name",
+          "color",
+          "priority",
+          "change"
+        ],
+        "order_by": [
+          {
+            "column": "name",
+            "direction": "asc"
+          }
+        ]
+      },
+      "search_where_expr": "like(name, '%smith%')"
+    },
+    {
+      "key": "generated",
+      "endpoint": "/api/media/query/",
+      "detail_base": "/api/media/",
+      "body": {
+        "select": [
+          "handle",
+          "gramps_id",
+          "desc",
+          "mime",
+          "change"
+        ],
+        "order_by": [
+          {
+            "column": "change",
+            "direction": "desc"
+          }
+        ],
+        "where_expr": "any(t.name == 'report' for t in tags) or any(t.name == 'export' for t in tags)"
+      },
+      "search_where_expr": "like(gramps_id, '%smith%') or like(desc, '%smith%')"
+    },
+    {
+      "key": "topics",
+      "endpoint": "/api/notes/query/",
+      "detail_base": "/api/notes/",
+      "body": {
+        "select": [
+          "handle",
+          "gramps_id",
+          {
+            "json_path": [
+              "text",
+              "string"
+            ],
+            "as": "title"
+          },
+          "change"
+        ],
+        "order_by": [
+          {
+            "column": "change",
+            "direction": "desc"
+          }
+        ],
+        "where_expr": "type.string == 'topic'"
+      },
+      "search_where_expr": "like(gramps_id, '%smith%') or like(text.string, '%smith%')"
+    },
+    {
+      "key": "story",
+      "endpoint": "/api/notes/query/",
+      "detail_base": "/api/notes/",
+      "body": {
+        "select": [
+          "handle",
+          "gramps_id",
+          {
+            "json_path": [
+              "text",
+              "string"
+            ],
+            "as": "title"
+          },
+          "change"
+        ],
+        "order_by": [
+          {
+            "column": "change",
+            "direction": "desc"
+          }
+        ],
+        "where_expr": "type.string == 'story'"
+      },
+      "search_where_expr": "like(gramps_id, '%smith%') or like(text.string, '%smith%')"
+    },
+    {
+      "key": "blog",
+      "endpoint": "/api/sources/query/",
+      "detail_base": "/api/sources/",
+      "body": {
+        "select": [
+          "handle",
+          "gramps_id",
+          "title",
+          "author",
+          "change"
+        ],
+        "order_by": [
+          {
+            "column": "change",
+            "direction": "desc"
+          }
+        ],
+        "where_expr": "any(t.name == 'Blog' for t in tags)"
+      },
+      "search_where_expr": "like(gramps_id, '%smith%') or like(title, '%smith%') or like(author, '%smith%')"
+    }
+  ]
+}

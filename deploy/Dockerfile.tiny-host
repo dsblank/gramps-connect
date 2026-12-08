@@ -201,9 +201,9 @@ VOLUME /data
 EXPOSE 5000
 
 # Healthy once the web server answers (it starts after the user database
-# migration has finished).
+# migration has finished), on the port GUNICORN_BIND sets.
 HEALTHCHECK --interval=30s --timeout=10s --start-period=120s --retries=3 \
-  CMD python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/', timeout=5)"
+  CMD python3 -c "import os, urllib.request; port = os.environ.get('GUNICORN_BIND', '0.0.0.0:5000').rsplit(':', 1)[1]; urllib.request.urlopen('http://127.0.0.1:' + port + '/', timeout=5)"
 
 # tini -g sends a stop signal to the whole process group, so the worker
 # shuts down along with the web server.

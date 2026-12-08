@@ -39,6 +39,10 @@ services:
       # GRAMPSWEB_EMAIL_HOST_PASSWORD: ...
       # GRAMPSWEB_EMAIL_USE_STARTTLS: "true"
       # GRAMPSWEB_DEFAULT_FROM_EMAIL: gramps@example.com
+      # Optional: the address and port the web server listens on, for
+      # running with "network_mode: host" (for example to reach a mail
+      # server on the host's localhost). Then drop "ports:" below.
+      # GUNICORN_BIND: 127.0.0.1:5000
     volumes:
       - tiny-host-data:/data
     ports:
