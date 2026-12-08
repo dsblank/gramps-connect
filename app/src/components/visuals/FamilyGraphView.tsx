@@ -562,6 +562,12 @@ interface SharedProps {
   /** "Color by tag/attribute/filter" (charts/personColors.ts): every card
    * gets a colored bar on its left edge; null leaves cards plain. */
   personColoring: PersonColoring | null;
+  /** Everyone who already has a card in this render: filled in before the
+   * walk with the main graph (ancestor clusters and descendants), then by
+   * spouseClusterInfos as it places each spouse -- so "Show spouses" never
+   * adds a second card for someone already shown (e.g. a first wife who is
+   * already on the chart as a parent). */
+  placedHandles: Set<string>;
 }
 
 /** One SiblingGroup's own bordered box -- everyone inside shares the exact
@@ -669,6 +675,10 @@ function ChildrenGroupBox({
   expandedDownKeys: ReadonlySet<string>;
   shared: SharedProps;
 }) {
+  // A child shown under another of this parent's families is only named
+  // here (ListedElsewhereNote), not given a second card.
+  const notes = childNodes.filter((child) => child.listedElsewhere && child.person);
+  const cards = childNodes.filter((child) => !child.listedElsewhere);
   return (
     <div
       ref={shared.getBoxRef(boxKey)}
@@ -677,7 +687,7 @@ function ChildrenGroupBox({
       {otherParent && <OtherParentCaption person={otherParent} />}
       {shared.compact ? (
         <Stack gap="xs">
-          {childNodes.map((child) => (child.person ? (
+          {cards.map((child) => (child.person ? (
             <FamilySquareCard
               key={child.person.handle}
               person={child.person}
@@ -700,7 +710,7 @@ function ChildrenGroupBox({
         </Stack>
       ) : (
         <Group gap="xs" wrap="nowrap" justify="center">
-          {childNodes.map((child) => (child.person ? (
+          {cards.map((child) => (child.person ? (
             <FamilySquareCard
               key={child.person.handle}
               person={child.person}
@@ -721,7 +731,32 @@ function ChildrenGroupBox({
           ) : null))}
         </Group>
       )}
+      {notes.map((child) => (
+        <ListedElsewhereNote key={child.person!.handle} child={child} onSelect={shared.onSelectPerson} />
+      ))}
     </div>
+  );
+}
+
+/** "Also listed here (Stepchild): John Smith" -- a child of this family who already has a
+ * card under another of the same parent's families (TreeNode.listedElsewhere),
+ * e.g. a birth child of the first marriage also listed as a stepchild of
+ * the second. Clicking selects them, same as their card. */
+function ListedElsewhereNote({ child, onSelect }: { child: TreeNode; onSelect: (handle: string) => void }) {
+  useDisplayFormatVersion();
+  const person = child.person!;
+  const name = [person.profile?.name_given, person.profile?.name_surname].filter(Boolean).join(" ") || t("(unnamed person)");
+  // Just the relationship that makes this listing different (a remarried
+  // father's own child is "Birth" to him and "Stepchild" to his new wife).
+  const relation = Array.from(new Set([child.frel, child.mrel].filter((r) => r && r !== "Birth"))).join("/") || "Birth";
+  return (
+    <Text
+      size="xs" c="dimmed" ta="center" mt={6} style={{ cursor: "pointer" }}
+      onClick={() => onSelect(person.handle)}
+    >
+      {t("Also listed here ({relation}):").replace("{relation}", t(relation))}{" "}
+      <Text span size="xs" fw={500}>{name}</Text>
+    </Text>
   );
 }
 
@@ -741,9 +776,35 @@ function ChildrenGroupBox({
  * spouses" clicks). A cluster whose anchor is already in `visited` is
  * simply skipped. */
 function spouseClusterInfos(person: TreePersonRaw, shared: SharedProps, visited: ReadonlySet<string>) {
-  return (shared.spouseClustersByHandle.get(person.handle) ?? [])
-    .map((cluster) => ({ cluster, anchorHandle: cluster.siblings.find((s) => s.isAnchor)?.person.handle }))
-    .filter(({ anchorHandle }) => !anchorHandle || !visited.has(anchorHandle));
+  const infos = [];
+  for (const cluster of shared.spouseClustersByHandle.get(person.handle) ?? []) {
+    const anchorHandle = cluster.siblings.find((s) => s.isAnchor)?.person.handle;
+    if (anchorHandle && (visited.has(anchorHandle) || shared.placedHandles.has(anchorHandle))) continue;
+    if (anchorHandle) shared.placedHandles.add(anchorHandle);
+    infos.push({ cluster, anchorHandle });
+  }
+  return infos;
+}
+
+/** Every person the main graph gives a card: the ancestor clusters (not
+ * spouse clusters) and the descendants, skipping listed-elsewhere notes.
+ * Seeds SharedProps.placedHandles. */
+function mainGraphHandles(ancestorCluster: FamilyClusterNode, descendantTree: TreeNode | null): Set<string> {
+  const handles = new Set<string>();
+  const walkUp = (cluster: FamilyClusterNode) => {
+    for (const sib of cluster.siblings) handles.add(sib.person.handle);
+    for (const parents of Object.values(cluster.parentClustersByGroup)) parents.forEach(walkUp);
+  };
+  const walkDown = (node: TreeNode) => {
+    for (const child of node.children ?? []) {
+      if (!child.person || child.listedElsewhere) continue;
+      handles.add(child.person.handle);
+      walkDown(child);
+    }
+  };
+  walkUp(ancestorCluster);
+  if (descendantTree) walkDown(descendantTree);
+  return handles;
 }
 
 /** One line per (specific person's card) -> (specific box, top-center) --
@@ -880,7 +941,7 @@ function collectDescendantChildren(
     ));
 
     for (const child of group.children) {
-      if (!child.person) continue;
+      if (!child.person || child.listedElsewhere) continue;
       for (const { cluster: spouseCluster, anchorHandle } of spouseClusterInfos(child.person, shared, visited)) {
         const nextVisited = new Set(visited);
         nextVisited.add(child.person.handle);
@@ -905,7 +966,7 @@ function collectDescendantChildren(
   }
 }
 
-export interface FamilyGraphViewProps extends Omit<SharedProps, "getCardRef" | "getCardNode" | "pulsingHandle" | "getBoxRef" | "getBoxNode"> {
+export interface FamilyGraphViewProps extends Omit<SharedProps, "getCardRef" | "getCardNode" | "pulsingHandle" | "getBoxRef" | "getBoxNode" | "placedHandles"> {
   /** The root's own cluster (their siblings, `isAnchor` on the root itself)
    * plus however many parent-clusters have been expanded so far. Null while
    * still loading. */
@@ -1123,6 +1184,7 @@ export function FamilyGraphView({
     token: shared.token, selectedHandle: shared.selectedHandle, onSelectPerson: shared.onSelectPerson,
     getCardRef, getCardNode, pulsingHandle, spouseClustersByHandle: shared.spouseClustersByHandle, getPerson: shared.getPerson,
     compact: shared.compact, getBoxRef, getBoxNode, personColoring: shared.personColoring,
+    placedHandles: ancestorCluster ? mainGraphHandles(ancestorCluster, descendantTree) : new Set(),
   };
   const rows = new Map<number, ReactNode[]>();
   const connectors: ConnectorSpec[] = [];

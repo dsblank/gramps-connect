@@ -35,4 +35,24 @@ describe("buildDescendantTree", () => {
     const tree = buildDescendantTree(data, "P", 1);
     expect(tree.children?.map((c) => c.person?.handle)).toEqual(["BIRTH_CHILD"]);
   });
+
+  it("shows a child listed in two of a remarried parent's families once, under the birth family", () => {
+    // G's first wife W1 is C's mother; G remarried W2, and C is listed in
+    // that family too (Birth to G, Stepchild to W2) -- issue #114.
+    const f2 = { handle: "F2", father_handle: "G", mother_handle: "W2", child_ref_list: [{ ref: "C", frel: "Birth", mrel: "Stepchild" }] };
+    const f1 = { handle: "F1", father_handle: "G", mother_handle: "W1", child_ref_list: [{ ref: "C", frel: "Birth", mrel: "Birth" }] };
+    const g: TreePersonRaw = { handle: "G", gramps_id: "G", gender: 1, extended: { families: [f2, f1] } };
+    const c: TreePersonRaw = {
+      handle: "C", gramps_id: "C", gender: 1,
+      extended: { primary_parent_family: { father_handle: "G", mother_handle: "W2" }, families: [{ handle: "F3", father_handle: "C", child_ref_list: [{ ref: "GC", frel: "Birth" }] }] },
+    };
+    const gc: TreePersonRaw = { handle: "GC", gramps_id: "GC", gender: 0 };
+    const tree = buildDescendantTree([g, c, gc], "G", 2, new Set(), new Set(), "all");
+    const shown = tree.children?.filter((n) => !n.listedElsewhere) ?? [];
+    const notes = tree.children?.filter((n) => n.listedElsewhere) ?? [];
+    expect(shown.map((n) => [n.person?.handle, n.familyHandle])).toEqual([["C", "F1"]]);
+    expect(shown[0].children?.map((n) => n.person?.handle)).toEqual(["GC"]);
+    expect(notes.map((n) => [n.person?.handle, n.familyHandle, n.mrel])).toEqual([["C", "F2", "Stepchild"]]);
+    expect(notes[0].children).toBeUndefined();
+  });
 });
