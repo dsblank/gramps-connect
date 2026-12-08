@@ -147,7 +147,11 @@ interface OverlayLayersPanelProps {
 export function OverlayLayersPanel({
   places, ohmYear, onFlyTo, hiddenKeys, onToggleHidden, opacityOverrides, onOverrideOpacity,
 }: OverlayLayersPanelProps) {
-  const kmlKey = [...new Set(places.flatMap((place) => place.kmlMedia))].sort().join(",");
+  // Not sorted: `places` comes in MapCanvas's own drawing order (the opened
+  // place, then what it encloses, level by level), so regions and lines
+  // list the way they stack on the map -- country, then states, then
+  // counties.
+  const kmlKey = [...new Set(places.flatMap((place) => place.kmlMedia))].join(",");
   const [rows, setRows] = useState<OverlayRow[]>([]);
   // Expanded by default -- the panel only appears at all once a place with
   // an overlay is on screen, and selecting that place is already the
@@ -245,7 +249,9 @@ export function OverlayLayersPanel({
                   <Slider
                     size="xs"
                     ml={26}
-                    min={0.1}
+                    // 0 is allowed: a region's border is drawn by its
+                    // own line layer, so 0% leaves just the outline.
+                    min={0}
                     max={1}
                     step={0.05}
                     value={opacity}
