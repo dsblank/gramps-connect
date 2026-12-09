@@ -341,3 +341,48 @@ def test_install_host_check_refuses_rebound_name():
     assert bad.status_code == 400
     assert "attacker.example" in bad.get_data(as_text=True)
     assert "access_token" not in bad.get_data(as_text=True)
+
+
+# --- startup warnings ------------------------------------------------------
+
+
+def test_build_config_keeps_rate_limits_in_memory(data_dir):
+    assert launcher.build_config()["RATELIMIT_STORAGE_URI"] == "memory://"
+
+
+def test_libintl_warning_is_hidden_and_others_are_not(caplog):
+    log = launcher.logging.getLogger(".gramps.gen.utils.win32locale")
+    with caplog.at_level("WARNING"):
+        log.warning("Localization library libintl not on %PATH%, localization will be incomplete")
+        log.warning("something else")
+    assert [r.getMessage() for r in caplog.records] == ["something else"]
+
+
+def test_waitress_queue_warning_is_hidden():
+    assert not launcher.logging.getLogger("waitress.queue").isEnabledFor(launcher.logging.WARNING)
+
+
+@pytest.mark.parametrize("host", ["127.0.0.1", ""])
+def test_make_server_serves_one_request_at_a_time(monkeypatch, host):
+    import urllib.request
+    from threading import Thread
+
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        free_port = sock.getsockname()[1]
+    monkeypatch.setattr(launcher, "HOST", host)
+    monkeypatch.setattr(launcher, "PORT", free_port)
+
+    def app(environ, start_response):
+        start_response("200 OK", [("Content-Type", "text/plain")])
+        return [b"hello"]
+
+    server = launcher.make_server(app)
+    try:
+        assert server.adj.threads == 1
+        assert server.adj.max_request_body_size == launcher.MAX_UPLOAD_BYTES
+        Thread(target=server.run, daemon=True).start()
+        with urllib.request.urlopen(f"http://127.0.0.1:{free_port}/") as response:
+            assert response.read() == b"hello"
+    finally:
+        server.close()
