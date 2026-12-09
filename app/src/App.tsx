@@ -40,6 +40,7 @@ import { StatusBar } from "./components/StatusBar";
 import { MapView } from "./components/visuals/MapView";
 import { TimelineView } from "./components/visuals/TimelineView";
 import { TreeView } from "./components/visuals/TreeView";
+import { PlacesInTimeView } from "./components/visuals/PlacesInTimeView";
 import { SearchView } from "./components/visuals/SearchView";
 import { ChangedView } from "./components/visuals/ChangedView";
 import { VisitedView } from "./components/visuals/VisitedView";
@@ -586,7 +587,9 @@ function AuthenticatedApp() {
             <Box style={{ height: visualHeight }}><TimelineView subject={visualSubject} /></Box>
           )}
           {visualKey === "tree" && (
-            <Box style={{ height: visualHeight }}><TreeView subject={visualSubject} /></Box>
+            <Box style={{ height: visualHeight }}>
+              {visualSubject?.type === "place" ? <PlacesInTimeView subject={visualSubject} /> : <TreeView subject={visualSubject} />}
+            </Box>
           )}
           {visualKey === "search" && (
             <Box style={{ height: visualHeight }}><SearchView /></Box>
