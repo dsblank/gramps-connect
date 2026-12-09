@@ -95,19 +95,22 @@ export interface NamesInRange {
   others: string[];
 }
 
-/** A place's names in `window`. The main one follows Gramps' rule for
- * titles (location.py's __get_name) at the end of the range: the first
- * name in effect in `lang`, else the first in effect in any language. When
- * none is in effect at the end, the one in effect latest in the range. */
-export function namesInRange(names: PlaceNameJson[], window: DaySpan, aboutRange: number, lang: string): NamesInRange {
-  const valid: { value: string; lang: string; span: DaySpan }[] = [];
+type SpannedName = { value: string; lang: string; span: DaySpan };
+
+function spanNames(names: PlaceNameJson[], aboutRange: number): SpannedName[] {
+  const out: SpannedName[] = [];
   for (const n of names) {
     const span = dateSpan(n.date, aboutRange);
-    if (span && overlaps(span, window) && n.value) valid.push({ value: n.value, lang: n.lang ?? "", span });
+    if (span && n.value) out.push({ value: n.value, lang: n.lang ?? "", span });
   }
+  return out;
+}
+
+function pickNames(names: SpannedName[], window: DaySpan, lang: string): NamesInRange {
+  const valid = names.filter((n) => overlaps(n.span, window));
   if (!valid.length) return { name: null, others: [] };
   const end = window[1];
-  const pick = (list: typeof valid) => list.find((n) => n.lang === lang) ?? list[0];
+  const pick = (list: SpannedName[]) => list.find((n) => n.lang === lang) ?? list[0];
   const atEnd = valid.filter((n) => n.span[0] <= end && end <= n.span[1]);
   let main = atEnd.length ? pick(atEnd) : null;
   if (!main) {
@@ -117,6 +120,14 @@ export function namesInRange(names: PlaceNameJson[], window: DaySpan, aboutRange
   const others: string[] = [];
   for (const n of valid) if (n.value !== main.value && !others.includes(n.value)) others.push(n.value);
   return { name: main.value, others };
+}
+
+/** A place's names in `window`. The main one follows Gramps' rule for
+ * titles (location.py's __get_name) at the end of the range: the first
+ * name in effect in `lang`, else the first in effect in any language. When
+ * none is in effect at the end, the one in effect latest in the range. */
+export function namesInRange(names: PlaceNameJson[], window: DaySpan, aboutRange: number, lang: string): NamesInRange {
+  return pickNames(spanNames(names, aboutRange), window, lang);
 }
 
 /** A place node as of a range of years: `label` is the name it had then,
@@ -132,28 +143,59 @@ export interface AsOfResult {
   gaps: Map<string, { noName: boolean; noEnclosing: boolean }>;
 }
 
-/** The tree's nodes as of `window`: each keeps only its links in effect
- * then and takes its name then from `records` (the Places index); a place
- * missing from `records` is left as it is. Places with holes also go into
- * the GAPS_HANDLE folder, whose node is added (with `gapsLabel`) when there
- * are any. */
-export function nodesAsOf(
-  nodes: PlaceNode[],
-  records: ReadonlyMap<string, PlaceRecord>,
-  window: DaySpan,
-  aboutRange: number,
-  lang: string,
-  gapsLabel: string,
-): AsOfResult {
+/** The tree's places with every name's and link's dates already worked
+ * out as day spans: built once per change to the places (or the about
+ * range), so moving the slider only compares numbers. */
+export interface PreparedPlaces {
+  items: {
+    node: PlaceNode;
+    /** Null for a place missing from the Places index: left as it is. */
+    names: SpannedName[] | null;
+    /** Each link's span (null: never in effect). */
+    links: { link: PlaceNode["parents"][number]; span: DaySpan | null; enclosing: boolean }[];
+    /** Whether it's inside any other place shown, at any date. */
+    hasEnclosing: boolean;
+  }[];
+}
+
+export function prepareAsOf(nodes: PlaceNode[], records: ReadonlyMap<string, PlaceRecord>, aboutRange: number): PreparedPlaces {
   const present = new Set(nodes.map((n) => n.handle));
+  return {
+    items: nodes.map((node) => {
+      const record = records.get(node.handle);
+      const links = node.parents.map((link) => ({
+        link,
+        span: dateSpan(link.date, aboutRange),
+        enclosing: present.has(link.ref) && link.ref !== node.handle,
+      }));
+      return {
+        node,
+        names: record ? spanNames(record.name ? [record.name, ...record.altNames] : record.altNames, aboutRange) : null,
+        links,
+        hasEnclosing: links.some((l) => l.enclosing),
+      };
+    }),
+  };
+}
+
+/** The tree's nodes as of `window`: each keeps only its links in effect
+ * then and takes its name then; a place missing from the Places index is
+ * left as it is. Places with holes also go into the GAPS_HANDLE folder,
+ * whose node is added (with `gapsLabel`) when there are any. */
+export function nodesAsOf(prepared: PreparedPlaces, window: DaySpan, lang: string, gapsLabel: string): AsOfResult {
   const gaps = new Map<string, { noName: boolean; noEnclosing: boolean }>();
-  const out: DatedPlaceNode[] = nodes.map((node) => {
-    const record = records.get(node.handle);
-    if (!record) return node;
-    const enclosing = node.parents.filter((p) => present.has(p.ref) && p.ref !== node.handle);
-    const parents = node.parents.filter((p) => inEffect(p.date, window, aboutRange));
-    const { name, others } = namesInRange(record.name ? [record.name, ...record.altNames] : record.altNames, window, aboutRange, lang);
-    const noEnclosing = enclosing.length > 0 && !parents.some((p) => present.has(p.ref) && p.ref !== node.handle);
+  const out: DatedPlaceNode[] = prepared.items.map(({ node, names, links, hasEnclosing }) => {
+    if (!names) return node;
+    const parents: PlaceNode["parents"] = [];
+    let inside = false;
+    for (const l of links) {
+      if (l.span && overlaps(l.span, window)) {
+        parents.push(l.link);
+        if (l.enclosing) inside = true;
+      }
+    }
+    const { name, others } = pickNames(names, window, lang);
+    const noEnclosing = hasEnclosing && !inside;
     const noName = name === null;
     if (noName || noEnclosing) {
       gaps.set(node.handle, { noName, noEnclosing });

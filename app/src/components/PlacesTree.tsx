@@ -29,7 +29,7 @@ import { t } from "../i18n/i18n";
 import { typeName } from "../store/board/view";
 import { completePlaceIndex, formatDisplayDate, useDisplayFormatVersion } from "../store/placeIndex";
 import { useDisplaySettings } from "../store/displaySettings";
-import { GAPS_HANDLE, datedYears, nodesAsOf, yearsSpan, type DatedPlaceNode } from "../store/placeAsOf";
+import { GAPS_HANDLE, datedYears, nodesAsOf, prepareAsOf, yearsSpan, type DatedPlaceNode } from "../store/placeAsOf";
 import { getPlaceTreeState, setPlaceTreeState } from "../store/placeListMode";
 import { PLACE_NODE_COLUMNS, placeLabel, placeNodeFromRow } from "../store/placeNodes";
 import { buildPlaceTree, linkDates, pathTo, type PlaceNode } from "../store/placeTree";
@@ -147,13 +147,24 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
   }, [records, thisYear]);
   const yearsText = years ? (years[0] === years[1] ? String(years[0]) : `${years[0]}–${years[1]}`) : "";
   const placeFormat = settings.place.formats[settings.place.active] ?? settings.place.formats[0];
+  // Every name's and link's dates worked out once per change to the
+  // places, so a new range of years only compares numbers.
+  const on = !!years && !!records && !flatSearch;
+  const prepared = useMemo(
+    () => (on ? prepareAsOf(searchNodes ?? nodes, records!, settings.date.aboutRange) : null),
+    [on, searchNodes, nodes, records, settings.date.aboutRange],
+  );
   const asOf = useMemo(() => {
-    if (!years || !records || flatSearch) return null;
+    if (!years || !prepared) return null;
     return nodesAsOf(
-      searchNodes ?? nodes, records, yearsSpan(years[0], years[1]), settings.date.aboutRange, placeFormat.language,
+      prepared, yearsSpan(years[0], years[1]), placeFormat.language,
       t("Missing a name or enclosing place in {years}").replace("{years}", yearsText),
     );
-  }, [years, records, flatSearch, searchNodes, nodes, settings.date.aboutRange, placeFormat.language, yearsText]);
+  }, [years, prepared, placeFormat.language, yearsText]);
+  // While the slider's thumb is dragged: its years, shown above it. The
+  // tree follows when it's let go, since a big tree takes a moment to
+  // rebuild (a few hundred milliseconds at 100,000 places).
+  const [dragYears, setDragYears] = useState<[number, number] | null>(null);
 
   const placeTree = useMemo(() => buildPlaceTree(asOf?.nodes ?? searchNodes ?? nodes, complete), [asOf, searchNodes, nodes, complete]);
   const { byHandle, children, top, loops } = placeTree;
@@ -606,14 +617,17 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
   );
   const yearsRow = years && (
     <Group gap="sm" wrap="nowrap" mt={4} mb={8}>
-      <Text size="sm" fw={600} style={{ minWidth: 90 }}>{yearsText}</Text>
+      <Text size="sm" fw={600} style={{ minWidth: 90 }}>
+        {dragYears ? (dragYears[0] === dragYears[1] ? String(dragYears[0]) : `${dragYears[0]}–${dragYears[1]}`) : yearsText}
+      </Text>
       <RangeSlider
         size="xs"
         style={{ flex: 1, maxWidth: 560 }}
         min={yearBounds[0]}
         max={yearBounds[1]}
-        value={[Math.max(years[0], yearBounds[0]), Math.min(years[1], yearBounds[1])]}
-        onChange={setYears}
+        value={dragYears ?? [Math.max(years[0], yearBounds[0]), Math.min(years[1], yearBounds[1])]}
+        onChange={setDragYears}
+        onChangeEnd={(value) => { setDragYears(null); setYears(value); }}
         minRange={0}
         label={(value) => String(value)}
         marks={[

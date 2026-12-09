@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseDate } from "@gramps-connect/gramps-date";
-import { GAPS_HANDLE, datedYears, inEffect, namesInRange, nodesAsOf, yearsSpan } from "../placeAsOf";
+import { GAPS_HANDLE, datedYears, inEffect, namesInRange, nodesAsOf, prepareAsOf, yearsSpan } from "../placeAsOf";
 import { buildPlaceTree, type PlaceNode } from "../placeTree";
 import type { PlaceNameJson, PlaceRecord } from "../placeDisplay";
 
@@ -104,14 +104,14 @@ describe("nodesAsOf", () => {
   ]);
 
   it("keeps only links in effect, and names each place as it was", () => {
-    const { nodes: out } = nodesAsOf(nodes, records, year(1900), 50, "", "Gaps");
+    const { nodes: out } = nodesAsOf(prepareAsOf(nodes, records, 50), year(1900), "", "Gaps");
     const tree = buildPlaceTree(out, true);
     expect(tree.children.get("prussia")).toEqual(["ohlau"]);
     expect(tree.byHandle.get("ohlau")!.label).toBe("Ohlau");
   });
 
   it("shows a place under both enclosing places across a range, with both names", () => {
-    const { nodes: out } = nodesAsOf(nodes, records, yearsSpan(1900, 1950), 50, "", "Gaps");
+    const { nodes: out } = nodesAsOf(prepareAsOf(nodes, records, 50), yearsSpan(1900, 1950), "", "Gaps");
     const tree = buildPlaceTree(out, true);
     expect(tree.children.get("prussia")).toEqual(["ohlau"]);
     expect(tree.children.get("poland")).toContain("ohlau");
@@ -120,7 +120,7 @@ describe("nodesAsOf", () => {
   });
 
   it("gathers places with no name or no enclosing place then into the gaps folder", () => {
-    const { nodes: out, gaps } = nodesAsOf(nodes, records, year(1900), 50, "", "Gaps");
+    const { nodes: out, gaps } = nodesAsOf(prepareAsOf(nodes, records, 50), year(1900), "", "Gaps");
     expect(gaps.get("nowa")).toEqual({ noName: true, noEnclosing: false });
     expect(gaps.get("harvard")).toEqual({ noName: false, noEnclosing: true });
     expect(gaps.has("prussia")).toBe(false); // not inside anything, ever
@@ -132,7 +132,7 @@ describe("nodesAsOf", () => {
   });
 
   it("adds no gaps folder when there are none", () => {
-    const { nodes: out } = nodesAsOf(nodes.slice(0, 3), records, year(1900), 50, "", "Gaps");
+    const { nodes: out } = nodesAsOf(prepareAsOf(nodes.slice(0, 3), records, 50), year(1900), "", "Gaps");
     expect(out.some((n) => n.handle === GAPS_HANDLE)).toBe(false);
   });
 });
