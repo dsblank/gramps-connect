@@ -210,6 +210,32 @@ jobs:
         working-directory: gramps-connect/standalone
         run: pyinstaller gramps-connect-desktop.spec --noconfirm
 
+      # People unzip the Windows build with Explorer's "Extract All", which
+      # tags every file as downloaded from the internet, and .NET Framework
+      # won't load a tagged DLL -- so the app's own window failed for them
+      # and it fell back to the browser (see standalone/windows_webview.py).
+      # Tag the DLLs the same way here, then check that the window's
+      # libraries load once the launcher has removed the tags. The first
+      # run, which leaves the tags on, only reports what happens, as a
+      # record that the tags are what breaks it; it doesn't fail the build.
+      # Upload-artifact doesn't keep the tags, so this changes nothing shipped.
+      - name: "Verify the window opens from a simulated download"
+        if: runner.os == 'Windows'
+        working-directory: gramps-connect/standalone
+        shell: pwsh
+        run: |
+          $exe = "dist/gramps-connect-desktop/gramps-connect-desktop.exe"
+          Get-ChildItem -Recurse -File -Filter *.dll dist/gramps-connect-desktop | ForEach-Object {
+            Set-Content -LiteralPath $_.FullName -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3"
+          }
+          & $exe --check-window --keep-download-marks
+          Write-Output "With the download tags left on: exit code $LASTEXITCODE"
+          & $exe --check-window
+          if ($LASTEXITCODE -ne 0) {
+            Write-Output "::error::The native window's libraries did not load from a simulated download"
+            exit 1
+          }
+
       # Real Developer ID signing + notarization (Apple Developer Program
       # membership as of 2026-08-29; secrets APPLE_CERTIFICATE_P12/
       # APPLE_CERTIFICATE_PASSWORD/APPLE_TEAM_ID/APPLE_API_KEY_P8/
