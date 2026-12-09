@@ -116,6 +116,16 @@ describe("buildImportItems / applyImport", () => {
     expect(bad.find((i) => i.key === "livingAge")!.usable).toBe(false);
   });
 
+  it("imports the about-date range from [behavior]", () => {
+    const ini = parseGrampsIni("[behavior]\ndate-about-range=5\n");
+    const item = buildImportItems(input({ ini })).find((i) => i.key === "aboutRange")!;
+    expect([item.desktop, item.usable, item.isDefault]).toEqual(["5", true, false]);
+    const applied = applyImport(DEFAULT_DISPLAY_SETTINGS, [item], new Set(["aboutRange"]));
+    expect(applied.date).toEqual({ ...DEFAULT_DISPLAY_SETTINGS.date, aboutRange: 5 });
+    const bad = buildImportItems(input({ ini: parseGrampsIni("[behavior]\ndate-about-range=-1\n") }));
+    expect(bad.find((i) => i.key === "aboutRange")!.usable).toBe(false);
+  });
+
   it("imports the citation formatter from [preferences]", () => {
     const ini = parseGrampsIni("[preferences]\ncite-plugin='cite-enhanced'\n");
     const item = buildImportItems(input({ ini })).find((i) => i.key === "citation")!;
@@ -153,7 +163,7 @@ describe("buildImportItems / applyImport", () => {
     expect(item.usable).toBe(true);
     expect(item.desktop).toContain("12.03.1854");
     const result = applyImport(DEFAULT_DISPLAY_SETTINGS, [item], new Set(["date"]));
-    expect(result.date).toEqual({ format: DEFAULT_DISPLAY_SETTINGS.date.format, byLanguage: { de: 6 } });
+    expect(result.date).toEqual({ format: DEFAULT_DISPLAY_SETTINGS.date.format, byLanguage: { de: 6 }, aboutRange: 50 });
   });
 
   it("needs place_formats.xml for a non-Full active format", () => {

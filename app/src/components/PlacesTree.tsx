@@ -13,7 +13,7 @@
 // handles from the top, and each row in the left-hand tree is keyed by
 // that path.
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent as ReactDragEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
-import { Anchor, Box, Breadcrumbs, Button, Group, Modal, Stack, Text, Tree, useTree, type TreeNodeData } from "@mantine/core";
+import { Anchor, Box, Breadcrumbs, Button, Group, Modal, RangeSlider, Stack, Switch, Text, Tree, useTree, type TreeNodeData } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { hasPermissions } from "../auth/auth";
 import { canChangeData } from "../pyodidePoc/grampletCommit";
@@ -27,7 +27,9 @@ import { showUndoNotice } from "./undoNotice";
 import { useViewStore } from "../hooks/useViewStore";
 import { t } from "../i18n/i18n";
 import { typeName } from "../store/board/view";
-import { formatDisplayDate, useDisplayFormatVersion } from "../store/placeIndex";
+import { completePlaceIndex, formatDisplayDate, useDisplayFormatVersion } from "../store/placeIndex";
+import { useDisplaySettings } from "../store/displaySettings";
+import { GAPS_HANDLE, datedYears, nodesAsOf, prepareAsOf, yearsSpan, type DatedPlaceNode } from "../store/placeAsOf";
 import { getPlaceTreeState, setPlaceTreeState } from "../store/placeListMode";
 import { PLACE_NODE_COLUMNS, placeLabel, placeNodeFromRow } from "../store/placeNodes";
 import { buildPlaceTree, linkDates, pathTo, type PlaceNode } from "../store/placeTree";
@@ -99,7 +101,8 @@ function usePlaceNodes(viewKey: string, whole = false): PlaceNode[] | null {
 export function PlacesTree({ view }: { view: ViewConfig }) {
   const snapshot = useViewStore(view.key);
   const store = getViewStore(view.key);
-  useDisplayFormatVersion();
+  const formatVersion = useDisplayFormatVersion();
+  const settings = useDisplaySettings();
 
   const nodes = usePlaceNodes(view.key)!;
   const filtered = snapshot.whereExpr !== null || snapshot.pickerExpr !== null;
@@ -128,10 +131,44 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
   const matches = (node: PlaceNode) => !filtered || node.index >= 0;
   const flatSearch = filtered && !searchNodes;
   const complete = !loading && !flatSearch;
-  const placeTree = useMemo(() => buildPlaceTree(searchNodes ?? nodes, complete), [searchNodes, nodes, complete]);
+
+  // ---- the date control -----------------------------------------------------
+  // "Years": the hierarchy as it was in a range of years (one year with both
+  // thumbs together), names and enclosing places included (placeAsOf.ts).
+  // Needs every place's dated names, from the complete Places index.
+  const initial = useMemo(() => getPlaceTreeState(), []);
+  const [years, setYears] = useState<[number, number] | null>(initial.years);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const records = useMemo(() => completePlaceIndex()?.places ?? null, [formatVersion, snapshot.revision, snapshot.loadedCount]);
+  const thisYear = new Date().getFullYear();
+  const yearBounds = useMemo((): [number, number] => {
+    const dated = records ? datedYears(records.values()) : null;
+    return dated ? [Math.min(dated[0], thisYear), Math.max(dated[1], thisYear)] : [thisYear - 200, thisYear];
+  }, [records, thisYear]);
+  const yearsText = years ? (years[0] === years[1] ? String(years[0]) : `${years[0]}–${years[1]}`) : "";
+  const placeFormat = settings.place.formats[settings.place.active] ?? settings.place.formats[0];
+  // Every name's and link's dates worked out once per change to the
+  // places, so a new range of years only compares numbers.
+  const on = !!years && !!records && !flatSearch;
+  const prepared = useMemo(
+    () => (on ? prepareAsOf(searchNodes ?? nodes, records!, settings.date.aboutRange) : null),
+    [on, searchNodes, nodes, records, settings.date.aboutRange],
+  );
+  const asOf = useMemo(() => {
+    if (!years || !prepared) return null;
+    return nodesAsOf(
+      prepared, yearsSpan(years[0], years[1]), placeFormat.language,
+      t("Missing a name or enclosing place in {years}").replace("{years}", yearsText),
+    );
+  }, [years, prepared, placeFormat.language, yearsText]);
+  // While the slider's thumb is dragged: its years, shown above it. The
+  // tree follows when it's let go, since a big tree takes a moment to
+  // rebuild (a few hundred milliseconds at 100,000 places).
+  const [dragYears, setDragYears] = useState<[number, number] | null>(null);
+
+  const placeTree = useMemo(() => buildPlaceTree(asOf?.nodes ?? searchNodes ?? nodes, complete), [asOf, searchNodes, nodes, complete]);
   const { byHandle, children, top, loops } = placeTree;
 
-  const initial = useMemo(() => getPlaceTreeState(), []);
   const [rawOpen, setOpen] = useState<string[]>(initial.open);
   // The remembered path, cut back to the part that's still true: a place
   // since deleted, or moved out of the one above it, closes back to there.
@@ -162,8 +199,8 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
   const expandedSet = useMemo(() => new Set(expanded), [expanded]);
 
   useEffect(() => {
-    setPlaceTreeState({ open, expanded });
-  }, [open, expanded]);
+    setPlaceTreeState({ open, expanded, years });
+  }, [open, expanded, years]);
 
   /** A level's single places and its folders. */
   const levelParts = useCallback((path: string[]) => {
@@ -344,7 +381,9 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
   // adds it as another enclosing place instead. "Move to…" does the same
   // through a place picker. Each move is one transaction with an Undo
   // notice (placeMoves.ts). Not while a search shows matches on their own.
-  const canMove = canChangeData() && !flatSearch;
+  // Not while the date control is on: a move changes a place's links for
+  // every date, not just the years shown.
+  const canMove = canChangeData() && !flatSearch && !asOf;
   /** The places being dragged, and the place they're shown in. */
   const dragging = useRef<{ handles: string[]; from: string | null } | null>(null);
   const [draggingSet, setDraggingSet] = useState<Set<string>>(new Set());
@@ -467,7 +506,7 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
 
   // "New place here": the Place editor, already inside the open place.
   const draftStack = useDraftStackContext();
-  const canAdd = !!draftStack && hasPermissions(PERM_ADD_OBJ) && !flatSearch;
+  const canAdd = !!draftStack && hasPermissions(PERM_ADD_OBJ) && !flatSearch && !asOf;
   const newPlaceHere = () => {
     draftStack?.openDraft("place", undefined, {
       data: openHandle ? { placeref_list: [{ _class: "PlaceRef", ref: openHandle }] } : {},
@@ -477,6 +516,13 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
   // ---- tiles --------------------------------------------------------------
   const subtitleOf = ({ kind, node }: { kind: GridItem["kind"]; node: PlaceNode }): string => {
     if (loops.has(node.handle) && !openHandle) return t("In a loop: inside a place that's inside it");
+    const gap = openHandle === GAPS_HANDLE ? asOf?.gaps.get(node.handle) : undefined;
+    if (gap) {
+      return [
+        gap.noName && t("No name in {years}"),
+        gap.noEnclosing && t("Not inside any place in {years}"),
+      ].filter(Boolean).join(" · ").replace(/\{years\}/g, yearsText);
+    }
     const parts: string[] = kind === "self" ? [t("This place")] : [];
     const type = node.type !== null && node.type > 0 ? typeName({ value: node.type }, "PlaceType") : "";
     if (type) parts.push(t(type));
@@ -493,7 +539,7 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
     item.kind === "folder" ? (
       <Tile
         thumb={<TileThumb icon={<FolderIcon size={44} />} tint="folder" />}
-        title={dimUnmatched(item.node.handle, item.node.label)}
+        title={dimUnmatched(item.node.handle, withOtherNames(item.node))}
         subtitle={subtitleOf(item) || " "}
         selected={selected.has(item.node.handle)}
         dragging={draggingSet.has(item.node.handle)}
@@ -505,7 +551,7 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
     ) : (
       <Tile
         thumb={<PlaceThumb node={item.node} />}
-        title={item.node.label}
+        title={withOtherNames(item.node)}
         subtitle={subtitleOf(item) || " "}
         selected={selected.has(item.node.handle)}
         dragging={draggingSet.has(item.node.handle)}
@@ -549,6 +595,16 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
       </Breadcrumbs>
       <Group gap="xs" wrap="nowrap" style={{ flexShrink: 0 }}>
         {anyMap && <Text size="xs" c="dimmed">{t("Maps {credit}").replace("{credit}", MAP_CREDIT)}</Text>}
+        <Switch
+          size="xs"
+          checked={!!years}
+          onChange={(e) => {
+            const year = Math.min(Math.max(1900, yearBounds[0]), yearBounds[1]);
+            setYears(e.currentTarget.checked ? [year, year] : null);
+          }}
+          label={t("Years")}
+          styles={{ label: { whiteSpace: "nowrap" } }}
+        />
         <TileBrowserActions
           newLabel={openHandle ? t("New place here") : t("New place")}
           onNew={canAdd ? newPlaceHere : undefined}
@@ -557,6 +613,29 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
           selectedCount={movable.length}
         />
       </Group>
+    </Group>
+  );
+  const yearsRow = years && (
+    <Group gap="sm" wrap="nowrap" mt={4} mb={8}>
+      <Text size="sm" fw={600} style={{ minWidth: 90 }}>
+        {dragYears ? (dragYears[0] === dragYears[1] ? String(dragYears[0]) : `${dragYears[0]}–${dragYears[1]}`) : yearsText}
+      </Text>
+      <RangeSlider
+        size="xs"
+        style={{ flex: 1, maxWidth: 560 }}
+        min={yearBounds[0]}
+        max={yearBounds[1]}
+        value={dragYears ?? [Math.max(years[0], yearBounds[0]), Math.min(years[1], yearBounds[1])]}
+        onChange={setDragYears}
+        onChangeEnd={(value) => { setDragYears(null); setYears(value); }}
+        minRange={0}
+        label={(value) => String(value)}
+        marks={[
+          { value: yearBounds[0], label: String(yearBounds[0]) },
+          { value: yearBounds[1], label: String(yearBounds[1]) },
+        ]}
+        aria-label={t("Show places as they were in these years")}
+      />
     </Group>
   );
 
@@ -573,6 +652,9 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
         <Box mb="sm">
           <PinMapPicture handle={openHandle} places={pinPlaces} own={ownCoords} />
         </Box>
+      )}
+      {years && !records && !loading && (
+        <Text size="xs" c="dimmed" mb="xs">{t("Loading every place's names…")}</Text>
       )}
       {(filtered || loading || flat) && (
         <Text size="xs" c="dimmed" mb="xs">
@@ -598,6 +680,12 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
     && items.some((item) => item.kind === "place" && item.node.handle === selectedHere)
     ? nodeValue([...open, selectedHere])
     : nodeValue(open);
+
+  /** A place's name, with the other names it had in the date control's
+   * years after it, muted. */
+  const withOtherNames = (node: DatedPlaceNode): ReactNode => (
+    node.others?.length ? <>{node.label} <Text span c="dimmed" inherit>({node.others.join(", ")})</Text></> : node.label
+  );
 
   /** A place's name, dimmed when it's only there to hold matches. */
   const dimUnmatched = (handle: string, label: ReactNode) => {
@@ -647,7 +735,7 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
                 rangeStart.current = handle;
               }}
               icon={<PinIcon size={18} />}
-              label={dimUnmatched(handle, node.label)}
+              label={dimUnmatched(handle, byHandle.has(handle) ? withOtherNames(byHandle.get(handle)!) : node.label)}
               open={highlighted === node.value}
               selected={multiple && selected.has(handle)}
               drop={dropTarget === handle}
@@ -669,7 +757,7 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
               else openPath(path);
             }}
             icon={<FolderIcon />}
-            label={handle ? dimUnmatched(handle, node.label) : node.label}
+            label={handle ? dimUnmatched(handle, byHandle.has(handle) ? withOtherNames(byHandle.get(handle)!) : node.label) : node.label}
             count={handle ? children.get(handle)?.length : top.length}
             open={highlighted === node.value}
             selected={multiple && !!handle && selected.has(handle)}
@@ -686,7 +774,7 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
     <TileBrowser
       widthKey={view.key}
       tree={treePane}
-      toolbar={toolbar}
+      toolbar={<>{toolbar}{yearsRow}</>}
       notes={notes}
       items={items}
       itemKey={(item) => `${item.kind}:${item.node.handle}`}

@@ -52,6 +52,10 @@ export interface DisplaySettings {
      * own format number. Applies to that language only; everyone else keeps
      * `format`. */
     byLanguage: Readonly<Record<string, number>>;
+    /** Desktop's behavior.date-about-range: how many years either side an
+     * "about" (or estimated) date reaches when matched against another
+     * date, e.g. by the Places tree's date control. */
+    aboutRange: number;
   };
   /** A Gramps name format *string* ("%f %l %s"): applied client-side by
    * nameDisplay.ts, and sent as gramps-web-api's `name_format` request arg
@@ -286,6 +290,13 @@ export function isValidMaxAge(value: unknown): value is number {
   return Number.isInteger(value) && (value as number) >= 1 && (value as number) <= 200;
 }
 
+/** Gramps' own default for behavior.date-about-range. */
+export const DEFAULT_DATE_ABOUT_RANGE = 50;
+
+export function isValidAboutRange(value: unknown): value is number {
+  return Number.isInteger(value) && (value as number) >= 0 && (value as number) <= 200;
+}
+
 /** Desktop's built-in format 0 -- PlaceDisplay.__init__'s fallback when
  * there's no place_formats.xml, and not editable in its format editor. */
 export const FULL_PLACE_FORMAT: PlaceFormatDef = { name: "Full", levels: ":", language: "", street: 0, reverse: false };
@@ -300,7 +311,7 @@ export const DEFAULT_NAME_FORMAT = "%l, %f %s";
  * before there were settings. */
 export const DEFAULT_DISPLAY_SETTINGS: DisplaySettings = {
   version: 1,
-  date: { format: DateFormat.DAY_SHORT_MONTH_YEAR, byLanguage: {} },
+  date: { format: DateFormat.DAY_SHORT_MONTH_YEAR, byLanguage: {}, aboutRange: DEFAULT_DATE_ABOUT_RANGE },
   name: { format: "" },
   place: { auto: true, active: 0, formats: [FULL_PLACE_FORMAT] },
   ids: Object.fromEntries(ID_TYPES.map((type) => [type, ""])) as Record<IdType, string>,
@@ -386,6 +397,7 @@ export function normalizeDisplaySettings(raw: unknown): DisplaySettings {
   const date = {
     byLanguage,
     format: typeof dateFormat === "number" && dateFormat in DateFormat ? (dateFormat as DateFormat) : d.date.format,
+    aboutRange: isValidAboutRange(r.date?.aboutRange) ? r.date.aboutRange : d.date.aboutRange,
   };
 
   const nameFormat = r.name?.format;
@@ -460,7 +472,9 @@ export function chooseGrampsFormat(settings: DisplaySettings, localeCode: string
   const shared = sharedFormatFor(localeCode, index);
   return {
     ...settings,
-    date: shared !== undefined ? { format: shared, byLanguage: others } : { format: settings.date.format, byLanguage: { ...others, [localeCode]: index } },
+    date: shared !== undefined
+      ? { ...settings.date, format: shared, byLanguage: others }
+      : { ...settings.date, byLanguage: { ...others, [localeCode]: index } },
   };
 }
 
