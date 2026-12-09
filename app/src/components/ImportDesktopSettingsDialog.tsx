@@ -37,6 +37,7 @@ const ROW_LABELS: Record<ImportKey, string> = {
   placeActive: "Place format in use",
   ids: "Gramps IDs for new records",
   livingAge: "Living age limit",
+  aboutRange: "\"About\" dates reach",
   citation: "Citation formatter",
 };
 
@@ -155,6 +156,8 @@ export function ImportDesktopSettingsDialog({ opened, onClose, current, customNa
       }
       case "livingAge":
         return String(s.living.maxAge);
+      case "aboutRange":
+        return String(s.date.aboutRange);
       case "citation":
         return citationFormatterName(s.citation);
       case "placeActive": {

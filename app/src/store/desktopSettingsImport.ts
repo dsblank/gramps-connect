@@ -17,6 +17,7 @@ import {
   FULL_PLACE_FORMAT,
   type CustomNameFormat,
   isValidIdTemplate,
+  isValidAboutRange,
   isValidMaxAge,
   type DisplaySettings,
   type IdType,
@@ -176,7 +177,7 @@ const DESKTOP_ID_KEYS: Record<IdType, string> = {
   note: "nprefix",
 };
 
-export type ImportKey = "date" | "name" | "placeAuto" | "placeFormats" | "placeActive" | "ids" | "livingAge" | "citation";
+export type ImportKey = "date" | "name" | "placeAuto" | "placeFormats" | "placeActive" | "ids" | "livingAge" | "aboutRange" | "citation";
 
 export interface ImportItem {
   key: ImportKey;
@@ -239,7 +240,7 @@ export function buildImportItems(input: ImportInput): ImportItem[] {
       usable: mapped !== null,
       reason: mapped === null ? "No matching date format in Gramps Connect" : undefined,
       isDefault: dateValue.isDefault,
-      apply: (s) => (mapped === null ? s : { ...s, date: { format: mapped, byLanguage: s.date.byLanguage } }),
+      apply: (s) => (mapped === null ? s : { ...s, date: { ...s.date, format: mapped } }),
     });
   }
 
@@ -347,6 +348,20 @@ export function buildImportItems(input: ImportInput): ImportItem[] {
       reason: usable ? undefined : "Out of range",
       isDefault: maxAgeValue.isDefault,
       apply: (s) => (usable ? { ...s, living: { maxAge } } : s),
+    });
+  }
+
+  const aboutValue = ini.get("behavior.date-about-range");
+  const aboutRange = intValue(aboutValue);
+  if (aboutValue && aboutRange !== null) {
+    const usable = isValidAboutRange(aboutRange);
+    items.push({
+      key: "aboutRange",
+      desktop: String(aboutRange),
+      usable,
+      reason: usable ? undefined : "Out of range",
+      isDefault: aboutValue.isDefault,
+      apply: (s) => (usable ? { ...s, date: { ...s.date, aboutRange } } : s),
     });
   }
 

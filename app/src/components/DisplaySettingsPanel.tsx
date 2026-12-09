@@ -16,7 +16,9 @@ import {
   GRAMPS_DEFAULT_ID_TEMPLATES,
   ID_TYPES,
   isValidIdTemplate,
+  DEFAULT_DATE_ABOUT_RANGE,
   DEFAULT_MAX_AGE_PROB_ALIVE,
+  isValidAboutRange,
   isValidMaxAge,
   type IdType,
   type DisplaySettings,
@@ -253,6 +255,21 @@ export function DisplaySettingsPanel({
                 ? `${t("This format only exists in this language, so only people using Gramps Connect in it see it. Everyone else gets:")} ${describeDateFormat(draft.date.format)}`
                 : undefined
             }
+          />
+          <NumberInput
+            size="xs"
+            w={220}
+            mt="sm"
+            label={t('"About" dates reach')}
+            description={t('How many years either side an "about" or estimated date reaches, as in Gramps\' own preferences. Used by the Places tree\'s date control: a name dated "about 1850" counts for 1800–1900 at the default 50.')}
+            disabled={!canEdit}
+            min={0}
+            max={200}
+            allowDecimal={false}
+            suffix={t(" years")}
+            value={draft.date.aboutRange}
+            error={isValidAboutRange(draft.date.aboutRange) ? undefined : t("A whole number from 0 to 200")}
+            onChange={(value) => update((d) => ({ ...d, date: { ...d.date, aboutRange: typeof value === "number" ? value : DEFAULT_DATE_ABOUT_RANGE } }))}
           />
         </>
       )}

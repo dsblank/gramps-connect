@@ -52,6 +52,9 @@ export interface PlaceTreeState {
   open: string[];
   /** Expanded rows in the left-hand tree, by their paths ("/h1/h2"). */
   expanded: string[];
+  /** The date control's years (first and last; the same for one year),
+   * or null for any date. */
+  years: [number, number] | null;
 }
 
 type AllStates = Record<string, PlaceTreeState>;
@@ -69,7 +72,9 @@ const strings = (value: unknown): string[] => (Array.isArray(value) ? value.filt
 
 export function getPlaceTreeState(): PlaceTreeState {
   const saved = readAll()[getTreeId() ?? ""];
-  return { open: strings(saved?.open), expanded: strings(saved?.expanded) };
+  const years = saved?.years;
+  const validYears = Array.isArray(years) && years.length === 2 && years.every(Number.isInteger) && years[0] <= years[1];
+  return { open: strings(saved?.open), expanded: strings(saved?.expanded), years: validYears ? [years[0], years[1]] : null };
 }
 
 export function setPlaceTreeState(state: PlaceTreeState): void {
