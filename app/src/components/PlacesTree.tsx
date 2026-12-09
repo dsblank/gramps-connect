@@ -34,6 +34,7 @@ import { buildPlaceTree, linkDates, pathTo, type PlaceNode } from "../store/plac
 import { placeZoom } from "../store/placeZoom";
 import { getViewStore } from "../store/registry";
 import type { ViewConfig } from "../store/views";
+import { useExpandedValues } from "./browse/useExpandedValues";
 import { FolderIcon, Tile, TileBrowser, TileBrowserActions, tileBrowserClasses, TileThumb, TreeRow } from "./browse/TileBrowser";
 import { MAP_CREDIT, MapPicture, usePlaceMapPicture } from "./MapPicture";
 import { PinMapPicture } from "./PinMapPicture";
@@ -154,9 +155,15 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
     ),
   });
 
+  // The open rows, as a list that only changes when a row opens or closes:
+  // tree.expandedState itself is a new object after every data change, so
+  // building the rows from it would loop (useExpandedValues.ts).
+  const expanded = useExpandedValues(tree);
+  const expandedSet = useMemo(() => new Set(expanded), [expanded]);
+
   useEffect(() => {
-    setPlaceTreeState({ open, expanded: Object.entries(tree.expandedState).filter(([, on]) => on).map(([value]) => value) });
-  }, [open, tree.expandedState]);
+    setPlaceTreeState({ open, expanded });
+  }, [open, expanded]);
 
   /** A level's single places and its folders. */
   const levelParts = useCallback((path: string[]) => {
@@ -183,7 +190,7 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
       const folders = parts.folders.map((h): TreeNodeData => {
         const childPath = [...path, h];
         const value = nodeValue(childPath);
-        return { value, label: byHandle.get(h)!.label, nodeProps: { kind: "folder" }, children: tree.expandedState[value] ? build(childPath) : undefined };
+        return { value, label: byHandle.get(h)!.label, nodeProps: { kind: "folder" }, children: expandedSet.has(value) ? build(childPath) : undefined };
       });
       const { places } = parts;
       const shown = places.slice(0, MAX_TREE_PLACES).map((h): TreeNodeData => (
@@ -195,7 +202,7 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
       return [...shown, ...more, ...folders];
     };
     return [{ value: "/", label: t("Places"), nodeProps: { kind: "folder" }, children: build([]) }];
-  }, [levelParts, byHandle, tree.expandedState]);
+  }, [levelParts, byHandle, expandedSet]);
 
   // ---- opening and selecting --------------------------------------------
   const rangeStart = useRef<string | null>(null);
