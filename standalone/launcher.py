@@ -20,15 +20,18 @@ import argparse
 import io
 import ipaddress
 import os
+import platform
 import secrets
 import shutil
 import socket
 import sys
 import time
+import traceback
 import webbrowser
 from threading import Thread
 
 import webview
+import windows_webview
 from PIL import Image
 
 APP_NAME = "gramps-connect-desktop"
@@ -56,6 +59,17 @@ SECRET_FILE = "secret"
 # before anything else reads them.
 HOST = "127.0.0.1"
 PORT = 5050
+
+# Everything the app prints also goes here, in the data folder, so a
+# person who sees no console (or closed it) can still send it when
+# something goes wrong. The previous launch's copy is kept beside it.
+LOG_FILE = "gramps-connect-desktop.log"
+# Past this, the log stops growing for the rest of the launch: the server
+# logs every request, and a day-long session shouldn't fill the disk.
+LOG_MAX_BYTES = 5 * 1024 * 1024
+# Which problem the person was last told about with a message box (see
+# windows_webview.notice_once()).
+WINDOW_NOTICE_FILE = "window-notice"
 
 # Bind addresses meaning "every interface" -- not something a browser can
 # navigate to (Windows refuses to connect to 0.0.0.0 at all), so local
@@ -93,6 +107,78 @@ os.environ["GRAMPSHOME"] = data_path()
 # the executable.
 if getattr(sys, "_MEIPASS", None):
     os.environ["GRAMPS_RESOURCES"] = resource_path("gramps-resources")
+
+
+class _Tee:
+    """A stdout/stderr stand-in writing to the original stream (if there
+    is one: a frozen app without a console has none) and to the log."""
+
+    def __init__(self, stream, log):
+        self._stream = stream
+        self._log = log
+
+    def write(self, text: str) -> int:
+        if self._stream is not None:
+            try:
+                self._stream.write(text)
+            except (OSError, ValueError, UnicodeError):
+                pass
+        _log_write(self._log, text)
+        return len(text)
+
+    def flush(self) -> None:
+        if self._stream is not None:
+            try:
+                self._stream.flush()
+            except (OSError, ValueError):
+                pass
+
+    def isatty(self) -> bool:
+        return self._stream is not None and self._stream.isatty()
+
+    @property
+    def encoding(self) -> str:
+        return getattr(self._stream, "encoding", None) or "utf-8"
+
+
+_log = None
+
+
+def _log_write(log, text: str) -> None:
+    try:
+        if log.tell() < LOG_MAX_BYTES:
+            log.write(text)
+    except (OSError, ValueError):
+        pass
+
+
+def log_only(text: str) -> None:
+    """Write to the log file without showing it in the console: details
+    (tracebacks) that help a report but would only alarm the person."""
+    if _log is not None:
+        _log_write(_log, text if text.endswith("\n") else text + "\n")
+
+
+def start_log() -> str:
+    """Copy everything printed from here on into LOG_FILE, and return its
+    path. Never stops the app from starting: with no writable data folder
+    it just logs nothing."""
+    global _log
+    path = data_path(LOG_FILE)
+    try:
+        os.makedirs(data_path(), exist_ok=True)
+        if os.path.exists(path):
+            os.replace(path, data_path(LOG_FILE.replace(".log", ".previous.log")))
+        _log = open(path, "w", encoding="utf-8", buffering=1)
+    except OSError:
+        return path
+    sys.stdout = _Tee(sys.stdout, _log)
+    sys.stderr = _Tee(sys.stderr, _log)
+    log_only(
+        f"Started {time.strftime('%Y-%m-%d %H:%M:%S')} on {platform.platform()}, "
+        f"Python {platform.python_version()}, from {resource_path()}"
+    )
+    return path
 
 
 def ensure_gramps_dirs() -> None:
@@ -277,6 +363,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
             "computer's own name always work."
         ),
     )
+    # For CI: check that the native window's libraries load, without
+    # starting the server, and exit 0 if they do (see check_window()).
+    parser.add_argument("--check-window", action="store_true", help=argparse.SUPPRESS)
+    # With --check-window: leave the "downloaded" tags on the DLLs, to show
+    # that they're what stops the window.
+    parser.add_argument("--keep-download-marks", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     if not 1 <= args.port <= 65535:
         parser.error(f"--port must be between 1 and 65535, not {args.port}")
@@ -820,10 +912,67 @@ def has_default_admin_password(app) -> bool:
             return False
 
 
+def check_window(keep_download_marks: bool) -> int:
+    """--check-window: load the native window's libraries the same way a
+    real launch does (minus the server and the window itself), and say
+    whether they work. CI runs it on a simulated download, see
+    build-standalone.yml."""
+    if windows_webview.is_windows_build() and not keep_download_marks:
+        removed = windows_webview.remove_download_marks(resource_path())
+        print(f"Removed the downloaded-file tag from {removed} DLLs")
+    if sys.platform == "win32":
+        problem = windows_webview.window_problem(resource_path())
+        print(f"Problem found before loading: {problem[0] if problem else 'none'}")
+    try:
+        # Not `from webview import guilib`: webview/__init__.py has a
+        # variable of that name (None until started) hiding the module.
+        import importlib
+
+        backend = importlib.import_module("webview.guilib").initialize()
+    except Exception:
+        traceback.print_exc()
+        print("The native window's libraries did not load")
+        return 1
+    # On Windows, pywebview without WebView2 "works" through Internet
+    # Explorer's engine, which can't run the app.
+    if sys.platform == "win32" and not getattr(backend, "is_chromium", False):
+        print(f"Loaded {backend.__name__}, but without WebView2")
+        return 1
+    print(f"The native window's libraries loaded ({backend.__name__})")
+    return 0
+
+
+def run_in_browser(server_thread: Thread, gramps_trees_in_place, notice=None) -> None:
+    """Open the app in the default browser and keep serving it until the
+    person quits. `notice`, if given, is called first: a message box saying
+    why there's no window of its own."""
+    if notice is not None:
+        notice()
+    gramps_trees_in_place.pick_folder = browser_folder_picker()
+    webbrowser.open(local_url())
+    print("Press Control+C to quit")
+    wait_for_shutdown(server_thread)
+
+
+def windows_notice(key: str, message: str, link: str | None = None):
+    """A notice for run_in_browser(), on the Windows app only (a source
+    run on Windows has its console and the log)."""
+    if not windows_webview.is_windows_build():
+        return None
+    return lambda: windows_webview.notice_once(
+        key,
+        data_path(WINDOW_NOTICE_FILE),
+        lambda: windows_webview.show_notice(message, link),
+    )
+
+
 def main() -> None:
     global HOST, PORT
     args = parse_args()
+    if args.check_window:
+        sys.exit(check_window(args.keep_download_marks))
     HOST, PORT = args.host, args.port
+    log_path = start_log()
     # Used only to word the console message below -- ensure_setup() itself
     # always runs and is safe to repeat, see its own docstring.
     first_run = not os.path.isfile(data_path("users.sqlite"))
@@ -921,11 +1070,21 @@ def main() -> None:
         # deliberately, on any platform.
         reason = "Linux" if sys.platform.startswith("linux") else "--browser was given"
         print(f"{reason}: opening in your default browser instead of a native window ...")
-        gramps_trees_in_place.pick_folder = browser_folder_picker()
-        webbrowser.open(local_url())
-        print("Press Control+C to quit")
-        wait_for_shutdown(server_thread)
+        run_in_browser(server_thread, gramps_trees_in_place)
         return
+
+    if windows_webview.is_windows_build():
+        # Before anything loads pythonnet, see windows_webview's docstring.
+        removed = windows_webview.remove_download_marks(resource_path())
+        if removed:
+            log_only(f"Removed the downloaded-file tag from {removed} DLLs")
+        problem = windows_webview.window_problem(resource_path())
+        if problem:
+            key, message, link = problem
+            print(f"No native window ({key}) -- opening in your browser instead.")
+            log_only(message)
+            run_in_browser(server_thread, gramps_trees_in_place, windows_notice(key, message, link))
+            return
 
     # Only macOS (WKWebView) and Windows (WebView2) reach here now -- Linux
     # returned above. pywebview defaults ALLOW_DOWNLOADS to False, which on
@@ -972,10 +1131,14 @@ def main() -> None:
         # Anything here means no working native window either way, so fall
         # back the same way rather than crashing.
         print(f"Native webview backend unavailable ({exc}) -- opening in your browser instead.")
-        gramps_trees_in_place.pick_folder = browser_folder_picker()
-        webbrowser.open(local_url())
-        print("Press Control+C to quit")
-        wait_for_shutdown(server_thread)
+        log_only(traceback.format_exc())
+        run_in_browser(
+            server_thread,
+            gramps_trees_in_place,
+            windows_notice(
+                f"failed: {type(exc).__name__}", windows_webview.failure_message(log_path)
+            ),
+        )
 
 
 if __name__ == "__main__":
