@@ -36,6 +36,7 @@ const HINTS: Record<string, Partial<Record<VisualKey, string>>> = {
   place: {
     map: "Find this place on the map",
     timeline: "Put everything that happened here on the timeline",
+    tree: "See what this place was part of, and what it contained, over time",
   },
 };
 
@@ -45,8 +46,9 @@ const LABELS: Record<VisualKey, string> = { map: "Map", timeline: "Timeline", tr
 
 /** Map/Timeline/Tree buttons on their own row directly beneath a
  * RelatedPanel's title, for the four types a visual can be scoped to
- * (hash.ts's SUBJECT_KEYS) -- Tree only on person/family, via its HINTS
- * entry (event/place have no hint for it, so the render loop skips it).
+ * (hash.ts's SUBJECT_KEYS) -- Graphs on person, family and place, via
+ * its HINTS entry (event has no hint for it, so the render loop skips it);
+ * a place's Graphs is the Places in time chart.
  *
  * Below the title rather than in the header's action slot because these
  * aren't actions on the record -- they don't change it, they're more ways

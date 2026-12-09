@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Badge, Button, Checkbox, CloseButton, Group, Loader, Paper, SegmentedControl, Select, Stack, Switch, Text } from "@mantine/core";
+import { Badge, Button, Checkbox, Group, Loader, SegmentedControl, Select, Stack, Switch, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { getToken } from "../../auth/auth";
 import { formatHash, type VisualSubject } from "../../hash";
@@ -14,6 +14,7 @@ import {
 } from "../../store/treeData";
 import { isManualExpandEnabled, setManualExpandEnabled } from "../../store/treeExpandPreference";
 import { PERSON_VIEW } from "../../store/views";
+import { ChartDetailsCard, ChartStatus } from "./ChartChrome";
 import { DownloadImageButton } from "./DownloadImageButton";
 import { snapshotHtmlChart } from "../../store/chartExport/htmlToSvg";
 import { FamilyGraphView } from "./FamilyGraphView";
@@ -1136,35 +1137,21 @@ export function TreeView({ subject }: { subject: VisualSubject | null }) {
       status={
         chartStyle === "relationship" ? (
           relationshipPair.first && relationshipPair.second && relationshipPair.first !== relationshipPair.second ? (
-            <Group justify="space-between" wrap="nowrap" gap="xs">
-              <Text size="xs" c="dimmed">
-                {t("click a person to open them, or to use them as the first or second person")}
-              </Text>
-              <Group gap="sm" wrap="nowrap">
-                <DownloadImageButton
-                  getSvg={() => snapshotHtmlChart(relationshipChartElement(relationshipRef))}
-                  filename={`relationship-${[relationshipPair.first, relationshipPair.second]
-                    .map((h) => (relationshipPeople.get(h)?.name ?? "person").replace(/[^\p{L}\p{N}]+/gu, "-"))
-                    .join("-")}`}
-                />
-              </Group>
-            </Group>
+            <ChartStatus hint={t("click a person to open them, or to use them as the first or second person")}>
+              <DownloadImageButton
+                getSvg={() => snapshotHtmlChart(relationshipChartElement(relationshipRef))}
+                filename={`relationship-${[relationshipPair.first, relationshipPair.second]
+                  .map((h) => (relationshipPeople.get(h)?.name ?? "person").replace(/[^\p{L}\p{N}]+/gu, "-"))
+                  .join("-")}`}
+              />
+            </ChartStatus>
           ) : undefined
         ) : chartStyle === "fan" ? (
           fanTree ? (
-            <Stack gap={6}>
-            {personColoring && <ChartLegend entries={personColoring.legend} />}
-            {filterNote}
-            {/* A `Group` rather than a bare `Text` -- unlike box mode's own
-                status line, this one already holds a real control, and more
-                are coming (a "we'll have more controls soon" ask), so this
-                is meant to keep growing rather than staying single-purpose.
-                The legend for "Color: Tag/Attribute" sits above it. */}
-            <Group justify="space-between" wrap="wrap" gap="xs">
-              <Text size="xs" c="dimmed">
-                drag to pan · scroll to zoom · click a wedge for details · ctrl+drag to rotate (add shift for 15° steps)
-              </Text>
-              <Group gap="sm" wrap="nowrap">
+            <ChartStatus
+              above={<>{personColoring && <ChartLegend entries={personColoring.legend} />}{filterNote}</>}
+              hint="drag to pan · scroll to zoom · click a wedge for details · ctrl+drag to rotate (add shift for 15° steps)"
+            >
                 <Text size="xs" c="dimmed">{t("Color:")}</Text>
                 <Select
                   size="xs"
@@ -1222,21 +1209,17 @@ export function TreeView({ subject }: { subject: VisualSubject | null }) {
                   getSvg={() => fanChartRef.current?.getSvg() ?? null}
                   filename={`fan-chart-${(root?.label ?? "tree").replace(/[^\p{L}\p{N}]+/gu, "-")}`}
                 />
-              </Group>
-            </Group>
-            </Stack>
+            </ChartStatus>
           ) : undefined
         ) : chartStyle === "family" ? (
           familyAncestorCluster ? (
-            <Stack gap={6}>
-            {personColoring && <ChartLegend entries={personColoring.legend} />}
-            {filterNote}
-            <Group justify="space-between" wrap="wrap" gap="xs">
-              <Text size="xs" c="dimmed">
+            <ChartStatus
+              above={<>{personColoring && <ChartLegend entries={personColoring.legend} />}{filterNote}</>}
+              hint={<>
                 drag to pan · click a person for details · "+" reveals parents/siblings (up) or children (down) ·
                 "−" collapses a revealed branch back down (no data is lost -- "+" brings it right back)
-              </Text>
-              <Group gap="sm" wrap="nowrap">
+              </>}
+            >
                 <Text size="xs" c="dimmed">{t("Color:")}</Text>
                 <Select
                   size="xs"
@@ -1264,20 +1247,16 @@ export function TreeView({ subject }: { subject: VisualSubject | null }) {
                   getSvg={() => snapshotHtmlChart(familyGraphRef.current, { legend: personColoring?.legend })}
                   filename={`generations-${(root?.label ?? "tree").replace(/[^\p{L}\p{N}]+/gu, "-")}`}
                 />
-              </Group>
-            </Group>
-            </Stack>
+            </ChartStatus>
           ) : undefined
         ) : trees ? (
-          <Stack gap={6}>
-            {personColoring && <ChartLegend entries={personColoring.legend} />}
-            {filterNote}
-            <Group justify="space-between" wrap="nowrap" gap="xs">
-              <Text size="xs" c="dimmed">
-                drag to pan · scroll to zoom · click a person for details ·{" "}
-                {manualExpandOnly ? "click + to reveal more, − to fold back" : "pan toward the edges to reveal more, or click + (− folds back)"}
-              </Text>
-              <Group gap="sm" wrap="nowrap">
+          <ChartStatus
+            above={<>{personColoring && <ChartLegend entries={personColoring.legend} />}{filterNote}</>}
+            hint={<>
+              drag to pan · scroll to zoom · click a person for details ·{" "}
+              {manualExpandOnly ? "click + to reveal more, − to fold back" : "pan toward the edges to reveal more, or click + (− folds back)"}
+            </>}
+          >
                 <Text size="xs" c="dimmed">{t("Color:")}</Text>
                 <Select
                   size="xs"
@@ -1299,9 +1278,7 @@ export function TreeView({ subject }: { subject: VisualSubject | null }) {
                   getSvg={() => treeChartRef.current?.getSvg() ?? null}
                   filename={`tree-chart-${(root?.label ?? "tree").replace(/[^\p{L}\p{N}]+/gu, "-")}`}
                 />
-              </Group>
-            </Group>
-          </Stack>
+          </ChartStatus>
         ) : undefined
       }
     >
@@ -1422,16 +1399,7 @@ function PersonCard({
   useDisplayFormatVersion();
   const name = [person.profile?.name_given, person.profile?.name_surname].filter(Boolean).join(" ") || "(unnamed person)";
   return (
-    <Paper
-      withBorder
-      shadow="md"
-      p="sm"
-      style={{ position: "absolute", left: 12, bottom: 42, width: 280, zIndex: 3 }}
-    >
-      <Group justify="space-between" wrap="nowrap" gap="xs" mb={4}>
-        <Text size="sm" fw={600} lineClamp={2}>{name}</Text>
-        <CloseButton size="sm" onClick={onClose} aria-label={t("Close person details")} />
-      </Group>
+    <ChartDetailsCard title={name} closeLabel={t("Close person details")} onClose={onClose}>
       <Group gap="xs" mb="xs">
         <Badge size="xs" variant="light" color="gray">{person.gramps_id}</Badge>
         {lifeEventDate(person, "birth") && <Badge size="xs" variant="light">*{lifeEventDate(person, "birth")}</Badge>}
@@ -1448,6 +1416,6 @@ function PersonCard({
         )}
       </Stack>
       <Button size="xs" fullWidth onClick={onOpen}>{t("Open in People")}</Button>
-    </Paper>
+    </ChartDetailsCard>
   );
 }

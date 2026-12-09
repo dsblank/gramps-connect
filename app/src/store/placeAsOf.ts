@@ -28,6 +28,9 @@ export const GAPS_HANDLE = "~gaps";
 export type DaySpan = [start: number, stop: number];
 
 const ALWAYS: DaySpan = [-Infinity, Infinity];
+/** Every date: a window every name and link overlaps (except text-only
+ * dates, which are never in effect). */
+export const ANY_TIME: DaySpan = ALWAYS;
 const DAYS_PER_YEAR = 365.2425;
 
 /** First and last day of a date part: a year-only part is the whole year,
@@ -95,13 +98,13 @@ export interface NamesInRange {
   others: string[];
 }
 
-type SpannedName = { value: string; lang: string; span: DaySpan };
+type SpannedName = { value: string; lang: string; span: DaySpan; date: GrampsDate | null | undefined };
 
 function spanNames(names: PlaceNameJson[], aboutRange: number): SpannedName[] {
   const out: SpannedName[] = [];
   for (const n of names) {
     const span = dateSpan(n.date, aboutRange);
-    if (span && n.value) out.push({ value: n.value, lang: n.lang ?? "", span });
+    if (span && n.value) out.push({ value: n.value, lang: n.lang ?? "", span, date: n.date });
   }
   return out;
 }
@@ -146,6 +149,8 @@ export interface AsOfResult {
 /** The tree's places with every name's and link's dates already worked
  * out as day spans: built once per change to the places (or the about
  * range), so moving the slider only compares numbers. */
+export type PreparedPlace = PreparedPlaces["items"][number];
+
 export interface PreparedPlaces {
   items: {
     node: PlaceNode;
@@ -182,21 +187,33 @@ export function prepareAsOf(nodes: PlaceNode[], records: ReadonlyMap<string, Pla
  * then and takes its name then; a place missing from the Places index is
  * left as it is. Places with holes also go into the GAPS_HANDLE folder,
  * whose node is added (with `gapsLabel`) when there are any. */
+/** One place in `window`: its name then, its other names in the range,
+ * its links in effect, and its holes (see nodesAsOf). */
+export function placeAsOf(item: PreparedPlace, window: DaySpan, lang: string): {
+  name: string | null;
+  others: string[];
+  parents: PlaceNode["parents"];
+  noName: boolean;
+  noEnclosing: boolean;
+} {
+  const parents: PlaceNode["parents"] = [];
+  let inside = false;
+  for (const l of item.links) {
+    if (l.span && overlaps(l.span, window)) {
+      parents.push(l.link);
+      if (l.enclosing) inside = true;
+    }
+  }
+  const { name, others } = item.names ? pickNames(item.names, window, lang) : { name: item.node.label, others: [] };
+  return { name, others, parents, noName: name === null, noEnclosing: item.hasEnclosing && !inside };
+}
+
 export function nodesAsOf(prepared: PreparedPlaces, window: DaySpan, lang: string, gapsLabel: string): AsOfResult {
   const gaps = new Map<string, { noName: boolean; noEnclosing: boolean }>();
-  const out: DatedPlaceNode[] = prepared.items.map(({ node, names, links, hasEnclosing }) => {
-    if (!names) return node;
-    const parents: PlaceNode["parents"] = [];
-    let inside = false;
-    for (const l of links) {
-      if (l.span && overlaps(l.span, window)) {
-        parents.push(l.link);
-        if (l.enclosing) inside = true;
-      }
-    }
-    const { name, others } = pickNames(names, window, lang);
-    const noEnclosing = hasEnclosing && !inside;
-    const noName = name === null;
+  const out: DatedPlaceNode[] = prepared.items.map((item) => {
+    const { node } = item;
+    if (!item.names) return node;
+    const { name, others, parents, noName, noEnclosing } = placeAsOf(item, window, lang);
     if (noName || noEnclosing) {
       gaps.set(node.handle, { noName, noEnclosing });
       parents.push({ ref: GAPS_HANDLE });

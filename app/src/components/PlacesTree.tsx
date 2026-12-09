@@ -133,11 +133,14 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
   const complete = !loading && !flatSearch;
 
   // ---- the date control -----------------------------------------------------
-  // "Years": the hierarchy as it was in a range of years (one year with both
-  // thumbs together), names and enclosing places included (placeAsOf.ts).
-  // Needs every place's dated names, from the complete Places index.
+  // "Select time span": the hierarchy as it was in a range of years (one
+  // year with both thumbs together), names and enclosing places included
+  // (placeAsOf.ts). The slider is always shown, as in the Places in time
+  // chart; moving it turns the span on. Needs every place's dated names,
+  // from the complete Places index.
   const initial = useMemo(() => getPlaceTreeState(), []);
-  const [years, setYears] = useState<[number, number] | null>(initial.years);
+  const [spanOn, setSpanOn] = useState(initial.years !== null);
+  const [chosenSpan, setChosenSpan] = useState<[number, number] | null>(initial.years);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const records = useMemo(() => completePlaceIndex()?.places ?? null, [formatVersion, snapshot.revision, snapshot.loadedCount]);
   const thisYear = new Date().getFullYear();
@@ -145,6 +148,12 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
     const dated = records ? datedYears(records.values()) : null;
     return dated ? [Math.min(dated[0], thisYear), Math.max(dated[1], thisYear)] : [thisYear - 200, thisYear];
   }, [records, thisYear]);
+  const defaultYear = Math.min(Math.max(1900, yearBounds[0]), yearBounds[1]);
+  const span = useMemo(
+    (): [number, number] => (chosenSpan ? [Math.max(chosenSpan[0], yearBounds[0]), Math.min(chosenSpan[1], yearBounds[1])] : [defaultYear, defaultYear]),
+    [chosenSpan, yearBounds, defaultYear],
+  );
+  const years = spanOn ? span : null;
   const yearsText = years ? (years[0] === years[1] ? String(years[0]) : `${years[0]}–${years[1]}`) : "";
   const placeFormat = settings.place.formats[settings.place.active] ?? settings.place.formats[0];
   // Every name's and link's dates worked out once per change to the
@@ -595,16 +604,6 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
       </Breadcrumbs>
       <Group gap="xs" wrap="nowrap" style={{ flexShrink: 0 }}>
         {anyMap && <Text size="xs" c="dimmed">{t("Maps {credit}").replace("{credit}", MAP_CREDIT)}</Text>}
-        <Switch
-          size="xs"
-          checked={!!years}
-          onChange={(e) => {
-            const year = Math.min(Math.max(1900, yearBounds[0]), yearBounds[1]);
-            setYears(e.currentTarget.checked ? [year, year] : null);
-          }}
-          label={t("Years")}
-          styles={{ label: { whiteSpace: "nowrap" } }}
-        />
         <TileBrowserActions
           newLabel={openHandle ? t("New place here") : t("New place")}
           onNew={canAdd ? newPlaceHere : undefined}
@@ -615,19 +614,28 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
       </Group>
     </Group>
   );
-  const yearsRow = years && (
+  const shownSpan = dragYears ?? span;
+  const yearsRow = (
     <Group gap="sm" wrap="nowrap" mt={4} mb={8}>
-      <Text size="sm" fw={600} style={{ minWidth: 90 }}>
-        {dragYears ? (dragYears[0] === dragYears[1] ? String(dragYears[0]) : `${dragYears[0]}–${dragYears[1]}`) : yearsText}
-      </Text>
+      <Switch
+        size="xs"
+        checked={spanOn}
+        onChange={(e) => setSpanOn(e.currentTarget.checked)}
+        label={t("Select time span")}
+        styles={{ label: { whiteSpace: "nowrap" } }}
+      />
       <RangeSlider
         size="xs"
-        style={{ flex: 1, maxWidth: 560 }}
+        style={{ flex: 1, maxWidth: 560, opacity: spanOn ? 1 : 0.5 }}
         min={yearBounds[0]}
         max={yearBounds[1]}
-        value={dragYears ?? [Math.max(years[0], yearBounds[0]), Math.min(years[1], yearBounds[1])]}
+        value={shownSpan}
         onChange={setDragYears}
-        onChangeEnd={(value) => { setDragYears(null); setYears(value); }}
+        onChangeEnd={(value) => {
+          setDragYears(null);
+          setChosenSpan(value);
+          setSpanOn(true);
+        }}
         minRange={0}
         label={(value) => String(value)}
         marks={[
@@ -636,6 +644,9 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
         ]}
         aria-label={t("Show places as they were in these years")}
       />
+      <Text size="sm" fw={600} c={spanOn ? undefined : "dimmed"} style={{ minWidth: 90, whiteSpace: "nowrap" }}>
+        {spanOn || dragYears ? (shownSpan[0] === shownSpan[1] ? String(shownSpan[0]) : `${shownSpan[0]}–${shownSpan[1]}`) : t("Any date")}
+      </Text>
     </Group>
   );
 
