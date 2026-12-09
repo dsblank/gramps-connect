@@ -924,9 +924,11 @@ def check_window(keep_download_marks: bool) -> int:
         problem = windows_webview.window_problem(resource_path())
         print(f"Problem found before loading: {problem[0] if problem else 'none'}")
     try:
-        from webview import guilib
+        # Not `from webview import guilib`: webview/__init__.py has a
+        # variable of that name (None until started) hiding the module.
+        import importlib
 
-        backend = guilib.initialize()
+        backend = importlib.import_module("webview.guilib").initialize()
     except Exception:
         traceback.print_exc()
         print("The native window's libraries did not load")
