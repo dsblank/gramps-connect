@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Places that changed over time · Gramps Connect</title>
+<meta name="description" content="Towns get new names and borders move. Gramps Connect can now show your places as they were in any year, chart a place&#x27;s whole history, bring that history in from GOV, and record a boundary change for many places at once.">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Places that changed over time">
+<meta property="og:description" content="Towns get new names and borders move. Gramps Connect can now show your places as they were in any year, chart a place&#x27;s whole history, bring that history in from GOV, and record a boundary change for many places at once.">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/blog/places-in-time.html">
+<meta property="og:image" content="https://dsblank.github.io/gramps-connect/blog/img/places-in-time-chart.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/blog/places-in-time.html">
+<link rel="icon" href="../app/public/favicon-32.png">
+<link rel="stylesheet" href="../app/src/design/tokens.css">
+<link rel="alternate" type="application/atom+xml" title="Gramps Connect blog" href="feed.xml">
+<style>
+  /* Page colors and fonts come from the app's design tokens
+     (app/src/design/tokens.css, linked above), so this page matches the
+     app; the names below are just this page's shorthand for them. */
+  :root {
+    --bg: var(--gc-surface); --bg-alt: var(--gc-surface-alt); --fg: var(--gc-text);
+    --muted: var(--gc-text-muted); --border: var(--gc-border);
+    --accent: var(--gc-link); --accent-bg: var(--gc-accent); --accent-fg: var(--gc-on-accent);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.65 var(--gc-font-body);
+  }
+  a { color: var(--accent); }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+  nav { display: flex; align-items: center; gap: 16px; padding: 20px 0;
+        border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  nav .home { display: flex; align-items: center; gap: 8px; font-weight: 700;
+              color: var(--fg); text-decoration: none; margin-right: auto; }
+  nav .home img { width: 28px; height: 28px; }
+  nav a { text-decoration: none; }
+  h1 { font-size: 2rem; line-height: 1.25; margin: 40px 0 8px; }
+  .meta { color: var(--muted); font-size: 0.95rem; margin: 0 0 32px; }
+  .post-list { list-style: none; padding: 0; margin: 0 0 48px; }
+  .post-list li { padding: 24px 0; border-bottom: 1px solid var(--border);
+                  display: flex; gap: 20px; align-items: flex-start; }
+  .post-list .text { flex: 1; min-width: 0; }
+  .post-list .thumb { flex: none; width: 168px; aspect-ratio: 4 / 3;
+                      border: 1px solid var(--border); border-radius: 8px;
+                      overflow: hidden; background: var(--bg-alt); }
+  .post-list .thumb img { display: block; width: 100%; height: 100%;
+                          object-fit: cover; object-position: top left; }
+  @media (max-width: 560px) {
+    .post-list li { flex-direction: column-reverse; gap: 12px; }
+    .post-list .thumb { width: 100%; aspect-ratio: 2 / 1; }
+  }
+  .post-list h2 { font-size: 1.35rem; margin: 0 0 4px; }
+  .post-list h2 a { color: var(--fg); text-decoration: none; }
+  .post-list h2 a:hover { color: var(--accent); }
+  .post-list p { margin: 6px 0 0; }
+  .post-list .meta { margin: 0; }
+  article { margin-bottom: 48px; }
+  article h2 { font-size: 1.4rem; margin: 36px 0 8px; }
+  article h3 { font-size: 1.15rem; margin: 28px 0 8px; }
+  article img { max-width: 100%; height: auto; border: 1px solid var(--border);
+                border-radius: 8px; }
+  article figure { margin: 24px 0; }
+  article figure img { display: block; }
+  article figcaption { margin-top: 6px; color: var(--muted); font-size: 0.92rem;
+                       text-align: center; }
+  article pre { position: relative; background: var(--bg-alt);
+                border: 1px solid var(--border); border-radius: 6px;
+                padding: 12px 44px 12px 16px; white-space: pre-wrap;
+                overflow-wrap: anywhere; }
+  article pre .copy { position: absolute; top: 6px; right: 6px;
+                      display: flex; padding: 5px; border-radius: 5px;
+                      border: 1px solid var(--border); background: var(--bg);
+                      color: var(--muted); cursor: pointer; opacity: 0.7; }
+  article pre:hover .copy, article pre .copy:focus-visible { opacity: 1; }
+  article pre .copy:hover { color: var(--fg); }
+  article pre .copy.done { color: var(--accent); opacity: 1; }
+  article pre .copy svg { width: 16px; height: 16px; }
+  article code { font-size: 0.92em; }
+  article blockquote { margin: 16px 0; padding: 0 16px; color: var(--muted);
+                       border-left: 3px solid var(--border); }
+  article img.zoomable { cursor: zoom-in; }
+  /* Sized by the picture alone: the caption wraps to the picture's width
+     (width 0, min-width 100%) and the picture leaves room for it, so the
+     window never needs a scrollbar, whatever the browser's fonts. */
+  dialog.lightbox { padding: 0; border: 0; background: transparent;
+                    max-width: 100vw; max-height: 100vh; overflow: hidden; }
+  dialog.lightbox::backdrop { background: rgba(0, 0, 0, 0.85); }
+  dialog.lightbox img { display: block; max-width: 96vw;
+                        max-height: calc(96vh - 4.5em);
+                        width: auto; height: auto; cursor: zoom-out;
+                        border-radius: 6px; }
+  dialog.lightbox p { margin: 8px 0 0; width: 0; min-width: 100%;
+                      color: #e6e8eb; font-size: 0.92rem; text-align: center; }
+  .support { margin: 40px 0 0; padding: 16px 20px; border: 1px solid var(--border);
+             border-radius: 8px; background: var(--bg-alt); }
+  .support p { margin: 0 0 12px; }
+  .support p:last-child { margin-bottom: 0; }
+  .support .buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+  .support .buttons a { display: inline-block; padding: 7px 14px; border-radius: 6px;
+                        color: #fff; font-weight: 600; text-decoration: none; }
+  .support .buttons a:hover { filter: brightness(1.08); }
+  .support .ko-fi { background: #c0392b; }
+  .support .sponsors { background: #b5397f; }
+  .back { margin: 0 0 48px; }
+  footer { padding: 32px 0 48px; border-top: 1px solid var(--border);
+           color: var(--muted); font-size: 0.9rem; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <a class="home" href="../"><img src="../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+  <a href="./">Blog</a>
+  <a href="../tour/">Tour</a>
+  <a href="https://github.com/dsblank/gramps-connect/wiki">Documentation</a>
+  <a href="feed.xml">Feed</a>
+</nav>
+<article>
+<h1>Places that changed over time</h1>
+<p class="meta"><time datetime="2026-12-10">December 10, 2026</time> · Doug Blank</p>
+<p>A family tree&rsquo;s places don&rsquo;t stay put. The town of Ohlau, in Prussian
+Silesia, has been Oława in Poland since 1945. Holland was one province
+until 1840, then two. Croydon was in Surrey until 1 April 1965, then in
+Greater London. Gramps has always been able to record all of this: each
+place name and each &ldquo;enclosed by&rdquo; link can carry a date. But seeing those
+dates, and keeping them up to date, has been hard work.</p>
+<p>It started with a request from <strong>GeorgeWilmes</strong> on GitHub
+(<a href="https://github.com/dsblank/gramps-connect/issues/67">issue #67</a>) for a
+way to see a place&rsquo;s hierarchy over time. To learn how other people
+record changing places, I ran a
+<a href="https://gramps.discourse.group/t/survey-how-do-you-record-place-names-and-boundaries-that-changed-over-time/10332">survey on the Gramps forum</a>.
+Everyone who answered puts dates on place names and enclosing places, and
+the replies brought up a lot more than I&rsquo;d asked about. Thank you to
+everyone who joined in. This post goes through what&rsquo;s been added in
+answer, and at the end lists what isn&rsquo;t solved yet, and why.</p>
+<p>The pictures are from a small demo tree made for this post, with real
+history from GOV for Oława.</p>
+<h2>A place&rsquo;s whole history on one chart</h2>
+<p>GeorgeWilmes asked to see a place&rsquo;s names and enclosing places as they were
+when his ancestors lived there, and as they are today. The new <strong>Places
+in time</strong> chart shows that. Open a place and choose <strong>Graphs</strong>.</p>
+<figure><img alt="The Places in time chart for Oława: at the bottom the town, called Oława (Ohlau); above it two lines, &quot;to 1945&quot; up to Ohlau and &quot;from 1999&quot; up to Oława, then on up through counties, Breslau, Schlesien, Niederschlesien and Preußen to the German Empire on the left, and through Powiat oławski and Województwo dolnośląskie to Poland on the right" src="img/places-in-time-chart.jpg" /><figcaption>Oława&rsquo;s history: its German hierarchy on the left, until 1945, and its Polish one on the right. Each line carries the dates of that link.</figcaption></figure>
+<p>The place sits in the middle, with every place it was ever inside above
+it and the places inside it below. Each line is labeled with its dates, and each card shows the place&rsquo;s
+name with its other names in brackets.</p>
+<p>Turn on <strong>Select time span</strong> above the chart and pick a year, and the
+chart shows only the names and links in effect then. Drag the two
+handles apart for a range of years, and everything from those years
+appears.</p>
+<figure><img alt="An animation of the chart for Oława: at 1900 a single line of places up to the German Empire; as the end of the time span moves to 1925 and 1940, Niederschlesien and the other places it was in join; at 2005 the Polish places on the right appear too" src="img/places-in-time-span.gif" /><figcaption>Starting at 1900 and widening the time span to 1925, 1940 and 2005.</figcaption></figure>
+<h2>The Places hierarchy, as it was in a year</h2>
+<p>The same <strong>Select time span</strong> control is above the Places hierarchy.
+Choose 1900, and Ohlau is listed inside Prussia, with the name it had
+then. Choose 2000 and it&rsquo;s Oława, inside Poland. A range was the
+survey&rsquo;s clear favorite over a single year, so you can drag the handles
+apart here too; a place then shows its name at the end of the range, with
+its earlier names in grey: &ldquo;Oława (Ohlau)&rdquo;.</p>
+<figure><img alt="The Places hierarchy with the time span at 1900: the tree on the left open down through German Empire, Preußen, Schlesien, Breslau and three levels of Ohlau; the tiles show Ohlau, City, to 1945, with a map" src="img/places-ohlau-1900.jpg" /><figcaption>1900: the town is Ohlau, inside the German Empire.</figcaption></figure>
+<p>&ldquo;About&rdquo; dates count for a few years either side, as most of the survey
+asked: 50 by default, as in Gramps, and you can change that under
+<strong>&ldquo;About&rdquo; dates reach</strong> in Settings.</p>
+<h2>Finding the holes</h2>
+<p><strong>emyoulation</strong> asked for a way to find the holes: the years where
+Gramps would print &ldquo;?&rdquo; in a title because a place has no name, or no
+enclosing place, in effect. While the time span is on, those places are
+gathered into a folder at the top, <strong>Missing a name or enclosing place</strong>,
+and each tile says which is missing.</p>
+<figure><img alt="The folder Missing a name or enclosing place in 1829–1830, with tiles for German Empire (no name in 1829–1830), Greater London, Niederschlesien, Noord-Holland, Ohlau, Oława, Poland and more, each saying &quot;Not inside any place in…&quot; or &quot;No name in…&quot;" src="img/places-missing.jpg" /><figcaption>In 1830, Noord-Holland and Zuid-Holland don&rsquo;t exist yet, and GOV&rsquo;s dates leave one of the Ohlaus with nothing above it.</figcaption></figure>
+<p>emyoulation also suggested checking two cases in particular: today&rsquo;s
+hierarchy, and the hierarchy with no date at all. Move the time span to
+this year for the first. Turn it off for the second: every name and
+link then shows, whatever its date.</p>
+<h2>Bringing the history in from GOV</h2>
+<p>Typing in a place&rsquo;s history by hand is the slow part. For places in
+Central Europe, <a href="https://gov.genealogy.net/">GOV</a>, the Geschichtliches
+Orts-Verzeichnis of the Verein für Computergenealogie, already has most
+of it. In the place editor, next to <strong>Look up on Wikidata…</strong>, there&rsquo;s now
+<strong>Look up in GOV…</strong>.</p>
+<figure><img alt="The Look up in GOV dialog with &quot;Oława&quot; typed in, listing GOV's matches: two municipalities, a city, a deanery and two churches" src="img/places-gov-search.jpg" /><figcaption>Search by name, or paste a GOV link or id.</figcaption></figure>
+<p>Pick the place and you see every place GOV has above it, with the
+years of each link. Places already in your tree are matched rather than
+added twice, and only gain what they&rsquo;re missing. Church places, court
+districts and civil registry offices can be included too.</p>
+<figure><img alt="The next step: German Empire, Norddeutscher Bund, Preußen, Schlesien, Niederschlesien and Poland, each marked NEW, with their dated links and a place type for each" src="img/places-gov-review.jpg" /><figcaption>GOV&rsquo;s history for Oława, before it&rsquo;s added to the tree.</figcaption></figure>
+<p><strong>Add to tree</strong> saves it all as one change, with <strong>Undo</strong>, and cites GOV
+as the source. The Oława chart above came from this, in a few seconds.</p>
+<h2>Recording a boundary change</h2>
+<p>The most common story in the survey was a boundary change that touches
+many places at once. <strong>Nick-Hall</strong> remembered Enno&rsquo;s example: when
+Holland split into North and South Holland, every town had to have its
+enclosing place edited, one at a time. <strong>Cynwrite</strong> has counties that
+broke up into several, <strong>DougRB</strong> called London and Greater London &ldquo;a
+nightmare&rdquo;, and <strong>DaveSch</strong> has just learned that two Danish regions
+merge on 1 January 2027.</p>
+<p>Now, with <strong>Select time span</strong> on, moving places records the change from
+a date. Select the towns, drag them onto their new province, and say when
+it happened:</p>
+<figure><img alt="An animation in the Holland folder at 1839–1840: Alkmaar, Amsterdam, Haarlem and Hoorn are selected and dragged onto Noord-Holland in the tree; a Starting when? box opens and 1840 is typed in; after Move, the four towns show &quot;to 1839&quot; in Holland and Noord-Holland opens with them inside, &quot;from 1840&quot;" src="img/places-dated-move.gif" /><figcaption>Holland, 1840: four towns move into Noord-Holland.</figcaption></figure>
+<p>Each town&rsquo;s link to Holland now ends the day before (&ldquo;to 1839&rdquo;), and
+its new link to Noord-Holland starts on that date (&ldquo;from 1840&rdquo;). For a
+full date, such as 1 April 1840, the old link ends on 31 March. The
+towns&rsquo; titles follow, and the whole move is one change, with <strong>Undo</strong> in
+the notice.</p>
+<figure><img alt="The four towns inside Holland after the move, each now marked to 1839, with the notice Moved 4 places into Noord-Holland from 1840 and its Undo link" src="img/places-dated-move.jpg" /><figcaption>After the move: still in Holland until 1839.</figcaption></figure>
+<p>Links whose dates can&rsquo;t simply be cut off, such as &ldquo;about 1700&rdquo; or a
+range, are left alone, and those places stay selected so you can check
+them by hand. Holding Ctrl as you drop adds the new place from that date
+without ending the old one.</p>
+<h3>Places from several counties at once</h3>
+<p>Greater London took parts of Middlesex, Kent, Surrey and Essex, so its
+towns aren&rsquo;t in one folder to start with. Tag them first, with a tag
+named &ldquo;Places: &rdquo; and a name, here &ldquo;Places: Greater London 1965&rdquo;, and the
+tag becomes a folder in the hierarchy (more on these below). Open it,
+select its places, and move them with <strong>Move to…</strong>, which now has a
+<strong>Starting</strong> box:</p>
+<figure><img alt="The Move 7 places to… dialog over the Greater London 1965 tag folder, with Greater London chosen and Starting set to 1 April 1965; seven towns selected behind it" src="img/places-move-to-starting.jpg" /><figcaption>Bromley, Croydon, Enfield, Harrow, Kingston upon Thames, Romford and Uxbridge, moved together.</figcaption></figure>
+<p>Coming from a tag folder, each town&rsquo;s link to its county ends, since
+that&rsquo;s the link of the same type as Greater London. Bromley leaves Kent,
+Croydon leaves Surrey, and so on, in one change. As they leave the tag
+folder, the tag comes off.</p>
+<figure><img alt="Greater London open in 1965–1966: a map of London with seven pins, and tiles for Bromley, Croydon, Enfield, Harrow, Kingston upon Thames, Romford and Uxbridge, each a Town from 1 Apr 1965" src="img/places-greater-london.jpg" /><figcaption>Greater London from 1 April 1965.</figcaption></figure>
+<h2>Tag folders, for grouping places</h2>
+<p><strong>DaveSch</strong> described a trick many people use: an enclosing place dated
+&ldquo;1/1/1&rdquo;, so the link never fits a real date. It keeps places tidy
+without changing their titles. He uses it for two different things.</p>
+<p>The first is grouping: the world&rsquo;s oceans under &ldquo;Oceans&rdquo;, top-level
+places under &ldquo;Germany Aggregate&rdquo;, and &ldquo;Orphaned Places&rdquo; for odd ones that
+no longer exist. A tag now does that without a made-up place: any tag
+named &ldquo;Places: &rdquo; and a name is shown as a folder in the Places hierarchy.
+Drag places into it to tag them, and out of it to untag them.</p>
+<figure><img alt="The top of the Places hierarchy: folders for England, German Empire, Netherlands, Norddeutscher Bund, Poland and USA, and two tag folders, Oceans with 3 places and Greater London 1965" src="img/places-tag-folders.jpg" /><figcaption>&ldquo;Oceans&rdquo; and &ldquo;Greater London 1965&rdquo; are tags, shown as folders.</figcaption></figure>
+<p>The second is keeping a place out of its title: Harvard University kept
+under Cambridge, Massachusetts, but titled just &ldquo;Harvard University&rdquo;.
+Gramps Connect now handles those &ldquo;1/1/1&rdquo; links the way Gramps does. The
+place stays in the hierarchy under Cambridge for every year, it isn&rsquo;t
+counted as a hole, and the title leaves Cambridge out.</p>
+<figure><img alt="Cambridge open in the Places hierarchy, with Harvard University's tile marked 1 Jan 1; its side panel titled just Harvard University, with the full hierarchy USA, Massachusetts, Middlesex County, Cambridge shown below" src="img/places-organizing-link.jpg" /><figcaption>Harvard University, under Cambridge but titled on its own.</figcaption></figure>
+<h2>What isn&rsquo;t solved yet</h2>
+<p>Some of what came up in the survey needs a change to Gramps itself.
+Gramps Connect shares its trees with Gramps desktop, and it has to keep
+the same data model and build the same titles. Here&rsquo;s what&rsquo;s still open,
+and why.</p>
+<ul>
+<li><strong>A note and citation for a name change</strong> (<strong>Brinycoolie</strong>): why a
+  place was renamed, and the source that says so. In Gramps, a place&rsquo;s
+  name can&rsquo;t carry notes or citations; only the place itself can. For
+  now, a note on the place is the nearest thing. A real fix means
+  Gramps&rsquo; place names gaining notes and citations.</li>
+<li><strong>A city inside more than one district at once</strong> (<strong>Nick-Hall</strong>). When a
+  place is inside two places at the same date, Gramps&rsquo; title can only
+  follow one of them, and the workarounds are skipping a level or
+  keeping two copies of the city. Most people in the survey keep more
+  than one hierarchy, such as civil and church, and those who keep them
+  as several enclosing places of one place run into the same thing. Gramps Connect already lists such a place under each
+  of its enclosing places, but to title it properly the link needs a
+  kind (civil, church, or one just for grouping). That&rsquo;s a change to
+  Gramps&rsquo; data model, which I&rsquo;d like to propose there.</li>
+<li><strong>&ldquo;Los Angeles County&rdquo; rather than &ldquo;Los Angeles&rdquo; in titles</strong>
+  (<strong>DaveSch</strong>). This is up to the place title format, which Gramps
+  Connect takes from Gramps so that titles match. It&rsquo;s a change for
+  Gramps&rsquo; place format.</li>
+<li><strong>GEDCOM-L <code>_LOC</code> records</strong> (<strong>hartenthaler</strong>), which webtrees and many
+  German programs use to share dated place hierarchies. Gramps&rsquo; GEDCOM
+  import reads past them today. Gramps Connect imports through Gramps&rsquo;
+  own importers, so this belongs in Gramps&rsquo; GEDCOM support, which, as
+  <strong>Nick-Hall</strong> says, aims to stay consistent with GEDCOM-L.</li>
+<li><strong>Place groups</strong> (<strong>romjerome</strong>, <strong>Nick-Hall</strong>): marking a type as a
+  populated place or an administrative region, which would help with
+  titles and with the place format&rsquo;s Levels setting. Gramps Connect uses
+  such groups only when looking up in GOV, for now. The clearer tooltip
+  for Levels is a change to Gramps desktop, already proposed there.</li>
+<li><strong>Choosing the language of the chart&rsquo;s names</strong> (<strong>GeorgeWilmes</strong>). The Places in
+  time chart shows each place&rsquo;s main name, with the others in brackets.
+  Picking a language for the whole chart isn&rsquo;t built.</li>
+</ul>
+<aside class="support">
+<p><strong>Support Gramps Connect.</strong> It's free and open source, and stays that way. If it's useful to you or your family, you can help pay for its development.</p>
+<p class="buttons"><a class="ko-fi" href="https://ko-fi.com/dsblank">Give on Ko-fi</a> <a class="sponsors" href="https://github.com/sponsors/dsblank">Sponsor on GitHub</a></p>
+<p>Ko-fi takes a card or PayPal and needs no account. GitHub Sponsors is for people who already have a GitHub account.</p>
+</aside>
+<h2>Try it</h2>
+<ul>
+<li><a href="https://github.com/dsblank/gramps-connect/releases/latest">Download Gramps Connect</a>
+  for Windows, macOS or Linux.</li>
+<li>The <a href="https://github.com/dsblank/gramps-connect/wiki/Data-Model-and-Editing">Data Model and Editing</a>
+  page in the documentation covers the time span, the Missing folder,
+  tag folders, GOV and boundary changes, and
+  <a href="https://github.com/dsblank/gramps-connect/wiki/Charts#places-in-time">Charts</a>
+  covers the Places in time chart.</li>
+<li>Questions and ideas are welcome on
+  <a href="https://github.com/dsblank/gramps-connect/issues">GitHub</a> or in the
+  <a href="https://gramps.discourse.group/t/survey-how-do-you-record-place-names-and-boundaries-that-changed-over-time/10332">survey thread</a>
+  on the Gramps forum.</li>
+</ul>
+</article>
+<p class="back"><a href="./">&larr; All posts</a></p>
+<footer>
+  <!-- Generated by scripts/build-blog.py from blog/posts/; edit the .md, not this file. -->
+  Gramps Connect is free software under the AGPL-3.0-or-later licence.
+</footer>
+</div>
+<script>
+(function () {
+  var box = document.createElement("dialog");
+  box.className = "lightbox";
+  box.innerHTML = "<img alt=''><p></p>";
+  document.body.appendChild(box);
+  var big = box.querySelector("img"), caption = box.querySelector("p");
+  box.addEventListener("click", function () { box.close(); });
+  function setup(img) {
+    if (img.naturalWidth <= img.clientWidth + 1) return;
+    img.classList.add("zoomable");
+    img.addEventListener("click", function () {
+      if (!img.classList.contains("zoomable")) return;
+      big.src = img.currentSrc || img.src;
+      big.alt = img.alt;
+      var fig = img.closest("figure");
+      var cap = fig && fig.querySelector("figcaption");
+      caption.textContent = cap ? cap.textContent : "";
+      caption.hidden = !cap;
+      box.showModal();
+    });
+  }
+  document.querySelectorAll("article img").forEach(function (img) {
+    if (img.complete) setup(img);
+    else img.addEventListener("load", function () { setup(img); });
+  });
+
+  var svg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  var COPY = svg + '<rect x="9" y="9" width="12" height="12" rx="2"/>' +
+    '<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+  var DONE = svg + '<path d="M20 6 9 17l-5-5"/></svg>';
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext)
+      return navigator.clipboard.writeText(text);
+    var area = document.createElement("textarea");
+    area.value = text;
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    var ok = document.execCommand("copy");
+    area.remove();
+    return ok ? Promise.resolve() : Promise.reject();
+  }
+  document.querySelectorAll("article pre").forEach(function (pre) {
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "copy";
+    button.title = "Copy";
+    button.setAttribute("aria-label", "Copy");
+    button.innerHTML = COPY;
+    button.addEventListener("click", function () {
+      var code = pre.querySelector("code") || pre;
+      copyText(code.textContent).then(function () {
+        button.innerHTML = DONE;
+        button.classList.add("done");
+        button.title = "Copied";
+        setTimeout(function () {
+          button.innerHTML = COPY;
+          button.classList.remove("done");
+          button.title = "Copy";
+        }, 1500);
+      });
+    });
+    pre.appendChild(button);
+  });
+})();
+</script>
+</body>
+</html>

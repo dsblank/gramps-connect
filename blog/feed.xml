@@ -5,8 +5,191 @@
   <link href="https://dsblank.github.io/gramps-connect/blog/"/>
   <link rel="self" href="https://dsblank.github.io/gramps-connect/blog/feed.xml"/>
   <id>https://dsblank.github.io/gramps-connect/blog/</id>
-  <updated>2026-12-07T00:00:00Z</updated>
+  <updated>2026-12-10T00:00:00Z</updated>
   <author><name>Gramps Connect</name></author>
+  <entry>
+    <title>Places that changed over time</title>
+    <link href="https://dsblank.github.io/gramps-connect/blog/places-in-time.html"/>
+    <id>https://dsblank.github.io/gramps-connect/blog/places-in-time.html</id>
+    <updated>2026-12-10T00:00:00Z</updated>
+    <author><name>Doug Blank</name></author>
+    <media:thumbnail url="https://dsblank.github.io/gramps-connect/blog/img/places-in-time-chart.jpg"/>
+    <summary>Towns get new names and borders move. Gramps Connect can now show your places as they were in any year, chart a place&#x27;s whole history, bring that history in from GOV, and record a boundary change for many places at once.</summary>
+    <content type="html">&lt;p&gt;A family tree&amp;rsquo;s places don&amp;rsquo;t stay put. The town of Ohlau, in Prussian
+Silesia, has been Oława in Poland since 1945. Holland was one province
+until 1840, then two. Croydon was in Surrey until 1 April 1965, then in
+Greater London. Gramps has always been able to record all of this: each
+place name and each &amp;ldquo;enclosed by&amp;rdquo; link can carry a date. But seeing those
+dates, and keeping them up to date, has been hard work.&lt;/p&gt;
+&lt;p&gt;It started with a request from &lt;strong&gt;GeorgeWilmes&lt;/strong&gt; on GitHub
+(&lt;a href=&quot;https://github.com/dsblank/gramps-connect/issues/67&quot;&gt;issue #67&lt;/a&gt;) for a
+way to see a place&amp;rsquo;s hierarchy over time. To learn how other people
+record changing places, I ran a
+&lt;a href=&quot;https://gramps.discourse.group/t/survey-how-do-you-record-place-names-and-boundaries-that-changed-over-time/10332&quot;&gt;survey on the Gramps forum&lt;/a&gt;.
+Everyone who answered puts dates on place names and enclosing places, and
+the replies brought up a lot more than I&amp;rsquo;d asked about. Thank you to
+everyone who joined in. This post goes through what&amp;rsquo;s been added in
+answer, and at the end lists what isn&amp;rsquo;t solved yet, and why.&lt;/p&gt;
+&lt;p&gt;The pictures are from a small demo tree made for this post, with real
+history from GOV for Oława.&lt;/p&gt;
+&lt;h2&gt;A place&amp;rsquo;s whole history on one chart&lt;/h2&gt;
+&lt;p&gt;GeorgeWilmes asked to see a place&amp;rsquo;s names and enclosing places as they were
+when his ancestors lived there, and as they are today. The new &lt;strong&gt;Places
+in time&lt;/strong&gt; chart shows that. Open a place and choose &lt;strong&gt;Graphs&lt;/strong&gt;.&lt;/p&gt;
+&lt;figure&gt;&lt;img alt=&quot;The Places in time chart for Oława: at the bottom the town, called Oława (Ohlau); above it two lines, &amp;quot;to 1945&amp;quot; up to Ohlau and &amp;quot;from 1999&amp;quot; up to Oława, then on up through counties, Breslau, Schlesien, Niederschlesien and Preußen to the German Empire on the left, and through Powiat oławski and Województwo dolnośląskie to Poland on the right&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/places-in-time-chart.jpg&quot; /&gt;&lt;figcaption&gt;Oława&amp;rsquo;s history: its German hierarchy on the left, until 1945, and its Polish one on the right. Each line carries the dates of that link.&lt;/figcaption&gt;&lt;/figure&gt;
+&lt;p&gt;The place sits in the middle, with every place it was ever inside above
+it and the places inside it below. Each line is labeled with its dates, and each card shows the place&amp;rsquo;s
+name with its other names in brackets.&lt;/p&gt;
+&lt;p&gt;Turn on &lt;strong&gt;Select time span&lt;/strong&gt; above the chart and pick a year, and the
+chart shows only the names and links in effect then. Drag the two
+handles apart for a range of years, and everything from those years
+appears.&lt;/p&gt;
+&lt;figure&gt;&lt;img alt=&quot;An animation of the chart for Oława: at 1900 a single line of places up to the German Empire; as the end of the time span moves to 1925 and 1940, Niederschlesien and the other places it was in join; at 2005 the Polish places on the right appear too&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/places-in-time-span.gif&quot; /&gt;&lt;figcaption&gt;Starting at 1900 and widening the time span to 1925, 1940 and 2005.&lt;/figcaption&gt;&lt;/figure&gt;
+&lt;h2&gt;The Places hierarchy, as it was in a year&lt;/h2&gt;
+&lt;p&gt;The same &lt;strong&gt;Select time span&lt;/strong&gt; control is above the Places hierarchy.
+Choose 1900, and Ohlau is listed inside Prussia, with the name it had
+then. Choose 2000 and it&amp;rsquo;s Oława, inside Poland. A range was the
+survey&amp;rsquo;s clear favorite over a single year, so you can drag the handles
+apart here too; a place then shows its name at the end of the range, with
+its earlier names in grey: &amp;ldquo;Oława (Ohlau)&amp;rdquo;.&lt;/p&gt;
+&lt;figure&gt;&lt;img alt=&quot;The Places hierarchy with the time span at 1900: the tree on the left open down through German Empire, Preußen, Schlesien, Breslau and three levels of Ohlau; the tiles show Ohlau, City, to 1945, with a map&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/places-ohlau-1900.jpg&quot; /&gt;&lt;figcaption&gt;1900: the town is Ohlau, inside the German Empire.&lt;/figcaption&gt;&lt;/figure&gt;
+&lt;p&gt;&amp;ldquo;About&amp;rdquo; dates count for a few years either side, as most of the survey
+asked: 50 by default, as in Gramps, and you can change that under
+&lt;strong&gt;&amp;ldquo;About&amp;rdquo; dates reach&lt;/strong&gt; in Settings.&lt;/p&gt;
+&lt;h2&gt;Finding the holes&lt;/h2&gt;
+&lt;p&gt;&lt;strong&gt;emyoulation&lt;/strong&gt; asked for a way to find the holes: the years where
+Gramps would print &amp;ldquo;?&amp;rdquo; in a title because a place has no name, or no
+enclosing place, in effect. While the time span is on, those places are
+gathered into a folder at the top, &lt;strong&gt;Missing a name or enclosing place&lt;/strong&gt;,
+and each tile says which is missing.&lt;/p&gt;
+&lt;figure&gt;&lt;img alt=&quot;The folder Missing a name or enclosing place in 1829–1830, with tiles for German Empire (no name in 1829–1830), Greater London, Niederschlesien, Noord-Holland, Ohlau, Oława, Poland and more, each saying &amp;quot;Not inside any place in…&amp;quot; or &amp;quot;No name in…&amp;quot;&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/places-missing.jpg&quot; /&gt;&lt;figcaption&gt;In 1830, Noord-Holland and Zuid-Holland don&amp;rsquo;t exist yet, and GOV&amp;rsquo;s dates leave one of the Ohlaus with nothing above it.&lt;/figcaption&gt;&lt;/figure&gt;
+&lt;p&gt;emyoulation also suggested checking two cases in particular: today&amp;rsquo;s
+hierarchy, and the hierarchy with no date at all. Move the time span to
+this year for the first. Turn it off for the second: every name and
+link then shows, whatever its date.&lt;/p&gt;
+&lt;h2&gt;Bringing the history in from GOV&lt;/h2&gt;
+&lt;p&gt;Typing in a place&amp;rsquo;s history by hand is the slow part. For places in
+Central Europe, &lt;a href=&quot;https://gov.genealogy.net/&quot;&gt;GOV&lt;/a&gt;, the Geschichtliches
+Orts-Verzeichnis of the Verein für Computergenealogie, already has most
+of it. In the place editor, next to &lt;strong&gt;Look up on Wikidata…&lt;/strong&gt;, there&amp;rsquo;s now
+&lt;strong&gt;Look up in GOV…&lt;/strong&gt;.&lt;/p&gt;
+&lt;figure&gt;&lt;img alt=&quot;The Look up in GOV dialog with &amp;quot;Oława&amp;quot; typed in, listing GOV&#x27;s matches: two municipalities, a city, a deanery and two churches&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/places-gov-search.jpg&quot; /&gt;&lt;figcaption&gt;Search by name, or paste a GOV link or id.&lt;/figcaption&gt;&lt;/figure&gt;
+&lt;p&gt;Pick the place and you see every place GOV has above it, with the
+years of each link. Places already in your tree are matched rather than
+added twice, and only gain what they&amp;rsquo;re missing. Church places, court
+districts and civil registry offices can be included too.&lt;/p&gt;
+&lt;figure&gt;&lt;img alt=&quot;The next step: German Empire, Norddeutscher Bund, Preußen, Schlesien, Niederschlesien and Poland, each marked NEW, with their dated links and a place type for each&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/places-gov-review.jpg&quot; /&gt;&lt;figcaption&gt;GOV&amp;rsquo;s history for Oława, before it&amp;rsquo;s added to the tree.&lt;/figcaption&gt;&lt;/figure&gt;
+&lt;p&gt;&lt;strong&gt;Add to tree&lt;/strong&gt; saves it all as one change, with &lt;strong&gt;Undo&lt;/strong&gt;, and cites GOV
+as the source. The Oława chart above came from this, in a few seconds.&lt;/p&gt;
+&lt;h2&gt;Recording a boundary change&lt;/h2&gt;
+&lt;p&gt;The most common story in the survey was a boundary change that touches
+many places at once. &lt;strong&gt;Nick-Hall&lt;/strong&gt; remembered Enno&amp;rsquo;s example: when
+Holland split into North and South Holland, every town had to have its
+enclosing place edited, one at a time. &lt;strong&gt;Cynwrite&lt;/strong&gt; has counties that
+broke up into several, &lt;strong&gt;DougRB&lt;/strong&gt; called London and Greater London &amp;ldquo;a
+nightmare&amp;rdquo;, and &lt;strong&gt;DaveSch&lt;/strong&gt; has just learned that two Danish regions
+merge on 1 January 2027.&lt;/p&gt;
+&lt;p&gt;Now, with &lt;strong&gt;Select time span&lt;/strong&gt; on, moving places records the change from
+a date. Select the towns, drag them onto their new province, and say when
+it happened:&lt;/p&gt;
+&lt;figure&gt;&lt;img alt=&quot;An animation in the Holland folder at 1839–1840: Alkmaar, Amsterdam, Haarlem and Hoorn are selected and dragged onto Noord-Holland in the tree; a Starting when? box opens and 1840 is typed in; after Move, the four towns show &amp;quot;to 1839&amp;quot; in Holland and Noord-Holland opens with them inside, &amp;quot;from 1840&amp;quot;&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/places-dated-move.gif&quot; /&gt;&lt;figcaption&gt;Holland, 1840: four towns move into Noord-Holland.&lt;/figcaption&gt;&lt;/figure&gt;
+&lt;p&gt;Each town&amp;rsquo;s link to Holland now ends the day before (&amp;ldquo;to 1839&amp;rdquo;), and
+its new link to Noord-Holland starts on that date (&amp;ldquo;from 1840&amp;rdquo;). For a
+full date, such as 1 April 1840, the old link ends on 31 March. The
+towns&amp;rsquo; titles follow, and the whole move is one change, with &lt;strong&gt;Undo&lt;/strong&gt; in
+the notice.&lt;/p&gt;
+&lt;figure&gt;&lt;img alt=&quot;The four towns inside Holland after the move, each now marked to 1839, with the notice Moved 4 places into Noord-Holland from 1840 and its Undo link&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/places-dated-move.jpg&quot; /&gt;&lt;figcaption&gt;After the move: still in Holland until 1839.&lt;/figcaption&gt;&lt;/figure&gt;
+&lt;p&gt;Links whose dates can&amp;rsquo;t simply be cut off, such as &amp;ldquo;about 1700&amp;rdquo; or a
+range, are left alone, and those places stay selected so you can check
+them by hand. Holding Ctrl as you drop adds the new place from that date
+without ending the old one.&lt;/p&gt;
+&lt;h3&gt;Places from several counties at once&lt;/h3&gt;
+&lt;p&gt;Greater London took parts of Middlesex, Kent, Surrey and Essex, so its
+towns aren&amp;rsquo;t in one folder to start with. Tag them first, with a tag
+named &amp;ldquo;Places: &amp;rdquo; and a name, here &amp;ldquo;Places: Greater London 1965&amp;rdquo;, and the
+tag becomes a folder in the hierarchy (more on these below). Open it,
+select its places, and move them with &lt;strong&gt;Move to…&lt;/strong&gt;, which now has a
+&lt;strong&gt;Starting&lt;/strong&gt; box:&lt;/p&gt;
+&lt;figure&gt;&lt;img alt=&quot;The Move 7 places to… dialog over the Greater London 1965 tag folder, with Greater London chosen and Starting set to 1 April 1965; seven towns selected behind it&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/places-move-to-starting.jpg&quot; /&gt;&lt;figcaption&gt;Bromley, Croydon, Enfield, Harrow, Kingston upon Thames, Romford and Uxbridge, moved together.&lt;/figcaption&gt;&lt;/figure&gt;
+&lt;p&gt;Coming from a tag folder, each town&amp;rsquo;s link to its county ends, since
+that&amp;rsquo;s the link of the same type as Greater London. Bromley leaves Kent,
+Croydon leaves Surrey, and so on, in one change. As they leave the tag
+folder, the tag comes off.&lt;/p&gt;
+&lt;figure&gt;&lt;img alt=&quot;Greater London open in 1965–1966: a map of London with seven pins, and tiles for Bromley, Croydon, Enfield, Harrow, Kingston upon Thames, Romford and Uxbridge, each a Town from 1 Apr 1965&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/places-greater-london.jpg&quot; /&gt;&lt;figcaption&gt;Greater London from 1 April 1965.&lt;/figcaption&gt;&lt;/figure&gt;
+&lt;h2&gt;Tag folders, for grouping places&lt;/h2&gt;
+&lt;p&gt;&lt;strong&gt;DaveSch&lt;/strong&gt; described a trick many people use: an enclosing place dated
+&amp;ldquo;1/1/1&amp;rdquo;, so the link never fits a real date. It keeps places tidy
+without changing their titles. He uses it for two different things.&lt;/p&gt;
+&lt;p&gt;The first is grouping: the world&amp;rsquo;s oceans under &amp;ldquo;Oceans&amp;rdquo;, top-level
+places under &amp;ldquo;Germany Aggregate&amp;rdquo;, and &amp;ldquo;Orphaned Places&amp;rdquo; for odd ones that
+no longer exist. A tag now does that without a made-up place: any tag
+named &amp;ldquo;Places: &amp;rdquo; and a name is shown as a folder in the Places hierarchy.
+Drag places into it to tag them, and out of it to untag them.&lt;/p&gt;
+&lt;figure&gt;&lt;img alt=&quot;The top of the Places hierarchy: folders for England, German Empire, Netherlands, Norddeutscher Bund, Poland and USA, and two tag folders, Oceans with 3 places and Greater London 1965&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/places-tag-folders.jpg&quot; /&gt;&lt;figcaption&gt;&amp;ldquo;Oceans&amp;rdquo; and &amp;ldquo;Greater London 1965&amp;rdquo; are tags, shown as folders.&lt;/figcaption&gt;&lt;/figure&gt;
+&lt;p&gt;The second is keeping a place out of its title: Harvard University kept
+under Cambridge, Massachusetts, but titled just &amp;ldquo;Harvard University&amp;rdquo;.
+Gramps Connect now handles those &amp;ldquo;1/1/1&amp;rdquo; links the way Gramps does. The
+place stays in the hierarchy under Cambridge for every year, it isn&amp;rsquo;t
+counted as a hole, and the title leaves Cambridge out.&lt;/p&gt;
+&lt;figure&gt;&lt;img alt=&quot;Cambridge open in the Places hierarchy, with Harvard University&#x27;s tile marked 1 Jan 1; its side panel titled just Harvard University, with the full hierarchy USA, Massachusetts, Middlesex County, Cambridge shown below&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/places-organizing-link.jpg&quot; /&gt;&lt;figcaption&gt;Harvard University, under Cambridge but titled on its own.&lt;/figcaption&gt;&lt;/figure&gt;
+&lt;h2&gt;What isn&amp;rsquo;t solved yet&lt;/h2&gt;
+&lt;p&gt;Some of what came up in the survey needs a change to Gramps itself.
+Gramps Connect shares its trees with Gramps desktop, and it has to keep
+the same data model and build the same titles. Here&amp;rsquo;s what&amp;rsquo;s still open,
+and why.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;A note and citation for a name change&lt;/strong&gt; (&lt;strong&gt;Brinycoolie&lt;/strong&gt;): why a
+  place was renamed, and the source that says so. In Gramps, a place&amp;rsquo;s
+  name can&amp;rsquo;t carry notes or citations; only the place itself can. For
+  now, a note on the place is the nearest thing. A real fix means
+  Gramps&amp;rsquo; place names gaining notes and citations.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;A city inside more than one district at once&lt;/strong&gt; (&lt;strong&gt;Nick-Hall&lt;/strong&gt;). When a
+  place is inside two places at the same date, Gramps&amp;rsquo; title can only
+  follow one of them, and the workarounds are skipping a level or
+  keeping two copies of the city. Most people in the survey keep more
+  than one hierarchy, such as civil and church, and those who keep them
+  as several enclosing places of one place run into the same thing. Gramps Connect already lists such a place under each
+  of its enclosing places, but to title it properly the link needs a
+  kind (civil, church, or one just for grouping). That&amp;rsquo;s a change to
+  Gramps&amp;rsquo; data model, which I&amp;rsquo;d like to propose there.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;&amp;ldquo;Los Angeles County&amp;rdquo; rather than &amp;ldquo;Los Angeles&amp;rdquo; in titles&lt;/strong&gt;
+  (&lt;strong&gt;DaveSch&lt;/strong&gt;). This is up to the place title format, which Gramps
+  Connect takes from Gramps so that titles match. It&amp;rsquo;s a change for
+  Gramps&amp;rsquo; place format.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;GEDCOM-L &lt;code&gt;_LOC&lt;/code&gt; records&lt;/strong&gt; (&lt;strong&gt;hartenthaler&lt;/strong&gt;), which webtrees and many
+  German programs use to share dated place hierarchies. Gramps&amp;rsquo; GEDCOM
+  import reads past them today. Gramps Connect imports through Gramps&amp;rsquo;
+  own importers, so this belongs in Gramps&amp;rsquo; GEDCOM support, which, as
+  &lt;strong&gt;Nick-Hall&lt;/strong&gt; says, aims to stay consistent with GEDCOM-L.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Place groups&lt;/strong&gt; (&lt;strong&gt;romjerome&lt;/strong&gt;, &lt;strong&gt;Nick-Hall&lt;/strong&gt;): marking a type as a
+  populated place or an administrative region, which would help with
+  titles and with the place format&amp;rsquo;s Levels setting. Gramps Connect uses
+  such groups only when looking up in GOV, for now. The clearer tooltip
+  for Levels is a change to Gramps desktop, already proposed there.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Choosing the language of the chart&amp;rsquo;s names&lt;/strong&gt; (&lt;strong&gt;GeorgeWilmes&lt;/strong&gt;). The Places in
+  time chart shows each place&amp;rsquo;s main name, with the others in brackets.
+  Picking a language for the whole chart isn&amp;rsquo;t built.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;aside class=&quot;support&quot;&gt;
+&lt;p&gt;&lt;strong&gt;Support Gramps Connect.&lt;/strong&gt; It&#x27;s free and open source, and stays that way. If it&#x27;s useful to you or your family, you can help pay for its development.&lt;/p&gt;
+&lt;p class=&quot;buttons&quot;&gt;&lt;a class=&quot;ko-fi&quot; href=&quot;https://ko-fi.com/dsblank&quot;&gt;Give on Ko-fi&lt;/a&gt; &lt;a class=&quot;sponsors&quot; href=&quot;https://github.com/sponsors/dsblank&quot;&gt;Sponsor on GitHub&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;Ko-fi takes a card or PayPal and needs no account. GitHub Sponsors is for people who already have a GitHub account.&lt;/p&gt;
+&lt;/aside&gt;
+&lt;h2&gt;Try it&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href=&quot;https://github.com/dsblank/gramps-connect/releases/latest&quot;&gt;Download Gramps Connect&lt;/a&gt;
+  for Windows, macOS or Linux.&lt;/li&gt;
+&lt;li&gt;The &lt;a href=&quot;https://github.com/dsblank/gramps-connect/wiki/Data-Model-and-Editing&quot;&gt;Data Model and Editing&lt;/a&gt;
+  page in the documentation covers the time span, the Missing folder,
+  tag folders, GOV and boundary changes, and
+  &lt;a href=&quot;https://github.com/dsblank/gramps-connect/wiki/Charts#places-in-time&quot;&gt;Charts&lt;/a&gt;
+  covers the Places in time chart.&lt;/li&gt;
+&lt;li&gt;Questions and ideas are welcome on
+  &lt;a href=&quot;https://github.com/dsblank/gramps-connect/issues&quot;&gt;GitHub&lt;/a&gt; or in the
+  &lt;a href=&quot;https://gramps.discourse.group/t/survey-how-do-you-record-place-names-and-boundaries-that-changed-over-time/10332&quot;&gt;survey thread&lt;/a&gt;
+  on the Gramps forum.&lt;/li&gt;
+&lt;/ul&gt;</content>
+  </entry>
   <entry>
     <title>Gramps Connect on a small server at home</title>
     <link href="https://dsblank.github.io/gramps-connect/blog/tiny-host.html"/>
