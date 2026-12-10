@@ -289,7 +289,7 @@ export function GrampletHelpDialog({ opened, onClose }: { opened: boolean; onClo
         <Section title={t("Changing data")}>
           <Text size="sm">
             {t(
-              "Only a Gramplet (not a View Gramplet) with Allow data changes turned on in this editor. Change a record the way you'd change any Python object -- it's the same API as Gram.py Script on Gramps desktop. Here in the editor every run is a dry run: nothing is saved, and the result lists what would change. To save, run it from the Gramplets menu and click Run in its window (Editor rights or above); Undo there takes the changes back."
+              "Only a Gramplet (not a View Gramplet) with Allow data changes turned on in this editor. Change a record the way you'd change any Python object -- it's the same API as Gram.py Script on Gramps desktop. Here in the editor every run is a dry run: nothing is saved, and the result lists what would change. To save, run it from the Gramplets menu and click Save these changes below its preview (Editor rights or above); Undo there takes the changes back."
             )}
           </Text>
           <Table verticalSpacing={6} withRowBorders={false}>

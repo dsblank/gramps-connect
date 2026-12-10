@@ -500,7 +500,7 @@ export function GrampletEditDialog({
           />
           <Group justify="center">
             <Button size="xs" color="green" onClick={() => handleExecute()} loading={runStatus === "loading"}>
-              {allowChanges ? t("Dry run") : t("Execute")}
+              {t("Execute")}
             </Button>
           </Group>
           <Box>

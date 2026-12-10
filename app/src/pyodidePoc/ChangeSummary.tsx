@@ -45,7 +45,7 @@ export function ChangeSummary({ groups }: { groups: ChangeGroup[] }) {
   return (
     <Alert
       color={dryRun ? "yellow" : failed ? "red" : "green"}
-      title={dryRun ? t("Dry run -- nothing was saved") : failed ? t("Not everything was saved") : t("Changes saved")}
+      title={dryRun ? t("Preview -- nothing is saved yet") : failed ? t("Not everything was saved") : t("Changes saved")}
     >
       <Stack gap="xs">
         <Text size="sm">

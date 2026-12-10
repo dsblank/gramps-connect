@@ -221,6 +221,15 @@ describe("GrampletWindow", () => {
   describe("with Allow data changes", () => {
     const CHANGER: Gramplet = { ...GRAMPLET, id: "c1", allowChanges: true };
     const ITEMS = [{ type: "update" as const, _class: "Person", handle: "H", old: {}, new: {} }];
+    const GO = '<button data-gramplet-key="go" data-gramplet-event="click">Go</button>';
+    /** A dry run's result: one group that would change one person. */
+    const PREVIEW = [
+      {
+        message: "Fix",
+        committed: false,
+        changes: [{ action: "update" as const, objectType: "Person", handle: "H", description: "Smith, John", diffs: [] }],
+      },
+    ];
 
     beforeEach(() => {
       // At most five windows can be open.
@@ -230,16 +239,16 @@ describe("GrampletWindow", () => {
       commit.undoCommittedGroups.mockClear();
     });
 
-    it("opens with a dry run; Run saves each group the worker sends, and Undo takes them back", async () => {
+    it("opens with a dry run; Save these changes saves each group the worker sends, and Undo takes them back", async () => {
       const user = userEvent.setup();
       renderWindow(CHANGER);
       await flush();
       const worker = FakeWorker.instances[0];
       expect(worker.lastRun).toMatchObject({ allowChanges: true, dryRun: true, grampletLabel: "Counter" });
-      worker.emit({ type: "blocks", blocks: [] });
+      worker.emit({ type: "blocks", blocks: [], changes: PREVIEW });
       expect(screen.queryByText("Saving changes")).toBeNull();
 
-      await user.click(screen.getByRole("button", { name: "Run" }));
+      await user.click(screen.getByRole("button", { name: "Save these changes" }));
       await flush();
       expect(worker.lastRun).toMatchObject({ dryRun: false });
       worker.emit({ type: "commit-changes", requestId: "r1", message: "Fix", items: ITEMS });
@@ -277,28 +286,57 @@ describe("GrampletWindow", () => {
       await flush();
       const worker = FakeWorker.instances[0];
       const oldRunId = worker.lastRun.runId;
-      worker.emit({ type: "blocks", blocks: [] });
-      await user.click(screen.getByRole("button", { name: "Dry run" }));
+      worker.emit({ type: "blocks", blocks: [], changes: PREVIEW });
+      await user.click(screen.getByRole("button", { name: "Save these changes" }));
       await flush();
       worker.emit({ type: "commit-changes", requestId: "r3", message: "Fix", items: ITEMS }, oldRunId);
       expect(commit.commitChangeGroup).not.toHaveBeenCalled();
       expect(worker.posted.slice(-1)[0]).toMatchObject({ type: "commit-result", requestId: "r3", ok: false });
     });
 
-    it("disables Run without Editor rights, but still allows a dry run", async () => {
+    it("disables Save these changes without Editor rights, but still previews", async () => {
       commit.canChangeData.mockReturnValue(false);
       renderWindow({ ...CHANGER, id: "c4" });
       await flush();
-      FakeWorker.instances[0].emit({ type: "blocks", blocks: [] });
-      expect((screen.getByRole("button", { name: "Run" }) as HTMLButtonElement).disabled).toBe(true);
-      expect((screen.getByRole("button", { name: "Dry run" }) as HTMLButtonElement).disabled).toBe(false);
+      FakeWorker.instances[0].emit({ type: "blocks", blocks: [], changes: PREVIEW });
+      expect(screen.getByText("Preview -- nothing is saved yet")).toBeTruthy();
+      expect((screen.getByRole("button", { name: "Save these changes" }) as HTMLButtonElement).disabled).toBe(true);
     });
 
-    it("has no Run/Dry run buttons without it", async () => {
-      renderWindow({ ...GRAMPLET, id: "c5" });
+    it("offers no save when the preview would change nothing", async () => {
+      renderWindow({ ...CHANGER, id: "c5" });
       await flush();
       FakeWorker.instances[0].emit({ type: "blocks", blocks: [] });
-      expect(screen.queryByRole("button", { name: "Dry run" })).toBeNull();
+      expect(screen.queryByRole("button", { name: "Save these changes" })).toBeNull();
+    });
+
+    it("has no save button without it", async () => {
+      renderWindow({ ...GRAMPLET, id: "c6" });
+      await flush();
+      FakeWorker.instances[0].emit({ type: "blocks", blocks: [], changes: PREVIEW });
+      expect(screen.queryByRole("button", { name: "Save these changes" })).toBeNull();
+    });
+
+    it("saves the run the preview came from, widget event and all, and goes back to previewing on the next widget change", async () => {
+      const user = userEvent.setup();
+      renderWindow({ ...CHANGER, id: "c7" });
+      await flush();
+      const worker = FakeWorker.instances[0];
+      worker.emit({ type: "blocks", blocks: [{ type: "html", markup: GO }] });
+      await user.click(screen.getByRole("button", { name: "Go" }));
+      await flush();
+      expect(worker.lastRun).toMatchObject({ dryRun: true, widgetEvent: { key: "go" } });
+      worker.emit({ type: "blocks", blocks: [{ type: "html", markup: GO }], changes: PREVIEW });
+
+      await user.click(screen.getByRole("button", { name: "Save these changes" }));
+      await flush();
+      expect(worker.lastRun).toMatchObject({ dryRun: false, widgetEvent: { key: "go" } });
+      worker.emit({ type: "blocks", blocks: [{ type: "html", markup: GO }] });
+
+      // A widget change after a save is a preview again, never another save.
+      await user.click(screen.getByRole("button", { name: "Go" }));
+      await flush();
+      expect(worker.lastRun).toMatchObject({ dryRun: true, widgetEvent: { key: "go" } });
     });
   });
 });

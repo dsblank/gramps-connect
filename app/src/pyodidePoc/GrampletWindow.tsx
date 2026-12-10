@@ -14,10 +14,12 @@
 // (including any st.* widget's half-typed input) is still there when it's
 // restored.
 //
-// A Gramplet with Allow data changes gets Dry run and Run buttons (see
-// GRAMPLET_WRITES_PLAN.md): opening it does a dry run; Run saves each group
+// A Gramplet with Allow data changes (see GRAMPLET_WRITES_PLAN.md) only
+// ever previews: opening it and every widget change are dry runs. Below a
+// preview that would change something, "Save these changes" repeats that
+// same run (same context, same widget event) for real, saving each group
 // of changes as the code closes it (commit-changes messages from the
-// worker, saved by grampletCommit.ts), and Undo takes back everything the
+// worker, saved by grampletCommit.ts); Undo takes back everything the
 // current result saved.
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Alert, Badge, Button, Group, Loader, Stack, Text, Tooltip } from "@mantine/core";
@@ -225,7 +227,7 @@ export function GrampletWindow({
    * and get_filter() see whichever object-type list is open behind the
    * window (nothing, if it isn't a list), and keep seeing that for the
    * whole run even if you navigate elsewhere meanwhile. */
-  function handleRun(dryRun = true) {
+  function handleRun() {
     const ctx = readMainViewContext();
     setResponse(null);
     setProgress(null);
@@ -242,8 +244,8 @@ export function GrampletWindow({
       homePersonHandle: getHomePersonHandle(),
       inLawPattern: t("{0}'s {1}"),
       allowChanges,
-      // Opening the window is always a dry run; only the Run button saves.
-      dryRun,
+      // Opening the window is always a dry run; only handleSave() saves.
+      dryRun: true,
       grampletLabel: gramplet.label,
     });
   }
@@ -257,12 +259,23 @@ export function GrampletWindow({
 
   /** An st.* widget click: the same run again (same context),
    * plus which widget changed. Keeps the current result on screen while it
-   * reruns, same as the panel does. */
+   * reruns, same as the panel does. Always a dry run, even right after a
+   * save: only handleSave() saves. */
   function handleWidgetEvent(key: string, value: unknown) {
     const last = lastRequestRef.current;
     if (!last) return;
     const { runId: _runId, ...request } = last;
-    postRun({ ...request, widgetEvent: { key, value } });
+    postRun({ ...request, widgetEvent: { key, value }, dryRun: true });
+  }
+
+  /** Saves what the preview on screen showed: the same request again (same
+   * main-view context, same widget event -- so work behind an st.button
+   * is redone too), this time for real. */
+  function handleSave() {
+    const last = lastRequestRef.current;
+    if (!last) return;
+    const { runId: _runId, ...request } = last;
+    postRun({ ...request, dryRun: false });
   }
 
   function handleCancel() {
@@ -287,6 +300,13 @@ export function GrampletWindow({
   }
 
   const percent = progress && progress.total ? Math.min(100, (progress.done / progress.total) * 100) : null;
+
+  const lastWasDryRun = lastRequestRef.current?.dryRun !== false;
+  // A finished preview that would add, change or delete something.
+  const previewChanges =
+    allowChanges && lastWasDryRun && !running && !stopped && runStatus === "done" && response?.type === "blocks"
+      ? (response.changes ?? []).reduce((sum, group) => sum + group.changes.length, 0)
+      : 0;
 
   const statusGlyph = running ? null : stopped ? t("Stopped") : runStatus === "done" ? "✓" : runStatus === "error" ? "⚠" : null;
 
@@ -332,11 +352,32 @@ export function GrampletWindow({
         }
       >
           <Stack gap="sm">
-            {allowChanges && (
-              <Group gap="xs" wrap="nowrap">
-                <Button size="xs" variant="default" onClick={() => handleRun(true)} disabled={running}>
-                  {t("Dry run")}
+            {/* The Gramplet's own st.progress() bar (if any) is part of its
+                output below; this row just says it's still going. */}
+            {running && (
+              <Group justify="space-between" wrap="nowrap" align="center">
+                <Group gap={6} wrap="nowrap">
+                  <Loader size={12} />
+                  <Text size="xs" c="dimmed">
+                    {runStatus === "queued" ? t("Starting…") : t("Running…")}
+                  </Text>
+                </Group>
+                <Button size="xs" variant="default" color="red" onClick={handleCancel}>
+                  {t("Cancel")}
                 </Button>
+              </Group>
+            )}
+            {stopped && (
+              <Alert color="gray" py={6}>
+                {t("Stopped before it finished -- what's below is what it had produced so far.")}
+              </Alert>
+            )}
+            {runStatus !== "idle" && (
+              <GrampletResultView status={runStatus} response={response} onWidgetEvent={handleWidgetEvent} />
+            )}
+            {/* Below the output: read the preview, then act on it. */}
+            {previewChanges > 0 && (
+              <Group gap="xs" wrap="nowrap">
                 <Tooltip
                   label={t("Saving changes needs Editor rights or above.")}
                   disabled={canChangeData()}
@@ -345,19 +386,11 @@ export function GrampletWindow({
                   {/* A disabled button gets no pointer events, so the tooltip
                       needs a wrapper to hang on. */}
                   <span>
-                    <Button
-                      size="xs"
-                      color="red"
-                      onClick={() => handleRun(false)}
-                      disabled={running || !canChangeData()}
-                    >
-                      {t("Run")}
+                    <Button size="xs" color="red" onClick={handleSave} disabled={!canChangeData()}>
+                      {t("Save these changes")}
                     </Button>
                   </span>
                 </Tooltip>
-                <Text size="xs" c="dimmed">
-                  {t("Changes data. Dry run shows what it would change; Run saves it.")}
-                </Text>
               </Group>
             )}
             {saved.length > 0 && (
@@ -381,29 +414,6 @@ export function GrampletWindow({
                   </Button>
                 )}
               </Group>
-            )}
-            {/* The Gramplet's own st.progress() bar (if any) is part of its
-                output below; this row just says it's still going. */}
-            {running && (
-              <Group justify="space-between" wrap="nowrap" align="center">
-                <Group gap={6} wrap="nowrap">
-                  <Loader size={12} />
-                  <Text size="xs" c="dimmed">
-                    {runStatus === "queued" ? t("Starting…") : t("Running…")}
-                  </Text>
-                </Group>
-                <Button size="xs" variant="default" color="red" onClick={handleCancel}>
-                  {t("Cancel")}
-                </Button>
-              </Group>
-            )}
-            {stopped && (
-              <Alert color="gray" py={6}>
-                {t("Stopped before it finished -- what's below is what it had produced so far.")}
-              </Alert>
-            )}
-            {runStatus !== "idle" && (
-              <GrampletResultView status={runStatus} response={response} onWidgetEvent={handleWidgetEvent} />
             )}
           </Stack>
       </FloatingWindow>
