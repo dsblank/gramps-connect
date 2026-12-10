@@ -29,6 +29,14 @@ describe("formatPlace", () => {
     expect(formatPlace(lookup, "city", FULL_PLACE_FORMAT)).toBe("Springfield, Sangamon County, Illinois, USA");
   });
 
+  it("leaves an organizing link (dated 1 Jan 1) out of the title, as Gramps does", () => {
+    const places: Record<string, PlaceRecord> = {
+      ...PLACES,
+      harvard: place("Harvard", 19, undefined, { parents: [{ ref: "city", date: parseDate("1 Jan 1") }] }),
+    };
+    expect(formatPlace((h) => places[h], "harvard", FULL_PLACE_FORMAT)).toBe("Harvard");
+  });
+
   it("returns null for an unknown place", () => {
     expect(formatPlace(lookup, "nope", FULL_PLACE_FORMAT)).toBeNull();
   });

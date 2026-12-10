@@ -17,7 +17,7 @@
 // layered layout), the root in the middle of its row.
 import { Modifier, getStartDate, getStopDate, type GrampsDate } from "@gramps-connect/gramps-date";
 import { isEmptyDate } from "./placeDisplay";
-import { ANY_TIME, placeAsOf, type DaySpan, type PreparedPlace, type PreparedPlaces } from "./placeAsOf";
+import { ANY_TIME, isOrganizingDate, placeAsOf, type DaySpan, type PreparedPlace, type PreparedPlaces } from "./placeAsOf";
 
 /** Places inside one place shown at first, before a "more" card. Without a
  * cap, opening a country would add thousands of cards. */
@@ -230,7 +230,8 @@ export function layoutChart(index: ChartIndex, state: ChartState): ChartLayout {
         e = { key, child: h, parent: p.ref, dates: [], more: false };
         edgeMap.set(key, e);
       }
-      if (!isEmptyDate(p.date)) e.dates.push(p.date!);
+      // An organizing link's "1 Jan 1" says nothing about when (see placeAsOf.ts).
+      if (!isEmptyDate(p.date) && !isOrganizingDate(p.date)) e.dates.push(p.date!);
     }
   }
   const edges = [...edgeMap.values()];
@@ -559,10 +560,10 @@ export function changeYears(index: ChartIndex, layout: ChartLayout): number[] {
     if (c.kind === "more") continue;
     const item = index.byHandle.get(c.handle)!;
     for (const n of item.names ?? []) see(n.date);
-    for (const l of item.links) see(l.link.date);
+    for (const l of item.links) if (!isOrganizingDate(l.link.date)) see(l.link.date);
     for (const kid of index.inside.get(c.handle) ?? []) {
       const child = index.byHandle.get(kid.child);
-      for (const l of child?.links ?? []) if (l.link.ref === c.handle) see(l.link.date);
+      for (const l of child?.links ?? []) if (l.link.ref === c.handle && !isOrganizingDate(l.link.date)) see(l.link.date);
     }
   }
   return [...years].sort((a, b) => a - b);

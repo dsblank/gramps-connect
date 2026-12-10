@@ -13,6 +13,14 @@
 // An undated name or link is always in effect; a text-only date never is
 // (as in place titles, where it never matches).
 //
+// A link dated in year 1 or earlier ("1/1/1") is an organizing link: some
+// Gramps users date a link that way so it never fits a real date, which
+// keeps it out of place titles while the place still sits under it (the
+// oceans under "Oceans", Harvard under Cambridge but titled "Harvard").
+// Here it counts as always in effect, so the place keeps its folder and
+// isn't a hole, and its date doesn't stretch the years back to year 1.
+// Titles already leave it out, as Gramps does.
+//
 // Places that end up with no name in effect, or that are inside other
 // places but in none of them during the range, are the holes Gramps would
 // show as "?" in a title: they're gathered under one extra folder, GAPS_HANDLE,
@@ -73,6 +81,16 @@ export function dateSpan(date: GrampsDate | null | undefined, aboutRange: number
     return [start - widen, stop + widen];
   }
   return [start, stop];
+}
+
+const YEAR_2 = dateToSdn(Calendar.GREGORIAN, 2, 1, 1);
+
+/** Whether a link's date marks it as an organizing link (see the header):
+ * a real date that ends before year 2. */
+export function isOrganizingDate(date: GrampsDate | null | undefined): boolean {
+  if (isEmptyDate(date) || date!.modifier === Modifier.TEXTONLY) return false;
+  const span = dateSpan(date, 0);
+  return !!span && span[1] < YEAR_2;
 }
 
 /** The days from 1 January of `from` to 31 December of `to` (Gregorian). */
@@ -170,7 +188,7 @@ export function prepareAsOf(nodes: PlaceNode[], records: ReadonlyMap<string, Pla
       const record = records.get(node.handle);
       const links = node.parents.map((link) => ({
         link,
-        span: dateSpan(link.date, aboutRange),
+        span: isOrganizingDate(link.date) ? ALWAYS : dateSpan(link.date, aboutRange),
         enclosing: present.has(link.ref) && link.ref !== node.handle,
       }));
       return {
@@ -241,7 +259,7 @@ export function datedYears(records: Iterable<PlaceRecord>): [number, number] | n
   for (const r of records) {
     if (r.name) see(r.name.date);
     for (const n of r.altNames) see(n.date);
-    for (const p of r.parents) see(p.date);
+    for (const p of r.parents) if (!isOrganizingDate(p.date)) see(p.date);
   }
   return min <= max ? [min, max] : null;
 }
