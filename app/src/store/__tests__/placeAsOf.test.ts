@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseDate } from "@gramps-connect/gramps-date";
-import { GAPS_HANDLE, datedYears, inEffect, namesInRange, nodesAsOf, prepareAsOf, yearsSpan } from "../placeAsOf";
+import { GAPS_HANDLE, datedYears, inEffect, isOrganizingDate, namesInRange, nodesAsOf, prepareAsOf, yearsSpan } from "../placeAsOf";
 import { buildPlaceTree, type PlaceNode } from "../placeTree";
 import type { PlaceNameJson, PlaceRecord } from "../placeDisplay";
 
@@ -93,6 +93,8 @@ describe("nodesAsOf", () => {
     node("poland"),
     node("ohlau", [{ ref: "prussia", date: "before 1945" }, { ref: "poland", date: "from 1945" }]),
     node("nowa", [{ ref: "poland" }]),
+    node("krakow", [{ ref: "poland", date: "from 1950" }]),
+    // An organizing link: dated 1 Jan 1 to keep it out of titles.
     node("harvard", [{ ref: "poland", date: "1 Jan 1" }]),
   ];
   const records = new Map<string, PlaceRecord>([
@@ -100,6 +102,7 @@ describe("nodesAsOf", () => {
     ["poland", record([name("Poland")])],
     ["ohlau", record([name("Ohlau", "before 1945"), name("Oława", "from 1945")])],
     ["nowa", record([name("Nowa Huta", "from 1949")])],
+    ["krakow", record([name("Kraków")])],
     ["harvard", record([name("Harvard")])],
   ]);
 
@@ -122,13 +125,21 @@ describe("nodesAsOf", () => {
   it("gathers places with no name or no enclosing place then into the gaps folder", () => {
     const { nodes: out, gaps } = nodesAsOf(prepareAsOf(nodes, records, 50), year(1900), "", "Gaps");
     expect(gaps.get("nowa")).toEqual({ noName: true, noEnclosing: false });
-    expect(gaps.get("harvard")).toEqual({ noName: false, noEnclosing: true });
+    expect(gaps.get("krakow")).toEqual({ noName: false, noEnclosing: true });
     expect(gaps.has("prussia")).toBe(false); // not inside anything, ever
     const tree = buildPlaceTree(out, true);
     expect(tree.top).toContain(GAPS_HANDLE);
-    expect(tree.children.get(GAPS_HANDLE)).toEqual(["harvard", "nowa"]);
-    expect(tree.children.get("poland")).toEqual(["nowa"]); // still in its place, too
-    expect(tree.top).not.toContain("harvard");
+    expect(tree.children.get(GAPS_HANDLE)).toEqual(["krakow", "nowa"]);
+    expect(tree.children.get("poland")).toContain("nowa"); // still in its place, too
+    expect(tree.top).not.toContain("krakow");
+  });
+
+  it("keeps a place under an organizing link (dated year 1) at any date", () => {
+    for (const window of [year(1900), yearsSpan(1900, 1950), year(2020)]) {
+      const { nodes: out, gaps } = nodesAsOf(prepareAsOf(nodes, records, 50), window, "", "Gaps");
+      expect(gaps.has("harvard")).toBe(false);
+      expect(buildPlaceTree(out, true).children.get("poland")).toContain("harvard");
+    }
   });
 
   it("adds no gaps folder when there are none", () => {
@@ -145,5 +156,19 @@ describe("datedYears", () => {
     ];
     expect(datedYears(records)).toEqual([1742, 1945]);
     expect(datedYears([{ name: name("D"), altNames: [], type: -1, parents: [] }])).toBeNull();
+  });
+
+  it("leaves out organizing links' year-1 dates", () => {
+    const records: PlaceRecord[] = [
+      { name: name("Harvard"), altNames: [], type: -1, parents: [{ ref: "cambridge", date: d("1 Jan 1") }] },
+      { name: name("A", "from 1815"), altNames: [], type: -1, parents: [] },
+    ];
+    expect(datedYears(records)).toEqual([1815, 1815]);
+    expect(isOrganizingDate(d("1 Jan 1"))).toBe(true);
+    expect(isOrganizingDate(d("1"))).toBe(true);
+    expect(isOrganizingDate(d("before 1"))).toBe(true);
+    expect(isOrganizingDate(d("2"))).toBe(false);
+    expect(isOrganizingDate(d("from 1"))).toBe(false); // holds from then on
+    expect(isOrganizingDate(null)).toBe(false);
   });
 });
