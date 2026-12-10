@@ -7,7 +7,7 @@ import type { ViewStore } from "./viewStore";
 import { parseCoords } from "./visualData";
 
 /** The Places cache columns a PlaceNode is read from, in this order. */
-export const PLACE_NODE_COLUMNS = ["handle", "name_value", "title", "gramps_id", "place_type", "lat", "long", "placerefs"];
+export const PLACE_NODE_COLUMNS = ["handle", "name_value", "title", "gramps_id", "place_type", "lat", "long", "placerefs", "tag_handles"];
 
 /** One row of PLACE_NODE_COLUMNS as a node; `index` is its row in the
  * list's cache (-1 when it isn't one). */
@@ -21,6 +21,15 @@ export function placeNodeFromRow(r: unknown[], index: number): PlaceNode {
       // Unreadable: treated as having no enclosing places.
     }
   }
+  let tags: string[] = [];
+  if (typeof r[8] === "string") {
+    try {
+      const parsed: unknown = JSON.parse(r[8]);
+      if (Array.isArray(parsed)) tags = parsed.filter((h): h is string => typeof h === "string");
+    } catch {
+      // Unreadable: treated as having no tags.
+    }
+  }
   const text = (v: unknown) => (typeof v === "string" ? v.trim() : "");
   return {
     handle: String(r[0]),
@@ -29,6 +38,7 @@ export function placeNodeFromRow(r: unknown[], index: number): PlaceNode {
     coords: parseCoords(text(r[5]) || null, text(r[6]) || null),
     index,
     parents,
+    ...(tags.length ? { tags } : {}),
   };
 }
 
