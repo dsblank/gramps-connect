@@ -3,6 +3,7 @@
   "name": "Citations",
   "description": "The citations attached to the selected person, with source, page and confidence.",
   "version": "1.1.0",
+  "added": "2026-09-01",
   "author": "Gramps Connect",
   "category": "detail",
   "views": [

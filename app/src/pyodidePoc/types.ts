@@ -247,6 +247,9 @@ export interface CatalogEntry {
    * Gramplet's own `sourceVersion` to decide whether an update is
    * available (grampletStore.ts's `hasCatalogUpdate()`). */
   version: string;
+  /** When the entry first appeared in the Store, "YYYY-MM-DD". Missing in
+   * listings built before it was added. */
+  added?: string;
   author: string;
   /** A short grouping tag ("example", "detail", "utility", "chart", ...)
    * -- free text, not a closed enum; the Store UI groups/filters by

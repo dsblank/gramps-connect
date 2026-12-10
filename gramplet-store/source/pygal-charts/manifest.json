@@ -3,6 +3,7 @@
   "name": "Pygal Charts",
   "description": "Top-10 surnames as a bar chart and a gender split as a pie chart, drawn with the offline pygal library, within the current filter if one is applied.",
   "version": "1.2.0",
+  "added": "2026-09-01",
   "author": "Gramps Connect",
   "category": "chart",
   "views": [

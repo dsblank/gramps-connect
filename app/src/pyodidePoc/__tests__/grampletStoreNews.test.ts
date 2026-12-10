@@ -24,13 +24,16 @@ import {
   computeNews,
   countNews,
   getGrampletStoreNews,
+  RECENT_DAYS,
   startGrampletStoreCheck,
 } from "../grampletStoreNews";
 import type { CatalogEntry, Gramplet } from "../types";
 
-function entry(id: string, version = "1.0.0"): CatalogEntry {
-  return { id, name: id, description: "", version, author: "", category: "example", code: "" };
+function entry(id: string, version = "1.0.0", added?: string): CatalogEntry {
+  return { id, name: id, description: "", version, added, author: "", category: "example", code: "" };
 }
+
+const DAY = 24 * 60 * 60 * 1000;
 
 function installed(id: string, version: string): Gramplet {
   return { id: `local-${id}`, label: id, code: "", sourceId: id, sourceVersion: version } as Gramplet;
@@ -42,6 +45,21 @@ describe("computeNews", () => {
     expect(state.seenIds).toEqual(["a", "b"]);
     expect(state.pending).toEqual([]);
     expect(state.checkedAt).toBe(100);
+  });
+
+  it("first check still reports Gramplets added to the Store recently", () => {
+    const now = Date.parse("2026-12-10");
+    const catalog = [
+      entry("old", "1.0.0", "2026-09-01"),
+      entry("recent", "1.0.0", "2026-12-05"),
+      entry("edge", "1.0.0", new Date(now - RECENT_DAYS * DAY).toISOString().slice(0, 10)),
+      entry("undated"),
+    ];
+    const state = computeNews(catalog, [], null, now);
+    expect(state.pending).toEqual(["new:recent"]);
+    expect(state.seenIds).toEqual(["old", "edge", "undated"]);
+    // Opening the Store, or the next check, doesn't report it twice.
+    expect(computeNews(catalog, [], state, now + DAY).pending).toEqual(["new:recent"]);
   });
 
   it("first check still reports updates to installed Gramplets", () => {

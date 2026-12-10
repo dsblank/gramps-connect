@@ -3,6 +3,7 @@
   "name": "To Do",
   "description": "The To Do notes attached to the selected person.",
   "version": "1.1.0",
+  "added": "2026-09-01",
   "author": "Gramps Connect",
   "category": "detail",
   "views": [

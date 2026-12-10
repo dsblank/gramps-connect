@@ -89,6 +89,11 @@ async function loadEntry(slug) {
   if (!/^\d+\.\d+\.\d+$/.test(manifest.version)) {
     throw new Error(`gramplet-store/source/${slug}/manifest.json: version "${manifest.version}" isn't a plain semver string (e.g. "1.0.0")`);
   }
+  // When the entry first appeared in the Store: a first check on a new
+  // computer still reports recently added Gramplets (grampletStoreNews.ts).
+  if (typeof manifest.added !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(manifest.added) || Number.isNaN(Date.parse(manifest.added))) {
+    throw new Error(`gramplet-store/source/${slug}/manifest.json: "added" must be the date it was first added to the Store, as YYYY-MM-DD`);
+  }
   if (manifest.views !== undefined && (!Array.isArray(manifest.views) || !manifest.views.every((v) => typeof v === "string"))) {
     throw new Error(`gramplet-store/source/${slug}/manifest.json: "views", if present, must be an array of strings`);
   }
@@ -178,13 +183,14 @@ async function loadEntry(slug) {
     }
   }
 
-  const { id, name, description, version, author, category, views, listensToSelection, listensToFilter, kind, allowChanges, license, homepage, requires, help } =
+  const { id, name, description, version, added, author, category, views, listensToSelection, listensToFilter, kind, allowChanges, license, homepage, requires, help } =
     manifest;
   return {
     id,
     name,
     description,
     version,
+    added,
     author,
     category,
     views,

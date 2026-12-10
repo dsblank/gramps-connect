@@ -6,10 +6,12 @@
 // news. Opening the Store marks everything as seen.
 //
 // State is per tree and user (installed Gramplets are per tree) in
-// localStorage under grampletStoreNewsKey(); the very first check only
-// records the catalog's current ids as the baseline, so nobody is told
-// "15 new Gramplets" the first time they sign in. The on/off switch is the
-// shared one in store/newsCheck.ts.
+// localStorage under grampletStoreNewsKey(). The very first check (a new
+// user, or the same person on another computer or in another window) records
+// the catalog's current ids as the baseline, so nobody is told "15 new
+// Gramplets" the first time they sign in -- except entries added to the
+// Store in the last RECENT_DAYS, which are still reported as new. The on/off
+// switch is the shared one in store/newsCheck.ts.
 import { getCurrentUsername, getTreeId } from "../auth/auth";
 import { grampletStoreNewsKey } from "../store/storageKeys";
 import { isNewsCheckEnabled, isNewsCheckStorageKey, onNewsCheckChange } from "../store/newsCheck";
@@ -21,6 +23,9 @@ export const CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000;
 /** How often an open tab looks at whether a day has passed -- a cheap
  * timestamp comparison, no request unless one is due. */
 const TICK_MS = 60 * 60 * 1000;
+/** On a first check, Gramplets added to the Store this recently are still
+ * news; older ones become the baseline. */
+export const RECENT_DAYS = 30;
 /** Let the app finish its own startup requests first. */
 const FIRST_TICK_MS = 30 * 1000;
 
@@ -42,16 +47,23 @@ export interface NewsCounts {
 
 const updateKey = (entry: CatalogEntry) => `${entry.id}@${entry.version}`;
 
+/** True when `entry` was added to the Store within RECENT_DAYS of `now`. */
+function isRecentlyAdded(entry: CatalogEntry, now: number): boolean {
+  const added = entry.added ? Date.parse(entry.added) : NaN;
+  return !Number.isNaN(added) && now - added < RECENT_DAYS * 24 * 60 * 60 * 1000;
+}
+
 /** Pure: the state after a check that saw `catalog` and `installed`.
  * `prev` null is the first check ever: everything currently in the
- * catalog becomes the baseline, and only updates are reported. */
+ * catalog becomes the baseline except recently added entries, which are
+ * reported as new along with any updates. */
 export function computeNews(
   catalog: CatalogEntry[],
   installed: Gramplet[],
   prev: NewsState | null,
   now: number,
 ): NewsState {
-  const seenIds = prev ? prev.seenIds : catalog.map((e) => e.id);
+  const seenIds = prev ? prev.seenIds : catalog.filter((e) => !isRecentlyAdded(e, now)).map((e) => e.id);
   const seenIdSet = new Set(seenIds);
   const seenUpdateSet = new Set(prev?.seenUpdates ?? []);
   const pending: string[] = [];
