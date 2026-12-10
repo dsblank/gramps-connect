@@ -27,6 +27,7 @@ import { loadRecords, type GrampsRecord } from "./board/records";
 import { withRefs, type RawPlaceRef } from "./placeHierarchy";
 import { draftPlaceTitle } from "./placeIndex";
 import { placeChildren } from "./placeNodes";
+import { tagOfFolder } from "./placeTagFolders";
 import { getViewStore } from "./registry";
 import { postTransaction, type TransactionItem } from "./transactionsApi";
 
@@ -71,6 +72,32 @@ export function movedRefs(refs: RawPlaceRef[], from: string | null, to: string |
     }
   }
   return next;
+}
+
+/** A place's enclosing places and tags after moving it from `from` to `to`
+ * (either may be a tag folder, see placeTagFolders.ts; null: the top
+ * level), or null when nothing changes. Into a tag folder adds the tag and
+ * leaves its enclosing places as they are: a folder isn't geography, so
+ * it doesn't take the place out of the place it's in (a move from another
+ * tag folder takes that tag off). Out of a tag folder takes the tag off
+ * and puts the place where it's dropped, as from the top level. */
+export function movedRefsAndTags(
+  refs: RawPlaceRef[], tags: string[], from: string | null, to: string | null, mode: MoveMode,
+): { refs: RawPlaceRef[] | null; tags: string[] | null } | null {
+  const toTag = tagOfFolder(to);
+  const fromTag = tagOfFolder(from);
+  if (toTag) {
+    let next = tags.includes(toTag) ? tags : [...tags, toTag];
+    if (mode === "move" && fromTag && fromTag !== toTag) next = next.filter((h) => h !== fromTag);
+    return next === tags ? null : { refs: null, tags: next };
+  }
+  if (fromTag) {
+    const nextTags = mode === "move" && tags.includes(fromTag) ? tags.filter((h) => h !== fromTag) : null;
+    const nextRefs = movedRefs(refs, null, to, mode);
+    return nextTags || nextRefs ? { refs: nextRefs, tags: nextTags } : null;
+  }
+  const nextRefs = movedRefs(refs, from, to, mode);
+  return nextRefs ? { refs: nextRefs, tags: null } : null;
 }
 
 /** Each place's places directly inside it: a map, or a lookup. */
@@ -141,19 +168,23 @@ export async function movePlaces(
   }
   const records = await loadRecords("Place", moves.map((m) => m.handle));
   const items: TransactionItem[] = [];
+  const relinked = new Set<string>();
   for (const { handle, from } of moves) {
     const old = records[handle];
     if (!old) continue; // deleted meanwhile
     const refs = ((old.placeref_list as RawPlaceRef[] | undefined) ?? []).filter((r) => r && typeof r.ref === "string");
-    const next = movedRefs(refs, from, to, mode);
-    if (!next) continue;
-    items.push({ type: "update", _class: "Place", handle, old, new: withRefs(old, next) });
+    const change = movedRefsAndTags(refs, (old.tag_list as string[] | undefined) ?? [], from, to, mode);
+    if (!change) continue;
+    let record: Record<string, unknown> = change.refs ? withRefs(old, change.refs) : { ...old };
+    if (change.tags) record = { ...record, tag_list: change.tags };
+    if (change.refs) relinked.add(handle);
+    items.push({ type: "update", _class: "Place", handle, old, new: record });
   }
   if (!items.length) return null;
   const moved = items.length;
 
   // The places below: their titles are built through the moved ones.
-  const pending = new Map(items.map((i) => [i.handle, i.new as GrampsRecord]));
+  const pending = new Map(items.filter((i) => relinked.has(i.handle)).map((i) => [i.handle, i.new as GrampsRecord]));
   const below = [...placesBelow(children, [...pending.keys()])].filter((h) => !pending.has(h));
   const belowRecords = below.length ? await loadRecords("Place", below) : {};
   for (const old of Object.values(belowRecords)) {
