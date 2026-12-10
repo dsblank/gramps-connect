@@ -394,7 +394,9 @@ export type TokenResultRequest =
  * PyodideWorkerResponse) -- handled immediately, outside the run queue,
  * like TokenResultRequest, since the run is waiting on it. */
 export type CommitResultRequest =
-  | { type: "commit-result"; requestId: string; ok: true }
+  /** `ids`: the Gramps ID chosen for each record the group added (by
+   * handle), so the run's own copies of them get it too. */
+  | { type: "commit-result"; requestId: string; ok: true; ids?: Record<string, string> }
   | { type: "commit-result"; requestId: string; ok: false; error: string };
 
 export type PyodideWorkerRequest = RunGrampletRequest | TokenResultRequest | CommitResultRequest;
@@ -429,12 +431,31 @@ export interface ObjectCell {
   fields?: Record<string, unknown>;
 }
 
-export type TableCell = string | ObjectCell;
+/** A `row()` argument that's a date (a Gramps Date, or a Python
+ * datetime.date/datetime): shown as `text`, sorted by `sort`, so a column
+ * of dates sorts by date rather than alphabetically ("9 Nov" before
+ * "10 Dec"). `sort` is "" for a date with no usable value, which sorts
+ * last like an empty cell. */
+export interface DateCell {
+  kind: "date";
+  text: string;
+  sort: string;
+}
 
-/** One record a run with Allow data changes changed or deleted (see
+export type TableCell = string | ObjectCell | DateCell;
+
+/** One record a run with Allow data changes added, changed or deleted (see
  * changesBootstrap.ts's _ch_flush()). `description` is the same default
  * description an ObjectCell gets. */
 export type RecordChange =
+  | {
+      /** A record made with new(). Its Gramps ID, if its type has one, is
+       * only chosen when it's saved, so a dry run's description has none. */
+      action: "add";
+      objectType: string;
+      handle: string;
+      description: string;
+    }
   | {
       action: "update";
       objectType: string;

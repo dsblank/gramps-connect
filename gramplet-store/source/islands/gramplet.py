@@ -6,14 +6,16 @@
 # outside the group. Most trees are one big island plus a few strays -- a
 # branch that was imported but never attached, or a couple entered on
 # their own. Pick an island to see who's in it, or tag them all so you can
-# filter the People list to them.
+# filter the People list to them. An island's list shows when each
+# record was last changed, so people entered together sort together.
 #
 # People on their own (no family, no associations) and families with no one
 # in them are islands too; they're shown as one entry each.
 #
 # This Gramplet can change data (it tags people), so it has Allow data
-# changes turned on. Nothing is tagged until you pick a tag: that shows who
-# would get it, and Run saves it, in one change that Undo takes back.
+# changes turned on. Nothing is tagged until you pick a tag (or name a new
+# one): that shows who would get it, and Run saves it -- the new tag too --
+# in one change that Undo takes back.
 #
 # Demonstrates:
 #   - filter(..., what=[...], limit=None) for a whole-tree scan, reading
@@ -22,9 +24,13 @@
 #   - keeping a slow result in st.session_state, so picking an island or a
 #     tag doesn't scan the tree again
 #   - grouping with a small union-find
+#   - new("Tag", ...) to make a record, saved together with the changes
+#     that use it
+#   - a column of datetime values, which sorts by date
 # =============================================================================
 
 from collections import Counter
+from datetime import datetime
 
 GIVEN = "primary_name.first_name"
 SURNAME = "primary_name.surname_list[0].surname"
@@ -40,6 +46,7 @@ TAG_AT_MOST = 5000
 CHUNK = 5000
 PICK_ISLAND = "-- Choose an island --"
 PICK_TAG = "-- Choose a tag --"
+NEW_TAG = "New tag..."
 
 
 def handle_list(handles):
@@ -56,6 +63,12 @@ def birth_year(date):
 
 def counted(n, one, many):
     return f"{n} {one if n == 1 else many}"
+
+
+def last_changed(record):
+    # Each record's own "change" time (what History shows as its latest
+    # change), as a datetime so the column sorts by date.
+    return datetime.fromtimestamp(record.change) if record.change else ""
 
 
 def person_name(row):
@@ -219,40 +232,55 @@ else:
         members, family_handles = choices[pick]
         shown_people = members[:SHOW_AT_MOST]
         shown_families = family_handles[: max(0, SHOW_AT_MOST - len(shown_people))]
-        set_column_titles("Record")
+        set_column_titles("Record", "Last changed")
         if shown_people:
             for person in people("handle in " + handle_list(shown_people), limit=None):
-                row(person)
+                row(person, last_changed(person))
         if shown_families:
             for family in families("handle in " + handle_list(shown_families), limit=None):
-                row(family)
+                row(family, last_changed(family))
         if len(members) + len(family_handles) > len(shown_people) + len(shown_families):
             print(f"Showing {len(shown_people) + len(shown_families)} of {len(members) + len(family_handles)} records. Tag the people to see them all in the People list.")
 
-        # Tagging: an existing tag, added to everyone in the island who
-        # doesn't have it yet.
+        # Tagging: an existing tag, or a new one made here, added to
+        # everyone in the island who doesn't have it yet.
         all_tags = tags(limit=None)
         if not members:
             pass
-        elif not all_tags:
-            st.info("To tag these people, create a tag first, then run this again.")
         elif len(members) > TAG_AT_MOST:
             st.info(f"This island has more than {TAG_AT_MOST} people, too many to tag here.")
         else:
             by_name = {tag.name: tag for tag in all_tags}
-            tag_name = st.selectbox("Tag everyone in this island", [PICK_TAG] + sorted(by_name, key=str.lower))
-            if tag_name != PICK_TAG:
+            tag_name = st.selectbox(
+                "Tag everyone in this island", [PICK_TAG, NEW_TAG] + sorted(by_name, key=str.lower)
+            )
+            tag = None
+            made = False
+            if tag_name == NEW_TAG:
+                tag_name = st.text_input("Name of the new tag").strip()
+                # A name that's already a tag just picks that tag.
+                same = [t for name, t in by_name.items() if name.lower() == tag_name.lower()]
+                if same:
+                    tag, tag_name = same[0], same[0].name
+                elif tag_name:
+                    tag = new("Tag", name=tag_name, priority=len(all_tags))
+                    made = True
+            elif tag_name != PICK_TAG:
                 tag = by_name[tag_name]
+            if tag is not None:
                 untagged = []
                 for i in range(0, len(members), 500):
                     where = "handle in " + handle_list(members[i : i + 500])
-                    untagged += people(and_filters(where, f"not any(t.handle == {tag.handle!r} for t in tags)"), limit=None)
+                    if not made:
+                        where = and_filters(where, f"not any(t.handle == {tag.handle!r} for t in tags)")
+                    untagged += people(where, limit=None)
                 if not untagged:
                     st.success(f"Everyone in this island already has the tag {tag_name}.")
                 else:
                     for person in untagged:
                         person.tag_list.append(tag.handle)
+                    new_text = "the new tag" if made else "the tag"
                     st.info(
-                        f"{len(untagged)} of {len(members)} people get the tag {tag_name} -- see the list below. "
+                        f"{len(untagged)} of {len(members)} people get {new_text} {tag_name} -- see the list below. "
                         "Click Run to save it."
                     )

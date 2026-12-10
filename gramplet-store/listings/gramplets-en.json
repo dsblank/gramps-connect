@@ -298,16 +298,17 @@
   {
     "id": "islands",
     "name": "Islands",
-    "description": "Finds the groups of people in the tree that aren't connected to each other by any family or association, largest first. Pick one to see who's in it, or tag them all.",
-    "version": "1.0.0",
+    "description": "Finds the groups of people in the tree that aren't connected to each other by any family or association, largest first. Pick one to see who's in it and when each was last changed, or tag them all, with an existing tag or a new one.",
+    "version": "1.1.0",
     "added": "2026-12-10",
     "author": "Gramps Connect",
     "category": "data quality",
     "kind": "window",
     "allowChanges": true,
+    "requires": "1.20",
     "iconUrl": "../icons/islands.svg",
-    "url": "../download/islands-1.0.0.zip",
-    "sha256": "a194aee6e2e84af76024f091cae13d5708001cdf48953a65c2f6ea339f0965da"
+    "url": "../download/islands-1.1.0.zip",
+    "sha256": "8fe0b1fea9a7127de896c3c9656b0fc62d244bdb38edef83f6d790648654dfa3"
   },
   {
     "id": "mark-unsourced-private",

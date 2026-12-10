@@ -392,8 +392,6 @@ Roughly by value, most first:
   app-shell caching; the real ongoing cost is cache invalidation on deploy
   (get it wrong and users silently get stuck on a stale JS bundle until
   they close every tab).
-- Allow gramplets to create objects (a `new()` call; changing and deleting
-  already work, creating was left out of scope).
 - **What's Next gramplet for the whole tree**: a port of Gramps' What's
   Next gramplet to the Gramplet Store (Python, using `filter()`/
   `get_object()`). It would walk out from the Home person generation by

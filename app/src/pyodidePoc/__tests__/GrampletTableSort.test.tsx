@@ -54,6 +54,18 @@ describe("sortTableRows", () => {
     expect(ids(sortTableRows(rows, 1, true))).toEqual(["hI3", "hI1", "hI2", "hI4"]);
   });
 
+  it("sorts dates by date, not by their text, and undated last", () => {
+    const date = (text: string, sort: string): TableCell => ({ kind: "date", text, sort });
+    const dated: TableCell[][] = [
+      [person("I1", "A", "X"), date("10 December 2026", "2026-12-10T08:00:00")],
+      [person("I2", "B", "X"), date("", "")],
+      [person("I3", "C", "X"), date("9 November 2026", "2026-11-09T08:00:00")],
+      [person("I4", "D", "X"), date("10 December 2026", "2026-12-10T09:30:00")],
+    ];
+    expect(ids(sortTableRows(dated, 1, false))).toEqual(["hI3", "hI1", "hI4", "hI2"]);
+    expect(ids(sortTableRows(dated, 1, true))).toEqual(["hI4", "hI1", "hI3", "hI2"]);
+  });
+
   it("sorts records by their label, not their ID, ties by the next column", () => {
     const sorted = ids(sortTableRows(rows, 0, false));
     // Whatever the name format, two Adamses sort together and Clark after Brown.

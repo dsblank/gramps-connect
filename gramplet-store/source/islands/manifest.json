@@ -1,11 +1,12 @@
 {
   "id": "islands",
   "name": "Islands",
-  "description": "Finds the groups of people in the tree that aren't connected to each other by any family or association, largest first. Pick one to see who's in it, or tag them all.",
-  "version": "1.0.0",
+  "description": "Finds the groups of people in the tree that aren't connected to each other by any family or association, largest first. Pick one to see who's in it and when each was last changed, or tag them all, with an existing tag or a new one.",
+  "version": "1.1.0",
   "added": "2026-12-10",
   "author": "Gramps Connect",
   "category": "data quality",
   "kind": "window",
-  "allowChanges": true
+  "allowChanges": true,
+  "requires": "1.20"
 }

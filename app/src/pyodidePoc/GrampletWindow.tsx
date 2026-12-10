@@ -177,19 +177,19 @@ export function GrampletWindow({
   /** A real run closed a group of changes: save it, then tell the worker
    * how that went -- the run is waiting on the answer. */
   function handleCommit(worker: Worker, runId: string, requestId: string, message: string, items: CommittedGroup["transaction"]) {
-    const answer = (result: { ok: true } | { ok: false; error: string }) =>
+    const answer = (result: { ok: true; ids?: Record<string, string> } | { ok: false; error: string }) =>
       worker.postMessage({ type: "commit-result", requestId, ...result });
     if (runId !== savedForRunRef.current.runId || runId !== activeRunIdRef.current) {
       answer({ ok: false, error: "This run was replaced by a newer one, so its changes weren't saved." });
       return;
     }
     commitChangeGroup(message, items).then(
-      (group) => {
+      ({ ids, ...group }) => {
         if (savedForRunRef.current.runId === runId) {
           savedForRunRef.current.groups.push(group);
           setSaved([...savedForRunRef.current.groups]);
         }
-        answer({ ok: true });
+        answer({ ok: true, ids });
       },
       (err: unknown) => answer({ ok: false, error: err instanceof Error ? err.message : String(err) })
     );
