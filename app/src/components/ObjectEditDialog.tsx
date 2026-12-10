@@ -20,7 +20,8 @@ import {
 } from "./EmbeddedListFields";
 import { StoryEditor } from "./story/StoryEditor";
 import { NoteEditor } from "./notes/NoteEditor";
-import type { StyledText } from "../store/styledText";
+import { recordLinkedJson, type StyledText } from "../store/styledText";
+import { storyNoteText } from "../store/storyApi";
 import { NewPlaceChoice, WikidataPlaceLookupButton } from "./WikidataPlaceLookupDialog";
 import { GovPlaceLookupButton } from "./GovPlaceLookupDialog";
 import { CoordinateFields } from "./CoordinateFields";
@@ -687,7 +688,8 @@ export function ObjectEditDialog({
         // invalid (only reachable at all in edit mode on an already-created
         // story note, so this is a defensive fallback, not a real path).
         const text = (draft.data[f.key] ?? {}) as Record<string, unknown>;
-        const raw = (text.string as string | undefined) ?? "";
+        // Through its links, so a merged event or photo is the one kept.
+        const raw = recordLinkedJson(text as unknown as StyledText);
         let spec: StorySpec;
         try {
           const parsed = JSON.parse(raw);
@@ -700,7 +702,7 @@ export function ObjectEditDialog({
           <StoryEditor
             key={f.key}
             spec={spec}
-            onChange={(next) => onChange({ [f.key]: { _class: "StyledText", ...text, string: JSON.stringify(next) } })}
+            onChange={(next) => onChange({ [f.key]: { _class: "StyledText", ...storyNoteText(next) } })}
             previewStackId={`${draft.handle}-story-preview`}
           />
         );

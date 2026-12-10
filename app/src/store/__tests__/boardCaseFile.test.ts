@@ -19,6 +19,7 @@ import {
   parseCaseFile,
   readCaseFileNote,
   serializeCaseFile,
+  writeCaseFileNote,
   type CaseFile,
 } from "../board/caseFile";
 import { ChangeBuilder } from "../board/changes";
@@ -134,8 +135,17 @@ describe("saving a case file with the board", () => {
 
   it("nothing changed on the board or in the tree: nothing is sent", async () => {
     const file = caseWith([["john", "Person", 1000]]);
-    const note = { ...newCaseFileNote(), gramps_id: "N0005", text: { _class: "StyledText", string: serializeCaseFile(file), tags: [] } };
+    const note = writeCaseFileNote({ ...newCaseFileNote(), gramps_id: "N0005" }, file, { newIds: {}, savedHandles: new Set() });
     expect(await saveBoard(base(), [], "x", { caseFile: { note, content: file } })).toBeNull();
     expect(apiFetch).not.toHaveBeenCalled();
+  });
+
+  it("a case file saved before cards were linked gets its links on its next save", async () => {
+    const file = caseWith([["john", "Person", 1000]]);
+    const note = { ...newCaseFileNote(), gramps_id: "N0005", text: { _class: "StyledText", string: serializeCaseFile(file), tags: [] } };
+    await saveBoard(base(), [], "x", { caseFile: { note, content: file } });
+    const items = sent();
+    expect(items.map((i) => `${i.type} ${i._class}`)).toEqual(["update Note"]);
+    expect((items[0].new.text as { tags: { value: string }[] }).tags.map((t) => t.value)).toEqual(["gramps://Person/handle/john"]);
   });
 });

@@ -39,6 +39,7 @@ import { TopicLinksSection } from "./related/TopicLinksSection";
 import { LinkObjectControl } from "./related/LinkObjectControl";
 import { parseTopicSpec } from "../store/topicsApi";
 import { parseCaseFile, type CaseFile, type CaseStatus } from "../store/board/caseFile";
+import { recordLinkedJson, type StyledText } from "../store/styledText";
 import { CaseFileSection } from "./related/CaseFileSection";
 import { getTopicActivityVersion, openTopicWindow, subscribeTopicActivity } from "../store/topicWindows";
 import { StoryActions } from "./related/StoryActions";
@@ -307,7 +308,7 @@ function PanelHeader({ view, detail, onNavigate }: { view: ViewConfig; detail: O
     // down (CaseFileSection).
     let file: CaseFile | null = null;
     try {
-      file = parseCaseFile((detail.text as { string?: string } | undefined)?.string ?? "");
+      file = parseCaseFile(recordLinkedJson(detail.text as StyledText | undefined));
     } catch {
       file = null;
     }

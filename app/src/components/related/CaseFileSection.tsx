@@ -5,6 +5,7 @@ import { readSavedCase, type SavedCase } from "../../store/board/caseLoad";
 import { CaseFileFormatError, type CaseCard } from "../../store/board/caseFile";
 import { GRAMPS_CLASSES, type GrampsClass } from "../../store/board/records";
 import { titleOf } from "../../store/board/view";
+import { recordLinkedJson, type StyledText } from "../../store/styledText";
 import { VIEWS } from "../../store/views";
 import { RefRow, SectionShell } from "./sections/shared";
 import { withGrampsId } from "./summary";
@@ -36,14 +37,15 @@ type State =
  * (maybe private) is only counted. Shows the saved case, never this
  * browser's unsaved loose ends. */
 export function CaseFileSection({ detail, onNavigate }: { detail: ObjectDetail; onNavigate: OnNavigate }) {
-  const text = (detail.text as { string?: unknown } | undefined)?.string;
+  // Through its links, so a merged record's card shows the one kept.
+  const text = recordLinkedJson(detail.text as StyledText | undefined);
   const noteChange = typeof detail.change === "number" ? detail.change : 0;
   const [state, setState] = useState<State>({ status: "loading" });
 
   useEffect(() => {
     let cancelled = false;
     const handle = detail.handle;
-    readSavedCase(typeof text === "string" ? text : "", noteChange)
+    readSavedCase(text, noteChange)
       .then((saved) => { if (!cancelled) setState({ status: "ready", handle, saved }); })
       .catch((err) => {
         if (cancelled) return;

@@ -8,12 +8,32 @@ import { displayDate, summaryLine, summaryText, withGrampsId } from "../summary"
 import { SectionShell, RefRow } from "./shared";
 import type { SectionProps } from "../types";
 import { t } from "../../../i18n/i18n";
+import { STORY_TYPE } from "../../../store/storyApi";
+import { CASE_FILE_NOTE_TYPE } from "../../../store/board/caseFile";
 
 const TYPE_LABELS: Record<string, string> = {
   person: "People", family: "Families", event: "Events", place: "Places",
   repository: "Repositories", source: "Sources", citation: "Citations",
   media: "Media", note: "Notes", tag: "Tags",
+  story: "Stories", casefile: "Case Files",
 };
+
+/** Notes that are stories or Evidence Board case files: they link to the
+ * events, photos and records they show (styledText.ts's
+ * jsonWithRecordLinks), so they turn up here. Listed in their own groups,
+ * by title, opening in their own views, instead of as raw JSON notes. */
+function withNoteKinds(backlinks: Record<string, unknown[]>): Record<string, unknown[]> {
+  const notes = (backlinks.note ?? []) as { type?: unknown }[];
+  if (notes.length === 0) return backlinks;
+  const kind = (n: { type?: unknown }): string => {
+    const type = n.type as { string?: unknown } | string | undefined;
+    const name = typeof type === "string" ? type : type?.string;
+    return name === STORY_TYPE ? "story" : name === CASE_FILE_NOTE_TYPE ? "casefile" : "note";
+  };
+  const out: Record<string, unknown[]> = { ...backlinks, note: notes.filter((n) => kind(n) === "note") };
+  for (const key of ["story", "casefile"]) out[key] = notes.filter((n) => kind(n) === key);
+  return out;
+}
 
 /** A citation backlink's row text, with its date: the usual source title
  * and page, then the date (what tells apart several citations of one
@@ -83,7 +103,7 @@ function useEventPrincipals(eventHandles: string[]): Record<string, string[]> {
  * which ref-list field or role matched -- see get_backlinks in
  * gramps-web-api's util.py), so these RefRows never show a refMeta badge. */
 export function BacklinksSection({ detail, onNavigate }: SectionProps) {
-  const backlinks = getBacklinks(detail);
+  const backlinks = withNoteKinds(getBacklinks(detail));
   const principals = useEventPrincipals(((backlinks.event ?? []) as { handle: string }[]).map((e) => e.handle));
   const types = Object.keys(backlinks).filter((t) => backlinks[t].length > 0);
   if (types.length === 0) return null;
@@ -102,6 +122,7 @@ export function BacklinksSection({ detail, onNavigate }: SectionProps) {
                 type === "citation" ? citationLabel(detail, obj)
                 : type === "event" ? eventLabel(obj, principals[obj.handle])
                 : type === "person" ? associationLabel(detail, obj)
+                : type === "story" || type === "casefile" ? summaryLine(type, obj)
                 : undefined
               }
             />
