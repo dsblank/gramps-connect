@@ -236,6 +236,47 @@ jobs:
             exit 1
           }
 
+      # Start the real app (server and all, in --browser mode with a browser
+      # command that does nothing) and check its log: it must answer, and
+      # print none of the warnings that used to alarm people at every start
+      # (see quiet_known_warnings() and make_server() in launcher.py). The
+      # libintl one only ever happens on Windows, so this is where it's
+      # checked.
+      - name: "Verify the app starts without warnings"
+        if: runner.os == 'Windows'
+        working-directory: gramps-connect/standalone
+        shell: pwsh
+        run: |
+          $data = Join-Path $env:RUNNER_TEMP "gc-startup"
+          $env:GRAMPS_CONNECT_DESKTOP_DIR = $data
+          $env:BROWSER = "echo"
+          $p = Start-Process -FilePath dist/gramps-connect-desktop/gramps-connect-desktop.exe `
+            -ArgumentList "--browser", "--port", "5077" -PassThru -NoNewWindow
+          $up = $false
+          for ($i = 0; $i -lt 180 -and -not $p.HasExited; $i++) {
+            try {
+              Invoke-WebRequest -UseBasicParsing http://127.0.0.1:5077/ -TimeoutSec 5 | Out-Null
+              $up = $true
+              break
+            } catch {
+              Start-Sleep -Seconds 1
+            }
+          }
+          Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+          $log = Get-Content -Raw (Join-Path $data "gramps-connect-desktop.log") -ErrorAction SilentlyContinue
+          Write-Output "----- gramps-connect-desktop.log -----"
+          Write-Output $log
+          if (-not $up) {
+            Write-Output "::error::The app did not start answering on port 5077"
+            exit 1
+          }
+          foreach ($warning in "libintl", "development server", "in-memory storage", "Task queue depth") {
+            if ($log -match [regex]::Escape($warning)) {
+              Write-Output "::error::The app printed a startup warning: $warning"
+              exit 1
+            }
+          }
+
       # Real Developer ID signing + notarization (Apple Developer Program
       # membership as of 2026-08-29; secrets APPLE_CERTIFICATE_P12/
       # APPLE_CERTIFICATE_PASSWORD/APPLE_TEAM_ID/APPLE_API_KEY_P8/

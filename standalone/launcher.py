@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import io
 import ipaddress
+import logging
 import os
 import platform
 import secrets
@@ -107,6 +108,27 @@ os.environ["GRAMPSHOME"] = data_path()
 # the executable.
 if getattr(sys, "_MEIPASS", None):
     os.environ["GRAMPS_RESOURCES"] = resource_path("gramps-resources")
+
+
+def quiet_known_warnings() -> None:
+    """Hide warnings that are expected in this app and only alarm people.
+
+    - Gramps on Windows: "Localization library libintl not on %PATH%,
+      localization will be incomplete". Gramps translates its own text
+      with Python's gettext (grampslocale.py); libintl only serves GTK's
+      Glade files, and this build has no GTK. Nothing is untranslated.
+    - waitress: "Task queue depth is N" whenever a request waits for the
+      server's one thread, which is every page load here -- see main()
+      on why there's only one.
+    """
+    logging.getLogger(".gramps.gen.utils.win32locale").addFilter(
+        lambda record: "libintl" not in record.getMessage()
+    )
+    logging.getLogger("waitress.queue").setLevel(logging.ERROR)
+
+
+# Before anything imports gramps, which logs the libintl warning then.
+quiet_known_warnings()
 
 
 class _Tee:
@@ -314,6 +336,10 @@ def build_config() -> dict:
         "REPORT_DIR": data_path("report_cache"),
         "EXPORT_DIR": data_path("export_cache"),
         "DISABLE_TELEMETRY": True,
+        # Rate-limit counters in memory, which Flask-Limiter warns about
+        # unless it's asked for: right for one process on one computer,
+        # where counters needn't be shared or survive a restart.
+        "RATELIMIT_STORAGE_URI": "memory://",
         # No CORS_ORIGINS: the app's pages come from this same server, also
         # when other machines on the network connect, so they never need
         # it. Allowing other origins would let any web page open in a
@@ -417,12 +443,10 @@ def check_port_available() -> None:
     socket check falsely report success -- that check only confirms
     *something* is listening, not that it's *this* launch's server -- so
     the app prints "running", opens the browser against the other
-    process's server, while this process's own app.run() then fails to
-    bind (Werkzeug prints "Address already in use" / "Port ... is in use
-    by another program ...") and dies silently on its background thread,
-    with no visible error tying the two together. Checking here, before
-    that thread starts, catches the conflict immediately and explains it
-    up front instead.
+    process's server, while this process's own server then fails to bind
+    with a bare "Address already in use" traceback that says nothing about
+    what to do. Checking here, before the server is made, catches the
+    conflict immediately and explains it up front instead.
     """
     with socket.socket(_family(HOST), socket.SOCK_STREAM) as sock:
         try:
@@ -437,13 +461,12 @@ def check_port_available() -> None:
 
 
 def wait_for_server(server_thread: Thread, timeout: float = 30.0) -> None:
-    """Block until the Flask server's socket is accepting connections, so
-    the webview doesn't navigate to it before it's ready.
+    """Block until the server's socket is accepting connections, so the
+    webview doesn't navigate to it before it's ready.
 
     Bounded by `timeout` and checks server_thread is still alive: an
     unbounded loop here would hang forever with no window and no visible
-    error if app.run() dies on bind (e.g. a stale instance still holding
-    the port) -- Python's default thread excepthook only prints to
+    error if the server's thread dies -- Python's default thread excepthook only prints to
     stderr, invisible on macOS where console=False means no console is
     attached at all.
     """
@@ -912,6 +935,28 @@ def has_default_admin_password(app) -> bool:
             return False
 
 
+# Werkzeug, the server before waitress, had no upload size limit; waitress
+# defaults to 1 GiB, which a big media import could pass.
+MAX_UPLOAD_BYTES = 1 << 40
+
+
+def make_server(app):
+    """The app's web server: waitress, a production server (Flask's own
+    one warns "Do not use it in a production deployment" at every start),
+    with one thread, so requests are handled one at a time -- see main().
+    Binds the port here, on the calling thread."""
+    from waitress.server import create_server
+
+    return create_server(
+        app,
+        # waitress refuses "", which Werkzeug took as every IPv4 address.
+        host=HOST or "0.0.0.0",
+        port=PORT,
+        threads=1,
+        max_request_body_size=MAX_UPLOAD_BYTES,
+    )
+
+
 def check_window(keep_download_marks: bool) -> int:
     """--check-window: load the native window's libraries the same way a
     real launch does (minus the server and the window itself), and say
@@ -998,13 +1043,13 @@ def main() -> None:
     tree_id = ensure_setup(app)
     install_first_account_tree(app, tree_id)
 
-    # Flask's dev server blocks, so it runs on a background thread; the
-    # webview needs the main thread for its native event loop (required on
+    # The server blocks, so it runs on a background thread; the webview
+    # needs the main thread for its native event loop (required on
     # macOS/Cocoa, and pywebview enforces it on every platform for
     # consistency).
     #
-    # threaded=False (Werkzeug's own default, spelled out here to be
-    # explicit) is deliberate, not a missed perf knob: Gramps' sqlite DBAPI
+    # One thread (see make_server()) is deliberate, not a missed perf
+    # knob: Gramps' sqlite DBAPI
     # backend (gramps/gen/db/generic.py's close()) calls
     # self._set_all_metadata() -- a write -- *before* self._close(), with
     # no try/finally between them. Two connections racing under a threaded
@@ -1018,11 +1063,8 @@ def main() -> None:
     # This is a single-user local app with no need for concurrent
     # request handling, so serializing every request through one thread
     # sidesteps the race entirely rather than patching around it here.
-    server_thread = Thread(
-        target=app.run,
-        kwargs={"host": HOST, "port": PORT, "threaded": False},
-        daemon=True,
-    )
+    server = make_server(app)
+    server_thread = Thread(target=server.run, daemon=True)
     server_thread.start()
     wait_for_server(server_thread)
     print(f"Gramps Connect Desktop running at {local_url()}")
