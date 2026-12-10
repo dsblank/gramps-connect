@@ -283,3 +283,69 @@ function styledTextKey(t: StyledText | null | undefined): string {
     .sort((x, y) => (x.n + JSON.stringify(x.v)).localeCompare(y.n + JSON.stringify(y.v)));
   return JSON.stringify({ s: t?.string ?? "", tags });
 }
+
+// Notes whose text is JSON naming records -- stories (their events and
+// photos) and Evidence Board case files (their cards) -- also carry a
+// Gramps link over each record's handle where it first appears in the
+// JSON, the way an inline image does. Gramps counts a note's links as
+// references, so those records show the note under "Referenced by", and
+// aren't "unused" while a story or board still shows them. Gramps' merges
+// also rewrite these links to the record that's kept (but not the JSON),
+// so readers go through recordLinkedJson() to pick that up.
+
+/** Gramps' StyledTextTagType.LINK, the code a link tag's name has in
+ * Gramps' own form (what the Evidence Board loads and saves). The API's
+ * ordinary reads give the name as "link" instead. */
+export const LINK_TAG_CODE = 8;
+
+function isLinkTag(tag: StyledTextTag): boolean {
+  const name = tag.name as unknown;
+  if (name && typeof name === "object") return (name as { value?: unknown }).value === LINK_TAG_CODE;
+  return String(name).toLowerCase() === "link";
+}
+
+/** A record a JSON note names: its Gramps class ("Person", "Media", ...)
+ * and handle. */
+export interface LinkedRecord {
+  objectClass: string;
+  handle: string;
+}
+
+/** `json` as a note's text, with one link per record in `records`, over
+ * the first place its handle appears as a JSON string. A record whose
+ * handle isn't in the text gets no link. */
+export function jsonWithRecordLinks(json: string, records: LinkedRecord[]): StyledText {
+  const tags: StyledTextTag[] = [];
+  const seen = new Set<string>();
+  for (const { objectClass, handle } of records) {
+    if (!handle || seen.has(handle)) continue;
+    seen.add(handle);
+    const at = json.indexOf(JSON.stringify(handle));
+    if (at < 0) continue;
+    // Gramps counts code points: a slide's text before the handle may hold
+    // characters JavaScript counts as two.
+    const start = Array.from(json.slice(0, at + 1)).length;
+    tags.push({ name: "link", value: recordLink(objectClass, handle), ranges: [[start, start + Array.from(handle).length]] });
+  }
+  return { string: json, tags };
+}
+
+/** A JSON note's text with each handle whose link now names a different
+ * record -- one a merge folded it into -- replaced by that record's
+ * handle. Links that still match change nothing. */
+export function recordLinkedJson(text: StyledText | null | undefined): string {
+  let json = text?.string ?? "";
+  const chars = Array.from(json);
+  const moves: [string, string][] = [];
+  for (const tag of text?.tags ?? []) {
+    if (!isLinkTag(tag) || tag.ranges?.length !== 1) continue;
+    const link = parseGrampsLink(String(tag.value ?? ""));
+    const [start, end] = tag.ranges[0];
+    const covered = chars.slice(start, end).join("");
+    if (link && covered && covered !== link.handle && chars[start - 1] === '"' && chars[end] === '"') {
+      moves.push([covered, link.handle]);
+    }
+  }
+  for (const [from, to] of moves) json = json.split(JSON.stringify(from)).join(JSON.stringify(to));
+  return json;
+}

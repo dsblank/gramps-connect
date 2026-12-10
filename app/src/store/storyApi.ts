@@ -10,7 +10,8 @@ import { parseErrorMessage } from "./api";
 import { attachNoteToObject } from "./notesApi";
 import type { ObjectDetail } from "./objectDetail";
 import { getViewStore } from "./registry";
-import { buildFamilyStory, buildPersonStory, type StoryOptions, type StorySpec } from "./storyBuilder";
+import { buildFamilyStory, buildPersonStory, pointPhotos, type StoryOptions, type StorySpec } from "./storyBuilder";
+import { jsonWithRecordLinks, type LinkedRecord, type StyledText } from "./styledText";
 import { loadCompleteVisualData } from "./visualData";
 import type { ViewConfig } from "./views";
 import { apiFetch } from "./apiFetch";
@@ -23,11 +24,22 @@ function addedHandle(trans: { type: string; handle: string }[]): string {
   return added.handle;
 }
 
+/** A story note's text: the spec as JSON, linked to each event and photo
+ * it shows (styledText.ts's jsonWithRecordLinks), so those count as used. */
+export function storyNoteText(spec: StorySpec): StyledText {
+  const records: LinkedRecord[] = [];
+  for (const point of spec.points ?? []) {
+    if (point.eventRef) records.push({ objectClass: "Event", handle: point.eventRef });
+    for (const photo of pointPhotos(point)) records.push({ objectClass: "Media", handle: photo });
+  }
+  return jsonWithRecordLinks(JSON.stringify(spec), records);
+}
+
 export async function createStoryNote(token: string, spec: StorySpec): Promise<string> {
   const res = await apiFetch(`${API_BASE}/api/notes/`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-    body: JSON.stringify({ text: { string: JSON.stringify(spec) }, type: STORY_TYPE }),
+    body: JSON.stringify({ text: storyNoteText(spec), type: STORY_TYPE }),
   });
   if (!res.ok) throw new Error(await parseErrorMessage(res));
   return addedHandle(await res.json());

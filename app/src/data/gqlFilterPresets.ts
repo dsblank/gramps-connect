@@ -876,9 +876,63 @@ const handWrittenPresets: GqlFilterPreset[] = [
   },
 ];
 
+/** Records Gramps Connect keeps for itself that nothing refers to by
+ * design, so the Unused filters below leave them out. Media and Sources
+ * are marked by tag, Notes by type. The names are duplicated rather than
+ * imported, because this file must stay import-free (see
+ * export-gql-presets.mjs); gqlFilterPresets.test.ts checks each against
+ * the constant it copies. */
+export const APP_MEDIA_TAGS = [
+  "Gramplet", "Saved Filter", "Custom Rule", "List Column", "Map overlay",
+  // Generated reports and exports (jobsPromote.ts tags them with the job kind).
+  "report", "export",
+];
+/** Blog posts: Sources tagged "Blog" (blogApi.ts). */
+export const APP_SOURCE_TAGS = ["Blog"];
+/** "To Do" and "Link" are the two note types Gramps' own Remove Unused
+ * Objects tool skips (bug 7619); the rest are Gramps Connect's own:
+ * discussions, messages, stories, Evidence Board case files and saved
+ * write-ups. */
+export const STANDALONE_NOTE_TYPES = [
+  "To Do", "Link", "topic", "topic-message", "story", "Case File", "Case Write-up",
+];
+
+const quotedList = (names: string[]) => `[${names.map((n) => `'${n}'`).join(", ")}]`;
+
+/** One "Unused ..." filter per list: records nothing in the tree refers
+ * to, as Gramps' Remove Unused Objects tool finds them (no backlinks),
+ * minus the app's own records above. People and families, which that tool
+ * skips, follow #148: a family with no one in it, and a person in no
+ * family with no associations either way (backlinks alone would miss an
+ * association the person lists themselves). */
+const UNUSED_TARGETS: { namespace: GqlFilterNamespace; idPrefix: string; plural: string; also?: string }[] = [
+  { namespace: "Person", idPrefix: "person", plural: "people", also: "len(person_ref_list) == 0" },
+  { namespace: "Family", idPrefix: "family", plural: "families" },
+  { namespace: "Event", idPrefix: "event", plural: "events" },
+  { namespace: "Place", idPrefix: "place", plural: "places" },
+  { namespace: "Repository", idPrefix: "repository", plural: "repositories" },
+  { namespace: "Source", idPrefix: "source", plural: "sources", also: `not any(t.name in ${quotedList(APP_SOURCE_TAGS)} for t in tags)` },
+  { namespace: "Citation", idPrefix: "citation", plural: "citations" },
+  { namespace: "Media", idPrefix: "media", plural: "media", also: `not any(t.name in ${quotedList(APP_MEDIA_TAGS)} for t in tags)` },
+  { namespace: "Note", idPrefix: "note", plural: "notes", also: `type not in ${quotedList(STANDALONE_NOTE_TYPES)}` },
+];
+
+const unusedPresets: GqlFilterPreset[] = UNUSED_TARGETS.map((u) => ({
+  id: `${u.idPrefix}-unused`,
+  label: `Unused ${u.plural}`,
+  category: "Associations",
+  namespace: u.namespace,
+  sourceRule: "",
+  expr: u.also ? `len(backlinks) == 0 and ${u.also}` : "len(backlinks) == 0",
+  supported: true,
+  notes:
+    "Gramps' Remove Unused Objects tool, not a filter rule: it checks events, sources, citations, places, media, repositories and notes once each, so a source whose citations are all unused only shows up after those are deleted.",
+}));
+
 export const gqlFilterPresets: GqlFilterPreset[] = [
   ...handWrittenPresets,
   ...GENERIC_RULE_TARGETS.flatMap(genericPresets),
   ...DETAIL_RULE_TARGETS.flatMap((d) => detailPresets(d.namespace, d.idPrefix, d.notes, d.citations)),
   ...typeSpecificPresets,
+  ...unusedPresets,
 ];

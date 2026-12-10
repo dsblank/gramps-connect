@@ -145,6 +145,11 @@ describe.skipIf(!LIVE)("Evidence Board Save, live on the Royal Family test tree"
     saved = await saveBoard(base, changes, "Evidence Board live test: board save", { caseFile: { note: null, content: file } });
     expect(saved).not.toBeNull();
 
+    // --- the case file links its cards: the father now lists it as a backlink ---
+    const caseFileHandle = saved!.caseNote!.handle;
+    const dadNow = await api(`/api/people/${dad}?backlinks=true`);
+    expect((dadNow.body as { backlinks?: { note?: string[] } }).backlinks?.note ?? []).toContain(caseFileHandle);
+
     // --- one History entry, ours ---
     const entry = await newestHistory();
     expect(entry.id).toBe(before.id + 1);

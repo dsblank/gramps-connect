@@ -17,6 +17,7 @@
 // commit, so its own `change` time is the one to compare against, both
 // from the server's clock.
 import { createHandle } from "../objectsApi";
+import { jsonWithRecordLinks, LINK_TAG_CODE, recordLinkedJson, type StyledText } from "../styledText";
 import { sameValue } from "./changes";
 import { blank, grampsType, isType, type GrampsClass, type GrampsRecord } from "./records";
 
@@ -122,6 +123,8 @@ export function parseCaseFile(text: string): CaseFile {
     const card = c as Record<string, unknown>;
     const cls = card.class as GrampsClass;
     if (typeof card.handle !== "string" || !card.handle || !CLASSES.includes(cls)) continue;
+    // Two cards merged into one record (see readCaseFileNote): keep the first.
+    if (cards.some((other) => other.handle === card.handle)) continue;
     cards.push({
       handle: card.handle,
       class: cls,
@@ -156,7 +159,9 @@ export function parseCaseFile(text: string): CaseFile {
 /** The case file's text, read from its Note. */
 export function readCaseFileNote(note: GrampsRecord): CaseFile {
   if (!isCaseFileNote(note)) throw new CaseFileFormatError("This note isn't a case file");
-  return parseCaseFile(str((note.text as { string?: unknown } | undefined)?.string));
+  // Through its links: Gramps' merges rewrite those (not the JSON), so a
+  // card whose record was merged away shows the record that was kept.
+  return parseCaseFile(recordLinkedJson(note.text as StyledText | undefined));
 }
 
 /** A new case-file Note (no Gramps ID yet: Save assigns it). */
@@ -187,7 +192,20 @@ export function writeCaseFileNote(
       seenChange: save.savedHandles.has(card.handle) ? null : card.seenChange,
     })),
   };
-  const text = { ...(note.text as Record<string, unknown>), string: serializeCaseFile(content) };
+  // Linked to each card's record, so a record pinned on a board counts as
+  // used and shows the case file under "Referenced by".
+  const linked = jsonWithRecordLinks(
+    serializeCaseFile(content),
+    content.cards.map((card) => ({ objectClass: card.class, handle: card.handle })),
+  );
+  // In Gramps' own form, as the board saves every record.
+  const tags = (linked.tags ?? []).map((tag) => ({
+    _class: "StyledTextTag",
+    name: { _class: "StyledTextTagType", value: LINK_TAG_CODE, string: "" },
+    value: tag.value,
+    ranges: tag.ranges,
+  }));
+  const text = { ...(note.text as Record<string, unknown>), string: linked.string, tags };
   return { ...note, text, ...(isPrivate === undefined ? {} : { private: isPrivate }) };
 }
 

@@ -2,18 +2,20 @@ import { useState } from "react";
 import { Alert, Button } from "@mantine/core";
 import type { ObjectDetail } from "../../store/objectDetail";
 import type { StorySpec } from "../../store/storyBuilder";
+import { recordLinkedJson, type StyledText } from "../../store/styledText";
 import { StoryView } from "../StoryView";
 import { StoryDownloadDialog } from "./StoryDownloadDialog";
 import { t } from "../../i18n/i18n";
 
 /** Parses a story note's text.string back into the StorySpec StoryView
- * expects -- the inverse of storyApi.ts's createStoryNote, which just
+ * expects -- the inverse of storyApi.ts's storyNoteText(), which
  * JSON.stringifies the spec into that same field. Returns null (rather
  * than throwing) for a hand-edited note that's no longer valid JSON, or
  * missing the couple of fields that make it recognizably a StorySpec, so
  * the Present button can disable itself instead of crashing the panel. */
 function parseSpec(detail: ObjectDetail): StorySpec | null {
-  const text = (detail.text as { string?: string } | undefined)?.string ?? "";
+  // Through its links, so a merged event or photo is the one kept.
+  const text = recordLinkedJson(detail.text as StyledText | undefined);
   try {
     const spec = JSON.parse(text);
     if (spec && typeof spec.title === "string" && Array.isArray(spec.points)) return spec as StorySpec;
