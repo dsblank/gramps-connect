@@ -1,0 +1,1387 @@
+{
+ "generatedAt": "2026-12-10T00:23:18.519Z",
+ "source": "https://gov.genealogy.net/type/list (see scripts/update-gov-place-types.mjs)",
+ "licence": "CC BY-SA 4.0",
+ "types": {
+  "1": {
+   "group": "civil",
+   "name": "Amt (Verwaltung)",
+   "gramps": "District"
+  },
+  "2": {
+   "group": "civil",
+   "name": "Amtsbezirk",
+   "gramps": "District"
+  },
+  "3": {
+   "group": "court",
+   "name": "Amtsgericht",
+   "gramps": null
+  },
+  "4": {
+   "group": "civil",
+   "name": "Bauerschaft",
+   "gramps": null
+  },
+  "5": {
+   "group": "civil",
+   "name": "Bezirk",
+   "gramps": "District"
+  },
+  "6": {
+   "group": "church",
+   "name": "Bistum",
+   "gramps": null
+  },
+  "7": {
+   "group": "civil",
+   "name": "Bundesland",
+   "gramps": "State"
+  },
+  "8": {
+   "group": "settlement",
+   "name": "Burg",
+   "gramps": "Building"
+  },
+  "9": {
+   "group": "church",
+   "name": "Dekanat",
+   "gramps": null
+  },
+  "10": {
+   "group": "civil",
+   "name": "Departement",
+   "gramps": "Department"
+  },
+  "11": {
+   "group": "church",
+   "name": "Diözese",
+   "gramps": null
+  },
+  "12": {
+   "group": "church",
+   "name": "Dompfarrei",
+   "gramps": "Parish"
+  },
+  "13": {
+   "group": "church",
+   "name": "Filiale",
+   "gramps": "Parish"
+  },
+  "14": {
+   "group": "civil",
+   "name": "Flecken (Gebietskörperschaft)",
+   "gramps": "Municipality"
+  },
+  "15": {
+   "group": "site",
+   "name": "Flurname",
+   "gramps": "Locality"
+  },
+  "16": {
+   "group": "civil",
+   "name": "Freistaat",
+   "gramps": "State"
+  },
+  "17": {
+   "group": "settlement",
+   "name": "Gebäude",
+   "gramps": "Building"
+  },
+  "18": {
+   "group": "civil",
+   "name": "Gemeinde",
+   "gramps": "Municipality"
+  },
+  "19": {
+   "group": "court",
+   "name": "Gerichtsbezirk",
+   "gramps": null
+  },
+  "20": {
+   "group": "civil",
+   "name": "Grafschaft",
+   "gramps": "County"
+  },
+  "21": {
+   "group": "settlement",
+   "name": "Gut (Gebäude)",
+   "gramps": "Farm"
+  },
+  "22": {
+   "group": "civil",
+   "name": "Herrschaft",
+   "gramps": null
+  },
+  "23": {
+   "group": "civil",
+   "name": "Herzogtum",
+   "gramps": "State"
+  },
+  "24": {
+   "group": "settlement",
+   "name": "Hof",
+   "gramps": "Farm"
+  },
+  "25": {
+   "group": "civil",
+   "name": "Kanton",
+   "gramps": "District"
+  },
+  "26": {
+   "group": "church",
+   "name": "Kirche",
+   "gramps": "Building"
+  },
+  "27": {
+   "group": "church",
+   "name": "Kirchenkreis",
+   "gramps": null
+  },
+  "28": {
+   "group": "church",
+   "name": "Kirchenprovinz",
+   "gramps": null
+  },
+  "29": {
+   "group": "church",
+   "name": "Kirchspiel",
+   "gramps": "Parish"
+  },
+  "30": {
+   "group": "church",
+   "name": "Kloster (Gebäude)",
+   "gramps": "Building"
+  },
+  "31": {
+   "group": "civil",
+   "name": "Königreich",
+   "gramps": "Country"
+  },
+  "32": {
+   "group": "civil",
+   "name": "Kreis",
+   "gramps": "County"
+  },
+  "33": {
+   "group": "civil",
+   "name": "Kurfürstentum",
+   "gramps": "State"
+  },
+  "34": {
+   "group": "civil",
+   "name": "Land",
+   "gramps": "State"
+  },
+  "35": {
+   "group": "church",
+   "name": "Landeskirche",
+   "gramps": null
+  },
+  "36": {
+   "group": "civil",
+   "name": "Landkreis",
+   "gramps": "County"
+  },
+  "37": {
+   "group": "civil",
+   "name": "Oberamt",
+   "gramps": "County"
+  },
+  "38": {
+   "group": "civil",
+   "name": "Oblast",
+   "gramps": "Province"
+  },
+  "39": {
+   "group": "settlement",
+   "name": "Ort",
+   "gramps": "Locality"
+  },
+  "40": {
+   "group": "settlement",
+   "name": "Ortsteil",
+   "gramps": "Locality"
+  },
+  "41": {
+   "group": "church",
+   "name": "Pfarr-Rektorat",
+   "gramps": "Parish"
+  },
+  "42": {
+   "group": "church",
+   "name": "Pfarrei",
+   "gramps": "Parish"
+  },
+  "43": {
+   "group": "church",
+   "name": "Pfarrkuratie",
+   "gramps": "Parish"
+  },
+  "44": {
+   "group": "church",
+   "name": "Pfarrverband",
+   "gramps": null
+  },
+  "45": {
+   "group": "civil",
+   "name": "Provinz",
+   "gramps": "Province"
+  },
+  "46": {
+   "group": "civil",
+   "name": "Regierungsbezirk",
+   "gramps": "Region"
+  },
+  "47": {
+   "group": "geographic",
+   "name": "Landschaft (Region)",
+   "gramps": "Region"
+  },
+  "48": {
+   "group": "civil",
+   "name": "Samtgemeinde",
+   "gramps": "Municipality"
+  },
+  "49": {
+   "group": "church",
+   "name": "Sprengel",
+   "gramps": null
+  },
+  "50": {
+   "group": "civil",
+   "name": "Staat",
+   "gramps": "Country"
+  },
+  "51": {
+   "group": "settlement",
+   "name": "Stadt (Siedlung)",
+   "gramps": "City"
+  },
+  "52": {
+   "group": "civil",
+   "name": "Stadtbezirk",
+   "gramps": "Borough"
+  },
+  "53": {
+   "group": "civil",
+   "name": "Stadtkreis",
+   "gramps": "County"
+  },
+  "54": {
+   "group": "settlement",
+   "name": "Stadtteil",
+   "gramps": "Neighborhood"
+  },
+  "55": {
+   "group": "settlement",
+   "name": "Dorf",
+   "gramps": "Village"
+  },
+  "56": {
+   "group": "civil",
+   "name": "Republik",
+   "gramps": "Country"
+  },
+  "57": {
+   "group": "civil",
+   "name": "Amt (dänisches)",
+   "gramps": "County"
+  },
+  "58": {
+   "group": "civil",
+   "name": "Unionsrepublik",
+   "gramps": "State"
+  },
+  "59": {
+   "group": "civil",
+   "name": "Wojewodschaft",
+   "gramps": "Province"
+  },
+  "60": {
+   "group": "civil",
+   "name": "Fürstentum",
+   "gramps": "State"
+  },
+  "61": {
+   "group": "civil",
+   "name": "Großherzogtum",
+   "gramps": "State"
+  },
+  "62": {
+   "group": "civil",
+   "name": "Markgrafschaft",
+   "gramps": "State"
+  },
+  "63": {
+   "group": "civil",
+   "name": "Rayon",
+   "gramps": "District"
+  },
+  "64": {
+   "group": "settlement",
+   "name": "Vorwerk",
+   "gramps": "Farm"
+  },
+  "65": {
+   "group": "settlement",
+   "name": "Pfarrdorf",
+   "gramps": "Village"
+  },
+  "66": {
+   "group": "settlement",
+   "name": "Kirchdorf",
+   "gramps": "Village"
+  },
+  "67": {
+   "group": "settlement",
+   "name": "Einöde",
+   "gramps": "Farm"
+  },
+  "68": {
+   "group": "settlement",
+   "name": "Hauptort",
+   "gramps": "Locality"
+  },
+  "69": {
+   "group": "settlement",
+   "name": "Weiler",
+   "gramps": "Hamlet"
+  },
+  "70": {
+   "group": "court",
+   "name": "Vogtei",
+   "gramps": null
+  },
+  "71": {
+   "group": "civil",
+   "name": "Staatenbund",
+   "gramps": "Country"
+  },
+  "72": {
+   "group": "civil",
+   "name": "Volksrepublik",
+   "gramps": "Country"
+  },
+  "73": {
+   "group": "civil",
+   "name": "Landdrostei",
+   "gramps": "Region"
+  },
+  "74": {
+   "group": "other",
+   "name": "veraltet (Gut)",
+   "gramps": null
+  },
+  "75": {
+   "group": "civil",
+   "name": "Güterdistrikt",
+   "gramps": null
+  },
+  "76": {
+   "group": "civil",
+   "name": "Adeliges Gut",
+   "gramps": null
+  },
+  "77": {
+   "group": "civil",
+   "name": "Reichskreis",
+   "gramps": "Region"
+  },
+  "78": {
+   "group": "civil",
+   "name": "Amt (kreisähnlich)",
+   "gramps": "County"
+  },
+  "79": {
+   "group": "civil",
+   "name": "Harde",
+   "gramps": "District"
+  },
+  "80": {
+   "group": "civil",
+   "name": "Landschaft (Verwaltung)",
+   "gramps": null
+  },
+  "81": {
+   "group": "civil",
+   "name": "Kloster (Gebiet)",
+   "gramps": null
+  },
+  "82": {
+   "group": "civil",
+   "name": "Domkapitel (Herrschaft)",
+   "gramps": null
+  },
+  "83": {
+   "group": "civil",
+   "name": "veraltet (früher: Hansestadt)",
+   "gramps": null
+  },
+  "84": {
+   "group": "civil",
+   "name": "Kirchspielvogtei",
+   "gramps": null
+  },
+  "85": {
+   "group": "civil",
+   "name": "Landgemeinde",
+   "gramps": "Municipality"
+  },
+  "86": {
+   "group": "civil",
+   "name": "Teilprovinz",
+   "gramps": "Province"
+  },
+  "87": {
+   "group": "settlement",
+   "name": "Mühle",
+   "gramps": "Building"
+  },
+  "88": {
+   "group": "civil",
+   "name": "Judet",
+   "gramps": "County"
+  },
+  "89": {
+   "group": "site",
+   "name": "Friedhof",
+   "gramps": null
+  },
+  "90": {
+   "group": "settlement",
+   "name": "Wüstung",
+   "gramps": "Locality"
+  },
+  "91": {
+   "group": "church",
+   "name": "Bistumsregion",
+   "gramps": null
+  },
+  "92": {
+   "group": "church",
+   "name": "Kirchengemeinde",
+   "gramps": "Parish"
+  },
+  "93": {
+   "group": "civil",
+   "name": "Reichsstadt",
+   "gramps": "City"
+  },
+  "94": {
+   "group": "civil",
+   "name": "Verwaltungsgemeinschaft",
+   "gramps": "Municipality"
+  },
+  "95": {
+   "group": "civil",
+   "name": "Kreisfreie Stadt",
+   "gramps": "County"
+  },
+  "96": {
+   "group": "church",
+   "name": "Erzbistum",
+   "gramps": null
+  },
+  "97": {
+   "group": "civil",
+   "name": "Bürgermeisterei",
+   "gramps": "Municipality"
+  },
+  "98": {
+   "group": "other",
+   "name": "veraltet (Amtsgericht Gebäude)",
+   "gramps": null
+  },
+  "99": {
+   "group": "civil",
+   "name": "Amtshauptmannschaft",
+   "gramps": "County"
+  },
+  "100": {
+   "group": "civil",
+   "name": "Kreishauptmannschaft",
+   "gramps": "County"
+  },
+  "101": {
+   "group": "civil",
+   "name": "Kreisdirektion",
+   "gramps": null
+  },
+  "102": {
+   "group": "settlement",
+   "name": "Forsthaus",
+   "gramps": "Building"
+  },
+  "103": {
+   "group": "registration",
+   "name": "Standesamt",
+   "gramps": null
+  },
+  "104": {
+   "group": "other",
+   "name": "veraltet (Standesamt (Gebäude))",
+   "gramps": null
+  },
+  "105": {
+   "group": "court",
+   "name": "Landgericht",
+   "gramps": null
+  },
+  "107": {
+   "group": "geographic",
+   "name": "Insel",
+   "gramps": null
+  },
+  "108": {
+   "group": "civil",
+   "name": "Gutsbezirk",
+   "gramps": "Municipality"
+  },
+  "109": {
+   "group": "civil",
+   "name": "Forstgutsbezirk",
+   "gramps": "Municipality"
+  },
+  "110": {
+   "group": "civil",
+   "name": "Bezirksamt",
+   "gramps": "County"
+  },
+  "111": {
+   "group": "settlement",
+   "name": "Schloss",
+   "gramps": "Building"
+  },
+  "112": {
+   "group": "civil",
+   "name": "Gespanschaft",
+   "gramps": "County"
+  },
+  "113": {
+   "group": "civil",
+   "name": "Komitat",
+   "gramps": "County"
+  },
+  "114": {
+   "group": "court",
+   "name": "Vest",
+   "gramps": null
+  },
+  "115": {
+   "group": "civil",
+   "name": "Försterei",
+   "gramps": null
+  },
+  "116": {
+   "group": "civil",
+   "name": "Oberförsterei",
+   "gramps": null
+  },
+  "117": {
+   "group": "civil",
+   "name": "Unterförsterei",
+   "gramps": null
+  },
+  "118": {
+   "group": "settlement",
+   "name": "Bahnhof",
+   "gramps": "Building"
+  },
+  "119": {
+   "group": "transport",
+   "name": "Haltestelle",
+   "gramps": null
+  },
+  "120": {
+   "group": "settlement",
+   "name": "Siedlung",
+   "gramps": "Locality"
+  },
+  "121": {
+   "group": "settlement",
+   "name": "Kolonie",
+   "gramps": "Village"
+  },
+  "122": {
+   "group": "civil",
+   "name": "Verbandsgemeinde",
+   "gramps": "Municipality"
+  },
+  "124": {
+   "group": "church",
+   "name": "Abtei",
+   "gramps": null
+  },
+  "125": {
+   "group": "civil",
+   "name": "Reichsabtei",
+   "gramps": null
+  },
+  "126": {
+   "group": "civil",
+   "name": "Syssel",
+   "gramps": null
+  },
+  "127": {
+   "group": "civil",
+   "name": "Verwaltungsverband",
+   "gramps": "Municipality"
+  },
+  "128": {
+   "group": "civil",
+   "name": "Landgrafschaft",
+   "gramps": "State"
+  },
+  "129": {
+   "group": "settlement",
+   "name": "Wohnplatz",
+   "gramps": "Locality"
+  },
+  "130": {
+   "group": "civil",
+   "name": "Bundesstaat",
+   "gramps": "Country"
+  },
+  "131": {
+   "group": "civil",
+   "name": "Weichbild",
+   "gramps": null
+  },
+  "133": {
+   "group": "civil",
+   "name": "Region (französisch)",
+   "gramps": "Region"
+  },
+  "134": {
+   "group": "civil",
+   "name": "arrondissement",
+   "gramps": "District"
+  },
+  "135": {
+   "group": "civil",
+   "name": "canton",
+   "gramps": "District"
+  },
+  "136": {
+   "group": "civil",
+   "name": "commune",
+   "gramps": "Municipality"
+  },
+  "137": {
+   "group": "civil",
+   "name": "Region (Gebietskörperschaft)",
+   "gramps": "Region"
+  },
+  "138": {
+   "group": "civil",
+   "name": "Oberlandratsbezirk",
+   "gramps": null
+  },
+  "139": {
+   "group": "settlement",
+   "name": "Einschicht",
+   "gramps": "Farm"
+  },
+  "140": {
+   "group": "civil",
+   "name": "Einheitsgemeinde",
+   "gramps": "Municipality"
+  },
+  "142": {
+   "group": "civil",
+   "name": "Reichsgau",
+   "gramps": "Region"
+  },
+  "143": {
+   "group": "civil",
+   "name": "kommune",
+   "gramps": "Municipality"
+  },
+  "144": {
+   "group": "civil",
+   "name": "Ortschaft",
+   "gramps": "Municipality"
+  },
+  "145": {
+   "group": "civil",
+   "name": "Markt",
+   "gramps": "Town"
+  },
+  "146": {
+   "group": "civil",
+   "name": "Bezirkshauptmannschaft",
+   "gramps": "County"
+  },
+  "147": {
+   "group": "other",
+   "name": "veraltet (Politischer Bezirk)",
+   "gramps": null
+  },
+  "148": {
+   "group": "civil",
+   "name": "Erfüllende Gemeinde",
+   "gramps": "Municipality"
+  },
+  "149": {
+   "group": "civil",
+   "name": "Landratsamt",
+   "gramps": "County"
+  },
+  "150": {
+   "group": "civil",
+   "name": "Stadt (Gebietskörperschaft)",
+   "gramps": "Municipality"
+  },
+  "151": {
+   "group": "court",
+   "name": "Oberlandesgericht",
+   "gramps": null
+  },
+  "152": {
+   "group": "civil",
+   "name": "Landbürgermeisterei",
+   "gramps": "Municipality"
+  },
+  "153": {
+   "group": "church",
+   "name": "Kommissariat",
+   "gramps": null
+  },
+  "154": {
+   "group": "court",
+   "name": "Honschaft",
+   "gramps": null
+  },
+  "155": {
+   "group": "church",
+   "name": "Region (katholische Kirche)",
+   "gramps": null
+  },
+  "156": {
+   "group": "civil",
+   "name": "Gemeindebezirk",
+   "gramps": "District"
+  },
+  "157": {
+   "group": "civil",
+   "name": "Gouvernement",
+   "gramps": "Province"
+  },
+  "158": {
+   "group": "settlement",
+   "name": "Gemeindeteil",
+   "gramps": "Locality"
+  },
+  "159": {
+   "group": "settlement",
+   "name": "Chutor",
+   "gramps": "Hamlet"
+  },
+  "160": {
+   "group": "civil",
+   "name": "Sowjetrepublik",
+   "gramps": "State"
+  },
+  "161": {
+   "group": "civil",
+   "name": "Verwaltungsbezirk",
+   "gramps": "District"
+  },
+  "162": {
+   "group": "civil",
+   "name": "Stadt- und Landgemeinde PL",
+   "gramps": "Municipality"
+  },
+  "163": {
+   "group": "civil",
+   "name": "Ortsgemeinde",
+   "gramps": "Municipality"
+  },
+  "164": {
+   "group": "civil",
+   "name": "Ortsbezirk",
+   "gramps": "Neighborhood"
+  },
+  "165": {
+   "group": "civil",
+   "name": "Gnotschaft",
+   "gramps": null
+  },
+  "166": {
+   "group": "site",
+   "name": "Ruine",
+   "gramps": null
+  },
+  "167": {
+   "group": "civil",
+   "name": "Mandatsgebiet",
+   "gramps": "Country"
+  },
+  "168": {
+   "group": "civil",
+   "name": "Provinz (schwedisch)",
+   "gramps": "Province"
+  },
+  "169": {
+   "group": "civil",
+   "name": "Gemeinde (schwedisch)",
+   "gramps": "Municipality"
+  },
+  "170": {
+   "group": "civil",
+   "name": "Distrikt",
+   "gramps": "District"
+  },
+  "171": {
+   "group": "civil",
+   "name": "Stadthauptmannschaft",
+   "gramps": null
+  },
+  "172": {
+   "group": "registration",
+   "name": "Katastralgemeinde",
+   "gramps": null
+  },
+  "173": {
+   "group": "civil",
+   "name": "Reichskommissariat",
+   "gramps": "Region"
+  },
+  "174": {
+   "group": "civil",
+   "name": "Generalbezirk",
+   "gramps": "Region"
+  },
+  "175": {
+   "group": "civil",
+   "name": "Kreisgebiet",
+   "gramps": "County"
+  },
+  "176": {
+   "group": "civil",
+   "name": "Protektorat",
+   "gramps": "Country"
+  },
+  "177": {
+   "group": "civil",
+   "name": "Reichsritterschaft",
+   "gramps": null
+  },
+  "178": {
+   "group": "civil",
+   "name": "Ritterkanton",
+   "gramps": null
+  },
+  "179": {
+   "group": "civil",
+   "name": "Ritterkreis",
+   "gramps": null
+  },
+  "180": {
+   "group": "civil",
+   "name": "Marktgemeinde",
+   "gramps": "Municipality"
+  },
+  "181": {
+   "group": "settlement",
+   "name": "Rotte",
+   "gramps": "Hamlet"
+  },
+  "182": {
+   "group": "civil",
+   "name": "Erzstift",
+   "gramps": null
+  },
+  "183": {
+   "group": "civil",
+   "name": "Hochstift",
+   "gramps": null
+  },
+  "184": {
+   "group": "civil",
+   "name": "Kammerschreiberei",
+   "gramps": null
+  },
+  "185": {
+   "group": "civil",
+   "name": "Klosteramt",
+   "gramps": null
+  },
+  "186": {
+   "group": "civil",
+   "name": "Rentkammer",
+   "gramps": null
+  },
+  "187": {
+   "group": "other",
+   "name": "zu überprüfen",
+   "gramps": null
+  },
+  "188": {
+   "group": "civil",
+   "name": "Ritterorden",
+   "gramps": null
+  },
+  "189": {
+   "group": "civil",
+   "name": "Großpriorat",
+   "gramps": null
+  },
+  "190": {
+   "group": "civil",
+   "name": "Ballei",
+   "gramps": null
+  },
+  "191": {
+   "group": "civil",
+   "name": "Kommende",
+   "gramps": null
+  },
+  "192": {
+   "group": "civil",
+   "name": "Besatzungszone",
+   "gramps": "Region"
+  },
+  "193": {
+   "group": "settlement",
+   "name": "Alm",
+   "gramps": "Farm"
+  },
+  "194": {
+   "group": "civil",
+   "name": "Distrikts-Amt",
+   "gramps": null
+  },
+  "195": {
+   "group": "other",
+   "name": "veraltet (Bundessozialgericht)",
+   "gramps": null
+  },
+  "196": {
+   "group": "other",
+   "name": "veraltet (Landessozialgericht)",
+   "gramps": null
+  },
+  "197": {
+   "group": "other",
+   "name": "veraltet (war Sozialgericht)",
+   "gramps": null
+  },
+  "198": {
+   "group": "court",
+   "name": "Oberstes Gericht",
+   "gramps": null
+  },
+  "199": {
+   "group": "other",
+   "name": "veraltet (früher: Landesverwaltungsgericht)",
+   "gramps": null
+  },
+  "200": {
+   "group": "other",
+   "name": "veraltet (früher: Verwaltungsgericht)",
+   "gramps": null
+  },
+  "201": {
+   "group": "civil",
+   "name": "Landeskommissärbezirk",
+   "gramps": null
+  },
+  "202": {
+   "group": "court",
+   "name": "Amtsgerichtsbezirk",
+   "gramps": null
+  },
+  "203": {
+   "group": "civil",
+   "name": "Domanialamt",
+   "gramps": null
+  },
+  "204": {
+   "group": "civil",
+   "name": "Ritterschaftliches Amt",
+   "gramps": null
+  },
+  "205": {
+   "group": "civil",
+   "name": "Dorfrat",
+   "gramps": null
+  },
+  "206": {
+   "group": "church",
+   "name": "Regionalkirchenamt",
+   "gramps": null
+  },
+  "207": {
+   "group": "civil",
+   "name": "Oberamtsbezirk",
+   "gramps": "District"
+  },
+  "210": {
+   "group": "church",
+   "name": "Kirchenbund",
+   "gramps": null
+  },
+  "211": {
+   "group": "civil",
+   "name": "Landgebiet",
+   "gramps": null
+  },
+  "212": {
+   "group": "civil",
+   "name": "Landherrenschaft",
+   "gramps": null
+  },
+  "213": {
+   "group": "civil",
+   "name": "Stadtrat",
+   "gramps": null
+  },
+  "214": {
+   "group": "civil",
+   "name": "Kaiserreich",
+   "gramps": "Country"
+  },
+  "215": {
+   "group": "civil",
+   "name": "Reichshälfte",
+   "gramps": null
+  },
+  "216": {
+   "group": "civil",
+   "name": "Landesteil",
+   "gramps": "Region"
+  },
+  "217": {
+   "group": "civil",
+   "name": "Direktionsbezirk",
+   "gramps": null
+  },
+  "218": {
+   "group": "civil",
+   "name": "Stadt (Einheitsgemeinde)",
+   "gramps": "Municipality"
+  },
+  "219": {
+   "group": "church",
+   "name": "Expositur",
+   "gramps": "Parish"
+  },
+  "221": {
+   "group": "civil",
+   "name": "Fylke",
+   "gramps": "County"
+  },
+  "222": {
+   "group": "civil",
+   "name": "Kreis (mittlere Verwaltungsebene)",
+   "gramps": "County"
+  },
+  "223": {
+   "group": "civil",
+   "name": "Landgericht (älterer Ordnung)",
+   "gramps": null
+  },
+  "224": {
+   "group": "civil",
+   "name": "Pfleggericht",
+   "gramps": null
+  },
+  "225": {
+   "group": "civil",
+   "name": "Rentamt (älterer Ordnung)",
+   "gramps": null
+  },
+  "226": {
+   "group": "civil",
+   "name": "Obmannschaft",
+   "gramps": null
+  },
+  "227": {
+   "group": "civil",
+   "name": "Kirchspielslandgemeinde",
+   "gramps": "Municipality"
+  },
+  "228": {
+   "group": "court",
+   "name": "Gerichtsamt",
+   "gramps": null
+  },
+  "229": {
+   "group": "settlement",
+   "name": "Häusergruppe",
+   "gramps": "Hamlet"
+  },
+  "230": {
+   "group": "settlement",
+   "name": "Streusiedlung",
+   "gramps": "Hamlet"
+  },
+  "231": {
+   "group": "settlement",
+   "name": "Höfe",
+   "gramps": "Hamlet"
+  },
+  "232": {
+   "group": "settlement",
+   "name": "Randort",
+   "gramps": "Locality"
+  },
+  "233": {
+   "group": "settlement",
+   "name": "Flecken (Siedlung)",
+   "gramps": "Town"
+  },
+  "234": {
+   "group": "civil",
+   "name": "Borough",
+   "gramps": "Borough"
+  },
+  "235": {
+   "group": "civil",
+   "name": "Unitary Authority",
+   "gramps": "Municipality"
+  },
+  "236": {
+   "group": "settlement",
+   "name": "Häuser",
+   "gramps": "Hamlet"
+  },
+  "237": {
+   "group": "civil",
+   "name": "Siedlungsrat",
+   "gramps": null
+  },
+  "238": {
+   "group": "settlement",
+   "name": "Siedlung städtischen Typs",
+   "gramps": "Town"
+  },
+  "239": {
+   "group": "civil",
+   "name": "Verwaltungsamt",
+   "gramps": "District"
+  },
+  "240": {
+   "group": "civil",
+   "name": "Ujesd",
+   "gramps": "County"
+  },
+  "241": {
+   "group": "civil",
+   "name": "Wolost",
+   "gramps": "District"
+  },
+  "242": {
+   "group": "registration",
+   "name": "Katasteramt",
+   "gramps": null
+  },
+  "243": {
+   "group": "church",
+   "name": "Propstei",
+   "gramps": null
+  },
+  "244": {
+   "group": "church",
+   "name": "Nebenkirche",
+   "gramps": "Building"
+  },
+  "245": {
+   "group": "church",
+   "name": "Kapelle",
+   "gramps": "Building"
+  },
+  "246": {
+   "group": "civil",
+   "name": "Gromada",
+   "gramps": "Municipality"
+  },
+  "247": {
+   "group": "civil",
+   "name": "Ortsteil (Verwaltung)",
+   "gramps": "Locality"
+  },
+  "248": {
+   "group": "civil",
+   "name": "Schulzenamt",
+   "gramps": null
+  },
+  "249": {
+   "group": "church",
+   "name": "Erzbischöfliches Amt",
+   "gramps": null
+  },
+  "250": {
+   "group": "church",
+   "name": "Apostolische Administratur",
+   "gramps": null
+  },
+  "251": {
+   "group": "civil",
+   "name": "autonome Gemeinschaft",
+   "gramps": "Region"
+  },
+  "252": {
+   "group": "civil",
+   "name": "local government",
+   "gramps": "Municipality"
+  },
+  "253": {
+   "group": "church",
+   "name": "Religionsgemeinschaft",
+   "gramps": null
+  },
+  "254": {
+   "group": "civil",
+   "name": "Okrug",
+   "gramps": "District"
+  },
+  "255": {
+   "group": "civil",
+   "name": "Stadtgut",
+   "gramps": null
+  },
+  "256": {
+   "group": "civil",
+   "name": "Landesbezirk",
+   "gramps": "Region"
+  },
+  "257": {
+   "group": "civil",
+   "name": "Landgemeinde PL",
+   "gramps": "Municipality"
+  },
+  "258": {
+   "group": "civil",
+   "name": "Stadtgemeinde PL",
+   "gramps": "Municipality"
+  },
+  "259": {
+   "group": "civil",
+   "name": "Landvogteibezirk",
+   "gramps": null
+  },
+  "260": {
+   "group": "church",
+   "name": "Delegaturbezirk",
+   "gramps": null
+  },
+  "261": {
+   "group": "settlement",
+   "name": "Hofschaft",
+   "gramps": "Hamlet"
+  },
+  "262": {
+   "group": "civil",
+   "name": "Stadtteil (Verwaltung)",
+   "gramps": "Neighborhood"
+  },
+  "263": {
+   "group": "church",
+   "name": "Sprengel (obere Verwaltung)",
+   "gramps": null
+  },
+  "264": {
+   "group": "civil",
+   "name": "Mairie",
+   "gramps": "Municipality"
+  },
+  "265": {
+   "group": "civil",
+   "name": "Sultanat",
+   "gramps": "Country"
+  },
+  "266": {
+   "group": "civil",
+   "name": "Landratsbezirk",
+   "gramps": "County"
+  },
+  "267": {
+   "group": "civil",
+   "name": "sognekommune",
+   "gramps": "Municipality"
+  },
+  "268": {
+   "group": "civil",
+   "name": "Großgemeinde (Ungarn)",
+   "gramps": "Municipality"
+  },
+  "269": {
+   "group": "civil",
+   "name": "Kleingemeinde (Ungarn)",
+   "gramps": "Municipality"
+  },
+  "270": {
+   "group": "civil",
+   "name": "Bezirk (Österreich)",
+   "gramps": "County"
+  },
+  "271": {
+   "group": "civil",
+   "name": "Stadt mit Munizipium",
+   "gramps": "Municipality"
+  },
+  "272": {
+   "group": "civil",
+   "name": "Königliche Freistadt (Ungarn)",
+   "gramps": "Municipality"
+  },
+  "273": {
+   "group": "civil",
+   "name": "Stadt mit geordnetem Magistrate (Ungarn)",
+   "gramps": "Municipality"
+  },
+  "274": {
+   "group": "civil",
+   "name": "gemeindefreies Gebiet",
+   "gramps": null
+  },
+  "275": {
+   "group": "civil",
+   "name": "Stadtgemeinde",
+   "gramps": "Municipality"
+  },
+  "276": {
+   "group": "civil",
+   "name": "Hardesvogtei",
+   "gramps": null
+  },
+  "277": {
+   "group": "civil",
+   "name": "Kolonie (Überseegebiet)",
+   "gramps": "Country"
+  },
+  "278": {
+   "group": "civil",
+   "name": "Munizipium",
+   "gramps": "Municipality"
+  },
+  "279": {
+   "group": "church",
+   "name": "Superintendentur",
+   "gramps": null
+  },
+  "280": {
+   "group": "settlement",
+   "name": "Stadtviertel",
+   "gramps": "Neighborhood"
+  },
+  "281": {
+   "group": "civil",
+   "name": "Landkommissariat",
+   "gramps": null
+  },
+  "282": {
+   "group": "church",
+   "name": "Jüdische Gemeinde",
+   "gramps": null
+  },
+  "283": {
+   "group": "registration",
+   "name": "Polizeibezirk",
+   "gramps": null
+  }
+ }
+}

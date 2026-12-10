@@ -22,6 +22,7 @@ import { StoryEditor } from "./story/StoryEditor";
 import { NoteEditor } from "./notes/NoteEditor";
 import type { StyledText } from "../store/styledText";
 import { NewPlaceChoice, WikidataPlaceLookupButton } from "./WikidataPlaceLookupDialog";
+import { GovPlaceLookupButton } from "./GovPlaceLookupDialog";
 import { CoordinateFields } from "./CoordinateFields";
 import { CitationPasteField } from "./CitationPasteField";
 import { PlaceTitleFields } from "./PlaceTitleFields";
@@ -626,12 +627,19 @@ export function ObjectEditDialog({
         // as a plain enrichment action.
         if (draft.mode === "new") return null;
         return (
-          <WikidataPlaceLookupButton
-            key="wikidataLookup"
-            stackId={`${draft.handle}-wikidata`}
-            data={draft.data}
-            onChange={onChange}
-          />
+          <Group key="wikidataLookup" gap="xs">
+            <WikidataPlaceLookupButton
+              stackId={`${draft.handle}-wikidata`}
+              data={draft.data}
+              onChange={onChange}
+            />
+            <GovPlaceLookupButton
+              stackId={`${draft.handle}-gov`}
+              handle={draft.handle}
+              data={draft.data}
+              onChange={onChange}
+            />
+          </Group>
         );
       case "citationPaste":
         return (
