@@ -1,4 +1,5 @@
-// Background check of the Gramplet Store: once a day, fetch the catalog and
+// Background check of the Gramplet Store: when the app starts and then once
+// a day while it stays open, fetch the catalog and
 // tell users who can install Gramplets (canAuthorGramplets()) about
 // Gramplets the Store has added since they last looked, and about newer
 // versions of ones installed in this tree. It shows a dot on the Gramplets
@@ -175,6 +176,12 @@ export type NewsNotifier = (counts: NewsCounts) => void;
 
 let notifier: NewsNotifier | null = null;
 let inFlight = false;
+/** Whether this session has checked yet. Until it has, a check is due
+ * however recently another session checked, so news published since then
+ * (or since an upgrade) shows up soon after the app starts, not up to a
+ * day later. A cheap request: the catalog is only downloaded again when it
+ * has changed. */
+let checkedThisSession = false;
 
 async function tick(): Promise<void> {
   if (inFlight || !notifier) return;
@@ -184,11 +191,12 @@ async function tick(): Promise<void> {
   // Read fresh: another tab may have checked (or the user opened the
   // Store there) since this one last looked.
   const prev = readState();
-  if (prev && Date.now() - prev.checkedAt < CHECK_INTERVAL_MS) return;
+  if (checkedThisSession && prev && Date.now() - prev.checkedAt < CHECK_INTERVAL_MS) return;
   inFlight = true;
   try {
     const [catalog, installed] = await Promise.all([fetchCatalog(), fetchGramplets()]);
     const next = computeNews(catalog, installed, prev, Date.now());
+    checkedThisSession = true;
     writeState(next);
     refreshSnapshot();
     const before = new Set(prev?.pending ?? []);
@@ -203,10 +211,12 @@ async function tick(): Promise<void> {
   }
 }
 
-/** Starts the daily check for the signed-in session; returns a stop
- * function. `notify` shows the toast for news found by a check. */
+/** Starts the check for the signed-in session (once soon after starting,
+ * then daily); returns a stop function. `notify` shows the toast for news
+ * found by a check. */
 export function startGrampletStoreCheck(notify: NewsNotifier): () => void {
   notifier = notify;
+  checkedThisSession = false;
   refreshSnapshot();
   const first = setTimeout(() => void tick(), FIRST_TICK_MS);
   const interval = setInterval(() => void tick(), TICK_MS);

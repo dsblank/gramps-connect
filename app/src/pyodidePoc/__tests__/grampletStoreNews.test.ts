@@ -128,6 +128,29 @@ describe("startGrampletStoreCheck", () => {
     stop();
   });
 
+  it("checks when the app starts even if another session checked today", async () => {
+    vi.mocked(fetchCatalog).mockResolvedValue([entry("a")]);
+    const first = startGrampletStoreCheck(vi.fn());
+    await vi.advanceTimersByTimeAsync(30_000);
+    first();
+    expect(fetchCatalog).toHaveBeenCalledTimes(1);
+
+    // An hour later the app is started again (an upgrade, say), and a
+    // Gramplet has been added in between.
+    await vi.advanceTimersByTimeAsync(60 * 60 * 1000);
+    vi.mocked(fetchCatalog).mockResolvedValue([entry("a"), entry("b")]);
+    const notify = vi.fn();
+    const second = startGrampletStoreCheck(notify);
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(fetchCatalog).toHaveBeenCalledTimes(2);
+    expect(notify).toHaveBeenCalledWith({ newCount: 1, updateCount: 0 });
+
+    // Then daily again: no request on the next hourly tick.
+    await vi.advanceTimersByTimeAsync(60 * 60 * 1000);
+    expect(fetchCatalog).toHaveBeenCalledTimes(2);
+    second();
+  });
+
   it("does nothing for users who can't install Gramplets, or when switched off", async () => {
     vi.mocked(fetchCatalog).mockResolvedValue([entry("a")]);
     vi.mocked(canAuthorGramplets).mockReturnValue(false);
