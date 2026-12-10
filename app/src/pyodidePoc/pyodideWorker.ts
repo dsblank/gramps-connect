@@ -176,7 +176,7 @@ let pendingRunProgressTimer: ReturnType<typeof setTimeout> | null = null;
 
 // A real run's save requests waiting on the main thread's commit-result
 // (see bridge.commitChanges() below), by requestId.
-const pendingCommits = new Map<string, { resolve: () => void; reject: (err: Error) => void }>();
+const pendingCommits = new Map<string, { resolve: (idsJson: string) => void; reject: (err: Error) => void }>();
 
 // Network calls waiting on the main thread's token-result (see
 // requestToken() below), by requestId.
@@ -529,7 +529,9 @@ const bridge = {
   // answers with a commit-result, which onmessage below resolves this with.
   // The main thread rather than a fetch() from here so it can keep the
   // saved transaction for Undo.
-  commitChanges(argsJson: string): Promise<void> {
+  // Resolves with the Gramps IDs chosen for the group's new() records, as
+  // JSON {handle: gramps_id}.
+  commitChanges(argsJson: string): Promise<string> {
     const { message, items } = JSON.parse(argsJson) as { message: string; items: TransactionItem[] };
     const requestId = newId();
     return new Promise((resolve, reject) => {
@@ -2161,7 +2163,21 @@ def _cell(value):
         ):
             _unlabeled_family_cells.append(cell)
         return cell
+    if _is_date_dict(value) or _is_date_object(value) or _is_stdlib_datetime(value):
+        # Text plus a key to sort by (types.ts's DateCell), so a column of
+        # dates sorts by date rather than alphabetically.
+        return {"kind": "date", "text": _pp(value), "sort": _date_sort_key(value)}
     return _pp(value)
+
+def _date_sort_key(value):
+    # Gramps Dates by sortval (their day number; 0 = no usable date, which
+    # sorts last like an empty cell), Python dates by their ISO form. The
+    # two kinds don't sort sensibly against each other in one column, but a
+    # column holds one kind.
+    if _is_stdlib_datetime(value):
+        return value.isoformat()
+    sortval = value.get("sortval") if isinstance(value, dict) else getattr(value, "sortval", 0)
+    return f"{sortval:08d}" if sortval else ""
 
 async def _label_families():
     # See _unlabeled_family_cells above. The same fields a filter() call
@@ -2583,7 +2599,7 @@ self.onmessage = (event: MessageEvent<PyodideWorkerRequest>) => {
     // Not a run either: the answer a waiting commitChanges() call needs.
     const pending = pendingCommits.get(event.data.requestId);
     pendingCommits.delete(event.data.requestId);
-    if (event.data.ok) pending?.resolve();
+    if (event.data.ok) pending?.resolve(JSON.stringify(event.data.ids ?? {}));
     else pending?.reject(new Error(event.data.error));
     return;
   }

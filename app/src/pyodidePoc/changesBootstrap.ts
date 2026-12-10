@@ -5,8 +5,8 @@
 //
 // The API is Gram.py Script's (Gramps desktop's GrampyScript addon):
 // change a record and it's changed -- person.private = True, any set_*()
-// method, list edits -- plus delete(record) and optional begin_changes(msg)
-// / end_changes() grouping. A dry run collects what would change into a
+// method, list edits -- plus new(class_name, ...), delete(record) and
+// optional begin_changes(msg) / end_changes() grouping. A dry run collects what would change into a
 // summary (ChangeGroup in types.ts); a real run (only ever from a
 // Gramplet's own window) also saves each group as it closes, as one
 // POST /api/transactions/ -- sent by the main thread, which keeps the
@@ -45,6 +45,9 @@ _ch_records = {}
 _ch_deleted = {}
 # (object_type, handle) deleted by an earlier group of this run.
 _ch_gone = set()
+# (object_type, handle) made by new() and not saved yet: its _ch_records
+# entry has "old": None.
+_ch_added = set()
 # Closed groups, already in the JSON shape types.ts's ChangeGroup expects.
 _ch_groups = []
 
@@ -71,6 +74,7 @@ def _changes_begin_run(allowed, default_message, dry_run=True):
     _ch_records.clear()
     _ch_deleted.clear()
     _ch_gone.clear()
+    _ch_added.clear()
     _ch_groups.clear()
 
 
@@ -381,6 +385,13 @@ def _changes_lookup(object_type, handle, form):
         return _CH_MISS
     if (object_type, handle) in _ch_deleted or (object_type, handle) in _ch_gone:
         return None
+    if (object_type, handle) in _ch_added and form == "object":
+        # Not on the server yet, so there's nothing to fetch; a second copy
+        # would also be a second set of changes to the same record.
+        raise LookupError(
+            "get_object() can't read a record new() made in this run before it's "
+            "saved -- use the record new() returned."
+        )
     entry = _ch_records.get((object_type, handle, form))
     return entry["value"] if entry is not None else _CH_MISS
 
@@ -611,9 +622,13 @@ def _ch_diff(old, new, path="", out=None):
 async def _ch_flush(message):
     import json
     updates = {}
+    adds = {}
     for entry in list(_ch_records.values()):
         key = (entry["type"], entry["handle"])
         if key in _ch_deleted:
+            continue
+        if key in _ch_added:
+            adds[key] = {"entry": entry, "new": _ch_current(entry)}
             continue
         new = _ch_current(entry)
         if new == entry["old"]:
@@ -628,8 +643,24 @@ async def _ch_flush(message):
     changes = []
     # The /api/transactions/ payload: "old" is the snapshot as the Gramplet
     # read it, so the server refuses the whole group if anyone changed one
-    # of these records since.
+    # of these records since. Adds go first, so an update or a later record
+    # in the group can refer to a record made in it. A new record has no
+    # Gramps ID yet: the main thread picks one as it saves the group
+    # (grampletCommit.ts), from the tree's own ID formats.
     items = []
+    for (object_type, handle), item in adds.items():
+        new = item["new"]
+        try:
+            _ch_validate(new)
+        except ValueError as exc:
+            raise ValueError(f"new {new['_class']}: {exc}") from None
+        items.append({"type": "add", "_class": new["_class"], "handle": handle, "old": None, "new": new})
+        changes.append({
+            "action": "add",
+            "objectType": object_type,
+            "handle": handle,
+            "description": _describe_object(new),
+        })
     for (object_type, handle), item in updates.items():
         new = item["new"]
         try:
@@ -673,7 +704,7 @@ async def _ch_flush(message):
         group = {"message": message, "committed": False, "changes": changes}
         if not _ch_dry_run:
             try:
-                await _bridge.commitChanges(json.dumps({"message": message, "items": items}))
+                ids = json.loads(await _bridge.commitChanges(json.dumps({"message": message, "items": items})))
             except Exception as exc:
                 # A JS Error crosses as a JsException; its message is what
                 # the main thread put there.
@@ -682,16 +713,62 @@ async def _ch_flush(message):
                 _ch_groups.append(group)
                 raise RuntimeError(f"Saving '{message}' failed, so none of its changes were saved: {text}") from None
             group["committed"] = True
+            # The Gramps IDs the new records were saved with.
+            for (_, handle), item in adds.items():
+                if ids.get(handle):
+                    item["entry"]["value"]["gramps_id"] = ids[handle]
+                    item["new"] = _ch_current(item["entry"])
+                    for change in changes:
+                        if change["action"] == "add" and change["handle"] == handle:
+                            change["description"] = _describe_object(item["new"])
         _ch_groups.append(group)
     # The next group starts from here: only what changes again from now on
-    # belongs to it.
+    # belongs to it. A record added in this group is an ordinary one from
+    # now on, so changing it again later is an update.
     for item in updates.values():
         item["entry"]["old"] = item["new"]
+    for key, item in adds.items():
+        item["entry"]["old"] = item["new"]
+        _ch_added.discard(key)
     for key in list(_ch_deleted):
         _ch_gone.add(key)
         for form in ("raw", "object"):
             _ch_records.pop((key[0], key[1], form), None)
     _ch_deleted.clear()
+
+
+def new(class_name, **fields):
+    """Makes a new record of a primary type ("Person", "Family", "Event",
+    "Place", "Source", "Citation", "Repository", "Media", "Note", "Tag"),
+    with any fields given set, e.g. new("Tag", name="Strays"). Change it
+    like any other record. It's saved with the group it's made in, and
+    gets its Gramps ID then, from the tree's own ID formats. Until it's
+    saved, filter(), count() and the where of people() and the like don't
+    see it; use the record new() returned."""
+    _ch_require("new()")
+    if class_name not in _PRIMARY_CLASSES:
+        raise TypeError(
+            "new() needs a record type: " + ", ".join(repr(name) for name in sorted(_PRIMARY_CLASSES))
+        )
+    import random, sys, time
+    from gramps.gen.lib.json_utils import object_to_dict
+    data = object_to_dict(_ch_gramps_class(class_name)())
+    # Gramps' own create_id() (gramps.gen.utils.id, which the Pyodide
+    # gramps wheel leaves out): time, then a random number, in hex.
+    data["handle"] = "%08x%08x" % (int(time.time() * 10000), random.randint(0, sys.maxsize))
+    if "gramps_id" in data and data["gramps_id"] is None:
+        # A fresh gen.lib object's is None, which the schema refuses; ""
+        # means "pick one when saving" (grampletCommit.ts).
+        data["gramps_id"] = ""
+    record = _ChangeDict(data)
+    for key, value in fields.items():
+        if key.startswith("_") or key == "handle" or key not in data:
+            raise TypeError(f"new(): a {class_name} has no field {key!r}")
+        record[key] = value
+    key = (class_name.lower(), data["handle"])
+    _ch_records[(key[0], key[1], "raw")] = {"type": key[0], "handle": key[1], "value": record, "old": None}
+    _ch_added.add(key)
+    return record
 
 
 def delete(record):
@@ -708,6 +785,12 @@ def delete(record):
         raise TypeError("delete() needs a whole record, e.g. one from people() or get_object()")
     key = (class_name.lower(), handle)
     if key in _ch_deleted or key in _ch_gone:
+        return
+    if key in _ch_added:
+        # Made by new() and not saved yet: just never save it.
+        _ch_added.discard(key)
+        _ch_gone.add(key)
+        _ch_records.pop((key[0], key[1], "raw"), None)
         return
     old = None
     for form in ("raw", "object"):

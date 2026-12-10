@@ -366,7 +366,8 @@ const cellCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: 
 
 function cellSortKeys(cell: TableCell | undefined): string[] {
   if (cell == null) return [""];
-  return typeof cell === "string" ? [cell] : objectCellSortKeys(cell);
+  if (typeof cell === "string") return [cell];
+  return cell.kind === "date" ? [cell.sort] : objectCellSortKeys(cell);
 }
 
 function compareCells(a: TableCell | undefined, b: TableCell | undefined): number {
@@ -459,7 +460,13 @@ function TableOutput({
           <Table.Tr key={i}>
             {row.map((cell, j) => (
               <Table.Td key={j}>
-                {typeof cell === "string" ? cell : interactive ? <ObjectCellButton cell={cell} /> : objectCellLabel(cell)}
+                {typeof cell === "string"
+                  ? cell
+                  : cell.kind === "date"
+                    ? cell.text
+                    : interactive
+                      ? <ObjectCellButton cell={cell} />
+                      : objectCellLabel(cell)}
               </Table.Td>
             ))}
           </Table.Tr>

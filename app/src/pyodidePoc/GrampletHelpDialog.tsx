@@ -301,6 +301,12 @@ export function GrampletHelpDialog({ opened, onClose }: { opened: boolean; onClo
                 )}
               />
               <SymbolRow
+                symbol='new("Tag", name="Strays")'
+                meaning={t(
+                  "Makes a new record of any type (\"Person\", \"Family\", \"Event\", \"Place\", \"Source\", \"Citation\", \"Repository\", \"Media\", \"Note\", \"Tag\"), with the fields given. Change it like any other record. It's saved with its group and gets its Gramps ID then. Until it's saved, searches don't find it; use the record new() returned."
+                )}
+              />
+              <SymbolRow
                 symbol="delete(record)"
                 meaning={t(
                   "Deletes a record. Doesn't remove references to it from other records -- the summary says how many there still are."

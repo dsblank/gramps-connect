@@ -6,7 +6,8 @@
 // since the Gramplet read it -- instead of overwriting their edit. The
 // endpoint doesn't validate objects, which is why the worker checks each one
 // against its Gramps schema before it gets here.
-import { hasPermissions } from "../auth/auth";
+import { getToken, hasPermissions } from "../auth/auth";
+import { assignGrampsIds } from "../store/grampsIds";
 import { postTransaction } from "../store/transactionsApi";
 import type { TransactionItem } from "./types";
 
@@ -24,10 +25,40 @@ export interface CommittedGroup {
   transaction: TransactionItem[];
 }
 
-export async function commitChangeGroup(message: string, items: TransactionItem[]): Promise<CommittedGroup> {
+/** Saves one group. Records the Gramplet made with new() arrive without a
+ * Gramps ID (the worker can't see the tree's ID formats or the caches
+ * assignGrampsIds() reads), so they get one here, from the tree's own
+ * format or Gramps' built-in one -- /api/transactions/ stores records as
+ * sent and refuses a new one without. `ids` says which ID each got, by
+ * handle, so the run's own copies match what was saved. */
+export async function commitChangeGroup(
+  message: string,
+  items: TransactionItem[],
+): Promise<CommittedGroup & { ids: Record<string, string> }> {
   if (!canChangeData()) throw new Error("Saving changes needs Editor rights or above.");
+  const ids: Record<string, string> = {};
+  const needIds = items.filter((item) => item.type === "add" && needsGrampsId(item.new));
+  if (needIds.length) {
+    const { objects } = await assignGrampsIds(
+      await getToken(),
+      needIds.map((item) => item.new as Record<string, unknown>),
+      { builtInFallback: true },
+    );
+    const withId = new Map(needIds.map((item, i) => [item, objects[i]]));
+    items = items.map((item) => {
+      const object = withId.get(item);
+      if (!object) return item;
+      if (typeof object.gramps_id === "string" && object.gramps_id) ids[item.handle] = object.gramps_id;
+      return { ...item, new: object };
+    });
+  }
   const transaction = await postTransaction(items, { message });
-  return { message, transaction };
+  return { message, transaction, ids };
+}
+
+function needsGrampsId(object: unknown): boolean {
+  // Tags have no gramps_id at all; assignGrampsIds() passes those through.
+  return typeof object === "object" && object !== null && "gramps_id" in object && !(object as { gramps_id: unknown }).gramps_id;
 }
 
 /** Undoes `groups`, last first, each as its own transaction. Stops at the

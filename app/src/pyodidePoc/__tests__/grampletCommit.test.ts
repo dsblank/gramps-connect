@@ -2,6 +2,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const auth = vi.hoisted(() => ({ getToken: vi.fn(async () => "tok"), hasPermissions: vi.fn(() => true) }));
 vi.mock("../../auth/auth", () => auth);
+const ids = vi.hoisted(() => ({
+  assignGrampsIds: vi.fn(async (_token: string, objects: Record<string, unknown>[]) => ({
+    objects: objects.map((o, i) => ({ ...o, gramps_id: `I${100 + i}` })),
+    assigned: objects.length,
+  })),
+}));
+vi.mock("../../store/grampsIds", () => ids);
 
 import { commitChangeGroup, undoCommittedGroups } from "../grampletCommit";
 import type { TransactionItem } from "../types";
@@ -28,7 +35,21 @@ describe("grampletCommit", () => {
     expect(init.method).toBe("POST");
     expect(init.headers.Authorization).toBe("Bearer tok");
     expect(JSON.parse(init.body)).toEqual([ITEM]);
-    expect(group).toEqual({ message: "Fix names", transaction: [ITEM] });
+    expect(group).toEqual({ message: "Fix names", transaction: [ITEM], ids: {} });
+    expect(ids.assignGrampsIds).not.toHaveBeenCalled();
+  });
+
+  it("gives new records a Gramps ID before saving, but not tags, and says which", async () => {
+    const person: TransactionItem = { type: "add", _class: "Person", handle: "P", old: null, new: { _class: "Person", gramps_id: "" } };
+    const tag: TransactionItem = { type: "add", _class: "Tag", handle: "T", old: null, new: { _class: "Tag", name: "Strays" } };
+    fetchMock.mockResolvedValueOnce(respond(200, []));
+    const group = await commitChangeGroup("Add", [ITEM, person, tag]);
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual([
+      ITEM,
+      { ...person, new: { _class: "Person", gramps_id: "I100" } },
+      tag,
+    ]);
+    expect(group.ids).toEqual({ P: "I100" });
   });
 
   it("explains the server's conflict refusal", async () => {

@@ -1,4 +1,4 @@
-// What a run with "Allow data changes" changed (types.ts's ChangeGroup,
+// What a run with "Allow data changes" added, changed or deleted (types.ts's ChangeGroup,
 // built by changesBootstrap.ts) -- shown under the run's own output by
 // GrampletResultView.tsx: what a dry run would change, or what a real run
 // saved (and which group, if any, the server refused).
@@ -14,8 +14,8 @@ function ChangeItem({ change }: { change: RecordChange }) {
   return (
     <div>
       <Text size="sm">
-        <Text span fw={600} c={change.action === "delete" ? "red" : undefined}>
-          {change.action === "delete" ? t("Delete") : t("Change")}
+        <Text span fw={600} c={change.action === "delete" ? "red" : change.action === "add" ? "green" : undefined}>
+          {change.action === "delete" ? t("Delete") : change.action === "add" ? t("Add") : t("Change")}
         </Text>{" "}
         {change.description}
       </Text>
@@ -49,7 +49,7 @@ export function ChangeSummary({ groups }: { groups: ChangeGroup[] }) {
     >
       <Stack gap="xs">
         <Text size="sm">
-          {dryRun ? t("Records this run would change or delete:") : t("Records this run changed or deleted:")} {total}
+          {dryRun ? t("Records this run would add, change or delete:") : t("Records this run added, changed or deleted:")} {total}
         </Text>
         {groups.map((group, i) => {
           const shown = group.changes.slice(0, Math.max(0, budget));
