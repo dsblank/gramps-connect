@@ -178,7 +178,7 @@ export function draftPlaceTitle(data: Record<string, unknown>, overrides?: Map<s
   // An enclosing place not known yet would just end the title early, so
   // wait for it instead -- see missingEnclosingPlaces for how the editor
   // fills it in.
-  if (missingEnclosingPlaces(data).length) return null;
+  if (missingEnclosingPlaces(data, overrides).length) return null;
   const lookup = draftLookup(data, placeIndexOrNull(), overrides);
   const settings = getDisplaySettings();
   const fmt = settings.place.formats[settings.place.active] ?? settings.place.formats[0];
@@ -239,10 +239,11 @@ function draftLookup(data: Record<string, unknown>, places: Map<string, PlaceRec
 }
 
 /** Handles of enclosing places (at any depth) draftPlaceTitle needs but
- * has neither in the index nor fetched -- for the caller to fetch and hand
+ * has neither in the index, nor fetched, nor among `overrides` (places
+ * about to be saved) -- for the caller to fetch and hand
  * to addFetchedPlace. Empty once everything it needs is known. */
-export function missingEnclosingPlaces(data: Record<string, unknown>): string[] {
-  const lookup = draftLookup(data, placeIndexOrNull());
+export function missingEnclosingPlaces(data: Record<string, unknown>, overrides?: Map<string, Record<string, unknown>>): string[] {
+  const lookup = draftLookup(data, placeIndexOrNull(), overrides);
   const missing: string[] = [];
   const seen = new Set<string>([DRAFT_KEY]);
   const queue = [DRAFT_KEY];

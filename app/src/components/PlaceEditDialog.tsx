@@ -3,6 +3,7 @@ import { Button, Group, Modal, Stack, Switch, TextInput } from "@mantine/core";
 import type { GrampsDate } from "@gramps-connect/gramps-date";
 import { UrlListField, type Url } from "./EmbeddedListFields";
 import { NewPlaceChoice, WikidataPlaceLookupButton } from "./WikidataPlaceLookupDialog";
+import { GovPlaceLookupButton } from "./GovPlaceLookupDialog";
 import { DateInput } from "./DateInput";
 import { CoordinateFields } from "./CoordinateFields";
 import { PlaceTitleFields } from "./PlaceTitleFields";
@@ -72,7 +73,14 @@ export function PlaceEditDialog({ stackId, opened, title, data, onChange, onDone
         </Stack>
       ) : (
       <Stack gap="md">
-        {!isNew && <WikidataPlaceLookupButton stackId={`${stackId}-wikidata`} data={data} onChange={onChange} />}
+        {!isNew && (
+          <Group gap="xs">
+            <WikidataPlaceLookupButton stackId={`${stackId}-wikidata`} data={data} onChange={onChange} />
+            {typeof data.handle === "string" && (
+              <GovPlaceLookupButton stackId={`${stackId}-gov`} handle={data.handle} data={data} onChange={onChange} />
+            )}
+          </Group>
+        )}
         <PlaceTitleFields data={data} onChange={onChange} autoFocus />
         <GrampsTypeInput
           kind="place_types"

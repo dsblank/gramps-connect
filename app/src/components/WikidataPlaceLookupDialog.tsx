@@ -98,7 +98,7 @@ function effectiveHandle(row: ChainRow): string | null {
  * language (else the interface language), then every other format's, so
  * each format finds a name in its own language (see placeDisplay.ts's
  * nameAt). */
-function placeNameLanguages(): string[] {
+export function placeNameLanguages(): string[] {
   const { formats, active } = getDisplaySettings().place;
   const ui = getI18nSnapshot().lang.split(/[_-]/)[0].toLowerCase() || "en";
   const languages = [(formats[active] ?? formats[0])?.language.trim() || ui];
