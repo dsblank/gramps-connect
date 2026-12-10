@@ -3,6 +3,7 @@
   "name": "Phonebook Surname Sort",
   "description": "Sorts surnames the way a phone book does, ignoring accents (Muller/Müller land together), via a %pip-installed package.",
   "version": "1.1.0",
+  "added": "2026-09-01",
   "author": "Gramps Connect",
   "category": "example"
 }

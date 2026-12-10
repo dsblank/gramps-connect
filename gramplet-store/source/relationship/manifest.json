@@ -3,6 +3,7 @@
   "name": "Relationship to Home Person",
   "description": "How the selected person is related to your Home person -- the same wording Gramps Desktop uses, in-laws and connections through marriages included -- with a chart of the people the relationship goes through.",
   "version": "2.0.0",
+  "added": "2026-09-01",
   "author": "Gramps Connect",
   "category": "detail",
   "views": [

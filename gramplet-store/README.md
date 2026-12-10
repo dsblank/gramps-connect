@@ -27,6 +27,7 @@ gramplet-store/source/
 | `name` | yes | Shown as the entry's title in the Store. |
 | `description` | yes | Shown under the name in the Store. |
 | `version` | yes | Plain semver, e.g. `"1.0.0"` -- bump it whenever `gramplet.py` or the manifest changes, so installed copies can detect an update is available. |
+| `added` | yes | The date it was first added to the Store, `"YYYY-MM-DD"`. Never changes after that. Someone whose first Store check is on a new computer is still told about Gramplets added in the last 30 days. |
 | `category` | yes | A short tag (`"example"`, `"detail"`, `"utility"`, `"chart"`, ...) used to group/filter entries. |
 | `views` | no | Which object-type views (`"person"`, `"family"`, ...) this Gramplet can be added to -- see `app/src/pyodidePoc/objectEndpoints.ts`'s `OBJECT_TYPES`. Omit for "every type". |
 | `listensToSelection` | no | Whether this Gramplet should re-run when the selected record changes. |

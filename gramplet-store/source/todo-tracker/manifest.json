@@ -3,6 +3,7 @@
   "name": "Research To-Do Tracker",
   "description": "Research notes across the tree, with a toggle to only show ones mentioning TODO.",
   "version": "1.2.0",
+  "added": "2026-09-01",
   "author": "Gramps Connect",
   "category": "utility",
   "views": [

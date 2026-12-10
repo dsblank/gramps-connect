@@ -4,6 +4,7 @@
     "name": "Age at Death by Decade",
     "description": "A chart of the typical (median) age at death for each decade of birth or death, with how many people each bar is based on. Uses the current People filter, if there is one.",
     "version": "1.0.0",
+    "added": "2026-10-09",
     "author": "Gramps Connect",
     "category": "chart",
     "kind": "window",
@@ -16,6 +17,7 @@
     "name": "Age-at-Death Histogram",
     "description": "An interactive plotly histogram of age at death across everyone in the tree (or the current filtered list) with both a birth and death date recorded.",
     "version": "1.3.0",
+    "added": "2026-09-01",
     "author": "Gramps Connect",
     "category": "chart",
     "views": [
@@ -31,6 +33,7 @@
     "name": "All Relationships to Home Person",
     "description": "Every way the selected person is related to your Home person, with the common ancestor(s) each path goes through.",
     "version": "1.1.0",
+    "added": "2026-09-01",
     "author": "Gramps Connect",
     "category": "detail",
     "views": [
@@ -46,6 +49,7 @@
     "name": "Attribute Usage",
     "description": "Every attribute type in use in the tree, with how many records have it. Click one to see the people, families, events, media, sources and citations that have it, with their values.",
     "version": "1.2.0",
+    "added": "2026-11-22",
     "author": "Gramps Connect",
     "category": "utility",
     "kind": "window",
@@ -58,6 +62,7 @@
     "name": "Attributes",
     "description": "Every attribute recorded on the selected person.",
     "version": "1.1.0",
+    "added": "2026-09-01",
     "author": "Gramps Connect",
     "category": "detail",
     "views": [
@@ -73,6 +78,7 @@
     "name": "Backlinks",
     "description": "Every other record in the tree that refers to the selected person.",
     "version": "1.1.0",
+    "added": "2026-09-01",
     "author": "Gramps Connect",
     "category": "detail",
     "views": [
@@ -88,6 +94,7 @@
     "name": "Bibliography",
     "description": "Every source behind the selected record -- its own citations and those of its names, events and families -- as a numbered bibliography in the tree's citation formats, ready to copy.",
     "version": "1.0.1",
+    "added": "2026-11-22",
     "author": "Gramps Connect",
     "category": "detail",
     "views": [
@@ -109,6 +116,7 @@
     "name": "Births by Country (Choropleth)",
     "description": "An interactive plotly choropleth map colored by how many people (across the tree, or the current filtered list) were born in each country -- no ISO codes needed, just each birthplace's own recorded enclosing country.",
     "version": "1.3.0",
+    "added": "2026-09-19",
     "author": "Gramps Connect",
     "category": "chart",
     "views": [
@@ -124,6 +132,7 @@
     "name": "Born In…",
     "description": "Find everyone born in a given place, with a burial column you name yourself.",
     "version": "1.2.0",
+    "added": "2026-09-01",
     "author": "Gramps Connect",
     "category": "example",
     "views": [
@@ -139,6 +148,7 @@
     "name": "Children",
     "description": "The children of the selected person, with their birth and death dates and other parent.",
     "version": "1.1.0",
+    "added": "2026-09-01",
     "author": "Gramps Connect",
     "category": "detail",
     "views": [
@@ -154,6 +164,7 @@
     "name": "Citations",
     "description": "The citations attached to the selected person, with source, page and confidence.",
     "version": "1.1.0",
+    "added": "2026-09-01",
     "author": "Gramps Connect",
     "category": "detail",
     "views": [
@@ -169,6 +180,7 @@
     "name": "Contextual Family Trees",
     "description": "The selected person's family drawn in context: parents, partners and children, with each couple's own families around them. Click a person to see their details; double-click to move to them.",
     "version": "1.0.2",
+    "added": "2026-12-05",
     "author": "José Luís Cabral de Moura Borges",
     "category": "chart",
     "views": [
@@ -192,6 +204,7 @@
     "name": "Coordinates",
     "description": "Latitude and longitude of every place the selected person (and their families) have an event at.",
     "version": "1.1.0",
+    "added": "2026-09-01",
     "author": "Gramps Connect",
     "category": "detail",
     "views": [
@@ -207,6 +220,7 @@
     "name": "Crossing Relationships",
     "description": "People born and died in the same place, well-sourced people with no notes, and families with more than 4 children.",
     "version": "1.2.0",
+    "added": "2026-09-01",
     "author": "Gramps Connect",
     "category": "example",
     "views": [
@@ -222,6 +236,7 @@
     "name": "Events",
     "description": "Every event the selected person takes part in, with role, date and place.",
     "version": "1.1.0",
+    "added": "2026-09-01",
     "author": "Gramps Connect",
     "category": "detail",
     "views": [
@@ -237,6 +252,7 @@
     "name": "Gallery",
     "description": "The media records attached to the selected person.",
     "version": "1.1.0",
+    "added": "2026-09-01",
     "author": "Gramps Connect",
     "category": "detail",
     "views": [
@@ -252,6 +268,7 @@
     "name": "GOQL Query",
     "description": "Type a raw GOQL where clause, and name exactly which field expressions come back as columns.",
     "version": "1.2.1",
+    "added": "2026-09-11",
     "author": "Gramps Connect",
     "category": "example",
     "views": [
@@ -267,6 +284,7 @@
     "name": "Hello Table",
     "description": "The smallest useful Gramplet: run a query against the tree and list the results as a table.",
     "version": "1.2.0",
+    "added": "2026-09-01",
     "author": "Gramps Connect",
     "category": "example",
     "views": [
@@ -282,6 +300,7 @@
     "name": "Islands",
     "description": "Finds the groups of people in the tree that aren't connected to each other by any family or association, largest first. Pick one to see who's in it, or tag them all.",
     "version": "1.0.0",
+    "added": "2026-12-10",
     "author": "Gramps Connect",
     "category": "data quality",
     "kind": "window",
@@ -295,6 +314,7 @@
     "name": "Mark Unsourced People Private",
     "description": "Marks everyone with no source at all -- no citation on the person, on their event references, or on any of their events -- as private. Opening it is a dry run that lists who would change; Run saves it. Uses the current People filter, if there is one.",
     "version": "1.1.0",
+    "added": "2026-10-10",
     "author": "Gramps Connect",
     "category": "data quality",
     "kind": "window",
@@ -308,6 +328,7 @@
     "name": "Notes",
     "description": "The notes attached to the selected person.",
     "version": "1.1.0",
+    "added": "2026-09-01",
     "author": "Gramps Connect",
     "category": "detail",
     "views": [
@@ -323,6 +344,7 @@
     "name": "People Search",
     "description": "A live search over People: given name, surname, gender, no recorded death date and sort order, within the current filter if one is applied -- with a reset button.",
     "version": "2.0.0",
+    "added": "2026-09-01",
     "author": "Gramps Connect",
     "category": "example",
     "views": [
@@ -338,6 +360,7 @@
     "name": "People Without Sources",
     "description": "Everyone with no source at all -- no citation on the person, on their event references, or on any of their events. Uses the current People filter, if there is one.",
     "version": "1.1.0",
+    "added": "2026-10-09",
     "author": "Gramps Connect",
     "category": "data quality",
     "kind": "window",
@@ -350,6 +373,7 @@
     "name": "Person Details",
     "description": "A summary of the selected person: IDs, gender, alternate names, parents, life events and key attributes.",
     "version": "1.1.0",
+    "added": "2026-09-01",
     "author": "Gramps Connect",
     "category": "detail",
     "views": [
@@ -365,6 +389,7 @@
     "name": "Person Lookup",
     "description": "Look up one person by their Gramps ID and list every event they're part of.",
     "version": "1.1.0",
+    "added": "2026-09-01",
     "author": "Gramps Connect",
     "category": "example",
     "views": [
@@ -379,6 +404,7 @@
     "name": "Phonebook Surname Sort",
     "description": "Sorts surnames the way a phone book does, ignoring accents (Muller/Müller land together), via a %pip-installed package.",
     "version": "1.1.0",
+    "added": "2026-09-01",
     "author": "Gramps Connect",
     "category": "example",
     "iconUrl": "../icons/phonebook-surname-sort.svg",
@@ -390,6 +416,7 @@
     "name": "Possible Duplicate People",
     "description": "Pairs of people with the same name (ignoring accents and case) born within a few years of each other -- candidates to check and merge.",
     "version": "1.1.0",
+    "added": "2026-10-09",
     "author": "Gramps Connect",
     "category": "data quality",
     "kind": "window",
@@ -402,6 +429,7 @@
     "name": "Pygal Charts",
     "description": "Top-10 surnames as a bar chart and a gender split as a pie chart, drawn with the offline pygal library, within the current filter if one is applied.",
     "version": "1.2.0",
+    "added": "2026-09-01",
     "author": "Gramps Connect",
     "category": "chart",
     "views": [
@@ -417,6 +445,7 @@
     "name": "Relationship to Home Person",
     "description": "How the selected person is related to your Home person -- the same wording Gramps Desktop uses, in-laws and connections through marriages included -- with a chart of the people the relationship goes through.",
     "version": "2.0.0",
+    "added": "2026-09-01",
     "author": "Gramps Connect",
     "category": "detail",
     "views": [
@@ -432,6 +461,7 @@
     "name": "Research To-Do Tracker",
     "description": "Research notes across the tree, with a toggle to only show ones mentioning TODO.",
     "version": "1.2.0",
+    "added": "2026-09-01",
     "author": "Gramps Connect",
     "category": "utility",
     "views": [
@@ -447,6 +477,7 @@
     "name": "Selected Record Detail",
     "description": "Extra detail about whichever record is currently selected -- works across every object type (Person, Family, and everything else).",
     "version": "1.1.0",
+    "added": "2026-09-01",
     "author": "Gramps Connect",
     "category": "utility",
     "listensToSelection": true,
@@ -459,6 +490,7 @@
     "name": "Tag People",
     "description": "Adds a tag you choose to everyone in the current People filter. Opening it is a dry run that lists who would change; Run saves it.",
     "version": "1.1.0",
+    "added": "2026-10-10",
     "author": "Gramps Connect",
     "category": "utility",
     "kind": "window",
@@ -472,6 +504,7 @@
     "name": "To Do",
     "description": "The To Do notes attached to the selected person.",
     "version": "1.1.0",
+    "added": "2026-09-01",
     "author": "Gramps Connect",
     "category": "detail",
     "views": [
@@ -487,6 +520,7 @@
     "name": "Tree Statistics",
     "description": "A quick summary of how big this tree is: counts of people, families, events and more, plus a gender/missing-birth-date breakdown.",
     "version": "1.1.0",
+    "added": "2026-09-01",
     "author": "Gramps Connect",
     "category": "utility",
     "iconUrl": "../icons/tree-statistics.svg",
