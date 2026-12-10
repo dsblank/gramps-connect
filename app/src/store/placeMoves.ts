@@ -19,14 +19,19 @@
 // in the same transaction, so their titles don't go stale and one Undo
 // still takes everything back.
 //
+// With a date, a move is a boundary change (placeDatedMoves.ts): the old
+// link ends the day before and the new one starts on that date.
+//
 // Loops and the places below are worked out from the whole tree's cached
 // places (placeNodes.ts's placeChildren), not the hierarchy on screen,
 // which a search cuts down to its matches.
+import type { GrampsDate } from "@gramps-connect/gramps-date";
 import { canChangeData } from "../pyodidePoc/grampletCommit";
 import { loadRecords, type GrampsRecord } from "./board/records";
 import { withRefs, type RawPlaceRef } from "./placeHierarchy";
 import { draftPlaceTitle } from "./placeIndex";
-import { placeChildren } from "./placeNodes";
+import { datedMovedRefs } from "./placeDatedMoves";
+import { PLACE_NODE_COLUMNS, placeChildren, placeNodeFromRow } from "./placeNodes";
 import { tagOfFolder } from "./placeTagFolders";
 import { getViewStore } from "./registry";
 import { postTransaction, type TransactionItem } from "./transactionsApi";
@@ -144,14 +149,32 @@ function wholeTreeChildren(): ChildrenOf {
   return (handle) => placeChildren(store, handle).map((n) => n.handle);
 }
 
+/** A place's type, from the whole tree's cached places. */
+function wholeTreeTypes(): (handle: string) => number | null {
+  const store = getViewStore("place");
+  const known = new Map<string, number | null>();
+  return (handle) => {
+    if (!known.has(handle)) {
+      const row = store.readRowByHandle(handle, PLACE_NODE_COLUMNS, { unfiltered: true });
+      known.set(handle, row ? placeNodeFromRow(row, -1).type : null);
+    }
+    return known.get(handle)!;
+  };
+}
+
 /** A move as the server recorded it: what Undo sends back. */
 export interface PlacesMove {
   message: string;
+  /** Empty when nothing was written (every place was left to check). */
   transaction: TransactionItem[];
   /** How many places actually moved. */
   moved: number;
   /** How many places below them had their titles rebuilt. */
   retitled: number;
+  /** Dated moves: places left as they were, a date to check by hand. */
+  toCheck: string[];
+  /** Dated moves: places given the new link with no old one ended. */
+  onlyAdded: number;
 }
 
 /** Moves `moves` to `to` (null: the top level) as one transaction labelled
@@ -159,7 +182,7 @@ export interface PlacesMove {
  * would close a loop, or with TransactionConflictError when a place was
  * changed meanwhile; nothing is written then. */
 export async function movePlaces(
-  moves: PlaceMove[], to: string | null, mode: MoveMode, message: string,
+  moves: PlaceMove[], to: string | null, mode: MoveMode, message: string, date?: GrampsDate | null,
 ): Promise<PlacesMove | null> {
   if (!canChangeData()) throw new Error("Moving places needs Editor rights or above.");
   const children = wholeTreeChildren();
@@ -169,18 +192,37 @@ export async function movePlaces(
   const records = await loadRecords("Place", moves.map((m) => m.handle));
   const items: TransactionItem[] = [];
   const relinked = new Set<string>();
+  const toCheck: string[] = [];
+  let onlyAdded = 0;
+  // Into a tag folder is never dated: a tag has no dates.
+  const dated = date && !tagOfFolder(to) ? date : null;
+  const typeOf = dated ? wholeTreeTypes() : () => null;
   for (const { handle, from } of moves) {
     const old = records[handle];
     if (!old) continue; // deleted meanwhile
     const refs = ((old.placeref_list as RawPlaceRef[] | undefined) ?? []).filter((r) => r && typeof r.ref === "string");
-    const change = movedRefsAndTags(refs, (old.tag_list as string[] | undefined) ?? [], from, to, mode);
+    const tags = (old.tag_list as string[] | undefined) ?? [];
+    let change: { refs: RawPlaceRef[] | null; tags: string[] | null } | null;
+    if (dated) {
+      const fromTag = tagOfFolder(from);
+      const result = datedMovedRefs(refs, typeOf, fromTag ? null : from, to, dated, mode);
+      if (result.check) {
+        toCheck.push(handle);
+        continue;
+      }
+      if (result.refs && to !== null && mode === "move" && !result.ended) onlyAdded++;
+      const nextTags = mode === "move" && fromTag && tags.includes(fromTag) ? tags.filter((h) => h !== fromTag) : null;
+      change = result.refs || nextTags ? { refs: result.refs, tags: nextTags } : null;
+    } else {
+      change = movedRefsAndTags(refs, tags, from, to, mode);
+    }
     if (!change) continue;
     let record: Record<string, unknown> = change.refs ? withRefs(old, change.refs) : { ...old };
     if (change.tags) record = { ...record, tag_list: change.tags };
     if (change.refs) relinked.add(handle);
     items.push({ type: "update", _class: "Place", handle, old, new: record });
   }
-  if (!items.length) return null;
+  if (!items.length) return toCheck.length ? { message, transaction: [], moved: 0, retitled: 0, toCheck, onlyAdded } : null;
   const moved = items.length;
 
   // The places below: their titles are built through the moved ones.
@@ -194,7 +236,7 @@ export async function movePlaces(
   }
 
   const transaction = await postTransaction(items, { message });
-  return { message, transaction, moved, retitled: items.length - moved };
+  return { message, transaction, moved, retitled: items.length - moved, toCheck, onlyAdded };
 }
 
 /** Takes a whole move back as one transaction ("Undo: <message>"). */

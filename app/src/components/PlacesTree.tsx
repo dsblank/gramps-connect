@@ -13,7 +13,8 @@
 // handles from the top, and each row in the left-hand tree is keyed by
 // that path.
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent as ReactDragEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
-import { Anchor, Box, Breadcrumbs, Button, Group, Modal, RangeSlider, Stack, Switch, Text, Tree, useTree, type TreeNodeData } from "@mantine/core";
+import { Anchor, Box, Breadcrumbs, Button, Group, Modal, RangeSlider, Stack, Switch, Text, TextInput, Tree, useTree, type TreeNodeData } from "@mantine/core";
+import type { GrampsDate } from "@gramps-connect/gramps-date";
 import { notifications } from "@mantine/notifications";
 import { hasPermissions } from "../auth/auth";
 import { canChangeData } from "../pyodidePoc/grampletCommit";
@@ -27,7 +28,8 @@ import { showUndoNotice } from "./undoNotice";
 import { useViewStore } from "../hooks/useViewStore";
 import { t } from "../i18n/i18n";
 import { typeName } from "../store/board/view";
-import { completePlaceIndex, formatDisplayDate, useDisplayFormatVersion } from "../store/placeIndex";
+import { completePlaceIndex, formatDisplayDate, parseDisplayDate, useDisplayFormatVersion } from "../store/placeIndex";
+import { isMoveDate } from "../store/placeDatedMoves";
 import { useDisplaySettings } from "../store/displaySettings";
 import { GAPS_HANDLE, datedYears, nodesAsOf, prepareAsOf, yearsSpan, type DatedPlaceNode } from "../store/placeAsOf";
 import { getPlaceTreeState, setPlaceTreeState } from "../store/placeListMode";
@@ -408,9 +410,10 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
   // adds it as another enclosing place instead. "Move to…" does the same
   // through a place picker. Each move is one transaction with an Undo
   // notice (placeMoves.ts). Not while a search shows matches on their own.
-  // Not while the date control is on: a move changes a place's links for
-  // every date, not just the years shown.
-  const canMove = canChangeData() && !flatSearch && !asOf;
+  // While the time span is on, every move is dated, a boundary change
+  // (placeDatedMoves.ts): it asks "Starting when?", from the span's first
+  // year, so a move means "from then on", not "at every date".
+  const canMove = canChangeData() && !flatSearch;
   /** The places being dragged, and the place they're shown in. */
   const dragging = useRef<{ handles: string[]; from: string | null } | null>(null);
   const [draggingSet, setDraggingSet] = useState<Set<string>>(new Set());
@@ -423,33 +426,64 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
    * own "This place" tile, nor a dimmed one). */
   const movable = items.flatMap((item) => (item.kind !== "self" && item.node.index >= 0 && selected.has(item.node.handle) ? [item.node.handle] : []));
 
-  const runMove = async (handles: string[], from: string | null, to: string | null, mode: MoveMode) => {
+  const runMove = async (handles: string[], rawFrom: string | null, to: string | null, mode: MoveMode, date: GrampsDate | null = null) => {
     if (!handles.length) return;
+    // The gaps folder isn't a place: moving out of it is like a search's.
+    const from = rawFrom === GAPS_HANDLE ? null : rawFrom;
     // From the whole tree: a search may not show the target.
     const target = to ? byHandle.get(to)?.label ?? placeLabel(store, to) ?? "…" : null;
+    const source = from ? byHandle.get(from)?.label ?? placeLabel(store, from) ?? "…" : null;
     const one = handles.length === 1 ? byHandle.get(handles[0])?.label ?? "…" : null;
     const what = one ?? `${handles.length} places`;
     const intoFolder = tagOfFolder(to) !== null;
+    const dated = intoFolder ? null : date;
+    const when = dated ? formatDisplayDate(dated) : "";
     const message = intoFolder
       ? `Add ${what} to the ${target} folder`
-      : mode === "also"
-        ? `Add ${what} to ${target}`
-        : target ? `Move ${what} into ${target}` : `Move ${what} to the top level`;
+      : dated
+        ? mode === "also" ? `Add ${what} to ${target} from ${when}`
+          : target ? `Move ${what} into ${target} from ${when}` : `Take ${what} out of ${source} from ${when}`
+        : mode === "also"
+          ? `Add ${what} to ${target}`
+          : target ? `Move ${what} into ${target}` : `Move ${what} to the top level`;
     try {
-      const done = await movePlaces(handles.map((handle) => ({ handle, from })), to, mode, message);
+      const done = await movePlaces(handles.map((handle) => ({ handle, from })), to, mode, message, dated);
       if (!done) return;
+      // Places whose dates need changing by hand weren't moved: selected,
+      // where they still are, to be opened one by one.
+      const checkNodes = done.toCheck.flatMap((h) => {
+        const node = byHandle.get(h);
+        return node && node.index >= 0 ? [node] : [];
+      });
+      if (checkNodes.length) store.selectRows(checkNodes);
+      const checkText = done.toCheck.length === 1
+        ? t("1 place has a date on its link that can't be ended automatically, so it was left as it is (selected).")
+        : t("{count} places have dates on their links that can't be ended automatically, so they were left as they are (selected).").replace("{count}", String(done.toCheck.length));
+      if (!done.moved) {
+        notifications.show({ color: "yellow", message: t("Nothing was moved.") + " " + checkText });
+        return;
+      }
       store.requeryDebounced();
       const notice = intoFolder
         ? t("Added {what} to the {place} folder.")
-        : mode === "also"
-        ? t("{what} is now also inside {place}.")
-        : target ? t("Moved {what} into {place}.") : t("Moved {what} to the top level.");
+        : dated
+          ? mode === "also" ? t("{what} is now also inside {place} from {date}.")
+            : target ? t("Moved {what} into {place} from {date}.") : t("{what} is no longer inside {from} from {date}.")
+          : mode === "also"
+            ? t("{what} is now also inside {place}.")
+            : target ? t("Moved {what} into {place}.") : t("Moved {what} to the top level.");
       const retitled = done.retitled === 0 ? ""
         : " " + (done.retitled === 1 ? t("1 title below it was updated.") : t("{count} titles below were updated.").replace("{count}", String(done.retitled)));
+      const onlyAdded = done.onlyAdded === 0 ? ""
+        : " " + (done.onlyAdded === 1
+          ? t("1 wasn't inside a place of that type then, so it was only added.")
+          : t("{count} weren't inside a place of that type then, so they were only added.").replace("{count}", String(done.onlyAdded)));
       showUndoNotice({
         message: notice
           .replace("{what}", one ?? t("{count} places").replace("{count}", String(done.moved)))
-          .replace("{place}", target ?? "") + retitled,
+          .replace("{place}", target ?? "")
+          .replace("{from}", source ?? "")
+          .replace("{date}", when) + retitled + onlyAdded + (done.toCheck.length ? " " + checkText : ""),
         transaction: done.transaction,
         undoMessage: `Undo: ${message}`,
         undoneMessage: t("Move undone."),
@@ -483,7 +517,7 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
    * not where it already is, and not into itself or a place inside it. */
   const canDropOn = (to: string | null) => {
     const drag = dragging.current;
-    if (!drag || to === drag.from) return false;
+    if (!drag || to === drag.from || to === GAPS_HANDLE) return false;
     return to === null || !drag.handles.some((h) => isInside(children, h, to));
   };
   /** Props that make an element a drop target for `to`; `springValue`, a
@@ -515,7 +549,7 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
       const drag = dragging.current;
       const ok = canDropOn(to);
       endDrag();
-      if (drag && ok) void runMove(drag.handles, drag.from, to, (e.ctrlKey || e.metaKey) && to !== null ? "also" : "move");
+      if (drag && ok) startMove(drag.handles, drag.from, to, (e.ctrlKey || e.metaKey) && to !== null ? "also" : "move");
     },
   } : {});
   /** A tile's drag props, when it can be moved. */
@@ -525,15 +559,47 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
     onDragEnd: endDrag,
   } : {});
 
-  // "Move to…": the selected places, through a place picker.
+  // A dated move's "Starting when?": from the time span's first year,
+  // which can be made a month or a day ("1 April 1840").
+  const firstYear = years ? String(years[0]) : "";
+  const [pendingMove, setPendingMove] = useState<{ handles: string[]; from: string | null; to: string | null; mode: MoveMode } | null>(null);
+  const [startText, setStartText] = useState("");
+  const startDate = useMemo(() => (startText.trim() ? parseDisplayDate(startText.trim()) : null), [startText]);
+  const startError = startText.trim() && !isMoveDate(startDate)
+    ? t("A single year, month or day, such as 1840 or 1 April 1840.") : null;
+  /** Moves now, or (with the time span on, and not into a tag folder)
+   * once its starting date is chosen. */
+  const startMove = (handles: string[], from: string | null, to: string | null, mode: MoveMode) => {
+    if (!asOf || tagOfFolder(to) !== null) {
+      void runMove(handles, from, to, mode);
+      return;
+    }
+    setStartText(firstYear);
+    setPendingMove({ handles, from, to, mode });
+  };
+  const confirmMove = () => {
+    if (!pendingMove || !isMoveDate(startDate)) return;
+    setPendingMove(null);
+    void runMove(pendingMove.handles, pendingMove.from, pendingMove.to, pendingMove.mode, startDate);
+  };
+
+  // "Move to…": the selected places, through a place picker, with an
+  // optional starting date (required while the time span is on).
   const [moveOpen, setMoveOpen] = useState(false);
+  const openMoveTo = () => {
+    setStartText(asOf ? firstYear : "");
+    setMoveOpen(true);
+  };
+  const moveDateNeeded = !!asOf;
   const moveTo = (to: string | null) => {
+    const date = startText.trim() ? startDate : null;
+    if ((startText.trim() || moveDateNeeded) && !isMoveDate(date)) return; // the field says why
     setMoveOpen(false);
     if (to !== null && movable.some((h) => isInside(children, h, to))) {
       notifications.show({ color: "red", message: t("A place can't go inside itself, or inside a place that's inside it.") });
       return;
     }
-    void runMove(movable, openHandle, to, "move");
+    void runMove(movable, openHandle, to, "move", tagOfFolder(to) !== null ? null : date);
   };
 
   // "New place here": the Place editor, already inside the open place.
@@ -633,7 +699,7 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
           newLabel={openHandle ? t("New place here") : t("New place")}
           onNew={canAdd ? newPlaceHere : undefined}
           moveLabel={movable.length > 1 ? t("Move {count} places to…").replace("{count}", String(movable.length)) : t("Move to place…")}
-          onMove={canMove ? () => setMoveOpen(true) : undefined}
+          onMove={canMove ? openMoveTo : undefined}
           selectedCount={movable.length}
         />
       </Group>
@@ -831,11 +897,43 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
           onPick={(item) => moveTo(item.handle)}
           confirmWithButton
         />
+        <TextInput
+          label={moveDateNeeded ? t("Starting") : t("Starting (optional)")}
+          description={t("For a boundary change: the date the places moved. Their old enclosing place ends the day before.")}
+          placeholder={t("e.g. 1 April 1840")}
+          value={startText}
+          onChange={(e) => setStartText(e.currentTarget.value)}
+          error={startError ?? (moveDateNeeded && !startText.trim() ? t("A starting date is needed while Select time span is on.") : null)}
+        />
         {openHandle && (
           <Button variant="subtle" size="compact-sm" onClick={() => moveTo(null)} style={{ alignSelf: "flex-start" }}>
             {t("Not inside any place (the top level)")}
           </Button>
         )}
+      </Stack>
+    </Modal>
+    <Modal opened={!!pendingMove} onClose={() => setPendingMove(null)} title={t("Starting when?")}>
+      <Stack gap="sm">
+        <Text size="sm">
+          {!pendingMove ? "" : pendingMove.to === null
+            ? t("From this date, they're no longer inside {place}: that link ends the day before.").replace("{place}", pendingMove.from && pendingMove.from !== GAPS_HANDLE ? byHandle.get(pendingMove.from)?.label ?? "…" : "…")
+            : pendingMove.mode === "also"
+              ? t("From this date, they're also inside {place}.").replace("{place}", byHandle.get(pendingMove.to)?.label ?? placeLabel(store, pendingMove.to) ?? "…")
+              : t("From this date, they're inside {place}, and the place they were in ends the day before.").replace("{place}", byHandle.get(pendingMove.to)?.label ?? placeLabel(store, pendingMove.to) ?? "…")}
+        </Text>
+        <TextInput
+          data-autofocus
+          label={t("Starting")}
+          placeholder={t("e.g. 1 April 1840")}
+          value={startText}
+          onChange={(e) => setStartText(e.currentTarget.value)}
+          onKeyDown={(e) => { if (e.key === "Enter") confirmMove(); }}
+          error={startError}
+        />
+        <Group justify="flex-end" gap="xs">
+          <Button variant="default" onClick={() => setPendingMove(null)}>{t("Cancel")}</Button>
+          <Button onClick={confirmMove} disabled={!isMoveDate(startDate)}>{t("Move")}</Button>
+        </Group>
       </Stack>
     </Modal>
     </>
