@@ -21,6 +21,8 @@ import type { GrampsDate } from "@gramps-connect/gramps-date";
 export interface PlaceLink {
   ref: string;
   date?: GrampsDate;
+  /** A link to a tag folder (placeTagFolders.ts), not to a real place. */
+  folder?: boolean;
 }
 
 export interface PlaceNode {
@@ -34,6 +36,8 @@ export interface PlaceNode {
   type: number | null;
   coords: [number, number] | null;
   parents: PlaceLink[];
+  /** Its tags' handles, when it has any. */
+  tags?: string[];
 }
 
 export interface PlaceTree {

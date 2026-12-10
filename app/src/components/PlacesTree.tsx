@@ -32,6 +32,7 @@ import { useDisplaySettings } from "../store/displaySettings";
 import { GAPS_HANDLE, datedYears, nodesAsOf, prepareAsOf, yearsSpan, type DatedPlaceNode } from "../store/placeAsOf";
 import { getPlaceTreeState, setPlaceTreeState } from "../store/placeListMode";
 import { PLACE_NODE_COLUMNS, placeLabel, placeNodeFromRow } from "../store/placeNodes";
+import { tagOfFolder, withTagFolders, type TagInfo } from "../store/placeTagFolders";
 import { buildPlaceTree, linkDates, pathTo, type PlaceNode } from "../store/placeTree";
 import { placeZoom } from "../store/placeZoom";
 import { getViewStore } from "../store/registry";
@@ -84,7 +85,7 @@ function PlaceThumb({ node }: { node: PlaceNode }) {
  * rows, which the list keeps aside while it's searched, instead of the
  * list's own (null when it has no complete copy); their `index` is -1, as
  * they aren't rows of the list. */
-function usePlaceNodes(viewKey: string, whole = false): PlaceNode[] | null {
+function usePlaceNodes(viewKey: string, whole = false, tags: TagInfo[] = []): PlaceNode[] | null {
   const snapshot = useViewStore(viewKey);
   const store = getViewStore(viewKey);
   return useMemo(() => {
@@ -93,9 +94,24 @@ function usePlaceNodes(viewKey: string, whole = false): PlaceNode[] | null {
       const counts = store.unfilteredCounts();
       if (counts.loaded < counts.total) return null;
     }
-    return store.readColumns(PLACE_NODE_COLUMNS, { unfiltered: whole }).map((r, index) => placeNodeFromRow(r, whole ? -1 : index));
+    const nodes = store.readColumns(PLACE_NODE_COLUMNS, { unfiltered: whole }).map((r, index) => placeNodeFromRow(r, whole ? -1 : index));
+    return withTagFolders(nodes, tags);
     // revision covers live-sync patches that leave the counts unchanged.
-  }, [store, whole, snapshot.revision, snapshot.loadedCount]);
+  }, [store, whole, tags, snapshot.revision, snapshot.loadedCount]);
+}
+
+/** The tree's tags, for tag folders ("Places: Oceans"). */
+function useTags(): TagInfo[] {
+  const snapshot = useViewStore("tag");
+  const store = getViewStore("tag");
+  useEffect(() => {
+    store.ensureLoaded().catch(() => {});
+  }, [store]);
+  return useMemo(
+    () => store.readColumns(["handle", "name"], { unfiltered: true }).map((r) => ({ handle: String(r[0]), name: String(r[1] ?? "") })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [store, snapshot.revision, snapshot.loadedCount],
+  );
 }
 
 export function PlacesTree({ view }: { view: ViewConfig }) {
@@ -104,7 +120,8 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
   const formatVersion = useDisplayFormatVersion();
   const settings = useDisplaySettings();
 
-  const nodes = usePlaceNodes(view.key)!;
+  const tags = useTags();
+  const nodes = usePlaceNodes(view.key, false, tags)!;
   const filtered = snapshot.whereExpr !== null || snapshot.pickerExpr !== null;
   const loading = snapshot.loadedCount < snapshot.totalCount;
   // A search keeps the hierarchy: the matches, inside the places they're
@@ -112,7 +129,7 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
   // whole tree's rows the list keeps aside while searched; without them
   // (a list searched from its very first load) the matches are shown
   // on their own.
-  const wholeNodes = usePlaceNodes(view.key, filtered);
+  const wholeNodes = usePlaceNodes(view.key, filtered, tags);
   const searchNodes = useMemo(() => {
     if (!filtered || !wholeNodes) return null;
     const matchIndex = new Map(nodes.map((n) => [n.handle, n.index]));
@@ -214,7 +231,8 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
   /** A level's single places and its folders. */
   const levelParts = useCallback((path: string[]) => {
     const handles = path.length ? children.get(path[path.length - 1]) ?? [] : top;
-    const isFolder = (h: string) => children.has(h) && !path.includes(h);
+    // A tag folder is a folder even while empty, so places can go into it.
+    const isFolder = (h: string) => (children.has(h) || tagOfFolder(h) !== null) && !path.includes(h);
     const folders = handles.filter(isFolder);
     const places = handles.filter((h) => !isFolder(h));
     return { folders, places };
@@ -411,14 +429,19 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
     const target = to ? byHandle.get(to)?.label ?? placeLabel(store, to) ?? "…" : null;
     const one = handles.length === 1 ? byHandle.get(handles[0])?.label ?? "…" : null;
     const what = one ?? `${handles.length} places`;
-    const message = mode === "also"
-      ? `Add ${what} to ${target}`
-      : target ? `Move ${what} into ${target}` : `Move ${what} to the top level`;
+    const intoFolder = tagOfFolder(to) !== null;
+    const message = intoFolder
+      ? `Add ${what} to the ${target} folder`
+      : mode === "also"
+        ? `Add ${what} to ${target}`
+        : target ? `Move ${what} into ${target}` : `Move ${what} to the top level`;
     try {
       const done = await movePlaces(handles.map((handle) => ({ handle, from })), to, mode, message);
       if (!done) return;
       store.requeryDebounced();
-      const notice = mode === "also"
+      const notice = intoFolder
+        ? t("Added {what} to the {place} folder.")
+        : mode === "also"
         ? t("{what} is now also inside {place}.")
         : target ? t("Moved {what} into {place}.") : t("Moved {what} to the top level.");
       const retitled = done.retitled === 0 ? ""
@@ -517,8 +540,10 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
   const draftStack = useDraftStackContext();
   const canAdd = !!draftStack && hasPermissions(PERM_ADD_OBJ) && !flatSearch && !asOf;
   const newPlaceHere = () => {
+    // In a tag folder, the new place gets that tag rather than a link.
+    const tag = tagOfFolder(openHandle);
     draftStack?.openDraft("place", undefined, {
-      data: openHandle ? { placeref_list: [{ _class: "PlaceRef", ref: openHandle }] } : {},
+      data: tag ? { tag_list: [tag] } : openHandle ? { placeref_list: [{ _class: "PlaceRef", ref: openHandle }] } : {},
     });
   };
 
@@ -532,7 +557,7 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
         gap.noEnclosing && t("Not inside any place in {years}"),
       ].filter(Boolean).join(" · ").replace(/\{years\}/g, yearsText);
     }
-    const parts: string[] = kind === "self" ? [t("This place")] : [];
+    const parts: string[] = kind === "self" ? [t("This place")] : tagOfFolder(node.handle) ? [t("Tag folder")] : [];
     const type = node.type !== null && node.type > 0 ? typeName({ value: node.type }, "PlaceType") : "";
     if (type) parts.push(t(type));
     const inside = children.get(node.handle)?.length ?? 0;

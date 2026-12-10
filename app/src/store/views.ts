@@ -655,6 +655,11 @@ export const PLACE_VIEW: ViewConfig = {
       key: "placerefs", label: "Enclosing places", select: { json_path: ["placeref_list"] },
       sqlType: "TEXT", hidden: true, toSql: toPlacerefs,
     },
+    // Hidden: the places hierarchy's tag folders (placeTagFolders.ts).
+    {
+      key: "tag_handles", label: "Tag handles", select: { json_path: ["tag_list"] },
+      sqlType: "TEXT", hidden: true, toSql: toNonEmptyJson,
+    },
   ],
 };
 

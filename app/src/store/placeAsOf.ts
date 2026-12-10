@@ -189,7 +189,9 @@ export function prepareAsOf(nodes: PlaceNode[], records: ReadonlyMap<string, Pla
       const links = node.parents.map((link) => ({
         link,
         span: isOrganizingDate(link.date) ? ALWAYS : dateSpan(link.date, aboutRange),
-        enclosing: present.has(link.ref) && link.ref !== node.handle,
+        // A tag folder holds at every date, but being in one isn't being
+        // inside a place: it doesn't hide a hole.
+        enclosing: present.has(link.ref) && link.ref !== node.handle && !link.folder,
       }));
       return {
         node,
