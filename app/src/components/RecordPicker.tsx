@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Button, Card, Divider, Group, Loader, NavLink, ScrollArea, Stack, Text, TextInput } from "@mantine/core";
-import type { QueryItem } from "../store/api";
+import { fetchPage, type QueryItem } from "../store/api";
+import { getToken } from "../auth/auth";
+import { getRecentHandles, recordPick, RECENT_LIMIT } from "../store/recentPicks";
 import { searchList } from "../store/listSearch";
 import { useNameGroupsVersion } from "../store/nameGroups";
 import type { ViewConfig } from "../store/views";
@@ -98,6 +100,46 @@ export function RecordPicker({
   const [totalCount, setTotalCount] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
   const [selectedHandle, setSelectedHandle] = useState<string | null>(null);
+  const [recent, setRecent] = useState<QueryItem[]>([]);
+  // Picks and visits are remembered under the view's own key, so a picker
+  // over a filtered view (e.g. Output) keeps its own recent list.
+  const recentType = view.key;
+
+  const pick = (item: QueryItem) => {
+    recordPick(recentType, item.handle);
+    onPick(item);
+  };
+
+  // "Recent": what this user picked or opened lately (recentPicks.ts),
+  // fetched once in the same flat shape as the results, and limited by the
+  // same filter an empty search applies (e.g. images only), so it never
+  // offers a record the picker itself wouldn't.
+  useEffect(() => {
+    // A few spares, for records the filter leaves out or that were deleted.
+    const handles = getRecentHandles(recentType, RECENT_LIMIT * 3);
+    if (handles.length === 0) return;
+    const build = buildExpr ?? view.simpleSearch?.buildExpr;
+    const clauses = [
+      `handle in [${handles.map((h) => `"${h}"`).join(", ")}]`,
+      build ? build("") : null,
+      view.baseFilter ?? null,
+    ].filter((c): c is string => !!c);
+    const whereExpr = clauses.map((c) => `(${c})`).join(" and ");
+    let cancelled = false;
+    getToken()
+      .then((token) => fetchPage(view, token, null, false, whereExpr, undefined, handles.length))
+      .then(({ page }) => {
+        if (cancelled) return;
+        const byHandle = new Map(page.items.map((item) => [item.handle, item]));
+        setRecent(handles.flatMap((h) => byHandle.get(h) ?? []).slice(0, RECENT_LIMIT));
+      })
+      .catch(() => {
+        /* no recent list; the search still works */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [recentType, view, buildExpr]);
 
   useEffect(() => {
     const term = query.trim();
@@ -141,7 +183,32 @@ export function RecordPicker({
     // (nameGroups.ts), which can land after the first search ran.
   }, [query, view, searchField, buildExpr, nameGroupsVersion]);
 
-  const selectedItem = results.find((item) => item.handle === selectedHandle) ?? null;
+  // Recent rows only before anything is typed; a typed search shows just
+  // its matches.
+  const showRecent = query.trim() === "" && recent.length > 0;
+  const recentHandles = new Set(showRecent ? recent.map((item) => item.handle) : []);
+  const listed = results.filter((item) => !recentHandles.has(item.handle));
+  const selectedItem =
+    [...(showRecent ? recent : []), ...results].find((item) => item.handle === selectedHandle) ?? null;
+
+  const row = (item: QueryItem) => (
+    <NavLink
+      key={item.handle}
+      label={
+        renderLabel
+          ? renderLabel(item)
+          : withGrampsId(
+              item.gramps_id as string | undefined,
+              (item[searchField] as string | undefined) || "(untitled)"
+            )
+      }
+      active={confirmWithButton ? item.handle === selectedHandle : undefined}
+      onClick={() => (confirmWithButton ? setSelectedHandle(item.handle) : pick(item))}
+      styles={{
+        label: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
+      }}
+    />
+  );
 
   return (
     <Stack gap="xs">
@@ -182,7 +249,7 @@ export function RecordPicker({
         // close button) unless one is marked; this is where typing goes.
         data-autofocus
       />
-      {results.length > 0 && (
+      {(showRecent || listed.length > 0) && (
         <Card withBorder padding={0} style={{ overflow: "hidden" }}>
           {/* Fixed height, not the dialog itself -- RESULT_LIMIT (20) rows
               can run taller than the dialog; only this list should scroll,
@@ -190,29 +257,19 @@ export function RecordPicker({
               (when confirmWithButton) always in view. */}
           <ScrollArea.Autosize mah={300} type="auto">
             <Stack gap={0}>
-              {results.map((item) => (
-                <NavLink
-                  key={item.handle}
-                  label={
-                    renderLabel
-                      ? renderLabel(item)
-                      : withGrampsId(
-                          item.gramps_id as string | undefined,
-                          (item[searchField] as string | undefined) || "(untitled)"
-                        )
-                  }
-                  active={confirmWithButton ? item.handle === selectedHandle : undefined}
-                  onClick={() => (confirmWithButton ? setSelectedHandle(item.handle) : onPick(item))}
-                  styles={{
-                    label: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
-                  }}
-                />
-              ))}
+              {showRecent && (
+                <>
+                  <Text size="xs" fw={600} c="dimmed" px="sm" pt={6} pb={2}>{t("Recent")}</Text>
+                  {recent.map(row)}
+                  {listed.length > 0 && <Divider my={4} />}
+                </>
+              )}
+              {listed.map(row)}
             </Stack>
           </ScrollArea.Autosize>
         </Card>
       )}
-      {results.length === 0 && !loading && (
+      {results.length === 0 && !showRecent && !loading && (
         <Text size="xs" c="dimmed">{t("No matches")}</Text>
       )}
       {totalCount !== null && totalCount > results.length && (
@@ -222,7 +279,7 @@ export function RecordPicker({
       )}
       {confirmWithButton && (
         <Group justify="flex-end">
-          <Button disabled={!selectedItem} onClick={() => selectedItem && onPick(selectedItem)}>
+          <Button disabled={!selectedItem} onClick={() => selectedItem && pick(selectedItem)}>
             {t("Select")}
           </Button>
         </Group>
