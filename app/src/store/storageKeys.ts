@@ -8,7 +8,8 @@
 //
 // `setting`: a per-browser preference in localStorage, part of Download /
 // Load / Reset. `excluded`: kept out of all three -- sessionStorage
-// (sign-in, per-tab state) and the Visited and Activity histories.
+// (sign-in, per-tab state) and the Visited, Activity and recent-picks
+// histories.
 
 const P = "gramps-connect:";
 
@@ -73,6 +74,8 @@ const DEFS = {
   // A copy of each tree's shared columns (columnSettings.ts), refetched.
   treeColumns: { key: `${P}treeColumns`, tag: "excluded" },
   activity: { key: `${P}activity`, tag: "excluded" },
+  // Records chosen in a picker, per tree and user (recentPicks.ts).
+  recentPicks: { key: `${P}recentPicks`, tag: "excluded" },
   grampletStoreNews: { key: `${P}grampletStoreNews:`, prefix: true, tag: "excluded" },
   // Unsaved Evidence Board work (loose ends and layout) per case: never part of
   // Download / Load / Reset, so resetting settings can't lose it.
