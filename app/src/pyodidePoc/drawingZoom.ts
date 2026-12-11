@@ -49,6 +49,11 @@ function setUp(svg: SVGSVGElement, onExport?: (svg: SVGSVGElement) => void): () 
     svg.appendChild(content);
   }
   content.removeAttribute("transform");
+  // Its shape, for growing to fit a Gramplet window (stWidgets.css).
+  const box = svg.viewBox.baseVal;
+  if (box && box.width > 0 && box.height > 0) {
+    svg.style.setProperty("--drawing-ratio", String(box.width / box.height));
+  }
 
   let frame = svg.parentElement;
   if (!frame?.classList.contains("gramplet-drawing")) {

@@ -1007,6 +1007,7 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
         return createPortal(
           <FloatingWindow
             storageKey={viewGrampletWindowGeometryKey(entry.id)}
+            bodyClassName="gramplet-fit-area"
             title={tabGramplets.find((g) => g.id === entry.id)?.label ?? t("View Gramplets")}
             zIndex={windowZIndex(windowStack, windowId)}
             minimized={entry.minimized}
