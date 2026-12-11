@@ -1,5 +1,5 @@
 {
- "goql_version": "0.5.23",
+ "goql_version": "0.5.24",
  "vocabularies": {
   "Citation": {
    "collections": {
@@ -427,12 +427,14 @@
          "fields": {
           "citation_list": {
            "items": {
+            "links_to": "Citation",
             "type": "string"
            },
            "type": "array"
           },
           "note_list": {
            "items": {
+            "links_to": "Note",
             "type": "string"
            },
            "type": "array"
@@ -466,12 +468,14 @@
        },
        "citation_list": {
         "items": {
+         "links_to": "Citation",
          "type": "string"
         },
         "type": "array"
        },
        "note_list": {
         "items": {
+         "links_to": "Note",
          "type": "string"
         },
         "type": "array"
@@ -483,6 +487,7 @@
         "type": null
        },
        "ref": {
+        "links_to": "Media",
         "type": "string"
        }
       },
@@ -492,6 +497,7 @@
     },
     "note_list": {
      "items": {
+      "links_to": "Note",
       "type": "string"
      },
      "type": "array"
@@ -503,16 +509,18 @@
      "type": "boolean"
     },
     "source_handle": {
+     "links_to": "Source",
      "type": "string"
     },
     "tag_list": {
      "items": {
+      "links_to": "Tag",
       "type": "string"
      },
      "type": "array"
     }
    },
-   "format_version": 5,
+   "format_version": 6,
    "functions": [
     "any",
     "count",
@@ -1103,12 +1111,14 @@
       "fields": {
        "citation_list": {
         "items": {
+         "links_to": "Citation",
          "type": "string"
         },
         "type": "array"
        },
        "note_list": {
         "items": {
+         "links_to": "Note",
          "type": "string"
         },
         "type": "array"
@@ -1145,6 +1155,7 @@
     },
     "citation_list": {
      "items": {
+      "links_to": "Citation",
       "type": "string"
      },
      "type": "array"
@@ -1220,12 +1231,14 @@
          "fields": {
           "citation_list": {
            "items": {
+            "links_to": "Citation",
             "type": "string"
            },
            "type": "array"
           },
           "note_list": {
            "items": {
+            "links_to": "Note",
             "type": "string"
            },
            "type": "array"
@@ -1259,12 +1272,14 @@
        },
        "citation_list": {
         "items": {
+         "links_to": "Citation",
          "type": "string"
         },
         "type": "array"
        },
        "note_list": {
         "items": {
+         "links_to": "Note",
          "type": "string"
         },
         "type": "array"
@@ -1276,6 +1291,7 @@
         "type": null
        },
        "ref": {
+        "links_to": "Media",
         "type": "string"
        }
       },
@@ -1285,11 +1301,13 @@
     },
     "note_list": {
      "items": {
+      "links_to": "Note",
       "type": "string"
      },
      "type": "array"
     },
     "place": {
+     "links_to": "Place",
      "type": [
       "string",
       "null"
@@ -1300,6 +1318,7 @@
     },
     "tag_list": {
      "items": {
+      "links_to": "Tag",
       "type": "string"
      },
      "type": "array"
@@ -1321,7 +1340,7 @@
      "type_names": "EventType"
     }
    },
-   "format_version": 5,
+   "format_version": 6,
    "functions": [
     "any",
     "count",
@@ -1352,12 +1371,14 @@
          "fields": {
           "citation_list": {
            "items": {
+            "links_to": "Citation",
             "type": "string"
            },
            "type": "array"
           },
           "note_list": {
            "items": {
+            "links_to": "Note",
             "type": "string"
            },
            "type": "array"
@@ -1391,12 +1412,14 @@
        },
        "citation_list": {
         "items": {
+         "links_to": "Citation",
          "type": "string"
         },
         "type": "array"
        },
        "note_list": {
         "items": {
+         "links_to": "Note",
          "type": "string"
         },
         "type": "array"
@@ -1405,6 +1428,7 @@
         "type": "boolean"
        },
        "ref": {
+        "links_to": "Event",
         "type": "string"
        },
        "role": {
@@ -2001,12 +2025,14 @@
       "fields": {
        "citation_list": {
         "items": {
+         "links_to": "Citation",
          "type": "string"
         },
         "type": "array"
        },
        "note_list": {
         "items": {
+         "links_to": "Note",
          "type": "string"
         },
         "type": "array"
@@ -2046,6 +2072,7 @@
       "fields": {
        "citation_list": {
         "items": {
+         "links_to": "Citation",
          "type": "string"
         },
         "type": "array"
@@ -2084,6 +2111,7 @@
        },
        "note_list": {
         "items": {
+         "links_to": "Note",
          "type": "string"
         },
         "type": "array"
@@ -2092,6 +2120,7 @@
         "type": "boolean"
        },
        "ref": {
+        "links_to": "Person",
         "type": "string"
        }
       },
@@ -2101,6 +2130,7 @@
     },
     "citation_list": {
      "items": {
+      "links_to": "Citation",
       "type": "string"
      },
      "type": "array"
@@ -2116,12 +2146,14 @@
          "fields": {
           "citation_list": {
            "items": {
+            "links_to": "Citation",
             "type": "string"
            },
            "type": "array"
           },
           "note_list": {
            "items": {
+            "links_to": "Note",
             "type": "string"
            },
            "type": "array"
@@ -2155,12 +2187,14 @@
        },
        "citation_list": {
         "items": {
+         "links_to": "Citation",
          "type": "string"
         },
         "type": "array"
        },
        "note_list": {
         "items": {
+         "links_to": "Note",
          "type": "string"
         },
         "type": "array"
@@ -2169,6 +2203,7 @@
         "type": "boolean"
        },
        "ref": {
+        "links_to": "Event",
         "type": "string"
        },
        "role": {
@@ -2193,6 +2228,7 @@
      "type": "array"
     },
     "father_handle": {
+     "links_to": "Person",
      "type": [
       "string",
       "null"
@@ -2209,6 +2245,7 @@
       "fields": {
        "citation_list": {
         "items": {
+         "links_to": "Citation",
          "type": "string"
         },
         "type": "array"
@@ -2268,6 +2305,7 @@
         "type": "object"
        },
        "famc": {
+        "links_to": "Family",
         "type": [
          "null",
          "string"
@@ -2275,11 +2313,13 @@
        },
        "note_list": {
         "items": {
+         "links_to": "Note",
          "type": "string"
         },
         "type": "array"
        },
        "place": {
+        "links_to": "Place",
         "type": "string"
        },
        "private": {
@@ -2307,12 +2347,14 @@
          "fields": {
           "citation_list": {
            "items": {
+            "links_to": "Citation",
             "type": "string"
            },
            "type": "array"
           },
           "note_list": {
            "items": {
+            "links_to": "Note",
             "type": "string"
            },
            "type": "array"
@@ -2346,12 +2388,14 @@
        },
        "citation_list": {
         "items": {
+         "links_to": "Citation",
          "type": "string"
         },
         "type": "array"
        },
        "note_list": {
         "items": {
+         "links_to": "Note",
          "type": "string"
         },
         "type": "array"
@@ -2363,6 +2407,7 @@
         "type": null
        },
        "ref": {
+        "links_to": "Media",
         "type": "string"
        }
       },
@@ -2371,6 +2416,7 @@
      "type": "array"
     },
     "mother_handle": {
+     "links_to": "Person",
      "type": [
       "string",
       "null"
@@ -2378,6 +2424,7 @@
     },
     "note_list": {
      "items": {
+      "links_to": "Note",
       "type": "string"
      },
      "type": "array"
@@ -2387,6 +2434,7 @@
     },
     "tag_list": {
      "items": {
+      "links_to": "Tag",
       "type": "string"
      },
      "type": "array"
@@ -2408,7 +2456,7 @@
      "type_names": "FamilyRelType"
     }
    },
-   "format_version": 5,
+   "format_version": 6,
    "functions": [
     "any",
     "count",
@@ -3002,12 +3050,14 @@
       "fields": {
        "citation_list": {
         "items": {
+         "links_to": "Citation",
          "type": "string"
         },
         "type": "array"
        },
        "note_list": {
         "items": {
+         "links_to": "Note",
          "type": "string"
         },
         "type": "array"
@@ -3047,6 +3097,7 @@
     },
     "citation_list": {
      "items": {
+      "links_to": "Citation",
       "type": "string"
      },
      "type": "array"
@@ -3119,6 +3170,7 @@
     },
     "note_list": {
      "items": {
+      "links_to": "Note",
       "type": "string"
      },
      "type": "array"
@@ -3131,6 +3183,7 @@
     },
     "tag_list": {
      "items": {
+      "links_to": "Tag",
       "type": "string"
      },
      "type": "array"
@@ -3142,7 +3195,7 @@
      ]
     }
    },
-   "format_version": 5,
+   "format_version": 6,
    "functions": [
     "any",
     "count",
@@ -3741,6 +3794,7 @@
     },
     "tag_list": {
      "items": {
+      "links_to": "Tag",
       "type": "string"
      },
      "type": "array"
@@ -3810,7 +3864,7 @@
      "type_names": "NoteType"
     }
    },
-   "format_version": 5,
+   "format_version": 6,
    "functions": [
     "any",
     "count",
@@ -4410,6 +4464,7 @@
       "fields": {
        "citation_list": {
         "items": {
+         "links_to": "Citation",
          "type": "string"
         },
         "type": "array"
@@ -4482,6 +4537,7 @@
        },
        "note_list": {
         "items": {
+         "links_to": "Note",
          "type": "string"
         },
         "type": "array"
@@ -4514,6 +4570,7 @@
        },
        "citation_list": {
         "items": {
+         "links_to": "Citation",
          "type": "string"
         },
         "type": "array"
@@ -4589,6 +4646,7 @@
        },
        "note_list": {
         "items": {
+         "links_to": "Note",
          "type": "string"
         },
         "type": "array"
@@ -4667,12 +4725,14 @@
       "fields": {
        "citation_list": {
         "items": {
+         "links_to": "Citation",
          "type": "string"
         },
         "type": "array"
        },
        "note_list": {
         "items": {
+         "links_to": "Note",
          "type": "string"
         },
         "type": "array"
@@ -4712,6 +4772,7 @@
     },
     "citation_list": {
      "items": {
+      "links_to": "Citation",
       "type": "string"
      },
      "type": "array"
@@ -4727,12 +4788,14 @@
          "fields": {
           "citation_list": {
            "items": {
+            "links_to": "Citation",
             "type": "string"
            },
            "type": "array"
           },
           "note_list": {
            "items": {
+            "links_to": "Note",
             "type": "string"
            },
            "type": "array"
@@ -4766,12 +4829,14 @@
        },
        "citation_list": {
         "items": {
+         "links_to": "Citation",
          "type": "string"
         },
         "type": "array"
        },
        "note_list": {
         "items": {
+         "links_to": "Note",
          "type": "string"
         },
         "type": "array"
@@ -4780,6 +4845,7 @@
         "type": "boolean"
        },
        "ref": {
+        "links_to": "Event",
         "type": "string"
        },
        "role": {
@@ -4805,6 +4871,7 @@
     },
     "family_list": {
      "items": {
+      "links_to": "Family",
       "type": "string"
      },
      "type": "array"
@@ -4827,6 +4894,7 @@
       "fields": {
        "citation_list": {
         "items": {
+         "links_to": "Citation",
          "type": "string"
         },
         "type": "array"
@@ -4886,6 +4954,7 @@
         "type": "object"
        },
        "famc": {
+        "links_to": "Family",
         "type": [
          "null",
          "string"
@@ -4893,11 +4962,13 @@
        },
        "note_list": {
         "items": {
+         "links_to": "Note",
          "type": "string"
         },
         "type": "array"
        },
        "place": {
+        "links_to": "Place",
         "type": "string"
        },
        "private": {
@@ -4925,12 +4996,14 @@
          "fields": {
           "citation_list": {
            "items": {
+            "links_to": "Citation",
             "type": "string"
            },
            "type": "array"
           },
           "note_list": {
            "items": {
+            "links_to": "Note",
             "type": "string"
            },
            "type": "array"
@@ -4964,12 +5037,14 @@
        },
        "citation_list": {
         "items": {
+         "links_to": "Citation",
          "type": "string"
         },
         "type": "array"
        },
        "note_list": {
         "items": {
+         "links_to": "Note",
          "type": "string"
         },
         "type": "array"
@@ -4981,6 +5056,7 @@
         "type": null
        },
        "ref": {
+        "links_to": "Media",
         "type": "string"
        }
       },
@@ -4990,12 +5066,14 @@
     },
     "note_list": {
      "items": {
+      "links_to": "Note",
       "type": "string"
      },
      "type": "array"
     },
     "parent_family_list": {
      "items": {
+      "links_to": "Family",
       "type": "string"
      },
      "type": "array"
@@ -5005,12 +5083,14 @@
       "fields": {
        "citation_list": {
         "items": {
+         "links_to": "Citation",
          "type": "string"
         },
         "type": "array"
        },
        "note_list": {
         "items": {
+         "links_to": "Note",
          "type": "string"
         },
         "type": "array"
@@ -5019,6 +5099,7 @@
         "type": "boolean"
        },
        "ref": {
+        "links_to": "Person",
         "type": "string"
        },
        "rel": {
@@ -5036,6 +5117,7 @@
       },
       "citation_list": {
        "items": {
+        "links_to": "Citation",
         "type": "string"
        },
        "type": "array"
@@ -5111,6 +5193,7 @@
       },
       "note_list": {
        "items": {
+        "links_to": "Note",
         "type": "string"
        },
        "type": "array"
@@ -5187,6 +5270,7 @@
     },
     "tag_list": {
      "items": {
+      "links_to": "Tag",
       "type": "string"
      },
      "type": "array"
@@ -5225,7 +5309,7 @@
      "type": "array"
     }
    },
-   "format_version": 5,
+   "format_version": 6,
    "functions": [
     "any",
     "count",
@@ -5253,6 +5337,7 @@
       "fields": {
        "citation_list": {
         "items": {
+         "links_to": "Citation",
          "type": "string"
         },
         "type": "array"
@@ -5291,6 +5376,7 @@
        },
        "note_list": {
         "items": {
+         "links_to": "Note",
          "type": "string"
         },
         "type": "array"
@@ -5299,6 +5385,7 @@
         "type": "boolean"
        },
        "ref": {
+        "links_to": "Person",
         "type": "string"
        }
       },
@@ -5987,6 +6074,7 @@
     },
     "citation_list": {
      "items": {
+      "links_to": "Citation",
       "type": "string"
      },
      "type": "array"
@@ -6014,12 +6102,14 @@
          "fields": {
           "citation_list": {
            "items": {
+            "links_to": "Citation",
             "type": "string"
            },
            "type": "array"
           },
           "note_list": {
            "items": {
+            "links_to": "Note",
             "type": "string"
            },
            "type": "array"
@@ -6053,12 +6143,14 @@
        },
        "citation_list": {
         "items": {
+         "links_to": "Citation",
          "type": "string"
         },
         "type": "array"
        },
        "note_list": {
         "items": {
+         "links_to": "Note",
          "type": "string"
         },
         "type": "array"
@@ -6070,6 +6162,7 @@
         "type": null
        },
        "ref": {
+        "links_to": "Media",
         "type": "string"
        }
       },
@@ -6144,6 +6237,7 @@
     },
     "note_list": {
      "items": {
+      "links_to": "Note",
       "type": "string"
      },
      "type": "array"
@@ -6222,6 +6316,7 @@
         "type": "object"
        },
        "ref": {
+        "links_to": "Place",
         "type": "string"
        }
       },
@@ -6234,6 +6329,7 @@
     },
     "tag_list": {
      "items": {
+      "links_to": "Tag",
       "type": "string"
      },
      "type": "array"
@@ -6275,7 +6371,7 @@
      "type": "array"
     }
    },
-   "format_version": 5,
+   "format_version": 6,
    "functions": [
     "any",
     "count",
@@ -6861,6 +6957,7 @@
       "fields": {
        "citation_list": {
         "items": {
+         "links_to": "Citation",
          "type": "string"
         },
         "type": "array"
@@ -6933,6 +7030,7 @@
        },
        "note_list": {
         "items": {
+         "links_to": "Note",
          "type": "string"
         },
         "type": "array"
@@ -6971,6 +7069,7 @@
     },
     "note_list": {
      "items": {
+      "links_to": "Note",
       "type": "string"
      },
      "type": "array"
@@ -6980,6 +7079,7 @@
     },
     "tag_list": {
      "items": {
+      "links_to": "Tag",
       "type": "string"
      },
      "type": "array"
@@ -7034,7 +7134,7 @@
      "type": "array"
     }
    },
-   "format_version": 5,
+   "format_version": 6,
    "functions": [
     "any",
     "count",
@@ -7674,12 +7774,14 @@
          "fields": {
           "citation_list": {
            "items": {
+            "links_to": "Citation",
             "type": "string"
            },
            "type": "array"
           },
           "note_list": {
            "items": {
+            "links_to": "Note",
             "type": "string"
            },
            "type": "array"
@@ -7713,12 +7815,14 @@
        },
        "citation_list": {
         "items": {
+         "links_to": "Citation",
          "type": "string"
         },
         "type": "array"
        },
        "note_list": {
         "items": {
+         "links_to": "Note",
          "type": "string"
         },
         "type": "array"
@@ -7730,6 +7834,7 @@
         "type": null
        },
        "ref": {
+        "links_to": "Media",
         "type": "string"
        }
       },
@@ -7739,6 +7844,7 @@
     },
     "note_list": {
      "items": {
+      "links_to": "Note",
       "type": "string"
      },
      "type": "array"
@@ -7773,6 +7879,7 @@
        },
        "note_list": {
         "items": {
+         "links_to": "Note",
          "type": "string"
         },
         "type": "array"
@@ -7781,6 +7888,7 @@
         "type": "boolean"
        },
        "ref": {
+        "links_to": "Repository",
         "type": "string"
        }
       },
@@ -7790,6 +7898,7 @@
     },
     "tag_list": {
      "items": {
+      "links_to": "Tag",
       "type": "string"
      },
      "type": "array"
@@ -7798,7 +7907,7 @@
      "type": "string"
     }
    },
-   "format_version": 5,
+   "format_version": 6,
    "functions": [
     "any",
     "count",
@@ -8391,7 +8500,7 @@
      "type": "integer"
     }
    },
-   "format_version": 5,
+   "format_version": 6,
    "functions": [
     "any",
     "count",

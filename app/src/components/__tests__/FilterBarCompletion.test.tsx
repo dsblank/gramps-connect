@@ -86,7 +86,8 @@ describe("FilterBar GOQL Tab completion", () => {
     await user.type(input, "bi");
     await user.keyboard("{Tab}");
     expect(input.value).toBe("birth");
-    expect(await optionNames()).toEqual(["birth.→ Event", "birth_ref_indexcolumn"]);
+    // `birth` on its own is the event's handle, so it's offered too.
+    expect(await optionNames()).toEqual(["birth→ Event", "birth.→ Event", "birth_ref_indexcolumn"]);
     await user.keyboard("{Escape}");
     await expectClosed();
     await user.type(input, " == 'x");
