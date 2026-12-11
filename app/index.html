@@ -11,6 +11,11 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <!-- Makes the app installable: Chrome and Edge show an install icon in
+       the address bar, which opens the app in its own window. A manifest
+       is all they need now; there's deliberately no service worker, since
+       a caching one is how people end up stuck on an old build. -->
+  <link rel="manifest" href="/manifest.json">
 </head>
 <body>
   <div id="root"></div>
