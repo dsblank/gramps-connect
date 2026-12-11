@@ -14,6 +14,9 @@ export interface OwnUser {
   full_name?: string;
   email?: string;
   role: number;
+  /** The person an owner linked to this account (gramps-web-api 3.27+;
+   * absent on older servers, null when unlinked or not visible). */
+  person_handle?: string | null;
 }
 
 export async function fetchOwnUser(token: string): Promise<OwnUser> {

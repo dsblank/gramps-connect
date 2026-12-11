@@ -26,6 +26,11 @@ import {
   createUser, deleteUser, fetchAllUsers, fetchTrees, triggerPasswordReset, updateUser,
 } from "../store/adminApi";
 import { t } from "../i18n/i18n";
+import type { QueryItem } from "../store/api";
+import { fetchHomePerson } from "../store/homeStats";
+import { PERSON_VIEW } from "../store/views";
+import { RecordPicker } from "./RecordPicker";
+import { personLabel } from "./RefPickerField";
 
 const ROLE_OPTIONS = Object.entries(ROLE_LABELS)
   .map(([value, label]) => ({ value, label: t(label) }))
@@ -312,6 +317,10 @@ export function UserManagementPanel({ active }: { active: boolean }) {
       {editingUser && (
         <EditUserDialog
           user={editingUser}
+          // A 3.27+ server returns person_handle (null when unlinked). The
+          // picker searches this tree, so a site admin can only link users
+          // of the tree they're signed in to.
+          canLinkPerson={"person_handle" in editingUser && (!canManageOtherTrees || editingUser.tree === getTreeId())}
           onClose={() => setEditingUser(null)}
           onSaved={async (newName) => {
             const saved = editingUser;
@@ -345,9 +354,10 @@ export function UserManagementPanel({ active }: { active: boolean }) {
  * *current* one) -- the reset-email trigger is the only admin/owner-
  * initiated path to a changed password. */
 function EditUserDialog({
-  user, onClose, onSaved,
-}: { user: AdminUser; onClose: () => void; onSaved: (newName: string) => void }) {
+  user, canLinkPerson, onClose, onSaved,
+}: { user: AdminUser; canLinkPerson: boolean; onClose: () => void; onSaved: (newName: string) => void }) {
   const [name, setName] = useState(user.name);
+  const [personHandle, setPersonHandle] = useState<string | null>(user.person_handle ?? null);
   const [fullName, setFullName] = useState(user.full_name ?? "");
   const [email, setEmail] = useState(user.email ?? "");
   const [saving, setSaving] = useState(false);
@@ -363,6 +373,7 @@ function EditUserDialog({
         full_name: fullName,
         email,
         ...(name !== user.name ? { name_new: name } : {}),
+        ...(canLinkPerson && personHandle !== (user.person_handle ?? null) ? { person_handle: personHandle } : {}),
       });
       onSaved(name);
     } catch (err: any) {
@@ -395,6 +406,7 @@ function EditUserDialog({
         <TextInput label={t("Username")} value={name} onChange={(e) => setName(e.currentTarget.value)} />
         <TextInput label={t("Full name")} value={fullName} onChange={(e) => setFullName(e.currentTarget.value)} />
         <TextInput label={t("Email")} type="email" value={email} onChange={(e) => setEmail(e.currentTarget.value)} />
+        {canLinkPerson && <LinkedPersonField handle={personHandle} onChange={setPersonHandle} />}
         {error && <Alert color="red">{error}</Alert>}
         <Group justify="space-between">
           <Button variant="default" loading={sendingReset} onClick={handleSendReset}>
@@ -409,6 +421,73 @@ function EditUserDialog({
         </Group>
       </Stack>
     </Modal>
+  );
+}
+
+/** Which person in the tree this user is (gramps-web-api 3.27+). They see
+ * that person as their home person, on any device, unless they pick another
+ * one themselves (homePersonPreference.ts). Shown inline rather than in a
+ * second dialog over Edit user. */
+function LinkedPersonField({
+  handle, onChange,
+}: { handle: string | null; onChange: (handle: string | null) => void }) {
+  const [person, setPerson] = useState<QueryItem | null>(null);
+  const [picking, setPicking] = useState(false);
+
+  useEffect(() => {
+    if (!handle || person?.handle === handle) return;
+    let cancelled = false;
+    getToken()
+      .then((token) => fetchHomePerson(token, handle))
+      .then((found) => {
+        if (!cancelled) setPerson(found);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [handle]);
+
+  const shown = handle && person?.handle === handle ? person : null;
+  return (
+    <Stack gap={4}>
+      <Text size="sm" fw={500}>{t("Person in the tree")}</Text>
+      {picking ? (
+        <>
+          <RecordPicker
+            view={PERSON_VIEW}
+            searchField="gramps_id"
+            placeholder={PERSON_VIEW.simpleSearch?.placeholder ?? "Search…"}
+            buildExpr={PERSON_VIEW.simpleSearch?.buildExpr}
+            renderLabel={personLabel}
+            onPick={(item) => {
+              setPerson(item);
+              onChange(item.handle);
+              setPicking(false);
+            }}
+            confirmWithButton
+          />
+          <Group>
+            <Button size="xs" variant="subtle" color="gray" onClick={() => setPicking(false)}>{t("Cancel")}</Button>
+          </Group>
+        </>
+      ) : (
+        <Group gap="xs" wrap="nowrap">
+          <Text size="sm" c={handle ? undefined : "dimmed"} truncate style={{ flex: 1 }}>
+            {handle ? (shown ? personLabel(shown, { years: false }) : "…") : t("Not linked")}
+          </Text>
+          <Button size="xs" variant="default" onClick={() => setPicking(true)}>
+            {handle ? t("Change") : t("Choose")}
+          </Button>
+          {handle && (
+            <Button size="xs" variant="subtle" color="gray" onClick={() => onChange(null)}>{t("Remove")}</Button>
+          )}
+        </Group>
+      )}
+      <Text size="xs" c="dimmed">
+        {t("They start from this person: it's their home person unless they choose another one.")}
+      </Text>
+    </Stack>
   );
 }
 

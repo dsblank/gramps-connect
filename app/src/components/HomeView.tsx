@@ -10,7 +10,9 @@ import {
   fetchRecentlyVisited, fetchHomeBookmarks, fetchThumbs, thumbOf,
   type RecentItem, type Thumb, type StoryItem, type TopicItem, type BlogPostItem,
 } from "../store/homeStats";
-import { clearHomePersonHandle, getHomePersonHandle, setHomePersonHandle } from "../store/homePersonPreference";
+import {
+  clearHomePersonHandle, getHomePersonHandle, homePersonOverridesLinked, loadLinkedPerson, resetHomePersonToLinked, setHomePersonHandle,
+} from "../store/homePersonPreference";
 import { EVENT_VIEW, FAMILY_VIEW, PERSON_VIEW } from "../store/views";
 import { mediaThumbnailUrl } from "../store/mediaCrop";
 import { useApiImageSrc } from "../store/apiImage";
@@ -103,6 +105,9 @@ function TreeHome() {
     let cancelled = false;
     (async () => {
       const token = await getToken();
+      // Already read at startup (App.tsx); on a first visit this waits for
+      // the account's linked person, the fallback home person.
+      await loadLinkedPerson();
       const homeHandle = getHomePersonHandle();
       const [
         countsResult, recentResult, topicsResult, storiesResult, blogResult, homePersonResult, visitedResult, bookmarksResult,
@@ -543,13 +548,11 @@ function Panel({ title, actions, children }: { title: string; actions?: ReactNod
 
 /** The Home-person panel's body: a clickable name+icon once one is set (with
  * a pencil to change it), or a circled "+" -> Modal -> RecordPicker
- * (AttachControl.tsx's SetFieldControl pattern) to pick one. Purely a
- * per-browser preference (homePersonPreference.ts's localStorage,
- * tree-scoped) -- same convention gramps-web's own GrampsjsHomePerson.js
- * uses (appState.updateSettings(), itself a plain localStorage write), not
- * Gramps' own db.default_person (Edit > Set Home Person in Gramps desktop)
- * -- so no permission check: every user can set their own shortcut, the
- * same as gramps-web lets any logged-in user set theirs. */
+ * (AttachControl.tsx's SetFieldControl pattern) to pick one. A per-browser
+ * choice (homePersonPreference.ts), falling back to the person an owner
+ * linked to this account -- so no permission check: every user can set
+ * their own, the same as gramps-web lets any logged-in user set theirs.
+ * "Back to me" drops the choice again when it differs from that link. */
 function HomePersonContent({
   homePerson, onChange,
 }: {
@@ -613,21 +616,42 @@ function HomePersonContent({
           onPick={handlePick}
           confirmWithButton
         />
-        {homePerson && (
-          <Button
-            variant="subtle"
-            color="gray"
-            size="xs"
-            mt="sm"
-            onClick={() => {
-              setOpened(false);
-              clearHomePersonHandle();
-              onChange(null);
-            }}
-          >
-            {t("No home person")}
-          </Button>
-        )}
+        <Group gap="xs" mt="sm">
+          {homePersonOverridesLinked() && (
+            <Button
+              variant="subtle"
+              size="xs"
+              onClick={() => {
+                setOpened(false);
+                resetHomePersonToLinked();
+                const linked = getHomePersonHandle();
+                if (!linked) return;
+                getToken()
+                  .then((token) => fetchHomePerson(token, linked))
+                  .then((person) => {
+                    if (getHomePersonHandle() === linked) onChange(person);
+                  })
+                  .catch(() => {});
+              }}
+            >
+              {t("Back to me")}
+            </Button>
+          )}
+          {homePerson && (
+            <Button
+              variant="subtle"
+              color="gray"
+              size="xs"
+              onClick={() => {
+                setOpened(false);
+                clearHomePersonHandle();
+                onChange(null);
+              }}
+            >
+              {t("No home person")}
+            </Button>
+          )}
+        </Group>
       </Modal>
     </>
   );
