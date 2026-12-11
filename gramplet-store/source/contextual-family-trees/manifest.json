@@ -2,7 +2,7 @@
   "id": "contextual-family-trees",
   "name": "Contextual Family Trees",
   "description": "The selected person's family drawn in context: parents, partners and children, with each couple's own families around them. Click a person to see their details; double-click to move to them.",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "added": "2026-12-05",
   "author": "José Luís Cabral de Moura Borges",
   "category": "chart",
@@ -14,7 +14,7 @@
   "help": "https://github.com/jlmborges/ContextualFamilyTrees/blob/main/source/CFTGramplet/Help.md",
   "files": {
     "from": "https://github.com/jlmborges/ContextualFamilyTrees",
-    "commit": "c31170180e39a8dad9c0ac0f92847e2b61d234c5",
+    "commit": "c1772e83b9c87a153642bf16578404f9af9fcf07",
     "path": "source/CFTGramplet",
     "names": ["cft_preprocessing.py", "cft_gramps_adapter.py", "cft_cairo_renderer.py"]
   }
