@@ -88,6 +88,9 @@ export interface AdminUser {
   email?: string;
   role: number;
   tree?: string | null;
+  /** The person this user is linked to (gramps-web-api 3.27+; absent on
+   * older servers, which can't link users to people at all). */
+  person_handle?: string | null;
 }
 
 // gramps-web-api's auth/const.py ROLE_GUEST -- knownUsers.ts uses this to
@@ -144,7 +147,16 @@ export async function createUser(
 export async function updateUser(
   token: string,
   name: string,
-  fields: { email?: string; full_name?: string; name_new?: string; role?: number; tree?: string },
+  fields: {
+    email?: string;
+    full_name?: string;
+    name_new?: string;
+    role?: number;
+    tree?: string;
+    /** null removes the link. Only send it to a server that returned
+     * `person_handle` (3.27+); older ones reject the field. */
+    person_handle?: string | null;
+  },
 ): Promise<void> {
   const res = await apiFetch(`${API_BASE}/api/users/${encodeURIComponent(name)}/`, {
     method: "PUT",

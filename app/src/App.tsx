@@ -14,6 +14,7 @@ import { getViewStore } from "./store/registry";
 import { HOME_KEY, isBoardKey, isStorelessKey, isVisualKey, setRouteTreeSource, type VisualKey } from "./hash";
 import { BoardView } from "./components/board/BoardView";
 import { startTreeColumnsSync } from "./store/treeColumnMedia";
+import { loadLinkedPerson } from "./store/homePersonPreference";
 import { getAuthSnapshot, getCurrentUsername, getToken, getTreeId, subscribe as subscribeAuth } from "./auth/auth";
 import { loadDisplaySettings } from "./store/displaySettings";
 import { loadNameGroupMappings, watchNameGroupMappings } from "./store/nameGroups";
@@ -497,6 +498,9 @@ function AuthenticatedApp() {
   useEffect(() => {
     loadUserDirectory();
     loadKnownUsersFromDirectory();
+    // The person an owner linked to this account, the home person when
+    // none was chosen in this browser (homePersonPreference.ts).
+    loadLinkedPerson();
   }, []);
 
   return (

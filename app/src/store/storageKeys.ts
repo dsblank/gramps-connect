@@ -86,6 +86,9 @@ const DEFS = {
   pendingIndexTasks: { key: `${P}pendingIndexTasks`, tag: "excluded" },
   navMax: { key: `${P}navMax`, tag: "excluded" },
   pendingGrampsWebLink: { key: `${P}pendingGrampsWebLink`, tag: "excluded" },
+  // The person an owner linked to this account ({tree, handle}), from the
+  // server -- see homePersonPreference.ts.
+  linkedPerson: { key: `${P}linkedPerson`, tag: "excluded" },
 } satisfies Record<string, KeyDef>;
 
 type Name = keyof typeof DEFS;
