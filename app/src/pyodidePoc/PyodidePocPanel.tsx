@@ -30,13 +30,28 @@ import type { Gramplet, GrampletOutputResponse, PyodideWorkerResponse } from "./
 import { answerTokenRequest } from "./workerToken";
 import classes from "./PyodidePocPanel.module.css";
 import { t } from "../i18n/i18n";
-import { STORAGE_KEYS, viewGrampletPanelCollapsedKey } from "../store/storageKeys";
+import { STORAGE_KEYS, viewGrampletPanelCollapsedKey, viewGrampletWindowGeometryKey } from "../store/storageKeys";
 import { newId } from "../newId";
 
-/** The expanded View Gramplet's floating window -- its id in the shared
+/** An expanded View Gramplet's floating window -- its id in the shared
  * window stack and bottom dock (store/windowStack.ts, store/bottomDock.ts).
- * One at a time: it shows whichever tab is active. */
-const EXPANDED_WINDOW_ID = "view-gramplet";
+ * One per Gramplet: each expanded tab gets its own window. */
+function expandedWindowId(grampletId: string): string {
+  return `view-gramplet:${grampletId}`;
+}
+
+/** A View Gramplet's latest run, as shown inline or in its window. */
+interface ShownResult {
+  status: RunStatus;
+  response: GrampletOutputResponse | null;
+}
+
+/** One expanded View Gramplet's window, in the order they were opened (for
+ * the default cascade). */
+interface ExpandedEntry {
+  id: string;
+  minimized: boolean;
+}
 
 // Pulls in prismjs/react-simple-code-editor -- lazy for the same reason
 // MenuBar.tsx's own "Add Gramplet…" import is, so a session that never
@@ -89,26 +104,44 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
   const [gramplets, setGramplets] = useState<Gramplet[]>([]);
   const [listStatus, setListStatus] = useState<ListStatus>("loading");
   const [activeId, setActiveId] = useState<string | null>(null);
-  const [runStatus, setRunStatus] = useState<RunStatus>("loading");
-  const [response, setResponse] = useState<GrampletOutputResponse | null>(null);
-  // "Expand" floating window -- state, not props, so the single <GrampletResultView>
-  // element further down stays at the exact same position in the JSX tree
-  // whether expanded or not (only which container its createPortal() call
-  // targets changes); that's what lets React move its already-rendered DOM
-  // into the window and back without unmounting it -- no rerun, no lost
-  // widget state (a not-yet-blurred text input, scroll position, ...), only
-  // a DOM reparent. Callback-ref state (not useRef) for both containers,
-  // since a plain ref wouldn't be readable during render before its first
-  // paint, and resultExpandedHost in particular doesn't exist at all until
-  // the window below actually mounts.
-  const [resultExpanded, setResultExpanded] = useState(false);
-  // Minimized to a chip in the bottom dock -- the window (and the result
-  // portaled into it) stays mounted, just hidden.
-  const [expandedMinimized, setExpandedMinimized] = useState(false);
+  // Each shown Gramplet's latest result, by Gramplet id -- the active tab's
+  // (shown in the panel) and every expanded one's (shown in its own
+  // window), which can all be different Gramplets at once. resultsRef
+  // mirrors it for the long-lived worker handler and the run-effect.
+  const [results, setResults] = useState<Record<string, ShownResult>>({});
+  const resultsRef = useRef(results);
+  resultsRef.current = results;
+  function setResult(grampletId: string, result: ShownResult) {
+    setResults((prev) => {
+      const old = prev[grampletId];
+      if (old && old.status === result.status && old.response === result.response) return prev;
+      return { ...prev, [grampletId]: result };
+    });
+  }
+  // Expanded View Gramplets, each in its own floating window. A minimized
+  // one is a chip in the bottom dock -- its window (and the result portaled
+  // into it) stays mounted, just hidden.
+  const [expanded, setExpanded] = useState<ExpandedEntry[]>([]);
   const windowStack = useSyncExternalStore(subscribeWindowStack, getWindowStack);
   const dockOffsetMap = dockOffsets(useSyncExternalStore(subscribeDock, getDock));
+  // Callback-ref state (not useRef) for the containers each result is
+  // portaled into, since a plain ref wouldn't be readable during render, and
+  // a window's container doesn't exist at all until that window mounts.
   const [resultInlineHost, setResultInlineHost] = useState<HTMLDivElement | null>(null);
-  const [resultExpandedHost, setResultExpandedHost] = useState<HTMLDivElement | null>(null);
+  const [expandedHosts, setExpandedHosts] = useState<Record<string, HTMLDivElement | null>>({});
+  // One stable ref callback per Gramplet id -- a new function each render
+  // would make React call it with null and then the element every render,
+  // and each call sets state.
+  const hostRefCallbacks = useRef(new Map<string, (el: HTMLDivElement | null) => void>());
+  function expandedHostRef(grampletId: string) {
+    let callback = hostRefCallbacks.current.get(grampletId);
+    if (!callback) {
+      callback = (el) =>
+        setExpandedHosts((prev) => (prev[grampletId] === el ? prev : { ...prev, [grampletId]: el }));
+      hostRefCallbacks.current.set(grampletId, callback);
+    }
+    return callback;
+  }
   const [height, setHeight] = useState<number>(readStoredHeight);
   const [collapsed, setCollapsed] = useState<boolean>(() => readStoredCollapsed(viewKey));
   const [creatingNew, setCreatingNew] = useState(false);
@@ -171,25 +204,13 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
   // PyodideWorkerResponse belongs to -- the message itself only carries
   // the runId (see PyodideWorkerResponse in types.ts), not the Gramplet id.
   const runIdToGrampletRef = useRef<Map<string, string>>(new Map());
-  // Which Gramplet id `response` currently belongs to, so the run-effect
-  // below can tell "same Gramplet, rerunning because selection/filter/tree
-  // data changed" (keep showing it -- see runWidgetEvent's identical
-  // reasoning) apart from "just switched tabs to a different Gramplet"
-  // (the old response is for the wrong Gramplet now, so it must be
-  // cleared rather than briefly shown under the new tab).
-  const shownGrampletRef = useRef<string | null>(null);
   const collapsedRef = useRef(collapsed);
   collapsedRef.current = collapsed;
-  // The expanded window counts as showing the result even with the panel
+  // An expanded window counts as showing its result even with the panel
   // collapsed -- you can collapse the panel to give the list its room back
-  // and keep the Gramplet up in its window.
-  const expandedRef = useRef(resultExpanded);
-  expandedRef.current = resultExpanded;
-  // Kept in sync every render (same pattern as collapsedRef above) so
-  // getWorker()'s own onmessage handler -- set up once, long-lived -- can
-  // read the *current* activeId without closing over a stale one.
-  const activeIdRef = useRef(activeId);
-  activeIdRef.current = activeId;
+  // and keep Gramplets up in their windows.
+  const expandedRef = useRef(expanded);
+  expandedRef.current = expanded;
   const reloadTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const rerunTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // The last selectedHandle the selection-subscription effect below has
@@ -254,10 +275,9 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
           });
         }
 
-        if (gid === activeIdRef.current) {
-          setRunStatus(entry.status);
-          setResponse(entry.response);
-        }
+        // Any Gramplet, not just the active tab's -- an expanded one shows
+        // its result in its own window.
+        setResult(gid, { status: entry.status, response: entry.response });
       };
       workerRef.current = worker;
     }
@@ -300,8 +320,9 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
   // re-runs it (bumping runNonce, in the run-effect's own deps below),
   // debounced longer (1s, a real Pyodide execution rather than a plain
   // refetch) and skipped while this panel is collapsed, since a rerun
-  // nobody can see is wasted work. Only the one currently-visible tab
-  // re-runs -- background tabs and other views' panels don't. A "media"
+  // nobody can see is wasted work. Only what's showing re-runs (the panel's
+  // active tab, and each expanded window) -- background tabs and other
+  // views' panels don't. A "media"
   // notification is handled by the reload above instead (which already
   // changes `gramplets`, itself in the run-effect's deps), not this path
   // too, so an edited Gramplet doesn't trigger two runs back to back.
@@ -315,7 +336,7 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
         }, 300);
         return;
       }
-      if ((collapsedRef.current && !expandedRef.current) || rerunTimerRef.current) return;
+      if ((collapsedRef.current && expandedRef.current.length === 0) || rerunTimerRef.current) return;
       rerunTimerRef.current = setTimeout(() => {
         rerunTimerRef.current = null;
         setRunNonce((n) => n + 1);
@@ -346,11 +367,15 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
   // active tab reacts, same as
   // the tree-change effect -- a backgrounded listening Gramplet just picks
   // up the latest selection/filter next time it's reactivated (its own
-  // activeId-driven run, below).
+  // activeId-driven run, below). Expanded windows react too, each for
+  // itself: the run-effect's cache check below reruns only the ones whose
+  // own listened-to field changed.
+  const watchedIds = [...new Set([...(activeId ? [activeId] : []), ...expanded.map((e) => e.id)])];
+  const watchedKey = watchedIds.join("\n");
   useEffect(() => {
-    const gramplet = gramplets.find((g) => g.id === activeId);
-    const listensToSelection = gramplet?.listensToSelection ?? false;
-    const listensToFilter = gramplet?.listensToFilter ?? false;
+    const watched = gramplets.filter((g) => watchedIds.includes(g.id));
+    const listensToSelection = watched.some((g) => g.listensToSelection);
+    const listensToFilter = watched.some((g) => g.listensToFilter);
     if (!listensToSelection && !listensToFilter) return;
     const store = getViewStore(viewKey);
     const snapshot = store.getSnapshot();
@@ -375,7 +400,8 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
       lastWhereExprRef.current = currentFilterExpr;
       if (selectionChanged || filterChanged) setSelectionNonce((n) => n + 1);
     });
-  }, [viewKey, activeId, gramplets]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [viewKey, watchedKey, gramplets]);
 
   // Which of the fetched Gramplets show as a tab on *this* view in *this
   // browser* (effectiveAddedViews() -- this viewer's own localStorage
@@ -406,44 +432,56 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
     setCollapsed(readStoredCollapsed(viewKey));
   }, [viewKey]);
 
-  // The expanded window, like every other floating window, takes part in
+  // Each expanded window, like every other floating window, takes part in
   // the shared stacking order and bottom dock. Leaving every list view
-  // (a chart, say) unmounts this panel, and the window with it -- this
-  // gives back its place in both.
-  function openExpanded() {
-    setResultExpanded(true);
-    setExpandedMinimized(false);
-    undock(EXPANDED_WINDOW_ID);
-    raiseWindow(EXPANDED_WINDOW_ID);
+  // (a chart, say) unmounts this panel, and the windows with it -- the
+  // cleanup below gives back their places in both.
+  function openExpanded(grampletId: string) {
+    setExpanded((prev) =>
+      prev.some((e) => e.id === grampletId)
+        ? prev.map((e) => (e.id === grampletId ? { ...e, minimized: false } : e))
+        : [...prev, { id: grampletId, minimized: false }]
+    );
+    undock(expandedWindowId(grampletId));
+    raiseWindow(expandedWindowId(grampletId));
   }
 
-  function closeExpanded() {
-    setResultExpanded(false);
-    setExpandedMinimized(false);
-    undock(EXPANDED_WINDOW_ID);
-    removeWindow(EXPANDED_WINDOW_ID);
+  function closeExpanded(grampletId: string) {
+    setExpanded((prev) => prev.filter((e) => e.id !== grampletId));
+    undock(expandedWindowId(grampletId));
+    removeWindow(expandedWindowId(grampletId));
   }
 
-  function minimizeExpanded(minimized: boolean) {
-    setExpandedMinimized(minimized);
+  function minimizeExpanded(grampletId: string, minimized: boolean) {
+    setExpanded((prev) => prev.map((e) => (e.id === grampletId ? { ...e, minimized } : e)));
     if (minimized) {
-      dock(EXPANDED_WINDOW_ID, GRAMPLET_CHIP_WIDTH);
+      dock(expandedWindowId(grampletId), GRAMPLET_CHIP_WIDTH);
     } else {
-      undock(EXPANDED_WINDOW_ID);
-      raiseWindow(EXPANDED_WINDOW_ID);
+      undock(expandedWindowId(grampletId));
+      raiseWindow(expandedWindowId(grampletId));
     }
   }
 
-  // A view with no View Gramplet tabs has nothing to show in the window.
+  // A window whose Gramplet isn't a tab on this view (any more) closes: a
+  // View Gramplet runs against its list, so switching to a list it isn't
+  // added to, removing it from this one, or deleting it ends its window.
+  // One that is a tab here too stays open and reruns for this list.
+  const tabIdsKey = tabGramplets.map((g) => g.id).join("\n");
   useEffect(() => {
-    if (resultExpanded && listStatus === "ready" && !activeId) closeExpanded();
+    if (listStatus !== "ready") return;
+    const tabIds = new Set(tabGramplets.map((g) => g.id));
+    for (const entry of expandedRef.current) {
+      if (!tabIds.has(entry.id)) closeExpanded(entry.id);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [resultExpanded, listStatus, activeId]);
+  }, [listStatus, tabIdsKey]);
 
   useEffect(
     () => () => {
-      undock(EXPANDED_WINDOW_ID);
-      removeWindow(EXPANDED_WINDOW_ID);
+      for (const entry of expandedRef.current) {
+        undock(expandedWindowId(entry.id));
+        removeWindow(expandedWindowId(entry.id));
+      }
     },
     []
   );
@@ -522,8 +560,8 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
   //     selection change) and record it in runningRef. getWorker()'s own
   //     onmessage handler (set up once, not here) tracks it from here on,
   //     whether or not this tab stays selected until it finishes.
-  // Nothing runs while the panel is collapsed (unless the result is up in
-  // its expanded window) -- a result nobody can see
+  // Nothing runs while the panel is collapsed, except Gramplets up in their
+  // own expanded windows -- a result nobody can see
   // isn't worth booting Pyodide for (a first run downloads ~12MB of
   // wasm/stdlib, plus any packages the Gramplet imports), the same
   // reasoning the tree-change rerun above already skips collapsed panels
@@ -533,100 +571,89 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
   // on a view switch, `collapsed` is only re-read for the new view by the
   // effect above, so for that one commit it still holds the *previous*
   // view's value (toggleCollapsed() writes both together, so the stored
-  // value is never behind the state).
+  // value is never behind the state). Each shown Gramplet (the active tab,
+  // and every expanded one) goes through the three cases on its own.
+  const expandedKey = expanded.map((e) => e.id).join("\n");
   useEffect(() => {
-    if (readStoredCollapsed(viewKey) && !resultExpanded) return;
-    const gramplet = gramplets.find((g) => g.id === activeId);
-    if (!gramplet) return;
-    const cacheKey = gramplet.id;
-    const listensToSelection = gramplet.listensToSelection ?? false;
-    const listensToFilter = gramplet.listensToFilter ?? false;
+    const shownIds = new Set(expanded.map((e) => e.id));
+    if (activeId && !readStoredCollapsed(viewKey)) shownIds.add(activeId);
     const viewSnapshot = getViewStore(viewKey).getSnapshot();
     const selectedHandle = viewSnapshot.selectedHandle;
     const selectedType = selectedHandle !== null ? viewKey : null;
     const whereExpr = grampletFilterExpr(viewSnapshot);
 
-    const cached = resultCacheRef.current.get(cacheKey);
-    if (
-      cached &&
-      cached.code === gramplet.code &&
-      cached.runNonce === runNonce &&
-      (!listensToSelection || cached.selectedHandle === selectedHandle) &&
-      (!listensToFilter || cached.whereExpr === whereExpr)
-    ) {
-      setRunStatus(cached.status);
-      setResponse(cached.response);
-      shownGrampletRef.current = cacheKey;
-      return;
-    }
+    for (const gramplet of gramplets) {
+      if (!shownIds.has(gramplet.id)) continue;
+      const cacheKey = gramplet.id;
+      const listensToSelection = gramplet.listensToSelection ?? false;
+      const listensToFilter = gramplet.listensToFilter ?? false;
 
-    const inFlight = runningRef.current.get(cacheKey);
-    if (
-      inFlight &&
-      inFlight.code === gramplet.code &&
-      inFlight.runNonce === runNonce &&
-      (!listensToSelection || inFlight.selectedHandle === selectedHandle) &&
-      (!listensToFilter || inFlight.whereExpr === whereExpr)
-    ) {
-      setRunStatus(inFlight.status);
-      setResponse(inFlight.response);
-      shownGrampletRef.current = cacheKey;
-      return;
-    }
+      const cached = resultCacheRef.current.get(cacheKey);
+      if (
+        cached &&
+        cached.code === gramplet.code &&
+        cached.runNonce === runNonce &&
+        (!listensToSelection || cached.selectedHandle === selectedHandle) &&
+        (!listensToFilter || cached.whereExpr === whereExpr)
+      ) {
+        setResult(cacheKey, { status: cached.status, response: cached.response });
+        continue;
+      }
 
-    // Same Gramplet as what's already on screen (a selection/filter change,
-    // or a live tree-change bump via runNonce) -- don't null out `response`,
-    // same reasoning as runWidgetEvent below: GrampletResultView keeps
-    // rendering the *previous* blocks through "queued"/"loading" so the
-    // panel updates in place instead of flickering out to placeholder text
-    // and back. A genuine tab switch (cacheKey differs from what's shown)
-    // still clears it -- the old response belongs to a different Gramplet.
-    const rerunningSameGramplet = shownGrampletRef.current === cacheKey;
-    shownGrampletRef.current = cacheKey;
-    // Seeds the runningRef entry below with whatever's already on screen
-    // (rather than always null) for the same reason `rerunningSameGramplet`
-    // exists at all: the "started" ack that arrives once the worker
-    // actually picks this run up only updates `entry.status` (to
-    // "loading"), not `entry.response` (see onmessage below) -- so
-    // whatever `entry.response` was seeded with here is exactly what
-    // setResponse(entry.response) pushes out at that point. Registering it
-    // as null (as this used to, unconditionally) meant that ack alone
-    // wiped the previous blocks back to placeholder text a moment after
-    // this effect had deliberately chosen not to -- the actual source of
-    // the "Running…" flicker, not the setResponse(null) above.
-    const priorResponse = rerunningSameGramplet ? response : null;
+      const inFlight = runningRef.current.get(cacheKey);
+      if (
+        inFlight &&
+        inFlight.code === gramplet.code &&
+        inFlight.runNonce === runNonce &&
+        (!listensToSelection || inFlight.selectedHandle === selectedHandle) &&
+        (!listensToFilter || inFlight.whereExpr === whereExpr)
+      ) {
+        setResult(cacheKey, { status: inFlight.status, response: inFlight.response });
+        continue;
+      }
 
-    const runId = newId();
-    setRunStatus("queued");
-    if (!rerunningSameGramplet) {
-      setResponse(null);
+      // Keeps showing this Gramplet's previous result while it reruns (a
+      // selection/filter change, or a live tree-change bump via runNonce),
+      // same reasoning as runWidgetEvent below: GrampletResultView keeps
+      // rendering the previous blocks through "queued"/"loading" so it
+      // updates in place instead of flickering out to placeholder text and
+      // back. Results are kept per Gramplet, so this is never another
+      // Gramplet's output. The runningRef entry is seeded with it too: the
+      // "started" ack that arrives once the worker picks this run up only
+      // updates `entry.status`, and the onmessage handler then shows
+      // `entry.response` -- seeding it with null would wipe the previous
+      // blocks at that moment.
+      const priorResponse = resultsRef.current[cacheKey]?.response ?? null;
+
+      const runId = newId();
+      setResult(cacheKey, { status: "queued", response: priorResponse });
+      runIdToGrampletRef.current.set(runId, cacheKey);
+      runningRef.current.set(cacheKey, {
+        code: gramplet.code,
+        runNonce,
+        selectedHandle,
+        whereExpr,
+        runId,
+        status: "queued",
+        response: priorResponse,
+      });
+      getWorker().postMessage({
+        type: "run-gramplet",
+        code: gramplet.code,
+        zip: gramplet.zip,
+        zipChecksum: gramplet.zipChecksum,
+        runId,
+        grampletId: gramplet.id,
+        selectedType,
+        selectedHandle,
+        whereExpr,
+        filterType: viewKey,
+        homePersonHandle: getHomePersonHandle(),
+        inLawPattern: t("{0}'s {1}"),
+      });
     }
-    runIdToGrampletRef.current.set(runId, cacheKey);
-    runningRef.current.set(cacheKey, {
-      code: gramplet.code,
-      runNonce,
-      selectedHandle,
-      whereExpr,
-      runId,
-      status: "queued",
-      response: priorResponse,
-    });
-    getWorker().postMessage({
-      type: "run-gramplet",
-      code: gramplet.code,
-      zip: gramplet.zip,
-      zipChecksum: gramplet.zipChecksum,
-      runId,
-      grampletId: gramplet.id,
-      selectedType,
-      selectedHandle,
-      whereExpr,
-      filterType: viewKey,
-      homePersonHandle: getHomePersonHandle(),
-      inLawPattern: t("{0}'s {1}"),
-    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeId, gramplets, runNonce, selectionNonce, viewKey, collapsed, resultExpanded]);
+  }, [activeId, gramplets, runNonce, selectionNonce, viewKey, collapsed, expandedKey]);
 
   // A click on an st.*-widget in the active tab's own rendered output (see
   // GrampletResultView's onWidgetEvent prop / stBootstrap.ts's st.button())
@@ -637,8 +664,8 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
   // resultCacheRef. Unlike the effect, this always posts a genuinely new
   // run -- a widget click is itself the reason to rerun, so there's no
   // cache lookup to short-circuit here.
-  function runWidgetEvent(key: string, value: unknown) {
-    const gramplet = gramplets.find((g) => g.id === activeId);
+  function runWidgetEvent(grampletId: string, key: string, value: unknown) {
+    const gramplet = gramplets.find((g) => g.id === grampletId);
     if (!gramplet) return;
     const cacheKey = gramplet.id;
     const runId = newId();
@@ -651,12 +678,12 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
     const selectedHandle = viewSnapshot.selectedHandle;
     const selectedType = selectedHandle !== null ? viewKey : null;
     const whereExpr = grampletFilterExpr(viewSnapshot);
-    setRunStatus("queued");
-    // Deliberately not setResponse(null) here, unlike the effect above --
-    // GrampletResultView.tsx keeps rendering the *previous* response's
-    // blocks through "queued"/"loading" now specifically so a widget
-    // rerun updates in place (the clicked button/input stays on screen)
-    // instead of flickering out to placeholder text and back.
+    // Keeps the previous response -- GrampletResultView.tsx keeps rendering
+    // its blocks through "queued"/"loading" so a widget rerun updates in
+    // place (the clicked button/input stays on screen) instead of
+    // flickering out to placeholder text and back.
+    const response = resultsRef.current[cacheKey]?.response ?? null;
+    setResult(cacheKey, { status: "queued", response });
     runIdToGrampletRef.current.set(runId, cacheKey);
     runningRef.current.set(cacheKey, {
       code: gramplet.code,
@@ -666,11 +693,8 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
       runId,
       status: "queued",
       // Same reasoning as the run-effect's own priorResponse above: seeded
-      // with what's already on screen (never null here -- a widget rerun
-      // always wants to keep it), so the "started" ack's own
-      // setResponse(entry.response) doesn't wipe it back to null in
-      // between this call's own (deliberately skipped) clear and the
-      // eventual terminal response.
+      // with what's already on screen, so the "started" ack doesn't wipe it
+      // before the terminal response arrives.
       response,
     });
     getWorker().postMessage({
@@ -725,6 +749,15 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
   }
 
   const typeLabel = OBJECT_TYPE_LABELS[viewKey] ?? viewKey;
+  const activeExpanded = expanded.some((e) => e.id === activeId);
+  // Where each shown Gramplet's result goes: its own window if expanded,
+  // the panel if it's the active tab.
+  const resultTargets: { id: string; host: HTMLDivElement }[] = [];
+  for (const entry of expanded) {
+    const host = expandedHosts[entry.id] ?? (entry.id === activeId ? resultInlineHost : null);
+    if (host) resultTargets.push({ id: entry.id, host });
+  }
+  if (activeId && !activeExpanded && resultInlineHost) resultTargets.push({ id: activeId, host: resultInlineHost });
 
   return (
     <Box style={{ flex: "0 0 auto", display: "flex", flexDirection: "column" }}>
@@ -900,17 +933,17 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
                   </Text>
                 ) : (
                   <>
-                    {resultExpanded && (
+                    {activeExpanded && activeId && (
                       <Group gap="xs" wrap="nowrap">
                         <Text size="xs" c="dimmed">
                           {t("Shown in its own window.")}
                         </Text>
-                        <Button size="compact-xs" variant="default" onClick={closeExpanded}>
+                        <Button size="compact-xs" variant="default" onClick={() => closeExpanded(activeId)}>
                           {t("Show here")}
                         </Button>
                       </Group>
                     )}
-                    {!resultExpanded && (
+                    {!activeExpanded && activeId && (
                     <ActionIcon
                       variant="filled"
                       color="gray.6"
@@ -918,7 +951,7 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
                       radius="xl"
                       aria-label={t("Expand")}
                       title={t("Expand")}
-                      onClick={openExpanded}
+                      onClick={() => openExpanded(activeId)}
                       className={classes.expandButton}
                       // Solid + round, not the subtle default -- this
                       // sits directly over whatever the Gramplet rendered
@@ -933,11 +966,11 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
                       </Text>
                     </ActionIcon>
                     )}
-                    {/* The actual result content mounts here (see the
-                        createPortal() call below) -- kept as a plain empty
+                    {/* The active tab's result mounts here (see the
+                        createPortal() calls below) -- kept as a plain empty
                         div rather than rendering <GrampletResultView>
-                        directly so there's exactly one of it, portaled into
-                        either this div or the expanded window's div below. */}
+                        directly so each Gramplet has exactly one, portaled
+                        into either this div or its own window's div. */}
                     <div ref={setResultInlineHost} />
                   </>
                 )}
@@ -964,27 +997,29 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
           />
         </Suspense>
       )}
-      {/* The expanded result, in the same kind of floating window as a
+      {/* Each expanded result, in the same kind of floating window as a
           (window) Gramplet: drag, resize, maximize, or minimize it to a chip
           in the bottom dock. Not Mantine's <Modal> -- that unmounts its
           content whenever closed, and the window has to stay mounted while
           minimized so the result portaled into it is still there. */}
-      {resultExpanded &&
-        createPortal(
+      {expanded.map((entry, i) => {
+        const windowId = expandedWindowId(entry.id);
+        return createPortal(
           <FloatingWindow
-            storageKey={STORAGE_KEYS.viewGrampletWindowGeometry}
-            title={tabGramplets.find((g) => g.id === activeId)?.label ?? t("View Gramplets")}
-            zIndex={windowZIndex(windowStack, EXPANDED_WINDOW_ID)}
-            minimized={expandedMinimized}
-            chipRight={dockOffsetMap.get(EXPANDED_WINDOW_ID) ?? DOCK_MARGIN}
+            storageKey={viewGrampletWindowGeometryKey(entry.id)}
+            title={tabGramplets.find((g) => g.id === entry.id)?.label ?? t("View Gramplets")}
+            zIndex={windowZIndex(windowStack, windowId)}
+            minimized={entry.minimized}
+            chipRight={dockOffsetMap.get(windowId) ?? DOCK_MARGIN}
             chipWidth={GRAMPLET_CHIP_WIDTH}
+            cascadeIndex={i}
             defaultWidth={Math.min(900, Math.round(window.innerWidth * 0.7))}
             defaultHeight={Math.min(700, Math.round(window.innerHeight * 0.7))}
-            onFocus={() => raiseWindow(EXPANDED_WINDOW_ID)}
-            onMinimize={minimizeExpanded}
-            onClose={closeExpanded}
+            onFocus={() => raiseWindow(windowId)}
+            onMinimize={(minimized) => minimizeExpanded(entry.id, minimized)}
+            onClose={() => closeExpanded(entry.id)}
           >
-            <div ref={setResultExpandedHost} />
+            <div ref={expandedHostRef(entry.id)} />
           </FloatingWindow>,
           // Not document.body -- React (since v17) scopes its synthetic
           // event delegation to the DOM node createRoot() was given
@@ -995,28 +1030,27 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
           // delegation scope while escaping this panel's own clipped
           // container.
           document.getElementById("root") ?? document.body,
-        )}
-      {/* The one and only <GrampletResultView> -- always at this same
-          position in the tree (see resultExpanded's own doc comment above),
-          portaled into whichever of the two divs above is currently live.
-          resultInlineHost stays mounted (just empty, once its content has
-          moved) the whole time the window's open -- specifically so it's still there as a fallback target on the
-          one render where resultExpanded has already flipped true but
-          resultExpandedHost's own div hasn't committed/fired its ref
-          callback yet: falling straight to resultExpandedHost there (null,
-          on that one render) would make this whole expression falsy and
-          unmount <GrampletResultView> for a frame, then remount it once the
-          real target showed up -- found live as a visible flicker/flash of
-          its "Running…" placeholder replacing whatever was actually
-          showing. Falling back to resultInlineHost instead keeps it
-          continuously mounted throughout, so it only ever *moves* (this
-          same portal mechanic, just switching container a moment later),
-          never unmounts. */}
-      {(resultExpanded ? (resultExpandedHost ?? resultInlineHost) : resultInlineHost) &&
+          windowId,
+        );
+      })}
+      {/* One <GrampletResultView> per shown Gramplet, keyed by its id,
+          portaled into its window's div when expanded and into the panel's
+          div when it's the active tab. While a just-expanded window's div
+          hasn't committed its ref yet (one render), the active tab falls
+          back to the panel's div, which stays mounted (just empty) the
+          whole time, so its result never drops out for a frame -- found
+          live as a flash of the "Running…" placeholder. */}
+      {resultTargets.map(({ id, host }) =>
         createPortal(
-          <GrampletResultView status={runStatus} response={response} onWidgetEvent={runWidgetEvent} />,
-          (resultExpanded ? (resultExpandedHost ?? resultInlineHost) : resultInlineHost) as HTMLDivElement,
-        )}
+          <GrampletResultView
+            status={results[id]?.status ?? "loading"}
+            response={results[id]?.response ?? null}
+            onWidgetEvent={(key, value) => runWidgetEvent(id, key, value)}
+          />,
+          host,
+          `result:${id}`,
+        ),
+      )}
     </Box>
   );
 }
