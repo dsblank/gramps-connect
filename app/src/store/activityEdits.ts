@@ -3,10 +3,12 @@
 // browser (activityLog.ts): the history already has every change with its
 // time and user, and reading it there shows edits made on any device.
 //
-// The endpoint can't filter by user, so this reads the time window's
-// transactions, newest first, and keeps this user's. Needs the
-// view-private permission the endpoint requires; without it (a Guest) the
-// tab simply shows no edits.
+// The server filters by user (`user=`, gramps-web-api 3.27+), so only this
+// user's transactions in the time window are read. An older server rejects
+// the unknown argument with 422; then this reads every transaction in the
+// window and keeps this user's (toEditEntries checks the user either way).
+// Needs the view-private permission the endpoint requires; without it (a
+// Guest) the tab simply shows no edits.
 import { API_BASE } from "../config";
 import { apiFetch } from "./apiFetch";
 
@@ -69,6 +71,15 @@ export function toEditEntries(transactions: RawTransaction[], username: string):
   return entries.sort((a, b) => a.at - b.at || a.txId - b.txId);
 }
 
+/** Set once a server has rejected `user=` (before 3.27), so later reads in
+ * this session don't ask again. */
+let userFilterUnsupported = false;
+
+/** Test hook: forget a previous server's answer. */
+export function resetUserFilterSupport(): void {
+  userFilterUnsupported = false;
+}
+
 /** This user's edits since `after` (Unix seconds), oldest first. Throws on
  * a failed request; the caller decides how quiet to be about it. */
 export async function fetchOwnEdits(token: string, username: string, after: number): Promise<EditEntry[]> {
@@ -80,9 +91,18 @@ export async function fetchOwnEdits(token: string, username: string, after: numb
       pagesize: String(PAGESIZE),
       after: String(after),
     });
-    const res = await apiFetch(`${API_BASE}/transactions/history/?${params}`, {
+    const filtered = !userFilterUnsupported;
+    if (filtered) params.set("user", username);
+    let res = await apiFetch(`${API_BASE}/transactions/history/?${params}`, {
       headers: { Authorization: `Bearer ${token}` },
     });
+    if (filtered && res.status === 422) {
+      userFilterUnsupported = true;
+      params.delete("user");
+      res = await apiFetch(`${API_BASE}/transactions/history/?${params}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+    }
     if (!res.ok) throw new Error(`transaction history: HTTP ${res.status}`);
     const batch = (await res.json()) as RawTransaction[];
     transactions.push(...batch);

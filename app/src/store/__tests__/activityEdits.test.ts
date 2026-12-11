@@ -3,7 +3,9 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("../apiFetch", () => ({ apiFetch: vi.fn() }));
 vi.mock("../../config", () => ({ API_BASE: "/api" }));
 
-const { toEditEntries } = await import("../activityEdits");
+const { toEditEntries, fetchOwnEdits, resetUserFilterSupport } = await import("../activityEdits");
+const { apiFetch } = await import("../apiFetch");
+const mockFetch = vi.mocked(apiFetch);
 
 const tx = (id: number, user: string | null, changes: [string, number, string][], extra = {}) => ({
   id,
@@ -41,5 +43,35 @@ describe("toEditEntries", () => {
 
   it("marks undos", () => {
     expect(toEditEntries([tx(1, "alice", [["Person", 1, "P1"]], { undo: true })], "alice")[0].undo).toBe(true);
+  });
+});
+
+describe("fetchOwnEdits", () => {
+  const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
+  const userParam = (call: number) => new URL(String(mockFetch.mock.calls[call][0]), "http://x").searchParams.get("user");
+
+  it("asks the server for this user's transactions only", async () => {
+    resetUserFilterSupport();
+    mockFetch.mockReset().mockResolvedValueOnce(json([tx(1, "alice", [["Person", 1, "P1"]])]));
+    const entries = await fetchOwnEdits("t", "alice", 0);
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    expect(userParam(0)).toBe("alice");
+    expect(entries.map((e) => e.txId)).toEqual([1]);
+  });
+
+  it("falls back to filtering here when an older server rejects user=", async () => {
+    resetUserFilterSupport();
+    mockFetch
+      .mockReset()
+      .mockResolvedValueOnce(json({ errors: { query: { user: ["Unknown field."] } } }, 422))
+      .mockResolvedValueOnce(json([tx(1, "alice", [["Person", 1, "P1"]]), tx(2, "bob", [["Person", 1, "P2"]])]))
+      .mockResolvedValueOnce(json([]));
+    const entries = await fetchOwnEdits("t", "alice", 0);
+    expect(userParam(0)).toBe("alice");
+    expect(userParam(1)).toBeNull();
+    expect(entries.map((e) => e.txId)).toEqual([1]);
+    // Remembered: the next read doesn't ask again.
+    await fetchOwnEdits("t", "alice", 0);
+    expect(userParam(2)).toBeNull();
   });
 });
