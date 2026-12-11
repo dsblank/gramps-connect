@@ -58,6 +58,19 @@ describe("goqlCompletion helpers", () => {
     expect(names("father in descendants(gramps_id='I0001', ")).toEqual(["blood_only=", "generations="]);
   });
 
+  it("offers the place functions where a place is linked", () => {
+    const names = (namespace: string, source: string) =>
+      completeGoql(namespace, source, source.length, [], GOQL_FUNCTIONS).map((r) => r.name);
+    expect(names("Place", "handle in ")).toEqual(["[", "enclosed_by", "encloses"]);
+    expect(names("Event", "place in ")).toEqual(["[", "enclosed_by", "encloses"]);
+    expect(names("Person", "birth.place in ")).toEqual(["[", "enclosed_by", "encloses"]);
+    expect(names("Place", "handle in enclosed_by(")).toEqual(["gramps_id=", "handle="]);
+    // no other arguments to offer
+    expect(names("Place", "handle in encloses(gramps_id='P0001', ")).toEqual([]);
+    // the link of the same name is still the link
+    expect(names("Place", "enclosed_by")).toEqual(["enclosed_by", "enclosed_by."]);
+  });
+
   it("unknown type completes nothing", () => {
     expect(completeGoql("Nosuch", "bi", 2)).toEqual([]);
   });
