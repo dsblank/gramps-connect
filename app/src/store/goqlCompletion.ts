@@ -65,6 +65,31 @@ export interface FieldNode {
   /** A Gramps type object (EventType, ...), compared with its name:
    * the class whose names are in Vocabulary.type_names. */
   type_names?: string;
+  /** A handle field's target (`father_handle` -> "Person"); vocabulary
+   * format 6 on. */
+  links_to?: string;
+}
+
+/** One argument of a caller-supplied function, besides `gramps_id`/`handle`. */
+export interface QueryFunctionParam {
+  name: string;
+  /** "integer", "boolean" or "string". */
+  type: string;
+  /** Absent when the argument is required. */
+  default?: unknown;
+  min?: number;
+  max?: number;
+}
+
+/** A function the server supplies to queries (`ancestors(gramps_id=...)`),
+ * as GOQL's `vocabulary.function_vocabulary()` describes it: it starts
+ * from one `start` record and gives handles of `returns` records. */
+export interface QueryFunctionVocabulary {
+  name: string;
+  start: string;
+  returns: string;
+  help: string;
+  params: QueryFunctionParam[];
 }
 
 /** A collection whose entries are links rather than records (`child_refs`,
@@ -105,6 +130,8 @@ export type CompletionKind =
   | "collection"
   | "keyword"
   | "function"
+  /** A caller function's named argument (`generations=`); detail is its type. */
+  | "argument"
   | "operator"
   | "constant_class"
   | "constant"
@@ -985,12 +1012,97 @@ function compareNames(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
+const IN_LEFT_RE = new RegExp(`(?<![A-Za-z0-9_.\\])])(${CHAIN})\\s+(?:not\\s+)?in\\s*$`);
+
+/** The kinds of record whose handle the path before a final `in` holds
+ * (`father in` -> Person, `birth.place in` -> Place, `handle in` -> the
+ * record's own kind, `r.referrer in` -> each kind that can refer,
+ * `citation_list[0] in` -> Citation), else none: which caller functions
+ * fit there. GOQL's completion._linked_records. */
+function linkedRecords(vocabs: Vocabs, namespace: string, text: string, bindings: Map<string, Context | null>): Set<string> {
+  const match = IN_LEFT_RE.exec(text);
+  if (!match) return new Set();
+  const segs = segments(match[1]);
+  const [name, indexes] = segs[segs.length - 1];
+  let context: Context | null;
+  if (name === "handle" && indexes === 0) {
+    context = segs.length > 1 ? walk(vocabs, namespace, segs.slice(0, -1), bindings) : { kind: "namespace", namespace };
+  } else {
+    context = walk(vocabs, namespace, segs, bindings);
+  }
+  if (!context) return new Set();
+  if (context.kind === "namespace") return new Set([context.namespace]);
+  if (context.kind === "referrers") return new Set(context.namespaces);
+  if (context.kind === "field" && context.node.links_to) return new Set([context.node.links_to]);
+  return new Set();
+}
+
+/** Inside a caller function's parentheses (`ancestors(`): its argument
+ * names, starting record first (`gramps_id=`, `handle=`), then the rest
+ * not yet given; after `name=`, what fits that argument. null when the
+ * cursor isn't directly inside such a call. GOQL's
+ * completion._caller_arguments. */
+function callerArguments(
+  callers: Map<string, QueryFunctionVocabulary>,
+  before: string,
+  cursor: number,
+  envNames: Candidate[],
+): Completion[] | null {
+  const prefix = /[A-Za-z_][A-Za-z0-9_]*$/.exec(before)?.[0] ?? "";
+  const start = cursor - prefix.length;
+  const toks = tokens(before.slice(0, start));
+  const stack: [name: string | null, given: string[]][] = [];
+  toks.forEach(([kind, text], i) => {
+    if (kind !== "other") return;
+    const previous = i > 0 ? toks[i - 1] : null;
+    if (text === "(" || text === "[") {
+      stack.push([text === "(" && previous && previous[0] === "name" ? previous[1] : null, []]);
+    } else if ((text === ")" || text === "]") && stack.length) {
+      stack.pop();
+    } else if (text === "=" && stack.length && previous && previous[0] === "name") {
+      stack[stack.length - 1][1].push(previous[1]);
+    }
+  });
+  const top = stack[stack.length - 1];
+  const function_ = top && top[0] !== null ? callers.get(top[0]) : undefined;
+  if (!function_ || toks.length === 0) return null;
+  const given = top[1];
+  const [lastKind, lastText] = toks[toks.length - 1];
+  let candidates: Candidate[] = [];
+  if (lastKind === "other" && (lastText === "(" || lastText === ",")) {
+    if (!given.includes("gramps_id") && !given.includes("handle")) {
+      candidates = [["gramps_id=", "argument", "string"], ["handle=", "argument", "string"]];
+    } else {
+      candidates = function_.params
+        .filter((param) => !given.includes(param.name))
+        .map((param): Candidate => [`${param.name}=`, "argument", param.type]);
+    }
+  } else if (lastKind === "other" && lastText === "=" && toks.length > 1 && toks[toks.length - 2][0] === "name") {
+    const argument = toks[toks.length - 2][1];
+    const param = function_.params.find((p) => p.name === argument);
+    if (argument === "gramps_id") {
+      candidates = [['"', "punctuation", "text"]];
+    } else if (argument === "handle") {
+      candidates = [['"', "punctuation", "text"], ...envNames];
+    } else if (param) {
+      if (param.type === "boolean") candidates = [["True", "keyword", null], ["False", "keyword", null]];
+      else if (param.type === "string") candidates = [['"', "punctuation", "text"]];
+      candidates = [...candidates, ...envNames];
+    }
+  }
+  return candidates
+    .filter(([name]) => name.startsWith(prefix))
+    .sort(([a], [b]) => compareNames(a, b))
+    .map(([name, kind, detail]) => ({ name, kind, detail, start }));
+}
+
 export function completeFromVocabularies(
   vocabs: Vocabs,
   namespace: string,
   source: string,
   cursor: number,
   env: Iterable<string> = [],
+  functions: Iterable<QueryFunctionVocabulary> = [],
 ): Completion[] {
   const before = source.slice(0, cursor);
   const vocab = vocabs[namespace];
@@ -1001,6 +1113,11 @@ export function completeFromVocabularies(
   const envList = [...env];
   // Env is offered only where the caller will supply values for it.
   const envNames: Candidate[] = envList.length ? [[vocab.env, "env", null]] : [];
+  const callers = new Map([...functions].map((f) => [f.name, f]));
+  if (callers.size) {
+    const args = callerArguments(callers, before, cursor, envNames);
+    if (args !== null) return args;
+  }
   const partial = PARTIAL_OPERATOR_RE.exec(before);
   if (partial) {
     // A half-typed comparison (`gender <`): the operators it can become.
@@ -1086,6 +1203,11 @@ export function completeFromVocabularies(
       candidates = [["in", "keyword", null]];
     } else if (want === "in_list") {
       candidates = [listOpen, ...envNames];
+      // Caller functions giving the kind of record the path links to.
+      const linked = linkedRecords(vocabs, namespace, before.slice(0, start), bindings);
+      for (const f of callers.values()) {
+        if (linked.has(f.returns)) candidates.push([f.name, "function", f.help || null]);
+      }
     } else if (want === "path") {
       candidates = paths;
     } else if (want === "number") {
@@ -1196,16 +1318,33 @@ function results(
 ): Completion[] {
   const seen = new Set<string>();
   const found: Completion[] = [];
+  // Bare links, added last so a column of the same name keeps its kind.
+  const alone: Candidate[] = [];
   for (const [candidate, kind, detail] of candidates) {
     if (!candidate.startsWith(prefix)) continue;
     // Already typed in full: offer what continues it instead, so Tab shows
     // there's more (`primary_name.date` -> `date.`, `any` -> `any(`).
     // Deduplicated after this, so a name that's two things keeps both
     // continuations (`Date(` and `Date.`).
-    const name =
-      candidate === prefix
-        ? candidate + continuation(candidate, kind, detail, bindings.get(candidate), envList)
-        : candidate;
+    let name = candidate;
+    if (candidate === prefix) {
+      // A link to one record can also end here, as its handle (`father`,
+      // `c` in a loop over records), so it keeps its bare form beside
+      // `father.`, as `place` does on an Event.
+      const binding = bindings.get(candidate);
+      if (
+        kind === "relationship" ||
+        (kind === "variable" && binding && (binding.kind === "namespace" || binding.kind === "referrers"))
+      ) {
+        alone.push([candidate, kind, detail]);
+      }
+      name += continuation(candidate, kind, detail, binding, envList);
+    }
+    if (seen.has(name)) continue;
+    seen.add(name);
+    found.push({ name, kind, detail, start });
+  }
+  for (const [name, kind, detail] of alone) {
     if (seen.has(name)) continue;
     seen.add(name);
     found.push({ name, kind, detail, start });
@@ -1216,8 +1355,14 @@ function results(
 
 /** Completions for `source` at `cursor`, for a where_expr on GOQL type
  * `namespace` ("Person", ...). Empty for an unknown type. */
-export function completeGoql(namespace: string, source: string, cursor: number, env: Iterable<string> = []): Completion[] {
-  return completeFromVocabularies(GOQL_VOCABULARIES, namespace, source, cursor, env);
+export function completeGoql(
+  namespace: string,
+  source: string,
+  cursor: number,
+  env: Iterable<string> = [],
+  functions: Iterable<QueryFunctionVocabulary> = [],
+): Completion[] {
+  return completeFromVocabularies(GOQL_VOCABULARIES, namespace, source, cursor, env, functions);
 }
 
 const NAMESPACE_BY_ENDPOINT_SEGMENT: Record<string, string> = {

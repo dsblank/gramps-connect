@@ -1,5 +1,34 @@
 {
-  "_comment": "Completion cases shared by every implementation of completion.complete_from_vocabularies() (this package's own, and ports to other languages that load `python -m gramps_object_query_language.vocabulary` output). `cursor` defaults to the end of `source`; Suggestions depend on the grammar position before the word (start of a condition, after an operand, after a comparison). `expect` is the exact list of names, in order; `contains`/`excludes` check membership only; `kind` maps a name to its expected kind. A name typed in full that can go on is returned with its continuation (`date.`, `dateval[`). A Gramps type compared with a value gets `\"`, then its names inside the string (`type == \"Cen` -> `Census\"`), closing quote included unless it's already there. A loop variable is offered only where GOQL lets it be read (the innermost loop's, never outside its loop).",
+  "_comment": "Completion cases shared by every implementation of completion.complete_from_vocabularies() (this package's own, and ports to other languages that load `python -m gramps_object_query_language.vocabulary` output). `cursor` defaults to the end of `source`; Suggestions depend on the grammar position before the word (start of a condition, after an operand, after a comparison). `expect` is the exact list of names, in order; `contains`/`excludes` check membership only; `kind` maps a name to its expected kind. A name typed in full that can go on is returned with its continuation (`date.`, `dateval[`). A Gramps type compared with a value gets `\"`, then its names inside the string (`type == \"Cen` -> `Census\"`), closing quote included unless it's already there. A loop variable is offered only where GOQL lets it be read (the innermost loop's, never outside its loop). A case with `\"functions\": true` is completed with the caller functions in the top-level `functions` (shaped as vocabulary.function_vocabulary() gives them): offered after `path in` when they return the kind of record `path` links to, then their arguments by name inside the parentheses.",
+  "functions": [
+    {
+      "name": "ancestors",
+      "start": "Person",
+      "returns": "Person",
+      "help": "People above, by generations",
+      "params": [
+        {
+          "name": "generations",
+          "type": "integer",
+          "default": 15,
+          "min": 1,
+          "max": 15
+        },
+        {
+          "name": "blood_only",
+          "type": "boolean",
+          "default": false
+        }
+      ]
+    },
+    {
+      "name": "within",
+      "start": "Place",
+      "returns": "Place",
+      "help": "Places inside",
+      "params": []
+    }
+  ],
   "cases": [
     {
       "namespace": "Person",
@@ -753,12 +782,76 @@
       "namespace": "Person",
       "source": "birth",
       "expect": [
+        "birth",
         "birth.",
         "birth_ref_index"
       ],
       "kind": {
+        "birth": "relationship",
         "birth.": "relationship"
       }
+    },
+    {
+      "namespace": "Family",
+      "source": "father",
+      "expect": [
+        "father",
+        "father.",
+        "father_handle"
+      ],
+      "kind": {
+        "father": "relationship"
+      }
+    },
+    {
+      "namespace": "Family",
+      "source": "father ",
+      "contains": [
+        "==",
+        "!=",
+        "in",
+        "not"
+      ]
+    },
+    {
+      "namespace": "Person",
+      "source": "parent_families[0].father",
+      "expect": [
+        "father",
+        "father.",
+        "father_handle"
+      ]
+    },
+    {
+      "namespace": "Family",
+      "source": "any(c for c in children if c",
+      "contains": [
+        "c",
+        "c."
+      ],
+      "kind": {
+        "c": "variable"
+      }
+    },
+    {
+      "namespace": "Person",
+      "source": "any(n for n in alternate_names if n",
+      "contains": [
+        "n."
+      ],
+      "excludes": [
+        "n"
+      ]
+    },
+    {
+      "namespace": "Person",
+      "source": "any(r for r in child_refs if r",
+      "contains": [
+        "r."
+      ],
+      "excludes": [
+        "r"
+      ]
     },
     {
       "namespace": "Person",
@@ -1457,6 +1550,7 @@
       "namespace": "Event",
       "source": "any(r for r in event_refs if r.referrer",
       "expect": [
+        "referrer",
         "referrer."
       ]
     },
@@ -1994,6 +2088,254 @@
       "source": "any(s.surname == 'a' for s in children[0].primary_name.surname_list if s.su",
       "expect": [
         "surname"
+      ]
+    },
+    {
+      "namespace": "Person",
+      "source": "handle in ",
+      "functions": true,
+      "expect": [
+        "[",
+        "ancestors"
+      ],
+      "kind": {
+        "ancestors": "function"
+      }
+    },
+    {
+      "namespace": "Person",
+      "source": "handle not in ",
+      "functions": true,
+      "expect": [
+        "[",
+        "ancestors"
+      ]
+    },
+    {
+      "namespace": "Person",
+      "source": "handle in an",
+      "functions": true,
+      "expect": [
+        "ancestors"
+      ]
+    },
+    {
+      "namespace": "Person",
+      "source": "handle in ancestors",
+      "functions": true,
+      "expect": [
+        "ancestors("
+      ]
+    },
+    {
+      "namespace": "Family",
+      "source": "father in ",
+      "functions": true,
+      "expect": [
+        "[",
+        "ancestors"
+      ]
+    },
+    {
+      "namespace": "Family",
+      "source": "father_handle in ",
+      "functions": true,
+      "expect": [
+        "[",
+        "ancestors"
+      ]
+    },
+    {
+      "namespace": "Family",
+      "source": "father.handle in ",
+      "functions": true,
+      "expect": [
+        "[",
+        "ancestors"
+      ]
+    },
+    {
+      "namespace": "Person",
+      "source": "birth.place in ",
+      "functions": true,
+      "expect": [
+        "[",
+        "within"
+      ]
+    },
+    {
+      "namespace": "Event",
+      "source": "place in ",
+      "functions": true,
+      "expect": [
+        "[",
+        "within"
+      ]
+    },
+    {
+      "namespace": "Person",
+      "source": "parent_families[0].father in ",
+      "functions": true,
+      "expect": [
+        "[",
+        "ancestors"
+      ]
+    },
+    {
+      "namespace": "Person",
+      "source": "gramps_id in ",
+      "functions": true,
+      "expect": [
+        "["
+      ]
+    },
+    {
+      "namespace": "Person",
+      "source": "citation_list[0] in ",
+      "functions": true,
+      "expect": [
+        "["
+      ]
+    },
+    {
+      "namespace": "Person",
+      "source": "handle in ",
+      "functions": true,
+      "env": [
+        "HOME"
+      ],
+      "expect": [
+        "[",
+        "ancestors",
+        "Env"
+      ]
+    },
+    {
+      "namespace": "Family",
+      "source": "any(c in  for c in children)",
+      "functions": true,
+      "cursor": 9,
+      "expect": [
+        "[",
+        "ancestors"
+      ]
+    },
+    {
+      "namespace": "Family",
+      "source": "any(r.ref in  for r in child_ref_list)",
+      "functions": true,
+      "cursor": 13,
+      "expect": [
+        "[",
+        "ancestors"
+      ]
+    },
+    {
+      "namespace": "Event",
+      "source": "any(r.referrer in  for r in event_refs)",
+      "functions": true,
+      "cursor": 18,
+      "expect": [
+        "[",
+        "ancestors"
+      ]
+    },
+    {
+      "namespace": "Family",
+      "source": "any(o.place in  for o in lds_ord_list)",
+      "functions": true,
+      "cursor": 15,
+      "expect": [
+        "[",
+        "within"
+      ]
+    },
+    {
+      "namespace": "Person",
+      "source": "handle in ancestors(",
+      "functions": true,
+      "expect": [
+        "gramps_id=",
+        "handle="
+      ],
+      "kind": {
+        "gramps_id=": "argument"
+      }
+    },
+    {
+      "namespace": "Person",
+      "source": "handle in ancestors(gr",
+      "functions": true,
+      "expect": [
+        "gramps_id="
+      ]
+    },
+    {
+      "namespace": "Person",
+      "source": "handle in ancestors(gramps_id=",
+      "functions": true,
+      "expect": [
+        "\""
+      ]
+    },
+    {
+      "namespace": "Person",
+      "source": "handle in ancestors(handle=",
+      "functions": true,
+      "expect": [
+        "\""
+      ]
+    },
+    {
+      "namespace": "Person",
+      "source": "handle in ancestors(handle=",
+      "functions": true,
+      "env": [
+        "HOME"
+      ],
+      "expect": [
+        "\"",
+        "Env"
+      ]
+    },
+    {
+      "namespace": "Person",
+      "source": "handle in ancestors(gramps_id='I0001', ",
+      "functions": true,
+      "expect": [
+        "blood_only=",
+        "generations="
+      ]
+    },
+    {
+      "namespace": "Person",
+      "source": "handle in ancestors(gramps_id='I0001', generations=4, ",
+      "functions": true,
+      "expect": [
+        "blood_only="
+      ]
+    },
+    {
+      "namespace": "Person",
+      "source": "handle in ancestors(gramps_id='I0001', blood_only=",
+      "functions": true,
+      "expect": [
+        "False",
+        "True"
+      ]
+    },
+    {
+      "namespace": "Person",
+      "source": "handle in ancestors(gramps_id='I0001', generations=",
+      "functions": true,
+      "expect": []
+    },
+    {
+      "namespace": "Person",
+      "source": "handle in ",
+      "functions": false,
+      "expect": [
+        "["
       ]
     }
   ]

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { commonPrefix, completeGoql, goqlNamespaceForEndpoint } from "../goqlCompletion";
+import { commonPrefix, completeGoql, goqlNamespaceForEndpoint, type QueryFunctionVocabulary } from "../goqlCompletion";
+import { GOQL_FUNCTIONS } from "../../data/goqlFunctions";
 import { VIEWS } from "../views";
 import cases from "./goqlCompletionCases.json";
 
@@ -8,6 +9,8 @@ interface Case {
   source: string;
   cursor?: number;
   env?: string[];
+  /** Completed with the file's top-level `functions`. */
+  functions?: boolean;
   expect?: string[];
   contains?: string[];
   excludes?: string[];
@@ -21,7 +24,8 @@ interface Case {
 describe("GOQL shared completion cases", () => {
   for (const c of cases.cases as Case[]) {
     it(`${c.namespace}: ${JSON.stringify(c.source)}`, () => {
-      const results = completeGoql(c.namespace, c.source, c.cursor ?? c.source.length, c.env ?? []);
+      const functions = c.functions ? (cases.functions as QueryFunctionVocabulary[]) : [];
+      const results = completeGoql(c.namespace, c.source, c.cursor ?? c.source.length, c.env ?? [], functions);
       const names = results.map((r) => r.name);
       if (c.expect) expect(names).toEqual(c.expect);
       for (const name of c.contains ?? []) expect(names).toContain(name);
@@ -44,6 +48,14 @@ describe("goqlCompletion helpers", () => {
     expect(commonPrefix(["birth", "birth_ref_index"])).toBe("birth");
     expect(commonPrefix(["MOD_ABOUT", "MOD_AFTER"])).toBe("MOD_A");
     expect(commonPrefix([])).toBe("");
+  });
+
+  it("offers the server's functions after a link to the kind they give", () => {
+    const names = (source: string) => completeGoql("Family", source, source.length, [], GOQL_FUNCTIONS).map((r) => r.name);
+    expect(names("father in ")).toEqual(["[", "ancestors", "descendants"]);
+    expect(names("handle in ")).toEqual(["["]);
+    expect(names("father in descendants(")).toEqual(["gramps_id=", "handle="]);
+    expect(names("father in descendants(gramps_id='I0001', ")).toEqual(["blood_only=", "generations="]);
   });
 
   it("unknown type completes nothing", () => {

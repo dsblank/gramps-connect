@@ -15,6 +15,7 @@ import { Combobox, Group, ScrollArea, Text, useCombobox, type ComboboxStore } fr
 import { commonPrefix, completeGoql, type Completion } from "../../store/goqlCompletion";
 import { maskColumnRefs, namedColumns, openColumnRefAt } from "../../store/goqlColumnRefs";
 import { t } from "../../i18n/i18n";
+import { GOQL_FUNCTIONS } from "../../data/goqlFunctions";
 
 /** Where a GOQL expression sits inside a field's text. */
 export interface GoqlSpot {
@@ -130,7 +131,7 @@ export function useGoqlCompletion({
       .map((n) => ({ name: n.name, kind: "part_name" as const, detail: n.path, start: cursor - typedExpr.length }));
     // Typing a name with a space in it: only names fit.
     if (spot.names && /\s/.test(typedExpr) && named.length) return named;
-    const results = completeGoql(spot.namespace, spot.viewKey ? maskColumnRefs(spot.source) : spot.source, local, NO_ENV).map((c) => ({
+    const results = completeGoql(spot.namespace, spot.viewKey ? maskColumnRefs(spot.source) : spot.source, local, NO_ENV, GOQL_FUNCTIONS).map((c) => ({
       ...c,
       // A quote inside a Python "..." string would end it; use '...' there.
       name: c.name === spot.enclosingQuote ? (c.name === '"' ? "'" : '"') : c.name,
@@ -249,6 +250,7 @@ function completionKindLabel(kind: Completion["kind"]): string {
     case "list_column": return t("list column");
     case "keyword": return t("keyword");
     case "function": return t("function");
+    case "argument": return t("argument");
     case "operator": return t("operator");
     case "constant_class": return t("constants");
     case "env": return t("value");
@@ -270,6 +272,8 @@ function completionDetail(c: Completion): string {
   if (c.kind === "field") return Array.isArray(c.detail) ? c.detail.join(" | ") : (c.detail ?? "");
   if (c.kind === "list_column") return t("list column");
   if (c.kind === "part_name") return String(c.detail);
+  // A server function's own description (`ancestors`: "Parents, ...").
+  if (c.kind === "function" && typeof c.detail === "string") return t(c.detail);
   return completionKindLabel(c.kind);
 }
 
