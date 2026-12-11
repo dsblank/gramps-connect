@@ -22,7 +22,7 @@
       ]
     },
     {
-      "name": "within",
+      "name": "enclosed_by",
       "start": "Place",
       "returns": "Place",
       "help": "Places inside",
@@ -2160,7 +2160,7 @@
       "functions": true,
       "expect": [
         "[",
-        "within"
+        "enclosed_by"
       ]
     },
     {
@@ -2169,7 +2169,7 @@
       "functions": true,
       "expect": [
         "[",
-        "within"
+        "enclosed_by"
       ]
     },
     {
@@ -2247,7 +2247,7 @@
       "cursor": 15,
       "expect": [
         "[",
-        "within"
+        "enclosed_by"
       ]
     },
     {
@@ -2336,6 +2336,55 @@
       "functions": false,
       "expect": [
         "["
+      ]
+    },
+    {
+      "namespace": "Place",
+      "source": "handle in ",
+      "functions": true,
+      "expect": [
+        "[",
+        "enclosed_by"
+      ],
+      "kind": {
+        "enclosed_by": "function"
+      }
+    },
+    {
+      "namespace": "Place",
+      "source": "handle in enclosed_by",
+      "functions": true,
+      "expect": [
+        "enclosed_by("
+      ]
+    },
+    {
+      "namespace": "Place",
+      "source": "handle in enclosed_by(",
+      "functions": true,
+      "expect": [
+        "gramps_id=",
+        "handle="
+      ]
+    },
+    {
+      "namespace": "Place",
+      "source": "enclosed_by",
+      "functions": true,
+      "expect": [
+        "enclosed_by",
+        "enclosed_by."
+      ],
+      "kind": {
+        "enclosed_by": "column"
+      }
+    },
+    {
+      "namespace": "Place",
+      "source": "enclosed_by.ti",
+      "functions": true,
+      "expect": [
+        "title"
       ]
     }
   ]

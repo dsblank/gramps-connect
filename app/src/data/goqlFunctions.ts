@@ -1,7 +1,8 @@
 /**
  * The functions gramps-web-api supplies to GOQL queries
  * (gramps_webapi/api/resources/query_functions.py), for Tab completion:
- * `handle in ancestors(gramps_id='I0001', generations=3)`. GOQL itself
+ * `handle in ancestors(gramps_id='I0001', generations=3)`,
+ * `place in enclosed_by(gramps_id='P0042')`. GOQL itself
  * defines none -- each server decides which it offers -- so the browser
  * can't learn them from the exported vocabulary; this list mirrors that
  * file and changes with it. Shaped as GOQL's
@@ -21,4 +22,8 @@ const WALK_PARAMS: QueryFunctionVocabulary["params"] = [
 export const GOQL_FUNCTIONS: QueryFunctionVocabulary[] = [
   { name: "ancestors", start: "Person", returns: "Person", help: "Parents, grandparents and so on", params: WALK_PARAMS },
   { name: "descendants", start: "Person", returns: "Person", help: "Children, grandchildren and so on", params: WALK_PARAMS },
+  // Shares its name with a place's `enclosed_by` link (the place directly
+  // above); GOQL 0.5.26 keeps them apart, and so does completion.
+  { name: "enclosed_by", start: "Place", returns: "Place", help: "Places inside it: towns, villages and so on", params: [] },
+  { name: "encloses", start: "Place", returns: "Place", help: "Places around it: county, country and so on", params: [] },
 ];
