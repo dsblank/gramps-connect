@@ -128,6 +128,7 @@ export function FloatingWindow({
   titleExtra,
   headerButtons,
   chipStatus,
+  bodyClassName,
   onFocus,
   onMinimize,
   onClose,
@@ -152,6 +153,8 @@ export function FloatingWindow({
   headerButtons?: ReactNode;
   /** On the minimized chip, after its title (e.g. progress). */
   chipStatus?: ReactNode;
+  /** On the scrolling area that holds `children`. */
+  bodyClassName?: string;
   /** Any pointer-down inside the window -- bring it to the front. */
   onFocus: () => void;
   onMinimize: (minimized: boolean) => void;
@@ -325,7 +328,7 @@ export function FloatingWindow({
             <CircleGlyphButton glyph="×" label={t("Close")} onClick={onClose} size={18} />
           </Group>
         </Group>
-        <Box p="sm" style={{ flex: 1, minHeight: 0, overflow: "auto" }}>
+        <Box p="sm" className={bodyClassName} style={{ flex: 1, minHeight: 0, overflow: "auto" }}>
           {children}
         </Box>
         {!maximized &&

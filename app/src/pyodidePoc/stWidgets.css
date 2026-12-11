@@ -195,9 +195,12 @@
 }
 
 /* A Gramplet's Cairo drawing, with zoom and pan (drawingZoom.ts). */
+/* Centered across the window when it's wider than the drawing. */
 .gramplet-drawing {
   position: relative;
-  display: inline-block;
+  display: block;
+  width: fit-content;
+  margin-inline: auto;
   max-width: 100%;
   line-height: 0;
 }
@@ -205,6 +208,18 @@
   display: block;
   cursor: grab;
   touch-action: none;
+}
+/* In a Gramplet window, a drawing grows and shrinks with the window: as
+   large as fits its visible area, keeping its shape. Anything below it
+   (credits, controls) is reached by scrolling. Not in the bottom panel,
+   which isn't a size container, so this query doesn't apply there. */
+.gramplet-fit-area {
+  container-type: size;
+}
+@container (min-width: 0px) {
+  .gramplet-drawing > svg {
+    width: min(100cqw, 100cqh * var(--drawing-ratio, 1.618));
+  }
 }
 .gramplet-drawing > svg:active {
   cursor: grabbing;

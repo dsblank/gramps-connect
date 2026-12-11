@@ -314,6 +314,7 @@ export function GrampletWindow({
     <>
       <FloatingWindow
         storageKey={geometryStorageKey(gramplet.id)}
+        bodyClassName="gramplet-fit-area"
         title={gramplet.label}
         zIndex={zIndex}
         minimized={minimized}
