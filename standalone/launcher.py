@@ -435,6 +435,11 @@ def lan_address() -> str | None:
             return None
 
 
+class StartupError(RuntimeError):
+    """A problem that stops the app from starting and that the person can
+    fix: main() shows its message, without a traceback, and exits."""
+
+
 def check_port_available() -> None:
     """Fail fast, with an honest message, if PORT is already bound.
 
@@ -452,7 +457,7 @@ def check_port_available() -> None:
         try:
             sock.bind((HOST, PORT))
         except OSError as exc:
-            raise RuntimeError(
+            raise StartupError(
                 f"Can't listen on {HOST}:{PORT} ({exc.strerror or exc}) -- "
                 f"is another copy of {APP_NAME} (or something else) already "
                 "using that port? Stop it, or pick another with --port, "
@@ -648,6 +653,60 @@ def alembic_dir() -> str:
     return os.path.dirname(os.path.dirname(os.path.abspath(gramps_webapi.__file__)))
 
 
+def _newest_backup(db_file: str) -> str | None:
+    folder = os.path.dirname(db_file) or "."
+    prefix = os.path.basename(db_file) + ".bak-"
+    try:
+        names = sorted(n for n in os.listdir(folder) if n.startswith(prefix))
+    except OSError:
+        return None
+    return os.path.join(folder, names[-1]) if names else None
+
+
+def _too_new_message(db_file: str) -> str:
+    """What to tell someone who went back to an older build after a newer
+    one upgraded users.sqlite: this build's migrations don't know the
+    version recorded there, so it can't read or upgrade the file."""
+    folder = os.path.dirname(db_file) or "."
+    name = os.path.basename(db_file)
+    message = (
+        "This copy of Gramps Connect is older than the one that last used its data "
+        f"folder, and can't read the account file ({name}) that the newer copy "
+        "updated. Your family trees are not affected.\n\n"
+        "To fix this, install the newer version of Gramps Connect again."
+    )
+    backup = _newest_backup(db_file)
+    if backup:
+        message += (
+            f"\n\nOr, to keep using this version: replace {name} with the copy "
+            f"{os.path.basename(backup)}, made just before the newer version "
+            "updated it, then start again. Accounts and passwords changed since "
+            f"that copy was made will go back to how they were.\n\nFolder: {folder}"
+        )
+    return message
+
+
+def show_startup_error(message: str) -> None:
+    """Show a StartupError's message where the person will see it: the
+    console and log always, and a dialog box on the Windows and macOS apps,
+    whose console closes with the app (Windows) or isn't there (macOS)."""
+    print(f"\n{message}\n", file=sys.stderr)
+    if windows_webview.is_windows_build():
+        windows_webview.show_notice(message, None)
+    elif sys.platform == "darwin" and getattr(sys, "frozen", False):
+        import subprocess
+
+        script = (
+            'on run argv\n'
+            '  display alert "Gramps Connect" message (item 1 of argv) as critical\n'
+            'end run'
+        )
+        try:
+            subprocess.run(["osascript", "-e", script, message], check=False)
+        except OSError:
+            pass
+
+
 def migrate_user_db(db_file: str) -> None:
     """Bring users.sqlite to gramps-web-api's current schema, via the same
     alembic migrations its Docker entrypoint runs (`gramps_webapi user
@@ -661,6 +720,8 @@ def migrate_user_db(db_file: str) -> None:
       Its schema is matched against _UNVERSIONED_SCHEMAS, stamped with that
       revision, then upgraded. An unrecognised one stops startup rather
       than guess.
+    - A database a newer build has upgraded past anything this build
+      knows: StartupError, before anything is changed.
     - Otherwise: `upgrade head`, a no-op when already current.
 
     Whenever an existing database is about to change, it's copied to
@@ -676,7 +737,8 @@ def migrate_user_db(db_file: str) -> None:
     root = alembic_dir()
     cfg = Config(os.path.join(root, "alembic.ini"))
     cfg.set_main_option("script_location", os.path.join(root, "alembic_users"))
-    head = ScriptDirectory.from_config(cfg).get_current_head()
+    script = ScriptDirectory.from_config(cfg)
+    head = script.get_current_head()
 
     stamp = None
     current = None
@@ -686,12 +748,16 @@ def migrate_user_db(db_file: str) -> None:
         try:
             with engine.connect() as conn:
                 current = MigrationContext.configure(conn).get_current_revision()
+            if current is not None and current not in {
+                rev.revision for rev in script.walk_revisions()
+            }:
+                raise StartupError(_too_new_message(db_file))
             inspector = inspect(engine)
             has_tables = bool(inspector.get_table_names())
             if has_tables and current is None:
                 stamp = next((rev for rev, test in _UNVERSIONED_SCHEMAS if test(inspector)), None)
                 if stamp is None:
-                    raise RuntimeError(
+                    raise StartupError(
                         f"{db_file} has no schema version and doesn't match any schema a "
                         "gramps-connect-desktop build has created, so it can't be upgraded "
                         "safely. Move it aside to start with a fresh user database."
@@ -1021,13 +1087,21 @@ def main() -> None:
     # Used only to word the console message below -- ensure_setup() itself
     # always runs and is safe to repeat, see its own docstring.
     first_run = not os.path.isfile(data_path("users.sqlite"))
-    check_port_available()
+    try:
+        check_port_available()
+    except StartupError as exc:
+        show_startup_error(str(exc))
+        sys.exit(1)
     ensure_gramps_dirs()
     config = build_config()
 
     # Before create_app(), which may already read tables a pending
     # migration changes.
-    migrate_user_db(data_path("users.sqlite"))
+    try:
+        migrate_user_db(data_path("users.sqlite"))
+    except StartupError as exc:
+        show_startup_error(str(exc))
+        sys.exit(1)
 
     from gramps_webapi.app import create_app
 
