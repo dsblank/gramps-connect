@@ -44,7 +44,7 @@ const DEFS = {
   relationshipWindowGeometry: { key: `${P}relationshipWindowGeometry`, tag: "setting" },
   viewGrampletPanelHeight: { key: `${P}viewGrampletPanelHeight`, tag: "setting" },
   viewGrampletPanelCollapsed: { key: `${P}viewGrampletPanelCollapsed:`, prefix: true, tag: "setting" },
-  viewGrampletWindowGeometry: { key: `${P}viewGrampletWindowGeometry`, tag: "setting" },
+  viewGrampletWindowGeometry: { key: `${P}viewGrampletWindowGeometry:`, prefix: true, tag: "setting" },
   grampletWindowGeometry: { key: `${P}grampletWindowGeometry:`, prefix: true, tag: "setting" },
   grampletAddedViews: { key: `${P}grampletAddedViews:`, prefix: true, tag: "setting" },
   chartExport: { key: `${P}chartExport`, tag: "setting" },
@@ -105,6 +105,8 @@ export const STORAGE_KEYS = Object.fromEntries(
 ) as Record<ExactName, string>;
 
 export const viewGrampletPanelCollapsedKey = (viewKey: string) => `${DEFS.viewGrampletPanelCollapsed.key}${viewKey}`;
+export const viewGrampletWindowGeometryKey = (grampletId: string) =>
+  `${DEFS.viewGrampletWindowGeometry.key}${grampletId}`;
 export const grampletWindowGeometryKey = (grampletId: string) => `${DEFS.grampletWindowGeometry.key}${grampletId}`;
 export const grampletAddedViewsKey = (grampletId: string) => `${DEFS.grampletAddedViews.key}${grampletId}`;
 export const grampletStoreNewsKey = (treeId: string, username: string) =>
