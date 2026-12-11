@@ -128,3 +128,46 @@ def test_existing_loggers_keep_working(tmp_path):
     logger = logging.getLogger("gramps_connect_test_logger")
     launcher.migrate_user_db(str(tmp_path / "users.sqlite"))
     assert not logger.disabled
+
+
+def _from_a_newer_build(db_file, revision="ffffffffffff"):
+    """What going back to an older build leaves: a version row naming a
+    migration this build's scripts don't have."""
+    con = sqlite3.connect(db_file)
+    con.execute("update alembic_version set version_num = ?", (revision,))
+    con.commit()
+    con.close()
+
+
+def test_database_from_a_newer_build_stops_startup_untouched(tmp_path):
+    db_file = _db_at(tmp_path, "head")
+    _from_a_newer_build(db_file)
+    before = open(db_file, "rb").read()
+    with pytest.raises(launcher.StartupError, match="older than the one") as exc:
+        launcher.migrate_user_db(db_file)
+    assert "install the newer version" in str(exc.value)
+    assert ".bak-" not in str(exc.value)  # no copy to offer
+    assert _backups(tmp_path) == []
+    assert open(db_file, "rb").read() == before
+
+
+def test_newer_build_message_names_the_newest_backup(tmp_path):
+    db_file = _db_at(tmp_path, "head")
+    _from_a_newer_build(db_file)
+    (tmp_path / "users.sqlite.bak-20261101-090000").write_bytes(b"")
+    (tmp_path / "users.sqlite.bak-20261211-120000").write_bytes(b"")
+    with pytest.raises(launcher.StartupError) as exc:
+        launcher.migrate_user_db(db_file)
+    message = str(exc.value)
+    assert "users.sqlite.bak-20261211-120000" in message
+    assert "20261101" not in message
+    assert str(tmp_path) in message
+
+
+def test_startup_error_is_shown_without_a_traceback(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(launcher.windows_webview, "is_windows_build", lambda: False)
+    monkeypatch.setattr(launcher.sys, "platform", "linux")
+    launcher.show_startup_error("Something you can fix.")
+    err = capsys.readouterr().err
+    assert "Something you can fix." in err
+    assert "Traceback" not in err
