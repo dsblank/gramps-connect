@@ -1,3 +1,5 @@
+# Copyright (C) 2026 Doug Blank
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Stand-in for gi.repository.PangoCairo in Pyodide -- see
 build-stub-wheels.py. Connects the Pango stand-in's layouts to the cairo
 stand-in's contexts: show_layout() draws a layout's lines, top-left at the

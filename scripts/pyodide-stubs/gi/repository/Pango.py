@@ -1,3 +1,5 @@
+# Copyright (C) 2026 Doug Blank
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Stand-in for gi.repository.Pango in Pyodide -- see build-stub-wheels.py.
 
 Lays out plain text (lines, wrapping at a width, ellipsizing, alignment)
