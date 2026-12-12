@@ -1,0 +1,21 @@
+# Which gramps-web-api the release builds use.
+#
+# Leave this file with no commit in it (only comments) to build against
+# gramps-web-api's latest release, the normal case.
+#
+# To ship a change that isn't in a gramps-web-api release yet (usually an
+# open pull request), put the full 40-character commit SHA from
+# gramps-project/gramps-web-api on a line of its own. GitHub serves pull
+# request commits from the upstream repository too, so a PR's head commit
+# works. Use the SHA, not a branch, so a later push can't change a build.
+# Every build then uses that commit instead of the release:
+#   - the desktop app (.github/workflows/build-standalone.yml)
+#   - the tiny-host image (deploy/Dockerfile.tiny-host)
+#   - the Docker image (deploy/Dockerfile), which installs it over the
+#     upstream dmstraub/gramps-webapi image's own copy
+#
+# Say why here, and remove the SHA again once that change is in a release.
+#
+# Currently: gramps-web-api PR #1224, GOQL ancestors(...), descendants(...),
+# enclosed_by(...) and encloses(...); v3.27.0 plus 5 commits.
+36d04ff8dbe70e332723bca369427f78feaf77eb
