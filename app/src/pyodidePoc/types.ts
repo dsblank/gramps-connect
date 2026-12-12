@@ -500,14 +500,16 @@ export interface ChangeGroup {
  * the code made them, instead of one silently overwriting another. */
 export type GrampletBlock =
   | { type: "table"; columns: string[]; rows: TableCell[][] }
-  /** UNSANITIZED HTML/SVG source (see pyodideWorker.ts's `html()`), reaching
-   * the DOM exactly as-is -- GrampletResultView.tsx no longer runs this
-   * through DOMPurify (removed; see that file's own HtmlOutput doc comment
-   * for the trust-model reasoning), including real <script> tags and inline
-   * event handlers. print() output and the trailing result value are still
-   * HTML-escaped before landing here (unlike an explicit html() call's
-   * markup), simply because there's no reason for those specifically to
-   * ever contain markup. */
+  /** HTML/SVG source (see pyodideWorker.ts's `html()`). GrampletResultView.tsx
+   * sanitizes this with DOMPurify before it reaches the DOM, so <script> tags,
+   * inline event handlers and javascript: URLs are stripped -- it is markup the
+   * app displays, not code the Gramplet runs in the app's page. SVG, data:
+   * images and data-* attributes survive, so pygal/Cairo drawings and
+   * matplotlib images still render (a pygal chart loses only its own hover
+   * tooltips). An interactive plotly figure comes through the `chart` block
+   * instead. print() output and the trailing result value are HTML-escaped
+   * before landing here (unlike an explicit html() call's markup), simply
+   * because there's no reason for those specifically to ever contain markup. */
   | { type: "html"; markup: string; key?: string }
   /** `@st.dialog(title)` (stBootstrap.ts) -- what the decorated function
    * wrote, shown in a dialog over the result. */
@@ -529,7 +531,17 @@ export type GrampletBlock =
    * handles, in the Gramplet's order without repeats, drawn by
    * CitationBibliography.tsx as numbered sources with lettered citations,
    * each written in the tree's citation formats. */
-  | { type: "bibliography"; handles: string[]; title: string | null };
+  | { type: "bibliography"; handles: string[]; title: string | null }
+  /** `print(a plotly Figure)` (pyodideWorker.ts) -- the figure as its plain
+   * JSON spec (`{data, layout, ...}` from plotly.io.to_json), *data only*,
+   * drawn by ChartOutput.tsx: the app's own trusted, bundled plotly.js
+   * (/plotly.min.js) calls Plotly.newPlot(div, spec.data, spec.layout). The
+   * Gramplet never supplies the plotly.js call or any <script> -- unlike the
+   * earlier path, which dropped plotly's own to_html() <div>+<script> into an
+   * html() block and let GrampletResultView rebuild and run that script in
+   * the app's own page (able to read the viewer's token). A chart is data the
+   * app renders, not code the Gramplet runs. */
+  | { type: "chart"; engine: "plotly"; spec: { data: unknown[]; layout?: Record<string, unknown> } };
 
 /** No `printed` field -- unlike the pre-blocks design, a Gramplet's own
  * print() calls aren't captured as a separate side channel (pyodideWorker.

@@ -1688,156 +1688,41 @@ def print(*args, sep=" ", end="\\n", **kwargs):
             return
         fig = _plotly_figure_from(args[0])
         if fig is not None:
-            # plotly.io's own to_html() picks its JSON engine via
+            # Render the figure as *data*, not code: emit its plain JSON
+            # spec ({data, layout, ...}) as a "chart" block, which
+            # ChartOutput.tsx draws with the app's own trusted, bundled
+            # plotly.js (Plotly.newPlot). The earlier path instead dropped
+            # plotly's own to_html() <div>+<script> into an html() block, and
+            # GrampletResultView rebuilt and ran that <script> in the app's
+            # own page -- code the Gramplet supplied, with the viewer's token
+            # in reach. A chart the app renders from the Gramplet's data has
+            # no such reach. The ResizeObserver redraw that to_html()'s
+            # post_script used to carry now lives in ChartOutput.tsx too.
+            #
+            # plotly.io.to_json picks its JSON engine via
             # plotly.io.json.config.default_engine, "auto" by default --
-            # "auto" means "orjson if it imports cleanly, else json", and
-            # our own gi/orjson stub wheel (scripts/build-stub-wheels.py,
-            # loaded for gramps.gen.lib's own minimal json_utils needs)
-            # does import cleanly, so plotly picks "orjson" and then
-            # promptly breaks on the real orjson-only API surface it
-            # actually needs (orjson.OPT_NON_STR_KEYS et al, which our
-            # stub was never meant to provide -- confirmed live:
-            # AttributeError: module 'orjson' has no attribute
-            # 'OPT_NON_STR_KEYS'). Forcing "json" here sidesteps orjson
-            # entirely for plotly's own encoding, using its pure-Python
-            # json.dumps()-based path instead -- cheap/idempotent to set
-            # on every call (like the stdlib imports below), and doesn't
-            # touch the shared orjson stub itself, which gramps.gen.lib
-            # still needs exactly as it was.
+            # "auto" means "orjson if it imports cleanly, else json", and our
+            # own gi/orjson stub wheel (scripts/build-stub-wheels.py, loaded
+            # for gramps.gen.lib's own minimal json_utils needs) does import
+            # cleanly, so plotly picks "orjson" and then promptly breaks on
+            # the real orjson-only API surface it needs (orjson.OPT_NON_STR_KEYS
+            # et al, which our stub was never meant to provide). Forcing
+            # "json" sidesteps orjson entirely, using plotly's pure-Python
+            # json.dumps()-based path -- cheap/idempotent to set per call, and
+            # it doesn't touch the shared orjson stub gramps.gen.lib needs.
+            import json as _json
             import plotly.io as pio
             pio.json.config.default_engine = "json"
-            # full_html=False: a <div>+<script> fragment, not a whole
-            # <html> document -- html() drops this straight into the
-            # result the same way it does pygal's own SVG+<script>
-            # markup. include_plotlyjs points at the copy copy-wasm.mjs
-            # pre-bundles (see its own doc comment) rather than "cdn" --
-            # this project avoids runtime CDN dependencies everywhere else
-            # (offline Docker/standalone builds) and this is no
-            # exception. A repeated <script src="/plotly.min.js"> tag per
-            # chart (one per print() call) re-executes but doesn't
-            # re-fetch it -- the browser's own HTTP cache handles that,
-            # same as a page with two <img> tags for the same file.
-            #
-            # to_html() already defaults config.responsive=True (a plain
-            # window.resize listener, plotly.js's own doing) -- covers a
-            # browser-window resize, but not a pure container resize with
-            # no window resize event at all (a splitter drag, a sidebar
-            # toggling, GrampletResultView's own panel changing width).
-            # post_script (plotly's own hook for exactly this: extra JS
-            # chained onto the newPlot().then(...) once the graph div is
-            # actually ready, {plot_id} substituted with its real id --
-            # see plotly/io/_html.py) adds a ResizeObserver on that div
-            # itself: its rendered box already tracks its container's via
-            # ordinary CSS, so watching the div's own size catches an
-            # ancestor resize from any cause, window-resize included,
-            # without needing to know which ancestor actually changed.
-            # Plotly.Plots.resize() only redraws to fit the div's current
-            # box -- it doesn't itself change that box, so this can't
-            # re-trigger its own observer.
-            #
-            # gd.offsetParent === null (a cheap, standard "is this hidden
-            # via display:none, on the element or an ancestor" check) is
-            # a defensive guard, not the actual fix for the div starting
-            # out zero-height -- see default_height below for that. Kept
-            # anyway for the case this div (or an ancestor -- a Gramplet
-            # tab switched away from, e.g.) is later legitimately hidden
-            # while this observer is still attached: Plotly.Plots.resize()
-            # rejects instead of resolving when its target isn't currently
-            # displayed (confirmed live: Error: Resize must be passed a
-            # displayed plot div element, an unhandled rejection since
-            # nothing here was already catching one), so skip calling it
-            # at all while hidden -- becoming visible again later fires
-            # the observer once more with real dimensions, same as any
-            # other resize. .catch(() => {}) alongside is defense in
-            # depth against that same rejection in any other case this
-            # guard doesn't anticipate.
-            #
-            # Skips this observer's own guaranteed *first* callback --
-            # per spec, ResizeObserver always fires once right after
-            # observe() starts, reporting whatever size the element
-            # already has, even though nothing has "resized" yet. On a
-            # freshly created plot div that's always a completely
-            # redundant echo: to_html()'s own inline Plotly.newPlot() call
-            # (see above) already drew the chart correctly at that exact
-            # size moments earlier, so acting on this first callback just
-            # means a full, visible second redraw (clears and rebuilds the
-            # whole SVG) of a chart that's already showing right --
-            # confirmed live: the very next full redraw after a fresh
-            # chart lands consistently arrives ~150ms later (this file's
-            # own debounce window below), i.e. exactly the debounced
-            # first callback, not a real subsequent resize. Only the
-            # *second* and later callbacks -- genuine size changes after
-            # that -- reach Plots.resize() at all.
-            #
-            # Those genuine later ones are still debounced (150ms, same
-            # window this project's own debounce patterns already use
-            # elsewhere) rather than calling Plotly.Plots.resize()
-            # straight from the callback -- a burst of unrelated layout
-            # shifts nearby (e.g. the person list's own rows changing size
-            # as a background page-fill streams in more of them after a
-            # filter change) can still fire this observer repeatedly in
-            # quick succession, and collapsing a burst into one redraw
-            # after things settle avoids several full redraws back to
-            # back reading as the chart flashing/flickering.
-            resize_js = (
-                "var gd = document.getElementById('{plot_id}');"
-                "if (gd && window.ResizeObserver) {"
-                "var resizeTimer = null;"
-                "var isFirstCallback = true;"
-                "new ResizeObserver(function () {"
-                "if (isFirstCallback) { isFirstCallback = false; return; }"
-                "if (resizeTimer) clearTimeout(resizeTimer);"
-                "resizeTimer = setTimeout(function () {"
-                "resizeTimer = null;"
-                "if (gd.offsetParent !== null) { Plotly.Plots.resize(gd).catch(function () {}); }"
-                "}, 150);"
-                "}).observe(gd);"
-                "}"
-            )
-            html(
-                fig.to_html(
-                    full_html=False,
-                    include_plotlyjs="/plotly.min.js",
-                    # default_height="100%" (to_html()'s own default) is
-                    # fragile in a way default_width="100%" isn't:
-                    # percentage width reliably resolves against the
-                    # containing block during layout, but percentage
-                    # height only resolves if some ancestor up the chain
-                    # already has a *definite* height -- GrampletResultView
-                    # sits in a content-driven-height panel with no fixed
-                    # height anywhere in that chain, so height:100% here
-                    # collapses to 0. A zero-height chart isn't just
-                    # invisible on first draw (confirmed live: exactly
-                    # that, indistinguishable from "didn't render" to
-                    # anyone looking at it) -- it's also what was making
-                    # the ResizeObserver's very first firing land on a
-                    # not-yet-really-displayed div in the first place, one
-                    # real cause behind the resize rejection guarded
-                    # against above. A fixed pixel height sidesteps the
-                    # whole percentage-height-needs-a-sized-ancestor
-                    # problem outright, the same way an <img>'s own
-                    # intrinsic height never had this problem to begin
-                    # with.
-                    default_height="450px",
-                    post_script=resize_js,
-                    # to_html() defaults config["responsive"] to True --
-                    # plotly.js's own newPlot() then wires up its own,
-                    # separate resize-handling on the same div (confirmed
-                    # live: a live-captured trace showed a full chart
-                    # redraw firing *before* this file's own resize_js
-                    # ResizeObserver ever got its first callback, so it
-                    # wasn't resize_js causing it). Two independent
-                    # resize-reaction mechanisms on one div, both doing a
-                    # full redraw whenever anything nearby so much as
-                    # reflows (a person list streaming in more rows after
-                    # a filter change, e.g.) -- resize_js's own debounce
-                    # only ever covered its own half of that. False here
-                    # leaves resize_js as the *only* one, so a burst of
-                    # nearby layout shifts collapses into the one redraw
-                    # resize_js's own debounce already intends, not two.
-                    config={"responsive": False},
-                )
-            )
+            _flush_print()
+            _flush_table()
+            _gramplet_sink_stack[-1].append({
+                "type": "chart",
+                "engine": "plotly",
+                # to_json handles numpy arrays and other plotly types the
+                # plain dict wouldn't; round-tripped back to a dict so it
+                # travels as ordinary data over postMessage.
+                "spec": _json.loads(pio.to_json(fig)),
+            })
             return
     _flush_table()
     _gramplet_print_buffer.append(sep.join(_safe_str(a) for a in args) + end)

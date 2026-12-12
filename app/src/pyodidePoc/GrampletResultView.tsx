@@ -8,11 +8,13 @@
 // single Code block -- the whole point of that quartet existing, mirroring
 // Gramps desktop's own GrampyScript addon.
 import { useEffect, useMemo, useRef, useState } from "react";
+import DOMPurify from "dompurify";
 import { Alert, Code, Modal, Table, Text } from "@mantine/core";
 import { t } from "../i18n/i18n";
 import { ChangeSummary } from "./ChangeSummary";
 import { ObjectCellButton, objectCellLabel, objectCellSortKeys } from "./ObjectCellButton";
 import { RelationshipChart } from "./RelationshipChart";
+import { ChartOutput } from "./ChartOutput";
 import { CitationBibliography } from "../components/related/CitationBibliography";
 import "./stWidgets.css";
 import { attachDrawingZoom } from "./drawingZoom";
@@ -29,40 +31,85 @@ import type { GrampletBlock, GrampletOutputResponse, TableCell } from "./types";
 // reads as "waiting its turn", not "something's broken/stuck".
 export type RunStatus = "idle" | "queued" | "loading" | "done" | "error";
 
-// Module-level (not per-component-instance) and never cleared for the
-// page's lifetime -- an external script's own top-level side effects
-// (plotly.min.js defining window.Plotly, e.g.) are themselves global and
-// permanent once they've run, the same way they'd be for a plain <script
-// src> in a static HTML page that only ever loads once. See HtmlOutput's
-// own script-reinsertion effect below for why re-running one anyway (once
-// per Gramplet rerun that happens to include the same external script) is
-// both pointless and, confirmed live, not actually free.
-const loadedScriptSrcs = new Set<string>();
-
-// html(markup)'s result -- reaches the DOM completely unsanitized (no
-// DOMPurify -- removed here; see types.ts's GrampletBlock doc comment and
-// pyodideWorker.ts's html() for the fuller trust-model note). Gramplet
-// authors are trusted the same as anyone who can already write Python
-// hitting the live tree's write-capable API with the user's own
-// credentials, so this deliberately allows real inline event handlers and
-// <script> tags -- e.g. pygal's SVG output embeds a <script> block for its
-// own hover-tooltip behavior, which needs both of the things below to
-// actually work. `interactive=false` (the editor's own Execute preview)
-// still blocks navigation from a plain <a href> inside the markup (same
-// "don't lose the unsaved edit" reasoning ObjectCellButton's own
-// interactive prop exists for) via onClickCapture's preventDefault() rather
-// than a blanket `pointer-events: none` -- that would also silently swallow
-// st.*-widget clicks below, since a widget click still has to reach
-// regardless of `interactive` (a widget rerun never navigates, only
-// <a href> does).
+// html(markup)'s result -- sanitized with DOMPurify before it reaches the
+// DOM, so <script> tags, inline event handlers (onclick/onerror/...) and
+// javascript: URLs are stripped. A Gramplet's html() output is therefore
+// static markup the app displays, never code it runs in the app's own page:
+// the earlier design let the rebuilt <script> below run with the viewer's
+// token in reach (sessionStorage, same origin). Interactive charts no longer
+// need that -- a plotly figure comes through the `chart` block (ChartOutput.tsx)
+// as data the app's own trusted plotly.js draws, and pygal's SVG still shows
+// (only its own hover-tooltip <script> is dropped, so the chart is static).
+// Anything else a Gramplet wants to make interactive goes through st.* widgets
+// (which rerun its Python), not hand-written JS.
 //
-// <script> tags specifically: a browser never executes a <script> element
-// that arrives via dangerouslySetInnerHTML/.innerHTML= -- a deliberate,
-// unconditional restriction, unrelated to and not fixed by dropping
-// DOMPurify above. The scriptsEffect below rebuilds each one as a genuinely
-// new script node (document.createElement("script"), copying its
-// attributes/text, then swapping it in), which browsers do execute once
-// actually inserted -- the standard workaround for this restriction.
+// DOMPurify's default profile keeps HTML + SVG + MathML, so pygal/Cairo SVG,
+// matplotlib's data: <img>, the drawings' data-* attributes and their
+// `#/...` links (xlink:href included) all survive; only scripts and handlers
+// are removed. `interactive=false` (the editor's own Execute preview) still
+// blocks navigation from a plain <a href> inside the markup (same "don't lose
+// the unsaved edit" reasoning ObjectCellButton's own interactive prop exists
+// for) via onClickCapture's preventDefault() rather than a blanket
+// `pointer-events: none` -- that would also silently swallow st.*-widget
+// clicks below, since a widget click still has to reach regardless of
+// `interactive` (a widget rerun never navigates, only <a href> does).
+// Attributes the app's own Gramplet output relies on that the base HTML/SVG
+// profiles don't keep on their own: the st.* widget hooks (stBootstrap.ts),
+// the drawing marker, and target/rel for a Gramplet's own external links
+// (e.g. a source's DOI). data-* attributes are kept by DOMPurify anyway, but
+// listing the ones we depend on makes the dependency explicit.
+const GRAMPLET_EXTRA_ATTR = ["data-gramplet-key", "data-gramplet-event", "data-gramplet-drawing", "target", "rel"];
+
+// An <img>/<image> source loads automatically, with no click -- the network
+// probe/leak vector. Only a data:image URI (matplotlib's own output) or a
+// same-origin path (not protocol-relative "//host") is allowed; a
+// cross-origin "http(s)://..." is dropped, so a Gramplet can't make the
+// viewer's browser fetch an outside address just by being opened.
+function isAutoLoadingSrc(nodeName: string, attr: string): boolean {
+  const n = nodeName.toLowerCase();
+  return (attr === "src" || attr === "xlink:href") && (n === "img" || n === "image");
+}
+
+function sanitizeGrampletHtml(markup: string): string {
+  // Tightened allow-list rather than DOMPurify's broadest default:
+  //  - opt in to the curated HTML + SVG element/attribute sets only, so
+  //    MathML and any foreign/unknown content are dropped;
+  //  - keep the app's own widget/drawing data-* attributes and link target/rel;
+  //  - restrict auto-loading image sources (the hook below).
+  // Links (<a href>) keep DOMPurify's default safe schemes -- "#/" app routes,
+  // http(s), mailto, tel, with javascript:/vbscript:/data: already blocked --
+  // so a Gramplet can still link out, e.g. to a DOI. <script> tags and inline
+  // on* handlers are removed as before.
+  DOMPurify.addHook("uponSanitizeAttribute", (node, data) => {
+    if (isAutoLoadingSrc(node.nodeName, data.attrName)) {
+      const v = data.attrValue.trim();
+      if (!/^data:image\//i.test(v) && !/^\/(?!\/)/.test(v)) data.keepAttr = false;
+    }
+  });
+  // Force every external link (not an in-app "#/..." route) to open in a new
+  // tab with no opener or referrer -- the same treatment NoteText/UrlsSection
+  // give every external link in the app, applied here rather than trusting
+  // the Gramplet author to have set rel themselves. Closes tab-napping (an
+  // opened page steering the app's own tab via window.opener) and the
+  // referrer leak a bare target="_blank" would otherwise allow.
+  DOMPurify.addHook("afterSanitizeAttributes", (node) => {
+    if (node.nodeName === "A" && node.hasAttribute("href") && !(node.getAttribute("href") ?? "").startsWith("#")) {
+      node.setAttribute("target", "_blank");
+      node.setAttribute("rel", "noopener noreferrer");
+    }
+  });
+  try {
+    return DOMPurify.sanitize(markup, {
+      USE_PROFILES: { html: true, svg: true, svgFilters: true },
+      ADD_ATTR: GRAMPLET_EXTRA_ATTR,
+    });
+  } finally {
+    // Scoped to this call so they never affect the other DOMPurify user
+    // (store/wikiMarkdown.ts).
+    DOMPurify.removeHook("uponSanitizeAttribute");
+    DOMPurify.removeHook("afterSanitizeAttributes");
+  }
+}
 //
 // st.*-widget wiring (see stBootstrap.ts): a widget's own markup carries
 // `data-gramplet-key`/`data-gramplet-event` attributes rather than inline
@@ -167,135 +214,11 @@ function HtmlOutput({
     };
   }, [onWidgetEvent]);
 
-  // Re-runs every time `markup` itself changes (unlike the widget-listener
-  // effect above) -- a fresh dangerouslySetInnerHTML means any <script>
-  // tags in it are brand new inert DOM nodes each time, none of which the
-  // browser will ever run on its own (see this function's own doc comment
-  // above for why). Swaps each one for a real, freshly created <script> --
-  // browsers do execute *those*, which is what makes e.g. a pygal chart's
-  // embedded hover-tooltip script actually run. pygal's own output
-  // (confirmed live) is two such scripts: one inline (sets up
-  // `window.pygal.config[...]`, copying its textContent below is enough),
-  // and a second, empty one that's an *external* reference to pygal's own
-  // tooltip-behavior JS -- as an SVG element, that one points at it via
-  // `xlink:href` (SVG's own attribute for this, no plain `href`/`src`
-  // involved), which a plain HTML <script> element doesn't understand as a
-  // source to fetch at all -- only its own `src` triggers that. Mapping
-  // xlink:href (or href) to src below is what makes that second, actually
-  // interactive-behavior-carrying script load in the first place.
-  //
-  // Ordering matters here -- an *external* script (one with a src,
-  // plotly's own <script src="/plotly.min.js"> from pyodideWorker.ts's
-  // plotly print() hook, e.g.) executes asynchronously once inserted
-  // (fetch, then run), while a later inline script with no src of its own
-  // (plotly's own Plotly.newPlot(...) call) executes the instant it's
-  // inserted -- a plain loop races those two, and on a cold cache (before
-  // the browser has plotly.min.js cached) the inline script routinely
-  // wins, calling Plotly.newPlot() before window.Plotly even exists.
-  // pygal's own two scripts happen to dodge this by ordering luck (its
-  // inline script comes first, and nothing after its external one depends
-  // on it having run yet) -- plotly's ordering isn't luck-compatible, so
-  // this needs a real fix: explicitly await each external script's own
-  // load/error event before even creating the next script in the list,
-  // rather than relying on the browser's own async=false "in-order"
-  // scheduling to hold back a *separate*, already-inserted inline script
-  // implicitly -- confirmed, the hard way, across several earlier
-  // versions of this effect, that that scheduling nuance isn't something
-  // to build on with full confidence here (an async=false-only version of
-  // this passed in one test harness and still failed live in the browser
-  // -- not chasing that gap further; an explicit await has no such
-  // ambiguity to begin with).
-  //
-  // Deferred to a microtask (queueMicrotask), not run synchronously in
-  // the effect body -- needed for React StrictMode's dev-only
-  // double-invoke of this exact effect (confirmed enabled in main.tsx):
-  // an earlier version that started this same async work synchronously,
-  // with only a `cancelled` flag plus a per-node "already processed"
-  // marker to make a second invocation skip redoing finished work, still
-  // broke under it -- invocation 1's synchronous prefix (everything up to
-  // its own first `await`) ran far enough to mark the external script
-  // claimed and start awaiting it, then suspended there; invocation 2 saw
-  // that script already marked but the *next* (inline) script still
-  // untouched, and ran it immediately, well before invocation 1's fetch
-  // had any chance to finish (confirmed live: exactly this,
-  // ReferenceError: Plotly is not defined, deterministically). Deferring
-  // to a microtask sidesteps the whole class of bug instead of patching
-  // around it again: `cancelled` is checked *before* the loop ever starts
-  // touching the DOM, so a cancelled invocation (StrictMode's throwaway
-  // first one) does nothing at all rather than doing partial, order-
-  // sensitive work that a second invocation could then race -- the
-  // invocation that actually runs to completion always sees the DOM
-  // exactly as dangerouslySetInnerHTML left it, in one uncontested pass
-  // (verified against a jsdom harness: single chart, single chart under
-  // simulated StrictMode double-invoke, two charts in one result under
-  // both, and a failed external-script load under both -- all clean).
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-    let cancelled = false;
-    queueMicrotask(async () => {
-      if (cancelled) return;
-      for (const old of Array.from(container.querySelectorAll("script"))) {
-        if (cancelled) return;
-        const script = document.createElement("script");
-        for (const attr of Array.from(old.attributes)) {
-          if (attr.name === "xlink:href" || attr.name === "href") {
-            script.src = attr.value;
-          } else {
-            script.setAttribute(attr.name, attr.value);
-          }
-        }
-        script.textContent = old.textContent;
-        // Checked on the finished element (its real `src` IDL property),
-        // not tracked while copying attributes above -- a plain HTML
-        // `src="..."` attribute (plotly's own
-        // <script src="/plotly.min.js">, and any ordinary external
-        // script) lands via the generic setAttribute branch above, not
-        // the xlink:href/href-to-.src mapping that branch exists for
-        // (pygal's SVG tooltip script specifically).
-        if (!script.src) {
-          old.replaceWith(script);
-          continue;
-        }
-        if (loadedScriptSrcs.has(script.src)) {
-          // Already loaded and executed once (this render or an earlier
-          // one -- e.g. plotly.min.js from a previous chart) -- its
-          // top-level side effects (window.Plotly, e.g.) already ran and
-          // stay in place for the page's lifetime, so there's nothing left
-          // for a fresh copy of this exact script to do. Found live: a
-          // *reinserted* <script src> genuinely re-executes the whole
-          // file's top-level code, not just a cheap cache-hit fetch --
-          // for plotly.min.js that's ~300ms, spent showing an empty
-          // just-inserted chart div while later scripts (the actual
-          // Plotly.newPlot() call) sat blocked waiting for this one's
-          // "load" event, which is exactly the flash a rerun landing on
-          // an already-plotly-loaded page doesn't need to pay again.
-          // `old` itself is left alone (inert either way; not worth a DOM
-          // write to remove it).
-          continue;
-        }
-        const loaded = new Promise<boolean>((resolve) => {
-          script.addEventListener("load", () => resolve(true), { once: true });
-          script.addEventListener("error", () => resolve(false), { once: true });
-        });
-        old.replaceWith(script);
-        if (!(await loaded)) {
-          // Any later script in this same result almost certainly
-          // depends on this one (that's why it's ordered first) --
-          // running it anyway would just trade this clear, diagnosable
-          // failure for a cryptic "X is not defined" ReferenceError
-          // instead. Whatever already ran successfully before this
-          // stays on screen; only what comes after is skipped.
-          console.error(`GrampletResultView: failed to load script "${script.src}"`);
-          return;
-        }
-        loadedScriptSrcs.add(script.src);
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [markup]);
+  // (The old script-rebuild effect lived here: it re-created each <script>
+  // from html() output as a live node so the browser ran it, in the app's
+  // own page. Removed -- html() output is sanitized (no scripts), and a
+  // plotly figure is drawn from its `chart` block by ChartOutput.tsx with
+  // the app's own trusted plotly.js instead.)
 
   // Cairo drawings (data-gramplet-drawing): zoom and pan in the browser.
   // Before that, links to a record ("#/person/<handle>", from cairo's
@@ -333,7 +256,7 @@ function HtmlOutput({
               }
             }
       }
-      dangerouslySetInnerHTML={{ __html: markup }}
+      dangerouslySetInnerHTML={{ __html: sanitizeGrampletHtml(markup) }}
     />
     </div>
   );
@@ -522,6 +445,9 @@ function BlockOutput({
   }
   if (block.type === "relationship-chart") {
     return <RelationshipChart paths={block.paths} startLabel={block.startLabel} interactive={interactive} />;
+  }
+  if (block.type === "chart") {
+    return <ChartOutput spec={block.spec} />;
   }
   if (block.type === "html") {
     return <HtmlOutput markup={block.markup} clickKey={block.key} interactive={interactive} onWidgetEvent={onWidgetEvent} />;
