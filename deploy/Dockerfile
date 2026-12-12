@@ -75,8 +75,47 @@ ENV VITE_API_BASE=""
 RUN npm ci
 RUN npm run build -w app
 
+# --- Optional: an unreleased gramps-web-api commit -----------------------
+#
+# deploy/gramps-web-api-ref can name a gramps-web-api commit to ship before
+# it is in a release (see that file). This stage fetches it, or leaves
+# /src/gramps-web-api empty when the file names none, and the stage below
+# installs it over the base image's own copy.
+FROM python:3.13-slim AS gramps-web-api-override
+
+RUN apt-get update && apt-get install -y --no-install-recommends git && \
+    rm -rf /var/lib/apt/lists/*
+
+COPY deploy/gramps-web-api-ref /tmp/gramps-web-api-ref
+RUN mkdir -p /src/gramps-web-api && \
+    override=$(sed 's/#.*//' /tmp/gramps-web-api-ref | tr -d '[:space:]') && \
+    if [ -n "$override" ]; then \
+      echo "Using gramps-web-api commit $override, not the base image's release" && \
+      git -C /src/gramps-web-api init --quiet && \
+      git -C /src/gramps-web-api fetch --depth 1 \
+        https://github.com/gramps-project/gramps-web-api "$override" && \
+      git -C /src/gramps-web-api checkout --quiet FETCH_HEAD && \
+      rm -rf /src/gramps-web-api/.git; \
+    fi
+
 # --- Stage 2: layer the frontend onto the official backend image --------
 FROM dmstraub/gramps-webapi:latest
+
+# The override above, if any, installed the way the base image's own
+# Dockerfile installs a release (`COPY . /app/src` and
+# `pip install /app/src[ai,sentry]`): /app/src is replaced too, since the
+# entrypoint runs alembic migrations from there. --force-reinstall --no-deps
+# first, because the commit usually has the same version number as the
+# release already installed; the second install adds or upgrades whatever
+# dependencies the commit needs.
+COPY --from=gramps-web-api-override /src/gramps-web-api /tmp/gramps-web-api
+RUN if [ -f /tmp/gramps-web-api/pyproject.toml ]; then \
+      rm -rf /app/src && mv /tmp/gramps-web-api /app/src && \
+      pip install --no-cache-dir --force-reinstall --no-deps /app/src && \
+      pip install --no-cache-dir "/app/src[ai,sentry]"; \
+    else \
+      rm -rf /tmp/gramps-web-api; \
+    fi
 
 # dmstraub/gramps-webapi:latest pins whatever gramps-object-query-language
 # release existed when *that* image was last published upstream, which can

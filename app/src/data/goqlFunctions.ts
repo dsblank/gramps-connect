@@ -11,11 +11,10 @@
  */
 import type { QueryFunctionVocabulary } from "../store/goqlCompletion";
 
-/** query_functions.MAX_GENERATIONS: the most generations, and the default. */
-const MAX_GENERATIONS = 50;
-
 const WALK_PARAMS: QueryFunctionVocabulary["params"] = [
-  { name: "generations", type: "integer", default: MAX_GENERATIONS, min: 1, max: MAX_GENERATIONS },
+  // No default (null): every generation, however deep; the server's limit
+  // on how many people one query's calls reach ends a walk instead.
+  { name: "generations", type: "integer", default: null, min: 1 },
   { name: "blood_only", type: "boolean", default: false },
 ];
 
