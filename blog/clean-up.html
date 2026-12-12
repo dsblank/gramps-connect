@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clean up on aisle G · Gramps Connect</title>
+<meta name="description" content="Every family tree collects a mess. Here&#x27;s how Gramps Connect helps you find it and fix it, starting with places, then the people cut off from everyone else and the records nothing uses, with a way back from every change.">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Clean up on aisle G">
+<meta property="og:description" content="Every family tree collects a mess. Here&#x27;s how Gramps Connect helps you find it and fix it, starting with places, then the people cut off from everyone else and the records nothing uses, with a way back from every change.">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/blog/clean-up.html">
+<meta property="og:image" content="https://dsblank.github.io/gramps-connect/blog/img/places-undo.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/blog/clean-up.html">
+<link rel="icon" href="../app/public/favicon-32.png">
+<link rel="stylesheet" href="../app/src/design/tokens.css">
+<link rel="alternate" type="application/atom+xml" title="Gramps Connect blog" href="feed.xml">
+<style>
+  /* Page colors and fonts come from the app's design tokens
+     (app/src/design/tokens.css, linked above), so this page matches the
+     app; the names below are just this page's shorthand for them. */
+  :root {
+    --bg: var(--gc-surface); --bg-alt: var(--gc-surface-alt); --fg: var(--gc-text);
+    --muted: var(--gc-text-muted); --border: var(--gc-border);
+    --accent: var(--gc-link); --accent-bg: var(--gc-accent); --accent-fg: var(--gc-on-accent);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.65 var(--gc-font-body);
+  }
+  a { color: var(--accent); }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+  nav { display: flex; align-items: center; gap: 16px; padding: 20px 0;
+        border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  nav .home { display: flex; align-items: center; gap: 8px; font-weight: 700;
+              color: var(--fg); text-decoration: none; margin-right: auto; }
+  nav .home img { width: 28px; height: 28px; }
+  nav a { text-decoration: none; }
+  h1 { font-size: 2rem; line-height: 1.25; margin: 40px 0 8px; }
+  .meta { color: var(--muted); font-size: 0.95rem; margin: 0 0 32px; }
+  .post-list { list-style: none; padding: 0; margin: 0 0 48px; }
+  .post-list li { padding: 24px 0; border-bottom: 1px solid var(--border);
+                  display: flex; gap: 20px; align-items: flex-start; }
+  .post-list .text { flex: 1; min-width: 0; }
+  .post-list .thumb { flex: none; width: 168px; aspect-ratio: 4 / 3;
+                      border: 1px solid var(--border); border-radius: 8px;
+                      overflow: hidden; background: var(--bg-alt); }
+  .post-list .thumb img { display: block; width: 100%; height: 100%;
+                          object-fit: cover; object-position: top left; }
+  @media (max-width: 560px) {
+    .post-list li { flex-direction: column-reverse; gap: 12px; }
+    .post-list .thumb { width: 100%; aspect-ratio: 2 / 1; }
+  }
+  .post-list h2 { font-size: 1.35rem; margin: 0 0 4px; }
+  .post-list h2 a { color: var(--fg); text-decoration: none; }
+  .post-list h2 a:hover { color: var(--accent); }
+  .post-list p { margin: 6px 0 0; }
+  .post-list .meta { margin: 0; }
+  article { margin-bottom: 48px; }
+  article h2 { font-size: 1.4rem; margin: 36px 0 8px; }
+  article h3 { font-size: 1.15rem; margin: 28px 0 8px; }
+  article img { max-width: 100%; height: auto; border: 1px solid var(--border);
+                border-radius: 8px; }
+  article figure { margin: 24px 0; }
+  article figure img { display: block; }
+  article figcaption { margin-top: 6px; color: var(--muted); font-size: 0.92rem;
+                       text-align: center; }
+  article pre { position: relative; background: var(--bg-alt);
+                border: 1px solid var(--border); border-radius: 6px;
+                padding: 12px 44px 12px 16px; white-space: pre-wrap;
+                overflow-wrap: anywhere; }
+  article pre .copy { position: absolute; top: 6px; right: 6px;
+                      display: flex; padding: 5px; border-radius: 5px;
+                      border: 1px solid var(--border); background: var(--bg);
+                      color: var(--muted); cursor: pointer; opacity: 0.7; }
+  article pre:hover .copy, article pre .copy:focus-visible { opacity: 1; }
+  article pre .copy:hover { color: var(--fg); }
+  article pre .copy.done { color: var(--accent); opacity: 1; }
+  article pre .copy svg { width: 16px; height: 16px; }
+  article code { font-size: 0.92em; }
+  article blockquote { margin: 16px 0; padding: 0 16px; color: var(--muted);
+                       border-left: 3px solid var(--border); }
+  article img.zoomable { cursor: zoom-in; }
+  /* Sized by the picture alone: the caption wraps to the picture's width
+     (width 0, min-width 100%) and the picture leaves room for it, so the
+     window never needs a scrollbar, whatever the browser's fonts. */
+  dialog.lightbox { padding: 0; border: 0; background: transparent;
+                    max-width: 100vw; max-height: 100vh; overflow: hidden; }
+  dialog.lightbox::backdrop { background: rgba(0, 0, 0, 0.85); }
+  dialog.lightbox img { display: block; max-width: 96vw;
+                        max-height: calc(96vh - 4.5em);
+                        width: auto; height: auto; cursor: zoom-out;
+                        border-radius: 6px; }
+  dialog.lightbox p { margin: 8px 0 0; width: 0; min-width: 100%;
+                      color: #e6e8eb; font-size: 0.92rem; text-align: center; }
+  .support { margin: 40px 0 0; padding: 16px 20px; border: 1px solid var(--border);
+             border-radius: 8px; background: var(--bg-alt); }
+  .support p { margin: 0 0 12px; }
+  .support p:last-child { margin-bottom: 0; }
+  .support .buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+  .support .buttons a { display: inline-block; padding: 7px 14px; border-radius: 6px;
+                        color: #fff; font-weight: 600; text-decoration: none; }
+  .support .buttons a:hover { filter: brightness(1.08); }
+  .support .ko-fi { background: #c0392b; }
+  .support .sponsors { background: #b5397f; }
+  .back { margin: 0 0 48px; }
+  footer { padding: 32px 0 48px; border-top: 1px solid var(--border);
+           color: var(--muted); font-size: 0.9rem; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <a class="home" href="../"><img src="../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+  <a href="./">Blog</a>
+  <a href="../tour/">Tour</a>
+  <a href="https://github.com/dsblank/gramps-connect/wiki">Documentation</a>
+  <a href="feed.xml">Feed</a>
+</nav>
+<article>
+<h1>Clean up on aisle G</h1>
+<p class="meta"><time datetime="2026-12-12">December 12, 2026</time> · Doug Blank</p>
+<p>Every family tree collects a mess. A GEDCOM from a cousin brings its own
+copy of every town. An afternoon of entering a new branch leaves a few
+people who never got attached to anyone. Events lose their people in a
+merge, and sources lose their last citation. None of it is wrong enough
+to notice day to day, so it piles up, the way things do in the back of a
+store until someone calls for a clean up on aisle G.</p>
+<p>This post is about the cleaning: how Gramps Connect helps you find the
+mess, fix it in batches rather than one record at a time, and take any
+of it back if you change your mind.</p>
+<h2>Why I started with places</h2>
+<p>When I first opened my own tree in Gramps Connect, it wasn&rsquo;t the people
+that needed work. It was the places. Gramps Connect puts places on a
+map, and lets you lay old maps and outlines over them, and the map is
+very honest. A town whose coordinates have the wrong sign turns up in
+the ocean. Two copies of the same town sit on top of each other. Half
+the towns from an import float at the top level, inside no county and
+no country, so the map has no idea which era or region they belong to.</p>
+<figure><img alt="London open in the Places hierarchy: a map of southern England with pins for London's places, one of them far to the north near Manchester, and a notice saying Moved 15 places into London, with an Undo link" src="img/places-undo.jpg" /><figcaption>One of these London places has coordinates near Manchester. A list would never show that; the map does.</figcaption></figure>
+<p>So places came first, and most of what&rsquo;s below about places grew out
+of cleaning up my own.</p>
+<h3>Put places inside places</h3>
+<p>The Places list can be shown as a hierarchy, country inside state
+inside county inside town, with a map of the places inside each one. A
+line under the map counts the places with no coordinates yet, and
+points out any place far from all the others: usually a typo.</p>
+<p>To tidy it, select places and drag them onto the place they belong in,
+or use <strong>Move to place…</strong>. Fifteen places is one drag, and one change.
+Titles that Gramps built from the hierarchy follow along.</p>
+<figure><img alt="Fifteen selected places in London and the Move 15 places to dialog, with London typed in its search and the matching places listed" src="img/places-move.jpg" /><figcaption>Moving fifteen places into London at once.</figcaption></figure>
+<p>For places with no hierarchy at all, <strong>Look up on Wikidata…</strong> in the
+place editor fills in the chain of places above it, each with its own
+coordinates. For places in Central Europe, <strong>Look up in GOV…</strong> brings
+in the whole dated history instead.</p>
+<h3>Merge the duplicates</h3>
+<p>Select two places, folders included, and choose <strong>Merge</strong>. When their
+names differ, you can keep the other one as an alternate name, which is
+usually what you want when one copy says <em>London</em> and the other
+<em>London, Middlesex, England</em>.</p>
+<figure><img alt="The Merge dialog for London and London, Middlesex, England, with London chosen and a ticked box: Keep &quot;London, Middlesex, England&quot; as an alternate name" src="img/places-merge.jpg" /><figcaption>Two Londons, about to become one.</figcaption></figure>
+<h3>Give places their history</h3>
+<p>Places change over time, and a clean place tree says when. Turn on
+<strong>Select time span</strong> above the Places hierarchy and the tree shows your
+places as they were in that year. Moving places then records the move
+from a date: drag the towns of Holland into Noord-Holland, say 1840,
+and each town&rsquo;s old link ends the day before.</p>
+<figure><img alt="An animation in the Holland folder: four towns are dragged onto Noord-Holland, a Starting when? box opens and 1840 is typed in, and after the move they show &quot;to 1839&quot; in Holland and &quot;from 1840&quot; in Noord-Holland" src="img/places-dated-move.gif" /><figcaption>A boundary change for many places, recorded as one change.</figcaption></figure>
+<p>While the time span is on, places with no name or no enclosing place in
+those years are gathered into a folder called <strong>Missing a name or
+enclosing place</strong>. That&rsquo;s the to-do list for the next pass. The
+<a href="places-in-time.html">Places that changed over time</a> post goes into all
+of this in more detail.</p>
+<h2>People cut off from everyone</h2>
+<p>Most trees are one big group of connected people, plus a few strays: a
+branch imported but never attached, a couple entered on their own, a
+child added to the wrong family and then moved. The <strong>Islands</strong>
+Gramplet, from the Gramplet Store, finds them.</p>
+<figure><img alt="The Islands window: 5 islands, the largest with 4632 of the 4668 people; island 2 is open, listing Anton, Heracles of Thebes, Amphitryon and Alcmena of Mycenae, Perseus, Andromeda of Ethiopia, Danae of Argos and more, each with when it was last changed" src="img/cleanup-islands.jpg" /><figcaption>The Royal Family test tree has five islands. Island 2 is twenty people from Greek myth, Perseus and Andromeda among them, joined to each other but to no one in the royal family.</figcaption></figure>
+<p><strong>Find islands</strong> scans the tree and lists every group of people
+connected to each other but to no one outside it, largest first. Each
+is named after its most common surnames and its earliest-born person.
+People with no family at all are listed together as <strong>On their own</strong>,
+and families with no one in them as <strong>Empty families</strong>.</p>
+<p>Open an island to see who&rsquo;s in it. The <strong>Last changed</strong> column helps
+more than I expected: sort by it, and the people you entered in one
+sitting come together, with the date to look up in your notes.</p>
+<p>To work on an island, tag everyone in it. Choose a tag under <strong>Tag
+everyone in this island</strong>, or <strong>New tag…</strong> to make one, and then filter
+the People list by that tag.</p>
+<h2>Gramplets show you first</h2>
+<p>Tagging an island is the first time a Gramplet changes your tree, so
+here&rsquo;s how that works now. Opening the window, or changing anything in
+it, never saves. It shows a preview: below the output, a yellow box
+lists every record that would be added, changed or deleted, with the
+old and new value of each field.</p>
+<figure><img alt="Islands with New tag chosen and Greek myth typed as its name; below, a yellow box titled Preview, nothing is saved yet: 21 records, Add Greek myth, then a Change line for each of the twenty people" src="img/cleanup-preview.jpg" /><figcaption>Tagging the Greek myth island: one new tag and twenty people, and nothing saved yet.</figcaption></figure>
+<p>When the preview is what you want, <strong>Save these changes</strong>, right under
+it, saves exactly that, as one change you can undo. If the preview
+wouldn&rsquo;t change anything, there&rsquo;s no button at all.</p>
+<p>The Gramplet Store has a few more Gramplets for this kind of work, under
+<strong>Data quality</strong>. <strong>Possible Duplicate People</strong> lists pairs with the
+same name born within a few years of each other, for you to check and
+merge. <strong>People Without Sources</strong> lists everyone with no citation
+anywhere, on the person or on any of their events.</p>
+<h2>Records nothing uses</h2>
+<p>The last kind of mess is the quietest: records nothing points to any
+more. An event that belongs to no one, a note attached to nothing, a
+source with no citations, a place with no events and nothing inside
+it. Gramps desktop has a Remove Unused Objects tool for these. In
+Gramps Connect, every list now has a filter rule for them: <strong>Unused
+people</strong>, <strong>Unused events</strong>, <strong>Unused places</strong>, and so on, under
+<strong>Associations</strong> in <strong>+ Add rule</strong>.</p>
+<figure><img alt="The Events list filtered by Unused events: 6 of 16,243 events, births in 1612, 1704 and 1777, a death in 1825 and an occupation at the coronation of Elizabeth II, with the selected event's panel showing no participants" src="img/cleanup-unused.jpg" /><figcaption>Six of 16,243 events belong to no one. The 1777 birth at the Winter Palace was probably meant for someone.</figcaption></figure>
+<p>Some records are meant to stand alone, and the rules leave them out: To
+Do notes, discussions and messages, stories and Evidence Board case
+files, and the app&rsquo;s own saved filters, Gramplets and map overlays. A
+photo used in a story, or a record pinned on a case file, counts as
+used.</p>
+<p>To delete what a rule finds, press Ctrl+A (Cmd+A on a Mac) to select
+everything in the list, then <strong>Delete</strong>. Deleting can leave other
+records unused, as in Gramps: delete the unused citations, and some
+sources may have none left, so run <strong>Unused sources</strong> again after.</p>
+<h2>The way back</h2>
+<p>Cleaning up is only relaxing if you can take it back. Everything above
+is one change: a move of fifteen places, a merge, a boundary change, a
+whole island tagged, a hundred unused events deleted. Each one comes
+with <strong>Undo</strong> in the notice right after it, and it stays in the tree&rsquo;s
+<strong>History</strong>, where you can undo it later, as long as nothing has
+changed the same records since.</p>
+<p>That&rsquo;s what makes it possible to work in big batches. Try the move,
+look at the map, and if it&rsquo;s wrong, undo it.</p>
+<aside class="support">
+<p><strong>Support Gramps Connect.</strong> It's free and open source, and stays that way. If it's useful to you or your family, you can help pay for its development.</p>
+<p class="buttons"><a class="ko-fi" href="https://ko-fi.com/dsblank">Give on Ko-fi</a> <a class="sponsors" href="https://github.com/sponsors/dsblank">Sponsor on GitHub</a></p>
+<p>Ko-fi takes a card or PayPal and needs no account. GitHub Sponsors is for people who already have a GitHub account.</p>
+</aside>
+<h2>Try it</h2>
+<ul>
+<li><a href="https://github.com/dsblank/gramps-connect/releases/latest">Download Gramps Connect</a>
+  for Windows, macOS or Linux.</li>
+<li>In the documentation:
+  <a href="https://github.com/dsblank/gramps-connect/wiki/Data-Model-and-Editing">Data Model and Editing</a>
+  covers the places hierarchy, merging and undo,
+  <a href="https://github.com/dsblank/gramps-connect/wiki/Search-and-Filters#finding-unused-records">Search and Filters</a>
+  the Unused rules, and
+  <a href="https://github.com/dsblank/gramps-connect/wiki/Gramplets#finding-islands">Gramplets</a>
+  Islands and saving a Gramplet&rsquo;s changes.</li>
+<li>Questions and ideas are welcome on
+  <a href="https://github.com/dsblank/gramps-connect/issues">GitHub</a> or the
+  <a href="https://gramps.discourse.group/c/gramps-connect/35">Gramps Discourse forum</a>.</li>
+</ul>
+</article>
+<p class="back"><a href="./">&larr; All posts</a></p>
+<footer>
+  <!-- Generated by scripts/build-blog.py from blog/posts/; edit the .md, not this file. -->
+  Gramps Connect is free software under the AGPL-3.0-or-later licence.
+</footer>
+</div>
+<script>
+(function () {
+  var box = document.createElement("dialog");
+  box.className = "lightbox";
+  box.innerHTML = "<img alt=''><p></p>";
+  document.body.appendChild(box);
+  var big = box.querySelector("img"), caption = box.querySelector("p");
+  box.addEventListener("click", function () { box.close(); });
+  function setup(img) {
+    if (img.naturalWidth <= img.clientWidth + 1) return;
+    img.classList.add("zoomable");
+    img.addEventListener("click", function () {
+      if (!img.classList.contains("zoomable")) return;
+      big.src = img.currentSrc || img.src;
+      big.alt = img.alt;
+      var fig = img.closest("figure");
+      var cap = fig && fig.querySelector("figcaption");
+      caption.textContent = cap ? cap.textContent : "";
+      caption.hidden = !cap;
+      box.showModal();
+    });
+  }
+  document.querySelectorAll("article img").forEach(function (img) {
+    if (img.complete) setup(img);
+    else img.addEventListener("load", function () { setup(img); });
+  });
+
+  var svg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  var COPY = svg + '<rect x="9" y="9" width="12" height="12" rx="2"/>' +
+    '<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+  var DONE = svg + '<path d="M20 6 9 17l-5-5"/></svg>';
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext)
+      return navigator.clipboard.writeText(text);
+    var area = document.createElement("textarea");
+    area.value = text;
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    var ok = document.execCommand("copy");
+    area.remove();
+    return ok ? Promise.resolve() : Promise.reject();
+  }
+  document.querySelectorAll("article pre").forEach(function (pre) {
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "copy";
+    button.title = "Copy";
+    button.setAttribute("aria-label", "Copy");
+    button.innerHTML = COPY;
+    button.addEventListener("click", function () {
+      var code = pre.querySelector("code") || pre;
+      copyText(code.textContent).then(function () {
+        button.innerHTML = DONE;
+        button.classList.add("done");
+        button.title = "Copied";
+        setTimeout(function () {
+          button.innerHTML = COPY;
+          button.classList.remove("done");
+          button.title = "Copy";
+        }, 1500);
+      });
+    });
+    pre.appendChild(button);
+  });
+})();
+</script>
+</body>
+</html>
