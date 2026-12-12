@@ -33,7 +33,7 @@ gramplet-store/source/
 | `listensToSelection` | no | Whether this Gramplet should re-run when the selected record changes. |
 | `listensToFilter` | no | Whether this Gramplet should re-run when the active filter changes. |
 | `kind` | no | `"view"` (default) for a View Gramplet, shown in the panel below a list; `"window"` for a Gramplet run from the Gramplets menu in its own window. `views`/`listensTo*` only apply to `"view"`. |
-| `allowChanges` | no | `true` installs it with "Allow data changes" on, letting its code change and delete records (dry run first, then Run in its window). Only allowed with `"kind": "window"`. |
+| `allowChanges` | no | `true` installs it with "Allow data changes" on, letting its code change and delete records (a preview first, then Save these changes in its window). Only allowed with `"kind": "window"`. |
 | `author` | yes | Who wrote the code (for code from another repository, its author). Kept in the installed Gramplet and shown in its editor. |
 | `help` | no | An `https://` page explaining how to use it (desktop Gramps' `help_url`). Shown as Help in the Store and as a (?) button on the installed Gramplet. |
 | `homepage` | no | An `https://` page where its code lives and problems are reported. Shown in the Store. |

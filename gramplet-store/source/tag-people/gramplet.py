@@ -6,9 +6,9 @@
 # at all, so it can't tag the whole tree by accident.
 #
 # This Gramplet changes data, so it has Allow data changes turned on.
-# Opening its window (or picking another tag) is a dry run: the yellow box
+# Opening its window (or picking another tag) shows a preview: the yellow box
 # below the output lists everyone it would tag, and nothing is saved. Click
-# Run to save it -- all in one transaction, which Undo takes back.
+# Save these changes to save it -- all in one transaction, which Undo takes back.
 #
 # Demonstrates:
 #   - adding to a list in a record: person.tag_list.append(handle) -- a

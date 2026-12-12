@@ -6,9 +6,9 @@
 # events -- and marks the ones that are still public as private.
 #
 # This Gramplet changes data, so it has Allow data changes turned on.
-# Opening its window is a dry run: the yellow box below the output lists
-# everyone it would change, and nothing is saved. Click Run to save it --
-# all in one transaction, which Undo takes back.
+# Opening its window shows a preview: the yellow box below the output lists
+# everyone it would change, and nothing is saved. Click Save these changes to
+# save it -- all in one transaction, which Undo takes back.
 #
 # Demonstrates:
 #   - changing a record by assigning to it: person.private = True

@@ -299,7 +299,7 @@
     "id": "islands",
     "name": "Islands",
     "description": "Finds the groups of people in the tree that aren't connected to each other by any family or association, largest first. Pick one to see who's in it and when each was last changed, or tag them all, with an existing tag or a new one.",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "added": "2026-12-10",
     "author": "Gramps Connect",
     "category": "data quality",
@@ -307,22 +307,22 @@
     "allowChanges": true,
     "requires": "1.20",
     "iconUrl": "../icons/islands.svg",
-    "url": "../download/islands-1.1.0.zip",
-    "sha256": "8fe0b1fea9a7127de896c3c9656b0fc62d244bdb38edef83f6d790648654dfa3"
+    "url": "../download/islands-1.1.1.zip",
+    "sha256": "072b895ac978d74f69202a1bad2bc34f29fa4b320ee7715a926028c85c303572"
   },
   {
     "id": "mark-unsourced-private",
     "name": "Mark Unsourced People Private",
-    "description": "Marks everyone with no source at all -- no citation on the person, on their event references, or on any of their events -- as private. Opening it is a dry run that lists who would change; Run saves it. Uses the current People filter, if there is one.",
-    "version": "1.1.0",
+    "description": "Marks everyone with no source at all -- no citation on the person, on their event references, or on any of their events -- as private. Opening it shows who would change; Save these changes saves it. Uses the current People filter, if there is one.",
+    "version": "1.1.1",
     "added": "2026-10-10",
     "author": "Gramps Connect",
     "category": "data quality",
     "kind": "window",
     "allowChanges": true,
     "iconUrl": "../icons/mark-unsourced-private.svg",
-    "url": "../download/mark-unsourced-private-1.1.0.zip",
-    "sha256": "ca9a3e5af69c97d0e1cb3d26a1cbb9603b9648390921b2e4e1b02a0d64311cfe"
+    "url": "../download/mark-unsourced-private-1.1.1.zip",
+    "sha256": "712954be5785c51ccd3ba718f8480d3a9bcea604282a5a3cc1398b0c82f51230"
   },
   {
     "id": "notes",
@@ -489,16 +489,16 @@
   {
     "id": "tag-people",
     "name": "Tag People",
-    "description": "Adds a tag you choose to everyone in the current People filter. Opening it is a dry run that lists who would change; Run saves it.",
-    "version": "1.1.0",
+    "description": "Adds a tag you choose to everyone in the current People filter. Opening it shows who would change; Save these changes saves it.",
+    "version": "1.1.1",
     "added": "2026-10-10",
     "author": "Gramps Connect",
     "category": "utility",
     "kind": "window",
     "allowChanges": true,
     "iconUrl": "../icons/tag-people.svg",
-    "url": "../download/tag-people-1.1.0.zip",
-    "sha256": "0d73c6813ac2db38042a68d36b3c1af90a9c07671fa29053350145d5b5ee52f3"
+    "url": "../download/tag-people-1.1.1.zip",
+    "sha256": "fc7c7083e8925df83352773639f216b6f69247018d0ad39fbf5408b3fe61ac03"
   },
   {
     "id": "to-do",
