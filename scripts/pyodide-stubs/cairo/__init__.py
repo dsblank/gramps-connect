@@ -1,3 +1,5 @@
+# Copyright (C) 2026 Doug Blank
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Stand-in for pycairo in Pyodide -- see scripts/build-stub-wheels.py.
 
 Real pycairo needs the native cairo library, not available in Pyodide.
