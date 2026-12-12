@@ -616,6 +616,62 @@ def _ch_diff(old, new, path="", out=None):
     return out
 
 
+def _ch_referenced(*records):
+    # handle -> class name of every record these point at, from Gramps' own
+    # get_referenced_handles_recursively(), so every kind of reference
+    # field (tag_list, place, citation_list, EventRef.ref, ...) is covered.
+    from gramps.gen.lib.json_utils import data_to_object
+    found = {}
+    for record in records:
+        if record is None:
+            continue
+        try:
+            pairs = data_to_object(record).get_referenced_handles_recursively()
+        except Exception:
+            continue
+        for class_name, handle in pairs:
+            found[handle] = class_name
+    return found
+
+
+async def _ch_describe_ref(class_name, handle):
+    # What a reference points at, as the summary describes records: this
+    # run's own copy first (a record new() made in this group isn't on the
+    # server yet), else the server's.
+    import json
+    object_type = class_name.lower()
+    for form in ("raw", "object"):
+        entry = _ch_records.get((object_type, handle, form))
+        if entry is not None:
+            return _describe_object(_ch_current(entry))
+    try:
+        data = json.loads(await _bridge.getObject(object_type, handle))
+    except Exception:
+        return None
+    return _describe_object(_fix_object_dict(data, class_name))
+
+
+async def _ch_name_refs(diffs, old, new, cache):
+    # A diff value that's a handle ("tag_list[0]: — → 'a1b2…'") reads as
+    # the record it points at instead ("— → Strays").
+    refs = None
+    for diff in diffs:
+        for side in ("old", "new"):
+            text = diff[side]
+            if len(text) < 3 or text[0] != "'" or text[-1] != "'":
+                continue
+            if refs is None:
+                refs = _ch_referenced(old, new)
+            handle = text[1:-1]
+            class_name = refs.get(handle)
+            if class_name is None:
+                continue
+            if handle not in cache:
+                cache[handle] = await _ch_describe_ref(class_name, handle)
+            if cache[handle]:
+                diff[side] = cache[handle]
+
+
 # --- Flushing ----------------------------------------------------------------
 
 
@@ -661,6 +717,7 @@ async def _ch_flush(message):
             "handle": handle,
             "description": _describe_object(new),
         })
+    ref_names = {}
     for (object_type, handle), item in updates.items():
         new = item["new"]
         try:
@@ -671,12 +728,14 @@ async def _ch_flush(message):
             "type": "update", "_class": new["_class"], "handle": handle,
             "old": item["entry"]["old"], "new": new,
         })
+        diffs = _ch_diff(item["entry"]["old"], new)
+        await _ch_name_refs(diffs, item["entry"]["old"], new, ref_names)
         changes.append({
             "action": "update",
             "objectType": object_type,
             "handle": handle,
             "description": _describe_object(new),
-            "diffs": _ch_diff(item["entry"]["old"], new),
+            "diffs": diffs,
         })
 
     deleted_handles = {handle for (_, handle) in _ch_deleted}

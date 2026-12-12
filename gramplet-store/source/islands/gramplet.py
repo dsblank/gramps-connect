@@ -14,7 +14,7 @@
 #
 # This Gramplet can change data (it tags people), so it has Allow data
 # changes turned on. Nothing is tagged until you pick a tag (or name a new
-# one): that shows who would get it, and Run saves it -- the new tag too --
+# one): that shows who would get it, and Save these changes saves it -- the new tag too --
 # in one change that Undo takes back.
 #
 # Demonstrates:
@@ -282,5 +282,5 @@ else:
                     new_text = "the new tag" if made else "the tag"
                     st.info(
                         f"{len(untagged)} of {len(members)} people get {new_text} {tag_name} -- see the list below. "
-                        "Click Run to save it."
+                        "Click Save these changes to save it."
                     )
