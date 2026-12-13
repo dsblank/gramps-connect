@@ -92,8 +92,8 @@
   {
     "id": "bibliography",
     "name": "Bibliography",
-    "description": "Every source behind the selected record -- its own citations and those of its names, events and families -- as a numbered bibliography in the tree's citation formats, ready to copy.",
-    "version": "1.0.1",
+    "description": "Every source behind the selected record -- its own citations and those of its names, events and families, and of a person's link to their parents -- as a numbered bibliography in the tree's citation formats, ready to copy.",
+    "version": "1.1.0",
     "added": "2026-11-22",
     "author": "Gramps Connect",
     "category": "detail",
@@ -108,8 +108,8 @@
     ],
     "listensToSelection": true,
     "iconUrl": "../icons/bibliography.svg",
-    "url": "../download/bibliography-1.0.1.zip",
-    "sha256": "7b6ae8b145f23964066e71043dfdb89c05d50d59abe90fc4753d055b71ab7d40"
+    "url": "../download/bibliography-1.1.0.zip",
+    "sha256": "e8126d22144a26870418481b84fbe70fa10aec516f77a79afec48d0de890b92c"
   },
   {
     "id": "births-by-country-choropleth",

@@ -9,8 +9,8 @@
 #
 # Which citations:
 #   - a person: their own, and those on their names, attributes, addresses
-#     and event references; their events'; their families' and those
-#     families' events'
+#     and event references; those on their link to their parents' family;
+#     their events'; their families' and those families' events'
 #   - a family: its own, and its events'
 #   - a source: every citation of it
 #   - a citation: itself
@@ -60,6 +60,14 @@ else:
     else:
         data = object_to_dict(selected)
         add_citations(data, found)
+        # Their link to their parents' family is kept on that family: just
+        # its citations, not the rest of the family's.
+        parent_list = data.get("parent_family_list", []) if kind == "Person" else []
+        if parent_list:
+            for family in families(f"handle in {parent_list!r}", what=["child_ref_list"], limit=None):
+                for ref in family["child_ref_list"]:
+                    if ref["ref"] == selected.handle:
+                        add_citations(ref, found)
         event_list = event_handles(data)
         family_list = data.get("family_list", []) if kind == "Person" else []
         # One request each for the families and the events ("handle in"
