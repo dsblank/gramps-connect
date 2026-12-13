@@ -10,7 +10,7 @@ import { validateRecords } from "./board/validate";
 import { AS_PASTED, CITATION_TEMPLATE_ATTRIBUTE, CITATION_TEXT_ATTRIBUTE, pastedCitationText } from "./citationFormat";
 import { marksForParts, partSide, partsOfRecords, type Mark } from "./citationMarks";
 import { CONF_NORMAL, confidenceLevel, partTarget, recordsFromParts, type PartKey } from "./citationPaste";
-import type { ExistingSource } from "./citationPasteSave";
+import type { ExistingRepository, ExistingSource } from "./citationPasteSave";
 import { assignGrampsIds } from "./grampsIds";
 import { createHandle } from "./objectsApi";
 import { parseDisplayDate } from "./placeIndex";
@@ -94,8 +94,9 @@ export function updatedCitation(
 
 /** Saves a reopened citation: its parts and text, and its source --
  * `existing` (its own or another), or else a new one from the source
- * parts (with a new repository when one is marked). Resolves to the
- * transaction as recorded, for an Undo. */
+ * parts (with a new repository when one is marked, unless it's
+ * `repository`, already in the tree). Resolves to the transaction as
+ * recorded, for an Undo. */
 export async function saveReopened(
   citation: string,
   text: string,
@@ -103,6 +104,7 @@ export async function saveReopened(
   found: PartKey[],
   existing: ExistingSource | null,
   message: string,
+  repository: ExistingRepository | null = null,
 ): Promise<TransactionItem[]> {
   const { c } = recordsOf(await loadTemplateRecords([citation], []), citation);
   const adds: GrampsRecord[] = [];
@@ -111,7 +113,9 @@ export async function saveReopened(
     const sourceParts = new Map([...parts].filter(([k]) => partSide(k) === "source"));
     const made = recordsFromParts(sourceParts);
     const source: GrampsRecord = { ...made.source, handle: createHandle() };
-    if (made.repository) {
+    if (made.repository && repository && parts.get("repo:name")) {
+      source.reporef_list = (source.reporef_list as Record<string, unknown>[]).map((ref) => ({ ...ref, ref: repository.handle }));
+    } else if (made.repository) {
       const repository: GrampsRecord = { ...made.repository, handle: createHandle() };
       source.reporef_list = (source.reporef_list as Record<string, unknown>[]).map((ref) => ({ ...ref, ref: repository.handle }));
       adds.push(repository);

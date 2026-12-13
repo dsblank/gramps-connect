@@ -29,6 +29,11 @@ describe("pasteDrafts", () => {
     expect(d.repository).toBeNull();
     expect(d.citation.source_handle).toBe("S1");
   });
+  it("links the new source to a repository already in the tree", () => {
+    const d = pasteDrafts(ORIGINAL, parts, null, { handle: "R7", grampsId: "R0007", name: "FamilySearch" });
+    expect(d.repository).toBeNull();
+    expect(d.source!.reporef_list).toEqual([expect.objectContaining({ ref: "R7" })]);
+  });
   it("has no repository without a website or archive", () => {
     const d = pasteDrafts("Smith family Bible, page 3", new Map([["source:title", "Smith family Bible"], ["citation:page", "page 3"]]), null);
     expect(d.repository).toBeNull();
