@@ -200,7 +200,7 @@ export function GrampletHelpDialog({ opened, onClose }: { opened: boolean; onClo
               <SymbolRow
                 symbol="bibliography(cited, title=None)"
                 meaning={t(
-                  "Lists citations as a numbered bibliography: each source once, with its citations lettered below, every one written as its own Formatted citation shows it (manual text, or the format chosen for it, its source or the tree). cited is a citation or a list of them: Citation objects, records from citations(), or handles. Has its own Copy button."
+                  "Lists citations as a numbered bibliography: each source once, with its citations lettered below, every one written as its own Formatted citation shows it (manual text, or the format chosen for it, its source or the tree), sorted by repository, source, date and page. cited is a citation or a list of them: Citation objects, records from citations(), or handles. Has its own Copy button."
                 )}
               />
             </Table.Tbody>

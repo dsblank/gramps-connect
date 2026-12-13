@@ -18,6 +18,11 @@ const RECORDS: Record<string, Record<string, Record<string, unknown>>> = {
       source_handle: "S2",
     },
     C4: { page: "p. 9", confidence: 2, attribute_list: [], source_handle: "S3" },
+    // For the sort: by repository, then source, then page.
+    C5: { page: "p. 10", confidence: 2, attribute_list: [], source_handle: "S4" },
+    C6: { page: "p. 1", confidence: 2, attribute_list: [], source_handle: "S5" },
+    C7: { page: "p. 3", confidence: 2, attribute_list: [], source_handle: "S6" },
+    C8: { page: "p. 2", confidence: 2, attribute_list: [], source_handle: "S4" },
   },
   sources: {
     S1: { title: "Parish Register", author: "", pubinfo: "", abbrev: "", attribute_list: [], reporef_list: [] },
@@ -29,6 +34,18 @@ const RECORDS: Record<string, Record<string, Record<string, unknown>>> = {
       abbrev: "",
       attribute_list: [{ type: { string: "Citation template", value: 0 }, value: "mine" }],
       reporef_list: [],
+    },
+    S4: { title: "Zeta", author: "", pubinfo: "", abbrev: "", attribute_list: [], reporef_list: [], "repositories[0].name": "Archive B" },
+    S5: { title: "Alpha", author: "", pubinfo: "", abbrev: "", attribute_list: [], reporef_list: [] },
+    // A call number that would sort first plays no part.
+    S6: {
+      title: "Beta",
+      author: "",
+      pubinfo: "",
+      abbrev: "",
+      attribute_list: [],
+      reporef_list: [{ call_number: "000" }],
+      "repositories[0].name": "Archive A",
     },
   },
 };
@@ -102,6 +119,31 @@ describe("bibliography block", () => {
       <GrampletResultView status="done" response={{ type: "blocks", runId: "e", blocks: [{ type: "bibliography", handles: ["gone"], title: null }] }} />,
     );
     expect(await screen.findByText("No citations to list.")).toBeTruthy();
+  });
+});
+
+describe("bibliography order", () => {
+  it("sorts by repository, then source, then page, whatever order it's given", async () => {
+    renderWithProviders(
+      <GrampletResultView
+        status="done"
+        response={{ type: "blocks", runId: "s", blocks: [{ type: "bibliography", handles: ["C5", "C6", "C7", "C8"], title: null }] }}
+      />,
+    );
+    await screen.findByRole("button", { name: /^1\./ });
+    const marks = screen.getAllByRole("button", { name: /^(\d+|[a-z])\. / }).map((b) => b.getAttribute("aria-label"));
+    expect(marks.map((m) => m!.split(" ").slice(0, 2).join(" "))).toEqual([
+      '1. "Beta"',
+      "a. p.",
+      '2. "Zeta"',
+      "a. p.",
+      "b. p.",
+      '3. "Alpha"',
+      "a. p.",
+    ]);
+    // Zeta's citations: page 2 before page 10.
+    expect(marks[3]).toBe("a. p. 2");
+    expect(marks[4]).toBe("b. p. 10");
   });
 });
 

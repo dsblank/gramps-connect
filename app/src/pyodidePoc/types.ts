@@ -528,9 +528,10 @@ export type GrampletBlock =
    * drawn by RelationshipChart.tsx with a pager between them. */
   | { type: "relationship-chart"; paths: RelationshipPath[]; startLabel: string | null }
   /** `bibliography(cited, title=None)` (pyodideWorker.ts) -- citation
-   * handles, in the Gramplet's order without repeats, drawn by
-   * CitationBibliography.tsx as numbered sources with lettered citations,
-   * each written in the tree's citation formats. */
+   * handles without repeats, drawn by CitationBibliography.tsx as
+   * numbered sources with lettered citations (sorted by repository,
+   * source, date, page; citationSort.ts), each written in the tree's
+   * citation formats. */
   | { type: "bibliography"; handles: string[]; title: string | null }
   /** `print(a plotly Figure)` (pyodideWorker.ts) -- the figure as its plain
    * JSON spec (`{data, layout, ...}` from plotly.io.to_json), *data only*,

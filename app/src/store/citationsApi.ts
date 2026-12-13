@@ -1,12 +1,15 @@
 // Citations looked up by handle with their Source attached, for the details
 // pane's Citations section (CitationsSection.tsx). A record's own detail
 // request (extend=all) only resolves one level, so its citations arrive
-// without their source; this is the one follow-up request that adds it,
-// and the section only makes it when it's open.
+// without their source; this is the follow-up request that adds it (plus
+// one for the sources' first repository, which the list is sorted by), and
+// the section only makes them when it's open.
 import { API_BASE } from "../config";
 import { parseErrorMessage } from "./api";
 import { apiFetch } from "./apiFetch";
 import { subscribeTreeChange } from "./treeChangeBus";
+import { selectForHandles } from "./citationTemplate";
+import { SOURCE_VIEW } from "./views";
 
 export interface CitationWithSource {
   handle: string;
@@ -16,7 +19,15 @@ export interface CitationWithSource {
   confidence?: number;
   private?: boolean;
   source_handle?: string;
-  extended?: { source?: { handle?: string; title?: string; author?: string } | null };
+  extended?: {
+    source?: {
+      handle?: string;
+      title?: string;
+      author?: string;
+      /** The source's first repository's name (citationSort.ts). */
+      repositoryName?: string | null;
+    } | null;
+  };
 }
 
 /** About 2.5 KB of URL per request (see treeData.ts). */
@@ -29,26 +40,49 @@ const CACHE_LIMIT = 50;
 const cache = new Map<string, CitationWithSource[]>();
 
 subscribeTreeChange((n) => {
-  if (n.table === "citation" || n.table === "source") cache.clear();
+  if (n.table === "citation" || n.table === "source" || n.table === "repository") cache.clear();
 });
 
-function cacheKey(handles: string[]): string {
-  return [...handles].sort().join(",");
+function cacheKey(handles: string[], withRepositories: boolean): string {
+  return `${withRepositories ? "r" : ""}:${[...handles].sort().join(",")}`;
 }
 
-export function getCachedCitations(handles: string[]): CitationWithSource[] | undefined {
-  return cache.get(cacheKey(handles));
+export function getCachedCitations(handles: string[], withRepositories = false): CitationWithSource[] | undefined {
+  return cache.get(cacheKey(handles, withRepositories));
+}
+
+/** Each source's first repository's name, filled in on `extended.source`.
+ * Only used for sorting, so if the lookup fails the list still shows,
+ * sorted without it. */
+async function addRepositoryNames(citations: CitationWithSource[], signal?: AbortSignal): Promise<void> {
+  const sourceHandles = [...new Set(citations.map((c) => c.extended?.source?.handle).filter((h): h is string => !!h))];
+  const names = new Map<string, string | null>();
+  try {
+    for (let i = 0; i < sourceHandles.length; i += HANDLES_PER_REQUEST) {
+      const part = await selectForHandles(SOURCE_VIEW.endpoint, sourceHandles.slice(i, i + HANDLES_PER_REQUEST), ["repositories[0].name"], signal);
+      for (const [h, v] of part) names.set(h, (v.get("repositories[0].name") as string | null | undefined) ?? null);
+    }
+  } catch (e) {
+    if (signal?.aborted) throw e;
+    return;
+  }
+  for (const c of citations) {
+    const source = c.extended?.source;
+    if (source?.handle && names.has(source.handle)) source.repositoryName = names.get(source.handle);
+  }
 }
 
 /** GET /api/citations/?handles=…&extend=source_handle, in batches. Handles
  * that no longer exist (or that this user can't see) are left out, as the
- * endpoint does. */
+ * endpoint does. `withRepositories` also fills in each source's
+ * `repositoryName`, for a list sorted by repository (one more request). */
 export async function fetchCitationsWithSources(
   token: string,
   handles: string[],
   signal?: AbortSignal,
+  withRepositories = false,
 ): Promise<CitationWithSource[]> {
-  const key = cacheKey(handles);
+  const key = cacheKey(handles, withRepositories);
   const hit = cache.get(key);
   if (hit) return hit;
   const chunks: string[][] = [];
@@ -62,6 +96,7 @@ export async function fetchCitationsWithSources(
     }),
   );
   const result = pages.flat();
+  if (withRepositories) await addRepositoryNames(result, signal);
   cache.delete(key);
   cache.set(key, result);
   if (cache.size > CACHE_LIMIT) {

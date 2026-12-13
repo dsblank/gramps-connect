@@ -12,7 +12,7 @@
 // so this panel looks the same to every client/session on the same tree.
 import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent } from "react";
 import { createPortal } from "react-dom";
-import { ActionIcon, Alert, Box, Button, Group, Loader, Menu, ScrollArea, Tabs, Text, Tooltip, UnstyledButton } from "@mantine/core";
+import { Alert, Box, Button, Group, Loader, Menu, ScrollArea, Tabs, Text, Tooltip, UnstyledButton } from "@mantine/core";
 import { CircleGlyphButton } from "../components/CircleGlyphButton";
 import { FloatingWindow } from "../components/FloatingWindow";
 import { dock, DOCK_MARGIN, dockOffsets, getDock, subscribeDock, undock } from "../store/bottomDock";
@@ -884,6 +884,12 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
                       </Tabs.Tab>
                     ))}
                   </Tabs.List>
+                  {/* Here in the tab row, not floating over the result,
+                      where it covered the Gramplet's own controls (the
+                      bibliography's Copy button, say). */}
+                  {!activeExpanded && activeId && (
+                    <CircleGlyphButton glyph="⤢" label={t("Expand")} onClick={() => openExpanded(activeId)} />
+                  )}
                   <Menu position="bottom-end" withinPortal>
                     <Menu.Target>
                       <CircleGlyphButton glyph="+" label={t("Add a View Gramplet")} onClick={() => {}} />
@@ -922,7 +928,6 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
               <Box
                 p="sm"
                 pos="relative"
-                className={classes.resultArea}
                 style={{ flex: 1, minHeight: 0, overflow: "auto" }}
               >
                 {tabGramplets.length === 0 ? (
@@ -942,29 +947,6 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
                           {t("Show here")}
                         </Button>
                       </Group>
-                    )}
-                    {!activeExpanded && activeId && (
-                    <ActionIcon
-                      variant="filled"
-                      color="gray.6"
-                      size={32}
-                      radius="xl"
-                      aria-label={t("Expand")}
-                      title={t("Expand")}
-                      onClick={() => openExpanded(activeId)}
-                      className={classes.expandButton}
-                      // Solid + round, not the subtle default -- this
-                      // sits directly over whatever the Gramplet rendered
-                      // (a white chart, say), where a low-contrast subtle
-                      // button disappears. Hidden until resultArea is
-                      // hovered/focused (see .expandButton in the CSS
-                      // module) so it doesn't permanently cover content.
-                      style={{ position: "absolute", top: 14, right: 14, zIndex: 1 }}
-                    >
-                      <Text size="lg" c="white">
-                        ⤢
-                      </Text>
-                    </ActionIcon>
                     )}
                     {/* The active tab's result mounts here (see the
                         createPortal() calls below) -- kept as a plain empty
