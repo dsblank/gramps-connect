@@ -185,8 +185,13 @@ function treeChartCore(
     .join("path")
     // An adopted/step/foster link (TreeNode.linkRel) is dashed, a birth one
     // solid -- on both halves, since linkRel always sits on the node farther
-    // from the root, which is always the link's target.
-    .attr("stroke-dasharray", (d) => (d.target.data.linkRel ? "4,4" : null))
+    // from the root, which is always the link's target. Dashed links are
+    // also darker and a little thicker: in the pale border color a thin
+    // dash all but disappears.
+    .attr("stroke-dasharray", (d) => (d.target.data.linkRel ? "6,4" : null))
+    .attr("stroke", (d) => (d.target.data.linkRel ? "var(--mantine-color-dimmed)" : null))
+    .attr("stroke-opacity", (d) => (d.target.data.linkRel ? 1 : null))
+    .attr("stroke-width", (d) => (d.target.data.linkRel ? 1.5 : null))
     .attr("d", (d) => {
       const sourceX = d.source.x;
       const sourceY = orientation === "LTR" ? d.source.y + BOX_WIDTH / 2 - 10 : d.source.y - BOX_WIDTH / 2 + 10;
