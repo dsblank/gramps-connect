@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🔗 How do you know she was his mother? · Gramps Connect</title>
+<meta name="description" content="A birth record proves a birth, but some evidence is about the relationship itself, such as a stepmother, an adoption or a godparent. Gramps Connect now lets you open the link between two records and cite it, note it and describe it, from either end.">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="🔗 How do you know she was his mother?">
+<meta property="og:description" content="A birth record proves a birth, but some evidence is about the relationship itself, such as a stepmother, an adoption or a godparent. Gramps Connect now lets you open the link between two records and cite it, note it and describe it, from either end.">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/blog/evidence-between-people.html">
+<meta property="og:image" content="https://dsblank.github.io/gramps-connect/blog/img/links-lincoln-stepmother.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/blog/evidence-between-people.html">
+<link rel="icon" href="../app/public/favicon-32.png">
+<link rel="stylesheet" href="../app/src/design/tokens.css">
+<link rel="alternate" type="application/atom+xml" title="Gramps Connect blog" href="feed.xml">
+<style>
+  /* Page colors and fonts come from the app's design tokens
+     (app/src/design/tokens.css, linked above), so this page matches the
+     app; the names below are just this page's shorthand for them. */
+  :root {
+    --bg: var(--gc-surface); --bg-alt: var(--gc-surface-alt); --fg: var(--gc-text);
+    --muted: var(--gc-text-muted); --border: var(--gc-border);
+    --accent: var(--gc-link); --accent-bg: var(--gc-accent); --accent-fg: var(--gc-on-accent);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.65 var(--gc-font-body);
+  }
+  a { color: var(--accent); }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+  nav { display: flex; align-items: center; gap: 16px; padding: 20px 0;
+        border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  nav .home { display: flex; align-items: center; gap: 8px; font-weight: 700;
+              color: var(--fg); text-decoration: none; margin-right: auto; }
+  nav .home img { width: 28px; height: 28px; }
+  nav a { text-decoration: none; }
+  h1 { font-size: 2rem; line-height: 1.25; margin: 40px 0 8px; }
+  .meta { color: var(--muted); font-size: 0.95rem; margin: 0 0 32px; }
+  .post-list { list-style: none; padding: 0; margin: 0 0 48px; }
+  .post-list li { padding: 24px 0; border-bottom: 1px solid var(--border);
+                  display: flex; gap: 20px; align-items: flex-start; }
+  .post-list .text { flex: 1; min-width: 0; }
+  .post-list .thumb { flex: none; width: 168px; aspect-ratio: 4 / 3;
+                      border: 1px solid var(--border); border-radius: 8px;
+                      overflow: hidden; background: var(--bg-alt); }
+  .post-list .thumb img { display: block; width: 100%; height: 100%;
+                          object-fit: cover; object-position: top left; }
+  @media (max-width: 560px) {
+    .post-list li { flex-direction: column-reverse; gap: 12px; }
+    .post-list .thumb { width: 100%; aspect-ratio: 2 / 1; }
+  }
+  .post-list h2 { font-size: 1.35rem; margin: 0 0 4px; }
+  .post-list h2 a { color: var(--fg); text-decoration: none; }
+  .post-list h2 a:hover { color: var(--accent); }
+  .post-list p { margin: 6px 0 0; }
+  .post-list .meta { margin: 0; }
+  article { margin-bottom: 48px; }
+  article h2 { font-size: 1.4rem; margin: 36px 0 8px; }
+  article h3 { font-size: 1.15rem; margin: 28px 0 8px; }
+  article img { max-width: 100%; height: auto; border: 1px solid var(--border);
+                border-radius: 8px; }
+  article figure { margin: 24px 0; }
+  article figure img { display: block; }
+  article figcaption { margin-top: 6px; color: var(--muted); font-size: 0.92rem;
+                       text-align: center; }
+  article pre { position: relative; background: var(--bg-alt);
+                border: 1px solid var(--border); border-radius: 6px;
+                padding: 12px 44px 12px 16px; white-space: pre-wrap;
+                overflow-wrap: anywhere; }
+  article pre .copy { position: absolute; top: 6px; right: 6px;
+                      display: flex; padding: 5px; border-radius: 5px;
+                      border: 1px solid var(--border); background: var(--bg);
+                      color: var(--muted); cursor: pointer; opacity: 0.7; }
+  article pre:hover .copy, article pre .copy:focus-visible { opacity: 1; }
+  article pre .copy:hover { color: var(--fg); }
+  article pre .copy.done { color: var(--accent); opacity: 1; }
+  article pre .copy svg { width: 16px; height: 16px; }
+  article code { font-size: 0.92em; }
+  article blockquote { margin: 16px 0; padding: 0 16px; color: var(--muted);
+                       border-left: 3px solid var(--border); }
+  article img.zoomable { cursor: zoom-in; }
+  /* Sized by the picture alone: the caption wraps to the picture's width
+     (width 0, min-width 100%) and the picture leaves room for it, so the
+     window never needs a scrollbar, whatever the browser's fonts. */
+  dialog.lightbox { padding: 0; border: 0; background: transparent;
+                    max-width: 100vw; max-height: 100vh; overflow: hidden; }
+  dialog.lightbox::backdrop { background: rgba(0, 0, 0, 0.85); }
+  dialog.lightbox img { display: block; max-width: 96vw;
+                        max-height: calc(96vh - 4.5em);
+                        width: auto; height: auto; cursor: zoom-out;
+                        border-radius: 6px; }
+  dialog.lightbox p { margin: 8px 0 0; width: 0; min-width: 100%;
+                      color: #e6e8eb; font-size: 0.92rem; text-align: center; }
+  .support { margin: 40px 0 0; padding: 16px 20px; border: 1px solid var(--border);
+             border-radius: 8px; background: var(--bg-alt); }
+  .support p { margin: 0 0 12px; }
+  .support p:last-child { margin-bottom: 0; }
+  .support .buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+  .support .buttons a { display: inline-block; padding: 7px 14px; border-radius: 6px;
+                        color: #fff; font-weight: 600; text-decoration: none; }
+  .support .buttons a:hover { filter: brightness(1.08); }
+  .support .ko-fi { background: #c0392b; }
+  .support .sponsors { background: #b5397f; }
+  .back { margin: 0 0 48px; }
+  footer { padding: 32px 0 48px; border-top: 1px solid var(--border);
+           color: var(--muted); font-size: 0.9rem; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <a class="home" href="../"><img src="../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+  <a href="./">Blog</a>
+  <a href="../tour/">Tour</a>
+  <a href="https://github.com/dsblank/gramps-connect/wiki">Documentation</a>
+  <a href="feed.xml">Feed</a>
+</nav>
+<article>
+<h1>🔗 How do you know she was his mother?</h1>
+<p class="meta"><time datetime="2026-12-13">December 13, 2026</time> · Doug Blank</p>
+<p>In June 1860, Abraham Lincoln wrote a short autobiography for a
+campaign biographer. He wrote it in the third person, and one sentence
+in it is about a family, not about any one person in it:</p>
+<blockquote>
+<p>In the autumn of 1818 his mother died; and a year afterwards his
+father married Mrs. Sally Johnston, at Elizabeth-Town, Ky.—a widow,
+with three children of her first marriage. She proved a good and kind
+mother to A.</p>
+</blockquote>
+<p>— Abraham Lincoln, autobiography written for John L. Scripps, about
+June 1860. In Roy P. Basler, ed., <em>The Collected Works of Abraham
+Lincoln</em> (New Brunswick, NJ: Rutgers University Press, 1953), vol. 4,
+pp. 61–68. <a href="https://www.nps.gov/liho/learn/historyculture/pressand-tribune.htm">Full text at the National Park
+Service</a>.</p>
+<p>That sentence is evidence. But evidence of what? It isn&rsquo;t about
+Sarah Bush Johnston&rsquo;s birth or death, or about Abraham&rsquo;s. It&rsquo;s about the
+line between them: that she became his stepmother, and that she was a
+mother to him. Most family trees have nowhere to put that.</p>
+<p>Gramps does. In Gramps, the link between two records is a small record
+of its own. A child&rsquo;s link to a family says how they&rsquo;re related to each
+parent (by birth, adopted, a stepchild, fostered) and can carry its
+own citations and notes. So can an association between two people, a
+person&rsquo;s part in an event, and a person&rsquo;s place in a photo. It has
+always been there, but on the desktop it sits a few dialogs deep, and
+few people ever find it. In Gramps Connect it is now one click away,
+and wherever you see 🔗, you&rsquo;re looking at a link rather than a record.</p>
+<h2>Click the link, not the record</h2>
+<p>Open a record and the pane beside it lists everything it&rsquo;s connected to:
+a family&rsquo;s children, a person&rsquo;s parents, events, associations, photos.
+Click one of those rows and it opens below, without losing your place.</p>
+<p>What&rsquo;s new is what opens. Click Abraham in his father and stepmother&rsquo;s
+family, and the lower pane now starts with the relationship itself,
+under a heading marked with 🔗: <em>🔗 Lincoln, Abraham as a child of
+Lincoln, Thomas &amp; Bush, Sarah</em>. Under that heading are its type (Birth
+for his father, Stepchild for his mother) with a <strong>Change</strong> button, then
+<strong>Citations for this relationship</strong> and <strong>Notes on this relationship</strong>,
+each with its own &ldquo;+&rdquo; and &ldquo;−&rdquo;. Abraham&rsquo;s own record follows below.</p>
+<figure><img alt="The family of Thomas Lincoln and Sarah Bush, with Abraham's row selected. The lower pane starts with &quot;Lincoln, Abraham as a child of Lincoln, Thomas &amp; Bush, Sarah&quot;, marked Father: Birth, Mother: Stepchild, with a citation to the Collected Works of Abraham Lincoln and a transcript note under it" src="img/links-lincoln-stepmother.jpg" /><figcaption>Lincoln&rsquo;s own words, cited on his link to his stepmother rather than on either of them.</figcaption></figure>
+<p>Before anything is added, the block says so: &ldquo;Nothing yet says how we
+know this. Add a citation to show where it comes from.&rdquo;</p>
+<p>The same block opens from the other end. Start from Abraham, click the
+family under his Parents, and you get the same relationship, with the
+same citations.</p>
+<p>If all you want to change is the type, such as Birth to Adopted, the 🔗
+button on the row itself (<strong>Edit relationship</strong>) opens the same dialog
+as <strong>Change</strong>, <em>Edit child relationship</em> for a child, without opening
+anything below. Children, associations
+and events all have it.</p>
+<h2>Which links can carry evidence</h2>
+<p>Gramps decides what each kind of link can hold, and Gramps Connect
+follows it:</p>
+<ul>
+<li><strong>A child in a family:</strong> citations and notes. This is where adoption
+  papers, guardianship records and a stepparent&rsquo;s will belong.</li>
+<li><strong>An association between two people:</strong> citations and notes. A
+  baptism register that names a godmother is evidence of that
+  association.</li>
+<li><strong>A person&rsquo;s part in an event:</strong> citations, notes and attributes. The
+  attribute is often an age, such as &ldquo;Age: 34&rdquo; from a census, which
+  belongs to that person in that event and to no one else.</li>
+<li><strong>A person in a photo:</strong> citations, notes, attributes, and the region
+  of the photo that shows them.</li>
+</ul>
+<h2>Seeing where the evidence is</h2>
+<p>A row now counts a link&rsquo;s evidence separately from the record&rsquo;s, after
+the same 🔗. On Abraham&rsquo;s own page, his second family is listed under
+Parents as &ldquo;Also a child in&rdquo;, and each parent there carries &ldquo;🔗 1
+citation, 1 note&rdquo;: the evidence for that relationship. When you&rsquo;re
+checking a tree&rsquo;s sources, that tells you at a glance whether anything
+backs the relationship, or only the people on either side of it.</p>
+<figure><img alt="Abraham Lincoln's Parents section: Thomas Lincoln and Nancy Hanks marked Birth, and below them, under Also a child in, Thomas Lincoln and Sarah Bush marked Father: Birth, Mother: Stepchild, each with 1 citation, 1 note after a link mark" src="img/links-lincoln-parents.jpg" /><figcaption>His birth parents, and below them the family he was also raised in, with the evidence for that link.</figcaption></figure>
+<p>The places that look for missing sources take these citations into
+account too. The Gramplets that list people without sources count a
+citation on a person&rsquo;s link to their parents, the Bibliography Gramplet
+lists it, and an Evidence Board card counts citations &ldquo;on its
+relationships&rdquo; in its Evidence.</p>
+<h2>Stepchildren on the tree chart</h2>
+<p>Once the relationship type is recorded, the tree chart shows it.
+Adopted children, stepchildren and foster children are drawn on a
+dashed line to the parent they aren&rsquo;t related to by birth. Start the
+chart from Sarah, and Abraham hangs from her on a dashed line, with his
+own sons below him on solid ones.</p>
+<figure><img alt="The tree chart starting from Sarah Bush: a dashed line joins her to Abraham Lincoln, and solid lines join him to his four sons" src="img/links-lincoln-step-chart.jpg" /><figcaption>Sarah Bush and her stepson. The dashed line is the Stepchild link.</figcaption></figure>
+<p>A child listed in two of a parent&rsquo;s families still appears only once
+under that parent, in the family where both are his birth parents.
+Starting from his father, Thomas, Abraham appears once, on a solid
+line, even though he&rsquo;s listed in both of Thomas&rsquo;s families.</p>
+<p>The app knows the relationship by name, too. Open Sarah while Abraham
+is your home person, and the top of her page reads &ldquo;Bush, Sarah is
+Lincoln, Abraham&rsquo;s stepmother.&rdquo;</p>
+<h2>Adding the evidence quickly</h2>
+<p>Adding to a link works the same way as adding to anything else. The &ldquo;+&rdquo;
+on <strong>Citations for this relationship</strong> lets you pick a citation that&rsquo;s
+already in the tree, make a new one, or <a href="paste-a-citation.html">paste a
+citation</a> from a website. The picker now starts
+with the records you used or opened most recently, so the census you
+cited a minute ago is at the top before you type anything.</p>
+<p>Each change is saved to the record that holds the link: the family, for
+a child&rsquo;s link. So it&rsquo;s one change in that record&rsquo;s History, and you
+can undo it from there.</p>
+<aside class="support">
+<p><strong>Support Gramps Connect.</strong> It's free and open source, and stays that way. If it's useful to you or your family, you can help pay for its development.</p>
+<p class="buttons"><a class="ko-fi" href="https://ko-fi.com/dsblank">Give on Ko-fi</a> <a class="sponsors" href="https://github.com/sponsors/dsblank">Sponsor on GitHub</a></p>
+<p>Ko-fi takes a card or PayPal and needs no account. GitHub Sponsors is for people who already have a GitHub account.</p>
+</aside>
+<h2>Try it</h2>
+<ul>
+<li><a href="https://github.com/dsblank/gramps-connect/releases/latest">Download Gramps Connect</a>
+  for Windows, macOS or Linux, open a family, and click one of its
+  children.</li>
+<li>In the documentation,
+  <a href="https://github.com/dsblank/gramps-connect/wiki/Data-Model-and-Editing#citing-a-parent-and-child-relationship">Data Model and Editing</a>
+  covers citing a parent and child relationship, an association, and a
+  person&rsquo;s part in an event, and
+  <a href="https://github.com/dsblank/gramps-connect/wiki/Charts#adopted-step-and-foster-children">Charts</a>
+  covers adopted, step and foster children on the tree chart.</li>
+<li>Questions and ideas are welcome on
+  <a href="https://github.com/dsblank/gramps-connect/issues">GitHub</a> or the
+  <a href="https://gramps.discourse.group/c/gramps-connect/35">Gramps Discourse forum</a>.</li>
+</ul>
+</article>
+<p class="back"><a href="./">&larr; All posts</a></p>
+<footer>
+  <!-- Generated by scripts/build-blog.py from blog/posts/; edit the .md, not this file. -->
+  Gramps Connect is free software under the AGPL-3.0-or-later licence.
+</footer>
+</div>
+<script>
+(function () {
+  var box = document.createElement("dialog");
+  box.className = "lightbox";
+  box.innerHTML = "<img alt=''><p></p>";
+  document.body.appendChild(box);
+  var big = box.querySelector("img"), caption = box.querySelector("p");
+  box.addEventListener("click", function () { box.close(); });
+  function setup(img) {
+    if (img.naturalWidth <= img.clientWidth + 1) return;
+    img.classList.add("zoomable");
+    img.addEventListener("click", function () {
+      if (!img.classList.contains("zoomable")) return;
+      big.src = img.currentSrc || img.src;
+      big.alt = img.alt;
+      var fig = img.closest("figure");
+      var cap = fig && fig.querySelector("figcaption");
+      caption.textContent = cap ? cap.textContent : "";
+      caption.hidden = !cap;
+      box.showModal();
+    });
+  }
+  document.querySelectorAll("article img").forEach(function (img) {
+    if (img.complete) setup(img);
+    else img.addEventListener("load", function () { setup(img); });
+  });
+
+  var svg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  var COPY = svg + '<rect x="9" y="9" width="12" height="12" rx="2"/>' +
+    '<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+  var DONE = svg + '<path d="M20 6 9 17l-5-5"/></svg>';
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext)
+      return navigator.clipboard.writeText(text);
+    var area = document.createElement("textarea");
+    area.value = text;
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    var ok = document.execCommand("copy");
+    area.remove();
+    return ok ? Promise.resolve() : Promise.reject();
+  }
+  document.querySelectorAll("article pre").forEach(function (pre) {
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "copy";
+    button.title = "Copy";
+    button.setAttribute("aria-label", "Copy");
+    button.innerHTML = COPY;
+    button.addEventListener("click", function () {
+      var code = pre.querySelector("code") || pre;
+      copyText(code.textContent).then(function () {
+        button.innerHTML = DONE;
+        button.classList.add("done");
+        button.title = "Copied";
+        setTimeout(function () {
+          button.innerHTML = COPY;
+          button.classList.remove("done");
+          button.title = "Copy";
+        }, 1500);
+      });
+    });
+    pre.appendChild(button);
+  });
+})();
+</script>
+</body>
+</html>
