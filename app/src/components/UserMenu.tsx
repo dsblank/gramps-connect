@@ -16,7 +16,9 @@ import { colorForUsername, initialsFor } from "../store/userAvatar";
  * action: Preferences (first, for everyone: light/dark, language and the
  * desktop notifications and the tree's display settings --
  * PreferencesDialog.tsx), account dialogs, and sign-out. */
-export function UserMenu() {
+/** `treeName`: the open tree's name (App.tsx keeps it current), for
+ * Preferences' tree tab. */
+export function UserMenu({ treeName }: { treeName: string | null }) {
   const username = getCurrentUsername();
   // Re-renders once the own user's full name resolves (userDirectory.ts's
   // fetchOwnUser -- always available, no permission needed) so the avatar's
@@ -89,6 +91,7 @@ export function UserMenu() {
         opened={preferencesOpened}
         onClose={() => setPreferencesOpened(false)}
         initialTab={preferencesTarget?.tab}
+        treeName={treeName}
       />
       <ProfileDialog opened={profileOpened} onClose={() => setProfileOpened(false)} />
       <ApiKeysDialog opened={apiKeysOpened} onClose={() => setApiKeysOpened(false)} />

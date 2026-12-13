@@ -1,7 +1,8 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import {
-  Divider,
+  Group,
   Modal,
+  ScrollArea,
   SegmentedControl,
   Select,
   Stack,
@@ -23,6 +24,8 @@ import {
   type NotificationBlocker,
 } from "../store/browserNotifications";
 import { canAuthorGramplets } from "../pyodidePoc/grampletMedia";
+import { hasPermissions } from "../auth/auth";
+import { confirmDialog, confirmShowing } from "../store/confirmDialog";
 import { isNewsCheckEnabled, setNewsCheckEnabled } from "../store/newsCheck";
 
 const BLOCKER_MESSAGES: Record<NotificationBlocker, string> = {
@@ -178,62 +181,123 @@ function NewsCheckToggle() {
 interface PreferencesDialogProps {
   opened: boolean;
   onClose: () => void;
-  /** The tab it opens on: "general" (the default) or a tree section. */
+  /** The tab it opens on: "general" (the default), "import", or one of the
+   * tree's settings (e.g. "citations"), opened inside the tree's tab. */
   initialTab?: string;
+  /** The open tree's name, for its tab; "This tree" until it's known. */
+  treeName: string | null;
 }
 
-const isTreeSection = (tab: string | undefined): tab is TreeSection => TREE_SECTIONS.some((s) => s.value === tab);
+/** Every tab's height: as tall as most tabs need, less on a short window
+ * (the Modal is at most 90% of it, less its title and the tab row). */
+const BODY_HEIGHT = "min(40rem, calc(90dvh - 10rem))";
+
+type TreeTab = TreeSection | "import";
+const isTreeTab = (tab: string | undefined): tab is TreeTab =>
+  tab === "import" || TREE_SECTIONS.some((s) => s.value === tab);
 
 /** Edit > Preferences' counterpart, first in UserMenu.tsx for every user.
- * Its tabs are saved in very different places:
+ * Two tabs, saved in very different places:
  * - General: this browser's own choices (light/dark, language, desktop
- *   notifications, the sidebar's order), kept in localStorage and applied immediately -- no Save.
- *   Ends with LocalSettingsSection's Download / Load / Reset settings.
- * - The tree's tabs (Dates, Names, Places, Citations, Living people, New
- *   records): DisplaySettingsPanel.tsx, the tree-wide settings stored in
- *   /api/trees/-/config. Everyone can read them (they shape everything the
- *   app shows); only EditTree (Owner/Admin) can change them -- the panel
- *   goes read-only otherwise. One panel serves them all and stays mounted
- *   while the tabs change, so one Save keeps edits made on any of them. */
-export function PreferencesDialog({ opened, onClose, initialTab }: PreferencesDialogProps) {
-  const start = isTreeSection(initialTab) ? initialTab : "general";
-  const [tab, setTab] = useState<string>(start);
+ *   notifications, the sidebar), kept in localStorage and applied
+ *   immediately -- no Save. Ends with LocalSettingsSection's Download /
+ *   Load / Reset settings.
+ * - The tree's tab, named after the tree: DisplaySettingsPanel.tsx, the
+ *   tree-wide settings stored in /api/trees/-/config, with its own tabs
+ *   down the left (Dates, Names, Places, Citations, Living people, New
+ *   records, and Import for those who can edit). Everyone can read them
+ *   (they shape everything the app shows); only EditTree (Owner/Admin) can
+ *   change them -- the panel goes read-only otherwise. One panel serves
+ *   them all and stays mounted while the tabs change, so one Save keeps
+ *   edits made on any of them, and closing with unsaved edits asks first. */
+export function PreferencesDialog({ opened, onClose, initialTab, treeName }: PreferencesDialogProps) {
+  const startTree = isTreeTab(initialTab) ? initialTab : null;
+  const [outer, setOuter] = useState<"general" | "tree">(startTree ? "tree" : "general");
+  const [treeTab, setTreeTab] = useState<TreeTab>(startTree ?? "dates");
   const [dirty, setDirty] = useState<TreeSection[]>([]);
+  const canEdit = hasPermissions("EditTree");
   useEffect(() => {
-    if (opened) setTab(start);
-  }, [opened, start]);
-  const section = isTreeSection(tab) ? tab : null;
+    if (!opened) return;
+    setOuter(startTree ? "tree" : "general");
+    setTreeTab(startTree ?? "dates");
+  }, [opened, startTree]);
+
+  const dirtyLabels = TREE_SECTIONS.filter((s) => dirty.includes(s.value)).map((s) => t(s.label));
+
+  /** ×, Escape and the backdrop: unsaved tree edits are asked about first. */
+  async function close() {
+    if (confirmShowing()) return;
+    if (dirty.length > 0) {
+      const message = t("Discard your unsaved changes to {tabs}?").replace("{tabs}", dirtyLabels.join(", "));
+      if (!(await confirmDialog(message, "Discard", { cancelLabel: "Keep editing" }))) return;
+    }
+    onClose();
+  }
+
+  const treeLabel = treeName ?? t("This tree");
+  const section = outer === "tree" ? treeTab : null;
   return (
-    <Modal opened={opened} onClose={onClose} title={t("Preferences")} size="60rem">
-      <Tabs value={tab} onChange={(v) => v && setTab(v)}>
+    <Modal opened={opened} onClose={close} title={t("Preferences")} size="60rem">
+      <Tabs value={outer} onChange={(v) => v && setOuter(v as "general" | "tree")}>
         <Tabs.List>
           <Tabs.Tab value="general">{t("General")}</Tabs.Tab>
-          {TREE_SECTIONS.map((s) => (
-            <Tabs.Tab key={s.value} value={s.value}>
-              {t(s.label)}
-              {dirty.includes(s.value) ? " •" : ""}
-            </Tabs.Tab>
-          ))}
+          <Tabs.Tab value="tree" title={treeLabel}>
+            <Text inherit truncate maw="20rem">
+              {treeLabel}
+              {dirty.length > 0 ? " •" : ""}
+            </Text>
+          </Tabs.Tab>
         </Tabs.List>
       </Tabs>
-      {section === null && (
-        <Stack gap="md" pt="sm">
-          <Text size="sm" c="dimmed">
-            {t("These settings are just for you, in this browser.")}
-          </Text>
-          <ColorSchemeToggle />
-          <LanguagePicker />
-          <BrowserNotificationsToggle />
-          <NewsCheckToggle />
-          <SidebarSettings />
-          <LocalSettingsSection />
-          <Divider label={t("This tree")} labelPosition="left" />
-        </Stack>
-      )}
-      {/* Always mounted, so unsaved tree edits survive a look at another tab.
-          On General it shows what the tree's tabs are, and Import. */}
-      <div style={{ paddingTop: "var(--mantine-spacing-sm)" }}>
-        <DisplaySettingsPanel active={opened} section={section} onDirty={setDirty} />
+      {/* One fixed height for every tab, so the window doesn't change size
+          as tabs change: what's in a tab scrolls, and the tree's Save bar
+          stays in view below its settings. */}
+      <div style={{ height: BODY_HEIGHT, display: "flex", flexDirection: "column", paddingTop: "var(--mantine-spacing-sm)" }}>
+        {outer === "general" && (
+          <ScrollArea type="auto" offsetScrollbars style={{ flex: 1, minHeight: 0 }}>
+            <Stack gap="md">
+              <Text size="sm" c="dimmed">
+                {t("These settings are just for you, in this browser.")}
+              </Text>
+              <ColorSchemeToggle />
+              <LanguagePicker />
+              <BrowserNotificationsToggle />
+              <NewsCheckToggle />
+              <SidebarSettings />
+              <LocalSettingsSection />
+            </Stack>
+          </ScrollArea>
+        )}
+        {/* Always mounted, so unsaved tree edits survive a look at General. */}
+        <Group
+          align="stretch"
+          wrap="nowrap"
+          gap="md"
+          style={{ flex: 1, minHeight: 0, display: outer === "tree" ? undefined : "none" }}
+        >
+          <Tabs orientation="vertical" value={treeTab} onChange={(v) => v && setTreeTab(v as TreeTab)}>
+            <Tabs.List>
+              {TREE_SECTIONS.map((s) => (
+                <Tabs.Tab key={s.value} value={s.value}>
+                  {t(s.label)}
+                  {dirty.includes(s.value) ? " •" : ""}
+                </Tabs.Tab>
+              ))}
+              {canEdit && <Tabs.Tab value="import">{t("Import")}</Tabs.Tab>}
+            </Tabs.List>
+          </Tabs>
+          <Stack gap="sm" style={{ flex: 1, minWidth: 0, minHeight: 0 }}>
+            <Text size="sm" c="dimmed">
+              {t("These settings apply to everyone using this tree in Gramps Connect. Reports, exports, and other text the server formats keep the server's own settings.")}
+            </Text>
+            <DisplaySettingsPanel
+              active={opened}
+              section={section}
+              onDirty={setDirty}
+              onImported={(changed) => changed.length > 0 && setTreeTab(changed[0])}
+            />
+          </Stack>
+        </Group>
       </div>
     </Modal>
   );

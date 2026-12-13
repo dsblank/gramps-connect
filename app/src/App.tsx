@@ -547,7 +547,7 @@ function AuthenticatedApp() {
                 <Group gap="xs" wrap="nowrap">
                   <GrampsTreeStatus />
                   <ActiveUsers />
-                  <UserMenu />
+                  <UserMenu treeName={treeName} />
                 </Group>
               </Group>
               {/* Seven menus still outgrow a phone-width row, so that row
@@ -569,7 +569,7 @@ function AuthenticatedApp() {
               <Group gap="xs" wrap="nowrap">
                 <GrampsTreeStatus />
                 <ActiveUsers />
-                <UserMenu />
+                <UserMenu treeName={treeName} />
               </Group>
             </Group>
           )}

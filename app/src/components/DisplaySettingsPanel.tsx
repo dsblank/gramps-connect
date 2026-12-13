@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ActionIcon, Alert, Button, Checkbox, Group, NumberInput, Select, SimpleGrid, Stack, Switch, Table, Text, TextInput } from "@mantine/core";
+import { ActionIcon, Alert, Button, Checkbox, Group, NumberInput, ScrollArea, Select, SimpleGrid, Stack, Switch, Table, Text, TextInput } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { getLocale } from "@gramps-connect/gramps-date";
 import { describeDateFormat, describeGrampsFormat } from "./displayFormatLabels";
@@ -61,23 +61,40 @@ export const TREE_SECTIONS: { value: TreeSection; label: string }[] = [
   { value: "ids", label: "New records" },
 ];
 
-/** Per-tree display settings editor -- PreferencesDialog.tsx's tree tabs
- * (one `section` at a time), open to every user. Only EditTree
+/** Which sections of `a` differ from `b`, in tab order. */
+function sectionsDiffering(a: DisplaySettings, b: DisplaySettings): TreeSection[] {
+  const differs = (x: unknown, y: unknown) => JSON.stringify(x) !== JSON.stringify(y);
+  const out: TreeSection[] = [];
+  if (differs(a.date, b.date)) out.push("dates");
+  if (differs(a.name, b.name)) out.push("names");
+  if (differs(a.place, b.place)) out.push("places");
+  if (differs(a.citation, b.citation)) out.push("citations");
+  if (differs(a.living, b.living)) out.push("living");
+  if (differs(a.ids, b.ids)) out.push("ids");
+  return out;
+}
+
+/** Per-tree display settings editor -- the subtabs of PreferencesDialog.tsx's
+ * tree tab (one `section` at a time), open to every user. Only EditTree
  * (Owner/Admin) can change them, which PUT /api/trees/-/config requires;
  * everyone else sees the same controls read-only. It stays mounted while
  * the tabs change, so edits on several tabs are kept until Save, which
  * writes them all in one PUT (see displaySettings.ts). `onDirty` says
- * which sections have unsaved edits, to mark their tabs. */
+ * which sections have unsaved edits, to mark their tabs; `onImported`,
+ * after an Import from Gramps desktop, which ones it changed (still
+ * unsaved), so the dialog can show the first. */
 export function DisplaySettingsPanel({
   active,
   section,
   onDirty,
+  onImported,
 }: {
   active: boolean;
-  /** null: General's "This tree" part -- what these settings are, and
-   * Import from Gramps desktop -- instead of a section. */
-  section: TreeSection | null;
+  /** "import": Import from Gramps desktop. null: nothing shown (the
+   * dialog's General tab), but unsaved edits are kept. */
+  section: TreeSection | "import" | null;
   onDirty?: (sections: TreeSection[]) => void;
+  onImported?: (changed: TreeSection[]) => void;
 }) {
   const [saved, setSaved] = useState<DisplaySettings | null>(null);
   const [draft, setDraft] = useState<DisplaySettings | null>(null);
@@ -105,18 +122,10 @@ export function DisplaySettingsPanel({
   }, [active]);
 
   // Which sections differ from what's saved, for their tabs.
-  const dirtySections = useMemo(() => {
-    if (!draft || !saved) return [] as TreeSection[];
-    const differs = (a: unknown, b: unknown) => JSON.stringify(a) !== JSON.stringify(b);
-    const out: TreeSection[] = [];
-    if (differs(draft.date, saved.date)) out.push("dates");
-    if (differs(draft.name, saved.name)) out.push("names");
-    if (differs(draft.place, saved.place)) out.push("places");
-    if (differs(draft.citation, saved.citation)) out.push("citations");
-    if (differs(draft.living, saved.living)) out.push("living");
-    if (differs(draft.ids, saved.ids)) out.push("ids");
-    return out;
-  }, [draft, saved]);
+  const dirtySections = useMemo(
+    () => (draft && saved ? sectionsDiffering(draft, saved) : []),
+    [draft, saved],
+  );
   const dirtyKey = dirtySections.join(",");
   useEffect(() => onDirty?.(dirtySections), [dirtyKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -145,7 +154,7 @@ export function DisplaySettingsPanel({
   // Places cache as soon as it loads.
   const sampleHandle = samplePlaceHandle();
 
-  if (loadError) return <Alert color="red">{loadError}</Alert>;
+  if (loadError) return section === null ? null : <Alert color="red">{loadError}</Alert>;
   if (!draft || !saved) return null;
 
   const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
@@ -206,26 +215,26 @@ export function DisplaySettingsPanel({
     }
   }
 
+  // Fills the height its parent gives it: the settings scroll, and the
+  // Save bar stays in view below them.
   return (
-    <Stack gap="md">
-      {section === null ? (
-        <Group justify="space-between" align="flex-start" wrap="nowrap">
-          <Text size="sm" c="dimmed">
-            {t("The other tabs apply to everyone using this tree in Gramps Connect. Reports, exports, and other text the server formats keep the server's own settings.")}
-            {!canEdit && ` ${t("Only the tree's owner can change them.")}`}
+    <Stack gap="sm" style={{ flex: 1, minHeight: 0 }}>
+      <ScrollArea type="auto" offsetScrollbars style={{ flex: 1, minHeight: 0 }}>
+      <Stack gap="md">
+      {section === "import" && canEdit && (
+        <Stack gap="xs" align="flex-start">
+          <Text size="sm">
+            {t("Copy your display preferences from Gramps on your computer (date, name, place and citation formats, Gramps IDs, the living age limit) into this tree. You pick which ones to bring in, then check the marked tabs and press Save.")}
           </Text>
-          {canEdit && (
-            <Button variant="default" size="xs" style={{ flexShrink: 0 }} onClick={() => setImportOpened(true)}>
-              {t("Import from Gramps desktop…")}
-            </Button>
-          )}
-        </Group>
-      ) : (
-        !canEdit && (
-          <Text size="sm" c="dimmed">
-            {t("Only the tree's owner can change these settings.")}
-          </Text>
-        )
+          <Button variant="default" onClick={() => setImportOpened(true)}>
+            {t("Import from Gramps desktop…")}
+          </Button>
+        </Stack>
+      )}
+      {section !== null && section !== "import" && !canEdit && (
+        <Text size="sm" c="dimmed">
+          {t("Only the tree's owner can change these settings.")}
+        </Text>
       )}
       <ImportDesktopSettingsDialog
         opened={importOpened}
@@ -233,8 +242,14 @@ export function DisplaySettingsPanel({
         current={draft}
         customNameFormats={customNameFormats}
         onApply={(next) => {
+          const changed = draft ? sectionsDiffering(next, draft) : [];
           setDraft(next);
-          notifications.show({ message: t("Imported. Check the settings below, then press Save to keep them.") });
+          onImported?.(changed);
+          notifications.show({
+            message: changed.length
+              ? t("Imported. Check the marked tabs, then press Save to keep them.")
+              : t("Imported. Nothing was different from this tree's settings."),
+          });
         }}
       />
 
@@ -444,7 +459,9 @@ export function DisplaySettingsPanel({
         </>
       )}
 
-      {canEdit && (
+      </Stack>
+      </ScrollArea>
+      {canEdit && section !== null && section !== "import" && (
         <Group justify="space-between">
           <Text size="xs" c="dimmed">
             {dirtySections.length > 0 &&
