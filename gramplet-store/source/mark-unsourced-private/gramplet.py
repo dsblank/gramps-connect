@@ -2,8 +2,9 @@
 # Mark Unsourced People Private
 # =============================================================================
 # Finds the same people as People Without Sources -- no citation on the
-# person themselves, on any of their event references, or on any of their
-# events -- and marks the ones that are still public as private.
+# person themselves or anything recorded on them, on their event
+# references, on their events, or on their link to their parents' family --
+# and marks the ones that are still public as private.
 #
 # This Gramplet changes data, so it has Allow data changes turned on.
 # Opening its window shows a preview: the yellow box below the output lists
@@ -19,15 +20,43 @@
 #     (filter() results only hold some fields, so they can't be changed)
 # =============================================================================
 
-# The same test as People Without Sources -- "for e in events" follows each
-# event reference to its event, "for r in event_ref_list" looks inside each
-# reference itself -- plus "still public". The server does all of it.
-NO_SOURCES = (
-    "not any(c for c in citations)"
-    " and not any(r for r in event_ref_list if any(c for c in r.citation_list))"
-    " and not any(e for e in events if any(c for c in e.citations))"
-)
 bar = st.progress(0, text="Finding public people with no sources...")
+
+# The same test as People Without Sources, plus "still public" below. The
+# server does all of it.
+# Each place a citation can sit on a person: the person, their names,
+# attributes, addresses, LDS ordinances, associations and photo links;
+# their event references and those references' attributes; and their
+# events and those events' attributes.
+def none_cited(collection):
+    return f"not any(x for x in {collection} if any(c for c in x.citation_list))"
+
+
+NO_SOURCES = " and ".join([
+    "not any(c for c in citations)",
+    "not any(c for c in primary_name.citation_list)",
+    none_cited("alternate_names"),
+    none_cited("attribute_list"),
+    none_cited("address_list"),
+    none_cited("lds_ord_list"),
+    none_cited("person_ref_list"),
+    none_cited("media_list"),
+    "not any(r for r in event_ref_list if any(c for c in r.citation_list)"
+    " or any(a for a in r.attribute_list if any(c for c in a.citation_list)))",
+    "not any(e for e in events if any(c for c in e.citations)"
+    " or any(a for a in e.attribute_list if any(c for c in a.citation_list)))",
+])
+
+# A child's link to their parents' family can have its own citations too,
+# but it's kept on the family, so find those children first.
+CITED_CHILD_LINKS = "any(r for r in child_ref_list if any(c for c in r.citation_list))"
+cited_children = []
+for family in families(CITED_CHILD_LINKS, what=["child_ref_list"], limit=None):
+    for ref in family["child_ref_list"]:
+        if ref["citation_list"] and ref["ref"] not in cited_children:
+            cited_children.append(ref["ref"])
+if cited_children:
+    NO_SOURCES += f" and handle not in {cited_children!r}"
 unsourced = people(
     and_filters(get_filter("person"), "private == False", NO_SOURCES),
     order=[{"column": "surname", "direction": "asc"}],
