@@ -1,6 +1,7 @@
-// Preferences > General's "Settings in this browser": download them as a
-// JSON file, load (merge) one back, or reset them. See store/localSettings.ts
-// for what's covered. Load and Reset reload the page, since most settings
+// Preferences > General's "Import & export" (laid out like the tree's
+// Import, DisplaySettingsPanel.tsx): export this browser's settings as a
+// JSON file, import (merge) one back, or reset them. See store/localSettings.ts
+// for what's covered. Import and Reset reload the page, since most settings
 // are only read at startup; sign-in is in sessionStorage, so it survives.
 import { useState } from "react";
 import { Alert, Button, FileButton, Group, Stack, Text } from "@mantine/core";
@@ -22,7 +23,7 @@ const FILE_ERRORS: Record<SettingsFileError, string> = {
 };
 
 type Pending =
-  | { kind: "load"; settings: Record<string, string>; skipped: number }
+  | { kind: "import"; settings: Record<string, string>; skipped: number }
   | { kind: "reset" };
 
 export function LocalSettingsSection() {
@@ -32,7 +33,7 @@ export function LocalSettingsSection() {
     if (!file) return;
     try {
       const { settings, skipped } = parseSettingsFile(await file.text());
-      setPending({ kind: "load", settings, skipped });
+      setPending({ kind: "import", settings, skipped });
     } catch (err) {
       const message = err instanceof SettingsFileInvalid ? FILE_ERRORS[err.reason] : "Couldn't read this file.";
       notifications.show({ color: "red", message: t(message) });
@@ -42,7 +43,7 @@ export function LocalSettingsSection() {
   function confirm() {
     if (!pending) return;
     try {
-      if (pending.kind === "load") importLocalSettings(pending.settings);
+      if (pending.kind === "import") importLocalSettings(pending.settings);
       else resetLocalSettings();
     } catch (err) {
       console.error("settings change failed", err);
@@ -54,30 +55,29 @@ export function LocalSettingsSection() {
   }
 
   return (
-    <Stack gap={4}>
-      <Text size="sm" fw={500}>{t("Settings in this browser")}</Text>
-      <Text size="xs" c="dimmed">
-        {t("Save these settings to a file, load them in another browser, or go back to the defaults. Your layout, window positions, search sites, home person and drafts are included; your sign-in, Visited history and the family tree's own preferences are not.")}
+    <Stack gap="xs" align="flex-start">
+      <Text size="sm">
+        {t("Export these settings to a file, import them in another browser, or go back to the defaults. Your layout, window positions, search sites, home person and drafts are included; your sign-in, Visited history and the family tree's own preferences are not.")}
       </Text>
-      <Group gap="xs" mt={4}>
-        <Button variant="default" size="xs" onClick={downloadLocalSettings}>
-          {t("Download settings")}
+      <Group gap="xs">
+        <Button variant="default" onClick={downloadLocalSettings}>
+          {t("Export settings")}
         </Button>
         <FileButton onChange={chooseFile} accept=".json,application/json">
           {(props) => (
-            <Button variant="default" size="xs" {...props}>
-              {t("Load settings…")}
+            <Button variant="default" {...props}>
+              {t("Import settings…")}
             </Button>
           )}
         </FileButton>
-        <Button variant="default" size="xs" color="red" onClick={() => setPending({ kind: "reset" })}>
+        <Button variant="default" color="red" onClick={() => setPending({ kind: "reset" })}>
           {t("Reset settings…")}
         </Button>
       </Group>
       {pending && (
-        <Alert mt="xs" color={pending.kind === "reset" ? "red" : "blue"} variant="light">
+        <Alert w="100%" color={pending.kind === "reset" ? "red" : "blue"} variant="light">
           <Stack gap="xs">
-            {pending.kind === "load" ? (
+            {pending.kind === "import" ? (
               <>
                 <Text size="sm">
                   {t("Apply {count} settings from this file? Settings that aren't in the file stay as they are. The page will reload.").replace(
@@ -101,7 +101,7 @@ export function LocalSettingsSection() {
             )}
             <Group gap="xs">
               <Button size="xs" color={pending.kind === "reset" ? "red" : undefined} onClick={confirm}>
-                {pending.kind === "load" ? t("Load settings") : t("Reset settings")}
+                {pending.kind === "import" ? t("Import settings") : t("Reset settings")}
               </Button>
               <Button size="xs" variant="default" onClick={() => setPending(null)}>
                 {t("Cancel")}

@@ -1,4 +1,4 @@
-// Preferences > General's Download / Load / Reset settings: every
+// Preferences > General's Export / Import / Reset settings: every
 // localStorage key storageKeys.ts tags as a `setting`. Values that hold a
 // JSON object or array go into the file as nested JSON, so it's readable
 // and editable; everything else (plain strings like "dark", and numbers or

@@ -3,7 +3,7 @@
 // ":"-separated parts for keys built at runtime (per Gramplet, per view,
 // per tree and user). No other module writes a key literal of its own --
 // storageKeys.test.ts enforces that -- so a new key has to be added here
-// and tagged, which is what keeps Preferences > General's Download / Load
+// and tagged, which is what keeps Preferences > General's Export / Import
 // / Reset settings (localSettings.ts) from silently missing one.
 //
 // `setting`: a per-browser preference in localStorage, part of Download /

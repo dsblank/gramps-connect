@@ -1,5 +1,5 @@
 // Downloads this browser's settings (localSettings.ts) as a JSON file --
-// Preferences > General's "Download settings", also offered by
+// Preferences > General's "Export settings", also offered by
 // Family Trees > Make Backup… (MakeBackupDialog.tsx).
 import { notifications } from "@mantine/notifications";
 import { t } from "../i18n/i18n";
