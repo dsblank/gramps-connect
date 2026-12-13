@@ -54,7 +54,7 @@ export function MakeBackupDialog({ opened, onClose }: MakeBackupDialogProps) {
               {t("Settings in this browser: layout, column widths, window positions, search sites and drafts.")}
             </Text>
             <Button variant="default" size="xs" onClick={downloadLocalSettings} style={{ flexShrink: 0 }}>
-              {t("Download settings")}
+              {t("Export settings")}
             </Button>
           </Group>
 

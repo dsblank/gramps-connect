@@ -1,5 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import {
+  Divider,
   Group,
   Modal,
   ScrollArea,
@@ -192,16 +193,29 @@ interface PreferencesDialogProps {
  * (the Modal is at most 90% of it, less its title and the tab row). */
 const BODY_HEIGHT = "min(40rem, calc(90dvh - 10rem))";
 
+/** General's own tabs, down the left like the tree's. Like the tree's
+ * Import, "transfer" (bringing settings in or out as a whole) comes last,
+ * set apart by a line. */
+type GeneralTab = "appearance" | "language" | "notifications" | "sidebar" | "transfer";
+const GENERAL_TABS: { value: Exclude<GeneralTab, "transfer">; label: string }[] = [
+  { value: "appearance", label: "Appearance" },
+  { value: "language", label: "Language" },
+  { value: "notifications", label: "Notifications" },
+  { value: "sidebar", label: "Sidebar" },
+];
+
 type TreeTab = TreeSection | "import";
 const isTreeTab = (tab: string | undefined): tab is TreeTab =>
   tab === "import" || TREE_SECTIONS.some((s) => s.value === tab);
 
 /** Edit > Preferences' counterpart, first in UserMenu.tsx for every user.
  * Two tabs, saved in very different places:
- * - General: this browser's own choices (light/dark, language, desktop
- *   notifications, the sidebar), kept in localStorage and applied
- *   immediately -- no Save. Ends with LocalSettingsSection's Download /
- *   Load / Reset settings.
+ * - General: this browser's own choices, kept in localStorage and applied
+ *   immediately -- no Save. Laid out like the tree's tab, with its own tabs
+ *   down the left: Appearance, Language, Notifications (desktop
+ *   notifications, the news check), Sidebar, and -- like the tree's
+ *   Import -- Import & export (LocalSettingsSection's Export / Import /
+ *   Reset settings).
  * - The tree's tab, named after the tree: DisplaySettingsPanel.tsx, the
  *   tree-wide settings stored in /api/trees/-/config, with its own tabs
  *   down the left (Dates, Names, Places, Citations, Living people, New
@@ -214,12 +228,14 @@ export function PreferencesDialog({ opened, onClose, initialTab, treeName }: Pre
   const startTree = isTreeTab(initialTab) ? initialTab : null;
   const [outer, setOuter] = useState<"general" | "tree">(startTree ? "tree" : "general");
   const [treeTab, setTreeTab] = useState<TreeTab>(startTree ?? "dates");
+  const [generalTab, setGeneralTab] = useState<GeneralTab>("appearance");
   const [dirty, setDirty] = useState<TreeSection[]>([]);
   const canEdit = hasPermissions("EditTree");
   useEffect(() => {
     if (!opened) return;
     setOuter(startTree ? "tree" : "general");
     setTreeTab(startTree ?? "dates");
+    setGeneralTab("appearance");
   }, [opened, startTree]);
 
   const dirtyLabels = TREE_SECTIONS.filter((s) => dirty.includes(s.value)).map((s) => t(s.label));
@@ -254,19 +270,38 @@ export function PreferencesDialog({ opened, onClose, initialTab, treeName }: Pre
           stays in view below its settings. */}
       <div style={{ height: BODY_HEIGHT, display: "flex", flexDirection: "column", paddingTop: "var(--mantine-spacing-sm)" }}>
         {outer === "general" && (
-          <ScrollArea type="auto" offsetScrollbars style={{ flex: 1, minHeight: 0 }}>
-            <Stack gap="md">
+          <Group align="stretch" wrap="nowrap" gap="md" style={{ flex: 1, minHeight: 0 }}>
+            <Tabs orientation="vertical" value={generalTab} onChange={(v) => v && setGeneralTab(v as GeneralTab)}>
+              <Tabs.List>
+                {GENERAL_TABS.map((g) => (
+                  <Tabs.Tab key={g.value} value={g.value}>
+                    {t(g.label)}
+                  </Tabs.Tab>
+                ))}
+                <Divider my={4} />
+                <Tabs.Tab value="transfer">{t("Import & export")}</Tabs.Tab>
+              </Tabs.List>
+            </Tabs>
+            <Stack gap="sm" style={{ flex: 1, minWidth: 0, minHeight: 0 }}>
               <Text size="sm" c="dimmed">
                 {t("These settings are just for you, in this browser.")}
               </Text>
-              <ColorSchemeToggle />
-              <LanguagePicker />
-              <BrowserNotificationsToggle />
-              <NewsCheckToggle />
-              <SidebarSettings />
-              <LocalSettingsSection />
+              <ScrollArea type="auto" offsetScrollbars style={{ flex: 1, minHeight: 0 }}>
+                <Stack gap="md">
+                  {generalTab === "appearance" && <ColorSchemeToggle />}
+                  {generalTab === "language" && <LanguagePicker />}
+                  {generalTab === "notifications" && (
+                    <>
+                      <BrowserNotificationsToggle />
+                      <NewsCheckToggle />
+                    </>
+                  )}
+                  {generalTab === "sidebar" && <SidebarSettings />}
+                  {generalTab === "transfer" && <LocalSettingsSection />}
+                </Stack>
+              </ScrollArea>
             </Stack>
-          </ScrollArea>
+          </Group>
         )}
         {/* Always mounted, so unsaved tree edits survive a look at General. */}
         <Group
@@ -283,7 +318,12 @@ export function PreferencesDialog({ opened, onClose, initialTab, treeName }: Pre
                   {dirty.includes(s.value) ? " •" : ""}
                 </Tabs.Tab>
               ))}
-              {canEdit && <Tabs.Tab value="import">{t("Import")}</Tabs.Tab>}
+              {canEdit && (
+                <>
+                  <Divider my={4} />
+                  <Tabs.Tab value="import">{t("Import")}</Tabs.Tab>
+                </>
+              )}
             </Tabs.List>
           </Tabs>
           <Stack gap="sm" style={{ flex: 1, minWidth: 0, minHeight: 0 }}>

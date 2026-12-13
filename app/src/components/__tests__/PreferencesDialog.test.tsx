@@ -37,6 +37,13 @@ describe("PreferencesDialog", () => {
     expect(screen.getByText(/apply to everyone using this tree/)).not.toBeVisible();
     expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
     expect(screen.queryByRole("tab", { name: "Citations" })).toBeNull();
+    // General has its own tabs down the left, one part at a time.
+    expect(screen.getByRole("tab", { name: "Appearance" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.queryByRole("textbox", { name: "Language" })).toBeNull();
+    await user.click(screen.getByRole("tab", { name: "Notifications" }));
+    expect(screen.getByRole("switch", { name: /Check for Gramps Connect news/ })).toBeInTheDocument();
+    await user.click(screen.getByRole("tab", { name: "Import & export" }));
+    expect(screen.getByRole("button", { name: "Export settings" })).toBeInTheDocument();
     // Back on the tree's tab, the subtab last shown is still selected.
     await user.click(screen.getByRole("tab", { name: /^Royal Family/ }));
     expect(screen.getByRole("tab", { name: "Citations" })).toHaveAttribute("aria-selected", "true");
