@@ -518,12 +518,11 @@ export function TreeView({ subject }: { subject: VisualSubject | null }) {
   // Family mode's own descendant-ward tree: the *same* buildDescendantTree
   // the box-tree uses (same `expandedDescendant`/`collapsedDescendant`
   // state too, so a branch expanded from one chart style stays expanded if
-  // you switch to the other), just with the Birth-only filter always
-  // relaxed -- full disclosure (including step/adopted) is this graph's
-  // whole point.
+  // you switch to the other), just keeping a child's second listing under
+  // the same parent as an "Also listed here" note instead of dropping it.
   const familyDescendantTree = useMemo(() => {
     if (!data || !familyFocusHandle || chartStyle !== "family") return null;
-    return buildDescendantTree(data, familyFocusHandle, BASE_DESC, expandedDescendant, collapsedDescendant, "all");
+    return buildDescendantTree(data, familyFocusHandle, BASE_DESC, expandedDescendant, collapsedDescendant, "note");
   }, [data, familyFocusHandle, chartStyle, expandedDescendant, collapsedDescendant]);
 
   // Each children box on the Generations chart names the children's other

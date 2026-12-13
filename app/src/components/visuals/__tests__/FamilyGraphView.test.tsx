@@ -30,7 +30,7 @@ const child: TreePersonRaw = {
 function props(data: TreePersonRaw[], overrides: Partial<FamilyGraphViewProps> = {}): FamilyGraphViewProps {
   return {
     ancestorCluster: buildFamilyClusterTree(data, "P", new Set()),
-    descendantTree: buildDescendantTree(data, "P", 1, new Set(), new Set(), "all"),
+    descendantTree: buildDescendantTree(data, "P", 1, new Set(), new Set(), "note"),
     rootHandle: "P",
     token: null,
     selectedHandle: null,
