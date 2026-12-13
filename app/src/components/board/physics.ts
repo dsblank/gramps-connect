@@ -124,6 +124,18 @@ export class BoardPhysics {
     this.wake();
   }
 
+  /** A case file was just opened: every card starts off turned a little,
+   * each its own way, and swings back to hang as it always does. */
+  stirAll(handles: Iterable<string>): void {
+    if (this.reduceMotion) return;
+    for (const h of handles) {
+      const c = this.card(h);
+      c.a = c.rest + jiggle(7);
+      c.v += jiggle(60);
+    }
+    this.wake();
+  }
+
   startDrag(handle: string): void {
     this.card(handle).drag = true;
     this.wake();

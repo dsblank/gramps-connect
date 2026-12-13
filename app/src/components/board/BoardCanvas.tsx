@@ -105,7 +105,8 @@ export function BoardCanvas(props: Props) {
   const positionsRef = useRef(positions);
   positionsRef.current = positions;
 
-  // New cards drop in and swing.
+  // New cards drop in and swing. (The ones there when the case opens are
+  // set swinging once the board has zoomed to them: see openFit below.)
   const seen = useRef<Set<string> | null>(null);
   useEffect(() => {
     const now = new Set([...cards.map((c) => c.handle), ...stickies.map((n) => stickyKey(n.id))]);
@@ -131,13 +132,17 @@ export function BoardCanvas(props: Props) {
     zoomRef.current = z;
   }, []);
 
-  const fit = useCallback(() => {
+  /** `done` runs when the zoom has finished (or right away if there was
+   * nothing to fit). */
+  const fit = useCallback((done?: () => void) => {
     const svg = svgRef.current;
     const z = zoomRef.current;
     const handles = Object.keys(positionsRef.current).filter((h) => boxesRef.current[h]);
-    if (!svg || !z || !handles.length) return;
-    const r = svg.getBoundingClientRect();
-    if (r.width < 50 || r.height < 50) return;
+    const r = svg?.getBoundingClientRect();
+    if (!svg || !z || !r || !handles.length || r.width < 50 || r.height < 50) {
+      done?.();
+      return;
+    }
     const u = handles.reduce(
       (a, h) => {
         const p = positionsRef.current[h];
@@ -150,7 +155,9 @@ export function BoardCanvas(props: Props) {
     const k = Math.min(1.25, (r.width - 2 * pad) / (u[2] - u[0]), (r.height - 2 * pad) / (u[3] - u[1]));
     const cx = (u[0] + u[2]) / 2;
     const cy = (u[1] + u[3]) / 2;
-    select(svg).transition().duration(450).call(z.transform, zoomIdentity.translate(r.width / 2 - cx * k, r.height / 2 - cy * k).scale(k));
+    const zoomIn = select(svg).transition().duration(450);
+    if (done) zoomIn.on("end interrupt", done);
+    zoomIn.call(z.transform, zoomIdentity.translate(r.width / 2 - cx * k, r.height / 2 - cy * k).scale(k));
   }, []);
 
   const center = useCallback((): Point => {
@@ -190,6 +197,11 @@ export function BoardCanvas(props: Props) {
   // Fit once the board has a real size (it can start at 0x0 in a layout
   // that's still settling), and once cards have arrived.
   const fitted = useRef(false);
+  /** The fit when the case opens: once the board has zoomed to its cards,
+   * every one is set swinging, each its own way. */
+  const openFit = useCallback(() => {
+    fit(() => physics.stirAll(Object.keys(positionsRef.current)));
+  }, [fit, physics]);
   useEffect(() => {
     const svg = svgRef.current;
     if (!svg || typeof ResizeObserver === "undefined") return;
@@ -197,17 +209,17 @@ export function BoardCanvas(props: Props) {
       const r = svg.getBoundingClientRect();
       if (fitted.current || r.width < 50 || r.height < 50 || !Object.keys(positionsRef.current).length) return;
       fitted.current = true;
-      setTimeout(fit, 60);
+      setTimeout(openFit, 60);
     });
     ro.observe(svg);
     return () => ro.disconnect();
-  }, [fit]);
+  }, [openFit]);
   useEffect(() => {
     if (!fitted.current && Object.keys(positions).length && svgRef.current && svgRef.current.getBoundingClientRect().width > 50) {
       fitted.current = true;
-      setTimeout(fit, 60);
+      setTimeout(openFit, 60);
     }
-  }, [positions, fit]);
+  }, [positions, openFit]);
 
   const toBoard = (clientX: number, clientY: number): Point => {
     const r = svgRef.current!.getBoundingClientRect();
