@@ -121,6 +121,27 @@ export async function patchRefListEntry(
   await updateObject(token, view, objectHandle, obj);
 }
 
+/** Replaces the entry of `objectHandle`'s `listField` pointing at
+ * `targetHandle` with `update(entry)` -- e.g. adding a citation to a
+ * ChildRef's own citation_list. One GET and one PUT, so one undoable
+ * transaction; throws if the entry is gone (someone else removed it). */
+export async function updateRefListEntry(
+  token: string,
+  view: ViewConfig,
+  objectHandle: string,
+  listField: string,
+  targetHandle: string,
+  update: (entry: Record<string, unknown>) => Record<string, unknown>
+): Promise<void> {
+  const obj = await fetchPlainObject(token, view, objectHandle);
+  const list = ((obj[listField] as Record<string, unknown>[] | undefined) ?? []) as Record<string, unknown>[];
+  if (!list.some((entry) => entry.ref === targetHandle)) {
+    throw new Error("This relationship was changed by someone else. Reload it and try again.");
+  }
+  obj[listField] = list.map((entry) => (entry.ref === targetHandle ? update(entry) : entry));
+  await updateObject(token, view, objectHandle, obj);
+}
+
 /** Sets a *singular* ref field (Family's father_handle/mother_handle,
  * Event's place, Citation's source_handle) to `value` -- attach/detach's
  * list-splice counterpart for a field that holds one handle, not an array.

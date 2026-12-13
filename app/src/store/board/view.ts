@@ -42,6 +42,7 @@ interface Ref {
   ref: string;
   role?: unknown;
   rect?: unknown;
+  citation_list?: unknown;
 }
 const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 const refs = (v: unknown): Ref[] => list(v).filter((x): x is Ref => !!x && typeof x === "object" && typeof (x as Ref).ref === "string");
@@ -230,12 +231,16 @@ export function unprovenEventsOf(record: GrampsRecord | undefined, records: Reco
   return out;
 }
 
-/** What supports a record: its own citations and, for a person or family,
+/** What supports a record: its own citations; for a person or family,
  * those on the events it is the main subject of (a family is usually proven
- * by citing its marriage, not the Family itself). `complete` is false when
- * some of those events aren't loaded, so "nothing" can't be claimed. */
-export function evidenceOf(record: GrampsRecord | undefined, records: Records): { own: string[]; onEvents: string[]; complete: boolean } {
-  if (!record) return { own: [], onEvents: [], complete: true };
+ * by citing its marriage, not the Family itself); and those on its links
+ * (`onLinks`): a person's part in an event, an association, a photo, and a
+ * person's link as a child to each parent family loaded here (a family's
+ * own child links likewise). `complete` is false when some of those events
+ * aren't loaded, so "nothing" can't be claimed; a parent family that isn't
+ * loaded is simply not counted, as before links were. */
+export function evidenceOf(record: GrampsRecord | undefined, records: Records): { own: string[]; onEvents: string[]; onLinks: string[]; complete: boolean } {
+  if (!record) return { own: [], onEvents: [], onLinks: [], complete: true };
   const own = [...new Set(handles(record.citation_list))];
   const onEvents: string[] = [];
   let complete = true;
@@ -250,7 +255,19 @@ export function evidenceOf(record: GrampsRecord | undefined, records: Records): 
       for (const c of handles(event.citation_list)) if (!own.includes(c) && !onEvents.includes(c)) onEvents.push(c);
     }
   }
-  return { own, onEvents, complete };
+  const links: Ref[] = [
+    ...refs(record.event_ref_list), ...refs(record.person_ref_list), ...refs(record.media_list), ...refs(record.child_ref_list),
+  ];
+  if (record._class === "Person") {
+    for (const f of handles(record.parent_family_list)) {
+      links.push(...refs(records[f]?.child_ref_list).filter((c) => c.ref === record.handle));
+    }
+  }
+  const onLinks: string[] = [];
+  for (const link of links) {
+    for (const c of handles(link.citation_list)) if (!own.includes(c) && !onEvents.includes(c) && !onLinks.includes(c)) onLinks.push(c);
+  }
+  return { own, onEvents, onLinks, complete };
 }
 
 const BIRTHS = ["Birth", "Baptism", "Christening"];

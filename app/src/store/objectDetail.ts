@@ -23,6 +23,9 @@ export interface RefMeta {
   private?: boolean;
   note_list?: string[];
   citation_list?: string[];
+  /** EventRef and MediaRef: the reference's own attributes (e.g. "Age" at
+   * the event). */
+  attribute_list?: unknown[];
   /** ChildRef only: relationship to father/mother (Birth/Adopted/Step/...). */
   frel?: string;
   mrel?: string;

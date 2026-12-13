@@ -56,6 +56,7 @@ export function AssociationsSection({ view, detail, onNavigate, onRefetch }: Sec
           handle={ref.ref}
           obj={target}
           refMeta={ref}
+          refOwner={{ type: "person", handle: detail.handle, listField: "person_ref_list", ref: ref.ref }}
           onNavigate={onNavigate}
           onEdit={canEdit ? () => setEditingRef(ref) : undefined}
           onRemove={canEdit ? () => handleRemove(ref.ref, target) : undefined}

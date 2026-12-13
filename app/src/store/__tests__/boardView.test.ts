@@ -90,11 +90,27 @@ describe("card titles", () => {
   it("counts a family's or person's evidence on its own events too", () => {
     const m = miller();
     // The family itself has no citation, but its marriage is cited (#73).
-    expect(evidenceOf(m.records[m.fam], m.records)).toEqual({ own: [], onEvents: [m.cit], complete: true });
-    expect(evidenceOf(m.records[m.anna], m.records)).toEqual({ own: [], onEvents: [], complete: true });
-    expect(evidenceOf(m.records[m.wed], m.records)).toEqual({ own: [m.cit], onEvents: [], complete: true });
+    expect(evidenceOf(m.records[m.fam], m.records)).toEqual({ own: [], onEvents: [m.cit], onLinks: [], complete: true });
+    expect(evidenceOf(m.records[m.anna], m.records)).toEqual({ own: [], onEvents: [], onLinks: [], complete: true });
+    expect(evidenceOf(m.records[m.wed], m.records)).toEqual({ own: [m.cit], onEvents: [], onLinks: [], complete: true });
     const { [m.wed]: _notLoaded, ...withoutWed } = m.records;
-    expect(evidenceOf(m.records[m.fam], withoutWed)).toEqual({ own: [], onEvents: [], complete: false });
+    expect(evidenceOf(m.records[m.fam], withoutWed)).toEqual({ own: [], onEvents: [], onLinks: [], complete: false });
+  });
+
+  it("counts citations on a record's links: a child's link to its family, a photo", () => {
+    const m = miller();
+    const records = structuredClone(m.records);
+    // Cite Anna's link as a child of the family, and Ruth's link to the photo.
+    const childRef = (records[m.fam].child_ref_list as { ref: string; citation_list?: string[] }[]).find((c) => c.ref === m.anna)!;
+    childRef.citation_list = ["C-child"];
+    (records[m.ruth].media_list as { citation_list?: string[] }[])[0].citation_list = ["C-photo"];
+    expect(evidenceOf(records[m.anna], records).onLinks).toEqual(["C-child"]);
+    // The family sees its child link too, after its marriage citation.
+    expect(evidenceOf(records[m.fam], records)).toEqual({ own: [], onEvents: [m.cit], onLinks: ["C-child"], complete: true });
+    expect(evidenceOf(records[m.ruth], records).onLinks).toEqual(["C-photo"]);
+    // A parent family that isn't loaded isn't counted (and doesn't claim more).
+    const { [m.fam]: _notLoaded, ...withoutFam } = records;
+    expect(evidenceOf(records[m.anna], withoutFam).onLinks).toEqual([]);
   });
 });
 

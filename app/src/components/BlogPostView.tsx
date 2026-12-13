@@ -153,9 +153,9 @@ export function BlogPostView({ handle, opened, onClose, onNavigate }: {
   // Close before navigating: in the Blog view onNavigate only previews into
   // AsideSplit's bottom Reference-detail pane, which this fullscreen Modal
   // would otherwise keep covering -- the click looked like it did nothing.
-  const navigate: OnNavigate = (type, target, refMeta) => {
+  const navigate: OnNavigate = (type, target, refMeta, refOwner) => {
     onClose();
-    onNavigate(type, target, refMeta);
+    onNavigate(type, target, refMeta, refOwner);
   };
 
   return (

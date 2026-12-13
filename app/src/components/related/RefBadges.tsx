@@ -54,31 +54,50 @@ function lengthOf(value: unknown): number {
   return Array.isArray(value) ? value.length : 0;
 }
 
-/** `countTarget`: the referenced record itself, when its own citations and
- * notes belong in the count too -- an event's sources are almost always on
- * the Event, not on the person's link to it. */
+function countsText(citations: number, notes: number): string {
+  const parts: string[] = [];
+  if (citations > 0) parts.push(citations === 1 ? t("1 citation") : t("{n} citations").replace("{n}", String(citations)));
+  if (notes > 0) parts.push(notes === 1 ? t("1 note") : t("{n} notes").replace("{n}", String(notes)));
+  return parts.join(", ");
+}
+
+/** The link's own citations and notes, after a 🔗 (the same mark as the
+ * Reference-detail pane's relationship block, RefOwnSection.tsx), then
+ * `countTarget`'s -- the referenced record itself, when its own belong in
+ * the line too (an event's sources are almost always on the Event, not on
+ * the person's link to it). Kept apart, so "2 citations" never hides
+ * whether they're about the relationship or the record. */
 function CitationNoteCounts({ refMeta, countTarget }: { refMeta?: RefMeta; countTarget?: unknown }) {
   const target = countTarget as { note_list?: unknown; citation_list?: unknown } | null | undefined;
-  const notes = lengthOf(refMeta?.note_list) + lengthOf(target?.note_list);
-  const citations = lengthOf(refMeta?.citation_list) + lengthOf(target?.citation_list);
-  if (notes === 0 && citations === 0) return null;
-  const parts: string[] = [];
-  if (citations > 0) parts.push(`${citations} citation${citations > 1 ? "s" : ""}`);
-  if (notes > 0) parts.push(`${notes} note${notes > 1 ? "s" : ""}`);
-  return <Text size="xs" c="dimmed">{parts.join(", ")}</Text>;
+  const onLink = countsText(lengthOf(refMeta?.citation_list), lengthOf(refMeta?.note_list));
+  const onTarget = countsText(lengthOf(target?.citation_list), lengthOf(target?.note_list));
+  if (!onLink && !onTarget) return null;
+  return (
+    <Text size="xs" c="dimmed">
+      {onLink && <span title={t("On this relationship")}>🔗 {onLink}</span>}
+      {onLink && onTarget && " · "}
+      {onTarget && <span title={t("On the record itself")}>{onTarget}</span>}
+    </Text>
+  );
 }
 
 /** All three badges together, in the order they read best inline after a
  * target's summary line. Renders nothing when `refMeta` is absent (plain
  * handle-list refs, e.g. Person.family_list, carry no per-item metadata at
  * all) or empty. */
-export function RefMetaRow({ refMeta, countTarget }: { refMeta?: RefMeta; countTarget?: unknown }) {
+export function RefMetaRow({ refMeta, countTarget, counts = true }: {
+  refMeta?: RefMeta;
+  countTarget?: unknown;
+  /** False where the citations and notes are listed right below anyway
+   * (RefOwnSection.tsx). */
+  counts?: boolean;
+}) {
   if (!refMeta) return null;
   return (
     <Group gap={6} wrap="wrap">
       <PrivateBadge refMeta={refMeta} />
       <RelationBadge refMeta={refMeta} />
-      <CitationNoteCounts refMeta={refMeta} countTarget={countTarget} />
+      {counts && <CitationNoteCounts refMeta={refMeta} countTarget={countTarget} />}
     </Group>
   );
 }
