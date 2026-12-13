@@ -28,6 +28,7 @@ import { MakeOverlayButton } from "./related/MakeOverlayButton";
 import { MediaGrampletEditButton } from "./related/MediaGrampletEditButton";
 import { MediaEditButton } from "./related/MediaEditButton";
 import { DiscussButton } from "./related/DiscussButton";
+import { DuplicateButton } from "./related/DuplicateButton";
 import { EditButton } from "./related/EditButton";
 import { BookmarkStar } from "./related/BookmarkStar";
 import { EditTopicButton } from "./related/EditTopicButton";
@@ -653,6 +654,7 @@ export function RelatedPanel({
             </Button>
           )}
           {draftStack && <EditButton view={view} detail={detail} draftStack={draftStack} />}
+          {draftStack && <DuplicateButton view={view} detail={detail} draftStack={draftStack} />}
           {view.key === "media" && (
             <>
               <MediaEditButton detail={detail} onSaved={() => setRefetchNonce((n) => n + 1)} />
