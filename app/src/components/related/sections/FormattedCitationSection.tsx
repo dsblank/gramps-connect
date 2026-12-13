@@ -260,9 +260,9 @@ export function FormattedCitationSection({ type, view, detail, onRefetch }: Sect
           title={pastedText ? t("Edit pasted text") : t("Paste its text")}
           initial={reopened}
           onClose={() => setReopened(null)}
-          onSave={async (text, parts, existing) => {
+          onSave={async (text, parts, existing, repository) => {
             const message = t("Split a pasted citation into elements");
-            const transaction = await saveReopened(detail.handle, text, parts, reopened.found, existing, message);
+            const transaction = await saveReopened(detail.handle, text, parts, reopened.found, existing, message, repository);
             onRefetch?.();
             showUndoNotice({
               message: t("Saved the citation's elements."),

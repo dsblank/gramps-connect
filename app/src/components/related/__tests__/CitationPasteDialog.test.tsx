@@ -7,9 +7,16 @@ import { DraftStackContext } from "../../../store/draftStackContext";
 import type { UseDraftStack } from "../../../store/draftStack";
 
 const findSourcesByTitle = vi.hoisted(() => vi.fn());
+const findRepositoryByName = vi.hoisted(() => vi.fn());
 vi.mock("../../../store/citationPasteSave", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../../store/citationPasteSave")>()),
   findSourcesByTitle,
+  findRepositoryByName,
+}));
+const findEarlierLayout = vi.hoisted(() => vi.fn());
+vi.mock("../../../store/citationLayout", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../../store/citationLayout")>()),
+  findEarlierLayout,
 }));
 
 const display = vi.hoisted(() => ({ parts: null as { key: string; name: string }[] | null }));
@@ -44,7 +51,7 @@ function fakeDraftStack() {
   } as unknown as UseDraftStack & Record<"openDraft" | "hideDraft" | "setExtraObjects", ReturnType<typeof vi.fn>>;
 }
 
-function renderDialog(stack = fakeDraftStack()) {
+function renderDialog(stack = fakeDraftStack(), text = FIND_A_GRAVE) {
   const onClose = vi.fn();
   renderWithProviders(
     <DraftStackContext.Provider value={stack}>
@@ -52,7 +59,7 @@ function renderDialog(stack = fakeDraftStack()) {
     </DraftStackContext.Provider>,
   );
   const box = screen.getByRole("textbox", { name: "Pasted citation" });
-  fireEvent.change(box, { target: { value: FIND_A_GRAVE, selectionEnd: FIND_A_GRAVE.length } });
+  fireEvent.change(box, { target: { value: text, selectionEnd: text.length } });
   return { stack, onClose };
 }
 
@@ -63,7 +70,61 @@ async function format() {
   await userEvent.setup().click(button);
 }
 
-beforeEach(() => findSourcesByTitle.mockReset());
+beforeEach(() => {
+  findSourcesByTitle.mockReset();
+  findRepositoryByName.mockReset().mockResolvedValue(null);
+  findEarlierLayout.mockReset().mockResolvedValue(null);
+});
+
+// Issue #125: a second citation copied from the same archive's website.
+const DRENTS =
+  "Drents Archief, Assen, access number 1100.18, inventory number 1864, Birth Register Odoorn 1864, act 77, birth certificate of Jan Veenker";
+const span = (value: string, part: string) => ({ start: DRENTS.indexOf(value), end: DRENTS.indexOf(value) + value.length, part });
+const DRENTS_MARKS = [
+  span("Drents Archief, Assen", "repo:name"),
+  span("access number 1100.18, inventory number 1864", "repo:call"),
+  span("Birth Register Odoorn 1864", "source:title"),
+  span("act 77", "citation:page"),
+  span("birth certificate of Jan Veenker", "citation:attr:Item"),
+];
+
+describe("CitationPasteDialog, from earlier citations", () => {
+  it("marks it like an earlier citation from the same archive, and uses that archive", async () => {
+    findSourcesByTitle.mockResolvedValue([]);
+    findEarlierLayout.mockResolvedValue({ name: "Drents Archief, Assen", marks: DRENTS_MARKS });
+    findRepositoryByName.mockResolvedValue({ handle: "R7", grampsId: "R0007", name: "Drents Archief, Assen" });
+    const { stack } = renderDialog(fakeDraftStack(), DRENTS);
+    await vi.waitFor(() =>
+      expect(screen.getByRole("textbox", { name: "Citation template it looks like" })).toHaveValue("Like Drents Archief, Assen"),
+    );
+    await format();
+    expect(document.querySelector('mark[data-tag="Title"]')).toHaveTextContent(/^Birth Register Odoorn 1864$/);
+    expect(document.querySelector('mark[data-tag="Call number"]')).toHaveTextContent(/^access number 1100.18, inventory number 1864$/);
+    expect(await screen.findByText(/already in your tree, R0007/)).toBeInTheDocument();
+
+    const go = screen.getByRole("button", { name: "Continue" });
+    await vi.waitFor(() => expect(go).toBeEnabled());
+    await userEvent.setup().click(go);
+    const source = stack.openDraft.mock.calls[1][2].data;
+    expect(source.reporef_list).toEqual([expect.objectContaining({ ref: "R7", call_number: "access number 1100.18, inventory number 1864" })]);
+    // No second "Drents Archief, Assen" is made.
+    expect(stack.setExtraObjects).not.toHaveBeenCalled();
+  });
+
+  it("can still be read with a citation format instead", async () => {
+    findSourcesByTitle.mockResolvedValue([]);
+    findEarlierLayout.mockResolvedValue({ name: "Drents Archief, Assen", marks: DRENTS_MARKS });
+    renderDialog(fakeDraftStack(), DRENTS);
+    const select = screen.getByRole("textbox", { name: "Citation template it looks like" });
+    await vi.waitFor(() => expect(select).toHaveValue("Like Drents Archief, Assen"));
+    const user = userEvent.setup();
+    await user.click(select);
+    await user.click(await screen.findByRole("option", { name: "Plain text", hidden: true }));
+    expect(select).toHaveValue("Plain text");
+    await format();
+    expect(document.querySelector("mark")).toBeNull();
+  });
+});
 
 describe("CitationPasteDialog", () => {
   it("marks a pasted Find a Grave citation and opens a new citation with a new source", async () => {

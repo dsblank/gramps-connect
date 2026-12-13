@@ -85,6 +85,16 @@ describe("saveReopened", () => {
     expect(items.map((i) => `${i.type} ${i._class}`)).toEqual(["update Citation"]);
     expect(items[0].new.source_handle).toBe(source);
   });
+  it("links a new source to a repository already in the tree", async () => {
+    const { records, citation } = saved();
+    stored.records = records;
+    postTransaction.mockClear();
+    const parts = new Map([["source:title", "Find a Grave memorials"], ["repo:name", "Find a Grave"]]);
+    await saveReopened(citation, FIND_A_GRAVE, parts, [], null, "msg", { handle: "R9", grampsId: "R0009", name: "Find a Grave" });
+    const [items] = postTransaction.mock.calls[0] as unknown as [{ type: string; _class: string; new: GrampsRecord }[]];
+    expect(items.map((i) => `${i.type} ${i._class}`)).toEqual(["add Source", "update Citation"]);
+    expect((items[0].new.reporef_list as { ref: string }[])[0].ref).toBe("R9");
+  });
   it("moves it to a new source, made in the same transaction", async () => {
     const { records, citation } = saved();
     stored.records = records;

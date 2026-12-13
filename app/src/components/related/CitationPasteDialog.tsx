@@ -17,7 +17,10 @@ import {
   type Mark,
 } from "../../store/citationMarks";
 import { type NamedTemplate, type PartKey } from "../../store/citationPaste";
-import { findSourcesByTitle, pasteDrafts, type ExistingSource, type PasteDrafts } from "../../store/citationPasteSave";
+import { findEarlierLayout, type Learned } from "../../store/citationLayout";
+import {
+  findRepositoryByName, findSourcesByTitle, pasteDrafts, type ExistingRepository, type ExistingSource, type PasteDrafts,
+} from "../../store/citationPasteSave";
 import { citationElementName, readingTemplates, treeFormatName, useDisplaySettings } from "../../store/displaySettings";
 import type { AfterSave } from "../../store/draftStack";
 import { useDraftStackContext } from "../../store/draftStackContext";
@@ -151,6 +154,8 @@ function MarkupEditor({
 
 /** The dropdown's last choice: no format, the text as it is. */
 const PLAIN = "\u0000plain";
+/** "Looks like"'s choice for marking it like an earlier citation. */
+const LEARNED = "\u0000learned";
 
 export interface CitationPasteDialogProps {
   opened: boolean;
@@ -167,8 +172,14 @@ export interface CitationPasteDialogProps {
    * its source, preferred when matching the marked title. */
   initial?: { text: string; marks: Mark[]; sourceHandle: string | null };
   /** Saves instead of continuing to an editor (a saved citation opened
-   * again). With no title marked, `existing` is null: the source stays. */
-  onSave?: (text: string, parts: Map<PartKey, string>, existing: ExistingSource | null) => Promise<void>;
+   * again). With no title marked, `existing` is null: the source stays.
+   * `repository`: the marked repository, when the tree already has it. */
+  onSave?: (
+    text: string,
+    parts: Map<PartKey, string>,
+    existing: ExistingSource | null,
+    repository: ExistingRepository | null,
+  ) => Promise<void>;
   /** The dialog's title; "Paste a citation" by default. */
   title?: string;
 }
@@ -184,10 +195,16 @@ export function CitationPasteDialog({
   const [text, setText] = useState("");
   const [marks, setMarks] = useState<Mark[]>([]);
   // What the text may be, worked out as it's typed or pasted (for `readFor`),
-  // and which of them "Split into elements" uses: the best, unless another is chosen.
+  // and which of them "Split into elements" uses: the best, unless another is picked.
   const [readings, setReadings] = useState<Guess[]>([]);
   const [readFor, setReadFor] = useState("");
-  const [chosen, setChosen] = useState<string | null>(null);
+  const [picked, setPicked] = useState<string | null>(null);
+  // How an earlier citation that starts the same way was marked, when it
+  // fits this text too (for `learnedFor`): chosen before any reading.
+  const [learned, setLearned] = useState<Learned | null>(null);
+  const [learnedFor, setLearnedFor] = useState("");
+  // The marked repository, when the tree has it already (undefined: looking).
+  const [repository, setRepository] = useState<ExistingRepository | null | undefined>(null);
   const [range, setRange] = useState<[number, number] | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const [matches, setMatches] = useState<ExistingSource[] | null>(null);
@@ -220,7 +237,9 @@ export function CitationPasteDialog({
     setError(null);
     setReadings([]);
     setReadFor("");
-    setChosen(null);
+    setPicked(null);
+    setLearned(null);
+    setLearnedFor("");
     setRange(null);
     setSelected(null);
     // `initial` is read once, as the dialog opens.
@@ -251,6 +270,47 @@ export function CitationPasteDialog({
     };
   }, [title]);
 
+  // Is the repository already in the tree?
+  const repoName = parts.get("repo:name") ?? "";
+  useEffect(() => {
+    setRepository(repoName ? undefined : null);
+    if (!repoName) return;
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      findRepositoryByName(repoName, controller.signal)
+        .then((found) => !controller.signal.aborted && setRepository(found))
+        .catch(() => !controller.signal.aborted && setRepository(null));
+    }, 300);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [repoName]);
+
+  // Was an earlier citation that starts the same way marked already? Then
+  // this one is marked the same way, when it splits into as many pieces.
+  useEffect(() => {
+    if (!text.trim()) {
+      setLearned(null);
+      setLearnedFor(text);
+      return;
+    }
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      findEarlierLayout(text, controller.signal)
+        .catch(() => null)
+        .then((found) => {
+          if (controller.signal.aborted) return;
+          setLearned(found);
+          setLearnedFor(text);
+        });
+    }, 300);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [text]);
+
   // Read the text a moment after it stops changing: reading takes a
   // little while, and only marks anything on "Split into elements".
   useEffect(() => {
@@ -262,30 +322,32 @@ export function CitationPasteDialog({
     const timer = setTimeout(() => {
       // Every format that fits at all, to choose from; only one whose own
       // words cover enough of the text is chosen without asking.
-      const found = guessAll(text, templates, 0);
-      const sure = groupGuesses(found, settings.citation.minCoverage / 100, settings.citation.minLead, treeFormatName(settings)).recognised;
-      setReadings(found);
+      setReadings(guessAll(text, templates, 0));
       setReadFor(text);
-      setChosen((c) => (c === PLAIN || (c && found.some((g) => g.name === c)) ? c : sure[0]?.name ?? PLAIN));
     }, 300);
     return () => clearTimeout(timer);
   }, [text, templates]);
 
   // Until the latest text is read, the line keeps showing the last reading
   // (so it doesn't flicker while typing) but "Split into elements" waits for it.
-  const ready = readFor === text;
+  const ready = readFor === text && learnedFor === text;
   const groups = groupGuesses(readings, settings.citation.minCoverage / 100, settings.citation.minLead, treeFormatName(settings));
+  // What was picked, while it still fits; else an earlier citation's
+  // marks, else the reading that's sure, else none.
+  const stillFits = picked === PLAIN || (picked === LEARNED ? !!learned : readings.some((g) => g.name === picked));
+  const chosen = picked && stillFits ? picked : learned ? LEARNED : groups.recognised[0]?.name ?? PLAIN;
   // Each with its share, so the order and the cutoff can be seen.
   const option = (g: Guess) => ({ value: g.name, label: `${g.name} ${coverageLabel(g)}` });
   const empty = !text.trim();
-  const plain = empty || chosen === PLAIN || readings.length === 0;
-  const reading = plain ? null : readings.find((g) => g.name === chosen) ?? null;
+  const fromEarlier = !empty && chosen === LEARNED && !!learned;
+  const plain = empty || (!fromEarlier && (chosen === PLAIN || readings.length === 0));
+  const reading = plain || fromEarlier ? null : readings.find((g) => g.name === chosen) ?? null;
 
   /** Marks the text the way the chosen reading splits it; "Plain text"
    * leaves it unmarked, to mark by hand. */
   function format() {
     if (!ready || empty) return;
-    setMarks(reading?.marks ?? []);
+    setMarks(fromEarlier ? learned!.marks : reading?.marks ?? []);
     setRange(null);
     setSelected(null);
   }
@@ -310,7 +372,7 @@ export function CitationPasteDialog({
   const existing = matches?.find((m) => m.handle === useExisting) ?? null;
 
   function continueToEditor() {
-    const drafts = pasteDrafts(text, parts, existing);
+    const drafts = pasteDrafts(text, parts, existing, repository ?? null);
     if (onFill) {
       onFill(drafts);
       onClose();
@@ -357,6 +419,11 @@ export function CitationPasteDialog({
         {rows.map(([k, v]) => (
           <Text key={k} size="sm">
             <Text span c="dimmed">{partName(k)}:</Text> {v}
+            {k === "repo:name" && repository && (
+              <Text span size="xs" c="dimmed">
+                {" "}{t("(already in your tree, {id})").replace("{id}", repository.grampsId)}
+              </Text>
+            )}
           </Text>
         ))}
       </Stack>
@@ -385,6 +452,9 @@ export function CitationPasteDialog({
             w={190}
             aria-label={t("Citation template it looks like")}
             data={[
+              ...(fromEarlier || (!empty && learned)
+                ? [{ group: t("From your earlier citations"), items: [{ value: LEARNED, label: t("Like {name}").replace("{name}", learned!.name) }] }]
+                : []),
               {
                 group: t("Recognised"),
                 items: [...(empty ? [] : groups.recognised).map(option), { value: PLAIN, label: t("Plain text") }],
@@ -392,7 +462,7 @@ export function CitationPasteDialog({
               ...(empty ? [] : [{ group: t("Also fits"), items: groups.alsoFits.map(option) }]),
             ].filter((g) => g.items.length)}
             value={plain ? PLAIN : chosen}
-            onChange={(v) => v && setChosen(v)}
+            onChange={(v) => v && setPicked(v)}
             allowDeselect={false}
             comboboxProps={{ withinPortal: true, zIndex: 1000 }}
           />
@@ -489,12 +559,12 @@ export function CitationPasteDialog({
           {onSave ? (
             <Button
               loading={saving}
-              disabled={!!title && matches === null}
+              disabled={(!!title && matches === null) || repository === undefined}
               onClick={async () => {
                 setSaving(true);
                 setError(null);
                 try {
-                  await onSave(text, parts, title ? existing : null);
+                  await onSave(text, parts, title ? existing : null, repository ?? null);
                   onClose();
                 } catch (e) {
                   setError(e instanceof Error ? e.message : String(e));
@@ -506,7 +576,7 @@ export function CitationPasteDialog({
               {t("Save")}
             </Button>
           ) : (
-            <Button onClick={continueToEditor} disabled={!title || matches === null || (!draftStack && !onFill)}>
+            <Button onClick={continueToEditor} disabled={!title || matches === null || repository === undefined || (!draftStack && !onFill)}>
               {t("Continue")}
             </Button>
           )}
