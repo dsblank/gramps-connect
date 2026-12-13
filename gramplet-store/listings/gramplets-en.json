@@ -92,8 +92,8 @@
   {
     "id": "bibliography",
     "name": "Bibliography",
-    "description": "Every source behind the selected record -- its own citations and those of its names, events and families -- as a numbered bibliography in the tree's citation formats, ready to copy.",
-    "version": "1.0.1",
+    "description": "Every source behind the selected record -- its own citations and those of its names, events and families, and of a person's link to their parents -- as a numbered bibliography in the tree's citation formats, ready to copy.",
+    "version": "1.1.0",
     "added": "2026-11-22",
     "author": "Gramps Connect",
     "category": "detail",
@@ -108,8 +108,8 @@
     ],
     "listensToSelection": true,
     "iconUrl": "../icons/bibliography.svg",
-    "url": "../download/bibliography-1.0.1.zip",
-    "sha256": "7b6ae8b145f23964066e71043dfdb89c05d50d59abe90fc4753d055b71ab7d40"
+    "url": "../download/bibliography-1.1.0.zip",
+    "sha256": "e8126d22144a26870418481b84fbe70fa10aec516f77a79afec48d0de890b92c"
   },
   {
     "id": "births-by-country-choropleth",
@@ -313,16 +313,16 @@
   {
     "id": "mark-unsourced-private",
     "name": "Mark Unsourced People Private",
-    "description": "Marks everyone with no source at all -- no citation on the person, on their event references, or on any of their events -- as private. Opening it shows who would change; Save these changes saves it. Uses the current People filter, if there is one.",
-    "version": "1.1.1",
+    "description": "Marks everyone with no source at all -- no citation on the person or anything recorded on them (names, attributes, addresses, associations, photos), on their events or their part in them, or on their link to their parents' family -- as private. Opening it shows who would change; Save these changes saves it. Uses the current People filter, if there is one.",
+    "version": "1.2.0",
     "added": "2026-10-10",
     "author": "Gramps Connect",
     "category": "data quality",
     "kind": "window",
     "allowChanges": true,
     "iconUrl": "../icons/mark-unsourced-private.svg",
-    "url": "../download/mark-unsourced-private-1.1.1.zip",
-    "sha256": "712954be5785c51ccd3ba718f8480d3a9bcea604282a5a3cc1398b0c82f51230"
+    "url": "../download/mark-unsourced-private-1.2.0.zip",
+    "sha256": "31690e5b9a2503dfd654e2e5bd430bf65d3c801fd35e9f3fb8556dc65374acaa"
   },
   {
     "id": "notes",
@@ -359,15 +359,15 @@
   {
     "id": "people-without-sources",
     "name": "People Without Sources",
-    "description": "Everyone with no source at all -- no citation on the person, on their event references, or on any of their events. Uses the current People filter, if there is one.",
-    "version": "1.1.0",
+    "description": "Everyone with no source at all -- no citation on the person or anything recorded on them (names, attributes, addresses, associations, photos), on their events or their part in them, or on their link to their parents' family. Uses the current People filter, if there is one.",
+    "version": "1.2.0",
     "added": "2026-10-09",
     "author": "Gramps Connect",
     "category": "data quality",
     "kind": "window",
     "iconUrl": "../icons/people-without-sources.svg",
-    "url": "../download/people-without-sources-1.1.0.zip",
-    "sha256": "21d1e926f716063a45a9f123aa466d26ddbb535314f344dd7d815a7fad07b6d8"
+    "url": "../download/people-without-sources-1.2.0.zip",
+    "sha256": "7c5df2f6a6248669b37c715541bace9b8d0f4685f035de69a315e7b31356d30e"
   },
   {
     "id": "person-details",

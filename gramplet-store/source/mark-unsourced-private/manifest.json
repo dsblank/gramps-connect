@@ -1,8 +1,8 @@
 {
   "id": "mark-unsourced-private",
   "name": "Mark Unsourced People Private",
-  "description": "Marks everyone with no source at all -- no citation on the person, on their event references, or on any of their events -- as private. Opening it shows who would change; Save these changes saves it. Uses the current People filter, if there is one.",
-  "version": "1.1.1",
+  "description": "Marks everyone with no source at all -- no citation on the person or anything recorded on them (names, attributes, addresses, associations, photos), on their events or their part in them, or on their link to their parents' family -- as private. Opening it shows who would change; Save these changes saves it. Uses the current People filter, if there is one.",
+  "version": "1.2.0",
   "added": "2026-10-10",
   "author": "Gramps Connect",
   "category": "data quality",
