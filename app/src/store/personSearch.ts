@@ -1,8 +1,12 @@
 import { goqlLikeTerm } from "./goqlText";
 import { groupSearchClauses, loadGroupAsIndex } from "./nameGroups";
 
-/** Fields checked for each word of a person search query. */
-const SEARCH_FIELDS = ["given_name", "surname", "gramps_id"];
+/** Fields checked for each word of a person search query: the flat person
+ * columns, plus the primary name's nickname, which has no column of its
+ * own (read from json_data per row; slower, but people expect "Bud" to
+ * find a person known as Bud). The call name needs no entry: it is one of
+ * the given names, already in given_name. */
+const SEARCH_FIELDS = ["given_name", "surname", "gramps_id", "primary_name.nick"];
 
 /** Builds PERSON_VIEW's where_expr from free text: commas are dropped, the
  * rest is split into words, and each word must appear in at least one of

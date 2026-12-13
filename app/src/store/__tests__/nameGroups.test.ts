@@ -27,7 +27,7 @@ describe("groupSearchClauses", () => {
   it("feeds person search", () => {
     resetNameGroupsForTest({ mappings: [["Smyth", "Smith"]] });
     expect(buildPersonSearchExpr("Smith")).toBe(
-      "(like(given_name, '%Smith%') or like(surname, '%Smith%') or like(gramps_id, '%Smith%') or surname in [\"Smyth\"])"
+      "(like(given_name, '%Smith%') or like(surname, '%Smith%') or like(gramps_id, '%Smith%') or like(primary_name.nick, '%Smith%') or surname in [\"Smyth\"])"
     );
     expect(getNameGroup("Smyth")).toBe("Smith");
     expect(getNameGroup("Smith")).toBeNull();
