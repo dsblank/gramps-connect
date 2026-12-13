@@ -19,6 +19,9 @@ const CITATIONS: Record<string, unknown> = {
   C3: { handle: "C3", page: "Line 7", confidence: 2, extended: { source: { handle: "S2", title: "1850 Census" } } },
 };
 
+// Each source's first repository, from the follow-up query request.
+const REPOSITORIES: Record<string, string | null> = { S1: "County Archive", S2: null };
+
 function personWith(handles: { own: string[]; event: string[] }): ObjectDetail {
   return {
     handle: "P1",
@@ -31,7 +34,12 @@ function personWith(handles: { own: string[]; event: string[] }): ObjectDetail {
 beforeEach(() => {
   localStorage.clear();
   hasPermissions.mockReturnValue(false);
-  apiFetch.mockReset().mockImplementation(async (url: string) => {
+  apiFetch.mockReset().mockImplementation(async (url: string, init?: { body?: string }) => {
+    if (init?.body) {
+      const body = JSON.parse(init.body) as { where_expr: string };
+      const items = [...body.where_expr.matchAll(/"([^"]+)"/g)].map((m) => ({ handle: m[1], v0: REPOSITORIES[m[1]] ?? null }));
+      return new Response(JSON.stringify({ items }), { status: 200 });
+    }
     const handles = decodeURIComponent(new URL(url, "http://x").searchParams.get("handles") ?? "").split(",");
     return new Response(JSON.stringify(handles.map((h) => CITATIONS[h]).filter(Boolean)), { status: 200 });
   });
@@ -47,7 +55,7 @@ describe("CitationsSection", () => {
     expect(apiFetch).not.toHaveBeenCalled();
   });
 
-  it("opens with one request, groups by source, labels event citations, and remembers being open", async () => {
+  it("opens with two requests, groups and sorts by repository, source and page, labels event citations, and remembers being open", async () => {
     const user = userEvent.setup();
     const onNavigate = vi.fn();
     renderWithProviders(
@@ -56,16 +64,20 @@ describe("CitationsSection", () => {
     await user.click(screen.getByRole("button", { name: /Citations/ }));
 
     expect(await screen.findByText("Parish Register")).toBeInTheDocument();
-    expect(apiFetch).toHaveBeenCalledTimes(1);
+    expect(apiFetch).toHaveBeenCalledTimes(2);
     expect(apiFetch.mock.calls[0][0]).toContain("extend=source_handle");
+    expect(apiFetch.mock.calls[1][0]).toContain("/sources/");
     expect(screen.getByText("1850 Census")).toBeInTheDocument();
     expect(screen.getByText("p. 12")).toBeInTheDocument();
     // Confidence shown only when it isn't Normal.
     expect(screen.getByText("Folio 3 · Very High")).toBeInTheDocument();
-    // Sources sorted by title: the census group comes first.
+    // A source with a repository before one without, whatever their
+    // titles; within a source, by page.
     const census = screen.getByText("1850 Census");
     const parish = screen.getByText("Parish Register");
-    expect(census.compareDocumentPosition(parish) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(parish.compareDocumentPosition(census) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const folio = screen.getByText("Folio 3 · Very High");
+    expect(folio.compareDocumentPosition(screen.getByText("p. 12")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
     await user.click(screen.getByRole("button", { name: /^Birth/ }));
     expect(onNavigate).toHaveBeenCalledWith("event", "E1");
@@ -83,7 +95,7 @@ describe("CitationsSection", () => {
     unmount();
     renderWithProviders(<CitationsSection type="person" view={PERSON_VIEW} detail={detail} onNavigate={vi.fn()} />);
     expect(screen.getByText("Folio 3 · Very High")).toBeInTheDocument();
-    expect(apiFetch).toHaveBeenCalledTimes(1);
+    expect(apiFetch).toHaveBeenCalledTimes(2);
   });
 
   it("has no toggle when there are no citations, just the label and +", () => {

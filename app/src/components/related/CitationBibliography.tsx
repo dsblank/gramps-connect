@@ -1,6 +1,7 @@
 // A list of citations written out as a numbered bibliography, the way
 // Gramps' reports print endnotes: each source once, numbered, with the
-// citations of it lettered below (1. Source / a. page, date). Drawn for a
+// citations of it lettered below (1. Source / a. page, date), in
+// citationSort.ts's order: by repository, source, date, page. Drawn for a
 // Gramplet's bibliography(...) call (GrampletResultView.tsx). Every
 // citation is written exactly as its own panel writes it: as pasted, else
 // this citation's format, else its source's, else the tree's.
@@ -26,6 +27,7 @@ import { CITATION_VIEW, SOURCE_VIEW } from "../../store/views";
 import { CitationLinesView, CopyCitationButton } from "./CitationLines";
 import { ObjectMenu } from "../../pyodidePoc/ObjectCellButton";
 import { linesToText } from "../../store/citationTemplateSyntax";
+import { compareCitationKeys, type CitationSortKey } from "../../store/citationSort";
 import { t } from "../../i18n/i18n";
 
 /** Handles per request -- a person with hundreds of citations still makes
@@ -79,13 +81,27 @@ async function renderChunked(endpoint: string, template: string, handles: string
   return out;
 }
 
+function sortKey(row: CitationRow, source: SourceRow | undefined): CitationSortKey {
+  return {
+    repository: source?.repositoryName ?? null,
+    sourceHandle: source?.handle ?? null,
+    sourceTitle: source?.title ?? "",
+    sortval: row.date?.sortval,
+    page: row.page,
+  };
+}
+
 function buildEntries(settings: DisplaySettings, order: string[], citations: Map<string, CitationRow>, sources: Map<string, SourceRow>): Entry[] {
   const entries: Entry[] = [];
   const bySource = new Map<string, Extract<Entry, { kind: "source" }>>();
-  for (const handle of order) {
-    const row = citations.get(handle);
-    if (!row) continue; // private, or deleted since
-    const source = row.source ? sources.get(row.source) : undefined;
+  // Sorted first, so sources are numbered (and their citations lettered)
+  // in that order; a citation with pasted text takes its place among them.
+  const rows = order
+    .map((handle) => citations.get(handle))
+    .filter((row): row is CitationRow => !!row) // private, or deleted since
+    .map((row) => ({ row, source: row.source ? sources.get(row.source) : undefined }));
+  rows.sort((a, b) => compareCitationKeys(sortKey(a.row, a.source), sortKey(b.row, b.source)));
+  for (const { row, source } of rows) {
     const { pasted, requested } = citationFormatRequest(row.attributes, source?.attributes);
     if (pasted) {
       entries.push({ kind: "manual", row, text: pasted });

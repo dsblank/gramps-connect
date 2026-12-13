@@ -1603,8 +1603,9 @@ def bibliography(cited, title=None):
     own Copy button.
 
     cited is one citation or a list of them: Citation objects, records from
-    citations(), or their handles. Repeats are listed once, in the order
-    first given. title, if given, heads the list."""
+    citations(), or their handles. Repeats are listed once. They're sorted
+    by repository, then source, then date, then page. title, if given,
+    heads the list."""
     if isinstance(cited, (str, dict)) or hasattr(cited, "handle"):
         cited = [cited]
     handles = []

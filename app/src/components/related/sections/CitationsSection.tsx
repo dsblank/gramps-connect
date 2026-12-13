@@ -8,6 +8,7 @@ import { fetchCitationsWithSources, getCachedCitations, type CitationWithSource 
 import { isEmptyDate } from "../../../store/placeDisplay";
 import { STORAGE_KEYS } from "../../../store/storageKeys";
 import { CITATION_VIEW } from "../../../store/views";
+import { compareCitations, compareSources, type CitationSortKey } from "../../../store/citationSort";
 import { AttachControl } from "../AttachControl";
 import { CitationPasteDialog } from "../CitationPasteDialog";
 import { collectCitations, type CollectedCitation, type CitationVia } from "../citationSources";
@@ -54,7 +55,18 @@ interface Group_ {
   key: string;
   title: string;
   sourceHandle?: string;
+  repository: string | null;
   rows: { citation: CitationWithSource; collected: CollectedCitation }[];
+}
+
+function sortKey(group: Group_, citation?: CitationWithSource): CitationSortKey {
+  return {
+    repository: group.repository,
+    sourceHandle: group.sourceHandle ?? null,
+    sourceTitle: group.title,
+    sortval: (citation?.date as GrampsDate | undefined)?.sortval,
+    page: citation?.page,
+  };
 }
 
 function groupBySource(collected: CollectedCitation[], citations: CitationWithSource[]): Group_[] {
@@ -68,15 +80,24 @@ function groupBySource(collected: CollectedCitation[], citations: CitationWithSo
     const key = source?.handle ?? citation.source_handle ?? "";
     let group = groups.get(key);
     if (!group) {
-      group = { key, title: source?.title || t("(no source)"), sourceHandle: source?.handle ?? undefined, rows: [] };
+      group = {
+        key,
+        title: source?.title || t("(no source)"),
+        sourceHandle: source?.handle ?? undefined,
+        repository: source?.repositoryName ?? null,
+        rows: [],
+      };
       groups.set(key, group);
     }
     group.rows.push({ citation, collected: entry });
   }
-  return [...groups.values()].sort((a, b) => {
-    if (!a.sourceHandle !== !b.sourceHandle) return a.sourceHandle ? -1 : 1;
-    return a.title.localeCompare(b.title);
-  });
+  // By repository, source, date, page -- the same order as a Gramplet's
+  // bibliography() (citationSort.ts).
+  const sorted = [...groups.values()].sort((a, b) => compareSources(sortKey(a), sortKey(b)));
+  for (const group of sorted) {
+    group.rows.sort((a, b) => compareCitations(sortKey(group, a.citation), sortKey(group, b.citation)));
+  }
+  return sorted;
 }
 
 function ViaLine({ direct, via, onNavigate }: { direct: boolean; via: CitationVia[]; onNavigate: OnNavigate }) {
@@ -102,7 +123,8 @@ function ViaLine({ direct, via, onNavigate }: { direct: boolean; via: CitationVi
 /** Every citation on this record and on the things that belong to it (a
  * person's names, events, addresses, associations...; a family's events
  * and children -- see citationSources.ts), grouped by source, the way
- * Gramps desktop's Citations gramplet shows them.
+ * Gramps desktop's Citations gramplet shows them, and sorted by
+ * repository, source, date and page (citationSort.ts).
  *
  * The record's own detail request only carries citations without their
  * source, so showing them takes one more request. The section therefore
@@ -118,13 +140,13 @@ export function CitationsSection({ view, detail, onNavigate, onRefetch }: Sectio
   const canCreate = canAttach && hasPermissions("AddObject");
   const [pasting, setPasting] = useState(false);
   const [open, setOpen] = useState(readOpen);
-  const [citations, setCitations] = useState<CitationWithSource[] | null>(() => getCachedCitations(handles) ?? null);
+  const [citations, setCitations] = useState<CitationWithSource[] | null>(() => getCachedCitations(handles, true) ?? null);
   const [error, setError] = useState<string | null>(null);
   const [retry, setRetry] = useState(0);
 
   useEffect(() => {
     if (!open || handles.length === 0) return;
-    const cached = getCachedCitations(handles);
+    const cached = getCachedCitations(handles, true);
     if (cached) {
       setCitations(cached);
       setError(null);
@@ -136,7 +158,7 @@ export function CitationsSection({ view, detail, onNavigate, onRefetch }: Sectio
     (async () => {
       try {
         const token = await getToken();
-        const result = await fetchCitationsWithSources(token, handles, controller.signal);
+        const result = await fetchCitationsWithSources(token, handles, controller.signal, true);
         if (!controller.signal.aborted) setCitations(result);
       } catch (e) {
         if (!controller.signal.aborted) setError(e instanceof Error ? e.message : String(e));
