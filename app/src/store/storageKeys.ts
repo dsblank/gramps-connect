@@ -69,6 +69,8 @@ const DEFS = {
   tileBrowserTreeWidths: { key: `${P}tileBrowserTreeWidths`, tag: "setting" },
   // Built-in saved filters hidden in this browser, per tree.
   hiddenBuiltinFilters: { key: `${P}hiddenBuiltinFilters`, tag: "setting" },
+  // The icon rail's order and hidden icons (sidebarLayout.ts).
+  sidebarLayout: { key: `${P}sidebarLayout`, tag: "setting" },
   // localStorage, excluded
   visited: { key: `${P}visited`, tag: "excluded" },
   // A copy of each tree's shared columns (columnSettings.ts), refetched.

@@ -12,6 +12,7 @@ import {
 } from "@mantine/core";
 import { DisplaySettingsPanel, TREE_SECTIONS, type TreeSection } from "./DisplaySettingsPanel";
 import { LocalSettingsSection } from "./LocalSettingsSection";
+import { SidebarSettings } from "./SidebarSettings";
 import { getI18nSnapshot, setLanguage, subscribe as subscribeI18n, t } from "../i18n/i18n";
 import { fetchLanguages } from "../store/translationsApi";
 import {
@@ -186,7 +187,7 @@ const isTreeSection = (tab: string | undefined): tab is TreeSection => TREE_SECT
 /** Edit > Preferences' counterpart, first in UserMenu.tsx for every user.
  * Its tabs are saved in very different places:
  * - General: this browser's own choices (light/dark, language, desktop
- *   notifications), kept in localStorage and applied immediately -- no Save.
+ *   notifications, the sidebar's order), kept in localStorage and applied immediately -- no Save.
  *   Ends with LocalSettingsSection's Download / Load / Reset settings.
  * - The tree's tabs (Dates, Names, Places, Citations, Living people, New
  *   records): DisplaySettingsPanel.tsx, the tree-wide settings stored in
@@ -224,6 +225,7 @@ export function PreferencesDialog({ opened, onClose, initialTab }: PreferencesDi
           <LanguagePicker />
           <BrowserNotificationsToggle />
           <NewsCheckToggle />
+          <SidebarSettings />
           <LocalSettingsSection />
           <Divider label={t("This tree")} labelPosition="left" />
         </Stack>
