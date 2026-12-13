@@ -97,10 +97,7 @@ export interface TreeNode {
    * Stepchild/Foster/Sponsored/Unknown), read straight off the family's own
    * child_ref_list. Same vocabulary ClusterSibling.frel/mrel already use for
    * the "up" (sibling) direction -- this is that same data for "down"
-   * (children), which used to be read only to decide *whether* a child was
-   * included (descendantNode's Birth-only filter, dropped by `relaxed`) and
-   * then thrown away, leaving adoptive/step children shown with no visual
-   * distinction from birth ones at all. */
+   * (children). */
   frel?: string;
   mrel?: string;
   /** Set only on a descendant-tree child node whose person is also listed
@@ -111,6 +108,12 @@ export interface TreeNode {
    * no children of its own and is drawn as a short "also stepchild" note,
    * not a second card. */
   listedElsewhere?: boolean;
+  /** The relationship (Birth/Adopted/Stepchild/Foster/...) along the
+   * connector between this node and the one before it in the tree: on a
+   * descendant node, this child's own frel/mrel to the parent above it; on
+   * an ancestor node, the child below's frel/mrel to this parent. The Tree
+   * chart draws a non-birth link dashed. Unset means Birth. */
+  linkRel?: string;
 }
 
 /** For each child listed in more than one of the same parent's families,
@@ -166,6 +169,12 @@ function ancestorNode(
   };
   const fatherHandle = person?.extended?.primary_parent_family?.father_handle;
   const motherHandle = person?.extended?.primary_parent_family?.mother_handle;
+  // primary_parent_family carries no child_ref_list here; the same family
+  // in parent_family_list does, and says how this person is tied to it.
+  const ownRef = (person?.extended?.parent_family_list ?? [])
+    .find((fam) => (fam.father_handle ?? undefined) === (fatherHandle ?? undefined)
+      && (fam.mother_handle ?? undefined) === (motherHandle ?? undefined))
+    ?.child_ref_list?.find((ref) => ref.ref === person?.handle);
   // Past the base depth, a branch only keeps recursing once its own label
   // has been explicitly expanded (treeData's per-node lazy-expand) -- until
   // then this box is a real edge of the loaded tree, not a true leaf, iff
@@ -181,10 +190,14 @@ function ancestorNode(
   }
   node.children = [];
   if (fatherHandle || includeEmpty) {
-    node.children.push(ancestorNode(data, fatherHandle, i + 1, baseDepth, expanded, collapsed, includeEmpty, `${label}f`));
+    const fatherNode = ancestorNode(data, fatherHandle, i + 1, baseDepth, expanded, collapsed, includeEmpty, `${label}f`);
+    if (fatherHandle && !isBloodChildRel(ownRef?.frel)) fatherNode.linkRel = ownRef?.frel;
+    node.children.push(fatherNode);
   }
   if (motherHandle || includeEmpty) {
-    node.children.push(ancestorNode(data, motherHandle, i + 1, baseDepth, expanded, collapsed, includeEmpty, `${label}m`));
+    const motherNode = ancestorNode(data, motherHandle, i + 1, baseDepth, expanded, collapsed, includeEmpty, `${label}m`);
+    if (motherHandle && !isBloodChildRel(ownRef?.mrel)) motherNode.linkRel = ownRef?.mrel;
+    node.children.push(motherNode);
   }
   return node;
 }
@@ -224,7 +237,7 @@ function descendantNode(
   baseDepth: number,
   expanded: ReadonlySet<string>,
   collapsed: ReadonlySet<string>,
-  relaxed: ReadonlySet<string> | "all",
+  duplicates: "note" | "drop",
   label: string,
 ): TreeNode {
   if (!handle) return {};
@@ -236,23 +249,16 @@ function descendantNode(
     nameSurname: person?.profile?.name_surname ?? null,
     person: person ?? null,
   };
-  // `relaxed` (the Family graph's own descendant rendering, always "all")
-  // drops the Birth-only filter so step/adopted children show too -- the
-  // box-tree's own callers pass an empty Set, leaving this filter exactly as
-  // it always has been for them.
-  const isRelaxed = relaxed === "all" || relaxed.has(label);
   const childRefs = (person?.extended?.families ?? []).flatMap((fam) => {
     const isFather = fam.father_handle === person?.handle;
     const isMother = fam.mother_handle === person?.handle;
     if (!isFather && !isMother) return [];
-    // Which relationship field names *this* parent's link to the child --
-    // matches gramps-web exactly, including its own limitation of only
-    // following "Birth" relationships (adopted/step children don't appear),
-    // unless `isRelaxed`.
+    // Which relationship field names *this* parent's link to the child.
+    // Every child is kept, adopted/step/foster ones too (gramps-web's own
+    // tree follows only "Birth" links, which leaves an adoptive parent with
+    // no children at all -- issue #179); linkRel marks the non-birth ones.
     const relationKey: "frel" | "mrel" = isFather ? "frel" : "mrel";
-    const refs = isRelaxed
-      ? (fam.child_ref_list ?? [])
-      : (fam.child_ref_list ?? []).filter((ref) => ref[relationKey] === "Birth");
+    const refs = fam.child_ref_list ?? [];
     // The *other* parent of this specific family -- e.g. one of the
     // person's own three wives -- so each child keeps track of which
     // marriage produced them and who its other parent was, not just their
@@ -260,13 +266,17 @@ function descendantNode(
     const otherParentHandle = isFather ? fam.mother_handle : fam.father_handle;
     return refs.map((ref) => ({
       handle: ref.ref, familyHandle: fam.handle, otherParentHandle, frel: ref.frel, mrel: ref.mrel,
+      linkRel: isBloodChildRel(ref[relationKey]) ? undefined : ref[relationKey],
       fatherHandle: fam.father_handle, motherHandle: fam.mother_handle,
     }));
   });
-  // Relaxed, the same child can be listed in two of this person's families
-  // (a birth child of the first marriage, also a stepchild of the second).
-  // Show them once; the other listing becomes a note (TreeNode.listedElsewhere).
-  const preferred = isRelaxed ? pickPreferredListings(data, childRefs) : null;
+  // The same child can be listed in two of this person's families (a birth
+  // child of the first marriage, also a stepchild of the second; or, issue
+  // #179, a mother's child listed with the birth father and again with the
+  // adoptive one). Show them once; with `duplicates` "note" the other
+  // listing becomes a note (TreeNode.listedElsewhere), with "drop" it's
+  // left out.
+  const preferred = pickPreferredListings(data, childRefs);
   // See ancestorNode's matching comment -- `collapsed` forces the same
   // boundary within base depth, unless a later re-expand of this exact
   // label overrides it.
@@ -275,22 +285,24 @@ function descendantNode(
     node.hasMore = childRefs.length > 0;
     return node;
   }
-  node.children = childRefs.map((childRef, idx) => {
-    if (preferred && !preferred.has(idx)) {
+  node.children = childRefs.flatMap((childRef, idx): TreeNode[] => {
+    if (!preferred.has(idx)) {
+      if (duplicates === "drop") return [];
       const target = findPerson(data, childRef.handle);
-      return {
+      return [{
         id: `${label}c${idx}`, depth: i + 1, person: target ?? null,
         nameGiven: target?.profile?.name_given ?? null, nameSurname: target?.profile?.name_surname ?? null,
         familyHandle: childRef.familyHandle, familySpouseHandle: childRef.otherParentHandle,
         frel: childRef.frel, mrel: childRef.mrel, listedElsewhere: true,
-      };
+      }];
     }
-    const childNode = descendantNode(data, childRef.handle, i + 1, baseDepth, expanded, collapsed, relaxed, `${label}c${idx}`);
+    const childNode = descendantNode(data, childRef.handle, i + 1, baseDepth, expanded, collapsed, duplicates, `${label}c${idx}`);
     childNode.familyHandle = childRef.familyHandle;
     childNode.familySpouseHandle = childRef.otherParentHandle;
     childNode.frel = childRef.frel;
     childNode.mrel = childRef.mrel;
-    return childNode;
+    if (childRef.linkRel) childNode.linkRel = childRef.linkRel;
+    return [childNode];
   });
   return node;
 }
@@ -298,18 +310,19 @@ function descendantNode(
 /** `baseDepth` descendant generations beyond the root are always expanded (0
  * = root only); see buildAncestorTree's own doc comment -- same
  * base-depth-plus-per-branch-`expanded` shape, mirrored here. Ported from
- * gramps-web's getDescendantTree. `relaxed` -- "all", or a set of labels --
- * drops the Birth-only child filter; the box-tree's own callers leave it at
- * the default empty Set, so its rendering is unaffected. */
+ * gramps-web's getDescendantTree, but keeping adopted/step/foster children
+ * (TreeNode.linkRel) as well as birth ones. `duplicates` says what becomes
+ * of a child's second listing under the same parent: "note" (the Family
+ * graph's "Also listed here") or "drop" (the Tree chart). */
 export function buildDescendantTree(
   data: TreePersonRaw[],
   handle: string,
   baseDepth: number,
   expanded: ReadonlySet<string> = new Set(),
   collapsed: ReadonlySet<string> = new Set(),
-  relaxed: ReadonlySet<string> | "all" = new Set(),
+  duplicates: "note" | "drop" = "drop",
 ): TreeNode {
-  return descendantNode(data, handle, 0, baseDepth, expanded, collapsed, relaxed, "p");
+  return descendantNode(data, handle, 0, baseDepth, expanded, collapsed, duplicates, "p");
 }
 
 /** The person shape TreePersonRaw describes. `parent_family_list` rides

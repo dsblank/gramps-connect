@@ -183,6 +183,10 @@ function treeChartCore(
     .selectAll("path")
     .data(root.links())
     .join("path")
+    // An adopted/step/foster link (TreeNode.linkRel) is dashed, a birth one
+    // solid -- on both halves, since linkRel always sits on the node farther
+    // from the root, which is always the link's target.
+    .attr("stroke-dasharray", (d) => (d.target.data.linkRel ? "4,4" : null))
     .attr("d", (d) => {
       const sourceX = d.source.x;
       const sourceY = orientation === "LTR" ? d.source.y + BOX_WIDTH / 2 - 10 : d.source.y - BOX_WIDTH / 2 + 10;
