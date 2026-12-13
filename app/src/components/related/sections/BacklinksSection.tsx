@@ -6,7 +6,7 @@ import { getBacklinks, type ObjectDetail } from "../../../store/objectDetail";
 import { isEmptyDate } from "../../../store/placeDisplay";
 import { displayDate, summaryLine, summaryText, withGrampsId } from "../summary";
 import { SectionShell, RefRow } from "./shared";
-import type { SectionProps } from "../types";
+import type { RefOwner, SectionProps } from "../types";
 import { t } from "../../../i18n/i18n";
 import { STORY_TYPE } from "../../../store/storyApi";
 import { CASE_FILE_NOTE_TYPE } from "../../../store/board/caseFile";
@@ -62,6 +62,30 @@ function eventLabel(obj: any, names: string[] | undefined): string | undefined {
   return `${summaryLine("event", obj)} · ${names.join("; ")}`;
 }
 
+/** The other end of an association: a person row on a person's page whose
+ * own person_ref_list points here. Lets the Reference-detail pane show the
+ * association's citations and notes from this side too (RefOwnSection). */
+function associationOwner(detailType: string, detail: ObjectDetail, type: string, obj: any): RefOwner | undefined {
+  if (detailType !== "person" || type !== "person") return undefined;
+  const refs = (obj.person_ref_list as { ref?: string }[] | undefined) ?? [];
+  if (!refs.some((r) => r.ref === detail.handle)) return undefined;
+  return { type: "person", handle: obj.handle, listField: "person_ref_list", ref: detail.handle };
+}
+
+/** Records that can hold a MediaRef (Gramps' MediaBase). On a media's page,
+ * any of these under Referenced by points here through its media_list --
+ * there's no other way for them to refer to a media -- so the type is
+ * enough, even where the row shows a profile without media_list
+ * (family/citation, see getBacklinks). */
+const MEDIA_HOLDERS = new Set(["person", "family", "event", "place", "source", "citation"]);
+
+/** The other end of a media link: lets the Reference-detail pane show that
+ * link's region, citations, notes and attributes (RefOwnSection). */
+function mediaRefOwner(detailType: string, detail: ObjectDetail, type: string, obj: any): RefOwner | undefined {
+  if ((detailType !== "media" && detailType !== "generated") || !MEDIA_HOLDERS.has(type)) return undefined;
+  return { type, handle: obj.handle, listField: "media_list", ref: detail.handle };
+}
+
 /** A person who refers to this person through an association: their name
  * with the association's own description, "Jane Doe (Godmother)". A
  * person row on any other record (or a blank description) keeps the
@@ -102,7 +126,7 @@ function useEventPrincipals(eventHandles: string[]): Record<string, string[]> {
  * backlinks carry no per-item ref metadata (there's no way to recover
  * which ref-list field or role matched -- see get_backlinks in
  * gramps-web-api's util.py), so these RefRows never show a refMeta badge. */
-export function BacklinksSection({ detail, onNavigate }: SectionProps) {
+export function BacklinksSection({ type: detailType, detail, onNavigate }: SectionProps) {
   const backlinks = withNoteKinds(getBacklinks(detail));
   const principals = useEventPrincipals(((backlinks.event ?? []) as { handle: string }[]).map((e) => e.handle));
   const types = Object.keys(backlinks).filter((t) => backlinks[t].length > 0);
@@ -125,6 +149,7 @@ export function BacklinksSection({ detail, onNavigate }: SectionProps) {
                 : type === "story" || type === "casefile" ? summaryLine(type, obj)
                 : undefined
               }
+              refOwner={associationOwner(detailType, detail, type, obj) ?? mediaRefOwner(detailType, detail, type, obj)}
             />
           ))}
         </div>

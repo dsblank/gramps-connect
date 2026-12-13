@@ -102,6 +102,10 @@ interface AttachControlProps {
   createData?: (query: string) => Record<string, unknown>;
   /** RecordPicker.tsx's own `createButtonLabel`, e.g. "Upload files". */
   createButtonLabel?: string;
+  /** Replaces appending to `targetHandle`'s `listField`, for both a picked
+   * and a newly created record -- e.g. RefOwnSection.tsx adds to a
+   * reference's own citation_list, inside another list's entry. */
+  attach?: (handle: string) => Promise<void>;
 }
 
 /** A small, bare circled "+" trigger (CircleGlyphButton.tsx -- meant for a
@@ -135,7 +139,7 @@ interface AttachControlProps {
  * SetFieldControl below for the singular-ref-field counterpart. */
 export function AttachControl({
   targetView, targetHandle, pickerView, listField, buildEntry, itemLabel, onAttached,
-  buildExpr, onPick, onCreateNew, createLabel, extraCreateAction, createType, createData, createButtonLabel,
+  buildExpr, onPick, onCreateNew, createLabel, extraCreateAction, createType, createData, createButtonLabel, attach,
 }: AttachControlProps) {
   const [opened, setOpened] = useState(false);
   const draftStack = useDraftStackContext();
@@ -144,13 +148,22 @@ export function AttachControl({
   const createNew = onCreateNew ?? createViaDraft(
     draftStack, createType, createData, targetView.key,
     async (handle) => {
-      const token = await getToken();
-      await attachRefListEntry(token, targetView, targetHandle, listField, buildEntry ? buildEntry(handle) : handle);
+      if (attach) {
+        await attach(handle);
+      } else {
+        const token = await getToken();
+        await attachRefListEntry(token, targetView, targetHandle, listField, buildEntry ? buildEntry(handle) : handle);
+      }
       onAttached?.();
     },
   );
 
   async function defaultPick(item: QueryItem) {
+    if (attach) {
+      await attach(item.handle);
+      onAttached?.();
+      return;
+    }
     const token = await getToken();
     const entry = buildEntry ? buildEntry(item.handle) : item.handle;
     await attachRefListEntry(token, targetView, targetHandle, listField, entry);

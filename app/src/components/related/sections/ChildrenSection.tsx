@@ -90,6 +90,7 @@ export function ChildrenSection({ view, detail, onNavigate, onRefetch }: Section
               handle={ref.ref}
               obj={target}
               refMeta={ref}
+              refOwner={{ type: "family", handle: detail.handle, listField: "child_ref_list", ref: ref.ref }}
               grip={grip}
               onNavigate={onNavigate}
               onEdit={canEdit ? () => setEditingRef(ref) : undefined}

@@ -1,8 +1,8 @@
 {
   "id": "attribute-usage",
   "name": "Attribute Usage",
-  "description": "Every attribute type in use in the tree, with how many records have it. Click one to see the people, families, events, media, sources and citations that have it, with their values.",
-  "version": "1.2.0",
+  "description": "Every attribute type in use in the tree, with how many records have it. Click one to see the people, families, events, media, sources and citations that have it, with their values, including attributes on links such as a person's age at an event.",
+  "version": "1.3.0",
   "added": "2026-11-22",
   "author": "Gramps Connect",
   "category": "utility",

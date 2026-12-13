@@ -158,6 +158,7 @@ export function MediaSection({ view, detail, onNavigate, onRefetch }: SectionPro
               handle={ref.ref}
               obj={target}
               refMeta={ref}
+              refOwner={{ type: view.key, handle: detail.handle, listField: "media_list", ref: ref.ref }}
               grip={grip}
               thumbnail={<MediaThumbnail handle={ref.ref} mime={target?.mime} size={40} rect={ref.rect} zoomable />}
               onNavigate={onNavigate}

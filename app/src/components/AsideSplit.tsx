@@ -106,6 +106,10 @@ export function AsideSplit({ view, flow, draftStack }: AsideSplitProps) {
   const folderFocus = useMediaFolderFocus();
   const [subSelection, setSubSelection] = useState<SubSelection | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
+  // Bumped when the lower pane changes a link held by the record above (a
+  // citation on a child's link, say), so the upper pane's row badges
+  // refresh at once rather than on live sync's next poll.
+  const [linkChanges, setLinkChanges] = useState(0);
   const topPaneRef = useRef<HTMLDivElement>(null);
   const bottomPaneRef = useRef<HTMLDivElement>(null);
   // The element the user last clicked inside the top pane, captured
@@ -254,8 +258,8 @@ export function AsideSplit({ view, flow, draftStack }: AsideSplitProps) {
             <SelectionBulkView
               view={view}
               handles={snapshot.selectedHandles}
-              onNavigate={(type, handle, refMeta) => {
-                setSubSelection({ kind: "object", type, handle, refMeta });
+              onNavigate={(type, handle, refMeta, refOwner) => {
+                setSubSelection({ kind: "object", type, handle, refMeta, refOwner });
                 setDetailOpen(true);
               }}
             />
@@ -265,9 +269,9 @@ export function AsideSplit({ view, flow, draftStack }: AsideSplitProps) {
               view={view}
               draftStack={draftStack}
               handles={snapshot.selectedHandles as [string] | [string, string]}
-              revision={snapshot.selectedRevision}
-              onNavigate={(type, handle, refMeta) => {
-                setSubSelection({ kind: "object", type, handle, refMeta });
+              revision={snapshot.selectedRevision + linkChanges}
+              onNavigate={(type, handle, refMeta, refOwner) => {
+                setSubSelection({ kind: "object", type, handle, refMeta, refOwner });
                 setDetailOpen(true);
               }}
               onViewGallery={(items, label) => {
@@ -324,6 +328,7 @@ export function AsideSplit({ view, flow, draftStack }: AsideSplitProps) {
         {detailOpen && (
           <Box ref={bottomPaneRef} style={flow ? undefined : { flex: `${1 - split} 1 0px`, minHeight: 0, overflow: "auto" }}>
             <ReferenceDetail
+              onRefChanged={() => setLinkChanges((n) => n + 1)}
               flow={flow}
               draftStack={draftStack}
               subSelection={subSelection}

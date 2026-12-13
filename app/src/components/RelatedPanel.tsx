@@ -89,6 +89,11 @@ interface RelatedPanelProps {
    * Defaults to true (today's only behavior: every other mount keeps its
    * own action row). */
   actions?: boolean;
+  /** False in the lower Reference-detail pane (ReferenceDetail.tsx): "Add
+   * a <type>" makes a new, unrelated record, which belongs with the list
+   * above, not with a record you reached by following a link. Edit,
+   * Delete and the rest stay. */
+  addButton?: boolean;
   /** Shown right under the action row, above the title -- on People, the
    * sentence saying how the person is related to the Home person
    * (SelectionDetailView.tsx), so the buttons above it never move. */
@@ -429,7 +434,7 @@ function PanelHeader({ view, detail, onNavigate }: { view: ViewConfig; detail: O
  * selection) -- the only difference between the two mountings is which
  * onNavigate callback AsideSplit wires in. */
 export function RelatedPanel({
-  view, handle, draftStack, revision, onNavigate, onViewGallery, updateDocumentTitle, flow, actions = true, belowActions,
+  view, handle, draftStack, revision, onNavigate, onViewGallery, updateDocumentTitle, flow, actions = true, addButton = true, belowActions,
 }: RelatedPanelProps) {
   // Summaries and detail fields format dates/places per the tree's display
   // settings; re-render the panel (and its sections) when those change.
@@ -610,7 +615,7 @@ export function RelatedPanel({
               {t("The record itself can still be edited or deleted -- that's often what fixes a broken reference like this.")}
             </Text>
             <Group gap="xs">
-              <AddButton view={view} draftStack={draftStack} />
+              {addButton && <AddButton view={view} draftStack={draftStack} />}
               {draftStack && <EditButton view={view} detail={state.plain} draftStack={draftStack} />}
               <DeleteButton view={view} detail={state.plain} />
             </Group>
@@ -636,7 +641,7 @@ export function RelatedPanel({
           `actions` is false (see RelatedPanelProps' doc comment). */}
       {actions && (
         <Group gap="xs" wrap="wrap" justify="flex-end">
-          <AddButton view={view} draftStack={draftStack} />
+          {addButton && <AddButton view={view} draftStack={draftStack} />}
           {view.key === "generated" && <GeneratedItemActions detail={detail} />}
           {view.key === "topics" && (
             <EditTopicButton detail={detail} onSaved={() => setRefetchNonce((n) => n + 1)} />

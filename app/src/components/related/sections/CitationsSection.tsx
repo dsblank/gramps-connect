@@ -37,7 +37,7 @@ function writeOpen(open: boolean): void {
 
 /** Page, date and confidence (when it isn't Normal) -- the source title is
  * already the group heading above. */
-function citationLabel(c: CitationWithSource): string {
+export function citationLabel(c: CitationWithSource): string {
   const parts: string[] = [];
   if (c.page) parts.push(c.page);
   if (c.date && !isEmptyDate(c.date as GrampsDate)) {

@@ -5,7 +5,20 @@ import type { ViewConfig } from "../../store/views";
  * is mounted twice (top pane vs. inside ReferenceDetail's bottom pane) with
  * two different implementations wired in by AsideSplit: top sets a local
  * sub-selection, bottom rewrites location.hash to actually switch views. */
-export type OnNavigate = (type: string, handle: string, refMeta?: RefMeta) => void;
+export type OnNavigate = (type: string, handle: string, refMeta?: RefMeta, refOwner?: RefOwner) => void;
+
+/** Where a reference lives: the record holding it (`type`/`handle`), the
+ * list field it's in, and the handle it points at -- e.g. a ChildRef is
+ * {type: "family", handle: <family>, listField: "child_ref_list", ref:
+ * <child>}. Lets the Reference-detail pane show and change the
+ * reference's own citations and notes (RefOwnSection.tsx), which belong to
+ * neither the family nor the child. */
+export interface RefOwner {
+  type: string;
+  handle: string;
+  listField: string;
+  ref: string;
+}
 
 export interface GalleryItem {
   handle: string;

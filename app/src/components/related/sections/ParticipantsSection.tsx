@@ -144,6 +144,7 @@ export function ParticipantsSection({ detail, onNavigate, onRefetch }: SectionPr
           handle={person.handle}
           obj={person}
           refMeta={{ role }}
+          refOwner={{ type: "person", handle: person.handle, listField: "event_ref_list", ref: detail.handle }}
           onNavigate={onNavigate}
           onEdit={canEdit ? () => setEditing({ view: PERSON_VIEW, objectHandle: person.handle, role }) : undefined}
           onRemove={canEdit ? () => handleRemove(PERSON_VIEW, person.handle, person) : undefined}
@@ -156,6 +157,7 @@ export function ParticipantsSection({ detail, onNavigate, onRefetch }: SectionPr
           handle={family.handle}
           obj={family}
           refMeta={{ role }}
+          refOwner={{ type: "family", handle: family.handle, listField: "event_ref_list", ref: detail.handle }}
           onNavigate={onNavigate}
           onEdit={canEdit ? () => setEditing({ view: FAMILY_VIEW, objectHandle: family.handle, role }) : undefined}
           onRemove={canEdit ? () => handleRemove(FAMILY_VIEW, family.handle, family) : undefined}

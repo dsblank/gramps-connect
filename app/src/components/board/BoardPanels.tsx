@@ -463,6 +463,15 @@ export function CardPanel(props: {
       break;
   }
   const evidence = evidenceOf(r, all);
+  const evidenceTotal = evidence.own.length + evidence.onEvents.length + evidence.onLinks.length;
+  // Where the citations that aren't the record's own are: "on its events"
+  // when that's all of them, otherwise with a count for each group.
+  const evidenceGroups = [
+    { n: evidence.onEvents.length, counted: t("{n} on its events"), all: t("on its events") },
+    { n: evidence.onLinks.length, counted: t("{n} on its relationships"), all: t("on its relationships") },
+  ].filter((g) => g.n > 0);
+  const evidenceWhere = evidenceGroups.map((g) =>
+    g.n === evidenceTotal ? g.all : g.counted.replace("{n}", String(g.n)));
   return (
     <PanelFrame eyebrow={t("Case file")} title={titleOf(handle, records)} sub={`${t(CLASS_LABEL[r._class])} · ${r.gramps_id || t("draft, not saved yet")}`} onClose={onClose}>
       <Group gap="xs" wrap="nowrap">
@@ -544,13 +553,12 @@ export function CardPanel(props: {
       {["Person", "Family", "Event"].includes(r._class) && (
         <Box>
           <Text size="xs" fw={600} c="dimmed" tt="uppercase">{t("Evidence")}</Text>
-          {evidence.own.length + evidence.onEvents.length ? (
+          {evidenceTotal ? (
             <Text size="sm">
-              {evidence.own.length + evidence.onEvents.length === 1 ? t("1 citation") : t("{n} citations").replace("{n}", String(evidence.own.length + evidence.onEvents.length))}
-              {evidence.onEvents.length > 0 && (
+              {evidenceTotal === 1 ? t("1 citation") : t("{n} citations").replace("{n}", String(evidenceTotal))}
+              {evidenceWhere.length > 0 && (
                 <Text span size="xs" c="dimmed">
-                  {" "}
-                  ({evidence.own.length ? t("{n} on its events").replace("{n}", String(evidence.onEvents.length)) : t("on its events")})
+                  {" "}({evidenceWhere.join(", ")})
                 </Text>
               )}
             </Text>

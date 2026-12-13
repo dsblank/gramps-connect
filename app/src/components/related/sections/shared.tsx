@@ -10,7 +10,7 @@ import { summaryLine } from "../summary";
 import { RefMetaRow } from "../RefBadges";
 import { isCurrentPage, useCurrentPage } from "../CurrentPageContext";
 import type { RefMeta } from "../../../store/objectDetail";
-import type { OnNavigate } from "../types";
+import type { OnNavigate, RefOwner } from "../types";
 import { t } from "../../../i18n/i18n";
 
 // Anchor's own "rendered as a button" styles default to a flex-centered,
@@ -105,11 +105,16 @@ function TypeIcon({ type }: { type: string }) {
  * `onClick`), so the same row works whether it's mounted in the top pane
  * (sets sub-selection), the bottom pane (promotes to a real view switch),
  * or bypasses navigation entirely. */
-export function RefRow({ type, handle, obj, refMeta, countTarget, onNavigate, onClick, label, grip, thumbnail, extra, onEdit, onEditRegion, onRemove }: {
+export function RefRow({ type, handle, obj, refMeta, refOwner, countTarget, onNavigate, onClick, label, grip, thumbnail, extra, onEdit, onEditRegion, onRemove }: {
   type: string;
   handle: string;
   obj: unknown;
   refMeta?: RefMeta;
+  /** Where `refMeta` lives (see RefOwner) -- passed on with a click so the
+   * Reference-detail pane can show and edit the reference's own citations
+   * and notes. Set by sections whose reference has them (Children,
+   * Parents). */
+  refOwner?: RefOwner;
   /** Also count this record's own citations/notes in the row's
    * "2 citations, 1 note" line (EventsSection passes the event). */
   countTarget?: unknown;
@@ -178,7 +183,7 @@ export function RefRow({ type, handle, obj, refMeta, countTarget, onNavigate, on
             size="md"
             underline="hover"
             style={LINK_STYLE}
-            onClick={onClick ?? (() => onNavigate(type, handle, refMeta))}
+            onClick={onClick ?? (() => onNavigate(type, handle, refMeta, refOwner))}
           >
             {text}
           </Anchor>

@@ -38,6 +38,7 @@ function ParentFamilyPair({ profileFamily, rawFamily, childHandle, onNavigate }:
           handle={profileFamily.handle}
           obj={profileFamily}
           refMeta={myRef}
+          refOwner={myRef && { type: "family", handle: profileFamily.handle, listField: "child_ref_list", ref: childHandle }}
           label={father.name_display ? withGrampsId(profileFamily.gramps_id, father.name_display) : undefined}
           onNavigate={onNavigate}
         />
@@ -48,6 +49,7 @@ function ParentFamilyPair({ profileFamily, rawFamily, childHandle, onNavigate }:
           handle={profileFamily.handle}
           obj={profileFamily}
           refMeta={myRef}
+          refOwner={myRef && { type: "family", handle: profileFamily.handle, listField: "child_ref_list", ref: childHandle }}
           label={mother.name_display ? withGrampsId(profileFamily.gramps_id, mother.name_display) : undefined}
           onNavigate={onNavigate}
         />

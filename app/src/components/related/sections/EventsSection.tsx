@@ -1,10 +1,12 @@
+import { useState } from "react";
 import { getToken, hasPermissions } from "../../../auth/auth";
 import { confirmDialog } from "../../../store/confirmDialog";
 import { sortByEventDate } from "../../../store/eventOrder";
-import { zipRefs } from "../../../store/objectDetail";
+import { zipRefs, type RawRef } from "../../../store/objectDetail";
 import { detachRefListEntry } from "../../../store/refListApi";
 import { EVENT_VIEW } from "../../../store/views";
 import { AttachControl } from "../AttachControl";
+import { RefEditDialog } from "../RefEditDialog";
 import { summaryLine } from "../summary";
 import { SectionShell, RefRow } from "./shared";
 import type { SectionProps } from "../types";
@@ -14,12 +16,10 @@ import { t } from "../../../i18n/i18n";
  * mix in EventBase), each ref carrying its own role (Primary/Witness/...).
  * Add/remove live here (AttachControl, refListApi.ts), same as every other
  * list-with-metadata section -- a newly attached event defaults to role
- * "Primary". An existing entry's `role` still isn't editable from here
- * though, same MVP scope every other list field's extra per-entry field
- * already accepted -- fixing a wrong role after the fact is still
- * ParticipantsSection.tsx's own &#9998;, viewed from the Event's own page
- * (the reverse direction: editing the *participant's* event_ref_list, not
- * this record's).
+ * "Primary". 🔗 on a row edits that entry's role (RefEditDialog), as on
+ * the event's own Participants rows; clicking a row shows the reference's
+ * own citations, notes and attributes in the Reference-detail pane
+ * (RefOwnSection.tsx).
  *
  * Shown in date order (sortByEventDate), not stored order: new events are
  * always appended, so a baptism added after a death would otherwise list
@@ -27,6 +27,7 @@ import { t } from "../../../i18n/i18n";
 export function EventsSection({ view, detail, onNavigate, onRefetch }: SectionProps) {
   const rows = sortByEventDate(zipRefs(detail.event_ref_list, detail.extended?.events));
   const canEdit = hasPermissions("EditObject");
+  const [editingRef, setEditingRef] = useState<RawRef | null>(null);
   if (rows.length === 0 && !canEdit) return null;
 
   async function handleRemove(handle: string, target: unknown) {
@@ -61,11 +62,29 @@ export function EventsSection({ view, detail, onNavigate, onRefetch }: SectionPr
           handle={ref.ref}
           obj={target}
           refMeta={ref}
+          refOwner={{ type: view.key, handle: detail.handle, listField: "event_ref_list", ref: ref.ref }}
           countTarget={target}
           onNavigate={onNavigate}
+          onEdit={canEdit ? () => setEditingRef(ref) : undefined}
           onRemove={canEdit ? () => handleRemove(ref.ref, target) : undefined}
         />
       ))}
+      {editingRef && (
+        <RefEditDialog
+          opened
+          onClose={() => setEditingRef(null)}
+          refType="event"
+          view={view}
+          objectHandle={detail.handle}
+          listField="event_ref_list"
+          targetHandle={editingRef.ref}
+          refMeta={editingRef}
+          onSaved={() => {
+            setEditingRef(null);
+            onRefetch?.();
+          }}
+        />
+      )}
     </SectionShell>
   );
 }
