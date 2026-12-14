@@ -19,13 +19,27 @@ const DUPLICABLE: DraftType[] = ["source", "citation"];
  * a fresh handle and Gramps ID (assigned on save) and no change time. */
 const IDENTITY_FIELDS = ["handle", "gramps_id", "change"];
 
+/** Links that belong to the one record rather than to what it shares with
+ * its copy, so the copy starts with them empty. A citation's notes and
+ * media are typically the transcription and image of *that* page; carried
+ * over, they'd quietly attach the wrong page's evidence to the new
+ * citation (issue #195). A source's notes and media describe the whole
+ * source, so they're kept. */
+const RECORD_SPECIFIC_LINKS: Partial<Record<DraftType, string[]>> = {
+  citation: ["note_list", "media_list"],
+};
+
 /** The record's plain dict minus its identity, ready to be the starting
- * data of a new draft. Links to other records (repository references with
- * their call numbers, notes, media, tags, a citation's source) are kept as
- * links: the copy points at the same note rather than a copy of it. */
-export function duplicateData(plain: Record<string, unknown>): Record<string, unknown> {
+ * data of a new draft. Other links to records (repository references with
+ * their call numbers, tags, a citation's source, a source's notes and
+ * media) are kept as links: the copy points at the same note rather than
+ * a copy of it. */
+export function duplicateData(type: DraftType, plain: Record<string, unknown>): Record<string, unknown> {
   const data = structuredClone(plain);
   for (const field of IDENTITY_FIELDS) delete data[field];
+  for (const field of RECORD_SPECIFIC_LINKS[type] ?? []) {
+    if (field in data) data[field] = [];
+  }
   return data;
 }
 
@@ -53,7 +67,7 @@ export function DuplicateButton({
       // server's extended/profile additions, which a create would reject.
       const plain = await fetchPlainObject(await getToken(), view, detail.handle);
       draftStack.openDraft(type, undefined, {
-        data: duplicateData(plain),
+        data: duplicateData(type, plain),
         afterSave: {
           run: async (handle) => { window.location.hash = formatHash({ viewKey: type, handle }); },
           failureText: "open it",
