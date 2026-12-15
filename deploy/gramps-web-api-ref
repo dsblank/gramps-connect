@@ -1,23 +1,33 @@
 # Which gramps-web-api the release builds use.
 #
-# Leave this file with no commit in it (only comments) to build against
+# Leave this file with no entries (only comments) to build against
 # gramps-web-api's latest release, the normal case.
 #
-# To ship a change that isn't in a gramps-web-api release yet (usually an
-# open pull request), put the full 40-character commit SHA from
-# gramps-project/gramps-web-api on a line of its own. GitHub serves pull
-# request commits from the upstream repository too, so a PR's head commit
-# works. Use the SHA, not a branch, so a later push can't change a build.
-# Every build then uses that commit instead of the release:
+# To ship changes that aren't in a gramps-web-api release yet, list:
+#   - first, the base: a branch of gramps-project/gramps-web-api (usually
+#     master) or a full 40-character commit SHA;
+#   - then one full commit SHA per line to merge on top of it, usually an
+#     open pull request's head commit. GitHub serves pull request commits
+#     from the upstream repository, so a PR's head works. Use the SHA, not
+#     the PR's branch, so a later push to the PR can't change a build.
+# deploy/gramps-web-api-checkout.sh does the checkout and merges, and a
+# merge conflict fails the build. Every build uses it:
 #   - the desktop app (.github/workflows/build-standalone.yml)
 #   - the tiny-host image (deploy/Dockerfile.tiny-host)
 #   - the Docker image (deploy/Dockerfile), which installs it over the
 #     upstream dmstraub/gramps-webapi image's own copy
+#   - deploy/Dockerfile.slim, which uses master when this file is empty
 #
-# Say why here, and remove the SHA again once that change is in a release.
-#
-# Currently: gramps-web-api PR #1224, GOQL ancestors(...), descendants(...),
-# enclosed_by(...) and encloses(...), with ancestors/descendants taking a
-# list of up to 1,000 starting people (needs GOQL 0.5.27); v3.27.0 plus
-# 6 commits.
+# Say why next to each entry, and remove it again once that change is in a
+# release; once none is left, delete the base too.
+
+master
+
+# PR #1224: GOQL ancestors(...), descendants(...), enclosed_by(...) and
+# encloses(...), with ancestors/descendants taking a list of up to 1,000
+# starting people (needs GOQL 0.5.27).
 96f02f009d14cf727ee8498b241f2b3a4b614587
+
+# PR #1226: delete search index rows in parts, below SQLite's SQL variable
+# limit (gramps-connect #178).
+b539e0c78f8e52863d35533ffc6572c8ed7101c0

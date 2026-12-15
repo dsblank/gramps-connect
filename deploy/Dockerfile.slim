@@ -151,8 +151,14 @@ RUN git clone --depth 1 --branch maintenance/gramps60 \
       https://github.com/gramps-project/gramps /src/gramps && \
     pip install --no-cache-dir /src/gramps --no-deps
 
-RUN git clone --depth 1 --branch master \
-      https://github.com/gramps-project/gramps-web-api /src/gramps-web-api && \
+# gramps-web-api's master, unless deploy/gramps-web-api-ref names other
+# changes (a base plus pull request commits; see that file).
+COPY deploy/gramps-web-api-ref deploy/gramps-web-api-checkout.sh /tmp/
+# Downloaded only so Docker's layer cache sees master move: with a moving
+# base such as master, the RUN below would otherwise reuse an old checkout.
+ADD https://api.github.com/repos/gramps-project/gramps-web-api/git/refs/heads/master /tmp/gramps-web-api-master.json
+RUN sh /tmp/gramps-web-api-checkout.sh /tmp/gramps-web-api-ref \
+      /src/gramps-web-api master && \
     pip install --no-cache-dir /src/gramps-web-api --no-deps
 
 # --no-deps above would leave gramps-web-api's dependencies uninstalled, so

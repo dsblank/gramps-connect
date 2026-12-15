@@ -31,32 +31,30 @@ jobs:
   resolve-versions:
     runs-on: ubuntu-latest
     outputs:
-      gramps_web_api_ref: ${{ steps.latest.outputs.ref }}
+      gramps_web_api_release: ${{ steps.latest.outputs.release }}
+      gramps_web_api_label: ${{ steps.latest.outputs.label }}
     steps:
       - uses: actions/checkout@v7
         with:
           sparse-checkout: deploy/gramps-web-api-ref
           sparse-checkout-cone-mode: false
-      # deploy/gramps-web-api-ref can name a gramps-web-api commit to build
-      # against instead of the latest release (see that file).
-      - name: Resolve gramps-web-api's release tag, or the commit to use instead
+      # deploy/gramps-web-api-ref can name gramps-web-api changes to build
+      # instead of the latest release (see that file); the checkout steps
+      # below then ignore the release tag.
+      - name: Resolve gramps-web-api's release tag
         id: latest
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          override=$(sed 's/#.*//' deploy/gramps-web-api-ref | tr -d '[:space:]')
-          if [ -n "$override" ]; then
-            if ! printf '%s' "$override" | grep -Eq '^[0-9a-f]{40}$'; then
-              echo "::error::deploy/gramps-web-api-ref must hold a full 40-character commit SHA, not '$override'"
-              exit 1
-            fi
-            echo "::warning::Building against gramps-web-api commit $override (deploy/gramps-web-api-ref), not a release"
-            ref=$override
+          release=$(gh release view --repo gramps-project/gramps-web-api --json tagName -q .tagName)
+          echo "Latest gramps-web-api release: $release"
+          echo "release=$release" >> "$GITHUB_OUTPUT"
+          if [ -n "$(sed 's/#.*//' deploy/gramps-web-api-ref | tr -d '[:space:]')" ]; then
+            echo "::warning::Building against the gramps-web-api named in deploy/gramps-web-api-ref, not $release"
+            echo "label=deploy/gramps-web-api-ref" >> "$GITHUB_OUTPUT"
           else
-            ref=$(gh release view --repo gramps-project/gramps-web-api --json tagName -q .tagName)
-            echo "Latest gramps-web-api release: $ref"
+            echo "label=$release" >> "$GITHUB_OUTPUT"
           fi
-          echo "ref=$ref" >> "$GITHUB_OUTPUT"
 
   build:
     needs: resolve-versions
@@ -104,18 +102,18 @@ jobs:
           ref: maintenance/gramps60
           path: gramps
 
-      # Pinned to gramps-web-api's latest release tag (resolved once in the
+      # gramps-web-api's latest release tag (resolved once in the
       # resolve-versions job above), not master -- matches deploy/Dockerfile,
       # which tracks dmstraub/gramps-webapi:latest (itself built from each
-      # upstream release, not master). To ship an unreleased change, name its
-      # commit in deploy/gramps-web-api-ref instead of switching to master;
-      # resolve-versions then gives that commit here.
-      - name: Check out gramps-web-api (${{ needs.resolve-versions.outputs.gramps_web_api_ref }})
-        uses: actions/checkout@v7
-        with:
-          repository: gramps-project/gramps-web-api
-          ref: ${{ needs.resolve-versions.outputs.gramps_web_api_ref }}
-          path: gramps-web-api
+      # upstream release, not master). To ship unreleased changes, name them
+      # in deploy/gramps-web-api-ref (a base plus pull request commits);
+      # deploy/gramps-web-api-checkout.sh then uses those instead.
+      - name: Check out gramps-web-api (${{ needs.resolve-versions.outputs.gramps_web_api_label }})
+        shell: bash
+        run: >-
+          sh gramps-connect/deploy/gramps-web-api-checkout.sh
+          gramps-connect/deploy/gramps-web-api-ref gramps-web-api
+          "${{ needs.resolve-versions.outputs.gramps_web_api_release }}"
 
       - name: Set up Python
         uses: actions/setup-python@v7
@@ -472,12 +470,12 @@ jobs:
           ref: maintenance/gramps60
           path: gramps
 
-      - name: Check out gramps-web-api (${{ needs.resolve-versions.outputs.gramps_web_api_ref }})
-        uses: actions/checkout@v7
-        with:
-          repository: gramps-project/gramps-web-api
-          ref: ${{ needs.resolve-versions.outputs.gramps_web_api_ref }}
-          path: gramps-web-api
+      - name: Check out gramps-web-api (${{ needs.resolve-versions.outputs.gramps_web_api_label }})
+        shell: bash
+        run: >-
+          sh gramps-connect/deploy/gramps-web-api-checkout.sh
+          gramps-connect/deploy/gramps-web-api-ref gramps-web-api
+          "${{ needs.resolve-versions.outputs.gramps_web_api_release }}"
 
       # No actions/setup-python or actions/setup-node here (unlike the
       # Windows/macOS job) -- this container needs its own toolchain built

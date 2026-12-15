@@ -25,7 +25,7 @@
 # The build is deploy/Dockerfile.slim's, with these differences:
 #   - Gramps is the v6.0.8 release plus deploy/patches/, and gramps-web-api
 #     is a release tag (the same one the desktop build uses), not a branch,
-#     unless deploy/gramps-web-api-ref names a commit.
+#     unless deploy/gramps-web-api-ref names other changes.
 #   - No PostgreSQL client or addons, and no psycopg2.
 #   - Runs as a non-root user (PUID/PGID, default 1000), under tini.
 
@@ -110,17 +110,14 @@ RUN git clone --depth 1 --branch ${GRAMPS_TAG} \
     git -C /src/gramps apply /tmp/patches/*.patch && \
     pip install --no-cache-dir /src/gramps --no-deps
 
-# deploy/gramps-web-api-ref can name a commit to use instead of the release
-# tag, for a change that isn't released yet (see that file).
-COPY deploy/gramps-web-api-ref /tmp/gramps-web-api-ref
-RUN git clone --depth 1 --branch ${GRAMPS_WEB_API_TAG} \
-      https://github.com/gramps-project/gramps-web-api /src/gramps-web-api && \
-    override=$(sed 's/#.*//' /tmp/gramps-web-api-ref | tr -d '[:space:]') && \
-    if [ -n "$override" ]; then \
-      echo "Using gramps-web-api commit $override, not ${GRAMPS_WEB_API_TAG}" && \
-      git -C /src/gramps-web-api fetch --depth 1 origin "$override" && \
-      git -C /src/gramps-web-api checkout --quiet FETCH_HEAD; \
-    fi && \
+# deploy/gramps-web-api-ref can name changes to use instead of the release
+# tag, for changes that aren't released yet (see that file).
+COPY deploy/gramps-web-api-ref deploy/gramps-web-api-checkout.sh /tmp/
+# Downloaded only so Docker's layer cache sees master move: with a moving
+# base such as master, the RUN below would otherwise reuse an old checkout.
+ADD https://api.github.com/repos/gramps-project/gramps-web-api/git/refs/heads/master /tmp/gramps-web-api-master.json
+RUN sh /tmp/gramps-web-api-checkout.sh /tmp/gramps-web-api-ref \
+      /src/gramps-web-api ${GRAMPS_WEB_API_TAG} && \
     pip install --no-cache-dir /src/gramps-web-api --no-deps
 
 # gramps-web-api's own dependency list, minus the optional features this
