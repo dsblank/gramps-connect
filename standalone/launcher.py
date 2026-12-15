@@ -20,6 +20,7 @@ import argparse
 import io
 import ipaddress
 import logging
+import mimetypes
 import os
 import platform
 import secrets
@@ -571,6 +572,27 @@ def install_host_check(app, names: set[str]) -> None:
     app.wsgi_app = wsgi_app
 
 
+# File types the frontend can't work without, set here so a computer's own
+# settings can't change them. On Windows, Python's mimetypes reads each
+# extension's "Content Type" from the registry and lets it override
+# Python's built-in table, and some installed programs register .mjs or
+# .js as text/plain or application/octet-stream. The browser then refuses
+# to run Pyodide's pyodide.asm.mjs as a module ("Failed to fetch
+# dynamically imported module"), so no Gramplet can start (issue #198).
+SCRIPT_MIME_TYPES = {
+    ".js": "text/javascript",
+    ".mjs": "text/javascript",
+    ".wasm": "application/wasm",
+}
+
+
+def fix_script_mime_types() -> None:
+    """Serve scripts and WebAssembly with their standard types, whatever
+    the operating system's registry says (see SCRIPT_MIME_TYPES)."""
+    for ext, mime in SCRIPT_MIME_TYPES.items():
+        mimetypes.add_type(mime, ext)
+
+
 def install_avif_transcoder(app) -> None:
     """Rewrite image/avif responses to JPEG before they reach the webview.
 
@@ -1106,6 +1128,7 @@ def main() -> None:
     from gramps_webapi.app import create_app
 
     app = create_app(config=config, config_from_env=False)
+    fix_script_mime_types()
     install_avif_transcoder(app)
     install_host_check(app, allowed_host_names(args.allow_host))
     gramps_trees_in_place = install_gramps_trees(app)

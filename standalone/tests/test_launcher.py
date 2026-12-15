@@ -9,6 +9,7 @@ AVIF-encoded bytes -- no webview, gramps-web-api, or display required.
 """
 
 import io
+import mimetypes
 import socket
 import sys
 
@@ -386,3 +387,19 @@ def test_make_server_serves_one_request_at_a_time(monkeypatch, host):
             assert response.read() == b"hello"
     finally:
         server.close()
+
+
+@pytest.mark.parametrize("ext", sorted(launcher.SCRIPT_MIME_TYPES))
+def test_script_mime_types_override_registry(monkeypatch, ext):
+    # Simulate a Windows registry entry that maps the extension to a type
+    # browsers won't run as a script (issue #198). monkeypatch restores
+    # mimetypes' tables afterwards.
+    db = mimetypes.MimeTypes()
+    monkeypatch.setattr(mimetypes, "_db", db)
+    monkeypatch.setattr(mimetypes, "types_map", db.types_map[True])
+    mimetypes.add_type("text/plain", ext)
+    assert mimetypes.guess_type("file" + ext)[0] == "text/plain"
+
+    launcher.fix_script_mime_types()
+
+    assert mimetypes.guess_type("file" + ext)[0] == launcher.SCRIPT_MIME_TYPES[ext]
