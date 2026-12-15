@@ -17,5 +17,7 @@
 # Say why here, and remove the SHA again once that change is in a release.
 #
 # Currently: gramps-web-api PR #1224, GOQL ancestors(...), descendants(...),
-# enclosed_by(...) and encloses(...); v3.27.0 plus 5 commits.
-36d04ff8dbe70e332723bca369427f78feaf77eb
+# enclosed_by(...) and encloses(...), with ancestors/descendants taking a
+# list of up to 1,000 starting people (needs GOQL 0.5.27); v3.27.0 plus
+# 6 commits.
+96f02f009d14cf727ee8498b241f2b3a4b614587
