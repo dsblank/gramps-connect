@@ -75,28 +75,26 @@ ENV VITE_API_BASE=""
 RUN npm ci
 RUN npm run build -w app
 
-# --- Optional: an unreleased gramps-web-api commit -----------------------
+# --- Optional: unreleased gramps-web-api changes -------------------------
 #
-# deploy/gramps-web-api-ref can name a gramps-web-api commit to ship before
-# it is in a release (see that file). This stage fetches it, or leaves
-# /src/gramps-web-api empty when the file names none, and the stage below
-# installs it over the base image's own copy.
+# deploy/gramps-web-api-ref can name gramps-web-api changes to ship before
+# they are in a release (see that file): a base such as master, plus pull
+# request commits merged on top. This stage checks that out with
+# deploy/gramps-web-api-checkout.sh, or leaves /src/gramps-web-api empty
+# when the file names none, and the stage below installs it over the base
+# image's own copy.
 FROM python:3.13-slim AS gramps-web-api-override
 
 RUN apt-get update && apt-get install -y --no-install-recommends git && \
     rm -rf /var/lib/apt/lists/*
 
-COPY deploy/gramps-web-api-ref /tmp/gramps-web-api-ref
-RUN mkdir -p /src/gramps-web-api && \
-    override=$(sed 's/#.*//' /tmp/gramps-web-api-ref | tr -d '[:space:]') && \
-    if [ -n "$override" ]; then \
-      echo "Using gramps-web-api commit $override, not the base image's release" && \
-      git -C /src/gramps-web-api init --quiet && \
-      git -C /src/gramps-web-api fetch --depth 1 \
-        https://github.com/gramps-project/gramps-web-api "$override" && \
-      git -C /src/gramps-web-api checkout --quiet FETCH_HEAD && \
-      rm -rf /src/gramps-web-api/.git; \
-    fi
+COPY deploy/gramps-web-api-ref deploy/gramps-web-api-checkout.sh /tmp/
+# Downloaded only so Docker's layer cache sees master move: with a moving
+# base such as master, the RUN below would otherwise reuse an old checkout.
+ADD https://api.github.com/repos/gramps-project/gramps-web-api/git/refs/heads/master /tmp/gramps-web-api-master.json
+RUN sh /tmp/gramps-web-api-checkout.sh /tmp/gramps-web-api-ref \
+      /src/gramps-web-api && \
+    rm -rf /src/gramps-web-api/.git
 
 # --- Stage 2: layer the frontend onto the official backend image --------
 FROM dmstraub/gramps-webapi:latest
@@ -105,9 +103,9 @@ FROM dmstraub/gramps-webapi:latest
 # Dockerfile installs a release (`COPY . /app/src` and
 # `pip install /app/src[ai,sentry]`): /app/src is replaced too, since the
 # entrypoint runs alembic migrations from there. --force-reinstall --no-deps
-# first, because the commit usually has the same version number as the
+# first, because the checkout usually has the same version number as the
 # release already installed; the second install adds or upgrades whatever
-# dependencies the commit needs.
+# dependencies it needs.
 COPY --from=gramps-web-api-override /src/gramps-web-api /tmp/gramps-web-api
 RUN if [ -f /tmp/gramps-web-api/pyproject.toml ]; then \
       rm -rf /app/src && mv /tmp/gramps-web-api /app/src && \
@@ -123,7 +121,7 @@ RUN if [ -f /tmp/gramps-web-api/pyproject.toml ]; then \
 # base image shipped. Bump the version here when a newer GOQL release is
 # needed (see .github/workflows/build-standalone.yml and
 # deploy/Dockerfile.slim for the same pin on the other builds).
-RUN pip install --no-cache-dir "gramps-object-query-language>=0.5.23"
+RUN pip install --no-cache-dir "gramps-object-query-language>=0.5.27"
 
 COPY --from=frontend-build /src/app/dist /app/static
 

@@ -90,6 +90,10 @@ export interface QueryFunctionVocabulary {
   returns: string;
   help: string;
   params: QueryFunctionParam[];
+  /** How many starting records one call may name; above 1, `gramps_id=`
+   * and `handle=` also take a list (`gramps_id=['I0001', 'I0002']`).
+   * Absent (an older vocabulary) means 1. */
+  max_start?: number;
 }
 
 /** A collection whose entries are links rather than records (`child_refs`,
@@ -1080,10 +1084,11 @@ function callerArguments(
   } else if (lastKind === "other" && lastText === "=" && toks.length > 1 && toks[toks.length - 2][0] === "name") {
     const argument = toks[toks.length - 2][1];
     const param = function_.params.find((p) => p.name === argument);
+    const several: Candidate[] = (function_.max_start ?? 1) > 1 ? [["[", "punctuation", "list"]] : [];
     if (argument === "gramps_id") {
-      candidates = [['"', "punctuation", "text"]];
+      candidates = [['"', "punctuation", "text"], ...several];
     } else if (argument === "handle") {
-      candidates = [['"', "punctuation", "text"], ...envNames];
+      candidates = [['"', "punctuation", "text"], ...several, ...envNames];
     } else if (param) {
       if (param.type === "boolean") candidates = [["True", "keyword", null], ["False", "keyword", null]];
       else if (param.type === "string") candidates = [['"', "punctuation", "text"]];

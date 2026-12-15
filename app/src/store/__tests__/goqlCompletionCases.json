@@ -19,14 +19,16 @@
           "type": "boolean",
           "default": false
         }
-      ]
+      ],
+      "max_start": 100
     },
     {
       "name": "enclosed_by",
       "start": "Place",
       "returns": "Place",
       "help": "Places inside",
-      "params": []
+      "params": [],
+      "max_start": 1
     }
   ],
   "cases": [
@@ -2275,6 +2277,15 @@
       "source": "handle in ancestors(gramps_id=",
       "functions": true,
       "expect": [
+        "\"",
+        "["
+      ]
+    },
+    {
+      "namespace": "Place",
+      "source": "handle in enclosed_by(gramps_id=",
+      "functions": true,
+      "expect": [
         "\""
       ]
     },
@@ -2283,7 +2294,8 @@
       "source": "handle in ancestors(handle=",
       "functions": true,
       "expect": [
-        "\""
+        "\"",
+        "["
       ]
     },
     {
@@ -2295,6 +2307,7 @@
       ],
       "expect": [
         "\"",
+        "[",
         "Env"
       ]
     },
