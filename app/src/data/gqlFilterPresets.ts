@@ -134,6 +134,9 @@ export type GqlPresetParam = (
   optional?: boolean;
   /** Smallest value an "integer" param accepts. */
   min?: number;
+  /** What an empty input says, in place of the label ("All
+   * generations" for an optional count). */
+  placeholder?: string;
 };
 
 /** A param's checked value as `build()` receives it: a "people" param's

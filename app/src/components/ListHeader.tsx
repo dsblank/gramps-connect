@@ -1,13 +1,15 @@
 import { useState, type ReactNode } from "react";
 import { ActionIcon, Button, CloseButton, Group, SegmentedControl, Text, Title, Tooltip, VisuallyHidden } from "@mantine/core";
-import { gqlFilterPresets, namespaceForViewKey, type GqlFilterPreset } from "../data/gqlFilterPresets";
+import { namespaceForViewKey, type GqlFilterPreset } from "../data/gqlFilterPresets";
+import { builtinRules } from "../data/builtinRules";
 import { customRuleAsPreset, getCachedCustomRules } from "../store/customRuleMedia";
 import { buildContextPresets } from "../store/contextPresets";
 import { getCachedSavedFilters } from "../store/savedFilterMedia";
 import { withBuiltinSavedFilters } from "../store/builtinSavedFilters";
 import { getFilterPickerState, setFilterPickerState } from "../store/filterPickerState";
 import { countRules, createEmptyTree } from "../store/goqlFilterTree";
-import { summarizeFilterTree } from "../store/filterTreeSummary";
+import { peopleInTree, summarizeFilterTree } from "../store/filterTreeSummary";
+import { usePersonLabels } from "../store/personLabels";
 import { getViewStore } from "../store/registry";
 import { getHomePersonHandle } from "../store/homePersonPreference";
 import { formatHash } from "../hash";
@@ -53,11 +55,15 @@ export function ListHeader({ view }: { view: ViewConfig }) {
   // one still labels it correctly here without this component fetching
   // anything of its own. Same "good enough, not perfectly reactive"
   // tradeoff activeCount above already accepts.
-  const summary = activeCount > 0 && namespace
-    ? summarizeFilterTree(
-        getFilterPickerState(view.key, namespace).tree,
-        withContextPresets([...gqlFilterPresets, ...getCachedCustomRules().map(customRuleAsPreset)]),
-      )
+  // Names for the people a Relationships rule holds (by handle), loaded
+  // once and re-rendered when they arrive.
+  const summaryPresets = activeCount > 0 && namespace
+    ? withContextPresets([...builtinRules, ...getCachedCustomRules().map(customRuleAsPreset)])
+    : [];
+  const appliedTree = namespace ? getFilterPickerState(view.key, namespace).tree : null;
+  const personLabelOf = usePersonLabels(appliedTree && activeCount > 0 ? peopleInTree(appliedTree, summaryPresets) : []);
+  const summary = activeCount > 0 && appliedTree
+    ? summarizeFilterTree(appliedTree, summaryPresets, personLabelOf)
     : "";
 
   // Clears filterPickerState.ts optimistically (so the badge/dialog reset

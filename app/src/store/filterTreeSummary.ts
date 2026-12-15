@@ -10,17 +10,57 @@
  * and naturally correct for nesting/negation since it's reading the same
  * shape goqlFilterTree.ts's own treeToFilterNode() does.
  */
-import type { GqlFilterPreset } from "../data/gqlFilterPresets";
+import type { GqlFilterPreset, GqlPresetParam } from "../data/gqlFilterPresets";
 import type { FilterRuleGroup, FilterRuleRow, FilterTree, FilterTreeNode } from "./goqlFilterTree";
 
 /** Same "surfaced, not silently dropped" fallback RowView.tsx's own stale-
  * preset-id case uses. */
 const UNKNOWN_LABEL = "Unknown rule";
 
-function ruleSummary(row: FilterRuleRow, presetsById: ReadonlyMap<string, GqlFilterPreset>): string {
+/** A person's label for a "people" value, null if not found, undefined
+ * if not known yet (personLabels.ts's getPersonLabel). */
+export type PersonLabelOf = (handle: string) => string | null | undefined;
+
+/** "Leonard Webb", "Leonard Webb and Mary Hale", "Leonard Webb and 2
+ * others"; "3 people" while no name is known yet. */
+function peopleText(raw: string, labelOf: PersonLabelOf | undefined): string {
+  const handles = [...new Set(raw.split(/\s+/).filter((h) => h !== ""))];
+  const names = handles.map((h) => labelOf?.(h)).filter((n): n is string => !!n);
+  if (names.length === 0) return handles.length === 1 ? "1 person" : `${handles.length} people`;
+  const others = handles.length - 1;
+  if (handles.length === 2 && names.length === 2) return `${names[0]} and ${names[1]}`;
+  if (others === 0) return names[0];
+  return `${names[0]} and ${others} ${others === 1 ? "other" : "others"}`;
+}
+
+/** A rule with people, checkboxes or optional values, as one phrase:
+ * "Descendants of Thomas Hale and 2 others, 3 generations, with their
+ * spouses". A checkbox shows only when on; an empty optional value not
+ * at all. */
+function sentenceSummary(
+  label: string, params: readonly GqlPresetParam[], values: Record<string, string> | undefined, labelOf: PersonLabelOf | undefined,
+): string {
+  let text = label;
+  const extras: string[] = [];
+  for (const p of params) {
+    const raw = values?.[p.name] ?? "";
+    if (p.type === "people") text += raw.trim() ? ` ${peopleText(raw, labelOf)}` : "";
+    else if (p.type === "flag") { if (raw === "true") extras.push(p.label.charAt(0).toLowerCase() + p.label.slice(1)); }
+    else if (raw !== "") extras.push(p.type === "integer" ? `${raw} ${p.label.toLowerCase()}` : raw);
+  }
+  return extras.length > 0 ? `${text}, ${extras.join(", ")}` : text;
+}
+
+function ruleSummary(
+  row: FilterRuleRow, presetsById: ReadonlyMap<string, GqlFilterPreset>, labelOf: PersonLabelOf | undefined,
+): string {
   const preset = presetsById.get(row.presetId);
   if (!preset) return UNKNOWN_LABEL;
   const params = preset.params ?? [];
+  if (params.some((p) => p.type === "people" || p.type === "flag" || p.optional)) {
+    const text = sentenceSummary(preset.label, params, row.values, labelOf);
+    return row.negate ? `NOT ${text}` : text;
+  }
   // Only appends filled-in values, and only when *every* param has one --
   // a still-being-edited row with some params blank just shows the bare
   // label, same "not ready to compile yet" state combineFilterTree()
@@ -40,8 +80,10 @@ function ruleSummary(row: FilterRuleRow, presetsById: ReadonlyMap<string, GqlFil
   return row.negate ? `NOT ${text}` : text;
 }
 
-function ruleGroupSummary(group: FilterRuleGroup, presetsById: ReadonlyMap<string, GqlFilterPreset>): string {
-  const parts = group.children.map((child) => nodeSummary(child, presetsById)).filter((s) => s.length > 0);
+function ruleGroupSummary(
+  group: FilterRuleGroup, presetsById: ReadonlyMap<string, GqlFilterPreset>, labelOf: PersonLabelOf | undefined,
+): string {
+  const parts = group.children.map((child) => nodeSummary(child, presetsById, labelOf)).filter((s) => s.length > 0);
   if (parts.length === 0) return "";
   const joiner = group.connector === "and" ? " AND " : " OR ";
   const joined = parts.length === 1 ? parts[0] : `(${parts.join(joiner)})`;
@@ -56,16 +98,42 @@ function ruleGroupSummary(group: FilterRuleGroup, presetsById: ReadonlyMap<strin
  * on a `.children` that isn't there, same "surfaced as empty, never
  * thrown" posture UNKNOWN_LABEL above already takes for a missing
  * preset. */
-function nodeSummary(node: FilterTreeNode, presetsById: ReadonlyMap<string, GqlFilterPreset>): string {
-  if (node.kind === "rule") return ruleSummary(node, presetsById);
-  if (node.kind === "rule-group") return ruleGroupSummary(node, presetsById);
+function nodeSummary(
+  node: FilterTreeNode, presetsById: ReadonlyMap<string, GqlFilterPreset>, labelOf: PersonLabelOf | undefined,
+): string {
+  if (node.kind === "rule") return ruleSummary(node, presetsById, labelOf);
+  if (node.kind === "rule-group") return ruleGroupSummary(node, presetsById, labelOf);
   return "";
 }
 
 /** `""` for an empty tree (root rule group with no children) -- callers
  * should treat that the same as "nothing to show", same as
- * `countRules(tree) === 0`. */
-export function summarizeFilterTree(tree: FilterTree, presets: readonly GqlFilterPreset[]): string {
+ * `countRules(tree) === 0`. `labelOf` names the people a Relationships
+ * rule stores by handle; without it, or before a name is known, they're
+ * counted ("3 people"). */
+export function summarizeFilterTree(
+  tree: FilterTree, presets: readonly GqlFilterPreset[], labelOf?: PersonLabelOf,
+): string {
   const presetsById = new Map(presets.map((p) => [p.id, p] as const));
-  return ruleGroupSummary(tree.root, presetsById);
+  return ruleGroupSummary(tree.root, presetsById, labelOf);
+}
+
+/** Every handle the tree's "people" values hold, for loading their names
+ * (personLabels.ts) before summarizing. */
+export function peopleInTree(tree: FilterTree, presets: readonly GqlFilterPreset[]): string[] {
+  const presetsById = new Map(presets.map((p) => [p.id, p] as const));
+  const out = new Set<string>();
+  const visit = (node: FilterTreeNode): void => {
+    if (node.kind === "rule-group") {
+      node.children.forEach(visit);
+      return;
+    }
+    if (node.kind !== "rule") return;
+    for (const p of presetsById.get(node.presetId)?.params ?? []) {
+      if (p.type !== "people") continue;
+      for (const h of (node.values?.[p.name] ?? "").split(/\s+/)) if (h) out.add(h);
+    }
+  };
+  visit(tree.root);
+  return [...out];
 }

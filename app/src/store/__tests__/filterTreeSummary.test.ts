@@ -51,3 +51,40 @@ describe("summarizeFilterTree", () => {
     expect(summarizeFilterTree(tree, gqlFilterPresets)).toBe("Unknown rule");
   });
 });
+
+describe("summarizeFilterTree with Relationships rules", () => {
+  const names: Record<string, string> = { h1: "Thomas Hale", h2: "Mary Hale" };
+  const labelOf = (h: string) => names[h];
+
+  async function summarize(values: Record<string, string>, presetId = "descendants-of", withNames = true) {
+    const { relationshipRules } = await import("../../data/relationshipRules");
+    const { createRuleRow } = await import("../goqlFilterTree");
+    const tree = createEmptyTree("Person");
+    tree.root.children.push(createRuleRow(presetId, values));
+    return summarizeFilterTree(tree, relationshipRules, withNames ? labelOf : undefined);
+  }
+
+  it("reads as one phrase, with the options that are on", async () => {
+    expect(await summarize({ people: "h1 h2 h3", generations: "3", withSpouses: "true", include: "false" }))
+      .toBe("Descendants of Thomas Hale and 2 others, 3 generations, with their spouses");
+  });
+
+  it("names two people, and leaves out an empty optional value", async () => {
+    expect(await summarize({ people: "h1 h2" }, "ancestors-of")).toBe("Ancestors of Thomas Hale and Mary Hale");
+  });
+
+  it("counts people whose names aren't known yet", async () => {
+    expect(await summarize({ people: "h1 h2 h3" }, "parents-of", false)).toBe("Parents of 3 people");
+    expect(await summarize({ people: "h9" }, "parents-of")).toBe("Parents of 1 person");
+  });
+
+  it("lists every handle a tree's people values hold", async () => {
+    const { relationshipRules } = await import("../../data/relationshipRules");
+    const { createRuleRow } = await import("../goqlFilterTree");
+    const { peopleInTree } = await import("../filterTreeSummary");
+    const tree = createEmptyTree("Person");
+    const group = createRuleGroup("or", [createRuleRow("spouses-of", { people: "h2 h3" })]);
+    tree.root.children.push(createRuleRow("descendants-of", { people: "h1 h2" }), group);
+    expect(peopleInTree(tree, relationshipRules)).toEqual(["h1", "h2", "h3"]);
+  });
+});

@@ -33,7 +33,7 @@ export type RelationshipRuleKind = keyof typeof RELATIONSHIP_RULE_IDS;
 const PEOPLE: GqlPresetParam = { name: "people", label: "People", type: "people" };
 const INCLUDE: GqlPresetParam = { name: "include", label: "Include these people", type: "flag" };
 /** Empty means every generation -- the server's own default. */
-const GENERATIONS: GqlPresetParam = { name: "generations", label: "Generations", type: "integer", optional: true, min: 1 };
+const GENERATIONS: GqlPresetParam = { name: "generations", label: "Generations", type: "integer", optional: true, min: 1, placeholder: "All generations" };
 const BIRTH_ONLY: GqlPresetParam = { name: "birthOnly", label: "Birth parents only", type: "flag" };
 const WITH_SPOUSES: GqlPresetParam = { name: "withSpouses", label: "With their spouses", type: "flag" };
 const HALF: GqlPresetParam = { name: "half", label: "Include half-brothers and sisters", type: "flag" };

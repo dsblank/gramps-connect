@@ -1,7 +1,7 @@
 // "Color by filter" in the charts: which saved Person filters there are,
 // compiled the same way the Filters dialog compiles them, and which of a
 // chart's people match one.
-import { gqlFilterPresets } from "../data/gqlFilterPresets";
+import { builtinRules } from "../data/builtinRules";
 import { fetchPage } from "./api";
 import { loadBookmarks } from "./bookmarks";
 import { buildContextPresets, handleListExpr, SAVED_FILTER_PRESET_PREFIX } from "./contextPresets";
@@ -31,7 +31,7 @@ export async function loadChartFilters(token: string): Promise<ChartFilter[]> {
   // Only needed by filters using "Bookmarked"; without them those report
   // an error instead of failing the whole list.
   await loadBookmarks(token).catch(() => undefined);
-  const base = [...gqlFilterPresets, ...rules.map(customRuleAsPreset)];
+  const base = [...builtinRules, ...rules.map(customRuleAsPreset)];
   const compiled = new Map(buildContextPresets(base, saved).map((p) => [p.id, p]));
   return saved
     .filter((f) => f.namespace === "Person")
