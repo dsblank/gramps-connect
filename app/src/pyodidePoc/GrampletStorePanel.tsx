@@ -31,7 +31,7 @@ import {
   wasEditedSinceInstall,
 } from "./grampletStore";
 import { acknowledgeGrampletStoreNews } from "./grampletStoreNews";
-import { OBJECT_TYPE_LABELS } from "./objectEndpoints";
+import { OBJECT_TYPES, OBJECT_TYPE_LABELS } from "./objectEndpoints";
 import { t } from "../i18n/i18n";
 import type { CatalogEntry, Gramplet, GrampletKind } from "./types";
 
@@ -51,11 +51,11 @@ function matches(entry: CatalogEntry, query: string): boolean {
   );
 }
 
-/** Same "single type shows as itself, anything else shows as All" reading
- * GrampletEditDialog.tsx's own viewSelectValue() uses for this field. */
-function viewsLabel(views: string[] | undefined): string {
-  if (views && views.length === 1) return t(OBJECT_TYPE_LABELS[views[0]] ?? views[0]);
-  return t("All");
+/** The views an entry can be added to, by name ("Person, Family"), or
+ * All when it names every type or none. */
+export function viewsLabel(views: string[] | undefined): string {
+  if (!views || views.length === 0 || OBJECT_TYPES.every((type) => views.includes(type))) return t("All");
+  return views.map((view) => t(OBJECT_TYPE_LABELS[view] ?? view)).join(", ");
 }
 
 export function GrampletStorePanel({ onClose }: { onClose: () => void }) {
