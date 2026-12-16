@@ -21,6 +21,12 @@
  * "cousins of my bookmarked people" stays right as the bookmarks change.
  * Each start gets its own call, ORed together.
  *
+ * Each rule's `sourceRule` names the Gramps rule it stands in for. Gramps
+ * has Ancestors and Descendants of one person, but parents, children,
+ * spouses and siblings only of the people another filter matches
+ * (IsParentOfFilterMatch and so on), and its siblings rule looks only at a
+ * person's first parent family.
+ *
  * The rules' ids are stored in saved filters, so they must never change.
  */
 
@@ -179,16 +185,16 @@ export const relationshipRules: GqlFilterPreset[] = [
     (v) => eachStart(v, "descendants"),
     "Children, grandchildren and so on, as many generations down as given (every generation when left empty). " +
     "From generation 2 starts at the grandchildren."),
-  rule("parents", "Parents of", "IsParentOf", [PEOPLE, BIRTH_ONLY, INCLUDE],
+  rule("parents", "Parents of", "IsParentOfFilterMatch", [PEOPLE, BIRTH_ONLY, INCLUDE],
     (v) => eachStart(v, "parents"),
     "Birth parents only leaves out adoptive, step and foster parents."),
-  rule("children", "Children of", "IsChildOf", [PEOPLE, WITH_SPOUSES, INCLUDE],
+  rule("children", "Children of", "IsChildOfFilterMatch", [PEOPLE, WITH_SPOUSES, INCLUDE],
     (v) => eachStart(v, "children"),
     "With their spouses adds the children's spouses and partners."),
-  rule("spouses", "Spouses and partners of", "IsSpouseOf", [PEOPLE, INCLUDE],
+  rule("spouses", "Spouses and partners of", "IsSpouseOfFilterMatch", [PEOPLE, INCLUDE],
     (v) => eachStart(v, "spouses"),
     "Everyone in a family with one of these people."),
-  rule("siblings", "Brothers and sisters of", "IsSiblingOf", [PEOPLE, HALF, INCLUDE],
+  rule("siblings", "Brothers and sisters of", "IsSiblingOfFilterMatch", [PEOPLE, HALF, INCLUDE],
     (v) => eachStart(v, "siblings"),
     "Children of the same parents, as in Gramps. Half-brothers and sisters share only one parent."),
 ];

@@ -194,4 +194,32 @@ describe("Filter by relatives", () => {
     // Taken once: a later ListHeader doesn't see it again.
     expect(requests.takeFilterRuleRequest("person")).toBeNull();
   });
+
+  it("leaves a rule that's never applied out of the header and the next rule", async () => {
+    let applied = createEmptyTree("Person");
+    applied = addRuleRow(applied, applied.root.id, "females");
+    setFilterPickerState("person", applied);
+    store.snapshot.pickerExpr = "(gender == Person.FEMALE)";
+
+    renderWithProviders(<ListHeader view={PERSON_VIEW} />);
+    const user = userEvent.setup();
+    expect(screen.getByRole("button", { name: "Filters (1)" })).toBeInTheDocument();
+
+    // Added, then the dialog closed without Apply.
+    act(() => requests.requestFilterRule("person", "descendants-of", { people: "hTHOMAS" }));
+    expect((await screen.findAllByText("[I0001] Thomas Hale")).length).toBeGreaterThan(0);
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("button", { name: /^Apply/ })).toBeNull());
+    expect(screen.getByRole("button", { name: "Filters (1)" })).toBeInTheDocument();
+
+    // The next rule joins what's applied, not the rule left unapplied.
+    act(() => requests.requestFilterRule("person", "spouses-of", { people: "hTHOMAS" }));
+    await user.click(await screen.findByRole("button", { name: /^Apply/ }));
+    await waitFor(() => expect(store.setPickerFilter).toHaveBeenCalledTimes(1));
+    const expr = store.setPickerFilter.mock.calls[0][0];
+    expect(expr).toContain("gender == Person.FEMALE");
+    expect(expr).toContain("spouses_of(handle=['hTHOMAS'])");
+    expect(expr).not.toContain("descendants(");
+    await waitFor(() => expect(screen.getByRole("button", { name: "Filters (2)" })).toBeInTheDocument());
+  });
 });
