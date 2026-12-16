@@ -35,6 +35,7 @@ import { PythonCodeEditor } from "./PythonCodeEditor";
 import type { Gramplet, GrampletKind, GrampletOutputResponse, PyodideWorkerResponse } from "./types";
 import { answerTokenRequest } from "./workerToken";
 import { answerEnvRequest } from "./workerEnv";
+import { grampletGrampsSettings } from "./grampletSettings";
 import { newId } from "../newId";
 
 export type GrampletEditorTarget =
@@ -292,6 +293,7 @@ export function GrampletEditDialog({
         // works the same here as it does on a real view -- a Gramplet
         // built around it is testable from this preview.
         homePersonHandle: getHomePersonHandle(),
+        grampsSettings: grampletGrampsSettings(),
         inLawPattern: t("{0}'s {1}"),
         // Never a real run here, only ever a dry run (see
         // GRAMPLET_WRITES_PLAN.md): to change data, save it and run it from
