@@ -38,7 +38,12 @@ feed.xml readable when opened in a browser. Commit the .md and the generated fil
 Pages serves them as they are, with no build step of its own. A post whose
 header has "draft: true" is skipped.
 
-Needs the "markdown" package (pip install markdown).
+Code blocks are colored when the page is built, by Pygments through
+Markdown's codehilite extension, for blocks that name a language
+(```python, ```json, ```sh). GOQL is written in Python's syntax, so mark
+GOQL blocks ```python. A block without a language stays plain.
+
+Needs the "markdown" and "pygments" packages (pip install markdown pygments).
 """
 
 import datetime
@@ -86,7 +91,12 @@ def read_post(path):
                 meta[key.strip().lower()] = value.strip()
     if "title" not in meta:
         sys.exit(f"{path.name}: missing 'title:' in the header")
-    body = markdown.markdown(text, extensions=["extra", "sane_lists", "smarty"])
+    body = markdown.markdown(
+        text,
+        extensions=["extra", "sane_lists", "smarty", "codehilite"],
+        # Unlabeled blocks stay plain rather than Pygments guessing a language.
+        extension_configs={"codehilite": {"guess_lang": False}},
+    )
     body = FIGURE_RE.sub(figure, body)
     thumbnail = meta.get("thumbnail", "")
     if thumbnail.lower() == "none":
@@ -177,6 +187,18 @@ STYLE = """
   article pre .copy.done { color: var(--accent); opacity: 1; }
   article pre .copy svg { width: 16px; height: 16px; }
   article code { font-size: 0.92em; }
+  /* Code colors (Pygments classes from codehilite), from the app's chart
+     colors so they follow its light and dark themes. */
+  .codehilite .c, .codehilite .c1, .codehilite .cm, .codehilite .ch
+    { color: var(--muted); font-style: italic; }
+  .codehilite .k, .codehilite .kc, .codehilite .kd, .codehilite .kn,
+  .codehilite .ow { color: var(--gc-series-7); }
+  .codehilite .s, .codehilite .s1, .codehilite .s2, .codehilite .sa,
+  .codehilite .se, .codehilite .si, .codehilite .sd { color: var(--gc-series-6); }
+  .codehilite .m, .codehilite .mi, .codehilite .mf { color: var(--gc-series-2); }
+  .codehilite .nb, .codehilite .bp, .codehilite .nf, .codehilite .fm
+    { color: var(--gc-series-1); }
+  .codehilite .nt { color: var(--gc-series-1); }
   article table { border-collapse: collapse; margin: 16px 0; }
   article th, article td { padding: 5px 14px 5px 0;
                            border-bottom: 1px solid var(--border); }

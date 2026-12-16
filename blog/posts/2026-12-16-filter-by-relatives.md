@@ -234,14 +234,14 @@ else instead, and it finds their first cousins.
 If you write GOQL searches, the functions are yours too. Robert's first
 cousins look like this:
 
-```
+```python
 handle in descendants(gramps_id=['I0344', 'I0345', 'I0443', 'I0444'], generations=2, min_generations=2)
   and not handle in descendants(gramps_id=['I0669', 'I0670'], generations=1)
 ```
 
 And the others:
 
-```
+```python
 handle in ancestors(gramps_id='I3011')
 handle in descendants(gramps_id=['I3024', 'I3042'], generations=2, with_spouses=True)
 handle in spouses_of(gramps_id='I3011')

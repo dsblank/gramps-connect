@@ -80,6 +80,18 @@
   article pre .copy.done { color: var(--accent); opacity: 1; }
   article pre .copy svg { width: 16px; height: 16px; }
   article code { font-size: 0.92em; }
+  /* Code colors (Pygments classes from codehilite), from the app's chart
+     colors so they follow its light and dark themes. */
+  .codehilite .c, .codehilite .c1, .codehilite .cm, .codehilite .ch
+    { color: var(--muted); font-style: italic; }
+  .codehilite .k, .codehilite .kc, .codehilite .kd, .codehilite .kn,
+  .codehilite .ow { color: var(--gc-series-7); }
+  .codehilite .s, .codehilite .s1, .codehilite .s2, .codehilite .sa,
+  .codehilite .se, .codehilite .si, .codehilite .sd { color: var(--gc-series-6); }
+  .codehilite .m, .codehilite .mi, .codehilite .mf { color: var(--gc-series-2); }
+  .codehilite .nb, .codehilite .bp, .codehilite .nf, .codehilite .fm
+    { color: var(--gc-series-1); }
+  .codehilite .nt { color: var(--gc-series-1); }
   article table { border-collapse: collapse; margin: 16px 0; }
   article th, article td { padding: 5px 14px 5px 0;
                            border-bottom: 1px solid var(--border); }
@@ -399,15 +411,17 @@ else instead, and it finds their first cousins.</p>
 <h2>For GOQL writers</h2>
 <p>If you write GOQL searches, the functions are yours too. Robert&rsquo;s first
 cousins look like this:</p>
-<pre><code>handle in descendants(gramps_id=['I0344', 'I0345', 'I0443', 'I0444'], generations=2, min_generations=2)
-  and not handle in descendants(gramps_id=['I0669', 'I0670'], generations=1)
-</code></pre>
+<div class="codehilite"><pre><span></span><code><span class="n">handle</span> <span class="ow">in</span> <span class="n">descendants</span><span class="p">(</span><span class="n">gramps_id</span><span class="o">=</span><span class="p">[</span><span class="s1">&#39;I0344&#39;</span><span class="p">,</span> <span class="s1">&#39;I0345&#39;</span><span class="p">,</span> <span class="s1">&#39;I0443&#39;</span><span class="p">,</span> <span class="s1">&#39;I0444&#39;</span><span class="p">],</span> <span class="n">generations</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">min_generations</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+  <span class="ow">and</span> <span class="ow">not</span> <span class="n">handle</span> <span class="ow">in</span> <span class="n">descendants</span><span class="p">(</span><span class="n">gramps_id</span><span class="o">=</span><span class="p">[</span><span class="s1">&#39;I0669&#39;</span><span class="p">,</span> <span class="s1">&#39;I0670&#39;</span><span class="p">],</span> <span class="n">generations</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div>
+
 <p>And the others:</p>
-<pre><code>handle in ancestors(gramps_id='I3011')
-handle in descendants(gramps_id=['I3024', 'I3042'], generations=2, with_spouses=True)
-handle in spouses_of(gramps_id='I3011')
-handle in siblings_of(gramps_id='I3024', half=True)
-</code></pre>
+<div class="codehilite"><pre><span></span><code><span class="n">handle</span> <span class="ow">in</span> <span class="n">ancestors</span><span class="p">(</span><span class="n">gramps_id</span><span class="o">=</span><span class="s1">&#39;I3011&#39;</span><span class="p">)</span>
+<span class="n">handle</span> <span class="ow">in</span> <span class="n">descendants</span><span class="p">(</span><span class="n">gramps_id</span><span class="o">=</span><span class="p">[</span><span class="s1">&#39;I3024&#39;</span><span class="p">,</span> <span class="s1">&#39;I3042&#39;</span><span class="p">],</span> <span class="n">generations</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">with_spouses</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">handle</span> <span class="ow">in</span> <span class="n">spouses_of</span><span class="p">(</span><span class="n">gramps_id</span><span class="o">=</span><span class="s1">&#39;I3011&#39;</span><span class="p">)</span>
+<span class="n">handle</span> <span class="ow">in</span> <span class="n">siblings_of</span><span class="p">(</span><span class="n">gramps_id</span><span class="o">=</span><span class="s1">&#39;I3024&#39;</span><span class="p">,</span> <span class="n">half</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</code></pre></div>
+
 <p>Tab completion knows all of them and their options.</p>
 <h2>Going further, in a Gramplet</h2>
 <p>Filters answer &ldquo;who&rdquo;: who are this person&rsquo;s cousins, who descends from
@@ -420,47 +434,48 @@ run inside Gramps Connect, in your browser. A Gramplet can use the same
 new functions in its searches, so the server still does the walking,
 and then do whatever it likes with what comes back. Here&rsquo;s a whole
 Gramplet that answers the question for whoever is selected:</p>
-<pre><code class="language-python"># Ancestors you descend from more than once.
-from collections import defaultdict
+<div class="codehilite"><pre><span></span><code><span class="c1"># Ancestors you descend from more than once.</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">defaultdict</span>
 
-me = get_selected()
-tree = f&quot;ancestors(handle='{me.handle}')&quot;
+<span class="n">me</span> <span class="o">=</span> <span class="n">get_selected</span><span class="p">()</span>
+<span class="n">tree</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;ancestors(handle=&#39;</span><span class="si">{</span><span class="n">me</span><span class="o">.</span><span class="n">handle</span><span class="si">}</span><span class="s2">&#39;)&quot;</span>
 
-# Two lookups. The server walks the tree for both.
-ancestors = people(f&quot;handle in {tree}&quot;, limit=None)
-links = families(
-    f&quot;father_handle in {tree} or mother_handle in {tree}&quot;,
-    what=[&quot;father_handle&quot;, &quot;mother_handle&quot;, &quot;child_ref_list&quot;],
-    limit=None,
-)
+<span class="c1"># Two lookups. The server walks the tree for both.</span>
+<span class="n">ancestors</span> <span class="o">=</span> <span class="n">people</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;handle in </span><span class="si">{</span><span class="n">tree</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">limit</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<span class="n">links</span> <span class="o">=</span> <span class="n">families</span><span class="p">(</span>
+    <span class="sa">f</span><span class="s2">&quot;father_handle in </span><span class="si">{</span><span class="n">tree</span><span class="si">}</span><span class="s2"> or mother_handle in </span><span class="si">{</span><span class="n">tree</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
+    <span class="n">what</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;father_handle&quot;</span><span class="p">,</span> <span class="s2">&quot;mother_handle&quot;</span><span class="p">,</span> <span class="s2">&quot;child_ref_list&quot;</span><span class="p">],</span>
+    <span class="n">limit</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span>
 
-# Each ancestor's children on the way down to me.
-everyone = {person.handle for person in ancestors} | {me.handle}
-children = defaultdict(set)
-for family in links:
-    for parent in (family.father_handle, family.mother_handle):
-        if parent in everyone:
-            kids = {child.ref for child in family.child_ref_list}
-            children[parent] |= kids &amp; everyone
+<span class="c1"># Each ancestor&#39;s children on the way down to me.</span>
+<span class="n">everyone</span> <span class="o">=</span> <span class="p">{</span><span class="n">person</span><span class="o">.</span><span class="n">handle</span> <span class="k">for</span> <span class="n">person</span> <span class="ow">in</span> <span class="n">ancestors</span><span class="p">}</span> <span class="o">|</span> <span class="p">{</span><span class="n">me</span><span class="o">.</span><span class="n">handle</span><span class="p">}</span>
+<span class="n">children</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">set</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">family</span> <span class="ow">in</span> <span class="n">links</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">parent</span> <span class="ow">in</span> <span class="p">(</span><span class="n">family</span><span class="o">.</span><span class="n">father_handle</span><span class="p">,</span> <span class="n">family</span><span class="o">.</span><span class="n">mother_handle</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">parent</span> <span class="ow">in</span> <span class="n">everyone</span><span class="p">:</span>
+            <span class="n">kids</span> <span class="o">=</span> <span class="p">{</span><span class="n">child</span><span class="o">.</span><span class="n">ref</span> <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">family</span><span class="o">.</span><span class="n">child_ref_list</span><span class="p">}</span>
+            <span class="n">children</span><span class="p">[</span><span class="n">parent</span><span class="p">]</span> <span class="o">|=</span> <span class="n">kids</span> <span class="o">&amp;</span> <span class="n">everyone</span>
 
-# For each ancestor: how many lines lead down to me, and how many
-# generations back the nearest of them is.
-lines, generation = {me.handle: 1}, {me.handle: 0}
-def walk(handle):
-    if handle not in lines:
-        below = [walk(child) for child in children[handle]]
-        lines[handle] = sum(n for n, g in below)
-        generation[handle] = 1 + min(g for n, g in below)
-    return lines[handle], generation[handle]
+<span class="c1"># For each ancestor: how many lines lead down to me, and how many</span>
+<span class="c1"># generations back the nearest of them is.</span>
+<span class="n">lines</span><span class="p">,</span> <span class="n">generation</span> <span class="o">=</span> <span class="p">{</span><span class="n">me</span><span class="o">.</span><span class="n">handle</span><span class="p">:</span> <span class="mi">1</span><span class="p">},</span> <span class="p">{</span><span class="n">me</span><span class="o">.</span><span class="n">handle</span><span class="p">:</span> <span class="mi">0</span><span class="p">}</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">walk</span><span class="p">(</span><span class="n">handle</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">handle</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">lines</span><span class="p">:</span>
+        <span class="n">below</span> <span class="o">=</span> <span class="p">[</span><span class="n">walk</span><span class="p">(</span><span class="n">child</span><span class="p">)</span> <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">children</span><span class="p">[</span><span class="n">handle</span><span class="p">]]</span>
+        <span class="n">lines</span><span class="p">[</span><span class="n">handle</span><span class="p">]</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">below</span><span class="p">)</span>
+        <span class="n">generation</span><span class="p">[</span><span class="n">handle</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">+</span> <span class="nb">min</span><span class="p">(</span><span class="n">g</span> <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">below</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">lines</span><span class="p">[</span><span class="n">handle</span><span class="p">],</span> <span class="n">generation</span><span class="p">[</span><span class="n">handle</span><span class="p">]</span>
 
-repeated = [p for p in ancestors if walk(p.handle)[0] &gt; 1]
-repeated.sort(key=lambda p: (generation[p.handle], -lines[p.handle]))
-print(f&quot;{len(repeated):,} of {len(ancestors):,} ancestors&quot;
-      &quot; appear more than once.&quot;)
-set_column_titles(&quot;Ancestor&quot;, &quot;Generations back&quot;, &quot;Lines of descent&quot;)
-for person in repeated[:50]:
-    row(person, generation[person.handle], lines[person.handle])
-</code></pre>
+<span class="n">repeated</span> <span class="o">=</span> <span class="p">[</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">ancestors</span> <span class="k">if</span> <span class="n">walk</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">handle</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">]</span>
+<span class="n">repeated</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">p</span><span class="p">:</span> <span class="p">(</span><span class="n">generation</span><span class="p">[</span><span class="n">p</span><span class="o">.</span><span class="n">handle</span><span class="p">],</span> <span class="o">-</span><span class="n">lines</span><span class="p">[</span><span class="n">p</span><span class="o">.</span><span class="n">handle</span><span class="p">]))</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">repeated</span><span class="p">)</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">ancestors</span><span class="p">)</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> ancestors&quot;</span>
+      <span class="s2">&quot; appear more than once.&quot;</span><span class="p">)</span>
+<span class="n">set_column_titles</span><span class="p">(</span><span class="s2">&quot;Ancestor&quot;</span><span class="p">,</span> <span class="s2">&quot;Generations back&quot;</span><span class="p">,</span> <span class="s2">&quot;Lines of descent&quot;</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">person</span> <span class="ow">in</span> <span class="n">repeated</span><span class="p">[:</span><span class="mi">50</span><span class="p">]:</span>
+    <span class="n">row</span><span class="p">(</span><span class="n">person</span><span class="p">,</span> <span class="n">generation</span><span class="p">[</span><span class="n">person</span><span class="o">.</span><span class="n">handle</span><span class="p">],</span> <span class="n">lines</span><span class="p">[</span><span class="n">person</span><span class="o">.</span><span class="n">handle</span><span class="p">])</span>
+</code></pre></div>
+
 <p>Two searches fetch everything it needs: Victoria&rsquo;s 3,235 ancestors, and
 the families they were parents in. The rest is ordinary Python, on data
 already in the browser. It finishes in a few seconds:</p>
