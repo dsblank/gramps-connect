@@ -31,6 +31,7 @@ export function showGrampletStoreNewsToast(counts: NewsCounts): void {
         <Text size="sm">{grampletStoreNewsMessage(counts)}</Text>
         <Button
           size="xs"
+          style={{ flexShrink: 0 }}
           onClick={() => {
             notifications.hide(NOTIFICATION_ID);
             requestOpenGrampletStore();
