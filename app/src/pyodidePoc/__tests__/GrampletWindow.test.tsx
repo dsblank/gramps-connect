@@ -92,7 +92,7 @@ async function flush() {
 describe("GrampletWindow", () => {
   beforeEach(() => {
     FakeWorker.instances = [];
-    context = { viewKey: "person", viewLabel: "People", selectedHandle: "SEL", whereExpr: "gender == 1", filteredCount: 12 };
+    context = { viewKey: "person", viewLabel: "People", selectedHandle: "SEL", selectedHandles: ["SEL"], whereExpr: "gender == 1", filteredCount: 12 };
   });
 
   it("runs as soon as it opens, against the main view's context, and shows progress then the result", async () => {
@@ -164,7 +164,7 @@ describe("GrampletWindow", () => {
     worker.emit({ type: "blocks", blocks: [{ type: "html", markup: html }] });
     expect(screen.queryByRole("button", { name: "Run again" })).toBeNull();
 
-    context = { viewKey: "family", viewLabel: "Families", selectedHandle: "F1", whereExpr: "x", filteredCount: 1 };
+    context = { viewKey: "family", viewLabel: "Families", selectedHandle: "F1", selectedHandles: ["F1"], whereExpr: "x", filteredCount: 1 };
     await user.click(screen.getByRole("button", { name: "Go" }));
     await flush();
     expect(worker.lastRun).toMatchObject({

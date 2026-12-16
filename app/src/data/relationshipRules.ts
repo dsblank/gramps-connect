@@ -16,6 +16,11 @@
  * people per query with an error, never a shortened list, and skips chosen
  * people that no longer exist or that the user can't see.
  *
+ * A rule may also start from the home person or the bookmarked people
+ * (rulePeople.ts's PEOPLE_GROUPS, sent as `env` when the list loads), so
+ * "cousins of my bookmarked people" stays right as the bookmarks change.
+ * Each start gets its own call, ORed together.
+ *
  * Each rule's `sourceRule` names the Gramps rule it stands in for. Gramps
  * has Ancestors and Descendants of one person, but parents, children,
  * spouses and siblings only of the people another filter matches
@@ -25,7 +30,7 @@
  * The rules' ids are stored in saved filters, so they must never change.
  */
 
-import { goqlHandleList } from "./rulePeople";
+import { parsePeopleValue, parseRuleStart, peopleStarts, startMatch, type RuleStart } from "./rulePeople";
 import type { GqlFilterPreset, GqlParamValue, GqlPresetParam } from "./gqlFilterPresets";
 
 export const RELATIONSHIP_RULE_IDS = {
@@ -58,24 +63,17 @@ const HALF: GqlPresetParam = { name: "half", label: "Include half-brothers and s
 
 type Values = Readonly<Record<string, GqlParamValue>>;
 
-function people(values: Values): string {
-  const handles = values.people;
-  // The combiner has already checked it (a "people" param is required).
-  if (!Array.isArray(handles)) throw new Error("relationship rule built without its people");
-  return goqlHandleList(handles);
-}
-
 /** `ancestors(handle=[...], generations=2, blood_only=True)`, leaving out
  * what is at its default. */
 function walk(
-  name: "ancestors" | "descendants", list: string, generations: GqlParamValue,
+  name: "ancestors" | "descendants", start: string, generations: GqlParamValue,
   options: { birthOnly?: boolean; fromGeneration?: GqlParamValue; withSpouses?: boolean } = {},
 ): string {
   const { birthOnly = false, fromGeneration, withSpouses = false } = options;
   if (typeof generations === "string" && typeof fromGeneration === "string" && Number(fromGeneration) > Number(generations)) {
     throw new Error(`From generation (${fromGeneration}) is more than Generations (${generations})`);
   }
-  let call = `${name}(handle=${list}`;
+  let call = `${name}(handle=${start}`;
   if (typeof generations === "string") call += `, generations=${generations}`;
   // 1 is the default: the parents or children
   if (typeof fromGeneration === "string" && fromGeneration !== "1") call += `, min_generations=${fromGeneration}`;
@@ -84,45 +82,88 @@ function walk(
   return `${call})`;
 }
 
-/** The people found, plus the chosen people themselves when asked. The
- * server's ancestors(...) and descendants(...) leave out the chosen
- * people, except one reached from another chosen person. */
-function withInclude(found: string, list: string, values: Values): string {
-  return values.include === true ? `${found} or handle in ${list}` : found;
+/** Each kind's function call from one start: a GOQL list of handles, an
+ * Env name, or another rule's own call. The server's ancestors(...) and
+ * descendants(...) leave out the starting people, except one reached
+ * from another starting person; a chosen person counts as a spouse or a
+ * brother or sister only of another chosen person. */
+const CALLS: Record<RelationshipRuleKind, (start: string, v: Values) => string> = {
+  ancestors: (start, v) =>
+    walk("ancestors", start, v.generations, { birthOnly: v.birthOnly === true, fromGeneration: v.fromGeneration }),
+  descendants: (start, v) =>
+    walk("descendants", start, v.generations, { fromGeneration: v.fromGeneration, withSpouses: v.withSpouses === true }),
+  parents: (start, v) => walk("ancestors", start, "1", { birthOnly: v.birthOnly === true }),
+  children: (start, v) => walk("descendants", start, "1", { withSpouses: v.withSpouses === true }),
+  spouses: (start) => `spouses_of(handle=${start})`,
+  siblings: (start, v) => `siblings_of(handle=${start}${v.half === true ? ", half=True" : ""})`,
+};
+
+const KIND_BY_ID = new Map(
+  (Object.entries(RELATIONSHIP_RULE_IDS) as [RelationshipRuleKind, string][]).map(([kind, id]) => [id, kind] as const),
+);
+
+/** How deep rules may sit inside each other ("children of ancestors of
+ * spouses of ..."). */
+const MAX_NESTING = 4;
+
+/** One start as GOQL: a `rule:` token becomes that rule's own call. */
+function resolveStart(start: string, depth: number): string {
+  const inner = parseRuleStart(start);
+  return inner ? nestedCall(inner, depth + 1) : start;
 }
 
-function descendantsLike(values: Values, generations: GqlParamValue): string {
-  const list = people(values);
-  const call = walk("descendants", list, generations, {
-    fromGeneration: values.fromGeneration, withSpouses: values.withSpouses === true,
-  });
-  return withInclude(`handle in ${call}`, list, values);
+/** The raw values of a rule kept inside another, checked as the filter
+ * editor would: people, on/off boxes, whole numbers of 1 or more. */
+function nestedValues(raw: Record<string, string>): Values {
+  const people = parsePeopleValue(raw.people ?? "");
+  if (typeof people === "string") throw new Error(`the starting rule ${people}`);
+  const values: Record<string, GqlParamValue> = { people };
+  for (const [name, value] of Object.entries(raw)) {
+    if (name === "people" || value === "") continue;
+    if (value === "true" || value === "false") values[name] = value === "true";
+    else if (/^[1-9][0-9]*$/.test(value)) values[name] = value;
+    else throw new Error(`the starting rule has a value that can't be used: "${value}"`);
+  }
+  return values;
 }
 
-function ancestorsLike(values: Values, generations: GqlParamValue): string {
-  const list = people(values);
-  const call = walk("ancestors", list, generations, {
-    birthOnly: values.birthOnly === true, fromGeneration: values.fromGeneration,
-  });
-  return withInclude(`handle in ${call}`, list, values);
+function nestedCall(inner: RuleStart, depth: number): string {
+  const kind = KIND_BY_ID.get(inner.presetId);
+  if (!kind) throw new Error(`"${inner.presetId}" isn't a relationship rule, so it can't give the starting people`);
+  if (depth > MAX_NESTING) throw new Error(`rules can sit inside each other at most ${MAX_NESTING} deep`);
+  const values = nestedValues(inner.values);
+  if (values.include === true) {
+    throw new Error('a rule giving the starting people can\'t have "Include these people" ticked');
+  }
+  const handles = values.people as string[];
+  const starts = peopleStarts(handles);
+  if (starts.length !== 1) {
+    throw new Error("a rule giving the starting people must start from one group: people chosen one by one, the home person, the bookmarked people, or another rule");
+  }
+  return CALLS[kind](resolveStart(starts[0], depth), values);
 }
 
-/** Everyone in a family with a chosen person. A chosen person counts too,
- * but only through a family with another chosen person (both partners
- * chosen). */
-function spouses(values: Values): string {
-  const list = people(values);
-  return withInclude(`handle in spouses_of(handle=${list})`, list, values);
+/** The function call a relationship rule makes (`ancestors(handle=...)`),
+ * for using its result as another rule's starting people. Throws, saying
+ * why, for a rule that can't be one: not a relationship rule, "Include
+ * these people" ticked, or starting from more than one group. */
+export function ruleStartCall(presetId: string, values: Record<string, string>): string {
+  return nestedCall({ presetId, values }, 1);
 }
 
-/** The other children of the same family (Gramps' meaning: the same
- * parents), or with `half`, of either parent's other families too. A
- * chosen person counts too, but only as a brother or sister of another
- * chosen person. */
-function siblings(values: Values): string {
-  const list = people(values);
-  const half = values.half === true ? ", half=True" : "";
-  return withInclude(`handle in siblings_of(handle=${list}${half})`, list, values);
+/** The rule's condition for each place it starts from, ORed, plus the
+ * starting people themselves when "Include these people" is on. */
+function eachStart(values: Values, kind: RelationshipRuleKind): string {
+  const handles = values.people;
+  // The combiner has already checked it (a "people" param is required).
+  if (!Array.isArray(handles)) throw new Error("relationship rule built without its people");
+  return peopleStarts(handles)
+    .flatMap((raw) => {
+      const start = resolveStart(raw, 1);
+      const found = `handle in ${CALLS[kind](start, values)}`;
+      return values.include === true ? [found, startMatch(start)] : [found];
+    })
+    .join(" or ");
 }
 
 function rule(
@@ -137,23 +178,23 @@ function rule(
 
 export const relationshipRules: GqlFilterPreset[] = [
   rule("ancestors", "Ancestors of", "IsAncestorOf", [PEOPLE, GENERATIONS, FROM_GENERATION, BIRTH_ONLY, INCLUDE],
-    (v) => ancestorsLike(v, v.generations),
+    (v) => eachStart(v, "ancestors"),
     "Parents, grandparents and so on, as many generations up as given (every generation when left empty). " +
     "From generation 2 starts at the grandparents. Birth parents only leaves out adoptive, step and foster parents."),
   rule("descendants", "Descendants of", "IsDescendantOf", [PEOPLE, GENERATIONS, FROM_GENERATION, WITH_SPOUSES, INCLUDE],
-    (v) => descendantsLike(v, v.generations),
+    (v) => eachStart(v, "descendants"),
     "Children, grandchildren and so on, as many generations down as given (every generation when left empty). " +
     "From generation 2 starts at the grandchildren."),
   rule("parents", "Parents of", "IsParentOfFilterMatch", [PEOPLE, BIRTH_ONLY, INCLUDE],
-    (v) => ancestorsLike(v, "1"),
+    (v) => eachStart(v, "parents"),
     "Birth parents only leaves out adoptive, step and foster parents."),
   rule("children", "Children of", "IsChildOfFilterMatch", [PEOPLE, WITH_SPOUSES, INCLUDE],
-    (v) => descendantsLike(v, "1"),
+    (v) => eachStart(v, "children"),
     "With their spouses adds the children's spouses and partners."),
   rule("spouses", "Spouses and partners of", "IsSpouseOfFilterMatch", [PEOPLE, INCLUDE],
-    spouses,
+    (v) => eachStart(v, "spouses"),
     "Everyone in a family with one of these people."),
   rule("siblings", "Brothers and sisters of", "IsSiblingOfFilterMatch", [PEOPLE, HALF, INCLUDE],
-    siblings,
+    (v) => eachStart(v, "siblings"),
     "Children of the same parents, as in Gramps. Half-brothers and sisters share only one parent."),
 ];

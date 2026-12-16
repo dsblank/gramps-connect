@@ -21,7 +21,6 @@ function saved(id: string, name: string, presetIds: string[], namespace: FilterT
 }
 
 const context = (over: Partial<PresetContext> = {}): PresetContext => ({
-  bookmarks: (ns) => (ns === "Person" ? ["H1", "H2"] : ns === "Family" ? ["F1"] : []),
   homePersonHandle: "HOME",
   savedFilters: [],
   ...over,
@@ -42,18 +41,14 @@ describe("handleListExpr", () => {
 });
 
 describe("Bookmarked and Home person", () => {
-  it("uses each type's own bookmarks", () => {
-    expect(compile(["bookmarked"], context())).toBe("(handle in ['H1', 'H2'])");
-    expect(compile(["family-bookmarked"], context(), "Family")).toBe("(handle == 'F1')");
-    expect(compile(["note-bookmarked"], context(), "Note")).toBe("(handle == '')");
-  });
-
-  it("can't be used before the bookmarks load", () => {
-    expect(() => compile(["bookmarked"], context({ bookmarks: null }))).toThrow(/haven't loaded/);
+  it("uses each type's own bookmarks, by name, so they're current when the list loads", () => {
+    expect(compile(["bookmarked"], context())).toBe("(handle in Env.BOOKMARKED_PEOPLE)");
+    expect(compile(["family-bookmarked"], context(), "Family")).toBe("(handle in Env.BOOKMARKED_FAMILIES)");
+    expect(compile(["note-bookmarked"], context(), "Note")).toBe("(handle in Env.BOOKMARKED_NOTES)");
   });
 
   it("uses the home person, and says when there is none", () => {
-    expect(compile(["home-person"], context())).toBe("(handle == 'HOME')");
+    expect(compile(["home-person"], context())).toBe("(handle == Env.HOME_PERSON)");
     expect(() => compile(["home-person"], context({ homePersonHandle: null }))).toThrow(FilterCombineError);
     expect(() => compile(["home-person"], context({ homePersonHandle: null }))).toThrow(/no home person is set/);
   });
@@ -63,7 +58,7 @@ describe("Matches saved filter", () => {
   it("inlines the saved filter's own rules", () => {
     const ctx = context({ savedFilters: [saved("a", "Women", ["females", "has-notes"])] });
     expect(compile(["saved-filter:a", "bookmarked"], ctx)).toBe(
-      "((((gender == Person.FEMALE) and (any(n for n in notes)))) and (handle in ['H1', 'H2']))",
+      "((((gender == Person.FEMALE) and (any(n for n in notes)))) and (handle in Env.BOOKMARKED_PEOPLE))",
     );
   });
 
@@ -71,7 +66,7 @@ describe("Matches saved filter", () => {
     const ctx = context({
       savedFilters: [saved("outer", "Outer", ["saved-filter:inner", "males"]), saved("inner", "Inner", ["home-person"])],
     });
-    expect(compile(["saved-filter:outer"], ctx)).toBe("((((handle == 'HOME')) and (gender == Person.MALE)))");
+    expect(compile(["saved-filter:outer"], ctx)).toBe("((((handle == Env.HOME_PERSON)) and (gender == Person.MALE)))");
   });
 
   it("reports a saved filter that uses itself instead of looping", () => {

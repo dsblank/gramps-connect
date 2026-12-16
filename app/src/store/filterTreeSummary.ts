@@ -12,6 +12,8 @@
  */
 import type { GqlFilterPreset, GqlPresetParam } from "../data/gqlFilterPresets";
 import type { FilterRuleGroup, FilterRuleRow, FilterTree, FilterTreeNode } from "./goqlFilterTree";
+import { PEOPLE_GROUPS, isPeopleStart, parseRuleStart } from "../data/rulePeople";
+import { relationshipRules } from "../data/relationshipRules";
 
 /** Same "surfaced, not silently dropped" fallback RowView.tsx's own stale-
  * preset-id case uses. */
@@ -21,11 +23,49 @@ const UNKNOWN_LABEL = "Unknown rule";
  * if not known yet (personLabels.ts's getPersonLabel). */
 export type PersonLabelOf = (handle: string) => string | null | undefined;
 
+const RELATIONSHIP_RULES_BY_ID = new Map(relationshipRules.map((r) => [r.id, r] as const));
+
+/** A rule kept in a "people" value (rulePeople.ts's `rule:` token), as a
+ * phrase: "ancestors of bookmarked people, from generation 2". */
+export function ruleStartText(token: string, labelOf?: PersonLabelOf): string {
+  const inner = parseRuleStart(token);
+  const preset = inner && RELATIONSHIP_RULES_BY_ID.get(inner.presetId);
+  if (!inner || !preset) return "another rule";
+  const text = sentenceSummary(preset.label, preset.params ?? [], inner.values, labelOf);
+  return text.charAt(0).toLowerCase() + text.slice(1);
+}
+
+/** One entry of a "people" value as words: a group's name, a rule as a
+ * phrase (in parentheses if it has options of its own, so they don't
+ * read as the outer rule's), or a person's label. */
+function startName(h: string, labelOf: PersonLabelOf | undefined): string | null | undefined {
+  if (h === PEOPLE_GROUPS.home) return "the home person";
+  if (h === PEOPLE_GROUPS.bookmarks) return "bookmarked people";
+  if (parseRuleStart(h)) {
+    const text = ruleStartText(h, labelOf);
+    return text.includes(", ") ? `(${text})` : text;
+  }
+  return labelOf?.(h);
+}
+
+/** Every chosen person's handle in a "people" value, including those in
+ * a rule kept inside it, for loading their names. */
+export function handlesInPeopleValue(raw: string): string[] {
+  const out: string[] = [];
+  for (const h of raw.split(/\s+/)) {
+    if (!h) continue;
+    const inner = parseRuleStart(h);
+    if (inner) out.push(...handlesInPeopleValue(inner.values.people ?? ""));
+    else if (!isPeopleStart(h)) out.push(h);
+  }
+  return out;
+}
+
 /** "Leonard Webb", "Leonard Webb and Mary Hale", "Leonard Webb and 2
  * others"; "3 people" while no name is known yet. */
 function peopleText(raw: string, labelOf: PersonLabelOf | undefined): string {
   const handles = [...new Set(raw.split(/\s+/).filter((h) => h !== ""))];
-  const names = handles.map((h) => labelOf?.(h)).filter((n): n is string => !!n);
+  const names = handles.map((h) => startName(h, labelOf)).filter((n): n is string => !!n);
   if (names.length === 0) return handles.length === 1 ? "1 person" : `${handles.length} people`;
   const others = handles.length - 1;
   if (handles.length === 2 && names.length === 2) return `${names[0]} and ${names[1]}`;
@@ -133,7 +173,7 @@ export function peopleInTree(tree: FilterTree, presets: readonly GqlFilterPreset
     if (node.kind !== "rule") return;
     for (const p of presetsById.get(node.presetId)?.params ?? []) {
       if (p.type !== "people") continue;
-      for (const h of (node.values?.[p.name] ?? "").split(/\s+/)) if (h) out.add(h);
+      for (const h of handlesInPeopleValue(node.values?.[p.name] ?? "")) out.add(h);
     }
   };
   visit(tree.root);

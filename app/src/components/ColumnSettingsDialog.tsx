@@ -23,6 +23,7 @@ import type { ViewConfig } from "../store/views";
 import { t } from "../i18n/i18n";
 import { SortableList } from "./SortableList";
 import { GoqlCompletionDropdown, useGoqlCompletion, COMPLETION_Z_INDEX } from "./goqlCompletion/useGoqlCompletion";
+import { LIST_ENV_NAMES } from "../store/goqlEnvNames";
 
 interface Row {
   key: string;
@@ -427,6 +428,7 @@ function CustomColumnFields({
 }) {
   const exprRef = useRef<HTMLInputElement>(null);
   const completion = useGoqlCompletion({
+    env: LIST_ENV_NAMES,
     value: row.expr,
     setValue: (expr) => onChange({ expr, error: null }),
     fieldRef: exprRef,
@@ -524,6 +526,7 @@ function ThenByField({
 }) {
   const fieldRef = useRef<HTMLInputElement>(null);
   const completion = useGoqlCompletion({
+    env: LIST_ENV_NAMES,
     value: row.thenBy,
     setValue: (thenBy) => onChange({ thenBy, thenByError: null }),
     fieldRef,

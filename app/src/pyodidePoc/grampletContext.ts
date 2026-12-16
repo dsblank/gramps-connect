@@ -36,13 +36,15 @@ export interface MainViewContext {
    * People". */
   viewLabel: string | null;
   selectedHandle: string | null;
+  /** Every ticked record (the list's selectedHandles), for Env.SELECTION. */
+  selectedHandles: string[];
   whereExpr: string | null;
   /** How many rows the list shows under that filter, if known yet. */
   filteredCount: number | null;
 }
 
 const NO_CONTEXT: MainViewContext = {
-  viewKey: null, viewLabel: null, selectedHandle: null, whereExpr: null, filteredCount: null,
+  viewKey: null, viewLabel: null, selectedHandle: null, selectedHandles: [], whereExpr: null, filteredCount: null,
 };
 
 let lastContext: MainViewContext = NO_CONTEXT;
@@ -60,6 +62,7 @@ export function readMainViewContext(): MainViewContext {
       viewKey,
       viewLabel: VIEWS.find((view) => view.key === viewKey)?.label ?? viewKey,
       selectedHandle: snapshot.selectedHandle,
+      selectedHandles: snapshot.selectedHandles,
       whereExpr,
       filteredCount: whereExpr && snapshot.status === "ready" ? snapshot.totalCount : null,
     };

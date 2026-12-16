@@ -40,6 +40,7 @@ import {
 } from "../store/grampletWindows";
 import type { GrampletOutputResponse, PyodideWorkerResponse, RunGrampletRequest } from "./types";
 import { answerTokenRequest } from "./workerToken";
+import { answerEnvRequest } from "./workerEnv";
 import { grampletWindowGeometryKey } from "../store/storageKeys";
 import { newId } from "../newId";
 
@@ -152,6 +153,7 @@ export function GrampletWindow({
       worker.onmessage = (event: MessageEvent<PyodideWorkerResponse>) => {
         const data = event.data;
         if (answerTokenRequest(worker, data)) return;
+        if (answerEnvRequest(worker, data)) return;
         if (data.type === "commit-changes") {
           handleCommit(worker, data.runId, data.requestId, data.message, data.items);
           return;
@@ -239,6 +241,7 @@ export function GrampletWindow({
       grampletId: gramplet.id,
       selectedType: ctx.selectedHandle ? ctx.viewKey : null,
       selectedHandle: ctx.selectedHandle,
+      selectionHandles: ctx.selectedHandles,
       whereExpr: ctx.whereExpr,
       filterType: ctx.whereExpr ? ctx.viewKey : null,
       homePersonHandle: getHomePersonHandle(),

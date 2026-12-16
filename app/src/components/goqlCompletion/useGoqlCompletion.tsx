@@ -16,6 +16,7 @@ import { commonPrefix, completeGoql, type Completion } from "../../store/goqlCom
 import { maskColumnRefs, namedColumns, openColumnRefAt } from "../../store/goqlColumnRefs";
 import { t } from "../../i18n/i18n";
 import { GOQL_FUNCTIONS } from "../../data/goqlFunctions";
+import { ENV_NAME_DESCRIPTIONS } from "../../store/goqlEnvNames";
 
 /** Where a GOQL expression sits inside a field's text. */
 export interface GoqlSpot {
@@ -66,19 +67,26 @@ export interface GoqlCompletion {
   close: () => void;
 }
 
-/** No field so far supplies Env values, so Env is never suggested. */
-const NO_ENV: string[] = [];
+/** Env is offered only by fields whose searches send `env`
+ * (store/goqlEnv.ts); every other field leaves it out. */
+const NO_ENV: readonly string[] = [];
+/** Gramps Connect's Env names all hold records (goqlEnvNames.ts). */
+const ENV_OPTIONS = { envHoldsRecords: true } as const;
 
 export function useGoqlCompletion({
   value,
   setValue,
   fieldRef,
   locate,
+  env = NO_ENV,
 }: {
   value: string;
   setValue: (value: string) => void;
   fieldRef: RefObject<TextField | null>;
   locate: GoqlLocator;
+  /** The `Env.NAME`s this field's searches get values for (goqlEnvNames.ts's
+   * LIST_ENV_NAMES or GRAMPLET_ENV_NAMES), offered after `Env.`. */
+  env?: readonly string[];
 }): GoqlCompletion {
   const combobox = useCombobox();
   const [completions, setCompletions] = useState<Completion[]>([]);
@@ -131,10 +139,11 @@ export function useGoqlCompletion({
       .map((n) => ({ name: n.name, kind: "part_name" as const, detail: n.path, start: cursor - typedExpr.length }));
     // Typing a name with a space in it: only names fit.
     if (spot.names && /\s/.test(typedExpr) && named.length) return named;
-    const results = completeGoql(spot.namespace, spot.viewKey ? maskColumnRefs(spot.source) : spot.source, local, NO_ENV, GOQL_FUNCTIONS).map((c) => ({
+    const results = completeGoql(spot.namespace, spot.viewKey ? maskColumnRefs(spot.source) : spot.source, local, env, GOQL_FUNCTIONS, ENV_OPTIONS).map((c) => ({
       ...c,
       // A quote inside a Python "..." string would end it; use '...' there.
       name: c.name === spot.enclosingQuote ? (c.name === '"' ? "'" : '"') : c.name,
+      detail: c.kind === "env" && !c.detail ? ENV_NAME_DESCRIPTIONS[c.name] ?? c.detail : c.detail,
       start: c.start + spot.offset,
     }));
     // Where a field name could go, the list's columns too, by title.

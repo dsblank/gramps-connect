@@ -15,6 +15,9 @@ import { apiFetch, MAX_RETRIES, retryDelayMs } from "../store/apiFetch";
 import { DEFAULT_IN_LAW_PATTERN, getRelationshipPaths, type PathPerson, type ServerPath } from "../store/relationshipPath";
 import { supportsOrderByStrings, withOrderByFallback } from "../store/serverCapabilities";
 import { newId } from "../newId";
+import {
+  LIST_ENV_NAMES, SELECTED_ENV_NAME, SELECTION_ENV_NAME, envNamesIn, type GoqlEnv,
+} from "../store/goqlEnvNames";
 
 // Loaded once per worker instance and reused across messages -- the ~14MB
 // fetch + WASM instantiation is a several-hundred-ms-to-few-seconds cost
@@ -182,6 +185,15 @@ const pendingCommits = new Map<string, { resolve: (idsJson: string) => void; rej
 // requestToken() below), by requestId.
 const pendingTokens = new Map<string, { resolve: (token: string) => void; reject: (err: Error) => void }>();
 
+// Searches waiting on the main thread's env-result (see requestEnv()
+// below), by requestId.
+const pendingEnvs = new Map<string, { resolve: (env: GoqlEnv) => void; reject: (err: Error) => void }>();
+
+// The current run's selected record and ticked records, for Env.SELECTED
+// and Env.SELECTION in its searches. Set per run in runOne().
+let runSelectedHandle: string | null = null;
+let runSelectionHandles: string[] = [];
+
 // Set when the main thread couldn't produce a token at all -- the session
 // has ended (auth.ts already logged out) -- so runOne() reports
 // SESSION_EXPIRED_TEXT rather than a traceback through whichever bridge
@@ -203,6 +215,44 @@ function requestToken(force: boolean): Promise<string> {
     pendingTokens.set(requestId, { resolve, reject });
     reply({ type: "need-token", runId: currentRunId, requestId, force });
   });
+}
+
+/** Values for the home person and bookmark `Env.NAME`s, from the main
+ * thread (see `need-env` in types.ts): they live in localStorage and the
+ * bookmarks cache, which a Worker can't read. */
+function requestEnv(names: string[]): Promise<GoqlEnv> {
+  const requestId = newId();
+  return new Promise((resolve, reject) => {
+    pendingEnvs.set(requestId, { resolve, reject });
+    reply({ type: "need-env", runId: currentRunId, requestId, names });
+  });
+}
+
+/** The `env` for whichever `Env.NAME`s these GOQL strings use, or
+ * undefined when they use none (so most searches send no `env` and cost
+ * no extra round trip). Env.SELECTED and Env.SELECTION come from the run
+ * itself; the rest from the main thread. `name` is the Python-facing
+ * function, for error messages. */
+async function grampletEnv(name: string, ...strings: unknown[]): Promise<GoqlEnv | undefined> {
+  const names = envNamesIn(...strings);
+  if (names.size === 0) return undefined;
+  const env: GoqlEnv = {};
+  if (names.has(SELECTED_ENV_NAME)) {
+    if (runSelectedHandle === null) {
+      throw new Error(`${name}(): nothing is selected, so Env.SELECTED has no value`);
+    }
+    env[SELECTED_ENV_NAME] = runSelectedHandle;
+  }
+  if (names.has(SELECTION_ENV_NAME)) env[SELECTION_ENV_NAME] = runSelectionHandles;
+  const fromMain = [...names].filter((n) => LIST_ENV_NAMES.includes(n));
+  if (fromMain.length > 0) {
+    try {
+      Object.assign(env, await requestEnv(fromMain));
+    } catch (err) {
+      throw new Error(`${name}(): ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+  return Object.keys(env).length > 0 ? env : undefined;
 }
 
 /** apiFetch() with the session's Bearer token. A 401 is retried once with a
@@ -329,6 +379,8 @@ const bridge = {
     const select = ["handle", ...(args.what ?? [])];
     // Both forms, checked up front so a bad `order` errors before any request.
     const orderByAs = { true: grampletOrderBy(args.order, true), false: grampletOrderBy(args.order, false) };
+    // Once for every page, so each page runs the same query.
+    const env = await grampletEnv("filter", args.where, select, orderByAs.true);
     // Keyset pagination (gramps-web-api's `after`, echoing its own
     // `next_after` back on the following request) rather than an offset --
     // `where_expr`/`order_by`/`select` stay identical across every page
@@ -351,6 +403,7 @@ const bridge = {
               order_by: orderByAs[`${strings}`],
               limit: pageLimit,
               after,
+              env,
             }),
           }),
         (strings) => {
@@ -514,10 +567,11 @@ const bridge = {
     const { where } = JSON.parse(argsJson) as { where: string | null };
     const endpoint = OBJECT_QUERY_ENDPOINTS[objectType];
     if (!endpoint) throw new Error(`count(): unknown object type ${JSON.stringify(objectType)}`);
+    const env = await grampletEnv("count", where);
     const res = await authFetch("count", `${API_BASE}${endpoint}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ select: ["handle"], where_expr: where ?? undefined, limit: 1, count: true }),
+      body: JSON.stringify({ select: ["handle"], where_expr: where ?? undefined, limit: 1, count: true, env }),
     });
     if (!res.ok) throw await bridgeError("count", res);
     const total = res.headers.get("X-Total-Count");
@@ -591,7 +645,42 @@ const bridge = {
 // expected shape are two different gramps serializations that happen to
 // look similar at the top level.
 const BOOTSTRAP_PY = `
-import _gramps_connect_bridge as _bridge
+import _gramps_connect_bridge as _bridge_js
+from pyodide.ffi import JsException as _JsException
+
+def _plain_message(err):
+    # A JavaScript Error reaches Python as a JsException whose text starts
+    # with the Error's name ("Error: count(): ..."). The message after it is
+    # what the worker wrote, already in plain words.
+    text = str(err)
+    name, sep, rest = text.partition(": ")
+    return rest if sep and name.endswith("Error") else text
+
+class _Bridge:
+    # The worker's bridge, with its failures raised as RuntimeError and
+    # just their message, so a Gramplet's traceback or its own
+    # "except Exception as e: str(e)" reads "count(): No home person is
+    # set ..." rather than "Error: count(): ...". A call returning a promise
+    # comes back as a coroutine to await, as before.
+    def __getattr__(self, name):
+        fn = getattr(_bridge_js, name)
+
+        async def awaiting(promise):
+            try:
+                return await promise
+            except _JsException as err:
+                raise RuntimeError(_plain_message(err)) from None
+
+        def call(*args):
+            try:
+                result = fn(*args)
+            except _JsException as err:
+                raise RuntimeError(_plain_message(err)) from None
+            return awaiting(result) if hasattr(result, "then") else result
+
+        return call
+
+_bridge = _Bridge()
 
 async def filter(object_type, where=None, what=None, order=None, limit=50):
     """Cheap: gramps-web-api's existing fast /query/ endpoint, called
@@ -2388,6 +2477,8 @@ async function runOne(request: RunGrampletRequest): Promise<void> {
     // happen here unconditionally is deferred into get_selected()/
     // get_home_person() themselves, so a Gramplet that doesn't ask for
     // either costs no round trip at all.
+    runSelectedHandle = request.selectedHandle ?? null;
+    runSelectionHandles = request.selectionHandles ?? (runSelectedHandle !== null ? [runSelectedHandle] : []);
     const selectedTypeArg = request.selectedType != null ? JSON.stringify(request.selectedType) : "None";
     const selectedHandleArg = request.selectedHandle != null ? JSON.stringify(request.selectedHandle) : "None";
     const homePersonHandleArg = request.homePersonHandle != null ? JSON.stringify(request.homePersonHandle) : "None";
@@ -2478,6 +2569,14 @@ self.onmessage = (event: MessageEvent<PyodideWorkerRequest>) => {
     const pending = pendingTokens.get(event.data.requestId);
     pendingTokens.delete(event.data.requestId);
     if (event.data.ok) pending?.resolve(event.data.token);
+    else pending?.reject(new Error(event.data.error));
+    return;
+  }
+  if (event.data.type === "env-result") {
+    // Not a run either: the answer a waiting requestEnv() call needs.
+    const pending = pendingEnvs.get(event.data.requestId);
+    pendingEnvs.delete(event.data.requestId);
+    if (event.data.ok) pending?.resolve(event.data.env as GoqlEnv);
     else pending?.reject(new Error(event.data.error));
     return;
   }

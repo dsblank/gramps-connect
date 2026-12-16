@@ -9,6 +9,7 @@ import { supportsOrderByStrings, withOrderByFallback } from "./serverCapabilitie
 import type { ColumnConfig, OrderBy, ViewConfig } from "./views";
 import { apiFetch } from "./apiFetch";
 import { plainQueryLimitMessage } from "./queryLimitMessage";
+import { GoqlEnvError, withGoqlEnv } from "./goqlEnv";
 
 // Server-side max (see QueryBodyArgs.limit's Range(min=1, max=1000) in
 // gramps-web-api's object_query.py) -- fewer round trips for a fixed
@@ -228,11 +229,12 @@ export async function queryWithOrderBy(
 ): Promise<Response> {
   return withOrderByFallback(
     await orderByStringsSupported(),
-    (strings) =>
+    async (strings) =>
       apiFetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify(build(strings)),
+        // `env` for any Env.NAME the expression uses (goqlEnv.ts).
+        body: JSON.stringify(await withGoqlEnv(build(strings), token)),
       }),
     (strings) => {
       learnedOrderByStrings = strings;
@@ -301,10 +303,17 @@ export async function fetchByHandle(view: ViewConfig, token: string, handle: str
  * Columns dialog's check before saving, and for finding which custom
  * column broke a list's query. */
 export async function testGoqlSelect(view: ViewConfig, token: string, expr: string): Promise<string | null> {
+  let body;
+  try {
+    body = await withGoqlEnv({ select: ["handle", `${expr} as value`], limit: 1, where_expr: view.baseFilter || undefined }, token);
+  } catch (err) {
+    if (err instanceof GoqlEnvError) return err.message;
+    throw err;
+  }
   const res = await apiFetch(`${API_BASE}${view.endpoint}`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-    body: JSON.stringify({ select: ["handle", `${expr} as value`], limit: 1, where_expr: view.baseFilter || undefined }),
+    body: JSON.stringify(body),
   });
   if (res.ok) return null;
   // GOQL quotes the whole entry, including the " as value" added above --

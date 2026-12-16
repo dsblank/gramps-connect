@@ -1017,14 +1017,18 @@ function compareNames(a: string, b: string): number {
 }
 
 const IN_LEFT_RE = new RegExp(`(?<![A-Za-z0-9_.\\])])(${CHAIN})\\s+(?:not\\s+)?in\\s*$`);
+/** The same for a final `==` or `!=` (`father ==`). */
+const EQ_LEFT_RE = new RegExp(`(?<![A-Za-z0-9_.\\])])(${CHAIN})\\s*(?:==|!=)\\s*$`);
 
 /** The kinds of record whose handle the path before a final `in` holds
  * (`father in` -> Person, `birth.place in` -> Place, `handle in` -> the
  * record's own kind, `r.referrer in` -> each kind that can refer,
  * `citation_list[0] in` -> Citation), else none: which caller functions
  * fit there. GOQL's completion._linked_records. */
-function linkedRecords(vocabs: Vocabs, namespace: string, text: string, bindings: Map<string, Context | null>): Set<string> {
-  const match = IN_LEFT_RE.exec(text);
+function linkedRecords(
+  vocabs: Vocabs, namespace: string, text: string, bindings: Map<string, Context | null>, left: RegExp = IN_LEFT_RE,
+): Set<string> {
+  const match = left.exec(text);
   if (!match) return new Set();
   const segs = segments(match[1]);
   const [name, indexes] = segs[segs.length - 1];
@@ -1108,6 +1112,7 @@ export function completeFromVocabularies(
   cursor: number,
   env: Iterable<string> = [],
   functions: Iterable<QueryFunctionVocabulary> = [],
+  options: CompletionOptions = {},
 ): Completion[] {
   const before = source.slice(0, cursor);
   const vocab = vocabs[namespace];
@@ -1175,20 +1180,26 @@ export function completeFromVocabularies(
     const compared =
       want === "value" || want === "literal" ? comparedField(vocabs, namespace, before.slice(0, start), bindings) : null;
     const comparedType = compared?.type ?? null;
+    // With `envHoldsRecords`, Env after `==` on a field of known type only
+    // where the field holds a handle or a link (see CompletionOptions).
+    const comparedEnv =
+      !options.envHoldsRecords || linkedRecords(vocabs, namespace, before.slice(0, start), bindings, EQ_LEFT_RE).size > 0
+        ? envNames
+        : [];
     if (compared?.type_names && !prefix) {
       // A Gramps type (`type ==`, `type in [`) is compared with its name: a
       // string, whose names come once it's opened.
-      candidates = [quote, ...envNames];
+      candidates = [quote, ...comparedEnv];
     } else if (compared?.constants) {
       // The field compared with holds one class's constants (`type.value
       // ==` -> `EventType.`): offer just that class.
-      candidates = [[`${compared.constants.class}.`, "constant_class", null], ...envNames];
+      candidates = [[`${compared.constants.class}.`, "constant_class", null], ...comparedEnv];
     } else if (hasType(comparedType, "boolean") && !hasType(comparedType, "string")) {
-      candidates = [["True", "keyword", null], ["False", "keyword", null], ...envNames];
+      candidates = [["True", "keyword", null], ["False", "keyword", null], ...comparedEnv];
     } else if (hasType(comparedType, "string") && !prefix) {
       // Text is nearly always compared with a quoted string; a letter typed
       // first still gets names (`father.surname == mother.su`).
-      candidates = [quote, ...envNames];
+      candidates = [quote, ...comparedEnv];
     } else if (want === "operand") {
       candidates = [...names, ...vocab.functions.map((name): Candidate => [name, "function", null]), ["not", "keyword", null], ...envNames];
     } else if (want === "value" || want === "is_value") {
@@ -1358,6 +1369,18 @@ function results(
   return found;
 }
 
+/** Choices beyond GOQL's own completer (whose shared cases this module
+ * passes unchanged when they're left out). */
+export interface CompletionOptions {
+  /** Every `Env` name holds records (a handle or a list of them), as all of
+   * Gramps Connect's do (goqlEnvNames.ts). Then `Env` is offered after
+   * `==` only on a field holding a handle or a link (`handle ==`,
+   * `father ==`), so `surname ==` still gets just `"`, which goes in on
+   * Tab with no list to choose from. GOQL itself offers it after any
+   * `==`, since an Env value there may be text or a number. */
+  envHoldsRecords?: boolean;
+}
+
 /** Completions for `source` at `cursor`, for a where_expr on GOQL type
  * `namespace` ("Person", ...). Empty for an unknown type. */
 export function completeGoql(
@@ -1366,8 +1389,9 @@ export function completeGoql(
   cursor: number,
   env: Iterable<string> = [],
   functions: Iterable<QueryFunctionVocabulary> = [],
+  options: CompletionOptions = {},
 ): Completion[] {
-  return completeFromVocabularies(GOQL_VOCABULARIES, namespace, source, cursor, env, functions);
+  return completeFromVocabularies(GOQL_VOCABULARIES, namespace, source, cursor, env, functions, options);
 }
 
 const NAMESPACE_BY_ENDPOINT_SEGMENT: Record<string, string> = {

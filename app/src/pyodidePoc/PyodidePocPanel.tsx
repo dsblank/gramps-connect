@@ -28,6 +28,7 @@ import { GrampletResultView, type RunStatus } from "./GrampletResultView";
 import { OBJECT_TYPES, OBJECT_TYPE_LABELS } from "./objectEndpoints";
 import type { Gramplet, GrampletOutputResponse, PyodideWorkerResponse } from "./types";
 import { answerTokenRequest } from "./workerToken";
+import { answerEnvRequest } from "./workerEnv";
 import classes from "./PyodidePocPanel.module.css";
 import { t } from "../i18n/i18n";
 import { STORAGE_KEYS, viewGrampletPanelCollapsedKey, viewGrampletWindowGeometryKey } from "../store/storageKeys";
@@ -237,6 +238,7 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
       worker.onmessage = (event: MessageEvent<PyodideWorkerResponse>) => {
         const data = event.data;
         if (answerTokenRequest(worker, data)) return;
+        if (answerEnvRequest(worker, data)) return;
         // st.progress()'s value for a window's minimized chip -- the bar
         // itself arrives in the "progress" output snapshot.
         if (data.type === "run-progress") return;
@@ -646,6 +648,7 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
         grampletId: gramplet.id,
         selectedType,
         selectedHandle,
+        selectionHandles: viewSnapshot.selectedHandles,
         whereExpr,
         filterType: viewKey,
         homePersonHandle: getHomePersonHandle(),
@@ -706,6 +709,7 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
       grampletId: gramplet.id,
       selectedType,
       selectedHandle,
+      selectionHandles: viewSnapshot.selectedHandles,
       whereExpr,
       filterType: viewKey,
       homePersonHandle: getHomePersonHandle(),
