@@ -28,6 +28,10 @@ starting with a small header:
     closing "## Try it" section, which stays the very end of the post, or
     at the end of a post without one.
 
+    Posts are listed newest first. Posts with the same date are listed in
+    the order they were first committed, newest first; one not committed
+    yet counts as the newest.
+
 Running
 
     python scripts/build-blog.py
@@ -50,6 +54,7 @@ import datetime
 import html
 import pathlib
 import re
+import subprocess
 import sys
 import urllib.parse
 
@@ -503,10 +508,34 @@ def build_feed(posts):
 """
 
 
+def first_committed():
+    """{post file name: Unix time of the commit that added it}, from git.
+    Empty when git isn't available."""
+    try:
+        out = subprocess.run(
+            ["git", "log", "--diff-filter=A", "--format=%x00%ct", "--name-only",
+             "--", str(POSTS)],
+            cwd=ROOT, capture_output=True, text=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return {}
+    added = {}
+    for chunk in out.split("\0")[1:]:
+        when, *names = chunk.split()
+        for name in names:
+            # git log runs newest first, so the last one seen is the first add.
+            added[pathlib.Path(name).name] = int(when)
+    return added
+
+
 def main():
-    posts = [read_post(p) for p in sorted(POSTS.glob("*.md"))]
+    paths = sorted(POSTS.glob("*.md"))
+    posts = [read_post(p) for p in paths]
+    added = first_committed()
+    for path, post in zip(paths, posts):
+        post["added"] = added.get(path.name, float("inf"))
     posts = [p for p in posts if not p["draft"]]
-    posts.sort(key=lambda p: (p["date"], p["slug"]), reverse=True)
+    # Same date: the one committed most recently (or not yet) first.
+    posts.sort(key=lambda p: (p["date"], p["added"], p["slug"]), reverse=True)
 
     wanted = {f"{p['slug']}.html" for p in posts}
     for old in BLOG.glob("*.html"):

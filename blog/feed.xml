@@ -8,6 +8,113 @@
   <updated>2026-12-16T00:00:00Z</updated>
   <author><name>Gramps Connect</name></author>
   <entry>
+    <title>📏 A family on one time line</title>
+    <link href="https://dsblank.github.io/gramps-connect/blog/family-timeline.html"/>
+    <id>https://dsblank.github.io/gramps-connect/blog/family-timeline.html</id>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <author><name>Doug Blank</name></author>
+    <media:thumbnail url="https://dsblank.github.io/gramps-connect/blog/img/family-timeline-chart.jpg"/>
+    <summary>The new Family Timeline Gramplet draws a family&#x27;s lives as bars on one shared time line, so you can see at a glance how old everyone was when the children were born, when the family moved, and when someone died.</summary>
+    <content type="html">&lt;p&gt;How old was your grandfather when his youngest child was born? Was your
+great-grandmother still alive when her first grandchild arrived? How
+old were the children when the family moved to the city? Those answers
+are all in your tree, but they&amp;rsquo;re spread across a dozen records and a
+lot of subtraction.&lt;/p&gt;
+&lt;p&gt;José Luís Borges, who also created
+&lt;a href=&quot;https://dsblank.github.io/gramps-connect/blog/contextual-family-trees.html&quot;&gt;Contextual Family Trees&lt;/a&gt;, had the same
+questions about his own family. To answer them, he drew what he calls a
+&lt;a href=&quot;https://revealinginformation.blogspot.com/p/nuclear-familys-timeline.html&quot;&gt;nuclear family&amp;rsquo;s timeline&lt;/a&gt;:
+his grandparents and their children as bars on one time line, with
+everyone&amp;rsquo;s age written in at each event. It&amp;rsquo;s a simple idea that makes
+a family&amp;rsquo;s story readable at a glance.&lt;/p&gt;
+&lt;p&gt;The new &lt;strong&gt;Family Timeline&lt;/strong&gt; Gramplet in Gramps Connect draws that chart
+from your tree.&lt;/p&gt;
+&lt;figure&gt;&lt;img alt=&quot;Family Timeline for George II and Caroline of Ansbach: their two bars at the top joined by the blue marriage line labelled &amp;quot;1705 – Herrenhausen&amp;quot;, and below them bars for their children Frederick, Anne, Mary and Louisa, each with their spouse and children inside, and everyone&#x27;s age written under each bar at each family event&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/family-timeline-chart.jpg&quot; /&gt;&lt;figcaption&gt;George II, Caroline of Ansbach and their children, in a test tree of European royalty.&lt;/figcaption&gt;&lt;/figure&gt;
+&lt;h2&gt;What it shows&lt;/h2&gt;
+&lt;p&gt;Each person is a bar running from birth to death, on a shared time line
+of years.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;The parents are at the top&lt;/strong&gt;, with the homes they lived in before
+  they married written inside their bars.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;The marriage&lt;/strong&gt; is a blue line down through the chart, labelled with
+  its date and place. The homes the family moved to afterwards are
+  labelled along the top, each with its own line.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;The children are below&lt;/strong&gt;, oldest first. Inside each child&amp;rsquo;s bar are
+  the people they married and the children they had, so you can see the
+  next generation starting.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Ages at every family event.&lt;/strong&gt; Under each bar is that person&amp;rsquo;s age
+  at each event in the family: a brother&amp;rsquo;s or sister&amp;rsquo;s birth, a move, a
+  parent&amp;rsquo;s death. You can read across one line in time and see how old
+  everyone was.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Homes come from Residence events and addresses, so the more of those
+your tree records, the more of the family&amp;rsquo;s story shows up.&lt;/p&gt;
+&lt;p&gt;Not every life is fully known. Someone with no death recorded is drawn
+up to today if they could still be living (born less than your &lt;strong&gt;Living
+age limit&lt;/strong&gt; ago, in Preferences). Otherwise their bar stops at the last
+thing known about them and trails off in a dashed outline, a quiet
+reminder of where the research could go next. People with no dates at
+all are listed under the title.&lt;/p&gt;
+&lt;p&gt;Click anyone in the chart to open them.&lt;/p&gt;
+&lt;h2&gt;Using it&lt;/h2&gt;
+&lt;p&gt;Open &lt;strong&gt;Gramplets → Gramplet Store&lt;/strong&gt;, find Family Timeline, and click
+&lt;strong&gt;Install&lt;/strong&gt;. It appears below the list in the People and Families
+views, and redraws whenever you select something:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Select a family&lt;/strong&gt; to draw its parents and children.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Select a person&lt;/strong&gt; to draw one of their families: the one they made
+  themselves first, then the one they were born into. A &lt;strong&gt;Family&lt;/strong&gt; menu
+  under the chart switches between them.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Select several families&lt;/strong&gt; (Ctrl+click or Shift+click) to draw them
+  one under another, oldest first, on the same years. You can see, for
+  example, which of a couple&amp;rsquo;s children were raising families at the
+  same time, or follow a family down three generations.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Select several people&lt;/strong&gt; to compare their lives, a bar each, with
+  everyone&amp;rsquo;s age at the others&amp;rsquo; births and deaths. They don&amp;rsquo;t have to
+  be related: try a group of neighbors from a census, or the witnesses
+  at a wedding.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Select nothing&lt;/strong&gt;, and it draws your Home person&amp;rsquo;s family.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Up to 10 families or 30 people are drawn at once; more than that makes
+the chart too tall to read.&lt;/p&gt;
+&lt;p&gt;Like the other charts, you can zoom and drag around in it, expand it
+into its own window, and save it as an image or a document to print.&lt;/p&gt;
+&lt;figure&gt;&lt;img alt=&quot;Family Timeline for two families on one time line: George II and Caroline of Ansbach with their children at the top, and below them their son Frederick, Prince of Wales, with Augusta of Saxe-Gotha and their son George&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/family-timeline-several.jpg&quot; /&gt;&lt;figcaption&gt;Two families selected: George II&amp;rsquo;s, and his son Frederick&amp;rsquo;s. Frederick&amp;rsquo;s bar sits over the same years in both.&lt;/figcaption&gt;&lt;/figure&gt;
+&lt;h2&gt;Gramps&amp;rsquo; own drawing tools&lt;/h2&gt;
+&lt;p&gt;Unlike Contextual Family Trees, which runs José Luís&amp;rsquo;s own code, Family
+Timeline is new code written for Gramps Connect, following his design.
+It&amp;rsquo;s written as an ordinary Gramps Gramplet: it reads the tree the way
+any Gramps addon does, and draws with Cairo and Pango, the same drawing
+tools Gramps uses on the desktop. That&amp;rsquo;s what the
+&lt;a href=&quot;https://dsblank.github.io/gramps-connect/blog/contextual-family-trees.html&quot;&gt;recent work on Gramplets&lt;/a&gt; made
+possible, and it means the same drawing code could one day run in Gramps
+itself.&lt;/p&gt;
+&lt;p&gt;Every chart links back to his page, under the drawing. Thanks again to
+José Luís for the idea. His blog,
+&lt;a href=&quot;https://revealinginformation.blogspot.com/&quot;&gt;Revealing information&lt;/a&gt;,
+has more of his genealogy charts, including the
+&lt;a href=&quot;https://revealinginformation.blogspot.com/p/the-contextual-family-tree.html&quot;&gt;Contextual Family Tree&lt;/a&gt;
+and a
+&lt;a href=&quot;https://revealinginformation.blogspot.com/p/visac-interactive-tool-for-visual.html&quot;&gt;tool for seeing consanguinity&lt;/a&gt;.&lt;/p&gt;
+&lt;aside class=&quot;support&quot;&gt;
+&lt;p&gt;&lt;strong&gt;Support Gramps Connect.&lt;/strong&gt; It&#x27;s free and open source, and stays that way. If it&#x27;s useful to you or your family, you can help pay for its development.&lt;/p&gt;
+&lt;p class=&quot;buttons&quot;&gt;&lt;a class=&quot;ko-fi&quot; href=&quot;https://ko-fi.com/dsblank&quot;&gt;Give on Ko-fi&lt;/a&gt; &lt;a class=&quot;sponsors&quot; href=&quot;https://github.com/sponsors/dsblank&quot;&gt;Sponsor on GitHub&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;Ko-fi takes a card or PayPal and needs no account. GitHub Sponsors is for people who already have a GitHub account.&lt;/p&gt;
+&lt;/aside&gt;
+&lt;h2&gt;Try it&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href=&quot;https://github.com/dsblank/gramps-connect/releases/latest&quot;&gt;Download Gramps Connect&lt;/a&gt;
+  for Windows, macOS or Linux.&lt;/li&gt;
+&lt;li&gt;The &lt;a href=&quot;https://github.com/dsblank/gramps-connect/wiki/Gramplets#the-family-timeline&quot;&gt;Gramplets&lt;/a&gt;
+  page in the documentation describes Family Timeline and the other
+  Gramplets in the Store.&lt;/li&gt;
+&lt;li&gt;Ideas and problems go to the
+  &lt;a href=&quot;https://github.com/dsblank/gramps-connect/issues&quot;&gt;Gramps Connect issues&lt;/a&gt;
+  or the
+  &lt;a href=&quot;https://gramps.discourse.group/c/gramps-connect/35&quot;&gt;Gramps Discourse forum&lt;/a&gt;.&lt;/li&gt;
+&lt;/ul&gt;</content>
+  </entry>
+  <entry>
     <title>🌳 Walking the tree</title>
     <link href="https://dsblank.github.io/gramps-connect/blog/filter-by-relatives.html"/>
     <id>https://dsblank.github.io/gramps-connect/blog/filter-by-relatives.html</id>
@@ -398,113 +505,6 @@ for how.&lt;/p&gt;
 &lt;li&gt;Thanks to the user whose question started this. Questions
   and ideas are welcome on
   &lt;a href=&quot;https://github.com/dsblank/gramps-connect/issues&quot;&gt;GitHub&lt;/a&gt; or the
-  &lt;a href=&quot;https://gramps.discourse.group/c/gramps-connect/35&quot;&gt;Gramps Discourse forum&lt;/a&gt;.&lt;/li&gt;
-&lt;/ul&gt;</content>
-  </entry>
-  <entry>
-    <title>📏 A family on one time line</title>
-    <link href="https://dsblank.github.io/gramps-connect/blog/family-timeline.html"/>
-    <id>https://dsblank.github.io/gramps-connect/blog/family-timeline.html</id>
-    <updated>2026-12-16T00:00:00Z</updated>
-    <author><name>Doug Blank</name></author>
-    <media:thumbnail url="https://dsblank.github.io/gramps-connect/blog/img/family-timeline-chart.jpg"/>
-    <summary>The new Family Timeline Gramplet draws a family&#x27;s lives as bars on one shared time line, so you can see at a glance how old everyone was when the children were born, when the family moved, and when someone died.</summary>
-    <content type="html">&lt;p&gt;How old was your grandfather when his youngest child was born? Was your
-great-grandmother still alive when her first grandchild arrived? How
-old were the children when the family moved to the city? Those answers
-are all in your tree, but they&amp;rsquo;re spread across a dozen records and a
-lot of subtraction.&lt;/p&gt;
-&lt;p&gt;José Luís Borges, who also created
-&lt;a href=&quot;https://dsblank.github.io/gramps-connect/blog/contextual-family-trees.html&quot;&gt;Contextual Family Trees&lt;/a&gt;, had the same
-questions about his own family. To answer them, he drew what he calls a
-&lt;a href=&quot;https://revealinginformation.blogspot.com/p/nuclear-familys-timeline.html&quot;&gt;nuclear family&amp;rsquo;s timeline&lt;/a&gt;:
-his grandparents and their children as bars on one time line, with
-everyone&amp;rsquo;s age written in at each event. It&amp;rsquo;s a simple idea that makes
-a family&amp;rsquo;s story readable at a glance.&lt;/p&gt;
-&lt;p&gt;The new &lt;strong&gt;Family Timeline&lt;/strong&gt; Gramplet in Gramps Connect draws that chart
-from your tree.&lt;/p&gt;
-&lt;figure&gt;&lt;img alt=&quot;Family Timeline for George II and Caroline of Ansbach: their two bars at the top joined by the blue marriage line labelled &amp;quot;1705 – Herrenhausen&amp;quot;, and below them bars for their children Frederick, Anne, Mary and Louisa, each with their spouse and children inside, and everyone&#x27;s age written under each bar at each family event&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/family-timeline-chart.jpg&quot; /&gt;&lt;figcaption&gt;George II, Caroline of Ansbach and their children, in a test tree of European royalty.&lt;/figcaption&gt;&lt;/figure&gt;
-&lt;h2&gt;What it shows&lt;/h2&gt;
-&lt;p&gt;Each person is a bar running from birth to death, on a shared time line
-of years.&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;The parents are at the top&lt;/strong&gt;, with the homes they lived in before
-  they married written inside their bars.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;The marriage&lt;/strong&gt; is a blue line down through the chart, labelled with
-  its date and place. The homes the family moved to afterwards are
-  labelled along the top, each with its own line.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;The children are below&lt;/strong&gt;, oldest first. Inside each child&amp;rsquo;s bar are
-  the people they married and the children they had, so you can see the
-  next generation starting.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Ages at every family event.&lt;/strong&gt; Under each bar is that person&amp;rsquo;s age
-  at each event in the family: a brother&amp;rsquo;s or sister&amp;rsquo;s birth, a move, a
-  parent&amp;rsquo;s death. You can read across one line in time and see how old
-  everyone was.&lt;/li&gt;
-&lt;/ul&gt;
-&lt;p&gt;Homes come from Residence events and addresses, so the more of those
-your tree records, the more of the family&amp;rsquo;s story shows up.&lt;/p&gt;
-&lt;p&gt;Not every life is fully known. Someone with no death recorded is drawn
-up to today if they could still be living (born less than your &lt;strong&gt;Living
-age limit&lt;/strong&gt; ago, in Preferences). Otherwise their bar stops at the last
-thing known about them and trails off in a dashed outline, a quiet
-reminder of where the research could go next. People with no dates at
-all are listed under the title.&lt;/p&gt;
-&lt;p&gt;Click anyone in the chart to open them.&lt;/p&gt;
-&lt;h2&gt;Using it&lt;/h2&gt;
-&lt;p&gt;Open &lt;strong&gt;Gramplets → Gramplet Store&lt;/strong&gt;, find Family Timeline, and click
-&lt;strong&gt;Install&lt;/strong&gt;. It appears below the list in the People and Families
-views, and redraws whenever you select something:&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;Select a family&lt;/strong&gt; to draw its parents and children.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Select a person&lt;/strong&gt; to draw one of their families: the one they made
-  themselves first, then the one they were born into. A &lt;strong&gt;Family&lt;/strong&gt; menu
-  under the chart switches between them.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Select several families&lt;/strong&gt; (Ctrl+click or Shift+click) to draw them
-  one under another, oldest first, on the same years. You can see, for
-  example, which of a couple&amp;rsquo;s children were raising families at the
-  same time, or follow a family down three generations.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Select several people&lt;/strong&gt; to compare their lives, a bar each, with
-  everyone&amp;rsquo;s age at the others&amp;rsquo; births and deaths. They don&amp;rsquo;t have to
-  be related: try a group of neighbors from a census, or the witnesses
-  at a wedding.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Select nothing&lt;/strong&gt;, and it draws your Home person&amp;rsquo;s family.&lt;/li&gt;
-&lt;/ul&gt;
-&lt;p&gt;Up to 10 families or 30 people are drawn at once; more than that makes
-the chart too tall to read.&lt;/p&gt;
-&lt;p&gt;Like the other charts, you can zoom and drag around in it, expand it
-into its own window, and save it as an image or a document to print.&lt;/p&gt;
-&lt;figure&gt;&lt;img alt=&quot;Family Timeline for two families on one time line: George II and Caroline of Ansbach with their children at the top, and below them their son Frederick, Prince of Wales, with Augusta of Saxe-Gotha and their son George&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/family-timeline-several.jpg&quot; /&gt;&lt;figcaption&gt;Two families selected: George II&amp;rsquo;s, and his son Frederick&amp;rsquo;s. Frederick&amp;rsquo;s bar sits over the same years in both.&lt;/figcaption&gt;&lt;/figure&gt;
-&lt;h2&gt;Gramps&amp;rsquo; own drawing tools&lt;/h2&gt;
-&lt;p&gt;Unlike Contextual Family Trees, which runs José Luís&amp;rsquo;s own code, Family
-Timeline is new code written for Gramps Connect, following his design.
-It&amp;rsquo;s written as an ordinary Gramps Gramplet: it reads the tree the way
-any Gramps addon does, and draws with Cairo and Pango, the same drawing
-tools Gramps uses on the desktop. That&amp;rsquo;s what the
-&lt;a href=&quot;https://dsblank.github.io/gramps-connect/blog/contextual-family-trees.html&quot;&gt;recent work on Gramplets&lt;/a&gt; made
-possible, and it means the same drawing code could one day run in Gramps
-itself.&lt;/p&gt;
-&lt;p&gt;Every chart links back to his page, under the drawing. Thanks again to
-José Luís for the idea. His blog,
-&lt;a href=&quot;https://revealinginformation.blogspot.com/&quot;&gt;Revealing information&lt;/a&gt;,
-has more of his genealogy charts, including the
-&lt;a href=&quot;https://revealinginformation.blogspot.com/p/the-contextual-family-tree.html&quot;&gt;Contextual Family Tree&lt;/a&gt;
-and a
-&lt;a href=&quot;https://revealinginformation.blogspot.com/p/visac-interactive-tool-for-visual.html&quot;&gt;tool for seeing consanguinity&lt;/a&gt;.&lt;/p&gt;
-&lt;aside class=&quot;support&quot;&gt;
-&lt;p&gt;&lt;strong&gt;Support Gramps Connect.&lt;/strong&gt; It&#x27;s free and open source, and stays that way. If it&#x27;s useful to you or your family, you can help pay for its development.&lt;/p&gt;
-&lt;p class=&quot;buttons&quot;&gt;&lt;a class=&quot;ko-fi&quot; href=&quot;https://ko-fi.com/dsblank&quot;&gt;Give on Ko-fi&lt;/a&gt; &lt;a class=&quot;sponsors&quot; href=&quot;https://github.com/sponsors/dsblank&quot;&gt;Sponsor on GitHub&lt;/a&gt;&lt;/p&gt;
-&lt;p&gt;Ko-fi takes a card or PayPal and needs no account. GitHub Sponsors is for people who already have a GitHub account.&lt;/p&gt;
-&lt;/aside&gt;
-&lt;h2&gt;Try it&lt;/h2&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;a href=&quot;https://github.com/dsblank/gramps-connect/releases/latest&quot;&gt;Download Gramps Connect&lt;/a&gt;
-  for Windows, macOS or Linux.&lt;/li&gt;
-&lt;li&gt;The &lt;a href=&quot;https://github.com/dsblank/gramps-connect/wiki/Gramplets#the-family-timeline&quot;&gt;Gramplets&lt;/a&gt;
-  page in the documentation describes Family Timeline and the other
-  Gramplets in the Store.&lt;/li&gt;
-&lt;li&gt;Ideas and problems go to the
-  &lt;a href=&quot;https://github.com/dsblank/gramps-connect/issues&quot;&gt;Gramps Connect issues&lt;/a&gt;
-  or the
   &lt;a href=&quot;https://gramps.discourse.group/c/gramps-connect/35&quot;&gt;Gramps Discourse forum&lt;/a&gt;.&lt;/li&gt;
 &lt;/ul&gt;</content>
   </entry>
