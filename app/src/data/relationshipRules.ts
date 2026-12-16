@@ -16,6 +16,12 @@
  * people per query with an error, never a shortened list, and skips chosen
  * people that no longer exist or that the user can't see.
  *
+ * Each rule's `sourceRule` names the Gramps rule it stands in for. Gramps
+ * has Ancestors and Descendants of one person, but parents, children,
+ * spouses and siblings only of the people another filter matches
+ * (IsParentOfFilterMatch and so on), and its siblings rule looks only at a
+ * person's first parent family.
+ *
  * The rules' ids are stored in saved filters, so they must never change.
  */
 
@@ -138,16 +144,16 @@ export const relationshipRules: GqlFilterPreset[] = [
     (v) => descendantsLike(v, v.generations),
     "Children, grandchildren and so on, as many generations down as given (every generation when left empty). " +
     "From generation 2 starts at the grandchildren."),
-  rule("parents", "Parents of", "IsParentOf", [PEOPLE, BIRTH_ONLY, INCLUDE],
+  rule("parents", "Parents of", "IsParentOfFilterMatch", [PEOPLE, BIRTH_ONLY, INCLUDE],
     (v) => ancestorsLike(v, "1"),
     "Birth parents only leaves out adoptive, step and foster parents."),
-  rule("children", "Children of", "IsChildOf", [PEOPLE, WITH_SPOUSES, INCLUDE],
+  rule("children", "Children of", "IsChildOfFilterMatch", [PEOPLE, WITH_SPOUSES, INCLUDE],
     (v) => descendantsLike(v, "1"),
     "With their spouses adds the children's spouses and partners."),
-  rule("spouses", "Spouses and partners of", "IsSpouseOf", [PEOPLE, INCLUDE],
+  rule("spouses", "Spouses and partners of", "IsSpouseOfFilterMatch", [PEOPLE, INCLUDE],
     spouses,
     "Everyone in a family with one of these people."),
-  rule("siblings", "Brothers and sisters of", "IsSiblingOf", [PEOPLE, HALF, INCLUDE],
+  rule("siblings", "Brothers and sisters of", "IsSiblingOfFilterMatch", [PEOPLE, HALF, INCLUDE],
     siblings,
     "Children of the same parents, as in Gramps. Half-brothers and sisters share only one parent."),
 ];
