@@ -189,6 +189,32 @@ def test_check_port_available_raises_when_port_is_taken(monkeypatch):
             check_port_available()
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows doesn't keep closed connections bound")
+def test_check_port_available_after_server_closed_with_open_connection(monkeypatch):
+    # Issue #211: the server stops (Control+C) while the browser still
+    # holds a connection, so the server's side of it lingers in FIN-WAIT
+    # for about a minute; the port must count as free again right away.
+    server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    server.bind((launcher.HOST, 0))
+    server.listen(1)
+    port = server.getsockname()[1]
+    browser = socket.create_connection((launcher.HOST, port))
+    accepted, _ = server.accept()
+    accepted.close()
+    server.close()
+    try:
+        if sys.platform.startswith("linux"):
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as plain:
+                with pytest.raises(OSError):
+                    plain.bind((launcher.HOST, port))  # what the check used to do
+
+        monkeypatch.setattr(launcher, "PORT", port)
+        check_port_available()
+    finally:
+        browser.close()
+
+
 def test_parse_args_host_and_port_defaults():
     args = parse_args([])
     assert (args.host, args.port) == ("127.0.0.1", 5050)

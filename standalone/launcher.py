@@ -453,8 +453,19 @@ def check_port_available() -> None:
     with a bare "Address already in use" traceback that says nothing about
     what to do. Checking here, before the server is made, catches the
     conflict immediately and explains it up front instead.
+
+    Binds with SO_REUSEADDR, as waitress itself does, except on Windows
+    (issue #211). After Control+C with the browser still holding a
+    connection, the old server's side of it lingers for about a minute
+    (FIN-WAIT, then TIME-WAIT), and a plain bind() fails with "Address
+    already in use" all that time although nothing listens and waitress
+    could bind. On Linux and macOS SO_REUSEADDR still fails while anything
+    listens on the port; on Windows it would let this bind succeed even
+    then, and Windows doesn't block a plain bind for closed connections.
     """
     with socket.socket(_family(HOST), socket.SOCK_STREAM) as sock:
+        if sys.platform != "win32":
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         try:
             sock.bind((HOST, PORT))
         except OSError as exc:
