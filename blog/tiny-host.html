@@ -80,6 +80,18 @@
   article pre .copy.done { color: var(--accent); opacity: 1; }
   article pre .copy svg { width: 16px; height: 16px; }
   article code { font-size: 0.92em; }
+  /* Code colors (Pygments classes from codehilite), from the app's chart
+     colors so they follow its light and dark themes. */
+  .codehilite .c, .codehilite .c1, .codehilite .cm, .codehilite .ch
+    { color: var(--muted); font-style: italic; }
+  .codehilite .k, .codehilite .kc, .codehilite .kd, .codehilite .kn,
+  .codehilite .ow { color: var(--gc-series-7); }
+  .codehilite .s, .codehilite .s1, .codehilite .s2, .codehilite .sa,
+  .codehilite .se, .codehilite .si, .codehilite .sd { color: var(--gc-series-6); }
+  .codehilite .m, .codehilite .mi, .codehilite .mf { color: var(--gc-series-2); }
+  .codehilite .nb, .codehilite .bp, .codehilite .nf, .codehilite .fm
+    { color: var(--gc-series-1); }
+  .codehilite .nt { color: var(--gc-series-1); }
   article table { border-collapse: collapse; margin: 16px 0; }
   article th, article td { padding: 5px 14px 5px 0;
                            border-bottom: 1px solid var(--border); }
@@ -242,10 +254,11 @@ nothing to set up. The package&rsquo;s
 <h2>Or anywhere that runs Docker</h2>
 <p>tiny-host is an ordinary Docker image, so any machine that runs Docker
 can run it, whatever its operating system version:</p>
-<pre><code class="language-sh">docker run -d --name gramps-connect --restart unless-stopped \
-  -p 5000:5000 -v gramps-connect-data:/data \
-  ghcr.io/dsblank/gramps-connect:tiny-host
-</code></pre>
+<div class="codehilite"><pre><span></span><code>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>--name<span class="w"> </span>gramps-connect<span class="w"> </span>--restart<span class="w"> </span>unless-stopped<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-p<span class="w"> </span><span class="m">5000</span>:5000<span class="w"> </span>-v<span class="w"> </span>gramps-connect-data:/data<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>ghcr.io/dsblank/gramps-connect:tiny-host
+</code></pre></div>
+
 <p>Then open <code>http://&lt;your server&gt;:5000</code> and create the administrator
 account. Many NAS systems, such as Synology&rsquo;s Container Manager, QNAP&rsquo;s
 Container Station and TrueNAS, can run the same image from their own

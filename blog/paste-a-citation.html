@@ -80,6 +80,18 @@
   article pre .copy.done { color: var(--accent); opacity: 1; }
   article pre .copy svg { width: 16px; height: 16px; }
   article code { font-size: 0.92em; }
+  /* Code colors (Pygments classes from codehilite), from the app's chart
+     colors so they follow its light and dark themes. */
+  .codehilite .c, .codehilite .c1, .codehilite .cm, .codehilite .ch
+    { color: var(--muted); font-style: italic; }
+  .codehilite .k, .codehilite .kc, .codehilite .kd, .codehilite .kn,
+  .codehilite .ow { color: var(--gc-series-7); }
+  .codehilite .s, .codehilite .s1, .codehilite .s2, .codehilite .sa,
+  .codehilite .se, .codehilite .si, .codehilite .sd { color: var(--gc-series-6); }
+  .codehilite .m, .codehilite .mi, .codehilite .mf { color: var(--gc-series-2); }
+  .codehilite .nb, .codehilite .bp, .codehilite .nf, .codehilite .fm
+    { color: var(--gc-series-1); }
+  .codehilite .nt { color: var(--gc-series-1); }
   article table { border-collapse: collapse; margin: 16px 0; }
   article th, article td { padding: 5px 14px 5px 0;
                            border-bottom: 1px solid var(--border); }
@@ -137,10 +149,11 @@ on FamilySearch:</p>
 <p>You add what it tells you to your tree: a birth, a death, a place he
 lived. Now for the citation. FamilySearch has already written one: click
 <strong>Copy Citation</strong> and this is on your clipboard:</p>
-<pre><code>&quot;United States, Social Security Numerical Identification Files (NUMIDENT), 1936-2007&quot;,
+<div class="codehilite"><pre><span></span><code>&quot;United States, Social Security Numerical Identification Files (NUMIDENT), 1936-2007&quot;,
   FamilySearch (https://www.familysearch.org/ark:/61903/1:1:6K3G-8D53
   : Tue Jul 07 06:10:55 UTC 2026), Frederick E Blank.
-</code></pre>
+</code></pre></div>
+
 <p>Most genealogy websites do the same. Find a Grave puts one at the bottom
 of every memorial page, and Gramps itself writes them in its reports.</p>
 <p>And there&rsquo;s the problem.</p>
