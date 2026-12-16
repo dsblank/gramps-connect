@@ -334,6 +334,10 @@ export interface RunGrampletRequest {
    * whatever was selected at the time it ran for some other reason. */
   selectedType: string | null;
   selectedHandle: string | null;
+  /** Every ticked record on that view (ViewStore's `selectedHandles`), for
+   * `Env.SELECTION` in the Gramplet's searches. Left out, it's just
+   * `selectedHandle`, or none. */
+  selectionHandles?: string[];
   /** The where_expr string currently applied on the view this Gramplet is
    * running under -- ViewStore's `whereExpr` (FilterBar's own search box)
    * ANDed with `pickerExpr` (the "Filters" picker's saved filter/Custom
@@ -390,6 +394,13 @@ export type TokenResultRequest =
   | { type: "token-result"; requestId: string; ok: true; token: string }
   | { type: "token-result"; requestId: string; ok: false; error: string };
 
+/** The main thread's answer to a `need-env` message (see workerEnv.ts):
+ * values for the home person and bookmark `Env.NAME`s a search used, or
+ * why one has none (no home person is set). */
+export type EnvResultRequest =
+  | { type: "env-result"; requestId: string; ok: true; env: Record<string, unknown> }
+  | { type: "env-result"; requestId: string; ok: false; error: string };
+
 /** The main thread's answer to a `commit-changes` message (see
  * PyodideWorkerResponse) -- handled immediately, outside the run queue,
  * like TokenResultRequest, since the run is waiting on it. */
@@ -399,7 +410,7 @@ export type CommitResultRequest =
   | { type: "commit-result"; requestId: string; ok: true; ids?: Record<string, string> }
   | { type: "commit-result"; requestId: string; ok: false; error: string };
 
-export type PyodideWorkerRequest = RunGrampletRequest | TokenResultRequest | CommitResultRequest;
+export type PyodideWorkerRequest = RunGrampletRequest | TokenResultRequest | EnvResultRequest | CommitResultRequest;
 
 /** One record in a POST /api/transactions/ payload (gramps-web-api's own
  * raw transaction format, also what it returns for a saved transaction,
@@ -600,6 +611,11 @@ export type PyodideWorkerResponse =
    * skew). Answer it whatever `runId` is -- an unanswered request leaves a
    * superseded run stuck, holding up the worker's queue. */
   | { type: "need-token"; runId: string; requestId: string; force: boolean }
+  /** Values for the home person and bookmark `Env.NAME`s (`names`) that a
+   * search is about to use, which only the main thread can read
+   * (localStorage, the bookmarks cache). Answered with an `env-result`,
+   * whatever `runId` is, like `need-token`. */
+  | { type: "need-env"; runId: string; requestId: string; names: string[] }
   /** `blocks` here is whatever the run produced before it crashed (also
    * flushed via pyodideWorker.ts's `_finalize_blocks()`) -- often the most
    * useful part of a traceback-only failure, so it isn't dropped on the
@@ -615,5 +631,5 @@ export type PyodideWorkerResponse =
  * before any of that. */
 export type GrampletOutputResponse = Exclude<
   PyodideWorkerResponse,
-  { type: "run-progress" } | { type: "commit-changes" } | { type: "need-token" }
+  { type: "run-progress" } | { type: "commit-changes" } | { type: "need-token" } | { type: "need-env" }
 >;

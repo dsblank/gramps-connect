@@ -56,8 +56,9 @@ import { CurrentPageContext } from "../related/CurrentPageContext";
 import { ListHeader } from "../ListHeader";
 import { PERSON_VIEW, viewForNamespace } from "../../store/views";
 import { setFilterPickerState } from "../../store/filterPickerState";
-import { addRuleRow, createEmptyTree } from "../../store/goqlFilterTree";
+import { addRuleRow, createEmptyTree, type FilterRuleRow } from "../../store/goqlFilterTree";
 import * as requests from "../../store/filterPickerRequests";
+import { ruleStartToken } from "../../data/rulePeople";
 
 Element.prototype.scrollIntoView ??= () => {};
 
@@ -94,11 +95,84 @@ describe("Filter by relatives", () => {
     renderWithProviders(onPage("person", <FilterByRelativesButton view={PERSON_VIEW} handles={["h1", "h2"]} />));
     const user = userEvent.setup();
     await user.click(screen.getByRole("button", { name: /Filter by relatives/ }));
-    expect(await screen.findByText("Show the relatives of these 2 people:")).toBeInTheDocument();
+    expect(await screen.findByText("Relatives of these 2 people:")).toBeInTheDocument();
     await user.click(screen.getByRole("menuitem", { name: "Brothers and sisters", hidden: true }));
     expect(requests.takeFilterRuleRequest("person")).toMatchObject({
       viewKey: "person", presetId: "siblings-of", values: { people: "h1 h2" },
     });
+  });
+
+  it("names the people in its heading, without their Gramps ID", async () => {
+    renderWithProviders(onPage("person", <FilterByRelativesButton view={PERSON_VIEW} handles={["hTHOMAS", "h2", "h3"]} />));
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: /Filter by relatives/ }));
+    expect(await screen.findByText("Relatives of Thomas Hale and 2 others:")).toBeInTheDocument();
+    // No group section unless the list is filtered by one.
+    expect(screen.queryByText("Relatives of bookmarked people:")).toBeNull();
+  });
+
+  it("offers the bookmarked people when the list is filtered by them, replacing that rule", async () => {
+    let applied = createEmptyTree("Person");
+    applied = addRuleRow(applied, applied.root.id, "bookmarked");
+    setFilterPickerState("person", applied);
+    store.snapshot.pickerExpr = "(handle in Env.BOOKMARKED_PEOPLE)";
+
+    renderWithProviders(onPage("person", <FilterByRelativesButton view={PERSON_VIEW} handles={["hTHOMAS"]} />));
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: /Filter by relatives/ }));
+    expect(await screen.findByText("Relatives of bookmarked people:")).toBeInTheDocument();
+    const spouses = screen.getAllByRole("menuitem", { name: "Spouses and partners", hidden: true });
+    expect(spouses).toHaveLength(2);
+    await user.click(spouses[1]);
+    expect(requests.takeFilterRuleRequest("person")).toMatchObject({
+      presetId: "spouses-of", values: { people: "Env.BOOKMARKED_PEOPLE" }, replacing: applied.root.children[0].id,
+    });
+  });
+
+  it("starts from a relationship rule the list is filtered by, kept whole", async () => {
+    let applied = createEmptyTree("Person");
+    applied = addRuleRow(applied, applied.root.id, "ancestors-of");
+    const row = applied.root.children[0] as FilterRuleRow;
+    applied = { ...applied, root: { ...applied.root, children: [{ ...row, values: { people: "Env.BOOKMARKED_PEOPLE", generations: "2", fromGeneration: "2" } }] } };
+    setFilterPickerState("person", applied);
+    store.snapshot.pickerExpr = "(handle in ancestors(handle=Env.BOOKMARKED_PEOPLE, generations=2, min_generations=2))";
+
+    renderWithProviders(onPage("person", <FilterByRelativesButton view={PERSON_VIEW} handles={["hTHOMAS"]} />));
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: /Filter by relatives/ }));
+    expect(await screen.findByText("Relatives of ancestors of bookmarked people, 2 generations, from generation 2:")).toBeInTheDocument();
+    await user.click(screen.getAllByRole("menuitem", { name: "Children", hidden: true })[1]);
+    const request = requests.takeFilterRuleRequest("person");
+    expect(request).toMatchObject({ presetId: "children-of", replacing: row.id });
+    expect(request?.values.people).toBe(ruleStartToken("ancestors-of", { people: "Env.BOOKMARKED_PEOPLE", generations: "2", fromGeneration: "2" }));
+  });
+
+  it("offers no second section for a filter that can't say who the list shows", async () => {
+    let applied = createEmptyTree("Person");
+    applied = addRuleRow(applied, applied.root.id, "females");
+    setFilterPickerState("person", applied);
+    store.snapshot.pickerExpr = "(gender == Person.FEMALE)";
+    renderWithProviders(onPage("person", <FilterByRelativesButton view={PERSON_VIEW} handles={["hTHOMAS"]} />));
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: /Filter by relatives/ }));
+    await screen.findByText("Relatives of Thomas Hale:");
+    expect(screen.getAllByRole("menuitem", { name: "Children", hidden: true })).toHaveLength(1);
+  });
+
+  it("puts a rule for the bookmarked people in place of the Bookmarked rule", async () => {
+    let applied = createEmptyTree("Person");
+    applied = addRuleRow(applied, applied.root.id, "bookmarked");
+    setFilterPickerState("person", applied);
+    store.snapshot.pickerExpr = "(handle in Env.BOOKMARKED_PEOPLE)";
+
+    renderWithProviders(<ListHeader view={PERSON_VIEW} />);
+    const user = userEvent.setup();
+    act(() => requests.requestFilterRule("person", "spouses-of", { people: "Env.BOOKMARKED_PEOPLE" }, applied.root.children[0].id));
+
+    expect((await screen.findAllByText("Bookmarked people")).length).toBeGreaterThan(0);
+    await user.click(screen.getByRole("button", { name: /^Apply/ }));
+    await waitFor(() => expect(store.setPickerFilter).toHaveBeenCalledTimes(1));
+    expect(store.setPickerFilter.mock.calls[0][0]).toBe("(handle in spouses_of(handle=Env.BOOKMARKED_PEOPLE))");
   });
 
   it("opens the Filters dialog with the rule added to the filter already applied", async () => {

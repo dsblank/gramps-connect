@@ -14,20 +14,9 @@ import { API_BASE } from "../config";
 import { getTreeId, hasPermissions } from "../auth/auth";
 import { parseErrorMessage } from "./api";
 import { apiFetch } from "./apiFetch";
+import { BOOKMARK_NAMESPACES } from "./goqlEnvNames";
 
-/** VIEWS key -> gramps-web-api bookmark namespace, in the order the
- * Bookmarks page lists them. */
-export const BOOKMARK_NAMESPACES: Record<string, string> = {
-  person: "people",
-  family: "families",
-  event: "events",
-  place: "places",
-  source: "sources",
-  citation: "citations",
-  repository: "repositories",
-  media: "media",
-  note: "notes",
-};
+export { BOOKMARK_NAMESPACES };
 
 export const BOOKMARKABLE_TYPES = Object.keys(BOOKMARK_NAMESPACES);
 

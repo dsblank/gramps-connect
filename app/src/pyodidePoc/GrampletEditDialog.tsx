@@ -34,6 +34,7 @@ import { t } from "../i18n/i18n";
 import { PythonCodeEditor } from "./PythonCodeEditor";
 import type { Gramplet, GrampletKind, GrampletOutputResponse, PyodideWorkerResponse } from "./types";
 import { answerTokenRequest } from "./workerToken";
+import { answerEnvRequest } from "./workerEnv";
 import { newId } from "../newId";
 
 export type GrampletEditorTarget =
@@ -240,6 +241,7 @@ export function GrampletEditDialog({
         // Before the staleness check: a superseded run waiting on a token
         // would otherwise never finish, holding up the next one.
         if (answerTokenRequest(worker, event.data)) return;
+        if (answerEnvRequest(worker, event.data)) return;
         // Stale -- pyodideWorker.ts serializes execution but can't cancel a
         // still-running earlier Gramplet outright (see activeRunIdRef's own
         // doc comment above), so a message for a run superseded by a later

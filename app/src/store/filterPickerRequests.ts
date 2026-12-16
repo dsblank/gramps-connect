@@ -16,14 +16,21 @@ export interface FilterRuleRequest {
   viewKey: string;
   presetId: string;
   values: Record<string, string>;
+  /** The id of a rule row to take out of the filter's top level as this
+   * one goes in: "Relatives of bookmarked people" replaces the Bookmarked
+   * rule (or a relationship rule, which the new one then starts from)
+   * rather than narrowing it with AND. */
+  replacing?: string;
 }
 
 let pending: FilterRuleRequest | null = null;
 let nextId = 1;
 const listeners = new Set<() => void>();
 
-export function requestFilterRule(viewKey: string, presetId: string, values: Record<string, string>): void {
-  pending = { id: nextId++, viewKey, presetId, values };
+export function requestFilterRule(
+  viewKey: string, presetId: string, values: Record<string, string>, replacing?: string,
+): void {
+  pending = { id: nextId++, viewKey, presetId, values, replacing };
   for (const listener of listeners) listener();
 }
 

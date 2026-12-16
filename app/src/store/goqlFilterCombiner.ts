@@ -10,7 +10,7 @@
  */
 
 import type { GqlFilterNamespace, GqlFilterPreset, GqlParamValue, GqlPresetParam } from "../data/gqlFilterPresets";
-import { goqlHandleList, parsePeopleValue } from "../data/rulePeople";
+import { goqlHandleList, isPeopleStart, parsePeopleValue } from "../data/rulePeople";
 import { ColumnRefError, expandColumnRefs } from "./goqlColumnRefs";
 import { goqlTextValue } from "./goqlText";
 import { viewForNamespace } from "./views";
@@ -112,6 +112,9 @@ function fillParam(preset: GqlFilterPreset, param: GqlPresetParam, raw: string):
     case "people": {
       const handles = parsePeopleValue(raw);
       if (typeof handles === "string") throw bad(handles);
+      // Only build()'s rules (relationshipRules.ts) know how to start from
+      // the home person or the bookmarks; a template gets one plain list.
+      if (handles.some(isPeopleStart)) throw bad("can only list people chosen one by one here");
       return goqlHandleList(handles);
     }
     case "flag":

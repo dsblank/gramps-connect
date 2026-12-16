@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { Combobox, TextInput } from "@mantine/core";
 import { GoqlCompletionDropdown, useGoqlCompletion, COMPLETION_Z_INDEX } from "../goqlCompletion/useGoqlCompletion";
 import { t } from "../../i18n/i18n";
+import { LIST_ENV_NAMES } from "../../store/goqlEnvNames";
 
 /** A one-line Person GOQL box for "Color: Filter → GOQL…" in the charts,
  * with the same Tab completion as the list search box. The chart only
@@ -14,6 +15,7 @@ export function ChartGoqlInput({ applied, onApply, error }: {
   const [value, setValue] = useState(applied);
   const inputRef = useRef<HTMLInputElement>(null);
   const completion = useGoqlCompletion({
+    env: LIST_ENV_NAMES,
     value,
     setValue,
     fieldRef: inputRef,

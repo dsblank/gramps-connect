@@ -12,7 +12,8 @@ import {
 } from "../data/gqlFilterPresets";
 import { GRAMPS_TYPE_TABLES } from "../data/grampsTypeTables";
 import { builtinRules } from "../data/builtinRules";
-import { MAX_RULE_PEOPLE } from "../data/rulePeople";
+import { MAX_RULE_PEOPLE, PEOPLE_GROUPS, isPeopleStart, parseRuleStart } from "../data/rulePeople";
+import { handlesInPeopleValue, ruleStartText } from "../store/filterTreeSummary";
 import { getPersonLabel, rememberPersonLabel, usePersonLabels } from "../store/personLabels";
 import { PERSON_VIEW } from "../store/views";
 import { RecordPicker } from "./RecordPicker";
@@ -54,6 +55,7 @@ import { SearchHelpDialog } from "./SearchHelpDialog";
 import { GoqlCompletionDropdown, useGoqlCompletion, COMPLETION_Z_INDEX } from "./goqlCompletion/useGoqlCompletion";
 import { maskTemplateFields } from "../store/goqlLocate";
 import { newId } from "../newId";
+import { LIST_ENV_NAMES } from "../store/goqlEnvNames";
 
 const CATEGORIES: GqlFilterCategory[] = ["Relationships", "Dates", "Properties", "Associations", "Tags", "Privacy", "Saved filters", "Custom"];
 
@@ -237,7 +239,10 @@ export function FilterPickerDialog({
       setBuiltinId(undefined);
     }
     const row = createRuleRow(addRule.presetId, addRule.values);
-    setTree({ ...applied, root: { ...applied.root, children: [...applied.root.children, row] } });
+    const kept = applied.root.children.filter(
+      (n) => !(addRule.replacing && n.id === addRule.replacing),
+    );
+    setTree({ ...applied, root: { ...applied.root, children: [...kept, row] } });
     setEditOptionsOpen(true);
     setFreshRuleId(row.id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1088,6 +1093,7 @@ export function CustomRuleForm({
   // placeholders read as values.
   const whereExprRef = useRef<HTMLTextAreaElement>(null);
   const completion = useGoqlCompletion({
+    env: LIST_ENV_NAMES,
     value: whereExpr,
     setValue: (value) => {
       setWhereExpr(value);
@@ -1754,25 +1760,42 @@ function usePersonPickerOpen(open: boolean): void {
  * hold hundreds of people. */
 const PEOPLE_SHOWN = 12;
 
+/** What a group chip says (rulePeople.ts's PEOPLE_GROUPS). */
+const PEOPLE_GROUP_LABELS: Record<string, string> = {
+  [PEOPLE_GROUPS.home]: "The home person",
+  [PEOPLE_GROUPS.bookmarks]: "Bookmarked people",
+};
+
 /** A "people" value (relationshipRules.ts): the chosen people as chips
  * with ✕, plus "Add a person…", which opens the People search
- * (RecordPicker, the list's own name search) in a stacked dialog. The
- * value is their handles separated by spaces; labels come from
+ * (RecordPicker, the list's own name search) in a stacked dialog, with
+ * "The home person" and "Bookmarked people" above it: groups that are
+ * looked up each time the filter runs (goqlEnv.ts). The value is their
+ * handles (or group names) separated by spaces; labels come from
  * personLabels.ts, "Not found" for someone deleted or hidden from this
  * user (the server skips them too). */
 function PeopleField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   const handles = useMemo(() => [...new Set(value.split(/\s+/).filter((h) => h !== ""))], [value]);
-  const labelOf = usePersonLabels(handles);
+  const chosen = useMemo(() => handles.filter((h) => !isPeopleStart(h)), [handles]);
+  // Names for the chosen people, and for any inside a rule kept here.
+  const named = useMemo(() => handlesInPeopleValue(value), [value]);
+  const labelOf = usePersonLabels(named);
   const [picking, setPicking] = useState(false);
   usePersonPickerOpen(picking);
   const [showAll, setShowAll] = useState(false);
   const shown = showAll ? handles : handles.slice(0, PEOPLE_SHOWN);
-  const full = handles.length >= MAX_RULE_PEOPLE;
+  const full = chosen.length >= MAX_RULE_PEOPLE;
   const remove = (handle: string) => onChange(handles.filter((h) => h !== handle).join(" "));
+  const add = (handle: string) => {
+    if (!handles.includes(handle)) onChange([...handles, handle].join(" "));
+    setPicking(false);
+  };
   return (
     <Group gap={4} wrap="wrap" style={{ flexBasis: "100%" }}>
       {shown.map((handle) => {
-        const label = labelOf(handle);
+        const group = PEOPLE_GROUP_LABELS[handle];
+        const rule = parseRuleStart(handle) ? ruleStartText(handle, labelOf) : null;
+        const label = group ? t(group) : rule ? rule.charAt(0).toUpperCase() + rule.slice(1) : labelOf(handle);
         return (
           <Pill
             key={handle}
@@ -1796,6 +1819,16 @@ function PeopleField({ value, onChange }: { value: string; onChange: (value: str
         </Button>
       </Tooltip>
       <Modal opened={picking} onClose={() => setPicking(false)} title={t("Add a person")} zIndex={1000}>
+        <Group gap="xs" mb="sm">
+          {Object.entries(PEOPLE_GROUP_LABELS).map(([group, label]) => (
+            <Button key={group} size="compact-sm" variant="light" disabled={handles.includes(group)} onClick={() => add(group)}>
+              {t(label)}
+            </Button>
+          ))}
+        </Group>
+        <Text size="xs" c="dimmed" mb="sm">
+          {t("Whoever they are each time the filter runs. Or search for one person:")}
+        </Text>
         <RecordPicker
           view={PERSON_VIEW}
           searchField="gramps_id"
@@ -1804,8 +1837,7 @@ function PeopleField({ value, onChange }: { value: string; onChange: (value: str
           renderLabel={(item) => pickerResultLabel(PERSON_VIEW.key, item)}
           onPick={(item) => {
             rememberPersonLabel(item.handle, pickerResultLabel(PERSON_VIEW.key, item));
-            if (!handles.includes(item.handle)) onChange([...handles, item.handle].join(" "));
-            setPicking(false);
+            add(item.handle);
           }}
         />
       </Modal>

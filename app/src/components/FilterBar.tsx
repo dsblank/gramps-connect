@@ -13,6 +13,7 @@ import { logActivity } from "../store/activityLog";
 import { goqlNamespaceForEndpoint } from "../store/goqlCompletion";
 import { expandColumnRefs } from "../store/goqlColumnRefs";
 import { GoqlCompletionDropdown, useGoqlCompletion, COMPLETION_Z_INDEX } from "./goqlCompletion/useGoqlCompletion";
+import { LIST_ENV_NAMES } from "../store/goqlEnvNames";
 
 interface FilterBarProps {
   view: ViewConfig;
@@ -71,6 +72,7 @@ export function FilterBar({ view }: FilterBarProps) {
   const goqlNamespace = goqlNamespaceForEndpoint(view.endpoint);
   const inputRef = useRef<HTMLInputElement>(null);
   const completion = useGoqlCompletion({
+    env: LIST_ENV_NAMES,
     value: input,
     setValue: handleTextChange,
     fieldRef: inputRef,

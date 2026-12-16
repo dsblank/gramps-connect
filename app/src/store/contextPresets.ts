@@ -4,14 +4,14 @@
  * IsDefaultPerson (People) and MatchesFilter (every type). They're built
  * fresh from that state wherever the catalog is assembled
  * (FilterPickerDialog.tsx, ListHeader.tsx), the same way Custom Rules are
- * merged in, so a filter tree only ever stores their ids and picks up
- * the current bookmarks / home person / saved filter when it's applied.
+ * merged in, so a filter tree only ever stores their ids.
  *
- * - "Bookmarked": `handle in [...]` over the tree's shared bookmarks for
- *   that type (bookmarks.ts).
- * - "Home person": this app's home person (homePersonPreference.ts) --
- *   per browser, unlike gramps-core's IsDefaultPerson, which uses the
- *   database's default person.
+ * - "Bookmarked": `handle in Env.BOOKMARKED_PEOPLE` (or that type's own
+ *   name, goqlEnvNames.ts), the tree's shared bookmarks as they are each
+ *   time the list loads (goqlEnv.ts sends them).
+ * - "Home person": `handle == Env.HOME_PERSON`, this app's home person
+ *   (homePersonPreference.ts) -- per browser, unlike gramps-core's
+ *   IsDefaultPerson, which uses the database's default person.
  * - "Matches saved filter": one rule per Saved Filter of the same type,
  *   whose expr is that filter's own tree compiled. A saved filter may use
  *   another one; one that ends up using itself is reported, not looped.
@@ -26,12 +26,11 @@ import {
 } from "../data/gqlFilterPresets";
 import { combineFilterTree, type FilterTree, type FilterTreeNode } from "./goqlFilterTree";
 import type { SavedFilter } from "./savedFilterMedia";
-import { bookmarksLoaded, getBookmarks } from "./bookmarks";
 import { getHomePersonHandle } from "./homePersonPreference";
+import { BOOKMARK_NAMESPACES, HOME_PERSON_ENV_NAME } from "./goqlEnvNames";
 
 export interface PresetContext {
-  /** Bookmarked handles by namespace, or null if not loaded yet. */
-  bookmarks: ((namespace: GqlFilterNamespace) => string[]) | null;
+  /** Only to say up front that the Home person rule can't run yet. */
   homePersonHandle: string | null;
   savedFilters: readonly SavedFilter[];
 }
@@ -56,25 +55,28 @@ export function handleListExpr(handles: readonly string[]): string {
   return `handle in [${safe.map((h) => `'${h}'`).join(", ")}]`;
 }
 
-function bookmarkedPreset(namespace: GqlFilterNamespace, context: PresetContext): GqlFilterPreset {
-  const preset: GqlFilterPreset = {
+/** `Env.BOOKMARKED_PEOPLE`, `Env.BOOKMARKED_FAMILIES`, ... for a namespace. */
+export function bookmarkedEnvName(namespace: GqlFilterNamespace): string {
+  return `BOOKMARKED_${BOOKMARK_NAMESPACES[namespace.toLowerCase()].toUpperCase()}`;
+}
+
+function bookmarkedPreset(namespace: GqlFilterNamespace): GqlFilterPreset {
+  return {
     id: bookmarkedPresetId(namespace), label: "Bookmarked", category: "Properties", namespace,
     // gramps-core has IsBookmarked only for People and Families.
     sourceRule: namespace === "Person" || namespace === "Family" ? "IsBookmarked" : "",
-    expr: "handle == ''", supported: true,
+    expr: `handle in Env.${bookmarkedEnvName(namespace)}`, supported: true,
   };
-  if (!context.bookmarks) return { ...preset, unavailableReason: "the bookmarks haven't loaded yet" };
-  return { ...preset, expr: handleListExpr(context.bookmarks(namespace)) };
 }
 
 function homePersonPreset(context: PresetContext): GqlFilterPreset {
   const preset: GqlFilterPreset = {
     id: HOME_PERSON_PRESET_ID, label: "Home person", category: "Properties", namespace: "Person",
-    sourceRule: "IsDefaultPerson", expr: "handle == ''", supported: true,
+    sourceRule: "IsDefaultPerson", expr: `handle == Env.${HOME_PERSON_ENV_NAME}`, supported: true,
     notes: "This app's home person (set on the Home page), not the database's default person that the desktop rule uses.",
   };
   if (!context.homePersonHandle) return { ...preset, unavailableReason: "no home person is set" };
-  return { ...preset, expr: handleListExpr([context.homePersonHandle]) };
+  return preset;
 }
 
 function savedFilterIdsIn(node: FilterTreeNode, out: Set<string>): Set<string> {
@@ -90,7 +92,7 @@ function savedFilterIdsIn(node: FilterTreeNode, out: Set<string>): Set<string> {
  * (built-ins plus Custom Rules) that saved filters may use. */
 export function contextPresets(basePresets: readonly GqlFilterPreset[], context: PresetContext): GqlFilterPreset[] {
   const simple: GqlFilterPreset[] = [
-    ...GQL_FILTER_NAMESPACES.map((ns) => bookmarkedPreset(ns, context)),
+    ...GQL_FILTER_NAMESPACES.map((ns) => bookmarkedPreset(ns)),
     homePersonPreset(context),
   ];
   const byId = new Map(context.savedFilters.map((f) => [f.id, f] as const));
@@ -136,7 +138,6 @@ export function buildContextPresets(
   basePresets: readonly GqlFilterPreset[], savedFilters: readonly SavedFilter[],
 ): GqlFilterPreset[] {
   return contextPresets(basePresets, {
-    bookmarks: bookmarksLoaded() ? (ns) => getBookmarks(ns.toLowerCase()) : null,
     homePersonHandle: getHomePersonHandle(),
     savedFilters,
   });

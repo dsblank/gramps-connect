@@ -15,6 +15,7 @@ import classes from "./PythonCodeEditor.module.css";
 import { GoqlCompletionDropdown, useGoqlCompletion, type GoqlLocator, COMPLETION_Z_INDEX } from "../components/goqlCompletion/useGoqlCompletion";
 import getCaretCoordinates from "textarea-caret";
 import { goqlStringInPython, maskTemplateFields } from "../store/goqlLocate";
+import { GRAMPLET_ENV_NAMES } from "../store/goqlEnvNames";
 
 function highlight(code: string): string {
   return Prism.highlight(code, Prism.languages.python, "python");
@@ -57,7 +58,7 @@ export function PythonCodeEditor({
   useEffect(() => {
     fieldRef.current = contentRef.current?.querySelector("textarea") ?? null;
   }, []);
-  const completion = useGoqlCompletion({ value, setValue: onChange, fieldRef, locate: locateGoqlString });
+  const completion = useGoqlCompletion({ value, setValue: onChange, fieldRef, locate: locateGoqlString, env: GRAMPLET_ENV_NAMES });
   // The list opens at the cursor, not under the whole (tall) editor --
   // textarea-caret measures where the cursor is drawn, relative to the
   // textarea (which never scrolls itself here: the wrapper does).

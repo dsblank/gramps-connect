@@ -263,6 +263,13 @@ runs in multi-tree mode like every deployment. Still open:
 
 ## GOQL
 
+- **Edit a rule kept inside another** — a relationship rule can start from
+  another (`rule:` tokens in a "people" value, `data/rulePeople.ts`), shown
+  in the Filters dialog as one chip ("Ancestors of bookmarked people").
+  The chip can be removed but not edited: changing the inner rule's
+  generations or options means rebuilding the chain from **Filter by
+  relatives ▾**. Clicking the chip could open the inner rule's own fields.
+
 - **Whole lists one link away** — a comprehension can't go through a
   collection reached across a relationship: `any(e.type.value ==
   EventType.CENSUS for e in father.events)` and `len([n for n in

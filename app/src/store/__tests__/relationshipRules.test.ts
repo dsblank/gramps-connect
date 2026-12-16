@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { relationshipRules, RELATIONSHIP_RULE_IDS, type RelationshipRuleKind } from "../../data/relationshipRules";
-import { MAX_RULE_PEOPLE, parsePeopleValue } from "../../data/rulePeople";
+import { MAX_RULE_PEOPLE, parsePeopleValue, ruleStartToken } from "../../data/rulePeople";
 import type { GqlFilterPreset } from "../../data/gqlFilterPresets";
 import { combineFilters, FilterCombineError, type FilterNode } from "../goqlFilterCombiner";
 import { combineFilterTree, createEmptyTree, createRuleRow } from "../goqlFilterTree";
@@ -142,6 +142,56 @@ describe("relationship rules", () => {
       const many = Array.from({ length: MAX_RULE_PEOPLE + 1 }, (_, i) => `h${i}`);
       expect(parsePeopleValue(many.slice(0, MAX_RULE_PEOPLE).join(" "))).toHaveLength(MAX_RULE_PEOPLE);
       expect(() => where("ancestors", { people: many.join(" ") })).toThrow(/at most 1,000 people, got 1,001/);
+    });
+
+    it("can be the home person or the bookmarked people, by name", () => {
+      expect(where("parents", { people: "Env.HOME_PERSON" })).toBe(
+        "(handle in ancestors(handle=Env.HOME_PERSON, generations=1))",
+      );
+      expect(where("siblings", { people: "Env.BOOKMARKED_PEOPLE", half: "true" })).toBe(
+        "(handle in siblings_of(handle=Env.BOOKMARKED_PEOPLE, half=True))",
+      );
+    });
+
+    it("start once from the chosen people and once from each group", () => {
+      expect(where("spouses", { people: "h1 Env.BOOKMARKED_PEOPLE h2 Env.HOME_PERSON", include: "true" })).toBe(
+        "(handle in spouses_of(handle=['h1', 'h2']) or handle in ['h1', 'h2']" +
+          " or handle in spouses_of(handle=Env.HOME_PERSON) or handle == Env.HOME_PERSON" +
+          " or handle in spouses_of(handle=Env.BOOKMARKED_PEOPLE) or handle in Env.BOOKMARKED_PEOPLE)",
+      );
+    });
+
+    it("can be the people another relationship rule finds, worked out each time", () => {
+      const grandparents = ruleStartToken("ancestors-of", {
+        people: "Env.BOOKMARKED_PEOPLE", generations: "2", fromGeneration: "2",
+      });
+      const auntsAndUncles = ruleStartToken("children-of", { people: grandparents });
+      expect(where("children", { people: auntsAndUncles })).toBe(
+        "(handle in descendants(handle=descendants(handle=ancestors(handle=Env.BOOKMARKED_PEOPLE, generations=2, min_generations=2)," +
+          " generations=1), generations=1))",
+      );
+      expect(where("spouses", { people: `h1 ${grandparents}`, include: "true" })).toBe(
+        "(handle in spouses_of(handle=['h1']) or handle in ['h1']" +
+          " or handle in spouses_of(handle=ancestors(handle=Env.BOOKMARKED_PEOPLE, generations=2, min_generations=2))" +
+          " or handle in ancestors(handle=Env.BOOKMARKED_PEOPLE, generations=2, min_generations=2))",
+      );
+    });
+
+    it("refuse a starting rule that isn't one call", () => {
+      expect(() => where("children", { people: ruleStartToken("ancestors-of", { people: "h1", include: "true" }) }))
+        .toThrow(/can't have "Include these people" ticked/);
+      expect(() => where("children", { people: ruleStartToken("ancestors-of", { people: "h1 Env.HOME_PERSON" }) }))
+        .toThrow(/must start from one group/);
+      expect(() => where("children", { people: ruleStartToken("females", { people: "h1" }) }))
+        .toThrow(/isn't a relationship rule/);
+      expect(() => where("children", { people: "rule:%7Bnot-json" })).toThrow(/a rule that can't be read/);
+      expect(() => where("children", { people: ruleStartToken("ancestors-of", { people: "h1", generations: "1) or (1" }) }))
+        .toThrow(/can't be used/);
+    });
+
+    it("don't count a group toward the limit on chosen people", () => {
+      const most = Array.from({ length: MAX_RULE_PEOPLE }, (_, i) => `h${i}`);
+      expect(parsePeopleValue([...most, "Env.BOOKMARKED_PEOPLE"].join(" "))).toHaveLength(MAX_RULE_PEOPLE + 1);
     });
   });
 
