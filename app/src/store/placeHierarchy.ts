@@ -16,13 +16,14 @@
 // or what the active place format builds) gets it rebuilt for the new
 // hierarchy in the same PUT, the same rule typing a new name already
 // follows in PlaceTitleFields.tsx. A hand-edited title is left alone.
-// Places *below* the edited one keep their stored titles (the title choice
-// in their own editor is the fix-up path); automatic titles, when
-// on, pick the change up everywhere as soon as the Places cache requeries.
+// Places *below* the edited one whose stored title was the built one get
+// it rebuilt too, in a transaction right after the PUT, with an Undo
+// notice (placeTitlesBelow.ts); hand-typed titles below are left alone.
 import type { GrampsDate } from "@gramps-connect/gramps-date";
 import { fetchPlainObject, updateObject } from "./objectsApi";
 import { isEmptyDate } from "./placeDisplay";
 import { draftPlaceTitle, placeTitleFollowsName } from "./placeIndex";
+import { prepareTitlesBelow } from "./placeTitlesBelow";
 import { getViewStore } from "./registry";
 import { PLACE_VIEW } from "./views";
 
@@ -99,13 +100,21 @@ function requery(): void {
   getViewStore("place").requeryDebounced();
 }
 
+/** Saves `place` (as read) as `next`, then the titles below it that
+ * followed it. */
+async function savePlace(token: string, handle: string, place: Record<string, unknown>, next: Record<string, unknown>): Promise<void> {
+  const afterSave = await prepareTitlesBelow([{ handle, before: place, after: next }]);
+  await updateObject(token, PLACE_VIEW, handle, next);
+  requery();
+  await afterSave();
+}
+
 /** Appends `parent` as another enclosing place of `placeHandle`. */
 export async function addEnclosingPlace(token: string, placeHandle: string, parent: string): Promise<void> {
   if (await wouldCreateCycle(token, placeHandle, parent)) throw new Error(CYCLE_MESSAGE);
   const place = await fetchPlainObject(token, PLACE_VIEW, placeHandle);
   const refs = refsOf(place);
-  await updateObject(token, PLACE_VIEW, placeHandle, withRefs(place, [...refs, { _class: "PlaceRef", ref: parent }]));
-  requery();
+  await savePlace(token, placeHandle, place, withRefs(place, [...refs, { _class: "PlaceRef", ref: parent }]));
 }
 
 /** Adds a level: `placeHandle`'s entry at `index` (pointing at
@@ -134,16 +143,20 @@ export async function insertEnclosingLevel(
   // Middle first: if this one fails, the place itself is still untouched.
   const middlePlace = await fetchPlainObject(token, PLACE_VIEW, middle);
   const middleRefs = refsOf(middlePlace);
-  if (!middleRefs.some((r) => r.ref === expectedRef)) {
-    await updateObject(
-      token, PLACE_VIEW, middle,
-      withRefs(middlePlace, [...middleRefs, { _class: "PlaceRef", ref: expectedRef }])
-    );
-  }
-
-  const nextRefs = refs.map((r, i) => (i === index ? { ...r, ref: middle } : r));
-  await updateObject(token, PLACE_VIEW, placeHandle, withRefs(place, nextRefs));
+  const middleNext = middleRefs.some((r) => r.ref === expectedRef)
+    ? null
+    : withRefs(middlePlace, [...middleRefs, { _class: "PlaceRef", ref: expectedRef }]);
+  const next = withRefs(place, refs.map((r, i) => (i === index ? { ...r, ref: middle } : r)));
+  // Both worked out before either is saved, while the Places cache still
+  // has them as they were.
+  const afterSave = await prepareTitlesBelow([
+    ...(middleNext ? [{ handle: middle, before: middlePlace, after: middleNext }] : []),
+    { handle: placeHandle, before: place, after: next },
+  ]);
+  if (middleNext) await updateObject(token, PLACE_VIEW, middle, middleNext);
+  await updateObject(token, PLACE_VIEW, placeHandle, next);
   requery();
+  await afterSave();
 }
 
 /** Removes the entry at `index`. The enclosing place itself isn't touched;
@@ -152,8 +165,7 @@ export async function removeEnclosingPlace(token: string, placeHandle: string, i
   const place = await fetchPlainObject(token, PLACE_VIEW, placeHandle);
   const refs = refsOf(place);
   checkEntry(refs, index, expectedRef);
-  await updateObject(token, PLACE_VIEW, placeHandle, withRefs(place, refs.filter((_, i) => i !== index)));
-  requery();
+  await savePlace(token, placeHandle, place, withRefs(place, refs.filter((_, i) => i !== index)));
 }
 
 /** Moves the entry at `index` to position `to`. Order matters: with no
@@ -173,8 +185,7 @@ export async function moveEnclosingPlace(
   const next = [...refs];
   const [entry] = next.splice(index, 1);
   next.splice(to, 0, entry);
-  await updateObject(token, PLACE_VIEW, placeHandle, withRefs(place, next));
-  requery();
+  await savePlace(token, placeHandle, place, withRefs(place, next));
 }
 
 /** Sets the date range the entry at `index` applies to (null clears it). */
@@ -195,6 +206,5 @@ export async function setEnclosingPlaceDate(
     else delete copy.date;
     return copy;
   });
-  await updateObject(token, PLACE_VIEW, placeHandle, withRefs(place, next));
-  requery();
+  await savePlace(token, placeHandle, place, withRefs(place, next));
 }

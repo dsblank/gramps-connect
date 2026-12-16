@@ -143,6 +143,28 @@ export function titleBelowMove(stored: unknown, name: string, oldTitle: string |
   return newTitle;
 }
 
+/** Title updates for the places below `pending` (handle -> place as it's
+ * about to be saved, in either the stored or the editor's shape) whose
+ * stored title was the one built from the hierarchy and is built
+ * differently through `pending` (titleBelowMove). Read from the server
+ * now, so each item's `old` is what's stored. Needs the Places cache
+ * complete; without it, titles are left alone. Shared by moves and by
+ * editing a place (placeTitlesBelow.ts). */
+export async function titleUpdatesBelow(
+  pending: Map<string, Record<string, unknown>>, children: ChildrenOf = wholeTreeChildren(),
+): Promise<TransactionItem[]> {
+  const below = [...placesBelow(children, [...pending.keys()])].filter((h) => !pending.has(h));
+  if (!below.length) return [];
+  const records = await loadRecords("Place", below);
+  const items: TransactionItem[] = [];
+  for (const old of Object.values(records)) {
+    const name = ((old.name ?? {}) as { value?: string }).value ?? "";
+    const title = titleBelowMove(old.title, name, draftPlaceTitle(old), draftPlaceTitle(old, pending));
+    if (title != null) items.push({ type: "update", _class: "Place", handle: old.handle, old, new: { ...old, title } });
+  }
+  return items;
+}
+
 /** The whole tree's cached hierarchy, as a lookup. */
 function wholeTreeChildren(): ChildrenOf {
   const store = getViewStore("place");
@@ -227,13 +249,7 @@ export async function movePlaces(
 
   // The places below: their titles are built through the moved ones.
   const pending = new Map(items.filter((i) => relinked.has(i.handle)).map((i) => [i.handle, i.new as GrampsRecord]));
-  const below = [...placesBelow(children, [...pending.keys()])].filter((h) => !pending.has(h));
-  const belowRecords = below.length ? await loadRecords("Place", below) : {};
-  for (const old of Object.values(belowRecords)) {
-    const name = ((old.name ?? {}) as { value?: string }).value ?? "";
-    const title = titleBelowMove(old.title, name, draftPlaceTitle(old), draftPlaceTitle(old, pending));
-    if (title != null) items.push({ type: "update", _class: "Place", handle: old.handle, old, new: { ...old, title } });
-  }
+  items.push(...(await titleUpdatesBelow(pending, children)));
 
   const transaction = await postTransaction(items, { message });
   return { message, transaction, moved, retitled: items.length - moved, toCheck, onlyAdded };

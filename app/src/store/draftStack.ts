@@ -18,6 +18,7 @@ import { notifications } from "@mantine/notifications";
 import { getViewStore } from "./registry";
 import { setNameGroup } from "./nameGroups";
 import { saveTagDraft, withoutMoveMarker } from "./tagOrder";
+import { prepareTitlesBelow } from "./placeTitlesBelow";
 import { createHandle, createObjects, fetchPlainObject, updateObject } from "./objectsApi";
 import {
   CITATION_VIEW, EVENT_VIEW, FAMILY_VIEW, NOTE_VIEW, PERSON_VIEW, PLACE_VIEW, REPOSITORY_VIEW, SOURCE_VIEW,
@@ -554,6 +555,16 @@ export function useDraftStack(): UseDraftStack {
         await createObjects(token, createBatch);
       }
 
+      // A place's rename (or new type, other names, enclosing places)
+      // changes the built titles of the places inside it: worked out now,
+      // while the Places cache still has it as it was, and saved once
+      // everything else is (placeTitlesBelow.ts).
+      const afterSaves: (() => Promise<void>)[] = [];
+      for (const draft of editDrafts) {
+        if (draft.type !== "place" || !draft.originalData) continue;
+        afterSaves.push(await prepareTitlesBelow([{ handle: draft.handle, before: draft.originalData, after: dataOf(draft) }]));
+      }
+
       for (const draft of editDrafts) {
         if (savedAsTransaction.has(draft.handle)) continue;
         if (draft.extraCreate.length > 0) {
@@ -564,6 +575,8 @@ export function useDraftStack(): UseDraftStack {
         }
         await updateObject(token, VIEW_BY_TYPE[draft.type], draft.handle, dataOf(draft));
       }
+
+      for (const afterSave of afterSaves) await afterSave();
 
       // Every object is saved by now; link the ones created from a Related
       // Pane "+" (see DraftEntry.afterSave). Still inside `saving`, so
