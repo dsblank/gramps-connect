@@ -1660,12 +1660,13 @@ function ParamInput({ param, value, onChange, autoFocus = false }: {
           onChange={(e) => onChange(e.currentTarget.checked ? "true" : "false")}
         />
       );
-    case "integer":
-      return (
+    case "integer": {
+      const input = (
         <NumberInput
           size="xs"
-          w={param.placeholder ? 140 : 100}
+          w={param.placeholder ? 64 : 100}
           placeholder={paramPlaceholder(param)}
+          aria-label={t(param.label)}
           min={param.min}
           hideControls
           autoFocus={autoFocus}
@@ -1673,6 +1674,16 @@ function ParamInput({ param, value, onChange, autoFocus = false }: {
           onChange={(v) => onChange(v === "" ? "" : String(v))}
         />
       );
+      // A count with a placeholder ("All", "1") says nothing once filled
+      // in, so its label stays beside it.
+      if (!param.placeholder) return input;
+      return (
+        <Group gap={4} wrap="nowrap">
+          <Text size="xs">{t(param.label)}</Text>
+          {input}
+        </Group>
+      );
+    }
     case "choice":
       return (
         <Select

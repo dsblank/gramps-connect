@@ -172,7 +172,14 @@ function fillParams(preset: GqlFilterPreset, values: Record<string, string> | un
       }
       parsed[param.name] = parseParam(preset, param, raw);
     }
-    return preset.build(parsed);
+    try {
+      return preset.build(parsed);
+    } catch (err) {
+      // a builder's own check on its values ("From generation is more
+      // than Generations"), shown like any other value mistake
+      if (err instanceof FilterCombineError) throw err;
+      throw new FilterCombineError(`"${preset.label}": ${err instanceof Error ? err.message : String(err)}`);
+    }
   }
   let expr = expandPresetColumns(preset);
   for (const param of params) {

@@ -46,7 +46,9 @@ function sentenceSummary(
     const raw = values?.[p.name] ?? "";
     if (p.type === "people") text += raw.trim() ? ` ${peopleText(raw, labelOf)}` : "";
     else if (p.type === "flag") { if (raw === "true") extras.push(p.label.charAt(0).toLowerCase() + p.label.slice(1)); }
-    else if (raw !== "") extras.push(p.type === "integer" ? `${raw} ${p.label.toLowerCase()}` : raw);
+    else if (raw !== "") {
+      extras.push(p.summary ? p.summary.replace("{}", raw) : p.type === "integer" ? `${raw} ${p.label.toLowerCase()}` : raw);
+    }
   }
   return extras.length > 0 ? `${text}, ${extras.join(", ")}` : text;
 }

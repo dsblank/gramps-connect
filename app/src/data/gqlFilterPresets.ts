@@ -137,6 +137,10 @@ export type GqlPresetParam = (
   /** What an empty input says, in place of the label ("All
    * generations" for an optional count). */
   placeholder?: string;
+  /** How a filled-in value reads in a rule's one-line summary, `{}` for
+   * the value ("{} generations", "from generation {}"). Without it, the
+   * value and the label in lower case. */
+  summary?: string;
 };
 
 /** A param's checked value as `build()` receives it: a "people" param's

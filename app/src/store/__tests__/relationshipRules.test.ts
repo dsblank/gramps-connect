@@ -53,16 +53,33 @@ describe("relationship rules", () => {
     it("refuses fewer than one generation", () => {
       expect(() => where("ancestors", { ...ONE, generations: "0" })).toThrow(/must be at least 1/);
     });
+
+    it("starts from a later generation when asked, 1 being the default", () => {
+      expect(where("ancestors", { ...ONE, fromGeneration: "2", generations: "4" })).toBe(
+        `(handle in ancestors(handle=${L1}, generations=4, min_generations=2))`,
+      );
+      expect(where("ancestors", { ...ONE, fromGeneration: "1" })).toBe(`(handle in ancestors(handle=${L1}))`);
+    });
+
+    it("refuses a From generation past Generations, as a rule mistake", () => {
+      expect(() => where("ancestors", { ...ONE, fromGeneration: "3", generations: "2" })).toThrow(FilterCombineError);
+      expect(() => where("ancestors", { ...ONE, fromGeneration: "3", generations: "2" })).toThrow(
+        /"Ancestors of": From generation \(3\) is more than Generations \(2\)/,
+      );
+      expect(() => where("ancestors", { ...ONE, fromGeneration: "0" })).toThrow(/must be at least 1/);
+    });
   });
 
   describe("Descendants of", () => {
-    it("walks down, with spouses as a family condition on the same call", () => {
+    it("walks down, with spouses as part of the same call", () => {
       expect(where("descendants", { ...ONE, generations: "2" })).toBe(
         `(handle in descendants(handle=${L1}, generations=2))`,
       );
-      expect(where("descendants", { ...ONE, withSpouses: "true" })).toBe(
-        `(handle in descendants(handle=${L1}) or any(f.father in descendants(handle=${L1}) ` +
-          `or f.mother in descendants(handle=${L1}) for f in families))`,
+      expect(where("descendants", { ...ONE, withSpouses: "true", fromGeneration: "2" })).toBe(
+        `(handle in descendants(handle=${L1}, min_generations=2, with_spouses=True))`,
+      );
+      expect(where("children", { ...ONE, withSpouses: "true" })).toBe(
+        `(handle in descendants(handle=${L1}, generations=1, with_spouses=True))`,
       );
     });
   });
@@ -79,32 +96,25 @@ describe("relationship rules", () => {
   });
 
   describe("Spouses and partners of", () => {
-    it("leaves out the chosen people unless both partners are chosen", () => {
-      expect(where("spouses", TWO)).toBe(
-        `((handle not in ${L2} and any(f.father in ${L2} or f.mother in ${L2} for f in families))` +
-          ` or any(f.father in ${L2} and f.mother in ${L2} for f in families))`,
-      );
+    it("asks the server for the partners of every chosen person at once", () => {
+      expect(where("spouses", TWO)).toBe(`(handle in spouses_of(handle=${L2}))`);
     });
 
     it("adds the chosen people when asked", () => {
       expect(where("spouses", { ...ONE, include: "true" })).toBe(
-        `(handle in ${L1} or any(f.father in ${L1} or f.mother in ${L1} for f in families))`,
+        `(handle in spouses_of(handle=${L1}) or handle in ${L1})`,
       );
     });
   });
 
   describe("Brothers and sisters of", () => {
     it("means the same parents by default", () => {
-      expect(where("siblings", ONE)).toBe(
-        `((handle not in ${L1} and any(any(r.ref in ${L1} for r in f.child_ref_list) for f in parent_families))` +
-          ` or any(len([r for r in f.child_ref_list if r.ref in ${L1}]) > 1 for f in parent_families))`,
-      );
+      expect(where("siblings", ONE)).toBe(`(handle in siblings_of(handle=${L1}))`);
     });
 
-    it("goes through either parent for half-brothers and sisters", () => {
-      const parents = `ancestors(handle=${L1}, generations=1)`;
+    it("asks for half-brothers and sisters when ticked", () => {
       expect(where("siblings", { ...ONE, half: "true", include: "true" })).toBe(
-        `(handle in ${L1} or any(f.father in ${parents} or f.mother in ${parents} for f in parent_families))`,
+        `(handle in siblings_of(handle=${L1}, half=True) or handle in ${L1})`,
       );
     });
   });

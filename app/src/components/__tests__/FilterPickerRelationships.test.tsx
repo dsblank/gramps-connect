@@ -68,7 +68,7 @@ describe("Relationships rules", () => {
     // The collapsed Filter Builder keeps a hidden copy of the inputs; the
     // ones under the dropdown come first.
     const [add] = screen.getAllByRole("button", { name: "Add a person…", hidden: true });
-    expect(screen.getAllByPlaceholderText("All generations").length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("textbox", { name: "Generations", hidden: true })[0]).toHaveAttribute("placeholder", "All");
     await user.click(add);
     await user.click(await screen.findByText(/Thomas/));
     expect((await screen.findAllByText(/I0001/)).length).toBeGreaterThan(0);
@@ -78,8 +78,7 @@ describe("Relationships rules", () => {
     await user.click(screen.getByRole("button", { name: /^Apply/ }));
     await waitFor(() => expect(store.setPickerFilter).toHaveBeenCalledTimes(1));
     const expr = store.setPickerFilter.mock.calls[0][0];
-    expect(expr).toContain("handle in descendants(handle=['hTHOMAS'])");
-    expect(expr).toContain("for f in families");
+    expect(expr).toBe("(handle in descendants(handle=['hTHOMAS'], with_spouses=True))");
   });
 
   it("lists the Relationships rules first under Add a rule's search", async () => {

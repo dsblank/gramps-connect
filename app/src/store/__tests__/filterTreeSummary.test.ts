@@ -69,6 +69,11 @@ describe("summarizeFilterTree with Relationships rules", () => {
       .toBe("Descendants of Thomas Hale and 2 others, 3 generations, with their spouses");
   });
 
+  it("says which generation a walk starts from", async () => {
+    expect(await summarize({ people: "h1", generations: "4", fromGeneration: "2" }, "ancestors-of"))
+      .toBe("Ancestors of Thomas Hale, 4 generations, from generation 2");
+  });
+
   it("names two people, and leaves out an empty optional value", async () => {
     expect(await summarize({ people: "h1 h2" }, "ancestors-of")).toBe("Ancestors of Thomas Hale and Mary Hale");
   });
