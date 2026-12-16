@@ -56,12 +56,14 @@ interface Group_ {
   title: string;
   sourceHandle?: string;
   repository: string | null;
+  repositoryHandle: string | null;
   rows: { citation: CitationWithSource; collected: CollectedCitation }[];
 }
 
 function sortKey(group: Group_, citation?: CitationWithSource): CitationSortKey {
   return {
     repository: group.repository,
+    repositoryHandle: group.repositoryHandle,
     sourceHandle: group.sourceHandle ?? null,
     sourceTitle: group.title,
     sortval: (citation?.date as GrampsDate | undefined)?.sortval,
@@ -84,7 +86,8 @@ function groupBySource(collected: CollectedCitation[], citations: CitationWithSo
         key,
         title: source?.title || t("(no source)"),
         sourceHandle: source?.handle ?? undefined,
-        repository: source?.repositoryName ?? null,
+        repository: source?.repositoryName || null,
+        repositoryHandle: source?.repositoryName ? source.repositoryHandle ?? null : null,
         rows: [],
       };
       groups.set(key, group);
@@ -98,6 +101,26 @@ function groupBySource(collected: CollectedCitation[], citations: CitationWithSo
     group.rows.sort((a, b) => compareCitations(sortKey(group, a.citation), sortKey(group, b.citation)));
   }
   return sorted;
+}
+
+interface RepositoryGroup {
+  key: string;
+  name: string | null;
+  handle: string | null;
+  sources: Group_[];
+}
+
+/** The sorted source groups, split by repository: sorting puts each
+ * repository's sources next to each other, and those without one last. */
+function groupByRepository(sources: Group_[]): RepositoryGroup[] {
+  const result: RepositoryGroup[] = [];
+  for (const source of sources) {
+    const key = source.repository ? `${source.repository}\u0000${source.repositoryHandle ?? ""}` : "";
+    const last = result[result.length - 1];
+    if (last && last.key === key) last.sources.push(source);
+    else result.push({ key, name: source.repository, handle: source.repositoryHandle, sources: [source] });
+  }
+  return result;
 }
 
 function ViaLine({ direct, via, onNavigate }: { direct: boolean; via: CitationVia[]; onNavigate: OnNavigate }) {
@@ -123,7 +146,8 @@ function ViaLine({ direct, via, onNavigate }: { direct: boolean; via: CitationVi
 /** Every citation on this record and on the things that belong to it (a
  * person's names, events, addresses, associations...; a family's events
  * and children -- see citationSources.ts), grouped by source, the way
- * Gramps desktop's Citations gramplet shows them, and sorted by
+ * Gramps desktop's Citations gramplet shows them, and the sources grouped
+ * under their first repository (when any source has one); sorted by
  * repository, source, date and page (citationSort.ts).
  *
  * The record's own detail request only carries citations without their
@@ -205,7 +229,7 @@ export function CitationsSection({ view, detail, onNavigate, onRefetch }: Sectio
     } else if (!citations) {
       body = <Loader size="xs" />;
     } else {
-      body = groupBySource(collected, citations).map((group) => (
+      const renderSource = (group: Group_) => (
         <Stack key={group.key} gap={4}>
           {group.sourceHandle ? (
             <RefRow type="source" handle={group.sourceHandle} obj={null} label={group.title} onNavigate={onNavigate} />
@@ -228,7 +252,23 @@ export function CitationsSection({ view, detail, onNavigate, onRefetch }: Sectio
             ))}
           </Stack>
         </Stack>
-      ));
+      );
+      const sources = groupBySource(collected, citations);
+      const repositories = groupByRepository(sources);
+      // Repository headings only when some source has one: a tree that
+      // doesn't record repositories keeps the plain source list.
+      body = repositories.some((r) => r.name)
+        ? repositories.map((repo) => (
+            <Stack key={repo.key || "(none)"} gap={4}>
+              {repo.handle ? (
+                <RefRow type="repository" handle={repo.handle} obj={null} label={repo.name ?? ""} onNavigate={onNavigate} />
+              ) : (
+                <Text size="md" c="dimmed">{repo.name ?? t("(no repository)")}</Text>
+              )}
+              <Stack gap={4} pl="md">{repo.sources.map(renderSource)}</Stack>
+            </Stack>
+          ))
+        : sources.map(renderSource);
     }
   }
 

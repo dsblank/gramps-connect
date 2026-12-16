@@ -26,6 +26,8 @@ export interface CitationWithSource {
       author?: string;
       /** The source's first repository's name (citationSort.ts). */
       repositoryName?: string | null;
+      /** That repository's handle, for linking to it. */
+      repositoryHandle?: string | null;
     } | null;
   };
 }
@@ -51,16 +53,21 @@ export function getCachedCitations(handles: string[], withRepositories = false):
   return cache.get(cacheKey(handles, withRepositories));
 }
 
-/** Each source's first repository's name, filled in on `extended.source`.
- * Only used for sorting, so if the lookup fails the list still shows,
- * sorted without it. */
+/** Each source's first repository's name and handle, filled in on
+ * `extended.source`. Only used for sorting and the repository headings, so
+ * if the lookup fails the list still shows, without them. */
 async function addRepositoryNames(citations: CitationWithSource[], signal?: AbortSignal): Promise<void> {
   const sourceHandles = [...new Set(citations.map((c) => c.extended?.source?.handle).filter((h): h is string => !!h))];
-  const names = new Map<string, string | null>();
+  const names = new Map<string, { name: string | null; handle: string | null }>();
   try {
     for (let i = 0; i < sourceHandles.length; i += HANDLES_PER_REQUEST) {
-      const part = await selectForHandles(SOURCE_VIEW.endpoint, sourceHandles.slice(i, i + HANDLES_PER_REQUEST), ["repositories[0].name"], signal);
-      for (const [h, v] of part) names.set(h, (v.get("repositories[0].name") as string | null | undefined) ?? null);
+      const part = await selectForHandles(SOURCE_VIEW.endpoint, sourceHandles.slice(i, i + HANDLES_PER_REQUEST), ["repositories[0].name", "reporef_list[0].ref"], signal);
+      for (const [h, v] of part) {
+        names.set(h, {
+          name: (v.get("repositories[0].name") as string | null | undefined) ?? null,
+          handle: (v.get("reporef_list[0].ref") as string | null | undefined) ?? null,
+        });
+      }
     }
   } catch (e) {
     if (signal?.aborted) throw e;
@@ -68,14 +75,19 @@ async function addRepositoryNames(citations: CitationWithSource[], signal?: Abor
   }
   for (const c of citations) {
     const source = c.extended?.source;
-    if (source?.handle && names.has(source.handle)) source.repositoryName = names.get(source.handle);
+    const repo = source?.handle ? names.get(source.handle) : undefined;
+    if (source && repo) {
+      source.repositoryName = repo.name;
+      source.repositoryHandle = repo.handle;
+    }
   }
 }
 
 /** GET /api/citations/?handles=…&extend=source_handle, in batches. Handles
  * that no longer exist (or that this user can't see) are left out, as the
  * endpoint does. `withRepositories` also fills in each source's
- * `repositoryName`, for a list sorted by repository (one more request). */
+ * `repositoryName` and `repositoryHandle`, for a list grouped by repository
+ * (one more request). */
 export async function fetchCitationsWithSources(
   token: string,
   handles: string[],
