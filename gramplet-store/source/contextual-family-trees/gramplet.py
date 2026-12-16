@@ -4,8 +4,8 @@
 import cairo
 from datetime import date
 from gi.repository import Pango, PangoCairo
-from cft_gramps_adapter import snapshot
-from cft_preprocessing import compute, marriage_date_key
+from cft_gramps_adapter import ScopedReader, snapshot
+from cft_preprocessing import compute
 from cft_cairo_renderer import paint, visual_options, PAPER_DOI_URL
 
 # The addon's settings, as controls below the drawing: their values are
@@ -21,25 +21,27 @@ def draw(start):
     # sync_db fetches what CFT reads in batches by itself: each record it
     # loads tells it which records CFT is likely to ask for next.
     person = sync_db.get_person_from_handle(start)
-    # As the addon's _build_scenes(): one scene per complete couple,
-    # in marriage order; the chosen one is drawn.
-    people, families, _warnings, (root_handles, focus_id) = snapshot(sync_db, person, GENERATIONS + 2)
-    roots = [families[fh] for fh in root_handles if fh in families]
-    choices = {}
-    for f in sorted(roots, key=lambda item: marriage_date_key(item["date"])):
-        h, m = f["father"], f["mother"]
-        if h not in people or m not in people:
-            continue
-        choices[f"{f['id']} | {people[h]['name']} / {people[m]['name']}"] = f
-    if not choices:
+    # As the addon's root menu: the couple's families in the order Gramps
+    # records them, both partners' other unions included; only the chosen
+    # couple's ancestry is read.
+    # A partner's other union picked from this person's menu stays chosen
+    # until another person is selected.
+    label = st.session_state.get("Couple")
+    menu_person, previous = st.session_state.get("_couple_menu", (None, {}))
+    chosen = previous.get(label) if menu_person == start else None
+    selected, menu = ScopedReader(sync_db).root_selection(person, chosen, chosen is not None)
+    if not menu:
         print("Unable to draw a CFT: no partner or parental couple recorded.")
         return
-    label = st.session_state.get("Couple")
-    if label not in choices:
-        label = next(iter(choices))
-    f = choices[label]
+    choices = {f"{record['id']} | {father} / {mother}": fh for fh, record, father, mother in menu}
+    st.session_state["_couple_menu"] = (start, choices)
+    if choices.get(label) != selected:
+        label = next(label for label, fh in choices.items() if fh == selected)
+    fh = choices[label]
+    people, families, _warnings, (_roots, focus_id) = snapshot(sync_db, person, GENERATIONS + 2, root_handle=fh)
+    f = families[fh]
     couples, others = compute(people, f["father"], f["mother"], GENERATIONS + 2,
-                              max_age=visual["max_age"])
+                              max_age=visual["max_age"], root_family_handle=fh)
     if focus_id and focus_id in couples[0].get("child_ids", ()):
         couples[0]["focus_child_id"] = focus_id
         couples[0]["focus_child_name"] = people[focus_id]["name"]
