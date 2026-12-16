@@ -41,6 +41,7 @@ import {
 import type { GrampletOutputResponse, PyodideWorkerResponse, RunGrampletRequest } from "./types";
 import { answerTokenRequest } from "./workerToken";
 import { answerEnvRequest } from "./workerEnv";
+import { grampletGrampsSettings } from "./grampletSettings";
 import { grampletWindowGeometryKey } from "../store/storageKeys";
 import { newId } from "../newId";
 
@@ -245,6 +246,7 @@ export function GrampletWindow({
       whereExpr: ctx.whereExpr,
       filterType: ctx.whereExpr ? ctx.viewKey : null,
       homePersonHandle: getHomePersonHandle(),
+      grampsSettings: grampletGrampsSettings(),
       inLawPattern: t("{0}'s {1}"),
       allowChanges,
       // Opening the window is always a dry run; only handleSave() saves.

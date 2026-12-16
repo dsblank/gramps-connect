@@ -29,6 +29,7 @@ import { OBJECT_TYPES, OBJECT_TYPE_LABELS } from "./objectEndpoints";
 import type { Gramplet, GrampletOutputResponse, PyodideWorkerResponse } from "./types";
 import { answerTokenRequest } from "./workerToken";
 import { answerEnvRequest } from "./workerEnv";
+import { grampletGrampsSettings } from "./grampletSettings";
 import classes from "./PyodidePocPanel.module.css";
 import { t } from "../i18n/i18n";
 import { STORAGE_KEYS, viewGrampletPanelCollapsedKey, viewGrampletWindowGeometryKey } from "../store/storageKeys";
@@ -673,6 +674,7 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
         whereExpr,
         filterType: viewKey,
         homePersonHandle: getHomePersonHandle(),
+        grampsSettings: grampletGrampsSettings(),
         inLawPattern: t("{0}'s {1}"),
       });
     }
@@ -735,6 +737,7 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
       whereExpr,
       filterType: viewKey,
       homePersonHandle: getHomePersonHandle(),
+      grampsSettings: grampletGrampsSettings(),
       inLawPattern: t("{0}'s {1}"),
       widgetEvent: { key, value },
     });

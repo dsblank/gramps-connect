@@ -1456,6 +1456,37 @@ def _set_run_context(new_selected_type, new_selected_handle, new_home_person_han
         sys.modules["gramps.gen.plug._gramplet"]._DEFINED.clear()
 
 
+# The tree's Preferences that Gramps itself has a setting for
+# (RunGrampletRequest.grampsSettings, see grampletSettings.ts), set as
+# Gramps' own config and name/place formats before every run, so Gramps
+# code in a Gramplet shows names and places, and decides who may still be
+# living, the way the rest of the app does.
+def _apply_gramps_settings(settings_json):
+    import json
+    from gramps.gen.config import config
+    from gramps.gen.display.name import displayer as name_displayer
+    from gramps.gen.display.place import displayer as place_displayer, PlaceFormat
+    settings = json.loads(settings_json)
+    formats = [
+        PlaceFormat(f["name"], f["levels"], f["language"], f["street"], f["reverse"])
+        for f in settings["placeFormats"]
+    ] or [PlaceFormat("Full", ":", "", 0, False)]
+    place_displayer.set_formats(formats)
+    for key, value in settings["config"].items():
+        if key == "preferences.place-format":
+            value = value if 0 <= value < len(formats) else 0
+        config.set(key, value)
+    # The tree's own name formats under their own numbers (a name's
+    # "Display as" names one by number), replacing an earlier run's; then
+    # the chosen format, by its number if it is already one of them.
+    for num in [n for n in name_displayer.name_formats if n < 0]:
+        name_displayer.del_name_format(num)
+    name_displayer.set_name_format([
+        (f["number"], f["name"], f["format"], f["active"]) for f in settings["customNameFormats"]
+    ])
+    name_displayer.set_default_format(name_displayer.add_name_format("Default", settings["nameFormat"]))
+
+
 async def get_selected():
     """The record currently shown in the detail pane of the view this
     Gramplet is running on (the same one the app's own Related Panel
@@ -2518,6 +2549,9 @@ async function runOne(request: RunGrampletRequest): Promise<void> {
     await pyodide.runPythonAsync(
       `_set_run_context(${selectedTypeArg}, ${selectedHandleArg}, ${homePersonHandleArg}, ${whereExprArg}, ${filterTypeArg}, ${selectionHandlesArg})`
     );
+    if (request.grampsSettings) {
+      await pyodide.runPythonAsync(`_apply_gramps_settings(${JSON.stringify(JSON.stringify(request.grampsSettings))})`);
+    }
     // Allow data changes (changesBootstrap.ts): a dry run unless the request
     // says dryRun: false. jsonschema checks each changed record against its
     // Gramps schema.

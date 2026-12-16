@@ -83,6 +83,7 @@
  * sidebar-widget addons, since that's the closest existing concept this
  * is prototyping a web/Python equivalent of. */
 import type { RelationshipPath } from "../store/relationshipPath";
+import type { GrampletGrampsSettings } from "./grampletSettings";
 
 /** Which kind of Gramplet a manifest is (Gramplet.kind below). "view" is a
  * View Gramplet: a tab in the panel under an object-type list, re-run
@@ -367,6 +368,11 @@ export interface RunGrampletRequest {
    * view context to it, so the standalone editor's own preview run
    * carries it too. */
   homePersonHandle: string | null;
+  /** The tree's display settings Gramps itself has a setting for
+   * (grampletSettings.ts), set as Gramps' own config before the run, so
+   * Gramps code in a Gramplet follows the tree's Preferences. Left out:
+   * Gramps' own defaults. */
+  grampsSettings?: GrampletGrampsSettings;
   /** t("{0}'s {1}") in the user's language, for relationship labels built
    * from two ("brother-in-law's wife") -- the worker has no translations of
    * its own. English when left out. */
