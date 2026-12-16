@@ -2,6 +2,8 @@ import { Card, Group, Stack, Switch, Text, TextInput } from "@mantine/core";
 import { SelectOrEnter } from "./SelectOrEnter";
 import { GrampsTypeInput } from "./GrampsTypeInput";
 import { CircleGlyphButton } from "./CircleGlyphButton";
+import { DateInput } from "./DateInput";
+import type { GrampsDate } from "@gramps-connect/gramps-date";
 import { t } from "../i18n/i18n";
 
 // Attribute/Address/Url (AttributeBase/AddressBase/UrlBase in gramps' own
@@ -127,17 +129,21 @@ export interface Address {
   country?: string;
   postal?: string;
   phone?: string;
+  /** When the person lived there (Gramps' Address is a DateBase). */
+  date?: GrampsDate;
   private?: boolean;
 }
 
 interface AddressListFieldProps {
+  /** Prefix for each row's DateInput id, unique per editor. */
+  idPrefix: string;
   items: Address[];
   onChange: (items: Address[]) => void;
 }
 
 /** Person/Repository's address_list. Each row is a Card, unlike Attribute/
- * Url's plain inline row -- 8 fields is too many to read as one line. */
-export function AddressListField({ items, onChange }: AddressListFieldProps) {
+ * Url's plain inline row -- 9 fields is too many to read as one line. */
+export function AddressListField({ idPrefix, items, onChange }: AddressListFieldProps) {
   return (
     <ListShell
       label={t("Addresses")}
@@ -187,6 +193,13 @@ export function AddressListField({ items, onChange }: AddressListFieldProps) {
               label={t("Phone")}
               value={addr.phone ?? ""}
               onChange={(e) => onPatch({ phone: e.currentTarget.value })}
+            />
+            <DateInput
+              id={`${idPrefix}-${items.indexOf(addr)}`}
+              label={t("Date")}
+              description={t("When this address applied (optional)")}
+              value={addr.date ?? null}
+              onChange={(date) => onPatch({ date: date ?? undefined })}
             />
             <Switch
               label={t("Private")}

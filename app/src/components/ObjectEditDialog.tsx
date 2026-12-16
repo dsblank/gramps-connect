@@ -751,6 +751,7 @@ export function ObjectEditDialog({
         return (
           <AddressListField
             key={f.key}
+            idPrefix={`${draft.handle}-${f.key}`}
             items={(draft.data[f.key] as Address[] | undefined) ?? []}
             onChange={(items) => onChange({ [f.key]: items })}
           />
