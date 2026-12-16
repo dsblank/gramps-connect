@@ -34,7 +34,7 @@ function showUpdateNotification() {
     message: (
       <Group justify="space-between" wrap="nowrap" gap="sm">
         <Text size="sm">{t("A new version of Gramps Connect is ready.")}</Text>
-        <Button size="xs" onClick={() => window.location.reload()}>
+        <Button size="xs" style={{ flexShrink: 0 }} onClick={() => window.location.reload()}>
           {t("Reload")}
         </Button>
       </Group>
