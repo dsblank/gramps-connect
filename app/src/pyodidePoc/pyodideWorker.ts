@@ -645,7 +645,42 @@ const bridge = {
 // expected shape are two different gramps serializations that happen to
 // look similar at the top level.
 const BOOTSTRAP_PY = `
-import _gramps_connect_bridge as _bridge
+import _gramps_connect_bridge as _bridge_js
+from pyodide.ffi import JsException as _JsException
+
+def _plain_message(err):
+    # A JavaScript Error reaches Python as a JsException whose text starts
+    # with the Error's name ("Error: count(): ..."). The message after it is
+    # what the worker wrote, already in plain words.
+    text = str(err)
+    name, sep, rest = text.partition(": ")
+    return rest if sep and name.endswith("Error") else text
+
+class _Bridge:
+    # The worker's bridge, with its failures raised as RuntimeError and
+    # just their message, so a Gramplet's traceback or its own
+    # "except Exception as e: str(e)" reads "count(): No home person is
+    # set ..." rather than "Error: count(): ...". A call returning a promise
+    # comes back as a coroutine to await, as before.
+    def __getattr__(self, name):
+        fn = getattr(_bridge_js, name)
+
+        async def awaiting(promise):
+            try:
+                return await promise
+            except _JsException as err:
+                raise RuntimeError(_plain_message(err)) from None
+
+        def call(*args):
+            try:
+                result = fn(*args)
+            except _JsException as err:
+                raise RuntimeError(_plain_message(err)) from None
+            return awaiting(result) if hasattr(result, "then") else result
+
+        return call
+
+_bridge = _Bridge()
 
 async def filter(object_type, where=None, what=None, order=None, limit=50):
     """Cheap: gramps-web-api's existing fast /query/ endpoint, called
