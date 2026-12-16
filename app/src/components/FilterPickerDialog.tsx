@@ -1,16 +1,22 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useDebouncedValue } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 import {
-  Alert, Anchor, Button, Checkbox, CloseButton, Collapse, Combobox, Divider, Group, Modal, NumberInput, ScrollArea, Select,
+  Alert, Anchor, Button, Checkbox, CloseButton, Collapse, Combobox, Divider, Group, Modal, NumberInput, Pill, ScrollArea, Select,
   SegmentedControl, Stack, Text, Textarea, TextInput, Tooltip,
 } from "@mantine/core";
 import { SelectOrEnter } from "./SelectOrEnter";
 import {
-  gqlFilterPresets, type GqlFilterCategory, type GqlFilterNamespace, type GqlFilterParam, type GqlFilterPreset,
+  type GqlFilterCategory, type GqlFilterNamespace, type GqlFilterParam, type GqlFilterPreset,
   type GqlPresetParam,
 } from "../data/gqlFilterPresets";
 import { GRAMPS_TYPE_TABLES } from "../data/grampsTypeTables";
+import { builtinRules } from "../data/builtinRules";
+import { MAX_RULE_PEOPLE } from "../data/rulePeople";
+import { getPersonLabel, rememberPersonLabel, usePersonLabels } from "../store/personLabels";
+import { PERSON_VIEW } from "../store/views";
+import { RecordPicker } from "./RecordPicker";
+import { pickerResultLabel } from "./RefPickerField";
 import { FilterCombineError } from "../store/goqlFilterCombiner";
 import {
   addRuleGroup, addRuleRow, combineFilterTree, countRules, createEmptyTree, createRuleRow,
@@ -22,6 +28,7 @@ import { buildContextPresets, SAVED_FILTER_PRESET_PREFIX } from "../store/contex
 import { getBookmarksVersion, loadBookmarks, subscribeBookmarks } from "../store/bookmarks";
 import { getToken } from "../auth/auth";
 import { getFilterPickerState, setFilterPickerState } from "../store/filterPickerState";
+import type { FilterRuleRequest } from "../store/filterPickerRequests";
 import { summarizeFilterTree } from "../store/filterTreeSummary";
 import { logActivity } from "../store/activityLog";
 import {
@@ -48,7 +55,7 @@ import { GoqlCompletionDropdown, useGoqlCompletion, COMPLETION_Z_INDEX } from ".
 import { maskTemplateFields } from "../store/goqlLocate";
 import { newId } from "../newId";
 
-const CATEGORIES: GqlFilterCategory[] = ["Dates", "Properties", "Associations", "Tags", "Privacy", "Saved filters", "Custom"];
+const CATEGORIES: GqlFilterCategory[] = ["Relationships", "Dates", "Properties", "Associations", "Tags", "Privacy", "Saved filters", "Custom"];
 
 /** "Choose a filter…"'s own explicit "nothing loaded" entry -- lets
  * that choice be made right there, rather than only reachable via the
@@ -91,7 +98,18 @@ interface FilterPickerDialogProps {
   /** For the title ("Filters — People") -- ViewConfig.label. */
   viewLabel: string;
   namespace: GqlFilterNamespace;
+  /** A rule to add to the filter already applied, from the selection
+   * pane's "Filter by relatives" (filterPickerRequests.ts, taken by
+   * ListHeader.tsx). Added once per `id`. */
+  addRule?: FilterRuleRequest | null;
 }
+
+/** The id of a rule just added by "Filter by relatives", so its row can
+ * scroll into view and stand out for a moment. */
+const FreshRuleContext = createContext<string | null>(null);
+
+/** How long a rule added by "Filter by relatives" stays highlighted. */
+const FRESH_RULE_MS = 2500;
 
 /** The "Filters" trigger's dialog: one continuous, always-editable
  * `FilterTree` editor (AND/OR rule groups, inline NOT on any rule or
@@ -156,7 +174,7 @@ interface FilterPickerDialogProps {
  * button row at the bottom instead, disabled whenever nothing's loaded.
  */
 export function FilterPickerDialog({
-  opened, onClose, viewKey, viewLabel, namespace,
+  opened, onClose, viewKey, viewLabel, namespace, addRule,
 }: FilterPickerDialogProps) {
   const snapshot = useViewStore(viewKey);
 
@@ -189,6 +207,8 @@ export function FilterPickerDialog({
 
   const [error, setError] = useState<string | null>(null);
   const [applying, setApplying] = useState(false);
+  // A rule's "Add a person…" search is open (PeopleField).
+  const personPickerOpen = useSyncExternalStore(subscribePersonPickers, () => personPickersOpen > 0);
   const [saveDialogOpen, setSaveDialogOpen] = useState(false);
   const [manageRulesOpen, setManageRulesOpen] = useState(false);
   // Keeps the rule-builder/GOQL/Custom-rules editing surface tucked away
@@ -199,6 +219,34 @@ export function FilterPickerDialog({
   // someone expands it to build/tweak something, it stays expanded for
   // the rest of that session rather than re-hiding their own work.
   const [editOptionsOpen, setEditOptionsOpen] = useState(false);
+
+  // "Filter by relatives": the rule joins the filter already applied (not
+  // whatever was left unapplied in here), in the root group, and the
+  // builder opens on it. A loaded saved filter stays linked only if it is
+  // what's applied, so "Update" can't write the new rule into a different
+  // one.
+  const [freshRuleId, setFreshRuleId] = useState<string | null>(null);
+  const addedRuleIds = useRef(new Set<number>());
+  useEffect(() => {
+    if (!addRule || addedRuleIds.current.has(addRule.id)) return;
+    addedRuleIds.current.add(addRule.id);
+    const applied = snapshot.pickerExpr !== null ? getFilterPickerState(viewKey, namespace).tree : createEmptyTree(namespace);
+    if (JSON.stringify(applied) !== JSON.stringify(tree)) {
+      setSavedFilterHandle(undefined);
+      setSavedFilterName(undefined);
+      setBuiltinId(undefined);
+    }
+    const row = createRuleRow(addRule.presetId, addRule.values);
+    setTree({ ...applied, root: { ...applied.root, children: [...applied.root.children, row] } });
+    setEditOptionsOpen(true);
+    setFreshRuleId(row.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [addRule?.id]);
+  useEffect(() => {
+    if (!freshRuleId) return;
+    const timer = setTimeout(() => setFreshRuleId(null), FRESH_RULE_MS);
+    return () => clearTimeout(timer);
+  }, [freshRuleId]);
   // True while handleSelectSavedFilter's own confirmDialog() is pending
   // -- that confirm is a single, app-wide Modal (ConfirmDialogHost.tsx),
   // mounted entirely outside this component, so there's no other way for
@@ -243,7 +291,7 @@ export function FilterPickerDialog({
   // being edited can't match itself, so its own rule is shown greyed out.
   const presets = useMemo(
     () => {
-      const base = [...gqlFilterPresets, ...customRules.map(customRuleAsPreset)];
+      const base = [...builtinRules, ...customRules.map(customRuleAsPreset)];
       const editingId = loaded?.id;
       const fromState = buildContextPresets(base, allSavedFilters).map((p) =>
         editingId && p.id === SAVED_FILTER_PRESET_PREFIX + editingId
@@ -374,7 +422,7 @@ export function FilterPickerDialog({
       } else if (preview.ok) {
         await store.setPickerFilter(preview.whereExpr);
         logActivity({
-          kind: "filter", viewKey, summary: summarizeFilterTree(tree, presets), tree, whereExpr: preview.whereExpr,
+          kind: "filter", viewKey, summary: summarizeFilterTree(tree, presets, getPersonLabel), tree, whereExpr: preview.whereExpr,
         });
       } else {
         return; // Apply is disabled in this state; nothing to do.
@@ -646,7 +694,7 @@ export function FilterPickerDialog({
       // stop each other). Disabling this one for that keypress lets the
       // nested dialog's own (still-enabled) Escape handler close just
       // itself.
-      closeOnEscape={!saveDialogOpen && !manageRulesOpen && !confirmPending}
+      closeOnEscape={!saveDialogOpen && !manageRulesOpen && !confirmPending && !personPickerOpen}
     >
       <Stack gap="md">
         <Group gap="xs" wrap="wrap">
@@ -736,7 +784,9 @@ export function FilterPickerDialog({
             </Button>
 
             <Text size="xs" fw={600} c="dimmed">{t("Filter Builder")}</Text>
-            <FilterTreeNodeView node={tree.root} isRoot namespace={namespace} presets={presets} mutate={mutate} />
+            <FreshRuleContext.Provider value={freshRuleId}>
+              <FilterTreeNodeView node={tree.root} isRoot namespace={namespace} presets={presets} mutate={mutate} />
+            </FreshRuleContext.Provider>
 
             {preview && (
               <Stack gap={4}>
@@ -1507,6 +1557,14 @@ function RowView({
     () => presets.find((p) => p.id === row.presetId),
     [presets, row.presetId],
   );
+  const fresh = useContext(FreshRuleContext) === row.id;
+  const rowRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // After the builder's Collapse has had a moment to open.
+    if (!fresh) return;
+    const timer = setTimeout(() => rowRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }), 250);
+    return () => clearTimeout(timer);
+  }, [fresh]);
 
   if (!preset) {
     // A stale id (catalog changed, or the referenced Custom Rule was
@@ -1529,7 +1587,17 @@ function RowView({
     // bug the "embarrassingly ugly" screenshot showed). Centering the
     // row is what actually lines up controls of differing heights
     // against each other.
-    <Group gap="xs" wrap="nowrap" align="center">
+    <Group
+      ref={rowRef}
+      gap="xs"
+      wrap="nowrap"
+      align="center"
+      style={{
+        borderRadius: "var(--mantine-radius-sm)",
+        transition: "background-color 600ms",
+        backgroundColor: fresh ? "var(--mantine-primary-color-light)" : undefined,
+      }}
+    >
       <Group gap="xs" wrap="nowrap" align="center" style={{ flex: 1 }}>
         <RuleIcon />
         <Stack gap={4} style={{ flex: 1 }}>
@@ -1565,6 +1633,7 @@ function RowView({
 /** Placeholder text for a value input -- regex/datetime say what shape
  * they want, since the label alone doesn't. */
 function paramPlaceholder(param: GqlPresetParam): string {
+  if (param.placeholder) return t(param.placeholder);
   if (param.type === "datetime") return t("YYYY-MM-DD hh:mm");
   return t(param.label);
 }
@@ -1580,18 +1649,41 @@ function ParamInput({ param, value, onChange, autoFocus = false }: {
   autoFocus?: boolean;
 }) {
   switch (param.type) {
-    case "integer":
+    case "people":
+      return <PeopleField value={value} onChange={onChange} />;
+    case "flag":
       return (
+        <Checkbox
+          size="xs"
+          label={t(param.label)}
+          checked={value === "true"}
+          onChange={(e) => onChange(e.currentTarget.checked ? "true" : "false")}
+        />
+      );
+    case "integer": {
+      const input = (
         <NumberInput
           size="xs"
-          w={100}
-          placeholder={t(param.label)}
+          w={param.placeholder ? 64 : 100}
+          placeholder={paramPlaceholder(param)}
+          aria-label={t(param.label)}
+          min={param.min}
           hideControls
           autoFocus={autoFocus}
           value={value}
           onChange={(v) => onChange(v === "" ? "" : String(v))}
         />
       );
+      // A count with a placeholder ("All", "1") says nothing once filled
+      // in, so its label stays beside it.
+      if (!param.placeholder) return input;
+      return (
+        <Group gap={4} wrap="nowrap">
+          <Text size="xs">{t(param.label)}</Text>
+          {input}
+        </Group>
+      );
+    }
     case "choice":
       return (
         <Select
@@ -1635,6 +1727,90 @@ function ParamInput({ param, value, onChange, autoFocus = false }: {
         />
       );
   }
+}
+
+/** How many PeopleField person searches are open -- each is a stacked
+ * Modal deep inside the rule rows, so the outer Filters dialog reads this
+ * to keep its own Escape off meanwhile (see its closeOnEscape). */
+let personPickersOpen = 0;
+const personPickerListeners = new Set<() => void>();
+function subscribePersonPickers(listener: () => void): () => void {
+  personPickerListeners.add(listener);
+  return () => personPickerListeners.delete(listener);
+}
+function usePersonPickerOpen(open: boolean): void {
+  useEffect(() => {
+    if (!open) return;
+    personPickersOpen += 1;
+    personPickerListeners.forEach((l) => l());
+    return () => {
+      personPickersOpen -= 1;
+      personPickerListeners.forEach((l) => l());
+    };
+  }, [open]);
+}
+
+/** Chips shown before "and N more": a rule made from a big selection can
+ * hold hundreds of people. */
+const PEOPLE_SHOWN = 12;
+
+/** A "people" value (relationshipRules.ts): the chosen people as chips
+ * with ✕, plus "Add a person…", which opens the People search
+ * (RecordPicker, the list's own name search) in a stacked dialog. The
+ * value is their handles separated by spaces; labels come from
+ * personLabels.ts, "Not found" for someone deleted or hidden from this
+ * user (the server skips them too). */
+function PeopleField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const handles = useMemo(() => [...new Set(value.split(/\s+/).filter((h) => h !== ""))], [value]);
+  const labelOf = usePersonLabels(handles);
+  const [picking, setPicking] = useState(false);
+  usePersonPickerOpen(picking);
+  const [showAll, setShowAll] = useState(false);
+  const shown = showAll ? handles : handles.slice(0, PEOPLE_SHOWN);
+  const full = handles.length >= MAX_RULE_PEOPLE;
+  const remove = (handle: string) => onChange(handles.filter((h) => h !== handle).join(" "));
+  return (
+    <Group gap={4} wrap="wrap" style={{ flexBasis: "100%" }}>
+      {shown.map((handle) => {
+        const label = labelOf(handle);
+        return (
+          <Pill
+            key={handle}
+            withRemoveButton
+            onRemove={() => remove(handle)}
+            removeButtonProps={{ "aria-label": t("Remove") }}
+            c={label === null ? "dimmed" : undefined}
+          >
+            {label === null ? t("Not found") : label ?? "…"}
+          </Pill>
+        );
+      })}
+      {handles.length > PEOPLE_SHOWN && (
+        <Anchor component="button" type="button" size="xs" onClick={() => setShowAll((v) => !v)}>
+          {showAll ? t("Show fewer") : t("and %s more").replace("%s", (handles.length - PEOPLE_SHOWN).toLocaleString())}
+        </Anchor>
+      )}
+      <Tooltip label={t("A rule can have at most %s people").replace("%s", MAX_RULE_PEOPLE.toLocaleString())} disabled={!full}>
+        <Button size="compact-xs" variant="light" disabled={full} onClick={() => setPicking(true)}>
+          {t("Add a person…")}
+        </Button>
+      </Tooltip>
+      <Modal opened={picking} onClose={() => setPicking(false)} title={t("Add a person")} zIndex={1000}>
+        <RecordPicker
+          view={PERSON_VIEW}
+          searchField="gramps_id"
+          placeholder={PERSON_VIEW.simpleSearch?.placeholder ?? t("Search…")}
+          buildExpr={PERSON_VIEW.simpleSearch?.buildExpr}
+          renderLabel={(item) => pickerResultLabel(PERSON_VIEW.key, item)}
+          onPick={(item) => {
+            rememberPersonLabel(item.handle, pickerResultLabel(PERSON_VIEW.key, item));
+            if (!handles.includes(item.handle)) onChange([...handles, item.handle].join(" "));
+            setPicking(false);
+          }}
+        />
+      </Modal>
+    </Group>
+  );
 }
 
 /** The "+ Add rule" inline (never floating) search list -- a search box

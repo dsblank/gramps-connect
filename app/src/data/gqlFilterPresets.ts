@@ -71,6 +71,9 @@ export type GqlFilterCategory =
   | "Associations"
   | "Tags"
   | "Privacy"
+  /** Ancestors, descendants, ... of chosen people
+   * (relationshipRules.ts). */
+  | "Relationships"
   /** "Matches saved filter" rules (store/contextPresets.ts), one per
    * Saved Filter. */
   | "Saved filters"
@@ -111,12 +114,40 @@ export interface GqlFilterParam {
  *   a whole condition on `field`, `(field == 'name')`. GOQL (0.5.20+) turns
  *   that into the stored value for a standard type, or the table's Custom
  *   value plus the name for a custom one -- gramps-core's GrampsType
- *   equality. `table` lists the choices. */
-export type GqlPresetParam =
+ *   equality. `table` lists the choices.
+ * - "people": people chosen in the editor, stored as their handles
+ *   separated by spaces (handles never change, unlike Gramps IDs), at most
+ *   MAX_RULE_PEOPLE (rulePeople.ts) of them. Spliced as a GOQL list, `['h1', 'h2']`.
+ * - "flag": a checkbox, stored as "true" or "false"; unset means false.
+ *   Spliced as `True`/`False`. */
+export type GqlPresetParam = (
   | GqlFilterParam
   | { name: string; label: string; type: "regex" | "datetime" }
   | { name: string; label: string; type: "choice"; options: { value: string; label: string }[] }
-  | { name: string; label: string; type: "gramps-type"; table: GrampsTypeTable; field: string };
+  | { name: string; label: string; type: "gramps-type"; table: GrampsTypeTable; field: string }
+  | { name: string; label: string; type: "people" }
+  | { name: string; label: string; type: "flag" }
+) & {
+  /** May be left empty. Only for a preset with `build()`, which gets
+   * `undefined` for it; a plain `expr` template has nowhere to leave a
+   * value out, so there an empty one is still an error. */
+  optional?: boolean;
+  /** Smallest value an "integer" param accepts. */
+  min?: number;
+  /** What an empty input says, in place of the label ("All
+   * generations" for an optional count). */
+  placeholder?: string;
+  /** How a filled-in value reads in a rule's one-line summary, `{}` for
+   * the value ("{} generations", "from generation {}"). Without it, the
+   * value and the label in lower case. */
+  summary?: string;
+};
+
+/** A param's checked value as `build()` receives it: a "people" param's
+ * handles, a "flag"'s boolean, `undefined` for an optional param left
+ * empty, and every other type's value as it would be spliced into a
+ * template (a number's digits, a string's escaped text, ...). */
+export type GqlParamValue = string | readonly string[] | boolean | undefined;
 
 export interface GqlFilterPreset {
   id: string;
@@ -127,6 +158,10 @@ export interface GqlFilterPreset {
   sourceRule: string;
   expr: string;
   params?: GqlPresetParam[];
+  /** For a rule whose GOQL changes shape with its values, not just fills
+   * holes (an option that adds `or ...`): builds the whole expression
+   * from the checked values, in place of `expr`. Built-in rules only. */
+  build?: (values: Readonly<Record<string, GqlParamValue>>) => string;
   supported: boolean;
   notes?: string;
   /** Set on an app-state rule (store/contextPresets.ts) that can't be

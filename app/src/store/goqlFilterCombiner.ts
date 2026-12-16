@@ -9,7 +9,8 @@
  * namespaces in one tree.
  */
 
-import type { GqlFilterNamespace, GqlFilterPreset, GqlPresetParam } from "../data/gqlFilterPresets";
+import type { GqlFilterNamespace, GqlFilterPreset, GqlParamValue, GqlPresetParam } from "../data/gqlFilterPresets";
+import { goqlHandleList, parsePeopleValue } from "../data/rulePeople";
 import { ColumnRefError, expandColumnRefs } from "./goqlColumnRefs";
 import { goqlTextValue } from "./goqlText";
 import { viewForNamespace } from "./views";
@@ -70,11 +71,16 @@ function grampsTypeCondition(param: Extract<GqlPresetParam, { type: "gramps-type
   return `(${param.field} == '${goqlTextValue(raw.trim())}')`;
 }
 
+function paramError(preset: GqlFilterPreset, param: GqlPresetParam, why: string): FilterCombineError {
+  return new FilterCombineError(`"${preset.label}"'s "${param.label}" ${why}`);
+}
+
 function fillParam(preset: GqlFilterPreset, param: GqlPresetParam, raw: string): string {
-  const bad = (why: string) => new FilterCombineError(`"${preset.label}"'s "${param.label}" ${why}`);
+  const bad = (why: string) => paramError(preset, param, why);
   switch (param.type) {
     case "integer":
       if (!INTEGER_RE.test(raw)) throw bad(`must be a whole number (e.g. 1968), got "${raw}"`);
+      if (param.min !== undefined && Number(raw) < param.min) throw bad(`must be at least ${param.min}, got ${raw}`);
       return raw;
     case "string":
       // Escaped, not dropped, so "O'Neil" still matches O'Neil: a raw quote
@@ -103,7 +109,38 @@ function fillParam(preset: GqlFilterPreset, param: GqlPresetParam, raw: string):
     case "gramps-type":
       if (raw.trim() === "") throw bad("needs a type");
       return grampsTypeCondition(param, raw);
+    case "people": {
+      const handles = parsePeopleValue(raw);
+      if (typeof handles === "string") throw bad(handles);
+      return goqlHandleList(handles);
+    }
+    case "flag":
+      return parseFlag(preset, param, raw) ? "True" : "False";
   }
+}
+
+function parseFlag(preset: GqlFilterPreset, param: GqlPresetParam, raw: string): boolean {
+  if (raw === "true") return true;
+  if (raw === "false" || raw === "") return false;
+  throw paramError(preset, param, `must be on or off, got "${raw}"`);
+}
+
+/** A param's value for `build()`: checked the same way as for a
+ * template, but a "people" list stays a list and a "flag" a boolean. */
+function parseParam(preset: GqlFilterPreset, param: GqlPresetParam, raw: string): GqlParamValue {
+  if (param.type === "people") {
+    const handles = parsePeopleValue(raw);
+    if (typeof handles === "string") throw paramError(preset, param, handles);
+    return handles;
+  }
+  if (param.type === "flag") return parseFlag(preset, param, raw);
+  return fillParam(preset, param, raw);
+}
+
+/** Whether a param may be left empty: a "flag" (empty is off) always; an
+ * `optional` one only in a preset with `build()`. */
+function mayBeEmpty(preset: GqlFilterPreset, param: GqlPresetParam): boolean {
+  return param.type === "flag" || (param.optional === true && preset.build !== undefined);
 }
 
 /** A Custom Rule's column names (`Father`, stored as the column's id) as
@@ -122,14 +159,32 @@ function expandPresetColumns(preset: GqlFilterPreset): string {
 
 function fillParams(preset: GqlFilterPreset, values: Record<string, string> | undefined): string {
   const params = preset.params ?? [];
+  const missing = (param: GqlPresetParam) =>
+    new FilterCombineError(`"${preset.label}" needs a value for "${param.label}"`);
+  if (preset.build) {
+    const parsed: Record<string, GqlParamValue> = {};
+    for (const param of params) {
+      const raw = values?.[param.name] ?? "";
+      if (raw === "" && param.type !== "flag") {
+        if (!mayBeEmpty(preset, param)) throw missing(param);
+        parsed[param.name] = undefined;
+        continue;
+      }
+      parsed[param.name] = parseParam(preset, param, raw);
+    }
+    try {
+      return preset.build(parsed);
+    } catch (err) {
+      // a builder's own check on its values ("From generation is more
+      // than Generations"), shown like any other value mistake
+      if (err instanceof FilterCombineError) throw err;
+      throw new FilterCombineError(`"${preset.label}": ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
   let expr = expandPresetColumns(preset);
   for (const param of params) {
-    const raw = values?.[param.name];
-    if (raw === undefined || raw === "") {
-      throw new FilterCombineError(
-        `"${preset.label}" needs a value for "${param.label}"`,
-      );
-    }
+    const raw = values?.[param.name] ?? "";
+    if (raw === "" && !mayBeEmpty(preset, param)) throw missing(param);
     expr = expr.split(`{${param.name}}`).join(fillParam(preset, param, raw));
   }
   return expr;

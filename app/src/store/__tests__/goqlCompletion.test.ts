@@ -52,10 +52,15 @@ describe("goqlCompletion helpers", () => {
 
   it("offers the server's functions after a link to the kind they give", () => {
     const names = (source: string) => completeGoql("Family", source, source.length, [], GOQL_FUNCTIONS).map((r) => r.name);
-    expect(names("father in ")).toEqual(["[", "ancestors", "descendants"]);
+    expect(names("father in ")).toEqual(["[", "ancestors", "descendants", "siblings_of", "spouses_of"]);
     expect(names("handle in ")).toEqual(["["]);
     expect(names("father in descendants(")).toEqual(["gramps_id=", "handle="]);
-    expect(names("father in descendants(gramps_id='I0001', ")).toEqual(["blood_only=", "generations="]);
+    expect(names("father in descendants(gramps_id='I0001', ")).toEqual([
+      "blood_only=", "generations=", "min_generations=", "with_spouses=",
+    ]);
+    expect(names("father in ancestors(gramps_id='I0001', ")).toEqual(["blood_only=", "generations=", "min_generations="]);
+    expect(names("father in siblings_of(gramps_id='I0001', ")).toEqual(["half="]);
+    expect(names("father in spouses_of(gramps_id='I0001', ")).toEqual([]);
   });
 
   it("offers the place functions where a place is linked", () => {

@@ -1,13 +1,16 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { ActionIcon, Button, CloseButton, Group, SegmentedControl, Text, Title, Tooltip, VisuallyHidden } from "@mantine/core";
-import { gqlFilterPresets, namespaceForViewKey, type GqlFilterPreset } from "../data/gqlFilterPresets";
+import { namespaceForViewKey, type GqlFilterPreset } from "../data/gqlFilterPresets";
+import { builtinRules } from "../data/builtinRules";
 import { customRuleAsPreset, getCachedCustomRules } from "../store/customRuleMedia";
 import { buildContextPresets } from "../store/contextPresets";
 import { getCachedSavedFilters } from "../store/savedFilterMedia";
 import { withBuiltinSavedFilters } from "../store/builtinSavedFilters";
 import { getFilterPickerState, setFilterPickerState } from "../store/filterPickerState";
 import { countRules, createEmptyTree } from "../store/goqlFilterTree";
-import { summarizeFilterTree } from "../store/filterTreeSummary";
+import { peopleInTree, summarizeFilterTree } from "../store/filterTreeSummary";
+import { usePersonLabels } from "../store/personLabels";
+import { subscribeFilterRuleRequests, takeFilterRuleRequest, type FilterRuleRequest } from "../store/filterPickerRequests";
 import { getViewStore } from "../store/registry";
 import { getHomePersonHandle } from "../store/homePersonPreference";
 import { formatHash } from "../hash";
@@ -31,6 +34,15 @@ import { setPlaceListMode, usePlaceListMode, type PlaceListMode } from "../store
  * instead (see related/AddButton.tsx's own doc comment for why). */
 export function ListHeader({ view }: { view: ViewConfig }) {
   const [filtersOpen, setFiltersOpen] = useState(false);
+  // A rule from the selection pane's "Filter by relatives"
+  // (filterPickerRequests.ts): opens the dialog, which adds it.
+  const [addRule, setAddRule] = useState<FilterRuleRequest | null>(null);
+  useEffect(() => subscribeFilterRuleRequests(() => {
+    const request = takeFilterRuleRequest(view.key);
+    if (!request) return;
+    setAddRule(request);
+    setFiltersOpen(true);
+  }), [view.key]);
   const [columnsOpen, setColumnsOpen] = useState(false);
   // Bumped by handleClear() below purely to force a re-render after it
   // updates filterPickerState.ts (a plain module-level Map, not itself
@@ -53,11 +65,15 @@ export function ListHeader({ view }: { view: ViewConfig }) {
   // one still labels it correctly here without this component fetching
   // anything of its own. Same "good enough, not perfectly reactive"
   // tradeoff activeCount above already accepts.
-  const summary = activeCount > 0 && namespace
-    ? summarizeFilterTree(
-        getFilterPickerState(view.key, namespace).tree,
-        withContextPresets([...gqlFilterPresets, ...getCachedCustomRules().map(customRuleAsPreset)]),
-      )
+  // Names for the people a Relationships rule holds (by handle), loaded
+  // once and re-rendered when they arrive.
+  const summaryPresets = activeCount > 0 && namespace
+    ? withContextPresets([...builtinRules, ...getCachedCustomRules().map(customRuleAsPreset)])
+    : [];
+  const appliedTree = namespace ? getFilterPickerState(view.key, namespace).tree : null;
+  const personLabelOf = usePersonLabels(appliedTree && activeCount > 0 ? peopleInTree(appliedTree, summaryPresets) : []);
+  const summary = activeCount > 0 && appliedTree
+    ? summarizeFilterTree(appliedTree, summaryPresets, personLabelOf)
     : "";
 
   // Clears filterPickerState.ts optimistically (so the badge/dialog reset
@@ -118,6 +134,7 @@ export function ListHeader({ view }: { view: ViewConfig }) {
           viewKey={view.key}
           viewLabel={view.label}
           namespace={namespace}
+          addRule={addRule}
         />
       )}
     </Group>

@@ -23,10 +23,10 @@
 
 master
 
-# PR #1224: GOQL ancestors(...), descendants(...), enclosed_by(...) and
-# encloses(...), with ancestors/descendants taking a list of up to 1,000
-# starting people (needs GOQL 0.5.27).
-96f02f009d14cf727ee8498b241f2b3a4b614587
+# PR #1224: GOQL ancestors(...), descendants(...), spouses_of(...),
+# siblings_of(...), enclosed_by(...) and encloses(...); the person ones take
+# a list of up to 1,000 starting people (needs GOQL 0.5.27).
+29aec0779a2931db389dbeba5f824bd2b168e1bb
 
 # PR #1226: delete search index rows in parts, below SQLite's SQL variable
 # limit (gramps-connect #178).
