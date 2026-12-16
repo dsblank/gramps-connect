@@ -3,7 +3,7 @@ import { useDebouncedValue } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 import {
   Alert, Anchor, Button, Checkbox, CloseButton, Collapse, Combobox, Divider, Group, Modal, NumberInput, Pill, ScrollArea, Select,
-  SegmentedControl, Stack, Text, Textarea, TextInput, Tooltip,
+  SegmentedControl, Stack, Text, Textarea, TextInput, Tooltip, type ScrollAreaAutosizeProps,
 } from "@mantine/core";
 import { SelectOrEnter } from "./SelectOrEnter";
 import {
@@ -110,6 +110,15 @@ const FreshRuleContext = createContext<string | null>(null);
 
 /** How long a rule added by "Filter by relatives" stays highlighted. */
 const FRESH_RULE_MS = 2500;
+
+/** The dialog's scrolling body: up and down only. Mantine's auto-sizing
+ * ScrollArea gives its content `min-width: min-content`, so one wide row
+ * (a long person's name) widened the whole body past the dialog and
+ * scrolled it sideways, cutting off both edges. Without it the rows fit
+ * the dialog and a long name is shortened with "…" instead. */
+function VerticalScrollArea(props: ScrollAreaAutosizeProps) {
+  return <ScrollArea.Autosize {...props} scrollbars="y" styles={{ content: { minWidth: 0 } }} />;
+}
 
 /** The "Filters" trigger's dialog: one continuous, always-editable
  * `FilterTree` editor (AND/OR rule groups, inline NOT on any rule or
@@ -679,7 +688,7 @@ export function FilterPickerDialog({
       onClose={onClose}
       title={`${t("Filters")} — ${t(viewLabel)}`}
       size="lg"
-      scrollAreaComponent={ScrollArea.Autosize}
+      scrollAreaComponent={VerticalScrollArea}
       // Suppressed while any nested dialog is open -- SaveFilterDialog/
       // ManageCustomRulesDialog (both live outside a real Modal.Stack,
       // manual zIndex nesting instead, see this component's own doc
@@ -1598,9 +1607,12 @@ function RowView({
         backgroundColor: fresh ? "var(--mantine-primary-color-light)" : undefined,
       }}
     >
-      <Group gap="xs" wrap="nowrap" align="center" style={{ flex: 1 }}>
+      {/* minWidth 0: a flex item won't shrink below its content by
+          default, so one long person's name would widen the whole dialog
+          past its edges. This lets the name shorten instead (PeopleField). */}
+      <Group gap="xs" wrap="nowrap" align="center" style={{ flex: 1, minWidth: 0 }}>
         <RuleIcon />
-        <Stack gap={4} style={{ flex: 1 }}>
+        <Stack gap={4} style={{ flex: 1, minWidth: 0 }}>
           <Group gap={4}>
             <Text size="sm">{t(preset.label)}</Text>
             {preset.category === "Custom" && <Text size="xs" c="dimmed">({t("Custom")})</Text>}
@@ -1770,7 +1782,10 @@ function PeopleField({ value, onChange }: { value: string; onChange: (value: str
   const full = handles.length >= MAX_RULE_PEOPLE;
   const remove = (handle: string) => onChange(handles.filter((h) => h !== handle).join(" "));
   return (
-    <Group gap={4} wrap="wrap" style={{ flexBasis: "100%" }}>
+    // minWidth 0 lets this shrink to the row instead of growing to the
+    // longest name; each Pill's own max-width (100%) then shortens that
+    // name with "…".
+    <Group gap={4} wrap="wrap" style={{ flexBasis: "100%", minWidth: 0 }}>
       {shown.map((handle) => {
         const label = labelOf(handle);
         return (
@@ -1780,6 +1795,7 @@ function PeopleField({ value, onChange }: { value: string; onChange: (value: str
             onRemove={() => remove(handle)}
             removeButtonProps={{ "aria-label": t("Remove") }}
             c={label === null ? "dimmed" : undefined}
+            title={label ?? undefined}
           >
             {label === null ? t("Not found") : label ?? "…"}
           </Pill>
