@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>📏 A family on one time line · Gramps Connect</title>
+<meta name="description" content="The new Family Timeline Gramplet draws a family&#x27;s lives as bars on one shared time line, so you can see at a glance how old everyone was when the children were born, when the family moved, and when someone died.">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="📏 A family on one time line">
+<meta property="og:description" content="The new Family Timeline Gramplet draws a family&#x27;s lives as bars on one shared time line, so you can see at a glance how old everyone was when the children were born, when the family moved, and when someone died.">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/blog/family-timeline.html">
+<meta property="og:image" content="https://dsblank.github.io/gramps-connect/blog/img/family-timeline-chart.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/blog/family-timeline.html">
+<link rel="icon" href="../app/public/favicon-32.png">
+<link rel="stylesheet" href="../app/src/design/tokens.css">
+<link rel="alternate" type="application/atom+xml" title="Gramps Connect blog" href="feed.xml">
+<style>
+  /* Page colors and fonts come from the app's design tokens
+     (app/src/design/tokens.css, linked above), so this page matches the
+     app; the names below are just this page's shorthand for them. */
+  :root {
+    --bg: var(--gc-surface); --bg-alt: var(--gc-surface-alt); --fg: var(--gc-text);
+    --muted: var(--gc-text-muted); --border: var(--gc-border);
+    --accent: var(--gc-link); --accent-bg: var(--gc-accent); --accent-fg: var(--gc-on-accent);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.65 var(--gc-font-body);
+  }
+  a { color: var(--accent); }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+  nav { display: flex; align-items: center; gap: 16px; padding: 20px 0;
+        border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  nav .home { display: flex; align-items: center; gap: 8px; font-weight: 700;
+              color: var(--fg); text-decoration: none; margin-right: auto; }
+  nav .home img { width: 28px; height: 28px; }
+  nav a { text-decoration: none; }
+  h1 { font-size: 2rem; line-height: 1.25; margin: 40px 0 8px; }
+  .meta { color: var(--muted); font-size: 0.95rem; margin: 0 0 32px; }
+  .post-list { list-style: none; padding: 0; margin: 0 0 48px; }
+  .post-list li { padding: 24px 0; border-bottom: 1px solid var(--border);
+                  display: flex; gap: 20px; align-items: flex-start; }
+  .post-list .text { flex: 1; min-width: 0; }
+  .post-list .thumb { flex: none; width: 168px; aspect-ratio: 4 / 3;
+                      border: 1px solid var(--border); border-radius: 8px;
+                      overflow: hidden; background: var(--bg-alt); }
+  .post-list .thumb img { display: block; width: 100%; height: 100%;
+                          object-fit: cover; object-position: top left; }
+  @media (max-width: 560px) {
+    .post-list li { flex-direction: column-reverse; gap: 12px; }
+    .post-list .thumb { width: 100%; aspect-ratio: 2 / 1; }
+  }
+  .post-list h2 { font-size: 1.35rem; margin: 0 0 4px; }
+  .post-list h2 a { color: var(--fg); text-decoration: none; }
+  .post-list h2 a:hover { color: var(--accent); }
+  .post-list p { margin: 6px 0 0; }
+  .post-list .meta { margin: 0; }
+  article { margin-bottom: 48px; }
+  article h2 { font-size: 1.4rem; margin: 36px 0 8px; }
+  article h3 { font-size: 1.15rem; margin: 28px 0 8px; }
+  article img { max-width: 100%; height: auto; border: 1px solid var(--border);
+                border-radius: 8px; }
+  article figure { margin: 24px 0; }
+  article figure img { display: block; }
+  article figcaption { margin-top: 6px; color: var(--muted); font-size: 0.92rem;
+                       text-align: center; }
+  article pre { position: relative; background: var(--bg-alt);
+                border: 1px solid var(--border); border-radius: 6px;
+                padding: 12px 44px 12px 16px; white-space: pre-wrap;
+                overflow-wrap: anywhere; }
+  article pre .copy { position: absolute; top: 6px; right: 6px;
+                      display: flex; padding: 5px; border-radius: 5px;
+                      border: 1px solid var(--border); background: var(--bg);
+                      color: var(--muted); cursor: pointer; opacity: 0.7; }
+  article pre:hover .copy, article pre .copy:focus-visible { opacity: 1; }
+  article pre .copy:hover { color: var(--fg); }
+  article pre .copy.done { color: var(--accent); opacity: 1; }
+  article pre .copy svg { width: 16px; height: 16px; }
+  article code { font-size: 0.92em; }
+  /* Code colors (Pygments classes from codehilite), from the app's chart
+     colors so they follow its light and dark themes. */
+  .codehilite .c, .codehilite .c1, .codehilite .cm, .codehilite .ch
+    { color: var(--muted); font-style: italic; }
+  .codehilite .k, .codehilite .kc, .codehilite .kd, .codehilite .kn,
+  .codehilite .ow { color: var(--gc-series-7); }
+  .codehilite .s, .codehilite .s1, .codehilite .s2, .codehilite .sa,
+  .codehilite .se, .codehilite .si, .codehilite .sd { color: var(--gc-series-6); }
+  .codehilite .m, .codehilite .mi, .codehilite .mf { color: var(--gc-series-2); }
+  .codehilite .nb, .codehilite .bp, .codehilite .nf, .codehilite .fm
+    { color: var(--gc-series-1); }
+  .codehilite .nt { color: var(--gc-series-1); }
+  article table { border-collapse: collapse; margin: 16px 0; }
+  article th, article td { padding: 5px 14px 5px 0;
+                           border-bottom: 1px solid var(--border); }
+  article th { text-align: left; }
+  article th:last-child, article td:last-child { padding-right: 0; }
+  article blockquote { margin: 16px 0; padding: 0 16px; color: var(--muted);
+                       border-left: 3px solid var(--border); }
+  article img.zoomable { cursor: zoom-in; }
+  /* Sized by the picture alone: the caption wraps to the picture's width
+     (width 0, min-width 100%) and the picture leaves room for it, so the
+     window never needs a scrollbar, whatever the browser's fonts. */
+  dialog.lightbox { padding: 0; border: 0; background: transparent;
+                    max-width: 100vw; max-height: 100vh; overflow: hidden; }
+  dialog.lightbox::backdrop { background: rgba(0, 0, 0, 0.85); }
+  dialog.lightbox img { display: block; max-width: 96vw;
+                        max-height: calc(96vh - 4.5em);
+                        width: auto; height: auto; cursor: zoom-out;
+                        border-radius: 6px; }
+  dialog.lightbox p { margin: 8px 0 0; width: 0; min-width: 100%;
+                      color: #e6e8eb; font-size: 0.92rem; text-align: center; }
+  .support { margin: 40px 0 0; padding: 16px 20px; border: 1px solid var(--border);
+             border-radius: 8px; background: var(--bg-alt); }
+  .support p { margin: 0 0 12px; }
+  .support p:last-child { margin-bottom: 0; }
+  .support .buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+  .support .buttons a { display: inline-block; padding: 7px 14px; border-radius: 6px;
+                        color: #fff; font-weight: 600; text-decoration: none; }
+  .support .buttons a:hover { filter: brightness(1.08); }
+  .support .ko-fi { background: #c0392b; }
+  .support .sponsors { background: #b5397f; }
+  .back { margin: 0 0 48px; }
+  footer { padding: 32px 0 48px; border-top: 1px solid var(--border);
+           color: var(--muted); font-size: 0.9rem; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <a class="home" href="../"><img src="../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+  <a href="./">Blog</a>
+  <a href="../tour/">Tour</a>
+  <a href="https://github.com/dsblank/gramps-connect/wiki">Documentation</a>
+  <a href="feed.xml">Feed</a>
+</nav>
+<article>
+<h1>📏 A family on one time line</h1>
+<p class="meta"><time datetime="2026-12-16">December 16, 2026</time> · Doug Blank</p>
+<p>How old was your grandfather when his youngest child was born? Was your
+great-grandmother still alive when her first grandchild arrived? How
+old were the children when the family moved to the city? Those answers
+are all in your tree, but they&rsquo;re spread across a dozen records and a
+lot of subtraction.</p>
+<p>José Luís Borges, who also created
+<a href="contextual-family-trees.html">Contextual Family Trees</a>, had the same
+questions about his own family. To answer them, he drew what he calls a
+<a href="https://revealinginformation.blogspot.com/p/nuclear-familys-timeline.html">nuclear family&rsquo;s timeline</a>:
+his grandparents and their children as bars on one time line, with
+everyone&rsquo;s age written in at each event. It&rsquo;s a simple idea that makes
+a family&rsquo;s story readable at a glance.</p>
+<p>The new <strong>Family Timeline</strong> Gramplet in Gramps Connect draws that chart
+from your tree.</p>
+<figure><img alt="Family Timeline for George II and Caroline of Ansbach: their two bars at the top joined by the blue marriage line labelled &quot;1705 – Herrenhausen&quot;, and below them bars for their children Frederick, Anne, Mary and Louisa, each with their spouse and children inside, and everyone's age written under each bar at each family event" src="img/family-timeline-chart.jpg" /><figcaption>George II, Caroline of Ansbach and their children, in a test tree of European royalty.</figcaption></figure>
+<h2>What it shows</h2>
+<p>Each person is a bar running from birth to death, on a shared time line
+of years.</p>
+<ul>
+<li><strong>The parents are at the top</strong>, with the homes they lived in before
+  they married written inside their bars.</li>
+<li><strong>The marriage</strong> is a blue line down through the chart, labelled with
+  its date and place. The homes the family moved to afterwards are
+  labelled along the top, each with its own line.</li>
+<li><strong>The children are below</strong>, oldest first. Inside each child&rsquo;s bar are
+  the people they married and the children they had, so you can see the
+  next generation starting.</li>
+<li><strong>Ages at every family event.</strong> Under each bar is that person&rsquo;s age
+  at each event in the family: a brother&rsquo;s or sister&rsquo;s birth, a move, a
+  parent&rsquo;s death. You can read across one line in time and see how old
+  everyone was.</li>
+</ul>
+<p>Homes come from Residence events and addresses, so the more of those
+your tree records, the more of the family&rsquo;s story shows up.</p>
+<p>Not every life is fully known. Someone with no death recorded is drawn
+up to today if they could still be living (born less than your <strong>Living
+age limit</strong> ago, in Preferences). Otherwise their bar stops at the last
+thing known about them and trails off in a dashed outline, a quiet
+reminder of where the research could go next. People with no dates at
+all are listed under the title.</p>
+<p>Click anyone in the chart to open them.</p>
+<h2>Using it</h2>
+<p>Open <strong>Gramplets → Gramplet Store</strong>, find Family Timeline, and click
+<strong>Install</strong>. It appears below the list in the People and Families
+views, and redraws whenever you select something:</p>
+<ul>
+<li><strong>Select a family</strong> to draw its parents and children.</li>
+<li><strong>Select a person</strong> to draw one of their families: the one they made
+  themselves first, then the one they were born into. A <strong>Family</strong> menu
+  under the chart switches between them.</li>
+<li><strong>Select several families</strong> (Ctrl+click or Shift+click) to draw them
+  one under another, oldest first, on the same years. You can see, for
+  example, which of a couple&rsquo;s children were raising families at the
+  same time, or follow a family down three generations.</li>
+<li><strong>Select several people</strong> to compare their lives, a bar each, with
+  everyone&rsquo;s age at the others&rsquo; births and deaths. They don&rsquo;t have to
+  be related: try a group of neighbors from a census, or the witnesses
+  at a wedding.</li>
+<li><strong>Select nothing</strong>, and it draws your Home person&rsquo;s family.</li>
+</ul>
+<p>Up to 10 families or 30 people are drawn at once; more than that makes
+the chart too tall to read.</p>
+<p>Like the other charts, you can zoom and drag around in it, expand it
+into its own window, and save it as an image or a document to print.</p>
+<figure><img alt="Family Timeline for two families on one time line: George II and Caroline of Ansbach with their children at the top, and below them their son Frederick, Prince of Wales, with Augusta of Saxe-Gotha and their son George" src="img/family-timeline-several.jpg" /><figcaption>Two families selected: George II&rsquo;s, and his son Frederick&rsquo;s. Frederick&rsquo;s bar sits over the same years in both.</figcaption></figure>
+<h2>Gramps&rsquo; own drawing tools</h2>
+<p>Unlike Contextual Family Trees, which runs José Luís&rsquo;s own code, Family
+Timeline is new code written for Gramps Connect, following his design.
+It&rsquo;s written as an ordinary Gramps Gramplet: it reads the tree the way
+any Gramps addon does, and draws with Cairo and Pango, the same drawing
+tools Gramps uses on the desktop. That&rsquo;s what the
+<a href="contextual-family-trees.html">recent work on Gramplets</a> made
+possible, and it means the same drawing code could one day run in Gramps
+itself.</p>
+<p>Every chart links back to his page, under the drawing. Thanks again to
+José Luís for the idea. His blog,
+<a href="https://revealinginformation.blogspot.com/">Revealing information</a>,
+has more of his genealogy charts, including the
+<a href="https://revealinginformation.blogspot.com/p/the-contextual-family-tree.html">Contextual Family Tree</a>
+and a
+<a href="https://revealinginformation.blogspot.com/p/visac-interactive-tool-for-visual.html">tool for seeing consanguinity</a>.</p>
+<aside class="support">
+<p><strong>Support Gramps Connect.</strong> It's free and open source, and stays that way. If it's useful to you or your family, you can help pay for its development.</p>
+<p class="buttons"><a class="ko-fi" href="https://ko-fi.com/dsblank">Give on Ko-fi</a> <a class="sponsors" href="https://github.com/sponsors/dsblank">Sponsor on GitHub</a></p>
+<p>Ko-fi takes a card or PayPal and needs no account. GitHub Sponsors is for people who already have a GitHub account.</p>
+</aside>
+<h2>Try it</h2>
+<ul>
+<li><a href="https://github.com/dsblank/gramps-connect/releases/latest">Download Gramps Connect</a>
+  for Windows, macOS or Linux.</li>
+<li>The <a href="https://github.com/dsblank/gramps-connect/wiki/Gramplets#the-family-timeline">Gramplets</a>
+  page in the documentation describes Family Timeline and the other
+  Gramplets in the Store.</li>
+<li>Ideas and problems go to the
+  <a href="https://github.com/dsblank/gramps-connect/issues">Gramps Connect issues</a>
+  or the
+  <a href="https://gramps.discourse.group/c/gramps-connect/35">Gramps Discourse forum</a>.</li>
+</ul>
+</article>
+<p class="back"><a href="./">&larr; All posts</a></p>
+<footer>
+  <!-- Generated by scripts/build-blog.py from blog/posts/; edit the .md, not this file. -->
+  Gramps Connect is free software under the AGPL-3.0-or-later licence.
+</footer>
+</div>
+<script>
+(function () {
+  var box = document.createElement("dialog");
+  box.className = "lightbox";
+  box.innerHTML = "<img alt=''><p></p>";
+  document.body.appendChild(box);
+  var big = box.querySelector("img"), caption = box.querySelector("p");
+  box.addEventListener("click", function () { box.close(); });
+  function setup(img) {
+    if (img.naturalWidth <= img.clientWidth + 1) return;
+    img.classList.add("zoomable");
+    img.addEventListener("click", function () {
+      if (!img.classList.contains("zoomable")) return;
+      big.src = img.currentSrc || img.src;
+      big.alt = img.alt;
+      var fig = img.closest("figure");
+      var cap = fig && fig.querySelector("figcaption");
+      caption.textContent = cap ? cap.textContent : "";
+      caption.hidden = !cap;
+      box.showModal();
+    });
+  }
+  document.querySelectorAll("article img").forEach(function (img) {
+    if (img.complete) setup(img);
+    else img.addEventListener("load", function () { setup(img); });
+  });
+
+  var svg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  var COPY = svg + '<rect x="9" y="9" width="12" height="12" rx="2"/>' +
+    '<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+  var DONE = svg + '<path d="M20 6 9 17l-5-5"/></svg>';
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext)
+      return navigator.clipboard.writeText(text);
+    var area = document.createElement("textarea");
+    area.value = text;
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    var ok = document.execCommand("copy");
+    area.remove();
+    return ok ? Promise.resolve() : Promise.reject();
+  }
+  document.querySelectorAll("article pre").forEach(function (pre) {
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "copy";
+    button.title = "Copy";
+    button.setAttribute("aria-label", "Copy");
+    button.innerHTML = COPY;
+    button.addEventListener("click", function () {
+      var code = pre.querySelector("code") || pre;
+      copyText(code.textContent).then(function () {
+        button.innerHTML = DONE;
+        button.classList.add("done");
+        button.title = "Copied";
+        setTimeout(function () {
+          button.innerHTML = COPY;
+          button.classList.remove("done");
+          button.title = "Copy";
+        }, 1500);
+      });
+    });
+    pre.appendChild(button);
+  });
+})();
+</script>
+</body>
+</html>
