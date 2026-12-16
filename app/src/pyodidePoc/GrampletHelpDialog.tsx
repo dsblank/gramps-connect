@@ -111,6 +111,12 @@ export function GrampletHelpDialog({ opened, onClose }: { opened: boolean; onClo
                 )}
               />
               <SymbolRow
+                symbol="get_selection(limit=None)"
+                meaning={t(
+                  "Every record selected on the list (Ctrl/Shift+click, or Ctrl+A), as real Gramps objects, in the order they were selected -- always including get_selected()'s record, and [] if nothing is selected. A selection can be thousands of records: give limit to fetch only the first that many, and count(type, where=\"handle in Env.SELECTION\") for how many there are in all."
+                )}
+              />
+              <SymbolRow
                 symbol="get_home_person()"
                 meaning={t(
                   "The Person set as the Home person on the Home page, as a real Gramps object -- None if this browser has never set one."
@@ -120,7 +126,7 @@ export function GrampletHelpDialog({ opened, onClose }: { opened: boolean; onClo
           </Table>
           <Text size="sm" c="dimmed">
             {t(
-              "In a View Gramplet, turn on \"Re-run automatically when the selected record changes\" (next to View, above the code box) to have it re-run itself the moment a different row is selected -- off by default, since most Gramplets are tree-wide summaries that don't care."
+              "In a View Gramplet, turn on \"Re-run automatically when the selected record changes\" (next to View, above the code box) to have it re-run itself the moment a different row is selected, or another row is added to the selection -- off by default, since most Gramplets are tree-wide summaries that don't care."
             )}
           </Text>
           <Code block>

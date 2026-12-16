@@ -72,7 +72,7 @@ import copy as _copy
 from pyodide.code import CodeRunner as _CodeRunner
 
 _AUTO_AWAIT_NAMES = frozenset({
-    "filter", "get_object", "get_raw_object", "count", "get_selected",
+    "filter", "get_object", "get_raw_object", "count", "get_selected", "get_selection",
     "get_home_person", "people", "families", "events", "places",
     "repositories", "sources", "citations", "media", "notes", "tags",
     "begin_changes", "end_changes",

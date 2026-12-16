@@ -95,6 +95,12 @@ function readStoredCollapsed(viewKey: string): boolean {
   return raw === null ? true : raw === "1";
 }
 
+/** Whether two selections hold the same records in the same order --
+ * usually the very same array, since ViewStore replaces it on change. */
+function sameSelection(a: readonly string[], b: readonly string[]): boolean {
+  return a === b || (a.length === b.length && a.every((handle, i) => handle === b[i]));
+}
+
 export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
   // Gates "Create new Gramplet" and each tab's own edit-pencil below --
   // see grampletMedia.ts's GRAMPLET_AUTHOR_PERMISSION doc comment for why
@@ -170,6 +176,7 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
         code: string;
         runNonce: number;
         selectedHandle: string | null;
+        selectedHandles: readonly string[];
         whereExpr: string | null;
         status: RunStatus;
         response: GrampletOutputResponse | null;
@@ -193,6 +200,7 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
         code: string;
         runNonce: number;
         selectedHandle: string | null;
+        selectedHandles: readonly string[];
         whereExpr: string | null;
         runId: string;
         status: RunStatus;
@@ -220,6 +228,9 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
   // subscribe() itself carries no payload, just "something changed",
   // see viewStore.ts.
   const lastSelectedHandleRef = useRef<string | null>(null);
+  // Every ticked row, for get_selection(): ticking another row re-runs a
+  // listening Gramplet too.
+  const lastSelectedHandlesRef = useRef<readonly string[]>([]);
   // Same idea as lastSelectedHandleRef above, but for the filter-reactivity
   // half of the effect below (Gramplet.listensToFilter, ViewStore's
   // whereExpr).
@@ -271,6 +282,7 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
             code: entry.code,
             runNonce: entry.runNonce,
             selectedHandle: entry.selectedHandle,
+            selectedHandles: entry.selectedHandles,
             whereExpr: entry.whereExpr,
             status: entry.status,
             response: entry.response,
@@ -382,6 +394,7 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
     const store = getViewStore(viewKey);
     const snapshot = store.getSnapshot();
     lastSelectedHandleRef.current = snapshot.selectedHandle;
+    lastSelectedHandlesRef.current = snapshot.selectedHandles;
     lastWhereExprRef.current = grampletFilterExpr(snapshot);
     return store.subscribe(() => {
       const snap = store.getSnapshot();
@@ -396,9 +409,13 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
       // below, so a single filter/selection change yields a single rerun.
       if (snap.status === "loading") return;
       const currentFilterExpr = grampletFilterExpr(snap);
-      const selectionChanged = listensToSelection && snap.selectedHandle !== lastSelectedHandleRef.current;
+      const selectionChanged =
+        listensToSelection &&
+        (snap.selectedHandle !== lastSelectedHandleRef.current ||
+          !sameSelection(snap.selectedHandles, lastSelectedHandlesRef.current));
       const filterChanged = listensToFilter && currentFilterExpr !== lastWhereExprRef.current;
       lastSelectedHandleRef.current = snap.selectedHandle;
+      lastSelectedHandlesRef.current = snap.selectedHandles;
       lastWhereExprRef.current = currentFilterExpr;
       if (selectionChanged || filterChanged) setSelectionNonce((n) => n + 1);
     });
@@ -581,6 +598,7 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
     if (activeId && !readStoredCollapsed(viewKey)) shownIds.add(activeId);
     const viewSnapshot = getViewStore(viewKey).getSnapshot();
     const selectedHandle = viewSnapshot.selectedHandle;
+    const selectedHandles = viewSnapshot.selectedHandles;
     const selectedType = selectedHandle !== null ? viewKey : null;
     const whereExpr = grampletFilterExpr(viewSnapshot);
 
@@ -595,7 +613,8 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
         cached &&
         cached.code === gramplet.code &&
         cached.runNonce === runNonce &&
-        (!listensToSelection || cached.selectedHandle === selectedHandle) &&
+        (!listensToSelection ||
+          (cached.selectedHandle === selectedHandle && sameSelection(cached.selectedHandles, selectedHandles))) &&
         (!listensToFilter || cached.whereExpr === whereExpr)
       ) {
         setResult(cacheKey, { status: cached.status, response: cached.response });
@@ -607,7 +626,8 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
         inFlight &&
         inFlight.code === gramplet.code &&
         inFlight.runNonce === runNonce &&
-        (!listensToSelection || inFlight.selectedHandle === selectedHandle) &&
+        (!listensToSelection ||
+          (inFlight.selectedHandle === selectedHandle && sameSelection(inFlight.selectedHandles, selectedHandles))) &&
         (!listensToFilter || inFlight.whereExpr === whereExpr)
       ) {
         setResult(cacheKey, { status: inFlight.status, response: inFlight.response });
@@ -634,6 +654,7 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
         code: gramplet.code,
         runNonce,
         selectedHandle,
+        selectedHandles,
         whereExpr,
         runId,
         status: "queued",
@@ -648,7 +669,7 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
         grampletId: gramplet.id,
         selectedType,
         selectedHandle,
-        selectionHandles: viewSnapshot.selectedHandles,
+        selectionHandles: selectedHandles,
         whereExpr,
         filterType: viewKey,
         homePersonHandle: getHomePersonHandle(),
@@ -692,6 +713,7 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
       code: gramplet.code,
       runNonce,
       selectedHandle,
+      selectedHandles: viewSnapshot.selectedHandles,
       whereExpr,
       runId,
       status: "queued",
