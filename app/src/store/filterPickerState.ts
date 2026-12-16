@@ -1,8 +1,10 @@
 // Per-view state for the "Filters" picker/editor (FilterPickerDialog.tsx)
-// -- just the current *effective* filter tree (whatever tree the active
-// Pick/Load/Build panel currently produces), kept across the dialog
-// closing/reopening and view switches, the same in-memory-only convention
-// searchState.ts uses for FilterBar's own box.
+// -- just the filter tree last *applied* to the view (written on Apply,
+// not on every edit), kept across the dialog closing/reopening and view
+// switches, the same in-memory-only convention searchState.ts uses for
+// FilterBar's own box. It can outlive the filter itself (a clear from
+// elsewhere leaves it behind), so readers check the view's pickerExpr
+// first.
 //
 // Everything about *how* that tree was arrived at (which panel is active,
 // a loaded Saved Filter's own handle/name, the Build panel's own

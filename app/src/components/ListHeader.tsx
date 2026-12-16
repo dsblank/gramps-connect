@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { ActionIcon, Button, CloseButton, Group, SegmentedControl, Text, Title, Tooltip, VisuallyHidden } from "@mantine/core";
 import { namespaceForViewKey, type GqlFilterPreset } from "../data/gqlFilterPresets";
 import { builtinRules } from "../data/builtinRules";
@@ -52,12 +52,14 @@ export function ListHeader({ view }: { view: ViewConfig }) {
   const namespace = namespaceForViewKey(view.key);
   const mediaMode = useMediaListMode();
   const placeMode = usePlaceListMode();
-  // Not reactive to a picker Apply from *this* mount -- reopening the
-  // dialog re-reads the current count anyway, and closing it re-renders
-  // this component (setFiltersOpen), which is when this needs to be
-  // fresh. Good enough until the count also needs to reflect an Apply
-  // made from a different mount of this same view (doesn't happen today).
-  const activeCount = namespace ? countRules(getFilterPickerState(view.key, namespace).tree) : 0;
+  // The tree last applied (filterPickerState.ts), only while a filter is
+  // applied: a clear from elsewhere (a person link, an Activity step)
+  // leaves the stored tree behind. Following pickerExpr re-renders this
+  // when one is applied or cleared.
+  const viewStore = getViewStore(view.key);
+  const filterApplied = useSyncExternalStore(viewStore.subscribe, () => viewStore.getSnapshot().pickerExpr !== null);
+  const appliedTree = namespace && filterApplied ? getFilterPickerState(view.key, namespace).tree : null;
+  const activeCount = appliedTree ? countRules(appliedTree) : 0;
   // Human-readable ("Females AND (Widowed OR Divorced)"), not the compiled
   // GOQL -- resolves each rule against built-in presets plus whatever
   // Custom Rules FilterPickerDialog.tsx last fetched into its shared cache
@@ -70,7 +72,6 @@ export function ListHeader({ view }: { view: ViewConfig }) {
   const summaryPresets = activeCount > 0 && namespace
     ? withContextPresets([...builtinRules, ...getCachedCustomRules().map(customRuleAsPreset)])
     : [];
-  const appliedTree = namespace ? getFilterPickerState(view.key, namespace).tree : null;
   const personLabelOf = usePersonLabels(appliedTree && activeCount > 0 ? peopleInTree(appliedTree, summaryPresets) : []);
   const summary = activeCount > 0 && appliedTree
     ? summarizeFilterTree(appliedTree, summaryPresets, personLabelOf)
