@@ -248,6 +248,26 @@
     "sha256": "3a947903c33a6ebf780f380ece789c8dbd00dc89a17b3ae9483051dbb89007a1"
   },
   {
+    "id": "family-timeline",
+    "name": "Family Timeline",
+    "description": "A couple and their children as bars on one time line, from birth to death: the family's homes, the marriage, everyone's age at each family event, and each child's own partners and children. Click a person to see their details.",
+    "version": "1.0.0",
+    "added": "2026-12-16",
+    "author": "Gramps Connect",
+    "category": "chart",
+    "views": [
+      "person",
+      "family"
+    ],
+    "listensToSelection": true,
+    "kind": "view",
+    "license": "GPL-2.0-or-later",
+    "requires": "1.16",
+    "iconUrl": "../icons/family-timeline.svg",
+    "url": "../download/family-timeline-1.0.0.zip",
+    "sha256": "214fe1b78998d7a83d9087d98d0e6864980425b016700a637198137b29c18efd"
+  },
+  {
     "id": "gallery",
     "name": "Gallery",
     "description": "The media records attached to the selected person.",
