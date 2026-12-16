@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🌳 Walking the tree · Gramps Connect</title>
+<meta name="description" content="Ancestors, descendants, parents, children, spouses and brothers and sisters are now filter rules in Gramps Connect. They walk the family tree in a fraction of a second, from one person or a thousand.">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="🌳 Walking the tree">
+<meta property="og:description" content="Ancestors, descendants, parents, children, spouses and brothers and sisters are now filter rules in Gramps Connect. They walk the family tree in a fraction of a second, from one person or a thousand.">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/blog/filter-by-relatives.html">
+<meta property="og:image" content="https://dsblank.github.io/gramps-connect/blog/img/relatives-cousins-rules.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/blog/filter-by-relatives.html">
+<link rel="icon" href="../app/public/favicon-32.png">
+<link rel="stylesheet" href="../app/src/design/tokens.css">
+<link rel="alternate" type="application/atom+xml" title="Gramps Connect blog" href="feed.xml">
+<style>
+  /* Page colors and fonts come from the app's design tokens
+     (app/src/design/tokens.css, linked above), so this page matches the
+     app; the names below are just this page's shorthand for them. */
+  :root {
+    --bg: var(--gc-surface); --bg-alt: var(--gc-surface-alt); --fg: var(--gc-text);
+    --muted: var(--gc-text-muted); --border: var(--gc-border);
+    --accent: var(--gc-link); --accent-bg: var(--gc-accent); --accent-fg: var(--gc-on-accent);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.65 var(--gc-font-body);
+  }
+  a { color: var(--accent); }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+  nav { display: flex; align-items: center; gap: 16px; padding: 20px 0;
+        border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  nav .home { display: flex; align-items: center; gap: 8px; font-weight: 700;
+              color: var(--fg); text-decoration: none; margin-right: auto; }
+  nav .home img { width: 28px; height: 28px; }
+  nav a { text-decoration: none; }
+  h1 { font-size: 2rem; line-height: 1.25; margin: 40px 0 8px; }
+  .meta { color: var(--muted); font-size: 0.95rem; margin: 0 0 32px; }
+  .post-list { list-style: none; padding: 0; margin: 0 0 48px; }
+  .post-list li { padding: 24px 0; border-bottom: 1px solid var(--border);
+                  display: flex; gap: 20px; align-items: flex-start; }
+  .post-list .text { flex: 1; min-width: 0; }
+  .post-list .thumb { flex: none; width: 168px; aspect-ratio: 4 / 3;
+                      border: 1px solid var(--border); border-radius: 8px;
+                      overflow: hidden; background: var(--bg-alt); }
+  .post-list .thumb img { display: block; width: 100%; height: 100%;
+                          object-fit: cover; object-position: top left; }
+  @media (max-width: 560px) {
+    .post-list li { flex-direction: column-reverse; gap: 12px; }
+    .post-list .thumb { width: 100%; aspect-ratio: 2 / 1; }
+  }
+  .post-list h2 { font-size: 1.35rem; margin: 0 0 4px; }
+  .post-list h2 a { color: var(--fg); text-decoration: none; }
+  .post-list h2 a:hover { color: var(--accent); }
+  .post-list p { margin: 6px 0 0; }
+  .post-list .meta { margin: 0; }
+  article { margin-bottom: 48px; }
+  article h2 { font-size: 1.4rem; margin: 36px 0 8px; }
+  article h3 { font-size: 1.15rem; margin: 28px 0 8px; }
+  article img { max-width: 100%; height: auto; border: 1px solid var(--border);
+                border-radius: 8px; }
+  article figure { margin: 24px 0; }
+  article figure img { display: block; }
+  article figcaption { margin-top: 6px; color: var(--muted); font-size: 0.92rem;
+                       text-align: center; }
+  article pre { position: relative; background: var(--bg-alt);
+                border: 1px solid var(--border); border-radius: 6px;
+                padding: 12px 44px 12px 16px; white-space: pre-wrap;
+                overflow-wrap: anywhere; }
+  article pre .copy { position: absolute; top: 6px; right: 6px;
+                      display: flex; padding: 5px; border-radius: 5px;
+                      border: 1px solid var(--border); background: var(--bg);
+                      color: var(--muted); cursor: pointer; opacity: 0.7; }
+  article pre:hover .copy, article pre .copy:focus-visible { opacity: 1; }
+  article pre .copy:hover { color: var(--fg); }
+  article pre .copy.done { color: var(--accent); opacity: 1; }
+  article pre .copy svg { width: 16px; height: 16px; }
+  article code { font-size: 0.92em; }
+  article table { border-collapse: collapse; margin: 16px 0; }
+  article th, article td { padding: 5px 14px 5px 0;
+                           border-bottom: 1px solid var(--border); }
+  article th { text-align: left; }
+  article th:last-child, article td:last-child { padding-right: 0; }
+  article blockquote { margin: 16px 0; padding: 0 16px; color: var(--muted);
+                       border-left: 3px solid var(--border); }
+  article img.zoomable { cursor: zoom-in; }
+  /* Sized by the picture alone: the caption wraps to the picture's width
+     (width 0, min-width 100%) and the picture leaves room for it, so the
+     window never needs a scrollbar, whatever the browser's fonts. */
+  dialog.lightbox { padding: 0; border: 0; background: transparent;
+                    max-width: 100vw; max-height: 100vh; overflow: hidden; }
+  dialog.lightbox::backdrop { background: rgba(0, 0, 0, 0.85); }
+  dialog.lightbox img { display: block; max-width: 96vw;
+                        max-height: calc(96vh - 4.5em);
+                        width: auto; height: auto; cursor: zoom-out;
+                        border-radius: 6px; }
+  dialog.lightbox p { margin: 8px 0 0; width: 0; min-width: 100%;
+                      color: #e6e8eb; font-size: 0.92rem; text-align: center; }
+  .support { margin: 40px 0 0; padding: 16px 20px; border: 1px solid var(--border);
+             border-radius: 8px; background: var(--bg-alt); }
+  .support p { margin: 0 0 12px; }
+  .support p:last-child { margin-bottom: 0; }
+  .support .buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+  .support .buttons a { display: inline-block; padding: 7px 14px; border-radius: 6px;
+                        color: #fff; font-weight: 600; text-decoration: none; }
+  .support .buttons a:hover { filter: brightness(1.08); }
+  .support .ko-fi { background: #c0392b; }
+  .support .sponsors { background: #b5397f; }
+  .back { margin: 0 0 48px; }
+  footer { padding: 32px 0 48px; border-top: 1px solid var(--border);
+           color: var(--muted); font-size: 0.9rem; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <a class="home" href="../"><img src="../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+  <a href="./">Blog</a>
+  <a href="../tour/">Tour</a>
+  <a href="https://github.com/dsblank/gramps-connect/wiki">Documentation</a>
+  <a href="feed.xml">Feed</a>
+</nav>
+<article>
+<h1>🌳 Walking the tree</h1>
+<p class="meta"><time datetime="2026-12-16">December 16, 2026</time> · Doug Blank</p>
+<p>In November, a user asked a question in
+<a href="https://github.com/dsblank/gramps-connect/issues/51">issue #51</a>: how do
+you &ldquo;walk the tree&rdquo; in Gramps Connect?</p>
+<p>In Gramps on the desktop, they had built a set of custom filters that do
+exactly that, one step at a time:</p>
+<ul>
+<li><strong>Bookmarked people</strong>: the people they&rsquo;re working on.</li>
+<li><strong>Grandparents of bookmarked people</strong>: their parents&rsquo; parents.</li>
+<li><strong>Aunts and uncles of bookmarked people</strong>: the grandparents&rsquo; children,
+  leaving out the bookmarked people&rsquo;s own parents.</li>
+<li><strong>First cousins of bookmarked people</strong>: the aunts&rsquo; and uncles&rsquo;
+  children.</li>
+</ul>
+<p>Here are two of them, from their issue:</p>
+<figure><img alt="The user's Gramps desktop filter &quot;Aunts and uncles of bookmarked people&quot;, with two rules, &quot;Children of &lt;filter&gt; match&quot; on &quot;Grandparents of bookmarked people&quot; and &quot;Parents of &lt;filter&gt; match&quot; on &quot;Bookmarked people&quot;, and the option &quot;Exactly one rule must apply&quot;" src="img/relatives-user-aunts-uncles.png" /></figure>
+<figure><img alt="The user's Gramps desktop filter &quot;First cousins of bookmarked people&quot;, with one rule, &quot;Children of &lt;filter&gt; match&quot; on &quot;Aunts and uncles of bookmarked people&quot;" src="img/relatives-user-first-cousins.png" /></figure>
+<p>Each filter builds on the one before, so one click on &ldquo;First cousins&rdquo;
+climbs two generations up the tree and comes two back down. It&rsquo;s how a
+genealogist thinks about a family, and Gramps Connect couldn&rsquo;t do it. My
+first answer in the issue was that walking the tree is expensive, and
+didn&rsquo;t fit Gramps Connect&rsquo;s search language. Making it fast took a
+while. Now it&rsquo;s here.</p>
+<h2>Why not just use Gramps&rsquo; own filters?</h2>
+<p>Walking the tree sounds easy to add to Gramps Connect. Gramps already
+has filter rules for relatives, and the Gramps Web API server behind
+Gramps Connect can run them. Just use Gramps&rsquo; own filters!</p>
+<p>We could have. But it would be painful to use, and unusable as your tree
+gets larger, because of how those rules work: most of them check every
+person in the tree.</p>
+<p>To answer &ldquo;children of whoever another filter matches&rdquo;, Gramps must
+first go through every person in the tree, unpacking each one&rsquo;s full
+record and checking it against that other filter. Only then can it look
+up the children of the ones that match. Even when the other filter
+matches just one person, on a tree of 100,000 people that&rsquo;s 100,000
+people unpacked and checked to find four children. Parents and brothers
+and sisters work the same way, and so does any rule that starts from
+more than one person. Spouses are worse: for every person in the tree,
+Gramps fetches their families and their spouses one by one. The user&rsquo;s
+chain stacks four of these walks through the whole tree, one on top of
+another.</p>
+<p>Here&rsquo;s how long the user&rsquo;s chain of Gramps filters takes to find the 15
+first cousins of one person in a test tree of 101,518 people. The first
+time is in Gramps on the desktop, where the filters run in Python
+reading the database directly. The next two are the same Gramps filters
+run through the Gramps Web API server, the way Gramps Connect would have
+to run them. The last is Gramps Connect&rsquo;s new rules, finding the same 15
+cousins:</p>
+<table>
+<thead>
+<tr>
+<th>Where</th>
+<th>What runs</th>
+<th style="text-align: right;">Time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gramps desktop</td>
+<td>The user&rsquo;s Gramps filters</td>
+<td style="text-align: right;">15.7 s</td>
+</tr>
+<tr>
+<td>Gramps Web API server</td>
+<td>The user&rsquo;s Gramps filters, first page of the list</td>
+<td style="text-align: right;">15.8 s</td>
+</tr>
+<tr>
+<td>Gramps Web API server</td>
+<td>… and again for the second page</td>
+<td style="text-align: right;">16.3 s</td>
+</tr>
+<tr>
+<td>Gramps Connect</td>
+<td>The new rules</td>
+<td style="text-align: right;">0.04 s</td>
+</tr>
+</tbody>
+</table>
+<p>Through the server, every page of the list runs the whole chain again,
+then fetches the people it found to show them. Even on the desktop,
+that&rsquo;s far too long to wait every time you click.</p>
+<p>So we took a different approach. The Gramps Web API server gained a few
+new functions for Gramps Connect&rsquo;s search language, the Gramps Object
+Query Language (GOQL). Instead of checking everyone, they follow the
+family links from the people you start with: to parents, to children, to
+spouses. They read only the people and families along the way, many at a
+time, so finding someone&rsquo;s children means reading a handful of records,
+not unpacking 100,000. The people they find then go into one database
+query, which does the sorting and paging too. Almost all the work happens
+on the server, close to the data, with far fewer trips to the database.</p>
+<p>The same holds for each kind of relative on its own. Each line below
+finds exactly the same people both ways. The Gramps times are measured
+like the desktop, in Python with direct access to the database. The
+Gramps Connect times are measured from outside the server, including the
+trip there and back.</p>
+<table>
+<thead>
+<tr>
+<th>Starting from</th>
+<th>Finding</th>
+<th style="text-align: right;">Gramps</th>
+<th style="text-align: right;">Gramps Connect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 person</td>
+<td>Ancestors</td>
+<td style="text-align: right;">0.04 s</td>
+<td style="text-align: right;">0.04 s</td>
+</tr>
+<tr>
+<td>1 person</td>
+<td>Descendants, 5 generations</td>
+<td style="text-align: right;">0.06 s</td>
+<td style="text-align: right;">0.04 s</td>
+</tr>
+<tr>
+<td>1 person</td>
+<td>Parents</td>
+<td style="text-align: right;">3.2 s</td>
+<td style="text-align: right;">0.04 s</td>
+</tr>
+<tr>
+<td>1 person</td>
+<td>Children</td>
+<td style="text-align: right;">3.1 s</td>
+<td style="text-align: right;">0.04 s</td>
+</tr>
+<tr>
+<td>1 person</td>
+<td>Spouses</td>
+<td style="text-align: right;">10.2 s</td>
+<td style="text-align: right;">0.04 s</td>
+</tr>
+<tr>
+<td>1 person</td>
+<td>Brothers and sisters</td>
+<td style="text-align: right;">3.0 s</td>
+<td style="text-align: right;">0.04 s</td>
+</tr>
+<tr>
+<td>1,000 people</td>
+<td>Ancestors</td>
+<td style="text-align: right;">3.2 s</td>
+<td style="text-align: right;">0.10 s</td>
+</tr>
+<tr>
+<td>1,000 people</td>
+<td>Parents</td>
+<td style="text-align: right;">3.1 s</td>
+<td style="text-align: right;">0.10 s</td>
+</tr>
+<tr>
+<td>1,000 people</td>
+<td>Children</td>
+<td style="text-align: right;">3.2 s</td>
+<td style="text-align: right;">0.12 s</td>
+</tr>
+<tr>
+<td>1,000 people</td>
+<td>Spouses</td>
+<td style="text-align: right;">10.3 s</td>
+<td style="text-align: right;">0.11 s</td>
+</tr>
+<tr>
+<td>1,000 people</td>
+<td>Brothers and sisters</td>
+<td style="text-align: right;">3.2 s</td>
+<td style="text-align: right;">0.11 s</td>
+</tr>
+</tbody>
+</table>
+<p>The first two lines are the exceptions that prove the point. Gramps&rsquo;
+&ldquo;Ancestors of&rdquo; and &ldquo;Descendants of&rdquo; one person already follow family
+links instead of checking everyone, and they&rsquo;re already quick.</p>
+<p>None of this is a knock on Gramps. Its &ldquo;… of another filter&rdquo; rules were
+designed as flexible building blocks, and they are; the user&rsquo;s chain shows
+how much you can build with them. They just weren&rsquo;t built for a list
+that answers while you click, on a big tree. If you use Gramps on the
+desktop, Gramps Connect works with the same Gramps tree, and this is one
+more thing it can do for you.</p>
+<h2>First cousins, in one filter</h2>
+<p>With the new functions, the user&rsquo;s four filters become one filter with
+two rules. Here are the first cousins of Robert the Magnificent, Duke of
+Normandy and father of William the Conqueror, in a test tree of European
+royalty.</p>
+<p>Select his four grandparents in the People list and choose
+<strong>Filter by relatives ▾ → Descendants</strong>:</p>
+<figure><img alt="Robert's four grandparents selected in the People list: Conan I of Brittany, Ermengarde of Anjou, Richard I of Normandy and Gunnora. The Filter by relatives menu is open, reading &quot;Show the relatives of these 4 people&quot;, with Descendants highlighted" src="img/relatives-cousins-select.jpg" /></figure>
+<p>The Filters dialog opens with &ldquo;Descendants of&rdquo; those four people. Set
+<strong>Generations</strong> to 2 and <strong>From generation</strong> to 2, which means
+&ldquo;grandchildren, not children&rdquo;. Then add a second rule, <strong>Children of</strong>
+Robert&rsquo;s parents, and tick its <strong>NOT</strong>. That leaves out Robert himself
+and his brothers and sisters:</p>
+<figure><img alt="The Filters dialog with two rules joined by AND: Descendants of the four grandparents with Generations 2 and From generation 2 circled, and Children of Richard II of Normandy and Judith with NOT ticked and circled" src="img/relatives-cousins-rules.jpg" /></figure>
+<p>Press Apply, and the list shows his eight first cousins, from Alain III
+of Brittany to Gunhild of Denmark, daughter of his aunt Emma and King
+Cnut:</p>
+<figure><img alt="The People list showing 8 of 4,668 people: Eudes I of Penthièvre, Gilbert Crispin, Gunhild of Denmark, Aubrée of Brionne, three d'Évreux cousins and Alain III of Brittany" src="img/relatives-cousins-result.jpg" /></figure>
+<p>Save it as a filter and it stays up to date: add another cousin to the
+tree and the filter finds them too.</p>
+<h2>Filter by relatives</h2>
+<p>Select one or more people in the People list, and the lower pane has a
+<strong>Filter by relatives ▾</strong> menu: <strong>Ancestors</strong>, <strong>Descendants</strong>,
+<strong>Parents</strong>, <strong>Children</strong>, <strong>Spouses and partners</strong> and <strong>Brothers and
+sisters</strong>. Pick one and the Filters dialog opens with that rule filled
+in for the people you selected, highlighted for a moment so you can see
+what was added. A rule can start from up to 1,000 people.</p>
+<p>The new rule is added to whatever filter you already have, joined with
+AND. That makes questions like this one two clicks: which of Queen
+Victoria&rsquo;s ancestors are descended from Charlemagne? Filter by
+Victoria&rsquo;s ancestors, then add Charlemagne&rsquo;s descendants:</p>
+<figure><img alt="The Filters dialog with two rules joined by AND: Ancestors of Queen Victoria, and Descendants of Charlemagne" src="img/relatives-two-rules.jpg" /></figure>
+<figure><img alt="The People list showing 524 of 4,668 people, the ones through whom Victoria descends from Charlemagne" src="img/relatives-result.jpg" /></figure>
+<p>That&rsquo;s 524 people, across every line by which Victoria descends from
+him. The shortest runs 33 generations, through the counts of Anjou, the
+Plantagenets, the Stuarts and Sophia of Hanover.</p>
+<p>To see everyone the two rules find between them instead, switch the
+group to <strong>OR</strong>. To leave a branch out, tick <strong>NOT</strong> on its rule, as
+with Robert&rsquo;s brothers and sisters above.</p>
+<h2>Six rules, a few options</h2>
+<p>The same six rules are in the Filters dialog under <strong>Relationships</strong>,
+where you can start from anyone by searching for them with <strong>Add a
+person…</strong>. Each has a few options:</p>
+<ul>
+<li><strong>Generations</strong> and <strong>From generation</strong>, for ancestors and
+  descendants: how far to go, and where to start. &ldquo;From generation 2&rdquo;
+  skips the parents (or children) and starts at the grandparents (or
+  grandchildren).</li>
+<li><strong>Birth parents only</strong>, for ancestors and parents, to leave out
+  adoptive, step and foster parents.</li>
+<li><strong>With their spouses</strong>, for descendants and children, to add their
+  husbands, wives and partners.</li>
+<li><strong>Include half-brothers and sisters</strong>. Off, Brothers and sisters means
+  children of the same parents. On, it adds the children who share just
+  one parent. Unlike Gramps&rsquo; rule, which looks only at a person&rsquo;s first
+  family, it looks at every family a person was born or adopted into.</li>
+<li><strong>Include these people</strong>, to keep the starting people in the result
+  too.</li>
+</ul>
+<h2>The same chain, from bookmarks</h2>
+<p>The user&rsquo;s filters start from their bookmarks, so they follow their
+work: bookmark someone new, and every step finds that person&rsquo;s relatives.
+Gramps Connect&rsquo;s rules can do the same. Here are Robert&rsquo;s first cousins
+again, this time starting from a bookmark instead of from people picked
+by hand.</p>
+<p>Bookmark Robert and filter the People list by <strong>Bookmarked</strong>. <strong>Filter by
+relatives ▾</strong> now has a second section, &ldquo;Relatives of bookmarked people&rdquo;,
+which starts from whoever the list shows instead of the person selected:</p>
+<figure><img alt="The People list filtered by Bookmarked, showing only Robert the Magnificent. The Filter by relatives menu is open with two sections: &quot;Relatives of Duke of Normandy, Robert t…&quot; and &quot;Relatives of bookmarked people:&quot;, each with the six choices" src="img/relatives-chain-bookmarked.jpg" /></figure>
+<p>Pick <strong>Ancestors</strong> there and set <strong>Generations</strong> and <strong>From generation</strong>
+to 2. The list shows his four grandparents. The new rule replaces the
+Bookmarked one instead of adding to it, and the menu&rsquo;s second section now
+starts from the grandparents: &ldquo;Relatives of ancestors of bookmarked
+people&rdquo;.</p>
+<figure><img alt="The People list showing Robert's four grandparents, filtered by &quot;Ancestors of bookmarked people, 2 generations, from generation 2&quot;. The Filter by relatives menu's second section reads &quot;Relatives of ancestors of bookmarked pe…&quot;" src="img/relatives-chain-grandparents.jpg" /></figure>
+<p>Pick <strong>Descendants</strong> there, again with 2 and 2, for the grandparents&rsquo;
+grandchildren. That includes Robert and his brothers and sisters, so add
+a <strong>Brothers and sisters of</strong> rule, choose <strong>Bookmarked people</strong> in its
+<strong>Add a person…</strong> box, and tick <strong>Include these people</strong> and <strong>NOT</strong>:</p>
+<figure><img alt="The Filters dialog with two rules joined by AND: Descendants of a chip reading &quot;Ancestors of bookmarked people, 2 generations, from generation 2&quot;, with Generations 2 and From generation 2; and Brothers and sisters of a &quot;Bookmarked people&quot; chip, with Include these people and NOT ticked" src="img/relatives-chain-rules.jpg" /></figure>
+<p>Press Apply, and there are the same eight cousins:</p>
+<figure><img alt="The People list showing 8 of 4,668 people: Eudes I of Penthièvre, Gilbert Crispin, Gunhild of Denmark, Aubrée of Brionne, three d'Évreux cousins and Alain III of Brittany" src="img/relatives-chain-result.jpg" /></figure>
+<p>What&rsquo;s different is what the filter remembers. The first version names
+Robert&rsquo;s grandparents. This one says &ldquo;the grandparents of whoever is
+bookmarked&rdquo;, kept inside the Descendants rule, and the server works the
+whole chain out in a single search each time. Save it, bookmark someone
+else instead, and it finds their first cousins.</p>
+<h2>For GOQL writers</h2>
+<p>If you write GOQL searches, the functions are yours too. Robert&rsquo;s first
+cousins look like this:</p>
+<pre><code>handle in descendants(gramps_id=['I0344', 'I0345', 'I0443', 'I0444'], generations=2, min_generations=2)
+  and not handle in descendants(gramps_id=['I0669', 'I0670'], generations=1)
+</code></pre>
+<p>And the others:</p>
+<pre><code>handle in ancestors(gramps_id='I3011')
+handle in descendants(gramps_id=['I3024', 'I3042'], generations=2, with_spouses=True)
+handle in spouses_of(gramps_id='I3011')
+handle in siblings_of(gramps_id='I3024', half=True)
+</code></pre>
+<p>Tab completion knows all of them and their options.</p>
+<h2>Going further, in a Gramplet</h2>
+<p>Filters answer &ldquo;who&rdquo;: who are this person&rsquo;s cousins, who descends from
+both of these people. Some questions need more than a list. Which of my
+ancestors do I descend from more than once, and by how many lines? That
+takes counting along every path through the tree, and no filter does
+that, in Gramps or in Gramps Connect.</p>
+<p>For questions like this there are Gramplets: small Python programs that
+run inside Gramps Connect, in your browser. A Gramplet can use the same
+new functions in its searches, so the server still does the walking,
+and then do whatever it likes with what comes back. Here&rsquo;s a whole
+Gramplet that answers the question for whoever is selected:</p>
+<pre><code class="language-python"># Ancestors you descend from more than once.
+from collections import defaultdict
+
+me = get_selected()
+tree = f&quot;ancestors(handle='{me.handle}')&quot;
+
+# Two lookups. The server walks the tree for both.
+ancestors = people(f&quot;handle in {tree}&quot;, limit=None)
+links = families(
+    f&quot;father_handle in {tree} or mother_handle in {tree}&quot;,
+    what=[&quot;father_handle&quot;, &quot;mother_handle&quot;, &quot;child_ref_list&quot;],
+    limit=None,
+)
+
+# Each ancestor's children on the way down to me.
+everyone = {person.handle for person in ancestors} | {me.handle}
+children = defaultdict(set)
+for family in links:
+    for parent in (family.father_handle, family.mother_handle):
+        if parent in everyone:
+            kids = {child.ref for child in family.child_ref_list}
+            children[parent] |= kids &amp; everyone
+
+# For each ancestor: how many lines lead down to me, and how many
+# generations back the nearest of them is.
+lines, generation = {me.handle: 1}, {me.handle: 0}
+def walk(handle):
+    if handle not in lines:
+        below = [walk(child) for child in children[handle]]
+        lines[handle] = sum(n for n, g in below)
+        generation[handle] = 1 + min(g for n, g in below)
+    return lines[handle], generation[handle]
+
+repeated = [p for p in ancestors if walk(p.handle)[0] &gt; 1]
+repeated.sort(key=lambda p: (generation[p.handle], -lines[p.handle]))
+print(f&quot;{len(repeated):,} of {len(ancestors):,} ancestors&quot;
+      &quot; appear more than once.&quot;)
+set_column_titles(&quot;Ancestor&quot;, &quot;Generations back&quot;, &quot;Lines of descent&quot;)
+for person in repeated[:50]:
+    row(person, generation[person.handle], lines[person.handle])
+</code></pre>
+<p>Two searches fetch everything it needs: Victoria&rsquo;s 3,235 ancestors, and
+the families they were parents in. The rest is ordinary Python, on data
+already in the browser. It finishes in a few seconds:</p>
+<figure><img alt="The &quot;Ancestors more than once&quot; Gramplet open beside Queen Victoria's record, saying 2,707 of 3,235 ancestors appear more than once. The top row, circled, is Margaret Tudor, 11 generations back, with 2 lines of descent; below her are Christian I of Denmark, Henry VII, Elizabeth of York and others" src="img/relatives-gramplet-result.jpg" /></figure>
+<p>The nearest ancestor Victoria descends from twice is Margaret Tudor,
+11 generations back. Mary, Queen of Scots, was Margaret&rsquo;s granddaughter
+through her first marriage, and Mary&rsquo;s husband, Lord Darnley, was her
+grandson through her second. Their son James I, and everyone after him,
+descends from Margaret twice.</p>
+<p>Anyone on the tree can run a Gramplet, and the tree&rsquo;s Owner can write
+one, in the app, without installing anything. See <a href="https://github.com/dsblank/gramps-connect/wiki/Writing-Gramplets">Writing
+Gramplets</a>
+for how.</p>
+<h2>What isn&rsquo;t solved yet</h2>
+<ul>
+<li><strong>Starting from any filter.</strong> A rule can start from your bookmarks,
+  the home person or another relationship rule, as in the user&rsquo;s chain
+  above, but not from just any filter, such as &ldquo;everyone born in Paris&rdquo;.
+  A live &ldquo;relatives of whoever this filter matches&rdquo; would rerun the whole
+  inner filter for every page of the list. Selecting the people, as with
+  Robert&rsquo;s grandparents, covers that, up to 1,000 people.</li>
+<li><strong>Guests on big trees.</strong> A guest&rsquo;s searches go through a slower path
+  on the server, which hides private people and private details. On the
+  100,000-person tree, any GOQL search takes a guest about four seconds,
+  and these rules are no exception. For a guest, the walk also stops at
+  a private person: no ancestors are found through a private parent.</li>
+<li><strong>A limit of 10,000.</strong> One filter can find up to 10,000 people through
+  these rules. Past that, it says so and suggests fewer generations or
+  fewer people.</li>
+</ul>
+<aside class="support">
+<p><strong>Support Gramps Connect.</strong> It's free and open source, and stays that way. If it's useful to you or your family, you can help pay for its development.</p>
+<p class="buttons"><a class="ko-fi" href="https://ko-fi.com/dsblank">Give on Ko-fi</a> <a class="sponsors" href="https://github.com/sponsors/dsblank">Sponsor on GitHub</a></p>
+<p>Ko-fi takes a card or PayPal and needs no account. GitHub Sponsors is for people who already have a GitHub account.</p>
+</aside>
+<h2>Try it</h2>
+<ul>
+<li><a href="https://github.com/dsblank/gramps-connect/releases/latest">Download Gramps Connect</a>
+  for Windows, macOS or Linux, select someone in the People list, and
+  use <strong>Filter by relatives</strong>.</li>
+<li>In the documentation,
+  <a href="https://github.com/dsblank/gramps-connect/wiki/Search-and-Filters#filtering-by-relatives">Filtering by relatives</a>
+  covers each rule and option.</li>
+<li>Thanks to the user whose question started this. Questions
+  and ideas are welcome on
+  <a href="https://github.com/dsblank/gramps-connect/issues">GitHub</a> or the
+  <a href="https://gramps.discourse.group/c/gramps-connect/35">Gramps Discourse forum</a>.</li>
+</ul>
+</article>
+<p class="back"><a href="./">&larr; All posts</a></p>
+<footer>
+  <!-- Generated by scripts/build-blog.py from blog/posts/; edit the .md, not this file. -->
+  Gramps Connect is free software under the AGPL-3.0-or-later licence.
+</footer>
+</div>
+<script>
+(function () {
+  var box = document.createElement("dialog");
+  box.className = "lightbox";
+  box.innerHTML = "<img alt=''><p></p>";
+  document.body.appendChild(box);
+  var big = box.querySelector("img"), caption = box.querySelector("p");
+  box.addEventListener("click", function () { box.close(); });
+  function setup(img) {
+    if (img.naturalWidth <= img.clientWidth + 1) return;
+    img.classList.add("zoomable");
+    img.addEventListener("click", function () {
+      if (!img.classList.contains("zoomable")) return;
+      big.src = img.currentSrc || img.src;
+      big.alt = img.alt;
+      var fig = img.closest("figure");
+      var cap = fig && fig.querySelector("figcaption");
+      caption.textContent = cap ? cap.textContent : "";
+      caption.hidden = !cap;
+      box.showModal();
+    });
+  }
+  document.querySelectorAll("article img").forEach(function (img) {
+    if (img.complete) setup(img);
+    else img.addEventListener("load", function () { setup(img); });
+  });
+
+  var svg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  var COPY = svg + '<rect x="9" y="9" width="12" height="12" rx="2"/>' +
+    '<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+  var DONE = svg + '<path d="M20 6 9 17l-5-5"/></svg>';
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext)
+      return navigator.clipboard.writeText(text);
+    var area = document.createElement("textarea");
+    area.value = text;
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    var ok = document.execCommand("copy");
+    area.remove();
+    return ok ? Promise.resolve() : Promise.reject();
+  }
+  document.querySelectorAll("article pre").forEach(function (pre) {
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "copy";
+    button.title = "Copy";
+    button.setAttribute("aria-label", "Copy");
+    button.innerHTML = COPY;
+    button.addEventListener("click", function () {
+      var code = pre.querySelector("code") || pre;
+      copyText(code.textContent).then(function () {
+        button.innerHTML = DONE;
+        button.classList.add("done");
+        button.title = "Copied";
+        setTimeout(function () {
+          button.innerHTML = COPY;
+          button.classList.remove("done");
+          button.title = "Copy";
+        }, 1500);
+      });
+    });
+    pre.appendChild(button);
+  });
+})();
+</script>
+</body>
+</html>

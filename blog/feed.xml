@@ -5,8 +5,399 @@
   <link href="https://dsblank.github.io/gramps-connect/blog/"/>
   <link rel="self" href="https://dsblank.github.io/gramps-connect/blog/feed.xml"/>
   <id>https://dsblank.github.io/gramps-connect/blog/</id>
-  <updated>2026-12-13T00:00:00Z</updated>
+  <updated>2026-12-16T00:00:00Z</updated>
   <author><name>Gramps Connect</name></author>
+  <entry>
+    <title>🌳 Walking the tree</title>
+    <link href="https://dsblank.github.io/gramps-connect/blog/filter-by-relatives.html"/>
+    <id>https://dsblank.github.io/gramps-connect/blog/filter-by-relatives.html</id>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <author><name>Doug Blank</name></author>
+    <media:thumbnail url="https://dsblank.github.io/gramps-connect/blog/img/relatives-cousins-rules.jpg"/>
+    <summary>Ancestors, descendants, parents, children, spouses and brothers and sisters are now filter rules in Gramps Connect. They walk the family tree in a fraction of a second, from one person or a thousand.</summary>
+    <content type="html">&lt;p&gt;In November, a user asked a question in
+&lt;a href=&quot;https://github.com/dsblank/gramps-connect/issues/51&quot;&gt;issue #51&lt;/a&gt;: how do
+you &amp;ldquo;walk the tree&amp;rdquo; in Gramps Connect?&lt;/p&gt;
+&lt;p&gt;In Gramps on the desktop, they had built a set of custom filters that do
+exactly that, one step at a time:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Bookmarked people&lt;/strong&gt;: the people they&amp;rsquo;re working on.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Grandparents of bookmarked people&lt;/strong&gt;: their parents&amp;rsquo; parents.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Aunts and uncles of bookmarked people&lt;/strong&gt;: the grandparents&amp;rsquo; children,
+  leaving out the bookmarked people&amp;rsquo;s own parents.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;First cousins of bookmarked people&lt;/strong&gt;: the aunts&amp;rsquo; and uncles&amp;rsquo;
+  children.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Here are two of them, from their issue:&lt;/p&gt;
+&lt;figure&gt;&lt;img alt=&quot;The user&#x27;s Gramps desktop filter &amp;quot;Aunts and uncles of bookmarked people&amp;quot;, with two rules, &amp;quot;Children of &amp;lt;filter&amp;gt; match&amp;quot; on &amp;quot;Grandparents of bookmarked people&amp;quot; and &amp;quot;Parents of &amp;lt;filter&amp;gt; match&amp;quot; on &amp;quot;Bookmarked people&amp;quot;, and the option &amp;quot;Exactly one rule must apply&amp;quot;&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/relatives-user-aunts-uncles.png&quot; /&gt;&lt;/figure&gt;
+&lt;figure&gt;&lt;img alt=&quot;The user&#x27;s Gramps desktop filter &amp;quot;First cousins of bookmarked people&amp;quot;, with one rule, &amp;quot;Children of &amp;lt;filter&amp;gt; match&amp;quot; on &amp;quot;Aunts and uncles of bookmarked people&amp;quot;&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/relatives-user-first-cousins.png&quot; /&gt;&lt;/figure&gt;
+&lt;p&gt;Each filter builds on the one before, so one click on &amp;ldquo;First cousins&amp;rdquo;
+climbs two generations up the tree and comes two back down. It&amp;rsquo;s how a
+genealogist thinks about a family, and Gramps Connect couldn&amp;rsquo;t do it. My
+first answer in the issue was that walking the tree is expensive, and
+didn&amp;rsquo;t fit Gramps Connect&amp;rsquo;s search language. Making it fast took a
+while. Now it&amp;rsquo;s here.&lt;/p&gt;
+&lt;h2&gt;Why not just use Gramps&amp;rsquo; own filters?&lt;/h2&gt;
+&lt;p&gt;Walking the tree sounds easy to add to Gramps Connect. Gramps already
+has filter rules for relatives, and the Gramps Web API server behind
+Gramps Connect can run them. Just use Gramps&amp;rsquo; own filters!&lt;/p&gt;
+&lt;p&gt;We could have. But it would be painful to use, and unusable as your tree
+gets larger, because of how those rules work: most of them check every
+person in the tree.&lt;/p&gt;
+&lt;p&gt;To answer &amp;ldquo;children of whoever another filter matches&amp;rdquo;, Gramps must
+first go through every person in the tree, unpacking each one&amp;rsquo;s full
+record and checking it against that other filter. Only then can it look
+up the children of the ones that match. Even when the other filter
+matches just one person, on a tree of 100,000 people that&amp;rsquo;s 100,000
+people unpacked and checked to find four children. Parents and brothers
+and sisters work the same way, and so does any rule that starts from
+more than one person. Spouses are worse: for every person in the tree,
+Gramps fetches their families and their spouses one by one. The user&amp;rsquo;s
+chain stacks four of these walks through the whole tree, one on top of
+another.&lt;/p&gt;
+&lt;p&gt;Here&amp;rsquo;s how long the user&amp;rsquo;s chain of Gramps filters takes to find the 15
+first cousins of one person in a test tree of 101,518 people. The first
+time is in Gramps on the desktop, where the filters run in Python
+reading the database directly. The next two are the same Gramps filters
+run through the Gramps Web API server, the way Gramps Connect would have
+to run them. The last is Gramps Connect&amp;rsquo;s new rules, finding the same 15
+cousins:&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;Where&lt;/th&gt;
+&lt;th&gt;What runs&lt;/th&gt;
+&lt;th style=&quot;text-align: right;&quot;&gt;Time&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;Gramps desktop&lt;/td&gt;
+&lt;td&gt;The user&amp;rsquo;s Gramps filters&lt;/td&gt;
+&lt;td style=&quot;text-align: right;&quot;&gt;15.7 s&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Gramps Web API server&lt;/td&gt;
+&lt;td&gt;The user&amp;rsquo;s Gramps filters, first page of the list&lt;/td&gt;
+&lt;td style=&quot;text-align: right;&quot;&gt;15.8 s&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Gramps Web API server&lt;/td&gt;
+&lt;td&gt;… and again for the second page&lt;/td&gt;
+&lt;td style=&quot;text-align: right;&quot;&gt;16.3 s&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Gramps Connect&lt;/td&gt;
+&lt;td&gt;The new rules&lt;/td&gt;
+&lt;td style=&quot;text-align: right;&quot;&gt;0.04 s&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;Through the server, every page of the list runs the whole chain again,
+then fetches the people it found to show them. Even on the desktop,
+that&amp;rsquo;s far too long to wait every time you click.&lt;/p&gt;
+&lt;p&gt;So we took a different approach. The Gramps Web API server gained a few
+new functions for Gramps Connect&amp;rsquo;s search language, the Gramps Object
+Query Language (GOQL). Instead of checking everyone, they follow the
+family links from the people you start with: to parents, to children, to
+spouses. They read only the people and families along the way, many at a
+time, so finding someone&amp;rsquo;s children means reading a handful of records,
+not unpacking 100,000. The people they find then go into one database
+query, which does the sorting and paging too. Almost all the work happens
+on the server, close to the data, with far fewer trips to the database.&lt;/p&gt;
+&lt;p&gt;The same holds for each kind of relative on its own. Each line below
+finds exactly the same people both ways. The Gramps times are measured
+like the desktop, in Python with direct access to the database. The
+Gramps Connect times are measured from outside the server, including the
+trip there and back.&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;Starting from&lt;/th&gt;
+&lt;th&gt;Finding&lt;/th&gt;
+&lt;th style=&quot;text-align: right;&quot;&gt;Gramps&lt;/th&gt;
+&lt;th style=&quot;text-align: right;&quot;&gt;Gramps Connect&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;1 person&lt;/td&gt;
+&lt;td&gt;Ancestors&lt;/td&gt;
+&lt;td style=&quot;text-align: right;&quot;&gt;0.04 s&lt;/td&gt;
+&lt;td style=&quot;text-align: right;&quot;&gt;0.04 s&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;1 person&lt;/td&gt;
+&lt;td&gt;Descendants, 5 generations&lt;/td&gt;
+&lt;td style=&quot;text-align: right;&quot;&gt;0.06 s&lt;/td&gt;
+&lt;td style=&quot;text-align: right;&quot;&gt;0.04 s&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;1 person&lt;/td&gt;
+&lt;td&gt;Parents&lt;/td&gt;
+&lt;td style=&quot;text-align: right;&quot;&gt;3.2 s&lt;/td&gt;
+&lt;td style=&quot;text-align: right;&quot;&gt;0.04 s&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;1 person&lt;/td&gt;
+&lt;td&gt;Children&lt;/td&gt;
+&lt;td style=&quot;text-align: right;&quot;&gt;3.1 s&lt;/td&gt;
+&lt;td style=&quot;text-align: right;&quot;&gt;0.04 s&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;1 person&lt;/td&gt;
+&lt;td&gt;Spouses&lt;/td&gt;
+&lt;td style=&quot;text-align: right;&quot;&gt;10.2 s&lt;/td&gt;
+&lt;td style=&quot;text-align: right;&quot;&gt;0.04 s&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;1 person&lt;/td&gt;
+&lt;td&gt;Brothers and sisters&lt;/td&gt;
+&lt;td style=&quot;text-align: right;&quot;&gt;3.0 s&lt;/td&gt;
+&lt;td style=&quot;text-align: right;&quot;&gt;0.04 s&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;1,000 people&lt;/td&gt;
+&lt;td&gt;Ancestors&lt;/td&gt;
+&lt;td style=&quot;text-align: right;&quot;&gt;3.2 s&lt;/td&gt;
+&lt;td style=&quot;text-align: right;&quot;&gt;0.10 s&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;1,000 people&lt;/td&gt;
+&lt;td&gt;Parents&lt;/td&gt;
+&lt;td style=&quot;text-align: right;&quot;&gt;3.1 s&lt;/td&gt;
+&lt;td style=&quot;text-align: right;&quot;&gt;0.10 s&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;1,000 people&lt;/td&gt;
+&lt;td&gt;Children&lt;/td&gt;
+&lt;td style=&quot;text-align: right;&quot;&gt;3.2 s&lt;/td&gt;
+&lt;td style=&quot;text-align: right;&quot;&gt;0.12 s&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;1,000 people&lt;/td&gt;
+&lt;td&gt;Spouses&lt;/td&gt;
+&lt;td style=&quot;text-align: right;&quot;&gt;10.3 s&lt;/td&gt;
+&lt;td style=&quot;text-align: right;&quot;&gt;0.11 s&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;1,000 people&lt;/td&gt;
+&lt;td&gt;Brothers and sisters&lt;/td&gt;
+&lt;td style=&quot;text-align: right;&quot;&gt;3.2 s&lt;/td&gt;
+&lt;td style=&quot;text-align: right;&quot;&gt;0.11 s&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;The first two lines are the exceptions that prove the point. Gramps&amp;rsquo;
+&amp;ldquo;Ancestors of&amp;rdquo; and &amp;ldquo;Descendants of&amp;rdquo; one person already follow family
+links instead of checking everyone, and they&amp;rsquo;re already quick.&lt;/p&gt;
+&lt;p&gt;None of this is a knock on Gramps. Its &amp;ldquo;… of another filter&amp;rdquo; rules were
+designed as flexible building blocks, and they are; the user&amp;rsquo;s chain shows
+how much you can build with them. They just weren&amp;rsquo;t built for a list
+that answers while you click, on a big tree. If you use Gramps on the
+desktop, Gramps Connect works with the same Gramps tree, and this is one
+more thing it can do for you.&lt;/p&gt;
+&lt;h2&gt;First cousins, in one filter&lt;/h2&gt;
+&lt;p&gt;With the new functions, the user&amp;rsquo;s four filters become one filter with
+two rules. Here are the first cousins of Robert the Magnificent, Duke of
+Normandy and father of William the Conqueror, in a test tree of European
+royalty.&lt;/p&gt;
+&lt;p&gt;Select his four grandparents in the People list and choose
+&lt;strong&gt;Filter by relatives ▾ → Descendants&lt;/strong&gt;:&lt;/p&gt;
+&lt;figure&gt;&lt;img alt=&quot;Robert&#x27;s four grandparents selected in the People list: Conan I of Brittany, Ermengarde of Anjou, Richard I of Normandy and Gunnora. The Filter by relatives menu is open, reading &amp;quot;Show the relatives of these 4 people&amp;quot;, with Descendants highlighted&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/relatives-cousins-select.jpg&quot; /&gt;&lt;/figure&gt;
+&lt;p&gt;The Filters dialog opens with &amp;ldquo;Descendants of&amp;rdquo; those four people. Set
+&lt;strong&gt;Generations&lt;/strong&gt; to 2 and &lt;strong&gt;From generation&lt;/strong&gt; to 2, which means
+&amp;ldquo;grandchildren, not children&amp;rdquo;. Then add a second rule, &lt;strong&gt;Children of&lt;/strong&gt;
+Robert&amp;rsquo;s parents, and tick its &lt;strong&gt;NOT&lt;/strong&gt;. That leaves out Robert himself
+and his brothers and sisters:&lt;/p&gt;
+&lt;figure&gt;&lt;img alt=&quot;The Filters dialog with two rules joined by AND: Descendants of the four grandparents with Generations 2 and From generation 2 circled, and Children of Richard II of Normandy and Judith with NOT ticked and circled&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/relatives-cousins-rules.jpg&quot; /&gt;&lt;/figure&gt;
+&lt;p&gt;Press Apply, and the list shows his eight first cousins, from Alain III
+of Brittany to Gunhild of Denmark, daughter of his aunt Emma and King
+Cnut:&lt;/p&gt;
+&lt;figure&gt;&lt;img alt=&quot;The People list showing 8 of 4,668 people: Eudes I of Penthièvre, Gilbert Crispin, Gunhild of Denmark, Aubrée of Brionne, three d&#x27;Évreux cousins and Alain III of Brittany&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/relatives-cousins-result.jpg&quot; /&gt;&lt;/figure&gt;
+&lt;p&gt;Save it as a filter and it stays up to date: add another cousin to the
+tree and the filter finds them too.&lt;/p&gt;
+&lt;h2&gt;Filter by relatives&lt;/h2&gt;
+&lt;p&gt;Select one or more people in the People list, and the lower pane has a
+&lt;strong&gt;Filter by relatives ▾&lt;/strong&gt; menu: &lt;strong&gt;Ancestors&lt;/strong&gt;, &lt;strong&gt;Descendants&lt;/strong&gt;,
+&lt;strong&gt;Parents&lt;/strong&gt;, &lt;strong&gt;Children&lt;/strong&gt;, &lt;strong&gt;Spouses and partners&lt;/strong&gt; and &lt;strong&gt;Brothers and
+sisters&lt;/strong&gt;. Pick one and the Filters dialog opens with that rule filled
+in for the people you selected, highlighted for a moment so you can see
+what was added. A rule can start from up to 1,000 people.&lt;/p&gt;
+&lt;p&gt;The new rule is added to whatever filter you already have, joined with
+AND. That makes questions like this one two clicks: which of Queen
+Victoria&amp;rsquo;s ancestors are descended from Charlemagne? Filter by
+Victoria&amp;rsquo;s ancestors, then add Charlemagne&amp;rsquo;s descendants:&lt;/p&gt;
+&lt;figure&gt;&lt;img alt=&quot;The Filters dialog with two rules joined by AND: Ancestors of Queen Victoria, and Descendants of Charlemagne&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/relatives-two-rules.jpg&quot; /&gt;&lt;/figure&gt;
+&lt;figure&gt;&lt;img alt=&quot;The People list showing 524 of 4,668 people, the ones through whom Victoria descends from Charlemagne&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/relatives-result.jpg&quot; /&gt;&lt;/figure&gt;
+&lt;p&gt;That&amp;rsquo;s 524 people, across every line by which Victoria descends from
+him. The shortest runs 33 generations, through the counts of Anjou, the
+Plantagenets, the Stuarts and Sophia of Hanover.&lt;/p&gt;
+&lt;p&gt;To see everyone the two rules find between them instead, switch the
+group to &lt;strong&gt;OR&lt;/strong&gt;. To leave a branch out, tick &lt;strong&gt;NOT&lt;/strong&gt; on its rule, as
+with Robert&amp;rsquo;s brothers and sisters above.&lt;/p&gt;
+&lt;h2&gt;Six rules, a few options&lt;/h2&gt;
+&lt;p&gt;The same six rules are in the Filters dialog under &lt;strong&gt;Relationships&lt;/strong&gt;,
+where you can start from anyone by searching for them with &lt;strong&gt;Add a
+person…&lt;/strong&gt;. Each has a few options:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Generations&lt;/strong&gt; and &lt;strong&gt;From generation&lt;/strong&gt;, for ancestors and
+  descendants: how far to go, and where to start. &amp;ldquo;From generation 2&amp;rdquo;
+  skips the parents (or children) and starts at the grandparents (or
+  grandchildren).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Birth parents only&lt;/strong&gt;, for ancestors and parents, to leave out
+  adoptive, step and foster parents.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;With their spouses&lt;/strong&gt;, for descendants and children, to add their
+  husbands, wives and partners.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Include half-brothers and sisters&lt;/strong&gt;. Off, Brothers and sisters means
+  children of the same parents. On, it adds the children who share just
+  one parent. Unlike Gramps&amp;rsquo; rule, which looks only at a person&amp;rsquo;s first
+  family, it looks at every family a person was born or adopted into.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Include these people&lt;/strong&gt;, to keep the starting people in the result
+  too.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2&gt;The same chain, from bookmarks&lt;/h2&gt;
+&lt;p&gt;The user&amp;rsquo;s filters start from their bookmarks, so they follow their
+work: bookmark someone new, and every step finds that person&amp;rsquo;s relatives.
+Gramps Connect&amp;rsquo;s rules can do the same. Here are Robert&amp;rsquo;s first cousins
+again, this time starting from a bookmark instead of from people picked
+by hand.&lt;/p&gt;
+&lt;p&gt;Bookmark Robert and filter the People list by &lt;strong&gt;Bookmarked&lt;/strong&gt;. &lt;strong&gt;Filter by
+relatives ▾&lt;/strong&gt; now has a second section, &amp;ldquo;Relatives of bookmarked people&amp;rdquo;,
+which starts from whoever the list shows instead of the person selected:&lt;/p&gt;
+&lt;figure&gt;&lt;img alt=&quot;The People list filtered by Bookmarked, showing only Robert the Magnificent. The Filter by relatives menu is open with two sections: &amp;quot;Relatives of Duke of Normandy, Robert t…&amp;quot; and &amp;quot;Relatives of bookmarked people:&amp;quot;, each with the six choices&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/relatives-chain-bookmarked.jpg&quot; /&gt;&lt;/figure&gt;
+&lt;p&gt;Pick &lt;strong&gt;Ancestors&lt;/strong&gt; there and set &lt;strong&gt;Generations&lt;/strong&gt; and &lt;strong&gt;From generation&lt;/strong&gt;
+to 2. The list shows his four grandparents. The new rule replaces the
+Bookmarked one instead of adding to it, and the menu&amp;rsquo;s second section now
+starts from the grandparents: &amp;ldquo;Relatives of ancestors of bookmarked
+people&amp;rdquo;.&lt;/p&gt;
+&lt;figure&gt;&lt;img alt=&quot;The People list showing Robert&#x27;s four grandparents, filtered by &amp;quot;Ancestors of bookmarked people, 2 generations, from generation 2&amp;quot;. The Filter by relatives menu&#x27;s second section reads &amp;quot;Relatives of ancestors of bookmarked pe…&amp;quot;&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/relatives-chain-grandparents.jpg&quot; /&gt;&lt;/figure&gt;
+&lt;p&gt;Pick &lt;strong&gt;Descendants&lt;/strong&gt; there, again with 2 and 2, for the grandparents&amp;rsquo;
+grandchildren. That includes Robert and his brothers and sisters, so add
+a &lt;strong&gt;Brothers and sisters of&lt;/strong&gt; rule, choose &lt;strong&gt;Bookmarked people&lt;/strong&gt; in its
+&lt;strong&gt;Add a person…&lt;/strong&gt; box, and tick &lt;strong&gt;Include these people&lt;/strong&gt; and &lt;strong&gt;NOT&lt;/strong&gt;:&lt;/p&gt;
+&lt;figure&gt;&lt;img alt=&quot;The Filters dialog with two rules joined by AND: Descendants of a chip reading &amp;quot;Ancestors of bookmarked people, 2 generations, from generation 2&amp;quot;, with Generations 2 and From generation 2; and Brothers and sisters of a &amp;quot;Bookmarked people&amp;quot; chip, with Include these people and NOT ticked&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/relatives-chain-rules.jpg&quot; /&gt;&lt;/figure&gt;
+&lt;p&gt;Press Apply, and there are the same eight cousins:&lt;/p&gt;
+&lt;figure&gt;&lt;img alt=&quot;The People list showing 8 of 4,668 people: Eudes I of Penthièvre, Gilbert Crispin, Gunhild of Denmark, Aubrée of Brionne, three d&#x27;Évreux cousins and Alain III of Brittany&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/relatives-chain-result.jpg&quot; /&gt;&lt;/figure&gt;
+&lt;p&gt;What&amp;rsquo;s different is what the filter remembers. The first version names
+Robert&amp;rsquo;s grandparents. This one says &amp;ldquo;the grandparents of whoever is
+bookmarked&amp;rdquo;, kept inside the Descendants rule, and the server works the
+whole chain out in a single search each time. Save it, bookmark someone
+else instead, and it finds their first cousins.&lt;/p&gt;
+&lt;h2&gt;For GOQL writers&lt;/h2&gt;
+&lt;p&gt;If you write GOQL searches, the functions are yours too. Robert&amp;rsquo;s first
+cousins look like this:&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;handle in descendants(gramps_id=[&#x27;I0344&#x27;, &#x27;I0345&#x27;, &#x27;I0443&#x27;, &#x27;I0444&#x27;], generations=2, min_generations=2)
+  and not handle in descendants(gramps_id=[&#x27;I0669&#x27;, &#x27;I0670&#x27;], generations=1)
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;And the others:&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;handle in ancestors(gramps_id=&#x27;I3011&#x27;)
+handle in descendants(gramps_id=[&#x27;I3024&#x27;, &#x27;I3042&#x27;], generations=2, with_spouses=True)
+handle in spouses_of(gramps_id=&#x27;I3011&#x27;)
+handle in siblings_of(gramps_id=&#x27;I3024&#x27;, half=True)
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Tab completion knows all of them and their options.&lt;/p&gt;
+&lt;h2&gt;Going further, in a Gramplet&lt;/h2&gt;
+&lt;p&gt;Filters answer &amp;ldquo;who&amp;rdquo;: who are this person&amp;rsquo;s cousins, who descends from
+both of these people. Some questions need more than a list. Which of my
+ancestors do I descend from more than once, and by how many lines? That
+takes counting along every path through the tree, and no filter does
+that, in Gramps or in Gramps Connect.&lt;/p&gt;
+&lt;p&gt;For questions like this there are Gramplets: small Python programs that
+run inside Gramps Connect, in your browser. A Gramplet can use the same
+new functions in its searches, so the server still does the walking,
+and then do whatever it likes with what comes back. Here&amp;rsquo;s a whole
+Gramplet that answers the question for whoever is selected:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-python&quot;&gt;# Ancestors you descend from more than once.
+from collections import defaultdict
+
+me = get_selected()
+tree = f&amp;quot;ancestors(handle=&#x27;{me.handle}&#x27;)&amp;quot;
+
+# Two lookups. The server walks the tree for both.
+ancestors = people(f&amp;quot;handle in {tree}&amp;quot;, limit=None)
+links = families(
+    f&amp;quot;father_handle in {tree} or mother_handle in {tree}&amp;quot;,
+    what=[&amp;quot;father_handle&amp;quot;, &amp;quot;mother_handle&amp;quot;, &amp;quot;child_ref_list&amp;quot;],
+    limit=None,
+)
+
+# Each ancestor&#x27;s children on the way down to me.
+everyone = {person.handle for person in ancestors} | {me.handle}
+children = defaultdict(set)
+for family in links:
+    for parent in (family.father_handle, family.mother_handle):
+        if parent in everyone:
+            kids = {child.ref for child in family.child_ref_list}
+            children[parent] |= kids &amp;amp; everyone
+
+# For each ancestor: how many lines lead down to me, and how many
+# generations back the nearest of them is.
+lines, generation = {me.handle: 1}, {me.handle: 0}
+def walk(handle):
+    if handle not in lines:
+        below = [walk(child) for child in children[handle]]
+        lines[handle] = sum(n for n, g in below)
+        generation[handle] = 1 + min(g for n, g in below)
+    return lines[handle], generation[handle]
+
+repeated = [p for p in ancestors if walk(p.handle)[0] &amp;gt; 1]
+repeated.sort(key=lambda p: (generation[p.handle], -lines[p.handle]))
+print(f&amp;quot;{len(repeated):,} of {len(ancestors):,} ancestors&amp;quot;
+      &amp;quot; appear more than once.&amp;quot;)
+set_column_titles(&amp;quot;Ancestor&amp;quot;, &amp;quot;Generations back&amp;quot;, &amp;quot;Lines of descent&amp;quot;)
+for person in repeated[:50]:
+    row(person, generation[person.handle], lines[person.handle])
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Two searches fetch everything it needs: Victoria&amp;rsquo;s 3,235 ancestors, and
+the families they were parents in. The rest is ordinary Python, on data
+already in the browser. It finishes in a few seconds:&lt;/p&gt;
+&lt;figure&gt;&lt;img alt=&quot;The &amp;quot;Ancestors more than once&amp;quot; Gramplet open beside Queen Victoria&#x27;s record, saying 2,707 of 3,235 ancestors appear more than once. The top row, circled, is Margaret Tudor, 11 generations back, with 2 lines of descent; below her are Christian I of Denmark, Henry VII, Elizabeth of York and others&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/relatives-gramplet-result.jpg&quot; /&gt;&lt;/figure&gt;
+&lt;p&gt;The nearest ancestor Victoria descends from twice is Margaret Tudor,
+11 generations back. Mary, Queen of Scots, was Margaret&amp;rsquo;s granddaughter
+through her first marriage, and Mary&amp;rsquo;s husband, Lord Darnley, was her
+grandson through her second. Their son James I, and everyone after him,
+descends from Margaret twice.&lt;/p&gt;
+&lt;p&gt;Anyone on the tree can run a Gramplet, and the tree&amp;rsquo;s Owner can write
+one, in the app, without installing anything. See &lt;a href=&quot;https://github.com/dsblank/gramps-connect/wiki/Writing-Gramplets&quot;&gt;Writing
+Gramplets&lt;/a&gt;
+for how.&lt;/p&gt;
+&lt;h2&gt;What isn&amp;rsquo;t solved yet&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Starting from any filter.&lt;/strong&gt; A rule can start from your bookmarks,
+  the home person or another relationship rule, as in the user&amp;rsquo;s chain
+  above, but not from just any filter, such as &amp;ldquo;everyone born in Paris&amp;rdquo;.
+  A live &amp;ldquo;relatives of whoever this filter matches&amp;rdquo; would rerun the whole
+  inner filter for every page of the list. Selecting the people, as with
+  Robert&amp;rsquo;s grandparents, covers that, up to 1,000 people.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Guests on big trees.&lt;/strong&gt; A guest&amp;rsquo;s searches go through a slower path
+  on the server, which hides private people and private details. On the
+  100,000-person tree, any GOQL search takes a guest about four seconds,
+  and these rules are no exception. For a guest, the walk also stops at
+  a private person: no ancestors are found through a private parent.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;A limit of 10,000.&lt;/strong&gt; One filter can find up to 10,000 people through
+  these rules. Past that, it says so and suggests fewer generations or
+  fewer people.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;aside class=&quot;support&quot;&gt;
+&lt;p&gt;&lt;strong&gt;Support Gramps Connect.&lt;/strong&gt; It&#x27;s free and open source, and stays that way. If it&#x27;s useful to you or your family, you can help pay for its development.&lt;/p&gt;
+&lt;p class=&quot;buttons&quot;&gt;&lt;a class=&quot;ko-fi&quot; href=&quot;https://ko-fi.com/dsblank&quot;&gt;Give on Ko-fi&lt;/a&gt; &lt;a class=&quot;sponsors&quot; href=&quot;https://github.com/sponsors/dsblank&quot;&gt;Sponsor on GitHub&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;Ko-fi takes a card or PayPal and needs no account. GitHub Sponsors is for people who already have a GitHub account.&lt;/p&gt;
+&lt;/aside&gt;
+&lt;h2&gt;Try it&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href=&quot;https://github.com/dsblank/gramps-connect/releases/latest&quot;&gt;Download Gramps Connect&lt;/a&gt;
+  for Windows, macOS or Linux, select someone in the People list, and
+  use &lt;strong&gt;Filter by relatives&lt;/strong&gt;.&lt;/li&gt;
+&lt;li&gt;In the documentation,
+  &lt;a href=&quot;https://github.com/dsblank/gramps-connect/wiki/Search-and-Filters#filtering-by-relatives&quot;&gt;Filtering by relatives&lt;/a&gt;
+  covers each rule and option.&lt;/li&gt;
+&lt;li&gt;Thanks to the user whose question started this. Questions
+  and ideas are welcome on
+  &lt;a href=&quot;https://github.com/dsblank/gramps-connect/issues&quot;&gt;GitHub&lt;/a&gt; or the
+  &lt;a href=&quot;https://gramps.discourse.group/c/gramps-connect/35&quot;&gt;Gramps Discourse forum&lt;/a&gt;.&lt;/li&gt;
+&lt;/ul&gt;</content>
+  </entry>
   <entry>
     <title>🔗 How do you know she was his mother?</title>
     <link href="https://dsblank.github.io/gramps-connect/blog/evidence-between-people.html"/>
