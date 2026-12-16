@@ -20,7 +20,7 @@
 // the tab, purely what that same menu puts under the name to say what
 // this Gramplet actually does.
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Alert, Box, Button, Checkbox, Group, Loader, Modal, Radio, Select, Stack, Switch, Text, TextInput, Textarea } from "@mantine/core";
+import { Alert, Box, Button, Checkbox, Group, Loader, Modal, MultiSelect, Radio, Select, Stack, Switch, Text, TextInput, Textarea } from "@mantine/core";
 import { InfoButton } from "../components/InfoButton";
 import { canAuthorGramplets, fetchGramplets, fetchGrampletManifest, grampletZipFiles, grampletZipFileText, saveGrampletManifest, uploadGramplet } from "./grampletMedia";
 import { getHomePersonHandle } from "../store/homePersonPreference";
@@ -58,25 +58,18 @@ export type GrampletEditorTarget =
 
 type Status = "loading" | "ready" | "error";
 
-// "Can be used on" is one specific type or every type -- not an arbitrary
-// subset (an earlier version of this dialog had a checkbox group for
-// that; simplified to a single Select per the user's own call: a
-// Gramplet is realistically either general-purpose or built for one
-// object type, never "these particular 4 of 10"). `views` itself is
-// still stored as a plain string array (see types.ts) -- "all" is just
-// OBJECT_TYPES spelled out in full, not a separate sentinel value on the
-// wire, so PyodidePocPanel.tsx's `views.includes(viewKey)` checks don't
-// need to know this UI simplification exists at all.
-const ALL_VIEWS_OPTION = "all";
+// "Can be used on" is any set of types: one, a few (Family Timeline is
+// for People and Families) or all. `views` itself is a plain string array
+// (see types.ts) with "all" spelled out as OBJECT_TYPES in full, so
+// PyodidePocPanel.tsx's `views.includes(viewKey)` checks need nothing
+// else. The MultiSelect shows every type as empty ("All views"), rather
+// than ten chips, and emptying it means every type again.
 
-/** The Select's own value for whatever `views` currently is -- a single
- * type shows as itself; anything else (missing, all 10, or some other
- * combination a manifest might carry from before this was a single
- * Select) shows as "All", since that's the closest honest reading of
- * "not narrowed to one specific type". */
-function viewSelectValue(views: string[] | undefined): string {
-  if (views && views.length === 1) return views[0];
-  return ALL_VIEWS_OPTION;
+/** The MultiSelect's value for `views`: every type (or none given) is
+ * empty, anything narrower is itself. */
+function viewsSelectValue(views: string[] | undefined): string[] {
+  if (!views || views.length === 0 || OBJECT_TYPES.every((type) => views.includes(type))) return [];
+  return OBJECT_TYPES.filter((type) => views.includes(type));
 }
 
 // people() (and where -- Gramps Object Query Language, see the (i) button
@@ -444,23 +437,19 @@ export function GrampletEditDialog({
             </>
           ) : (
             <>
-              <Select
-                label={t("View")}
-                data={[
-                  { value: ALL_VIEWS_OPTION, label: t("All") },
-                  ...OBJECT_TYPES.map((type) => ({ value: type, label: t(OBJECT_TYPE_LABELS[type]) })),
-                ]}
-                value={viewSelectValue(gramplet.views)}
-                onChange={(value) => {
-                  if (!value) return;
-                  setGramplet({ ...gramplet, views: value === ALL_VIEWS_OPTION ? OBJECT_TYPES : [value] });
-                }}
-                allowDeselect={false}
+              <MultiSelect
+                label={t("Views")}
+                description={t("Leave empty for every view.")}
+                placeholder={viewsSelectValue(gramplet.views).length ? undefined : t("All views")}
+                data={OBJECT_TYPES.map((type) => ({ value: type, label: t(OBJECT_TYPE_LABELS[type]) }))}
+                value={viewsSelectValue(gramplet.views)}
+                onChange={(values) => setGramplet({ ...gramplet, views: values.length ? values : OBJECT_TYPES })}
+                clearable
               />
               <Switch
                 label={t("Re-run automatically when the selected record changes")}
                 description={t(
-                  "Only meaningful with a specific View above (not \"All\") -- reads the record currently open on that list, as get_selected(). Leave off for a tree-wide summary that doesn't care what's selected; this preview here never has a selection either way."
+                  "Only meaningful with specific Views above (not every view) -- reads the record currently open on that list, as get_selected(). Leave off for a tree-wide summary that doesn't care what's selected; this preview here never has a selection either way."
                 )}
                 checked={gramplet.listensToSelection ?? false}
                 onChange={(e) => setGramplet({ ...gramplet, listensToSelection: e.currentTarget.checked })}
@@ -468,7 +457,7 @@ export function GrampletEditDialog({
               <Switch
                 label={t("Re-run automatically when the filter changes")}
                 description={t(
-                  "Only meaningful with a specific View above (not \"All\") -- reads the filter currently applied on that list (the search box or a Filters picker selection), as get_filter(). Leave off for a Gramplet that doesn't care what's filtered in; this preview here never has a filter either way."
+                  "Only meaningful with specific Views above (not every view) -- reads the filter currently applied on that list (the search box or a Filters picker selection), as get_filter(). Leave off for a Gramplet that doesn't care what's filtered in; this preview here never has a filter either way."
                 )}
                 checked={gramplet.listensToFilter ?? false}
                 onChange={(e) => setGramplet({ ...gramplet, listensToFilter: e.currentTarget.checked })}
