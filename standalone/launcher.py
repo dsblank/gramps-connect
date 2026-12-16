@@ -453,16 +453,33 @@ def check_port_available() -> None:
     with a bare "Address already in use" traceback that says nothing about
     what to do. Checking here, before the server is made, catches the
     conflict immediately and explains it up front instead.
+
+    Binds with SO_REUSEADDR, as waitress itself does, except on Windows
+    (issue #211). After Control+C with the browser still holding a
+    connection, the old server's side of it lingers for about a minute
+    (FIN-WAIT, then TIME-WAIT), and a plain bind() fails with "Address
+    already in use" all that time although nothing listens and waitress
+    could bind. On Linux and macOS SO_REUSEADDR still fails while anything
+    listens on the port; on Windows it would let this bind succeed even
+    then, and Windows doesn't block a plain bind for closed connections.
     """
+    other_port = PORT + 1 if PORT < 65535 else PORT - 1
     with socket.socket(_family(HOST), socket.SOCK_STREAM) as sock:
+        if sys.platform != "win32":
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         try:
             sock.bind((HOST, PORT))
         except OSError as exc:
+            # The details go to the log only; the message is in plain words,
+            # since it also shows in a dialog box on Windows and macOS, to
+            # people who never chose a port (issue #211).
+            log_only(f"Can't listen on {HOST}:{PORT}: {exc}")
             raise StartupError(
-                f"Can't listen on {HOST}:{PORT} ({exc.strerror or exc}) -- "
-                f"is another copy of {APP_NAME} (or something else) already "
-                "using that port? Stop it, or pick another with --port, "
-                "then try again."
+                "Gramps Connect Desktop is already running, or another "
+                "program is in its way. Close the other copy, then try "
+                "again.\n\n"
+                "To run two at once, start this one from a terminal with "
+                f"another number, for example: {APP_NAME} --port {other_port}"
             ) from exc
 
 
