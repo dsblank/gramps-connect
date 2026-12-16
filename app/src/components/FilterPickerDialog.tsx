@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useDebouncedValue } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 import {
@@ -28,6 +28,7 @@ import { buildContextPresets, SAVED_FILTER_PRESET_PREFIX } from "../store/contex
 import { getBookmarksVersion, loadBookmarks, subscribeBookmarks } from "../store/bookmarks";
 import { getToken } from "../auth/auth";
 import { getFilterPickerState, setFilterPickerState } from "../store/filterPickerState";
+import type { FilterRuleRequest } from "../store/filterPickerRequests";
 import { summarizeFilterTree } from "../store/filterTreeSummary";
 import { logActivity } from "../store/activityLog";
 import {
@@ -97,7 +98,18 @@ interface FilterPickerDialogProps {
   /** For the title ("Filters — People") -- ViewConfig.label. */
   viewLabel: string;
   namespace: GqlFilterNamespace;
+  /** A rule to add to the filter already applied, from the selection
+   * pane's "Filter by relatives" (filterPickerRequests.ts, taken by
+   * ListHeader.tsx). Added once per `id`. */
+  addRule?: FilterRuleRequest | null;
 }
+
+/** The id of a rule just added by "Filter by relatives", so its row can
+ * scroll into view and stand out for a moment. */
+const FreshRuleContext = createContext<string | null>(null);
+
+/** How long a rule added by "Filter by relatives" stays highlighted. */
+const FRESH_RULE_MS = 2500;
 
 /** The "Filters" trigger's dialog: one continuous, always-editable
  * `FilterTree` editor (AND/OR rule groups, inline NOT on any rule or
@@ -162,7 +174,7 @@ interface FilterPickerDialogProps {
  * button row at the bottom instead, disabled whenever nothing's loaded.
  */
 export function FilterPickerDialog({
-  opened, onClose, viewKey, viewLabel, namespace,
+  opened, onClose, viewKey, viewLabel, namespace, addRule,
 }: FilterPickerDialogProps) {
   const snapshot = useViewStore(viewKey);
 
@@ -207,6 +219,34 @@ export function FilterPickerDialog({
   // someone expands it to build/tweak something, it stays expanded for
   // the rest of that session rather than re-hiding their own work.
   const [editOptionsOpen, setEditOptionsOpen] = useState(false);
+
+  // "Filter by relatives": the rule joins the filter already applied (not
+  // whatever was left unapplied in here), in the root group, and the
+  // builder opens on it. A loaded saved filter stays linked only if it is
+  // what's applied, so "Update" can't write the new rule into a different
+  // one.
+  const [freshRuleId, setFreshRuleId] = useState<string | null>(null);
+  const addedRuleIds = useRef(new Set<number>());
+  useEffect(() => {
+    if (!addRule || addedRuleIds.current.has(addRule.id)) return;
+    addedRuleIds.current.add(addRule.id);
+    const applied = snapshot.pickerExpr !== null ? getFilterPickerState(viewKey, namespace).tree : createEmptyTree(namespace);
+    if (JSON.stringify(applied) !== JSON.stringify(tree)) {
+      setSavedFilterHandle(undefined);
+      setSavedFilterName(undefined);
+      setBuiltinId(undefined);
+    }
+    const row = createRuleRow(addRule.presetId, addRule.values);
+    setTree({ ...applied, root: { ...applied.root, children: [...applied.root.children, row] } });
+    setEditOptionsOpen(true);
+    setFreshRuleId(row.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [addRule?.id]);
+  useEffect(() => {
+    if (!freshRuleId) return;
+    const timer = setTimeout(() => setFreshRuleId(null), FRESH_RULE_MS);
+    return () => clearTimeout(timer);
+  }, [freshRuleId]);
   // True while handleSelectSavedFilter's own confirmDialog() is pending
   // -- that confirm is a single, app-wide Modal (ConfirmDialogHost.tsx),
   // mounted entirely outside this component, so there's no other way for
@@ -744,7 +784,9 @@ export function FilterPickerDialog({
             </Button>
 
             <Text size="xs" fw={600} c="dimmed">{t("Filter Builder")}</Text>
-            <FilterTreeNodeView node={tree.root} isRoot namespace={namespace} presets={presets} mutate={mutate} />
+            <FreshRuleContext.Provider value={freshRuleId}>
+              <FilterTreeNodeView node={tree.root} isRoot namespace={namespace} presets={presets} mutate={mutate} />
+            </FreshRuleContext.Provider>
 
             {preview && (
               <Stack gap={4}>
@@ -1515,6 +1557,14 @@ function RowView({
     () => presets.find((p) => p.id === row.presetId),
     [presets, row.presetId],
   );
+  const fresh = useContext(FreshRuleContext) === row.id;
+  const rowRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // After the builder's Collapse has had a moment to open.
+    if (!fresh) return;
+    const timer = setTimeout(() => rowRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }), 250);
+    return () => clearTimeout(timer);
+  }, [fresh]);
 
   if (!preset) {
     // A stale id (catalog changed, or the referenced Custom Rule was
@@ -1537,7 +1587,17 @@ function RowView({
     // bug the "embarrassingly ugly" screenshot showed). Centering the
     // row is what actually lines up controls of differing heights
     // against each other.
-    <Group gap="xs" wrap="nowrap" align="center">
+    <Group
+      ref={rowRef}
+      gap="xs"
+      wrap="nowrap"
+      align="center"
+      style={{
+        borderRadius: "var(--mantine-radius-sm)",
+        transition: "background-color 600ms",
+        backgroundColor: fresh ? "var(--mantine-primary-color-light)" : undefined,
+      }}
+    >
       <Group gap="xs" wrap="nowrap" align="center" style={{ flex: 1 }}>
         <RuleIcon />
         <Stack gap={4} style={{ flex: 1 }}>

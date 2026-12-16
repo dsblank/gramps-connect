@@ -33,6 +33,7 @@ import { EditButton } from "./related/EditButton";
 import { BookmarkStar } from "./related/BookmarkStar";
 import { EditTopicButton } from "./related/EditTopicButton";
 import { DeleteButton } from "./related/DeleteButton";
+import { FilterByRelativesButton } from "./related/FilterByRelativesButton";
 import { HistoryButton } from "./related/HistoryButton";
 import { VisualButtons } from "./related/VisualButtons";
 import { ViewButton } from "./related/ViewButton";
@@ -663,6 +664,7 @@ export function RelatedPanel({
               <MediaGrampletEditButton detail={detail} onSaved={() => setRefetchNonce((n) => n + 1)} />
             </>
           )}
+          <FilterByRelativesButton view={view} handles={[detail.handle]} />
           <DeleteButton view={view} detail={detail} />
           <DiscussButton view={view} detail={detail} onAttached={() => setRefetchNonce((n) => n + 1)} />
         </Group>

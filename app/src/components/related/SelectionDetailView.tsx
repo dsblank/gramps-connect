@@ -8,6 +8,7 @@ import { MergeButton } from "./MergeButton";
 import { BulkDeleteButton } from "./BulkDeleteButton";
 import { BulkTagButton } from "./BulkTagButton";
 import { BulkPrivacyButton } from "./BulkPrivacyButton";
+import { FilterByRelativesButton } from "./FilterByRelativesButton";
 import { RelationshipBetween } from "./RelationshipBetween";
 import { getHomePersonHandle } from "../../store/homePersonPreference";
 
@@ -68,6 +69,7 @@ export function SelectionDetailView({
         <Group gap="xs" p="md" pb={0} justify="flex-end" style={{ flex: "none" }}>
           <AddButton view={view} draftStack={draftStack} />
           <MergeButton view={view} handles={handles} />
+          <FilterByRelativesButton view={view} handles={handles} />
           <BulkDeleteButton view={view} handles={handles} />
           <BulkTagButton view={view} handles={handles} />
           <BulkPrivacyButton view={view} handles={handles} />

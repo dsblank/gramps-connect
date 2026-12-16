@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { ActionIcon, Button, CloseButton, Group, SegmentedControl, Text, Title, Tooltip, VisuallyHidden } from "@mantine/core";
 import { namespaceForViewKey, type GqlFilterPreset } from "../data/gqlFilterPresets";
 import { builtinRules } from "../data/builtinRules";
@@ -10,6 +10,7 @@ import { getFilterPickerState, setFilterPickerState } from "../store/filterPicke
 import { countRules, createEmptyTree } from "../store/goqlFilterTree";
 import { peopleInTree, summarizeFilterTree } from "../store/filterTreeSummary";
 import { usePersonLabels } from "../store/personLabels";
+import { subscribeFilterRuleRequests, takeFilterRuleRequest, type FilterRuleRequest } from "../store/filterPickerRequests";
 import { getViewStore } from "../store/registry";
 import { getHomePersonHandle } from "../store/homePersonPreference";
 import { formatHash } from "../hash";
@@ -33,6 +34,15 @@ import { setPlaceListMode, usePlaceListMode, type PlaceListMode } from "../store
  * instead (see related/AddButton.tsx's own doc comment for why). */
 export function ListHeader({ view }: { view: ViewConfig }) {
   const [filtersOpen, setFiltersOpen] = useState(false);
+  // A rule from the selection pane's "Filter by relatives"
+  // (filterPickerRequests.ts): opens the dialog, which adds it.
+  const [addRule, setAddRule] = useState<FilterRuleRequest | null>(null);
+  useEffect(() => subscribeFilterRuleRequests(() => {
+    const request = takeFilterRuleRequest(view.key);
+    if (!request) return;
+    setAddRule(request);
+    setFiltersOpen(true);
+  }), [view.key]);
   const [columnsOpen, setColumnsOpen] = useState(false);
   // Bumped by handleClear() below purely to force a re-render after it
   // updates filterPickerState.ts (a plain module-level Map, not itself
@@ -124,6 +134,7 @@ export function ListHeader({ view }: { view: ViewConfig }) {
           viewKey={view.key}
           viewLabel={view.label}
           namespace={namespace}
+          addRule={addRule}
         />
       )}
     </Group>
