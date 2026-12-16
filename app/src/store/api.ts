@@ -8,6 +8,7 @@ import { fetchServerState } from "./cacheMeta";
 import { supportsOrderByStrings, withOrderByFallback } from "./serverCapabilities";
 import type { ColumnConfig, OrderBy, ViewConfig } from "./views";
 import { apiFetch } from "./apiFetch";
+import { plainQueryLimitMessage } from "./queryLimitMessage";
 
 // Server-side max (see QueryBodyArgs.limit's Range(min=1, max=1000) in
 // gramps-web-api's object_query.py) -- fewer round trips for a fixed
@@ -174,7 +175,8 @@ export async function parseErrorMessage(res: Response): Promise<string> {
       return null;
     };
     const fieldMessage = firstMessage(fieldMessages, 2);
-    if (fieldMessage) return fieldMessage;
+    // the 10,000-record limit of the family and place functions, in plain words
+    if (fieldMessage) return plainQueryLimitMessage(fieldMessage);
     if (typeof parsed?.error?.message === "string") return parsed.error.message;
     // A bare flask abort(422) etc. carries no message, just flask-smorest's
     // default {"code": 422, "status": "Unprocessable Entity"} -- a status
