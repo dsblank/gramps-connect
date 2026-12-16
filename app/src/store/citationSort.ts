@@ -9,6 +9,9 @@ const collator = new Intl.Collator(undefined, { sensitivity: "base", numeric: tr
 export interface CitationSortKey {
   /** The source's first repository's name; null when it has none. */
   repository: string | null;
+  /** That repository's handle: keeps two repositories with the same name
+   * apart, so their sources don't interleave. */
+  repositoryHandle?: string | null;
   /** The source's handle; null for a citation with no source. */
   sourceHandle: string | null;
   sourceTitle: string;
@@ -28,6 +31,7 @@ export function compareSources(a: CitationSortKey, b: CitationSortKey): number {
   if (!ar !== !br) return ar ? -1 : 1;
   return (
     collator.compare(ar ?? "", br ?? "") ||
+    (a.repositoryHandle ?? "").localeCompare(b.repositoryHandle ?? "") ||
     collator.compare(a.sourceTitle, b.sourceTitle) ||
     (a.sourceHandle ?? "").localeCompare(b.sourceHandle ?? "")
   );
