@@ -351,13 +351,6 @@ export function FilterPickerDialog({
   const singleRule = loaded ? undefined : singleRuleOf(tree);
   const singleRulePreset = singleRule ? pickableRules.find((p) => p.id === singleRule.presetId) : undefined;
 
-  // Reported out for ListHeader.tsx's own badge/clear-button/summary --
-  // see filterPickerState.ts's own doc comment for why this is the only
-  // thing shared across components.
-  useEffect(() => {
-    setFilterPickerState(viewKey, tree);
-  }, [viewKey, tree]);
-
   // Mirrors FilterBar.tsx's own external-clear effect: a person-link
   // navigation (ViewStore.navigateToHandle) or clearPickerFilter() called
   // from elsewhere (e.g. ListHeader.tsx's own "×") can drop pickerExpr out
@@ -417,10 +410,15 @@ export function FilterPickerDialog({
     const store = getViewStore(viewKey);
     setApplying(true);
     try {
+      // Only an applied tree is reported out (filterPickerState.ts): edits
+      // that are never applied don't reach ListHeader.tsx's badge, or the
+      // next "Filter by relatives".
       if (preview === null) {
         await store.clearPickerFilter();
+        setFilterPickerState(viewKey, createEmptyTree(namespace));
       } else if (preview.ok) {
         await store.setPickerFilter(preview.whereExpr);
+        setFilterPickerState(viewKey, tree);
         logActivity({
           kind: "filter", viewKey, summary: summarizeFilterTree(tree, presets, getPersonLabel), tree, whereExpr: preview.whereExpr,
         });
