@@ -185,8 +185,12 @@ def test_check_port_available_raises_when_port_is_taken(monkeypatch):
         taken_port = holder.getsockname()[1]
 
         monkeypatch.setattr(launcher, "PORT", taken_port)
-        with pytest.raises(RuntimeError, match=str(taken_port)):
+        with pytest.raises(RuntimeError, match="already running") as raised:
             check_port_available()
+        message = str(raised.value)
+        assert f"--port {taken_port + 1}" in message
+        assert "Address already in use" not in message
+        assert launcher.HOST not in message
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="Windows doesn't keep closed connections bound")
