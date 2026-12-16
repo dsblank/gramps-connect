@@ -335,8 +335,8 @@ export interface RunGrampletRequest {
   selectedType: string | null;
   selectedHandle: string | null;
   /** Every ticked record on that view (ViewStore's `selectedHandles`), for
-   * `Env.SELECTION` in the Gramplet's searches. Left out, it's just
-   * `selectedHandle`, or none. */
+   * the Gramplet's `get_selection()` and `Env.SELECTION` in its searches.
+   * Left out, it's just `selectedHandle`, or none. */
   selectionHandles?: string[];
   /** The where_expr string currently applied on the view this Gramplet is
    * running under -- ViewStore's `whereExpr` (FilterBar's own search box)

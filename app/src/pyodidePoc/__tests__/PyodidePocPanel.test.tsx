@@ -9,6 +9,23 @@ const GRAMPLETS: Gramplet[] = [
   { id: "b", label: "Beta", code: "print('b')", kind: "view", views: ["person"] },
 ];
 
+// The list's selection, which a test can change: setSelection() tells the
+// panel, as ViewStore does.
+const view = vi.hoisted(() => {
+  const listeners = new Set<() => void>();
+  const state = {
+    snapshot: { selectedHandle: null as string | null, selectedHandles: [] as string[], whereExpr: null, pickerExpr: null, status: "ready" },
+  };
+  return {
+    state,
+    listeners,
+    setSelection(selectedHandle: string | null, selectedHandles: string[]) {
+      state.snapshot = { ...state.snapshot, selectedHandle, selectedHandles };
+      for (const listener of listeners) listener();
+    },
+  };
+});
+
 vi.mock("../grampletMedia", () => ({
   canAuthorGramplets: () => false,
   effectiveAddedViews: () => ["person"],
@@ -18,8 +35,11 @@ vi.mock("../grampletMedia", () => ({
 }));
 vi.mock("../../store/registry", () => ({
   getViewStore: () => ({
-    getSnapshot: () => ({ selectedHandle: null, whereExpr: null, pickerExpr: null, status: "ready" }),
-    subscribe: () => () => {},
+    getSnapshot: () => view.state.snapshot,
+    subscribe: (listener: () => void) => {
+      view.listeners.add(listener);
+      return () => view.listeners.delete(listener);
+    },
   }),
 }));
 vi.mock("../../store/treeChangeBus", () => ({ subscribeTreeChange: () => () => {} }));
@@ -71,6 +91,8 @@ function windowNamed(name: string) {
 describe("PyodidePocPanel expanded windows", () => {
   beforeEach(() => {
     FakeWorker.instances = [];
+    GRAMPLETS[0].listensToSelection = undefined;
+    view.state.snapshot = { ...view.state.snapshot, selectedHandle: null, selectedHandles: [] };
     localStorage.clear();
     localStorage.setItem(viewGrampletPanelCollapsedKey("person"), "0");
   });
@@ -116,5 +138,21 @@ describe("PyodidePocPanel expanded windows", () => {
     await user.click(screen.getByRole("button", { name: /View Gramplets/ }));
     expect(within(windowNamed("Alpha")).getByText("alpha out")).toBeTruthy();
     expect(worker.runs().map((r) => r.grampletId)).toEqual(["a"]);
+  });
+
+  it("re-runs a Gramplet that follows the selection when rows are added to it", async () => {
+    GRAMPLETS[0].listensToSelection = true;
+    view.state.snapshot = { ...view.state.snapshot, selectedHandle: "h1", selectedHandles: ["h1"] };
+    renderWithProviders(<PyodidePocPanel viewKey="person" />);
+    await flush();
+    const worker = FakeWorker.instances[0];
+    worker.reply("a", { type: "blocks", blocks: [] });
+    expect(worker.runs().map((r) => r.selectionHandles)).toEqual([["h1"]]);
+
+    // Ctrl+A keeps the same record in the detail pane: only the ticked
+    // rows change.
+    act(() => view.setSelection("h1", ["h1", "h2", "h3"]));
+    await flush();
+    expect(worker.runs().map((r) => r.selectionHandles)).toEqual([["h1"], ["h1", "h2", "h3"]]);
   });
 });

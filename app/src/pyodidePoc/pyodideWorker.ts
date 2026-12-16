@@ -1423,6 +1423,7 @@ sync_db = SyncDb()
 # whereExpr, see types.ts).
 _selected_type = None
 _selected_handle = None
+_selection_handles = []
 _home_person_handle = None
 _where_expr = None
 _filter_type = None
@@ -1436,11 +1437,13 @@ _selected_object = _UNFETCHED
 _home_person_object = _UNFETCHED
 
 
-def _set_run_context(new_selected_type, new_selected_handle, new_home_person_handle, new_where_expr, new_filter_type):
+def _set_run_context(new_selected_type, new_selected_handle, new_home_person_handle, new_where_expr, new_filter_type,
+                     new_selection_handles=None):
     global _selected_type, _selected_handle, _home_person_handle, _where_expr, _filter_type
-    global _selected_object, _home_person_object
+    global _selected_object, _home_person_object, _selection_handles
     _selected_type = new_selected_type
     _selected_handle = new_selected_handle
+    _selection_handles = list(new_selection_handles or [])
     _home_person_handle = new_home_person_handle
     _where_expr = new_where_expr
     _filter_type = new_filter_type
@@ -1505,6 +1508,32 @@ async def get_home_person():
             else None
         )
     return _home_person_object
+
+
+async def get_selection(limit=None):
+    """Every record selected on the list this Gramplet is running under
+    (Ctrl/Shift+click, or Ctrl+A), as real Gramps objects, in the order
+    they were selected. It always includes get_selected()'s record: with
+    one row selected it is just that record. [] when nothing is selected,
+    or there's no list at all (the editor's own preview run).
+
+    A selection can be thousands of records, all of which this fetches:
+    give limit to get only the first that many. How many are selected in
+    all, without fetching them: count(type, where="handle in Env.SELECTION").
+    Fetched together, a request per 200 records, several at once, and kept
+    for the rest of the run, so sync_db/db lookups of them cost nothing
+    more. No await needed (autoAwait.ts adds it)."""
+    if _selected_type is None:
+        return []
+    handles = list(dict.fromkeys(h for h in _selection_handles if h))
+    if _selected_handle and _selected_handle not in handles:
+        handles.insert(0, _selected_handle)
+    if limit is not None:
+        handles = handles[:max(int(limit), 0)]
+    await sync_db.preload(_selected_type, handles)
+    # A record deleted since, or one this user can't see, is left out.
+    found = (sync_db._cache.get((_selected_type, handle)) for handle in handles)
+    return [obj for obj in found if obj is not None]
 
 
 def get_filter(object_type=None):
@@ -2484,8 +2513,10 @@ async function runOne(request: RunGrampletRequest): Promise<void> {
     const homePersonHandleArg = request.homePersonHandle != null ? JSON.stringify(request.homePersonHandle) : "None";
     const whereExprArg = request.whereExpr != null ? JSON.stringify(request.whereExpr) : "None";
     const filterTypeArg = request.filterType != null ? JSON.stringify(request.filterType) : "None";
+    // A JSON list is also a Python list literal of strings.
+    const selectionHandlesArg = JSON.stringify(runSelectionHandles);
     await pyodide.runPythonAsync(
-      `_set_run_context(${selectedTypeArg}, ${selectedHandleArg}, ${homePersonHandleArg}, ${whereExprArg}, ${filterTypeArg})`
+      `_set_run_context(${selectedTypeArg}, ${selectedHandleArg}, ${homePersonHandleArg}, ${whereExprArg}, ${filterTypeArg}, ${selectionHandlesArg})`
     );
     // Allow data changes (changesBootstrap.ts): a dry run unless the request
     // says dryRun: false. jsonschema checks each changed record against its
