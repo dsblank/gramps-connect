@@ -1,5 +1,6 @@
 import { Stack, Text } from "@mantine/core";
 import { SectionShell } from "./shared";
+import { displayDate } from "../summary";
 import type { SectionProps } from "../types";
 import { t } from "../../../i18n/i18n";
 
@@ -12,6 +13,7 @@ interface Address {
   country?: string;
   postal?: string;
   phone?: string;
+  date?: unknown;
   private?: boolean;
 }
 
@@ -29,6 +31,7 @@ export function AddressesSection({ detail }: SectionProps) {
       {addresses.map((addr, i) => (
         <Stack key={i} gap={0}>
           <Text size="md">{formatAddress(addr)}{addr.private ? " 🔒" : ""}</Text>
+          {displayDate(addr.date) && <Text size="sm" c="dimmed">{displayDate(addr.date)}</Text>}
           {addr.phone && <Text size="sm" c="dimmed">Phone: {addr.phone}</Text>}
         </Stack>
       ))}

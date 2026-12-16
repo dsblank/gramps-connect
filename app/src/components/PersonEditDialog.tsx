@@ -770,6 +770,7 @@ export function PersonEditDialog({
               onChange={(items) => onChange({ attribute_list: items })}
             />
             <AddressListField
+              idPrefix={`${draft.handle}-address`}
               items={(draft.data.address_list as Address[] | undefined) ?? []}
               onChange={(items) => onChange({ address_list: items })}
             />
