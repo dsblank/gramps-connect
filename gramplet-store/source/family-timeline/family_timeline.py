@@ -298,7 +298,11 @@ def _unions(db, person):
             if kid.handle in best and best[kid.handle][0] >= fit:
                 continue
             best[kid.handle] = (fit, len(unions))
-            kids.append({"when": kw, "name": _first_name(kid), "handle": kid.handle})
+            # Recorded as this person's stepchild: drawn dashed.
+            own_rel = (kref.get_father_relation() if union.get_father_handle() == person.handle
+                       else kref.get_mother_relation())
+            kids.append({"when": kw, "name": _first_name(kid), "handle": kid.handle,
+                         "step": own_rel == ChildRefType.STEPCHILD})
         kids.sort(key=lambda k: k["when"].year)
         ended, end_word = _family_end(db, union)
         partner_birth = partner_death = None
@@ -669,8 +673,9 @@ class Timeline:
         return "No dates recorded for " + ", ".join(scene["undated"])
 
     def _place_kids(self, child):
-        """(x, name, handle, row) for each grandchild, each name in the
-        first row where it doesn't run into the one before it."""
+        """(x, name, handle, row, step) for each grandchild, each name in
+        the first row where it doesn't run into the one before it; step
+        says they are recorded as this person's stepchild."""
         placed = []
         ends = []  # right end of the last name in each row
         for union in child["unions"]:
@@ -683,7 +688,7 @@ class Timeline:
                 if row == len(ends):
                     ends.append(0)
                 ends[row] = x + w
-                placed.append((x, k["name"], k["handle"], row))
+                placed.append((x, k["name"], k["handle"], row, k.get("step", False)))
         return placed
 
     # painting
@@ -889,11 +894,13 @@ class Timeline:
             self.text(cr, tx, py, text, 9, color=INK if kind == "union" else DIM)
             if handle:
                 self.regions.append(Region(handle, tx, py, pw, ph, text))
-        for x, name, handle, row in self._place_kids(c):
+        for x, name, handle, row, step in self._place_kids(c):
             ty = y + 4 + row * 15
             cr.save()
             cr.set_source_rgb(*BLUE)
             cr.set_line_width(1)
+            if step:
+                cr.set_dash([3, 2])  # a stepchild, not their own
             cr.move_to(x, ty + 2)
             cr.line_to(x, y + h)
             cr.stroke()
