@@ -88,8 +88,8 @@ export function ParentsSection({ type, view, detail, onNavigate, onRefetch }: Se
     if (!father?.handle && !mother?.handle && !canEdit) return null;
 
     async function handleClear(field: "father_handle" | "mother_handle", roleLabel: string, target: { handle?: string } | undefined) {
-      const summary = summaryLine("person", target) || roleLabel;
-      if (!(await confirmDialog(`Remove ${summary} as ${roleLabel.toLowerCase()} of this family? This does not delete the person themselves.`))) return;
+      const summary = summaryLine("person", target) || t(roleLabel);
+      if (!(await confirmDialog((field === "father_handle" ? t("Remove {item} as father of this family? This does not delete the person themselves.") : t("Remove {item} as mother of this family? This does not delete the person themselves.")).replace("{item}", summary)))) return;
       const token = await getToken();
       await setRefField(token, view, detail.handle, field, "");
       onRefetch?.();

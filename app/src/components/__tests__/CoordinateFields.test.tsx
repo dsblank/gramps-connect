@@ -9,6 +9,7 @@ vi.mock("../../i18n/i18n", () => ({
   getI18nSnapshot: () => i18n.snapshot,
   subscribe: () => () => {},
   t: (s: string) => s,
+  N_: (s: string) => s,
 }));
 
 import { CoordinateFields } from "../CoordinateFields";

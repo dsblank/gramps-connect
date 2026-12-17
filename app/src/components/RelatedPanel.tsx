@@ -602,7 +602,7 @@ export function RelatedPanel({
   if (state.status === "error") {
     return (
       <Stack gap="md" p="md">
-        <Alert color="red" title={`${t("Failed to load")} ${t(view.label)}`}>
+        <Alert color="red" title={t("Couldn't load {list}").replace("{list}", t(view.label))}>
           {state.message}
         </Alert>
         {/* Best-effort recovery, not a second attempt at the full view:

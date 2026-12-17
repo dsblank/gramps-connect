@@ -3,16 +3,24 @@
 // getSnapshot()) rather than viewStore.ts's per-key class+registry, since
 // there's only ever one active language.
 //
-// Two merged sources per language, mirroring ../../../../gramps-web's own
-// split (GrampsJs.js's _loadStrings/_loadFrontendStrings):
+// Three merged sources per language, later ones winning:
 //  - static app/public/lang/{lang}.json, bootstrapped from Weblate's "web"
 //    and "addons" components (see scripts/bootstrap-translations.py)
+//  - static app/public/lang/app/{lang}.json: Gramps Connect's own text, which
+//    no Weblate component has. scripts/i18n-extract.mjs lists every string
+//    the app shows through t() or marks with N_(); a test checks that each
+//    complete language has all of them.
 //  - the Gramps desktop vocabulary, translated live via gramps-web-api's
 //    existing /api/translations/<lang>/ endpoint (translationsApi.ts) -- no
 //    static copy, always as fresh as the server's installed `gramps` version
 import { fetchTranslations } from "../store/translationsApi";
 import bootstrappedLocales from "../../public/lang/index.json";
+import recordShapes from "../data/grampsRecordShapes.json";
 import { STORAGE_KEYS } from "../store/storageKeys";
+
+// In its own module, with no imports, so modules this one imports (api.ts,
+// through translationsApi.ts) can use it while loading.
+export { N_ } from "./marker";
 
 const STORAGE_KEY = STORAGE_KEYS.language;
 
@@ -54,7 +62,7 @@ function writeStoredLang(lang: string) {
  * Gramps desktop msgid, landed here. (The rest of that sweep's strings are
  * gramps-connect-specific -- no corpus has them yet, so they stay English
  * until this app gets its own Weblate component.) */
-const desktopStrings = [
+const listedDesktopStrings = [
   "About", "Add", "Added", "Addresses", "Alternate names", "Associations", "Attributes", "Author",
   "Birth", "Birth place", "Books", "Calendar", "Call name", "Call number", "Cancel",
   "Children", "Citations", "City", "Clear", "Close", "Code Generators", "Color", "Confidence",
@@ -82,6 +90,9 @@ const desktopStrings = [
   // Added 2026-11-08 for the Note editor's format switch (t() drops the
   // GTK accelerator underscore):
   "_Preformatted",
+  // Menu names, which Gramps keeps apart from the same words elsewhere:
+  // its "About" is the date word ("about 1850") and its "View" the verb.
+  "_About", "_View",
   "Abbreviation", "Address", "Adopted people", "After", "Age at death", "All",
   "Alternative names", "Apply", "Arabic", "Auto", "Before", "Birth date", "Bulgarian",
   "Calculated", "Catalan", "Category", "Change", "Check and Repair Database", "Checksum",
@@ -117,7 +128,27 @@ const desktopStrings = [
   // plugins/cite/legacy.py, which translates these same separators and
   // confidence levels).
   ", ", '"%s"', "Very Low", "Low", "Normal", "High", "Very High", "Legacy",
+  // LDS ordinance types and statuses (LdsOrdinancesSection.tsx, from
+  // gramps/gen/lib/ldsord.py).
+  "Baptism", "Endowment", "Sealed to Parents", "Sealed to Spouse", "Confirmation", "Initiatory",
+  "Born in Covenant", "Canceled", "Cleared", "Completed", "Do not seal", "Infant", "Pre-1970",
+  "Qualified", "Do not seal/Cancel", "Stillborn", "Submitted", "Uncleared",
 ];
+
+/** Every value of Gramps' own types (event, place, attribute, note,
+ * repository, role and relationship types), from the generated
+ * data/grampsRecordShapes.json: shown wherever a record's type is, and
+ * already translated in Gramps' own catalog. */
+const grampsTypeNames = Object.values(recordShapes.type_names).flatMap((names) => Object.values(names));
+
+export const desktopStrings = [...new Set([...listedDesktopStrings, ...grampsTypeNames])];
+
+/** Gramps words an app catalog may translate differently from Gramps,
+ * because the app puts them where Gramps' word would be wrong or
+ * ambiguous: German Gramps says "Löschen" for both Clear and Delete, which
+ * sit side by side in the Filters dialog. A language without its own entry
+ * keeps Gramps' word. */
+export const desktopOverrides = new Set(["Clear"]);
 
 // Locale codes actually bootstrapped by scripts/bootstrap-translations.py --
 // read straight from the app/public/lang/index.json it writes, the same list
@@ -189,18 +220,27 @@ export function getI18nSnapshot(): { lang: string; strings: Record<string, strin
   return snapshot;
 }
 
+/** A static translation file, or {} if this language has none. */
+function fetchStatic(url: string): Promise<Record<string, string>> {
+  return fetch(url).then((res) => (res.ok ? res.json() : {})).catch(() => ({}));
+}
+
 export async function setLanguage(newLang: string): Promise<void> {
-  const [frontend, desktop] = await Promise.all([
-    newLang === "en"
-      ? Promise.resolve({})
-      : fetch(`/lang/${newLang}.json`).then((res) => (res.ok ? res.json() : {})).catch(() => ({})),
+  const [frontend, app, desktop] = await Promise.all([
+    newLang === "en" ? Promise.resolve({}) : fetchStatic(`/lang/${newLang}.json`),
+    newLang === "en" ? Promise.resolve({}) : fetchStatic(`/lang/app/${newLang}.json`),
     newLang === "en" ? Promise.resolve({}) : fetchTranslations(desktopStrings, newLang),
   ]);
   snapshot = {
     lang: newLang,
-    // Desktop corpus wins on collision, so the same vocabulary term (e.g.
-    // "Cancel") reads consistently regardless of which source has it.
-    strings: { ...frontend, ...desktop },
+    // The app's own catalog wins over Gramps Web's, whose wording was
+    // written for a different app; the desktop corpus wins over both, so
+    // the same vocabulary term (e.g. "Cancel") reads the way Gramps says it,
+    // except for the few words in desktopOverrides.
+    strings: {
+      ...frontend, ...app, ...desktop,
+      ...Object.fromEntries(Object.entries(app).filter(([s]) => desktopOverrides.has(s))),
+    },
   };
   writeStoredLang(newLang);
   emit();
@@ -232,6 +272,14 @@ export async function addDesktopTranslations(strings: string[]): Promise<void> {
  * added later through addDesktopTranslations) -- the only ones that can
  * carry a GTK mnemonic underscore ("_Preformatted", "_Zurück"). */
 const mnemonicStrings = new Set<string>(desktopStrings);
+
+
+/** A phrase's first letter lowercased, for putting it inside a sentence
+ * ("Ancestors of" in "relatives of ancestors of ..."). Not in German,
+ * where nouns keep their capital and a phrase usually starts with one. */
+export function lowerFirst(s: string): string {
+  return snapshot.lang.startsWith("de") ? s : s.charAt(0).toLowerCase() + s.slice(1);
+}
 
 /** Like gramps-web's _(s) (GrampsJs.js:1368), including stripping the
  * desktop corpus's GTK mnemonic-accelerator underscore (e.g. "_Zurück") --

@@ -25,7 +25,7 @@ import {
   ROLE_LABELS, type AdminUser, type Tree,
   createUser, deleteUser, fetchAllUsers, fetchTrees, triggerPasswordReset, updateUser,
 } from "../store/adminApi";
-import { t } from "../i18n/i18n";
+import { N_, t } from "../i18n/i18n";
 import type { QueryItem } from "../store/api";
 import { fetchHomePerson } from "../store/homeStats";
 import { PERSON_VIEW } from "../store/views";
@@ -165,7 +165,7 @@ export function UserManagementPanel({ active }: { active: boolean }) {
   }
 
   async function handleDelete(user: AdminUser) {
-    if (!(await confirmDialog(`Delete user "${user.name}"? There is no undo.`, "Delete"))) return;
+    if (!(await confirmDialog(t('Delete user "{name}"? There is no undo.').replace("{name}", user.name), N_("Delete")))) return;
     setBusyName(user.name);
     setError(null);
     try {

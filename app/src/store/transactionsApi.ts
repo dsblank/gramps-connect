@@ -16,6 +16,7 @@ import { parseErrorMessage } from "./api";
 import { apiFetch } from "./apiFetch";
 import { describeTaskFailure, waitForTask } from "./taskApi";
 
+import { t } from "../i18n/i18n";
 export interface TransactionItem {
   type: "add" | "update" | "delete";
   _class: string;
@@ -27,7 +28,7 @@ export interface TransactionItem {
 /** Someone changed one of the records since it was read; nothing was written. */
 export class TransactionConflictError extends Error {
   constructor() {
-    super("One of these records was changed by someone else since it was read.");
+    super(t("One of these records was changed by someone else since it was read."));
     this.name = "TransactionConflictError";
   }
 }

@@ -2,7 +2,13 @@
   "id": "attributes",
   "name": "Attributes",
   "description": "Every attribute recorded on the selected person.",
-  "version": "1.1.0",
+  "translations": {
+    "de": {
+      "name": "Attribute",
+      "description": "Jedes bei der ausgewählten Person verzeichnete Attribut."
+    }
+  },
+  "version": "1.1.1",
   "added": "2026-09-01",
   "author": "Gramps Connect",
   "category": "detail",

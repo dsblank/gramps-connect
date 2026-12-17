@@ -155,7 +155,7 @@ export function NameEditDialog({
 
         <ListShell<Surname>
           label={t("Surnames")}
-          addLabel="Add surname"
+          addLabel={t("Add surname")}
           items={surnameList}
           onChange={(items) => onChange({ surname_list: items })}
           makeNew={(): Surname => ({ _class: "Surname", surname: "", primary: surnameList.length === 0 })}
@@ -273,7 +273,7 @@ export function NameEditDialog({
               label={t("Group as")}
               description={`${t("Treats spelling variants as one family: with Smyth grouped as Smith, searching the People list for Smith also finds the Smyths.")} ${
                 treeGroup
-                  ? `${t("Everyone named")} ${primarySurname} ${t("is grouped as")} ${treeGroup}. ${t("Leave empty to keep that.")}`
+                  ? t("Everyone named {surname} is grouped as {group}. Leave empty to keep that.").replace("{surname}", primarySurname).replace("{group}", treeGroup)
                   : t("Leave empty to group by primary surname.")
               }`}
               placeholder={treeGroup ?? primarySurname}
@@ -282,7 +282,7 @@ export function NameEditDialog({
             />
             {offerGroupAll && (
               <Checkbox
-                label={`${t("Group everyone named")} ${primarySurname} ${t("as")} ${groupAs}`}
+                label={t("Group everyone named {surname} as {group}").replace("{surname}", primarySurname).replace("{group}", groupAs)}
                 description={t("Applies to the whole tree when you save this person, not just this name.")}
                 checked={groupAll}
                 onChange={(e) => setGroupAll(e.currentTarget.checked)}
@@ -293,14 +293,14 @@ export function NameEditDialog({
                 {pending && (
                   <Text size="sm" c="dimmed">
                     {treeGroup
-                      ? `${t("When you save, everyone named")} ${primarySurname} ${t("will be grouped as")} ${treeGroup}.`
-                      : `${t("When you save, everyone named")} ${primarySurname} ${t("will no longer be grouped as")} ${savedGroup}.`}
+                      ? t("When you save, everyone named {surname} will be grouped as {group}.").replace("{surname}", primarySurname).replace("{group}", treeGroup)
+                      : t("When you save, everyone named {surname} will no longer be grouped as {group}.").replace("{surname}", primarySurname).replace("{group}", savedGroup ?? "")}
                   </Text>
                 )}
                 <Button size="xs" variant="default" onClick={toggleUngroup}>
                   {pending
                     ? t("Undo")
-                    : `${t("Stop grouping everyone named")} ${primarySurname} ${t("as")} ${savedGroup}`}
+                    : t("Stop grouping everyone named {surname} as {group}").replace("{surname}", primarySurname).replace("{group}", savedGroup ?? "")}
                 </Button>
               </Group>
             )}

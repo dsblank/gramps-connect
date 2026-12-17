@@ -10,6 +10,7 @@ import { linesToText, type CitationTemplate } from "./citationTemplateSyntax";
 import { loadTemplateRecords, templateLines } from "./templateLocal";
 import { postTransaction, type TransactionItem } from "./transactionsApi";
 
+import { t } from "../i18n/i18n";
 /** How a website may join its source part to its citation part. */
 const JOINS = [" ", ", ", ". ", "; ", ": "];
 
@@ -61,7 +62,7 @@ export async function useFormatForSource(citation: string, source: string, name:
   const records = await loadTemplateRecords([citation], [source]);
   const c = records[citation];
   const s = records[source];
-  if (!c || !s) throw new Error("This citation or its source is no longer there.");
+  if (!c || !s) throw new Error(t("This citation or its source is no longer there."));
   return postTransaction(
     [
       { type: "update", _class: "Source", handle: source, old: s, new: withFormat(s, name) },

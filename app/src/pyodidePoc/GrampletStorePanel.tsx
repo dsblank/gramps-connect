@@ -32,8 +32,10 @@ import {
 } from "./grampletStore";
 import { acknowledgeGrampletStoreNews } from "./grampletStoreNews";
 import { OBJECT_TYPES, OBJECT_TYPE_LABELS } from "./objectEndpoints";
-import { t } from "../i18n/i18n";
+import { N_, t } from "../i18n/i18n";
 import type { CatalogEntry, Gramplet, GrampletKind } from "./types";
+import { entryDescription, entryName, grampletName } from "./grampletText";
+import { displayCategory } from "./grampletMenu";
 
 type LoadStatus = "loading" | "ready" | "error";
 
@@ -46,7 +48,10 @@ function matches(entry: CatalogEntry, query: string): boolean {
   return (
     entry.name.toLowerCase().includes(q) ||
     entry.description.toLowerCase().includes(q) ||
+    entryName(entry).toLowerCase().includes(q) ||
+    entryDescription(entry).toLowerCase().includes(q) ||
     entry.category.toLowerCase().includes(q) ||
+    displayCategory(entry.category).toLowerCase().includes(q) ||
     entry.author.toLowerCase().includes(q)
   );
 }
@@ -119,8 +124,8 @@ export function GrampletStorePanel({ onClose }: { onClose: () => void }) {
     if (
       wasEditedSinceInstall(gramplet) &&
       !(await confirmDialog(
-        `Update "${gramplet.label}"? You've customized this Gramplet's code since installing it -- updating will overwrite your changes with the Store's current version. You can undo it from History.`,
-        "Update"
+        t('Update "{name}"? You\'ve customized this Gramplet\'s code since installing it, so updating will overwrite your changes with the Store\'s current version. You can undo it from History.').replace("{name}", grampletName(gramplet)),
+        N_("Update")
       ))
     ) {
       return;
@@ -139,7 +144,7 @@ export function GrampletStorePanel({ onClose }: { onClose: () => void }) {
 
   async function handleRemove(entry: CatalogEntry, gramplet: Gramplet) {
     if (!canAuthorGramplets() || !gramplet.handle) return;
-    if (!(await confirmDialog(`Delete "${gramplet.label}"? This removes it from the tree. You can undo it from History.`, "Delete"))) return;
+    if (!(await confirmDialog(t('Delete "{name}"? This removes it from the tree. You can undo it from History.').replace("{name}", grampletName(gramplet)), N_("Delete")))) return;
     setBusyId(entry.id);
     setActionError(null);
     try {
@@ -174,7 +179,7 @@ export function GrampletStorePanel({ onClose }: { onClose: () => void }) {
         const built = await installFromCatalog(entry);
         setInstalled((prev) => [...prev, built]);
       } catch (err) {
-        failures.push(`${entry.name}: ${err instanceof Error ? err.message : String(err)}`);
+        failures.push(`${entryName(entry)}: ${err instanceof Error ? err.message : String(err)}`);
       }
     }
     if (failures.length > 0) setInstallAllError(failures.join("; "));
@@ -205,7 +210,7 @@ export function GrampletStorePanel({ onClose }: { onClose: () => void }) {
         const updated = await updateFromCatalog(gramplet, entry);
         setInstalled((prev) => prev.map((g) => (g.handle === updated.handle ? updated : g)));
       } catch (err) {
-        failures.push(`${entry.name}: ${err instanceof Error ? err.message : String(err)}`);
+        failures.push(`${entryName(entry)}: ${err instanceof Error ? err.message : String(err)}`);
       }
     }
     if (failures.length > 0) setUpdateAllError(failures.join("; "));
@@ -230,7 +235,7 @@ export function GrampletStorePanel({ onClose }: { onClose: () => void }) {
         await removeGramplet(gramplet.handle);
         setInstalled((prev) => prev.filter((g) => g.handle !== gramplet.handle));
       } catch (err) {
-        failures.push(`${entry.name}: ${err instanceof Error ? err.message : String(err)}`);
+        failures.push(`${entryName(entry)}: ${err instanceof Error ? err.message : String(err)}`);
       }
     }
     if (failures.length > 0) setRemoveAllError(failures.join("; "));
@@ -355,9 +360,9 @@ export function GrampletStorePanel({ onClose }: { onClose: () => void }) {
                       )}
                       <Stack gap={2} style={{ minWidth: 0 }}>
                         <Group gap="xs" wrap="wrap">
-                          <Text fw={600}>{entry.name}</Text>
+                          <Text fw={600}>{entryName(entry)}</Text>
                           <Badge size="xs" variant="light">
-                            {entry.category}
+                            {displayCategory(entry.category)}
                           </Badge>
                           {tab === "view" && (
                             <Badge size="xs" variant="outline" color="gray">
@@ -381,7 +386,7 @@ export function GrampletStorePanel({ onClose }: { onClose: () => void }) {
                           )}
                         </Group>
                         <Text size="sm" c="dimmed">
-                          {entry.description}
+                          {entryDescription(entry)}
                         </Text>
                         <Text size="xs" c="dimmed">
                           {entry.author} · v{entry.version}

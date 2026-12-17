@@ -121,7 +121,7 @@ export function ChangedView() {
         status={
           visible.length > 0 ? (
             <Text size="xs" c="dimmed">
-              {t("Showing the")} {visible.length.toLocaleString()} {t("most recently changed")}
+              {t("Showing the {count} most recently changed").replace("{count}", visible.length.toLocaleString())}
             </Text>
           ) : undefined
         }

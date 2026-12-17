@@ -18,6 +18,7 @@ import { SectionShell, RefRow, zipHandles } from "./shared";
 import type { SectionProps } from "../types";
 import { t } from "../../../i18n/i18n";
 
+import { thisOne, fromThis } from "../../../i18n/typePhrases";
 interface RawNote {
   tag_list?: string[];
   // gramps-web-api flattens Note.type to a plain string in its REST JSON
@@ -141,9 +142,8 @@ export function NotesSection({ view, detail, onNavigate, onRefetch }: SectionPro
   // text. `kind` doubles as summaryLine's own type key, hence "topics" (not
   // the singular English word used in the confirm copy itself).
   async function handleRemove(handle: string, target: RawNote, kind: "note" | "story" | "topics") {
-    const summary = summaryLine(kind, target) || `this ${kind}`;
-    const englishKind = kind === "topics" ? "discussion" : kind;
-    if (!(await confirmDialog(`Remove ${summary} from this ${view.key}? This does not delete the ${englishKind} itself.`))) return;
+    const summary = summaryLine(kind, target) || thisOne(kind);
+    if (!(await confirmDialog((kind === "topics" ? t("Remove {item} {from}? This does not delete the discussion itself.") : kind === "story" ? t("Remove {item} {from}? This does not delete the story itself.") : t("Remove {item} {from}? This does not delete the note itself.")).replace("{item}", summary).replace("{from}", fromThis(view.key))))) return;
     const token = await getToken();
     await detachRefListEntry(token, view, detail.handle, "note_list", handle);
     onRefetch?.();

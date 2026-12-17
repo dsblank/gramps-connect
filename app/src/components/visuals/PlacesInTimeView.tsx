@@ -275,7 +275,7 @@ export function PlacesInTimeView({ subject }: { subject: VisualSubject }) {
       }
       status={
         <ChartStatus
-          hint={`${t("{count} places").replace(/\{count\}/g, String(shownCount))} · drag to pan · scroll to zoom · click a place for details · double-click to make it the root · + shows more, − hides`}
+          hint={t("{count} places · drag to pan · scroll to zoom · click a place for details · double-click to make it the root · + shows more, − hides").replace("{count}", String(shownCount))}
         >
           <DownloadImageButton
             getSvg={() => svgRef.current}

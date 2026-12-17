@@ -13,6 +13,7 @@
 
 import type { GrampsTypeTable } from "./grampsTypeTables";
 
+import { N_ } from "../i18n/i18n";
 /** GOQL's own registered object types, 1:1 with `gramps_object_query_language
  * .query.py`'s `PERSON`/`FAMILY`/`EVENT`/.../`NOTE` specs and
  * gramps-web-api's matching `/api/<type>/query/` resources -- every Gramps
@@ -207,44 +208,69 @@ const GENERIC_RULE_TARGETS: GenericRuleTarget[] = [
   { namespace: "Note", idPrefix: "note", plural: "Notes", privateRule: "NotePrivate", notes: false, media: false, sources: false, attributes: false },
 ];
 
+/** genericPresets()' names, whole so each can be translated. */
+const GENERIC_LABELS: Record<string, string> = {
+  "family-has-notes": N_("Families with notes"),
+  "family-has-media": N_("Families with media"),
+  "family-has-sources": N_("Families with sources"),
+  "family-has-attributes": N_("Families with attributes"),
+  "event-has-notes": N_("Events with notes"),
+  "event-has-media": N_("Events with media"),
+  "event-has-sources": N_("Events with sources"),
+  "event-has-attributes": N_("Events with attributes"),
+  "place-has-notes": N_("Places with notes"),
+  "place-has-media": N_("Places with media"),
+  "place-has-sources": N_("Places with sources"),
+  "repository-has-notes": N_("Repositories with notes"),
+  "source-has-notes": N_("Sources with notes"),
+  "source-has-media": N_("Sources with media"),
+  "source-has-attributes": N_("Sources with attributes"),
+  "citation-has-notes": N_("Citations with notes"),
+  "citation-has-media": N_("Citations with media"),
+  "citation-has-attributes": N_("Citations with attributes"),
+  "media-has-notes": N_("Media with notes"),
+  "media-has-sources": N_("Media with sources"),
+  "media-has-attributes": N_("Media with attributes"),
+};
+
 function genericPresets(g: GenericRuleTarget): GqlFilterPreset[] {
   const out: GqlFilterPreset[] = [];
   if (g.notes !== false) {
     out.push({
-      id: `${g.idPrefix}-has-notes`, label: `${g.plural} with notes`, category: "Associations",
+      id: `${g.idPrefix}-has-notes`, label: GENERIC_LABELS[`${g.idPrefix}-has-notes`], category: N_("Associations"),
       namespace: g.namespace, sourceRule: g.notes, expr: "any(n for n in notes)", supported: true,
     });
   }
   if (g.media !== false) {
     out.push({
-      id: `${g.idPrefix}-has-media`, label: `${g.plural} with media`, category: "Associations",
+      id: `${g.idPrefix}-has-media`, label: GENERIC_LABELS[`${g.idPrefix}-has-media`], category: N_("Associations"),
       namespace: g.namespace, sourceRule: g.media, expr: "any(m for m in media)", supported: true,
     });
   }
   if (g.sources !== false) {
     out.push({
-      id: `${g.idPrefix}-has-sources`, label: `${g.plural} with sources`, category: "Associations",
+      id: `${g.idPrefix}-has-sources`, label: GENERIC_LABELS[`${g.idPrefix}-has-sources`], category: N_("Associations"),
       namespace: g.namespace, sourceRule: g.sources, expr: "len([c for c in citations]) > 0", supported: true,
     });
   }
   if (g.attributes) {
     out.push({
-      id: `${g.idPrefix}-has-attributes`, label: `${g.plural} with attributes`, category: "Properties",
+      id: `${g.idPrefix}-has-attributes`, label: GENERIC_LABELS[`${g.idPrefix}-has-attributes`], category: N_("Properties"),
       namespace: g.namespace, sourceRule: "", expr: "len([a for a in attribute_list]) > 0", supported: true,
     });
   }
   out.push(
     {
-      id: `${g.idPrefix}-has-tag`, label: "Tagged", category: "Tags", namespace: g.namespace,
+      id: `${g.idPrefix}-has-tag`, label: N_("Tagged"), category: N_("Tags"), namespace: g.namespace,
       sourceRule: "HasTag", expr: "any(t.name == '{tagName}' for t in tags)",
-      params: [{ name: "tagName", label: "Tag name", type: "string" }], supported: true,
+      params: [{ name: "tagName", label: N_("Tag name"), type: "string" }], supported: true,
     },
     {
-      id: `${g.idPrefix}-private`, label: "Private", category: "Privacy", namespace: g.namespace,
+      id: `${g.idPrefix}-private`, label: N_("Private"), category: N_("Privacy"), namespace: g.namespace,
       sourceRule: g.privateRule, expr: "private == True", supported: true,
     },
     {
-      id: `${g.idPrefix}-not-private`, label: "Not private", category: "Privacy", namespace: g.namespace,
+      id: `${g.idPrefix}-not-private`, label: N_("Not private"), category: N_("Privacy"), namespace: g.namespace,
       sourceRule: "", expr: "private == False", supported: true,
     },
   );
@@ -256,43 +282,43 @@ function genericPresets(g: GenericRuleTarget): GqlFilterPreset[] {
  * MatchesSourceConfidence, each of which exists (with the same base class)
  * in most rules/<type>/ modules. Enabled per type in DETAIL_RULE_TARGETS. */
 const CONFIDENCE_OPTIONS = [
-  { value: "0", label: "Very Low" },
-  { value: "1", label: "Low" },
-  { value: "2", label: "Normal" },
-  { value: "3", label: "High" },
-  { value: "4", label: "Very High" },
+  { value: "0", label: N_("Very Low") },
+  { value: "1", label: N_("Low") },
+  { value: "2", label: N_("Normal") },
+  { value: "3", label: N_("High") },
+  { value: "4", label: N_("Very High") },
 ];
 
 const COMPARISON_OPTIONS = [
-  { value: ">", label: "more than" },
-  { value: "<", label: "fewer than" },
-  { value: "==", label: "exactly" },
+  { value: ">", label: N_("more than") },
+  { value: "<", label: N_("fewer than") },
+  { value: "==", label: N_("exactly") },
 ];
 
 function detailPresets(namespace: GqlFilterNamespace, idPrefix: string, hasNotes: boolean, hasCitations: boolean): GqlFilterPreset[] {
   const out: GqlFilterPreset[] = [
     {
-      id: `${idPrefix}-id-is`, label: "Gramps ID is", category: "Properties", namespace,
+      id: `${idPrefix}-id-is`, label: N_("Gramps ID is"), category: N_("Properties"), namespace,
       sourceRule: "HasIdOf", expr: "gramps_id == '{id}'",
-      params: [{ name: "id", label: "ID", type: "string" }], supported: true,
+      params: [{ name: "id", label: N_("ID"), type: "string" }], supported: true,
     },
     {
-      id: `${idPrefix}-id-matches`, label: "Gramps ID matches a regular expression", category: "Properties", namespace,
+      id: `${idPrefix}-id-matches`, label: N_("Gramps ID matches a regular expression"), category: N_("Properties"), namespace,
       sourceRule: "RegExpIdOf", expr: "regex(gramps_id, '(?i){pattern}')",
-      params: [{ name: "pattern", label: "Regular expression", type: "regex" }], supported: true,
+      params: [{ name: "pattern", label: N_("Regular expression"), type: "regex" }], supported: true,
     },
     {
-      id: `${idPrefix}-changed-since`, label: "Changed since", category: "Dates", namespace,
+      id: `${idPrefix}-changed-since`, label: N_("Changed since"), category: N_("Dates"), namespace,
       sourceRule: "ChangedSince", expr: "change >= {since}",
-      params: [{ name: "since", label: "YYYY-MM-DD hh:mm", type: "datetime" }], supported: true,
+      params: [{ name: "since", label: N_("YYYY-MM-DD hh:mm"), type: "datetime" }], supported: true,
       notes: "gramps-core's ChangedSince also takes an optional 'but before' time; combine with NOT on a second Changed since for that.",
     },
     {
-      id: `${idPrefix}-reference-count`, label: "Number of references", category: "Associations", namespace,
+      id: `${idPrefix}-reference-count`, label: N_("Number of references"), category: N_("Associations"), namespace,
       sourceRule: "HasReferenceCountOf", expr: "len(backlinks) {comparison} {count}",
       params: [
-        { name: "comparison", label: "Comparison", type: "choice", options: COMPARISON_OPTIONS },
-        { name: "count", label: "Count", type: "integer" },
+        { name: "comparison", label: N_("Comparison"), type: "choice", options: COMPARISON_OPTIONS },
+        { name: "count", label: N_("Count"), type: "integer" },
       ],
       supported: true,
     },
@@ -300,28 +326,28 @@ function detailPresets(namespace: GqlFilterNamespace, idPrefix: string, hasNotes
   if (hasNotes) {
     out.push(
       {
-        id: `${idPrefix}-notes-contain`, label: "Notes contain text", category: "Associations", namespace,
+        id: `${idPrefix}-notes-contain`, label: N_("Notes contain text"), category: N_("Associations"), namespace,
         sourceRule: "HasNoteMatchingSubstringOf", expr: "any('{text}' in n.text.string for n in notes)",
-        params: [{ name: "text", label: "Text", type: "string" }], supported: true,
+        params: [{ name: "text", label: N_("Text"), type: "string" }], supported: true,
       },
       {
-        id: `${idPrefix}-notes-match`, label: "Notes match a regular expression", category: "Associations", namespace,
+        id: `${idPrefix}-notes-match`, label: N_("Notes match a regular expression"), category: N_("Associations"), namespace,
         sourceRule: "HasNoteRegexp", expr: "any(regex(n.text.string, '(?i){pattern}') for n in notes)",
-        params: [{ name: "pattern", label: "Regular expression", type: "regex" }], supported: true,
+        params: [{ name: "pattern", label: N_("Regular expression"), type: "regex" }], supported: true,
       },
       {
-        id: `${idPrefix}-note-type`, label: "Has a note of type", category: "Associations", namespace,
+        id: `${idPrefix}-note-type`, label: N_("Has a note of type"), category: N_("Associations"), namespace,
         sourceRule: "HasNoteType", expr: "any({noteType} for n in notes)",
-        params: [{ name: "noteType", label: "Note type", type: "gramps-type", table: "NoteType", field: "n.type" }],
+        params: [{ name: "noteType", label: N_("Note type"), type: "gramps-type", table: "NoteType", field: "n.type" }],
         supported: true,
       },
     );
   }
   if (hasCitations) {
     out.push({
-      id: `${idPrefix}-citation-confidence`, label: "Has a citation with confidence at least", category: "Associations",
+      id: `${idPrefix}-citation-confidence`, label: N_("Has a citation with confidence at least"), category: N_("Associations"),
       namespace, sourceRule: "MatchesSourceConfidence", expr: "any(c.confidence >= {level} for c in citations)",
-      params: [{ name: "level", label: "Confidence", type: "choice", options: CONFIDENCE_OPTIONS }], supported: true,
+      params: [{ name: "level", label: N_("Confidence"), type: "choice", options: CONFIDENCE_OPTIONS }], supported: true,
     });
   }
   return out;
@@ -346,8 +372,8 @@ function containsPreset(
   namespace: GqlFilterNamespace, id: string, label: string, sourceRule: string, field: string,
 ): GqlFilterPreset {
   return {
-    id, label, category: "Properties", namespace, sourceRule, expr: `'{text}' in ${field}`,
-    params: [{ name: "text", label: "Text", type: "string" }], supported: true,
+    id, label, category: N_("Properties"), namespace, sourceRule, expr: `'{text}' in ${field}`,
+    params: [{ name: "text", label: N_("Text"), type: "string" }], supported: true,
   };
 }
 
@@ -355,11 +381,11 @@ function containsPreset(
  * contains the text. */
 function attributePreset(namespace: GqlFilterNamespace, idPrefix: string, table: GrampsTypeTable): GqlFilterPreset {
   return {
-    id: `${idPrefix}-attribute`, label: "Has attribute", category: "Properties", namespace,
+    id: `${idPrefix}-attribute`, label: N_("Has attribute"), category: N_("Properties"), namespace,
     sourceRule: "HasAttribute", expr: "any({attributeType} and '{value}' in a.value for a in attribute_list)",
     params: [
-      { name: "attributeType", label: "Attribute", type: "gramps-type", table, field: "a.type" },
-      { name: "value", label: "Value contains", type: "string" },
+      { name: "attributeType", label: N_("Attribute"), type: "gramps-type", table, field: "a.type" },
+      { name: "value", label: N_("Value contains"), type: "string" },
     ],
     supported: true,
   };
@@ -369,11 +395,11 @@ function attributePreset(namespace: GqlFilterNamespace, idPrefix: string, table:
  * HasData/HasCitation/HasMedia match one fuzzy date with Date.match(). */
 function dateBetweenPreset(namespace: GqlFilterNamespace, id: string, label: string, sourceRule: string): GqlFilterPreset {
   return {
-    id, label, category: "Dates", namespace, sourceRule,
+    id, label, category: N_("Dates"), namespace, sourceRule,
     expr: "Date('{startDate}') <= date.sortval <= Date('{endDate}')",
     params: [
-      { name: "startDate", label: "Start date", type: "string" },
-      { name: "endDate", label: "End date", type: "string" },
+      { name: "startDate", label: N_("Start date"), type: "string" },
+      { name: "endDate", label: N_("End date"), type: "string" },
     ],
     supported: true,
     notes: `gramps-core's ${sourceRule} matches one date with Date.match() (fuzzy, so 'about 1850' overlaps a range); this is a plain range on the sort value instead, same as Birth date between. Items with no date never match.`,
@@ -391,18 +417,22 @@ const ADDRESS_FIELDS = ["street", "locality", "city", "county", "state", "countr
 function familyMemberPresets(who: "father" | "mother" | "child"): GqlFilterPreset[] {
   const p = who === "child" ? "c" : who;
   const wrap = (cond: string) => (who === "child" ? `any(${cond} for c in children)` : cond);
-  const label = who === "child" ? "A child's" : who === "father" ? "Father's" : "Mother's";
+  const labels = {
+    child: [N_("A child's given name contains"), N_("A child's surname contains"), N_("A child's Gramps ID matches a regular expression")],
+    father: [N_("Father's given name contains"), N_("Father's surname contains"), N_("Father's Gramps ID matches a regular expression")],
+    mother: [N_("Mother's given name contains"), N_("Mother's surname contains"), N_("Mother's Gramps ID matches a regular expression")],
+  }[who];
   const rule = who === "child" ? "Child" : who === "father" ? "Father" : "Mother";
-  const text = [{ name: "text", label: "Text", type: "string" as const }];
+  const text = [{ name: "text", label: N_("Text"), type: "string" as const }];
   return [
     {
-      id: `family-${who}-given-name-contains`, label: `${label} given name contains`, category: "Properties",
+      id: `family-${who}-given-name-contains`, label: labels[0], category: N_("Properties"),
       namespace: "Family", sourceRule: `${rule}HasNameOf`,
       expr: wrap(`('{text}' in ${p}.primary_name.first_name or any('{text}' in n.first_name for n in ${p}.alternate_names))`),
       params: text, supported: true,
     },
     {
-      id: `family-${who}-surname-contains`, label: `${label} surname contains`, category: "Properties",
+      id: `family-${who}-surname-contains`, label: labels[1], category: N_("Properties"),
       namespace: "Family", sourceRule: `${rule}HasNameOf`,
       expr: wrap(
         `('{text}' in ${p}.primary_name.surname_list[0].surname or any('{text}' in n.surname_list[0].surname for n in ${p}.alternate_names))`,
@@ -411,9 +441,9 @@ function familyMemberPresets(who: "father" | "mother" | "child"): GqlFilterPrese
       notes: "Checks each name's first surname, which is its primary one unless a name with several surnames marks a later one primary.",
     },
     {
-      id: `family-${who}-id-matches`, label: `${label} Gramps ID matches a regular expression`, category: "Properties",
+      id: `family-${who}-id-matches`, label: labels[2], category: N_("Properties"),
       namespace: "Family", sourceRule: `${rule}HasIdOf`, expr: wrap(`regex(${p}.gramps_id, '(?i){pattern}')`),
-      params: [{ name: "pattern", label: "Regular expression", type: "regex" }], supported: true,
+      params: [{ name: "pattern", label: N_("Regular expression"), type: "regex" }], supported: true,
     },
   ];
 }
@@ -421,29 +451,29 @@ function familyMemberPresets(who: "father" | "mother" | "child"): GqlFilterPrese
 /** Rules only one type has (rules/<type>/). */
 const typeSpecificPresets: GqlFilterPreset[] = [
   {
-    id: "event-type", label: "Event type is", category: "Properties", namespace: "Event",
+    id: "event-type", label: N_("Event type is"), category: N_("Properties"), namespace: "Event",
     sourceRule: "HasType", expr: "{eventType}",
-    params: [{ name: "eventType", label: "Event type", type: "gramps-type", table: "EventType", field: "type" }],
+    params: [{ name: "eventType", label: N_("Event type"), type: "gramps-type", table: "EventType", field: "type" }],
     supported: true,
   },
-  dateBetweenPreset("Event", "event-date-between", "Event date between", "HasData"),
-  containsPreset("Event", "event-description-contains", "Description contains", "HasData", "description"),
+  dateBetweenPreset("Event", "event-date-between", N_("Event date between"), "HasData"),
+  containsPreset("Event", "event-description-contains", N_("Description contains"), "HasData", "description"),
   attributePreset("Event", "event", "AttributeType"),
   {
-    id: "place-type", label: "Place type is", category: "Properties", namespace: "Place",
+    id: "place-type", label: N_("Place type is"), category: N_("Properties"), namespace: "Place",
     sourceRule: "HasData", expr: "{placeType}",
-    params: [{ name: "placeType", label: "Place type", type: "gramps-type", table: "PlaceType", field: "place_type" }],
+    params: [{ name: "placeType", label: N_("Place type"), type: "gramps-type", table: "PlaceType", field: "place_type" }],
     supported: true,
   },
   {
-    id: "place-name-contains", label: "Name contains", category: "Properties", namespace: "Place",
+    id: "place-name-contains", label: N_("Name contains"), category: N_("Properties"), namespace: "Place",
     sourceRule: "HasData", expr: "'{text}' in name.value or any('{text}' in n.value for n in alt_names)",
-    params: [{ name: "text", label: "Text", type: "string" }], supported: true,
+    params: [{ name: "text", label: N_("Text"), type: "string" }], supported: true,
     notes: "Checks the place's own name and its alternative names, like gramps-core's HasData (get_all_names()) -- not the full title built from enclosing places.",
   },
-  containsPreset("Place", "place-code-contains", "Code contains", "HasData", "code"),
+  containsPreset("Place", "place-code-contains", N_("Code contains"), "HasData", "code"),
   {
-    id: "place-no-coordinates", label: "Places without coordinates", category: "Properties", namespace: "Place",
+    id: "place-no-coordinates", label: N_("Places without coordinates"), category: N_("Properties"), namespace: "Place",
     sourceRule: "HasNoLatOrLon", expr: "regex(lat, '^\\\\s*$') or regex(long, '^\\\\s*$')", supported: true,
   },
 
@@ -452,164 +482,164 @@ const typeSpecificPresets: GqlFilterPreset[] = [
   ...familyMemberPresets("mother"),
   ...familyMemberPresets("child"),
   {
-    id: "family-relationship-type", label: "Relationship type is", category: "Properties", namespace: "Family",
+    id: "family-relationship-type", label: N_("Relationship type is"), category: N_("Properties"), namespace: "Family",
     sourceRule: "HasRelType", expr: "{relType}",
-    params: [{ name: "relType", label: "Relationship type", type: "gramps-type", table: "FamilyRelType", field: "type" }],
+    params: [{ name: "relType", label: N_("Relationship type"), type: "gramps-type", table: "FamilyRelType", field: "type" }],
     supported: true,
   },
   {
-    id: "family-child-count", label: "Number of children", category: "Properties", namespace: "Family",
+    id: "family-child-count", label: N_("Number of children"), category: N_("Properties"), namespace: "Family",
     sourceRule: "", expr: "len(children) {comparison} {count}",
     params: [
-      { name: "comparison", label: "Comparison", type: "choice", options: COMPARISON_OPTIONS },
-      { name: "count", label: "Count", type: "integer" },
+      { name: "comparison", label: N_("Comparison"), type: "choice", options: COMPARISON_OPTIONS },
+      { name: "count", label: N_("Count"), type: "integer" },
     ],
     supported: true,
   },
   {
-    id: "family-event-type", label: "Has a family event of type", category: "Dates", namespace: "Family",
+    id: "family-event-type", label: N_("Has a family event of type"), category: N_("Dates"), namespace: "Family",
     sourceRule: "HasEvent", expr: "any({eventType} for e in events)",
-    params: [{ name: "eventType", label: "Event type", type: "gramps-type", table: "EventType", field: "e.type" }],
+    params: [{ name: "eventType", label: N_("Event type"), type: "gramps-type", table: "EventType", field: "e.type" }],
     supported: true,
   },
   {
-    id: "family-event-date-between", label: "Has a family event of type, between dates", category: "Dates",
+    id: "family-event-date-between", label: N_("Has a family event of type, between dates"), category: N_("Dates"),
     namespace: "Family", sourceRule: "HasEvent",
     expr: "any({eventType} and Date('{startDate}') <= e.date.sortval <= Date('{endDate}') for e in events)",
     params: [
-      { name: "eventType", label: "Event type", type: "gramps-type", table: "EventType", field: "e.type" },
-      { name: "startDate", label: "Start date", type: "string" },
-      { name: "endDate", label: "End date", type: "string" },
+      { name: "eventType", label: N_("Event type"), type: "gramps-type", table: "EventType", field: "e.type" },
+      { name: "startDate", label: N_("Start date"), type: "string" },
+      { name: "endDate", label: N_("End date"), type: "string" },
     ],
     supported: true,
     notes: "gramps-core's HasEvent matches one date with Date.match() (fuzzy, so 'about 1850' overlaps a range); this is a plain range on the sort value instead, same as Birth date between. Events with no date never match.",
   },
   {
-    id: "family-event-place-contains", label: "Has a family event with place name containing", category: "Dates",
+    id: "family-event-place-contains", label: N_("Has a family event with place name containing"), category: N_("Dates"),
     namespace: "Family", sourceRule: "HasEvent", expr: "any('{text}' in e.place.name.value for e in events)",
-    params: [{ name: "text", label: "Text", type: "string" }], supported: true,
+    params: [{ name: "text", label: N_("Text"), type: "string" }], supported: true,
     notes: "Checks the event place's own name; gramps-core's HasEvent checks its full displayed title, which also includes the places that enclose it.",
   },
   {
-    id: "family-event-description-contains", label: "Has a family event with description containing", category: "Dates",
+    id: "family-event-description-contains", label: N_("Has a family event with description containing"), category: N_("Dates"),
     namespace: "Family", sourceRule: "HasEvent", expr: "any('{text}' in e.description for e in events)",
-    params: [{ name: "text", label: "Text", type: "string" }], supported: true,
+    params: [{ name: "text", label: N_("Text"), type: "string" }], supported: true,
   },
   attributePreset("Family", "family", "AttributeType"),
   {
-    id: "family-source-id-is", label: "Cites the source with Gramps ID", category: "Associations", namespace: "Family",
+    id: "family-source-id-is", label: N_("Cites the source with Gramps ID"), category: N_("Associations"), namespace: "Family",
     sourceRule: "HasSourceOf", expr: "any(c.source.gramps_id == '{id}' for c in citations)",
-    params: [{ name: "id", label: "Source ID", type: "string" }], supported: true,
+    params: [{ name: "id", label: N_("Source ID"), type: "string" }], supported: true,
   },
   {
-    id: "family-citation-page-contains", label: "Has a citation with Volume/Page containing", category: "Associations",
+    id: "family-citation-page-contains", label: N_("Has a citation with Volume/Page containing"), category: N_("Associations"),
     namespace: "Family", sourceRule: "HasCitation", expr: "any('{text}' in c.page for c in citations)",
-    params: [{ name: "text", label: "Text", type: "string" }], supported: true,
+    params: [{ name: "text", label: N_("Text"), type: "string" }], supported: true,
   },
   {
-    id: "family-lds-count", label: "Number of LDS ordinances", category: "Properties", namespace: "Family",
+    id: "family-lds-count", label: N_("Number of LDS ordinances"), category: N_("Properties"), namespace: "Family",
     sourceRule: "HasLDS", expr: "len([l for l in lds_ord_list]) {comparison} {count}",
     params: [
-      { name: "comparison", label: "Comparison", type: "choice", options: COMPARISON_OPTIONS },
-      { name: "count", label: "Count", type: "integer" },
+      { name: "comparison", label: N_("Comparison"), type: "choice", options: COMPARISON_OPTIONS },
+      { name: "count", label: N_("Count"), type: "integer" },
     ],
     supported: true,
   },
 
   // -- Source (rules/source/; the text fields are HasSourceBase's) ----------
-  containsPreset("Source", "source-title-contains", "Title contains", "MatchesTitleSubstringOf", "title"),
-  containsPreset("Source", "source-author-contains", "Author contains", "HasSourceBase", "author"),
-  containsPreset("Source", "source-abbreviation-contains", "Abbreviation contains", "HasSourceBase", "abbrev"),
-  containsPreset("Source", "source-publication-contains", "Publication info contains", "HasSourceBase", "pubinfo"),
+  containsPreset("Source", "source-title-contains", N_("Title contains"), "MatchesTitleSubstringOf", "title"),
+  containsPreset("Source", "source-author-contains", N_("Author contains"), "HasSourceBase", "author"),
+  containsPreset("Source", "source-abbreviation-contains", N_("Abbreviation contains"), "HasSourceBase", "abbrev"),
+  containsPreset("Source", "source-publication-contains", N_("Publication info contains"), "HasSourceBase", "pubinfo"),
   {
-    id: "source-repository-count", label: "Number of repositories", category: "Associations", namespace: "Source",
+    id: "source-repository-count", label: N_("Number of repositories"), category: N_("Associations"), namespace: "Source",
     sourceRule: "HasRepository", expr: "len([r for r in reporef_list]) {comparison} {count}",
     params: [
-      { name: "comparison", label: "Comparison", type: "choice", options: COMPARISON_OPTIONS },
-      { name: "count", label: "Count", type: "integer" },
+      { name: "comparison", label: N_("Comparison"), type: "choice", options: COMPARISON_OPTIONS },
+      { name: "count", label: N_("Count"), type: "integer" },
     ],
     supported: true,
   },
   {
-    id: "source-call-number-contains", label: "Repository call number contains", category: "Associations",
+    id: "source-call-number-contains", label: N_("Repository call number contains"), category: N_("Associations"),
     namespace: "Source", sourceRule: "HasRepositoryCallNumberRef",
     expr: "any('{text}' in r.call_number for r in reporef_list)",
-    params: [{ name: "text", label: "Text", type: "string" }], supported: true,
+    params: [{ name: "text", label: N_("Text"), type: "string" }], supported: true,
   },
   attributePreset("Source", "source", "SrcAttributeType"),
 
   // -- Citation (rules/citation/) -----------------------------------------
-  containsPreset("Citation", "citation-page-contains", "Volume/Page contains", "MatchesPageSubstringOf", "page"),
+  containsPreset("Citation", "citation-page-contains", N_("Volume/Page contains"), "MatchesPageSubstringOf", "page"),
   {
-    id: "citation-confidence", label: "Confidence at least", category: "Properties", namespace: "Citation",
+    id: "citation-confidence", label: N_("Confidence at least"), category: N_("Properties"), namespace: "Citation",
     sourceRule: "HasCitation", expr: "confidence >= {level}",
-    params: [{ name: "level", label: "Confidence", type: "choice", options: CONFIDENCE_OPTIONS }], supported: true,
+    params: [{ name: "level", label: N_("Confidence"), type: "choice", options: CONFIDENCE_OPTIONS }], supported: true,
   },
-  dateBetweenPreset("Citation", "citation-date-between", "Date between", "HasCitation"),
+  dateBetweenPreset("Citation", "citation-date-between", N_("Date between"), "HasCitation"),
   {
-    id: "citation-source-id-is", label: "Source's Gramps ID is", category: "Associations", namespace: "Citation",
+    id: "citation-source-id-is", label: N_("Source's Gramps ID is"), category: N_("Associations"), namespace: "Citation",
     sourceRule: "HasSourceIdOf", expr: "source.gramps_id == '{id}'",
-    params: [{ name: "id", label: "ID", type: "string" }], supported: true,
+    params: [{ name: "id", label: N_("ID"), type: "string" }], supported: true,
     notes: "gramps-core 6.0's HasSourceIdOf never matches (it has no prepare() to look the ID up); this does what it describes.",
   },
   {
-    id: "citation-source-id-matches", label: "Source's Gramps ID matches a regular expression", category: "Associations",
+    id: "citation-source-id-matches", label: N_("Source's Gramps ID matches a regular expression"), category: N_("Associations"),
     namespace: "Citation", sourceRule: "RegExpSourceIdOf", expr: "regex(source.gramps_id, '(?i){pattern}')",
-    params: [{ name: "pattern", label: "Regular expression", type: "regex" }], supported: true,
+    params: [{ name: "pattern", label: N_("Regular expression"), type: "regex" }], supported: true,
   },
-  containsPreset("Citation", "citation-source-title-contains", "Source title contains", "HasSource", "source.title"),
-  containsPreset("Citation", "citation-source-author-contains", "Source author contains", "HasSource", "source.author"),
+  containsPreset("Citation", "citation-source-title-contains", N_("Source title contains"), "HasSource", "source.title"),
+  containsPreset("Citation", "citation-source-author-contains", N_("Source author contains"), "HasSource", "source.author"),
   attributePreset("Citation", "citation", "SrcAttributeType"),
 
   // -- Media (rules/media/; the text fields are HasMedia's) ---------------
-  containsPreset("Media", "media-title-contains", "Title contains", "HasMedia", "desc"),
-  containsPreset("Media", "media-type-contains", "Media type contains", "HasMedia", "mime"),
-  containsPreset("Media", "media-path-contains", "Path contains", "HasMedia", "path"),
-  dateBetweenPreset("Media", "media-date-between", "Date between", "HasMedia"),
+  containsPreset("Media", "media-title-contains", N_("Title contains"), "HasMedia", "desc"),
+  containsPreset("Media", "media-type-contains", N_("Media type contains"), "HasMedia", "mime"),
+  containsPreset("Media", "media-path-contains", N_("Path contains"), "HasMedia", "path"),
+  dateBetweenPreset("Media", "media-date-between", N_("Date between"), "HasMedia"),
   attributePreset("Media", "media", "AttributeType"),
   {
-    id: "media-source-id-is", label: "Cites the source with Gramps ID", category: "Associations", namespace: "Media",
+    id: "media-source-id-is", label: N_("Cites the source with Gramps ID"), category: N_("Associations"), namespace: "Media",
     sourceRule: "HasSourceOf", expr: "any(c.source.gramps_id == '{id}' for c in citations)",
-    params: [{ name: "id", label: "Source ID", type: "string" }], supported: true,
+    params: [{ name: "id", label: N_("Source ID"), type: "string" }], supported: true,
   },
   {
-    id: "media-citation-page-contains", label: "Has a citation with Volume/Page containing", category: "Associations",
+    id: "media-citation-page-contains", label: N_("Has a citation with Volume/Page containing"), category: N_("Associations"),
     namespace: "Media", sourceRule: "HasCitation", expr: "any('{text}' in c.page for c in citations)",
-    params: [{ name: "text", label: "Text", type: "string" }], supported: true,
+    params: [{ name: "text", label: N_("Text"), type: "string" }], supported: true,
   },
 
   // -- Repository (rules/repository/; the fields are HasRepo's) -----------
-  containsPreset("Repository", "repository-name-contains", "Name contains", "MatchesNameSubstringOf", "name"),
+  containsPreset("Repository", "repository-name-contains", N_("Name contains"), "MatchesNameSubstringOf", "name"),
   {
-    id: "repository-type", label: "Repository type is", category: "Properties", namespace: "Repository",
+    id: "repository-type", label: N_("Repository type is"), category: N_("Properties"), namespace: "Repository",
     sourceRule: "HasRepo", expr: "{repositoryType}",
-    params: [{ name: "repositoryType", label: "Repository type", type: "gramps-type", table: "RepositoryType", field: "type" }],
+    params: [{ name: "repositoryType", label: N_("Repository type"), type: "gramps-type", table: "RepositoryType", field: "type" }],
     supported: true,
   },
   {
-    id: "repository-address-contains", label: "Address contains", category: "Properties", namespace: "Repository",
+    id: "repository-address-contains", label: N_("Address contains"), category: N_("Properties"), namespace: "Repository",
     sourceRule: "HasRepo",
     expr: `any(${ADDRESS_FIELDS.map((f) => `'{text}' in a.${f}`).join(" or ")} for a in address_list)`,
-    params: [{ name: "text", label: "Text", type: "string" }], supported: true,
+    params: [{ name: "text", label: N_("Text"), type: "string" }], supported: true,
     notes: "Checks each address field on its own; gramps-core's HasRepo joins them with ', ' first, so text spanning two fields (\"Main St, Springfield\") only matches there.",
   },
   {
-    id: "repository-url-contains", label: "Web address contains", category: "Properties", namespace: "Repository",
+    id: "repository-url-contains", label: N_("Web address contains"), category: N_("Properties"), namespace: "Repository",
     sourceRule: "HasRepo", expr: "any('{text}' in u.path or '{text}' in u.desc for u in urls)",
-    params: [{ name: "text", label: "Text", type: "string" }], supported: true,
+    params: [{ name: "text", label: N_("Text"), type: "string" }], supported: true,
   },
 
   // -- Note (rules/note/) --------------------------------------------------
-  containsPreset("Note", "note-text-contains", "Text contains", "MatchesRegexpOf", "text.string"),
+  containsPreset("Note", "note-text-contains", N_("Text contains"), "MatchesRegexpOf", "text.string"),
   {
-    id: "note-text-matches", label: "Text matches a regular expression", category: "Properties", namespace: "Note",
+    id: "note-text-matches", label: N_("Text matches a regular expression"), category: N_("Properties"), namespace: "Note",
     sourceRule: "MatchesRegexpOf", expr: "regex(text.string, '(?i){pattern}')",
-    params: [{ name: "pattern", label: "Regular expression", type: "regex" }], supported: true,
+    params: [{ name: "pattern", label: N_("Regular expression"), type: "regex" }], supported: true,
   },
   {
-    id: "note-type", label: "Note type is", category: "Properties", namespace: "Note",
+    id: "note-type", label: N_("Note type is"), category: N_("Properties"), namespace: "Note",
     sourceRule: "HasType", expr: "{noteType}",
-    params: [{ name: "noteType", label: "Note type", type: "gramps-type", table: "NoteType", field: "type" }],
+    params: [{ name: "noteType", label: N_("Note type"), type: "gramps-type", table: "NoteType", field: "type" }],
     supported: true,
   },
 ];
@@ -618,14 +648,14 @@ const handWrittenPresets: GqlFilterPreset[] = [
   // -- Dates --------------------------------------------------------------
   {
     id: "birth-year-between",
-    label: "Birth date between",
-    category: "Dates",
+    label: N_("Birth date between"),
+    category: N_("Dates"),
     namespace: "Person",
     sourceRule: "HasBirth",
     expr: "Date('{startDate}') <= birth.date.sortval <= Date('{endDate}')",
     params: [
-      { name: "startDate", label: "Start date", type: "string" },
-      { name: "endDate", label: "End date", type: "string" },
+      { name: "startDate", label: N_("Start date"), type: "string" },
+      { name: "endDate", label: N_("End date"), type: "string" },
     ],
     supported: true,
     notes:
@@ -633,14 +663,14 @@ const handWrittenPresets: GqlFilterPreset[] = [
   },
   {
     id: "death-year-between",
-    label: "Death date between",
-    category: "Dates",
+    label: N_("Death date between"),
+    category: N_("Dates"),
     namespace: "Person",
     sourceRule: "HasDeath",
     expr: "Date('{startDate}') <= death.date.sortval <= Date('{endDate}')",
     params: [
-      { name: "startDate", label: "Start date", type: "string" },
-      { name: "endDate", label: "End date", type: "string" },
+      { name: "startDate", label: N_("Start date"), type: "string" },
+      { name: "endDate", label: N_("End date"), type: "string" },
     ],
     supported: true,
     notes: "Same scope note as birth-year-between, for HasDeath.",
@@ -649,8 +679,8 @@ const handWrittenPresets: GqlFilterPreset[] = [
   // -- Properties -----------------------------------------------------------
   {
     id: "females",
-    label: "Females",
-    category: "Properties",
+    label: N_("Females"),
+    category: N_("Properties"),
     namespace: "Person",
     sourceRule: "IsFemale",
     expr: "gender == Person.FEMALE",
@@ -658,8 +688,8 @@ const handWrittenPresets: GqlFilterPreset[] = [
   },
   {
     id: "unknown-gender",
-    label: "People with unknown gender",
-    category: "Properties",
+    label: N_("People with unknown gender"),
+    category: N_("Properties"),
     namespace: "Person",
     sourceRule: "HasUnknownGender",
     expr: "gender == Person.UNKNOWN",
@@ -667,8 +697,8 @@ const handWrittenPresets: GqlFilterPreset[] = [
   },
   {
     id: "males",
-    label: "Males",
-    category: "Properties",
+    label: N_("Males"),
+    category: N_("Properties"),
     namespace: "Person",
     sourceRule: "IsMale",
     expr: "gender == Person.MALE",
@@ -676,8 +706,8 @@ const handWrittenPresets: GqlFilterPreset[] = [
   },
   {
     id: "has-other-gender",
-    label: "People who are neither male nor female",
-    category: "Properties",
+    label: N_("People who are neither male nor female"),
+    category: N_("Properties"),
     namespace: "Person",
     sourceRule: "HasOtherGender",
     expr: "gender == Person.OTHER",
@@ -685,8 +715,8 @@ const handWrittenPresets: GqlFilterPreset[] = [
   },
   {
     id: "has-alternate-name",
-    label: "People with an alternate name",
-    category: "Properties",
+    label: N_("People with an alternate name"),
+    category: N_("Properties"),
     namespace: "Person",
     sourceRule: "HasAlternateName",
     expr: "len([n for n in alternate_names]) > 0",
@@ -696,8 +726,8 @@ const handWrittenPresets: GqlFilterPreset[] = [
   },
   {
     id: "has-nickname",
-    label: "People with a nickname",
-    category: "Properties",
+    label: N_("People with a nickname"),
+    category: N_("Properties"),
     namespace: "Person",
     sourceRule: "HasNickname",
     expr: "primary_name.nick != ''",
@@ -707,8 +737,8 @@ const handWrittenPresets: GqlFilterPreset[] = [
   },
   {
     id: "adopted",
-    label: "Adopted people",
-    category: "Properties",
+    label: N_("Adopted people"),
+    category: N_("Properties"),
     namespace: "Person",
     sourceRule: "HaveAltFamilies",
     expr: "any(ref for ref in child_refs if ref.frel == 'Adopted' or ref.mrel == 'Adopted')",
@@ -718,8 +748,8 @@ const handWrittenPresets: GqlFilterPreset[] = [
   },
   {
     id: "has-children",
-    label: "People with children",
-    category: "Properties",
+    label: N_("People with children"),
+    category: N_("Properties"),
     namespace: "Person",
     sourceRule: "HaveChildren",
     expr: "any(f for f in families if len([c for c in f.children]) > 0)",
@@ -727,8 +757,8 @@ const handWrittenPresets: GqlFilterPreset[] = [
   },
   {
     id: "incomplete-names",
-    label: "People with incomplete names",
-    category: "Properties",
+    label: N_("People with incomplete names"),
+    category: N_("Properties"),
     namespace: "Person",
     sourceRule: "IncompleteNames",
     expr: "primary_name.first_name == '' or primary_name.surname_list[0].surname == ''",
@@ -738,8 +768,8 @@ const handWrittenPresets: GqlFilterPreset[] = [
   },
   {
     id: "no-marriage-records",
-    label: "People with no marriage records",
-    category: "Properties",
+    label: N_("People with no marriage records"),
+    category: N_("Properties"),
     namespace: "Person",
     sourceRule: "NeverMarried",
     expr: "len([f for f in families]) == 0",
@@ -749,8 +779,8 @@ const handWrittenPresets: GqlFilterPreset[] = [
   },
   {
     id: "multiple-marriages",
-    label: "People with multiple marriage records",
-    category: "Properties",
+    label: N_("People with multiple marriage records"),
+    category: N_("Properties"),
     namespace: "Person",
     sourceRule: "MultipleMarriages",
     expr: "len([f for f in families]) > 1",
@@ -759,8 +789,8 @@ const handWrittenPresets: GqlFilterPreset[] = [
   },
   {
     id: "no-birth-date",
-    label: "People without a known birth date",
-    category: "Properties",
+    label: N_("People without a known birth date"),
+    category: N_("Properties"),
     namespace: "Person",
     sourceRule: "NoBirthdate",
     expr: "birth.date.sortval is None or birth.date.sortval == 0",
@@ -768,8 +798,8 @@ const handWrittenPresets: GqlFilterPreset[] = [
   },
   {
     id: "no-death-date",
-    label: "People without a known death date",
-    category: "Properties",
+    label: N_("People without a known death date"),
+    category: N_("Properties"),
     namespace: "Person",
     sourceRule: "NoDeathdate",
     expr: "death.date.sortval is None or death.date.sortval == 0",
@@ -777,8 +807,8 @@ const handWrittenPresets: GqlFilterPreset[] = [
   },
   {
     id: "incomplete-events",
-    label: "People with incomplete events",
-    category: "Properties",
+    label: N_("People with incomplete events"),
+    category: N_("Properties"),
     namespace: "Person",
     sourceRule: "PersonWithIncompleteEvent",
     expr: "any(e.place == '' or e.place is None or e.date.sortval is None for e in events)",
@@ -788,8 +818,8 @@ const handWrittenPresets: GqlFilterPreset[] = [
   },
   {
     id: "families-incomplete-events",
-    label: "Families with incomplete events",
-    category: "Properties",
+    label: N_("Families with incomplete events"),
+    category: N_("Properties"),
     namespace: "Family",
     sourceRule: "FamilyWithIncompleteEvent",
     expr: "any(e.place == '' or e.place is None or e.date.sortval is None for e in events)",
@@ -799,8 +829,8 @@ const handWrittenPresets: GqlFilterPreset[] = [
   },
   {
     id: "missing-parents",
-    label: "People missing parents",
-    category: "Properties",
+    label: N_("People missing parents"),
+    category: N_("Properties"),
     namespace: "Person",
     sourceRule: "MissingParent",
     expr: "len([f for f in parent_families]) == 0 or any(f.father_handle is None or f.mother_handle is None for f in parent_families)",
@@ -808,8 +838,8 @@ const handWrittenPresets: GqlFilterPreset[] = [
   },
   {
     id: "disconnected",
-    label: "Disconnected people",
-    category: "Properties",
+    label: N_("Disconnected people"),
+    category: N_("Properties"),
     namespace: "Person",
     sourceRule: "Disconnected",
     expr: "len([f for f in parent_families]) == 0 and len([f for f in families]) == 0",
@@ -819,8 +849,8 @@ const handWrittenPresets: GqlFilterPreset[] = [
   // -- Associations ---------------------------------------------------------
   {
     id: "has-media",
-    label: "People with media",
-    category: "Associations",
+    label: N_("People with media"),
+    category: N_("Associations"),
     namespace: "Person",
     sourceRule: "HavePhotos",
     expr: "any(m for m in media)",
@@ -828,8 +858,8 @@ const handWrittenPresets: GqlFilterPreset[] = [
   },
   {
     id: "has-notes",
-    label: "People having notes",
-    category: "Associations",
+    label: N_("People having notes"),
+    category: N_("Associations"),
     namespace: "Person",
     sourceRule: "HasNote",
     expr: "any(n for n in notes)",
@@ -837,8 +867,8 @@ const handWrittenPresets: GqlFilterPreset[] = [
   },
   {
     id: "has-sources",
-    label: "People with sources",
-    category: "Associations",
+    label: N_("People with sources"),
+    category: N_("Associations"),
     namespace: "Person",
     sourceRule: "HasSourceCount",
     expr: "len([c for c in citations]) > 0",
@@ -848,8 +878,8 @@ const handWrittenPresets: GqlFilterPreset[] = [
   },
   {
     id: "has-addresses",
-    label: "People with addresses",
-    category: "Associations",
+    label: N_("People with addresses"),
+    category: N_("Associations"),
     namespace: "Person",
     sourceRule: "HasAddress",
     expr: "len([a for a in address_list]) > 0",
@@ -859,8 +889,8 @@ const handWrittenPresets: GqlFilterPreset[] = [
   },
   {
     id: "has-associations",
-    label: "People with associations",
-    category: "Associations",
+    label: N_("People with associations"),
+    category: N_("Associations"),
     namespace: "Person",
     sourceRule: "HasAssociation",
     expr: "any(a for a in associations)",
@@ -868,8 +898,8 @@ const handWrittenPresets: GqlFilterPreset[] = [
   },
   {
     id: "has-attributes",
-    label: "People with attributes",
-    category: "Properties",
+    label: N_("People with attributes"),
+    category: N_("Properties"),
     namespace: "Person",
     sourceRule: "",
     expr: "len([a for a in attribute_list]) > 0",
@@ -879,12 +909,12 @@ const handWrittenPresets: GqlFilterPreset[] = [
   // -- Tags -------------------------------------------------------------------
   {
     id: "has-tag",
-    label: "Tagged",
-    category: "Tags",
+    label: N_("Tagged"),
+    category: N_("Tags"),
     namespace: "Person",
     sourceRule: "HasTag",
     expr: "any(t.name == '{tagName}' for t in tags)",
-    params: [{ name: "tagName", label: "Tag name", type: "string" }],
+    params: [{ name: "tagName", label: N_("Tag name"), type: "string" }],
     supported: true,
     notes:
       "Originally one hardcoded preset per tag name (a fixed list of common Gramps tag categories) -- replaced with a single rule taking the tag name as a value, since a tree's actual tags are user-defined, not this list. gramps-core's own HasTag resolves the name to a handle once at prepare() time and matches nothing at all if no tag by that name exists (silent, not an error) -- this GOQL translation behaves the same way: any(t.name == '...' for t in tags) is simply false if the name doesn't match any tag on the tree.",
@@ -893,8 +923,8 @@ const handWrittenPresets: GqlFilterPreset[] = [
   // -- Privacy ------------------------------------------------------------
   {
     id: "private",
-    label: "Private",
-    category: "Privacy",
+    label: N_("Private"),
+    category: N_("Privacy"),
     namespace: "Person",
     sourceRule: "PeoplePrivate",
     expr: "private == True",
@@ -902,8 +932,8 @@ const handWrittenPresets: GqlFilterPreset[] = [
   },
   {
     id: "not-private",
-    label: "Not private",
-    category: "Privacy",
+    label: N_("Not private"),
+    category: N_("Privacy"),
     namespace: "Person",
     sourceRule: "PeoplePublic",
     expr: "private == False",
@@ -940,22 +970,22 @@ const quotedList = (names: string[]) => `[${names.map((n) => `'${n}'`).join(", "
  * skips, follow #148: a family with no one in it, and a person in no
  * family with no associations either way (backlinks alone would miss an
  * association the person lists themselves). */
-const UNUSED_TARGETS: { namespace: GqlFilterNamespace; idPrefix: string; plural: string; also?: string }[] = [
-  { namespace: "Person", idPrefix: "person", plural: "people", also: "len(person_ref_list) == 0" },
-  { namespace: "Family", idPrefix: "family", plural: "families" },
-  { namespace: "Event", idPrefix: "event", plural: "events" },
-  { namespace: "Place", idPrefix: "place", plural: "places" },
-  { namespace: "Repository", idPrefix: "repository", plural: "repositories" },
-  { namespace: "Source", idPrefix: "source", plural: "sources", also: `not any(t.name in ${quotedList(APP_SOURCE_TAGS)} for t in tags)` },
-  { namespace: "Citation", idPrefix: "citation", plural: "citations" },
-  { namespace: "Media", idPrefix: "media", plural: "media", also: `not any(t.name in ${quotedList(APP_MEDIA_TAGS)} for t in tags)` },
-  { namespace: "Note", idPrefix: "note", plural: "notes", also: `type not in ${quotedList(STANDALONE_NOTE_TYPES)}` },
+const UNUSED_TARGETS: { namespace: GqlFilterNamespace; idPrefix: string; label: string; also?: string }[] = [
+  { namespace: "Person", idPrefix: "person", label: N_("Unused people"), also: "len(person_ref_list) == 0" },
+  { namespace: "Family", idPrefix: "family", label: N_("Unused families") },
+  { namespace: "Event", idPrefix: "event", label: N_("Unused events") },
+  { namespace: "Place", idPrefix: "place", label: N_("Unused places") },
+  { namespace: "Repository", idPrefix: "repository", label: N_("Unused repositories") },
+  { namespace: "Source", idPrefix: "source", label: N_("Unused sources"), also: `not any(t.name in ${quotedList(APP_SOURCE_TAGS)} for t in tags)` },
+  { namespace: "Citation", idPrefix: "citation", label: N_("Unused citations") },
+  { namespace: "Media", idPrefix: "media", label: N_("Unused media"), also: `not any(t.name in ${quotedList(APP_MEDIA_TAGS)} for t in tags)` },
+  { namespace: "Note", idPrefix: "note", label: N_("Unused notes"), also: `type not in ${quotedList(STANDALONE_NOTE_TYPES)}` },
 ];
 
 const unusedPresets: GqlFilterPreset[] = UNUSED_TARGETS.map((u) => ({
   id: `${u.idPrefix}-unused`,
-  label: `Unused ${u.plural}`,
-  category: "Associations",
+  label: u.label,
+  category: N_("Associations"),
   namespace: u.namespace,
   sourceRule: "",
   expr: u.also ? `len(backlinks) == 0 and ${u.also}` : "len(backlinks) == 0",

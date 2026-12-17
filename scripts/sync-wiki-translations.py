@@ -12,8 +12,10 @@ assistant, or translate by hand, then run `stamp` here to record it.
 
 What this script does do:
   - `report` (default): for every English page, list each translation and
-    whether it's missing a marker or stale against the current English
-    source -- the to-do list for a translation pass.
+    whether it's missing a marker, stale against the current English
+    source, or has a different heading outline from it (a section added,
+    dropped or moved) -- the to-do list for a translation pass. Exits 1 if
+    anything needs doing.
   - `stamp PAGE LANG`: after writing/updating {PAGE}.{LANG}.md, recompute
     the English source's content hash and (re)write the leading
     `<!-- translated-from-sha: ... -->` marker, then regenerate that page's
@@ -35,8 +37,10 @@ Usage:
     python3 scripts/sync-wiki-translations.py crosslinks [PAGE ...]
     python3 scripts/sync-wiki-translations.py anchors [PAGE ...]
     python3 scripts/sync-wiki-translations.py links [LANG ...]
+    python3 scripts/sync-wiki-translations.py --wiki ../other-wiki-checkout report
 
-Requires ../gramps-connect.wiki checked out as a sibling of this repo.
+Requires ../gramps-connect.wiki checked out as a sibling of this repo, or
+another checkout given with --wiki (e.g. a worktree on a feature branch).
 """
 
 import argparse
@@ -136,27 +140,40 @@ def marker_sha(path: Path) -> str | None:
     return match.group(1) if match else None
 
 
-def report() -> None:
+def heading_outline(path: Path) -> list[int]:
+    """The heading levels of a page, in order -- what a translation has to
+    match for its sections (and the English anchors on them) to line up."""
+    return [level for _, level, _ in heading_lines(path.read_text(encoding="utf-8").split("\n"))]
+
+
+def report() -> bool:
+    """Prints every translation's state; True if all are up to date."""
     locales = available_locales()
     pages = english_pages(locales)
     any_translations = False
+    all_current = True
     for page in pages:
         translations = translations_for(page, locales)
         if not translations:
             continue
         any_translations = True
-        en_hash = content_hash(WIKI_DIR / f"{page}.md")
+        en_path = WIKI_DIR / f"{page}.md"
+        en_hash = content_hash(en_path)
         for lang, path in sorted(translations.items()):
             stamped = marker_sha(path)
             if stamped is None:
                 status = "MISSING MARKER (never stamped)"
             elif stamped != en_hash:
                 status = f"STALE (marker {stamped}, source {en_hash})"
+            elif page not in SPECIAL_PAGES and heading_outline(path) != heading_outline(en_path):
+                status = "OUTLINE DIFFERS (headings don't match the English page)"
             else:
                 status = "up to date"
+            all_current = all_current and status == "up to date"
             print(f"{page} [{lang}]: {status}")
     if not any_translations:
         print(f"No translated pages found yet ({len(pages)} English page(s) checked).")
+    return all_current
 
 
 def strip_crosslink_block(text: str) -> str:
@@ -341,7 +358,9 @@ def stamp(page: str, lang: str, locales: set[str]) -> None:
 
 
 def main() -> None:
+    global WIKI_DIR
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--wiki", type=Path, help=f"wiki checkout to work on (default: {WIKI_DIR})")
     sub = parser.add_subparsers(dest="command")
     sub.add_parser("report", help="List every translation and whether it's missing a marker or stale")
     stamp_parser = sub.add_parser("stamp", help="Record a translation's current source hash and sync cross-links")
@@ -355,6 +374,8 @@ def main() -> None:
     links_parser.add_argument("langs", nargs="*")
     args = parser.parse_args()
 
+    if args.wiki:
+        WIKI_DIR = args.wiki.resolve()
     if not WIKI_DIR.is_dir():
         sys.exit(f"Expected ../gramps-connect.wiki checked out as a sibling: {WIKI_DIR} not found")
     if not LOCALES_PATH.is_file():
@@ -363,7 +384,7 @@ def main() -> None:
     locales = available_locales()
     command = args.command or "report"
     if command == "report":
-        report()
+        sys.exit(0 if report() else 1)
     elif command == "stamp":
         stamp(args.page, args.lang, locales)
     elif command == "crosslinks":

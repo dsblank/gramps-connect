@@ -15,7 +15,7 @@ import { setSearchState } from "../../store/searchState";
 import { setFilterPickerState } from "../../store/filterPickerState";
 import { openRelationshipWindow } from "../../store/relationshipWindow";
 import { VIEWS } from "../../store/views";
-import { t } from "../../i18n/i18n";
+import { t, N_ } from "../../i18n/i18n";
 import { VisualFrame } from "./VisualFrame";
 import { presetSearch } from "./SearchView";
 import classes from "./ActivityList.module.css";
@@ -28,8 +28,8 @@ const PAGE_SESSIONS = 8;
 const EDITS_FALLBACK_SECONDS = 30 * 24 * 3600;
 
 const VISUAL_LABELS: Record<VisualKey, string> = {
-  map: "Map", timeline: "Timeline", tree: "Graphs", search: "Search all",
-  changed: "Change Log", visited: "Visited", bookmarks: "Bookmarks",
+  map: N_("Map"), timeline: N_("Timeline"), tree: N_("Graphs"), search: N_("Search all"),
+  changed: N_("Change Log"), visited: N_("Visited"), bookmarks: N_("Bookmarks"),
 };
 
 /** The visuals that plot records, and so can be scoped to one. */
@@ -147,12 +147,12 @@ function describe(entry: TimelineEntry, labels: Labels): Described {
         if (!SCOPED_VISUALS.has(entry.viewKey)) return { text: label };
         return { badge: label, text: entry.subject ? name(entry.subject) : t("Whole tree") };
       }
-      return { icon: viewIcon(entry.viewKey), text: `${viewLabel(entry.viewKey)} ${t("list")}` };
+      return { icon: viewIcon(entry.viewKey), text: t("{list} list").replace("{list}", viewLabel(entry.viewKey)) };
     }
     case "edit": {
       const first = entry.changes[0];
       const verb = first.op === "added" ? t("Added") : first.op === "deleted" ? t("Deleted") : t("Edited");
-      const more = entry.changes.length > 1 ? ` + ${entry.changes.length - 1} ${t("more")}` : "";
+      const more = entry.changes.length > 1 ? ` ${t("+ {count} more").replace("{count}", String(entry.changes.length - 1))}` : "";
       return {
         icon: viewIcon(first.type),
         badge: entry.undo ? t("Undo") : verb,
@@ -259,7 +259,7 @@ function RunRow({ row, labels, open, onToggle }: {
             {labels.has(keyOf(first)) ? labels.get(keyOf(first)) ?? t("(deleted)") : "…"} {toggle}
           </Text>
         }
-        detail={`${row.items.length} ${t("changes")}`}
+        detail={t("{count} changes").replace("{count}", String(row.items.length))}
         duration={total}
       />
     );
@@ -294,7 +294,7 @@ function SessionBlock({ session, labels }: { session: Session; labels: Labels })
         <Text size="sm" c="dimmed">
           {clock(session.start)}–{clock(session.end)}
           {length >= 60 ? ` · ${formatDuration(length)}` : ""}
-          {` · ${session.items.length} ${session.items.length === 1 ? t("step") : t("steps")}`}
+          {` · ${session.items.length === 1 ? t("1 step") : t("{count} steps").replace("{count}", String(session.items.length))}`}
         </Text>
       </Group>
       {rows.map((row, i) =>
@@ -499,7 +499,7 @@ export function ActivityView({ modeSwitch }: { modeSwitch: ReactNode }) {
       status={
         sessions.length > 0 ? (
           <Text size="xs" c="dimmed">
-            {sessions.length.toLocaleString()} {t("sessions · click a step to go back to it")}
+            {t("{count} sessions · click a step to go back to it").replace("{count}", sessions.length.toLocaleString())}
           </Text>
         ) : undefined
       }

@@ -53,7 +53,7 @@ describe("tying records in plain words", () => {
     const { records: start, h } = loose();
     const ties: [string, string, RegExp, string][] = [
       [h.john, h.ruth, /partners/, "father"],
-      [h.john, h.wed, /groom/, "groom"],
+      [h.john, h.wed, /groom/, "Groom"],
       [h.wed, h.place, /happened at/, "happened at"],
       [h.cit, h.source, /comes from/, "from"],
       [h.source, h.repo, /kept at/, "kept at"],

@@ -34,7 +34,8 @@ import {
   uncite,
 } from "./links";
 import type { GrampsClass, GrampsRecord, Records } from "./records";
-import { titleOf, type Yarn } from "./view";
+import { connectionLabel, titleOf, typeName, type Yarn } from "./view";
+import { N_, t } from "../../i18n/i18n";
 
 export interface ConnectOption {
   /** In plain words, e.g. "Ruth is a child of John". */
@@ -44,17 +45,24 @@ export interface ConnectOption {
 
 /** A person's role in an event, as the board offers it. */
 const ROLES: [string, string][] = [
-  ["PRIMARY", "was the main person"],
-  ["WITNESS", "was a witness"],
-  ["BRIDE", "was the bride"],
-  ["GROOM", "was the groom"],
-  ["CLERGY", "officiated"],
-  ["INFORMANT", "was the informant"],
-  ["UNKNOWN", "was there (another role)"],
+  ["PRIMARY", N_("{person} was the main person")],
+  ["WITNESS", N_("{person} was a witness")],
+  ["BRIDE", N_("{person} was the bride")],
+  ["GROOM", N_("{person} was the groom")],
+  ["CLERGY", N_("{person} officiated")],
+  ["INFORMANT", N_("{person} was the informant")],
+  ["UNKNOWN", N_("{person} was there (another role)")],
 ];
 
+/** A record made on the board and not in `records` yet, as words. */
+const THE_NEW: Partial<Record<string, string>> = {
+  Person: N_("the new person"), Family: N_("the new family"), Event: N_("the new event"),
+  Place: N_("the new place"), Source: N_("the new source"), Citation: N_("the new citation"),
+  Repository: N_("the new repository"), Note: N_("the new note"), Media: N_("the new media item"),
+};
+
 function shortName(r: GrampsRecord, records: Records): string {
-  if (!records[r.handle]) return `the new ${r._class.toLowerCase()}`;
+  if (!records[r.handle]) return t(THE_NEW[r._class] ?? N_("the new record"));
   if (r._class === "Person") {
     const first = (r.primary_name as { first_name?: string } | undefined)?.first_name;
     return first || titleOf(r.handle, records);
@@ -67,67 +75,70 @@ function shortName(r: GrampsRecord, records: Records): string {
 export function connectOptions(records: Records, a: GrampsRecord, b: GrampsRecord): ConnectOption[] {
   const out: ConnectOption[] = [];
   const n = (r: GrampsRecord) => shortName(r, records);
+  // A translated sentence with {a}/{b}/{person}/{record} filled in.
+  const say = (sentence: string, parts: Record<string, string>) =>
+    Object.entries(parts).reduce((s, [k, v]) => s.replace(`{${k}}`, v), sentence);
   const pair = (x: GrampsClass, y: GrampsClass): [GrampsRecord, GrampsRecord] | null =>
     a._class === x && b._class === y ? [a, b] : a._class === y && b._class === x ? [b, a] : null;
   let p: [GrampsRecord, GrampsRecord] | null;
 
   if (a._class === "Person" && b._class === "Person") {
-    out.push({ label: `${n(a)} is a parent of ${n(b)}`, build: (bb) => void linkParentChild(bb, a.handle, b.handle) });
-    out.push({ label: `${n(a)} is a child of ${n(b)}`, build: (bb) => void linkParentChild(bb, b.handle, a.handle) });
-    out.push({ label: `${n(a)} and ${n(b)} are partners`, build: (bb) => void linkPartners(bb, a.handle, b.handle) });
-    out.push({ label: `${n(a)} and ${n(b)} are siblings`, build: (bb) => void linkSiblings(bb, a.handle, b.handle) });
-    out.push({ label: `${n(a)} and ${n(b)} are associated (say how on the yarn)`, build: (bb) => addAssociation(bb, a.handle, b.handle) });
+    out.push({ label: say(t("{a} is a parent of {b}"), { a: n(a), b: n(b) }), build: (bb) => void linkParentChild(bb, a.handle, b.handle) });
+    out.push({ label: say(t("{a} is a child of {b}"), { a: n(a), b: n(b) }), build: (bb) => void linkParentChild(bb, b.handle, a.handle) });
+    out.push({ label: say(t("{a} and {b} are partners"), { a: n(a), b: n(b) }), build: (bb) => void linkPartners(bb, a.handle, b.handle) });
+    out.push({ label: say(t("{a} and {b} are siblings"), { a: n(a), b: n(b) }), build: (bb) => void linkSiblings(bb, a.handle, b.handle) });
+    out.push({ label: say(t("{a} and {b} are associated (say how on the yarn)"), { a: n(a), b: n(b) }), build: (bb) => addAssociation(bb, a.handle, b.handle) });
   }
   if ((p = pair("Person", "Family"))) {
     const [person, family] = p;
-    out.push({ label: `${n(person)} is a parent in this family`, build: (bb) => setParent(bb, family.handle, person.handle) });
-    out.push({ label: `${n(person)} is a child in this family`, build: (bb) => addChild(bb, family.handle, person.handle) });
+    out.push({ label: say(t("{person} is a parent in this family"), { person: n(person) }), build: (bb) => setParent(bb, family.handle, person.handle) });
+    out.push({ label: say(t("{person} is a child in this family"), { person: n(person) }), build: (bb) => addChild(bb, family.handle, person.handle) });
   }
   if ((p = pair("Person", "Event"))) {
     const [person, event] = p;
     for (const [role, words] of ROLES) {
-      out.push({ label: `${n(person)} ${words}`, build: (bb) => addEventRef(bb, person.handle, event.handle, role) });
+      out.push({ label: say(t(words), { person: n(person) }), build: (bb) => addEventRef(bb, person.handle, event.handle, role) });
     }
   }
   if ((p = pair("Family", "Event"))) {
     const [family, event] = p;
-    out.push({ label: `It's this family's ${n(event).split(" of ")[0].toLowerCase()}`, build: (bb) => addEventRef(bb, family.handle, event.handle) });
+    out.push({ label: say(t("It's this family's {type}"), { type: connectionLabel(typeName(event.type, "EventType") || "Event") }), build: (bb) => addEventRef(bb, family.handle, event.handle) });
   }
   if ((p = pair("Event", "Place"))) {
     const [event, place] = p;
-    out.push({ label: `It happened at ${n(place)}`, build: (bb) => setEventPlace(bb, event.handle, place.handle) });
+    out.push({ label: say(t("It happened at {place}"), { place: n(place) }), build: (bb) => setEventPlace(bb, event.handle, place.handle) });
   }
   if ((p = pair("Citation", "Source"))) {
     const [citation, source] = p;
-    out.push({ label: `The citation comes from ${n(source)}`, build: (bb) => setCitationSource(bb, citation.handle, source.handle) });
+    out.push({ label: say(t("The citation comes from {source}"), { source: n(source) }), build: (bb) => setCitationSource(bb, citation.handle, source.handle) });
   }
   if ((p = pair("Source", "Repository"))) {
     const [source, repo] = p;
-    out.push({ label: `The source is kept at ${n(repo)}`, build: (bb) => addRepoRef(bb, source.handle, repo.handle) });
+    out.push({ label: say(t("The source is kept at {repository}"), { repository: n(repo) }), build: (bb) => addRepoRef(bb, source.handle, repo.handle) });
   }
   for (const target of ["Person", "Family", "Event", "Place", "Media"] as GrampsClass[]) {
     if ((p = pair("Citation", target))) {
       const [citation, x] = p;
-      out.push({ label: `It's evidence for ${n(x)}`, build: (bb) => cite(bb, x.handle, citation.handle) });
+      out.push({ label: say(t("It's evidence for {record}"), { record: n(x) }), build: (bb) => cite(bb, x.handle, citation.handle) });
     }
   }
   for (const target of ["Person", "Family", "Event"] as GrampsClass[]) {
     if ((p = pair("Source", target))) {
       const [source, x] = p;
-      out.push({ label: `It's evidence for ${n(x)} (adds a citation)`, build: (bb) => cite(bb, x.handle, newCitation(bb, source.handle)) });
+      out.push({ label: say(t("It's evidence for {record} (adds a citation)"), { record: n(x) }), build: (bb) => cite(bb, x.handle, newCitation(bb, source.handle)) });
     }
   }
   for (const target of ["Person", "Family", "Event", "Place", "Source", "Citation"] as GrampsClass[]) {
     if ((p = pair("Media", target))) {
       const [media, x] = p;
-      const words = target === "Person" ? `It shows ${n(x)}` : target === "Source" ? `It's a copy of ${n(x)}` : `It's an image of ${n(x)}`;
-      out.push({ label: words, build: (bb) => addMediaRef(bb, x.handle, media.handle) });
+      const words = target === "Person" ? N_("It shows {record}") : target === "Source" ? N_("It's a copy of {record}") : N_("It's an image of {record}");
+      out.push({ label: say(t(words), { record: n(x) }), build: (bb) => addMediaRef(bb, x.handle, media.handle) });
     }
   }
   if (a._class === "Note" || b._class === "Note") {
     const [note, x] = a._class === "Note" ? [a, b] : [b, a];
     if (x._class !== "Note" && x._class !== "Repository") {
-      out.push({ label: `It's a note about ${n(x)}`, build: (bb) => attachNote(bb, x.handle, note.handle) });
+      out.push({ label: say(t("It's a note about {record}"), { record: n(x) }), build: (bb) => attachNote(bb, x.handle, note.handle) });
     }
   }
   return out;

@@ -204,6 +204,30 @@ async function loadEntry(slug) {
     }
   }
 
+  // translations: the name and description in other languages, by
+  // language code ({"de": {"name": "...", "description": "..."}}). The
+  // English ones are added as "en", so the app can tell an installed
+  // Gramplet that still has the Store's name from one someone renamed.
+  let translations;
+  if (manifest.translations !== undefined) {
+    const where = `gramplet-store/source/${slug}/manifest.json: "translations"`;
+    if (!manifest.translations || typeof manifest.translations !== "object" || Array.isArray(manifest.translations)) {
+      throw new Error(`${where} must be an object of language codes`);
+    }
+    translations = {};
+    for (const [lang, text] of Object.entries(manifest.translations)) {
+      if (!/^[a-z]{2,3}(_[A-Z]{2})?$/.test(lang) || lang === "en") throw new Error(`${where}: "${lang}" isn't a language code other than "en"`);
+      if (!text || typeof text !== "object") throw new Error(`${where}: "${lang}" must be {"name": ..., "description": ...}`);
+      for (const key of Object.keys(text)) {
+        if ((key !== "name" && key !== "description") || typeof text[key] !== "string" || !text[key].trim()) {
+          throw new Error(`${where}: "${lang}" may only have a non-empty "name" and "description"`);
+        }
+      }
+      translations[lang] = text;
+    }
+    translations.en = { name: manifest.name, description: manifest.description };
+  }
+
   const { id, name, description, version, added, author, category, views, listensToSelection, listensToFilter, kind, allowChanges, license, homepage, requires, help } =
     manifest;
   return {
@@ -223,6 +247,7 @@ async function loadEntry(slug) {
     homepage,
     requires,
     help,
+    translations,
     readme,
     readmeTranslations: Object.keys(readmeTranslations).length ? readmeTranslations : undefined,
     source,
@@ -253,6 +278,7 @@ function entryZip(entry) {
     sourceVersion: entry.version,
     source: entry.source,
     help: entry.help,
+    translations: entry.translations,
     readme: entry.readme,
     readmeTranslations: entry.readmeTranslations,
   };

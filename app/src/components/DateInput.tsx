@@ -19,7 +19,7 @@ import {
   type GrampsDate,
   type NewYearValue,
 } from "@gramps-connect/gramps-date";
-import { t } from "../i18n/i18n";
+import { t, N_ } from "../i18n/i18n";
 import { formatDisplayDate, parseDisplayDate, useDisplayFormatVersion } from "../store/placeIndex";
 import { fetchServerState } from "../store/cacheMeta";
 import { supportsLunarCalendars } from "../store/serverCapabilities";
@@ -40,41 +40,41 @@ interface DateInputProps {
 }
 
 const MODIFIER_OPTIONS = [
-  { value: String(Modifier.NONE), label: "Regular" },
-  { value: String(Modifier.BEFORE), label: "Before" },
-  { value: String(Modifier.AFTER), label: "After" },
-  { value: String(Modifier.ABOUT), label: "About" },
-  { value: String(Modifier.RANGE), label: "Range" },
-  { value: String(Modifier.SPAN), label: "Span" },
-  { value: String(Modifier.FROM), label: "From" },
-  { value: String(Modifier.TO), label: "To" },
-  { value: String(Modifier.TEXTONLY), label: "Text only" },
+  { value: String(Modifier.NONE), label: N_("Regular") },
+  { value: String(Modifier.BEFORE), label: N_("Before") },
+  { value: String(Modifier.AFTER), label: N_("After") },
+  { value: String(Modifier.ABOUT), label: N_("About") },
+  { value: String(Modifier.RANGE), label: N_("Range") },
+  { value: String(Modifier.SPAN), label: N_("Span") },
+  { value: String(Modifier.FROM), label: N_("From") },
+  { value: String(Modifier.TO), label: N_("To") },
+  { value: String(Modifier.TEXTONLY), label: N_("Text only") },
 ];
 
 const QUALITY_OPTIONS = [
-  { value: String(Quality.NONE), label: "Regular" },
-  { value: String(Quality.ESTIMATED), label: "Estimated" },
-  { value: String(Quality.CALCULATED), label: "Calculated" },
+  { value: String(Quality.NONE), label: N_("Regular") },
+  { value: String(Quality.ESTIMATED), label: N_("Estimated") },
+  { value: String(Quality.CALCULATED), label: N_("Calculated") },
 ];
 
 // Gramps' seven classic calendars, always selectable. (gramps-web-api
 // recomputes the authoritative sortval server-side on every write.)
 const CALENDAR_OPTIONS = [
-  { value: String(Calendar.GREGORIAN), label: "Gregorian" },
-  { value: String(Calendar.JULIAN), label: "Julian" },
-  { value: String(Calendar.HEBREW), label: "Hebrew" },
-  { value: String(Calendar.FRENCH), label: "French Republican" },
-  { value: String(Calendar.PERSIAN), label: "Persian" },
-  { value: String(Calendar.ISLAMIC), label: "Islamic" },
-  { value: String(Calendar.SWEDISH), label: "Swedish" },
+  { value: String(Calendar.GREGORIAN), label: N_("Gregorian") },
+  { value: String(Calendar.JULIAN), label: N_("Julian") },
+  { value: String(Calendar.HEBREW), label: N_("Hebrew") },
+  { value: String(Calendar.FRENCH), label: N_("French Republican") },
+  { value: String(Calendar.PERSIAN), label: N_("Persian") },
+  { value: String(Calendar.ISLAMIC), label: N_("Islamic") },
+  { value: String(Calendar.SWEDISH), label: N_("Swedish") },
 ];
 
 // The lunisolar calendars (Gramps 6.2+): offered only when the server's
 // Gramps has them (serverCapabilities.ts), or when the date already uses one.
 const LUNAR_CALENDAR_OPTIONS = [
-  { value: String(Calendar.CHINESE_LUNAR), label: "Chinese Lunar" },
-  { value: String(Calendar.KOREAN_LUNAR), label: "Korean Lunar" },
-  { value: String(Calendar.VIETNAMESE_LUNAR), label: "Vietnamese Lunar" },
+  { value: String(Calendar.CHINESE_LUNAR), label: N_("Chinese Lunar") },
+  { value: String(Calendar.KOREAN_LUNAR), label: N_("Korean Lunar") },
+  { value: String(Calendar.VIETNAMESE_LUNAR), label: N_("Vietnamese Lunar") },
 ];
 
 /** The calendar choices: the lunar ones when the server supports them;
@@ -155,7 +155,7 @@ function NativeDatePickerButton({
   const pickerRef = useRef<HTMLInputElement>(null);
   return (
     <span style={{ position: "relative", display: "inline-block" }}>
-      <Tooltip label={enabled ? "Pick a date" : "Only available for the Gregorian calendar"}>
+      <Tooltip label={enabled ? t("Pick a date") : t("Only available for the Gregorian calendar")}>
         <ActionIcon
           variant="default"
           size="lg"
@@ -357,9 +357,9 @@ export function DateInput({ label, description, id, value, onChange }: DateInput
   const errorMessage = !validation || validation.valid
     ? null
     : validation.date1Invalid
-      ? "Invalid date"
+      ? t("Invalid date")
       : validation.date2Empty
-        ? "End date is required"
+        ? t("End date is required")
         : validation.date2Invalid
           ? "Invalid end date"
           : validation.date2OrderInvalid
@@ -381,7 +381,7 @@ export function DateInput({ label, description, id, value, onChange }: DateInput
         trailing={
           <CircleGlyphButton
             glyph="»"
-            label={`Edit full ${label.toLowerCase()} details`}
+            label={t("Edit all details of {field}").replace("{field}", label)}
             onClick={() => setDetailsOpen(true)}
             size={34}
           />
@@ -469,8 +469,8 @@ export function DateInput({ label, description, id, value, onChange }: DateInput
            * never restricted to MOD_TEXTONLY on the wire -- see types.ts). */}
           <TextInput
             aria-label={textOnly ? label : `${label} text comment`}
-            label={textOnly ? undefined : "Text comment"}
-            placeholder={textOnly ? 'Free-text date, e.g. "circa the 1920s"' : "Optional comment alongside the date above"}
+            label={textOnly ? undefined : t("Text comment")}
+            placeholder={textOnly ? t('Free-text date, e.g. "circa the 1920s"') : t("Optional comment alongside the date above")}
             value={text}
             onChange={(e) => commit({ text: e.currentTarget.value })}
           />
@@ -576,7 +576,7 @@ function NewYearField({
   return (
     <TextInput
       label={t("New year begins")}
-      aria-label={`${label} new year`}
+      aria-label={t("{field}: new year begins").replace("{field}", label)}
       placeholder={t("Jan1")}
       disabled={disabled}
       value={disabled ? "" : buffer}

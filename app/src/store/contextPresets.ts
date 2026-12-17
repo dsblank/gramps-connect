@@ -29,6 +29,7 @@ import type { SavedFilter } from "./savedFilterMedia";
 import { getHomePersonHandle } from "./homePersonPreference";
 import { BOOKMARK_NAMESPACES, HOME_PERSON_ENV_NAME } from "./goqlEnvNames";
 
+import { t, N_ } from "../i18n/i18n";
 export interface PresetContext {
   /** Only to say up front that the Home person rule can't run yet. */
   homePersonHandle: string | null;
@@ -62,7 +63,7 @@ export function bookmarkedEnvName(namespace: GqlFilterNamespace): string {
 
 function bookmarkedPreset(namespace: GqlFilterNamespace): GqlFilterPreset {
   return {
-    id: bookmarkedPresetId(namespace), label: "Bookmarked", category: "Properties", namespace,
+    id: bookmarkedPresetId(namespace), label: N_("Bookmarked"), category: N_("Properties"), namespace,
     // gramps-core has IsBookmarked only for People and Families.
     sourceRule: namespace === "Person" || namespace === "Family" ? "IsBookmarked" : "",
     expr: `handle in Env.${bookmarkedEnvName(namespace)}`, supported: true,
@@ -71,11 +72,11 @@ function bookmarkedPreset(namespace: GqlFilterNamespace): GqlFilterPreset {
 
 function homePersonPreset(context: PresetContext): GqlFilterPreset {
   const preset: GqlFilterPreset = {
-    id: HOME_PERSON_PRESET_ID, label: "Home person", category: "Properties", namespace: "Person",
+    id: HOME_PERSON_PRESET_ID, label: N_("Home person"), category: N_("Properties"), namespace: "Person",
     sourceRule: "IsDefaultPerson", expr: `handle == Env.${HOME_PERSON_ENV_NAME}`, supported: true,
     notes: "This app's home person (set on the Home page), not the database's default person that the desktop rule uses.",
   };
-  if (!context.homePersonHandle) return { ...preset, unavailableReason: "no home person is set" };
+  if (!context.homePersonHandle) return { ...preset, unavailableReason: N_("no home person is set") };
   return preset;
 }
 
@@ -103,12 +104,12 @@ export function contextPresets(basePresets: readonly GqlFilterPreset[], context:
     const done = resolved.get(filter.id);
     if (done) return done;
     const preset: GqlFilterPreset = {
-      id: SAVED_FILTER_PRESET_PREFIX + filter.id, label: `Matches saved filter "${filter.name}"`,
-      category: "Saved filters", namespace: filter.namespace, sourceRule: "MatchesFilter",
+      id: SAVED_FILTER_PRESET_PREFIX + filter.id, label: t('Matches saved filter "{name}"').replace("{name}", filter.name),
+      category: N_("Saved filters"), namespace: filter.namespace, sourceRule: "MatchesFilter",
       expr: "handle == ''", supported: true,
     };
     if (resolving.has(filter.id)) {
-      return { ...preset, unavailableReason: `saved filter "${filter.name}" uses itself` };
+      return { ...preset, unavailableReason: t('saved filter "{name}" uses itself').replace("{name}", filter.name) };
     }
     resolving.add(filter.id);
     let result: GqlFilterPreset;

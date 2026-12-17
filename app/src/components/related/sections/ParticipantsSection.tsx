@@ -15,8 +15,9 @@ import type { SectionProps } from "../types";
 import { t } from "../../../i18n/i18n";
 import { useDraftStackContext } from "../../../store/draftStackContext";
 import type { DraftType } from "../../../store/draftStack";
-import { createViaDraft, typeLabel } from "../AttachControl";
+import { attachWords, createViaDraft, typeLabel } from "../AttachControl";
 
+import { thisOne } from "../../../i18n/typePhrases";
 interface EditingParticipant {
   view: ViewConfig;
   objectHandle: string;
@@ -67,11 +68,11 @@ function AddParticipantControl({ pickerView, eventHandle, itemLabel, shortLabel,
     <>
       <CircleGlyphButton
         glyph="+"
-        label={`Add ${itemLabel}`}
+        label={attachWords(itemLabel).add}
         textLabel={shortLabel}
         onClick={() => setOpened(true)}
       />
-      <Modal opened={opened} onClose={() => setOpened(false)} title={`Adding ${itemLabel}`} size="sm">
+      <Modal opened={opened} onClose={() => setOpened(false)} title={attachWords(itemLabel).adding} size="sm">
         <RecordPicker
           view={pickerView}
           searchField="gramps_id"
@@ -108,8 +109,8 @@ export function ParticipantsSection({ detail, onNavigate, onRefetch }: SectionPr
   if (people.length === 0 && families.length === 0 && !canEdit) return null;
 
   async function handleRemove(view: ViewConfig, participantHandle: string, obj: unknown) {
-    const summary = summaryLine(view.key, obj) || `this ${view.key}`;
-    if (!(await confirmDialog(`Remove ${summary} from this event? This does not delete the ${view.key} itself.`))) return;
+    const summary = summaryLine(view.key, obj) || thisOne(view.key);
+    if (!(await confirmDialog((view.key === "family" ? t("Remove {item} from this event? This does not delete the family itself.") : t("Remove {item} from this event? This does not delete the person themselves.")).replace("{item}", summary)))) return;
     const token = await getToken();
     await detachRefListEntry(token, view, participantHandle, "event_ref_list", detail.handle);
     onRefetch?.();

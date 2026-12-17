@@ -10,6 +10,87 @@ import type { ViewConfig } from "../../store/views";
 import { DRAFT_TYPE_LABELS, type DraftType, type UseDraftStack } from "../../store/draftStack";
 import { useDraftStackContext } from "../../store/draftStackContext";
 
+
+import { N_, t } from "../../i18n/i18n";
+import { toThis } from "../../i18n/typePhrases";
+/** Whole phrases for each `itemLabel`: "Add a citation", "Adding a
+ * citation". Built from the item's English name they couldn't be
+ * translated: other languages change the words around a noun. */
+const ADD: Record<string, string> = {
+  "a child": N_("Add a child"),
+  "a citation": N_("Add a citation"),
+  "a family": N_("Add a family"),
+  "a father": N_("Add a father"),
+  "a mother": N_("Add a mother"),
+  "an association": N_("Add an association"),
+  "an event": N_("Add an event"),
+  "a note": N_("Add a note"),
+  "a person": N_("Add a person"),
+  "a place": N_("Add a place"),
+  "a repository": N_("Add a repository"),
+  "a source": N_("Add a source"),
+  "a tag": N_("Add a tag"),
+  "map overlay": N_("Add map overlay"),
+  "media": N_("Add media"),
+};
+const ADDING: Record<string, string> = {
+  "a child": N_("Adding a child"),
+  "a citation": N_("Adding a citation"),
+  "a family": N_("Adding a family"),
+  "a father": N_("Adding a father"),
+  "a mother": N_("Adding a mother"),
+  "an association": N_("Adding an association"),
+  "an event": N_("Adding an event"),
+  "a note": N_("Adding a note"),
+  "a person": N_("Adding a person"),
+  "a place": N_("Adding a place"),
+  "a repository": N_("Adding a repository"),
+  "a source": N_("Adding a source"),
+  "a tag": N_("Adding a tag"),
+  "map overlay": N_("Adding map overlay"),
+  "media": N_("Adding media"),
+};
+const SET: Record<string, string> = {
+  "a child": N_("Set a child"),
+  "a citation": N_("Set a citation"),
+  "a family": N_("Set a family"),
+  "a father": N_("Set a father"),
+  "a mother": N_("Set a mother"),
+  "an association": N_("Set an association"),
+  "an event": N_("Set an event"),
+  "a note": N_("Set a note"),
+  "a person": N_("Set a person"),
+  "a place": N_("Set a place"),
+  "a repository": N_("Set a repository"),
+  "a source": N_("Set a source"),
+  "a tag": N_("Set a tag"),
+  "map overlay": N_("Set map overlay"),
+  "media": N_("Set media"),
+};
+const SETTING: Record<string, string> = {
+  "a child": N_("Setting a child"),
+  "a citation": N_("Setting a citation"),
+  "a family": N_("Setting a family"),
+  "a father": N_("Setting a father"),
+  "a mother": N_("Setting a mother"),
+  "an association": N_("Setting an association"),
+  "an event": N_("Setting an event"),
+  "a note": N_("Setting a note"),
+  "a person": N_("Setting a person"),
+  "a place": N_("Setting a place"),
+  "a repository": N_("Setting a repository"),
+  "a source": N_("Setting a source"),
+  "a tag": N_("Setting a tag"),
+  "map overlay": N_("Setting map overlay"),
+  "media": N_("Setting media"),
+};
+
+/** "Add a citation", "Adding a citation", "Set a place", "Setting a place". */
+export function attachWords(itemLabel: string): { add: string; adding: string; set: string; setting: string } {
+  const pick = (table: Record<string, string>, verb: string) => (table[itemLabel] ? t(table[itemLabel]) : `${verb} ${itemLabel}`);
+  return { add: pick(ADD, "Add"), adding: pick(ADDING, "Adding"), set: pick(SET, "Set"), setting: pick(SETTING, "Setting") };
+}
+
 const PERM_ADD_OBJ = "AddObject";
 
 /** The picker's "Create <type>" for a `createType`: opens a top-level New
@@ -27,7 +108,7 @@ export function createViaDraft(
   return (query) => {
     draftStack.openDraft(createType, undefined, {
       data: createData?.(query),
-      afterSave: { run: link, failureText: `add it to this ${targetLabel}` },
+      afterSave: { run: link, failureTitle: t("Saved, but couldn't add it {to}.").replace("{to}", toThis(targetLabel)) },
     });
   };
 }
@@ -179,10 +260,10 @@ export function AttachControl({
     <>
       <CircleGlyphButton
         glyph="+"
-        label={`Add ${itemLabel}`}
+        label={attachWords(itemLabel).add}
         onClick={() => setOpened(true)}
       />
-      <Modal opened={opened} onClose={() => setOpened(false)} title={`Adding ${itemLabel}`} size="sm">
+      <Modal opened={opened} onClose={() => setOpened(false)} title={attachWords(itemLabel).adding} size="sm">
         <RecordPicker
           view={pickerView}
           searchField="gramps_id"
@@ -263,11 +344,11 @@ export function SetFieldControl({
     <>
       <CircleGlyphButton
         glyph="+"
-        label={iconOnly ? `Add ${itemLabel}` : `Set ${itemLabel}`}
-        textLabel={iconOnly ? undefined : `Add ${itemLabel}`}
+        label={iconOnly ? attachWords(itemLabel).add : attachWords(itemLabel).set}
+        textLabel={iconOnly ? undefined : attachWords(itemLabel).add}
         onClick={() => setOpened(true)}
       />
-      <Modal opened={opened} onClose={() => setOpened(false)} title={`Setting ${itemLabel}`} size="sm">
+      <Modal opened={opened} onClose={() => setOpened(false)} title={attachWords(itemLabel).setting} size="sm">
         <RecordPicker
           view={pickerView}
           searchField="gramps_id"

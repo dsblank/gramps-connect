@@ -17,6 +17,7 @@
 // repaints the categories that survive.
 import * as tokens from "../../design/tokens";
 
+import { N_ } from "../../i18n/i18n";
 export type EventCategory = "birth" | "death" | "marriage" | "other";
 
 /** Which event types fold into which category. Matched against the type text
@@ -60,10 +61,10 @@ export interface CategorySpec {
 /** Legend order, which is also colour-slot order -- never sorted by count.
  * "Other" last, as the fold target. */
 export const CATEGORIES: CategorySpec[] = [
-  { key: "birth", label: "Birth", hint: "Birth, Baptism, Christening, Stillbirth" },
-  { key: "death", label: "Death", hint: "Death, Burial, Cremation, Probate, Will" },
-  { key: "marriage", label: "Marriage", hint: "Marriage, Engagement, Divorce, Annulment" },
-  { key: "other", label: "Other", hint: "Census, Residence, Occupation, and every other type" },
+  { key: "birth", label: N_("Birth"), hint: N_("Birth, Baptism, Christening, Stillbirth") },
+  { key: "death", label: N_("Death"), hint: N_("Death, Burial, Cremation, Probate, Will") },
+  { key: "marriage", label: N_("Marriage"), hint: N_("Marriage, Engagement, Divorce, Annulment") },
+  { key: "other", label: N_("Other"), hint: N_("Census, Residence, Occupation, and every other type") },
 ];
 
 /** Slots 1-3 of the validated categorical palette, per mode -- the dark

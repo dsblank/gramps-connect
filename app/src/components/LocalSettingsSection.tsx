@@ -6,7 +6,7 @@
 import { useState } from "react";
 import { Alert, Button, FileButton, Group, Stack, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { t } from "../i18n/i18n";
+import { t, N_ } from "../i18n/i18n";
 import { downloadLocalSettings } from "../store/downloadLocalSettings";
 import {
   importLocalSettings,
@@ -17,9 +17,9 @@ import {
 } from "../store/localSettings";
 
 const FILE_ERRORS: Record<SettingsFileError, string> = {
-  notJson: "This file isn't a settings file: it isn't valid JSON.",
-  wrongFormat: "This file isn't a Gramps Connect settings file.",
-  newerVersion: "This settings file was made by a newer version of Gramps Connect.",
+  notJson: N_("This file isn't a settings file: it isn't valid JSON."),
+  wrongFormat: N_("This file isn't a Gramps Connect settings file."),
+  newerVersion: N_("This settings file was made by a newer version of Gramps Connect."),
 };
 
 type Pending =
@@ -35,7 +35,7 @@ export function LocalSettingsSection() {
       const { settings, skipped } = parseSettingsFile(await file.text());
       setPending({ kind: "import", settings, skipped });
     } catch (err) {
-      const message = err instanceof SettingsFileInvalid ? FILE_ERRORS[err.reason] : "Couldn't read this file.";
+      const message = err instanceof SettingsFileInvalid ? FILE_ERRORS[err.reason] : N_("Couldn't read this file.");
       notifications.show({ color: "red", message: t(message) });
     }
   }

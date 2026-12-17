@@ -148,7 +148,7 @@ export function EventPlaceField({ label, id, value, onChange }: EventPlaceFieldP
       <PlaceEditDialog
         stackId={id}
         opened={dialogOpen && Boolean(value)}
-        title={value?.pendingData ? "New Place" : "Edit Place"}
+        title={value?.pendingData ? t("New Place") : t("Edit Place")}
         isNew={Boolean(value?.pendingData)}
         data={value?.pendingData ?? existingData ?? {}}
         onChange={(patch) => {

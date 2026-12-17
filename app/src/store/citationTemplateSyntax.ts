@@ -24,7 +24,7 @@
 // request, Gramps' translated separators); LEGACY_TEMPLATE and
 // ENHANCED_TEMPLATE are the same formats written as templates, the
 // starting point for a tree's own.
-import { t } from "../i18n/i18n";
+import { t, N_ } from "../i18n/i18n";
 
 export type TemplateStyle = "italic" | "bold";
 
@@ -83,8 +83,8 @@ export interface StarterTemplate extends CitationTemplate {
 export const SITE_TEMPLATES: StarterTemplate[] = [
   {
     // From a citation copied from a Find a Grave memorial page, Nov 2026.
-    name: "Find a Grave",
-    description: "As Find a Grave writes a memorial page's citation.",
+    name: N_("Find a Grave"),
+    description: N_("As Find a Grave writes a memorial page's citation."),
     // Each piece in [ ], so a citation without it reads cleanly.
     source: "`title`[, `attribute_list['Medium'].value`]",
     citation:
@@ -94,8 +94,8 @@ export const SITE_TEMPLATES: StarterTemplate[] = [
     // From a citation copied with a FamilySearch record's "Copy Citation", Dec 2026:
     // "Collection", FamilySearch (record URL : when copied), person[, date of the record].
     // Older and fuller ones add "database with images" and "; citing ...".
-    name: "FamilySearch",
-    description: "As FamilySearch's Copy Citation writes a record's citation.",
+    name: N_("FamilySearch"),
+    description: N_("As FamilySearch's Copy Citation writes a record's citation."),
     source: "\"`title`\"[, `attribute_list['Medium'].value`], FamilySearch",
     citation:
       "[(`attribute_list['URL'].value`[ : `attribute_list['Accessed'].value`])][, `attribute_list['Item'].value`][, `date`][; citing `attribute_list['Original'].value`]",
@@ -109,34 +109,34 @@ export const SITE_TEMPLATES: StarterTemplate[] = [
  * Film on the Citation. */
 export const STARTER_TEMPLATES: StarterTemplate[] = [
   {
-    name: "Online record",
-    description: "A record seen on a website: FamilySearch, Ancestry, FindMyPast, FreeBMD, Find a Grave, an online index",
+    name: N_("Online record"),
+    description: N_("A record seen on a website: FamilySearch, Ancestry, FindMyPast, FreeBMD, Find a Grave, an online index"),
     source: "\"`title`,\"[ `attribute_list['Medium'].value`,][ *`repositories[0].name`*]",
     citation:
       "[`attribute_list['Item'].value`][ (`attribute_list['URL'].value`[ : accessed `attribute_list['Accessed'].value`])][; citing `source.attribute_list['Original'].value`][, `page`]",
   },
   {
-    name: "Archive record",
-    description: "A census, parish register or civil register seen in an archive or on microfilm",
+    name: N_("Archive record"),
+    description: N_("A census, parish register or civil register seen in an archive or on microfilm"),
     source: "`title`[, `attribute_list['Place'].value`][; `repositories[0].name`][, `reporef_list[0].call_number`]",
     citation: "[`attribute_list['Item'].value`][, `page`][ (`date`)][; microfilm `attribute_list['Film'].value`]",
   },
   {
-    name: "Book",
-    description: "A printed book: author, title and publication details",
+    name: N_("Book"),
+    description: N_("A printed book: author, title and publication details"),
     source: "[`author`, ]*`title`*[ (`pubinfo`)]",
     citation: "[`page`]",
   },
   {
-    name: "Newspaper",
-    description: "A newspaper article, in print or in an online archive",
+    name: N_("Newspaper"),
+    description: N_("A newspaper article, in print or in an online archive"),
     source: "*`title`*[ (`attribute_list['Place'].value`)]",
     citation:
       "[\"`attribute_list['Item'].value`,\" ][`date`][, `page`][ (`attribute_list['URL'].value`[ : accessed `attribute_list['Accessed'].value`])]",
   },
   {
-    name: "Gravestone",
-    description: "A gravestone or memorial, seen or photographed",
+    name: N_("Gravestone"),
+    description: N_("A gravestone or memorial, seen or photographed"),
     source: "`title`[, `attribute_list['Place'].value`]",
     citation: "[`attribute_list['Item'].value`][, `page`][, photographed `date`]",
   },

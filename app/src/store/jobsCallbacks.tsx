@@ -18,15 +18,15 @@ import { t } from "../i18n/i18n";
 export function notifyJobStarted(kind: JobKind, what: string): void {
   notifications.show({
     color: "blue",
-    title: kind === "report" ? "Generating report" : "Generating export",
-    message: `${what} — you'll be notified when it's ready.`,
+    title: kind === "report" ? t("Generating report") : t("Generating export"),
+    message: t("{what} — you'll be notified when it's ready.").replace("{what}", what),
   });
 }
 
 export const jobsPollCallbacks: JobsPollCallbacks = {
   onPromoted: (result, kind) => {
-    const title = kind === "report" ? "Report ready" : "Export ready";
-    const reportHint = "Some data couldn't be exported — see the report attached to it.";
+    const title = kind === "report" ? t("Report ready") : t("Export ready");
+    const reportHint = t("Some data couldn't be exported — see the report attached to it.");
     // Links into the Output view (GENERATED_VIEW, key "generated") at the
     // promoted Media object itself -- same formatHash-Anchor shape as
     // EditDialogs.tsx's own save toast. notifyBrowser gets the plain desc:
@@ -57,7 +57,7 @@ export const jobsPollCallbacks: JobsPollCallbacks = {
     // What the job left out has no attached Note to live in either, so a
     // job that reported any lists it right here, yellow and sticky like
     // onPromoted's own report toast.
-    const title = kind === "report" ? "Report ready" : "Export ready";
+    const title = kind === "report" ? t("Report ready") : t("Export ready");
     const message = `${desc} — saved to your downloads.`;
     notifications.show({
       color: messages.length > 0 ? "yellow" : "green",
@@ -79,7 +79,7 @@ export const jobsPollCallbacks: JobsPollCallbacks = {
     notifyBrowser(title, message);
   },
   onFailed: (kind, message) => {
-    const title = kind === "report" ? "Report failed" : "Export failed";
+    const title = kind === "report" ? t("Report failed") : t("Export failed");
     notifications.show({ color: "red", title, message });
     notifyBrowser(title, message);
   },

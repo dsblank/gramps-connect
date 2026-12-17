@@ -2,7 +2,13 @@
   "id": "gallery",
   "name": "Gallery",
   "description": "The media records attached to the selected person.",
-  "version": "1.1.0",
+  "translations": {
+    "de": {
+      "name": "Galerie",
+      "description": "Die der ausgewählten Person beigefügten Medien."
+    }
+  },
+  "version": "1.1.1",
   "added": "2026-09-01",
   "author": "Gramps Connect",
   "category": "detail",

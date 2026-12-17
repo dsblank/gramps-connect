@@ -33,6 +33,7 @@ import { answerEnvRequest } from "./workerEnv";
 import { grampletGrampsSettings } from "./grampletSettings";
 import classes from "./PyodidePocPanel.module.css";
 import { t } from "../i18n/i18n";
+import { grampletName } from "./grampletText";
 import { STORAGE_KEYS, viewGrampletPanelCollapsedKey, viewGrampletWindowGeometryKey } from "../store/storageKeys";
 import { newId } from "../newId";
 
@@ -259,7 +260,7 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
         // View Gramplets never change data (their runs never set
         // allowChanges), so there's never anything here to save.
         if (data.type === "commit-changes") {
-          worker.postMessage({ type: "commit-result", requestId: data.requestId, ok: false, error: "View Gramplets can't change data." });
+          worker.postMessage({ type: "commit-result", requestId: data.requestId, ok: false, error: t("View Gramplets can't change data.") });
           return;
         }
         const gid = runIdToGrampletRef.current.get(data.runId);
@@ -844,7 +845,7 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
             <Group px="sm" pt="xs" gap="xs">
               <Loader size="xs" />
               <Text size="xs" c="dimmed">
-                Loading View Gramplets…
+                {t("Loading View Gramplets…")}
               </Text>
             </Group>
           )}
@@ -888,7 +889,7 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
                               <CircleGlyphButton
                                 component="span"
                                 glyph="✏️"
-                                label={`Edit ${gramplet.label}`}
+                                label={t("Edit {name}").replace("{name}", grampletName(gramplet))}
                                 size={14}
                                 onClick={(e) => {
                                   e.stopPropagation();
@@ -909,7 +910,7 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
                           </Group>
                         }
                       >
-                        {gramplet.label}
+                        {grampletName(gramplet)}
                       </Tabs.Tab>
                     ))}
                   </Tabs.List>
@@ -943,7 +944,7 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
                                 withArrow
                               >
                                 <Menu.Item onClick={() => addToView(gramplet)} style={{ maxWidth: 320 }}>
-                                  <Text size="sm">{gramplet.label}</Text>
+                                  <Text size="sm">{grampletName(gramplet)}</Text>
                                 </Menu.Item>
                               </Tooltip>
                             ))}
@@ -962,7 +963,7 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
                 {tabGramplets.length === 0 ? (
                   <Text size="xs" c="dimmed">
                     {gramplets.length === 0
-                      ? "No View Gramplets on this tree yet -- use + above to create one."
+                      ? t("No View Gramplets on this tree yet -- use + above to create one.")
                       : `No View Gramplets added to ${typeLabel} yet -- use + above to add one.`}
                   </Text>
                 ) : (
@@ -1021,7 +1022,7 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
           <FloatingWindow
             storageKey={viewGrampletWindowGeometryKey(entry.id)}
             bodyClassName="gramplet-fit-area"
-            title={expandedGramplet?.label ?? t("View Gramplets")}
+            title={expandedGramplet ? grampletName(expandedGramplet) : t("View Gramplets")}
             headerButtons={
               expandedGramplet && (
                 <CircleGlyphButton glyph="?" label={t("Help")} onClick={() => setInfoGramplet(expandedGramplet)} size={18} />

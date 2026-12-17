@@ -131,7 +131,7 @@ describe("yarn", () => {
     const yarn = deriveYarn(m.records, all);
     const labels = yarn.map((y) => `${y.label}:${y.kind}`).sort();
     expect(labels).toEqual(
-      ["birth:when", "child:kin", "evidence:evidence", "father:kin", "from:evidence", "happened at:when", "kept at:evidence", "marriage:when", "mother:kin", "shows:other"].sort(),
+      ["Birth:when", "Marriage:when", "child:kin", "evidence:evidence", "father:kin", "from:evidence", "happened at:when", "kept at:evidence", "mother:kin", "shows:other"].sort(),
     );
     expect(yarn.filter((y) => y.kind === "kin")).toHaveLength(3); // drawn from the family only
     const some = deriveYarn(m.records, new Set([m.john, m.fam, m.anna]));

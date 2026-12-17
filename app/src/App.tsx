@@ -20,7 +20,7 @@ import { loadDisplaySettings } from "./store/displaySettings";
 import { loadNameGroupMappings, watchNameGroupMappings } from "./store/nameGroups";
 import { dateLocaleCode } from "./store/placeIndex";
 import { isHandoffCandidate, tryHandoffLogin } from "./auth/windowHandoff";
-import { getI18nSnapshot, setLanguage, subscribe as subscribeI18n, t } from "./i18n/i18n";
+import { getI18nSnapshot, setLanguage, subscribe as subscribeI18n, t, N_ } from "./i18n/i18n";
 import { LoginForm } from "./auth/LoginForm";
 import { Sidebar } from "./components/Sidebar";
 import { HomeView } from "./components/HomeView";
@@ -117,15 +117,15 @@ export function App() {
  * onRemoteNoteChange -- same notifications.show + notifyBrowser shape as
  * jobsPollCallbacks above. changedBy is non-null whenever this fires (see
  * useLiveSync's own guard). */
-const NOTE_OP_VERB: Record<TreeChangeNotification["op"], string> = {
-  INSERT: "made",
-  UPDATE: "made",
-  DELETE: "deleted",
+const NOTE_OP_MESSAGE: Record<TreeChangeNotification["op"], string> = {
+  INSERT: N_("User {user} made a message"),
+  UPDATE: N_("User {user} made a message"),
+  DELETE: N_("User {user} deleted a message"),
 };
 
 function genericNoteToast(notification: TreeChangeNotification) {
-  const title = "Gramps Connect message";
-  const message = `User ${notification.changedBy} ${NOTE_OP_VERB[notification.op]} a message`;
+  const title = t("Gramps Connect message");
+  const message = t(NOTE_OP_MESSAGE[notification.op]).replace("{user}", notification.changedBy ?? "");
   notifications.show({ color: "blue", title, message });
   notifyBrowser(title, message);
 }

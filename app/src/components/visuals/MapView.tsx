@@ -12,7 +12,7 @@ import { NoMatches } from "./NoMatches";
 import { OverlayLayersPanel } from "./OverlayLayersPanel";
 import { ScopeChip, type ScopeMode } from "./ScopeChip";
 import { VisualFrame } from "./VisualFrame";
-import { t } from "../../i18n/i18n";
+import { t, N_ } from "../../i18n/i18n";
 
 // maplibre-gl is ~900KB of the bundle on its own -- an order of magnitude more
 // than anything else here -- so it's split out and only fetched when someone
@@ -364,21 +364,21 @@ export function MapView({ subject }: { subject: VisualSubject | null }) {
   const noMatches = data.places.length > 0 && places.length === 0
     ? filtering && scopedPlaces!.length === 0
       ? {
-        title: `Nothing to map for ${scope!.label}`,
+        title: t("Nothing to map for {record}").replace("{record}", scope!.label),
         detail: scope!.placeHandles.size === 0
-          ? "None of this record's events names a place."
+          ? t("None of this record's events names a place.")
           : withoutCoords === 1
-            ? "Its one place has no coordinates."
-            : `None of its ${withoutCoords.toLocaleString()} places has coordinates.`,
-        action: { label: "Show the whole tree", href: formatHash({ viewKey: "map" }) },
+            ? t("Its one place has no coordinates.")
+            : t("None of its {count} places has coordinates.").replace("{count}", withoutCoords.toLocaleString()),
+        action: { label: N_("Show the whole tree"), href: formatHash({ viewKey: "map" }) },
       }
       : {
-        title: "No places match these filters",
+        title: t("No places match these filters"),
         detail: filtering
-          ? "Widen them to see the rest of this record's places."
-          : "Widen them to see the rest of the tree.",
+          ? t("Widen them to see the rest of this record's places.")
+          : t("Widen them to see the rest of the tree."),
         action: {
-          label: "Clear filters",
+          label: N_("Clear filters"),
           onClick: () => { setSearch(""); setTimeOn(false); },
         },
       }
@@ -477,15 +477,15 @@ export function MapView({ subject }: { subject: VisualSubject | null }) {
             {/* Both numbers come from `source`, so while filtering they
                 describe the scope ("2 of 2 of this family's places") rather
                 than quoting a tree-wide total the map isn't showing. */}
-            {places.length.toLocaleString()} of {source.length.toLocaleString()} located places shown
-            {withoutCoords > 0 && ` · ${withoutCoords.toLocaleString()} without coordinates omitted`}
+            {t("{shown} of {total} located places shown").replace("{shown}", places.length.toLocaleString()).replace("{total}", source.length.toLocaleString())}
+            {withoutCoords > 0 && ` · ${t("{count} without coordinates omitted").replace("{count}", withoutCoords.toLocaleString())}`}
           </Text>
           <Text size="xs" c="dimmed">
             {data.placesCached < data.placesTotal
-              ? `from ${data.placesCached.toLocaleString()} of ${data.placesTotal.toLocaleString()} places cached so far — still filling`
+              ? t("from {cached} of {total} places cached so far — still filling").replace("{cached}", data.placesCached.toLocaleString()).replace("{total}", data.placesTotal.toLocaleString())
               : filtering
-                ? "marker size shows how many of these events happened there · click a marker to see which"
-                : "marker size shows how many events happened there · click a marker for details"}
+                ? t("marker size shows how many of these events happened there · click a marker to see which")
+                : t("marker size shows how many events happened there · click a marker for details")}
           </Text>
         </Group>
       }

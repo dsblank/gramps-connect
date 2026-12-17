@@ -12,6 +12,7 @@ import {
   BOOKMARK_ENV_NAMES, HOME_PERSON_ENV_NAME, envNamesInBody, type GoqlEnv,
 } from "./goqlEnvNames";
 
+import { t } from "../i18n/i18n";
 /** An `Env.NAME` with no value right now, such as Env.HOME_PERSON with no
  * home person. The message is written for whoever wrote the expression. */
 export class GoqlEnvError extends Error {}
@@ -30,7 +31,7 @@ export async function goqlEnvValues(names: Iterable<string>, token?: string): Pr
     if (name === HOME_PERSON_ENV_NAME) {
       const home = getHomePersonHandle();
       if (!home) {
-        throw new GoqlEnvError("No home person is set, so Env.HOME_PERSON has no value. Set one on the Home page.");
+        throw new GoqlEnvError(t("No home person is set, so Env.HOME_PERSON has no value. Set one on the Home page."));
       }
       env[name] = home;
     } else if (name in BOOKMARK_ENV_NAMES) {

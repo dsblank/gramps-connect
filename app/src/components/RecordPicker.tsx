@@ -11,6 +11,7 @@ import { withGrampsId } from "./related/summary";
 import { t } from "../i18n/i18n";
 import { goqlLikeTerm } from "../store/goqlText";
 
+import { createOne, selectExisting } from "../i18n/typePhrases";
 // Capped rather than raised when a search is too broad: a picker that can
 // return hundreds of matches needs a narrower query, not a longer dropdown.
 const RESULT_LIMIT = 20;
@@ -222,8 +223,8 @@ export function RecordPicker({
           <Group gap="md">
             <CircleGlyphButton
               glyph="+"
-              label={createButtonLabel ?? `Create ${createLabel}`}
-              textLabel={createButtonLabel ?? `Create ${createLabel}`}
+              label={createButtonLabel ?? createOne(createLabel ?? "")}
+              textLabel={createButtonLabel ?? createOne(createLabel ?? "")}
               onClick={() => onCreateNew(query.trim())}
             />
             {extraCreateAction && (
@@ -236,7 +237,7 @@ export function RecordPicker({
             )}
           </Group>
           <Divider label={t("or")} labelPosition="center" />
-          <Text size="sm" fw={500}>{`Select existing ${createLabel}`}</Text>
+          <Text size="sm" fw={500}>{selectExisting(createLabel ?? "")}</Text>
         </>
       )}
       <TextInput
@@ -274,7 +275,7 @@ export function RecordPicker({
       )}
       {totalCount !== null && totalCount > results.length && (
         <Text size="xs" c="dimmed">
-          Showing {results.length} of {totalCount} — refine your search to narrow this down.
+          {t("Showing {shown} of {total} — refine your search to narrow this down.").replace("{shown}", String(results.length)).replace("{total}", String(totalCount))}
         </Text>
       )}
       {confirmWithButton && (

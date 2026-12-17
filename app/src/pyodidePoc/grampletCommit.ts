@@ -11,6 +11,7 @@ import { assignGrampsIds } from "../store/grampsIds";
 import { postTransaction } from "../store/transactionsApi";
 import type { TransactionItem } from "./types";
 
+import { t } from "../i18n/i18n";
 /** /api/transactions/ needs all three, i.e. Editor and above. */
 export const CHANGE_DATA_PERMISSIONS = ["AddObject", "EditObject", "DeleteObject"];
 
@@ -35,7 +36,7 @@ export async function commitChangeGroup(
   message: string,
   items: TransactionItem[],
 ): Promise<CommittedGroup & { ids: Record<string, string> }> {
-  if (!canChangeData()) throw new Error("Saving changes needs Editor rights or above.");
+  if (!canChangeData()) throw new Error(t("Saving changes needs Editor rights or above."));
   const ids: Record<string, string> = {};
   const needIds = items.filter((item) => item.type === "add" && needsGrampsId(item.new));
   if (needIds.length) {

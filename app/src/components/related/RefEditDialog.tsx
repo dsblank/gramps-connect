@@ -4,7 +4,7 @@ import { getToken } from "../../auth/auth";
 import { patchRefListEntry } from "../../store/refListApi";
 import type { RefMeta } from "../../store/objectDetail";
 import type { ViewConfig } from "../../store/views";
-import { t } from "../../i18n/i18n";
+import { t, N_ } from "../../i18n/i18n";
 
 // ChildRefType/EventRoleType/SourceMediaType built-ins (gramps/gen/lib/
 // childreftype.py, eventroletype.py, srcmediatype.py) as plain English
@@ -33,10 +33,10 @@ const REPO_MEDIA_TYPE_OPTIONS = [
 export type RefEditType = "child" | "event" | "person" | "repo";
 
 const TITLES: Record<RefEditType, string> = {
-  child: "Edit child relationship",
-  event: "Edit role",
-  person: "Edit association",
-  repo: "Edit repository reference",
+  child: N_("Edit child relationship"),
+  event: N_("Edit role"),
+  person: N_("Edit association"),
+  repo: N_("Edit repository reference"),
 };
 
 interface RefEditDialogProps {
@@ -97,7 +97,7 @@ export function RefEditDialog({
   }
 
   return (
-    <Modal opened={opened} onClose={onClose} title={TITLES[refType]} size="sm">
+    <Modal opened={opened} onClose={onClose} title={t(TITLES[refType])} size="sm">
       <Stack gap="sm">
         {refType === "child" && (
           <>

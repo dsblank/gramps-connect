@@ -138,16 +138,16 @@ export function ImportMediaDialog({ opened, onClose }: ImportMediaDialogProps) {
         {stage === "done" && counts && (
           <>
             <List size="sm">
-              <List.Item>Files uploaded: {counts.uploaded}</List.Item>
-              <List.Item>Still missing: {counts.missing - counts.uploaded - counts.failures}</List.Item>
-              {counts.failures > 0 && <List.Item>Failed to upload: {counts.failures}</List.Item>}
+              <List.Item>{t("Files uploaded: {count}").replace("{count}", String(counts.uploaded))}</List.Item>
+              <List.Item>{t("Still missing: {count}").replace("{count}", String(counts.missing - counts.uploaded - counts.failures))}</List.Item>
+              {counts.failures > 0 && <List.Item>{t("Failed to upload: {count}").replace("{count}", String(counts.failures))}</List.Item>}
             </List>
             {missingMedia.items.length > 0 && (
               <>
                 <Text size="sm" c="dimmed">
                   {t("Expected paths for objects still missing a file -- compare against the zip's folder structure")}
                   {missingMedia.total > missingMedia.items.length &&
-                    ` (${t("showing first")} ${missingMedia.items.length} ${t("of")} ${missingMedia.total})`}
+                    ` (${t("showing the first {shown} of {total}").replace("{shown}", String(missingMedia.items.length)).replace("{total}", String(missingMedia.total))})`}
                   :
                 </Text>
                 <ScrollArea.Autosize mah={200} type="auto">

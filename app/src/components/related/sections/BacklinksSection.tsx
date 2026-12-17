@@ -7,15 +7,15 @@ import { isEmptyDate } from "../../../store/placeDisplay";
 import { displayDate, summaryLine, summaryText, withGrampsId } from "../summary";
 import { SectionShell, RefRow } from "./shared";
 import type { RefOwner, SectionProps } from "../types";
-import { t } from "../../../i18n/i18n";
+import { t, N_ } from "../../../i18n/i18n";
 import { STORY_TYPE } from "../../../store/storyApi";
 import { CASE_FILE_NOTE_TYPE } from "../../../store/board/caseFile";
 
 const TYPE_LABELS: Record<string, string> = {
-  person: "People", family: "Families", event: "Events", place: "Places",
-  repository: "Repositories", source: "Sources", citation: "Citations",
-  media: "Media", note: "Notes", tag: "Tags",
-  story: "Stories", casefile: "Case Files",
+  person: N_("People"), family: N_("Families"), event: N_("Events"), place: N_("Places"),
+  repository: N_("Repositories"), source: N_("Sources"), citation: N_("Citations"),
+  media: N_("Media"), note: N_("Notes"), tag: N_("Tags"),
+  story: N_("Stories"), casefile: N_("Case Files"),
 };
 
 /** Notes that are stories or Evidence Board case files: they link to the
@@ -137,7 +137,7 @@ export function BacklinksSection({ type: detailType, detail, onNavigate }: Secti
       {types.map((type) => (
         <div key={type}>
           <div style={{ fontWeight: 500, fontSize: "var(--mantine-font-size-sm)", opacity: 0.7 }}>
-            {TYPE_LABELS[type] ?? type}
+            {TYPE_LABELS[type] ? t(TYPE_LABELS[type]) : type}
           </div>
           {(backlinks[type] as { handle: string }[]).map((obj) => (
             <RefRow

@@ -228,7 +228,7 @@ export function FilterBar({ view }: FilterBarProps) {
           spellCheck={false}
           placeholder={
             view.simpleSearch && !useGoql
-              ? view.simpleSearch.placeholder
+              ? t(view.simpleSearch.placeholder)
               : [view.wherePlaceholder, goqlNamespace && t("<Tab> completes")].filter(Boolean).join(" · ")
           }
           disabled={applying}
@@ -301,7 +301,7 @@ export function FilterBar({ view }: FilterBarProps) {
           </Tooltip>
         )}
         {help && (
-          <InfoButton label={`${t("How to search")} ${t(view.label)}`} onClick={() => setHelpOpen(true)} />
+          <InfoButton label={t("How to search {list}").replace("{list}", t(view.label))} onClick={() => setHelpOpen(true)} />
         )}
       </Group>
       {error && <Text size="xs" c="red">{error}</Text>}

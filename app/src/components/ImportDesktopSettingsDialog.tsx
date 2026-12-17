@@ -17,7 +17,7 @@ import { BUILTIN_NAME_FORMATS, type CustomNameFormat, type DisplaySettings, type
 import { formatPlaceWith, samplePlaceHandle } from "../store/placeIndex";
 import { describeDateFormat } from "./displayFormatLabels";
 import { citationFormatterName } from "../store/citationFormat";
-import { getI18nSnapshot, t } from "../i18n/i18n";
+import { getI18nSnapshot, t, N_ } from "../i18n/i18n";
 
 interface ImportDesktopSettingsDialogProps {
   opened: boolean;
@@ -30,15 +30,15 @@ interface ImportDesktopSettingsDialogProps {
 }
 
 const ROW_LABELS: Record<ImportKey, string> = {
-  date: "Date format",
-  name: "Name format",
-  placeAuto: "Automatic place titles",
-  placeFormats: "Place formats",
-  placeActive: "Place format in use",
-  ids: "Gramps IDs for new records",
-  livingAge: "Living age limit",
-  aboutRange: "\"About\" dates reach",
-  citation: "Citation formatter",
+  date: N_("Date format"),
+  name: N_("Name format"),
+  placeAuto: N_("Automatic place titles"),
+  placeFormats: N_("Place formats"),
+  placeActive: N_("Place format in use"),
+  ids: N_("Gramps IDs for new records"),
+  livingAge: N_("Living age limit"),
+  aboutRange: N_("\"About\" dates reach"),
+  citation: N_("Citation formatter"),
 };
 
 /** "Import from Gramps desktop…" -- a one-shot copy of the desktop display

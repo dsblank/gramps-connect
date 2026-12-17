@@ -11,6 +11,8 @@ import { apiFetch } from "./apiFetch";
 import { plainQueryLimitMessage } from "./queryLimitMessage";
 import { GoqlEnvError, withGoqlEnv } from "./goqlEnv";
 
+import { t } from "../i18n/i18n";
+import { N_ } from "../i18n/marker";
 // Server-side max (see QueryBodyArgs.limit's Range(min=1, max=1000) in
 // gramps-web-api's object_query.py) -- fewer round trips for a fixed
 // dataset size than the default limit=50.
@@ -105,17 +107,17 @@ export async function refreshAccessToken(refreshToken: string): Promise<string> 
  * search-index locks) is called in a "something is already running"
  * message -- a phrase that fits "<it> is still running". */
 const LOCKED_TASK_LABELS: Record<string, string> = {
-  import_file: "An import",
-  import_media_archive: "A media import",
-  restore_backup: "A backup restore",
-  restore_backup_archive: "A backup restore",
-  create_backup: "A backup",
-  check_repair_database: "Check and Repair",
-  upgrade_database_schema: "A database upgrade",
-  delete_objects: "A delete",
-  search_reindex_full: "A search index rebuild",
+  import_file: N_("An import"),
+  import_media_archive: N_("A media import"),
+  restore_backup: N_("A backup restore"),
+  restore_backup_archive: N_("A backup restore"),
+  create_backup: N_("A backup"),
+  check_repair_database: N_("Check and Repair"),
+  upgrade_database_schema: N_("A database upgrade"),
+  delete_objects: N_("A delete"),
+  search_reindex_full: N_("A search index rebuild"),
   // gramps-web-api v3.24.0 only; v3.25.0 removed semantic search
-  search_reindex_full_semantic: "A search index rebuild",
+  search_reindex_full_semantic: N_("A search index rebuild"),
 };
 
 /** A 409 `task_locked` (gramps-web-api v3.24.0+: a tree-changing task, or
@@ -124,7 +126,7 @@ const LOCKED_TASK_LABELS: Record<string, string> = {
  * started it and when. Falls back to the server's own message if the
  * lookup fails (e.g. a Member can't see another user's task). */
 export async function describeTaskLocked(serverMessage: string, taskId: unknown): Promise<string> {
-  const fallback = `${serverMessage}. Try again once it has finished.`;
+  const fallback = t("{message}. Try again once it has finished.").replace("{message}", serverMessage);
   if (typeof taskId !== "string") return fallback;
   try {
     // Dynamic: auth.ts imports this module, so a static import would be a cycle.
@@ -134,14 +136,17 @@ export async function describeTaskLocked(serverMessage: string, taskId: unknown)
     });
     if (!res.ok) return fallback;
     const task = (await res.json()) as { name?: string; user_name?: string; created_at?: string };
-    const what = (task.name && LOCKED_TASK_LABELS[task.name]) || "Another task";
-    const by = task.user_name && task.user_name !== getCurrentUsername() ? ` by ${task.user_name}` : "";
+    const what = t((task.name && LOCKED_TASK_LABELS[task.name]) || "Another task");
+    const by = task.user_name && task.user_name !== getCurrentUsername() ? task.user_name : "";
     const started = task.created_at ? new Date(task.created_at) : null;
     const at = started && !Number.isNaN(started.getTime())
-      ? ` at ${started.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`
+      ? started.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
       : "";
-    const startedPart = by || at ? ` (started${by}${at})` : "";
-    return `${what}${startedPart} is still running on this tree. Try again once it has finished.`;
+    const sentence = by && at ? t("{task} (started by {user} at {time}) is still running on this tree. Try again once it has finished.")
+      : by ? t("{task} (started by {user}) is still running on this tree. Try again once it has finished.")
+      : at ? t("{task} (started at {time}) is still running on this tree. Try again once it has finished.")
+      : t("{task} is still running on this tree. Try again once it has finished.");
+    return sentence.replace("{task}", what).replace("{user}", by).replace("{time}", at);
   } catch {
     return fallback;
   }

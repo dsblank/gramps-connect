@@ -6,6 +6,7 @@
 import { getToken } from "../auth/auth";
 import { getTaskStatus, type TaskStatus } from "./jobsApi";
 
+import { t } from "../i18n/i18n";
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -42,7 +43,7 @@ export function describeTaskFailure(status: Pick<TaskStatus, "info" | "result_ob
   if (obj && typeof obj === "object" && "error" in obj && typeof (obj as any).error === "string") {
     return (obj as any).error;
   }
-  return status.info || "Task failed";
+  return status.info || t("Task failed");
 }
 
 /** A running task's `{current, total}` -- what gramps-web-api's

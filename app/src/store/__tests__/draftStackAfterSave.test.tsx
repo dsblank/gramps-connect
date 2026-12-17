@@ -34,7 +34,7 @@ describe("afterSave on a new draft", () => {
     const { result } = renderHook(() => useDraftStack());
     const run = vi.fn(async (handle: string) => { calls.push(`link ${handle}`); });
     act(() => {
-      result.current.openDraft("tag", undefined, { data: { name: "Brick" }, afterSave: { run, failureText: "add it here" } });
+      result.current.openDraft("tag", undefined, { data: { name: "Brick" }, afterSave: { run, failureTitle: "Saved, but couldn't add it here." } });
     });
     expect(result.current.stack[0].data).toMatchObject({ _class: "Tag", handle: "new1", name: "Brick" });
     let saved: unknown[] = [];
@@ -53,7 +53,7 @@ describe("afterSave on a new draft", () => {
     const { result } = renderHook(() => useDraftStack());
     const run = vi.fn(async (handle: string) => { calls.push(`link ${handle}`); });
     act(() => {
-      result.current.openDraft("tag", undefined, { data: { name: "Brick" }, afterSave: { run, failureText: "add it here" } });
+      result.current.openDraft("tag", undefined, { data: { name: "Brick" }, afterSave: { run, failureTitle: "Saved, but couldn't add it here." } });
     });
     let saved: unknown[] = [];
     await act(async () => {
@@ -67,7 +67,7 @@ describe("afterSave on a new draft", () => {
     const { result } = renderHook(() => useDraftStack());
     const run = vi.fn(async () => {});
     act(() => {
-      result.current.openDraft("note", undefined, { afterSave: { run, failureText: "add it here" } });
+      result.current.openDraft("note", undefined, { afterSave: { run, failureTitle: "Saved, but couldn't add it here." } });
     });
     act(() => result.current.closeDraft("new1"));
     await act(async () => {
@@ -80,7 +80,7 @@ describe("afterSave on a new draft", () => {
     const { result } = renderHook(() => useDraftStack());
     const run = vi.fn(async () => { throw new Error("boom"); });
     act(() => {
-      result.current.openDraft("note", undefined, { afterSave: { run, failureText: "add it to this person" } });
+      result.current.openDraft("note", undefined, { afterSave: { run, failureTitle: "Saved, but couldn't add it to this person." } });
     });
     let saved: unknown[] = [];
     await act(async () => {
@@ -89,7 +89,7 @@ describe("afterSave on a new draft", () => {
     expect(saved).toHaveLength(1);
     expect(result.current.error).toBeNull();
     expect(showNotification).toHaveBeenCalledWith(expect.objectContaining({
-      title: "Saved the new note, but couldn't add it to this person",
+      title: "Saved, but couldn't add it to this person.",
       message: "boom",
     }));
   });

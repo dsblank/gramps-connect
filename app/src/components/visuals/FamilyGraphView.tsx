@@ -754,7 +754,7 @@ function ListedElsewhereNote({ child, onSelect }: { child: TreeNode; onSelect: (
       size="xs" c="dimmed" ta="center" mt={6} style={{ cursor: "pointer" }}
       onClick={() => onSelect(person.handle)}
     >
-      {t("Also listed here ({relation}):").replace("{relation}", t(relation))}{" "}
+      {t("Also listed here ({relation}):").replace("{relation}", relation.split("/").map((r) => t(r)).join("/"))}{" "}
       <Text span size="xs" fw={500}>{name}</Text>
     </Text>
   );

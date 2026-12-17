@@ -65,7 +65,7 @@ function AddFamilyControl({ personHandle, gender, onAdded }: {
     }
     const order = gender === 0 ? (["mother_handle", "father_handle"] as const) : (["father_handle", "mother_handle"] as const);
     const field = order.find((f) => !fam[f]);
-    if (!field) throw new Error("The new family already has both a father and a mother.");
+    if (!field) throw new Error(t("The new family already has both a father and a mother."));
     await setRefField(token, FAMILY_VIEW, familyHandle, field, personHandle);
     onAdded();
   });
@@ -76,7 +76,7 @@ function AddFamilyControl({ personHandle, gender, onAdded }: {
     const fam = await fetchPlainObject(token, FAMILY_VIEW, item.handle);
     const field = !fam.father_handle ? "father_handle" : !fam.mother_handle ? "mother_handle" : null;
     if (!field) {
-      setError("This family already has both a father and a mother.");
+      setError(t("This family already has both a father and a mother."));
       return;
     }
     setOpened(false);
@@ -123,8 +123,10 @@ export function FamiliesSection({ type, detail, onNavigate, onRefetch }: Section
   async function handleClear(fam: FamilyProfile) {
     const isFather = fam.father?.handle === detail.handle;
     const field = isFather ? "father_handle" : "mother_handle";
-    const roleLabel = isFather ? "father" : "mother";
-    if (!(await confirmDialog(`Remove this person as ${roleLabel} of this family? This does not delete the family itself.`))) return;
+    const question = isFather
+      ? t("Remove this person as father of this family? This does not delete the family itself.")
+      : t("Remove this person as mother of this family? This does not delete the family itself.");
+    if (!(await confirmDialog(question))) return;
     const token = await getToken();
     await setRefField(token, FAMILY_VIEW, fam.handle, field, "");
     onRefetch?.();

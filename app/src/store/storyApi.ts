@@ -16,6 +16,7 @@ import { loadCompleteVisualData } from "./visualData";
 import type { ViewConfig } from "./views";
 import { apiFetch } from "./apiFetch";
 
+import { t } from "../i18n/i18n";
 export const STORY_TYPE = "story";
 
 function addedHandle(trans: { type: string; handle: string }[]): string {
@@ -87,8 +88,8 @@ export async function generateStory(
     : await buildPersonStory(token, detail, subjectLabel, visualData, options);
   if (!built) {
     throw new Error(view.key === "family"
-      ? "This family has no events to build a story from -- not on the family itself, and no births or deaths recorded for its members."
-      : "This person has no events to build a story from.");
+      ? t("This family has no events to build a story from -- not on the family itself, and no births or deaths recorded for its members.")
+      : t("This person has no events to build a story from."));
   }
   const noteHandle = await createStoryNote(token, built);
   await attachNoteToObject(token, view, detail.handle, noteHandle);

@@ -27,6 +27,7 @@ import { prepareTitlesBelow } from "./placeTitlesBelow";
 import { getViewStore } from "./registry";
 import { PLACE_VIEW } from "./views";
 
+import { t } from "../i18n/i18n";
 export interface RawPlaceRef {
   _class?: string;
   ref: string;
@@ -64,7 +65,7 @@ export function withRefs(place: Record<string, unknown>, refs: RawPlaceRef[]): R
 
 function checkEntry(refs: RawPlaceRef[], index: number, expectedRef: string): void {
   if (refs[index]?.ref !== expectedRef) {
-    throw new Error("This place's enclosing places changed since they were shown. Reload it and try again.");
+    throw new Error(t("This place's enclosing places changed since they were shown. Reload it and try again."));
   }
 }
 
@@ -94,7 +95,7 @@ export async function wouldCreateCycle(token: string, placeHandle: string, candi
   return false;
 }
 
-const CYCLE_MESSAGE = "That place is this place itself, or is already inside it -- it can't also enclose it.";
+const CYCLE_MESSAGE = t("That place is this place itself, or is already inside it -- it can't also enclose it.");
 
 function requery(): void {
   getViewStore("place").requeryDebounced();
@@ -134,7 +135,7 @@ export async function insertEnclosingLevel(
   // The middle place will be enclosed by expectedRef, so expectedRef must
   // not already sit below the middle one either.
   if (await wouldCreateCycle(token, middle, expectedRef)) {
-    throw new Error("The enclosing place is already inside the place you picked, so it can't go between them.");
+    throw new Error(t("The enclosing place is already inside the place you picked, so it can't go between them."));
   }
   const place = await fetchPlainObject(token, PLACE_VIEW, placeHandle);
   const refs = refsOf(place);

@@ -12,14 +12,14 @@ import {
   type BlogPdfSource,
   type PaperChoice,
 } from "../../store/blogPdf";
-import { t } from "../../i18n/i18n";
+import { t, N_ } from "../../i18n/i18n";
 
 // Matches gramps-web-api's PERMISSIONS map (auth/const.py) -- the same
 // check StoryDownloadDialog.tsx makes.
 const PERM_VIEW_PRIVATE = "ViewPrivate";
 
 function plural(n: number, one: string, many: string): string {
-  return `${n} ${n === 1 ? one : many}`;
+  return (n === 1 ? one : many).replace("{n}", String(n));
 }
 
 /** "Download PDF" for a blog post (BlogActions.tsx): paper size, the
@@ -100,8 +100,8 @@ export function BlogDownloadDialog({ opened, onClose, handle }: {
 
   const leftOut = plan
     ? [
-        plan.photosLeftOut > 0 && plural(plan.photosLeftOut, t("photo"), t("photos")),
-        plan.sourcesLeftOut > 0 && plural(plan.sourcesLeftOut, t("source"), t("sources")),
+        plan.photosLeftOut > 0 && plural(plan.photosLeftOut, t("1 photo"), t("{n} photos")),
+        plan.sourcesLeftOut > 0 && plural(plan.sourcesLeftOut, t("1 source"), t("{n} sources")),
       ].filter(Boolean)
     : [];
   const sourceCount = plan?.sourcesKept ?? 0;
@@ -142,7 +142,7 @@ export function BlogDownloadDialog({ opened, onClose, handle }: {
                 value={paper}
                 disabled={busy}
                 onChange={(value) => setPaper(value as PaperChoice)}
-                data={[{ value: "A4", label: "A4" }, { value: "Letter", label: t("Letter") }]}
+                data={[{ value: "A4", label: N_("A4") }, { value: "Letter", label: t("Letter") }]}
                 style={{ alignSelf: "flex-start" }}
               />
             </Stack>

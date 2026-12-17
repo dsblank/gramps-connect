@@ -145,6 +145,9 @@ export interface Gramplet {
    * Store entry's README.<lang>.md files. GrampletInfoDialog shows the
    * app's language, falling back to `readme`. */
   readmeTranslations?: Record<string, string>;
+  /** The name and description in other languages, from the Store entry it
+   * was installed from (grampletText.ts). */
+  translations?: GrampletTranslations;
   /** The zip's Media checksum: names its copy in the worker, so changed
    * content gets a new path and is imported fresh. */
   zipChecksum?: string;
@@ -245,6 +248,10 @@ export interface GrampletSource {
   commit: string;
 }
 
+/** A Store entry's name and description in other languages, by language
+ * code ("de", "zh_CN"), plus the English ones as "en" (grampletText.ts). */
+export type GrampletTranslations = Record<string, { name?: string; description?: string }>;
+
 export interface CatalogEntry {
   /** Stable across versions -- becomes an installed Gramplet's own
    * `sourceId`. Must match the catalog's own gramplet-store/source/<id>/ folder
@@ -295,6 +302,7 @@ export interface CatalogEntry {
   requires?: string;
   /** A page explaining how to use it (desktop Gramps' help_url). */
   help?: string;
+  translations?: GrampletTranslations;
 }
 
 export interface RunGrampletRequest {
@@ -525,7 +533,9 @@ export interface ChangeGroup {
  * block per call (or per uninterrupted run of print() calls) in the order
  * the code made them, instead of one silently overwriting another. */
 export type GrampletBlock =
-  | { type: "table"; columns: string[]; rows: TableCell[][] }
+  /** `autoTitles`: the columns were named by the app ("Person", "Date",
+   * "Column 2"), not by set_column_titles(), so the page translates them. */
+  | { type: "table"; columns: string[]; rows: TableCell[][]; autoTitles?: boolean }
   /** HTML/SVG source (see pyodideWorker.ts's `html()`). GrampletResultView.tsx
    * sanitizes this with DOMPurify before it reaches the DOM, so <script> tags,
    * inline event handlers and javascript: URLs are stripped -- it is markup the

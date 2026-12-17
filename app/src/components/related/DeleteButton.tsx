@@ -15,6 +15,8 @@ import type { ViewConfig } from "../../store/views";
 import { summaryLine } from "./summary";
 import { t } from "../../i18n/i18n";
 
+import { tNodes } from "../../i18n/tNodes";
+import { thisOne } from "../../i18n/typePhrases";
 /** Top-right button on a RelatedPanel (in the same header action slot as
  * EditButton/DiscussButton) that deletes this record, after confirmation.
  * A labeled secondary button rather than an icon, same reasoning as
@@ -75,14 +77,7 @@ export function DeleteButton({ view, detail }: { view: ViewConfig; detail: Objec
 
   if (!hasPermissions("DeleteObject")) return null;
 
-  // Every other view.key already reads as a singular noun ("person",
-  // "event", ... "story"); "topics" is the one plural key (it doubles as
-  // the URL segment and sidebar label's basis), so it's the one exception
-  // worth spelling out here rather than baking a whole singularization
-  // table into this generic button for just one caller.
-  const singularKind =
-    view.key === "topics" ? "discussion" : view.key === "generated" ? "output" : view.key === "casefile" ? "case file" : view.key;
-  const label = `Delete this ${singularKind}`;
+  const label = t("Delete {record}").replace("{record}", thisOne(view.key));
   const summary = summaryLine(view.key, detail) || view.label;
   const undoable = view.key in VIEW_KEY_TO_OBJ_CLASS;
 
@@ -171,12 +166,13 @@ export function DeleteButton({ view, detail }: { view: ViewConfig; detail: Objec
       <Button variant="default" size="xs" onClick={openConfirm} aria-label={label}>
         {t("Delete")}
       </Button>
-      <Modal opened={confirmOpen} onClose={() => setConfirmOpen(false)} title={`Delete this ${singularKind}?`}>
+      <Modal opened={confirmOpen} onClose={() => setConfirmOpen(false)} title={t("Delete {record}?").replace("{record}", thisOne(view.key))}>
         <Stack gap="md">
           <Text size="sm">
-            This deletes <b>{summary}</b>. Every other reference to it is cleaned up
-            automatically -- but a record that <i>{t("requires")}</i> this one (e.g. a Citation's Source) is
-            deleted right along with it, not just un-linked.
+            {tNodes(
+              "This deletes {summary}. Every other reference to it is cleaned up automatically -- but a record that {requires} this one (e.g. a Citation's Source) is deleted right along with it, not just un-linked.",
+              { summary: <b>{summary}</b>, requires: <i>{t("requires")}</i> },
+            )}
             {view.key === "place" && (
               <> {t("Any place enclosed by this one is reattached to its parent instead of being left orphaned.")}</>
             )}

@@ -17,6 +17,7 @@ import type { DraftEntry, DraftType } from "../store/draftStack";
 import type { ViewConfig } from "../store/views";
 import { t } from "../i18n/i18n";
 
+import { plusNew } from "../i18n/typePhrases";
 /** A result's display label for a Person picker -- shared by every "pick an
  * existing Person" surface (Family's parent/child slots today; Associations
  * once phase 3 moves it into a dialog too). Leads with the Gramps ID, same
@@ -260,7 +261,7 @@ export function SearchOrCreate({
       </Button>
       {onOpenNew && (
         <Button variant="default" size="xs" onClick={onOpenNew}>
-          + New {createLabel}
+          {plusNew(createLabel ?? "")}
         </Button>
       )}
     </Group>
@@ -303,7 +304,7 @@ export function RefSlot({
           isNew={nestedDraft.mode === "new"}
           onEdit={onReopenNested}
           onRemove={() => onCancelNested?.()}
-          removeLabel={nestedDraft.mode === "new" ? "Remove" : "Cancel edit"}
+          removeLabel={nestedDraft.mode === "new" ? t("Remove") : t("Cancel edit")}
         />
       </Stack>
     );
@@ -461,7 +462,7 @@ export function RefListField({
           isNew={nestedDraft.mode === "new"}
           onEdit={() => onReopenDraft(nestedDraft.handle)}
           onRemove={() => onCancelDraft(nestedDraft.handle)}
-          removeLabel={nestedDraft.mode === "new" ? "Remove" : "Cancel edit"}
+          removeLabel={nestedDraft.mode === "new" ? t("Remove") : t("Cancel edit")}
           grip={grip}
         />
       );
@@ -704,7 +705,7 @@ export function EventsField({
               isNew={nestedDraft.mode === "new"}
               onEdit={() => onReopenDraft(nestedDraft.handle)}
               onRemove={() => onCancelDraft(nestedDraft.handle)}
-              removeLabel={nestedDraft.mode === "new" ? "Remove" : "Cancel edit"}
+              removeLabel={nestedDraft.mode === "new" ? t("Remove") : t("Cancel edit")}
             />
           );
         }

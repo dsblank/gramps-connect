@@ -61,7 +61,7 @@ export function ReferenceDetail({ subSelection, onPromote, flow, draftStack, onR
   if (!view) {
     return (
       <Alert color="red" m="md">
-        Unknown object type "{type}".
+        {t('Unknown object type "{type}".').replace("{type}", type)}
       </Alert>
     );
   }

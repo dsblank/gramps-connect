@@ -5,6 +5,7 @@ import type { ViewConfig } from "../../store/views";
 import { ViewButton } from "./ViewButton";
 import { ExternalSearchButton } from "./ExternalSearchButton";
 
+import { N_, t } from "../../i18n/i18n";
 /** What each button promises for the type it's shown on. The wording is
  * deliberately different per type: for a person or a family the visual
  * narrows to their records, for an event or a place it puts that record in
@@ -20,29 +21,29 @@ import { ExternalSearchButton } from "./ExternalSearchButton";
  * filter). */
 const HINTS: Record<string, Partial<Record<VisualKey, string>>> = {
   person: {
-    map: "Map the places this person's events happened",
-    timeline: "Put this person's events on the timeline",
-    tree: "See this person's ancestors and descendants as a tree",
+    map: N_("Map the places this person's events happened"),
+    timeline: N_("Put this person's events on the timeline"),
+    tree: N_("See this person's ancestors and descendants as a tree"),
   },
   family: {
-    map: "Map the places this couple's events happened",
-    timeline: "Put this couple's events on the timeline",
-    tree: "See this family's tree, rooted on a parent",
+    map: N_("Map the places this couple's events happened"),
+    timeline: N_("Put this couple's events on the timeline"),
+    tree: N_("See this family's tree, rooted on a parent"),
   },
   event: {
-    map: "Find where this event happened on the map",
-    timeline: "Find this event on the timeline",
+    map: N_("Find where this event happened on the map"),
+    timeline: N_("Find this event on the timeline"),
   },
   place: {
-    map: "Find this place on the map",
-    timeline: "Put everything that happened here on the timeline",
-    tree: "See what this place was part of, and what it contained, over time",
+    map: N_("Find this place on the map"),
+    timeline: N_("Put everything that happened here on the timeline"),
+    tree: N_("See what this place was part of, and what it contained, over time"),
   },
 };
 
 // `search` has no HINTS entry on any type (see above) so its button never
 // actually renders -- this is only here to keep the Record exhaustive.
-const LABELS: Record<VisualKey, string> = { map: "Map", timeline: "Timeline", tree: "Graphs", search: "Search all", changed: "Change Log", visited: "Visited", bookmarks: "Bookmarks" };
+const LABELS: Record<VisualKey, string> = { map: N_("Map"), timeline: N_("Timeline"), tree: N_("Graphs"), search: N_("Search all"), changed: N_("Change Log"), visited: N_("Visited"), bookmarks: N_("Bookmarks") };
 
 /** Map/Timeline/Tree buttons on their own row directly beneath a
  * RelatedPanel's title, for the four types a visual can be scoped to
@@ -79,8 +80,8 @@ export function VisualButtons({ view, detail }: { view: ViewConfig; detail: Obje
       {VISUAL_KEYS.filter((visual) => hints[visual]).map((visual) => (
         <ViewButton
           key={visual}
-          label={LABELS[visual]}
-          hint={hints[visual]}
+          label={t(LABELS[visual])}
+          hint={t(hints[visual]!)}
           href={formatHash({ viewKey: visual, subject: { type: view.key, handle: detail.handle } })}
         />
       ))}

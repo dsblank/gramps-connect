@@ -7,12 +7,12 @@ import { bumpTopicActivity } from "../../store/topicWindows";
 import { VIEWS } from "../../store/views";
 import { SectionShell, RefRow } from "./sections/shared";
 import type { OnNavigate } from "./types";
-import { t } from "../../i18n/i18n";
+import { t, N_ } from "../../i18n/i18n";
 
 const TYPE_LABELS: Record<string, string> = {
-  person: "People", family: "Families", event: "Events", place: "Places",
-  repository: "Repositories", source: "Sources", citation: "Citations",
-  media: "Media", note: "Notes", tag: "Tags",
+  person: N_("People"), family: N_("Families"), event: N_("Events"), place: N_("Places"),
+  repository: N_("Repositories"), source: N_("Sources"), citation: N_("Citations"),
+  media: N_("Media"), note: N_("Notes"), tag: N_("Tags"),
 };
 
 const VIEW_BY_KEY = new Map(VIEWS.map((v) => [v.key, v]));
@@ -58,7 +58,7 @@ export function TopicLinksSection({ detail, onNavigate, onRefetch }: { detail: O
       {types.map((type) => (
         <div key={type}>
           <div style={{ fontWeight: 500, fontSize: "var(--mantine-font-size-sm)", opacity: 0.7 }}>
-            {TYPE_LABELS[type] ?? type}
+            {TYPE_LABELS[type] ? t(TYPE_LABELS[type]) : type}
           </div>
           {(backlinks[type] as { handle: string }[]).map((obj) => (
             <RefRow

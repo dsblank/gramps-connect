@@ -24,15 +24,15 @@ export async function uploadMediaFiles(files: File[], folder = getMediaUploadFol
     try {
       uploaded.push(await uploadMediaFile(token, file, { folder }));
     } catch (err: any) {
-      notifications.show({ color: "red", title: "Media upload failed", message: err.message ?? String(err) });
+      notifications.show({ color: "red", title: t("Media upload failed"), message: err.message ?? String(err) });
     }
   }
   return uploaded;
 }
 
 /** "File"/"3 files" -- the start of every "... added" toast title. */
-export function addedFilesLabel(count: number): string {
-  return count > 1 ? `${count} files` : "File";
+export function addedFilesTitle(count: number): string {
+  return count > 1 ? t("{count} files added").replace("{count}", String(count)) : t("File added");
 }
 
 /** Uploads files as new, unattached Media -- the same result as dropping
@@ -42,7 +42,7 @@ export async function addMediaFiles(files: File[]): Promise<void> {
   const uploaded = await uploadMediaFiles(files, folder);
   if (uploaded.length === 0) return;
   getViewStore("media").requeryDebounced();
-  notifications.show({ color: "green", title: `${addedFilesLabel(uploaded.length)} added`, message: addedToMessage(folder) });
+  notifications.show({ color: "green", title: addedFilesTitle(uploaded.length), message: addedToMessage(folder) });
 }
 
 /** Where added files went, for the "... added" toast. */

@@ -21,6 +21,7 @@ import { jsonWithRecordLinks, LINK_TAG_CODE, recordLinkedJson, type StyledText }
 import { sameValue } from "./changes";
 import { blank, grampsType, isType, type GrampsClass, type GrampsRecord } from "./records";
 
+import { N_ } from "../../i18n/i18n";
 export const CASE_FILE_NOTE_TYPE = "Case File";
 export const CASE_FILE_VERSION = 1;
 
@@ -110,12 +111,12 @@ export function parseCaseFile(text: string): CaseFile {
   try {
     raw = JSON.parse(text);
   } catch {
-    throw new CaseFileFormatError("This case file's text isn't valid JSON");
+    throw new CaseFileFormatError(N_("This case file's text isn't valid JSON"));
   }
-  if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new CaseFileFormatError("This case file's text isn't a case file");
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new CaseFileFormatError(N_("This case file's text isn't a case file"));
   const data = raw as Record<string, unknown>;
   const version = num(data.version, 0);
-  if (version < 1) throw new CaseFileFormatError("This case file has no format version");
+  if (version < 1) throw new CaseFileFormatError(N_("This case file has no format version"));
   // Version 1 is the only one so far; upgrades from older versions go here.
   const cards: CaseCard[] = [];
   for (const c of Array.isArray(data.cards) ? data.cards : []) {
@@ -158,7 +159,7 @@ export function parseCaseFile(text: string): CaseFile {
 
 /** The case file's text, read from its Note. */
 export function readCaseFileNote(note: GrampsRecord): CaseFile {
-  if (!isCaseFileNote(note)) throw new CaseFileFormatError("This note isn't a case file");
+  if (!isCaseFileNote(note)) throw new CaseFileFormatError(N_("This note isn't a case file"));
   // Through its links: Gramps' merges rewrite those (not the JSON), so a
   // card whose record was merged away shows the record that was kept.
   return parseCaseFile(recordLinkedJson(note.text as StyledText | undefined));

@@ -13,6 +13,8 @@ export interface CardView {
   handle: string;
   cls: GrampsClass;
   title: string;
+  /** An event's type, its name at the smallest size. */
+  eventType?: string;
   subtitle: string;
   /** Extra lines shown at the "expanded" (dossier) size. */
   details: string[];

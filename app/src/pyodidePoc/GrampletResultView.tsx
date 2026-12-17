@@ -11,6 +11,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import DOMPurify from "dompurify";
 import { Alert, Code, Modal, Table, Text } from "@mantine/core";
 import { t } from "../i18n/i18n";
+import { SESSION_EXPIRED_TEXT } from "./workerMessages";
 import { ChangeSummary } from "./ChangeSummary";
 import { ObjectCellButton, objectCellLabel, objectCellSortKeys } from "./ObjectCellButton";
 import { RelationshipChart } from "./RelationshipChart";
@@ -465,7 +466,15 @@ function BlockOutput({
       />
     );
   }
-  return <TableOutput columns={block.columns} rows={block.rows} interactive={interactive} />;
+  const columns = block.autoTitles ? block.columns.map(autoColumnTitle) : block.columns;
+  return <TableOutput columns={columns} rows={block.rows} interactive={interactive} />;
+}
+
+/** A column title the worker made up, in the reader's language: a record
+ * type or "Date" (Gramps' own words), or "Column N". */
+function autoColumnTitle(title: string): string {
+  const n = /^Column (\d+)$/.exec(title);
+  return n ? t("Column {number}").replace("{number}", n[1]) : t(title);
 }
 
 export function GrampletResultView({
@@ -573,7 +582,9 @@ export function GrampletResultView({
             <BlockOutput key={i} block={block} interactive={interactive} onWidgetEvent={onWidgetEvent} />
           ))}
         <Alert color="red" title={t("Python error")}>
-          <Code block>{response?.type === "error" ? response.text : ""}</Code>
+          <Code block>
+            {response?.type !== "error" ? "" : response.text === SESSION_EXPIRED_TEXT ? t(SESSION_EXPIRED_TEXT) : response.text}
+          </Code>
         </Alert>
         {response?.type === "error" && response.changes && <ChangeSummary groups={response.changes} />}
       </>

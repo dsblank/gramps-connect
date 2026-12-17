@@ -31,7 +31,7 @@ import {
   type TemplateVar,
 } from "../../store/externalSearch";
 import type { ObjectDetail } from "../../store/objectDetail";
-import { t } from "../../i18n/i18n";
+import { t, N_ } from "../../i18n/i18n";
 import { DOCK_MARGIN, dockOffsets, getDock, subscribeDock } from "../../store/bottomDock";
 import { getWindowStack, subscribeWindowStack, windowZIndex } from "../../store/windowStack";
 import {
@@ -50,19 +50,19 @@ import { logActivity } from "../../store/activityLog";
 // gramps-web's own wording, so these come already translated from its
 // Weblate catalog (app/public/lang/).
 const ACCESS_LABEL: Record<SiteAccess, string> = {
-  open: "Open access",
-  registration: "Registration required",
-  subscription: "Records require additional access",
+  open: N_("Open access"),
+  registration: N_("Registration required"),
+  subscription: N_("Records require additional access"),
 };
 const ACCESS_COLOR: Record<SiteAccess, string> = { open: "green", registration: "blue", subscription: "gray" };
 
 const TERM_LABEL: Record<TemplateVar, string> = {
-  name_given: "Given name",
-  name_middle: "Middle name",
-  name_surname: "Surname",
-  place_name: "Place",
-  birth_year: "Birth year",
-  death_year: "Death year",
+  name_given: N_("Given name"),
+  name_middle: N_("Middle name"),
+  name_surname: N_("Surname"),
+  place_name: N_("Place"),
+  birth_year: N_("Birth year"),
+  death_year: N_("Death year"),
 };
 
 /** One line saying what will be searched for: "Johann Schmidt · 1832–1901

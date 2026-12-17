@@ -1,5 +1,6 @@
 import { Button, Paper, Stack, Text } from "@mantine/core";
 
+import { t } from "../../i18n/i18n";
 interface NoMatchesProps {
   /** One line, in the plot's own terms: "Nothing on the map for Bob Smith". */
   title: string;
@@ -47,11 +48,11 @@ export function NoMatches({ title, detail, action }: NoMatchesProps) {
         <Text size="xs" c="dimmed">{detail}</Text>
         {"href" in action ? (
           <Button size="xs" variant="default" component="a" href={action.href}>
-            {action.label}
+            {t(action.label)}
           </Button>
         ) : (
           <Button size="xs" variant="default" onClick={action.onClick}>
-            {action.label}
+            {t(action.label)}
           </Button>
         )}
       </Stack>

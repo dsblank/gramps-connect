@@ -175,7 +175,7 @@ export function ObjectMenu({
         ))}
         {actions.length > 0 && <Menu.Divider />}
         <Menu.Item component="a" href={formatHash({ viewKey: objectType, handle })}>
-          {openLabels[objectType] ?? t("Open")}
+          {openLabels[objectType] ?? t("Open in its list page")}
         </Menu.Item>
         {visuals.map((visual) => (
           <Menu.Item

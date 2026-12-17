@@ -15,6 +15,7 @@ import { validateRecords } from "./board/validate";
 import { effectiveFolder, FOLDER_ATTRIBUTE, folderAttribute, folderFromPath, normalizeFolder } from "./mediaFolderPath";
 import { postTransaction, type TransactionItem } from "./transactionsApi";
 
+import { t } from "../i18n/i18n";
 /** A move as the server recorded it: what Undo sends back. */
 export interface FolderMove {
   message: string;
@@ -52,7 +53,7 @@ export function moveMediaToFolder(handles: string[], folder: string, message: st
  * renaming or removing a folder needs, since each file inside keeps its
  * place below it. Still one transaction. */
 export async function moveMediaToFolders(targets: Map<string, string>, message: string): Promise<FolderMove | null> {
-  if (!canChangeData()) throw new Error("Moving files needs Editor rights or above.");
+  if (!canChangeData()) throw new Error(t("Moving files needs Editor rights or above."));
   const records = await loadRecords("Media", [...targets.keys()]);
   const updates: { old: GrampsRecord; new: GrampsRecord }[] = [];
   for (const [handle, folder] of targets) {

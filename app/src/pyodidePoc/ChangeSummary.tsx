@@ -69,7 +69,7 @@ export function ChangeSummary({ groups }: { groups: ChangeGroup[] }) {
                   {group.error && (
                     <Text span size="xs" c="red" fw={400}>
                       {" "}
-                      {t("(not saved:")} {group.error})
+                      {t("(not saved: {error})").replace("{error}", String(group.error))}
                     </Text>
                   )}
                 </Text>

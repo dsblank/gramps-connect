@@ -33,6 +33,7 @@
 import { parsePeopleValue, parseRuleStart, peopleStarts, startMatch, type RuleStart } from "./rulePeople";
 import type { GqlFilterPreset, GqlParamValue, GqlPresetParam } from "./gqlFilterPresets";
 
+import { N_, t } from "../i18n/i18n";
 export const RELATIONSHIP_RULE_IDS = {
   ancestors: "ancestors-of",
   descendants: "descendants-of",
@@ -44,22 +45,22 @@ export const RELATIONSHIP_RULE_IDS = {
 
 export type RelationshipRuleKind = keyof typeof RELATIONSHIP_RULE_IDS;
 
-const PEOPLE: GqlPresetParam = { name: "people", label: "People", type: "people" };
-const INCLUDE: GqlPresetParam = { name: "include", label: "Include these people", type: "flag" };
+const PEOPLE: GqlPresetParam = { name: "people", label: N_("People"), type: "people" };
+const INCLUDE: GqlPresetParam = { name: "include", label: N_("Include these people"), type: "flag" };
 /** Empty means every generation -- the server's own default. */
 const GENERATIONS: GqlPresetParam = {
-  name: "generations", label: "Generations", type: "integer", optional: true, min: 1, placeholder: "All",
-  summary: "{} generations",
+  name: "generations", label: N_("Generations"), type: "integer", optional: true, min: 1, placeholder: N_("All"),
+  summary: N_("{} generations"),
 };
 /** The nearest generation to keep (1, the parents or children, when
  * empty): Gramps' "at least <N> generations away" rules. */
 const FROM_GENERATION: GqlPresetParam = {
-  name: "fromGeneration", label: "From generation", type: "integer", optional: true, min: 1, placeholder: "1",
-  summary: "from generation {}",
+  name: "fromGeneration", label: N_("From generation"), type: "integer", optional: true, min: 1, placeholder: "1",
+  summary: N_("from generation {}"),
 };
-const BIRTH_ONLY: GqlPresetParam = { name: "birthOnly", label: "Birth parents only", type: "flag" };
-const WITH_SPOUSES: GqlPresetParam = { name: "withSpouses", label: "With their spouses", type: "flag" };
-const HALF: GqlPresetParam = { name: "half", label: "Include half-brothers and sisters", type: "flag" };
+const BIRTH_ONLY: GqlPresetParam = { name: "birthOnly", label: N_("Birth parents only"), type: "flag" };
+const WITH_SPOUSES: GqlPresetParam = { name: "withSpouses", label: N_("With their spouses"), type: "flag" };
+const HALF: GqlPresetParam = { name: "half", label: N_("Include half-brothers and sisters"), type: "flag" };
 
 type Values = Readonly<Record<string, GqlParamValue>>;
 
@@ -71,7 +72,7 @@ function walk(
 ): string {
   const { birthOnly = false, fromGeneration, withSpouses = false } = options;
   if (typeof generations === "string" && typeof fromGeneration === "string" && Number(fromGeneration) > Number(generations)) {
-    throw new Error(`From generation (${fromGeneration}) is more than Generations (${generations})`);
+    throw new Error(t("From generation ({from}) is more than Generations ({generations})").replace("{from}", fromGeneration).replace("{generations}", generations));
   }
   let call = `${name}(handle=${start}`;
   if (typeof generations === "string") call += `, generations=${generations}`;
@@ -116,21 +117,21 @@ function resolveStart(start: string, depth: number): string {
  * editor would: people, on/off boxes, whole numbers of 1 or more. */
 function nestedValues(raw: Record<string, string>): Values {
   const people = parsePeopleValue(raw.people ?? "");
-  if (typeof people === "string") throw new Error(`the starting rule ${people}`);
+  if (typeof people === "string") throw new Error(t("the starting rule {problem}").replace("{problem}", t(people)));
   const values: Record<string, GqlParamValue> = { people };
   for (const [name, value] of Object.entries(raw)) {
     if (name === "people" || value === "") continue;
     if (value === "true" || value === "false") values[name] = value === "true";
     else if (/^[1-9][0-9]*$/.test(value)) values[name] = value;
-    else throw new Error(`the starting rule has a value that can't be used: "${value}"`);
+    else throw new Error(t('the starting rule has a value that can\'t be used: "{value}"').replace("{value}", value));
   }
   return values;
 }
 
 function nestedCall(inner: RuleStart, depth: number): string {
   const kind = KIND_BY_ID.get(inner.presetId);
-  if (!kind) throw new Error(`"${inner.presetId}" isn't a relationship rule, so it can't give the starting people`);
-  if (depth > MAX_NESTING) throw new Error(`rules can sit inside each other at most ${MAX_NESTING} deep`);
+  if (!kind) throw new Error(t('"{rule}" isn\'t a relationship rule, so it can\'t give the starting people').replace("{rule}", inner.presetId));
+  if (depth > MAX_NESTING) throw new Error(t("rules can sit inside each other at most {count} deep").replace("{count}", String(MAX_NESTING)));
   const values = nestedValues(inner.values);
   if (values.include === true) {
     throw new Error('a rule giving the starting people can\'t have "Include these people" ticked');
@@ -138,7 +139,7 @@ function nestedCall(inner: RuleStart, depth: number): string {
   const handles = values.people as string[];
   const starts = peopleStarts(handles);
   if (starts.length !== 1) {
-    throw new Error("a rule giving the starting people must start from one group: people chosen one by one, the home person, the bookmarked people, or another rule");
+    throw new Error(t("a rule giving the starting people must start from one group: people chosen one by one, the home person, the bookmarked people, or another rule"));
   }
   return CALLS[kind](resolveStart(starts[0], depth), values);
 }
@@ -171,30 +172,30 @@ function rule(
   build: (values: Values) => string, notes: string,
 ): GqlFilterPreset {
   return {
-    id: RELATIONSHIP_RULE_IDS[kind], label, category: "Relationships", namespace: "Person",
+    id: RELATIONSHIP_RULE_IDS[kind], label, category: N_("Relationships"), namespace: "Person",
     sourceRule, expr: "", params, build, supported: true, notes,
   };
 }
 
 export const relationshipRules: GqlFilterPreset[] = [
-  rule("ancestors", "Ancestors of", "IsAncestorOf", [PEOPLE, GENERATIONS, FROM_GENERATION, BIRTH_ONLY, INCLUDE],
+  rule("ancestors", N_("Ancestors of"), "IsAncestorOf", [PEOPLE, GENERATIONS, FROM_GENERATION, BIRTH_ONLY, INCLUDE],
     (v) => eachStart(v, "ancestors"),
     "Parents, grandparents and so on, as many generations up as given (every generation when left empty). " +
     "From generation 2 starts at the grandparents. Birth parents only leaves out adoptive, step and foster parents."),
-  rule("descendants", "Descendants of", "IsDescendantOf", [PEOPLE, GENERATIONS, FROM_GENERATION, WITH_SPOUSES, INCLUDE],
+  rule("descendants", N_("Descendants of"), "IsDescendantOf", [PEOPLE, GENERATIONS, FROM_GENERATION, WITH_SPOUSES, INCLUDE],
     (v) => eachStart(v, "descendants"),
     "Children, grandchildren and so on, as many generations down as given (every generation when left empty). " +
     "From generation 2 starts at the grandchildren."),
-  rule("parents", "Parents of", "IsParentOfFilterMatch", [PEOPLE, BIRTH_ONLY, INCLUDE],
+  rule("parents", N_("Parents of"), "IsParentOfFilterMatch", [PEOPLE, BIRTH_ONLY, INCLUDE],
     (v) => eachStart(v, "parents"),
     "Birth parents only leaves out adoptive, step and foster parents."),
-  rule("children", "Children of", "IsChildOfFilterMatch", [PEOPLE, WITH_SPOUSES, INCLUDE],
+  rule("children", N_("Children of"), "IsChildOfFilterMatch", [PEOPLE, WITH_SPOUSES, INCLUDE],
     (v) => eachStart(v, "children"),
     "With their spouses adds the children's spouses and partners."),
-  rule("spouses", "Spouses and partners of", "IsSpouseOfFilterMatch", [PEOPLE, INCLUDE],
+  rule("spouses", N_("Spouses and partners of"), "IsSpouseOfFilterMatch", [PEOPLE, INCLUDE],
     (v) => eachStart(v, "spouses"),
     "Everyone in a family with one of these people."),
-  rule("siblings", "Brothers and sisters of", "IsSiblingOfFilterMatch", [PEOPLE, HALF, INCLUDE],
+  rule("siblings", N_("Brothers and sisters of"), "IsSiblingOfFilterMatch", [PEOPLE, HALF, INCLUDE],
     (v) => eachStart(v, "siblings"),
     "Children of the same parents, as in Gramps. Half-brothers and sisters share only one parent."),
 ];

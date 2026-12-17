@@ -2,7 +2,13 @@
   "id": "events",
   "name": "Events",
   "description": "Every event the selected person takes part in, with role, date and place.",
-  "version": "1.1.0",
+  "translations": {
+    "de": {
+      "name": "Ereignisse",
+      "description": "Jedes Ereignis, an dem die ausgewählte Person teilnimmt, mit Rolle, Datum und Ort."
+    }
+  },
+  "version": "1.1.1",
   "added": "2026-09-01",
   "author": "Gramps Connect",
   "category": "detail",

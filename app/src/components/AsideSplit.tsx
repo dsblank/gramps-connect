@@ -219,10 +219,10 @@ export function AsideSplit({ view, flow, draftStack }: AsideSplitProps) {
     const loading = snapshot.status === "idle" || snapshot.status === "loading";
     const message =
       loading
-        ? "Loading…"
+        ? t("Loading…")
         : snapshot.totalCount === 0
-          ? "No records to show."
-          : "Select a row to see its details.";
+          ? t("No records to show.")
+          : t("Select a row to see its details.");
     return (
       <Stack h={flow ? undefined : "100%"} align="center" justify="center" p="md" gap="sm">
         <Text c="dimmed" size="xl">{message}</Text>

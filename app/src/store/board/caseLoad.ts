@@ -24,12 +24,13 @@ import { emptyCaseFile, parseCaseFile, readCaseFileNote, type CaseCard, type Cas
 import { readDraft, type CaseDraft } from "./caseDraft";
 import { loadRecords, type GrampsClass, type GrampsRecord, type Records } from "./records";
 
+import { t } from "../../i18n/i18n";
 /** Changes made in the same commit get the same second, give or take. */
 export const SAME_SAVE_SLACK_SECONDS = 2;
 
 export class CaseNotAvailableError extends Error {
   constructor() {
-    super("This case file is gone, or you can't see it.");
+    super(t("This case file is gone, or you can't see it."));
     this.name = "CaseNotAvailableError";
   }
 }

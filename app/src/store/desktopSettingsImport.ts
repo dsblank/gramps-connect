@@ -24,6 +24,7 @@ import {
   type PlaceFormatDef,
 } from "./displaySettings";
 
+import { N_ } from "../i18n/i18n";
 // -- gramps.ini --
 
 export interface IniValue {
@@ -110,18 +111,18 @@ const BASE = [D.ISO, D.NUMERIC, D.LONG_MONTH_DAY_YEAR, D.SHORT_MONTH_DAY_YEAR, D
  * when desktop's is day-first, since NUMERIC is the only numeric one we
  * have -- the import preview shows the result, so that's visible. */
 export const DESKTOP_DATE_FORMATS: Record<string, { label: string; formats: (DateFormat | null)[] }> = {
-  en: { label: "English", formats: BASE },
-  ar: { label: "Arabic", formats: BASE },
-  bg: { label: "Bulgarian", formats: BASE },
-  ca: { label: "Catalan", formats: BASE },
-  cs: { label: "Czech", formats: BASE },
-  da: { label: "Danish", formats: BASE },
-  de: { label: "German", formats: [...BASE, D.NUMERIC] }, // + numeric with leading zeros
-  el: { label: "Greek", formats: [D.ISO, D.NUMERIC, D.NUMERIC, D.DAY_LONG_MONTH_YEAR, D.DAY_SHORT_MONTH_YEAR] },
-  es: { label: "Spanish", formats: BASE },
-  fi: { label: "Finnish", formats: [D.ISO, D.NUMERIC, D.DAY_LONG_MONTH_YEAR] },
+  en: { label: N_("English"), formats: BASE },
+  ar: { label: N_("Arabic"), formats: BASE },
+  bg: { label: N_("Bulgarian"), formats: BASE },
+  ca: { label: N_("Catalan"), formats: BASE },
+  cs: { label: N_("Czech"), formats: BASE },
+  da: { label: N_("Danish"), formats: BASE },
+  de: { label: N_("German"), formats: [...BASE, D.NUMERIC] }, // + numeric with leading zeros
+  el: { label: N_("Greek"), formats: [D.ISO, D.NUMERIC, D.NUMERIC, D.DAY_LONG_MONTH_YEAR, D.DAY_SHORT_MONTH_YEAR] },
+  es: { label: N_("Spanish"), formats: BASE },
+  fi: { label: N_("Finnish"), formats: [D.ISO, D.NUMERIC, D.DAY_LONG_MONTH_YEAR] },
   fr: {
-    label: "French",
+    label: N_("French"),
     // ISO, system default (J/M/A), Jour Mois Année, Jour MOI Année, Jour.
     // Mois Année, Jour. MOI Année, Mois Jour Année, MOI Jour Année, JJ/MM/AAAA
     formats: [
@@ -129,25 +130,25 @@ export const DESKTOP_DATE_FORMATS: Record<string, { label: string; formats: (Dat
       D.DAY_SHORT_MONTH_YEAR, D.LONG_MONTH_DAY_YEAR, D.SHORT_MONTH_DAY_YEAR, D.NUMERIC,
     ],
   },
-  he: { label: "Hebrew", formats: BASE },
-  hr: { label: "Croatian", formats: BASE },
-  hu: { label: "Hungarian", formats: [D.ISO, null, null, null, null] }, // year-first
-  is: { label: "Icelandic", formats: BASE },
-  it: { label: "Italian", formats: BASE },
-  ja: { label: "Japanese", formats: [D.ISO, null, null, null] }, // year-first
-  ko: { label: "Korean", formats: BASE },
-  lt: { label: "Lithuanian", formats: [D.ISO, null, null, D.SHORT_MONTH_DAY_YEAR] },
-  nb: { label: "Norwegian", formats: BASE },
-  nl: { label: "Dutch", formats: BASE },
-  pl: { label: "Polish", formats: [D.ISO, D.NUMERIC, D.LONG_MONTH_DAY_YEAR, D.NUMERIC, D.DAY_LONG_MONTH_YEAR, null] },
-  pt: { label: "Portuguese", formats: BASE },
-  ru: { label: "Russian", formats: BASE },
-  sk: { label: "Slovak", formats: BASE },
-  sl: { label: "Slovenian", formats: BASE },
-  sr: { label: "Serbian", formats: [D.ISO, D.NUMERIC, D.DAY_SHORT_MONTH_YEAR, D.DAY_LONG_MONTH_YEAR, null] },
-  sv: { label: "Swedish", formats: [D.ISO, null, null, null] }, // year-first
-  uk: { label: "Ukrainian", formats: BASE },
-  zh: { label: "Chinese", formats: [D.ISO, D.NUMERIC] },
+  he: { label: N_("Hebrew"), formats: BASE },
+  hr: { label: N_("Croatian"), formats: BASE },
+  hu: { label: N_("Hungarian"), formats: [D.ISO, null, null, null, null] }, // year-first
+  is: { label: N_("Icelandic"), formats: BASE },
+  it: { label: N_("Italian"), formats: BASE },
+  ja: { label: N_("Japanese"), formats: [D.ISO, null, null, null] }, // year-first
+  ko: { label: N_("Korean"), formats: BASE },
+  lt: { label: N_("Lithuanian"), formats: [D.ISO, null, null, D.SHORT_MONTH_DAY_YEAR] },
+  nb: { label: N_("Norwegian"), formats: BASE },
+  nl: { label: N_("Dutch"), formats: BASE },
+  pl: { label: N_("Polish"), formats: [D.ISO, D.NUMERIC, D.LONG_MONTH_DAY_YEAR, D.NUMERIC, D.DAY_LONG_MONTH_YEAR, null] },
+  pt: { label: N_("Portuguese"), formats: BASE },
+  ru: { label: N_("Russian"), formats: BASE },
+  sk: { label: N_("Slovak"), formats: BASE },
+  sl: { label: N_("Slovenian"), formats: BASE },
+  sr: { label: N_("Serbian"), formats: [D.ISO, D.NUMERIC, D.DAY_SHORT_MONTH_YEAR, D.DAY_LONG_MONTH_YEAR, null] },
+  sv: { label: N_("Swedish"), formats: [D.ISO, null, null, null] }, // year-first
+  uk: { label: N_("Ukrainian"), formats: BASE },
+  zh: { label: N_("Chinese"), formats: [D.ISO, D.NUMERIC] },
 };
 
 /** gramps-connect UI language ("de_AT", "zh_CN") -> a DESKTOP_DATE_FORMATS
@@ -238,7 +239,7 @@ export function buildImportItems(input: ImportInput): ImportItem[] {
       key: "date",
       desktop: mapped !== null ? input.dateFormatLabel(mapped) : `#${dateIndex} (${table.label})`,
       usable: mapped !== null,
-      reason: mapped === null ? "No matching date format in Gramps Connect" : undefined,
+      reason: mapped === null ? N_("No matching date format in Gramps Connect") : undefined,
       isDefault: dateValue.isDefault,
       apply: (s) => (mapped === null ? s : { ...s, date: { ...s.date, format: mapped } }),
     });
@@ -254,10 +255,10 @@ export function buildImportItems(input: ImportInput): ImportItem[] {
     const reason = builtin
       ? undefined
       : custom
-        ? custom.usable ? undefined : "This tree's custom format can't be used here"
+        ? custom.usable ? undefined : N_("This tree's custom format can't be used here")
         : nameNumber < 0
-          ? "A custom format that isn't saved in this tree"
-          : "Unknown name format";
+          ? N_("A custom format that isn't saved in this tree")
+          : N_("Unknown name format");
     items.push({
       key: "name",
       desktop: builtin?.name ?? custom?.name ?? `#${nameNumber}`,
@@ -307,7 +308,7 @@ export function buildImportItems(input: ImportInput): ImportItem[] {
       key: "placeActive",
       desktop: formats?.[active]?.name ?? (active === 0 ? FULL_PLACE_FORMAT.name : `#${active}`),
       usable: known && active >= 0,
-      reason: known ? undefined : formats ? "Not in place_formats.xml" : "Needs place_formats.xml",
+      reason: known ? undefined : formats ? N_("Not in place_formats.xml") : N_("Needs place_formats.xml"),
       isDefault: activeValue.isDefault,
       apply: (s) => (known && active < s.place.formats.length ? { ...s, place: { ...s.place, active } } : s),
     });
@@ -328,7 +329,7 @@ export function buildImportItems(input: ImportInput): ImportItem[] {
       key: "ids",
       desktop: idValues.map((entry) => entry.template).join(", "),
       usable: valid.length > 0,
-      reason: valid.length < idValues.length ? "Some ID formats can't be used here" : undefined,
+      reason: valid.length < idValues.length ? N_("Some ID formats can't be used here") : undefined,
       isDefault: idValues.every((entry) => entry.value!.isDefault),
       apply: (s) => ({
         ...s,
@@ -345,7 +346,7 @@ export function buildImportItems(input: ImportInput): ImportItem[] {
       key: "livingAge",
       desktop: String(maxAge),
       usable,
-      reason: usable ? undefined : "Out of range",
+      reason: usable ? undefined : N_("Out of range"),
       isDefault: maxAgeValue.isDefault,
       apply: (s) => (usable ? { ...s, living: { maxAge } } : s),
     });
@@ -359,7 +360,7 @@ export function buildImportItems(input: ImportInput): ImportItem[] {
       key: "aboutRange",
       desktop: String(aboutRange),
       usable,
-      reason: usable ? undefined : "Out of range",
+      reason: usable ? undefined : N_("Out of range"),
       isDefault: aboutValue.isDefault,
       apply: (s) => (usable ? { ...s, date: { ...s.date, aboutRange } } : s),
     });
@@ -376,7 +377,7 @@ export function buildImportItems(input: ImportInput): ImportItem[] {
       key: "citation",
       desktop: citePlugin,
       usable: !!formatter,
-      reason: formatter ? undefined : "Not a formatter Gramps Connect has",
+      reason: formatter ? undefined : N_("Not a formatter Gramps Connect has"),
       isDefault: citeValue.isDefault,
       apply: (s) => (formatter ? { ...s, citation: { ...s.citation, formatter } } : s),
     });

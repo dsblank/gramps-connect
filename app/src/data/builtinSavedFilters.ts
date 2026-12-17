@@ -12,6 +12,7 @@
  */
 import type { GqlFilterNamespace } from "./gqlFilterPresets";
 import type { FilterTree, FilterTreeNode } from "../store/goqlFilterTree";
+import { N_ } from "../i18n/i18n";
 
 export interface BuiltinSavedFilter {
   id: string;
@@ -35,23 +36,23 @@ function filter(
 }
 
 export const BUILTIN_SAVED_FILTERS: readonly BuiltinSavedFilter[] = [
-  filter("builtin-research-gaps", "Research gaps", "Person", "or", [
+  filter("builtin-research-gaps", N_("Research gaps"), "Person", "or", [
     rule("r1", "no-birth-date"),
     rule("r2", "missing-parents"),
     rule("r3", "has-sources", true),
   ]),
-  filter("builtin-people-without-sources", "People without sources", "Person", "and", [
+  filter("builtin-people-without-sources", N_("People without sources"), "Person", "and", [
     rule("r1", "has-sources", true),
   ]),
-  filter("builtin-incomplete-people", "Incomplete people", "Person", "or", [
+  filter("builtin-incomplete-people", N_("Incomplete people"), "Person", "or", [
     rule("r1", "incomplete-names"),
     rule("r2", "no-birth-date"),
     rule("r3", "incomplete-events"),
   ]),
-  filter("builtin-families-without-sources", "Families without sources", "Family", "and", [
+  filter("builtin-families-without-sources", N_("Families without sources"), "Family", "and", [
     rule("r1", "family-has-sources", true),
   ]),
-  filter("builtin-events-without-sources", "Events without sources", "Event", "and", [
+  filter("builtin-events-without-sources", N_("Events without sources"), "Event", "and", [
     rule("r1", "event-has-sources", true),
   ]),
 ];

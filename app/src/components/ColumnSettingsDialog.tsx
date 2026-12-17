@@ -454,7 +454,7 @@ function ColumnSettingsBody({ view, onClose }: { view: ViewConfig; onClose: () =
                       <Text size="xs" c="red" style={{ flex: 1 }}>{t("Needs fixing")}</Text>
                     ) : (
                       <Text size="xs" c="dimmed" truncate style={{ flex: 1, minWidth: 0 }}>
-                        {sortable ? `${t("Sorts by")} ${orderText}` : t("Can't be sorted")}
+                        {sortable ? t("Sorts by {order}").replace("{order}", orderText) : t("Can't be sorted")}
                       </Text>
                     )}
                     <svg

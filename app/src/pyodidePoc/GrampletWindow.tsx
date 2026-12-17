@@ -27,6 +27,7 @@ import { notifications } from "@mantine/notifications";
 import { CircleGlyphButton } from "../components/CircleGlyphButton";
 import { FloatingWindow } from "../components/FloatingWindow";
 import { t } from "../i18n/i18n";
+import { grampletName } from "./grampletText";
 import { confirmDialog } from "../store/confirmDialog";
 import { getHomePersonHandle } from "../store/homePersonPreference";
 import { readMainViewContext } from "./grampletContext";
@@ -126,7 +127,7 @@ export function GrampletWindow({
     notifications.show({
       id,
       color: ok ? "green" : "red",
-      title: gramplet.label,
+      title: grampletName(gramplet),
       message: (
         <Group gap="xs" justify="space-between" wrap="nowrap">
           <Text size="sm">{ok ? t("Finished") : t("Stopped with an error")}</Text>
@@ -187,7 +188,7 @@ export function GrampletWindow({
     const answer = (result: { ok: true; ids?: Record<string, string> } | { ok: false; error: string }) =>
       worker.postMessage({ type: "commit-result", requestId, ...result });
     if (runId !== savedForRunRef.current.runId || runId !== activeRunIdRef.current) {
-      answer({ ok: false, error: "This run was replaced by a newer one, so its changes weren't saved." });
+      answer({ ok: false, error: t("This run was replaced by a newer one, so its changes weren't saved.") });
       return;
     }
     commitChangeGroup(message, items).then(
@@ -322,7 +323,7 @@ export function GrampletWindow({
       <FloatingWindow
         storageKey={geometryStorageKey(gramplet.id)}
         bodyClassName="gramplet-fit-area"
-        title={gramplet.label}
+        title={grampletName(gramplet)}
         zIndex={zIndex}
         minimized={minimized}
         chipRight={chipRight}

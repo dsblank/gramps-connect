@@ -2,7 +2,13 @@
   "id": "people-without-sources",
   "name": "People Without Sources",
   "description": "Everyone with no source at all -- no citation on the person or anything recorded on them (names, attributes, addresses, associations, photos), on their events or their part in them, or on their link to their parents' family. Uses the current People filter, if there is one.",
-  "version": "1.2.1",
+  "translations": {
+    "de": {
+      "name": "Personen ohne Quellen",
+      "description": "Alle ohne jede Quelle: ohne Fundstelle bei der Person oder bei etwas, das bei ihr verzeichnet ist (Namen, Attribute, Adressen, Beziehungen, Fotos), bei ihren Ereignissen oder ihrer Rolle darin, oder bei ihrer Verknüpfung mit der Familie ihrer Eltern. Verwendet den aktuellen Personenfilter, falls es einen gibt."
+    }
+  },
+  "version": "1.2.2",
   "added": "2026-10-09",
   "author": "Gramps Connect",
   "category": "data quality",

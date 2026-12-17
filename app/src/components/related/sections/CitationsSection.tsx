@@ -17,6 +17,7 @@ import { SectionShell, RefRow, LINK_STYLE } from "./shared";
 import type { OnNavigate, SectionProps } from "../types";
 import { t } from "../../../i18n/i18n";
 
+import { thisOne, fromThis, toThis } from "../../../i18n/typePhrases";
 const CONFIDENCE_LABELS = ["Very Low", "Low", "Normal", "High", "Very High"];
 const CONF_NORMAL = 2;
 
@@ -234,8 +235,8 @@ export function CitationsSection({ view, detail, onNavigate, onRefetch }: Sectio
   }
 
   async function handleRemove(handle: string, target: unknown) {
-    const summary = summaryLine("citation", target) || "this citation";
-    if (!(await confirmDialog(`Remove ${summary} from this ${view.key}? This does not delete the citation itself.`))) return;
+    const summary = summaryLine("citation", target) || thisOne("citation");
+    if (!(await confirmDialog(t("Remove {item} {from}? This does not delete the citation itself.").replace("{item}", summary).replace("{from}", fromThis(view.key))))) return;
     const token = await getToken();
     await detachRefListEntry(token, view, detail.handle, "citation_list", handle);
     onRefetch?.();
@@ -328,7 +329,7 @@ export function CitationsSection({ view, detail, onNavigate, onRefetch }: Sectio
                   await attachRefListEntry(token, view, detail.handle, "citation_list", handle);
                   attached();
                 },
-                failureText: `add it to this ${view.key}`,
+                failureTitle: t("Saved, but couldn't add it {to}.").replace("{to}", toThis(view.key)),
               }}
             />
           )}

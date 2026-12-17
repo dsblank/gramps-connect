@@ -12,7 +12,7 @@ import { zoom, zoomIdentity, type ZoomBehavior, type ZoomTransform } from "d3-zo
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { t } from "../../i18n/i18n";
 import type { CaseSticky } from "../../store/board/caseFile";
-import type { Yarn } from "../../store/board/view";
+import { connectionLabel, type Yarn } from "../../store/board/view";
 import { BoardPhysics, jiggle, swingTransform, yarnPath, type YarnGeometry } from "./physics";
 import type { BoardSkin, CardBox, CardView } from "./skin";
 import { LIFTED_CLASS } from "./corkboard/corkboardSkin";
@@ -415,7 +415,7 @@ export function BoardCanvas(props: Props) {
           physics.kickYarn(y.id, 80);
         }}
       >
-        {skin.renderYarn({ yarn: { ...y, label: t(y.label) }, d, mx, my, selected, isNew: newYarn.has(y.id), cut: false, showTag: showTags || selected || touchesSelected })}
+        {skin.renderYarn({ yarn: { ...y, label: connectionLabel(y.label) }, d, mx, my, selected, isNew: newYarn.has(y.id), cut: false, showTag: showTags || selected || touchesSelected })}
       </g>
     );
   });
@@ -428,7 +428,7 @@ export function BoardCanvas(props: Props) {
     const selected = selection?.kind === "yarn" && selection.id === y.id;
     return (
       <g key={`cut-${y.id}`} data-nozoom style={{ cursor: "pointer" }} onPointerDown={(e) => e.stopPropagation()} onClick={() => onSelect({ kind: "yarn", id: y.id })}>
-        {skin.renderYarn({ yarn: { ...y, label: t(y.label) }, d, mx, my, selected, isNew: false, cut: true, showTag: true, ends: { x1: A.x, y1: A.y, x2: B.x, y2: B.y } })}
+        {skin.renderYarn({ yarn: { ...y, label: connectionLabel(y.label) }, d, mx, my, selected, isNew: false, cut: true, showTag: true, ends: { x1: A.x, y1: A.y, x2: B.x, y2: B.y } })}
       </g>
     );
   });

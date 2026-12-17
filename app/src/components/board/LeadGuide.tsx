@@ -6,7 +6,7 @@
 import { Autocomplete, Badge, Box, Button, UnstyledButton, Chip, FileButton, Group, Loader, Paper, Select, Stack, Text, TextInput } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { useEffect, useState } from "react";
-import { t } from "../../i18n/i18n";
+import { lowerFirst, t, N_ } from "../../i18n/i18n";
 import { ATTACH_TARGETS, attachDefaults, closeFamilyOf, closeFamilyToLoad, DOC_KINDS, type AttachTarget, eventsToLoad, existingEvent, familyToLoad, KIND_OCCASION, OCCASIONS, PART_ROLES, relationChoices, relativesOf, type RelationChoice } from "../../store/board/lead";
 import { loadRecords, type GrampsClass, type Records } from "../../store/board/records";
 import { titleOf } from "../../store/board/view";
@@ -35,20 +35,20 @@ export type LeadStep = "file" | "what" | "where" | "who" | "occasion" | "roles" 
 const STEPS: LeadStep[] = ["file", "what", "where", "who", "occasion", "roles"];
 /** Each step's question, for the progress bar and for "Your answer". */
 const STEP_QUESTIONS: Record<LeadStep, string> = {
-  file: "Start with the evidence itself.",
-  what: "What is it?",
-  where: "Where did you get it?",
-  who: "Who is in it, or named in it?",
-  occasion: "What's the occasion?",
-  roles: "What part did the others play?",
-  done: "That's this document done.",
+  file: N_("Start with the evidence itself."),
+  what: N_("What is it?"),
+  where: N_("Where did you get it?"),
+  who: N_("Who is in it, or named in it?"),
+  occasion: N_("What's the occasion?"),
+  roles: N_("What part did the others play?"),
+  done: N_("That's this document done."),
 };
 /** How each place the file can go is said in the guide. */
 const ATTACH_LABELS: Record<AttachTarget, string> = {
-  source: "The source",
-  citation: "This citation",
-  event: "The occasion",
-  people: "The people in it",
+  source: N_("The source"),
+  citation: N_("This citation"),
+  event: N_("The occasion"),
+  people: N_("The people in it"),
 };
 
 /** Where the guide is, and what it has made so far. */
@@ -258,7 +258,20 @@ function RecordSearch({ type, placeholder, exclude, onPick, newLabel }: {
   );
 }
 
-const HOW_OF: [RelationChoice["how"], string][] = [["child", "A child of"], ["parent", "A parent of"], ["sibling", "A sibling of"], ["partner", "A partner of"]];
+const HOW_OF: [RelationChoice["how"], string][] = [["child", N_("A child of")], ["parent", N_("A parent of")], ["sibling", N_("A sibling of")], ["partner", N_("A partner of")]];
+
+/** A new person's title from how they're related to someone already there:
+ * "{name}'s child" for "A child of {name}". */
+const HOW_TITLE: Record<RelationChoice["how"], string> = {
+  child: N_("{name}'s child"), parent: N_("{name}'s parent"), sibling: N_("{name}'s sibling"), partner: N_("{name}'s partner"),
+};
+
+/** closeFamilyOf()'s words as a family's title: "{name}'s father". */
+const FAMILY_TITLE: Record<string, string> = {
+  father: N_("{name}'s father"), mother: N_("{name}'s mother"), parent: N_("{name}'s parent"),
+  brother: N_("{name}'s brother"), sister: N_("{name}'s sister"), sibling: N_("{name}'s sibling"),
+  partner: N_("{name}'s partner"), son: N_("{name}'s son"), daughter: N_("{name}'s daughter"), child: N_("{name}'s child"),
+};
 
 /** "How are they related?" for someone new: "[A child of] [John Brady]"
  * and Tie, or Not sure yet. */
@@ -282,7 +295,7 @@ function RelateRow({ choices, all, onRelate, onNotSure }: {
           <Select size="xs" style={{ flex: 1, minWidth: 0 }} aria-label={t("Whose")} allowDeselect={false} value={to} onChange={setTo}
             data={people.map((h) => ({ value: h, label: titleOf(h, all) }))} />
           <Button size="xs" variant="light" disabled={!choice} rightSection={<TreeMark />}
-            onClick={() => choice && onRelate(choice, t(`{name}'s ${choice.how}`).replace("{name}", titleOf(choice.to, all)))}>
+            onClick={() => choice && onRelate(choice, t(HOW_TITLE[choice.how]).replace("{name}", titleOf(choice.to, all)))}>
             {t("Tie")}
           </Button>
         </Group>
@@ -805,7 +818,7 @@ export function LeadGuide({ lead, records, home, actions, againCount = {} }: {
         for (const x of closeFamilyOf(p, all)) {
           if (offered.has(x.handle)) continue;
           offered.add(x.handle);
-          theirFamilies.push({ handle: x.handle, label: t(`{name}'s ${x.word}`).replace("{name}", titleOf(p, all)) });
+          theirFamilies.push({ handle: x.handle, label: t(FAMILY_TITLE[x.word]).replace("{name}", titleOf(p, all)) });
         }
       }
       theirFamilies.splice(12);
@@ -1031,7 +1044,7 @@ function OccasionStep({ lead, records, actions }: { lead: LeadState; records: Re
             place: place ? ("handle" in place ? { handle: place.handle } : { name: place.name }) : null,
             otherName: otherName.trim(), records: all,
           })}>
-          {usingExisting ? t("Add it as evidence") : occasion ? t("Add the {occasion}").replace("{occasion}", t(occasion.label).toLowerCase()) : t("Add")}
+          {usingExisting ? t("Add it as evidence") : occasion ? t("Add the {occasion}").replace("{occasion}", lowerFirst(t(occasion.label))) : t("Add")}
         </Button>
         <Button size="xs" variant="subtle" color="gray" onClick={() => actions.onStep("done")}>{t("Skip")}</Button>
       </Footer>

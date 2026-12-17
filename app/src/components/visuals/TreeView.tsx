@@ -1078,7 +1078,7 @@ export function TreeView({ subject }: { subject: VisualSubject | null }) {
       }
       // The Relationship chart fetches its own; the tree's data isn't needed.
       loading={rootLoading || (root !== null && loading && chartStyle !== "relationship")}
-      loadingText="Loading the tree…"
+      loadingText={t("Loading the tree…")}
       error={error}
       empty={
         !subject ? (
@@ -1099,8 +1099,8 @@ export function TreeView({ subject }: { subject: VisualSubject | null }) {
         ) : notFound ? (
           <Text size="sm" c="dimmed" ta="center">
             {subject!.type === "family"
-              ? "This family has no parents to show a tree from."
-              : "This record isn't in the local cache yet -- try again once it finishes syncing."}
+              ? t("This family has no parents to show a tree from.")
+              : t("This record isn't in the local cache yet -- try again once it finishes syncing.")}
           </Text>
         ) : undefined
       }
@@ -1149,7 +1149,7 @@ export function TreeView({ subject }: { subject: VisualSubject | null }) {
           fanTree ? (
             <ChartStatus
               above={<>{personColoring && <ChartLegend entries={personColoring.legend} />}{filterNote}</>}
-              hint="drag to pan · scroll to zoom · click a wedge for details · ctrl+drag to rotate (add shift for 15° steps)"
+              hint={t("drag to pan · scroll to zoom · click a wedge for details · ctrl+drag to rotate (add shift for 15° steps)")}
             >
                 <Text size="xs" c="dimmed">{t("Color:")}</Text>
                 <Select
@@ -1214,10 +1214,7 @@ export function TreeView({ subject }: { subject: VisualSubject | null }) {
           familyAncestorCluster ? (
             <ChartStatus
               above={<>{personColoring && <ChartLegend entries={personColoring.legend} />}{filterNote}</>}
-              hint={<>
-                drag to pan · click a person for details · "+" reveals parents/siblings (up) or children (down) ·
-                "−" collapses a revealed branch back down (no data is lost -- "+" brings it right back)
-              </>}
+              hint={t('drag to pan · click a person for details · "+" reveals parents/siblings (up) or children (down) · "−" collapses a revealed branch back down (no data is lost -- "+" brings it right back)')}
             >
                 <Text size="xs" c="dimmed">{t("Color:")}</Text>
                 <Select
@@ -1251,10 +1248,9 @@ export function TreeView({ subject }: { subject: VisualSubject | null }) {
         ) : trees ? (
           <ChartStatus
             above={<>{personColoring && <ChartLegend entries={personColoring.legend} />}{filterNote}</>}
-            hint={<>
-              drag to pan · scroll to zoom · click a person for details ·{" "}
-              {manualExpandOnly ? "click + to reveal more, − to fold back" : "pan toward the edges to reveal more, or click + (− folds back)"}
-            </>}
+            hint={manualExpandOnly
+              ? t("drag to pan · scroll to zoom · click a person for details · click + to reveal more, − to fold back")
+              : t("drag to pan · scroll to zoom · click a person for details · pan toward the edges to reveal more, or click + (− folds back)")}
           >
                 <Text size="xs" c="dimmed">{t("Color:")}</Text>
                 <Select

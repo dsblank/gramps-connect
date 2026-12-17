@@ -24,6 +24,7 @@ import { MediaThumbnail } from "./MediaThumbnail";
 import type { OnNavigate, RefOwner } from "./types";
 import { t } from "../../i18n/i18n";
 
+import { thisOne } from "../../i18n/typePhrases";
 type SubList = "citation_list" | "note_list";
 type Part = "citations" | "notes" | "attributes";
 
@@ -250,7 +251,7 @@ export function RefOwnSection({ owner, refMeta, onNavigate, onChanged }: {
   }
 
   async function remove(field: SubList, handle: string, summary: string, kind: string) {
-    if (!(await confirmDialog(`Remove ${summary} from this relationship? This does not delete the ${kind} itself.`))) return;
+    if (!(await confirmDialog((kind === "note" ? t("Remove {item} from this relationship? This does not delete the note itself.") : t("Remove {item} from this relationship? This does not delete the citation itself.")).replace("{item}", summary)))) return;
     try {
       await change(field, (list) => list.filter((h) => h !== handle));
     } catch (e) {
@@ -347,7 +348,7 @@ export function RefOwnSection({ owner, refMeta, onNavigate, onChanged }: {
                     onClose={() => setPasting(false)}
                     afterSave={{
                       run: (handle) => add("citation_list", handle),
-                      failureText: "add it to this relationship",
+                      failureTitle: t("Saved, but couldn't add it to this relationship."),
                     }}
                   />
                 )}
@@ -367,7 +368,7 @@ export function RefOwnSection({ owner, refMeta, onNavigate, onChanged }: {
                   obj={citation}
                   label={source ? `${source}: ${label}` : label}
                   onNavigate={onNavigate}
-                  onRemove={canEdit ? () => remove("citation_list", citation.handle, summaryLine("citation", citation) || "this citation", "citation") : undefined}
+                  onRemove={canEdit ? () => remove("citation_list", citation.handle, summaryLine("citation", citation) || thisOne("citation"), "citation") : undefined}
                 />
               );
             })}
@@ -396,7 +397,7 @@ export function RefOwnSection({ owner, refMeta, onNavigate, onChanged }: {
                     handle={handle}
                     obj={note}
                     onNavigate={onNavigate}
-                    onRemove={canEdit ? () => remove("note_list", handle, summaryLine("note", note) || "this note", "note") : undefined}
+                    onRemove={canEdit ? () => remove("note_list", handle, summaryLine("note", note) || thisOne("note"), "note") : undefined}
                   />
                 );
               })}

@@ -4,7 +4,7 @@ import { GrampsTypeInput } from "./GrampsTypeInput";
 import { CircleGlyphButton } from "./CircleGlyphButton";
 import { DateInput } from "./DateInput";
 import type { GrampsDate } from "@gramps-connect/gramps-date";
-import { t } from "../i18n/i18n";
+import { t, N_ } from "../i18n/i18n";
 
 // Attribute/Address/Url (AttributeBase/AddressBase/UrlBase in gramps' own
 // class hierarchy) are inline structs, not references to another Gramps
@@ -18,7 +18,7 @@ import { t } from "../i18n/i18n";
 // to search for. Rows key off array index: these structs carry no stable id
 // of their own before save, same as the read-only AttributesSection/
 // AddressesSection/UrlsSection this mirrors, which already key by index.
-const TYPE_HINT = "e.g. a built-in name, or your own custom label…";
+const TYPE_HINT = N_("e.g. a built-in name, or your own custom label…");
 
 export interface ListShellProps<T> {
   label: string;
@@ -45,7 +45,7 @@ export function ListShell<T>({ label, addLabel, items, onChange, makeNew, render
           </div>
           <CircleGlyphButton
             glyph="−"
-            label={`Remove ${label.toLowerCase()} row`}
+            label={t("Remove this row from {list}").replace("{list}", label)}
             onClick={() => onChange(items.filter((_, j) => j !== i))}
             size={16}
           />
@@ -84,7 +84,7 @@ export function AttributeListField({ owner, items, onChange }: AttributeListFiel
   return (
     <ListShell
       label={t("Attributes")}
-      addLabel="Add attribute"
+      addLabel={t("Add attribute")}
       items={items}
       onChange={onChange}
       makeNew={(): Attribute => ({ _class: src ? "SrcAttribute" : "Attribute", type: "", value: "" })}
@@ -147,7 +147,7 @@ export function AddressListField({ idPrefix, items, onChange }: AddressListField
   return (
     <ListShell
       label={t("Addresses")}
-      addLabel="Add address"
+      addLabel={t("Add address")}
       items={items}
       onChange={onChange}
       makeNew={(): Address => ({ _class: "Address" })}
@@ -238,7 +238,7 @@ export function UrlListField({ items, onChange }: UrlListFieldProps) {
   return (
     <ListShell
       label={t("Web links")}
-      addLabel="Add web link"
+      addLabel={t("Add web link")}
       items={items}
       onChange={onChange}
       makeNew={(): Url => ({ _class: "Url", path: "" })}
@@ -259,7 +259,7 @@ export function UrlListField({ items, onChange }: UrlListFieldProps) {
               style={{ flex: 1 }}
             />
             <SelectOrEnter
-              placeholder={TYPE_HINT}
+              placeholder={t(TYPE_HINT)}
               aria-label={t("Url type")}
               data={URL_TYPE_OPTIONS}
               value={url.type ?? ""}

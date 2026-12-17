@@ -13,7 +13,7 @@ import { formatChange, VIEWS } from "../../store/views";
 import { summaryLine } from "../related/summary";
 import { MediaThumbnail } from "../related/MediaThumbnail";
 import { snippetFor } from "./searchSnippet";
-import { t } from "../../i18n/i18n";
+import { t, N_ } from "../../i18n/i18n";
 import { useDisplayFormatVersion } from "../../store/placeIndex";
 import { apiFetch } from "../../store/apiFetch";
 import { fetchMetadata } from "../../store/metadataApi";
@@ -30,8 +30,13 @@ function iconFor(objectType: string): string | undefined {
   return VIEWS.find((v) => v.key === objectType)?.icon;
 }
 
+const TYPE_LABEL: Record<string, string> = {
+  person: N_("Person"), family: N_("Family"), event: N_("Event"), place: N_("Place"), source: N_("Source"),
+  citation: N_("Citation"), repository: N_("Repository"), media: N_("Media"), note: N_("Note"), tag: N_("Tag"),
+};
+
 function labelFor(objectType: string): string {
-  return objectType.charAt(0).toUpperCase() + objectType.slice(1);
+  return TYPE_LABEL[objectType] ?? objectType.charAt(0).toUpperCase() + objectType.slice(1);
 }
 
 /** All/People/Family/Events/... directly under the search box, Google-
@@ -47,7 +52,7 @@ export function TypeTabs({ active, onSelect, types = SEARCHABLE_TYPES }: {
   types?: readonly string[];
 }) {
   const tabs: { key: string | null; label: string }[] = [
-    { key: null, label: "All" },
+    { key: null, label: N_("All") },
     ...types.map((key) => ({ key, label: VIEWS.find((v) => v.key === key)!.label })),
   ];
   return (
@@ -249,7 +254,7 @@ export function ObjectResultCard({ hit, extra, aside }: {
           <Text key={i} size="sm" c="dimmed">{line}</Text>
         ))}
         {changed && (
-          <Text size="xs" c="dimmed" mt={2}>{t("Last changed")} {changed}</Text>
+          <Text size="xs" c="dimmed" mt={2}>{t("Last changed {when}").replace("{when}", changed)}</Text>
         )}
         {extra}
       </Stack>

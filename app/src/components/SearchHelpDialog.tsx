@@ -3,6 +3,7 @@ import {
 } from "@mantine/core";
 import type { HelpEntry, SearchHelp } from "../store/searchHelp";
 import { t } from "../i18n/i18n";
+import { tNodes } from "../i18n/tNodes";
 import { GoqlSyntaxReference, Section, SymbolRow } from "./GoqlSyntaxReference";
 
 interface SearchHelpDialogProps {
@@ -39,7 +40,7 @@ export function SearchHelpDialog({
     <Modal
       opened={opened}
       onClose={onClose}
-      title={`${t("Searching")} ${t(viewLabel)}`}
+      title={t("Searching {list}").replace("{list}", t(viewLabel))}
       size="lg"
       scrollAreaComponent={ScrollArea.Autosize}
       zIndex={zIndex}
@@ -47,12 +48,13 @@ export function SearchHelpDialog({
       <Stack gap="lg">
         <Stack gap="xs">
           <Text size="sm">
-            {t("A search says what has to be true about a record for it to be listed. Type it in the search box and press Enter; the box in this list searches")}{" "}
-            <Code>{help.typeName}</Code>{" "}
-            {t("records, so you don't name the kind of record yourself, only the condition.")}
+            {tNodes(
+              "A search says what has to be true about a record for it to be listed. Type it in the search box and press Enter; the box in this list searches {type} records, so you don't name the kind of record yourself, only the condition.",
+              { type: <Code>{help.typeName}</Code> },
+            )}
           </Text>
           {help.scopeNote && (
-            <Text size="sm" c="dimmed">{help.scopeNote}</Text>
+            <Text size="sm" c="dimmed">{t(help.scopeNote)}</Text>
           )}
         </Stack>
 
@@ -75,7 +77,7 @@ export function SearchHelpDialog({
                     </UnstyledButton>
                   </Table.Td>
                   <Table.Td style={{ verticalAlign: "top" }}>
-                    <Text size="sm">{example.description}</Text>
+                    <Text size="sm">{t(example.description)}</Text>
                   </Table.Td>
                 </Table.Tr>
               ))}
@@ -104,13 +106,14 @@ export function SearchHelpDialog({
         {help.collections && (
           <Section title={t("Testing lists of related records")}>
             <Text size="sm">
-              {t("These reach any number of records rather than exactly one, so instead of a dot they take")}{" "}
-              <Code>any(x.field == ... for x in list)</Code>{" "}
-              {t("— true when at least one of them matches — or")}{" "}
-              <Code>len([x for x in list if ...])</Code>
-              {t(", which gives a number to compare. The condition can be left out entirely:")}{" "}
-              <Code>any(n for n in notes)</Code>{" "}
-              {t("just asks whether there are any.")}
+              {tNodes(
+                "These reach any number of records rather than exactly one, so instead of a dot they take {any} — true when at least one of them matches — or {len}, which gives a number to compare. The condition can be left out entirely: {anyNotes} just asks whether there are any.",
+                {
+                  any: <Code>any(x.field == ... for x in list)</Code>,
+                  len: <Code>len([x for x in list if ...])</Code>,
+                  anyNotes: <Code>any(n for n in notes)</Code>,
+                },
+              )}
             </Text>
             <EntryTable entries={help.collections} />
           </Section>
@@ -127,7 +130,7 @@ function EntryTable({ entries }: { entries: HelpEntry[] }) {
     <Table verticalSpacing={6} withRowBorders={false}>
       <Table.Tbody>
         {entries.map((entry) => (
-          <SymbolRow key={entry.name} symbol={entry.name} meaning={entry.description} />
+          <SymbolRow key={entry.name} symbol={entry.name} meaning={t(entry.description)} />
         ))}
       </Table.Tbody>
     </Table>

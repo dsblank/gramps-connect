@@ -6,7 +6,7 @@
 // Only the grip starts a drag, so row links and buttons keep their clicks.
 import { useState, type ReactNode } from "react";
 import { SortableList as PackageSortableList, sortableIds, type SortableStrings } from "@gramps-connect/story/editor";
-import { t } from "../i18n/i18n";
+import { t, N_ } from "../i18n/i18n";
 
 export { sortableIds };
 
@@ -17,9 +17,9 @@ export function sortableStrings(): SortableStrings {
   return {
     dragToReorder: t("Drag to reorder"),
     reorderHelp: t("To reorder, press Space, move with the arrow keys, then press Space again to drop or Escape to cancel."),
-    reorderPickedUp: at("Picked up item {n}."),
-    reorderMovedTo: at("Moved to position {n}."),
-    reorderDropped: at("Dropped at position {n}."),
+    reorderPickedUp: at(N_("Picked up item {n}.")),
+    reorderMovedTo: at(N_("Moved to position {n}.")),
+    reorderDropped: at(N_("Dropped at position {n}.")),
     reorderCancelled: t("Move cancelled."),
   };
 }

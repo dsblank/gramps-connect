@@ -102,7 +102,7 @@ function newGramplet(defaultViewKey?: string, defaultKind: GrampletKind = "view"
   return {
     id: newId(),
     ...(defaultKind === "window" ? { kind: "window" as const } : {}),
-    label: defaultKind === "window" ? "New Gramplet" : "New View Gramplet",
+    label: defaultKind === "window" ? t("New Gramplet") : t("New View Gramplet"),
     description: "",
     code: NEW_GRAMPLET_CODE,
     views,
@@ -271,7 +271,7 @@ export function GrampletEditDialog({
             type: "commit-result",
             requestId: event.data.requestId,
             ok: false,
-            error: "The Gramplet editor only does dry runs.",
+            error: t("The Gramplet editor only does dry runs."),
           });
           return;
         }

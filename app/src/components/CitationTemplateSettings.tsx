@@ -37,13 +37,13 @@ import { TemplateSampleTest } from "./TemplateSampleTest";
 import { SITE_TEMPLATES } from "../store/citationTemplateSyntax";
 import { GoqlCompletionDropdown, useGoqlCompletion, COMPLETION_Z_INDEX } from "./goqlCompletion/useGoqlCompletion";
 import { InfoButton } from "./InfoButton";
-import { t } from "../i18n/i18n";
+import { t, N_ } from "../i18n/i18n";
 
 type CitationSettings = DisplaySettings["citation"];
 type Builtin = (typeof BUILTIN_TEMPLATES)[number];
 
-const LEGACY_DESCRIPTION = "Gramps' own template: author, title, publication info and abbreviation, then page, date and confidence.";
-const ENHANCED_DESCRIPTION = "As Legacy, but starting with the source's first repository and its call number.";
+const LEGACY_DESCRIPTION = N_("Gramps' own template: author, title, publication info and abbreviation, then page, date and confidence.");
+const ENHANCED_DESCRIPTION = N_("As Legacy, but starting with the source's first repository and its call number.");
 
 function describe(citation: CitationSettings, builtin: Builtin | null): string {
   if (builtin) return `${t(builtin.description)} ${t("Comes with Gramps Connect. To change it for this tree, make a New template that starts from it, with the same name.")}`;
@@ -445,7 +445,7 @@ function CitationElementsSettings({
             ]}
           />
           {(adding === "source:attr" || adding === "citation:attr") && (
-            <TextInput size="xs" w={180} label={t("Attribute")} placeholder="Cemetery" value={attribute} onChange={(e) => setAttribute(e.currentTarget.value)} />
+            <TextInput size="xs" w={180} label={t("Attribute")} placeholder={t("Cemetery")} value={attribute} onChange={(e) => setAttribute(e.currentTarget.value)} />
           )}
           <Button
             size="xs"

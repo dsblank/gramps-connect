@@ -8,7 +8,7 @@ import { downloadMediaFile, mediaDownloadName } from "../../store/mediaDownload"
 import type { ObjectDetail } from "../../store/objectDetail";
 import { zipHandles } from "./sections/shared";
 import { ViewButton } from "./ViewButton";
-import { t } from "../../i18n/i18n";
+import { t, N_ } from "../../i18n/i18n";
 
 /** Download + "Delete this report/export?" flow for an Output row (plan
  * §5), beside its View in the "ways of viewing this record" row
@@ -67,8 +67,8 @@ export function GeneratedItemActions({ detail }: { detail: ObjectDetail }) {
         // dialog -- Escape/backdrop) means keep it, matching
         // confirmDialog()'s usual "false = safe default" convention
         // app-wide; only the explicit "Don't save" click resolves true.
-        (await confirmDialog(`Save this ${kind} "${fileName ?? detail.handle}" as a media object?`, "Don't save", {
-          cancelLabel: "Save",
+        (await confirmDialog((isExport ? t('Save this export "{name}" as a media object?') : t('Save this report "{name}" as a media object?')).replace("{name}", fileName ?? detail.handle), N_("Don't save"), {
+          cancelLabel: N_("Save"),
           cancelColor: "green",
           confirmVariant: "default",
         }))

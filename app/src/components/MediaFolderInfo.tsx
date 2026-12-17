@@ -13,27 +13,27 @@ import { folderChangeTargets } from "../store/mediaFolders";
 import { requestOpenMediaFolder } from "../store/mediaListMode";
 import { canChangeData } from "../pyodidePoc/grampletCommit";
 import { getViewStore } from "../store/registry";
-import { t } from "../i18n/i18n";
+import { t, N_ } from "../i18n/i18n";
 import { useMediaFolderFiles } from "./mediaFolderFiles";
 import { folderLabel, folderTitle, isSystemFolder, moveFilesWithUndo, SYSTEM_FOLDER, type SystemKind } from "./MoveToFolder";
 
 /** What a System folder's records are, and where they're used. */
 const SYSTEM_TEXT: Record<SystemKind, string> = {
-  gramplet: "Gramplets: small programs that add views and tools. They're opened from the Gramplets menu.",
-  rule: "Custom rules for the Filters dialog, made in the Filters dialog.",
-  filter: "Saved filters, chosen and changed in the Filters dialog.",
-  column: "Columns added to lists for everyone, chosen in a list's Columns dialog.",
-  overlay: "Map overlays: shapes drawn on the Map, made from uploaded map files.",
-  output: "Reports and exports made from the tree. They're listed under Output.",
+  gramplet: N_("Gramplets: small programs that add views and tools. They're opened from the Gramplets menu."),
+  rule: N_("Custom rules for the Filters dialog, made in the Filters dialog."),
+  filter: N_("Saved filters, chosen and changed in the Filters dialog."),
+  column: N_("Columns added to lists for everyone, chosen in a list's Columns dialog."),
+  overlay: N_("Map overlays: shapes drawn on the Map, made from uploaded map files."),
+  output: N_("Reports and exports made from the tree. They're listed under Output."),
 };
 
 /** A file's kind for the counts: photo, video, sound, PDF or other. */
 function fileKind(mime: string): string {
-  if (mime.startsWith("image/")) return "Photos and pictures";
-  if (mime.startsWith("video/")) return "Videos";
-  if (mime.startsWith("audio/")) return "Sound";
-  if (mime === "application/pdf") return "PDF documents";
-  return "Other files";
+  if (mime.startsWith("image/")) return N_("Photos and pictures");
+  if (mime.startsWith("video/")) return N_("Videos");
+  if (mime.startsWith("audio/")) return N_("Sound");
+  if (mime === "application/pdf") return N_("PDF documents");
+  return N_("Other files");
 }
 
 function count(n: number, one: string, many: string): string {
@@ -108,12 +108,12 @@ export function MediaFolderInfo({ folder, flow }: { folder: string; flow?: boole
       )}
 
       <Stack gap={4}>
-        <Text size="sm">{count(info.here.length, "1 file in this folder", "{count} files in this folder")}</Text>
+        <Text size="sm">{count(info.here.length, N_("1 file in this folder"), N_("{count} files in this folder"))}</Text>
         {info.subfolders > 0 && (
           <Text size="sm">
-            {count(info.subfolders, "1 folder inside it", "{count} folders inside it")}
+            {count(info.subfolders, N_("1 folder inside it"), N_("{count} folders inside it"))}
             {", "}
-            {count(info.inside.length, "1 file in all", "{count} files in all")}
+            {count(info.inside.length, N_("1 file in all"), N_("{count} files in all"))}
           </Text>
         )}
         {info.kinds.length > 1 && (
@@ -132,7 +132,7 @@ export function MediaFolderInfo({ folder, flow }: { folder: string; flow?: boole
         {canAdd && <Button size="xs" variant="default" onClick={pickAndAddMedia}>{t("Add media here")}</Button>}
         {info.here.length > 0 && (
           <Button size="xs" variant="default" onClick={() => getViewStore("media").selectRows(info.here)}>
-            {count(info.here.length, "Select the file", "Select the {count} files")}
+            {count(info.here.length, N_("Select the file"), N_("Select the {count} files"))}
           </Button>
         )}
       </Group>

@@ -2,7 +2,13 @@
   "id": "todo-tracker",
   "name": "Research To-Do Tracker",
   "description": "Research notes across the tree, with a toggle to only show ones mentioning TODO.",
-  "version": "1.2.0",
+  "translations": {
+    "de": {
+      "name": "Offene Forschungsaufgaben",
+      "description": "Forschungsnotizen im ganzen Stammbaum, mit einem Schalter, der nur die zeigt, die TODO erwähnen."
+    }
+  },
+  "version": "1.2.1",
   "added": "2026-09-01",
   "author": "Gramps Connect",
   "category": "utility",

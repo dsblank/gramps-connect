@@ -2,7 +2,13 @@
   "id": "descendants-timeline",
   "name": "Descendants Timeline",
   "description": "The selected person's descendants and their partners as life bars on one time line, generation by generation, with marriages, divorces and remarriages, and dates worked out from the other events when they aren't recorded. Click a person to see their details.",
-  "version": "1.0.1",
+  "translations": {
+    "de": {
+      "name": "Zeitleiste der Nachkommen",
+      "description": "Die Nachkommen der ausgewählten Person und ihre Partner als Lebensbalken auf einer Zeitleiste, Generation für Generation, mit Ehen, Scheidungen und Wiederverheiratungen, und Daten, die aus den anderen Ereignissen erschlossen werden, wenn sie nicht verzeichnet sind. Klicke auf eine Person, um ihre Angaben zu sehen."
+    }
+  },
+  "version": "1.0.2",
   "added": "2026-12-16",
   "author": "Philippe Pouliquen, Brian McCullough",
   "category": "chart",

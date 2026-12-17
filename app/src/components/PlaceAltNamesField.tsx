@@ -31,7 +31,7 @@ export function PlaceAltNamesField({ idPrefix, items, onChange }: PlaceAltNamesF
   return (
     <ListShell
       label={t("Alternate names")}
-      addLabel="Add alternate name"
+      addLabel={t("Add alternate name")}
       items={items}
       onChange={onChange}
       makeNew={(): PlaceNameItem => ({ _class: "PlaceName", value: "", lang: "" })}

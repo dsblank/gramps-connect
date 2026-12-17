@@ -13,7 +13,7 @@ import { getI18nSnapshot, t } from "../../i18n/i18n";
 /** What only this app's story editor says, by the package's languages. */
 const APP_WORDS: Record<string, Record<string, string>> = {
   de: {
-    "Add a slide to see the story here.": "Fügen Sie eine Folie hinzu, um die Geschichte hier zu sehen.",
+    "Add a slide to see the story here.": "Füge eine Folie hinzu, um die Geschichte hier zu sehen.",
     "Defaults to the event's own type": "Standardmäßig der Typ des Ereignisses",
     "Event": "Ereignis",
     "The language the story is written in, e.g. en, de or fr-CA. Left empty, a download says the app's language.":
@@ -93,7 +93,7 @@ export function storyWords(lang = getI18nSnapshot().lang): StoryWords {
   }
   return {
     editor: viaT(EDITOR_ENGLISH),
-    mapEditor: { ...viaT(MAP_EDITOR_ENGLISH), lockedMany: (count) => `${count} ${t("shapes can't be edited here")}` },
+    mapEditor: { ...viaT(MAP_EDITOR_ENGLISH), lockedMany: (count) => t("{count} shapes can't be edited here").replace("{count}", String(count)) },
     player: { previous: t("Previous"), next: t("Next"), close: t("Close") },
     say: t,
   };

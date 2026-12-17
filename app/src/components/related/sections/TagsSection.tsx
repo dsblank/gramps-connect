@@ -10,6 +10,7 @@ import { gtkColorToCss, readableTextOn } from "../color";
 import { orderTagHandles } from "../../../store/tagOrder";
 import type { SectionProps } from "../types";
 import { t } from "../../../i18n/i18n";
+import { fromThis } from "../../../i18n/typePhrases";
 
 /** PrimaryObject.tag_list -- a plain handle list. Tags are simple enough
  * (name/color/priority, no sub-detail worth drilling into) that they're
@@ -35,7 +36,7 @@ export function TagsSection({ view, detail, onNavigate, onRefetch }: SectionProp
   if (rows.length === 0 && !canAttach) return null;
 
   async function handleRemove(handle: string, name: string) {
-    if (!(await confirmDialog(`Remove the tag "${name}" from this ${view.key}? This does not delete the tag itself.`))) return;
+    if (!(await confirmDialog(t('Remove the tag "{name}" {from}? This does not delete the tag itself.').replace("{name}", name).replace("{from}", fromThis(view.key))))) return;
     const token = await getToken();
     await detachRefListEntry(token, view, detail.handle, "tag_list", handle);
     onRefetch?.();

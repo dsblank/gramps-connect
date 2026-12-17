@@ -141,7 +141,7 @@ function ChildrenField({
               isNew={nestedDraft.mode === "new"}
               onEdit={() => onReopenChildDraft(nestedDraft.handle)}
               onRemove={() => onRemoveChildDraft(nestedDraft.handle)}
-              removeLabel={nestedDraft.mode === "new" ? "Remove" : "Cancel edit"}
+              removeLabel={nestedDraft.mode === "new" ? t("Remove") : t("Cancel edit")}
               grip={grip}
             />
           ) : (
@@ -150,7 +150,7 @@ function ChildrenField({
               isNew={false}
               onEdit={() => onOpenEditChildDraft(ref.ref)}
               onRemove={() => onRemove(ref.ref)}
-              removeLabel="Remove child"
+              removeLabel={t("Remove child")}
               grip={grip}
             />
           );
@@ -480,7 +480,7 @@ export function FamilyEditDialog({
     onChange({ event_ref_list: eventRefs.map((r) => (r.ref === handle ? { ...r, role } : r)) });
   }
 
-  const title = draft.mode === "edit" ? "Edit Family" : "New Family";
+  const title = draft.mode === "edit" ? t("Edit Family") : t("New Family");
 
   if (draft.status === "loading") {
     return (

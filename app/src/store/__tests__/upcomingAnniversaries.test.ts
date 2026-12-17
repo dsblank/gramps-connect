@@ -9,7 +9,7 @@ const events = vi.hoisted(() => ({ byHandle: new Map<string, Record<string, unkn
 const fetchObjectsByHandle = vi.fn(async (_token: string, _type: string, handles: string[]) =>
   new Map(handles.filter((h) => events.byHandle.has(h)).map((h) => [h, events.byHandle.get(h)!])));
 vi.mock("../objectsByHandle", () => ({ fetchObjectsByHandle: (...args: [string, string, string[]]) => fetchObjectsByHandle(...args) }));
-vi.mock("../../i18n/i18n", () => ({ getI18nSnapshot: () => ({ lang: "en" }) }));
+vi.mock("../../i18n/i18n", () => ({ getI18nSnapshot: () => ({ lang: "en" }), N_: (s: string) => s }));
 
 const { windowRange, windowExpr, occurrenceIn, fetchAnniversaryWindow, formatDaysUntil, formatYears, formatWindow, displayYear } =
   await import("../upcomingAnniversaries");

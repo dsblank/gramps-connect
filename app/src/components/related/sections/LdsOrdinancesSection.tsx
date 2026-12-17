@@ -8,6 +8,7 @@ import { t } from "../../../i18n/i18n";
 // is resolved to a label by the API (unlike Event.type/Family.type
 // elsewhere), lds_ord_list isn't touched by extend=all at all (confirmed
 // live: famc/place stay bare handles), so these are looked up client-side.
+// Translated from Gramps' own words (i18n.ts's desktopStrings).
 export const LDS_TYPE_LABELS = ["Baptism", "Endowment", "Sealed to Parents", "Sealed to Spouse", "Confirmation", "Initiatory"];
 const STATUS_LABELS = [
   "", "Born in Covenant", "Canceled", "Child", "Cleared", "Completed", "Do not seal",
@@ -34,10 +35,10 @@ export function LdsOrdinancesSection({ detail }: SectionProps) {
   return (
     <SectionShell label={t("LDS Ordinances")}>
       {ords.map((ord, i) => {
-        const parts = [displayDate(ord.date), ord.temple, STATUS_LABELS[ord.status]].filter(Boolean);
+        const parts = [displayDate(ord.date), ord.temple, STATUS_LABELS[ord.status] && t(STATUS_LABELS[ord.status])].filter(Boolean);
         return (
           <Group key={i} gap={6}>
-            <Text size="md" fw={500}>{LDS_TYPE_LABELS[ord.type] ?? `Type ${ord.type}`}</Text>
+            <Text size="md" fw={500}>{LDS_TYPE_LABELS[ord.type] ? t(LDS_TYPE_LABELS[ord.type]) : t("Type {number}").replace("{number}", String(ord.type))}</Text>
             {parts.length > 0 && <Text size="md" c="dimmed">{parts.join(" — ")}</Text>}
             {ord.private && <Text component="span" size="sm">🔒</Text>}
           </Group>

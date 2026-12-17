@@ -1,4 +1,5 @@
-// Minimal object-type -> endpoint map for the filter()/get_object() bridge
+
+import { N_ } from "../i18n/i18n";// Minimal object-type -> endpoint map for the filter()/get_object() bridge
 // (pyodideWorker.ts). Deliberately not reusing store/views.ts's VIEWS
 // wholesale for this -- that file pulls in date/i18n formatting helpers
 // with their own import surface not worth carrying into the worker bundle
@@ -38,16 +39,16 @@ export const OBJECT_TYPES = Object.keys(OBJECT_QUERY_ENDPOINTS);
  * *type* for a Gramplet's own views-capability checkbox group, not a list
  * of records the way the sidebar's plural labels do. */
 export const OBJECT_TYPE_LABELS: Record<string, string> = {
-  person: "Person",
-  family: "Family",
-  event: "Event",
-  place: "Place",
-  repository: "Repository",
-  source: "Source",
-  citation: "Citation",
-  media: "Media",
-  note: "Note",
-  tag: "Tag",
+  person: N_("Person"),
+  family: N_("Family"),
+  event: N_("Event"),
+  place: N_("Place"),
+  repository: N_("Repository"),
+  source: N_("Source"),
+  citation: N_("Citation"),
+  media: N_("Media"),
+  note: N_("Note"),
+  tag: N_("Tag"),
 };
 
 /** A Gramplet's `order=` as /query/ `order_by`. Each entry is a column

@@ -17,6 +17,7 @@ import { parseDisplayDate } from "./placeIndex";
 import { loadTemplateRecords } from "./templateLocal";
 import { postTransaction, type TransactionItem } from "./transactionsApi";
 
+import { t } from "../i18n/i18n";
 /** A saved citation, ready to mark up again. */
 export interface Reopened {
   text: string;
@@ -30,7 +31,7 @@ export interface Reopened {
 /** The citation's records: itself, its source and the source's first repository. */
 function recordsOf(records: Records, citation: string) {
   const c = records[citation];
-  if (!c) throw new Error("This citation is no longer there.");
+  if (!c) throw new Error(t("This citation is no longer there."));
   const s = typeof c.source_handle === "string" && c.source_handle ? records[c.source_handle] ?? null : null;
   const ref = ((s?.reporef_list as { ref?: string }[] | undefined) ?? [])[0];
   const r = ref?.ref ? records[ref.ref] ?? null : null;
@@ -127,7 +128,7 @@ export async function saveReopened(
     const { objects } = await assignGrampsIds(await getToken(), adds, { builtInFallback: true });
     const ids = new Map(objects.map((o) => [String(o.handle), String(o.gramps_id)]));
     for (const r of adds) r.gramps_id = ids.get(r.handle) ?? "";
-    if (adds.some((r) => !r.gramps_id)) throw new Error("No Gramps ID could be picked for the new source.");
+    if (adds.some((r) => !r.gramps_id)) throw new Error(t("No Gramps ID could be picked for the new source."));
   }
   const next = updatedCitation(c, text, parts, found, sourceHandle);
   validateRecords([...adds, next]);

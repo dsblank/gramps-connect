@@ -9,16 +9,16 @@ import { bookmarkedPresetId, HOME_PERSON_PRESET_ID } from "../../store/contextPr
 import { usePersonLabels } from "../../store/personLabels";
 import { getViewStore } from "../../store/registry";
 import type { ViewConfig } from "../../store/views";
-import { t } from "../../i18n/i18n";
+import { t, N_ } from "../../i18n/i18n";
 import { useCurrentPage } from "./CurrentPageContext";
 
 const CHOICES: { kind: RelationshipRuleKind; label: string }[] = [
-  { kind: "ancestors", label: "Ancestors" },
-  { kind: "descendants", label: "Descendants" },
-  { kind: "parents", label: "Parents" },
-  { kind: "children", label: "Children" },
-  { kind: "spouses", label: "Spouses and partners" },
-  { kind: "siblings", label: "Brothers and sisters" },
+  { kind: "ancestors", label: N_("Ancestors") },
+  { kind: "descendants", label: N_("Descendants") },
+  { kind: "parents", label: N_("Parents") },
+  { kind: "children", label: N_("Children") },
+  { kind: "spouses", label: N_("Spouses and partners") },
+  { kind: "siblings", label: N_("Brothers and sisters") },
 ];
 
 /** What a relative rule stores to start from the people a list shows,

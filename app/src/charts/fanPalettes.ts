@@ -22,6 +22,7 @@
 //   background and read like an empty slot.
 import { gradientColor } from "./personColors";
 
+import { N_ } from "../i18n/i18n";
 export type FanPaletteKind = "distinct" | "gradient";
 
 export interface FanPalette {
@@ -36,22 +37,22 @@ export const ORIGINAL_PALETTE_ID = "original";
 
 export const FAN_PALETTES: readonly FanPalette[] = [
   // Distinct (ColorBrewer qualitative, plus Tableau 10).
-  { id: "set3", label: "Pastel", kind: "distinct", colors: ["#8dd3c7", "#ffffb3", "#bebada", "#fb8072", "#80b1d3", "#fdb462", "#b3de69", "#fccde5", "#d9d9d9", "#bc80bd", "#ccebc5", "#ffed6f"] },
-  { id: "paired", label: "Paired", kind: "distinct", colors: ["#a6cee3", "#1f78b4", "#b2df8a", "#33a02c", "#fb9a99", "#e31a1c", "#fdbf6f", "#ff7f00", "#cab2d6", "#6a3d9a", "#ffff99", "#b15928"] },
-  { id: "pastel1", label: "Light", kind: "distinct", colors: ["#fbb4ae", "#b3cde3", "#ccebc5", "#decbe4", "#fed9a6", "#ffffcc", "#e5d8bd", "#fddaec", "#f2f2f2"] },
-  { id: "set2", label: "Soft", kind: "distinct", colors: ["#66c2a5", "#fc8d62", "#8da0cb", "#e78ac3", "#a6d854", "#ffd92f", "#e5c494", "#b3b3b3"] },
-  { id: "dark2", label: "Strong", kind: "distinct", colors: ["#1b9e77", "#d95f02", "#7570b3", "#e7298a", "#66a61e", "#e6ab02", "#a6761d", "#666666"] },
-  { id: "tableau10", label: "Classic", kind: "distinct", colors: ["#4e79a7", "#f28e2c", "#e15759", "#76b7b2", "#59a14f", "#edc949", "#af7aa1", "#ff9da7", "#9c755f", "#bab0ab"] },
+  { id: "set3", label: N_("Pastel"), kind: "distinct", colors: ["#8dd3c7", "#ffffb3", "#bebada", "#fb8072", "#80b1d3", "#fdb462", "#b3de69", "#fccde5", "#d9d9d9", "#bc80bd", "#ccebc5", "#ffed6f"] },
+  { id: "paired", label: N_("Paired"), kind: "distinct", colors: ["#a6cee3", "#1f78b4", "#b2df8a", "#33a02c", "#fb9a99", "#e31a1c", "#fdbf6f", "#ff7f00", "#cab2d6", "#6a3d9a", "#ffff99", "#b15928"] },
+  { id: "pastel1", label: N_("Light"), kind: "distinct", colors: ["#fbb4ae", "#b3cde3", "#ccebc5", "#decbe4", "#fed9a6", "#ffffcc", "#e5d8bd", "#fddaec", "#f2f2f2"] },
+  { id: "set2", label: N_("Soft"), kind: "distinct", colors: ["#66c2a5", "#fc8d62", "#8da0cb", "#e78ac3", "#a6d854", "#ffd92f", "#e5c494", "#b3b3b3"] },
+  { id: "dark2", label: N_("Strong"), kind: "distinct", colors: ["#1b9e77", "#d95f02", "#7570b3", "#e7298a", "#66a61e", "#e6ab02", "#a6761d", "#666666"] },
+  { id: "tableau10", label: N_("Classic"), kind: "distinct", colors: ["#4e79a7", "#f28e2c", "#e15759", "#76b7b2", "#59a14f", "#edc949", "#af7aa1", "#ff9da7", "#9c755f", "#bab0ab"] },
   // Gradients (ColorBrewer sequential, 9-class minus the lightest step;
   // ColorBrewer diverging Spectral; Viridis).
-  { id: "blues", label: "Blues", kind: "gradient", colors: ["#deebf7", "#c6dbef", "#9ecae1", "#6baed6", "#4292c6", "#2171b5", "#08519c", "#08306b"] },
-  { id: "greens", label: "Greens", kind: "gradient", colors: ["#e5f5e0", "#c7e9c0", "#a1d99b", "#74c476", "#41ab5d", "#238b45", "#006d2c", "#00441b"] },
-  { id: "purples", label: "Purples", kind: "gradient", colors: ["#efedf5", "#dadaeb", "#bcbddc", "#9e9ac8", "#807dba", "#6a51a3", "#54278f", "#3f007d"] },
-  { id: "oranges", label: "Oranges", kind: "gradient", colors: ["#fee6ce", "#fdd0a2", "#fdae6b", "#fd8d3c", "#f16913", "#d94801", "#a63603", "#7f2704"] },
-  { id: "ylorrd", label: "Yellow to red", kind: "gradient", colors: ["#ffeda0", "#fed976", "#feb24c", "#fd8d3c", "#fc4e2a", "#e31a1c", "#bd0026", "#800026"] },
-  { id: "ylgnbu", label: "Yellow to blue", kind: "gradient", colors: ["#edf8b1", "#c7e9b4", "#7fcdbb", "#41b6c4", "#1d91c0", "#225ea8", "#253494", "#081d58"] },
-  { id: "spectral", label: "Rainbow", kind: "gradient", colors: ["#9e0142", "#d53e4f", "#f46d43", "#fdae61", "#fee08b", "#ffffbf", "#e6f598", "#abdda4", "#66c2a5", "#3288bd", "#5e4fa2"] },
-  { id: "viridis", label: "Viridis", kind: "gradient", colors: ["#440154", "#472d7b", "#3b528b", "#2c728e", "#21918c", "#28ae80", "#5ec962", "#addc30", "#fde725"] },
+  { id: "blues", label: N_("Blues"), kind: "gradient", colors: ["#deebf7", "#c6dbef", "#9ecae1", "#6baed6", "#4292c6", "#2171b5", "#08519c", "#08306b"] },
+  { id: "greens", label: N_("Greens"), kind: "gradient", colors: ["#e5f5e0", "#c7e9c0", "#a1d99b", "#74c476", "#41ab5d", "#238b45", "#006d2c", "#00441b"] },
+  { id: "purples", label: N_("Purples"), kind: "gradient", colors: ["#efedf5", "#dadaeb", "#bcbddc", "#9e9ac8", "#807dba", "#6a51a3", "#54278f", "#3f007d"] },
+  { id: "oranges", label: N_("Oranges"), kind: "gradient", colors: ["#fee6ce", "#fdd0a2", "#fdae6b", "#fd8d3c", "#f16913", "#d94801", "#a63603", "#7f2704"] },
+  { id: "ylorrd", label: N_("Yellow to red"), kind: "gradient", colors: ["#ffeda0", "#fed976", "#feb24c", "#fd8d3c", "#fc4e2a", "#e31a1c", "#bd0026", "#800026"] },
+  { id: "ylgnbu", label: N_("Yellow to blue"), kind: "gradient", colors: ["#edf8b1", "#c7e9b4", "#7fcdbb", "#41b6c4", "#1d91c0", "#225ea8", "#253494", "#081d58"] },
+  { id: "spectral", label: N_("Rainbow"), kind: "gradient", colors: ["#9e0142", "#d53e4f", "#f46d43", "#fdae61", "#fee08b", "#ffffbf", "#e6f598", "#abdda4", "#66c2a5", "#3288bd", "#5e4fa2"] },
+  { id: "viridis", label: N_("Viridis"), kind: "gradient", colors: ["#440154", "#472d7b", "#3b528b", "#2c728e", "#21918c", "#28ae80", "#5ec962", "#addc30", "#fde725"] },
 ];
 
 /** The schemes a palette applies to. */

@@ -2,7 +2,13 @@
   "id": "bibliography",
   "name": "Bibliography",
   "description": "Every source behind the selected record -- its own citations and those of its names, events and families, and of a person's link to their parents -- as a numbered bibliography in the tree's citation formats, ready to copy.",
-  "version": "1.1.1",
+  "translations": {
+    "de": {
+      "name": "Bibliografie",
+      "description": "Jede Quelle hinter dem ausgewählten Datensatz (seine eigenen Fundstellen und die seiner Namen, Ereignisse und Familien sowie der Verknüpfung einer Person mit ihren Eltern) als nummerierte Bibliografie in den Fundstellenformaten des Stammbaums, bereit zum Kopieren."
+    }
+  },
+  "version": "1.1.2",
   "added": "2026-11-22",
   "author": "Gramps Connect",
   "category": "detail",

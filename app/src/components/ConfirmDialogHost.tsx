@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { Button, Group, Modal, Text } from "@mantine/core";
 import { getConfirmDialogRequest, resolveConfirmDialog, subscribeConfirmDialog } from "../store/confirmDialog";
-import { t } from "../i18n/i18n";
+import { N_, t } from "../i18n/i18n";
 
 /** Single app-wide modal answering every confirmDialog() call (store/
  * confirmDialog.ts) -- the Mantine-styled replacement for window.confirm
@@ -53,7 +53,7 @@ export function ConfirmDialogHost() {
           color={request?.confirmVariant ? undefined : "red"}
           onClick={() => resolveConfirmDialog(true)}
         >
-          {t(request?.confirmLabel ?? "Remove")}
+          {t(request?.confirmLabel ?? N_("Remove"))}
         </Button>
       </Group>
     </Modal>

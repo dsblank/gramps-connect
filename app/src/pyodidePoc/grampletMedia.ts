@@ -31,7 +31,7 @@ import { OBJECT_TYPES } from "./objectEndpoints";
 import type { Gramplet } from "./types";
 import { apiFetch } from "../store/apiFetch";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
-import { t } from "../i18n/i18n";
+import { t, N_ } from "../i18n/i18n";
 import { fetchOwnUser } from "../store/usersApi";
 import { grampletAddedViewsKey } from "../store/storageKeys";
 
@@ -124,6 +124,10 @@ function isGramplet(value: unknown): value is Gramplet {
       (typeof g.readmeTranslations === "object" &&
         g.readmeTranslations !== null &&
         Object.values(g.readmeTranslations).every((v) => typeof v === "string"))) &&
+    (g.translations === undefined ||
+      (typeof g.translations === "object" &&
+        g.translations !== null &&
+        Object.values(g.translations).every((v) => typeof v === "object" && v !== null))) &&
     (g.sourceVersion === undefined || typeof g.sourceVersion === "string") &&
     (g.sourceCodeHash === undefined || typeof g.sourceCodeHash === "string") &&
     validateGrampletKindFields(g) === null
@@ -240,7 +244,7 @@ export async function uploadGrampletZip(file: File): Promise<string> {
  * file's own ETag) -- so (handle, checksum) identifies a manifest's exact
  * content, unlike `change`, whose one-second resolution can miss a second
  * edit in the same second. */
-const CHECKSUM_COLUMN: ColumnConfig = { key: "checksum", label: "Checksum", select: "checksum", sqlType: "TEXT" };
+const CHECKSUM_COLUMN: ColumnConfig = { key: "checksum", label: N_("Checksum"), select: "checksum", sqlType: "TEXT" };
 
 /** Parsed manifests by Media handle, each with the checksum it was parsed
  * from -- see fetchGramplets(). `gramplet: null` remembers a file that

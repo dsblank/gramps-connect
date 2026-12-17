@@ -35,7 +35,7 @@ export function PlaceLocationsField({ items, onChange }: PlaceLocationsFieldProp
   return (
     <ListShell
       label={t("Alternate Locations")}
-      addLabel="Add alternate location"
+      addLabel={t("Add alternate location")}
       items={items}
       onChange={onChange}
       makeNew={(): PlaceLocation => ({ _class: "Location" })}

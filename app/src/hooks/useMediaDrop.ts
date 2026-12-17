@@ -20,13 +20,15 @@
 import { useEffect, useRef, useState } from "react";
 import { notifications } from "@mantine/notifications";
 import { getToken, hasPermissions } from "../auth/auth";
-import { addedFilesLabel, addedToMessage, uploadMediaFiles } from "../store/addMedia";
+import { addedFilesTitle, addedToMessage, uploadMediaFiles } from "../store/addMedia";
 import { getMediaUploadFolder } from "../store/mediaListMode";
 import { attachRefListEntry } from "../store/refListApi";
 import { getViewStore } from "../store/registry";
-import { DRAFT_TYPE_LABELS, MEDIA_CAPABLE_TYPES, type DraftEntry, type DraftType, type UseDraftStack } from "../store/draftStack";
+import { MEDIA_CAPABLE_TYPES, type DraftEntry, type DraftType, type UseDraftStack } from "../store/draftStack";
 import { VIEWS, type ViewConfig } from "../store/views";
 
+import { t } from "../i18n/i18n";
+import { editTitle, newTitle, thisOne } from "../i18n/typePhrases";
 export interface MediaDropState {
   /** A file is currently being dragged over the window -- MediaDropOverlay
    * renders only while this is true. */
@@ -87,7 +89,7 @@ async function handleDrop(files: File[], draftStack: UseDraftStack, activeKey: s
   const folder = getMediaUploadFolder() ?? "";
   const uploaded = await uploadMediaFiles(files, folder);
   if (uploaded.length === 0) return;
-  const plural = addedFilesLabel(uploaded.length);
+  const addedTitle = addedFilesTitle(uploaded.length);
 
   if (target.kind === "draft") {
     const existing = (target.draft.data.media_list as MediaRef[] | undefined) ?? [];
@@ -95,8 +97,8 @@ async function handleDrop(files: File[], draftStack: UseDraftStack, activeKey: s
     draftStack.updateDraft(target.draft.handle, { media_list: [...existing, ...added] });
     notifications.show({
       color: "green",
-      title: `${plural} added`,
-      message: `Attached to the open ${DRAFT_TYPE_LABELS[target.draft.type]} dialog`,
+      title: addedTitle,
+      message: t("Attached to the open dialog: {title}").replace("{title}", target.draft.mode === "edit" ? editTitle(target.draft.type) : newTitle(target.draft.type)),
     });
     return;
   }
@@ -114,17 +116,17 @@ async function handleDrop(files: File[], draftStack: UseDraftStack, activeKey: s
       getViewStore("media").requeryDebounced();
       notifications.show({
         color: "green",
-        title: `${plural} added`,
-        message: `Attached to the selected ${DRAFT_TYPE_LABELS[target.view.key as DraftType]}`,
+        title: addedTitle,
+        message: t("Attached to {record}").replace("{record}", thisOne(target.view.key)),
       });
     } catch (err: any) {
-      notifications.show({ color: "red", title: "Couldn't attach media", message: err.message ?? String(err) });
+      notifications.show({ color: "red", title: t("Couldn't attach media"), message: err.message ?? String(err) });
     }
     return;
   }
 
   getViewStore("media").requeryDebounced();
-  notifications.show({ color: "green", title: `${plural} added`, message: addedToMessage(folder) });
+  notifications.show({ color: "green", title: addedTitle, message: addedToMessage(folder) });
 }
 
 export function useMediaDrop(draftStack: UseDraftStack, activeKey: string): MediaDropState {
@@ -186,11 +188,11 @@ export function useMediaDrop(draftStack: UseDraftStack, activeKey: string): Medi
   const target = resolveDropTarget(draftStackRef.current, activeKeyRef.current);
   const targetLabel =
     target.kind === "draft"
-      ? `Attach to the open ${DRAFT_TYPE_LABELS[target.draft.type]} dialog`
+      ? t("Attach to the open dialog: {title}").replace("{title}", target.draft.mode === "edit" ? editTitle(target.draft.type) : newTitle(target.draft.type))
       : target.kind === "viewed"
-      ? `Attach to the selected ${DRAFT_TYPE_LABELS[target.view.key as DraftType]}`
+      ? t("Attach to {record}").replace("{record}", thisOne(target.view.key))
       : getMediaUploadFolder()
-      ? `Add to the folder ${getMediaUploadFolder()!.split("/").join(" / ")}`
-      : "Add to the Media list";
+      ? t("Add to the folder {folder}").replace("{folder}", getMediaUploadFolder()!.split("/").join(" / "))
+      : t("Add to the Media list");
   return { active: true, targetLabel };
 }

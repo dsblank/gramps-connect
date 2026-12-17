@@ -10,6 +10,7 @@ import { OBJECT_QUERY_ENDPOINTS, grampletOrderBy, objectEndpointBase } from "./o
 import { preprocessPipInstalls } from "./pipInstall";
 import { CHANGES_BOOTSTRAP_PY } from "./changesBootstrap";
 import { ST_BOOTSTRAP_PY } from "./stBootstrap";
+import { SESSION_EXPIRED_TEXT } from "./workerMessages";
 import type { ChangeGroup, GrampletBlock, PyodideWorkerRequest, TransactionItem, PyodideWorkerResponse, RunGrampletRequest } from "./types";
 import { apiFetch, MAX_RETRIES, retryDelayMs } from "../store/apiFetch";
 import { DEFAULT_IN_LAW_PATTERN, getRelationshipPaths, type PathPerson, type ServerPath } from "../store/relationshipPath";
@@ -199,7 +200,6 @@ let runSelectionHandles: string[] = [];
 // SESSION_EXPIRED_TEXT rather than a traceback through whichever bridge
 // call happened to notice first. Reset per run.
 let sessionExpired = false;
-const SESSION_EXPIRED_TEXT = "Your session has expired. Sign in again, then rerun this Gramplet.";
 
 // The most recent token from requestToken(), for bridge.getObjectSync(),
 // which can't wait for the main thread to send one.
@@ -2292,7 +2292,11 @@ def _flush_table():
     if not _gramplet_rows:
         return
     table = _build_table()
-    _gramplet_sink_stack[-1].append({"type": "table", "columns": table["columns"], "rows": table["rows"]})
+    block = {"type": "table", "columns": table["columns"], "rows": table["rows"]}
+    if not _gramplet_columns:
+        # Named by the app, not the Gramplet: the page shows them in its language.
+        block["autoTitles"] = True
+    _gramplet_sink_stack[-1].append(block)
     _gramplet_columns = None
     _gramplet_rows = []
     _gramplet_column_kinds = []

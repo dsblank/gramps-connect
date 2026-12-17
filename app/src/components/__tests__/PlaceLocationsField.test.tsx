@@ -8,6 +8,7 @@ vi.mock("../../i18n/i18n", () => ({
   getI18nSnapshot: () => ({ lang: "en", strings: {} }),
   subscribe: () => () => {},
   t: (s: string) => s,
+  N_: (s: string) => s,
 }));
 
 import { PlaceLocationsField, type PlaceLocation } from "../PlaceLocationsField";
@@ -51,7 +52,7 @@ describe("PlaceLocationsField", () => {
   it("removes a location", async () => {
     const user = userEvent.setup();
     renderWithProviders(<Harness initial={[{ _class: "Location", city: "A" }, { _class: "Location", city: "B" }]} />);
-    await user.click(screen.getAllByRole("button", { name: "Remove alternate locations row" })[0]);
+    await user.click(screen.getAllByRole("button", { name: "Remove this row from Alternate Locations" })[0]);
     expect(latest).toEqual([{ _class: "Location", city: "B" }]);
   });
 });
