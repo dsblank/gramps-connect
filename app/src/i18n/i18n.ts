@@ -263,6 +263,13 @@ export async function addDesktopTranslations(strings: string[]): Promise<void> {
 const mnemonicStrings = new Set<string>(desktopStrings);
 
 
+/** A phrase's first letter lowercased, for putting it inside a sentence
+ * ("Ancestors of" in "relatives of ancestors of ..."). Not in German,
+ * where nouns keep their capital and a phrase usually starts with one. */
+export function lowerFirst(s: string): string {
+  return snapshot.lang.startsWith("de") ? s : s.charAt(0).toLowerCase() + s.slice(1);
+}
+
 /** Like gramps-web's _(s) (GrampsJs.js:1368), including stripping the
  * desktop corpus's GTK mnemonic-accelerator underscore (e.g. "_Zurück") --
  * translations sourced from the same gettext catalog carry the same

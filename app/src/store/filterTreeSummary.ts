@@ -14,7 +14,7 @@ import type { GqlFilterPreset, GqlPresetParam } from "../data/gqlFilterPresets";
 import type { FilterRuleGroup, FilterRuleRow, FilterTree, FilterTreeNode } from "./goqlFilterTree";
 import { PEOPLE_GROUPS, isPeopleStart, parseRuleStart } from "../data/rulePeople";
 import { relationshipRules } from "../data/relationshipRules";
-import { N_, t } from "../i18n/i18n";
+import { N_, lowerFirst, t } from "../i18n/i18n";
 
 /** Same "surfaced, not silently dropped" fallback RowView.tsx's own stale-
  * preset-id case uses. */
@@ -33,7 +33,7 @@ export function ruleStartText(token: string, labelOf?: PersonLabelOf): string {
   const preset = inner && RELATIONSHIP_RULES_BY_ID.get(inner.presetId);
   if (!inner || !preset) return t("another rule");
   const text = sentenceSummary(t(preset.label), preset.params ?? [], inner.values, labelOf);
-  return text.charAt(0).toLowerCase() + text.slice(1);
+  return lowerFirst(text);
 }
 
 /** One entry of a "people" value as words: a group's name, a rule as a
@@ -86,9 +86,9 @@ function sentenceSummary(
   for (const p of params) {
     const raw = values?.[p.name] ?? "";
     if (p.type === "people") text += raw.trim() ? ` ${peopleText(raw, labelOf)}` : "";
-    else if (p.type === "flag") { if (raw === "true") { const label = t(p.label); extras.push(label.charAt(0).toLowerCase() + label.slice(1)); } }
+    else if (p.type === "flag") { if (raw === "true") extras.push(lowerFirst(t(p.label))); }
     else if (raw !== "") {
-      extras.push(p.summary ? t(p.summary).replace("{}", raw) : p.type === "integer" ? `${raw} ${t(p.label).toLowerCase()}` : raw);
+      extras.push(p.summary ? t(p.summary).replace("{}", raw) : p.type === "integer" ? `${raw} ${lowerFirst(t(p.label))}` : raw);
     }
   }
   return extras.length > 0 ? `${text}, ${extras.join(", ")}` : text;
