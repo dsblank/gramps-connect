@@ -17,7 +17,26 @@ gramplet-store/source/
     manifest.json   # required
     gramplet.py         # required -- the Gramplet's Python source
     icon.png        # optional (png/jpg/jpeg/svg/webp)
+    README.md       # optional -- how to use it, shown by its (?) button
+    README.de.md    # optional -- the same in another language
 ```
+
+`README.md` is Markdown explaining how to use the Gramplet and how to
+read what it shows (what its colours and marks mean, what to do when it
+shows nothing). Every installed Gramplet has a (?) button that shows it,
+under the `description`, with the author, version and `help` link.
+Write it for someone who has never seen the Gramplet before. Web links
+open in a new tab, and `#/person/<handle>`-style links open a record in
+the app; relative links and pictures don't work there, since the README
+isn't shown next to the folder's other files.
+
+`README.<lang>.md` (`README.de.md`, `README.zh_CN.md`, named like the
+wiki's translated pages) is the same in another language; the app shows
+the one in its own language, else `README.md`. A translation needs an
+English `README.md` beside it. None of these become files in the
+Gramplet: the build puts them into its `gramplet.json` (`readme`,
+`readmeTranslations`), so a Gramplet that is only code stays a single
+file. Changing a README changes the download, so bump `version`.
 
 `manifest.json` fields:
 
@@ -35,7 +54,7 @@ gramplet-store/source/
 | `kind` | no | `"view"` (default) for a View Gramplet, shown in the panel below a list; `"window"` for a Gramplet run from the Gramplets menu in its own window. `views`/`listensTo*` only apply to `"view"`. |
 | `allowChanges` | no | `true` installs it with "Allow data changes" on, letting its code change and delete records (a preview first, then Save these changes in its window). Only allowed with `"kind": "window"`. |
 | `author` | yes | Who wrote the code (for code from another repository, its author). Kept in the installed Gramplet and shown in its editor. |
-| `help` | no | An `https://` page explaining how to use it (desktop Gramps' `help_url`). Shown as Help in the Store and as a (?) button on the installed Gramplet. |
+| `help` | no | An `https://` page explaining how to use it (desktop Gramps' `help_url`). Shown as Help in the Store and as "More help" in the installed Gramplet's (?) dialog. For instructions that should travel with the Gramplet, write a `README.md` instead (see above). |
 | `homepage` | no | An `https://` page where its code lives and problems are reported. Shown in the Store. |
 | `license` | no | e.g. `"GPL-2.0-or-later"`. Shown in the Store. |
 | `requires` | no | The oldest Gramps Connect version it works with, e.g. `"1.16"`. A too-old app won't install or update it. |

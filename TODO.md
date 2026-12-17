@@ -21,6 +21,13 @@ the wiki are the record of what shipped.
   breaks one is caught before it's published. Not designed yet.
 - **`network` field.** A Store entry should say which other sites it
   contacts, shown before installing. No entry needs it yet.
+- **Translated names and descriptions.** A Gramplet's README can be
+  translated (`README.<lang>.md`), but its name and description, shown in
+  the Store, the Gramplets menu and the "+" menu, are English only. Needs
+  a listing per language (`listings/gramplets-<lang>.json`; the app only
+  loads `gramplets-en.json`) and translated name/description kept on the
+  installed Gramplet. `sync-wiki-translations.py` also can't yet report a
+  README translation that's older than its English README.
 
 - **GTK dialogs in desktop Gramplets.** Stand-ins for `Gtk.Popover`,
   `Gtk.Dialog`, `Box`, `Label`, `Button` and `ScrolledWindow` that turn

@@ -32,7 +32,8 @@ import { getHomePersonHandle } from "../store/homePersonPreference";
 import { readMainViewContext } from "./grampletContext";
 import { grampletKind } from "./grampletManifest";
 import { canChangeData, commitChangeGroup, undoCommittedGroups, type CommittedGroup } from "./grampletCommit";
-import { canAuthorGramplets, openGrampletHelp } from "./grampletMedia";
+import { canAuthorGramplets } from "./grampletMedia";
+import { GrampletInfoDialog } from "./GrampletInfoDialog";
 import { GrampletResultView, type RunStatus } from "./GrampletResultView";
 import {
   closeGrampletWindow, focusGrampletWindow, forgetWorker, GRAMPLET_CHIP_WIDTH, markWorkerIdle, setGrampletRunning,
@@ -81,6 +82,7 @@ export function GrampletWindow({
   const [progress, setProgress] = useState<RunProgress | null>(null);
   const [stopped, setStopped] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [infoOpen, setInfoOpen] = useState(false);
   // What the current result's real run saved, for Undo -- and Undo's own
   // progress. Only ever non-empty for a Gramplet with Allow data changes.
   const [saved, setSaved] = useState<CommittedGroup[]>([]);
@@ -350,7 +352,7 @@ export function GrampletWindow({
         }
         headerButtons={
           <>
-            {gramplet.help && <CircleGlyphButton glyph="?" label={t("Help")} onClick={() => openGrampletHelp(gramplet)} size={18} />}
+            <CircleGlyphButton glyph="?" label={t("Help")} onClick={() => setInfoOpen(true)} size={18} />
             {canAuthorGramplets() && gramplet.handle && (
               <CircleGlyphButton glyph="✎" label={t("Edit Gramplet")} onClick={() => setEditing(true)} size={18} />
             )}
@@ -434,6 +436,7 @@ export function GrampletWindow({
           />
         </Suspense>
       )}
+      <GrampletInfoDialog gramplet={gramplet} opened={infoOpen} onClose={() => setInfoOpen(false)} />
     </>
   );
 }

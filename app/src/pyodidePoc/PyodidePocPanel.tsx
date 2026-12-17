@@ -21,7 +21,8 @@ import { getWindowStack, raiseWindow, removeWindow, subscribeWindowStack, window
 import { getHomePersonHandle } from "../store/homePersonPreference";
 import { getViewStore } from "../store/registry";
 import { subscribeTreeChange } from "../store/treeChangeBus";
-import { canAuthorGramplets, effectiveAddedViews, fetchGramplets, openGrampletHelp, writeLocalAddedViews } from "./grampletMedia";
+import { canAuthorGramplets, effectiveAddedViews, fetchGramplets, writeLocalAddedViews } from "./grampletMedia";
+import { GrampletInfoDialog } from "./GrampletInfoDialog";
 import { grampletFilterExpr } from "./grampletContext";
 import { grampletKind } from "./grampletManifest";
 import { GrampletResultView, type RunStatus } from "./GrampletResultView";
@@ -154,6 +155,7 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
   const [collapsed, setCollapsed] = useState<boolean>(() => readStoredCollapsed(viewKey));
   const [creatingNew, setCreatingNew] = useState(false);
   const [editingHandle, setEditingHandle] = useState<string | null>(null);
+  const [infoGramplet, setInfoGramplet] = useState<Gramplet | null>(null);
   // Bumped by the live-sync subscription below to force the active tab's
   // Gramplet to re-run even when `gramplets` itself hasn't changed (e.g. a
   // Person was edited, not a Gramplet). Part of the run-effect's own deps.
@@ -872,18 +874,16 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
                                 CircleGlyphButton's default <button> would
                                 otherwise nest inside it, invalid HTML (see
                                 its own doc comment on this prop). */}
-                            {gramplet.help && (
-                              <CircleGlyphButton
-                                component="span"
-                                glyph="?"
-                                label={t("Help")}
-                                size={14}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  openGrampletHelp(gramplet);
-                                }}
-                              />
-                            )}
+                            <CircleGlyphButton
+                              component="span"
+                              glyph="?"
+                              label={t("Help")}
+                              size={14}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setInfoGramplet(gramplet);
+                              }}
+                            />
                             {canAuthor && (
                               <CircleGlyphButton
                                 component="span"
@@ -999,6 +999,7 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
           />
         </Suspense>
       )}
+      {infoGramplet && <GrampletInfoDialog gramplet={infoGramplet} opened onClose={() => setInfoGramplet(null)} />}
       {editingHandle && (
         <Suspense fallback={null}>
           <GrampletEditDialog
@@ -1015,11 +1016,17 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
           minimized so the result portaled into it is still there. */}
       {expanded.map((entry, i) => {
         const windowId = expandedWindowId(entry.id);
+        const expandedGramplet = tabGramplets.find((g) => g.id === entry.id);
         return createPortal(
           <FloatingWindow
             storageKey={viewGrampletWindowGeometryKey(entry.id)}
             bodyClassName="gramplet-fit-area"
-            title={tabGramplets.find((g) => g.id === entry.id)?.label ?? t("View Gramplets")}
+            title={expandedGramplet?.label ?? t("View Gramplets")}
+            headerButtons={
+              expandedGramplet && (
+                <CircleGlyphButton glyph="?" label={t("Help")} onClick={() => setInfoGramplet(expandedGramplet)} size={18} />
+              )
+            }
             zIndex={windowZIndex(windowStack, windowId)}
             minimized={entry.minimized}
             chipRight={dockOffsetMap.get(windowId) ?? DOCK_MARGIN}
