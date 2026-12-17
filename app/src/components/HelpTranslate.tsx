@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Anchor, Badge, Button, Group, Modal, Paper, Stack, Switch, Table, Text, Textarea } from "@mantine/core";
+import { copyText } from "../clipboard";
 import {
   englishFor, getI18nSnapshot, officialTranslation, setSuggestion, subscribe as subscribeI18n, suggestionBefore,
   suggestionPlaces, suggestionStatus, suggestions, t,
@@ -89,6 +90,7 @@ export function HelpTranslateSwitch() {
   const { lang } = useSyncExternalStore(subscribeI18n, getI18nSnapshot);
   const count = Object.keys(suggestions(lang)).length;
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState("");
   return (
     <Stack gap={4}>
       <Switch
@@ -105,12 +107,18 @@ export function HelpTranslateSwitch() {
       {lang !== "en" && (
         <Group>
           <Button size="xs" variant="light" disabled={count === 0} onClick={async () => {
-            await copySuggestions(lang);
-            setCopied(true);
-            setTimeout(() => setCopied(false), 2000);
+            try {
+              await copySuggestions(lang);
+              setCopyError("");
+              setCopied(true);
+              setTimeout(() => setCopied(false), 2000);
+            } catch (err) {
+              setCopyError(err instanceof Error ? err.message : String(err));
+            }
           }}>
             {copied ? t("Copied") : `${t("Copy my suggestions")} (${count})`}
           </Button>
+          {copyError && <Text size="xs" c="red">{copyError}</Text>}
         </Group>
       )}
       {lang !== "en" && count > 0 && (
@@ -238,18 +246,7 @@ async function copySuggestions(lang: string): Promise<void> {
   const own = suggestions(lang);
   // "_seen_on" rides along for the reviewer; --merge reads it and skips it.
   const file = Object.keys(places).length ? { ...own, _seen_on: places } : own;
-  const text = JSON.stringify(file, null, 2) + "\n";
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch {
-    // No clipboard access (an insecure page, say): the older way.
-    const box = document.createElement("textarea");
-    box.value = text;
-    document.body.appendChild(box);
-    box.select();
-    document.execCommand("copy");
-    box.remove();
-  }
+  await copyText(JSON.stringify(file, null, 2) + "\n");
 }
 
 /** Mounted once at the top of the app: catches clicks while the status bar
