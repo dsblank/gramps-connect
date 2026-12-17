@@ -1,8 +1,8 @@
 # Project rules
 
-- Any change with a user-visible UI/UX effect (a new control, a changed
-  flow, new behavior someone would notice while using the app) must also
-  update or add to the wiki at `../gramps-connect.wiki/`, on whichever
+- A change someone would need to be told about to use the app (a new
+  feature or control, a changed flow, behavior they wouldn't guess) must
+  also update or add to the wiki at `../gramps-connect.wiki/`, on whichever
   topic page already covers that area (`Working-Together.md`,
   `Search-and-Filters.md`, `Charts.md`, `Maps.md`, `Stories-and-Photos.md`,
   `Administration-and-Settings.md`, `Gramplets.md`,
@@ -16,8 +16,12 @@
   name in `../gramps-connect.wiki/` and mention it in the pull request,
   so the wiki never describes features people can't use yet. Once the
   code is merged, merge that branch into the wiki's `master` and push.
-  A pure refactor, internal fix, or doc-comment change with no visible
-  effect doesn't need this.
+  Changes nobody needs explained don't need this: a refactor, an internal
+  or doc-comment change, a bug fix that makes something work the way
+  people already expected, or small polish (spacing, sizing, wording, a
+  control behaving like the same control elsewhere). Ask "would a reader
+  of the wiki learn something they need?"; if not, leave the wiki alone.
+  Do update the wiki when a fix makes what it says wrong.
 - Gramplet Store entries (`gramplet-store/source/<id>/`) are the
   exception: the Store describes them in its own listing, so a new or
   changed Gramplet gets an accurate `description` in its `manifest.json`,
