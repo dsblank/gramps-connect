@@ -9,13 +9,15 @@
 // component the same way; same self-contained-on-open shape as
 // CompareModal.tsx.
 import { useEffect, useState, type ReactNode } from "react";
-import { Alert, Anchor, Box, Group, Image, Loader, Modal, ScrollArea, SimpleGrid, Stack, Text } from "@mantine/core";
+import { ActionIcon, Alert, Anchor, Box, Group, Image, Loader, Modal, ScrollArea, SimpleGrid, Stack, Text, Tooltip } from "@mantine/core";
 import { getToken } from "../auth/auth";
 import { fetchObjectExtended, zipRefs, type ObjectDetail } from "../store/objectDetail";
 import { mediaThumbnailUrl } from "../store/mediaCrop";
 import { useApiImageSrc } from "../store/apiImage";
 import { BLOG_VIEW, formatChange, formatChangeTitle } from "../store/views";
 import { MediaThumbnail } from "./related/MediaThumbnail";
+import { BlogDownloadDialog } from "./related/BlogDownloadDialog";
+import { DownloadGlyph } from "./related/FullscreenDownloadButton";
 import { NoteText } from "./related/NoteText";
 import type { OnNavigate } from "./related/types";
 import type { StyledText } from "../store/styledText";
@@ -128,6 +130,7 @@ export function BlogPostView({ handle, opened, onClose, onNavigate }: {
 }) {
   const [detail, setDetail] = useState<ObjectDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [downloadOpened, setDownloadOpened] = useState(false);
 
   useEffect(() => {
     if (!opened || !handle) return;
@@ -159,31 +162,59 @@ export function BlogPostView({ handle, opened, onClose, onNavigate }: {
   };
 
   return (
-    <Modal opened={opened} onClose={onClose} fullScreen title={detail ? (detail.title as string) : t("Blog post")}>
-      <ScrollArea.Autosize mah="calc(100vh - 120px)">
-        <Box maw={720} mx="auto" py="md">
-          {error && <Alert color="red" title={t("Failed to load")}>{error}</Alert>}
-          {!detail && !error && (
-            <Group justify="center" py="xl">
-              <Loader size="sm" />
+    <>
+      {/* Composed rather than <Modal title=...> so the header can hold a
+          Download icon just left of the ✕, the same place the full-screen
+          photo and file viewers put theirs (FullscreenDownloadButton.tsx),
+          styled like this header's own ✕. It opens the same PDF dialog as
+          the Download under a post's title (BlogActions.tsx). */}
+      {/* Escape closes only the top window: while the download dialog is
+          open, this one leaves Escape to it. */}
+      <Modal.Root opened={opened} onClose={onClose} fullScreen closeOnEscape={!downloadOpened}>
+        <Modal.Overlay />
+        <Modal.Content>
+          <Modal.Header>
+            <Modal.Title>{detail ? (detail.title as string) : t("Blog post")}</Modal.Title>
+            <Group gap={4} wrap="nowrap">
+              {handle && (
+                <Tooltip label={t("Download as PDF")} withArrow position="bottom">
+                  <ActionIcon variant="subtle" color="gray" onClick={() => setDownloadOpened(true)} aria-label={t("Download as PDF")}>
+                    <DownloadGlyph size={16} />
+                  </ActionIcon>
+                </Tooltip>
+              )}
+              <Modal.CloseButton />
             </Group>
-          )}
-          {detail && (
-            <BlogArticle
-              author={typeof detail.author === "string" ? detail.author : undefined}
-              change={typeof detail.change === "number" ? detail.change : undefined}
-              media={mediaRows.map(({ ref, target }) => ({ handle: ref.ref, mime: target?.mime, rect: ref.rect }))}
-              note={note}
-              onNavigate={navigate}
-              footer={
-                <Anchor component="button" type="button" onClick={() => navigate("source", detail.handle)}>
-                  {t("Show source details")}
-                </Anchor>
-              }
-            />
-          )}
-        </Box>
-      </ScrollArea.Autosize>
-    </Modal>
+          </Modal.Header>
+          <Modal.Body>
+            <ScrollArea.Autosize mah="calc(100vh - 120px)">
+              <Box maw={720} mx="auto" py="md">
+                {error && <Alert color="red" title={t("Failed to load")}>{error}</Alert>}
+                {!detail && !error && (
+                  <Group justify="center" py="xl">
+                    <Loader size="sm" />
+                  </Group>
+                )}
+                {detail && (
+                  <BlogArticle
+                    author={typeof detail.author === "string" ? detail.author : undefined}
+                    change={typeof detail.change === "number" ? detail.change : undefined}
+                    media={mediaRows.map(({ ref, target }) => ({ handle: ref.ref, mime: target?.mime, rect: ref.rect }))}
+                    note={note}
+                    onNavigate={navigate}
+                    footer={
+                      <Anchor component="button" type="button" onClick={() => navigate("source", detail.handle)}>
+                        {t("Show source details")}
+                      </Anchor>
+                    }
+                  />
+                )}
+              </Box>
+            </ScrollArea.Autosize>
+          </Modal.Body>
+        </Modal.Content>
+      </Modal.Root>
+      {handle && <BlogDownloadDialog opened={downloadOpened} onClose={() => setDownloadOpened(false)} handle={handle} />}
+    </>
   );
 }
