@@ -11,8 +11,11 @@ import { displayPlaceTitle, formatDisplayDate } from "./placeIndex";
 import { displayNameSortKeys, formatDisplayName, type RawName } from "./nameDisplay";
 import type { GqlFilterNamespace } from "../data/gqlFilterPresets";
 import { buildPersonSearchExpr } from "./personSearch";
-import { buildSimpleSearchExpr } from "./simpleSearch";
-import { GEOJSON_MIME, isMapFileMime } from "./mapFileMime";
+import { buildSimpleSearchExpr, grampsTypeSearch, matchesWholeWords } from "./simpleSearch";
+import {
+  EVENT_TYPE_VALUES, FAMILY_REL_TYPE_VALUES, NOTE_TYPE_VALUES, PLACE_TYPE_VALUES, REPOSITORY_TYPE_VALUES,
+} from "../data/grampsTypeTables";
+import { GEOJSON_MIME, isMapFileMime, MAP_FILE_MIMES } from "./mapFileMime";
 import { effectiveFolder } from "./mediaFolderPath";
 import { gtkColorToCss } from "../components/related/color";
 import { t, N_ } from "../i18n/i18n";
@@ -439,10 +442,11 @@ export const FAMILY_VIEW: ViewConfig = {
   opfsFilename: "app-cache-family.sqlite",
   wherePlaceholder: 'e.g. gramps_id == "F00001"',
   simpleSearch: {
-    placeholder: N_("Enter a Gramps ID, or a parent's name…"),
-    buildExpr: buildSimpleSearchExpr([
-      "gramps_id", "father.surname", "father.given_name", "mother.surname", "mother.given_name",
-    ]),
+    placeholder: N_("Enter a Gramps ID, a parent's name, or a relationship type…"),
+    buildExpr: buildSimpleSearchExpr(
+      ["gramps_id", "father.surname", "father.given_name", "mother.surname", "mother.given_name"],
+      grampsTypeSearch("type", FAMILY_REL_TYPE_VALUES, (name) => t(name)),
+    ),
   },
   columns: [
     { key: "gramps_id", label: N_("Gramps ID"), select: "gramps_id", sqlType: "TEXT", defaultHidden: true },
@@ -529,10 +533,13 @@ export const EVENT_VIEW: ViewConfig = {
   opfsFilename: "app-cache-event.sqlite",
   wherePlaceholder: 'e.g. type == "Birth"',
   simpleSearch: {
-    placeholder: N_("Enter a Gramps ID, description, or place…"),
+    placeholder: N_("Enter a Gramps ID, description, place, or type…"),
     // place.name.value too: with desktop's "Automate Place Format" a
     // place's stored title is empty, as in the Places list's own search.
-    buildExpr: buildSimpleSearchExpr(["gramps_id", "description", "place.title", "place.name.value"]),
+    buildExpr: buildSimpleSearchExpr(
+      ["gramps_id", "description", "place.title", "place.name.value"],
+      grampsTypeSearch("type", EVENT_TYPE_VALUES, (name) => t(name)),
+    ),
   },
   columns: [
     { key: "gramps_id", label: N_("Gramps ID"), select: "gramps_id", sqlType: "TEXT", defaultHidden: true },
@@ -588,11 +595,11 @@ export const PLACE_VIEW: ViewConfig = {
   opfsFilename: "app-cache-place.sqlite",
   wherePlaceholder: 'e.g. like(title, "%, TX")',
   simpleSearch: {
-    placeholder: N_("Enter a Gramps ID, or a place name…"),
+    placeholder: N_("Enter a Gramps ID, a place name, or a place type…"),
     // "title" alone misses every place left title-less by desktop's
     // "Automate Place Format" (see placeTitleOrName) -- name.value is the
     // field that's actually populated then.
-    buildExpr: buildSimpleSearchExpr(["gramps_id", "title", "name.value"]),
+    buildExpr: buildSimpleSearchExpr(["gramps_id", "title", "name.value"], grampsTypeSearch("place_type", PLACE_TYPE_VALUES, (name) => t(name))),
   },
   columns: [
     { key: "gramps_id", label: N_("Gramps ID"), select: "gramps_id", sqlType: "TEXT", defaultHidden: true },
@@ -672,8 +679,8 @@ export const REPOSITORY_VIEW: ViewConfig = {
   opfsFilename: "app-cache-repository.sqlite",
   wherePlaceholder: 'e.g. like(name, "%Library%")',
   simpleSearch: {
-    placeholder: N_("Enter a Gramps ID, or a name…"),
-    buildExpr: buildSimpleSearchExpr(["gramps_id", "name"]),
+    placeholder: N_("Enter a Gramps ID, a name, or a type…"),
+    buildExpr: buildSimpleSearchExpr(["gramps_id", "name"], grampsTypeSearch("type", REPOSITORY_TYPE_VALUES, (name) => t(name))),
   },
   columns: [
     { key: "gramps_id", label: N_("Gramps ID"), select: "gramps_id", sqlType: "TEXT", defaultHidden: true },
@@ -790,6 +797,39 @@ function mediaCategory(mime: unknown, item?: Record<string, unknown>): string {
   return "Document";
 }
 
+/** Each Type mediaCategory() gives, as the GOQL that finds it -- the same
+ * tests in the same order, so a search for "Image" finds what the Type
+ * column calls Image. */
+const MEDIA_CATEGORY_GOQL: Record<string, string> = (() => {
+  const str = (value: string) => `'${value.replace(/'/g, "\\'")}'`;
+  const tagged = (name: string) => `len([t for t in tags if t.name == ${str(name)}]) > 0`;
+  const special = [GRAMPLET_TAG_NAME, CUSTOM_RULE_TAG_NAME, SAVED_FILTER_TAG_NAME, TREE_COLUMN_TAG_NAME];
+  const plain = `len([t for t in tags if t.name in [${special.map(str).join(", ")}]]) == 0`;
+  const overlay = `${tagged(OVERLAY_TAG_NAME)} and mime == ${str(GEOJSON_MIME)}`;
+  const mapFile = `mime in [${MAP_FILE_MIMES.map(str).join(", ")}]`;
+  const kind = (prefix: string) => `like(mime, '${prefix}/%')`;
+  return {
+    Gramplet: tagged(GRAMPLET_TAG_NAME),
+    "Custom Rule": tagged(CUSTOM_RULE_TAG_NAME),
+    "Saved Filter": tagged(SAVED_FILTER_TAG_NAME),
+    "List Column": tagged(TREE_COLUMN_TAG_NAME),
+    "Map overlay": `${plain} and ${overlay}`,
+    "Map file": `${plain} and ${mapFile} and not (${overlay})`,
+    Image: `${plain} and ${kind("image")}`,
+    Video: `${plain} and ${kind("video")}`,
+    Audio: `${plain} and ${kind("audio")}`,
+    Document: `${plain} and not (${kind("image")} or ${kind("video")} or ${kind("audio")} or ${mapFile})`,
+  };
+})();
+
+/** The Media list's plain search on its Type column: each Type the text
+ * names in whole words, in English or as shown. */
+export function mediaTypeSearch(text: string): string[] {
+  return Object.entries(MEDIA_CATEGORY_GOQL)
+    .filter(([name]) => matchesWholeWords(name, text) || matchesWholeWords(t(name), text))
+    .map(([, goql]) => `(${goql})`);
+}
+
 export const MEDIA_VIEW: ViewConfig = {
   key: "media",
   label: N_("Media"),
@@ -803,8 +843,8 @@ export const MEDIA_VIEW: ViewConfig = {
   opfsFilename: "app-cache-media.sqlite",
   wherePlaceholder: 'e.g. like(mime, "image/%")',
   simpleSearch: {
-    placeholder: N_("Enter a Gramps ID, description, or filename…"),
-    buildExpr: buildSimpleSearchExpr(["gramps_id", "desc", "path"]),
+    placeholder: N_("Enter a Gramps ID, description, filename, or type…"),
+    buildExpr: buildSimpleSearchExpr(["gramps_id", "desc", "path"], mediaTypeSearch),
   },
   columns: [
     { key: "gramps_id", label: N_("Gramps ID"), select: "gramps_id", sqlType: "TEXT", defaultHidden: true },
@@ -1218,8 +1258,8 @@ export const NOTE_VIEW: ViewConfig = {
   opfsFilename: "app-cache-note.sqlite",
   wherePlaceholder: 'e.g. "TODO" in text.string',
   simpleSearch: {
-    placeholder: N_("Enter a Gramps ID, or note text…"),
-    buildExpr: buildSimpleSearchExpr(["gramps_id", "text.string"]),
+    placeholder: N_("Enter a Gramps ID, note text, or a type…"),
+    buildExpr: buildSimpleSearchExpr(["gramps_id", "text.string"], grampsTypeSearch("type", NOTE_TYPE_VALUES, (name) => t(name))),
   },
   columns: [
     { key: "gramps_id", label: N_("Gramps ID"), select: "gramps_id", sqlType: "TEXT", defaultHidden: true },
