@@ -1,15 +1,19 @@
 import { useState } from "react";
-import { Alert, Button } from "@mantine/core";
+import { Alert } from "@mantine/core";
+import { notifications } from "@mantine/notifications";
 import { getToken, hasPermissions } from "../../auth/auth";
 import { confirmDialog } from "../../store/confirmDialog";
 import { deleteMedia, deleteNote, FILE_NAME_ATTRIBUTE, findJobReportNotes } from "../../store/jobsApi";
 import { downloadMediaFile, mediaDownloadName } from "../../store/mediaDownload";
 import type { ObjectDetail } from "../../store/objectDetail";
 import { zipHandles } from "./sections/shared";
+import { ViewButton } from "./ViewButton";
 import { t } from "../../i18n/i18n";
 
 /** Download + "Delete this report/export?" flow for an Output row (plan
- * §5). Ordinary Media rows get a plain MediaDownloadButton.tsx instead;
+ * §5), beside its View in the "ways of viewing this record" row
+ * (MediaViewButton.tsx), in the same ViewButton style as every other
+ * Download there. Ordinary Media rows get a plain MediaDownloadButton.tsx instead;
  * this one exists separately for the keep-or-discard prompt that follows
  * a generated item's download. Report rows get the
  * same delete-confirmation flow export rows already had -- a conscious
@@ -18,7 +22,7 @@ import { t } from "../../i18n/i18n";
  * on demand, and leaving report rows with no cleanup path at all was the
  * asymmetry, not the risk of an accidental delete. */
 export function GeneratedItemActions({ detail }: { detail: ObjectDetail }) {
-  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   const [deleted, setDeleted] = useState(false);
 
   const tags = zipHandles<{ name?: string }>(detail.tag_list, detail.extended?.tags);
@@ -37,7 +41,7 @@ export function GeneratedItemActions({ detail }: { detail: ObjectDetail }) {
   }
 
   async function handleDownload() {
-    setError(null);
+    setBusy(true);
     try {
       // Shared with the Media pane's own Download (store/mediaDownload.ts):
       // fetched into a same-origin blob so the `download` attribute can
@@ -84,14 +88,11 @@ export function GeneratedItemActions({ detail }: { detail: ObjectDetail }) {
         }
       }
     } catch (err: any) {
-      setError(err.message ?? String(err));
+      notifications.show({ color: "red", title: t("Download failed"), message: err?.message ?? String(err) });
+    } finally {
+      setBusy(false);
     }
   }
 
-  return (
-    <>
-      <Button size="xs" onClick={handleDownload}>{t("Download")}</Button>
-      {error && <Alert color="red">{error}</Alert>}
-    </>
-  );
+  return <ViewButton label={t("Download")} onClick={handleDownload} loading={busy} />;
 }

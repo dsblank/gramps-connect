@@ -644,11 +644,9 @@ export function RelatedPanel({
       {actions && (
         <Group gap="xs" wrap="wrap" justify="flex-end">
           {addButton && <AddButton view={view} draftStack={draftStack} />}
-          {view.key === "generated" && <GeneratedItemActions detail={detail} />}
           {view.key === "topics" && (
             <EditTopicButton detail={detail} onSaved={() => setRefetchNonce((n) => n + 1)} />
           )}
-          {view.key === "story" && <StoryActions detail={detail} />}
           {view.key === "casefile" && (
             <Button size="xs" component="a" href={formatHash({ viewKey: BOARD_KEY, handle: detail.handle })}>
               {t("Open Evidence Board")}
@@ -677,8 +675,9 @@ export function RelatedPanel({
           compact icon tucked into a corner shared with the record's own
           controls did not. Every synthetic "view over another table's
           rows" type (Media/Output's own file, a Discussion's floating chat
-          window, a Blog post's own reading presentation) puts its "View"
-          trigger here, in the same spot, so the three read as the same
+          window, a Story's presentation, a Blog post's own reading
+          presentation) puts its "View" trigger here, and its Download
+          beside it, in the same spot, so they all read as the same
           kind of control rather than each living wherever its own feature
           happened to land historically (confirmed inconsistent live: a
           Discussion's used to sit down past DetailFields, grouped with its
@@ -687,6 +686,7 @@ export function RelatedPanel({
       {(view.key === "media" || view.key === "generated") && (
         <MediaViewButton detail={detail} withDownload={view.key === "media"}>
           {view.key === "media" && <MediaMapButton detail={detail} />}
+          {view.key === "generated" && <GeneratedItemActions detail={detail} />}
         </MediaViewButton>
       )}
       {view.key === "topics" && (
@@ -694,6 +694,7 @@ export function RelatedPanel({
           <ViewButton label={t("View")} onClick={() => openTopicWindow(detail.handle)} />
         </Group>
       )}
+      {view.key === "story" && <StoryActions detail={detail} />}
       {view.key === "blog" && <BlogActions detail={detail} onNavigate={onNavigate} />}
       <HistoryButton view={view} detail={detail} />
       <DetailFields type={view.key} detail={detail} />

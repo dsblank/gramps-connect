@@ -18,7 +18,7 @@ NOTO_DIR="${NOTO_DIR:-/usr/share/fonts/truetype/noto}"
 OUT="$(dirname "$0")/../app/src/assets/fonts"
 RANGES="U+0020-007E,U+00A0-024F,U+0250-02FF,U+0300-036F,U+0370-03FF,U+0400-052F,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2100-214F,U+2190-21FF,U+2212,U+2460-24FF,U+25A0-25FF,U+2600-26FF"
 mkdir -p "$OUT"
-for style in Regular Bold; do
+for style in Regular Bold Italic BoldItalic; do
   pyftsubset "$NOTO_DIR/NotoSans-$style.ttf" \
     --unicodes="$RANGES" \
     --layout-features='*' --no-hinting --desubroutinize \

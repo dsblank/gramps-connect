@@ -1,6 +1,8 @@
 import type { jsPDF } from "jspdf";
 import notoRegularUrl from "../../assets/fonts/NotoSans-Regular-subset.ttf?url";
 import notoBoldUrl from "../../assets/fonts/NotoSans-Bold-subset.ttf?url";
+import notoItalicUrl from "../../assets/fonts/NotoSans-Italic-subset.ttf?url";
+import notoBoldItalicUrl from "../../assets/fonts/NotoSans-BoldItalic-subset.ttf?url";
 
 /** The family name PDF export registers the embedded fonts under, and
  * rewrites every chart text element's own font-family to. */
@@ -92,11 +94,37 @@ async function addBrowserFonts({ regular, bold }: FontData): Promise<void> {
   browserFontsAdded = true;
 }
 
-export async function registerPdfFonts(doc: jsPDF): Promise<void> {
-  const data = await loadFontData();
+let italicFontData: Promise<FontData> | null = null;
+
+/** The italic pair, only for documents with running text (a blog post's
+ * PDF): charts never draw italics, so they never fetch these. */
+function loadItalicFontData(): Promise<FontData> {
+  italicFontData ??= Promise.all(
+    [notoItalicUrl, notoBoldItalicUrl].map(async (url) => {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`Couldn't load the PDF font (${response.status})`);
+      return response.arrayBuffer();
+    }),
+  ).then(([regular, bold]) => ({ regular, bold }));
+  italicFontData.catch(() => {
+    italicFontData = null;
+  });
+  return italicFontData;
+}
+
+/** Embeds PDF_FONT_FAMILY in `doc`: "normal" and "bold", plus "italic"
+ * and "bolditalic" when `italic` is set. */
+export async function registerPdfFonts(doc: jsPDF, { italic = false }: { italic?: boolean } = {}): Promise<void> {
+  const [data, italicData] = await Promise.all([loadFontData(), italic ? loadItalicFontData() : null]);
   await addBrowserFonts(data).catch(() => undefined);
   doc.addFileToVFS("NotoSans-Regular.ttf", arrayBufferToBase64(data.regular));
   doc.addFont("NotoSans-Regular.ttf", PDF_FONT_FAMILY, "normal");
   doc.addFileToVFS("NotoSans-Bold.ttf", arrayBufferToBase64(data.bold));
   doc.addFont("NotoSans-Bold.ttf", PDF_FONT_FAMILY, "bold");
+  if (italicData) {
+    doc.addFileToVFS("NotoSans-Italic.ttf", arrayBufferToBase64(italicData.regular));
+    doc.addFont("NotoSans-Italic.ttf", PDF_FONT_FAMILY, "italic");
+    doc.addFileToVFS("NotoSans-BoldItalic.ttf", arrayBufferToBase64(italicData.bold));
+    doc.addFont("NotoSans-BoldItalic.ttf", PDF_FONT_FAMILY, "bolditalic");
+  }
 }
