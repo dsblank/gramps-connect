@@ -451,6 +451,60 @@ describe("a custom column's \"then by\"", () => {
   });
 });
 
+describe("a built-in column's \"then by\", set in this browser", () => {
+  const layout = (thenBy?: Record<string, string>) => ({ custom: [], order: [], hidden: [], ...(thenBy ? { thenBy } : {}) });
+
+  it("sorts the built-in column by it, before the list's default order", async () => {
+    const { columnSort } = await import("../columnSort");
+    resetViews();
+    setColumnLayout("person", layout({ birth_date: "gramps_id" }));
+    applyColumnSettings(PERSON_VIEW);
+    const birth = PERSON_VIEW.columns.find((c) => c.key === "birth_date")!;
+    expect(columnSort(PERSON_VIEW, birth)?.keys).toEqual(["birth.date.sortval", "gramps_id", "surname", "given_name"]);
+    resetViews();
+    expect(columnSort(PERSON_VIEW, birth)?.keys).toEqual(["birth.date.sortval", "surname", "given_name"]);
+  });
+
+  it("can turn off views.ts's own with an empty one", async () => {
+    const { columnSort } = await import("../columnSort");
+    const { EVENT_VIEW } = await import("../views");
+    const date = EVENT_VIEW.columns.find((c) => c.thenBy === "description")!;
+    const before = columnSort(EVENT_VIEW, date)!.keys;
+    expect(before).toContain("description");
+    setColumnLayout("event", layout({ [date.key]: "" }));
+    expect(columnSort(EVENT_VIEW, date)!.keys).not.toContain("description");
+    setColumnLayout("event", null);
+  });
+
+  it("caches one no column has, and drops it once marked broken", async () => {
+    const { columnSort, locateSortKey } = await import("../columnSort");
+    const { layoutChangesCache, thenByCacheKey } = await import("../columnSettings");
+    resetViews();
+    setColumnLayout("person", layout({ birth_date: "birth.place.title" }));
+    expect(applyColumnSettings(PERSON_VIEW)).toBe(true);
+    const key = thenByCacheKey("birth_date");
+    expect(key).toBe("goql_birth_date_t");
+    expect(PERSON_VIEW.columns.find((c) => c.key === key)).toMatchObject({ hidden: true, select: { goql: "birth.place.title" } });
+    expect(locateSortKey(PERSON_VIEW, "birth.place.title")?.cached.key).toBe(key);
+    expect(layoutChangesCache(PERSON_VIEW, [], [], {}, { birth_date: "birth.place.title" })).toBe(true);
+    expect(layoutChangesCache(PERSON_VIEW, [], [], {}, { birth_date: "gramps_id" })).toBe(false);
+    markBroken("person", "birth_date", "no such field");
+    applyColumnSettings(PERSON_VIEW);
+    expect(PERSON_VIEW.columns.some((c) => c.key === key)).toBe(false);
+    const birth = PERSON_VIEW.columns.find((c) => c.key === "birth_date")!;
+    expect(columnSort(PERSON_VIEW, birth)?.keys).toEqual(["birth.date.sortval", "surname", "given_name"]);
+    resetViews();
+  });
+
+  it("is ignored for a key that isn't a built-in column", async () => {
+    const { effectiveThenBy, customColumnConfig } = await import("../columnSettings");
+    resetViews();
+    setColumnLayout("person", layout({ goql_c: "gramps_id" }));
+    expect(effectiveThenBy(PERSON_VIEW, customColumnConfig({ id: "goql_c", expr: "len(citations)" }))).toBe("");
+    resetViews();
+  });
+});
+
 describe("tree columns", () => {
   beforeEach(async () => {
     const { setTreeColumns } = await import("../columnSettings");

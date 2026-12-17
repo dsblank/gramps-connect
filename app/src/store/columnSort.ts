@@ -11,7 +11,7 @@
 // page. Such a column is `limited` -- it sorts while the list has at most
 // SORT_ROW_LIMIT rows. Flat columns aren't, and neither are the view's own
 // default-order keys, since every load of the list already pays for those.
-import { columnExpression, customSortKeys } from "./columnSettings";
+import { columnExpression, customSortKeys, effectiveThenBy } from "./columnSettings";
 import { goqlNamespaceForEndpoint } from "./goqlCompletion";
 import { defaultOrderBy, type ColumnConfig, type OrderBy, type ViewConfig } from "./views";
 
@@ -38,10 +38,12 @@ export function primarySortKeys(view: ViewConfig, column: ColumnConfig): string[
   return keys && keys.length > 0 ? keys : null;
 }
 
-/** The keys `column`'s thenBy sorts by: a date by its sortval, a name by
- * its parts, a value by itself; none for a type or a whole record. */
+/** The keys `column`'s thenBy sorts by (for a built-in column, what this
+ * browser set in place of views.ts's own: effectiveThenBy()): a date by its
+ * sortval, a name by its parts, a value by itself; none for a type or a
+ * whole record. */
 export function thenByKeys(view: ViewConfig, column: ColumnConfig): string[] {
-  const thenBy = column.thenBy?.trim();
+  const thenBy = effectiveThenBy(view, column);
   if (!thenBy) return [];
   return customSortKeys(goqlNamespaceForEndpoint(view.endpoint) ?? "", thenBy)?.() ?? [];
 }
