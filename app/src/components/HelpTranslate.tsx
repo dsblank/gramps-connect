@@ -1,0 +1,335 @@
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Anchor, Badge, Button, Group, Modal, Paper, Stack, Switch, Table, Text, Textarea } from "@mantine/core";
+import { copyText } from "../clipboard";
+import {
+  englishFor, getI18nSnapshot, officialTranslation, setSuggestion, subscribe as subscribeI18n, suggestionBefore,
+  suggestionPlaces, suggestionStatus, suggestions, t,
+  translationSource, type TranslationSource,
+} from "../i18n/i18n";
+
+/** "Help translate": Settings > Language turns it on, which adds a
+ * "Translate" switch to the status bar. While that switch is on, clicking
+ * any text opens a panel with its English original, its current translation
+ * and where that comes from, and a box for a better wording; turn it off
+ * to use the app normally again. Suggestions apply straight away and are
+ * kept in this browser; "Copy my suggestions" (in Settings > Language)
+ * puts them on the clipboard as text shaped like the app's own catalog
+ * (app/public/lang/app/{lang}.json) to paste into an issue or post, and
+ * saved as a .json file, `node scripts/i18n-extract.mjs --merge FILE`
+ * checks them. */
+
+const STORAGE_KEY = "gc.helpTranslate";
+const GRAMPS_TRANSLATION_URL = "https://hosted.weblate.org/projects/gramps-project/";
+
+let enabled = (() => {
+  try {
+    return localStorage.getItem(STORAGE_KEY) === "1";
+  } catch {
+    return false;
+  }
+})();
+const listeners = new Set<() => void>();
+
+// Whether the status bar switch is on. Not saved: a reload starts normally.
+let picking = false;
+
+function setPicking(on: boolean) {
+  picking = on;
+  for (const l of listeners) l();
+}
+
+function setEnabled(on: boolean) {
+  enabled = on;
+  if (!on) picking = false;
+  try {
+    localStorage.setItem(STORAGE_KEY, on ? "1" : "0");
+  } catch {
+    // Not saved; fine.
+  }
+  for (const l of listeners) l();
+}
+
+function useStore<T>(get: () => T): T {
+  return useSyncExternalStore(
+    (l) => {
+      listeners.add(l);
+      return () => listeners.delete(l);
+    },
+    get,
+  );
+}
+const useEnabled = () => useStore(() => enabled);
+const usePicking = () => useStore(() => picking);
+
+const UI_MARK = "data-help-translate-ui";
+
+/** The text a click landed on: the element's own text, or its placeholder,
+ * title or label, looking a few levels up for a wrapper around the text. */
+function shownTextAt(target: EventTarget | null): string | null {
+  let el = target instanceof Element ? target : null;
+  for (let depth = 0; el && depth < 4; depth++, el = el.parentElement) {
+    if (el.closest(`[${UI_MARK}]`)) return null;
+    for (const attr of ["placeholder", "title", "aria-label"]) {
+      const v = el.getAttribute(attr)?.trim();
+      if (v) return v;
+    }
+    const own = [...el.childNodes]
+      .filter((n) => n.nodeType === Node.TEXT_NODE)
+      .map((n) => n.textContent ?? "")
+      .join(" ")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (own) return own;
+  }
+  return null;
+}
+
+/** The switch (and the copy button) for Settings > Language. */
+export function HelpTranslateSwitch() {
+  const on = useEnabled();
+  const { lang } = useSyncExternalStore(subscribeI18n, getI18nSnapshot);
+  const count = Object.keys(suggestions(lang)).length;
+  const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState("");
+  return (
+    <Stack gap={4}>
+      <Switch
+        label={t("Help translate")}
+        checked={on && lang !== "en"}
+        disabled={lang === "en"}
+        onChange={(e) => setEnabled(e.currentTarget.checked)}
+      />
+      <Text size="xs" c="dimmed" maw={420}>
+        {lang === "en"
+          ? t("Choose a language other than English first.")
+          : t("Adds a Translate switch to the status bar. While it's on, click any text in the app to suggest a better translation. Your suggestions stay in this browser until you copy them.")}
+      </Text>
+      {lang !== "en" && (
+        <Group>
+          <Button size="xs" variant="light" disabled={count === 0} onClick={async () => {
+            try {
+              await copySuggestions(lang);
+              setCopyError("");
+              setCopied(true);
+              setTimeout(() => setCopied(false), 2000);
+            } catch (err) {
+              setCopyError(err instanceof Error ? err.message : String(err));
+            }
+          }}>
+            {copied ? t("Copied") : `${t("Copy my suggestions")} (${count})`}
+          </Button>
+          {copyError && <Text size="xs" c="red">{copyError}</Text>}
+        </Group>
+      )}
+      {lang !== "en" && count > 0 && (
+        <Table fz="xs" withRowBorders mt="xs">
+          <Table.Thead>
+            <Table.Tr>
+              <Table.Th>{t("English")}</Table.Th>
+              <Table.Th>{t("Translation before")}</Table.Th>
+              <Table.Th>{t("Your suggestion")}</Table.Th>
+              <Table.Th>{t("Seen on")}</Table.Th>
+              <Table.Th />
+            </Table.Tr>
+          </Table.Thead>
+          <Table.Tbody>
+            {Object.entries(suggestions(lang)).map(([english, mine]) => (
+              <Table.Tr key={english}>
+                <Table.Td>{english}</Table.Td>
+                <Table.Td c="dimmed">
+                  {(suggestionBefore(lang)[english] ?? officialTranslation(english)) || t("Not translated yet")}
+                  {suggestionStatus(english) === "changed" && (
+                    <Text size="xs" c="orange">
+                      {t("The official translation is now: {text}").replace("{text}", officialTranslation(english))}
+                    </Text>
+                  )}
+                  {suggestionStatus(english) === "gone" && (
+                    <Text size="xs" c="orange">
+                      {t("This text may have been reworded: it has no translation any more.")}
+                    </Text>
+                  )}
+                </Table.Td>
+                <Table.Td>{mine}</Table.Td>
+                <Table.Td c="dimmed">{suggestionPlaces(lang)[english] ?? ""}</Table.Td>
+                <Table.Td>
+                  <Button size="compact-xs" variant="default" onClick={() => setSuggestion(english, "")}>
+                    {t("Reset")}
+                  </Button>
+                </Table.Td>
+              </Table.Tr>
+            ))}
+          </Table.Tbody>
+        </Table>
+      )}
+    </Stack>
+  );
+}
+
+/** The status bar's switch; nothing at all unless Help translate is on. */
+export function HelpTranslateToggle() {
+  const on = useEnabled();
+  const isPicking = usePicking();
+  const { lang } = useSyncExternalStore(subscribeI18n, getI18nSnapshot);
+  if (!on || lang === "en") return null;
+  return (
+    <Switch
+      {...{ [UI_MARK]: true }}
+      size="xs"
+      label={t("Translate")}
+      checked={isPicking}
+      onChange={(e) => setPicking(e.currentTarget.checked)}
+    />
+  );
+}
+
+function sourceLabel(source: TranslationSource): string {
+  switch (source) {
+    case "app": return t("From the app's own translation");
+    case "gramps": return t("From Gramps' own translation");
+    case "grampsWeb": return t("From Gramps Web's translation");
+    case "suggestion": return t("Your suggestion");
+    default: return t("Not translated yet");
+  }
+}
+
+function Candidate({ english, onDone }: { english: string; onDone: () => void }) {
+  useSyncExternalStore(subscribeI18n, getI18nSnapshot);
+  const source = translationSource(english);
+  const [text, setText] = useState(t(english) === english ? "" : t(english));
+  return (
+    <Paper withBorder p="sm">
+      <Stack gap="xs">
+        <Group gap="xs" justify="space-between">
+          <Text size="sm" fw={600}>{english}</Text>
+          <Badge variant="light" color={source === "missing" ? "red" : "gray"}>{sourceLabel(source)}</Badge>
+        </Group>
+        {source === "gramps" && (
+          <Text size="xs" c="dimmed">
+            {t("This word comes from Gramps' own translation. Fixing it there helps everyone; you can still suggest it here for this app.")}{" "}
+            <Anchor size="xs" href={GRAMPS_TRANSLATION_URL} target="_blank" rel="noreferrer">
+              {t("Gramps translations")}
+            </Anchor>
+          </Text>
+        )}
+        <Textarea
+          autosize
+          minRows={1}
+          label={t("Your suggestion")}
+          value={text}
+          onChange={(e) => setText(e.currentTarget.value)}
+        />
+        <Group gap="xs">
+          <Button size="xs" onClick={() => { setSuggestion(english, text, currentScreen()); onDone(); }} disabled={!text.trim()}>
+            {t("Save")}
+          </Button>
+          {source === "suggestion" && (
+            <Button size="xs" variant="default" onClick={() => { setSuggestion(english, ""); onDone(); }}>
+              {t("Reset")}
+            </Button>
+          )}
+        </Group>
+      </Stack>
+    </Paper>
+  );
+}
+
+/** The name of the screen the person is on ("home", "story", ...), taken
+ * from the address; nothing after it, which could name a person or record. */
+function currentScreen(): string {
+  const m = location.hash.match(/^#\/t\/[^/]+\/([^/?]+)/) ?? location.hash.match(/^#\/([^/?]+)/);
+  return m?.[1] ?? "";
+}
+
+/** Put the suggestions on the clipboard as the same JSON the catalog uses. */
+async function copySuggestions(lang: string): Promise<void> {
+  const places = suggestionPlaces(lang);
+  const own = suggestions(lang);
+  // "_seen_on" rides along for the reviewer; --merge reads it and skips it.
+  const file = Object.keys(places).length ? { ...own, _seen_on: places } : own;
+  await copyText(JSON.stringify(file, null, 2) + "\n");
+}
+
+/** Mounted once at the top of the app: catches clicks while the status bar
+ * switch is on, and shows the panel. */
+export function HelpTranslateHost() {
+  const isPicking = usePicking();
+  const { lang } = useSyncExternalStore(subscribeI18n, getI18nSnapshot);
+  // The text that was clicked, and the popup opener it belongs to, if any.
+  const [shown, setShown] = useState<{ text: string; opener: Element | null } | null>(null);
+  // Set while "Open its menu" clicks the opener for real.
+  const letThrough = useRef(false);
+  const active = isPicking && lang !== "en";
+
+  useEffect(() => {
+    if (!active) return;
+    const onClick = (e: MouseEvent) => {
+      if (letThrough.current) return;
+      const text = shownTextAt(e.target);
+      if (text === null) return;
+      // Keep the click from also pressing the button it landed on.
+      e.preventDefault();
+      e.stopPropagation();
+      // A button that opens a menu or other popup: the click could mean
+      // "translate this button" or "open it so I can translate what's
+      // inside", so the panel offers both (see below).
+      const opener = e.target instanceof Element
+        ? e.target.closest('[aria-haspopup]:not([aria-haspopup="false"])')
+        : null;
+      setShown({ text, opener });
+    };
+    window.addEventListener("click", onClick, true);
+    // The crosshair says a click is about to be caught.
+    document.body.style.cursor = "crosshair";
+    return () => {
+      window.removeEventListener("click", onClick, true);
+      document.body.style.cursor = "";
+    };
+  }, [active]);
+
+  if (!active) return null;
+  const candidates = shown === null ? [] : englishFor(shown.text);
+  const openIt = () => {
+    const opener = shown?.opener;
+    setShown(null);
+    // After the panel has closed, so it can't take the menu's focus.
+    setTimeout(() => {
+      if (!opener?.isConnected) return;
+      letThrough.current = true;
+      try {
+        (opener as HTMLElement).click();
+      } finally {
+        letThrough.current = false;
+      }
+    }, 250);
+  };
+  return (
+    <Modal
+      opened={shown !== null}
+      onClose={() => setShown(null)}
+      title={t("Help translate")}
+      zIndex={5000}
+      {...{ [UI_MARK]: true }}
+    >
+      <Stack gap="sm" {...{ [UI_MARK]: true }}>
+        {shown?.opener && (
+          <Group>
+            <Button size="xs" variant="light" onClick={openIt}>{t("Open its menu")}</Button>
+            <Text size="xs" c="dimmed" maw={300}>
+              {t("Opens it as usual, so you can pick the texts inside.")}
+            </Text>
+          </Group>
+        )}
+        {candidates.length === 0 && shown !== null ? (
+          <>
+            <Text size="sm" c="dimmed">
+              {t("Not in the app's catalog. If this is English text that should be translated, suggest a translation here.")}
+            </Text>
+            <Candidate key={shown.text} english={shown.text} onDone={() => setShown(null)} />
+          </>
+        ) : (
+          candidates.map((english) => <Candidate key={english} english={english} onDone={() => setShown(null)} />)
+        )}
+      </Stack>
+    </Modal>
+  );
+}
