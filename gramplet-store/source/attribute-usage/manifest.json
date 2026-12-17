@@ -2,7 +2,7 @@
   "id": "attribute-usage",
   "name": "Attribute Usage",
   "description": "Every attribute type in use in the tree, as a table: how many people, families, events, media, sources and citations have each, and how many links (a person's part in an event, a link to a photo). Click a count to see those records with their values.",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "added": "2026-11-22",
   "author": "Gramps Connect",
   "category": "utility",

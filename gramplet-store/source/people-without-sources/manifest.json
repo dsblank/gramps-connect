@@ -2,7 +2,7 @@
   "id": "people-without-sources",
   "name": "People Without Sources",
   "description": "Everyone with no source at all -- no citation on the person or anything recorded on them (names, attributes, addresses, associations, photos), on their events or their part in them, or on their link to their parents' family. Uses the current People filter, if there is one.",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "added": "2026-10-09",
   "author": "Gramps Connect",
   "category": "data quality",
