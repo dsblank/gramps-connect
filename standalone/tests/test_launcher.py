@@ -433,3 +433,43 @@ def test_script_mime_types_override_registry(monkeypatch, ext):
     launcher.fix_script_mime_types()
 
     assert mimetypes.guess_type("file" + ext)[0] == launcher.SCRIPT_MIME_TYPES[ext]
+
+
+def test_gramps_startup_locale_is_english_and_languages_get_their_own(tmp_path):
+    """On a German Windows, Gramps' startup locale took the code "de" with
+    the English catalog (gramps_webapi sets LANGUAGE=en), and Gramps hands
+    that locale back for GrampsLocale(lang="de"), so the server translated
+    every Gramps word into "German" as English. The launcher creates the
+    startup locale as US English instead. Run in a fresh process: Gramps
+    creates its startup locale once, at first import."""
+    import os
+    import subprocess
+    import textwrap
+
+    script = textwrap.dedent(
+        """
+        import os
+        import launcher
+        launcher.start_gramps_locale_in_english()
+        assert os.environ["LANG"] == "de_DE.UTF-8", os.environ["LANG"]
+        assert os.environ["LANGUAGE"] == "de", os.environ["LANGUAGE"]
+        from gramps.gen.const import GRAMPS_LOCALE
+        from gramps.gen.utils.grampslocale import GrampsLocale
+        assert GRAMPS_LOCALE.lang.startswith("en"), GRAMPS_LOCALE.lang
+        german = GrampsLocale(lang="de")
+        assert german is not GRAMPS_LOCALE
+        print(german.translation.sgettext("Cancel"))
+        """
+    )
+    env = {**os.environ, "LANG": "de_DE.UTF-8", "LANGUAGE": "de", "GRAMPSHOME": str(tmp_path)}
+    env.pop("LC_ALL", None)
+    result = subprocess.run(
+        [sys.executable, "-c", script],
+        cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+        env=env, capture_output=True, text=True, check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    out = result.stdout.strip().splitlines()[-1]
+    # Without compiled catalogs (a checkout that hasn't run
+    # compile-gramps-translations.py) Gramps has no German to give.
+    assert out in ("Abbrechen", "Cancel")

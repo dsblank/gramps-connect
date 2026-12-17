@@ -111,6 +111,35 @@ if getattr(sys, "_MEIPASS", None):
     os.environ["GRAMPS_RESOURCES"] = resource_path("gramps-resources")
 
 
+def start_gramps_locale_in_english() -> None:
+    """Create Gramps' startup locale as US English, then restore LANG and
+    LANGUAGE for the rest of the app (the window's own menus and dialogs).
+
+    gramps_webapi/__init__.py sets LANGUAGE=en before Gramps loads, so the
+    server's own default language is English. But the startup locale still
+    takes its language *code* from the system: on a German Windows that's
+    a bare "de" with the English catalog loaded. Gramps hands that startup
+    locale back for any later GrampsLocale(lang="de") (its _matches()
+    compares only the code), which is what the server's /api/translations/
+    endpoints ask for. So every Gramps word the app shows in German stayed
+    English, and the language list called German "German" -- while
+    "de_AT", a different code, got a real German locale and worked. With
+    the startup locale's code "en" too, "de" gets a fresh German locale.
+    Linux and Docker were never affected (the system code there is
+    "de_DE", not "de"), but this is harmless there too."""
+    saved = {key: os.environ.get(key) for key in ("LANG", "LANGUAGE")}
+    os.environ["LANG"] = "en_US.UTF-8"
+    os.environ["LANGUAGE"] = "en"
+    try:
+        import gramps.gen.const  # noqa: F401 -- creates the startup locale
+    finally:
+        for key, value in saved.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
+
+
 def quiet_known_warnings() -> None:
     """Hide warnings that are expected in this app and only alarm people.
 
@@ -1132,6 +1161,8 @@ def main() -> None:
         show_startup_error(str(exc))
         sys.exit(1)
     ensure_gramps_dirs()
+    # Before anything else imports Gramps, which creates the startup locale.
+    start_gramps_locale_in_english()
     config = build_config()
 
     # Before create_app(), which may already read tables a pending
