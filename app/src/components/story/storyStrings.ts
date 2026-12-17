@@ -13,7 +13,7 @@ import { getI18nSnapshot, t } from "../../i18n/i18n";
 /** What only this app's story editor says, by the package's languages. */
 const APP_WORDS: Record<string, Record<string, string>> = {
   de: {
-    "Add a slide to see the story here.": "Fügen Sie eine Folie hinzu, um die Geschichte hier zu sehen.",
+    "Add a slide to see the story here.": "Füge eine Folie hinzu, um die Geschichte hier zu sehen.",
     "Defaults to the event's own type": "Standardmäßig der Typ des Ereignisses",
     "Event": "Ereignis",
     "The language the story is written in, e.g. en, de or fr-CA. Left empty, a download says the app's language.":
