@@ -1,4 +1,8 @@
-import { goqlLikeTerm } from "./goqlText";
+import { goqlLikeTerm, goqlTextValue } from "./goqlText";
+
+/** More conditions a list's plain search ORs in for the text typed (its
+ * Gramps type, Media's kind of file), beyond its fields. */
+export type SearchExtra = (text: string) => string[];
 
 /** Builds a FilterBar "plain text" search-mode where_expr: an OR of
  * `like(field, 'query%')` across the given field paths (a path can cross a
@@ -49,12 +53,54 @@ import { goqlLikeTerm } from "./goqlText";
  * Person is the one view that doesn't use this: a name search wants its
  * given/surname split into two fields rather than OR-ed as one match, so
  * it keeps its own builder in personSearch.ts. */
-export function buildSimpleSearchExpr(fields: string[]): (query: string) => string | null {
+export function buildSimpleSearchExpr(fields: string[], extra?: SearchExtra): (query: string) => string | null {
   return (query: string) => {
     const trimmed = query.replace(/\\/g, "").trim();
     if (trimmed.length < 2) return null;
     const term = goqlLikeTerm(trimmed);
-    return fields.map((field) => `like(${field}, '%${term}%')`).join(" or ");
+    return [...fields.map((field) => `like(${field}, '%${term}%')`), ...(extra?.(trimmed) ?? [])].join(" or ");
+  };
+}
+
+function words(text: string): string[] {
+  return text.toLocaleLowerCase().split(/[\s/-]+/).filter(Boolean);
+}
+
+/** Whether the words of `text` appear whole, in order, in `name`:
+ * "census" in Census, "marriage" and "marriage banns" in Marriage Banns,
+ * "service" in Military Service -- but not "mar", so a search for Margaret
+ * doesn't also bring every Married family. Case doesn't matter. */
+export function matchesWholeWords(name: string, text: string): boolean {
+  const have = words(name);
+  const want = words(text);
+  if (want.length === 0) return false;
+  for (let i = 0; i + want.length <= have.length; i++) {
+    if (want.every((word, j) => have[i + j] === word)) return true;
+  }
+  return false;
+}
+
+/** A plain search's matches on a Gramps type field (`type`, `place_type`):
+ * the standard types whose name the text names in whole words, in
+ * English or as the app shows it (`label`, the translation), and a custom
+ * type typed out whole. `names` is the type's grampsTypeTables entry;
+ * "Custom" itself is left out (it stands for every custom type). */
+export function grampsTypeSearch(
+  field: string,
+  names: Readonly<Record<string, number>>,
+  label: (name: string) => string,
+): SearchExtra {
+  return (text) => {
+    const matched = Object.keys(names).filter(
+      (name) => name !== "Custom" && (matchesWholeWords(name, text) || matchesWholeWords(label(name), text)),
+    );
+    return [
+      ...(matched.length > 0 ? [`${field} in [${matched.map((name) => `'${goqlTextValue(name)}'`).join(", ")}]`] : []),
+      // A custom type keeps its own name as text. like() with no wildcard
+      // matches it whole in any case; `${field} == '...'` would need its
+      // exact case.
+      `like(${field}.string, '${goqlLikeTerm(text)}')`,
+    ];
   };
 }
 
