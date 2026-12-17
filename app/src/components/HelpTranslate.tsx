@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Anchor, Badge, Button, Group, Modal, Paper, Stack, Switch, Text, Textarea } from "@mantine/core";
+import { Anchor, Badge, Button, Group, Modal, Paper, Stack, Switch, Table, Text, Textarea } from "@mantine/core";
 import {
-  englishFor, getI18nSnapshot, setSuggestion, subscribe as subscribeI18n, suggestions, t,
+  englishFor, getI18nSnapshot, officialTranslation, setSuggestion, subscribe as subscribeI18n, suggestions, t,
   translationSource, type TranslationSource,
 } from "../i18n/i18n";
 
@@ -105,6 +105,32 @@ export function HelpTranslateSwitch() {
             {t("Download my suggestions")} ({count})
           </Button>
         </Group>
+      )}
+      {lang !== "en" && count > 0 && (
+        <Table fz="xs" withRowBorders mt="xs">
+          <Table.Thead>
+            <Table.Tr>
+              <Table.Th>{t("English")}</Table.Th>
+              <Table.Th>{t("Translation before")}</Table.Th>
+              <Table.Th>{t("Your suggestion")}</Table.Th>
+              <Table.Th />
+            </Table.Tr>
+          </Table.Thead>
+          <Table.Tbody>
+            {Object.entries(suggestions(lang)).map(([english, mine]) => (
+              <Table.Tr key={english}>
+                <Table.Td>{english}</Table.Td>
+                <Table.Td c="dimmed">{officialTranslation(english) || t("Not translated yet")}</Table.Td>
+                <Table.Td>{mine}</Table.Td>
+                <Table.Td>
+                  <Button size="compact-xs" variant="default" onClick={() => setSuggestion(english, "")}>
+                    {t("Reset")}
+                  </Button>
+                </Table.Td>
+              </Table.Tr>
+            ))}
+          </Table.Tbody>
+        </Table>
       )}
     </Stack>
   );

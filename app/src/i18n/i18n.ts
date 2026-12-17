@@ -241,6 +241,14 @@ export function translationSource(english: string): TranslationSource {
   return "missing";
 }
 
+/** What the catalogs say for an English text, leaving out the person's own
+ * suggestions: the wording a suggestion replaces. */
+export function officialTranslation(english: string): string {
+  const { frontend, app, desktop } = parts;
+  if (desktopOverrides.has(english) && app[english]) return app[english];
+  return desktop[english] || app[english] || frontend[english] || "";
+}
+
 /** The English texts whose current translation reads exactly `shown`. */
 export function englishFor(shown: string): string[] {
   const out: string[] = [];
