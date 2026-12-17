@@ -17,7 +17,7 @@ import math
 from datetime import date as _date
 
 from gramps.gen.config import config
-from gramps.gen.lib import Date, EventType, Person
+from gramps.gen.lib import ChildRefType, Date, EventType, Person
 from gramps.gen.utils.db import get_birth_or_fallback, get_death_or_fallback
 from gramps.gen.display.name import displayer as name_displayer
 
@@ -173,6 +173,8 @@ def _fill_ends(p, today):
     for u in p["unions"]:
         if u["when"]:
             p["dated"].append(u["when"])
+        if u["ended"]:
+            p["dated"].append(u["ended"])
         p["dated"].extend(k["when"] for k in u["children"])
     if p["start"] is None:
         first = min((w.year for w in p["dated"]), default=None)
@@ -235,10 +237,45 @@ def _family_marriage(db, family):
     return None, None
 
 
+def _age(born, at):
+    """Whole years from one When to another, or None if either is unknown."""
+    if born is None or at is None:
+        return None
+    return int(math.floor(at.year - born.year + 1e-6))
+
+
+def _family_end(db, family):
+    """(When, word) of a family's divorce or annulment, else (None, None)."""
+    for ref in family.get_event_ref_list():
+        event = db.get_event_from_handle(ref.ref)
+        if not event:
+            continue
+        kind = event.get_type()
+        if kind in (EventType.DIVORCE, EventType.ANNULMENT):
+            w = when(event.get_date_object())
+            if w:
+                return w, "div." if kind == EventType.DIVORCE else "annulled"
+    return None, None
+
+
+def _child_fit(union, kref, kid_when, began):
+    """How well a child belongs in this union of the person's, when they are
+    listed in more than one: a birth child of both partners first, then the
+    union that had begun by their birth, the latest such."""
+    rels = (kref.get_father_relation(), kref.get_mother_relation())
+    births = sum(1 for (h, rel) in zip((union.get_father_handle(), union.get_mother_handle()), rels)
+                 if h and rel == ChildRefType.BIRTH)
+    began_by_birth = began is not None and kid_when is not None and began.year <= kid_when.year
+    return (births, began_by_birth, began.year if began_by_birth else -math.inf)
+
+
 def _unions(db, person):
-    """A person's own families: when each began, the partner, and the
-    children born in it."""
+    """A person's own families: when each began and ended, the partner
+    (with their birth and death), and the children born in it. A child
+    listed in several of them (say, in a second family with a step-parent)
+    is shown in only one."""
     unions = []
+    best = {}  # child handle -> (fit, index of the union holding them)
     for fh in person.get_family_handle_list():
         union = db.get_family_from_handle(fh)
         if not union:
@@ -247,6 +284,7 @@ def _unions(db, person):
                           if union.get_father_handle() == person.handle
                           else union.get_father_handle())
         partner = db.get_person_from_handle(partner_handle) if partner_handle else None
+        uw, _event = _family_marriage(db, union)
         kids = []
         for kref in union.get_child_ref_list():
             kid = db.get_person_from_handle(kref.ref)
@@ -254,18 +292,36 @@ def _unions(db, person):
                 continue
             kb = get_birth_or_fallback(db, kid)
             kw = when(kb.get_date_object()) if kb else None
-            if kw:
-                kids.append({"when": kw, "name": _first_name(kid), "handle": kid.handle})
+            if not kw:
+                continue
+            fit = _child_fit(union, kref, kw, uw)
+            if kid.handle in best and best[kid.handle][0] >= fit:
+                continue
+            best[kid.handle] = (fit, len(unions))
+            kids.append({"when": kw, "name": _first_name(kid), "handle": kid.handle})
         kids.sort(key=lambda k: k["when"].year)
-        uw, _event = _family_marriage(db, union)
+        ended, end_word = _family_end(db, union)
+        partner_birth = partner_death = None
+        if partner:
+            pb = get_birth_or_fallback(db, partner)
+            pd = get_death_or_fallback(db, partner)
+            partner_birth = when(pb.get_date_object()) if pb else None
+            partner_death = when(pd.get_date_object()) if pd else None
         unions.append({
             "when": uw,
-            # No marriage date: the union is drawn from its first child.
-            "drawn_at": uw or (kids[0]["when"] if kids else None),
             "partner": _first_name(partner) if partner else "",
             "partner_handle": partner.handle if partner else None,
+            "partner_birth": partner_birth,
+            "partner_death": partner_death,
+            "ended": ended,
+            "end_word": end_word,
             "children": kids,
         })
+    # Each child stays only in the union that fits them best.
+    for i, u in enumerate(unions):
+        u["children"] = [k for k in u["children"] if best[k["handle"]][1] == i]
+        # No marriage date: the union is drawn from its first child.
+        u["drawn_at"] = u["when"] or (u["children"][0]["when"] if u["children"] else None)
     return unions
 
 
@@ -512,9 +568,10 @@ class Timeline:
                     y += 46
             for c in scene["children"]:
                 kid_rows = self._kid_rows(c)
+                partner_rows = max((r[5] + 1 for r in self._place_partners(c)), default=1)
                 # The grandchildren's names from the top, partners' names
-                # at the bottom.
-                h = max(self.CHILD_H, 22 + 15 * kid_rows) if kid_rows else self.CHILD_H
+                # (marriages, divorces, deaths) at the bottom.
+                h = max(self.CHILD_H, 4 + 15 * kid_rows + 18 * partner_rows)
                 rows.append((c, y, h))
                 y += h + 46
             sec["bottom"] = y - 16
@@ -561,6 +618,52 @@ class Timeline:
         for row in self._place_kids(child):
             rows = max(rows, row[3] + 1)
         return rows
+
+    def _union_marks(self, child):
+        """(year, kind, text, partner handle) for each marriage, divorce
+        and partner's death inside a child's bar, the partner's age at it
+        in parentheses. Divorces and deaths only within the child's life."""
+        marks = []
+        for u in child["unions"]:
+            name = u["partner"]
+
+            def label(prefix, at):
+                age = _age(u["partner_birth"], at)
+                text = " ".join(t for t in (prefix, name) if t)
+                return f"{text} ({age})" if age is not None and name else text
+
+            if u["drawn_at"]:
+                text = label("", u["when"]) if u["when"] else name
+                if text:
+                    marks.append((u["drawn_at"].year, "union", text, u["partner_handle"]))
+            if u["ended"] and self._alive(child, u["ended"].year):
+                marks.append((u["ended"].year, "divorce", label(u["end_word"], u["ended"]),
+                              u["partner_handle"]))
+            d = u["partner_death"]
+            if name and d and self._alive(child, d.year):
+                marks.append((d.year, "death", label("†", d), u["partner_handle"]))
+        marks.sort(key=lambda m: m[0])
+        return marks
+
+    def _place_partners(self, child):
+        """(line x, kind, label x, text, handle, row) for each of
+        _union_marks(), rows counted up from the bar's bottom: left of its
+        line unless that would leave the bar, in the first row where it
+        doesn't run into another."""
+        x0 = self.x(child["start"].year)
+        placed, taken = [], []  # taken[row]: (left, right) of labels there
+        for year, kind, text, handle in self._union_marks(child):
+            lx = self.x(year)
+            w = self.text_size(text, 9)[0]
+            tx = lx - 4 - w if lx - 4 - w >= x0 + 2 else lx + 4
+            row = 0
+            while row < len(taken) and any(tx < r + 4 and l < tx + w + 4 for l, r in taken[row]):
+                row += 1
+            if row == len(taken):
+                taken.append([])
+            taken[row].append((tx, tx + w))
+            placed.append((lx, kind, tx, text, handle, row))
+        return placed
 
     def _undated_text(self, scene):
         return "No dates recorded for " + ", ".join(scene["undated"])
@@ -769,14 +872,23 @@ class Timeline:
             cr.line_to(ux, y + h)
             cr.stroke()
             cr.restore()
-            if u["partner"]:
-                pw, ph = self.text_size(u["partner"], 9)
-                py = y + h - ph - 4
-                # Left of the line, unless that would leave the bar.
-                px = ux - 4 - pw if ux - 4 - pw >= x0 + 2 else ux + 4
-                self.text(cr, px, py, u["partner"], 9)
-                if u["partner_handle"]:
-                    self.regions.append(Region(u["partner_handle"], px, py, pw, ph, u["partner"]))
+        for lx, kind, tx, text, handle, row in self._place_partners(c):
+            if kind != "union":
+                # A divorce dotted, a partner's death thin and grey.
+                cr.save()
+                cr.set_source_rgb(*(INK if kind == "divorce" else DIM))
+                cr.set_line_width(1.2 if kind == "divorce" else 1)
+                if kind == "divorce":
+                    cr.set_dash([2, 2])
+                cr.move_to(lx, y)
+                cr.line_to(lx, y + h)
+                cr.stroke()
+                cr.restore()
+            pw, ph = self.text_size(text, 9)
+            py = y + h - ph - 4 - row * 18
+            self.text(cr, tx, py, text, 9, color=INK if kind == "union" else DIM)
+            if handle:
+                self.regions.append(Region(handle, tx, py, pw, ph, text))
         for x, name, handle, row in self._place_kids(c):
             ty = y + 4 + row * 15
             cr.save()
@@ -830,6 +942,8 @@ class Timeline:
                 continue
             born = p["start"].year
             own = [u["drawn_at"].year for u in p["unions"] if u["drawn_at"]]
+            own += [u["ended"].year for u in p["unions"] if u["ended"]]
+            own += [u["partner_death"].year for u in p["unions"] if u["partner_death"]]
             own += [k["when"].year for u in p["unions"] for k in u["children"]]
             marks = sorted(set(years) | set(own))
             ends = [-math.inf, -math.inf]
