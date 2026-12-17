@@ -227,11 +227,15 @@ function ColumnSettingsBody({ view, onClose }: { view: ViewConfig; onClose: () =
   const sharesOld = toShare.some((r) => savedExprs.has(r.key));
 
   // What the list falls back to after a column's own value and its "Then
-  // sort by": the view's default order, by column name (People: Name).
+  // sort by": the view's default order, by column name. A key is named by
+  // the shown column that sorts by it (People's surname and given name are
+  // both Name's), else by the column it starts.
   const defaultOrderNames = [
     ...new Set(
       defaultOrderBy(view).flatMap((o) => {
-        const c = sortColumnFor(view, o.column);
+        const c =
+          view.columns.find((col) => !col.hidden && (primarySortKeys(view, col) ?? []).includes(o.column)) ??
+          sortColumnFor(view, o.column);
         return c ? [c.literalLabel ? c.label : t(c.label)] : [];
       }),
     ),
