@@ -1,0 +1,52 @@
+name: Gramplet Store
+
+# The Store check, on its own so a change only to gramplet-store/ doesn't
+# run the whole test suite (ci.yml skips such changes). Also runs when the
+# catalog build or the manifest rules it uses change.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "gramplet-store/**"
+      - "app/scripts/build-gramplet-catalog.mjs"
+      - "app/src/pyodidePoc/grampletManifest.ts"
+      - ".github/workflows/gramplet-store.yml"
+  pull_request:
+    paths:
+      - "gramplet-store/**"
+      - "app/scripts/build-gramplet-catalog.mjs"
+      - "app/src/pyodidePoc/grampletManifest.ts"
+      - ".github/workflows/gramplet-store.yml"
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out gramps-connect
+        uses: actions/checkout@v7
+        with:
+          # npm ci needs every workspace, packages/story (a submodule) too.
+          submodules: true
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # A Gramplet changed in gramplet-store/source/ needs a version bump
+      # and a rebuilt catalog, with the new zip committed -- otherwise the
+      # live Store lists a zip that 404s (CFT 1.0.2, fixed in 70d2dc8).
+      # The build fails on a changed entry whose version wasn't bumped; the
+      # status check catches a rebuild that was never run or committed.
+      - name: Check the Gramplet Store is rebuilt and committed
+        run: |
+          npm --prefix app run build:gramplet-catalog
+          if [ -n "$(git status --porcelain gramplet-store)" ]; then
+            git status --short gramplet-store
+            echo "::error::gramplet-store/ is out of date: run 'npm --prefix app run build:gramplet-catalog' and commit everything it writes (new zips included)."
+            exit 1
+          fi
