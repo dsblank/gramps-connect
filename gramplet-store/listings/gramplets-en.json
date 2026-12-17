@@ -272,7 +272,7 @@
     "id": "family-timeline",
     "name": "Family Timeline",
     "description": "A couple and their children as bars on one time line, from birth to death: the family's homes, the marriage, everyone's age at each family event, and each child's own marriages, divorces, partners' deaths and children. Click a person to see their details.",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "added": "2026-12-16",
     "author": "Gramps Connect",
     "category": "chart",
@@ -285,8 +285,8 @@
     "license": "GPL-2.0-or-later",
     "requires": "1.16",
     "iconUrl": "../icons/family-timeline.svg",
-    "url": "../download/family-timeline-1.1.0.zip",
-    "sha256": "08305cfb561fe5a522eb36ace3832c066d50af774c6cc49b4455c05a6a90dbd3"
+    "url": "../download/family-timeline-1.1.1.zip",
+    "sha256": "cf8559f5fe37f3ddf3492a2ffc1b45742e84fdcfe228af9e18dfcab3dfe463fa"
   },
   {
     "id": "gallery",
