@@ -36,9 +36,12 @@
   transition: opacity 0.12s ease;
 }
 
+/* Room for all three glyphs (?, ✎, −: 14px each, 2px apart) plus the
+   12px inset above; 46px fit only two, and a third (?) sat on the end of
+   the label (confirmed live). */
 .tab.tab:hover,
 .tab.tab:focus-within {
-  padding-inline-end: 46px;
+  padding-inline-end: 66px;
 }
 
 .tab:hover .tabActions,

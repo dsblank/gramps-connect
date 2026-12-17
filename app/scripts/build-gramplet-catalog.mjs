@@ -131,7 +131,7 @@ async function loadEntry(slug) {
       const rel = prefix + d.name;
       if (d.isDirectory()) {
         if (d.name !== "__pycache__") await collect(path.join(dir, d.name), rel + "/");
-      } else if (!(prefix === "" && (d.name === "manifest.json" || d.name === "gramplet.py" || /^icon\./.test(d.name)))) {
+      } else if (!(prefix === "" && (d.name === "manifest.json" || d.name === "gramplet.py" || /^README(\.[a-z]{2,3}(_[A-Z]{2})?)?\.md$/.test(d.name) || /^icon\./.test(d.name)))) {
         files[rel] = new Uint8Array(await readFile(path.join(dir, d.name)));
       }
     }
@@ -171,6 +171,27 @@ async function loadEntry(slug) {
     throw new Error(`gramplet-store/source/${slug}: gramplet.json is made from manifest.json; don't add one`);
   }
 
+  // README.md: how to use it, as Markdown. Not a file in the zip but a
+  // setting in its gramplet.json (`readme`), so a Gramplet that is only
+  // code stays a single file, and one written in the app has the same
+  // field; the (?) button on every Gramplet shows it.
+  // README.<lang>.md ("README.de.md", "README.zh_CN.md", named like the
+  // wiki's translated pages) are the same in other languages
+  // (`readmeTranslations`); the app shows the one in its own language.
+  let readme;
+  const readmeTranslations = {};
+  for (const name of (await readdir(entryDir)).sort()) {
+    const m = /^README(?:\.([a-z]{2,3}(?:_[A-Z]{2})?))?\.md$/.exec(name);
+    if (!m) continue;
+    const text = (await readFile(path.join(entryDir, name), "utf8")).trim();
+    if (!text) continue;
+    if (m[1]) readmeTranslations[m[1]] = text;
+    else readme = text;
+  }
+  if (Object.keys(readmeTranslations).length && !readme) {
+    throw new Error(`gramplet-store/source/${slug}: translated README files need an English README.md too`);
+  }
+
   for (const field of ["license", "homepage", "requires", "help"]) {
     if (manifest[field] !== undefined && (typeof manifest[field] !== "string" || manifest[field].trim() === "")) {
       throw new Error(`gramplet-store/source/${slug}/manifest.json: "${field}", if present, must be a non-empty string`);
@@ -202,6 +223,8 @@ async function loadEntry(slug) {
     homepage,
     requires,
     help,
+    readme,
+    readmeTranslations: Object.keys(readmeTranslations).length ? readmeTranslations : undefined,
     source,
     iconUrl,
     code,
@@ -230,6 +253,8 @@ function entryZip(entry) {
     sourceVersion: entry.version,
     source: entry.source,
     help: entry.help,
+    readme: entry.readme,
+    readmeTranslations: entry.readmeTranslations,
   };
   const zipEntries = {
     "gramplet.json": strToU8(JSON.stringify(settings, null, 2) + "\n"),
@@ -293,7 +318,8 @@ for (const entry of entries) {
   } else {
     await writeFile(zipPath, bytes);
   }
-  const { code: _code, files: _files, iconUrl, ...meta } = entry;
+  // The README comes with the download (gramplet.json), not the listing.
+  const { code: _code, files: _files, readme: _readme, readmeTranslations: _readmeTranslations, iconUrl, ...meta } = entry;
   listing.push({
     ...meta,
     ...(iconUrl ? { iconUrl: `../${iconUrl}` } : {}),
@@ -308,6 +334,6 @@ console.log(`build-gramplet-catalog: wrote ${listing.length} entries to ${path.r
 // Older Gramps Connect versions read catalog.json, with the code inside.
 // Only single-file entries can go there.
 const catalogPath = path.join(storeDir, "catalog.json");
-const singleFile = entries.filter((e) => Object.keys(e.files).length === 0).map(({ files: _files, ...e }) => e);
+const singleFile = entries.filter((e) => Object.keys(e.files).length === 0).map(({ files: _files, readme: _readme, readmeTranslations: _readmeTranslations, ...e }) => e);
 await writeFile(catalogPath, JSON.stringify(singleFile, null, 2) + "\n");
 console.log(`build-gramplet-catalog: wrote ${singleFile.length} entries to ${path.relative(repoRoot, catalogPath)}`);

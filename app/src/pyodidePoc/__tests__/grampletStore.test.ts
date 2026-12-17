@@ -206,6 +206,17 @@ describe("installFromCatalog", () => {
     expect(uploaded.zip).toBeInstanceOf(Uint8Array);
   });
 
+  it("keeps the README and its translations from gramplet.json", async () => {
+    vi.mocked(uploadGramplet).mockResolvedValue("new-handle");
+    const settings = { readme: "How to read it.", readmeTranslations: { de: "So liest man es.", "../x": "bad", fr: "  " } };
+    await installFromCatalog(entry(served({ "gramplet.json": JSON.stringify(settings), "gramplet.py": "people()" })));
+    const uploaded = vi.mocked(uploadGramplet).mock.calls[0][0];
+    expect(uploaded.readme).toBe("How to read it.");
+    expect(uploaded.readmeTranslations).toEqual({ de: "So liest man es." });
+    // Still just code: the README is a setting, not a file.
+    expect(uploaded.zip).toBeUndefined();
+  });
+
   it("refuses a download that doesn't match the listing's hash", async () => {
     const listed = served({ "gramplet.json": "{}", "gramplet.py": "people()" });
     await expect(installFromCatalog(entry({ ...listed, sha256: "0".repeat(64) }))).rejects.toThrow(/doesn't match/);
@@ -238,6 +249,18 @@ describe("updateFromCatalog", () => {
     expect(result.description).toBe("Now with more detail.");
     expect(result.sourceVersion).toBe("1.1.0");
     expect(result.sourceCodeHash).toBe(hashCode("new code"));
+  });
+
+  it("replaces the README with the new version's, and drops it when the new one has none", async () => {
+    const installed = gramplet({ handle: "h1", readme: "Old help.", readmeTranslations: { de: "Alte Hilfe." } });
+    const withReadme = await updateFromCatalog(
+      installed,
+      entry({ version: "1.1.0", ...served({ "gramplet.json": JSON.stringify({ readme: "New help." }), "gramplet.py": "x" }) }),
+    );
+    expect(withReadme.readme).toBe("New help.");
+    expect(withReadme.readmeTranslations).toBeUndefined();
+    const without = await updateFromCatalog(installed, entry({ version: "1.2.0", ...served({ "gramplet.json": "{}", "gramplet.py": "x" }) }));
+    expect(without.readme).toBeUndefined();
   });
 
   it("refuses to update a Gramplet with no handle yet", async () => {

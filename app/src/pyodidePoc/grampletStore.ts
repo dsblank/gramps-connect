@@ -154,6 +154,10 @@ export function wasEditedSinceInstall(gramplet: Gramplet): boolean {
 export interface CatalogEntryContent {
   code: string;
   zip?: Uint8Array;
+  /** The entry's README.md and README.<lang>.md files, from its
+   * gramplet.json (see build-gramplet-catalog.mjs). */
+  readme?: string;
+  readmeTranslations?: Record<string, string>;
 }
 
 export async function fetchCatalogEntryContent(entry: CatalogEntry, catalogUrl: string = DEFAULT_CATALOG_URL): Promise<CatalogEntryContent> {
@@ -167,13 +171,35 @@ export async function fetchCatalogEntryContent(entry: CatalogEntry, catalogUrl: 
   const entries = unzipSync(bytes, {
     filter: (f) => {
       if (!f.name.endsWith("/")) names.push(f.name);
-      return f.name === "gramplet.py";
+      return f.name === "gramplet.py" || f.name === "gramplet.json";
     },
   });
   if (!entries["gramplet.py"]) throw new Error(`The download for "${entry.name}" has no gramplet.py.`);
   const code = strFromU8(entries["gramplet.py"]);
   const onlyCode = names.every((n) => n === "gramplet.py" || n === "gramplet.json");
-  return onlyCode ? { code } : { code, zip: bytes };
+  return { code, ...(onlyCode ? {} : { zip: bytes }), ...readmeFromSettings(entries["gramplet.json"]) };
+}
+
+/** `readme` and `readmeTranslations` from a download's gramplet.json,
+ * keeping only the usable ones. */
+function readmeFromSettings(bytes: Uint8Array | undefined): Pick<CatalogEntryContent, "readme" | "readmeTranslations"> {
+  if (!bytes) return {};
+  let settings: { readme?: unknown; readmeTranslations?: unknown };
+  try {
+    settings = JSON.parse(strFromU8(bytes));
+  } catch {
+    return {};
+  }
+  const out: Pick<CatalogEntryContent, "readme" | "readmeTranslations"> = {};
+  if (typeof settings.readme === "string" && settings.readme.trim()) out.readme = settings.readme;
+  const given = settings.readmeTranslations;
+  if (given && typeof given === "object") {
+    const translations = Object.fromEntries(
+      Object.entries(given).filter(([lang, text]) => /^[a-z]{2,3}(_[A-Z]{2})?$/.test(lang) && typeof text === "string" && text.trim()),
+    ) as Record<string, string>;
+    if (Object.keys(translations).length) out.readmeTranslations = translations;
+  }
+  return out;
 }
 
 export function buildGrampletFromCatalogEntry(entry: CatalogEntry, content: CatalogEntryContent, defaultViewKey?: string): Gramplet {
@@ -184,6 +210,8 @@ export function buildGrampletFromCatalogEntry(entry: CatalogEntry, content: Cata
     author: entry.author,
     source: entry.source,
     help: entry.help,
+    readme: content.readme,
+    readmeTranslations: content.readmeTranslations,
     code: content.code,
     zip: content.zip,
     views: defaultViewKey ? [defaultViewKey] : entry.views,
@@ -239,6 +267,8 @@ export async function updateFromCatalog(installed: Gramplet, entry: CatalogEntry
     author: entry.author,
     source: entry.source,
     help: entry.help,
+    readme: content.readme,
+    readmeTranslations: content.readmeTranslations,
     code: content.code,
     zip: content.zip,
     views: entry.views,

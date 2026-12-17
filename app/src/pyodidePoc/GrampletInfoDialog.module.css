@@ -1,0 +1,20 @@
+/* A README's headings at a size that suits a small dialog, not a page:
+   ## a little above the text, ### and below at the text's own size, bold.
+   Doubled class to outrank TypographyStylesProvider's own heading sizes. */
+.readme.readme h1,
+.readme.readme h2 {
+  font-size: var(--mantine-font-size-lg);
+  margin-top: var(--mantine-spacing-md);
+  margin-bottom: var(--mantine-spacing-xs);
+}
+.readme.readme h3,
+.readme.readme h4,
+.readme.readme h5,
+.readme.readme h6 {
+  font-size: var(--mantine-font-size-md);
+  margin-top: var(--mantine-spacing-sm);
+  margin-bottom: var(--mantine-spacing-xs);
+}
+.readme.readme > :first-child {
+  margin-top: 0;
+}

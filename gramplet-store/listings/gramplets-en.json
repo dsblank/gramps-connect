@@ -235,7 +235,7 @@
     "id": "descendants-timeline",
     "name": "Descendants Timeline",
     "description": "The selected person's descendants and their partners as life bars on one time line, generation by generation, with marriages, divorces and remarriages, and dates worked out from the other events when they aren't recorded. Click a person to see their details.",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "added": "2026-12-16",
     "author": "Philippe Pouliquen, Brian McCullough",
     "category": "chart",
@@ -249,8 +249,8 @@
     "requires": "1.16",
     "help": "https://gramps.discourse.group/t/10244",
     "iconUrl": "../icons/descendants-timeline.svg",
-    "url": "../download/descendants-timeline-1.0.0.zip",
-    "sha256": "f2b5fae8ae8bc0c16a159922271bc7c72ddba6dc665a12f045e4f8e669a4b736"
+    "url": "../download/descendants-timeline-1.0.1.zip",
+    "sha256": "0c0a2a5f88693508770b59b77b8867f8bda6cdeaac608e46adccb09ece6c83ee"
   },
   {
     "id": "events",

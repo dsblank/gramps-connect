@@ -30,7 +30,6 @@ vi.mock("../grampletMedia", () => ({
   canAuthorGramplets: () => false,
   effectiveAddedViews: () => ["person"],
   fetchGramplets: vi.fn(async () => GRAMPLETS),
-  openGrampletHelp: vi.fn(),
   writeLocalAddedViews: vi.fn(),
 }));
 vi.mock("../../store/registry", () => ({

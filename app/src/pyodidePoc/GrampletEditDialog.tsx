@@ -365,9 +365,11 @@ export function GrampletEditDialog({
       // single `description === undefined` one, same as a Gramplet saved
       // before this field existed.
       const description = gramplet.description?.trim();
+      const readme = gramplet.readme?.trim();
       const toSave: Gramplet = {
         ...gramplet,
         ...(description ? { description } : { description: undefined }),
+        readme: readme || undefined,
         views,
         addedViews: (gramplet.addedViews ?? []).filter((v) => views.includes(v)),
         // A View Gramplet has no `kind` written at all (missing means
@@ -456,6 +458,17 @@ export function GrampletEditDialog({
                   onChange={(e) => setGramplet({ ...gramplet, description: e.currentTarget.value })}
                   autosize
                   minRows={2}
+                />
+                <Textarea
+                  label={t("Help")}
+                  description={t(
+                    "How to use it and how to read what it shows, opened by its (?) button. Markdown: **bold**, *italic*, lists, and [links](https://…)."
+                  )}
+                  value={gramplet.readme ?? ""}
+                  onChange={(e) => setGramplet({ ...gramplet, readme: e.currentTarget.value })}
+                  autosize
+                  minRows={3}
+                  maxRows={12}
                 />
                 {isWindow ? (
                   <>

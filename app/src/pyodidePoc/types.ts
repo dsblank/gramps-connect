@@ -134,8 +134,17 @@ export interface Gramplet {
    * repository and exact commit its files came from. */
   source?: GrampletSource;
   /** A page explaining how to use it (desktop Gramps' help_url), from its
-   * Store entry; opened by the Gramplet's (?) button. */
+   * Store entry; linked from the Gramplet's help (GrampletInfoDialog). */
   help?: string;
+  /** How to use it and how to read what it shows, as Markdown: a Store
+   * entry's README.md (build-gramplet-catalog.mjs puts it into the entry's
+   * gramplet.json), or typed on the editor's Settings tab. Shown by the
+   * (?) button every Gramplet has (GrampletInfoDialog). */
+  readme?: string;
+  /** `readme` in other languages, by language code ("de", "zh_CN"): a
+   * Store entry's README.<lang>.md files. GrampletInfoDialog shows the
+   * app's language, falling back to `readme`. */
+  readmeTranslations?: Record<string, string>;
   /** The zip's Media checksum: names its copy in the worker, so changed
    * content gets a new path and is imported fresh. */
   zipChecksum?: string;
