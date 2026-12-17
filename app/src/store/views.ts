@@ -445,7 +445,7 @@ export const FAMILY_VIEW: ViewConfig = {
     placeholder: "Enter a Gramps ID, a parent's name, or a relationship type…",
     buildExpr: buildSimpleSearchExpr(
       ["gramps_id", "father.surname", "father.given_name", "mother.surname", "mother.given_name"],
-      grampsTypeSearch("type", FAMILY_REL_TYPE_VALUES, t),
+      grampsTypeSearch("type", FAMILY_REL_TYPE_VALUES, (name) => t(name)),
     ),
   },
   columns: [
@@ -538,7 +538,7 @@ export const EVENT_VIEW: ViewConfig = {
     // place's stored title is empty, as in the Places list's own search.
     buildExpr: buildSimpleSearchExpr(
       ["gramps_id", "description", "place.title", "place.name.value"],
-      grampsTypeSearch("type", EVENT_TYPE_VALUES, t),
+      grampsTypeSearch("type", EVENT_TYPE_VALUES, (name) => t(name)),
     ),
   },
   columns: [
@@ -599,7 +599,7 @@ export const PLACE_VIEW: ViewConfig = {
     // "title" alone misses every place left title-less by desktop's
     // "Automate Place Format" (see placeTitleOrName) -- name.value is the
     // field that's actually populated then.
-    buildExpr: buildSimpleSearchExpr(["gramps_id", "title", "name.value"], grampsTypeSearch("place_type", PLACE_TYPE_VALUES, t)),
+    buildExpr: buildSimpleSearchExpr(["gramps_id", "title", "name.value"], grampsTypeSearch("place_type", PLACE_TYPE_VALUES, (name) => t(name))),
   },
   columns: [
     { key: "gramps_id", label: "Gramps ID", select: "gramps_id", sqlType: "TEXT", defaultHidden: true },
@@ -680,7 +680,7 @@ export const REPOSITORY_VIEW: ViewConfig = {
   wherePlaceholder: 'e.g. like(name, "%Library%")',
   simpleSearch: {
     placeholder: "Enter a Gramps ID, a name, or a type…",
-    buildExpr: buildSimpleSearchExpr(["gramps_id", "name"], grampsTypeSearch("type", REPOSITORY_TYPE_VALUES, t)),
+    buildExpr: buildSimpleSearchExpr(["gramps_id", "name"], grampsTypeSearch("type", REPOSITORY_TYPE_VALUES, (name) => t(name))),
   },
   columns: [
     { key: "gramps_id", label: "Gramps ID", select: "gramps_id", sqlType: "TEXT", defaultHidden: true },
@@ -1259,7 +1259,7 @@ export const NOTE_VIEW: ViewConfig = {
   wherePlaceholder: 'e.g. "TODO" in text.string',
   simpleSearch: {
     placeholder: "Enter a Gramps ID, note text, or a type…",
-    buildExpr: buildSimpleSearchExpr(["gramps_id", "text.string"], grampsTypeSearch("type", NOTE_TYPE_VALUES, t)),
+    buildExpr: buildSimpleSearchExpr(["gramps_id", "text.string"], grampsTypeSearch("type", NOTE_TYPE_VALUES, (name) => t(name))),
   },
   columns: [
     { key: "gramps_id", label: "Gramps ID", select: "gramps_id", sqlType: "TEXT", defaultHidden: true },
