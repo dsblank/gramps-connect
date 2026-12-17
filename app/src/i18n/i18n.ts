@@ -272,15 +272,33 @@ export function suggestions(lang: string): Record<string, string> {
   }
 }
 
-/** Use `text` for `english` from now on, or forget the suggestion if empty. */
-export function setSuggestion(english: string, text: string): void {
+// Where each suggestion was made (the screen's name, nothing more), a hint
+// for whoever reviews the downloaded file when one English word needs
+// different wording in different places.
+const PLACES_KEY = "gc.translationSuggestionPlaces.";
+
+export function suggestionPlaces(lang: string): Record<string, string> {
+  try {
+    return JSON.parse(localStorage.getItem(PLACES_KEY + lang) ?? "{}");
+  } catch {
+    return {};
+  }
+}
+
+/** Use `text` for `english` from now on, or forget the suggestion if empty.
+ * `seenOn` names the screen it was made on. */
+export function setSuggestion(english: string, text: string, seenOn = ""): void {
   const lang = snapshot.lang;
   const all = suggestions(lang);
+  const places = suggestionPlaces(lang);
+  if (text.trim() && seenOn) places[english] = seenOn;
+  else if (!text.trim()) delete places[english];
   const own = { ...parts.frontend, ...parts.app, ...parts.desktop };
   if (text.trim()) all[english] = text.trim();
   else delete all[english];
   try {
     localStorage.setItem(SUGGESTIONS_KEY + lang, JSON.stringify(all));
+    localStorage.setItem(PLACES_KEY + lang, JSON.stringify(places));
   } catch {
     // localStorage unavailable: the suggestion lasts until the page reloads.
   }

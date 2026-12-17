@@ -230,7 +230,8 @@ function placeholders(text) {
  * downloads: English text -> better wording) against the app's own text and
  * catalog. Returns what can be taken, with the wording it replaces, and what
  * can't, with the reason. Nothing is written here. */
-export function checkSuggestions(suggested, strings, catalog, desktop) {
+export function checkSuggestions(file, strings, catalog, desktop) {
+  const { _seen_on: seenOn = {}, ...suggested } = file;
   const accepted = [];
   const rejected = [];
   for (const [english, text] of Object.entries(suggested)) {
@@ -241,7 +242,7 @@ export function checkSuggestions(suggested, strings, catalog, desktop) {
     else if (placeholders(english) !== placeholders(text)) {
       reject(`the {placeholders} differ: ${placeholders(english) || "none"} vs ${placeholders(text) || "none"}`);
     } else if (catalog[english] === text.trim()) reject("already the current translation");
-    else accepted.push({ english, old: catalog[english] ?? "", text: text.trim() });
+    else accepted.push({ english, old: catalog[english] ?? "", text: text.trim(), seenOn: seenOn[english] ?? "" });
   }
   return { accepted, rejected };
 }
@@ -281,8 +282,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const catalog = readCatalog(lang);
     const { desktop } = await desktopVocabulary();
     const { accepted, rejected } = checkSuggestions(JSON.parse(readFileSync(file, "utf8")), strings, catalog, desktop);
-    for (const { english, old, text } of accepted) {
-      console.log(`${JSON.stringify(english)}\n   was: ${JSON.stringify(old)}\n   now: ${JSON.stringify(text)}`);
+    for (const { english, old, text, seenOn } of accepted) {
+      console.log(`${JSON.stringify(english)}\n   was: ${JSON.stringify(old)}\n   now: ${JSON.stringify(text)}${seenOn ? `\n   seen on: ${seenOn}` : ""}`);
     }
     for (const { english, reason } of rejected) console.log(`SKIPPED ${JSON.stringify(english)}: ${reason}`);
     if (process.argv.includes("--write") && accepted.length) {

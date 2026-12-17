@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Anchor, Badge, Button, Group, Modal, Paper, Stack, Switch, Table, Text, Textarea } from "@mantine/core";
 import {
-  englishFor, getI18nSnapshot, officialTranslation, setSuggestion, subscribe as subscribeI18n, suggestions, t,
+  englishFor, getI18nSnapshot, officialTranslation, setSuggestion, subscribe as subscribeI18n, suggestionPlaces, suggestions, t,
   translationSource, type TranslationSource,
 } from "../i18n/i18n";
 
@@ -113,6 +113,7 @@ export function HelpTranslateSwitch() {
               <Table.Th>{t("English")}</Table.Th>
               <Table.Th>{t("Translation before")}</Table.Th>
               <Table.Th>{t("Your suggestion")}</Table.Th>
+              <Table.Th>{t("Seen on")}</Table.Th>
               <Table.Th />
             </Table.Tr>
           </Table.Thead>
@@ -122,6 +123,7 @@ export function HelpTranslateSwitch() {
                 <Table.Td>{english}</Table.Td>
                 <Table.Td c="dimmed">{officialTranslation(english) || t("Not translated yet")}</Table.Td>
                 <Table.Td>{mine}</Table.Td>
+                <Table.Td c="dimmed">{suggestionPlaces(lang)[english] ?? ""}</Table.Td>
                 <Table.Td>
                   <Button size="compact-xs" variant="default" onClick={() => setSuggestion(english, "")}>
                     {t("Reset")}
@@ -190,7 +192,7 @@ function Candidate({ english, onDone }: { english: string; onDone: () => void })
           onChange={(e) => setText(e.currentTarget.value)}
         />
         <Group gap="xs">
-          <Button size="xs" onClick={() => { setSuggestion(english, text); onDone(); }} disabled={!text.trim()}>
+          <Button size="xs" onClick={() => { setSuggestion(english, text, currentScreen()); onDone(); }} disabled={!text.trim()}>
             {t("Save")}
           </Button>
           {source === "suggestion" && (
@@ -204,8 +206,19 @@ function Candidate({ english, onDone }: { english: string; onDone: () => void })
   );
 }
 
+/** The name of the screen the person is on ("home", "story", ...), taken
+ * from the address; nothing after it, which could name a person or record. */
+function currentScreen(): string {
+  const m = location.hash.match(/^#\/t\/[^/]+\/([^/?]+)/) ?? location.hash.match(/^#\/([^/?]+)/);
+  return m?.[1] ?? "";
+}
+
 function download(lang: string) {
-  const blob = new Blob([JSON.stringify(suggestions(lang), null, 2) + "\n"], { type: "application/json" });
+  const places = suggestionPlaces(lang);
+  const own = suggestions(lang);
+  // "_seen_on" rides along for the reviewer; --merge reads it and skips it.
+  const file = Object.keys(places).length ? { ...own, _seen_on: places } : own;
+  const blob = new Blob([JSON.stringify(file, null, 2) + "\n"], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
