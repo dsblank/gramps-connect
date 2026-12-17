@@ -1,4 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { HelpTranslateSwitch } from "./HelpTranslate";
 import {
   Divider,
   Group,
@@ -82,15 +83,18 @@ function LanguagePicker() {
       .catch((err) => console.error("failed to load language list", err));
   }, []);
   return (
-    <Select
-      label={t("Language")}
-      w={260}
-      data={options}
-      value={lang}
-      onChange={(value) => value && setLanguage(value)}
-      allowDeselect={false}
-      comboboxProps={{ withinPortal: true }}
-    />
+    <Stack gap="lg">
+      <Select
+        label={t("Language")}
+        w={260}
+        data={options}
+        value={lang}
+        onChange={(value) => value && setLanguage(value)}
+        allowDeselect={false}
+        comboboxProps={{ withinPortal: true }}
+      />
+      <HelpTranslateSwitch />
+    </Stack>
   );
 }
 

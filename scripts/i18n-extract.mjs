@@ -19,13 +19,16 @@
 //   node scripts/i18n-extract.mjs --where de "Clear" "Birth"
 //                                  # where each word's German comes from
 //   node scripts/i18n-extract.mjs --lowercased   # translated text lowercased
+//   node scripts/i18n-extract.mjs --merge FILE [LANG] [--write]
+//                                  # check suggestions from the app's "Help
+//                                  # translate" download; --write applies them
 //
 // --missing leaves out Gramps' own words (i18n.ts's desktopStrings), which
 // the server translates. --where reads Gramps' own catalog from a sibling
 // ../gramps checkout (po/{lang}.po) when there is one; the server uses
 // whichever Gramps it has installed, so that's a close guess, not a promise.
-import { readFileSync, readdirSync, statSync } from "node:fs";
-import { join, relative, dirname } from "node:path";
+import { readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { join, relative, dirname, basename } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -218,6 +221,31 @@ export function readCatalog(lang) {
   }
 }
 
+/** The {placeholders} in a text, sorted, so two wordings can be compared. */
+function placeholders(text) {
+  return (text.match(/\{[^{}]*\}/g) ?? []).sort().join(" ");
+}
+
+/** Check suggested translations (the file the app's "Help translate" panel
+ * downloads: English text -> better wording) against the app's own text and
+ * catalog. Returns what can be taken, with the wording it replaces, and what
+ * can't, with the reason. Nothing is written here. */
+export function checkSuggestions(suggested, strings, catalog, desktop) {
+  const accepted = [];
+  const rejected = [];
+  for (const [english, text] of Object.entries(suggested)) {
+    const reject = (reason) => rejected.push({ english, reason });
+    if (typeof text !== "string" || !text.trim()) reject("empty");
+    else if (!strings.has(english)) reject("this English text is not in the app (any more)");
+    else if (desktop.has(english)) reject("a Gramps word: it comes from Gramps' own translation, not this app's");
+    else if (placeholders(english) !== placeholders(text)) {
+      reject(`the {placeholders} differ: ${placeholders(english) || "none"} vs ${placeholders(text) || "none"}`);
+    } else if (catalog[english] === text.trim()) reject("already the current translation");
+    else accepted.push({ english, old: catalog[english] ?? "", text: text.trim() });
+  }
+  return { accepted, rejected };
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { strings, calls } = await extract();
   const arg = process.argv[2];
@@ -239,6 +267,31 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       else console.log(`${JSON.stringify(word)}: ${JSON.stringify(shown[1])}, from ${shown[0]}${used}`);
       for (const [from, text] of sources) if (from !== shown?.[0]) console.log(`    also ${from}: ${JSON.stringify(text)}`);
     }
+  } else if (arg === "--merge") {
+    // --merge FILE [LANG] [--write]: LANG defaults to the one in the file's
+    // name (translation-suggestions-de.json). Shows the differences; only
+    // --write changes the catalog.
+    const rest = process.argv.slice(3).filter((a) => a !== "--write");
+    const file = rest[0];
+    const lang = rest[1] ?? basename(file ?? "").match(/-([A-Za-z_]+)\.json$/)?.[1];
+    if (!file || !lang) {
+      console.error("usage: --merge FILE [LANG] [--write]");
+      process.exit(2);
+    }
+    const catalog = readCatalog(lang);
+    const { desktop } = await desktopVocabulary();
+    const { accepted, rejected } = checkSuggestions(JSON.parse(readFileSync(file, "utf8")), strings, catalog, desktop);
+    for (const { english, old, text } of accepted) {
+      console.log(`${JSON.stringify(english)}\n   was: ${JSON.stringify(old)}\n   now: ${JSON.stringify(text)}`);
+    }
+    for (const { english, reason } of rejected) console.log(`SKIPPED ${JSON.stringify(english)}: ${reason}`);
+    if (process.argv.includes("--write") && accepted.length) {
+      const next = { ...catalog };
+      for (const { english, text } of accepted) next[english] = text;
+      const sorted = Object.fromEntries(Object.entries(next).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
+      writeFileSync(join(ROOT, "app", "public", "lang", "app", `${lang}.json`), JSON.stringify(sorted, null, 1) + "\n");
+    }
+    console.error(`${accepted.length} to take, ${rejected.length} skipped${process.argv.includes("--write") ? " (written)" : " (use --write to apply)"}`);
   } else if (arg === "--lowercased") {
     const found = await lowercasedTranslations();
     console.log(found.join("\n"));

@@ -1,4 +1,5 @@
 import "./store/runStorageMigration";
+import { HelpTranslateHost } from "./components/HelpTranslate";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "@mantine/core/styles.css";
@@ -21,6 +22,7 @@ createRoot(document.getElementById("root")!).render(
     <MantineProvider theme={theme} cssVariablesResolver={cssVariablesResolver} defaultColorScheme="auto" colorSchemeManager={colorSchemeManager}>
       <Notifications />
       <App />
+      <HelpTranslateHost />
     </MantineProvider>
   </StrictMode>
 );

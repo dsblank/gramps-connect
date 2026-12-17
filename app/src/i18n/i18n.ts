@@ -225,12 +225,72 @@ function fetchStatic(url: string): Promise<Record<string, string>> {
   return fetch(url).then((res) => (res.ok ? res.json() : {})).catch(() => ({}));
 }
 
+/** Where each translated word came from, for the "Help translate" panel. */
+let parts: { frontend: Record<string, string>; app: Record<string, string>; desktop: Record<string, string> } = {
+  frontend: {}, app: {}, desktop: {},
+};
+
+export type TranslationSource = "app" | "gramps" | "grampsWeb" | "suggestion" | "missing";
+
+/** Which catalog an English text is translated from in the current language. */
+export function translationSource(english: string): TranslationSource {
+  if (suggestions(snapshot.lang)[english]) return "suggestion";
+  if (parts.desktop[english] && !desktopOverrides.has(english)) return "gramps";
+  if (parts.app[english]) return "app";
+  if (parts.frontend[english]) return "grampsWeb";
+  return "missing";
+}
+
+/** The English texts whose current translation reads exactly `shown`. */
+export function englishFor(shown: string): string[] {
+  const out: string[] = [];
+  for (const [english, translated] of Object.entries(snapshot.strings)) {
+    if (translated && (mnemonicStrings.has(english) ? translated.replace("_", "") : translated) === shown) {
+      out.push(english);
+    }
+  }
+  return out;
+}
+
+// The person's own better wordings, kept in this browser per language until
+// they download them (see helpTranslate.ts). They apply straight away.
+const SUGGESTIONS_KEY = "gc.translationSuggestions.";
+
+export function suggestions(lang: string): Record<string, string> {
+  try {
+    return JSON.parse(localStorage.getItem(SUGGESTIONS_KEY + lang) ?? "{}");
+  } catch {
+    return {};
+  }
+}
+
+/** Use `text` for `english` from now on, or forget the suggestion if empty. */
+export function setSuggestion(english: string, text: string): void {
+  const lang = snapshot.lang;
+  const all = suggestions(lang);
+  const own = { ...parts.frontend, ...parts.app, ...parts.desktop };
+  if (text.trim()) all[english] = text.trim();
+  else delete all[english];
+  try {
+    localStorage.setItem(SUGGESTIONS_KEY + lang, JSON.stringify(all));
+  } catch {
+    // localStorage unavailable: the suggestion lasts until the page reloads.
+  }
+  const strings = { ...snapshot.strings };
+  if (text.trim()) strings[english] = text.trim();
+  else if (own[english]) strings[english] = own[english];
+  else delete strings[english];
+  snapshot = { lang, strings };
+  emit();
+}
+
 export async function setLanguage(newLang: string): Promise<void> {
   const [frontend, app, desktop] = await Promise.all([
     newLang === "en" ? Promise.resolve({}) : fetchStatic(`/lang/${newLang}.json`),
     newLang === "en" ? Promise.resolve({}) : fetchStatic(`/lang/app/${newLang}.json`),
     newLang === "en" ? Promise.resolve({}) : fetchTranslations(desktopStrings, newLang),
   ]);
+  parts = { frontend, app, desktop };
   snapshot = {
     lang: newLang,
     // The app's own catalog wins over Gramps Web's, whose wording was
@@ -240,6 +300,7 @@ export async function setLanguage(newLang: string): Promise<void> {
     strings: {
       ...frontend, ...app, ...desktop,
       ...Object.fromEntries(Object.entries(app).filter(([s]) => desktopOverrides.has(s))),
+      ...suggestions(newLang),
     },
   };
   writeStoredLang(newLang);
