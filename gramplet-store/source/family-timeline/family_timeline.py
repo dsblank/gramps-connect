@@ -70,15 +70,8 @@ def _today():
     return When(t.year + (t.month - 1) / 12 + (t.day - 1) / 365, str(t.year))
 
 
-def _place_short(db, handle):
-    """The place's own name, e.g. a town without its county and country."""
-    if not handle:
-        return ""
-    place = db.get_place_from_handle(handle)
-    return place.get_name().get_value() if place else ""
-
-
 def _place_full(db, handle, date_obj=None):
+    """The place as the tree's place format writes it, as of the date."""
     if not handle:
         return ""
     place = db.get_place_from_handle(handle)
@@ -155,8 +148,12 @@ def _person(db, person, role, today):
         "role": role,
         "start": start,
         "end": end,
-        "birth_place": _place_short(db, birth.get_place_handle()) if birth else "",
-        "death_place": _place_short(db, death.get_place_handle()) if death else "",
+        # The tree's place format, like the homes and the marriage: a place's
+        # own name alone can be just a house number (#229).
+        "birth_place": (_place_full(db, birth.get_place_handle(), birth.get_date_object())
+                        if birth else ""),
+        "death_place": (_place_full(db, death.get_place_handle(), death.get_date_object())
+                        if death else ""),
         "dated": dated,
         "homes": [],
         "unions": [],
