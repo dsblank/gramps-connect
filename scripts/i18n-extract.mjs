@@ -16,6 +16,8 @@
 //   node scripts/i18n-extract.mjs                # JSON list of strings
 //   node scripts/i18n-extract.mjs --calls        # t(variable) call sites
 //   node scripts/i18n-extract.mjs --missing de   # strings with no German
+//     (includes Gramps' own words, which the server translates; the
+//     appCatalogs test leaves those out)
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -115,7 +117,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const catalog = readCatalog(lang);
     const missing = [...strings.keys()].filter((s) => !catalog[s]).sort();
     console.log(JSON.stringify(missing, null, 1));
-    console.error(`${missing.length} of ${strings.size} strings have no ${lang} translation`);
+    console.error(`${missing.length} of ${strings.size} strings aren't in the ${lang} app catalog (Gramps' own words among them come from the server)`);
   } else {
     console.log(JSON.stringify([...strings.keys()].sort(), null, 1));
   }
