@@ -18,7 +18,7 @@ export const GPX_MIME = "application/gpx+xml";
  * made from it (mapOverlays.ts). KMZ (zipped KML) is left out until
  * something here can unzip it: listing it would offer "Make map overlay"
  * on a file that then has nothing to draw. */
-const MAP_FILE_MIMES: readonly string[] = [KML_MIME, GEOJSON_MIME, GPX_MIME];
+export const MAP_FILE_MIMES: readonly string[] = [KML_MIME, GEOJSON_MIME, GPX_MIME];
 
 const MIME_BY_EXTENSION: Record<string, string> = {
   kml: KML_MIME,
