@@ -57,6 +57,8 @@ interface Group_ {
   sourceHandle?: string;
   repository: string | null;
   repositoryHandle: string | null;
+  /** The source's other repositories: it's listed under the first one. */
+  otherRepositories: { name: string; handle: string }[];
   rows: { citation: CitationWithSource; collected: CollectedCitation }[];
 }
 
@@ -88,6 +90,7 @@ function groupBySource(collected: CollectedCitation[], citations: CitationWithSo
         sourceHandle: source?.handle ?? undefined,
         repository: source?.repositoryName || null,
         repositoryHandle: source?.repositoryName ? source.repositoryHandle ?? null : null,
+        otherRepositories: source?.repositoryName ? source.otherRepositories ?? [] : [],
         rows: [],
       };
       groups.set(key, group);
@@ -143,11 +146,32 @@ function ViaLine({ direct, via, onNavigate }: { direct: boolean; via: CitationVi
   );
 }
 
+/** "Also at:" under a source kept in more than one repository: it's
+ * grouped under the first, and this names the rest. */
+function AlsoAtLine({ repositories, onNavigate }: { repositories: { name: string; handle: string }[]; onNavigate: OnNavigate }) {
+  if (repositories.length === 0) return null;
+  return (
+    <Text size="xs" c="dimmed" pl={18}>
+      {t("Also at:")}{" "}
+      {repositories.map((r, i) => (
+        <Fragment key={r.handle}>
+          {i > 0 && "; "}
+          <Anchor component="button" type="button" size="xs" c="dimmed" underline="always" style={LINK_STYLE}
+            onClick={() => onNavigate("repository", r.handle)}>
+            {r.name}
+          </Anchor>
+        </Fragment>
+      ))}
+    </Text>
+  );
+}
+
 /** Every citation on this record and on the things that belong to it (a
  * person's names, events, addresses, associations...; a family's events
  * and children -- see citationSources.ts), grouped by source, the way
  * Gramps desktop's Citations gramplet shows them, and the sources grouped
- * under their first repository (when any source has one); sorted by
+ * under their first repository (when any source has one), with an "Also
+ * at:" line naming any others; sorted by
  * repository, source, date and page (citationSort.ts).
  *
  * The record's own detail request only carries citations without their
@@ -231,11 +255,14 @@ export function CitationsSection({ view, detail, onNavigate, onRefetch }: Sectio
     } else {
       const renderSource = (group: Group_) => (
         <Stack key={group.key} gap={4}>
-          {group.sourceHandle ? (
-            <RefRow type="source" handle={group.sourceHandle} obj={null} label={group.title} onNavigate={onNavigate} />
-          ) : (
-            <Text size="md" c="dimmed">{group.title}</Text>
-          )}
+          <Stack gap={0}>
+            {group.sourceHandle ? (
+              <RefRow type="source" handle={group.sourceHandle} obj={null} label={group.title} onNavigate={onNavigate} />
+            ) : (
+              <Text size="md" c="dimmed">{group.title}</Text>
+            )}
+            <AlsoAtLine repositories={group.otherRepositories} onNavigate={onNavigate} />
+          </Stack>
           <Stack gap={4} pl="md">
             {group.rows.map(({ citation, collected: entry }) => (
               <Stack key={citation.handle} gap={0}>

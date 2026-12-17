@@ -2,14 +2,15 @@
 // pane's Citations section (CitationsSection.tsx). A record's own detail
 // request (extend=all) only resolves one level, so its citations arrive
 // without their source; this is the follow-up request that adds it (plus
-// one for the sources' first repository, which the list is sorted by), and
+// one or two for the sources' repositories, which the list is grouped and
+// sorted by), and
 // the section only makes them when it's open.
 import { API_BASE } from "../config";
 import { parseErrorMessage } from "./api";
 import { apiFetch } from "./apiFetch";
 import { subscribeTreeChange } from "./treeChangeBus";
 import { selectForHandles } from "./citationTemplate";
-import { SOURCE_VIEW } from "./views";
+import { REPOSITORY_VIEW, SOURCE_VIEW } from "./views";
 
 export interface CitationWithSource {
   handle: string;
@@ -28,6 +29,9 @@ export interface CitationWithSource {
       repositoryName?: string | null;
       /** That repository's handle, for linking to it. */
       repositoryHandle?: string | null;
+      /** The source's other repositories, in order ("Also at:"). Ones
+       * this user can't see are left out. */
+      otherRepositories?: { name: string; handle: string }[];
     } | null;
   };
 }
@@ -53,19 +57,24 @@ export function getCachedCitations(handles: string[], withRepositories = false):
   return cache.get(cacheKey(handles, withRepositories));
 }
 
-/** Each source's first repository's name and handle, filled in on
- * `extended.source`. Only used for sorting and the repository headings, so
- * if the lookup fails the list still shows, without them. */
+/** Each source's first repository's name and handle, and its other
+ * repositories, filled in on `extended.source`. Only used for the
+ * repository headings, their order and the "Also at:" lines, so if a
+ * lookup fails the list still shows, without them. The other repositories'
+ * names take one more request, made only when some source has more than
+ * one repository. */
 async function addRepositoryNames(citations: CitationWithSource[], signal?: AbortSignal): Promise<void> {
   const sourceHandles = [...new Set(citations.map((c) => c.extended?.source?.handle).filter((h): h is string => !!h))];
-  const names = new Map<string, { name: string | null; handle: string | null }>();
+  const names = new Map<string, { name: string | null; handle: string | null; others: string[] }>();
   try {
     for (let i = 0; i < sourceHandles.length; i += HANDLES_PER_REQUEST) {
-      const part = await selectForHandles(SOURCE_VIEW.endpoint, sourceHandles.slice(i, i + HANDLES_PER_REQUEST), ["repositories[0].name", "reporef_list[0].ref"], signal);
+      const part = await selectForHandles(SOURCE_VIEW.endpoint, sourceHandles.slice(i, i + HANDLES_PER_REQUEST), ["repositories[0].name", "reporef_list"], signal);
       for (const [h, v] of part) {
+        const refs = repositoryRefs(v.get("reporef_list"));
         names.set(h, {
           name: (v.get("repositories[0].name") as string | null | undefined) ?? null,
-          handle: (v.get("reporef_list[0].ref") as string | null | undefined) ?? null,
+          handle: refs[0] ?? null,
+          others: refs.slice(1),
         });
       }
     }
@@ -73,14 +82,46 @@ async function addRepositoryNames(citations: CitationWithSource[], signal?: Abor
     if (signal?.aborted) throw e;
     return;
   }
+  const otherNames = await repositoryNamesFor([...new Set([...names.values()].flatMap((n) => n.others))], signal);
   for (const c of citations) {
     const source = c.extended?.source;
     const repo = source?.handle ? names.get(source.handle) : undefined;
     if (source && repo) {
       source.repositoryName = repo.name;
       source.repositoryHandle = repo.handle;
+      source.otherRepositories = repo.others
+        // The same repository twice (two call numbers) is listed once.
+        .filter((h, i, all) => h !== repo.handle && all.indexOf(h) === i)
+        .flatMap((h) => {
+          const name = otherNames.get(h);
+          return name ? [{ name, handle: h }] : [];
+        });
     }
   }
+}
+
+/** The repository handles of a selected `reporef_list`, in order. */
+function repositoryRefs(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((r) => (r && typeof r === "object" && typeof (r as { ref?: unknown }).ref === "string" ? [(r as { ref: string }).ref] : []));
+}
+
+/** Repository names by handle; ones the server doesn't return (private,
+ * deleted) are missing. Empty if the lookup fails. */
+async function repositoryNamesFor(handles: string[], signal?: AbortSignal): Promise<Map<string, string>> {
+  const result = new Map<string, string>();
+  try {
+    for (let i = 0; i < handles.length; i += HANDLES_PER_REQUEST) {
+      const part = await selectForHandles(REPOSITORY_VIEW.endpoint, handles.slice(i, i + HANDLES_PER_REQUEST), ["name"], signal);
+      for (const [h, v] of part) {
+        const name = v.get("name");
+        if (typeof name === "string" && name) result.set(h, name);
+      }
+    }
+  } catch (e) {
+    if (signal?.aborted) throw e;
+  }
+  return result;
 }
 
 /** GET /api/citations/?handles=…&extend=source_handle, in batches. Handles
