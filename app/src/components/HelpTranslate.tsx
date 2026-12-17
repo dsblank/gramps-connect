@@ -5,8 +5,8 @@ import {
   translationSource, type TranslationSource,
 } from "../i18n/i18n";
 
-/** "Help translate": while on, Alt+click (or "Pick text", then one click) on
- * any text opens a panel with its
+/** "Help translate": while on, "Pick text" in the bar, then one click on
+ * any text, opens a panel with its
  * English original, its current translation and where that comes from, and
  * a box for a better wording. Suggestions apply straight away and are kept
  * in this browser; "Download my suggestions" saves them as a file in the
@@ -83,7 +83,7 @@ export function HelpTranslateSwitch() {
       <Text size="xs" c="dimmed" maw={420}>
         {lang === "en"
           ? t("Choose a language other than English first.")
-          : t("Hold Alt (Option on a Mac) and click any text in the app to suggest a better translation. Your suggestions stay in this browser until you download them.")}
+          : t("Press Pick text in the bar, then click any text in the app to suggest a better translation. Your suggestions stay in this browser until you download them.")}
       </Text>
     </Stack>
   );
@@ -162,7 +162,7 @@ export function HelpTranslateHost() {
   useEffect(() => {
     if (!active) return;
     const onClick = (e: MouseEvent) => {
-      if (!e.altKey && !armed) return;
+      if (!armed) return;
       const text = shownTextAt(e.target);
       if (text === null) return;
       setArmed(false);
@@ -171,8 +171,20 @@ export function HelpTranslateHost() {
       e.stopPropagation();
       setShown(text);
     };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && armed) setArmed(false);
+    };
     window.addEventListener("click", onClick, true);
-    return () => window.removeEventListener("click", onClick, true);
+    window.addEventListener("keydown", onKey);
+    // No keyboard or mouse chord starts this, so it can't clash with the
+    // browser's or the window manager's own; the crosshair says a click
+    // is about to be caught.
+    if (armed) document.body.style.cursor = "crosshair";
+    return () => {
+      window.removeEventListener("click", onClick, true);
+      window.removeEventListener("keydown", onKey);
+      document.body.style.cursor = "";
+    };
   }, [active, armed]);
 
   if (!active) return null;
@@ -188,7 +200,7 @@ export function HelpTranslateHost() {
         <Group gap="xs">
           <Text size="sm" fw={600}>{t("Help translate")}</Text>
           <Button size="compact-xs" variant={armed ? "filled" : "light"} onClick={() => setArmed(!armed)}>
-            {armed ? t("Click the text you want to change") : t("Pick text")}
+            {armed ? t("Click the text you want to change (Esc to cancel)") : t("Pick text")}
           </Button>
           <Button size="compact-xs" variant="light" disabled={count === 0} onClick={() => download(lang)}>
             {t("Download my suggestions")} ({count})
