@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <!-- Drawn on a 16 px grid, whole-pixel coordinates only, so it is
+       sharp at 16 and 32 px. No borders; the colors are mid-tones that
+       read on light and dark themes. -->
+  <g id="scale" fill="#808080">
+    <rect x="0" y="1" width="16" height="1"/>
+    <rect x="1" y="0" width="1" height="3"/>
+    <rect x="5" y="0" width="1" height="3"/>
+    <rect x="9" y="0" width="1" height="3"/>
+    <rect x="13" y="0" width="1" height="3"/>
+  </g>
+  <g id="lifespans">
+    <rect x="0" y="4" width="8" height="1" fill="#2F6FE0"/>
+    <rect x="2" y="6" width="8" height="1" fill="#029E88"/>
+    <rect x="4" y="8" width="9" height="1" fill="#919292"/>
+    <rect x="6" y="10" width="9" height="1" fill="#ED3938"/>
+    <rect x="8" y="12" width="8" height="1" fill="#2F6FE0"/>
+    <rect x="5" y="14" width="10" height="1" fill="#96CB2E"/>
+  </g>
+</svg>

@@ -232,6 +232,27 @@
     "sha256": "3bb8fa8dc27b6c666849f7ab1e25ff556890416a731098283e057bfe500ae283"
   },
   {
+    "id": "descendants-timeline",
+    "name": "Descendants Timeline",
+    "description": "The selected person's descendants and their partners as life bars on one time line, generation by generation, with marriages, divorces and remarriages, and dates worked out from the other events when they aren't recorded. Click a person to see their details.",
+    "version": "1.0.0",
+    "added": "2026-12-16",
+    "author": "Philippe Pouliquen, Brian McCullough",
+    "category": "chart",
+    "views": [
+      "person"
+    ],
+    "listensToSelection": true,
+    "kind": "view",
+    "license": "GPL-2.0-or-later",
+    "homepage": "https://github.com/ph-plqn/PhilippeAddons",
+    "requires": "1.16",
+    "help": "https://gramps.discourse.group/t/10244",
+    "iconUrl": "../icons/descendants-timeline.svg",
+    "url": "../download/descendants-timeline-1.0.0.zip",
+    "sha256": "f2b5fae8ae8bc0c16a159922271bc7c72ddba6dc665a12f045e4f8e669a4b736"
+  },
+  {
     "id": "events",
     "name": "Events",
     "description": "Every event the selected person takes part in, with role, date and place.",
