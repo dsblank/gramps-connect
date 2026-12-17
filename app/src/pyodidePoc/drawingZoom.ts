@@ -54,6 +54,10 @@ function setUp(svg: SVGSVGElement, onExport?: (svg: SVGSVGElement) => void): () 
   if (box && box.width > 0 && box.height > 0) {
     svg.style.setProperty("--drawing-ratio", String(box.width / box.height));
   }
+  // The Cairo stand-in writes height:auto inline; stWidgets.css sets it
+  // instead, so a Gramplet window can make the box taller than the
+  // drawing's own shape (room to drag into).
+  svg.style.removeProperty("height");
 
   let frame = svg.parentElement;
   if (!frame?.classList.contains("gramplet-drawing")) {
