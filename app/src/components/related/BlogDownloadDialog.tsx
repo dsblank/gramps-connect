@@ -107,7 +107,9 @@ export function BlogDownloadDialog({ opened, onClose, handle }: {
   const sourceCount = plan?.sourcesKept ?? 0;
 
   return (
-    <Modal opened={opened} onClose={busy ? () => {} : onClose} title={t("Download as PDF")} size="md">
+    // Above the full-screen reading view (BlogPostView.tsx, Mantine's
+    // default zIndex 200), which can open this too.
+    <Modal opened={opened} onClose={busy ? () => {} : onClose} title={t("Download as PDF")} size="md" zIndex={300}>
       <Stack gap="md">
         <Text size="sm" c="dimmed">
           {t("Saves this post as a PDF to keep, print or send. Sources the post links to are written out in full at the end, as numbered notes.")}
