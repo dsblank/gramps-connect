@@ -1494,8 +1494,8 @@ async def get_selected():
     object (Person, Family, ...): the closest equivalent here to Gramps
     Desktop's own "active person" a sidebar gramplet can react to. None
     when nothing is selected (an empty list, for instance) or when there's
-    no view context at all (a run from the standalone Gramplet editor's
-    own preview).
+    no list behind it at all (a Gramplet window opened from Home, or the
+    editor's Run on list set to No list).
 
     A Gramplet author never has to know which of the 10 types they got or
     call the right db.get_<type>_from_handle() itself -- deliberately not
@@ -1546,7 +1546,7 @@ async def get_selection(limit=None):
     (Ctrl/Shift+click, or Ctrl+A), as real Gramps objects, in the order
     they were selected. It always includes get_selected()'s record: with
     one row selected it is just that record. [] when nothing is selected,
-    or there's no list at all (the editor's own preview run).
+    or there's no list at all.
 
     A selection can be thousands of records, all of which this fetches:
     give limit to get only the first that many. How many are selected in
@@ -1573,8 +1573,7 @@ def get_filter(object_type=None):
     saved filter/Custom Rule, ANDed together when both are active (see
     PyodidePocPanel.tsx's grampletFilterExpr()) -- the same string filter()'s
     own \`where\` argument takes, or None when no filter is active from
-    either surface, or there's no view context at all (the standalone
-    editor's own preview run). Unlike get_selected()/get_home_person() this
+    either surface, or there's no list behind it at all. Unlike get_selected()/get_home_person() this
     is a plain string already, not a handle needing a fetch -- no \`await\`
     needed, and no round trip either way.
 
