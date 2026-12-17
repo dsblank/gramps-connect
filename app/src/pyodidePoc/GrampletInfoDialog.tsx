@@ -9,6 +9,7 @@ import { getI18nSnapshot, subscribe as subscribeI18n, t } from "../i18n/i18n";
 import { renderGrampletReadme } from "./grampletReadme";
 import classes from "./GrampletInfoDialog.module.css";
 import type { Gramplet } from "./types";
+import { grampletDescription, grampletName } from "./grampletText";
 
 /** The README to show for `lang`: that locale's, its base language's
  * ("de_AT" -> "de"), else the English `readme`. */
@@ -20,6 +21,7 @@ export function readmeFor(gramplet: Pick<Gramplet, "readme" | "readmeTranslation
 export function GrampletInfoDialog({ gramplet, opened, onClose }: { gramplet: Gramplet; opened: boolean; onClose: () => void }) {
   const { lang } = useSyncExternalStore(subscribeI18n, getI18nSnapshot);
   const readme = readmeFor(gramplet, lang)?.trim();
+  const description = grampletDescription(gramplet, lang);
   const html = useMemo(() => (opened && readme ? renderGrampletReadme(readme) : ""), [opened, readme]);
   const helpPage = gramplet.help && /^https:\/\//.test(gramplet.help) ? gramplet.help : undefined;
   const credits = [
@@ -28,9 +30,9 @@ export function GrampletInfoDialog({ gramplet, opened, onClose }: { gramplet: Gr
   ].filter(Boolean);
 
   return (
-    <Modal opened={opened} onClose={onClose} title={gramplet.label} size="lg" scrollAreaComponent={ScrollArea.Autosize}>
+    <Modal opened={opened} onClose={onClose} title={grampletName(gramplet, lang)} size="lg" scrollAreaComponent={ScrollArea.Autosize}>
       <Stack gap="sm">
-        {gramplet.description && <Text size="sm">{gramplet.description}</Text>}
+        {description && <Text size="sm">{description}</Text>}
         {html ? (
           <TypographyStylesProvider p={0}>
             <div
@@ -44,7 +46,7 @@ export function GrampletInfoDialog({ gramplet, opened, onClose }: { gramplet: Gr
             />
           </TypographyStylesProvider>
         ) : (
-          !gramplet.description && (
+          !description && (
             <Text size="sm" c="dimmed">
               {t("This Gramplet has no instructions.")}
             </Text>

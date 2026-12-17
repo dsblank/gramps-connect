@@ -32,6 +32,7 @@ import { newId } from "../newId";
 import { sha256Hex } from "../sha256";
 
 import { t } from "../i18n/i18n";
+import { entryName } from "./grampletText";
 // Provisional -- points at GitHub Pages serving this repo's own
 // gramplet-store/ directory once Pages is enabled for it (see
 // gramplet-store/README.md). Until then, fetchCatalog() below fails with a
@@ -62,19 +63,19 @@ export async function fetchCatalog(catalogUrl: string = DEFAULT_CATALOG_URL): Pr
     // so a just-published update shows up when the Store is reopened.
     res = await fetch(catalogUrl, { cache: "no-cache" });
   } catch (err) {
-    throw new Error(`Couldn't reach the Gramplet Store: ${err instanceof Error ? err.message : String(err)}`);
+    throw new Error(t("Couldn't reach the Gramplet Store: {error}").replace("{error}", err instanceof Error ? err.message : String(err)));
   }
   if (!res.ok) {
-    throw new Error(`Gramplet Store returned ${res.status} ${res.statusText}`);
+    throw new Error(t("The Gramplet Store answered {status}").replace("{status}", `${res.status} ${res.statusText}`));
   }
   let parsed: unknown;
   try {
     parsed = await res.json();
   } catch (err) {
-    throw new Error(`Gramplet Store catalog isn't valid JSON: ${err instanceof Error ? err.message : String(err)}`);
+    throw new Error(t("The Gramplet Store's list can't be read: {error}").replace("{error}", err instanceof Error ? err.message : String(err)));
   }
   if (!Array.isArray(parsed)) {
-    throw new Error("Gramplet Store catalog isn't a list of entries");
+    throw new Error(t("The Gramplet Store's list can't be read: {error}").replace("{error}", "not a list of entries"));
   }
   return parsed as CatalogEntry[];
 }
@@ -162,12 +163,12 @@ export interface CatalogEntryContent {
 }
 
 export async function fetchCatalogEntryContent(entry: CatalogEntry, catalogUrl: string = DEFAULT_CATALOG_URL): Promise<CatalogEntryContent> {
-  if (!entry.url || !entry.sha256) throw new Error(`The Gramplet Store entry "${entry.name}" has no download.`);
+  if (!entry.url || !entry.sha256) throw new Error(t('The Gramplet Store entry "{name}" has no download.').replace("{name}", entryName(entry)));
   const res = await fetch(resolveCatalogAssetUrl(catalogUrl, entry.url), { cache: "no-cache" });
-  if (!res.ok) throw new Error(`Gramplet Store returned ${res.status} ${res.statusText} for "${entry.name}"`);
+  if (!res.ok) throw new Error(t('The Gramplet Store answered {status} for "{name}"').replace("{status}", `${res.status} ${res.statusText}`).replace("{name}", entryName(entry)));
   const bytes = new Uint8Array(await res.arrayBuffer());
   const hex = await sha256Hex(bytes);
-  if (hex !== entry.sha256) throw new Error(`The download for "${entry.name}" doesn't match the Gramplet Store's listing, so it wasn't installed.`);
+  if (hex !== entry.sha256) throw new Error(t('The download for "{name}" doesn\'t match the Gramplet Store\'s listing, so it wasn\'t installed.').replace("{name}", entryName(entry)));
   const names: string[] = [];
   const entries = unzipSync(bytes, {
     filter: (f) => {
@@ -175,7 +176,7 @@ export async function fetchCatalogEntryContent(entry: CatalogEntry, catalogUrl: 
       return f.name === "gramplet.py" || f.name === "gramplet.json";
     },
   });
-  if (!entries["gramplet.py"]) throw new Error(`The download for "${entry.name}" has no gramplet.py.`);
+  if (!entries["gramplet.py"]) throw new Error(t('The download for "{name}" has no gramplet.py.').replace("{name}", entryName(entry)));
   const code = strFromU8(entries["gramplet.py"]);
   const onlyCode = names.every((n) => n === "gramplet.py" || n === "gramplet.json");
   return { code, ...(onlyCode ? {} : { zip: bytes }), ...readmeFromSettings(entries["gramplet.json"]) };
@@ -213,6 +214,7 @@ export function buildGrampletFromCatalogEntry(entry: CatalogEntry, content: Cata
     help: entry.help,
     readme: content.readme,
     readmeTranslations: content.readmeTranslations,
+    translations: entry.translations,
     code: content.code,
     zip: content.zip,
     views: defaultViewKey ? [defaultViewKey] : entry.views,
@@ -264,12 +266,16 @@ export async function updateFromCatalog(installed: Gramplet, entry: CatalogEntry
   const content = await fetchCatalogEntryContent(entry);
   const updated: Gramplet = {
     ...installed,
+    // A name nobody changed follows the Store's, so it stays translatable
+    // (grampletText.ts); a renamed one is the viewer's own.
+    label: installed.label === installed.translations?.en?.name ? entry.name : installed.label,
     description: entry.description,
     author: entry.author,
     source: entry.source,
     help: entry.help,
     readme: content.readme,
     readmeTranslations: content.readmeTranslations,
+    translations: entry.translations,
     code: content.code,
     zip: content.zip,
     views: entry.views,

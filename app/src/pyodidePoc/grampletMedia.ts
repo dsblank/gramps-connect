@@ -124,6 +124,10 @@ function isGramplet(value: unknown): value is Gramplet {
       (typeof g.readmeTranslations === "object" &&
         g.readmeTranslations !== null &&
         Object.values(g.readmeTranslations).every((v) => typeof v === "string"))) &&
+    (g.translations === undefined ||
+      (typeof g.translations === "object" &&
+        g.translations !== null &&
+        Object.values(g.translations).every((v) => typeof v === "object" && v !== null))) &&
     (g.sourceVersion === undefined || typeof g.sourceVersion === "string") &&
     (g.sourceCodeHash === undefined || typeof g.sourceCodeHash === "string") &&
     validateGrampletKindFields(g) === null

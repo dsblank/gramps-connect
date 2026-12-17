@@ -33,6 +33,7 @@ import { answerEnvRequest } from "./workerEnv";
 import { grampletGrampsSettings } from "./grampletSettings";
 import classes from "./PyodidePocPanel.module.css";
 import { t } from "../i18n/i18n";
+import { grampletName } from "./grampletText";
 import { STORAGE_KEYS, viewGrampletPanelCollapsedKey, viewGrampletWindowGeometryKey } from "../store/storageKeys";
 import { newId } from "../newId";
 
@@ -888,7 +889,7 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
                               <CircleGlyphButton
                                 component="span"
                                 glyph="✏️"
-                                label={`Edit ${gramplet.label}`}
+                                label={t("Edit {name}").replace("{name}", grampletName(gramplet))}
                                 size={14}
                                 onClick={(e) => {
                                   e.stopPropagation();
@@ -909,7 +910,7 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
                           </Group>
                         }
                       >
-                        {gramplet.label}
+                        {grampletName(gramplet)}
                       </Tabs.Tab>
                     ))}
                   </Tabs.List>
@@ -943,7 +944,7 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
                                 withArrow
                               >
                                 <Menu.Item onClick={() => addToView(gramplet)} style={{ maxWidth: 320 }}>
-                                  <Text size="sm">{gramplet.label}</Text>
+                                  <Text size="sm">{grampletName(gramplet)}</Text>
                                 </Menu.Item>
                               </Tooltip>
                             ))}
@@ -1021,7 +1022,7 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
           <FloatingWindow
             storageKey={viewGrampletWindowGeometryKey(entry.id)}
             bodyClassName="gramplet-fit-area"
-            title={expandedGramplet?.label ?? t("View Gramplets")}
+            title={expandedGramplet ? grampletName(expandedGramplet) : t("View Gramplets")}
             headerButtons={
               expandedGramplet && (
                 <CircleGlyphButton glyph="?" label={t("Help")} onClick={() => setInfoGramplet(expandedGramplet)} size={18} />

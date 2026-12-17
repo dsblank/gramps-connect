@@ -37,7 +37,7 @@ export function showGrampletStoreNewsToast(counts: NewsCounts): void {
             requestOpenGrampletStore();
           }}
         >
-          {t("Open")}
+          {t("Open the Store")}
         </Button>
       </Group>
     ),

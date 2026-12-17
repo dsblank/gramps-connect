@@ -21,10 +21,11 @@ describe("grampletMenuGroups", () => {
     ]);
   });
 
-  it("groups by category, case-insensitively and capitalized, with uncategorized last under Other", () => {
+  it("groups by category, case-insensitively, the Store's own ones by their label and others capitalized, with uncategorized last under Other", () => {
     const groups = grampletMenuGroups(
       [
         g("Zed", { category: "utility" }),
+        g("Atlas", { category: "maps" }),
         g("Loose"),
         g("Histogram", { category: "chart" }),
         g("Pie", { category: "Chart" }),
@@ -33,8 +34,9 @@ describe("grampletMenuGroups", () => {
       "Andere"
     );
     expect(labels(groups)).toEqual([
-      ["Chart", ["Histogram", "Pie"]],
-      ["Utility", ["Zed"]],
+      ["Charts", ["Histogram", "Pie"]],
+      ["Maps", ["Atlas"]],
+      ["Utilities", ["Zed"]],
       ["Andere", ["Loose"]],
     ]);
   });

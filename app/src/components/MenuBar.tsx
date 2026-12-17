@@ -39,6 +39,7 @@ import {
 import { MAX_GRAMPLET_WINDOWS, openGrampletWindow } from "../store/grampletWindows";
 import { logActivity } from "../store/activityLog";
 import type { Gramplet } from "../pyodidePoc/types";
+import { grampletName } from "../pyodidePoc/grampletText";
 import { notifications } from "@mantine/notifications";
 import { clearAllOpfs } from "../store/opfs";
 import { confirmDialog } from "../store/confirmDialog";
@@ -363,7 +364,7 @@ export function MenuBar({ draftStack, onTreeRenamed }: MenuBarProps) {
     const groups = grampletMenuGroups(treeGramplets, t("Other"));
     if (groups.length === 0) return [{ label: t("No Gramplets installed"), disabled: true }];
     const item = (gramplet: Gramplet): MenuItemSpec => ({
-      label: `${gramplet.label}…`,
+      label: `${grampletName(gramplet)}…`,
       onClick: () => openWindowGramplet(gramplet),
       ...(gramplet.allowChanges ? { hint: "✎", hintLabel: t("Changes data") } : {}),
     });
@@ -373,7 +374,7 @@ export function MenuBar({ draftStack, onTreeRenamed }: MenuBarProps) {
 
   function openWindowGramplet(gramplet: Gramplet) {
     const opened = openGrampletWindow(gramplet);
-    if (opened === "opened") logActivity({ kind: "gramplet", id: gramplet.id, name: gramplet.label });
+    if (opened === "opened") logActivity({ kind: "gramplet", id: gramplet.id, name: grampletName(gramplet) });
     if (opened === "full") {
       notifications.show({
         color: "orange",
