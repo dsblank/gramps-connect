@@ -69,3 +69,17 @@ deploy/loadtest/venv/
 
 # Planning notes (*_PLAN.md at the repo root): local working files, never committed
 *_PLAN.md
+
+# Other local working notes at the repo root: surveys and proposals kept
+# beside the *_PLAN.md files, and scratch notes -- never committed
+*_SURVEY.md
+*_PROPOSAL.md
+/map
+/find-a-grave-format
+
+# CLAUDE.md: a local symlink to AGENTS.md for Claude Code; AGENTS.md is the
+# tracked file
+/CLAUDE.md
+
+# TypeScript incremental build info -- generated, not source
+*.tsbuildinfo
