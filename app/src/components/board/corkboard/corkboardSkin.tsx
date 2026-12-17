@@ -394,23 +394,23 @@ export const corkboardSkin: BoardSkin = {
         {view.unproven && (
           <g className={css.stamp} transform={l.icon ? `translate(0 ${y0 + 62}) rotate(-14) scale(.62)` : `translate(${x0 + w - 62} ${y0 + h - 24}) rotate(-10)`}>
             <rect x={-50} y={-12} width={100} height={24} rx={3} />
-            <text textAnchor="middle" y={5}>UNPROVEN</text>
+            <text textAnchor="middle" y={5}>{t("Unproven").toLocaleUpperCase()}</text>
           </g>
         )}
         {view.unprovenEvents > 0 && (
           // A red-ink count over the card's top right corner: how many of
           // this person's or family's events nothing supports yet.
           <g className={css.count} transform={`translate(${x0 + w - 2} ${y0 + 2}) rotate(-6)`}>
-            <title>{view.unprovenEvents === 1 ? "1 event with no evidence" : `${view.unprovenEvents} events with no evidence`}</title>
+            <title>{view.unprovenEvents === 1 ? t("1 event with no evidence") : t("{count} events with no evidence").replace("{count}", String(view.unprovenEvents))}</title>
             <ellipse rx={view.unprovenEvents > 9 ? 15 : 12} ry={11.5} />
             <text textAnchor="middle" y={5.5}>{view.unprovenEvents > 99 ? "99+" : view.unprovenEvents}</text>
           </g>
         )}
         {view.updated && !l.icon && (
-          <text className={css.pencil} x={x0 + w - 12} y={y0 + 16} textAnchor="end">updated</text>
+          <text className={css.pencil} x={x0 + w - 12} y={y0 + 16} textAnchor="end">{t("updated")}</text>
         )}
         {view.undated && (
-          <text className={css.pencil} x={x0 + w - 10} y={y0 + h - 7} textAnchor="end">{l.icon ? "?" : "date?"}</text>
+          <text className={css.pencil} x={x0 + w - 10} y={y0 + h - 7} textAnchor="end">{l.icon ? "?" : t("date?")}</text>
         )}
         {view.draft && <rect className={css.draftLine} x={x0 - 5} y={y0 - 5} width={w + 10} height={h + 10} rx={3} />}
         {selected && <path className={css.marker} d={markerLoop(box)} />}
