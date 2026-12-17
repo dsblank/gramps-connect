@@ -5,7 +5,8 @@ import {
   translationSource, type TranslationSource,
 } from "../i18n/i18n";
 
-/** "Help translate": while on, clicking any text opens a panel with its
+/** "Help translate": while on, Alt+click (or "Pick text", then one click) on
+ * any text opens a panel with its
  * English original, its current translation and where that comes from, and
  * a box for a better wording. Suggestions apply straight away and are kept
  * in this browser; "Download my suggestions" saves them as a file in the
@@ -82,7 +83,7 @@ export function HelpTranslateSwitch() {
       <Text size="xs" c="dimmed" maw={420}>
         {lang === "en"
           ? t("Choose a language other than English first.")
-          : t("Click any text in the app to suggest a better translation. Your suggestions stay in this browser until you download them.")}
+          : t("Hold Alt (Option on a Mac) and click any text in the app to suggest a better translation. Your suggestions stay in this browser until you download them.")}
       </Text>
     </Stack>
   );
@@ -154,13 +155,17 @@ export function HelpTranslateHost() {
   const on = useEnabled();
   const { lang } = useSyncExternalStore(subscribeI18n, getI18nSnapshot);
   const [shown, setShown] = useState<string | null>(null);
+  // "Pick text" arms the next click only, so everything else keeps working.
+  const [armed, setArmed] = useState(false);
   const active = on && lang !== "en";
 
   useEffect(() => {
     if (!active) return;
     const onClick = (e: MouseEvent) => {
+      if (!e.altKey && !armed) return;
       const text = shownTextAt(e.target);
       if (text === null) return;
+      setArmed(false);
       // Keep the click from also pressing the button it landed on.
       e.preventDefault();
       e.stopPropagation();
@@ -168,7 +173,7 @@ export function HelpTranslateHost() {
     };
     window.addEventListener("click", onClick, true);
     return () => window.removeEventListener("click", onClick, true);
-  }, [active]);
+  }, [active, armed]);
 
   if (!active) return null;
   const candidates = shown === null ? [] : englishFor(shown);
@@ -182,6 +187,9 @@ export function HelpTranslateHost() {
       >
         <Group gap="xs">
           <Text size="sm" fw={600}>{t("Help translate")}</Text>
+          <Button size="compact-xs" variant={armed ? "filled" : "light"} onClick={() => setArmed(!armed)}>
+            {armed ? t("Click the text you want to change") : t("Pick text")}
+          </Button>
           <Button size="compact-xs" variant="light" disabled={count === 0} onClick={() => download(lang)}>
             {t("Download my suggestions")} ({count})
           </Button>
