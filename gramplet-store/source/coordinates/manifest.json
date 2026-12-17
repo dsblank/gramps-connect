@@ -2,7 +2,13 @@
   "id": "coordinates",
   "name": "Coordinates",
   "description": "Latitude and longitude of every place the selected person (and their families) have an event at.",
-  "version": "1.1.0",
+  "translations": {
+    "de": {
+      "name": "Koordinaten",
+      "description": "Breiten- und Längengrad jedes Ortes, an dem die ausgewählte Person (und ihre Familien) ein Ereignis haben."
+    }
+  },
+  "version": "1.1.1",
   "added": "2026-09-01",
   "author": "Gramps Connect",
   "category": "detail",

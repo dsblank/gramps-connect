@@ -2,7 +2,13 @@
   "id": "person-details",
   "name": "Person Details",
   "description": "A summary of the selected person: IDs, gender, alternate names, parents, life events and key attributes.",
-  "version": "1.1.0",
+  "translations": {
+    "de": {
+      "name": "Personenangaben",
+      "description": "Eine Übersicht über die ausgewählte Person: IDs, Geschlecht, weitere Namen, Eltern, Lebensereignisse und wichtige Attribute."
+    }
+  },
+  "version": "1.1.1",
   "added": "2026-09-01",
   "author": "Gramps Connect",
   "category": "detail",

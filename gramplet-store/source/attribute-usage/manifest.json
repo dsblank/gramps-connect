@@ -2,7 +2,13 @@
   "id": "attribute-usage",
   "name": "Attribute Usage",
   "description": "Every attribute type in use in the tree, as a table: how many people, families, events, media, sources and citations have each, and how many links (a person's part in an event, a link to a photo). Click a count to see those records with their values.",
-  "version": "1.4.1",
+  "translations": {
+    "de": {
+      "name": "Verwendung der Attribute",
+      "description": "Jeder im Stammbaum verwendete Attributtyp als Tabelle: wie viele Personen, Familien, Ereignisse, Medien, Quellen und Fundstellen ihn haben und wie viele Verknüpfungen (die Rolle einer Person bei einem Ereignis, eine Verknüpfung zu einem Foto). Klicke auf eine Zahl, um diese Datensätze mit ihren Werten zu sehen."
+    }
+  },
+  "version": "1.4.2",
   "added": "2026-11-22",
   "author": "Gramps Connect",
   "category": "utility",

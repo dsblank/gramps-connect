@@ -2,7 +2,13 @@
   "id": "relationship",
   "name": "Relationship to Home Person",
   "description": "How the selected person is related to your Home person -- the same wording Gramps Desktop uses, in-laws and connections through marriages included -- with a chart of the people the relationship goes through.",
-  "version": "2.0.1",
+  "translations": {
+    "de": {
+      "name": "Beziehung zur Hauptperson",
+      "description": "Wie die ausgewählte Person mit deiner Hauptperson verwandt ist, in denselben Worten wie Gramps Desktop, einschließlich angeheirateter Verwandter und Verbindungen über Ehen, mit einem Diagramm der Personen, über die die Beziehung führt."
+    }
+  },
+  "version": "2.0.2",
   "added": "2026-09-01",
   "author": "Gramps Connect",
   "category": "detail",

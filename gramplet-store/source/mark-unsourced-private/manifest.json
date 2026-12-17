@@ -2,7 +2,13 @@
   "id": "mark-unsourced-private",
   "name": "Mark Unsourced People Private",
   "description": "Marks everyone with no source at all -- no citation on the person or anything recorded on them (names, attributes, addresses, associations, photos), on their events or their part in them, or on their link to their parents' family -- as private. Opening it shows who would change; Save these changes saves it. Uses the current People filter, if there is one.",
-  "version": "1.2.1",
+  "translations": {
+    "de": {
+      "name": "Personen ohne Quellen vertraulich machen",
+      "description": "Markiert alle ohne jede Quelle als vertraulich: ohne Fundstelle bei der Person oder bei etwas, das bei ihr verzeichnet ist (Namen, Attribute, Adressen, Beziehungen, Fotos), bei ihren Ereignissen oder ihrer Rolle darin, oder bei ihrer Verknüpfung mit der Familie ihrer Eltern. Beim Öffnen siehst du, wer sich ändern würde; „Diese Änderungen speichern“ speichert es. Verwendet den aktuellen Personenfilter, falls es einen gibt."
+    }
+  },
+  "version": "1.2.2",
   "added": "2026-10-10",
   "author": "Gramps Connect",
   "category": "data quality",

@@ -2,7 +2,13 @@
   "id": "tree-statistics",
   "name": "Tree Statistics",
   "description": "A quick summary of how big this tree is: counts of people, families, events and more, plus a gender/missing-birth-date breakdown.",
-  "version": "1.1.0",
+  "translations": {
+    "de": {
+      "name": "Stammbaum-Statistik",
+      "description": "Eine kurze Übersicht, wie groß dieser Stammbaum ist: Zahl der Personen, Familien, Ereignisse und mehr, dazu eine Aufschlüsselung nach Geschlecht und fehlendem Geburtsdatum."
+    }
+  },
+  "version": "1.1.1",
   "added": "2026-09-01",
   "author": "Gramps Connect",
   "category": "utility"

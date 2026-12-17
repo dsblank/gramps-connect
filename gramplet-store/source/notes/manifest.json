@@ -2,7 +2,13 @@
   "id": "notes",
   "name": "Notes",
   "description": "The notes attached to the selected person.",
-  "version": "1.1.0",
+  "translations": {
+    "de": {
+      "name": "Notizen",
+      "description": "Die der ausgewählten Person beigefügten Notizen."
+    }
+  },
+  "version": "1.1.1",
   "added": "2026-09-01",
   "author": "Gramps Connect",
   "category": "detail",
