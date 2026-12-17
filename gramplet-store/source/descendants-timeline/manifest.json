@@ -1,0 +1,16 @@
+{
+  "id": "descendants-timeline",
+  "name": "Descendants Timeline",
+  "description": "The selected person's descendants and their partners as life bars on one time line, generation by generation, with marriages, divorces and remarriages, and dates worked out from the other events when they aren't recorded. Click a person to see their details.",
+  "version": "1.0.0",
+  "added": "2026-12-16",
+  "author": "Philippe Pouliquen, Brian McCullough",
+  "category": "chart",
+  "kind": "view",
+  "views": ["person"],
+  "listensToSelection": true,
+  "license": "GPL-2.0-or-later",
+  "homepage": "https://github.com/ph-plqn/PhilippeAddons",
+  "help": "https://gramps.discourse.group/t/10244",
+  "requires": "1.16"
+}
