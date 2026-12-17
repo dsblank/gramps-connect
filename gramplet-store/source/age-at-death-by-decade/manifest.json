@@ -2,7 +2,7 @@
   "id": "age-at-death-by-decade",
   "name": "Age at Death by Decade",
   "description": "A chart of the typical (median) age at death for each decade of birth or death, with how many people each bar is based on. Uses the current People filter, if there is one.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "added": "2026-10-09",
   "author": "Gramps Connect",
   "category": "chart",

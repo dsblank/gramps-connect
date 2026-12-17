@@ -2,7 +2,7 @@
   "id": "contextual-family-trees",
   "name": "Contextual Family Trees",
   "description": "The selected person's family drawn in context: parents, partners and children, with each couple's own families around them. Click a person to see their details; double-click to move to them.",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "added": "2026-12-05",
   "author": "José Luís Cabral de Moura Borges",
   "category": "chart",
