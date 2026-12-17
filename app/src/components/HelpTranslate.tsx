@@ -137,7 +137,7 @@ function sourceLabel(source: TranslationSource): string {
   }
 }
 
-function Candidate({ english }: { english: string }) {
+function Candidate({ english, onDone }: { english: string; onDone: () => void }) {
   useSyncExternalStore(subscribeI18n, getI18nSnapshot);
   const source = translationSource(english);
   const [text, setText] = useState(t(english) === english ? "" : t(english));
@@ -164,11 +164,11 @@ function Candidate({ english }: { english: string }) {
           onChange={(e) => setText(e.currentTarget.value)}
         />
         <Group gap="xs">
-          <Button size="xs" onClick={() => setSuggestion(english, text)} disabled={!text.trim()}>
+          <Button size="xs" onClick={() => { setSuggestion(english, text); onDone(); }} disabled={!text.trim()}>
             {t("Save")}
           </Button>
           {source === "suggestion" && (
-            <Button size="xs" variant="default" onClick={() => { setSuggestion(english, ""); setText(""); }}>
+            <Button size="xs" variant="default" onClick={() => { setSuggestion(english, ""); onDone(); }}>
               {t("Reset")}
             </Button>
           )}
@@ -263,10 +263,10 @@ export function HelpTranslateHost() {
             <Text size="sm" c="dimmed">
               {t("Not in the app's catalog. If this is English text that should be translated, suggest a translation here.")}
             </Text>
-            <Candidate key={shown.text} english={shown.text} />
+            <Candidate key={shown.text} english={shown.text} onDone={() => setShown(null)} />
           </>
         ) : (
-          candidates.map((english) => <Candidate key={english} english={english} />)
+          candidates.map((english) => <Candidate key={english} english={english} onDone={() => setShown(null)} />)
         )}
       </Stack>
     </Modal>
