@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { Anchor, Badge, Button, Group, Modal, Stack, Switch, Text, Textarea } from "@mantine/core";
+import { Anchor, Badge, Button, Group, Modal, Paper, Stack, Switch, Text, Textarea } from "@mantine/core";
 import {
   englishFor, getI18nSnapshot, setSuggestion, subscribe as subscribeI18n, suggestions, t,
   translationSource, type TranslationSource,
