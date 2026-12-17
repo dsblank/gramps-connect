@@ -6,7 +6,7 @@
 import { describe, expect, it } from "vitest";
 // @ts-expect-error -- a plain .mjs script, no type declarations
 import { extract, readCatalog } from "../../../../scripts/i18n-extract.mjs";
-import { desktopStrings } from "../i18n";
+import { desktopOverrides, desktopStrings } from "../i18n";
 
 const COMPLETE_LANGUAGES = ["de"];
 
@@ -27,7 +27,7 @@ describe("the app's own translation catalogs", async () => {
     });
 
     it(`${lang} has no entries for text the app no longer shows`, () => {
-      const stale = Object.keys(catalog).filter((s) => !strings.has(s) || desktop.has(s));
+      const stale = Object.keys(catalog).filter((s) => !strings.has(s) || (desktop.has(s) && !desktopOverrides.has(s)));
       expect(stale).toEqual([]);
     });
 

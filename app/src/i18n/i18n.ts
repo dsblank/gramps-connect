@@ -143,6 +143,13 @@ const grampsTypeNames = Object.values(recordShapes.type_names).flatMap((names) =
 
 export const desktopStrings = [...new Set([...listedDesktopStrings, ...grampsTypeNames])];
 
+/** Gramps words an app catalog may translate differently from Gramps,
+ * because the app puts them where Gramps' word would be wrong or
+ * ambiguous: German Gramps says "Löschen" for both Clear and Delete, which
+ * sit side by side in the Filters dialog. A language without its own entry
+ * keeps Gramps' word. */
+export const desktopOverrides = new Set(["Clear"]);
+
 // Locale codes actually bootstrapped by scripts/bootstrap-translations.py --
 // read straight from the app/public/lang/index.json it writes, the same list
 // UserMenu.tsx's language picker offers from, rather than a hand-copied
@@ -228,8 +235,12 @@ export async function setLanguage(newLang: string): Promise<void> {
     lang: newLang,
     // The app's own catalog wins over Gramps Web's, whose wording was
     // written for a different app; the desktop corpus wins over both, so
-    // the same vocabulary term (e.g. "Cancel") reads the way Gramps says it.
-    strings: { ...frontend, ...app, ...desktop },
+    // the same vocabulary term (e.g. "Cancel") reads the way Gramps says it,
+    // except for the few words in desktopOverrides.
+    strings: {
+      ...frontend, ...app, ...desktop,
+      ...Object.fromEntries(Object.entries(app).filter(([s]) => desktopOverrides.has(s))),
+    },
   };
   writeStoredLang(newLang);
   emit();

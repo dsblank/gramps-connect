@@ -6,7 +6,8 @@ import { STORAGE_KEYS } from "../../store/storageKeys";
 
 // setLanguage() also asks gramps-web-api for the desktop vocabulary; these
 // tests only exercise the static lang/*.json side.
-vi.mock("../../store/translationsApi", () => ({ fetchTranslations: async () => ({}) }));
+const desktopReply = vi.hoisted(() => ({ strings: {} as Record<string, string> }));
+vi.mock("../../store/translationsApi", () => ({ fetchTranslations: async () => desktopReply.strings }));
 
 describe("browserLangToLocale", () => {
   it("maps every common Chinese tag onto our zh_CN/zh_TW/zh_HK codes", () => {
@@ -75,6 +76,17 @@ describe("t", () => {
     vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ Save: "", Cancel: "Abbrechen" })));
     await setLanguage("de");
     expect(t("Save")).toBe("Save");
+    expect(t("Cancel")).toBe("Abbrechen");
+  });
+
+  it("lets the app catalog override only the Gramps words it's allowed to", async () => {
+    desktopReply.strings = { Clear: "Löschen", Cancel: "Abbrechen" };
+    vi.stubGlobal("fetch", async (url: string) => new Response(JSON.stringify(
+      url.includes("/lang/app/") ? { Clear: "Leeren", Cancel: "Nein" } : {},
+    )));
+    await setLanguage("de");
+    desktopReply.strings = {};
+    expect(t("Clear")).toBe("Leeren");
     expect(t("Cancel")).toBe("Abbrechen");
   });
 });
