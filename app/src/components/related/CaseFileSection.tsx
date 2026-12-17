@@ -119,7 +119,7 @@ export function CaseFileSection({ detail, onNavigate }: { detail: ObjectDetail; 
                 const about = (s.about ?? []).map((h) => file.cards.find((c) => c.handle === h)).filter((c): c is CaseCard => !!c);
                 return about.length > 0 && (
                   <Text size="xs" c="dimmed" mt={4}>
-                    {t("About")}: {about.map((c) => c.label || c.gramps_id || t("an unsaved record")).join(", ")}
+                    {t("About: {records}").replace("{records}", about.map((c) => c.label || c.gramps_id || t("an unsaved record")).join(", "))}
                   </Text>
                 );
               })()}

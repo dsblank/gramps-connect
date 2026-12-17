@@ -90,6 +90,9 @@ const listedDesktopStrings = [
   // Added 2026-11-08 for the Note editor's format switch (t() drops the
   // GTK accelerator underscore):
   "_Preformatted",
+  // Menu names, which Gramps keeps apart from the same words elsewhere:
+  // its "About" is the date word ("about 1850") and its "View" the verb.
+  "_About", "_View",
   "Abbreviation", "Address", "Adopted people", "After", "Age at death", "All",
   "Alternative names", "Apply", "Arabic", "Auto", "Before", "Birth date", "Bulgarian",
   "Calculated", "Catalan", "Category", "Change", "Check and Repair Database", "Checksum",

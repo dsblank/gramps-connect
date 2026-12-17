@@ -918,7 +918,7 @@ export function StickyPanel({ text, about, cards, onText, onAbout, onRemove, onC
       {cards.length > 0 && (
         <MultiSelect
           size="xs"
-          label={t("About")}
+          label={t("About these cards")}
           description={t("Or drag from the tape at the top of the note to a card.")}
           placeholder={about.length ? undefined : t("Pick cards on the board")}
           searchable

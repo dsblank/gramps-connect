@@ -25,7 +25,7 @@ export function AboutDialog({ opened, onClose }: AboutDialogProps) {
   const username = getCurrentUsername();
 
   return (
-    <Modal opened={opened} onClose={onClose} title={t("About")}>
+    <Modal opened={opened} onClose={onClose} title={t("_About")}>
       <Stack gap="md">
         <Group gap="sm" wrap="nowrap">
           <Image src={logo} alt="" w={48} h={48} />

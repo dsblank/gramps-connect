@@ -476,7 +476,7 @@ export function MenuBar({ draftStack, onTreeRenamed }: MenuBarProps) {
             ordinary navigation -- App.tsx renders it over the whole content
             area, and Back returns to the table you came from. */}
         <AppMenu
-          label={t("View")}
+          label={t("_View")}
           items={[
             // A query box over the server's own full-text index
             // (SearchView.tsx), across every object type at once, not the
@@ -670,7 +670,7 @@ export function MenuBar({ draftStack, onTreeRenamed }: MenuBarProps) {
                 window.open(BLOG_URL, "_blank", "noopener");
               },
             },
-            { label: N_("About"), onClick: () => setAboutOpened(true), separatorBefore: true },
+            { label: N_("_About"), onClick: () => setAboutOpened(true), separatorBefore: true },
           ]}
         />
       </Group>
