@@ -3,6 +3,7 @@ import { useViewStore } from "../hooks/useViewStore";
 import { getViewStore } from "../store/registry";
 import type { ViewSnapshot } from "../store/viewStore";
 import { t } from "../i18n/i18n";
+import { HelpTranslateToggle } from "./HelpTranslate";
 import { VIEWS, type ViewConfig } from "../store/views";
 import type { LiveSyncStatus } from "../hooks/useLiveSync";
 
@@ -66,6 +67,7 @@ export function StatusBar({ view, liveSyncStatus }: StatusBarProps) {
             OPFS cache is now detected and dropped on load (see
             store/cacheMeta.ts), so there's nothing left for the button to
             fix that a reload doesn't already do. */}
+        <HelpTranslateToggle />
         <Badge size="sm" variant="dot" color={LIVE_SYNC_COLOR[liveSyncStatus]}>
           live sync: {liveSyncStatus}
         </Badge>
