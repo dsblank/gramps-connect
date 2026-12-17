@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Anchor, Badge, Button, Group, Modal, Paper, Stack, Switch, Text, Textarea } from "@mantine/core";
 import {
   englishFor, getI18nSnapshot, setSuggestion, subscribe as subscribeI18n, suggestions, t,
@@ -193,35 +193,54 @@ function download(lang: string) {
 export function HelpTranslateHost() {
   const isPicking = usePicking();
   const { lang } = useSyncExternalStore(subscribeI18n, getI18nSnapshot);
-  const [shown, setShown] = useState<string | null>(null);
+  // The text that was clicked, and the popup opener it belongs to, if any.
+  const [shown, setShown] = useState<{ text: string; opener: Element | null } | null>(null);
+  // Set while "Open its menu" clicks the opener for real.
+  const letThrough = useRef(false);
   const active = isPicking && lang !== "en";
 
   useEffect(() => {
     if (!active) return;
     const onClick = (e: MouseEvent) => {
+      if (letThrough.current) return;
       const text = shownTextAt(e.target);
       if (text === null) return;
       // Keep the click from also pressing the button it landed on.
       e.preventDefault();
       e.stopPropagation();
-      setShown(text);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && shown === null) setPicking(false);
+      // A button that opens a menu or other popup: the click could mean
+      // "translate this button" or "open it so I can translate what's
+      // inside", so the panel offers both (see below).
+      const opener = e.target instanceof Element
+        ? e.target.closest('[aria-haspopup]:not([aria-haspopup="false"])')
+        : null;
+      setShown({ text, opener });
     };
     window.addEventListener("click", onClick, true);
-    window.addEventListener("keydown", onKey);
     // The crosshair says a click is about to be caught.
     document.body.style.cursor = "crosshair";
     return () => {
       window.removeEventListener("click", onClick, true);
-      window.removeEventListener("keydown", onKey);
       document.body.style.cursor = "";
     };
-  }, [active, shown]);
+  }, [active]);
 
   if (!active) return null;
-  const candidates = shown === null ? [] : englishFor(shown);
+  const candidates = shown === null ? [] : englishFor(shown.text);
+  const openIt = () => {
+    const opener = shown?.opener;
+    setShown(null);
+    // After the panel has closed, so it can't take the menu's focus.
+    setTimeout(() => {
+      if (!opener?.isConnected) return;
+      letThrough.current = true;
+      try {
+        (opener as HTMLElement).click();
+      } finally {
+        letThrough.current = false;
+      }
+    }, 250);
+  };
   return (
     <Modal
       opened={shown !== null}
@@ -231,12 +250,20 @@ export function HelpTranslateHost() {
       {...{ [UI_MARK]: true }}
     >
       <Stack gap="sm" {...{ [UI_MARK]: true }}>
+        {shown?.opener && (
+          <Group>
+            <Button size="xs" variant="light" onClick={openIt}>{t("Open its menu")}</Button>
+            <Text size="xs" c="dimmed" maw={300}>
+              {t("Opens it as usual, so you can pick the texts inside.")}
+            </Text>
+          </Group>
+        )}
         {candidates.length === 0 && shown !== null ? (
           <>
             <Text size="sm" c="dimmed">
               {t("Not in the app's catalog. If this is English text that should be translated, suggest a translation here.")}
             </Text>
-            <Candidate key={shown} english={shown} />
+            <Candidate key={shown.text} english={shown.text} />
           </>
         ) : (
           candidates.map((english) => <Candidate key={english} english={english} />)
