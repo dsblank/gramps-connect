@@ -72,6 +72,11 @@ export interface ColumnLayout {
   /** Columns that are off by default (ColumnConfig.defaultHidden) which
    * this list shows. */
   shown?: string[];
+  /** Built-in columns' "Then sort by", set in this browser, by column key:
+   * a GOQL expression, or "" for none where views.ts gives the column one
+   * of its own. A custom column keeps its own in its definition
+   * (CustomColumn.thenBy). */
+  thenBy?: Record<string, string>;
 }
 
 type LayoutsByTree = Record<string, Record<string, ColumnLayout>>;
@@ -126,7 +131,7 @@ function currentLayout(viewKey: string): ColumnLayout {
 export function isDefaultLayout(layout: ColumnLayout): boolean {
   return (
     (layout.shared ?? []).length === 0 && layout.custom.length === 0 && layout.order.length === 0 &&
-    layout.hidden.length === 0 && (layout.shown ?? []).length === 0
+    layout.hidden.length === 0 && (layout.shown ?? []).length === 0 && Object.keys(layout.thenBy ?? {}).length === 0
   );
 }
 
@@ -266,6 +271,37 @@ function captureBuiltins(view: ViewConfig) {
 
 export function builtinColumns(view: ViewConfig): ColumnConfig[] {
   return captureBuiltins(view).columns;
+}
+
+/** The hidden cache column holding `ownerKey`'s "then by" when no other
+ * column caches it: `<id>_t` for a custom column (`goql_...`), and
+ * `goql_<key>_t` for a built-in one, so ViewStore can find the column a
+ * broken one belongs to. */
+export function thenByCacheKey(ownerKey: string): string {
+  return ownerKey.startsWith("goql_") ? `${ownerKey}_t` : `goql_${ownerKey}_t`;
+}
+
+/** The built-in columns' "then by" this browser set for `view`
+ * (ColumnLayout.thenBy), less any the server rejected (marked broken under
+ * the column's key). */
+export function builtinThenByOverrides(view: ViewConfig, layout: ColumnLayout = currentLayout(view.key)): Record<string, string> {
+  const keys = new Set(builtinColumns(view).map((c) => c.key));
+  return Object.fromEntries(
+    Object.entries(layout.thenBy ?? {})
+      .filter(([key]) => keys.has(key) && !brokenMessage(view.key, key))
+      .map(([key, expr]) => [key, expr.trim()]),
+  );
+}
+
+/** What `column`'s header sorts by after the column itself: for a
+ * built-in column, what this browser set, else views.ts's own; for a custom
+ * column, its definition's. "" for nothing. */
+export function effectiveThenBy(view: ViewConfig, column: ColumnConfig): string {
+  if (builtinColumns(view).includes(column)) {
+    const overrides = builtinThenByOverrides(view);
+    if (column.key in overrides) return overrides[column.key];
+  }
+  return column.thenBy?.trim() ?? "";
 }
 
 // --- keeping custom columns fresh -------------------------------------------
@@ -543,32 +579,46 @@ export function customColumnConfig(column: CustomColumn): ColumnConfig {
 /** Whether going from custom columns `before` to `after` changes what
  * `view` caches (so saving refetches the list) -- for the dialog's
  * warning. */
-export function layoutChangesCache(view: ViewConfig, before: CustomColumn[], after: CustomColumn[]): boolean {
+export function layoutChangesCache(
+  view: ViewConfig,
+  before: CustomColumn[],
+  after: CustomColumn[],
+  thenByBefore: Record<string, string> = {},
+  thenByAfter: Record<string, string> = {},
+): boolean {
   const namespace = goqlNamespaceForEndpoint(view.endpoint) ?? "";
-  const signature = (custom: CustomColumn[]) =>
+  const signature = (custom: CustomColumn[], thenBy: Record<string, string>) =>
     columnSignature(
-      customColumnsFor(view, custom.filter((c) => c.expr.trim() && !structuredValueError(namespace, c.expr))).columns,
+      customColumnsFor(view, custom.filter((c) => c.expr.trim() && !structuredValueError(namespace, c.expr)), thenBy).columns,
     );
-  return signature(before) !== signature(after);
+  return signature(before, thenByBefore) !== signature(after, thenByAfter);
 }
 
 /** The cache columns `custom` adds to `view`: each custom column, the
  * hidden handle columns that keep it fresh (dependencyColumns()), and for a
- * "then by" expression no column caches yet, a hidden column caching it
- * (key `<id>_t`) plus its own handle columns -- the list compares against
+ * "then by" expression no column caches yet -- a custom column's, or one
+ * this browser set for a built-in column (`builtinThenBy`) -- a hidden
+ * column caching it (thenByCacheKey()) plus its own handle columns -- the list compares against
  * the cached value of every sort key to place a row
  * (ViewStore.globalRankOfItem()). A "then by" that's a flat column, or that
  * some column already selects (`birth.date`, the Birth column), needs
  * none: its keys are read from that column. */
-function customColumnsFor(view: ViewConfig, custom: CustomColumn[]): { columns: ColumnConfig[]; dependsOn: { table: string; via: string }[] } {
+function customColumnsFor(
+  view: ViewConfig,
+  custom: CustomColumn[],
+  builtinThenBy: Record<string, string> = {},
+): { columns: ColumnConfig[]; dependsOn: { table: string; via: string }[] } {
   const base = builtinColumns(view);
   const configs = custom.map((c) => customColumnConfig(c));
   const deps = custom.map((c) => dependencyColumns(view, c));
   const cachedExprs = new Set([...base, ...configs].map(columnExpression));
-  const thenByColumns = custom.flatMap((c) => {
-    const thenBy = c.thenBy?.trim();
+  const thenBys = [
+    ...custom.map((c) => ({ owner: c.id, thenBy: c.thenBy?.trim() })),
+    ...Object.entries(builtinThenBy).map(([owner, thenBy]) => ({ owner, thenBy: thenBy.trim() })),
+  ];
+  const thenByColumns = thenBys.flatMap(({ owner, thenBy }) => {
     if (!thenBy || cachedExprs.has(thenBy)) return [];
-    const id = `${c.id}_t`;
+    const id = thenByCacheKey(owner);
     cachedExprs.add(thenBy);
     const column: ColumnConfig = {
       key: id,
@@ -605,7 +655,7 @@ export function applyColumnSettings(view: ViewConfig): boolean {
   const custom = listCustomColumns(view.key).filter(
     (c) => c.expr.trim() && !brokenMessage(view.key, c.id) && !structuredValueError(namespace, c.expr),
   );
-  const added = customColumnsFor(view, custom);
+  const added = customColumnsFor(view, custom, builtinThenByOverrides(view));
   const next = [...base.columns, ...added.columns];
   const changed = columnSignature(next) !== columnSignature(view.columns);
   view.columns = next;

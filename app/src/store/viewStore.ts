@@ -14,7 +14,7 @@ import { getToken } from "../auth/auth";
 import { fetchByHandle, fetchPage, testGoqlSelect } from "./api";
 import { notifications } from "@mantine/notifications";
 import {
-  appliedCustomColumns, applyColumnSettings, columnExpression, expressionDependencies, markBroken,
+  appliedCustomColumns, applyColumnSettings, columnExpression, expressionDependencies, markBroken, thenByCacheKey,
 } from "./columnSettings";
 import { columnSort, locateSortKey, orderByFor, sortColumnFor } from "./columnSort";
 import { goqlNamespaceForEndpoint } from "./goqlCompletion";
@@ -1832,11 +1832,12 @@ export class ViewStore {
     const custom = appliedCustomColumns(this.view);
     let any = false;
     // Each custom column's own expression, then any "then by" expression
-    // cached on its own (columnSettings.ts's `<id>_t`), which sets aside
-    // the column it belongs to.
+    // cached on its own (columnSettings.ts's thenByCacheKey()), which sets
+    // aside the column it belongs to -- or, for a built-in column, just
+    // the "then by" this browser gave it.
     const thenBy = this.view.columns.filter((c) => c.hidden && /^goql_.*_t$/.test(c.key));
     const owner = (column: ColumnConfig) =>
-      column.hidden ? custom.find((c) => `${c.key}_t` === column.key) : column;
+      column.hidden ? this.view.columns.find((c) => !c.hidden && thenByCacheKey(c.key) === column.key) : column;
     for (const column of [...custom, ...thenBy]) {
       if (typeof column.select !== "object" || !("goql" in column.select)) continue;
       const own = owner(column);
@@ -1846,7 +1847,9 @@ export class ViewStore {
         markBroken(this.view.key, own.key, message);
         notifications.show({
           color: "orange",
-          title: `${t("Column left out")}: ${own.label}`,
+          title: own.literalLabel
+            ? `${t("Column left out")}: ${own.label}`
+            : `${t("Then sort by left out")}: ${t(own.label)}`,
           message: `${message} ${t("Fix it with the list's Columns button.")}`,
         });
         any = true;
