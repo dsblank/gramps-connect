@@ -6,7 +6,7 @@
 import { Autocomplete, Badge, Box, Button, UnstyledButton, Chip, FileButton, Group, Loader, Paper, Select, Stack, Text, TextInput } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { useEffect, useState } from "react";
-import { t, N_ } from "../../i18n/i18n";
+import { lowerFirst, t, N_ } from "../../i18n/i18n";
 import { ATTACH_TARGETS, attachDefaults, closeFamilyOf, closeFamilyToLoad, DOC_KINDS, type AttachTarget, eventsToLoad, existingEvent, familyToLoad, KIND_OCCASION, OCCASIONS, PART_ROLES, relationChoices, relativesOf, type RelationChoice } from "../../store/board/lead";
 import { loadRecords, type GrampsClass, type Records } from "../../store/board/records";
 import { titleOf } from "../../store/board/view";
@@ -1044,7 +1044,7 @@ function OccasionStep({ lead, records, actions }: { lead: LeadState; records: Re
             place: place ? ("handle" in place ? { handle: place.handle } : { name: place.name }) : null,
             otherName: otherName.trim(), records: all,
           })}>
-          {usingExisting ? t("Add it as evidence") : occasion ? t("Add the {occasion}").replace("{occasion}", t(occasion.label).toLowerCase()) : t("Add")}
+          {usingExisting ? t("Add it as evidence") : occasion ? t("Add the {occasion}").replace("{occasion}", lowerFirst(t(occasion.label))) : t("Add")}
         </Button>
         <Button size="xs" variant="subtle" color="gray" onClick={() => actions.onStep("done")}>{t("Skip")}</Button>
       </Footer>

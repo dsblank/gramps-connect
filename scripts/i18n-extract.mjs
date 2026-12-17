@@ -16,8 +16,14 @@
 //   node scripts/i18n-extract.mjs                # JSON list of strings
 //   node scripts/i18n-extract.mjs --calls        # t(variable) call sites
 //   node scripts/i18n-extract.mjs --missing de   # strings with no German
-//     (includes Gramps' own words, which the server translates; the
-//     appCatalogs test leaves those out)
+//   node scripts/i18n-extract.mjs --where de "Clear" "Birth"
+//                                  # where each word's German comes from
+//   node scripts/i18n-extract.mjs --lowercased   # translated text lowercased
+//
+// --missing leaves out Gramps' own words (i18n.ts's desktopStrings), which
+// the server translates. --where reads Gramps' own catalog from a sibling
+// ../gramps checkout (po/{lang}.po) when there is one; the server uses
+// whichever Gramps it has installed, so that's a close guess, not a promise.
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -98,6 +104,111 @@ export async function extract() {
   return { strings, calls };
 }
 
+/** Gramps' own words, as i18n.ts lists them: listedDesktopStrings plus
+ * every Gramps type name, and the desktopOverrides the app catalog may
+ * translate itself. Read from the source, so it can't drift from i18n.ts. */
+export async function desktopVocabulary() {
+  const { transformWithEsbuild, parseAst } = await loadVite();
+  const file = join(SRC, "i18n", "i18n.ts");
+  const { code } = await transformWithEsbuild(readFileSync(file, "utf8"), file, {});
+  const listed = [];
+  const overrides = [];
+  walk(parseAst(code), (node) => {
+    if (node.type !== "VariableDeclarator" || node.id.type !== "Identifier" || !node.init) return;
+    const strings = (arr) => arr.elements.flatMap((e) => (e?.type === "Literal" && typeof e.value === "string" ? [e.value] : []));
+    if (node.id.name === "listedDesktopStrings" && node.init.type === "ArrayExpression") listed.push(...strings(node.init));
+    if (node.id.name === "desktopOverrides" && node.init.type === "NewExpression" && node.init.arguments[0]?.type === "ArrayExpression") {
+      overrides.push(...strings(node.init.arguments[0]));
+    }
+  });
+  const shapes = JSON.parse(readFileSync(join(SRC, "data", "grampsRecordShapes.json"), "utf8"));
+  const typeNames = Object.values(shapes.type_names).flatMap((names) => Object.values(names));
+  return { desktop: new Set([...listed, ...typeNames]), overrides: new Set(overrides) };
+}
+
+/** Gramps' own catalog for a language, from a sibling ../gramps checkout's
+ * po/{lang}.po ({} if there's no checkout). Fuzzy and context-specific
+ * entries are left out, as gettext's plain lookup does. */
+export function grampsCatalog(lang) {
+  let text;
+  try {
+    text = readFileSync(join(ROOT, "..", "gramps", "po", `${lang}.po`), "utf8");
+  } catch {
+    return {};
+  }
+  const unquote = (lines) => lines.map((l) => JSON.parse(l.slice(l.indexOf('"')))).join("");
+  const catalog = {};
+  for (const block of text.split(/\n\s*\n/)) {
+    if (/^#,.*fuzzy/m.test(block) || /^msgctxt /m.test(block)) continue;
+    const lines = block.split("\n").filter((l) => !l.startsWith("#"));
+    const field = (name) => {
+      const start = lines.findIndex((l) => l.startsWith(`${name} `));
+      if (start < 0) return null;
+      let end = start + 1;
+      while (end < lines.length && lines[end].startsWith('"')) end++;
+      return unquote(lines.slice(start, end));
+    };
+    const id = field("msgid");
+    const str = field("msgstr") ?? field("msgstr[0]");
+    if (id && str) catalog[id] = str;
+  }
+  return catalog;
+}
+
+/** Where each word's translation comes from, in the order setLanguage()
+ * merges them (later wins): Gramps Web's words, the app catalog, then
+ * Gramps' own words, except the few the app catalog may override. */
+export async function whereFrom(lang, words) {
+  const { desktop, overrides } = await desktopVocabulary();
+  const web = (() => {
+    try {
+      return JSON.parse(readFileSync(join(ROOT, "app", "public", "lang", `${lang}.json`), "utf8"));
+    } catch {
+      return {};
+    }
+  })();
+  const app = readCatalog(lang);
+  const gramps = grampsCatalog(lang);
+  return words.map((word) => {
+    const sources = [];
+    if (web[word]) sources.push(["Gramps Web", web[word]]);
+    if (app[word]) sources.push(["app catalog", app[word]]);
+    if (desktop.has(word)) sources.push(["Gramps", gramps[word] ? gramps[word].replace("_", "") : "(from the server)"]);
+    let shown = sources.at(-1) ?? null;
+    if (overrides.has(word) && app[word]) shown = ["app catalog", app[word]];
+    return { word, shown, sources };
+  });
+}
+
+/** Translated text lowercased for display, which breaks German nouns
+ * ("Hochzeit" -> "hochzeit"): t(...).toLowerCase() anywhere but a
+ * comparison or a Map/Set key. Use lowerFirst() from i18n.ts instead. */
+export async function lowercasedTranslations() {
+  const { transformWithEsbuild, parseAst } = await loadVite();
+  const found = [];
+  const lowering = (n) => n?.type === "CallExpression" && n.callee.type === "MemberExpression"
+    && ["toLowerCase", "toLocaleLowerCase"].includes(n.callee.property.name)
+    && n.callee.object.type === "CallExpression" && n.callee.object.callee.type === "Identifier"
+    && n.callee.object.callee.name === "t";
+  for (const file of sourceFiles(SRC)) {
+    const { code } = await transformWithEsbuild(readFileSync(file, "utf8"), file, { jsx: "automatic" });
+    const allowed = new Set();
+    walk(parseAst(code), (node) => {
+      if (node.type === "BinaryExpression" && ["===", "!==", "==", "!="].includes(node.operator)) {
+        allowed.add(node.left.start).add(node.right.start);
+      }
+      if (node.type === "CallExpression" && node.callee.type === "MemberExpression"
+        && ["set", "has", "get", "add", "delete"].includes(node.callee.property.name) && node.arguments[0]) {
+        allowed.add(node.arguments[0].start);
+      }
+      if (lowering(node) && !allowed.has(node.start)) {
+        found.push(`${relative(ROOT, file)}  ${code.slice(node.start, node.end)}`);
+      }
+    });
+  }
+  return found;
+}
+
 /** The app's own catalog for a language ({} if there isn't one yet). */
 export function readCatalog(lang) {
   try {
@@ -115,9 +226,23 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   } else if (arg === "--missing") {
     const lang = process.argv[3];
     const catalog = readCatalog(lang);
-    const missing = [...strings.keys()].filter((s) => !catalog[s]).sort();
+    const { desktop } = await desktopVocabulary();
+    const needed = [...strings.keys()].filter((s) => !desktop.has(s));
+    const missing = needed.filter((s) => !catalog[s]).sort();
     console.log(JSON.stringify(missing, null, 1));
-    console.error(`${missing.length} of ${strings.size} strings aren't in the ${lang} app catalog (Gramps' own words among them come from the server)`);
+    console.error(`${missing.length} of ${needed.length} strings have no ${lang} translation (Gramps' own words come from the server)`);
+  } else if (arg === "--where") {
+    const [lang, ...words] = process.argv.slice(3);
+    for (const { word, shown, sources } of await whereFrom(lang, words)) {
+      const used = strings.has(word) ? "" : "  (not in the app's code)";
+      if (!shown) console.log(`${JSON.stringify(word)}: no ${lang} translation${used}`);
+      else console.log(`${JSON.stringify(word)}: ${JSON.stringify(shown[1])}, from ${shown[0]}${used}`);
+      for (const [from, text] of sources) if (from !== shown?.[0]) console.log(`    also ${from}: ${JSON.stringify(text)}`);
+    }
+  } else if (arg === "--lowercased") {
+    const found = await lowercasedTranslations();
+    console.log(found.join("\n"));
+    console.error(`${found.length} place(s) lowercase translated text`);
   } else {
     console.log(JSON.stringify([...strings.keys()].sort(), null, 1));
   }
