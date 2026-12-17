@@ -21,6 +21,9 @@ interface ViewButtonProps {
   color?: string;
   /** Spinner + disabled while an onClick's async work runs (Download). */
   loading?: boolean;
+  /** Greyed out, for a record that can't be viewed this way right now
+   * (a story whose data doesn't parse). */
+  disabled?: boolean;
 }
 
 /** Shared size="xs" variant="light" styling for every "look at this record
@@ -36,7 +39,7 @@ interface ViewButtonProps {
  * Tinted rather than the header icons' bare treatment -- these sit in the
  * body's own reading order, where an outline button reads as disabled next
  * to real text. */
-export function ViewButton({ label, hint, href, onClick, color, loading }: ViewButtonProps) {
+export function ViewButton({ label, hint, href, onClick, color, loading, disabled }: ViewButtonProps) {
   // useComputedColorScheme, not CSS light-dark() -- ChatBubble.tsx's own
   // "gray"-text contrast fix found light-dark() doesn't track this app's
   // manual scheme toggle, so read the resolved scheme reactively instead.
@@ -50,7 +53,7 @@ export function ViewButton({ label, hint, href, onClick, color, loading }: ViewB
       {label}
     </Button>
   ) : (
-    <Button size="xs" variant="light" onClick={onClick} color={color} style={style} loading={loading}>
+    <Button size="xs" variant="light" onClick={onClick} color={color} style={style} loading={loading} disabled={disabled}>
       {label}
     </Button>
   );

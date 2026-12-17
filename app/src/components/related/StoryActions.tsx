@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Alert, Button } from "@mantine/core";
+import { Alert, Group } from "@mantine/core";
 import type { ObjectDetail } from "../../store/objectDetail";
 import type { StorySpec } from "../../store/storyBuilder";
 import { recordLinkedJson, type StyledText } from "../../store/styledText";
 import { StoryView } from "../StoryView";
 import { StoryDownloadDialog } from "./StoryDownloadDialog";
+import { ViewButton } from "./ViewButton";
 import { t } from "../../i18n/i18n";
 
 /** Parses a story note's text.string back into the StorySpec StoryView
@@ -25,9 +26,11 @@ function parseSpec(detail: ObjectDetail): StorySpec | null {
   return null;
 }
 
-/** RelatedPanel's `view.key === "story"` action slot -- same spot
- * EditTopicButton.tsx occupies for `view.key === "topics"`. Just a
- * "Present" trigger for the fullscreen StoryView, since Edit (the JSON
+/** RelatedPanel's "ways of viewing this record" row for a story, under
+ * its title -- the same row, and the same ViewButton style, as a Media
+ * row's View/Download (MediaViewButton.tsx) and a blog post's
+ * View/Download (BlogActions.tsx). A "Present" trigger for the
+ * fullscreen StoryView and a "Download", since Edit (the JSON
  * dialog) and Delete are already generic across every editable type once
  * "story" is a DraftType (see draftStack.ts) -- this component only needs
  * to own what's story-specific: parsing the spec back out, and the
@@ -39,12 +42,10 @@ export function StoryActions({ detail }: { detail: ObjectDetail }) {
 
   return (
     <>
-      <Button size="xs" onClick={() => setOpened(true)} disabled={!spec}>
-        {t("Present")}
-      </Button>
-      <Button size="xs" variant="default" onClick={() => setDownloadOpened(true)} disabled={!spec}>
-        {t("Download")}
-      </Button>
+      <Group gap="xs">
+        <ViewButton label={t("Present")} onClick={() => setOpened(true)} disabled={!spec} />
+        <ViewButton label={t("Download")} onClick={() => setDownloadOpened(true)} disabled={!spec} />
+      </Group>
       {!spec && (
         <Alert color="red" py={4}>
           {t("This story's JSON couldn't be parsed -- edit it to fix before presenting.")}

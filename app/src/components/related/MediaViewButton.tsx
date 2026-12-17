@@ -29,12 +29,13 @@ export function MediaViewButton({ detail, withDownload = false, children }: {
 }) {
   const [opened, setOpened] = useState(false);
   const kind = previewKindForMime(detail.mime as string | undefined);
-  if (!kind && !withDownload) return null;
+  if (!kind && !withDownload && !children) return null;
   return (
     <>
       {/* withDownload (Media rows, not Output -- see MediaDownloadButton.tsx)
           puts Download on this same row, so View and Download sit together
-          and a non-previewable file still gets its Download. */}
+          and a non-previewable file still gets its Download. Output rows
+          pass their own Download (GeneratedItemActions.tsx) as a child. */}
       <Group gap="xs" wrap="wrap">
         {kind && <ViewButton label={t("View")} onClick={() => setOpened(true)} />}
         {withDownload && <MediaDownloadButton detail={detail} />}
