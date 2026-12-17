@@ -348,7 +348,7 @@
     },
     "iconUrl": "../icons/descendants-timeline.svg",
     "url": "../download/descendants-timeline-1.0.2.zip",
-    "sha256": "a4730ccbec5d2fee6c0bbb98f0cc62823d33dccea57d7571626393adf801236c"
+    "sha256": "05f87a45d5b97b9e8e61d90c7a5c79f965a83fd691375cd1255604e775e9b4ff"
   },
   {
     "id": "events",
@@ -404,7 +404,7 @@
     },
     "iconUrl": "../icons/family-timeline.svg",
     "url": "../download/family-timeline-1.1.4.zip",
-    "sha256": "6d56bb931f6759ea518e9848e43cb6e0bde3e5bc241d1a6fcacc7b9122076b9e"
+    "sha256": "045c3ce3a685b5776489fa1bc74b87fb244020523b011038023f463ea38f34bc"
   },
   {
     "id": "gallery",

@@ -23,5 +23,5 @@ Klicke auf eine Person, um ihre Angaben zu sehen. Eine Zeitleiste über
 mehr als 500 Jahre wird auf die Breite gestaucht: Zoome hinein, um genauer
 hinzusehen.
 
-Mehr verzeichnete Daten, auch ungefähre wie „etwa 1850“, machen die
+Mehr verzeichnete Daten, auch ungefähre wie „um 1850“, machen die
 Balken genauer und verwandeln Dreiecke in gewöhnliche Balkenenden.

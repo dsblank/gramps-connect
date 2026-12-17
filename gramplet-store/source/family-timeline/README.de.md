@@ -55,7 +55,7 @@ Auf dem Balken jedes Kindes:
 
 Klicke auf eine Person, um ihre Angaben zu sehen. Personen ganz ohne
 Daten lassen sich auf keiner Zeitleiste einordnen und werden daher unter
-dem Titel genannt. Mehr verzeichnete Daten, auch ungefähre wie „etwa
+dem Titel genannt. Mehr verzeichnete Daten, auch ungefähre wie „um
 1850“, füllen die offenen Enden.
 
 Das Design folgt der
