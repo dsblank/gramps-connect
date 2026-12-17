@@ -20,7 +20,7 @@
 // the tab, purely what that same menu puts under the name to say what
 // this Gramplet actually does.
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Alert, Box, Button, Checkbox, Group, Loader, Modal, MultiSelect, Radio, Select, Stack, Switch, Text, TextInput, Textarea } from "@mantine/core";
+import { Alert, Box, Button, Checkbox, Group, Loader, Modal, MultiSelect, Radio, Select, Stack, Switch, Tabs, Text, TextInput, Textarea } from "@mantine/core";
 import { InfoButton } from "../components/InfoButton";
 import { canAuthorGramplets, fetchGramplets, fetchGrampletManifest, grampletZipFiles, grampletZipFileText, saveGrampletManifest, uploadGramplet } from "./grampletMedia";
 import { getHomePersonHandle } from "../store/homePersonPreference";
@@ -28,6 +28,8 @@ import { fetchOwnUser } from "../store/usersApi";
 import { getToken } from "../auth/auth";
 import { GrampletHelpDialog } from "./GrampletHelpDialog";
 import { grampletKind } from "./grampletManifest";
+import { readMainViewContext } from "./grampletContext";
+import { GrampletTestContextBar, initialTestContext, type GrampletTestContext } from "./GrampletTestContext";
 import { GrampletResultView, type RunStatus } from "./GrampletResultView";
 import { OBJECT_TYPES, OBJECT_TYPE_LABELS } from "./objectEndpoints";
 import { t } from "../i18n/i18n";
@@ -156,6 +158,16 @@ export function GrampletEditDialog({
   // still arrive after a newer Execute click; worker.onmessage below drops
   // anything whose runId doesn't match this.
   const activeRunIdRef = useRef("");
+  // A new Gramplet starts on its settings (to name it); an existing one
+  // on its code, the usual reason to open it again.
+  const [tab, setTab] = useState<string | null>(target.kind === "new" ? "settings" : "code");
+  // The list behind the editor, read once: the editor covers it, so it
+  // can't change while this is open.
+  const [mainContext] = useState(readMainViewContext);
+  // What a run here sees as its list, selection and filter (the Code
+  // tab's "Run on list" line). Set once the Gramplet has loaded, since
+  // which lists it can be used on comes from it.
+  const [testContext, setTestContext] = useState<GrampletTestContext | null>(null);
 
   useEffect(() => {
     fetchGramplets()
@@ -275,16 +287,16 @@ export function GrampletEditDialog({
         zipChecksum: gramplet.zipChecksum,
         runId,
         grampletId: gramplet.id,
-        // No view context here -- this is the standalone preview, not
-        // attached to any one list's own selection or filter (see the
-        // Switches' own descriptions above).
-        selectedType: null,
-        selectedHandle: null,
-        whereExpr: null,
-        // ...but the Home person isn't view context at all (a per-browser
+        // The list, selection and filter chosen above the code
+        // (GrampletTestContext.tsx), standing in for a real list's.
+        selectedType: testContext?.viewKey && testContext.handles.length > 0 ? testContext.viewKey : null,
+        selectedHandle: testContext?.viewKey ? testContext.handles[0] ?? null : null,
+        selectionHandles: testContext?.viewKey ? testContext.handles : [],
+        whereExpr: testContext?.viewKey ? testContext.whereExpr : null,
+        filterType: testContext?.viewKey && testContext.whereExpr ? testContext.viewKey : null,
+        // The Home person isn't list context at all (a per-browser
         // preference, see homePersonPreference.ts), so get_home_person()
-        // works the same here as it does on a real view -- a Gramplet
-        // built around it is testable from this preview.
+        // works the same here as it does on a real view.
         homePersonHandle: getHomePersonHandle(),
         grampsSettings: grampletGrampsSettings(),
         inLawPattern: t("{0}'s {1}"),
@@ -302,6 +314,26 @@ export function GrampletEditDialog({
   }
 
   const isWindow = gramplet ? grampletKind(gramplet) === "window" : false;
+  // The lists a run here can pretend to be on: a View Gramplet's own
+  // Views, or any list for a Gramplet window, which can also run with no
+  // list behind it at all.
+  const testTypes = useMemo(
+    () => (isWindow ? OBJECT_TYPES : OBJECT_TYPES.filter((type) => (gramplet?.views ?? OBJECT_TYPES).includes(type))),
+    [isWindow, gramplet?.views]
+  );
+  useEffect(() => {
+    if (gramplet && !testContext) setTestContext(initialTestContext(mainContext, testTypes));
+  }, [gramplet, testContext, mainContext, testTypes]);
+  // Choosing a different list, selection or filter re-runs it, once it
+  // has been run at all, so trying it on someone else is one pick.
+  const ranOnce = runStatus !== "idle";
+  const testContextKey = testContext ? JSON.stringify([testContext.viewKey, testContext.handles, testContext.whereExpr]) : "";
+  const lastRunContextKey = useRef(testContextKey);
+  useEffect(() => {
+    if (testContextKey === lastRunContextKey.current) return;
+    lastRunContextKey.current = testContextKey;
+    if (ranOnce) handleExecute();
+  }, [testContextKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const allowChanges = isWindow && gramplet?.allowChanges === true;
   const selfHandle = target.kind === "edit" ? target.handle : undefined;
   const trimmedLabel = gramplet?.label.trim() ?? "";
@@ -373,149 +405,174 @@ export function GrampletEditDialog({
       {status === "error" && !gramplet && <Alert color="red">{error}</Alert>}
       {gramplet && (
         <Stack gap="sm">
-          <TextInput
-            label={t("Name")}
-            value={gramplet.label}
-            onChange={(e) => setGramplet({ ...gramplet, label: e.currentTarget.value })}
-            error={isDuplicateName ? t("Another Gramplet already has this name") : undefined}
-          />
-          {gramplet.author && (
-            <Text size="sm" c="dimmed">
-              {t("Written by {0}").replace("{0}", gramplet.author)}
-            </Text>
-          )}
-          <Radio.Group
-            label={t("Kind")}
-            value={isWindow ? "window" : "view"}
-            // View Gramplets never change data, so switching to one clears
-            // Allow data changes.
-            onChange={(value) =>
-              setGramplet({
-                ...gramplet,
-                kind: value === "window" ? "window" : undefined,
-                ...(value === "window" ? {} : { allowChanges: undefined }),
-              })
-            }
-          >
-            <Stack gap={6} mt={6}>
-              <Radio value="window" label={t("Gramplet -- opens in a window from the Gramplets menu")} />
-              <Radio value="view" label={t("View Gramplet -- shows below a list")} />
-            </Stack>
-          </Radio.Group>
-          <Textarea
-            label={t("Description")}
-            description={
-              isWindow
-                ? t("Shown at the top of its window, to say what this Gramplet does.")
-                : t(
-                    "Shown under the name in a list's \"+ Add a View Gramplet\" menu, to say what this View Gramplet does -- the tab itself only ever shows the name."
-                  )
-            }
-            value={gramplet.description ?? ""}
-            onChange={(e) => setGramplet({ ...gramplet, description: e.currentTarget.value })}
-            autosize
-            minRows={2}
-          />
-          {isWindow ? (
-            <>
-              <TextInput
-                label={t("Category")}
-                description={t(
-                  "Groups it with others in the Gramplets menu, e.g. \"chart\" or \"data quality\". Leave blank for \"Other\"."
+          <Tabs value={tab} onChange={setTab}>
+            <Tabs.List>
+              <Tabs.Tab value="settings" c={isDuplicateName ? "red" : undefined}>
+                {t("Settings")}
+              </Tabs.Tab>
+              <Tabs.Tab value="code">{t("Code")}</Tabs.Tab>
+            </Tabs.List>
+            <Tabs.Panel value="settings" pt="sm">
+              <Stack gap="sm">
+                <TextInput
+                  label={t("Name")}
+                  value={gramplet.label}
+                  onChange={(e) => setGramplet({ ...gramplet, label: e.currentTarget.value })}
+                  error={isDuplicateName ? t("Another Gramplet already has this name") : undefined}
+                />
+                {gramplet.author && (
+                  <Text size="sm" c="dimmed">
+                    {t("Written by {0}").replace("{0}", gramplet.author)}
+                  </Text>
                 )}
-                value={gramplet.category ?? ""}
-                onChange={(e) => setGramplet({ ...gramplet, category: e.currentTarget.value })}
-              />
-              <Checkbox
-                label={t("Allow data changes")}
-                description={t(
-                  "Lets its code change and delete records -- person.private = True, set_*() methods, delete(record). Running it here is always a dry run that only shows what would change."
+                <Radio.Group
+                  label={t("Kind")}
+                  value={isWindow ? "window" : "view"}
+                  // View Gramplets never change data, so switching to one clears
+                  // Allow data changes.
+                  onChange={(value) =>
+                    setGramplet({
+                      ...gramplet,
+                      kind: value === "window" ? "window" : undefined,
+                      ...(value === "window" ? {} : { allowChanges: undefined }),
+                    })
+                  }
+                >
+                  <Stack gap={6} mt={6}>
+                    <Radio value="window" label={t("Gramplet -- opens in a window from the Gramplets menu")} />
+                    <Radio value="view" label={t("View Gramplet -- shows below a list")} />
+                  </Stack>
+                </Radio.Group>
+                <Textarea
+                  label={t("Description")}
+                  description={
+                    isWindow
+                      ? t("Shown at the top of its window, to say what this Gramplet does.")
+                      : t(
+                          "Shown under the name in a list's \"+ Add a View Gramplet\" menu, to say what this View Gramplet does -- the tab itself only ever shows the name."
+                        )
+                  }
+                  value={gramplet.description ?? ""}
+                  onChange={(e) => setGramplet({ ...gramplet, description: e.currentTarget.value })}
+                  autosize
+                  minRows={2}
+                />
+                {isWindow ? (
+                  <>
+                    <TextInput
+                      label={t("Category")}
+                      description={t(
+                        "Groups it with others in the Gramplets menu, e.g. \"chart\" or \"data quality\". Leave blank for \"Other\"."
+                      )}
+                      value={gramplet.category ?? ""}
+                      onChange={(e) => setGramplet({ ...gramplet, category: e.currentTarget.value })}
+                    />
+                    <Checkbox
+                      label={t("Allow data changes")}
+                      description={t(
+                        "Lets its code change and delete records -- person.private = True, set_*() methods, delete(record). Running it here is always a dry run that only shows what would change."
+                      )}
+                      checked={allowChanges}
+                      onChange={(e) => setGramplet({ ...gramplet, allowChanges: e.currentTarget.checked || undefined })}
+                    />
+                  </>
+                ) : (
+                  <>
+                    <MultiSelect
+                      label={t("Views")}
+                      description={t("Leave empty for every view.")}
+                      placeholder={viewsSelectValue(gramplet.views).length ? undefined : t("All views")}
+                      data={OBJECT_TYPES.map((type) => ({ value: type, label: t(OBJECT_TYPE_LABELS[type]) }))}
+                      value={viewsSelectValue(gramplet.views)}
+                      onChange={(values) => setGramplet({ ...gramplet, views: values.length ? values : OBJECT_TYPES })}
+                      clearable
+                    />
+                    <Switch
+                      label={t("Re-run automatically when the selected record changes")}
+                      description={t(
+                        "Only meaningful with specific Views above (not every view) -- reads the record currently open on that list, as get_selected(). Leave off for a tree-wide summary that doesn't care what's selected. To try it here, pick records under \"Selected\" on the Code tab."
+                      )}
+                      checked={gramplet.listensToSelection ?? false}
+                      onChange={(e) => setGramplet({ ...gramplet, listensToSelection: e.currentTarget.checked })}
+                    />
+                    <Switch
+                      label={t("Re-run automatically when the filter changes")}
+                      description={t(
+                        "Only meaningful with specific Views above (not every view) -- reads the filter currently applied on that list (the search box or a Filters picker selection), as get_filter(). Leave off for a Gramplet that doesn't care what's filtered in. To try it here, pick one under \"Filter\" on the Code tab."
+                      )}
+                      checked={gramplet.listensToFilter ?? false}
+                      onChange={(e) => setGramplet({ ...gramplet, listensToFilter: e.currentTarget.checked })}
+                    />
+                  </>
                 )}
-                checked={allowChanges}
-                onChange={(e) => setGramplet({ ...gramplet, allowChanges: e.currentTarget.checked || undefined })}
-              />
-            </>
-          ) : (
-            <>
-              <MultiSelect
-                label={t("Views")}
-                description={t("Leave empty for every view.")}
-                placeholder={viewsSelectValue(gramplet.views).length ? undefined : t("All views")}
-                data={OBJECT_TYPES.map((type) => ({ value: type, label: t(OBJECT_TYPE_LABELS[type]) }))}
-                value={viewsSelectValue(gramplet.views)}
-                onChange={(values) => setGramplet({ ...gramplet, views: values.length ? values : OBJECT_TYPES })}
-                clearable
-              />
-              <Switch
-                label={t("Re-run automatically when the selected record changes")}
-                description={t(
-                  "Only meaningful with specific Views above (not every view) -- reads the record currently open on that list, as get_selected(). Leave off for a tree-wide summary that doesn't care what's selected; this preview here never has a selection either way."
+              </Stack>
+            </Tabs.Panel>
+            <Tabs.Panel value="code" pt="sm">
+              <Stack gap="sm">
+                {testContext && (
+                  <GrampletTestContextBar
+                    value={testContext}
+                    onChange={setTestContext}
+                    allowedTypes={testTypes}
+                    allowNoList={isWindow}
+                    main={mainContext}
+                  />
                 )}
-                checked={gramplet.listensToSelection ?? false}
-                onChange={(e) => setGramplet({ ...gramplet, listensToSelection: e.currentTarget.checked })}
-              />
-              <Switch
-                label={t("Re-run automatically when the filter changes")}
-                description={t(
-                  "Only meaningful with specific Views above (not every view) -- reads the filter currently applied on that list (the search box or a Filters picker selection), as get_filter(). Leave off for a Gramplet that doesn't care what's filtered in; this preview here never has a filter either way."
+                <Group gap="xs">
+                  <Text size="sm" fw={500}>
+                    {t("Code")}
+                  </Text>
+                  <InfoButton label={t("How to write a Gramplet")} onClick={() => setHelpOpen(true)} />
+                </Group>
+                {zipFiles.length > 0 && (
+                  <>
+                    <Text size="xs" c="dimmed">
+                      {t("This Gramplet has other files. Its own code ({0}) can be changed here; the other files are shown read-only. To change them, change its source and upload or install a new version.").replace("{0}", ZIP_CODE_NAME)}
+                    </Text>
+                    <Select
+                      size="xs"
+                      label={t("File")}
+                      data={[ZIP_CODE_NAME, ...zipFiles.map((f) => ({ value: f.name, label: `${f.name} (${Math.ceil(f.size / 1024)} KB)` }))]}
+                      value={shownFile}
+                      onChange={(v) => setShownFile(v ?? ZIP_CODE_NAME)}
+                      allowDeselect={false}
+                    />
+                  </>
                 )}
-                checked={gramplet.listensToFilter ?? false}
-                onChange={(e) => setGramplet({ ...gramplet, listensToFilter: e.currentTarget.checked })}
-              />
-            </>
-          )}
-          <Group gap="xs">
-            <Text size="sm" fw={500}>
-              {t("Code")}
-            </Text>
-            <InfoButton label={t("How to write a Gramplet")} onClick={() => setHelpOpen(true)} />
-          </Group>
-          {zipFiles.length > 0 && (
-            <>
-              <Text size="xs" c="dimmed">
-                {t("This Gramplet has other files. Its own code ({0}) can be changed here; the other files are shown read-only. To change them, change its source and upload or install a new version.").replace("{0}", ZIP_CODE_NAME)}
-              </Text>
-              <Select
-                size="xs"
-                label={t("File")}
-                data={[ZIP_CODE_NAME, ...zipFiles.map((f) => ({ value: f.name, label: `${f.name} (${Math.ceil(f.size / 1024)} KB)` }))]}
-                value={shownFile}
-                onChange={(v) => setShownFile(v ?? ZIP_CODE_NAME)}
-                allowDeselect={false}
-              />
-            </>
-          )}
-          <PythonCodeEditor
-            value={zipFiles.length > 0 && shownFile !== ZIP_CODE_NAME ? grampletZipFileText(gramplet, shownFile) : gramplet.code}
-            onChange={(code) => setGramplet({ ...gramplet, code })}
-            readOnly={zipFiles.length > 0 && shownFile !== ZIP_CODE_NAME}
-            minHeight={320}
-          />
-          <Group justify="center">
-            <Button size="xs" color="green" onClick={() => handleExecute()} loading={runStatus === "loading"}>
-              {t("Execute")}
-            </Button>
-          </Group>
-          <Box>
-            <Text size="sm" fw={500} mb={4}>
-              {t("Result")}
-            </Text>
-            <Box
-              p="sm"
-              style={{
-                minHeight: 100,
-                border: "1px solid var(--mantine-color-default-border)",
-                borderRadius: "var(--mantine-radius-sm)",
-              }}
-            >
-              <GrampletResultView
-                status={runStatus}
-                response={runResponse}
-                interactive={false}
-                onWidgetEvent={(key, value) => handleExecute({ key, value })}
-              />
-            </Box>
-          </Box>
+                <PythonCodeEditor
+                  value={zipFiles.length > 0 && shownFile !== ZIP_CODE_NAME ? grampletZipFileText(gramplet, shownFile) : gramplet.code}
+                  onChange={(code) => setGramplet({ ...gramplet, code })}
+                  readOnly={zipFiles.length > 0 && shownFile !== ZIP_CODE_NAME}
+                  minHeight={320}
+                />
+                <Group justify="center">
+                  <Button size="xs" color="green" onClick={() => handleExecute()} loading={runStatus === "loading"}>
+                    {t("Execute")}
+                  </Button>
+                </Group>
+                <Box>
+                  <Text size="sm" fw={500} mb={4}>
+                    {t("Result")}
+                  </Text>
+                  <Box
+                    p="sm"
+                    style={{
+                      minHeight: 100,
+                      border: "1px solid var(--mantine-color-default-border)",
+                      borderRadius: "var(--mantine-radius-sm)",
+                    }}
+                  >
+                    <GrampletResultView
+                      status={runStatus}
+                      response={runResponse}
+                      interactive={false}
+                      onWidgetEvent={(key, value) => handleExecute({ key, value })}
+                    />
+                  </Box>
+                </Box>
+              </Stack>
+            </Tabs.Panel>
+          </Tabs>
           {error && <Alert color="red">{error}</Alert>}
           <Group justify="flex-end">
             <Button variant="default" onClick={onClose}>

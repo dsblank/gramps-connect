@@ -324,9 +324,10 @@ export interface RunGrampletRequest {
    * currently selected on the view this Gramplet is running under (see
    * ViewStore's own `selectedHandle`, the same value that drives the
    * app's own Related Panel) -- null/null when nothing is selected yet
-   * (e.g. an empty list) or when there's no view context at all (the
-   * standalone Gramplet editor's own preview run, see
-   * GrampletEditDialog.tsx). Required (not optional) so every call site
+   * (e.g. an empty list) or when there's no view context at all (a
+   * Gramplet window with no list open behind it). The Gramplet editor
+   * sends whatever its "Run on list" line picked (GrampletTestContext.tsx)
+   * instead. Required (not optional) so every call site
    * has to decide explicitly rather than leaving it undefined by
    * accident. Read by the Gramplet's own `get_selected()` (see
    * pyodideWorker.ts's BOOTSTRAP_PY) on every run -- whether or not the
@@ -344,8 +345,7 @@ export interface RunGrampletRequest {
    * ANDed with `pickerExpr` (the "Filters" picker's saved filter/Custom
    * Rule) by PyodidePocPanel.tsx's `grampletFilterExpr()`, whichever of the
    * two are actually active, or null when neither is or when there's no
-   * view context at all (the standalone editor's own preview run, same
-   * as selectedType/selectedHandle above). Read by the Gramplet's own
+   * view context at all (same as selectedType/selectedHandle above). Read by the Gramplet's own
    * `get_filter()` (see pyodideWorker.ts's BOOTSTRAP_PY) on every run --
    * whether or not the Gramplet asked to be *re-run* when the filter
    * changes (Gramplet.listensToFilter): a non-listening Gramplet still
@@ -365,8 +365,8 @@ export interface RunGrampletRequest {
    * never set one. Passed through here because a Worker has no
    * localStorage of its own to read it from; surfaced to a Gramplet as
    * `get_home_person()`. Unlike selectedType/selectedHandle this has no
-   * view context to it, so the standalone editor's own preview run
-   * carries it too. */
+   * view context to it, so the Gramplet editor's own runs carry the
+   * real one too. */
   homePersonHandle: string | null;
   /** The tree's display settings Gramps itself has a setting for
    * (grampletSettings.ts), set as Gramps' own config before the run, so
