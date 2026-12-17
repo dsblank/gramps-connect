@@ -261,7 +261,7 @@ export function englishFor(shown: string): string[] {
 }
 
 // The person's own better wordings, kept in this browser per language until
-// they download them (see helpTranslate.ts). They apply straight away.
+// they copy them (see helpTranslate.ts). They apply straight away.
 const SUGGESTIONS_KEY = "gc.translationSuggestions.";
 
 export function suggestions(lang: string): Record<string, string> {
@@ -273,7 +273,7 @@ export function suggestions(lang: string): Record<string, string> {
 }
 
 // Where each suggestion was made (the screen's name, nothing more), a hint
-// for whoever reviews the downloaded file when one English word needs
+// for whoever reviews the copied text when one English word needs
 // different wording in different places.
 const PLACES_KEY = "gc.translationSuggestionPlaces.";
 

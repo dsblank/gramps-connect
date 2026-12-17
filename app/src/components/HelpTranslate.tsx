@@ -11,10 +11,11 @@ import {
  * any text opens a panel with its English original, its current translation
  * and where that comes from, and a box for a better wording; turn it off
  * to use the app normally again. Suggestions apply straight away and are
- * kept in this browser; "Download my suggestions" (in Settings > Language)
- * saves them as a file shaped like the app's own catalog
- * (app/public/lang/app/{lang}.json) to send in, and
- * `node scripts/i18n-extract.mjs --merge FILE` checks them. */
+ * kept in this browser; "Copy my suggestions" (in Settings > Language)
+ * puts them on the clipboard as text shaped like the app's own catalog
+ * (app/public/lang/app/{lang}.json) to paste into an issue or post, and
+ * saved as a .json file, `node scripts/i18n-extract.mjs --merge FILE`
+ * checks them. */
 
 const STORAGE_KEY = "gc.helpTranslate";
 const GRAMPS_TRANSLATION_URL = "https://hosted.weblate.org/projects/gramps-project/";
@@ -82,11 +83,12 @@ function shownTextAt(target: EventTarget | null): string | null {
   return null;
 }
 
-/** The switch (and the download) for Settings > Language. */
+/** The switch (and the copy button) for Settings > Language. */
 export function HelpTranslateSwitch() {
   const on = useEnabled();
   const { lang } = useSyncExternalStore(subscribeI18n, getI18nSnapshot);
   const count = Object.keys(suggestions(lang)).length;
+  const [copied, setCopied] = useState(false);
   return (
     <Stack gap={4}>
       <Switch
@@ -98,12 +100,16 @@ export function HelpTranslateSwitch() {
       <Text size="xs" c="dimmed" maw={420}>
         {lang === "en"
           ? t("Choose a language other than English first.")
-          : t("Adds a Translate switch to the status bar. While it's on, click any text in the app to suggest a better translation. Your suggestions stay in this browser until you download them.")}
+          : t("Adds a Translate switch to the status bar. While it's on, click any text in the app to suggest a better translation. Your suggestions stay in this browser until you copy them.")}
       </Text>
       {lang !== "en" && (
         <Group>
-          <Button size="xs" variant="light" disabled={count === 0} onClick={() => download(lang)}>
-            {t("Download my suggestions")} ({count})
+          <Button size="xs" variant="light" disabled={count === 0} onClick={async () => {
+            await copySuggestions(lang);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+          }}>
+            {copied ? t("Copied") : `${t("Copy my suggestions")} (${count})`}
           </Button>
         </Group>
       )}
@@ -226,18 +232,24 @@ function currentScreen(): string {
   return m?.[1] ?? "";
 }
 
-function download(lang: string) {
+/** Put the suggestions on the clipboard as the same JSON the catalog uses. */
+async function copySuggestions(lang: string): Promise<void> {
   const places = suggestionPlaces(lang);
   const own = suggestions(lang);
   // "_seen_on" rides along for the reviewer; --merge reads it and skips it.
   const file = Object.keys(places).length ? { ...own, _seen_on: places } : own;
-  const blob = new Blob([JSON.stringify(file, null, 2) + "\n"], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `translation-suggestions-${lang}.json`;
-  a.click();
-  URL.revokeObjectURL(url);
+  const text = JSON.stringify(file, null, 2) + "\n";
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    // No clipboard access (an insecure page, say): the older way.
+    const box = document.createElement("textarea");
+    box.value = text;
+    document.body.appendChild(box);
+    box.select();
+    document.execCommand("copy");
+    box.remove();
+  }
 }
 
 /** Mounted once at the top of the app: catches clicks while the status bar

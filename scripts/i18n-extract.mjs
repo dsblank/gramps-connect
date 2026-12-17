@@ -21,7 +21,7 @@
 //   node scripts/i18n-extract.mjs --lowercased   # translated text lowercased
 //   node scripts/i18n-extract.mjs --merge FILE... [LANG] [--write]
 //                                  # check suggestions from the app's "Help
-//                                  # translate" download; --write applies them
+//                                  # translate" copy; --write applies them
 //
 // --missing leaves out Gramps' own words (i18n.ts's desktopStrings), which
 // the server translates. --where reads Gramps' own catalog from a sibling
@@ -250,7 +250,7 @@ export function combineSuggestions(files) {
 }
 
 /** Check suggested translations (the file the app's "Help translate" panel
- * downloads: English text -> better wording) against the app's own text and
+ * copies: English text -> better wording) against the app's own text and
  * catalog. Returns what can be taken, with the wording it replaces, and what
  * can't, with the reason. Nothing is written here. */
 export function checkSuggestions(file, strings, catalog, desktop) {
