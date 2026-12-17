@@ -19,7 +19,7 @@
 //   node scripts/i18n-extract.mjs --where de "Clear" "Birth"
 //                                  # where each word's German comes from
 //   node scripts/i18n-extract.mjs --lowercased   # translated text lowercased
-//   node scripts/i18n-extract.mjs --merge FILE [LANG] [--write]
+//   node scripts/i18n-extract.mjs --merge FILE... [LANG] [--write]
 //                                  # check suggestions from the app's "Help
 //                                  # translate" download; --write applies them
 //
@@ -226,6 +226,29 @@ function placeholders(text) {
   return (text.match(/\{[^{}]*\}/g) ?? []).sort().join(" ");
 }
 
+/** Put several suggestion files together. Where two files give the same
+ * English text different wording, neither is taken: it is listed as a
+ * conflict for a person to settle. The same wording twice counts once. */
+export function combineSuggestions(files) {
+  const combined = {};
+  const seenOn = {};
+  const wordings = {};
+  for (const { name, content } of files) {
+    const { _seen_on: places = {}, ...own } = content;
+    for (const [english, text] of Object.entries(own)) {
+      if (typeof text !== "string" || !text.trim()) continue;
+      (wordings[english] ??= []).push({ file: name, text: text.trim() });
+      if (places[english]) seenOn[english] = places[english];
+    }
+  }
+  const conflicts = [];
+  for (const [english, list] of Object.entries(wordings)) {
+    if (new Set(list.map((w) => w.text)).size > 1) conflicts.push({ english, wordings: list });
+    else combined[english] = list[0].text;
+  }
+  return { combined: { ...combined, _seen_on: seenOn }, conflicts };
+}
+
 /** Check suggested translations (the file the app's "Help translate" panel
  * downloads: English text -> better wording) against the app's own text and
  * catalog. Returns what can be taken, with the wording it replaces, and what
@@ -269,19 +292,26 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       for (const [from, text] of sources) if (from !== shown?.[0]) console.log(`    also ${from}: ${JSON.stringify(text)}`);
     }
   } else if (arg === "--merge") {
-    // --merge FILE [LANG] [--write]: LANG defaults to the one in the file's
-    // name (translation-suggestions-de.json). Shows the differences; only
-    // --write changes the catalog.
+    // --merge FILE... [LANG] [--write]: LANG defaults to the one in the first
+    // file's name (translation-suggestions-de.json). Shows the differences;
+    // only --write changes the catalog.
     const rest = process.argv.slice(3).filter((a) => a !== "--write");
-    const file = rest[0];
-    const lang = rest[1] ?? basename(file ?? "").match(/-([A-Za-z_]+)\.json$/)?.[1];
-    if (!file || !lang) {
-      console.error("usage: --merge FILE [LANG] [--write]");
+    const files = rest.filter((a) => a.endsWith(".json"));
+    const lang = rest.find((a) => !a.endsWith(".json")) ?? basename(files[0] ?? "").match(/-([A-Za-z_]+)\.json$/)?.[1];
+    if (!files.length || !lang) {
+      console.error("usage: --merge FILE... [LANG] [--write]");
       process.exit(2);
     }
     const catalog = readCatalog(lang);
     const { desktop } = await desktopVocabulary();
-    const { accepted, rejected } = checkSuggestions(JSON.parse(readFileSync(file, "utf8")), strings, catalog, desktop);
+    const { combined, conflicts } = combineSuggestions(
+      files.map((f) => ({ name: basename(f), content: JSON.parse(readFileSync(f, "utf8")) })),
+    );
+    for (const { english, wordings } of conflicts) {
+      console.log(`CONFLICT ${JSON.stringify(english)}: not taken, decide between`);
+      for (const { file, text } of wordings) console.log(`   ${file}: ${JSON.stringify(text)}`);
+    }
+    const { accepted, rejected } = checkSuggestions(combined, strings, catalog, desktop);
     for (const { english, old, text, seenOn } of accepted) {
       console.log(`${JSON.stringify(english)}\n   was: ${JSON.stringify(old)}\n   now: ${JSON.stringify(text)}${seenOn ? `\n   seen on: ${seenOn}` : ""}`);
     }
@@ -292,7 +322,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       const sorted = Object.fromEntries(Object.entries(next).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
       writeFileSync(join(ROOT, "app", "public", "lang", "app", `${lang}.json`), JSON.stringify(sorted, null, 1) + "\n");
     }
-    console.error(`${accepted.length} to take, ${rejected.length} skipped${process.argv.includes("--write") ? " (written)" : " (use --write to apply)"}`);
+    console.error(`${accepted.length} to take, ${rejected.length} skipped, ${conflicts.length} in conflict${process.argv.includes("--write") ? " (written)" : " (use --write to apply)"}`);
   } else if (arg === "--lowercased") {
     const found = await lowercasedTranslations();
     console.log(found.join("\n"));
