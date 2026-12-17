@@ -18,6 +18,13 @@
   code is merged, merge that branch into the wiki's `master` and push.
   A pure refactor, internal fix, or doc-comment change with no visible
   effect doesn't need this.
+- Gramplet Store entries (`gramplet-store/source/<id>/`) are the
+  exception: the Store describes them in its own listing, so a new or
+  changed Gramplet gets an accurate `description` in its `manifest.json`,
+  not a wiki section. The wiki covers how Gramplets work and how to write
+  them (the Store itself, the Gramplet API, editor, windows, panels), not
+  what each Gramplet in the Store does. A change to that machinery still
+  follows the rule above.
 
 ## Principles
 
