@@ -49,7 +49,7 @@ import { viewForNamespace } from "../store/views";
 import { ColumnRefError, columnRefsToIds, columnRefsToTitles, expandColumnRefs } from "../store/goqlColumnRefs";
 import { useViewStore } from "../hooks/useViewStore";
 import { getViewStore } from "../store/registry";
-import { t } from "../i18n/i18n";
+import { t, N_ } from "../i18n/i18n";
 import { InfoButton } from "./InfoButton";
 import { SearchHelpDialog } from "./SearchHelpDialog";
 import { GoqlCompletionDropdown, useGoqlCompletion, COMPLETION_Z_INDEX } from "./goqlCompletion/useGoqlCompletion";
@@ -57,6 +57,9 @@ import { maskTemplateFields } from "../store/goqlLocate";
 import { newId } from "../newId";
 import { LIST_ENV_NAMES } from "../store/goqlEnvNames";
 
+
+/** A sentence-start capital, for a reason written to follow "because". */
+const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const CATEGORIES: GqlFilterCategory[] = ["Relationships", "Dates", "Properties", "Associations", "Tags", "Privacy", "Saved filters", "Custom"];
 
 /** "Choose a filter…"'s own explicit "nothing loaded" entry -- lets
@@ -309,7 +312,7 @@ export function FilterPickerDialog({
       const editingId = loaded?.id;
       const fromState = buildContextPresets(base, allSavedFilters).map((p) =>
         editingId && p.id === SAVED_FILTER_PRESET_PREFIX + editingId
-          ? { ...p, unavailableReason: "it's the filter you're editing" }
+          ? { ...p, unavailableReason: N_("it's the filter you're editing") }
           : p,
       );
       return [...base, ...fromState];
@@ -501,7 +504,7 @@ export function FilterPickerDialog({
       setConfirmPending(true);
       const ok = await confirmDialog(
         savedFilterName
-          ? `${t("Discard your unsaved changes to")} "${savedFilterName}"?`
+          ? t('Discard your unsaved changes to "{name}"?').replace("{name}", savedFilterName)
           : t("Discard your unsaved filter?"),
         t("Discard"),
       );
@@ -1200,7 +1203,7 @@ export function CustomRuleForm({
           {help && (
             <InfoButton
               size="xs"
-              label={`${t("GOQL syntax for")} ${t(namespace)}`}
+              label={t("GOQL syntax for {list}").replace("{list}", t(namespace))}
               onClick={() => setHelpOpen(true)}
             />
           )}
@@ -1772,8 +1775,8 @@ const PEOPLE_SHOWN = 12;
 
 /** What a group chip says (rulePeople.ts's PEOPLE_GROUPS). */
 const PEOPLE_GROUP_LABELS: Record<string, string> = {
-  [PEOPLE_GROUPS.home]: "The home person",
-  [PEOPLE_GROUPS.bookmarks]: "Bookmarked people",
+  [PEOPLE_GROUPS.home]: N_("The home person"),
+  [PEOPLE_GROUPS.bookmarks]: N_("Bookmarked people"),
 };
 
 /** A "people" value (relationshipRules.ts): the chosen people as chips
@@ -1972,7 +1975,7 @@ function PresetOption({ preset, onPick }: { preset: GqlFilterPreset; onPick: (pr
   );
   if (preset.supported && !preset.unavailableReason) return option;
   const why = preset.unavailableReason
-    ? t(preset.unavailableReason.charAt(0).toUpperCase() + preset.unavailableReason.slice(1))
+    ? capitalize(t(preset.unavailableReason))
     : (preset.notes ?? t("Not available yet"));
   return (
     <Tooltip label={why} multiline w={280} withArrow>

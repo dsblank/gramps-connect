@@ -18,7 +18,7 @@ import { API_BASE } from "./config";
 import { formatHash } from "./hash";
 import { apiFetch } from "./store/apiFetch";
 import { STORAGE_KEYS } from "./store/storageKeys";
-import { t } from "./i18n/i18n";
+import { t, N_ } from "./i18n/i18n";
 
 /** Gramps Web's path segment -> this app's view key and the list endpoint
  * that takes `?gramps_id=`. Gramps Web's segment is the view key here too. */
@@ -36,15 +36,15 @@ const GRAMPS_WEB_TYPES: Record<string, string> = {
 
 /** What a record is called in the "not found" message. */
 const TYPE_LABELS: Record<string, string> = {
-  person: "Person",
-  family: "Family",
-  event: "Event",
-  place: "Place",
-  source: "Source",
-  citation: "Citation",
-  repository: "Repository",
-  note: "Note",
-  media: "Media",
+  person: N_("Person"),
+  family: N_("Family"),
+  event: N_("Event"),
+  place: N_("Place"),
+  source: N_("Source"),
+  citation: N_("Citation"),
+  repository: N_("Repository"),
+  note: N_("Note"),
+  media: N_("Media"),
 };
 
 export interface GrampsWebLink {

@@ -10,6 +10,7 @@ import { formatsWritingAsPasted, useFormatForSource } from "../../store/citation
 import { allCitationTemplates, type DisplaySettings, type TreeCitationTemplate } from "../../store/displaySettings";
 import { showUndoNotice } from "../undoNotice";
 import { t } from "../../i18n/i18n";
+import { tNodes } from "../../i18n/tNodes";
 
 export function AsPastedSuggestion({
   settings, pasted, citationHandle, sourceHandle, sourceTitle, version, onUseForCitation, onChanged,
@@ -74,7 +75,7 @@ export function AsPastedSuggestion({
   return (
     <Group gap="xs" wrap="wrap">
       <Text size="xs">
-        <b>{name}</b> {t("writes this citation exactly as pasted.")}
+        {tNodes("{name} writes this citation exactly as pasted.", { name: <b>{name}</b> })}
       </Text>
       <Button size="compact-xs" variant="light" loading={busy} onClick={forSource}>
         {t("Use it for all citations of {source}").replace("{source}", sourceTitle)}

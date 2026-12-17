@@ -9,7 +9,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Alert, Anchor, Badge, Button, Checkbox, Group, Loader, Modal, ScrollArea, Stack, Text, TextInput } from "@mantine/core";
 import { makeDate } from "@gramps-connect/gramps-date";
-import { t } from "../i18n/i18n";
+import { t, N_ } from "../i18n/i18n";
 import {
   DEFAULT_GOV_GROUPS, fetchGovObject, fetchGovObjectForWikidata, govPlace, govUrl, parseGovId, searchGov,
   type GovPlace, type GovTypeGroup,
@@ -31,9 +31,9 @@ const HITS_WITH_PARENT = 8;
 
 /** The kinds of place that can be added to the walk. */
 const OPTIONAL_GROUPS: { group: GovTypeGroup; label: string }[] = [
-  { group: "church", label: "Church places (parishes, deaneries)" },
-  { group: "court", label: "Court districts" },
-  { group: "registration", label: "Civil registry offices" },
+  { group: "church", label: N_("Church places (parishes, deaneries)") },
+  { group: "court", label: N_("Court districts") },
+  { group: "registration", label: N_("Civil registry offices") },
 ];
 
 interface Candidate {

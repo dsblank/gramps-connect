@@ -14,10 +14,11 @@ import type { GqlFilterPreset, GqlPresetParam } from "../data/gqlFilterPresets";
 import type { FilterRuleGroup, FilterRuleRow, FilterTree, FilterTreeNode } from "./goqlFilterTree";
 import { PEOPLE_GROUPS, isPeopleStart, parseRuleStart } from "../data/rulePeople";
 import { relationshipRules } from "../data/relationshipRules";
+import { N_, t } from "../i18n/i18n";
 
 /** Same "surfaced, not silently dropped" fallback RowView.tsx's own stale-
  * preset-id case uses. */
-const UNKNOWN_LABEL = "Unknown rule";
+const UNKNOWN_LABEL = N_("Unknown rule");
 
 /** A person's label for a "people" value, null if not found, undefined
  * if not known yet (personLabels.ts's getPersonLabel). */
@@ -30,8 +31,8 @@ const RELATIONSHIP_RULES_BY_ID = new Map(relationshipRules.map((r) => [r.id, r] 
 export function ruleStartText(token: string, labelOf?: PersonLabelOf): string {
   const inner = parseRuleStart(token);
   const preset = inner && RELATIONSHIP_RULES_BY_ID.get(inner.presetId);
-  if (!inner || !preset) return "another rule";
-  const text = sentenceSummary(preset.label, preset.params ?? [], inner.values, labelOf);
+  if (!inner || !preset) return t("another rule");
+  const text = sentenceSummary(t(preset.label), preset.params ?? [], inner.values, labelOf);
   return text.charAt(0).toLowerCase() + text.slice(1);
 }
 
@@ -39,8 +40,8 @@ export function ruleStartText(token: string, labelOf?: PersonLabelOf): string {
  * phrase (in parentheses if it has options of its own, so they don't
  * read as the outer rule's), or a person's label. */
 function startName(h: string, labelOf: PersonLabelOf | undefined): string | null | undefined {
-  if (h === PEOPLE_GROUPS.home) return "the home person";
-  if (h === PEOPLE_GROUPS.bookmarks) return "bookmarked people";
+  if (h === PEOPLE_GROUPS.home) return t("the home person");
+  if (h === PEOPLE_GROUPS.bookmarks) return t("bookmarked people");
   if (parseRuleStart(h)) {
     const text = ruleStartText(h, labelOf);
     return text.includes(", ") ? `(${text})` : text;
@@ -66,11 +67,11 @@ export function handlesInPeopleValue(raw: string): string[] {
 function peopleText(raw: string, labelOf: PersonLabelOf | undefined): string {
   const handles = [...new Set(raw.split(/\s+/).filter((h) => h !== ""))];
   const names = handles.map((h) => startName(h, labelOf)).filter((n): n is string => !!n);
-  if (names.length === 0) return handles.length === 1 ? "1 person" : `${handles.length} people`;
+  if (names.length === 0) return handles.length === 1 ? t("1 person") : t("{count} people").replace("{count}", String(handles.length));
   const others = handles.length - 1;
-  if (handles.length === 2 && names.length === 2) return `${names[0]} and ${names[1]}`;
+  if (handles.length === 2 && names.length === 2) return t("{first} and {second}").replace("{first}", names[0]).replace("{second}", names[1]);
   if (others === 0) return names[0];
-  return `${names[0]} and ${others} ${others === 1 ? "other" : "others"}`;
+  return (others === 1 ? t("{first} and 1 other") : t("{first} and {count} others")).replace("{first}", names[0]).replace("{count}", String(others));
 }
 
 /** A rule with people, checkboxes or optional values, as one phrase:
@@ -85,9 +86,9 @@ function sentenceSummary(
   for (const p of params) {
     const raw = values?.[p.name] ?? "";
     if (p.type === "people") text += raw.trim() ? ` ${peopleText(raw, labelOf)}` : "";
-    else if (p.type === "flag") { if (raw === "true") extras.push(p.label.charAt(0).toLowerCase() + p.label.slice(1)); }
+    else if (p.type === "flag") { if (raw === "true") { const label = t(p.label); extras.push(label.charAt(0).toLowerCase() + label.slice(1)); } }
     else if (raw !== "") {
-      extras.push(p.summary ? p.summary.replace("{}", raw) : p.type === "integer" ? `${raw} ${p.label.toLowerCase()}` : raw);
+      extras.push(p.summary ? t(p.summary).replace("{}", raw) : p.type === "integer" ? `${raw} ${t(p.label).toLowerCase()}` : raw);
     }
   }
   return extras.length > 0 ? `${text}, ${extras.join(", ")}` : text;
@@ -97,10 +98,10 @@ function ruleSummary(
   row: FilterRuleRow, presetsById: ReadonlyMap<string, GqlFilterPreset>, labelOf: PersonLabelOf | undefined,
 ): string {
   const preset = presetsById.get(row.presetId);
-  if (!preset) return UNKNOWN_LABEL;
+  if (!preset) return t(UNKNOWN_LABEL);
   const params = preset.params ?? [];
   if (params.some((p) => p.type === "people" || p.type === "flag" || p.optional)) {
-    const text = sentenceSummary(preset.label, params, row.values, labelOf);
+    const text = sentenceSummary(t(preset.label), params, row.values, labelOf);
     return row.negate ? `NOT ${text}` : text;
   }
   // Only appends filled-in values, and only when *every* param has one --
@@ -113,12 +114,13 @@ function ruleSummary(
   if (params.length > 0 && params.every((p) => row.values?.[p.name])) {
     params.forEach((p, i) => {
       const raw = row.values![p.name];
-      const shown = p.type === "choice" ? (p.options.find((o) => o.value === raw)?.label ?? raw) : raw;
-      const joiner = i === 0 ? " " : params[i - 1].type === "choice" ? " " : " and ";
+      const option = p.type === "choice" ? p.options.find((o) => o.value === raw) : undefined;
+      const shown = option ? t(option.label) : raw;
+      const joiner = i === 0 ? " " : params[i - 1].type === "choice" ? " " : ` ${t("and")} `;
       values += joiner + shown;
     });
   }
-  const text = `${preset.label}${values}`;
+  const text = `${t(preset.label)}${values}`;
   return row.negate ? `NOT ${text}` : text;
 }
 

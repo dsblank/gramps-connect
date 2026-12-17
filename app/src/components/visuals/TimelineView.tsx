@@ -13,7 +13,7 @@ import { NoMatches } from "./NoMatches";
 import { ScopeChip, type ScopeMode } from "./ScopeChip";
 import { TimelineChart } from "./TimelineChart";
 import { VisualFrame } from "./VisualFrame";
-import { t } from "../../i18n/i18n";
+import { t, N_ } from "../../i18n/i18n";
 
 /** View > Timeline: every dated event in the tree on one zoomable time axis.
  *
@@ -168,21 +168,21 @@ export function TimelineView({ subject }: { subject: VisualSubject | null }) {
   const noMatches = data.events.length > 0 && events.length === 0
     ? filtering && scopedEvents!.length === 0
       ? {
-        title: `Nothing to plot for ${scope!.label}`,
+        title: t("Nothing to plot for {record}").replace("{record}", scope!.label),
         detail: scope!.eventHandles.size === 0
-          ? "This record has no events."
+          ? t("This record has no events.")
           : undated === 1
-            ? "Its one event has no date that can be placed on a timeline."
-            : `None of its ${undated.toLocaleString()} events has a date that can be placed on a timeline.`,
-        action: { label: "Show the whole tree", href: formatHash({ viewKey: "timeline" }) },
+            ? t("Its one event has no date that can be placed on a timeline.")
+            : t("None of its {count} events has a date that can be placed on a timeline.").replace("{count}", undated.toLocaleString()),
+        action: { label: N_("Show the whole tree"), href: formatHash({ viewKey: "timeline" }) },
       }
       : {
-        title: "No events match these filters",
+        title: t("No events match these filters"),
         detail: filtering
-          ? "Widen them to see the rest of this record's events."
-          : "Widen them to see the rest of the tree.",
+          ? t("Widen them to see the rest of this record's events.")
+          : t("Widen them to see the rest of the tree."),
         action: {
-          label: "Clear filters",
+          label: N_("Clear filters"),
           onClick: () => { setSearch(""); setHidden(new Set()); },
         },
       }
@@ -230,13 +230,13 @@ export function TimelineView({ subject }: { subject: VisualSubject | null }) {
             {/* Both numbers come from `source`, so while filtering they
                 describe the scope ("3 of 3 of this person's events") rather
                 than quoting a tree-wide total the chart isn't plotting. */}
-            {events.length.toLocaleString()} of {source.length.toLocaleString()} dated events shown
-            {undated > 0 && ` · ${undated.toLocaleString()} undated events omitted`}
+            {t("{shown} of {total} dated events shown").replace("{shown}", events.length.toLocaleString()).replace("{total}", source.length.toLocaleString())}
+            {undated > 0 && ` · ${t("{count} undated events omitted").replace("{count}", undated.toLocaleString())}`}
           </Text>
           <Text size="xs" c="dimmed">
             {data.eventsCached < data.eventsTotal
-              ? `from ${data.eventsCached.toLocaleString()} of ${data.eventsTotal.toLocaleString()} events cached so far — still filling`
-              : "drag to pan · scroll to zoom · click a dot for details"}
+              ? t("from {cached} of {total} events cached so far — still filling").replace("{cached}", data.eventsCached.toLocaleString()).replace("{total}", data.eventsTotal.toLocaleString())
+              : t("drag to pan · scroll to zoom · click a dot for details")}
           </Text>
         </Group>
       }
@@ -332,7 +332,7 @@ function Legend({ counts, hidden, onToggle }: LegendProps) {
         const style = dotStyle(category.key, dark, colors.muted);
         const off = hidden.has(category.key);
         return (
-          <Tooltip key={category.key} label={`${category.hint} — click to ${off ? "show" : "hide"}`} withArrow>
+          <Tooltip key={category.key} label={(off ? t("{categories} — click to show") : t("{categories} — click to hide")).replace("{categories}", t(category.hint))} withArrow>
             <UnstyledButton
               onClick={() => onToggle(category.key)}
               aria-pressed={!off}

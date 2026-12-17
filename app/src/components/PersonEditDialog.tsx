@@ -5,7 +5,7 @@ import {
 } from "@mantine/core";
 import type { GrampsDate } from "@gramps-connect/gramps-date";
 import { getToken } from "../auth/auth";
-import { t } from "../i18n/i18n";
+import { t, N_ } from "../i18n/i18n";
 import { createHandle, fetchPlainObject } from "../store/objectsApi";
 import { fetchPage, type QueryItem } from "../store/api";
 import { CITATION_VIEW, EVENT_VIEW, MEDIA_VIEW, NOTE_VIEW, PERSON_VIEW, TAG_VIEW } from "../store/views";
@@ -26,10 +26,10 @@ import {
 // Person.{FEMALE,MALE,UNKNOWN,OTHER} (gramps/gen/lib/person.py) -- gender is
 // a plain integer on the wire, not a GrampsType struct.
 const GENDER_OPTIONS = [
-  { value: "2", label: "Unknown" },
-  { value: "1", label: "Male" },
-  { value: "0", label: "Female" },
-  { value: "3", label: "Other" },
+  { value: "2", label: N_("Unknown") },
+  { value: "1", label: N_("Male") },
+  { value: "0", label: N_("Female") },
+  { value: "3", label: N_("Other") },
 ];
 
 // Synthetic `openedFrom.field` prefixes for this dialog's own list fields --
@@ -111,7 +111,7 @@ function AssociationsField({
               isNew={nestedDraft.mode === "new"}
               onEdit={() => onReopenDraft(nestedDraft.handle)}
               onRemove={() => onCancelDraft(nestedDraft.handle)}
-              removeLabel={nestedDraft.mode === "new" ? "Remove" : "Cancel edit"}
+              removeLabel={nestedDraft.mode === "new" ? t("Remove") : t("Cancel edit")}
             />
           );
         }
@@ -535,7 +535,7 @@ export function PersonEditDialog({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [birthDate, deathDate, birthEvent, deathEvent, pendingBirthHandle, pendingDeathHandle, birthPlace, deathPlace]);
 
-  const title = draft.mode === "edit" ? "Edit Person" : "New Person";
+  const title = draft.mode === "edit" ? t("Edit Person") : t("New Person");
 
   const name = (draft.data.primary_name ?? {}) as Record<string, unknown>;
   const givenName = (name.first_name as string | undefined) ?? "";
@@ -759,7 +759,7 @@ export function PersonEditDialog({
               <CircleGlyphButton
                 glyph="+"
                 label={t("Add alternate name")}
-                textLabel="Add alternate name"
+                textLabel={t("Add alternate name")}
                 onClick={addAlternateName}
               />
             </Stack>

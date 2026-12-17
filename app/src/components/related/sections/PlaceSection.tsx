@@ -8,6 +8,7 @@ import { SectionShell, RefRow } from "./shared";
 import type { SectionProps } from "../types";
 import { t } from "../../../i18n/i18n";
 
+import { thisOne } from "../../../i18n/typePhrases";
 /** Event.place -- a singular ref (not a list), still fully resolved by
  * extend=all into extended.place despite not being one of the documented
  * list-type ref fields (confirmed empirically against a live
@@ -27,8 +28,8 @@ export function PlaceSection({ view, detail, onNavigate, onRefetch }: SectionPro
   if (!place?.handle && !canEdit) return null;
 
   async function handleClear() {
-    const summary = summaryLine("place", place) || "this place";
-    if (!(await confirmDialog(`Remove ${summary} as this event's place? This does not delete the place itself.`))) return;
+    const summary = summaryLine("place", place) || thisOne("place");
+    if (!(await confirmDialog(t("Remove {item} as this event's place? This does not delete the place itself.").replace("{item}", summary)))) return;
     const token = await getToken();
     await setRefField(token, view, detail.handle, "place", "");
     onRefetch?.();

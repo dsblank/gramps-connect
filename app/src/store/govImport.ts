@@ -26,6 +26,7 @@ import { draftPlaceTitle, placeTitleFollowsName } from "./placeIndex";
 import { getViewStore } from "./registry";
 import { postTransaction, type TransactionItem } from "./transactionsApi";
 
+import { t } from "../i18n/i18n";
 export const GOV_SOURCE_TITLE = "GOV – Geschichtliches Orts-Verzeichnis";
 const GOV_SOURCE_AUTHOR = "Verein für Computergenealogie e.V.";
 const GOV_SITE = "https://gov.genealogy.net";
@@ -464,12 +465,12 @@ export interface GovSaved {
  * to write outside the editor's form. */
 export async function saveGovPlan(plan: GovSavePlan, message: string): Promise<GovSaved | null> {
   if (!plan.adds.length && !plan.updates.length) return null;
-  if (!canChangeData()) throw new Error("Adding places needs Editor rights or above.");
+  if (!canChangeData()) throw new Error(t("Adding places needs Editor rights or above."));
   const needIds = plan.adds.filter((r) => !r.gramps_id);
   const { objects } = needIds.length ? await assignGrampsIds(await getToken(), needIds, { builtInFallback: true }) : { objects: [] };
   const ids = new Map(objects.map((o) => [String(o.handle), String(o.gramps_id)]));
   const adds = plan.adds.map((r) => (ids.has(r.handle) ? { ...r, gramps_id: ids.get(r.handle)! } : r));
-  if (adds.some((r) => !r.gramps_id)) throw new Error("No Gramps ID could be picked for a new record");
+  if (adds.some((r) => !r.gramps_id)) throw new Error(t("No Gramps ID could be picked for a new record"));
   // The endpoint doesn't check what it stores.
   validateRecords([...adds, ...plan.updates.map((u) => u.new)]);
   const items: TransactionItem[] = [

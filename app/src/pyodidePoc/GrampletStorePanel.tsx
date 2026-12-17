@@ -32,7 +32,7 @@ import {
 } from "./grampletStore";
 import { acknowledgeGrampletStoreNews } from "./grampletStoreNews";
 import { OBJECT_TYPES, OBJECT_TYPE_LABELS } from "./objectEndpoints";
-import { t } from "../i18n/i18n";
+import { N_, t } from "../i18n/i18n";
 import type { CatalogEntry, Gramplet, GrampletKind } from "./types";
 
 type LoadStatus = "loading" | "ready" | "error";
@@ -139,7 +139,7 @@ export function GrampletStorePanel({ onClose }: { onClose: () => void }) {
 
   async function handleRemove(entry: CatalogEntry, gramplet: Gramplet) {
     if (!canAuthorGramplets() || !gramplet.handle) return;
-    if (!(await confirmDialog(`Delete "${gramplet.label}"? This removes it from the tree. You can undo it from History.`, "Delete"))) return;
+    if (!(await confirmDialog(t('Delete "{name}"? This removes it from the tree. You can undo it from History.').replace("{name}", gramplet.label), N_("Delete")))) return;
     setBusyId(entry.id);
     setActionError(null);
     try {

@@ -8,6 +8,7 @@
 import { fetchPlainObject, updateObject } from "./objectsApi";
 import type { ViewConfig } from "./views";
 
+import { t } from "../i18n/i18n";
 // The extra index signature (rather than plain `{_class: string; ref:
 // string}`) lets a caller pass a ref struct with its own metadata fields
 // too -- e.g. a ChildRef's frel/mrel, an EventRef's role, or a MediaRef's
@@ -89,7 +90,7 @@ export async function moveRefListEntry(
   const obj = await fetchPlainObject(token, view, objectHandle);
   const list = [...(((obj[listField] as RefListEntry[] | undefined) ?? []) as RefListEntry[])];
   if (from < 0 || from >= list.length || entryHandle(list[from]) !== expectedRef) {
-    throw new Error("This list was changed by someone else. Reload it and try again.");
+    throw new Error(t("This list was changed by someone else. Reload it and try again."));
   }
   if (to < 0 || to >= list.length || to === from) return;
   const [entry] = list.splice(from, 1);
@@ -136,7 +137,7 @@ export async function updateRefListEntry(
   const obj = await fetchPlainObject(token, view, objectHandle);
   const list = ((obj[listField] as Record<string, unknown>[] | undefined) ?? []) as Record<string, unknown>[];
   if (!list.some((entry) => entry.ref === targetHandle)) {
-    throw new Error("This relationship was changed by someone else. Reload it and try again.");
+    throw new Error(t("This relationship was changed by someone else. Reload it and try again."));
   }
   obj[listField] = list.map((entry) => (entry.ref === targetHandle ? update(entry) : entry));
   await updateObject(token, view, objectHandle, obj);

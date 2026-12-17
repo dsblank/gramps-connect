@@ -22,20 +22,20 @@ import type { QueryItem } from "../../store/api";
 import { RecordPicker } from "../RecordPicker";
 import { pickerResultLabel } from "../RefPickerField";
 import { HIGHLIGHT_COLOR, noteExtensions } from "./noteExtensions";
-import { t } from "../../i18n/i18n";
+import { t, N_ } from "../../i18n/i18n";
 import classes from "./NoteEditor.module.css";
 
 /** Record types a note can link to (gramps' own styledtexteditor.py list). */
 const LINK_TARGETS: { value: string; label: string; objectClass: string; view: ViewConfig }[] = [
-  { value: "person", label: "Person", objectClass: "Person", view: PERSON_VIEW },
-  { value: "family", label: "Family", objectClass: "Family", view: FAMILY_VIEW },
-  { value: "event", label: "Event", objectClass: "Event", view: EVENT_VIEW },
-  { value: "place", label: "Place", objectClass: "Place", view: PLACE_VIEW },
-  { value: "source", label: "Source", objectClass: "Source", view: SOURCE_VIEW },
-  { value: "citation", label: "Citation", objectClass: "Citation", view: CITATION_VIEW },
-  { value: "repository", label: "Repository", objectClass: "Repository", view: REPOSITORY_VIEW },
-  { value: "media", label: "Media", objectClass: "Media", view: MEDIA_VIEW },
-  { value: "note", label: "Note", objectClass: "Note", view: NOTE_VIEW },
+  { value: "person", label: N_("Person"), objectClass: "Person", view: PERSON_VIEW },
+  { value: "family", label: N_("Family"), objectClass: "Family", view: FAMILY_VIEW },
+  { value: "event", label: N_("Event"), objectClass: "Event", view: EVENT_VIEW },
+  { value: "place", label: N_("Place"), objectClass: "Place", view: PLACE_VIEW },
+  { value: "source", label: N_("Source"), objectClass: "Source", view: SOURCE_VIEW },
+  { value: "citation", label: N_("Citation"), objectClass: "Citation", view: CITATION_VIEW },
+  { value: "repository", label: N_("Repository"), objectClass: "Repository", view: REPOSITORY_VIEW },
+  { value: "media", label: N_("Media"), objectClass: "Media", view: MEDIA_VIEW },
+  { value: "note", label: N_("Note"), objectClass: "Note", view: NOTE_VIEW },
 ];
 
 const FONT_COLORS = [

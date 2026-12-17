@@ -7,6 +7,7 @@ import { layoutOnPage, type PaperOrientation, type PaperSize } from "./paperSize
 import { PDF_FONT_FAMILY, pdfFontsCover, registerPdfFonts } from "./pdfFonts";
 import { prepareExportSvg, type ExportArea, type ExportColors } from "./prepareSvg";
 
+import { t } from "../../i18n/i18n";
 export type ExportFormat = "png" | "jpeg" | "svg" | "pdf";
 
 export interface ExportOptions {
@@ -55,7 +56,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const image = new Image();
     image.onload = () => resolve(image);
-    image.onerror = () => reject(new Error("Couldn't load the chart as an image"));
+    image.onerror = () => reject(new Error(t("Couldn't load the chart as an image")));
     image.src = src;
   });
 }
@@ -74,7 +75,7 @@ async function rasterize(
     canvas.width = pixelWidth;
     canvas.height = pixelHeight;
     const ctx = canvas.getContext("2d");
-    if (!ctx) throw new Error("This browser can't render images to a canvas");
+    if (!ctx) throw new Error(t("This browser can't render images to a canvas"));
     if (fill) {
       ctx.fillStyle = fill;
       ctx.fillRect(0, 0, pixelWidth, pixelHeight);

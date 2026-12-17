@@ -1,11 +1,11 @@
 import { useSyncExternalStore, type ClipboardEvent } from "react";
 import { TextInput } from "@mantine/core";
 import { parseCoordinate, splitCoordinatePair } from "../store/placeCoords";
-import { getI18nSnapshot, subscribe as subscribeI18n, t } from "../i18n/i18n";
+import { getI18nSnapshot, subscribe as subscribeI18n, t, N_ } from "../i18n/i18n";
 
 const FORMAT_HINT = {
-  lat: "e.g. 42.6986, 42° 41′ 55″ N or 42:41:55",
-  long: "e.g. -2.8956, 2° 53′ 44″ W or -2:53:44",
+  lat: N_("e.g. 42.6986, 42° 41′ 55″ N or 42:41:55"),
+  long: N_("e.g. -2.8956, 2° 53′ 44″ W or -2:53:44"),
 };
 
 /** "= 42.698611° N": the value as the map will read it. The English
@@ -47,12 +47,12 @@ export function CoordinateFields({ lat, long, onChange }: CoordinateFieldsProps)
     if (value.trim()) {
       const parsed = parseCoordinate(value, kind, lang);
       if (parsed == null) {
-        error = `Not a ${kind === "lat" ? "latitude" : "longitude"} Gramps can read (${FORMAT_HINT[kind]})`;
+        error = (kind === "lat" ? t("Not a latitude Gramps can read ({format})") : t("Not a longitude Gramps can read ({format})")).replace("{format}", t(FORMAT_HINT[kind]));
       } else {
         description = preview(parsed, kind);
       }
     } else if (other.trim()) {
-      description = "Needed too for this place to appear on the map";
+      description = t("Needed too for this place to appear on the map");
     }
     return (
       <TextInput

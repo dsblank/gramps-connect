@@ -168,7 +168,7 @@ function RecordsView({ modeSwitch }: { modeSwitch: ReactNode }) {
       status={
         visits.length > 0 ? (
           <Text size="xs" c="dimmed">
-            {filtered.length.toLocaleString()} {t("visited, kept in this browser only")}
+            {t("{count} visited, kept in this browser only").replace("{count}", filtered.length.toLocaleString())}
           </Text>
         ) : undefined
       }

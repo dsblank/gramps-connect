@@ -147,8 +147,8 @@ export function BookmarksView() {
       status={
         total > 0 ? (
           <Text size="xs" c="dimmed">
-            {total.toLocaleString()} {t("bookmarks, shared by everyone working on this tree")}
-            {missing > 0 && ` · ${missing.toLocaleString()} ${t("point to records that no longer exist")}`}
+            {t("{count} bookmarks, shared by everyone working on this tree").replace("{count}", total.toLocaleString())}
+            {missing > 0 && ` · ${t("{count} point to records that no longer exist").replace("{count}", missing.toLocaleString())}`}
           </Text>
         ) : undefined
       }

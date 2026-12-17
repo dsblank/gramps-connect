@@ -35,6 +35,7 @@ import { mediaKeys, slidePhotos, slideToDoc } from "./storyDoc";
 import { hydrateStory, type HydratedSlide } from "./storyHydration";
 import { isSubjectRole, storyPhotoCaption } from "./storyText";
 
+import { t } from "../i18n/i18n";
 // --- step 1: facts --------------------------------------------------------
 
 export interface ExportPerson {
@@ -301,7 +302,7 @@ export function planStoryExport(source: StoryExportSource, options: ExportOption
 
   let blocked: string | null = null;
   if (!options.includePrivate && source.notePrivate) {
-    blocked = "This story is itself marked private.";
+    blocked = t("This story is itself marked private.");
   } else if (source.subjects.some(personHidden)) {
     const reason = source.subjects
       .map((h) => source.people.get(h))
@@ -309,8 +310,8 @@ export function planStoryExport(source: StoryExportSource, options: ExportOption
       ? "living"
       : "private";
     blocked = reason === "living"
-      ? "This story is about someone who may still be living. Turn on \"Include living people\" to download it."
-      : "This story is about someone marked private. Turn on \"Include data marked private\" to download it.";
+      ? t("This story is about someone who may still be living. Turn on \"Include living people\" to download it.")
+      : t("This story is about someone marked private. Turn on \"Include data marked private\" to download it.");
   }
 
   const keys = mediaKeys();

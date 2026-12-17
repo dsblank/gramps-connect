@@ -7,14 +7,14 @@ import { describeTaskFailure, waitForTask } from "../store/taskApi";
 import { rememberIndexTasks } from "../store/searchIndexWatch";
 import { previewRestore, runRestore, type RestoreSummary } from "../store/toolsApi";
 import { ReloginDialog } from "./ReloginDialog";
-import { t } from "../i18n/i18n";
+import { t, N_ } from "../i18n/i18n";
 
 type Stage = "select" | "previewing" | "preview" | "restoring" | "error";
 
 const SUMMARY_SECTIONS: { key: keyof RestoreSummary; label: string }[] = [
-  { key: "to_add", label: "Would be added" },
-  { key: "to_update", label: "Would be overwritten" },
-  { key: "to_delete", label: "Would be deleted" },
+  { key: "to_add", label: N_("Would be added") },
+  { key: "to_update", label: N_("Would be overwritten") },
+  { key: "to_delete", label: N_("Would be deleted") },
 ];
 
 const BUSY_STAGES = new Set<Stage>(["previewing", "restoring"]);

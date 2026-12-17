@@ -385,7 +385,7 @@ export function TimelineChart({
         <Tooltip label={t("Zoom in")} position="left" withArrow>
           <ActionIcon variant="default" onClick={() => zoomBy(1 / BUTTON_FACTOR)} aria-label={t("Zoom in")}>+</ActionIcon>
         </Tooltip>
-        <Tooltip label={`Fit all (${Math.round(spanYears)} years shown)`} position="left" withArrow>
+        <Tooltip label={t("Fit all ({years} years shown)").replace("{years}", String(Math.round(spanYears)))} position="left" withArrow>
           <ActionIcon variant="default" onClick={() => setDomain(fullDomain(allEvents))} aria-label={t("Fit all")}>⤢</ActionIcon>
         </Tooltip>
         <Tooltip label={t("Zoom out")} position="left" withArrow>

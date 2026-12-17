@@ -29,36 +29,36 @@ import {
   saveDisplaySettings,
 } from "../store/displaySettings";
 import { CitationTemplateSettings } from "./CitationTemplateSettings";
-import { t } from "../i18n/i18n";
+import { t, N_ } from "../i18n/i18n";
 
 
 const ID_TYPE_LABELS: Record<IdType, string> = {
-  person: "People",
-  family: "Families",
-  event: "Events",
-  place: "Places",
-  source: "Sources",
-  citation: "Citations",
-  repository: "Repositories",
-  media: "Media",
-  note: "Notes",
+  person: N_("People"),
+  family: N_("Families"),
+  event: N_("Events"),
+  place: N_("Places"),
+  source: N_("Sources"),
+  citation: N_("Citations"),
+  repository: N_("Repositories"),
+  media: N_("Media"),
+  note: N_("Notes"),
 };
 
 const STREET_OPTIONS = [
-  { value: "0", label: "None" },
-  { value: "1", label: "Number Street" },
-  { value: "2", label: "Street Number" },
+  { value: "0", label: N_("None") },
+  { value: "1", label: N_("Number Street") },
+  { value: "2", label: N_("Street Number") },
 ];
 
 /** The tree's settings, one Preferences tab each. */
 export type TreeSection = "dates" | "names" | "places" | "citations" | "living" | "ids";
 export const TREE_SECTIONS: { value: TreeSection; label: string }[] = [
-  { value: "dates", label: "Dates" },
-  { value: "names", label: "Names" },
-  { value: "places", label: "Places" },
-  { value: "citations", label: "Citations" },
-  { value: "living", label: "Living people" },
-  { value: "ids", label: "New records" },
+  { value: "dates", label: N_("Dates") },
+  { value: "names", label: N_("Names") },
+  { value: "places", label: N_("Places") },
+  { value: "citations", label: N_("Citations") },
+  { value: "living", label: N_("Living people") },
+  { value: "ids", label: N_("New records") },
 ];
 
 /** Which sections of `a` differ from `b`, in tab order. */

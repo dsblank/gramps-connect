@@ -16,6 +16,7 @@ import type { VisualSubject } from "../hash";
 import { apiFetch } from "./apiFetch";
 import { formatDisplayName } from "./nameDisplay";
 
+import { t } from "../i18n/i18n";
 /** Shared shape for a family record as returned under a person's own
  * `families` (families they parent) or `parent_family_list` (families
  * they're a child in) extend -- same fields either way. */
@@ -349,7 +350,7 @@ export async function fetchPeopleByHandles(token: string, handles: string[]): Pr
       if (!res.ok) throw new Error(await parseErrorMessage(res));
       const body = await res.json();
       if (Array.isArray(body)) return body as TreePersonRaw[];
-      throw new Error(body?.error?.message ?? "Failed to load tree data");
+      throw new Error(body?.error?.message ?? t("Failed to load tree data"));
     }),
   );
   return pages.flat();

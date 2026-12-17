@@ -18,6 +18,7 @@ import type { GrampsClass } from "../../../store/board/records";
 import type { BoardSkin, CardBox, CardView, YarnDrawing } from "../skin";
 import css from "./corkboard.module.css";
 
+import { t, N_ } from "../../../i18n/i18n";
 const COMPACT: Record<GrampsClass, [number, number]> = {
   Person: [150, 178],
   Family: [206, 124],
@@ -31,11 +32,11 @@ const COMPACT: Record<GrampsClass, [number, number]> = {
 };
 const PHOTO_H: Partial<Record<GrampsClass, number>> = { Person: 112, Media: 104 };
 const KICKER: Partial<Record<GrampsClass, string>> = {
-  Family: "FAMILY GROUP SHEET",
-  Place: "PLACE",
-  Source: "SOURCE",
-  Citation: "CITATION",
-  Repository: "REPOSITORY",
+  Family: N_("FAMILY GROUP SHEET"),
+  Place: N_("PLACE"),
+  Source: N_("SOURCE"),
+  Citation: N_("CITATION"),
+  Repository: N_("REPOSITORY"),
 };
 const PIN_COLOR: Record<GrampsClass, string> = {
   Person: "#d83f36",
@@ -113,7 +114,7 @@ function layout(view: CardView): Layout {
   if (view.size === "icon") {
     const w = 96;
     const h = 108;
-    const icon = view.cls === "Person" ? view.title.split(" ")[0] : view.cls === "Event" ? view.title.split(" of ")[0] : view.title;
+    const icon = view.cls === "Person" ? view.title.split(" ")[0] : view.cls === "Event" ? view.eventType || view.title : view.title;
     return {
       box: { w, h, x0: -w / 2, y0: -12 },
       photoH: PHOTO_H[cls] ? 64 : 0,
@@ -137,7 +138,7 @@ function layout(view: CardView): Layout {
   let y = y0 + (photoH ? photoH + 12 : cls === "Repository" ? 12 : 8);
   if (KICKER[cls]) {
     y += 15;
-    lines.push({ t: KICKER[cls]!, cls: css.kick, y });
+    lines.push({ t: t(KICKER[cls]!), cls: css.kick, y });
   }
   let title = view.title;
   if (cls === "Event") {

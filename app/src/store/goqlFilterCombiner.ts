@@ -15,6 +15,7 @@ import { ColumnRefError, expandColumnRefs } from "./goqlColumnRefs";
 import { goqlTextValue } from "./goqlText";
 import { viewForNamespace } from "./views";
 
+import { t } from "../i18n/i18n";
 export interface FilterPresetNode {
   kind: "preset";
   preset: GqlFilterPreset;
@@ -72,49 +73,49 @@ function grampsTypeCondition(param: Extract<GqlPresetParam, { type: "gramps-type
 }
 
 function paramError(preset: GqlFilterPreset, param: GqlPresetParam, why: string): FilterCombineError {
-  return new FilterCombineError(`"${preset.label}"'s "${param.label}" ${why}`);
+  return new FilterCombineError(t('"{rule}", "{option}": {problem}').replace("{rule}", t(preset.label)).replace("{option}", t(param.label)).replace("{problem}", why));
 }
 
 function fillParam(preset: GqlFilterPreset, param: GqlPresetParam, raw: string): string {
   const bad = (why: string) => paramError(preset, param, why);
   switch (param.type) {
     case "integer":
-      if (!INTEGER_RE.test(raw)) throw bad(`must be a whole number (e.g. 1968), got "${raw}"`);
-      if (param.min !== undefined && Number(raw) < param.min) throw bad(`must be at least ${param.min}, got ${raw}`);
+      if (!INTEGER_RE.test(raw)) throw bad(t('must be a whole number (e.g. 1968), got "{value}"').replace("{value}", raw));
+      if (param.min !== undefined && Number(raw) < param.min) throw bad(t("must be at least {min}, got {value}").replace("{min}", String(param.min)).replace("{value}", raw));
       return raw;
     case "string":
       // Escaped, not dropped, so "O'Neil" still matches O'Neil: a raw quote
       // would otherwise end the string literal early, or add GOQL of its own.
-      if (raw === "") throw bad("needs a value");
+      if (raw === "") throw bad(t("needs a value"));
       return goqlTextValue(raw);
     case "regex": {
       try {
         new RegExp(raw);
       } catch {
-        throw bad(`isn't a valid regular expression: "${raw}"`);
+        throw bad(t('isn\'t a valid regular expression: "{value}"').replace("{value}", raw));
       }
       // Backslashes doubled, so the pattern's own escapes (`\d`) survive
       // the string literal.
-      if (raw === "") throw bad("needs a value");
+      if (raw === "") throw bad(t("needs a value"));
       return goqlTextValue(raw);
     }
     case "datetime": {
       const seconds = datetimeParamToSeconds(raw);
-      if (seconds === null) throw bad(`must be a date like 2024-05-01, optionally with a time like 2024-05-01 14:30, got "${raw}"`);
+      if (seconds === null) throw bad(t('must be a date like 2024-05-01, optionally with a time like 2024-05-01 14:30, got "{value}"').replace("{value}", raw));
       return String(seconds);
     }
     case "choice":
-      if (!param.options.some((o) => o.value === raw)) throw bad(`must be one of the listed choices, got "${raw}"`);
+      if (!param.options.some((o) => o.value === raw)) throw bad(t('must be one of the listed choices, got "{value}"').replace("{value}", raw));
       return raw;
     case "gramps-type":
-      if (raw.trim() === "") throw bad("needs a type");
+      if (raw.trim() === "") throw bad(t("needs a type"));
       return grampsTypeCondition(param, raw);
     case "people": {
       const handles = parsePeopleValue(raw);
-      if (typeof handles === "string") throw bad(handles);
+      if (typeof handles === "string") throw bad(t(handles));
       // Only build()'s rules (relationshipRules.ts) know how to start from
       // the home person or the bookmarks; a template gets one plain list.
-      if (handles.some(isPeopleStart)) throw bad("can only list people chosen one by one here");
+      if (handles.some(isPeopleStart)) throw bad(t("can only list people chosen one by one here"));
       return goqlHandleList(handles);
     }
     case "flag":
@@ -125,7 +126,7 @@ function fillParam(preset: GqlFilterPreset, param: GqlPresetParam, raw: string):
 function parseFlag(preset: GqlFilterPreset, param: GqlPresetParam, raw: string): boolean {
   if (raw === "true") return true;
   if (raw === "false" || raw === "") return false;
-  throw paramError(preset, param, `must be on or off, got "${raw}"`);
+  throw paramError(preset, param, t('must be on or off, got "{value}"').replace("{value}", raw));
 }
 
 /** A param's value for `build()`: checked the same way as for a
@@ -133,7 +134,7 @@ function parseFlag(preset: GqlFilterPreset, param: GqlPresetParam, raw: string):
 function parseParam(preset: GqlFilterPreset, param: GqlPresetParam, raw: string): GqlParamValue {
   if (param.type === "people") {
     const handles = parsePeopleValue(raw);
-    if (typeof handles === "string") throw paramError(preset, param, handles);
+    if (typeof handles === "string") throw paramError(preset, param, t(handles));
     return handles;
   }
   if (param.type === "flag") return parseFlag(preset, param, raw);
@@ -155,7 +156,7 @@ function expandPresetColumns(preset: GqlFilterPreset): string {
   try {
     return expandColumnRefs(preset.expr, viewForNamespace(preset.namespace).key, { sharedOnly: true });
   } catch (err) {
-    if (err instanceof ColumnRefError) throw new FilterCombineError(`"${preset.label}": ${err.message}`);
+    if (err instanceof ColumnRefError) throw new FilterCombineError(t('"{rule}": {problem}').replace("{rule}", t(preset.label)).replace("{problem}", err.message));
     throw err;
   }
 }
@@ -163,7 +164,7 @@ function expandPresetColumns(preset: GqlFilterPreset): string {
 function fillParams(preset: GqlFilterPreset, values: Record<string, string> | undefined): string {
   const params = preset.params ?? [];
   const missing = (param: GqlPresetParam) =>
-    new FilterCombineError(`"${preset.label}" needs a value for "${param.label}"`);
+    new FilterCombineError(t('"{rule}" needs a value for "{option}"').replace("{rule}", t(preset.label)).replace("{option}", t(param.label)));
   if (preset.build) {
     const parsed: Record<string, GqlParamValue> = {};
     for (const param of params) {
@@ -181,7 +182,7 @@ function fillParams(preset: GqlFilterPreset, values: Record<string, string> | un
       // a builder's own check on its values ("From generation is more
       // than Generations"), shown like any other value mistake
       if (err instanceof FilterCombineError) throw err;
-      throw new FilterCombineError(`"${preset.label}": ${err instanceof Error ? err.message : String(err)}`);
+      throw new FilterCombineError(t('"{rule}": {problem}').replace("{rule}", t(preset.label)).replace("{problem}", err instanceof Error ? err.message : String(err)));
     }
   }
   let expr = expandPresetColumns(preset);
@@ -195,7 +196,9 @@ function fillParams(preset: GqlFilterPreset, values: Record<string, string> | un
 
 function renderPreset(node: FilterPresetNode): string {
   if (node.preset.unavailableReason) {
-    throw new FilterCombineError(`"${node.preset.label}" can't be used: ${node.preset.unavailableReason}`);
+    throw new FilterCombineError(
+      t("\"{name}\" can't be used: {reason}").replace("{name}", t(node.preset.label)).replace("{reason}", t(node.preset.unavailableReason)),
+    );
   }
   if (!node.preset.supported) {
     throw new FilterCombineError(
@@ -233,7 +236,7 @@ function render(node: FilterNode): string {
     case "and":
     case "or": {
       if (node.children.length === 0) {
-        throw new FilterCombineError(`an "${node.kind}" group needs at least one condition`);
+        throw new FilterCombineError(t('an "{kind}" group needs at least one condition').replace("{kind}", node.kind));
       }
       if (node.children.length === 1) {
         return render(node.children[0]);
@@ -260,7 +263,7 @@ export interface CombinedFilter {
 export function combineFilters(node: FilterNode): CombinedFilter {
   const presets = collectPresets(node);
   if (presets.length === 0) {
-    throw new FilterCombineError("no filter presets selected");
+    throw new FilterCombineError(t("no filter presets selected"));
   }
   const namespace = presets[0].preset.namespace;
   const mismatched = presets.find((p) => p.preset.namespace !== namespace);

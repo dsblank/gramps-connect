@@ -25,7 +25,7 @@ import { citationElementName, readingTemplates, treeFormatName, useDisplaySettin
 import type { AfterSave } from "../../store/draftStack";
 import { useDraftStackContext } from "../../store/draftStackContext";
 import { confirmDialog, confirmShowing } from "../../store/confirmDialog";
-import { t } from "../../i18n/i18n";
+import { t, N_ } from "../../i18n/i18n";
 import classes from "./CitationPasteDialog.module.css";
 
 /** Plain names for the parts, for people who don't know Gramps' fields. */
@@ -218,7 +218,7 @@ export function CitationPasteDialog({
     if (confirmShowing()) return;
     const changed = text !== (initial?.text ?? "") || JSON.stringify(marks) !== JSON.stringify(initial?.marks ?? []);
     if (changed && text.trim()) {
-      const ok = await confirmDialog(t("Discard this pasted citation? Its text and marks will be lost."), "Discard", { cancelLabel: "Keep editing" });
+      const ok = await confirmDialog(t("Discard this pasted citation? Its text and marks will be lost."), "Discard", { cancelLabel: N_("Keep editing") });
       if (!ok) return;
     }
     onClose();
@@ -520,7 +520,7 @@ export function CitationPasteDialog({
                       )
                     ) : (
                       <Anchor component="button" type="button" size="sm" onClick={() => setUseExisting(m.handle)}>
-                        {t("Use")} {m.title} ({m.grampsId})
+                        {t("Use {title} ({id})").replace("{title}", m.title).replace("{id}", m.grampsId)}
                       </Anchor>
                     )}
                   </Text>

@@ -4,6 +4,7 @@ import { EDITABLE_TYPES, type DraftType, type UseDraftStack } from "../../store/
 import type { ObjectDetail } from "../../store/objectDetail";
 import type { ViewConfig } from "../../store/views";
 import { t } from "../../i18n/i18n";
+import { thisOne } from "../../i18n/typePhrases";
 
 /** Top-right button on a RelatedPanel (next to DiscussButton, in the same
  * "act on the record itself" header slot) that opens this object in the
@@ -36,7 +37,7 @@ export function EditButton({
       variant="default"
       size="xs"
       onClick={() => draftStack.openEditDraft(view.key as DraftType, detail.handle)}
-      aria-label={`Edit this ${view.key}`}
+      aria-label={t("Edit {record}").replace("{record}", thisOne(view.key))}
     >
       {t("Edit")}
     </Button>

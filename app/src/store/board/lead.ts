@@ -15,8 +15,9 @@ import { applyDetails, type DetailValue } from "./citationDetails";
 import { addEventRef, addMediaRef, addRepoRef, cite, linkParentChild, linkPartners, linkSiblings, newCitation, newEvent, newPerson, newPlace, newRepository, newSource, removeEventRef, setEventPlace } from "./links";
 import { GENDER, isType, type GrampsRecord, type Records } from "./records";
 
+import { N_ } from "../../i18n/i18n";
 /** What the document is: its kinds, as chips; the chosen one prefills the title. */
-export const DOC_KINDS = ["Photo", "Birth certificate", "Marriage certificate", "Death certificate", "Census page", "Letter", "Newspaper clipping", "Other"];
+export const DOC_KINDS = [N_("Photo"), N_("Birth certificate"), N_("Marriage certificate"), N_("Death certificate"), N_("Census page"), N_("Letter"), N_("Newspaper clipping"), N_("Other")];
 
 /** What the file can be attached to: the source the document is, its
  * citation, the occasion it records, and the people in it. */
@@ -57,15 +58,15 @@ export function fileFor(lead: { media: string | null; attach?: AttachTarget[] },
 /** The occasions a document records, in plain words, with their Gramps
  * event type (CUSTOM ones carry their own name). */
 export const OCCASIONS: { label: string; type: string; custom?: string }[] = [
-  { label: "Wedding", type: "MARRIAGE" },
-  { label: "Birth", type: "BIRTH" },
-  { label: "Baptism", type: "BAPTISM" },
-  { label: "Graduation", type: "GRADUATION" },
-  { label: "Death", type: "DEATH" },
-  { label: "Funeral", type: "BURIAL" },
-  { label: "Census", type: "CENSUS" },
-  { label: "Reunion", type: "CUSTOM", custom: "Reunion" },
-  { label: "Other", type: "CUSTOM" },
+  { label: N_("Wedding"), type: "MARRIAGE" },
+  { label: N_("Birth"), type: "BIRTH" },
+  { label: N_("Baptism"), type: "BAPTISM" },
+  { label: N_("Graduation"), type: "GRADUATION" },
+  { label: N_("Death"), type: "DEATH" },
+  { label: N_("Funeral"), type: "BURIAL" },
+  { label: N_("Census"), type: "CENSUS" },
+  { label: N_("Reunion"), type: "CUSTOM", custom: "Reunion" },
+  { label: N_("Other"), type: "CUSTOM" },
 ];
 
 /** The occasion a kind of document is usually about, chosen ahead of time
@@ -79,14 +80,15 @@ export const KIND_OCCASION: Record<string, string> = {
 
 /** The part someone else played at the occasion, with its Gramps event role
  * (CUSTOM ones carry their own name) and how a loose end says it. */
-export const PART_ROLES: { label: string; role: string; custom?: string; phrase: string; weddingOnly?: boolean }[] = [
-  { label: "Witness", role: "WITNESS", phrase: "a witness" },
-  { label: "Bridesmaid", role: "CUSTOM", custom: "Bridesmaid", phrase: "a bridesmaid", weddingOnly: true },
-  { label: "Best man", role: "CUSTOM", custom: "Best man", phrase: "the best man", weddingOnly: true },
-  { label: "Guest", role: "CUSTOM", custom: "Guest", phrase: "a guest" },
-  { label: "Officiant", role: "CLERGY", phrase: "the officiant" },
-  { label: "Family member", role: "FAMILY", phrase: "there as family" },
-  { label: "Other", role: "UNKNOWN", phrase: "there" },
+export const PART_ROLES: { label: string; role: string; custom?: string; /** The staged change's wording, with {person} and {event}. */
+  phrase: string; weddingOnly?: boolean }[] = [
+  { label: N_("Witness"), role: "WITNESS", phrase: N_("{person} was a witness: {event}") },
+  { label: N_("Bridesmaid"), role: "CUSTOM", custom: "Bridesmaid", phrase: N_("{person} was a bridesmaid: {event}"), weddingOnly: true },
+  { label: N_("Best man"), role: "CUSTOM", custom: "Best man", phrase: N_("{person} was the best man: {event}"), weddingOnly: true },
+  { label: N_("Guest"), role: "CUSTOM", custom: "Guest", phrase: N_("{person} was a guest: {event}") },
+  { label: N_("Officiant"), role: "CLERGY", phrase: N_("{person} was the officiant: {event}") },
+  { label: N_("Family member"), role: "FAMILY", phrase: N_("{person} was there as family: {event}") },
+  { label: N_("Other"), role: "UNKNOWN", phrase: N_("{person} was there: {event}") },
 ];
 
 const list = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
@@ -143,25 +145,25 @@ export function relativesOf(home: string, records: Records): { list: { handle: s
   };
   const me = records[home];
   if (!me) return { list: out, parents: [] };
-  add(home, "You");
+  add(home, N_("You"));
   const parents: string[] = [];
   for (const f of list(me.parent_family_list)) {
     const fam = records[f];
-    if (fam?.father_handle) add(fam.father_handle as string, "Your father");
-    if (fam?.mother_handle) add(fam.mother_handle as string, "Your mother");
+    if (fam?.father_handle) add(fam.father_handle as string, N_("Your father"));
+    if (fam?.mother_handle) add(fam.mother_handle as string, N_("Your mother"));
     parents.push(...parentsOf(fam));
-    for (const c of childrenOf(fam)) add(c, gendered(records[c], "Your brother", "Your sister", "Your sibling"));
+    for (const c of childrenOf(fam)) add(c, gendered(records[c], N_("Your brother"), N_("Your sister"), N_("Your sibling")));
   }
   for (const f of list(me.family_list)) {
     const fam = records[f];
-    for (const p of parentsOf(fam)) add(p, "Your partner");
-    for (const c of childrenOf(fam)) add(c, gendered(records[c], "Your son", "Your daughter", "Your child"));
+    for (const p of parentsOf(fam)) add(p, N_("Your partner"));
+    for (const c of childrenOf(fam)) add(c, gendered(records[c], N_("Your son"), N_("Your daughter"), N_("Your child")));
   }
   for (const parent of parents) {
     for (const gf of list(records[parent]?.parent_family_list)) {
       const fam = records[gf];
-      for (const p of parentsOf(fam)) add(p, gendered(records[p], "Your grandfather", "Your grandmother", "Your grandparent"));
-      for (const c of childrenOf(fam)) if (c !== parent) add(c, gendered(records[c], "Your uncle", "Your aunt", "Your aunt or uncle"));
+      for (const p of parentsOf(fam)) add(p, gendered(records[p], N_("Your grandfather"), N_("Your grandmother"), N_("Your grandparent")));
+      for (const c of childrenOf(fam)) if (c !== parent) add(c, gendered(records[c], N_("Your uncle"), N_("Your aunt"), N_("Your aunt or uncle")));
     }
   }
   return { list: out, parents };

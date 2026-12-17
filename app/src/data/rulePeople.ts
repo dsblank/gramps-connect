@@ -8,9 +8,10 @@
  * ruleStartToken()): the people that rule finds, such as "ancestors of
  * bookmarked people", worked out each time too. A handle is only letters,
  * digits and `_`, so none of these can be mistaken for one. Kept apart from goqlFilterCombiner.ts and gqlFilterPresets.ts,
- * with no imports, so both those and relationshipRules.ts can use it
- * without importing each other.
+ * importing neither (only i18n), so both those and relationshipRules.ts
+ * can use it without importing each other.
  */
+import { N_ } from "../i18n/i18n";
 
 /** Most people one "people" value may hold -- the server's own limit on
  * starting people for ancestors(...) and descendants(...) (gramps-web-api
@@ -78,9 +79,9 @@ const HANDLE_RE = /^[A-Za-z0-9_]+$/;
  * person"). */
 export function parsePeopleValue(raw: string): string[] | string {
   const handles = [...new Set(raw.split(/\s+/).filter((h) => h !== ""))];
-  if (handles.length === 0) return "needs at least one person";
+  if (handles.length === 0) return N_("needs at least one person");
   const damaged = handles.find((h) => h.startsWith(RULE_PREFIX) && parseRuleStart(h) === null);
-  if (damaged !== undefined) return "has a rule that can't be read";
+  if (damaged !== undefined) return N_("has a rule that can't be read");
   const chosen = handles.filter((h) => !isPeopleStart(h));
   if (chosen.length > MAX_RULE_PEOPLE) {
     return `can have at most ${MAX_RULE_PEOPLE.toLocaleString("en-US")} people, got ${chosen.length.toLocaleString("en-US")}`;

@@ -10,6 +10,7 @@ import { loadRecords, type Records } from "./board/records";
 import { saveBoard, undoSave, type SavedBoard } from "./board/save";
 import { titleOf } from "./board/view";
 
+import { t } from "../i18n/i18n";
 /** Who the box is: someone in the tree, or a new person by name. */
 export type FaceWho = { handle: string; label: string } | { first: string; surname: string };
 
@@ -28,7 +29,7 @@ export function buildFace(b: ChangeBuilder, media: string, rect: number[], who: 
 /** Writes the face now. Resolves to the saved transaction, for Undo. */
 export async function markFaceNow(media: string, rect: number[], who: FaceWho): Promise<SavedBoard | null> {
   const base: Records = "handle" in who ? await loadRecords("Person", [who.handle]) : {};
-  if ("handle" in who && !base[who.handle]) throw new Error("That person isn't in the tree any more, or you can't see them.");
+  if ("handle" in who && !base[who.handle]) throw new Error(t("That person isn't in the tree any more, or you can't see them."));
   const b = new ChangeBuilder(base);
   const person = buildFace(b, media, rect, who);
   const change = b.change("face");

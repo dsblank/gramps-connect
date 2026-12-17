@@ -13,7 +13,7 @@
 // The result is a list of blocks, so it can be shown in the app, copied as
 // formatted text (HTML, for a word processor or e-mail) or plain text, and
 // saved as a note.
-import { t } from "../../i18n/i18n";
+import { t, N_ } from "../../i18n/i18n";
 import { escapeHtml, type TemplateRun } from "../citationTemplateSyntax";
 import type { CaseFile } from "./caseFile";
 import type { GrampsRecord, Records } from "./records";
@@ -45,7 +45,7 @@ export interface WriteUpInput {
   dateText?: (date: unknown) => string;
 }
 
-const STATUS: Record<string, string> = { open: "Open", cold: "Cold case", closed: "Closed" };
+const STATUS: Record<string, string> = { open: N_("Open"), cold: N_("Cold case"), closed: N_("Closed") };
 
 const list = <T>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
 const citationsOf = (r: GrampsRecord | undefined): string[] => list<string>(r?.citation_list).filter((h) => typeof h === "string" && !!h);
@@ -145,7 +145,7 @@ export function caseWriteUp({ file, records, citationLines, allCitations, dateTe
     out.push({ kind: "heading", text: t("Research notes") });
     for (const s of notes) {
       const about = (s.about ?? []).filter((h) => records[h]).map((h) => titleOf(h, records));
-      out.push({ kind: "item", runs: [{ text: s.text.trim().replace(/\s*\n\s*/g, " ") }, ...(about.length ? [{ text: ` (${t("about")} ${about.join(", ")})`, italic: true }] : [])] });
+      out.push({ kind: "item", runs: [{ text: s.text.trim().replace(/\s*\n\s*/g, " ") }, ...(about.length ? [{ text: ` (${t("about {records}").replace("{records}", about.join(", "))})`, italic: true }] : [])] });
     }
   }
 

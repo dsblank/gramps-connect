@@ -26,8 +26,11 @@ export function AssociationsSection({ view, detail, onNavigate, onRefetch }: Sec
   if (rows.length === 0 && !canEdit) return null;
 
   async function handleRemove(handle: string, target: unknown) {
-    const summary = summaryLine("person", target) || "this person";
-    if (!(await confirmDialog(`Remove the association with ${summary}? This does not delete the person themselves.`))) return;
+    const summary = summaryLine("person", target);
+    const question = summary
+      ? t("Remove the association with {person}? This does not delete the person themselves.").replace("{person}", summary)
+      : t("Remove this association? This does not delete the person themselves.");
+    if (!(await confirmDialog(question))) return;
     const token = await getToken();
     await detachRefListEntry(token, view, detail.handle, "person_ref_list", handle);
     onRefetch?.();

@@ -267,7 +267,7 @@ export function ReportDialog({ reportId, onClose }: ReportDialogProps) {
             {paperFields.length > 0 && (
               <>
                 <Anchor component="button" type="button" size="sm" onClick={() => setShowPaper((v) => !v)}>
-                  {showPaper ? "▾" : "▸"} Paper and formatting ({paperFields.length})
+                  {showPaper ? "▾" : "▸"} {t("Paper and formatting ({count})").replace("{count}", String(paperFields.length))}
                 </Anchor>
                 <Collapse in={showPaper}>
                   <Stack gap="md">

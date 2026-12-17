@@ -65,8 +65,8 @@ export function MapOverlaysSection({ detail, onNavigate, onRefetch }: SectionPro
   };
 
   async function handleRemove(handle: string, target: { desc?: string; path?: string } | undefined) {
-    const summary = summaryLine("media", target) || "this map overlay";
-    if (!(await confirmDialog(`Remove ${summary} from this place? This does not delete the overlay file itself.`))) return;
+    const summary = summaryLine("media", target) || t("this map overlay");
+    if (!(await confirmDialog(t("Remove {item} from this place? This does not delete the overlay file itself.").replace("{item}", summary)))) return;
     const token = await getToken();
     await detachRefListEntry(token, PLACE_VIEW, detail.handle, "media_list", handle);
     onRefetch?.();
@@ -89,7 +89,7 @@ export function MapOverlaysSection({ detail, onNavigate, onRefetch }: SectionPro
     if (result.overlays > 0) {
       notifications.show({
         color: "green",
-        title: result.overlays === 1 ? t("Map overlay added") : `${result.overlays} ${t("map overlays added")}`,
+        title: result.overlays === 1 ? t("Map overlay added") : t("{count} map overlays added").replace("{count}", String(result.overlays)),
         message: t("The original file is kept in this place's Media."),
       });
     }

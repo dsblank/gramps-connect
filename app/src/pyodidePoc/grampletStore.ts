@@ -31,6 +31,7 @@ import { strFromU8, unzipSync } from "fflate";
 import { newId } from "../newId";
 import { sha256Hex } from "../sha256";
 
+import { t } from "../i18n/i18n";
 // Provisional -- points at GitHub Pages serving this repo's own
 // gramplet-store/ directory once Pages is enabled for it (see
 // gramplet-store/README.md). Until then, fetchCatalog() below fails with a
@@ -258,7 +259,7 @@ export async function installFromCatalog(entry: CatalogEntry, defaultViewKey?: s
  * confirm with the viewer before calling this if it returns true. */
 export async function updateFromCatalog(installed: Gramplet, entry: CatalogEntry): Promise<Gramplet> {
   if (!installed.handle) {
-    throw new Error("Cannot update a Gramplet that hasn't been uploaded yet");
+    throw new Error(t("Cannot update a Gramplet that hasn't been uploaded yet"));
   }
   const content = await fetchCatalogEntryContent(entry);
   const updated: Gramplet = {

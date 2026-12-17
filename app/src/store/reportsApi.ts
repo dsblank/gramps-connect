@@ -6,6 +6,7 @@ import { API_BASE } from "../config";
 import { parseErrorMessage } from "./api";
 import { apiFetch } from "./apiFetch";
 
+import { N_ } from "../i18n/i18n";
 /** gramps.gen.plug.report's CATEGORY_* constants, which the API passes
  * through as `category`, paired with the section names desktop Gramps
  * shows for them (gramps/gen/plug/report/_constants.py's
@@ -14,13 +15,13 @@ import { apiFetch } from "./apiFetch";
  * gramps_webapi.const's REPORT_DEFAULTS -- but the rest cost nothing to
  * name and keep a newly-supported category from showing up unlabelled. */
 export const REPORT_CATEGORIES: { category: number; label: string }[] = [
-  { category: 0, label: "Text Reports" },
-  { category: 1, label: "Graphical Reports" },
-  { category: 2, label: "Code Generators" },
-  { category: 3, label: "Web Pages" },
-  { category: 4, label: "Books" },
-  { category: 5, label: "Graphs" },
-  { category: 6, label: "Trees" },
+  { category: 0, label: N_("Text Reports") },
+  { category: 1, label: N_("Graphical Reports") },
+  { category: 2, label: N_("Code Generators") },
+  { category: 3, label: N_("Web Pages") },
+  { category: 4, label: N_("Books") },
+  { category: 5, label: N_("Graphs") },
+  { category: 6, label: N_("Trees") },
 ];
 
 export interface ReportSummary {

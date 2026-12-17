@@ -13,6 +13,7 @@ import { SectionShell, RefRow } from "./shared";
 import type { SectionProps } from "../types";
 import { t } from "../../../i18n/i18n";
 
+import { thisOne } from "../../../i18n/typePhrases";
 /** Family.child_ref_list -- each child carries its own frel/mrel (relation
  * to father/mother: Birth/Adopted/Step/Foster/...), the piece the old
  * PersonDetail.tsx discarded entirely. Attach (AttachControl,
@@ -33,8 +34,8 @@ export function ChildrenSection({ view, detail, onNavigate, onRefetch }: Section
   if (rows.length === 0 && !canEdit) return null;
 
   async function handleRemove(handle: string, target: unknown) {
-    const summary = summaryLine("person", target) || "this person";
-    if (!(await confirmDialog(`Remove ${summary} as a child from this family? This does not delete the person themselves.`))) return;
+    const summary = summaryLine("person", target) || thisOne("person");
+    if (!(await confirmDialog(t("Remove {item} as a child from this family? This does not delete the person themselves.").replace("{item}", summary)))) return;
     const token = await getToken();
     await detachRefListEntry(token, view, detail.handle, "child_ref_list", handle);
     onRefetch?.();

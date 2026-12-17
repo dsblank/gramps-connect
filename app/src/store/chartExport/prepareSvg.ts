@@ -23,6 +23,7 @@
 import { apiFetch } from "../apiFetch";
 import { drawLegend, exportLegendOf, layoutLegend, type LegendLayout } from "./legend";
 
+import { t } from "../../i18n/i18n";
 export type ExportArea = "whole" | "view";
 /** "light" renders with the light theme's colors whatever the app is
  * showing right now -- what a printed or shared chart almost always wants;
@@ -296,7 +297,7 @@ function bakeCustomProperties(svg: SVGSVGElement, colors: ExportColors): string 
 
 export async function prepareExportSvg(live: SVGSVGElement, options: PrepareOptions): Promise<PreparedSvg> {
   const frame = measureExportFrame(live, options.area, options.keepRotation);
-  if (!frame) throw new Error("Nothing to export yet");
+  if (!frame) throw new Error(t("Nothing to export yet"));
 
   const svg = live.cloneNode(true) as SVGSVGElement;
   svg.querySelectorAll("[data-export-exclude]").forEach((el) => el.remove());

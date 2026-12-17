@@ -144,7 +144,7 @@ export function SearchView() {
       </Text>
     ) : state.status === "ready" && state.hits.length === 0 ? (
       <Text size="sm" c="dimmed" ta="center">
-        {t("No matches for")} "{state.query}"
+        {t('No matches for "{query}"').replace("{query}", state.query)}
       </Text>
     ) : undefined;
 
@@ -174,7 +174,7 @@ export function SearchView() {
         status={
           state.status === "ready" && state.hits.length > 0 ? (
             <Text size="xs" c="dimmed">
-              {state.hits.length.toLocaleString()} {t("of")} {state.total.toLocaleString()} {t("results for")} "{state.query}"
+              {t('{shown} of {total} results for "{query}"').replace("{shown}", state.hits.length.toLocaleString()).replace("{total}", state.total.toLocaleString()).replace("{query}", state.query)}
             </Text>
           ) : undefined
         }

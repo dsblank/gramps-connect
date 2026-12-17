@@ -5,7 +5,7 @@ import { fetchServerMetadata } from "../store/metadataApi";
 import { type Tree, createTree, fetchTrees, renameTree, setTreeEnabled, updateUser } from "../store/adminApi";
 import { fetchGrampsTrees, unlinkGrampsTree } from "../store/desktopTrees";
 import { UseGrampsTreeDialog } from "./UseGrampsTreeDialog";
-import { t } from "../i18n/i18n";
+import { t, N_ } from "../i18n/i18n";
 
 interface ManageTreesDialogProps {
   opened: boolean;
@@ -231,9 +231,9 @@ export function ManageTreesDialog({ opened, onClose, onTreeRenamed }: ManageTree
                   <Table.Tr>
                     {(
                       [
-                        ["name", "Family Tree name"],
+                        ["name", N_("Family Tree name")],
                         ["people", "People"],
-                        ["status", "Status"],
+                        ["status", N_("Status")],
                       ] as [SortKey, string][]
                     ).map(([key, label]) => (
                       <Table.Th

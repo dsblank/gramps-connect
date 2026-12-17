@@ -1,7 +1,7 @@
 import { Fragment, lazy, Suspense, useEffect, useState, useSyncExternalStore } from "react";
 import { Badge, Box, Button, Divider, Group, Indicator, Loader, Menu, Text } from "@mantine/core";
 import { getToken, hasPermissions, isGuest } from "../auth/auth";
-import { addDesktopTranslations, getI18nSnapshot, subscribe as subscribeI18n, t } from "../i18n/i18n";
+import { addDesktopTranslations, getI18nSnapshot, subscribe as subscribeI18n, t, N_ } from "../i18n/i18n";
 import { ImportDialog } from "./ImportDialog";
 import { ImportMediaDialog } from "./ImportMediaDialog";
 import { ExportDialog } from "./ExportDialog";
@@ -26,7 +26,7 @@ import { BLOG_VIEW, GENERATED_VIEW, STORY_VIEW, TOPICS_VIEW } from "../store/vie
 import { BLOG_URL, DISCUSSION_FORUM_URL } from "../config";
 import { getBlogNewsCount, markBlogNewsSeen, subscribeBlogNews } from "../store/blogNews";
 import { listReports, REPORT_CATEGORIES, type ReportSummary } from "../store/reportsApi";
-import { DRAFT_TYPE_LABELS, EDITABLE_TYPES, type UseDraftStack } from "../store/draftStack";
+import { EDITABLE_TYPES, type UseDraftStack } from "../store/draftStack";
 import { startMediaExport } from "../store/startExport";
 import { openFilePicker, pickAndAddMedia } from "../store/addMedia";
 import { fetchGramplets, GRAMPLET_AUTHOR_PERMISSION, uploadGrampletZip } from "../pyodidePoc/grampletMedia";
@@ -43,6 +43,7 @@ import { notifications } from "@mantine/notifications";
 import { clearAllOpfs } from "../store/opfs";
 import { confirmDialog } from "../store/confirmDialog";
 
+import { newTitle } from "../i18n/typePhrases";
 // pyodidePoc/ pulls in prismjs/react-simple-code-editor -- lazy since a
 // session that never opens "New Gramplet…" never fetches either.
 // GRAMPLET_AUTHOR_PERMISSION below is a plain string constant from the same
@@ -129,7 +130,7 @@ function AppMenuItem({ item }: { item: MenuItemSpec }) {
   const body = item.children ? (
     <Menu.Sub>
       <Menu.Sub.Target>
-        <Menu.Sub.Item>{item.label}</Menu.Sub.Item>
+        <Menu.Sub.Item>{t(item.label)}</Menu.Sub.Item>
       </Menu.Sub.Target>
       <Menu.Sub.Dropdown>
         {item.children.map((child) => (
@@ -154,7 +155,7 @@ function AppMenuItem({ item }: { item: MenuItemSpec }) {
         ) : undefined
       }
     >
-      {item.label}
+      {t(item.label)}
     </Menu.Item>
   );
   return (
@@ -405,35 +406,35 @@ export function MenuBar({ draftStack, onTreeRenamed }: MenuBarProps) {
           label={t("Family Trees")}
           items={[
             {
-              label: "Manage Family Trees…",
+              label: N_("Manage Family Trees…"),
               perm: PERM_VIEW_OTHER_TREE,
               onClick: () => setManageTreesOpened(true),
             },
             {
-              label: "Import…",
+              label: N_("Import…"),
               perm: PERM_IMPORT_FILE,
               separatorBefore: true,
               children: [
-                { label: "Family Tree…", onClick: () => setImportOpened(true) },
-                { label: "Media…", onClick: () => setImportMediaOpened(true) },
+                { label: N_("Family Tree…"), onClick: () => setImportOpened(true) },
+                { label: N_("Media…"), onClick: () => setImportMediaOpened(true) },
               ],
             },
             {
-              label: "Export…",
+              label: N_("Export…"),
               perm: PERM_EDIT_OBJ,
               children: [
-                { label: "Family Tree…", onClick: () => setExportOpened(true) },
-                { label: "Media…", onClick: startMediaExport },
+                { label: N_("Family Tree…"), onClick: () => setExportOpened(true) },
+                { label: N_("Media…"), onClick: startMediaExport },
               ],
             },
             {
-              label: "Make Backup…",
+              label: N_("Make Backup…"),
               perm: PERM_EDIT_OBJ,
               onClick: () => setBackupOpened(true),
               separatorBefore: true,
             },
             {
-              label: "Restore from Backup…",
+              label: N_("Restore from Backup…"),
               perm: [PERM_IMPORT_FILE, PERM_DEL_OBJ_BATCH],
               onClick: () => setRestoreOpened(true),
               danger: true,
@@ -451,7 +452,7 @@ export function MenuBar({ draftStack, onTreeRenamed }: MenuBarProps) {
           // storyApi.ts's generatePersonStory).
           items={[
             ...EDITABLE_TYPES.filter((type) => type !== "story").map((type) => ({
-              label: `New ${DRAFT_TYPE_LABELS[type]}…`,
+              label: `${newTitle(type)}…`,
               // Family alone needs EditObject too -- families.py's
               // FamiliesResource.post() checks both, because adding a
               // Family also rewrites its parents' Person records
@@ -480,21 +481,21 @@ export function MenuBar({ draftStack, onTreeRenamed }: MenuBarProps) {
             // (SearchView.tsx), across every object type at once, not the
             // per-view local-cache search boxes each table's own FilterBar
             // already has.
-            { label: "Search all", onClick: () => goTo("search") },
+            { label: N_("Search all"), onClick: () => goTo("search") },
             // The tree's shared Gramps bookmarks (BookmarksView.tsx).
-            { label: "Bookmarks", onClick: () => goTo("bookmarks") },
+            { label: N_("Bookmarks"), onClick: () => goTo("bookmarks") },
             // Records this user opened, kept in the browser (VisitedView.tsx).
-            { label: "Visited", onClick: () => goTo("visited") },
+            { label: N_("Visited"), onClick: () => goTo("visited") },
             // The same server index as Search all, listed newest change
             // first instead of by a query (ChangedView.tsx).
-            { label: "Change Log", onClick: () => goTo("changed") },
+            { label: N_("Change Log"), onClick: () => goTo("changed") },
             // "all": unscoped, unlike a record's own Map/Timeline buttons
             // (VisualButtons.tsx), which open these on just that record.
-            { label: "Map all", onClick: () => goTo("map"), separatorBefore: true },
-            { label: "Timeline all", onClick: () => goTo("timeline") },
+            { label: N_("Map all"), onClick: () => goTo("map"), separatorBefore: true },
+            { label: N_("Timeline all"), onClick: () => goTo("timeline") },
             // A chart needs a root (TreeView.tsx), so this roots it on the
             // home person; with none set, TreeView's own person picker.
-            { label: "Graphs, home person", onClick: goToHomePersonGraphs },
+            { label: N_("Graphs, home person"), onClick: goToHomePersonGraphs },
             // The rail's non-Gramps-type lists, which are ordinary table
             // views (store/views.ts) -- labels taken from there so the menu
             // and the rail can't drift apart. Discussions is left out for
@@ -514,37 +515,37 @@ export function MenuBar({ draftStack, onTreeRenamed }: MenuBarProps) {
           items={[
             // Local to this browser, so offered to everyone -- unlike the
             // server-side maintenance below, which needs owner rights.
-            { label: "Update local cache…", onClick: () => void reloadDataFromServer() },
+            { label: N_("Update local cache…"), onClick: () => void reloadDataFromServer() },
             {
-              label: "Rebuild Search Index…",
+              label: N_("Rebuild Search Index…"),
               perm: PERM_TRIGGER_REINDEX,
               onClick: () => setReindexOpened(true),
               separatorBefore: true,
             },
             {
-              label: "Check and Repair Database…",
+              label: N_("Check and Repair Database…"),
               perm: PERM_REPAIR_TREE,
               onClick: () => setCheckRepairOpened(true),
             },
             {
-              label: "Upgrade Database Schema…",
+              label: N_("Upgrade Database Schema…"),
               perm: PERM_UPGRADE_SCHEMA,
               onClick: () => setUpgradeSchemaOpened(true),
             },
             {
-              label: "Fix Place Name Languages…",
+              label: N_("Fix Place Name Languages…"),
               perm: PERM_EDIT_OBJ,
               onClick: () => setPlaceLanguageRepairOpened(true),
             },
             {
               // Gramps' Media Verify: missing files, full computer
               // locations, duplicates (MediaCheckDialog.tsx).
-              label: "Check Media Files…",
+              label: N_("Check Media Files…"),
               perm: PERM_EDIT_OBJ,
               onClick: () => setMediaCheckOpened(true),
             },
             {
-              label: "Delete items…",
+              label: N_("Delete items…"),
               perm: PERM_DEL_OBJ_BATCH,
               onClick: () => setDeleteAllOpened(true),
               separatorBefore: true,
@@ -568,7 +569,7 @@ export function MenuBar({ draftStack, onTreeRenamed }: MenuBarProps) {
               // (discussion #4, F9): Gramplet code runs in the browser of
               // everyone who uses it, so authoring needs a higher bar than
               // editing an ordinary Media object does.
-              label: "Gramplet Store…",
+              label: N_("Gramplet Store…"),
               perm: GRAMPLET_AUTHOR_PERMISSION,
               onClick: () => setGrampletStoreOpened(true),
               separatorBefore: true,
@@ -579,14 +580,14 @@ export function MenuBar({ draftStack, onTreeRenamed }: MenuBarProps) {
               // Opens GrampletEditDialog.tsx, defaulting to a Gramplet (the
               // kind this menu lists); its Kind choice switches to a View
               // Gramplet.
-              label: "New Gramplet…",
+              label: N_("New Gramplet…"),
               perm: GRAMPLET_AUTHOR_PERMISSION,
               onClick: () => setGrampletOpened(true),
             },
             {
               // A Gramplet with several files, built outside the app
               // (gramplet.json, gramplet.py, and its other modules).
-              label: "Upload Gramplet Zip…",
+              label: N_("Upload Gramplet Zip…"),
               perm: GRAMPLET_AUTHOR_PERMISSION,
               onClick: () =>
                 openFilePicker(
@@ -642,17 +643,17 @@ export function MenuBar({ draftStack, onTreeRenamed }: MenuBarProps) {
               // opening github.com, so it reads like part of the app; an
               // "Open on GitHub" link inside the dialog still reaches the
               // real wiki for anyone who wants to edit or comment.
-              label: "Documentation",
+              label: N_("Documentation"),
               onClick: () => setDocumentationOpened(true),
             },
-            { label: "System Information", onClick: () => setSystemInfoOpened(true) },
-            { label: "Researcher", onClick: () => setResearcherOpened(true) },
+            { label: N_("System Information"), onClick: () => setSystemInfoOpened(true) },
+            { label: N_("Researcher"), onClick: () => setResearcherOpened(true) },
             {
               // The Gramps Discourse forum's gramps-connect category, where
               // questions and discussion happen (see the wiki's FAQ). Opens
               // in a new tab rather than in-app: it's a live site needing
               // its own login to post.
-              label: "Discussion Forum",
+              label: N_("Discussion Forum"),
               onClick: () =>
                 window.open(DISCUSSION_FORUM_URL, "_blank", "noopener"),
             },
@@ -668,7 +669,7 @@ export function MenuBar({ draftStack, onTreeRenamed }: MenuBarProps) {
                 window.open(BLOG_URL, "_blank", "noopener");
               },
             },
-            { label: "About", onClick: () => setAboutOpened(true), separatorBefore: true },
+            { label: N_("About"), onClick: () => setAboutOpened(true), separatorBefore: true },
           ]}
         />
       </Group>

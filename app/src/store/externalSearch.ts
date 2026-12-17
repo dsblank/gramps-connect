@@ -33,6 +33,7 @@ import type { ObjectDetail } from "./objectDetail";
 import { lifeEventPlace, lifeEventYear, type EventLookup } from "./lifeEventDates";
 import { STORAGE_KEYS } from "./storageKeys";
 
+import { N_ } from "../i18n/i18n";
 /** gramps-web's three access levels, shown as a badge on each site's row. */
 export type SiteAccess = "open" | "registration" | "subscription";
 const ACCESS_LEVELS: readonly SiteAccess[] = ["open", "registration", "subscription"];
@@ -181,7 +182,7 @@ export const SUGGESTED_SITES: readonly SuggestedSite[] = [
     // Live. gramps-web's own built-in.
     key: "compgen",
     name: "CompGen",
-    region: "Germany",
+    region: N_("Germany"),
     access: "open",
     url: "https://meta.genealogy.net/search?lastname={{name_surname}}&place={{place_name}}",
   },
@@ -189,7 +190,7 @@ export const SUGGESTED_SITES: readonly SuggestedSite[] = [
     // Live. Indexes Dutch and Belgian archives (and some German ones).
     key: "openArchives",
     name: "Open Archives",
-    region: "Netherlands",
+    region: N_("Netherlands"),
     access: "open",
     url: "https://www.openarchieven.nl/search.php?lang=en&name={{name_given}}%20{{name_surname}}",
   },
@@ -199,7 +200,7 @@ export const SUGGESTED_SITES: readonly SuggestedSite[] = [
     // a browser. Family Notices are its birth, death and marriage notices.
     key: "troveFamilyNotices",
     name: "Trove (family notices)",
-    region: "Australia",
+    region: N_("Australia"),
     access: "open",
     url: "https://trove.nla.gov.au/newspaper/result?q=%22{{name_given}}%20{{name_surname}}%22&l-advcategory=Family+Notices",
   },

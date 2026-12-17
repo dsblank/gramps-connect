@@ -11,6 +11,7 @@ import { SectionShell, RefRow } from "./shared";
 import type { SectionProps } from "../types";
 import { t } from "../../../i18n/i18n";
 
+import { thisOne } from "../../../i18n/typePhrases";
 /** Source.reporef_list -- repositories this source is held at, each
  * carrying its own call_number/media_type (RepoRef, not a bare handle).
  * Attach (AttachControl, refListApi.ts) defaults both to "" -- the edit
@@ -23,8 +24,8 @@ export function RepositoriesSection({ view, detail, onNavigate, onRefetch }: Sec
   if (rows.length === 0 && !canEdit) return null;
 
   async function handleRemove(handle: string, target: unknown) {
-    const summary = summaryLine("repository", target) || "this repository";
-    if (!(await confirmDialog(`Remove ${summary} from this source? This does not delete the repository itself.`))) return;
+    const summary = summaryLine("repository", target) || thisOne("repository");
+    if (!(await confirmDialog(t("Remove {item} from this source? This does not delete the repository itself.").replace("{item}", summary)))) return;
     const token = await getToken();
     await detachRefListEntry(token, view, detail.handle, "reporef_list", handle);
     onRefetch?.();

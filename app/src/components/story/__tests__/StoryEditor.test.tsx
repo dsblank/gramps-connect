@@ -9,6 +9,7 @@ vi.mock("../../../i18n/i18n", () => ({
   getI18nSnapshot: () => ({ lang: i18n.lang, strings: {} }),
   subscribe: () => () => {},
   t: (s: string) => s,
+  N_: (s: string) => s,
 }));
 // The player and the tree aren't what's tested here: the preview records
 // the spec it was last given, and no slide refers to anything in the tree.

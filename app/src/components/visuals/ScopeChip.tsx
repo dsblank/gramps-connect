@@ -127,17 +127,17 @@ export function ScopeChip({
         value={mode}
         onChange={(value) => onModeChange(value as ScopeMode)}
         data={[
-          { value: "only", label: empty ? "Only these" : `Only these ${matched.toLocaleString()}` },
-          { value: "context", label: "In context" },
+          { value: "only", label: empty ? t("Only these") : t("Only these {count}").replace("{count}", matched.toLocaleString()) },
+          { value: "context", label: t("In context") },
         ]}
-        aria-label={`Show only this record's ${noun}s, or highlight them in the whole tree`}
+        aria-label={noun === "place" ? t("Show only this record's places, or highlight them in the whole tree") : t("Show only this record's events, or highlight them in the whole tree")}
       />
       {/* Context mode plots the whole tree by design, so nothing on screen
           would otherwise say the scope came up empty. In "only" mode the
           plot itself says it, at more length than would fit here. */}
       {empty && mode === "context" && (
         <Text size="xs" c="dimmed">
-          no {noun}s here for this record
+          {noun === "place" ? t("no places here for this record") : t("no events here for this record")}
         </Text>
       )}
     </Group>

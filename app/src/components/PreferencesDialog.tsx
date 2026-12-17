@@ -15,7 +15,7 @@ import {
 import { DisplaySettingsPanel, TREE_SECTIONS, type TreeSection } from "./DisplaySettingsPanel";
 import { LocalSettingsSection } from "./LocalSettingsSection";
 import { SidebarSettings } from "./SidebarSettings";
-import { getI18nSnapshot, setLanguage, subscribe as subscribeI18n, t } from "../i18n/i18n";
+import { getI18nSnapshot, setLanguage, subscribe as subscribeI18n, t, N_ } from "../i18n/i18n";
 import { fetchLanguages } from "../store/translationsApi";
 import {
   browserNotificationsBlocker,
@@ -30,9 +30,9 @@ import { confirmDialog, confirmShowing } from "../store/confirmDialog";
 import { isNewsCheckEnabled, setNewsCheckEnabled } from "../store/newsCheck";
 
 const BLOCKER_MESSAGES: Record<NotificationBlocker, string> = {
-  insecure: "Not available here: browsers only allow notifications on a secure (https://) connection.",
-  unsupported: "This browser doesn't support notifications.",
-  denied: "Your browser has blocked notifications for this site. Allow them in the browser's site settings, then turn this on again.",
+  insecure: N_("Not available here: browsers only allow notifications on a secure (https://) connection."),
+  unsupported: N_("This browser doesn't support notifications."),
+  denied: N_("Your browser has blocked notifications for this site. Allow them in the browser's site settings, then turn this on again."),
 };
 
 const ENGLISH_OPTION = { value: "en", label: "English" };
@@ -198,10 +198,10 @@ const BODY_HEIGHT = "min(40rem, calc(90dvh - 10rem))";
  * set apart by a line. */
 type GeneralTab = "appearance" | "language" | "notifications" | "sidebar" | "transfer";
 const GENERAL_TABS: { value: Exclude<GeneralTab, "transfer">; label: string }[] = [
-  { value: "appearance", label: "Appearance" },
-  { value: "language", label: "Language" },
-  { value: "notifications", label: "Notifications" },
-  { value: "sidebar", label: "Sidebar" },
+  { value: "appearance", label: N_("Appearance") },
+  { value: "language", label: N_("Language") },
+  { value: "notifications", label: N_("Notifications") },
+  { value: "sidebar", label: N_("Sidebar") },
 ];
 
 type TreeTab = TreeSection | "import";
@@ -245,7 +245,7 @@ export function PreferencesDialog({ opened, onClose, initialTab, treeName }: Pre
     if (confirmShowing()) return;
     if (dirty.length > 0) {
       const message = t("Discard your unsaved changes to {tabs}?").replace("{tabs}", dirtyLabels.join(", "));
-      if (!(await confirmDialog(message, "Discard", { cancelLabel: "Keep editing" }))) return;
+      if (!(await confirmDialog(message, N_("Discard"), { cancelLabel: N_("Keep editing") }))) return;
     }
     onClose();
   }

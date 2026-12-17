@@ -375,7 +375,7 @@ export function DataTable({ view }: DataTableProps) {
                 ))
               ) : (
                 <div className={classes.loadingRow}>
-                  {rowState === "unloaded" ? "loading…" : "loading… (background fill hasn't reached this row yet)"}
+                  {rowState === "unloaded" ? t("loading…") : t("loading… (background fill hasn't reached this row yet)")}
                 </div>
               )}
             </div>

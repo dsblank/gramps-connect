@@ -14,7 +14,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getCurrentUsername, getToken } from "../../auth/auth";
 import { formatHash, isNewBoardHandle } from "../../hash";
 import { useDocumentTitle } from "../../hooks/useDocumentTitle";
-import { t } from "../../i18n/i18n";
+import { t, N_ } from "../../i18n/i18n";
 import { canChangeData } from "../../pyodidePoc/grampletCommit";
 import { applyChanges, ChangeBuilder, sameValue, takeBack, toggleChange, withDependents, type Change } from "../../store/board/changes";
 import { type CardSize, type CaseCard, type CaseFile } from "../../store/board/caseFile";
@@ -25,7 +25,7 @@ import { GAP_FILLS, makeMainPhoto, setAssociationRel, newEvent, newNote, newPers
 import { makeDate, type GrampsDate } from "@gramps-connect/gramps-date";
 import { GRAMPS_CLASSES, loadRecords, type GrampsClass, type Records } from "../../store/board/records";
 import { saveBoard, undoSave } from "../../store/board/save";
-import { associationsOf, deriveYarn, detailsOf, isPicture, isUndatedMedia, isUnproven, leadsOf, shortDate, unprovenEventsOf, whatsMissing, subtitleOf, titleOf, type Yarn } from "../../store/board/view";
+import { associationsOf, deriveYarn, detailsOf, isPicture, isUndatedMedia, isUnproven, leadsOf, shortDate, unprovenEventsOf, whatsMissing, subtitleOf, titleOf, connectionLabel, eventTypeOf, type Yarn } from "../../store/board/view";
 import { mediaThumbnailUrl } from "../../store/mediaCrop";
 import { TransactionConflictError } from "../../store/transactionsApi";
 import { CASE_FILE_VIEW, CITATION_VIEW, MEDIA_VIEW, SOURCE_VIEW } from "../../store/views";
@@ -48,7 +48,7 @@ import { addLeadEvent, addLeadPerson, addLeadRepository, addLeadCitation, addLea
 import { uploadMediaFiles } from "../../store/addMedia";
 import { deleteObject } from "../../store/objectsApi";
 import { getHomePersonHandle, setHomePersonHandle } from "../../store/homePersonPreference";
-import { AddMenu, CardPanel, GroupPanel, PanelFrame, StickyPanel, CaseNotesPanel, CLASS_LABEL, FloatingMenu, InlineText, MenuChoice, RelationPanel, SaveDialog, WriteUpDialog, YarnPanel, ArrangeMenu, type ArrangeHow, type CardEdit, type OpenQuestion } from "./BoardPanels";
+import { AddMenu, CardPanel, GroupPanel, PanelFrame, StickyPanel, CaseNotesPanel, CLASS_LABEL, NEW_LABEL, FloatingMenu, InlineText, MenuChoice, RelationPanel, SaveDialog, WriteUpDialog, YarnPanel, ArrangeMenu, type ArrangeHow, type CardEdit, type OpenQuestion } from "./BoardPanels";
 import { pathCards } from "../../store/board/relationPath";
 import type { PathStep } from "../../store/relationshipPath";
 import { cleanUp } from "./cleanUp";
@@ -316,6 +316,7 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
           handle: c.handle,
           cls: working[c.handle]._class,
           title: titleOf(c.handle, working[c.handle]._class === "Family" ? withKin : working),
+          eventType: eventTypeOf(c.handle, working),
           subtitle: subtitleOf(c.handle, working),
           details: c.size === "expanded" ? dossierOf(c.handle) : [],
           size: c.size,
@@ -371,7 +372,7 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
   const questions: OpenQuestion[] = useMemo(() => {
     const tied = new Set(yarn.flatMap((y) => [y.a, y.b]));
     const out: OpenQuestion[] = [];
-    if (onBoard.size > 1) for (const h of onBoard) if (!tied.has(h)) out.push({ group: "Not tied to anything on the board", handle: h });
+    if (onBoard.size > 1) for (const h of onBoard) if (!tied.has(h)) out.push({ group: N_("Not tied to anything on the board"), handle: h });
     // Events nothing supports yet: pinned ones, and those of pinned people
     // and families, each listed once (Pin puts an unpinned one up).
     const noEvidence = new Set<string>();
@@ -379,13 +380,13 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
       if (isUnproven(working[h])) noEvidence.add(h);
       for (const e of unprovenEventsOf(working[h], withKin)) noEvidence.add(e);
     }
-    for (const h of noEvidence) out.push({ group: "No evidence yet", handle: h, ...(onBoard.has(h) ? {} : { pin: "Event" as const }) });
+    for (const h of noEvidence) out.push({ group: N_("No evidence yet"), handle: h, ...(onBoard.has(h) ? {} : { pin: "Event" as const }) });
     for (const h of onBoard) {
       const missing = whatsMissing(working[h], withKin);
-      if (missing.length) out.push({ group: "What's next?", handle: h, what: missing });
+      if (missing.length) out.push({ group: N_("What's next?"), handle: h, what: missing });
     }
     for (const h of onBoard) {
-      if (isUndatedMedia(working[h], withKin)) out.push({ group: isPicture(working[h]) ? "When was it taken?" : "When is it from?", handle: h });
+      if (isUndatedMedia(working[h], withKin)) out.push({ group: isPicture(working[h]) ? N_("When was it taken?") : N_("When is it from?"), handle: h });
     }
     return out;
   }, [yarn, onBoard, working, withKin]);
@@ -630,7 +631,7 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
       if ("handle" in who && !loaded[who.handle]) return;
       let person = "";
       const name = "handle" in who ? titleOf(who.handle, loaded) : [who.first, who.surname].filter(Boolean).join(" ");
-      const change = stage(`${t("In")} “${lead?.title || t("the document")}”: ${name}`, (b) => {
+      const change = stage(t("In “{document}”: {name}").replace("{document}", lead?.title || t("the document")).replace("{name}", name), (b) => {
         person = addLeadPerson(b, leadDoc(), who);
       }, false, loaded);
       if (!person && "handle" in who) person = who.handle;
@@ -677,7 +678,7 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
         spots = [[event, 260, 30], [existing.family, 260, -220]];
       } else {
         let made: { event: string; family?: string; place?: string } = { event: "" };
-        change = stage(`${t("New")} ${t(occasion.label).toLowerCase()}${whoNames ? `: ${whoNames}` : ""}`, (b) => {
+        change = stage(`${t("New {type}").replace("{type}", connectionLabel(occasion.label))}${whoNames ? `: ${whoNames}` : ""}`, (b) => {
           made = addLeadEvent(b, leadDoc(), occasion, { who1, who2: wedding ? who2 : null, date, place, otherName });
         }, false, loaded);
         event = made.event;
@@ -691,7 +692,7 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
     onRole(person, role) {
       const event = lead?.event;
       if (!event) return;
-      const change = stage(`${titleOf(person, working)} ${t("was")} ${t(role.phrase)}: ${titleOf(event, { ...peek, ...working })}`, (b) => setLeadRole(b, person, event, role, !!lead?.roles[person]));
+      const change = stage(t(role.phrase).replace("{person}", titleOf(person, working)).replace("{event}", titleOf(event, { ...peek, ...working })), (b) => setLeadRole(b, person, event, role, !!lead?.roles[person]));
       setLead((l) => l && madeFor({ ...l, roles: { ...l.roles, [person]: role.label } }, `role:${person}`, change?.id));
     },
     onHome(h) {
@@ -769,7 +770,7 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
     if (!file) return;
     const text = writeUpText(writeUpBlocks);
     let made = "";
-    const change = stage(`${t("New note")}: ${t("write-up of")} ${file.name}`, (b) => {
+    const change = stage(t("New note: write-up of {file}").replace("{file}", file.name), (b) => {
       made = newNote(b, text, WRITE_UP_NOTE_TYPE);
     });
     if (!change) return;
@@ -779,7 +780,7 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
 
   function createLoose(cls: GrampsClass) {
     let made = "";
-    const change = stage(t(`New ${CLASS_LABEL[cls].toLowerCase()}`), (b) => {
+    const change = stage(t(NEW_LABEL[cls]), (b) => {
       made = createNew(b, cls);
     });
     if (!change) return;
@@ -805,7 +806,7 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
   function createTied(from: string, cls: GrampsClass, index: number, at: Point) {
     let made = "";
     const fromTitle = titleOf(from, working);
-    const change = stage(`${t(`New ${CLASS_LABEL[cls].toLowerCase()}`)}, ${t("tied to")} ${fromTitle}`, (b) => {
+    const change = stage(t("{new}, tied to {record}").replace("{new}", t(NEW_LABEL[cls])).replace("{record}", fromTitle), (b) => {
       made = createNew(b, cls);
       const options = connectOptions(working, b.get(from)!, b.get(made)!);
       options[index]?.build(b);
@@ -827,7 +828,7 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
       return;
     }
     let made = "";
-    const change = stage(`${t(`New ${CLASS_LABEL[fill.cls].toLowerCase()}`)} (${t(what)}), ${t("tied to")} ${titleOf(handle, working)}`, (b) => {
+    const change = stage(t("{new} ({what}), tied to {record}").replace("{new}", t(NEW_LABEL[fill.cls])).replace("{what}", t(what)).replace("{record}", titleOf(handle, working)), (b) => {
       made = fill.build(b, handle);
     });
     if (!change) return;
@@ -844,14 +845,14 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
         stage(`${t("Name")}: ${who} → ${[edit.first, edit.surname].filter(Boolean).join(" ")}`, (b) => setPersonName(b, handle, edit.first, edit.surname));
         break;
       case "gender":
-        stage(`${t("Sex of")} ${who}`, (b) => b.set(handle, "gender", edit.gender), true);
+        stage(t("Sex of {person}").replace("{person}", who), (b) => b.set(handle, "gender", edit.gender), true);
         break;
       case "field":
         // Named by the field, so typing in it again replaces this loose end.
         stage(`${who}: ${t(edit.label)}`, (b) => b.set(handle, edit.field, edit.value), true);
         break;
       case "eventType":
-        stage(`${t("Type of")} ${who} → ${t(edit.name)}`, (b) => setEventType(b, handle, edit.typeKey ?? "CUSTOM", edit.typeKey ? "" : edit.name));
+        stage(t("Type of {record} → {type}").replace("{record}", who).replace("{type}", t(edit.name)), (b) => setEventType(b, handle, edit.typeKey ?? "CUSTOM", edit.typeKey ? "" : edit.name));
         break;
       case "placeName":
         stage(`${t("Place name")} → ${edit.name}`, (b) => {
@@ -869,7 +870,7 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
         break;
       case "eventNewPlace": {
         let made = "";
-        const change = stage(`${who}: ${t("new place")} ${edit.name}`, (b) => {
+        const change = stage(t("{person}: new place {place}").replace("{person}", who).replace("{place}", edit.name), (b) => {
           made = newPlace(b, edit.name);
           setEventPlace(b, handle, made);
         });
@@ -1045,7 +1046,7 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
   }
 
   function snipYarn(y: Yarn) {
-    stage(`${t("Remove connection")}: ${titleOf(y.a, working)} — ${t(y.label)} — ${titleOf(y.b, working)}`, (b) => snip(b, y));
+    stage(`${t("Remove connection")}: ${titleOf(y.a, working)} — ${connectionLabel(y.label)} — ${titleOf(y.b, working)}`, (b) => snip(b, y));
   }
   /** Retie: take back the loose end that snipped it. */
   function retie(y: Yarn) {
@@ -1433,7 +1434,7 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
   if (menu?.kind === "connect" && working[menu.from] && working[menu.to]) {
     const options = connectOptions(working, working[menu.from], working[menu.to]);
     menuEl = (
-      <FloatingMenu at={menu.screen} title={`${titleOf(menu.from, working)} ${t("and")} ${titleOf(menu.to, working)}`} onClose={() => setMenu(null)}>
+      <FloatingMenu at={menu.screen} title={t("{first} and {second}").replace("{first}", titleOf(menu.from, working)).replace("{second}", titleOf(menu.to, working))} onClose={() => setMenu(null)}>
         {options.length ? (
           <>
             <Text size="xs" c="dimmed" mb={4}>{t("What's the connection?")}</Text>
@@ -1448,7 +1449,7 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
     const from = working[menu.from];
     if (!menu.cls) {
       menuEl = (
-        <FloatingMenu at={menu.screen} title={`${t("New, tied to")} ${titleOf(menu.from, working)}`} onClose={() => setMenu(null)}>
+        <FloatingMenu at={menu.screen} title={t("New, tied to {record}").replace("{record}", titleOf(menu.from, working))} onClose={() => setMenu(null)}>
           <Text size="xs" c="dimmed" mb={4}>{t("What are you adding here?")}</Text>
           {newTypesFor(working, from).map((cls) => (
             <MenuChoice
@@ -1468,7 +1469,7 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
     } else {
       const cls = menu.cls;
       menuEl = (
-        <FloatingMenu at={menu.screen} title={`${t(`New ${CLASS_LABEL[cls].toLowerCase()}`)}, ${t("tied to")} ${titleOf(menu.from, working)}`} onClose={() => setMenu(null)}>
+        <FloatingMenu at={menu.screen} title={t("{new}, tied to {record}").replace("{new}", t(NEW_LABEL[cls])).replace("{record}", titleOf(menu.from, working))} onClose={() => setMenu(null)}>
           <Text size="xs" c="dimmed" mb={4}>{t("How are they connected?")}</Text>
           {connectOptions(working, from, standIn(cls)).map((o, i) => (
             <MenuChoice key={o.label} changesTree onClick={() => createTied(menu.from, cls, i, menu.at)}>{o.label}</MenuChoice>
@@ -1488,8 +1489,8 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
         </Group>
         <Divider orientation="vertical" />
         <Text size="sm" c="dimmed" style={{ whiteSpace: "nowrap" }}>{t("Case file")}:</Text>
-        <InlineText strong value={file.name} placeholder="Name this case" readOnly={!canSave} onCommit={(v) => setFile((f) => f && { ...f, name: v })} />
-        <InlineText value={file.question} placeholder="What are you trying to find out?" readOnly={!canSave} onCommit={(v) => setFile((f) => f && { ...f, question: v })} />
+        <InlineText strong value={file.name} placeholder={N_("Name this case")} readOnly={!canSave} onCommit={(v) => setFile((f) => f && { ...f, name: v })} />
+        <InlineText value={file.question} placeholder={N_("What are you trying to find out?")} readOnly={!canSave} onCommit={(v) => setFile((f) => f && { ...f, question: v })} />
         <Box style={{ flex: 1 }} />
         {canSave && <Button size="xs" variant="default" onClick={() => setLead({ ...NEW_LEAD })}>{t("Got a lead?")}</Button>}
         <Button size="xs" variant="default" onClick={() => setAdding(true)}>{canSave ? t("Add…") : t("Pin…")}</Button>
@@ -1750,7 +1751,7 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
           opened
           handle={lightbox.media}
           onClose={() => setLightbox(null)}
-          regionAction="Pin"
+          regionAction={N_("Pin")}
           onRegion={(r) => void pinUpMany([{ cls: VIEW_CLASS[r.type] ?? "Person", handle: r.handle }], lightbox.media, true)}
           faces={canSave ? {
             // The board's own list, so faces marked here but not saved show too.

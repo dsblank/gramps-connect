@@ -14,7 +14,7 @@ import { moveMediaToFolders, undoFolderMove } from "../store/mediaFolders";
 import type { ObjectDetail } from "../store/objectDetail";
 import { getViewStore } from "../store/registry";
 import { TransactionConflictError } from "../store/transactionsApi";
-import { t } from "../i18n/i18n";
+import { t, N_ } from "../i18n/i18n";
 
 /** Records the app keeps as Media -- Gramplets, Saved Filters, reports and
  * so on, each told apart by a tag and each used from its own place in the
@@ -26,11 +26,11 @@ export const SYSTEM_FOLDER = "System";
 
 /** The Type column's value (views.ts's mediaCategory) -> its System folder. */
 const SYSTEM_SUBFOLDERS: Record<string, string> = {
-  Gramplet: "Gramplets",
-  "Custom Rule": "Custom rules",
-  "Saved Filter": "Saved filters",
-  "List Column": "List columns",
-  "Map overlay": "Map overlays",
+  Gramplet: N_("Gramplets"),
+  "Custom Rule": N_("Custom rules"),
+  "Saved Filter": N_("Saved filters"),
+  "List Column": N_("List columns"),
+  "Map overlay": N_("Map overlays"),
 };
 
 /** A System record's kind, for its tile icon. */

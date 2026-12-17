@@ -33,8 +33,9 @@ import { PlaceAltNamesField, type PlaceNameItem } from "./PlaceAltNamesField";
 import { PlaceLocationsField, type PlaceLocation } from "./PlaceLocationsField";
 import type { StorySpec } from "../store/storyBuilder";
 import type { ViewConfig } from "../store/views";
-import { t } from "../i18n/i18n";
+import { t, N_ } from "../i18n/i18n";
 
+import { editTitle, newTitle } from "../i18n/typePhrases";
 type FieldSpec =
   | { kind: "text"; key: string; label: string; placeholder?: string }
   | { kind: "grampsType"; key: string; label: string; typeKind: GrampsTypeKind }
@@ -124,7 +125,7 @@ type FieldSpec =
 // an edit draft, this pre-fills from the server GET and a changed value is
 // just another field in the PUT -- update_object keeps the old id only when
 // this comes back empty, otherwise honors whatever's here.
-const GRAMPS_ID_FIELD: FieldSpec = { kind: "text", key: "gramps_id", label: "Gramps ID", placeholder: "auto-assigned" };
+const GRAMPS_ID_FIELD: FieldSpec = { kind: "text", key: "gramps_id", label: N_("Gramps ID"), placeholder: "auto-assigned" };
 
 // Shared refList/mediaList specs -- one object per list, reused across
 // every type that actually carries that list (per RELATED_CONFIG in
@@ -136,61 +137,61 @@ const GRAMPS_ID_FIELD: FieldSpec = { kind: "text", key: "gramps_id", label: "Gra
 // parameterize beyond which subset of these four a given type's own
 // `details` array includes.
 const CITATIONS_FIELD: FieldSpec = {
-  kind: "refList", key: "citation_list", label: "Citations", refView: CITATION_VIEW, refType: "citation",
+  kind: "refList", key: "citation_list", label: N_("Citations"), refView: CITATION_VIEW, refType: "citation",
   searchField: "gramps_id", createLabel: "Citation",
 };
 const NOTES_FIELD: FieldSpec = {
-  kind: "refList", key: "note_list", label: "Notes", refView: NOTE_VIEW, refType: "note", searchField: "gramps_id",
+  kind: "refList", key: "note_list", label: N_("Notes"), refView: NOTE_VIEW, refType: "note", searchField: "gramps_id",
   createLabel: "Note",
 };
 const TAGS_FIELD: FieldSpec = {
-  kind: "refList", key: "tag_list", label: "Tags", refView: TAG_VIEW, refType: "tag", searchField: "name",
+  kind: "refList", key: "tag_list", label: N_("Tags"), refView: TAG_VIEW, refType: "tag", searchField: "name",
   createLabel: "Tag",
 };
-const MEDIA_FIELD: FieldSpec = { kind: "mediaList", key: "media_list", label: "Media" };
+const MEDIA_FIELD: FieldSpec = { kind: "mediaList", key: "media_list", label: N_("Media") };
 
 const FIELD_SPECS: Partial<Record<DraftType, { quick: FieldSpec[]; details: FieldSpec[] }>> = {
   event: {
     quick: [
-      { kind: "grampsType", key: "type", label: "Type", typeKind: "event_types" },
-      { kind: "text", key: "description", label: "Description" },
+      { kind: "grampsType", key: "type", label: N_("Type"), typeKind: "event_types" },
+      { kind: "text", key: "description", label: N_("Description") },
     ],
     details: [
-      { kind: "date", key: "date", label: "Date" },
-      { kind: "reference", key: "place", label: "Place", refView: PLACE_VIEW, refField: "title", nestedType: "place" },
-      { kind: "switch", key: "private", label: "Private" },
-      { kind: "attributeList", key: "attribute_list", label: "Attributes", owner: "event" },
+      { kind: "date", key: "date", label: N_("Date") },
+      { kind: "reference", key: "place", label: N_("Place"), refView: PLACE_VIEW, refField: "title", nestedType: "place" },
+      { kind: "switch", key: "private", label: N_("Private") },
+      { kind: "attributeList", key: "attribute_list", label: N_("Attributes"), owner: "event" },
       CITATIONS_FIELD, NOTES_FIELD, MEDIA_FIELD, TAGS_FIELD,
       GRAMPS_ID_FIELD,
     ],
   },
   place: {
-    quick: [{ kind: "placeName", label: "Name" }],
+    quick: [{ kind: "placeName", label: N_("Name") }],
     details: [
       { kind: "wikidataLookup" },
-      { kind: "grampsType", key: "place_type", label: "Type", typeKind: "place_types" },
-      { kind: "placeNameDate", label: "Date" },
-      { kind: "placeNameLang", label: "Language" },
+      { kind: "grampsType", key: "place_type", label: N_("Type"), typeKind: "place_types" },
+      { kind: "placeNameDate", label: N_("Date") },
+      { kind: "placeNameLang", label: N_("Language") },
       { kind: "placeAltNames" },
       { kind: "coordinates" },
-      { kind: "text", key: "code", label: "Code", placeholder: "e.g. a country or postal code" },
-      { kind: "switch", key: "private", label: "Private" },
+      { kind: "text", key: "code", label: N_("Code"), placeholder: "e.g. a country or postal code" },
+      { kind: "switch", key: "private", label: N_("Private") },
       { kind: "placeLocations" },
-      { kind: "urlList", key: "urls", label: "Web links" },
+      { kind: "urlList", key: "urls", label: N_("Web links") },
       CITATIONS_FIELD, NOTES_FIELD, MEDIA_FIELD, TAGS_FIELD,
       GRAMPS_ID_FIELD,
     ],
   },
   source: {
     quick: [
-      { kind: "text", key: "title", label: "Title" },
-      { kind: "text", key: "author", label: "Author" },
+      { kind: "text", key: "title", label: N_("Title") },
+      { kind: "text", key: "author", label: N_("Author") },
     ],
     details: [
-      { kind: "text", key: "pubinfo", label: "Publication info" },
-      { kind: "text", key: "abbrev", label: "Abbreviation" },
-      { kind: "switch", key: "private", label: "Private" },
-      { kind: "attributeList", key: "attribute_list", label: "Attributes", owner: "source" },
+      { kind: "text", key: "pubinfo", label: N_("Publication info") },
+      { kind: "text", key: "abbrev", label: N_("Abbreviation") },
+      { kind: "switch", key: "private", label: N_("Private") },
+      { kind: "attributeList", key: "attribute_list", label: N_("Attributes"), owner: "source" },
       // No CITATIONS_FIELD -- a Source has no citation_list of its own
       // (see components/related/config.ts's own comment on why: citations
       // point *at* a source, not the other way around).
@@ -200,13 +201,13 @@ const FIELD_SPECS: Partial<Record<DraftType, { quick: FieldSpec[]; details: Fiel
   },
   repository: {
     quick: [
-      { kind: "text", key: "name", label: "Name" },
-      { kind: "grampsType", key: "type", label: "Type", typeKind: "repository_types" },
+      { kind: "text", key: "name", label: N_("Name") },
+      { kind: "grampsType", key: "type", label: N_("Type"), typeKind: "repository_types" },
     ],
     details: [
-      { kind: "switch", key: "private", label: "Private" },
-      { kind: "addressList", key: "address_list", label: "Addresses" },
-      { kind: "urlList", key: "urls", label: "Web links" },
+      { kind: "switch", key: "private", label: N_("Private") },
+      { kind: "addressList", key: "address_list", label: N_("Addresses") },
+      { kind: "urlList", key: "urls", label: N_("Web links") },
       // Repository carries neither citations nor media in Gramps' own
       // schema -- just these two.
       NOTES_FIELD, TAGS_FIELD,
@@ -217,28 +218,28 @@ const FIELD_SPECS: Partial<Record<DraftType, { quick: FieldSpec[]; details: Fiel
     quick: [
       { kind: "citationPaste" },
       {
-        kind: "reference", key: "source_handle", label: "Source", refView: SOURCE_VIEW, refField: "title",
+        kind: "reference", key: "source_handle", label: N_("Source"), refView: SOURCE_VIEW, refField: "title",
         required: true, nestedType: "source",
       },
     ],
     details: [
-      { kind: "text", key: "page", label: "Page" },
-      { kind: "date", key: "date", label: "Date" },
+      { kind: "text", key: "page", label: N_("Page") },
+      { kind: "date", key: "date", label: N_("Date") },
       // Gramps' CONF_VERY_LOW..CONF_VERY_HIGH (0-4); new citations start at Normal.
-      { kind: "level", key: "confidence", label: "Confidence", levels: CONFIDENCE_LABELS, fallback: 2 },
-      { kind: "switch", key: "private", label: "Private" },
-      { kind: "attributeList", key: "attribute_list", label: "Attributes", owner: "citation" },
+      { kind: "level", key: "confidence", label: N_("Confidence"), levels: CONFIDENCE_LABELS, fallback: 2 },
+      { kind: "switch", key: "private", label: N_("Private") },
+      { kind: "attributeList", key: "attribute_list", label: N_("Attributes"), owner: "citation" },
       // No CITATIONS_FIELD -- a citation doesn't cite another citation.
       NOTES_FIELD, MEDIA_FIELD, TAGS_FIELD,
       GRAMPS_ID_FIELD,
     ],
   },
   note: {
-    quick: [{ kind: "styledText", key: "text", label: "Text" }],
+    quick: [{ kind: "styledText", key: "text", label: N_("Text") }],
     details: [
-      { kind: "grampsType", key: "type", label: "Type", typeKind: "note_types" },
+      { kind: "grampsType", key: "type", label: N_("Type"), typeKind: "note_types" },
       { kind: "noteFormat" },
-      { kind: "switch", key: "private", label: "Private" },
+      { kind: "switch", key: "private", label: N_("Private") },
       // A Note only ever carries tag_list -- no citation_list/note_list/
       // media_list of its own.
       TAGS_FIELD,
@@ -246,10 +247,10 @@ const FIELD_SPECS: Partial<Record<DraftType, { quick: FieldSpec[]; details: Fiel
     ],
   },
   tag: {
-    quick: [{ kind: "text", key: "name", label: "Name" }],
+    quick: [{ kind: "text", key: "name", label: N_("Name") }],
     details: [
-      { kind: "color", key: "color", label: "Color" },
-      { kind: "tagOrder", label: "Order priority" },
+      { kind: "color", key: "color", label: N_("Color") },
+      { kind: "tagOrder", label: N_("Order priority") },
     ],
   },
   // A story note's text.string is a JSON-stringified StorySpec
@@ -259,9 +260,9 @@ const FIELD_SPECS: Partial<Record<DraftType, { quick: FieldSpec[]; details: Fiel
   // of hand-edited JSON. No citation_list/media_list/note_list fields: a
   // story note doesn't reference those the way a person or event would.
   story: {
-    quick: [{ kind: "storyEditor", key: "text", label: "Story" }],
+    quick: [{ kind: "storyEditor", key: "text", label: N_("Story") }],
     details: [
-      { kind: "switch", key: "private", label: "Private" },
+      { kind: "switch", key: "private", label: N_("Private") },
       TAGS_FIELD,
       GRAMPS_ID_FIELD,
     ],
@@ -340,8 +341,7 @@ export function ObjectEditDialog({
     setManualChosen(false);
   }, [draft.session]);
 
-  const typeLabel = DRAFT_TYPE_LABELS[draft.type];
-  const title = draft.mode === "edit" ? `Edit ${typeLabel}` : `New ${typeLabel}`;
+  const title = draft.mode === "edit" ? editTitle(draft.type) : newTitle(draft.type);
   const spec = FIELD_SPECS[draft.type];
   // Note is the only other type with a styledText field -- the rest are
   // all short scalar/reference fields that are fine in the default-width
@@ -503,7 +503,7 @@ export function ObjectEditDialog({
     // drifts out of sync.
     return (
       <Modal opened={opened} onClose={onCancel} title={title} stackId={draft.handle} size={modalSize}>
-        <Alert color="red" title={t("No fields defined")}>Unknown object type "{draft.type}".</Alert>
+        <Alert color="red" title={t("No fields defined")}>{t('Unknown object type "{type}".').replace("{type}", draft.type)}</Alert>
       </Modal>
     );
   }
@@ -560,7 +560,7 @@ export function ObjectEditDialog({
           <Switch
             key="noteFormat"
             label={t("_Preformatted")}
-            description="Keeps spaces and line breaks as typed, in a fixed-width font; Tab types a tab"
+            description={t("Keeps spaces and line breaks as typed, in a fixed-width font; Tab types a tab")}
             checked={draft.data.format === 1}
             onChange={(e) => onChange({ format: e.currentTarget.checked ? 1 : 0 })}
           />
@@ -734,7 +734,7 @@ export function ObjectEditDialog({
             createLabel={f.nestedType ? DRAFT_TYPE_LABELS[f.nestedType] : undefined}
             view={f.refView}
             searchField={f.refField}
-            placeholder={`Search by ${f.refField}…`}
+            placeholder={t("Search by {field}…").replace("{field}", t(f.refField))}
           />
         );
       }

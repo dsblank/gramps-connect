@@ -3,7 +3,7 @@ import { Alert, Anchor, Button, Group, Loader, Modal, Stack, Text, TextInput } f
 import { notifications } from "@mantine/notifications";
 import { getToken, hasPermissions } from "../auth/auth";
 import { fetchResearcher, updateResearcher, type Researcher } from "../store/metadataApi";
-import { t } from "../i18n/i18n";
+import { t, N_ } from "../i18n/i18n";
 
 interface ResearcherDialogProps {
   opened: boolean;
@@ -19,15 +19,15 @@ interface ResearcherDialogProps {
  * that switches to the form only shows for EditTree, the same tier
  * OwnerAdministrationDialog.tsx's tree-rename control uses. */
 const RESEARCHER_FIELDS: { key: keyof Researcher; label: string }[] = [
-  { key: "name", label: "Name" },
-  { key: "addr", label: "Address" },
-  { key: "locality", label: "Locality" },
-  { key: "city", label: "City" },
-  { key: "state", label: "State" },
-  { key: "country", label: "Country" },
-  { key: "postal", label: "Postal code" },
-  { key: "phone", label: "Phone" },
-  { key: "email", label: "Email" },
+  { key: "name", label: N_("Name") },
+  { key: "addr", label: N_("Address") },
+  { key: "locality", label: N_("Locality") },
+  { key: "city", label: N_("City") },
+  { key: "state", label: N_("State") },
+  { key: "country", label: N_("Country") },
+  { key: "postal", label: N_("Postal code") },
+  { key: "phone", label: N_("Phone") },
+  { key: "email", label: N_("Email") },
 ];
 
 export function ResearcherDialog({ opened, onClose }: ResearcherDialogProps) {

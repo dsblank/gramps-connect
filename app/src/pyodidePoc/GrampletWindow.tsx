@@ -187,7 +187,7 @@ export function GrampletWindow({
     const answer = (result: { ok: true; ids?: Record<string, string> } | { ok: false; error: string }) =>
       worker.postMessage({ type: "commit-result", requestId, ...result });
     if (runId !== savedForRunRef.current.runId || runId !== activeRunIdRef.current) {
-      answer({ ok: false, error: "This run was replaced by a newer one, so its changes weren't saved." });
+      answer({ ok: false, error: t("This run was replaced by a newer one, so its changes weren't saved.") });
       return;
     }
     commitChangeGroup(message, items).then(

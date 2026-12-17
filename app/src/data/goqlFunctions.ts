@@ -13,6 +13,7 @@
  */
 import type { QueryFunctionVocabulary } from "../store/goqlCompletion";
 
+import { N_ } from "../i18n/i18n";
 const WALK_PARAMS: QueryFunctionVocabulary["params"] = [
   // No default (null): every generation, however deep; the server's limit
   // on how many people one query's calls reach ends a walk instead.
@@ -27,19 +28,19 @@ const WALK_PARAMS: QueryFunctionVocabulary["params"] = [
 export const MAX_START_PEOPLE = 1000;
 
 export const GOQL_FUNCTIONS: QueryFunctionVocabulary[] = [
-  { name: "ancestors", start: "Person", returns: "Person", help: "Parents, grandparents and so on", params: WALK_PARAMS, max_start: MAX_START_PEOPLE },
+  { name: "ancestors", start: "Person", returns: "Person", help: N_("Parents, grandparents and so on"), params: WALK_PARAMS, max_start: MAX_START_PEOPLE },
   {
-    name: "descendants", start: "Person", returns: "Person", help: "Children, grandchildren and so on",
+    name: "descendants", start: "Person", returns: "Person", help: N_("Children, grandchildren and so on"),
     params: [...WALK_PARAMS, { name: "with_spouses", type: "boolean", default: false }], max_start: MAX_START_PEOPLE,
   },
   // "_of": GOQL already has a per-person `siblings` list
-  { name: "spouses_of", start: "Person", returns: "Person", help: "Spouses and partners", params: [], max_start: MAX_START_PEOPLE },
+  { name: "spouses_of", start: "Person", returns: "Person", help: N_("Spouses and partners"), params: [], max_start: MAX_START_PEOPLE },
   {
-    name: "siblings_of", start: "Person", returns: "Person", help: "Brothers and sisters",
+    name: "siblings_of", start: "Person", returns: "Person", help: N_("Brothers and sisters"),
     params: [{ name: "half", type: "boolean", default: false }], max_start: MAX_START_PEOPLE,
   },
   // Shares its name with a place's `enclosed_by` link (the place directly
   // above); GOQL 0.5.26 keeps them apart, and so does completion.
-  { name: "enclosed_by", start: "Place", returns: "Place", help: "Places inside it: towns, villages and so on", params: [] },
-  { name: "encloses", start: "Place", returns: "Place", help: "Places around it: county, country and so on", params: [] },
+  { name: "enclosed_by", start: "Place", returns: "Place", help: N_("Places inside it: towns, villages and so on"), params: [] },
+  { name: "encloses", start: "Place", returns: "Place", help: N_("Places around it: county, country and so on"), params: [] },
 ];

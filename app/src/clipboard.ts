@@ -6,6 +6,7 @@
 // text area, which still works in current browsers when it runs from a
 // click. Use copyText() (or CopyTextButton) instead of navigator.clipboard
 // or Mantine's CopyButton, which only uses navigator.clipboard.
+import { t } from "./i18n/i18n";
 
 /** Copies plain text. Throws if the browser refused both ways. */
 export async function copyText(text: string): Promise<void> {
@@ -17,7 +18,7 @@ export async function copyText(text: string): Promise<void> {
       // Fall through: e.g. the page isn't focused, or permission was denied.
     }
   }
-  if (!copyWithTextArea(text)) throw new Error("The clipboard is unavailable in this browser.");
+  if (!copyWithTextArea(text)) throw new Error(t("The clipboard is unavailable in this browser."));
 }
 
 /** Copies text as both formatted (HTML) and plain text where the browser

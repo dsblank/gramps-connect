@@ -15,7 +15,7 @@ import { buildSimpleSearchExpr } from "./simpleSearch";
 import { GEOJSON_MIME, isMapFileMime } from "./mapFileMime";
 import { effectiveFolder } from "./mediaFolderPath";
 import { gtkColorToCss } from "../components/related/color";
-import { t } from "../i18n/i18n";
+import { t, N_ } from "../i18n/i18n";
 import iconPerson from "../assets/icons/gramps-person.svg";
 import iconFamily from "../assets/icons/gramps-family.svg";
 import iconEvent from "../assets/icons/gramps-event.svg";
@@ -361,7 +361,7 @@ export function displayName(json: unknown): string {
 
 export const PERSON_VIEW: ViewConfig = {
   key: "person",
-  label: "People",
+  label: N_("People"),
   icon: iconPerson,
   endpoint: "/api/people/query/",
   // Birth/Death dates are read through the person's own events.
@@ -377,31 +377,31 @@ export const PERSON_VIEW: ViewConfig = {
   opfsFilename: "app-cache-person.sqlite",
   wherePlaceholder: 'e.g. gender == 1 and surname == "Ancestor"',
   simpleSearch: {
-    placeholder: "Enter a Gramps ID, or a name…",
+    placeholder: N_("Enter a Gramps ID, or a name…"),
     buildExpr: buildPersonSearchExpr,
   },
   columns: [
-    { key: "gramps_id", label: "Gramps ID", select: "gramps_id", sqlType: "TEXT", defaultHidden: true },
+    { key: "gramps_id", label: N_("Gramps ID"), select: "gramps_id", sqlType: "TEXT", defaultHidden: true },
     // In the tree's name format, and sorted by it: its name parts in the
     // order it writes them (nameSortKeys()), as desktop's People view sorts
     // by the formatted name -- "Given" sorts by given name, then surname.
     {
-      key: "primary_name", label: "Name", select: { json_path: ["primary_name"] }, sqlType: "TEXT",
+      key: "primary_name", label: N_("Name"), select: { json_path: ["primary_name"] }, sqlType: "TEXT",
       sortBy: displayNameSortKeys, toSql: toSqlJson, toDisplay: displayName,
     },
     // Hidden: the sort keys behind Name, and what person searches and
     // pickers match on.
-    { key: "surname", label: "Surname", select: "surname", sqlType: "TEXT", hidden: true },
-    { key: "given_name", label: "Given name", select: "given_name", sqlType: "TEXT", hidden: true },
+    { key: "surname", label: N_("Surname"), select: "surname", sqlType: "TEXT", hidden: true },
+    { key: "given_name", label: N_("Given name"), select: "given_name", sqlType: "TEXT", hidden: true },
     {
-      key: "birth_date", label: "Birth", select: { json_path: ["birth", "date"] }, sqlType: "TEXT",
+      key: "birth_date", label: N_("Birth"), select: { json_path: ["birth", "date"] }, sqlType: "TEXT",
       toSql: toSqlJson, toDisplay: formatGrampsDateJson,
     },
     {
-      key: "death_date", label: "Death", select: { json_path: ["death", "date"] }, sqlType: "TEXT",
+      key: "death_date", label: N_("Death"), select: { json_path: ["death", "date"] }, sqlType: "TEXT",
       toSql: toSqlJson, toDisplay: formatGrampsDateJson,
     },
-    { key: "change", label: "Last changed", select: "change", sqlType: "INTEGER", toDisplay: formatChange, toTitle: formatChangeTitle, defaultHidden: true },
+    { key: "change", label: N_("Last changed"), select: "change", sqlType: "INTEGER", toDisplay: formatChange, toTitle: formatChangeTitle, defaultHidden: true },
     // Hidden, for the Map/Timeline's subject scoping (store/visualScope.ts).
     // Person.event_ref_list isn't a flat secondary column and isn't a
     // registered relationship either, so it resolves as a plain json_path --
@@ -410,7 +410,7 @@ export const PERSON_VIEW: ViewConfig = {
     // need a fetchObjectExtended round trip on every click, on every reload,
     // and on every shared link, and wouldn't work offline.
     {
-      key: "event_refs", label: "Event handles", select: { json_path: ["event_ref_list"] },
+      key: "event_refs", label: N_("Event handles"), select: { json_path: ["event_ref_list"] },
       sqlType: "TEXT", hidden: true, toSql: toRefHandles,
     },
     // Not read by the current "own events only" person scope -- cached
@@ -419,7 +419,7 @@ export const PERSON_VIEW: ViewConfig = {
     // is the one obvious extension of that scope. ~25 bytes a person to keep
     // that a UI change rather than a second forced refetch.
     {
-      key: "family_list", label: "Family handles", select: { json_path: ["family_list"] },
+      key: "family_list", label: N_("Family handles"), select: { json_path: ["family_list"] },
       sqlType: "TEXT", hidden: true, toSql: toHandles,
     },
   ],
@@ -427,7 +427,7 @@ export const PERSON_VIEW: ViewConfig = {
 
 export const FAMILY_VIEW: ViewConfig = {
   key: "family",
-  label: "Families",
+  label: N_("Families"),
   icon: iconFamily,
   endpoint: "/api/families/query/",
   // Father/Mother names are read through the linked people.
@@ -439,26 +439,26 @@ export const FAMILY_VIEW: ViewConfig = {
   opfsFilename: "app-cache-family.sqlite",
   wherePlaceholder: 'e.g. gramps_id == "F00001"',
   simpleSearch: {
-    placeholder: "Enter a Gramps ID, or a parent's name…",
+    placeholder: N_("Enter a Gramps ID, or a parent's name…"),
     buildExpr: buildSimpleSearchExpr([
       "gramps_id", "father.surname", "father.given_name", "mother.surname", "mother.given_name",
     ]),
   },
   columns: [
-    { key: "gramps_id", label: "Gramps ID", select: "gramps_id", sqlType: "TEXT", defaultHidden: true },
+    { key: "gramps_id", label: N_("Gramps ID"), select: "gramps_id", sqlType: "TEXT", defaultHidden: true },
     {
-      key: "father_name", label: "Father", select: { json_path: ["father", "primary_name"] }, sqlType: "TEXT",
+      key: "father_name", label: N_("Father"), select: { json_path: ["father", "primary_name"] }, sqlType: "TEXT",
       // Sorts in the tree's name format, like People's Name (columnSort.ts).
       toSql: toSqlJson, toDisplay: displayName,
     },
     {
-      key: "mother_name", label: "Mother", select: { json_path: ["mother", "primary_name"] }, sqlType: "TEXT",
+      key: "mother_name", label: N_("Mother"), select: { json_path: ["mother", "primary_name"] }, sqlType: "TEXT",
       toSql: toSqlJson, toDisplay: displayName,
     },
-    { key: "change", label: "Last changed", select: "change", sqlType: "INTEGER", toDisplay: formatChange, toTitle: formatChangeTitle, defaultHidden: true },
+    { key: "change", label: N_("Last changed"), select: "change", sqlType: "INTEGER", toDisplay: formatChange, toTitle: formatChangeTitle, defaultHidden: true },
     // Hidden, for subject scoping -- same reasoning as Person's above.
     {
-      key: "event_refs", label: "Event handles", select: { json_path: ["event_ref_list"] },
+      key: "event_refs", label: N_("Event handles"), select: { json_path: ["event_ref_list"] },
       sqlType: "TEXT", hidden: true, toSql: toRefHandles,
     },
     // The couple's own handles. A family's *own* event_ref_list is usually
@@ -468,8 +468,8 @@ export const FAMILY_VIEW: ViewConfig = {
     // family on a timeline" actually means. Flat secondary columns, unlike
     // the father_name/mother_name above them (those cross the relationship
     // to read a field off the target). */
-    { key: "father_handle", label: "Father handle", select: "father_handle", sqlType: "TEXT", hidden: true },
-    { key: "mother_handle", label: "Mother handle", select: "mother_handle", sqlType: "TEXT", hidden: true },
+    { key: "father_handle", label: N_("Father handle"), select: "father_handle", sqlType: "TEXT", hidden: true },
+    { key: "mother_handle", label: N_("Mother handle"), select: "mother_handle", sqlType: "TEXT", hidden: true },
   ],
 };
 
@@ -519,7 +519,7 @@ export function formatEventType(json: unknown): string {
 
 export const EVENT_VIEW: ViewConfig = {
   key: "event",
-  label: "Events",
+  label: N_("Events"),
   icon: iconEvent,
   endpoint: "/api/events/query/",
   // Place title/name are read through the linked place.
@@ -529,36 +529,36 @@ export const EVENT_VIEW: ViewConfig = {
   opfsFilename: "app-cache-event.sqlite",
   wherePlaceholder: 'e.g. type == "Birth"',
   simpleSearch: {
-    placeholder: "Enter a Gramps ID, description, or place…",
+    placeholder: N_("Enter a Gramps ID, description, or place…"),
     // place.name.value too: with desktop's "Automate Place Format" a
     // place's stored title is empty, as in the Places list's own search.
     buildExpr: buildSimpleSearchExpr(["gramps_id", "description", "place.title", "place.name.value"]),
   },
   columns: [
-    { key: "gramps_id", label: "Gramps ID", select: "gramps_id", sqlType: "TEXT", defaultHidden: true },
+    { key: "gramps_id", label: N_("Gramps ID"), select: "gramps_id", sqlType: "TEXT", defaultHidden: true },
     {
-      key: "event_type", label: "Type", select: { json_path: ["type"] }, sqlType: "TEXT",
+      key: "event_type", label: N_("Type"), select: { json_path: ["type"] }, sqlType: "TEXT",
       toSql: toSqlJson, toDisplay: formatEventType,
     },
-    { key: "description", label: "Description", select: "description", sqlType: "TEXT" },
+    { key: "description", label: N_("Description"), select: "description", sqlType: "TEXT" },
     {
       // Not "birth.date"/"death.date" crossing a relationship -- an Event
       // *is* the thing with the date, so this is a direct (still
       // json_path, since date isn't a flat secondary column) select.
-      key: "date", label: "Date", select: { json_path: ["date"] }, sqlType: "TEXT",
+      key: "date", label: N_("Date"), select: { json_path: ["date"] }, sqlType: "TEXT",
       toSql: toSqlJson, toDisplay: formatGrampsDateJson, thenBy: "description",
     },
     {
       // Sorted as the Places list is: by the place's own name, then its
       // stored title.
-      key: "place_title", label: "Place", select: { json_path: ["place", "title"] }, sqlType: "TEXT",
+      key: "place_title", label: N_("Place"), select: { json_path: ["place", "title"] }, sqlType: "TEXT",
       sortBy: () => ["place.name.value", "place.title"],
       toSql: (title, item) => placeTitleOrName(title, item, "place_name"),
       toDisplay: (title, row) => displayPlaceCell(title, row?.("place"), parseDateJson(row?.("date"))),
     },
     // Hidden: place_title's own fallback source -- see placeTitleOrName.
     {
-      key: "place_name", label: "Place name", select: { json_path: ["place", "name"] },
+      key: "place_name", label: N_("Place name"), select: { json_path: ["place", "name"] },
       sqlType: "TEXT", hidden: true, toSql: toSqlJson,
     },
     // An Event's raw `place` *is* the target handle, so this is a flat
@@ -569,14 +569,14 @@ export const EVENT_VIEW: ViewConfig = {
     // only applies to json_path entries. Hidden (see ColumnConfig.hidden):
     // it's here so MapView's time filter can match events to places by key
     // rather than by comparing display titles.
-    { key: "place", label: "Place handle", select: "place", sqlType: "TEXT", hidden: true },
-    { key: "change", label: "Last changed", select: "change", sqlType: "INTEGER", toDisplay: formatChange, toTitle: formatChangeTitle, defaultHidden: true },
+    { key: "place", label: N_("Place handle"), select: "place", sqlType: "TEXT", hidden: true },
+    { key: "change", label: N_("Last changed"), select: "change", sqlType: "INTEGER", toDisplay: formatChange, toTitle: formatChangeTitle, defaultHidden: true },
   ],
 };
 
 export const PLACE_VIEW: ViewConfig = {
   key: "place",
-  label: "Places",
+  label: N_("Places"),
   icon: iconPlace,
   endpoint: "/api/places/query/",
   // By the place's own name, then its stored title: with automatic titles
@@ -588,30 +588,30 @@ export const PLACE_VIEW: ViewConfig = {
   opfsFilename: "app-cache-place.sqlite",
   wherePlaceholder: 'e.g. like(title, "%, TX")',
   simpleSearch: {
-    placeholder: "Enter a Gramps ID, or a place name…",
+    placeholder: N_("Enter a Gramps ID, or a place name…"),
     // "title" alone misses every place left title-less by desktop's
     // "Automate Place Format" (see placeTitleOrName) -- name.value is the
     // field that's actually populated then.
     buildExpr: buildSimpleSearchExpr(["gramps_id", "title", "name.value"]),
   },
   columns: [
-    { key: "gramps_id", label: "Gramps ID", select: "gramps_id", sqlType: "TEXT", defaultHidden: true },
+    { key: "gramps_id", label: N_("Gramps ID"), select: "gramps_id", sqlType: "TEXT", defaultHidden: true },
     {
-      key: "title", label: "Title", select: "title", sqlType: "TEXT", sortBy: "name.value",
+      key: "title", label: N_("Title"), select: "title", sqlType: "TEXT", sortBy: "name.value",
       // The stored title, not the automatic one: it's what this view's
       // search matches (simpleSearch above), so a match always shows why it
       // matched. A place editor's title choice brings it up to date.
       toSql: (title, item) => placeTitleOrName(title, item, "name"),
     },
-    { key: "lat", label: "Lat", select: "lat", sqlType: "TEXT" },
-    { key: "long", label: "Long", select: "long", sqlType: "TEXT" },
-    { key: "change", label: "Last changed", select: "change", sqlType: "INTEGER", toDisplay: formatChange, toTitle: formatChangeTitle, defaultHidden: true },
+    { key: "lat", label: N_("Lat"), select: "lat", sqlType: "TEXT" },
+    { key: "long", label: N_("Long"), select: "long", sqlType: "TEXT" },
+    { key: "change", label: N_("Last changed"), select: "change", sqlType: "INTEGER", toDisplay: formatChange, toTitle: formatChangeTitle, defaultHidden: true },
     // Hidden: title's own fallback source -- see placeTitleOrName. Selected
     // as the whole PlaceName object (like father_name/mother_name above
     // select the whole primary_name) since a scalar-only path isn't needed
     // anywhere else this column could be reused for.
     {
-      key: "name", label: "Primary name", select: { json_path: ["name"] },
+      key: "name", label: N_("Primary name"), select: { json_path: ["name"] },
       sqlType: "TEXT", hidden: true, toSql: toSqlJson,
     },
     // Hidden: the handles of the places this one sits inside (PlaceRef.ref).
@@ -622,7 +622,7 @@ export const PLACE_VIEW: ViewConfig = {
     // and walks it. One handle for almost every place, so it costs about as
     // much as `lat` does.
     {
-      key: "enclosed_by", label: "Enclosing place handles", select: { json_path: ["placeref_list"] },
+      key: "enclosed_by", label: N_("Enclosing place handles"), select: { json_path: ["placeref_list"] },
       sqlType: "TEXT", hidden: true, toSql: toRefHandles,
     },
     // Hidden: cross-referenced against the Media cache's own `mime` column
@@ -630,7 +630,7 @@ export const PLACE_VIEW: ViewConfig = {
     // MapPlace.kmlMedia. Same handles-only shape as enclosed_by, for the
     // same reason.
     {
-      key: "media_refs", label: "Media handles", select: { json_path: ["media_list"] },
+      key: "media_refs", label: N_("Media handles"), select: { json_path: ["media_list"] },
       sqlType: "TEXT", hidden: true, toSql: toRefHandles,
     },
     // Hidden: what automatic place titles (placeDisplay.ts, via
@@ -639,25 +639,25 @@ export const PLACE_VIEW: ViewConfig = {
     // enclosing places *with their dates*, which enclosed_by drops.
     // Hidden: the sort key for "name.value" (see PLACE_VIEW.orderBy).
     {
-      key: "name_value", label: "Name", select: { json_path: ["name", "value"] },
+      key: "name_value", label: N_("Name"), select: { json_path: ["name", "value"] },
       sqlType: "TEXT", hidden: true,
     },
     {
-      key: "place_type", label: "Place type", select: { json_path: ["place_type", "value"] },
+      key: "place_type", label: N_("Place type"), select: { json_path: ["place_type", "value"] },
       // Comes back as "3" from the SQLite backend, 3 from Postgres.
       sqlType: "INTEGER", hidden: true, toSql: (v) => (v === null || v === undefined || v === "" ? null : Number(v)),
     },
     {
-      key: "alt_names", label: "Alternative names", select: { json_path: ["alt_names"] },
+      key: "alt_names", label: N_("Alternative names"), select: { json_path: ["alt_names"] },
       sqlType: "TEXT", hidden: true, toSql: toNonEmptyJson,
     },
     {
-      key: "placerefs", label: "Enclosing places", select: { json_path: ["placeref_list"] },
+      key: "placerefs", label: N_("Enclosing places"), select: { json_path: ["placeref_list"] },
       sqlType: "TEXT", hidden: true, toSql: toPlacerefs,
     },
     // Hidden: the places hierarchy's tag folders (placeTagFolders.ts).
     {
-      key: "tag_handles", label: "Tag handles", select: { json_path: ["tag_list"] },
+      key: "tag_handles", label: N_("Tag handles"), select: { json_path: ["tag_list"] },
       sqlType: "TEXT", hidden: true, toSql: toNonEmptyJson,
     },
   ],
@@ -665,40 +665,40 @@ export const PLACE_VIEW: ViewConfig = {
 
 export const REPOSITORY_VIEW: ViewConfig = {
   key: "repository",
-  label: "Repositories",
+  label: N_("Repositories"),
   icon: iconRepository,
   endpoint: "/api/repositories/query/",
   orderBy: [{ column: "name", direction: "asc" }],
   opfsFilename: "app-cache-repository.sqlite",
   wherePlaceholder: 'e.g. like(name, "%Library%")',
   simpleSearch: {
-    placeholder: "Enter a Gramps ID, or a name…",
+    placeholder: N_("Enter a Gramps ID, or a name…"),
     buildExpr: buildSimpleSearchExpr(["gramps_id", "name"]),
   },
   columns: [
-    { key: "gramps_id", label: "Gramps ID", select: "gramps_id", sqlType: "TEXT", defaultHidden: true },
-    { key: "name", label: "Name", select: "name", sqlType: "TEXT" },
-    { key: "change", label: "Last changed", select: "change", sqlType: "INTEGER", toDisplay: formatChange, toTitle: formatChangeTitle, defaultHidden: true },
+    { key: "gramps_id", label: N_("Gramps ID"), select: "gramps_id", sqlType: "TEXT", defaultHidden: true },
+    { key: "name", label: N_("Name"), select: "name", sqlType: "TEXT" },
+    { key: "change", label: N_("Last changed"), select: "change", sqlType: "INTEGER", toDisplay: formatChange, toTitle: formatChangeTitle, defaultHidden: true },
   ],
 };
 
 export const SOURCE_VIEW: ViewConfig = {
   key: "source",
-  label: "Sources",
+  label: N_("Sources"),
   icon: iconSource,
   endpoint: "/api/sources/query/",
   orderBy: [{ column: "title", direction: "asc" }],
   opfsFilename: "app-cache-source.sqlite",
   wherePlaceholder: 'e.g. like(author, "%Smith%")',
   simpleSearch: {
-    placeholder: "Enter a Gramps ID, title, or author…",
+    placeholder: N_("Enter a Gramps ID, title, or author…"),
     buildExpr: buildSimpleSearchExpr(["gramps_id", "title", "author"]),
   },
   columns: [
-    { key: "gramps_id", label: "Gramps ID", select: "gramps_id", sqlType: "TEXT", defaultHidden: true },
-    { key: "title", label: "Title", select: "title", sqlType: "TEXT" },
-    { key: "author", label: "Author", select: "author", sqlType: "TEXT" },
-    { key: "change", label: "Last changed", select: "change", sqlType: "INTEGER", toDisplay: formatChange, toTitle: formatChangeTitle, defaultHidden: true },
+    { key: "gramps_id", label: N_("Gramps ID"), select: "gramps_id", sqlType: "TEXT", defaultHidden: true },
+    { key: "title", label: N_("Title"), select: "title", sqlType: "TEXT" },
+    { key: "author", label: N_("Author"), select: "author", sqlType: "TEXT" },
+    { key: "change", label: N_("Last changed"), select: "change", sqlType: "INTEGER", toDisplay: formatChange, toTitle: formatChangeTitle, defaultHidden: true },
   ],
 };
 
@@ -713,7 +713,7 @@ export function displayConfidence(value: unknown): string {
 
 export const CITATION_VIEW: ViewConfig = {
   key: "citation",
-  label: "Citations",
+  label: N_("Citations"),
   icon: iconCitation,
   endpoint: "/api/citations/query/",
   // Source title is read through the source, whose handle isn't cached
@@ -725,21 +725,21 @@ export const CITATION_VIEW: ViewConfig = {
   opfsFilename: "app-cache-citation.sqlite",
   wherePlaceholder: "e.g. confidence == 4",
   simpleSearch: {
-    placeholder: "Enter a Gramps ID, page, or source title…",
+    placeholder: N_("Enter a Gramps ID, page, or source title…"),
     buildExpr: buildSimpleSearchExpr(["gramps_id", "page", "source.title"]),
   },
   columns: [
-    { key: "gramps_id", label: "Gramps ID", select: "gramps_id", sqlType: "TEXT", defaultHidden: true },
+    { key: "gramps_id", label: N_("Gramps ID"), select: "gramps_id", sqlType: "TEXT", defaultHidden: true },
     {
-      key: "source_title", label: "Source", select: { json_path: ["source", "title"] }, sqlType: "TEXT", thenBy: "page",
+      key: "source_title", label: N_("Source"), select: { json_path: ["source", "title"] }, sqlType: "TEXT", thenBy: "page",
     },
-    { key: "page", label: "Page", select: "page", sqlType: "TEXT" },
+    { key: "page", label: N_("Page"), select: "page", sqlType: "TEXT" },
     {
-      key: "date", label: "Date", select: { json_path: ["date"] }, sqlType: "TEXT",
+      key: "date", label: N_("Date"), select: { json_path: ["date"] }, sqlType: "TEXT",
       toSql: toSqlJson, toDisplay: formatGrampsDateJson,
     },
-    { key: "confidence", label: "Confidence", select: "confidence", sqlType: "INTEGER", toDisplay: displayConfidence },
-    { key: "change", label: "Last changed", select: "change", sqlType: "INTEGER", toDisplay: formatChange, toTitle: formatChangeTitle, defaultHidden: true },
+    { key: "confidence", label: N_("Confidence"), select: "confidence", sqlType: "INTEGER", toDisplay: displayConfidence },
+    { key: "change", label: N_("Last changed"), select: "change", sqlType: "INTEGER", toDisplay: formatChange, toTitle: formatChangeTitle, defaultHidden: true },
   ],
 };
 
@@ -792,7 +792,7 @@ function mediaCategory(mime: unknown, item?: Record<string, unknown>): string {
 
 export const MEDIA_VIEW: ViewConfig = {
   key: "media",
-  label: "Media",
+  label: N_("Media"),
   icon: iconMedia,
   table: "media",
   endpoint: "/api/media/query/",
@@ -803,13 +803,13 @@ export const MEDIA_VIEW: ViewConfig = {
   opfsFilename: "app-cache-media.sqlite",
   wherePlaceholder: 'e.g. like(mime, "image/%")',
   simpleSearch: {
-    placeholder: "Enter a Gramps ID, description, or filename…",
+    placeholder: N_("Enter a Gramps ID, description, or filename…"),
     buildExpr: buildSimpleSearchExpr(["gramps_id", "desc", "path"]),
   },
   columns: [
-    { key: "gramps_id", label: "Gramps ID", select: "gramps_id", sqlType: "TEXT", defaultHidden: true },
-    { key: "desc", label: "Description", select: "desc", sqlType: "TEXT" },
-    { key: "path", label: "Path", select: "path", sqlType: "TEXT" },
+    { key: "gramps_id", label: N_("Gramps ID"), select: "gramps_id", sqlType: "TEXT", defaultHidden: true },
+    { key: "desc", label: N_("Description"), select: "desc", sqlType: "TEXT" },
+    { key: "path", label: N_("Path"), select: "path", sqlType: "TEXT" },
     // The folder the file shows in under the list's folders mode
     // (MediaFolders.tsx, mediaFolderPath.ts): its "Folder" attribute, else
     // the folder part of `path`. Fetched as the whole attribute_list (a
@@ -817,19 +817,19 @@ export const MEDIA_VIEW: ViewConfig = {
     // the folder before it's cached. Not sortable: worked out here, so
     // there's nothing on the server to sort by.
     {
-      key: "folder", label: "Folder", select: "attribute_list as folder", sqlType: "TEXT",
+      key: "folder", label: N_("Folder"), select: "attribute_list as folder", sqlType: "TEXT",
       toSql: (attributeList, item) => effectiveFolder(attributeList, item?.path),
       sortBy: null, defaultHidden: true,
     },
     // Hidden: kept as the raw MIME type -- visualData.ts's readColumns(["handle",
     // "mime"]) reads this column by name to find a place's attached KML
     // files, so its stored value can't become the category text below.
-    { key: "mime", label: "MIME type", select: "mime", sqlType: "TEXT", hidden: true },
+    { key: "mime", label: N_("MIME type"), select: "mime", sqlType: "TEXT", hidden: true },
     // Hidden: 0 or more, feeding mediaCategory's "Gramplet" case below --
     // see grampletMedia.ts's own `any(t.name == 'Gramplet' for t in tags)`
     // for the same tag-based detection used elsewhere.
     {
-      key: "is_gramplet", label: "Is Gramplet",
+      key: "is_gramplet", label: N_("Is Gramplet"),
       select: `len([t for t in tags if t.name == ${JSON.stringify(GRAMPLET_TAG_NAME)}]) as is_gramplet`,
       sqlType: "INTEGER", hidden: true,
     },
@@ -837,7 +837,7 @@ export const MEDIA_VIEW: ViewConfig = {
     // read by mediaCategory below and by visualData.ts to find a place's
     // overlays.
     {
-      key: "is_map_overlay", label: "Is map overlay",
+      key: "is_map_overlay", label: N_("Is map overlay"),
       select: `len([t for t in tags if t.name == ${JSON.stringify(OVERLAY_TAG_NAME)}]) as is_map_overlay`,
       sqlType: "INTEGER", hidden: true,
     },
@@ -849,7 +849,7 @@ export const MEDIA_VIEW: ViewConfig = {
     // Hidden: 0 or more -- a report or export kept as Media (the Output
     // list, GENERATED_VIEW below), for the folders mode's System folder.
     {
-      key: "is_output", label: "Is report or export",
+      key: "is_output", label: N_("Is report or export"),
       select: "len([t for t in tags if t.name in ['report', 'export']]) as is_output",
       sqlType: "INTEGER", hidden: true,
     },
@@ -867,10 +867,10 @@ export const MEDIA_VIEW: ViewConfig = {
     // the raw MIME type would scatter one category (Document:
     // application/pdf, text/plain) across the list.
     {
-      key: "category", label: "Type", select: { json_path: ["mime"] }, sqlType: "TEXT",
+      key: "category", label: N_("Type"), select: { json_path: ["mime"] }, sqlType: "TEXT",
       toSql: mediaCategory, sortBy: null,
     },
-    { key: "change", label: "Last changed", select: "change", sqlType: "INTEGER", toDisplay: formatChange, toTitle: formatChangeTitle, defaultHidden: true },
+    { key: "change", label: N_("Last changed"), select: "change", sqlType: "INTEGER", toDisplay: formatChange, toTitle: formatChangeTitle, defaultHidden: true },
   ],
 };
 
@@ -883,7 +883,7 @@ export const MEDIA_VIEW: ViewConfig = {
 // two possible values.
 export const GENERATED_VIEW: ViewConfig = {
   key: "generated",
-  label: "Output",
+  label: N_("Output"),
   icon: iconReports,
   table: "media",
   endpoint: "/api/media/query/",
@@ -897,7 +897,7 @@ export const GENERATED_VIEW: ViewConfig = {
   opfsFilename: "app-cache-generated.sqlite",
   wherePlaceholder: 'e.g. like(desc, "%Descendant%")',
   simpleSearch: {
-    placeholder: "Enter a Gramps ID, or a description…",
+    placeholder: N_("Enter a Gramps ID, or a description…"),
     buildExpr: buildSimpleSearchExpr(["gramps_id", "desc"]),
   },
   columns: [
@@ -906,10 +906,10 @@ export const GENERATED_VIEW: ViewConfig = {
     // column of its own: a generated report/export is identified by its
     // description, not a Gramps ID no one assigned it for any reason of
     // their own.
-    { key: "gramps_id", label: "Gramps ID", select: "gramps_id", sqlType: "TEXT", hidden: true },
-    { key: "desc", label: "Description", select: "desc", sqlType: "TEXT" },
-    { key: "mime", label: "MIME type", select: "mime", sqlType: "TEXT" },
-    { key: "change", label: "Last changed", select: "change", sqlType: "INTEGER", toDisplay: formatChange, toTitle: formatChangeTitle },
+    { key: "gramps_id", label: N_("Gramps ID"), select: "gramps_id", sqlType: "TEXT", hidden: true },
+    { key: "desc", label: N_("Description"), select: "desc", sqlType: "TEXT" },
+    { key: "mime", label: N_("MIME type"), select: "mime", sqlType: "TEXT" },
+    { key: "change", label: N_("Last changed"), select: "change", sqlType: "INTEGER", toDisplay: formatChange, toTitle: formatChangeTitle },
   ],
 };
 
@@ -963,7 +963,7 @@ export const TOPICS_VIEW: ViewConfig = {
   // ${this.view.key}`), the local cache's table name -- so it has to stay a
   // bare identifier.
   key: "topics",
-  label: "Discussions",
+  label: N_("Discussions"),
   icon: iconChat,
   table: "note",
   endpoint: "/api/notes/query/",
@@ -975,7 +975,7 @@ export const TOPICS_VIEW: ViewConfig = {
   opfsFilename: "app-cache-topics.sqlite",
   wherePlaceholder: 'e.g. "Smith family" in text.string',
   simpleSearch: {
-    placeholder: "Enter a Gramps ID, or a discussion title…",
+    placeholder: N_("Enter a Gramps ID, or a discussion title…"),
     buildExpr: buildSimpleSearchExpr(["gramps_id", "text.string"]),
   },
   columns: [
@@ -983,14 +983,14 @@ export const TOPICS_VIEW: ViewConfig = {
     // simpleSearch above still matches against it), just not worth a
     // column of its own: a discussion is identified by its title, not a
     // Gramps ID no one assigned it for any reason of their own.
-    { key: "gramps_id", label: "Gramps ID", select: "gramps_id", sqlType: "TEXT", hidden: true },
+    { key: "gramps_id", label: N_("Gramps ID"), select: "gramps_id", sqlType: "TEXT", hidden: true },
     {
-      key: "title", label: "Title", select: { json_path: ["text", "string"] }, sqlType: "TEXT",
+      key: "title", label: N_("Title"), select: { json_path: ["text", "string"] }, sqlType: "TEXT",
       // Not sortable: the stored text is a JSON spec, and the title is
       // only one of its fields.
       toSql: styledTextToSql, toDisplay: storyTitle, sortBy: null,
     },
-    { key: "change", label: "Last changed", select: "change", sqlType: "INTEGER", toDisplay: formatChange, toTitle: formatChangeTitle },
+    { key: "change", label: N_("Last changed"), select: "change", sqlType: "INTEGER", toDisplay: formatChange, toTitle: formatChangeTitle },
   ],
 };
 
@@ -1024,7 +1024,7 @@ function storyTitle(json: unknown): string {
 // TOPICS_VIEW's local cache table would corrupt both.
 export const STORY_VIEW: ViewConfig = {
   key: "story",
-  label: "Stories",
+  label: N_("Stories"),
   icon: iconStory,
   table: "note",
   endpoint: "/api/notes/query/",
@@ -1035,7 +1035,7 @@ export const STORY_VIEW: ViewConfig = {
   opfsFilename: "app-cache-story.sqlite",
   wherePlaceholder: 'e.g. "wedding" in text.string',
   simpleSearch: {
-    placeholder: "Enter a Gramps ID, or a story title…",
+    placeholder: N_("Enter a Gramps ID, or a story title…"),
     buildExpr: buildSimpleSearchExpr(["gramps_id", "text.string"]),
   },
   columns: [
@@ -1043,14 +1043,14 @@ export const STORY_VIEW: ViewConfig = {
     // simpleSearch above still matches against it), just not worth a
     // column of its own: a story is identified by its title, not a Gramps
     // ID no one assigned it for any reason of their own.
-    { key: "gramps_id", label: "Gramps ID", select: "gramps_id", sqlType: "TEXT", hidden: true },
+    { key: "gramps_id", label: N_("Gramps ID"), select: "gramps_id", sqlType: "TEXT", hidden: true },
     {
-      key: "title", label: "Title", select: { json_path: ["text", "string"] }, sqlType: "TEXT",
+      key: "title", label: N_("Title"), select: { json_path: ["text", "string"] }, sqlType: "TEXT",
       // Not sortable: the stored text is a JSON spec, and the title is
       // only one of its fields.
       toSql: styledTextToSql, toDisplay: storyTitle, sortBy: null,
     },
-    { key: "change", label: "Last changed", select: "change", sqlType: "INTEGER", toDisplay: formatChange, toTitle: formatChangeTitle },
+    { key: "change", label: N_("Last changed"), select: "change", sqlType: "INTEGER", toDisplay: formatChange, toTitle: formatChangeTitle },
   ],
 };
 
@@ -1064,7 +1064,7 @@ export const STORY_VIEW: ViewConfig = {
 // HasTag Rule for the same query this baseFilter compiles to directly.
 export const BLOG_VIEW: ViewConfig = {
   key: "blog",
-  label: "Blog",
+  label: N_("Blog"),
   icon: iconBlog,
   table: "source",
   endpoint: "/api/sources/query/",
@@ -1075,7 +1075,7 @@ export const BLOG_VIEW: ViewConfig = {
   opfsFilename: "app-cache-blog.sqlite",
   wherePlaceholder: 'e.g. like(author, "%Smith%")',
   simpleSearch: {
-    placeholder: "Enter a Gramps ID, title, or author…",
+    placeholder: N_("Enter a Gramps ID, title, or author…"),
     buildExpr: buildSimpleSearchExpr(["gramps_id", "title", "author"]),
   },
   columns: [
@@ -1083,10 +1083,10 @@ export const BLOG_VIEW: ViewConfig = {
     // simpleSearch above still matches against it), just not worth a
     // column of its own: a blog post is identified by its title, not a
     // Gramps ID no one assigned it for any reason of their own.
-    { key: "gramps_id", label: "Gramps ID", select: "gramps_id", sqlType: "TEXT", hidden: true },
-    { key: "title", label: "Title", select: "title", sqlType: "TEXT" },
-    { key: "author", label: "Author", select: "author", sqlType: "TEXT" },
-    { key: "change", label: "Last changed", select: "change", sqlType: "INTEGER", toDisplay: formatChange, toTitle: formatChangeTitle },
+    { key: "gramps_id", label: N_("Gramps ID"), select: "gramps_id", sqlType: "TEXT", hidden: true },
+    { key: "title", label: N_("Title"), select: "title", sqlType: "TEXT" },
+    { key: "author", label: N_("Author"), select: "author", sqlType: "TEXT" },
+    { key: "change", label: N_("Last changed"), select: "change", sqlType: "INTEGER", toDisplay: formatChange, toTitle: formatChangeTitle },
   ],
 };
 
@@ -1114,11 +1114,11 @@ const caseFileText = (field: string) => (raw: unknown): string => {
 };
 
 /** A case's status as the list shows it (caseFile.ts's CaseStatus). */
-export const CASE_STATUS_LABELS: Record<string, string> = { open: "Open", cold: "Cold case", closed: "Closed" };
+export const CASE_STATUS_LABELS: Record<string, string> = { open: N_("Open"), cold: N_("Cold case"), closed: N_("Closed") };
 
 export const CASE_FILE_VIEW: ViewConfig = {
   key: "casefile",
-  label: "Case Files",
+  label: N_("Case Files"),
   icon: iconCaseBoard,
   table: "note",
   endpoint: "/api/notes/query/",
@@ -1127,18 +1127,18 @@ export const CASE_FILE_VIEW: ViewConfig = {
   opfsFilename: "app-cache-casefile.sqlite",
   wherePlaceholder: 'e.g. "Carter" in text.string',
   simpleSearch: {
-    placeholder: "Enter a Gramps ID, or words from a case…",
+    placeholder: N_("Enter a Gramps ID, or words from a case…"),
     buildExpr: buildSimpleSearchExpr(["gramps_id", "text.string"]),
   },
   columns: [
     // Hidden like the Stories view's: a case is known by its name.
-    { key: "gramps_id", label: "Gramps ID", select: "gramps_id", sqlType: "TEXT", hidden: true },
+    { key: "gramps_id", label: N_("Gramps ID"), select: "gramps_id", sqlType: "TEXT", hidden: true },
     // Not sortable: each value is one field of the stored JSON.
-    { key: "name", label: "Name", select: { json_path: ["text", "string"] }, sqlType: "TEXT", toSql: (raw) => caseFileText("name")(raw) || "(case file)", sortBy: null },
-    { key: "question", label: "Question", select: { json_path: ["text", "string"] }, sqlType: "TEXT", toSql: caseFileText("question"), sortBy: null },
+    { key: "name", label: N_("Name"), select: { json_path: ["text", "string"] }, sqlType: "TEXT", toSql: (raw) => caseFileText("name")(raw) || "(case file)", sortBy: null },
+    { key: "question", label: N_("Question"), select: { json_path: ["text", "string"] }, sqlType: "TEXT", toSql: caseFileText("question"), sortBy: null },
     {
       // Case files from before cases had a status are open.
-      key: "status", label: "Status", select: { json_path: ["text", "string"] }, sqlType: "TEXT", sortBy: null,
+      key: "status", label: N_("Status"), select: { json_path: ["text", "string"] }, sqlType: "TEXT", sortBy: null,
       toSql: (raw) => {
         const status = caseFileText("status")(raw);
         return status in CASE_STATUS_LABELS ? status : "open";
@@ -1146,14 +1146,14 @@ export const CASE_FILE_VIEW: ViewConfig = {
       toDisplay: (value) => t(CASE_STATUS_LABELS[String(value)] ?? CASE_STATUS_LABELS.open),
     },
     {
-      key: "cards", label: "Cards", select: { json_path: ["text", "string"] }, sqlType: "INTEGER", sortBy: null,
+      key: "cards", label: N_("Cards"), select: { json_path: ["text", "string"] }, sqlType: "INTEGER", sortBy: null,
       toSql: (raw) => {
         const cards = caseFileJson(raw).cards;
         return Array.isArray(cards) ? cards.length : 0;
       },
     },
-    { key: "started_by", label: "Started by", select: { json_path: ["text", "string"] }, sqlType: "TEXT", toSql: caseFileText("startedBy"), sortBy: null },
-    { key: "change", label: "Last changed", select: "change", sqlType: "INTEGER", toDisplay: formatChange, toTitle: formatChangeTitle },
+    { key: "started_by", label: N_("Started by"), select: { json_path: ["text", "string"] }, sqlType: "TEXT", toSql: caseFileText("startedBy"), sortBy: null },
+    { key: "change", label: N_("Last changed"), select: "change", sqlType: "INTEGER", toDisplay: formatChange, toTitle: formatChangeTitle },
   ],
 };
 
@@ -1175,7 +1175,7 @@ export const CASE_FILE_VIEW: ViewConfig = {
 // tag would.
 export const TOPIC_MESSAGES_VIEW: ViewConfig = {
   key: "topic-message",
-  label: "Discussion messages",
+  label: N_("Discussion messages"),
   icon: iconChat,
   table: "note",
   endpoint: "/api/notes/query/",
@@ -1187,18 +1187,18 @@ export const TOPIC_MESSAGES_VIEW: ViewConfig = {
   // ViewConfig requires it.
   wherePlaceholder: "",
   columns: [
-    { key: "gramps_id", label: "Gramps ID", select: "gramps_id", sqlType: "TEXT", defaultHidden: true },
+    { key: "gramps_id", label: N_("Gramps ID"), select: "gramps_id", sqlType: "TEXT", defaultHidden: true },
     {
-      key: "text", label: "Message", select: { json_path: ["text", "string"] }, sqlType: "TEXT",
+      key: "text", label: N_("Message"), select: { json_path: ["text", "string"] }, sqlType: "TEXT",
       toSql: styledTextToSql,
     },
-    { key: "change", label: "Last changed", select: "change", sqlType: "INTEGER", toDisplay: formatChange, toTitle: formatChangeTitle },
+    { key: "change", label: N_("Last changed"), select: "change", sqlType: "INTEGER", toDisplay: formatChange, toTitle: formatChangeTitle },
   ],
 };
 
 export const NOTE_VIEW: ViewConfig = {
   key: "note",
-  label: "Notes",
+  label: N_("Notes"),
   icon: iconNotes,
   endpoint: "/api/notes/query/",
   // Topics and stories are each their own typed-Note-under-a-fixed-filter
@@ -1218,11 +1218,11 @@ export const NOTE_VIEW: ViewConfig = {
   opfsFilename: "app-cache-note.sqlite",
   wherePlaceholder: 'e.g. "TODO" in text.string',
   simpleSearch: {
-    placeholder: "Enter a Gramps ID, or note text…",
+    placeholder: N_("Enter a Gramps ID, or note text…"),
     buildExpr: buildSimpleSearchExpr(["gramps_id", "text.string"]),
   },
   columns: [
-    { key: "gramps_id", label: "Gramps ID", select: "gramps_id", sqlType: "TEXT", defaultHidden: true },
+    { key: "gramps_id", label: N_("Gramps ID"), select: "gramps_id", sqlType: "TEXT", defaultHidden: true },
     {
       // Note.text is a StyledText struct (formatting spans + the plain
       // string); .string is the plain text. Notes can run long, so this
@@ -1239,10 +1239,10 @@ export const NOTE_VIEW: ViewConfig = {
       // the "story" tag existed) shows its own title instead of raw JSON;
       // an ordinary note's plain text falls through unchanged, since it
       // never parses as JSON with a `title` field.
-      key: "text", label: "Text", select: { json_path: ["text", "string"] }, sqlType: "TEXT",
+      key: "text", label: N_("Text"), select: { json_path: ["text", "string"] }, sqlType: "TEXT",
       toSql: styledTextToSql, toDisplay: (v) => storyTitle(v),
     },
-    { key: "change", label: "Last changed", select: "change", sqlType: "INTEGER", toDisplay: formatChange, toTitle: formatChangeTitle, defaultHidden: true },
+    { key: "change", label: N_("Last changed"), select: "change", sqlType: "INTEGER", toDisplay: formatChange, toTitle: formatChangeTitle, defaultHidden: true },
   ],
 };
 
@@ -1289,7 +1289,7 @@ export function viewForNamespace(namespace: GqlFilterNamespace): ViewConfig {
 
 export const TAG_VIEW: ViewConfig = {
   key: "tag",
-  label: "Tags",
+  label: N_("Tags"),
   icon: iconTag,
   endpoint: "/api/tags/query/",
   // Tag is the one type with no gramps_id at all (see gramps/gen/lib/tag.py).
@@ -1298,17 +1298,17 @@ export const TAG_VIEW: ViewConfig = {
   wherePlaceholder: 'e.g. like(name, "%todo%")',
   // No gramps_id field to fall back on -- see the comment above.
   simpleSearch: {
-    placeholder: "Enter a tag name…",
+    placeholder: N_("Enter a tag name…"),
     buildExpr: buildSimpleSearchExpr(["name"]),
   },
   columns: [
-    { key: "name", label: "Name", select: "name", sqlType: "TEXT" },
+    { key: "name", label: N_("Name"), select: "name", sqlType: "TEXT" },
     {
-      key: "color", label: "Color", select: "color", sqlType: "TEXT",
+      key: "color", label: N_("Color"), select: "color", sqlType: "TEXT",
       toDisplay: colorSwatch, toTitle: (v) => (v == null ? "" : String(v)),
     },
-    { key: "priority", label: "Order priority", select: "priority", sqlType: "INTEGER" },
-    { key: "change", label: "Last changed", select: "change", sqlType: "INTEGER", toDisplay: formatChange, toTitle: formatChangeTitle, defaultHidden: true },
+    { key: "priority", label: N_("Order priority"), select: "priority", sqlType: "INTEGER" },
+    { key: "change", label: N_("Last changed"), select: "change", sqlType: "INTEGER", toDisplay: formatChange, toTitle: formatChangeTitle, defaultHidden: true },
   ],
 };
 

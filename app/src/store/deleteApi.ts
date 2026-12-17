@@ -6,6 +6,7 @@ import { API_BASE } from "../config";
 import { parseErrorMessage } from "./api";
 import { apiFetch } from "./apiFetch";
 
+import { t } from "../i18n/i18n";
 // ObjectCountsSchema's fixed field set (gramps-web-api's schemas.py) --
 // also what DeleteObjectsQueryArgs' `namespaces` validates against.
 export const DELETE_NAMESPACES = [
@@ -31,7 +32,7 @@ export type DeletePostResult = { kind: "task"; task: { id: string } } | { kind: 
  * of just showing an error. */
 export class FreshTokenRequiredError extends Error {
   constructor() {
-    super("A fresh login is required for this action.");
+    super(t("A fresh login is required for this action."));
     this.name = "FreshTokenRequiredError";
   }
 }

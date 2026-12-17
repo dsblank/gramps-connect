@@ -11,7 +11,7 @@ import {
 } from "../store/desktopTrees";
 import { clearAllOpfs } from "../store/opfs";
 import { confirmDialog } from "../store/confirmDialog";
-import { t } from "../i18n/i18n";
+import { t, N_ } from "../i18n/i18n";
 
 const POLL_MS = 5000;
 const CHANGED_NOTIFICATION_ID = "gramps-tree-changed";
@@ -39,7 +39,7 @@ export function grampsProblemText(problem: GrampsTreeProblem | string): string {
 }
 
 const LOCKED_EXPLANATION =
-  "Gramps has this family tree open, or Gramps stopped without unlocking it. Opening and closing the tree in Gramps unlocks it.";
+  N_("Gramps has this family tree open, or Gramps stopped without unlocking it. Opening and closing the tree in Gramps unlocks it.");
 
 /** "Locked by dsblank@precision since 26 Aug 2025, 06:24". */
 function lockedSince(lock: GrampsLock | null | undefined): string {

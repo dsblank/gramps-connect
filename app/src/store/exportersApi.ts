@@ -10,6 +10,7 @@ import { parseErrorMessage } from "./api";
 import { jobResultMessages } from "./jobsPromote";
 import { apiFetch } from "./apiFetch";
 
+import { N_ } from "../i18n/i18n";
 export interface ExporterSummary {
   /** Plugin display name, still carrying its GTK mnemonic marker
    * ("GE_DCOM", "_vCard") -- run it through jobsPromote.ts's
@@ -73,11 +74,11 @@ export async function runExport(
  * same choice (gui/plug/export/_exportoptions.py); FullNameOnly has no
  * desktop equivalent there, so its label is descriptive. */
 export const LIVING_MODES: { value: string; label: string }[] = [
-  { value: "IncludeAll", label: "Include all selected people" },
-  { value: "FullNameOnly", label: "Keep living people's names, drop their other data" },
-  { value: "LastNameOnly", label: "Replace given names of living people" },
-  { value: "ReplaceCompleteName", label: "Replace complete name of living people" },
-  { value: "ExcludeAll", label: "Do not include living people" },
+  { value: "IncludeAll", label: N_("Include all selected people") },
+  { value: "FullNameOnly", label: N_("Keep living people's names, drop their other data") },
+  { value: "LastNameOnly", label: N_("Replace given names of living people") },
+  { value: "ReplaceCompleteName", label: N_("Replace complete name of living people") },
+  { value: "ExcludeAll", label: N_("Do not include living people") },
 ];
 
 export const DEFAULT_LIVING = "IncludeAll";
@@ -102,14 +103,14 @@ export interface ExportToggle {
 const UNIVERSAL_TOGGLES: ExportToggle[] = [
   {
     key: "private",
-    label: "Exclude records marked private",
+    label: N_("Exclude records marked private"),
     initial: false,
   },
   {
     key: "reference",
-    label: "Exclude records nothing links to",
+    label: N_("Exclude records nothing links to"),
     description:
-      "Keeps every person, and only the events, places, sources and media something refers to.",
+      N_("Keeps every person, and only the events, places, sources and media something refers to."),
     initial: false,
   },
 ];
@@ -127,26 +128,26 @@ const FORMAT_TOGGLES: Record<string, ExportToggle[]> = {
   gramps: [
     {
       key: "compress",
-      label: "Compress the file",
-      description: "Gzips the XML. Gramps reads either form.",
+      label: N_("Compress the file"),
+      description: N_("Gzips the XML. Gramps reads either form."),
       initial: true,
     },
   ],
   csv: [
-    { key: "include_individuals", label: "Include individuals", initial: true },
-    { key: "include_marriages", label: "Include marriages", initial: true },
-    { key: "include_children", label: "Include children", initial: true },
-    { key: "include_places", label: "Include places", initial: true },
+    { key: "include_individuals", label: N_("Include individuals"), initial: true },
+    { key: "include_marriages", label: N_("Include marriages"), initial: true },
+    { key: "include_children", label: N_("Include children"), initial: true },
+    { key: "include_places", label: N_("Include places"), initial: true },
     {
       key: "translate_headers",
-      label: "Translate column headers",
-      description: "Writes the header row in the server's language rather than in English.",
+      label: N_("Translate column headers"),
+      description: N_("Writes the header row in the server's language rather than in English."),
       initial: true,
     },
   ],
   ged2: [
-    { key: "include_media", label: "Include media", initial: true },
-    { key: "include_witnesses", label: "Include witnesses", initial: true },
+    { key: "include_media", label: N_("Include media"), initial: true },
+    { key: "include_witnesses", label: N_("Include witnesses"), initial: true },
   ],
 };
 

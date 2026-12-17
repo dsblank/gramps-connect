@@ -36,6 +36,7 @@ import { tagOfFolder } from "./placeTagFolders";
 import { getViewStore } from "./registry";
 import { postTransaction, type TransactionItem } from "./transactionsApi";
 
+import { t } from "../i18n/i18n";
 export type MoveMode = "move" | "also";
 
 export interface PlaceMove {
@@ -206,10 +207,10 @@ export interface PlacesMove {
 export async function movePlaces(
   moves: PlaceMove[], to: string | null, mode: MoveMode, message: string, date?: GrampsDate | null,
 ): Promise<PlacesMove | null> {
-  if (!canChangeData()) throw new Error("Moving places needs Editor rights or above.");
+  if (!canChangeData()) throw new Error(t("Moving places needs Editor rights or above."));
   const children = wholeTreeChildren();
   if (to !== null && moves.some((m) => isInside(children, m.handle, to))) {
-    throw new Error("A place can't go inside itself, or inside a place that's inside it.");
+    throw new Error(t("A place can't go inside itself, or inside a place that's inside it."));
   }
   const records = await loadRecords("Place", moves.map((m) => m.handle));
   const items: TransactionItem[] = [];

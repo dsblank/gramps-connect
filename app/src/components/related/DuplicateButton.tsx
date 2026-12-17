@@ -8,6 +8,7 @@ import type { ViewConfig } from "../../store/views";
 import { formatHash } from "../../hash";
 import { notifications } from "@mantine/notifications";
 import { t } from "../../i18n/i18n";
+import { thisOne } from "../../i18n/typePhrases";
 
 /** Types "Duplicate" is offered for. Records that are mostly their own
  * fields plus links *out* to shared records copy cleanly; Person/Family
@@ -70,7 +71,7 @@ export function DuplicateButton({
         data: duplicateData(type, plain),
         afterSave: {
           run: async (handle) => { window.location.hash = formatHash({ viewKey: type, handle }); },
-          failureText: "open it",
+          failureTitle: t("Saved the copy, but couldn't open it."),
         },
       });
     } catch (e) {
@@ -86,7 +87,7 @@ export function DuplicateButton({
       size="xs"
       loading={loading}
       onClick={() => void duplicate()}
-      aria-label={`Duplicate this ${view.key}`}
+      aria-label={t("Duplicate {record}").replace("{record}", thisOne(view.key))}
     >
       {t("Duplicate")}
     </Button>

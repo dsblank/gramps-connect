@@ -11,7 +11,7 @@ import { MediaFolderField } from "../MoveToFolder";
 import { displayConfidence } from "../../store/views";
 import { displayDate } from "./summary";
 import { formatDisplayName, nameFormatFor, type RawName } from "../../store/nameDisplay";
-import { t } from "../../i18n/i18n";
+import { t, N_ } from "../../i18n/i18n";
 import { getNameGroup } from "../../store/nameGroups";
 
 interface Name extends RawName {
@@ -72,19 +72,19 @@ export const DETAIL_FIELDS: Record<string, DetailField[]> = {
     primaryNamePart("Family nickname", "famnick", ["g"]),
     {
       // Birth Name is the usual case and goes unsaid, as in the name editor.
-      label: "Name type",
+      label: N_("Name type"),
       value: (d) => {
         const type = (d.primary_name as Name | undefined)?.type ?? "";
         return type && type !== "Birth Name" ? t(type) : "";
       },
     },
-    { label: "Name date", value: (d) => displayDate((d.primary_name as Name | undefined)?.date) },
+    { label: N_("Name date"), value: (d) => displayDate((d.primary_name as Name | undefined)?.date) },
     {
       // The surname group (nameGroups.ts) when it isn't just the surname:
       // the name's own Group as, else the tree-wide mapping. The mapping
       // only shows once it has loaded (with the People list, or the name
       // editor) -- the name's own Group as always does.
-      label: "Grouped as",
+      label: N_("Grouped as"),
       value: (d) => {
         const name = (d.primary_name as Name | undefined) ?? {};
         const list = name.surname_list ?? [];
@@ -94,56 +94,56 @@ export const DETAIL_FIELDS: Record<string, DetailField[]> = {
       },
     },
     {
-      label: "Also known as",
+      label: N_("Also known as"),
       value: (d) => (((d.alternate_names as Name[] | undefined) ?? []).map(formatName).filter(Boolean).join("; ")),
     },
   ],
   place: [
-    { label: "Type", value: (d) => (d.place_type as string | undefined) ?? "" },
+    { label: N_("Type"), value: (d) => (d.place_type as string | undefined) ?? "" },
     {
-      label: "Also known as",
+      label: N_("Also known as"),
       value: (d) => (((d.alt_names as { value?: string }[] | undefined) ?? []).map((n) => n.value).filter(Boolean).join("; ")),
     },
-    { label: "Coordinates", value: (d) => [d.lat, d.long].filter(Boolean).join(", ") },
+    { label: N_("Coordinates"), value: (d) => [d.lat, d.long].filter(Boolean).join(", ") },
   ],
   repository: [
-    { label: "Type", value: (d) => (d.type as string | undefined) ?? "" },
+    { label: N_("Type"), value: (d) => (d.type as string | undefined) ?? "" },
   ],
   source: [
-    { label: "Author", value: (d) => (d.author as string | undefined) ?? "" },
-    { label: "Publication info", value: (d) => (d.pubinfo as string | undefined) ?? "" },
-    { label: "Abbreviation", value: (d) => (d.abbrev as string | undefined) ?? "" },
+    { label: N_("Author"), value: (d) => (d.author as string | undefined) ?? "" },
+    { label: N_("Publication info"), value: (d) => (d.pubinfo as string | undefined) ?? "" },
+    { label: N_("Abbreviation"), value: (d) => (d.abbrev as string | undefined) ?? "" },
   ],
   citation: [
-    { label: "Page", value: (d) => (d.page as string | undefined) ?? "" },
-    { label: "Date", value: (d) => displayDate(d.date) },
-    { label: "Confidence", value: (d) => displayConfidence(d.confidence) },
+    { label: N_("Page"), value: (d) => (d.page as string | undefined) ?? "" },
+    { label: N_("Date"), value: (d) => displayDate(d.date) },
+    { label: N_("Confidence"), value: (d) => displayConfidence(d.confidence) },
   ],
   event: [
-    { label: "Type", value: (d) => (d.type as string | undefined) ?? "" },
-    { label: "Date", value: (d) => displayDate(d.date) },
-    { label: "Description", value: (d) => (d.description as string | undefined) ?? "" },
+    { label: N_("Type"), value: (d) => (d.type as string | undefined) ?? "" },
+    { label: N_("Date"), value: (d) => displayDate(d.date) },
+    { label: N_("Description"), value: (d) => (d.description as string | undefined) ?? "" },
   ],
   media: [
-    { label: "Date", value: (d) => displayDate(d.date) },
+    { label: N_("Date"), value: (d) => displayDate(d.date) },
     // Where the folders view shows the file, with Move... (MoveToFolder.tsx).
-    { label: "Folder", value: () => "", render: MediaFolderField },
-    { label: "Path", value: (d) => (d.path as string | undefined) ?? "" },
-    { label: "MIME type", value: (d) => (d.mime as string | undefined) ?? "" },
+    { label: N_("Folder"), value: () => "", render: MediaFolderField },
+    { label: N_("Path"), value: (d) => (d.path as string | undefined) ?? "" },
+    { label: N_("MIME type"), value: (d) => (d.mime as string | undefined) ?? "" },
   ],
   // See config.ts's RELATED_CONFIG.generated -- same underlying object
   // type as "media", same facts worth showing.
   generated: [
-    { label: "Path", value: (d) => (d.path as string | undefined) ?? "" },
-    { label: "MIME type", value: (d) => (d.mime as string | undefined) ?? "" },
+    { label: N_("Path"), value: (d) => (d.path as string | undefined) ?? "" },
+    { label: N_("MIME type"), value: (d) => (d.mime as string | undefined) ?? "" },
   ],
   // Tag's color already gets its own swatch next to the title (see
   // RelatedPanel's TagSwatch) -- priority is the one field with nowhere
   // else to live.
   tag: [
-    { label: "Order priority", value: (d) => (typeof d.priority === "number" ? String(d.priority) : "") },
+    { label: N_("Order priority"), value: (d) => (typeof d.priority === "number" ? String(d.priority) : "") },
   ],
   note: [
-    { label: "Type", value: (d) => (d.type as string | undefined) ?? "" },
+    { label: N_("Type"), value: (d) => (d.type as string | undefined) ?? "" },
   ],
 };

@@ -5,7 +5,7 @@ import { pickAndAddMedia } from "../../store/addMedia";
 import { getViewStore } from "../../store/registry";
 import { createTopic } from "../../store/topicsApi";
 import { openTopicWindow } from "../../store/topicWindows";
-import { DRAFT_TYPE_LABELS, EDITABLE_TYPES, type DraftType, type UseDraftStack } from "../../store/draftStack";
+import { EDITABLE_TYPES, type DraftType, type UseDraftStack } from "../../store/draftStack";
 import type { ViewConfig } from "../../store/views";
 import { ParticipantsInput } from "./ParticipantsInput";
 import { NewBlogPostButton } from "./NewBlogPostDialog";
@@ -14,15 +14,9 @@ import { canChangeData } from "../../pyodidePoc/grampletCommit";
 import { newBoardHash } from "../../hash";
 import { t } from "../../i18n/i18n";
 
+import { addOne } from "../../i18n/typePhrases";
 const PERM_ADD_OBJ = "AddObject";
 const PERM_EDIT_OBJ = "EditObject";
-
-/** "a Person"/"an Event" -- matches MenuBar.tsx's own un-translated
- * `New ${DRAFT_TYPE_LABELS[type]}…` interpolation, since these singular
- * names aren't Gramps desktop msgids either. */
-function withArticle(label: string): string {
-  return `${/^[aeiou]/i.test(label) ? "an" : "a"} ${label}`;
-}
 
 /** The Discussions view's own "Add" button -- a Topic isn't a DraftType (it
  * has no generic edit-dialog form, see EditTopicButton.tsx's own doc
@@ -94,7 +88,7 @@ function NewTopicButton() {
  * "one more thing you can do with this record type" than a property of the
  * list itself, the same reasoning that already grouped it with Edit/Delete
  * in every other object-detail surface in this app. "Add a Person"/"Add an
- * Event" (singular DraftType label, withArticle() above) opens the same
+ * Event" (typePhrases.ts's addOne()) opens the same
  * stacked create dialog as MenuBar's "Add" menu (draftStack.ts); Discussions
  * and Blog aren't DraftTypes at all, so they render NewTopicButton's/
  * NewBlogPostButton's own dedicated dialogs instead.
@@ -130,7 +124,7 @@ export function AddButton({ view, draftStack }: { view: ViewConfig; draftStack?:
 
   return (
     <Button size="xs" onClick={() => draftStack.openDraft(type)}>
-      Add {withArticle(DRAFT_TYPE_LABELS[type])}
+      {addOne(type)}
     </Button>
   );
 }

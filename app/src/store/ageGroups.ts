@@ -1,4 +1,5 @@
-// Splits a newest-first list into "Today / Yesterday / Last 7 days / ..."
+
+import { N_ } from "../i18n/i18n";// Splits a newest-first list into "Today / Yesterday / Last 7 days / ..."
 // runs, for View > Change Log (and later View > Visited). Calendar days in the
 // viewer's own time zone, not 24-hour windows: something changed at 23:50
 // is "Yesterday" ten minutes after midnight, the way people read it.
@@ -6,11 +7,11 @@
 export type AgeGroupKey = "today" | "yesterday" | "week" | "month" | "older";
 
 export const AGE_GROUP_LABELS: Record<AgeGroupKey, string> = {
-  today: "Today",
-  yesterday: "Yesterday",
-  week: "Last 7 days",
-  month: "Last 30 days",
-  older: "Older",
+  today: N_("Today"),
+  yesterday: N_("Yesterday"),
+  week: N_("Last 7 days"),
+  month: N_("Last 30 days"),
+  older: N_("Older"),
 };
 
 export function ageGroupOf(unixSeconds: number, now: Date = new Date()): AgeGroupKey {

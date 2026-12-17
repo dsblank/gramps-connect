@@ -44,7 +44,7 @@ interface VisualFrameProps {
  * one thing that leaves -- it navigates to that record in Places or Events,
  * where the three-pane layout takes over. */
 export function VisualFrame({
-  title, scope, toolbar, status, loading, loadingText = "Loading places and events…", error, empty, children,
+  title, scope, toolbar, status, loading, loadingText, error, empty, children,
 }: VisualFrameProps) {
   useDocumentTitle(`${title} — Gramps Connect`);
   return (
@@ -79,7 +79,7 @@ export function VisualFrame({
           <Center>
             <Group gap="xs">
               <Loader size="sm" />
-              <Text size="sm" c="dimmed">{loadingText}</Text>
+              <Text size="sm" c="dimmed">{loadingText ?? t("Loading places and events…")}</Text>
             </Group>
           </Center>
         ) : empty ? (

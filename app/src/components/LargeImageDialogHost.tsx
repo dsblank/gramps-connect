@@ -75,7 +75,7 @@ export function LargeImageDialogHost() {
           <Stack gap="xs">
             <Radio value="original" label={t("Keep original")} />
             {sides.map((side) => (
-              <Radio key={side} value={String(side)} label={`${t("Resize to")} ${sizeLabel(side)}`} />
+              <Radio key={side} value={String(side)} label={t("Resize to {size}").replace("{size}", sizeLabel(side))} />
             ))}
           </Stack>
         </Radio.Group>

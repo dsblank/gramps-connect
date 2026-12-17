@@ -13,6 +13,7 @@ import { formatTopicMessageText, parseTopicMessageText, buildTopicMessageExpr } 
 import { TOPICS_VIEW, TOPIC_MESSAGES_VIEW } from "./views";
 import { apiFetch } from "./apiFetch";
 
+import { t } from "../i18n/i18n";
 export const TOPIC_TYPE = "topic";
 export const TOPIC_MESSAGE_TYPE = "topic-message";
 
@@ -51,7 +52,7 @@ export function parseTopicSpec(raw: string | null | undefined): TopicSpec {
     // fall through to the raw-text fallback below
   }
   const text = raw ?? "";
-  return { title: text.length > 80 ? `${text.slice(0, 80)}…` : text || "Untitled discussion" };
+  return { title: text.length > 80 ? `${text.slice(0, 80)}…` : text || t("Untitled discussion") };
 }
 
 /** Creates a standalone Note typed "topic" -- AddObject only, no PUT of

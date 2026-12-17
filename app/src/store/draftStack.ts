@@ -25,6 +25,7 @@ import {
   TAG_VIEW, type ViewConfig,
 } from "./views";
 
+import { t } from "../i18n/i18n";
 export type DraftType =
   | "person" | "family" | "event" | "place" | "repository" | "source" | "citation" | "note" | "tag" | "story";
 
@@ -291,8 +292,9 @@ export function draftHasChanges(stack: DraftEntry[], handle: string): boolean {
 export interface AfterSave {
   /** Gets the new object's handle. */
   run: (handle: string) => Promise<void>;
-  /** Finishes "Saved the new note, but couldn't ..." -- e.g. "add it here". */
-  failureText: string;
+  /** The notification's title when `run` fails, already translated --
+   * e.g. "Saved, but couldn't add it to this person." */
+  failureTitle: string;
 }
 
 export interface OpenDraftOptions {
@@ -589,7 +591,7 @@ export function useDraftStack(): UseDraftStack {
           notifications.show({
             color: "red",
             autoClose: false,
-            title: `Saved the new ${DRAFT_TYPE_LABELS[draft.type].toLowerCase()}, but couldn't ${draft.afterSave.failureText}`,
+            title: draft.afterSave.failureTitle,
             message: err.message ?? String(err),
           });
         }
@@ -624,7 +626,7 @@ export function useDraftStack(): UseDraftStack {
           } catch (err: any) {
             notifications.show({
               color: "red",
-              message: `Saved, but couldn't change the grouping of ${surname}: ${err.message ?? String(err)}`,
+              message: t("Saved, but couldn't change the grouping of {surname}: {error}").replace("{surname}", surname).replace("{error}", err.message ?? String(err)),
             });
           }
         }

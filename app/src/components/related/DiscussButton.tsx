@@ -11,6 +11,7 @@ import { ParticipantsInput } from "./ParticipantsInput";
 import { summaryLine } from "./summary";
 import { zipHandles } from "./sections/shared";
 import { t } from "../../i18n/i18n";
+import { thisOne } from "../../i18n/typePhrases";
 
 interface RawTopicNote {
   type?: string;
@@ -21,18 +22,10 @@ interface RawTopicNote {
  * "Places", ...) -- fine there, wrong in "Discuss this ___" ("this
  * people"). Only the plural ones need overriding; Family/Media/Output read
  * fine singular already via view.label.toLowerCase(). */
-const SINGULAR_LABEL: Partial<Record<string, string>> = {
-  person: "person", event: "event", place: "place", repository: "repository", source: "source", citation: "citation",
-};
-
-function singularLabel(view: ViewConfig): string {
-  return SINGULAR_LABEL[view.key] ?? view.label.toLowerCase();
-}
-
 /** A short line under a "join" row's title -- description first, then who
  * was invited, joined with an em dash; either half may be missing. */
 function joinRowDescription(spec: TopicSpec): string | undefined {
-  const invited = spec.participants?.length ? `${t("with")} ${spec.participants.join(", ")}` : null;
+  const invited = spec.participants?.length ? t("with {people}").replace("{people}", spec.participants.join(", ")) : null;
   return [spec.description, invited].filter(Boolean).join(" — ") || undefined;
 }
 
@@ -116,7 +109,7 @@ export function DiscussButton({
 
   return (
     <>
-      <Button variant="default" size="xs" onClick={open} aria-label={`Discuss this ${singularLabel(view)}`}>
+      <Button variant="default" size="xs" onClick={open} aria-label={t("Discuss {record}").replace("{record}", thisOne(view.key))}>
         {t("Discuss")}
       </Button>
       <Modal

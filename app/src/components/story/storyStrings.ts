@@ -93,7 +93,7 @@ export function storyWords(lang = getI18nSnapshot().lang): StoryWords {
   }
   return {
     editor: viaT(EDITOR_ENGLISH),
-    mapEditor: { ...viaT(MAP_EDITOR_ENGLISH), lockedMany: (count) => `${count} ${t("shapes can't be edited here")}` },
+    mapEditor: { ...viaT(MAP_EDITOR_ENGLISH), lockedMany: (count) => t("{count} shapes can't be edited here").replace("{count}", String(count)) },
     player: { previous: t("Previous"), next: t("Next"), close: t("Close") },
     say: t,
   };

@@ -118,7 +118,7 @@ export function ComparisonsSection({ type, detail, onNavigate, onRefetch }: Sect
   }
 
   async function handleRemove(targetHandle: string) {
-    if (!(await confirmDialog("Remove this comparison? This does not delete either media item."))) return;
+    if (!(await confirmDialog(t("Remove this comparison? This does not delete either media item.")))) return;
     const token = await getToken();
     await detachComparison(token, detail.handle, targetHandle);
     onRefetch?.();

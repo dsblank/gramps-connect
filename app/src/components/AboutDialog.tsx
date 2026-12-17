@@ -3,6 +3,7 @@ import { API_BASE, SUPPORT_URL } from "../config";
 import { getCurrentUsername } from "../auth/auth";
 import logo from "../assets/icons/gramps-connect-logo.svg";
 import { t } from "../i18n/i18n";
+import { tNodes } from "../i18n/tNodes";
 
 interface AboutDialogProps {
   opened: boolean;
@@ -37,20 +38,21 @@ export function AboutDialog({ opened, onClose }: AboutDialogProps) {
         </Group>
 
         <Text size="sm">
-          A way to browse a{" "}
-          <Anchor href="https://gramps-project.org/" target="_blank" rel="noreferrer">
-            {t("Gramps")}
-          </Anchor>{" "}
-          family tree in your browser, together with other people, built to stay quick on
-          very large trees.{" "}
-          <Anchor
-            href="https://github.com/dsblank/gramps-connect/wiki/Overview"
-            target="_blank"
-            rel="noreferrer"
-          >
-            {t("Read the overview")}
-          </Anchor>{" "}
-          for what it is trying to do differently.
+          {tNodes(
+            "A way to browse a {gramps} family tree in your browser, together with other people, built to stay quick on very large trees. {overview} for what it is trying to do differently.",
+            {
+              gramps: (
+                <Anchor href="https://gramps-project.org/" target="_blank" rel="noreferrer">
+                  {t("Gramps")}
+                </Anchor>
+              ),
+              overview: (
+                <Anchor href="https://github.com/dsblank/gramps-connect/wiki/Overview" target="_blank" rel="noreferrer">
+                  {t("Read the overview")}
+                </Anchor>
+              ),
+            },
+          )}
         </Text>
 
         <Text size="sm">
@@ -70,16 +72,21 @@ export function AboutDialog({ opened, onClose }: AboutDialogProps) {
         </Stack>
 
         <Text size="sm" c="dimmed">
-          Free software under the AGPL-3.0-or-later licence. Source, issues and discussion:{" "}
-          <Anchor href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer">
-            {t("github.com/dsblank/gramps-connect")}
-          </Anchor>
-          .{" "}
-          {t("If it's useful to you,")}{" "}
-          <Anchor href={SUPPORT_URL} target="_blank" rel="noreferrer">
-            {t("you can support its development")}
-          </Anchor>
-          .
+          {tNodes(
+            "Free software under the AGPL-3.0-or-later licence. Source, issues and discussion: {github}. If it's useful to you, {support}.",
+            {
+              github: (
+                <Anchor href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer">
+                  github.com/dsblank/gramps-connect
+                </Anchor>
+              ),
+              support: (
+                <Anchor href={SUPPORT_URL} target="_blank" rel="noreferrer">
+                  {t("you can support its development")}
+                </Anchor>
+              ),
+            },
+          )}
         </Text>
       </Stack>
     </Modal>

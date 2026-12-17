@@ -156,7 +156,7 @@ export function LatestChangeColumns({ hit }: { hit: SearchHit }) {
               </Badge>
               {latest.count > 1 && (
                 <Text size="xs" c="dimmed">
-                  {latest.count.toLocaleString()} {t("changes in all")}
+                  {t("{count} changes in all").replace("{count}", latest.count.toLocaleString())}
                 </Text>
               )}
             </Group>

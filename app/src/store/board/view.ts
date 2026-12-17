@@ -9,6 +9,17 @@
 import shapes from "../../data/grampsRecordShapes.json";
 import type { GrampsRecord, GrampsTypeValue, Records } from "./records";
 
+import { t, N_ } from "../../i18n/i18n";
+
+/** A connection's label in the app's language. Gramps' own event type and
+ * role names ("Birth", "Witness") are kept as Gramps writes them and
+ * lower-cased only when they aren't translated, so English reads "birth"
+ * like the other labels ("father", "kept at") while German keeps its
+ * capital ("Geburt"). */
+export function connectionLabel(label: string): string {
+  const text = t(label);
+  return text === label ? text.toLowerCase() : text;
+}
 const TYPE_NAMES = shapes.type_names as Record<string, Record<string, string>>;
 
 /** The English name of a Gramps type value (a custom one: its own text).
@@ -59,27 +70,27 @@ export function deriveYarn(records: Records, onBoard: Set<string>): Yarn[] {
     const r = records[h];
     if (!r) continue;
     if (r._class === "Family") {
-      if (typeof r.father_handle === "string") add(h, "father_handle", r.father_handle, h, "kin", "father");
-      if (typeof r.mother_handle === "string") add(h, "mother_handle", r.mother_handle, h, "kin", "mother");
-      for (const c of refs(r.child_ref_list)) add(h, "child_ref_list", c.ref, h, "kin", "child");
-      for (const e of refs(r.event_ref_list)) add(h, "event_ref_list", h, e.ref, "when", typeName(records[e.ref]?.type, "EventType").toLowerCase() || "event");
+      if (typeof r.father_handle === "string") add(h, "father_handle", r.father_handle, h, "kin", N_("father"));
+      if (typeof r.mother_handle === "string") add(h, "mother_handle", r.mother_handle, h, "kin", N_("mother"));
+      for (const c of refs(r.child_ref_list)) add(h, "child_ref_list", c.ref, h, "kin", N_("child"));
+      for (const e of refs(r.event_ref_list)) add(h, "event_ref_list", h, e.ref, "when", typeName(records[e.ref]?.type, "EventType") || N_("event"));
     }
     if (r._class === "Person") {
       // An association (Gramps' Associations: a godparent, a DNA match, a
       // grandchild not yet placed in a family), labelled with what it is.
-      for (const a of associationsOf(r)) add(h, "person_ref_list", h, a.handle, "association", a.rel || "associated");
+      for (const a of associationsOf(r)) add(h, "person_ref_list", h, a.handle, "association", a.rel || N_("associated"));
       for (const e of refs(r.event_ref_list)) {
         const role = typeName(e.role, "EventRoleType");
-        const event = typeName(records[e.ref]?.type, "EventType").toLowerCase() || "event";
-        add(h, "event_ref_list", h, e.ref, "when", role === "Primary" ? event : role.toLowerCase() || event);
+        const event = typeName(records[e.ref]?.type, "EventType") || N_("event");
+        add(h, "event_ref_list", h, e.ref, "when", role === "Primary" ? event : role || event);
       }
     }
-    if (r._class === "Event" && typeof r.place === "string") add(h, "place", h, r.place, "when", "happened at");
-    if (r._class === "Citation" && typeof r.source_handle === "string") add(h, "source_handle", h, r.source_handle, "evidence", "from");
-    if (r._class === "Source") for (const rr of refs(r.reporef_list)) add(h, "reporef_list", h, rr.ref, "evidence", "kept at");
-    for (const c of handles(r.citation_list)) add(h, "citation_list", c, h, "evidence", "evidence");
-    for (const m of refs(r.media_list)) add(h, "media_list", m.ref, h, "other", r._class === "Person" ? "shows" : "image of");
-    for (const n of handles(r.note_list)) add(h, "note_list", n, h, "other", "note about");
+    if (r._class === "Event" && typeof r.place === "string") add(h, "place", h, r.place, "when", N_("happened at"));
+    if (r._class === "Citation" && typeof r.source_handle === "string") add(h, "source_handle", h, r.source_handle, "evidence", N_("from"));
+    if (r._class === "Source") for (const rr of refs(r.reporef_list)) add(h, "reporef_list", h, rr.ref, "evidence", N_("kept at"));
+    for (const c of handles(r.citation_list)) add(h, "citation_list", c, h, "evidence", N_("evidence"));
+    for (const m of refs(r.media_list)) add(h, "media_list", m.ref, h, "other", r._class === "Person" ? N_("shows") : N_("image of"));
+    for (const n of handles(r.note_list)) add(h, "note_list", n, h, "other", N_("note about"));
   }
   return out;
 }
@@ -135,7 +146,7 @@ function familyName(f: GrampsRecord, records: Records): string {
     // shared, as in "John & Ruth Miller".
     const surname = surnameOf(father);
     if (surname && surname === surnameOf(mother)) return `${firstName(father)} & ${firstName(mother)} ${surname}`;
-    return `${personName(father) || "Unnamed person"} & ${personName(mother) || "Unnamed person"}`;
+    return `${personName(father) || t("Unnamed person")} & ${personName(mother) || t("Unnamed person")}`;
   }
   if (father || mother) return `${personName(father ?? mother)}'s family`;
   return "Family";
@@ -156,33 +167,40 @@ function eventHolders(handle: string, records: Records): string {
 const truncate = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 
 /** A record's card title, e.g. "Ruth Carter", "Marriage of John & Ruth". */
+/** An event's type in the reader's language ("Marriage"), the start of its
+ * titleOf(); "" for anything else. */
+export function eventTypeOf(handle: string, records: Records): string {
+  const r = records[handle];
+  return r?._class === "Event" ? t(typeName(r.type, "EventType") || "Event") : "";
+}
+
 export function titleOf(handle: string, records: Records): string {
   const r = records[handle];
   if (!r) return "";
   switch (r._class) {
     case "Person":
-      return personName(r) || "Unnamed person";
+      return personName(r) || t("Unnamed person");
     case "Family":
       return familyName(r, records);
     case "Event": {
-      const type = typeName(r.type, "EventType") || "Event";
+      const type = eventTypeOf(handle, records);
       const who = eventHolders(handle, records);
-      return who ? `${type} of ${who}` : (r.description as string) || type;
+      return who ? t("{type} of {who}").replace("{type}", type).replace("{who}", who) : (r.description as string) || type;
     }
     case "Place":
-      return (r.name as { value?: string } | undefined)?.value || (r.title as string) || "Unnamed place";
+      return (r.name as { value?: string } | undefined)?.value || (r.title as string) || t("Unnamed place");
     case "Source":
-      return (r.title as string) || "Untitled source";
+      return (r.title as string) || t("Untitled source");
     case "Citation": {
       const source = records[r.source_handle as string];
-      return (r.page as string) || (source ? `Citation of ${source.title as string}` : "Citation");
+      return (r.page as string) || (source ? t("Citation of {source}").replace("{source}", source.title as string) : t("Citation"));
     }
     case "Repository":
-      return (r.name as string) || "Unnamed repository";
+      return (r.name as string) || t("Unnamed repository");
     case "Media":
-      return (r.desc as string) || (r.path as string) || "Photo";
+      return (r.desc as string) || (r.path as string) || t("Photo");
     case "Note":
-      return truncate(((r.text as { string?: string } | undefined)?.string ?? "").trim(), 60) || "Empty note";
+      return truncate(((r.text as { string?: string } | undefined)?.string ?? "").trim(), 60) || t("Empty note");
   }
 }
 
@@ -294,28 +312,28 @@ export function whatsMissing(record: GrampsRecord | undefined, records: Records,
   switch (record._class) {
     case "Person": {
       const name = record.primary_name as { first_name?: string; surname_list?: { surname?: string }[] } | undefined;
-      if (!name?.first_name?.trim()) out.push("first name");
-      if (!(name?.surname_list ?? []).some((s) => s.surname?.trim())) out.push("surname");
+      if (!name?.first_name?.trim()) out.push(N_("first name"));
+      if (!(name?.surname_list ?? []).some((s) => s.surname?.trim())) out.push(N_("surname"));
       if (allLoaded) {
-        if (!types.some((x) => BIRTHS.includes(x))) out.push("birth");
+        if (!types.some((x) => BIRTHS.includes(x))) out.push(N_("birth"));
         const born = own
           .filter((e) => BIRTHS.includes(typeName(records[e.ref]?.type, "EventType")))
           .map((e) => Number(yearOf(records[e.ref].date)))
           .filter(Boolean);
-        if (born.length && thisYear - Math.min(...born) >= SURELY_DEAD && !types.some((x) => DEATHS.includes(x))) out.push("death");
+        if (born.length && thisYear - Math.min(...born) >= SURELY_DEAD && !types.some((x) => DEATHS.includes(x))) out.push(N_("death"));
       }
-      if (!handles(record.parent_family_list).length) out.push("parents");
+      if (!handles(record.parent_family_list).length) out.push(N_("parents"));
       break;
     }
     case "Family": {
-      if (!record.father_handle !== !record.mother_handle) out.push("other partner");
-      if (allLoaded && typeName(record.type, "FamilyRelType") !== "Unmarried" && !types.some((x) => MARRIAGES.includes(x))) out.push("marriage");
+      if (!record.father_handle !== !record.mother_handle) out.push(N_("other partner"));
+      if (allLoaded && typeName(record.type, "FamilyRelType") !== "Unmarried" && !types.some((x) => MARRIAGES.includes(x))) out.push(N_("marriage"));
       break;
     }
     case "Event": {
       const date = record.date as { text?: string } | undefined;
-      if (!yearOf(record.date) && !date?.text?.trim()) out.push("date");
-      if (!record.place) out.push("place");
+      if (!yearOf(record.date) && !date?.text?.trim()) out.push(N_("date"));
+      if (!record.place) out.push(N_("place"));
       break;
     }
   }
@@ -409,7 +427,7 @@ export function detailsOf(handle: string, records: Records): string[] {
     const all = handles(r.citation_list);
     const shown = all.filter((c) => records[c]).map((c) => titleOf(records[c].source_handle as string, records) || titleOf(c, records));
     const others = all.length - shown.length;
-    if (!all.length) out.push("Evidence: none yet");
+    if (!all.length) out.push(N_("Evidence: none yet"));
     else out.push(`Evidence: ${[...shown, others ? `${others} more not on the board` : ""].filter(Boolean).join("; ")}`);
   }
   return out;
@@ -436,33 +454,33 @@ export function leadsOf(record: GrampsRecord): Lead[] {
   };
   switch (record._class) {
     case "Person":
-      for (const f of handles(record.parent_family_list)) add(f, "Family", "parents' family");
-      for (const f of handles(record.family_list)) add(f, "Family", "own family");
-      for (const e of refs(record.event_ref_list)) add(e.ref, "Event", "event");
+      for (const f of handles(record.parent_family_list)) add(f, "Family", N_("parents' family"));
+      for (const f of handles(record.family_list)) add(f, "Family", N_("own family"));
+      for (const e of refs(record.event_ref_list)) add(e.ref, "Event", N_("event"));
       break;
     case "Family":
-      add(record.father_handle, "Person", "father");
-      add(record.mother_handle, "Person", "mother");
+      add(record.father_handle, "Person", N_("father"));
+      add(record.mother_handle, "Person", N_("mother"));
       for (const c of refs(record.child_ref_list)) {
         const rel = (parent: unknown, r: unknown) => (parent ? typeName(r, "ChildRefType") || "Birth" : "");
         const rels: [string, string] = [rel(record.father_handle, (c as { frel?: unknown }).frel), rel(record.mother_handle, (c as { mrel?: unknown }).mrel)];
-        add(c.ref, "Person", "child", rels.every((x) => x === "" || x === "Birth") ? undefined : rels);
+        add(c.ref, "Person", N_("child"), rels.every((x) => x === "" || x === "Birth") ? undefined : rels);
       }
-      for (const e of refs(record.event_ref_list)) add(e.ref, "Event", "event");
+      for (const e of refs(record.event_ref_list)) add(e.ref, "Event", N_("event"));
       break;
     case "Event":
-      add(record.place, "Place", "place");
+      add(record.place, "Place", N_("place"));
       break;
     case "Citation":
-      add(record.source_handle, "Source", "source");
+      add(record.source_handle, "Source", N_("source"));
       break;
     case "Source":
-      for (const r of refs(record.reporef_list)) add(r.ref, "Repository", "kept at");
+      for (const r of refs(record.reporef_list)) add(r.ref, "Repository", N_("kept at"));
       break;
   }
-  for (const c of handles(record.citation_list)) add(c, "Citation", "evidence");
-  for (const m of refs(record.media_list)) add(m.ref, "Media", "photo");
-  for (const n of handles(record.note_list)) add(n, "Note", "note");
+  for (const c of handles(record.citation_list)) add(c, "Citation", N_("evidence"));
+  for (const m of refs(record.media_list)) add(m.ref, "Media", N_("photo"));
+  for (const n of handles(record.note_list)) add(n, "Note", N_("note"));
   return out;
 }
 

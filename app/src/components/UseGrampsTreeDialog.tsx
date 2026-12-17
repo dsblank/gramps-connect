@@ -42,11 +42,11 @@ function MediaSummary({ info }: { info: GrampsTreeInfo }) {
   const rows: [number, string, string[]][] = [
     [
       media.absolute,
-      t("are stored with a full path (such as D:\\media\\photo.jpg) and won't appear here. Gramps can make them relative with Tools → Media Manager → \"Convert paths from absolute to relative\"."),
+      t("{count} are stored with a full path (such as D:\\media\\photo.jpg) and won't appear here. Gramps can make them relative with Tools → Media Manager → \"Convert paths from absolute to relative\"."),
       media.examples.absolute,
     ],
-    [media.outside, t("are outside the media folder and won't appear here."), media.examples.outside],
-    [media.missing, t("can't be found in the media folder."), media.examples.missing],
+    [media.outside, t("{count} are outside the media folder and won't appear here."), media.examples.outside],
+    [media.missing, t("{count} can't be found in the media folder."), media.examples.missing],
   ];
   return (
     <Stack gap={4}>
@@ -61,7 +61,7 @@ function MediaSummary({ info }: { info: GrampsTreeInfo }) {
             .filter(([count]) => count > 0)
             .map(([count, text, examples]) => (
               <List.Item key={text}>
-                {count} {text}
+                {text.replace("{count}", count.toLocaleString())}
                 {examples.length > 0 && (
                   <Text size="xs" c="dimmed" style={{ wordBreak: "break-all" }}>
                     {t("For example:")} {examples.join(", ")}

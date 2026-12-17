@@ -12,6 +12,7 @@ import { SectionShell, RefRow } from "./shared";
 import type { SectionProps } from "../types";
 import { t } from "../../../i18n/i18n";
 
+import { thisOne, fromThis } from "../../../i18n/typePhrases";
 /** EventBase.event_ref_list -- shared verbatim by Person and Family (both
  * mix in EventBase), each ref carrying its own role (Primary/Witness/...).
  * Add/remove live here (AttachControl, refListApi.ts), same as every other
@@ -31,8 +32,8 @@ export function EventsSection({ view, detail, onNavigate, onRefetch }: SectionPr
   if (rows.length === 0 && !canEdit) return null;
 
   async function handleRemove(handle: string, target: unknown) {
-    const summary = summaryLine("event", target) || "this event";
-    if (!(await confirmDialog(`Remove ${summary} from this ${view.key}? This does not delete the event itself.`))) return;
+    const summary = summaryLine("event", target) || thisOne("event");
+    if (!(await confirmDialog(t("Remove {item} {from}? This does not delete the event itself.").replace("{item}", summary).replace("{from}", fromThis(view.key))))) return;
     const token = await getToken();
     await detachRefListEntry(token, view, detail.handle, "event_ref_list", handle);
     onRefetch?.();

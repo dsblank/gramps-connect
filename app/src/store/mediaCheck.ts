@@ -24,6 +24,7 @@ import { validateRecords } from "./board/validate";
 import { postTransaction, type TransactionItem } from "./transactionsApi";
 import { MEDIA_VIEW, type ColumnConfig } from "./views";
 
+import { t } from "../i18n/i18n";
 export interface MediaCheckRow {
   handle: string;
   grampsId: string;
@@ -119,7 +120,7 @@ export interface PathChange {
  * records are read fresh (their `old`), so the server refuses the lot if
  * one was changed meanwhile (TransactionConflictError). */
 export async function changePaths(rows: MediaCheckRow[], from: string, to: string): Promise<PathChange | null> {
-  if (!canChangeData()) throw new Error("Changing locations needs Editor rights or above.");
+  if (!canChangeData()) throw new Error(t("Changing locations needs Editor rights or above."));
   const plan = planPathChange(rows, from, to);
   if (!plan.length) return null;
   const records = await loadRecords("Media", plan.map((p) => p.handle));
@@ -145,7 +146,7 @@ export async function undoPathChange(change: PathChange): Promise<void> {
 /** The server said the uploaded file isn't the one the record expects. */
 export class WrongFileError extends Error {
   constructor() {
-    super("That isn't the same file as the one this record expects.");
+    super(t("That isn't the same file as the one this record expects."));
     this.name = "WrongFileError";
   }
 }

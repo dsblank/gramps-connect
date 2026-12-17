@@ -2,6 +2,7 @@
 // same wherever they're drawn.
 import * as tokens from "../design/tokens";
 
+import { N_ } from "../i18n/i18n";
 /** Slots 1 (blue) and 5 (magenta) of the validated categorical palette
  * (dataviz skill's references/palette.md), not slots 1+2 in fixed order --
  * blue/pink for male/female is a domain convention as strong as gramps-web's
@@ -19,7 +20,7 @@ export const GENDER_FILL: Record<0 | 1, { light: string; dark: string }> = {
   0: tokens.gender.female,
   1: tokens.gender.male,
 };
-export const GENDER_LABEL: Record<number, string> = { 0: "female", 1: "male", 2: "unknown gender", 3: "other gender" };
+export const GENDER_LABEL: Record<number, string> = { 0: N_("female"), 1: N_("male"), 2: N_("unknown gender"), 3: N_("other gender") };
 
 export function genderAccent(gender: number | undefined, dark: boolean): string | null {
   if (gender !== 0 && gender !== 1) return null;

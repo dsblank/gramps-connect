@@ -97,7 +97,7 @@ export function ExportDialog({ opened, onClose }: ExportDialogProps) {
                 ?.extension ?? current
         );
         setStage(list.length === 0 ? "error" : "ready");
-        if (list.length === 0) setError("This server has no exporters installed.");
+        if (list.length === 0) setError(t("This server has no exporters installed."));
       })
       .catch((err: any) => {
         if (cancelled) return;

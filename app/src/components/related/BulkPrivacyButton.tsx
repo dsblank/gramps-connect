@@ -52,7 +52,7 @@ export function BulkPrivacyButton({ view, handles }: { view: ViewConfig; handles
         onClose={() => { if (!busy) setOpened(false); }}
         closeOnEscape={!busy}
         withCloseButton={!busy}
-        title={`${t("Privacy")} — ${handles.length.toLocaleString()} ${t("objects")}`}
+        title={`${t("Privacy")} — ${t("{count} objects").replace("{count}", handles.length.toLocaleString())}`}
         size="sm"
       >
         <Stack gap="md">

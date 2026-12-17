@@ -8,6 +8,7 @@
 // relationships, collections) are built out of the same two primitives.
 import { Code, Stack, Table, Text, Title } from "@mantine/core";
 import { t } from "../i18n/i18n";
+import { tNodes } from "../i18n/tNodes";
 
 export function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -61,17 +62,18 @@ export function GoqlSyntaxReference() {
 
       <Section title={t("Things worth knowing")}>
         <Text size="sm">
-          <b>{t("Dates are compared through")} <Code>sortval</Code>.</b>{" "}
-          {t("That is the date's position on the calendar and nothing else — a date recorded as \"before 1968\" has the same")}{" "}
-          <Code>sortval</Code>{" "}
-          {t("as a plain \"Jan 1, 1968\", so a comparison can't tell them apart. If the distinction matters, check")}{" "}
-          <Code>date.modifier</Code> {t("as well.")}
+          <b>{tNodes("Dates are compared through {sortval}.", { sortval: <Code>sortval</Code> })}</b>{" "}
+          {tNodes(
+            "That is the date's position on the calendar and nothing else — a date recorded as \"before 1968\" has the same {sortval} as a plain \"Jan 1, 1968\", so a comparison can't tell them apart. If the distinction matters, check {modifier} as well.",
+            { sortval: <Code>sortval</Code>, modifier: <Code>date.modifier</Code> },
+          )}
         </Text>
         <Text size="sm">
           <b>{t("Missing values never match.")}</b>{" "}
-          {t("A condition about something that was never recorded is neither true nor false, and such a record stays out of the results either way — even under")}{" "}
-          <Code>not</Code>.{" "}
-          {t("To find records where something is missing, ask for it directly with")} <Code>is None</Code>.
+          {tNodes(
+            "A condition about something that was never recorded is neither true nor false, and such a record stays out of the results either way — even under {not}. To find records where something is missing, ask for it directly with {isNone}.",
+            { not: <Code>not</Code>, isNone: <Code>is None</Code> },
+          )}
         </Text>
         <Text size="sm">
           <b>{t("Nothing else is accepted.")}</b>{" "}

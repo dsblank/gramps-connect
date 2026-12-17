@@ -24,6 +24,7 @@ import { parseErrorMessage } from "./api";
 import { apiFetch } from "./apiFetch";
 import { ENHANCED_TEMPLATE, LEGACY_TEMPLATE, parseTemplate, SITE_TEMPLATES, STARTER_TEMPLATES } from "./citationTemplateSyntax";
 
+import { N_ } from "../i18n/i18n";
 /** One entry of Gramps' place_formats.xml (gen/display/place.py's
  * PlaceFormat). `levels` is desktop's slice syntax ("1:", ":-1", "p" offsets
  * relative to the populated place); `street` is 0 none, 1 "Number Street",
@@ -116,22 +117,22 @@ export interface CitationElement {
 export const CITATION_ELEMENT_KEY = /^(source:(title|author|pubinfo|abbrev)|repo:(name|call)|citation:(page|date|confidence)|(source|citation):attr:[^:].{0,59})$/;
 
 export const DEFAULT_CITATION_ELEMENTS: CitationElement[] = [
-  { key: "source:title", name: "Title" },
-  { key: "source:author", name: "Author" },
-  { key: "source:pubinfo", name: "Publisher, year" },
-  { key: "source:abbrev", name: "Short title" },
-  { key: "source:attr:Medium", name: "Kind of record" },
-  { key: "repo:name", name: "Website or archive" },
-  { key: "repo:call", name: "Call number" },
-  { key: "source:attr:Original", name: "Where the original is" },
-  { key: "citation:attr:Item", name: "What the record is" },
-  { key: "citation:page", name: "Page or number" },
-  { key: "citation:attr:URL", name: "Web address" },
-  { key: "citation:attr:Accessed", name: "Date looked at" },
-  { key: "citation:date", name: "Date of the record" },
-  { key: "citation:attr:Original", name: "Original record" },
-  { key: "citation:attr:Contributor", name: "Contributor" },
-  { key: "citation:confidence", name: "Confidence" },
+  { key: "source:title", name: N_("Title") },
+  { key: "source:author", name: N_("Author") },
+  { key: "source:pubinfo", name: N_("Publisher, year") },
+  { key: "source:abbrev", name: N_("Short title") },
+  { key: "source:attr:Medium", name: N_("Kind of record") },
+  { key: "repo:name", name: N_("Website or archive") },
+  { key: "repo:call", name: N_("Call number") },
+  { key: "source:attr:Original", name: N_("Where the original is") },
+  { key: "citation:attr:Item", name: N_("What the record is") },
+  { key: "citation:page", name: N_("Page or number") },
+  { key: "citation:attr:URL", name: N_("Web address") },
+  { key: "citation:attr:Accessed", name: N_("Date looked at") },
+  { key: "citation:date", name: N_("Date of the record") },
+  { key: "citation:attr:Original", name: N_("Original record") },
+  { key: "citation:attr:Contributor", name: N_("Contributor") },
+  { key: "citation:confidence", name: N_("Confidence") },
 ];
 /** A share alone couldn't tell FamilySearch's real Copy Citation (its
  * own words 10% of the text) from Online record fitting a Wikipedia
@@ -299,7 +300,7 @@ export function isValidAboutRange(value: unknown): value is number {
 
 /** Desktop's built-in format 0 -- PlaceDisplay.__init__'s fallback when
  * there's no place_formats.xml, and not editable in its format editor. */
-export const FULL_PLACE_FORMAT: PlaceFormatDef = { name: "Full", levels: ":", language: "", street: 0, reverse: false };
+export const FULL_PLACE_FORMAT: PlaceFormatDef = { name: N_("Full"), levels: ":", language: "", street: 0, reverse: false };
 
 /** Desktop's own default name format, "Surname, Given Suffix" (Name.LNFN)
  * -- what Gramps uses when preferences.name-format is unset, and what the
@@ -351,11 +352,11 @@ export interface NameFormatOption {
  * LNFN/FN/FNLN/LNFNP, which is what a desktop gramps.ini's
  * preferences.name-format refers to. */
 export const BUILTIN_NAME_FORMATS: NameFormatOption[] = [
-  { number: 0, name: "Default", format: "" },
-  { number: 1, name: "Surname, Given Suffix", format: "%l, %f %s" },
-  { number: 4, name: "Given", format: "%f" },
-  { number: 2, name: "Given Surname Suffix", format: "%f %l %s" },
-  { number: 5, name: "Main Surnames, Given Patronymic Suffix Prefix", format: "%1m %2m %o, %f %1y %s %0m" },
+  { number: 0, name: N_("Default"), format: "" },
+  { number: 1, name: N_("Surname, Given Suffix"), format: "%l, %f %s" },
+  { number: 4, name: N_("Given"), format: "%f" },
+  { number: 2, name: N_("Given Surname Suffix"), format: "%f %l %s" },
+  { number: 5, name: N_("Main Surnames, Given Patronymic Suffix Prefix"), format: "%1m %2m %o, %f %1y %s %0m" },
 ];
 
 // Same character set as gramps-web-api's NAME_FORMAT_REGEXP (const.py) --

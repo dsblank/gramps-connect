@@ -3,7 +3,7 @@ import {
   Alert, Button, Checkbox, Group, Modal, NumberInput, SegmentedControl, Select, Stack, Text,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { t } from "../../i18n/i18n";
+import { t, N_ } from "../../i18n/i18n";
 import {
   exportChart, rasterSize, SAFE_CANVAS_AREA, type ExportFormat, type ExportOptions,
 } from "../../store/chartExport/exportChart";
@@ -111,7 +111,7 @@ export function ChartExportDialog({ opened, onClose, getSvg, filename }: ChartEx
       const page = layoutOnPage(frame.width, frame.height, options.paper, options.orientation, options.marginMm);
       const landscape = page.pageWidth > page.pageHeight;
       return {
-        text: `${options.paper} ${landscape ? t("landscape") : t("portrait")} · ${t("chart")} ${Math.round(page.width)} × ${Math.round(page.height)} mm`,
+        text: `${options.paper} ${landscape ? t("landscape") : t("portrait")} · ${t("chart {width} × {height} mm").replace("{width}", String(Math.round(page.width))).replace("{height}", String(Math.round(page.height)))}`,
         warn: false,
       };
     }
@@ -149,10 +149,10 @@ export function ChartExportDialog({ opened, onClose, getSvg, filename }: ChartEx
           value={options.format}
           onChange={(v) => set("format", v as ExportFormat)}
           data={[
-            { value: "png", label: "PNG" },
-            { value: "jpeg", label: "JPEG" },
-            { value: "svg", label: "SVG" },
-            { value: "pdf", label: "PDF" },
+            { value: "png", label: N_("PNG") },
+            { value: "jpeg", label: N_("JPEG") },
+            { value: "svg", label: N_("SVG") },
+            { value: "pdf", label: N_("PDF") },
           ]}
         />
 

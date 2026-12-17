@@ -41,10 +41,9 @@ async function copySessionKey() {
   notifications.show({
     color: "yellow",
     title: t("API key copied"),
-    message:
-      "Set it as GRAMPS_WEB_API_KEY. It grants full access to your account " +
-      "and never expires -- treat it like a password. Only changing your " +
-      "password ends it, and only on Gramps Web API 3.25.0 or later.",
+    message: t(
+      "Set it as GRAMPS_WEB_API_KEY. It grants full access to your account and never expires -- treat it like a password. Only changing your password ends it, and only on Gramps Web API 3.25.0 or later.",
+    ),
     autoClose: 10000,
   });
 }

@@ -7,11 +7,11 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type Reac
 import { parseCoords } from "../../store/visualData";
 import { formatHash } from "../../hash";
 import { getToken } from "../../auth/auth";
-import { t } from "../../i18n/i18n";
+import { t, N_ } from "../../i18n/i18n";
 import type { Change } from "../../store/board/changes";
 import { CASE_FILE_NOTE_TYPE, type CardSize, type CaseFile, type CaseStatus } from "../../store/board/caseFile";
 import { GENDER, type GrampsClass, type GrampsRecord, type Records } from "../../store/board/records";
-import { associationsOf, evidenceOf, leadsOf, shortDate, titleOf, typeName, unprovenEventsOf, whatsMissing, type Yarn } from "../../store/board/view";
+import { associationsOf, evidenceOf, leadsOf, shortDate, titleOf, typeName, unprovenEventsOf, whatsMissing, connectionLabel, type Yarn } from "../../store/board/view";
 import type { GrampsDate } from "@gramps-connect/gramps-date";
 import { DateInput } from "../DateInput";
 import shapes from "../../data/grampsRecordShapes.json";
@@ -41,14 +41,19 @@ import { placeZoom } from "../../store/placeZoom";
 import { copyRichText } from "../../clipboard";
 
 export const CLASS_LABEL: Record<GrampsClass, string> = {
-  Person: "Person", Family: "Family", Event: "Event", Place: "Place", Source: "Source",
-  Citation: "Citation", Repository: "Repository", Media: "Photo or document", Note: "Note",
+  Person: N_("Person"), Family: N_("Family"), Event: N_("Event"), Place: N_("Place"), Source: N_("Source"),
+  Citation: N_("Citation"), Repository: N_("Repository"), Media: N_("Photo or document"), Note: N_("Note"),
+};
+/** The button and change wording for making a new record of each kind. */
+export const NEW_LABEL: Record<GrampsClass, string> = {
+  Person: N_("New person"), Family: N_("New family"), Event: N_("New event"), Place: N_("New place"), Source: N_("New source"),
+  Citation: N_("New citation"), Repository: N_("New repository"), Media: N_("New photo or document"), Note: N_("New note"),
 };
 /** The card panel's link to the record's own list view (same wording as
  * the Gramplet object buttons). A plain link, so Ctrl/⌘-click opens a tab. */
 const OPEN_IN: Record<GrampsClass, string> = {
-  Person: "Open in People", Family: "Open in Family", Event: "Open in Events", Place: "Open in Places", Source: "Open in Sources",
-  Citation: "Open in Citations", Repository: "Open in Repositories", Media: "Open in Media", Note: "Open in Notes",
+  Person: N_("Open in People"), Family: N_("Open in Family"), Event: N_("Open in Events"), Place: N_("Open in Places"), Source: N_("Open in Sources"),
+  Citation: N_("Open in Citations"), Repository: N_("Open in Repositories"), Media: N_("Open in Media"), Note: N_("Open in Notes"),
 };
 const SEARCH_TYPE: Record<string, GrampsClass> = {
   person: "Person", family: "Family", event: "Event", place: "Place", source: "Source",
@@ -387,7 +392,7 @@ export function CardPanel(props: {
             data={[...new Set([current, ...EVENT_TYPES])].filter(Boolean).map((n) => ({ value: n, label: t(n) }))}
             onChange={(v) => v && onEdit({ kind: "eventType", typeKey: EVENT_TYPE_CODE[v] ?? null, name: v })}
           />
-          <CommitField readOnly={readOnly} label={t("Description")} value={String(r.description ?? "")} onCommit={(v) => onEdit({ kind: "field", field: "description", value: v, label: "description" })} />
+          <CommitField readOnly={readOnly} label={t("Description")} value={String(r.description ?? "")} onCommit={(v) => onEdit({ kind: "field", field: "description", value: v, label: N_("description") })} />
           {readOnly ? (
             <TextInput readOnly label={t("Date")} value={shortDate(r.date)} />
           ) : (
@@ -428,8 +433,8 @@ export function CardPanel(props: {
     case "Source":
       fields = (
         <>
-          <CommitField readOnly={readOnly} label={t("Title")} value={String(r.title ?? "")} onCommit={(v) => onEdit({ kind: "field", field: "title", value: v, label: "title" })} />
-          <CommitField readOnly={readOnly} label={t("Author")} value={String(r.author ?? "")} onCommit={(v) => onEdit({ kind: "field", field: "author", value: v, label: "author" })} />
+          <CommitField readOnly={readOnly} label={t("Title")} value={String(r.title ?? "")} onCommit={(v) => onEdit({ kind: "field", field: "title", value: v, label: N_("title") })} />
+          <CommitField readOnly={readOnly} label={t("Author")} value={String(r.author ?? "")} onCommit={(v) => onEdit({ kind: "field", field: "author", value: v, label: N_("author") })} />
         </>
       );
       break;
@@ -448,15 +453,15 @@ export function CardPanel(props: {
               )}
             </Box>
           )}
-          <CommitField readOnly={readOnly} label={t("Where in the source (page, entry)")} value={String(r.page ?? "")} onCommit={(v) => onEdit({ kind: "field", field: "page", value: v, label: "page" })} />
+          <CommitField readOnly={readOnly} label={t("Where in the source (page, entry)")} value={String(r.page ?? "")} onCommit={(v) => onEdit({ kind: "field", field: "page", value: v, label: N_("page") })} />
         </>
       );
       break;
     case "Repository":
-      fields = <CommitField readOnly={readOnly} label={t("Name")} value={String(r.name ?? "")} onCommit={(v) => onEdit({ kind: "field", field: "name", value: v, label: "name" })} />;
+      fields = <CommitField readOnly={readOnly} label={t("Name")} value={String(r.name ?? "")} onCommit={(v) => onEdit({ kind: "field", field: "name", value: v, label: N_("name") })} />;
       break;
     case "Media":
-      fields = <CommitField readOnly={readOnly} label={t("Description")} value={String(r.desc ?? "")} onCommit={(v) => onEdit({ kind: "field", field: "desc", value: v, label: "description" })} />;
+      fields = <CommitField readOnly={readOnly} label={t("Description")} value={String(r.desc ?? "")} onCommit={(v) => onEdit({ kind: "field", field: "desc", value: v, label: N_("description") })} />;
       break;
     case "Note":
       fields = <CommitField readOnly={readOnly} label={t("Text")} multiline value={String((r.text as { string?: string } | undefined)?.string ?? "")} onCommit={(v) => onEdit({ kind: "noteText", text: v })} />;
@@ -691,7 +696,7 @@ function UnprovenCountMark({ n }: { n: number }) {
   );
 }
 
-const YARN_NAME: Record<Yarn["kind"], string> = { kin: "Family", when: "When and where", evidence: "Evidence", association: "Association", other: "Photo or note" };
+const YARN_NAME: Record<Yarn["kind"], string> = { kin: N_("Family"), when: N_("When and where"), evidence: N_("Evidence"), association: N_("Association"), other: N_("Photo or note") };
 
 /** "⋯" beside someone in a photo: mark or change their face, or take
  * them out of the photo. */
@@ -944,7 +949,7 @@ export function YarnPanel({ yarn, records, state, readOnly, onSnip, onRetie, onP
   onClose: () => void;
 }) {
   return (
-    <PanelFrame eyebrow={t(YARN_NAME[yarn.kind])} title={`${titleOf(yarn.a, records)} — ${t(yarn.label)} — ${titleOf(yarn.b, records)}`} onClose={onClose}>
+    <PanelFrame eyebrow={t(YARN_NAME[yarn.kind])} title={`${titleOf(yarn.a, records)} — ${connectionLabel(yarn.label)} — ${titleOf(yarn.b, records)}`} onClose={onClose}>
       {state === "new" && <Text size="sm">{t("New connection. It goes into the tree when you save.")}</Text>}
       {state === "cut" && <Text size="sm">{t("Removed. The connection goes from the tree when you save. Both records stay.")}</Text>}
       {readOnly && <Text size="sm" c="dimmed">{t("Removing and adding connections need Editor rights.")}</Text>}
@@ -1339,7 +1344,7 @@ export function AddMenu({ opened, onClose, onPick, onCreate, onSticky, canCreate
           <Text size="xs" fw={600} c="dimmed" tt="uppercase" display={canCreate ? undefined : "none"}>{t("Create something new")}</Text>
           <Group gap="xs" display={canCreate ? undefined : "none"}>
             {(["Person", "Family", "Event", "Place", "Source", "Citation", "Repository", "Note"] as GrampsClass[]).map((cls) => (
-              <Button key={cls} size="xs" variant="light" onClick={() => onCreate(cls)} rightSection={<TreeMark />}>{t(`New ${CLASS_LABEL[cls].toLowerCase()}`)}</Button>
+              <Button key={cls} size="xs" variant="light" onClick={() => onCreate(cls)} rightSection={<TreeMark />}>{t(NEW_LABEL[cls])}</Button>
             ))}
           </Group>
           {onSticky && (

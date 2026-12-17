@@ -13,6 +13,7 @@ import type { ViewConfig } from "./views";
 import { apiFetch } from "./apiFetch";
 import type { TaskPostResult } from "./toolsApi";
 
+import { N_ } from "../i18n/i18n";
 /** The view.key values gramps-web-api actually has a merge route for
  * (resources/merge.py + api/__init__.py:272-398) -- excludes the app's
  * virtual/filtered views (generated, messages, story -- subtypes of
@@ -42,22 +43,22 @@ export function isMergeable(viewKey: string): boolean {
  * awkward; a Note silently losing its actual wording is a real content-loss
  * trap, hence its own, more pointed copy below). */
 const MERGE_MESSAGES: Record<string, string> = {
-  person: "Choose the person whose name will be used. Every other detail is combined either way, and every other reference to the one you don't pick is automatically repointed here first.",
-  family: "Choose the family whose relationship type will be used. Everything else is combined either way, and every other reference to the one you don't pick is automatically repointed here first.",
-  event: "Choose the event whose type, date, place, and description will be used -- the other's own versions of these are discarded, not combined. Notes, citations, media, and attributes are combined either way.",
-  place: "Choose the place whose title will be used. Locations, alternate names, notes, citations, and media are combined either way.",
-  repository: "Choose the repository whose name and type will be used -- the other's are discarded, not combined. Notes and addresses are combined either way.",
-  source: "Choose the source whose title, author, and publication info will be used -- the other's are discarded, not combined. Notes, media, attributes, and repository links are combined either way.",
-  citation: "Choose the citation whose page and date will be used -- the other's are discarded, not combined. Notes, media, and attributes are combined either way.",
-  media: "Choose the media object whose file and date will be used -- the other's are discarded, not combined. Notes, citations, and attributes are combined either way.",
-  note: "Choose the note whose text will be used -- the other's wording is permanently discarded, not combined. Only privacy and tags carry over from the one you don't pick.",
-  tag: "Choose the tag to keep. Every object tagged with the other one is retagged with this one, then the other tag is deleted. Nothing is combined, since a tag has no content of its own beyond its name and color.",
+  person: N_("Choose the person whose name will be used. Every other detail is combined either way, and every other reference to the one you don't pick is automatically repointed here first."),
+  family: N_("Choose the family whose relationship type will be used. Everything else is combined either way, and every other reference to the one you don't pick is automatically repointed here first."),
+  event: N_("Choose the event whose type, date, place, and description will be used -- the other's own versions of these are discarded, not combined. Notes, citations, media, and attributes are combined either way."),
+  place: N_("Choose the place whose title will be used. Locations, alternate names, notes, citations, and media are combined either way."),
+  repository: N_("Choose the repository whose name and type will be used -- the other's are discarded, not combined. Notes and addresses are combined either way."),
+  source: N_("Choose the source whose title, author, and publication info will be used -- the other's are discarded, not combined. Notes, media, attributes, and repository links are combined either way."),
+  citation: N_("Choose the citation whose page and date will be used -- the other's are discarded, not combined. Notes, media, and attributes are combined either way."),
+  media: N_("Choose the media object whose file and date will be used -- the other's are discarded, not combined. Notes, citations, and attributes are combined either way."),
+  note: N_("Choose the note whose text will be used -- the other's wording is permanently discarded, not combined. Only privacy and tags carry over from the one you don't pick."),
+  tag: N_("Choose the tag to keep. Every object tagged with the other one is retagged with this one, then the other tag is deleted. Nothing is combined, since a tag has no content of its own beyond its name and color."),
 };
 
 export function mergeMessageFor(viewKey: string): string {
   return (
     MERGE_MESSAGES[viewKey] ??
-    "Choose the object whose data will take priority if there is a conflict. Every other reference to the one you don't pick is automatically repointed here first."
+    N_("Choose the object whose data will take priority if there is a conflict. Every other reference to the one you don't pick is automatically repointed here first.")
   );
 }
 

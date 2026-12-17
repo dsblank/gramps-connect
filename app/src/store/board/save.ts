@@ -26,6 +26,7 @@ import { caseFileChanged, newCaseFileNote, writeCaseFileNote, type CaseFile } fr
 import { loadRecords, type GrampsClass, type GrampsRecord, type Records } from "./records";
 import { validateRecords } from "./validate";
 
+import { t } from "../../i18n/i18n";
 export interface SavePlan {
   /** New records, in the order they were created. */
   adds: GrampsRecord[];
@@ -88,7 +89,7 @@ export async function saveBoard(
   message: string,
   options: { caseFile?: CaseFileToSave } = {},
 ): Promise<SavedBoard | null> {
-  if (!canChangeData()) throw new Error("Saving needs Editor rights or above.");
+  if (!canChangeData()) throw new Error(t("Saving needs Editor rights or above."));
   const plan = planSave(base, changes);
   const cf = options.caseFile;
   // A new case file's Note needs a Gramps ID like any other new record.

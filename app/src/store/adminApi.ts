@@ -11,6 +11,7 @@ import { API_BASE } from "../config";
 import { parseErrorMessage } from "./api";
 import { apiFetch } from "./apiFetch";
 
+import { N_ } from "../i18n/i18n";
 function authHeaders(token: string): Record<string, string> {
   return { Authorization: `Bearer ${token}` };
 }
@@ -102,14 +103,14 @@ export const ROLE_GUEST = 0;
 // and Disabled included so an admin can approve a pending registration or
 // disable an account from the same Select, not just assign working roles.
 export const ROLE_LABELS: Record<number, string> = {
-  [-2]: "Unconfirmed",
-  [-1]: "Disabled",
-  0: "Guest",
-  1: "Member",
-  2: "Contributor",
-  3: "Editor",
-  4: "Owner",
-  5: "Administrator",
+  [-2]: N_("Unconfirmed"),
+  [-1]: N_("Disabled"),
+  0: N_("Guest"),
+  1: N_("Member"),
+  2: N_("Contributor"),
+  3: N_("Editor"),
+  4: N_("Owner"),
+  5: N_("Administrator"),
 };
 
 /** Every user on the server, across every tree -- ViewOtherTreeUser

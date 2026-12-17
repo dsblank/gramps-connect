@@ -77,7 +77,7 @@ export function BulkDeleteButton({ view, handles }: { view: ViewConfig; handles:
         onClose={() => { if (!deleting) setConfirmOpen(false); }}
         closeOnEscape={!deleting}
         withCloseButton={!deleting}
-        title={`${t("Delete")} ${count} ${t("objects")}?`}
+        title={t("Delete {count} objects?").replace("{count}", String(count))}
       >
         <Stack gap="md">
           <Text size="sm">
@@ -103,7 +103,7 @@ export function BulkDeleteButton({ view, handles }: { view: ViewConfig; handles:
               {t("Cancel")}
             </Button>
             <Button color="red" onClick={handleConfirm} loading={deleting}>
-              {`${t("Delete")} ${count}`}
+              {t("Delete {count}").replace("{count}", String(count))}
             </Button>
           </Group>
         </Stack>

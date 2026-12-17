@@ -6,7 +6,7 @@ import { notifications } from "@mantine/notifications";
 import { Text } from "@mantine/core";
 import { attachRefListEntries, detachRefListEntry, moveRefListEntry, patchRefListEntry } from "../../../store/refListApi";
 import { SortableList, useOptimisticOrder } from "../../SortableList";
-import { addedFilesLabel, openFilePicker, uploadMediaFiles } from "../../../store/addMedia";
+import { addedFilesTitle, openFilePicker, uploadMediaFiles } from "../../../store/addMedia";
 import { getViewStore } from "../../../store/registry";
 import { MEDIA_VIEW } from "../../../store/views";
 import { isOverlay } from "../../../store/mapOverlays";
@@ -19,6 +19,7 @@ import { SectionShell, RefRow } from "./shared";
 import type { SectionProps } from "../types";
 import { t } from "../../../i18n/i18n";
 
+import { thisOne, fromThis } from "../../../i18n/typePhrases";
 /** MediaBase.media_list -- under a "Media" SectionShell like every other
  * section. Attach/detach here (AttachControl.tsx, refListApi.ts) is a
  * quicker path to media_list than the edit dialog's own Media field, not
@@ -63,8 +64,8 @@ export function MediaSection({ view, detail, onNavigate, onRefetch }: SectionPro
   if (rows.length === 0 && !canAttach) return null;
 
   async function handleRemove(handle: string, target: { mime?: string } | undefined) {
-    const summary = summaryLine("media", target) || "this media item";
-    if (!(await confirmDialog(`Remove ${summary} from this ${view.key}? This does not delete the media item itself.`))) return;
+    const summary = summaryLine("media", target) || thisOne("media");
+    if (!(await confirmDialog(t("Remove {item} {from}? This does not delete the media item itself.").replace("{item}", summary).replace("{from}", fromThis(view.key))))) return;
     const token = await getToken();
     await detachRefListEntry(token, view, detail.handle, "media_list", handle);
     onRefetch?.();
@@ -109,18 +110,20 @@ export function MediaSection({ view, detail, onNavigate, onRefetch }: SectionPro
     const uploaded = await uploadMediaFiles(files);
     if (uploaded.length === 0) return;
     getViewStore("media").requeryDebounced();
-    const label = addedFilesLabel(uploaded.length);
+    const many = uploaded.length > 1;
     try {
       const token = await getToken();
       await attachRefListEntries(
         token, view, detail.handle, "media_list", uploaded.map((ref) => ({ _class: "MediaRef", ref })),
       );
-      notifications.show({ color: "green", title: `${label} added`, message: t("Added here and to the Media list") });
+      notifications.show({ color: "green", title: addedFilesTitle(uploaded.length), message: t("Added here and to the Media list") });
     } catch (err: any) {
       notifications.show({
         color: "red",
         autoClose: false,
-        title: `${label} uploaded, but couldn't add ${uploaded.length > 1 ? "them" : "it"} here`,
+        title: many
+          ? t("{count} files uploaded, but couldn't add them here").replace("{count}", String(uploaded.length))
+          : t("File uploaded, but couldn't add it here"),
         message: `${err.message ?? String(err)}. ${t("Find it in the Media list and use + to add it here.")}`,
       });
     }

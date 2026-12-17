@@ -259,7 +259,7 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
         // View Gramplets never change data (their runs never set
         // allowChanges), so there's never anything here to save.
         if (data.type === "commit-changes") {
-          worker.postMessage({ type: "commit-result", requestId: data.requestId, ok: false, error: "View Gramplets can't change data." });
+          worker.postMessage({ type: "commit-result", requestId: data.requestId, ok: false, error: t("View Gramplets can't change data.") });
           return;
         }
         const gid = runIdToGrampletRef.current.get(data.runId);
@@ -844,7 +844,7 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
             <Group px="sm" pt="xs" gap="xs">
               <Loader size="xs" />
               <Text size="xs" c="dimmed">
-                Loading View Gramplets…
+                {t("Loading View Gramplets…")}
               </Text>
             </Group>
           )}
@@ -962,7 +962,7 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
                 {tabGramplets.length === 0 ? (
                   <Text size="xs" c="dimmed">
                     {gramplets.length === 0
-                      ? "No View Gramplets on this tree yet -- use + above to create one."
+                      ? t("No View Gramplets on this tree yet -- use + above to create one.")
                       : `No View Gramplets added to ${typeLabel} yet -- use + above to add one.`}
                   </Text>
                 ) : (

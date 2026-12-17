@@ -3,7 +3,7 @@ import { notifications } from "@mantine/notifications";
 import { DRAFT_TYPE_LABELS, draftHasChanges, type SavedDraft, type UseDraftStack } from "../store/draftStack";
 import { confirmDialog, confirmShowing } from "../store/confirmDialog";
 import { formatHash } from "../hash";
-import { t } from "../i18n/i18n";
+import { t, N_ } from "../i18n/i18n";
 import { summaryLine } from "./related/summary";
 import { PersonEditDialog } from "./PersonEditDialog";
 import { FamilyEditDialog } from "./FamilyEditDialog";
@@ -74,7 +74,7 @@ export function EditDialogs({ draftStack }: EditDialogsProps) {
       const message = draft.mode === "new"
         ? t("Discard this new record? What you've entered here will be lost.")
         : t("Discard your changes? What you've changed here will be lost.");
-      if (!(await confirmDialog(message, "Discard", { cancelLabel: "Keep editing" }))) return;
+      if (!(await confirmDialog(message, N_("Discard"), { cancelLabel: N_("Keep editing") }))) return;
     }
     closeDraft(handle);
   }
@@ -85,7 +85,7 @@ export function EditDialogs({ draftStack }: EditDialogsProps) {
         const { handle } = draft;
         const opened = openHandles.includes(handle);
         const isTopLevel = !draft.openedFrom;
-        const primaryLabel = isTopLevel ? "Save" : "Done";
+        const primaryLabel = isTopLevel ? N_("Save") : N_("Done");
         const onPrimary = isTopLevel ? handleSaveAll : () => hideDraft(handle);
 
         if (draft.type === "person") {

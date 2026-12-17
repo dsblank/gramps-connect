@@ -118,7 +118,7 @@ export function SelectionBulkView({ view, handles, onNavigate }: { view: ViewCon
     <Stack gap="md" p="md">
       <Group gap="xs" wrap="wrap" justify="flex-end">
         <Text size="sm" c="dimmed" style={{ flex: 1 }}>
-          {handles.length.toLocaleString()} {t("selected")}
+          {t("{count} selected").replace("{count}", handles.length.toLocaleString())}
         </Text>
         <FilterByRelativesButton view={view} handles={handles} />
         <BulkDeleteButton view={view} handles={handles} />
