@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Anchor, Badge, Button, Group, Modal, Paper, Stack, Switch, Table, Text, Textarea } from "@mantine/core";
 import {
-  englishFor, getI18nSnapshot, officialTranslation, setSuggestion, subscribe as subscribeI18n, suggestionPlaces, suggestions, t,
+  englishFor, getI18nSnapshot, officialTranslation, setSuggestion, subscribe as subscribeI18n, suggestionBefore,
+  suggestionPlaces, suggestionStatus, suggestions, t,
   translationSource, type TranslationSource,
 } from "../i18n/i18n";
 
@@ -121,7 +122,19 @@ export function HelpTranslateSwitch() {
             {Object.entries(suggestions(lang)).map(([english, mine]) => (
               <Table.Tr key={english}>
                 <Table.Td>{english}</Table.Td>
-                <Table.Td c="dimmed">{officialTranslation(english) || t("Not translated yet")}</Table.Td>
+                <Table.Td c="dimmed">
+                  {(suggestionBefore(lang)[english] ?? officialTranslation(english)) || t("Not translated yet")}
+                  {suggestionStatus(english) === "changed" && (
+                    <Text size="xs" c="orange">
+                      {t("The official translation is now: {text}").replace("{text}", officialTranslation(english))}
+                    </Text>
+                  )}
+                  {suggestionStatus(english) === "gone" && (
+                    <Text size="xs" c="orange">
+                      {t("This text may have been reworded: it has no translation any more.")}
+                    </Text>
+                  )}
+                </Table.Td>
                 <Table.Td>{mine}</Table.Td>
                 <Table.Td c="dimmed">{suggestionPlaces(lang)[english] ?? ""}</Table.Td>
                 <Table.Td>

@@ -285,20 +285,79 @@ export function suggestionPlaces(lang: string): Record<string, string> {
   }
 }
 
+// The official wording each suggestion replaced when it was saved, so a
+// later release that changes it can be noticed.
+const BEFORE_KEY = "gc.translationSuggestionBefore.";
+
+function readMap(key: string): Record<string, string> {
+  try {
+    return JSON.parse(localStorage.getItem(key) ?? "{}");
+  } catch {
+    return {};
+  }
+}
+
+export function suggestionBefore(lang: string): Record<string, string> {
+  return readMap(BEFORE_KEY + lang);
+}
+
+export type SuggestionStatus = "ok" | "changed" | "gone";
+
+/** "changed": the official wording is not what the suggestion replaced any
+ * more. "gone": it had a translation then and has none now, so the English
+ * text was probably reworded or removed. */
+export function suggestionStatus(english: string): SuggestionStatus {
+  const before = suggestionBefore(snapshot.lang)[english];
+  if (before === undefined) return "ok"; // saved before this was tracked
+  const now = officialTranslation(english);
+  if (before && !now) return "gone";
+  return before !== now ? "changed" : "ok";
+}
+
+/** Forget the suggestions the official translation now says exactly (their
+ * contribution has been taken in). Run when a language loads. */
+function tidySuggestions(lang: string): void {
+  const all = suggestions(lang);
+  const places = suggestionPlaces(lang);
+  const before = suggestionBefore(lang);
+  let changed = false;
+  for (const [english, text] of Object.entries(all)) {
+    if (officialTranslation(english) === text) {
+      delete all[english];
+      delete places[english];
+      delete before[english];
+      changed = true;
+    }
+  }
+  if (!changed) return;
+  try {
+    localStorage.setItem(SUGGESTIONS_KEY + lang, JSON.stringify(all));
+    localStorage.setItem(PLACES_KEY + lang, JSON.stringify(places));
+    localStorage.setItem(BEFORE_KEY + lang, JSON.stringify(before));
+  } catch {
+    // Nothing saved; they are tidied on the next load.
+  }
+}
+
 /** Use `text` for `english` from now on, or forget the suggestion if empty.
  * `seenOn` names the screen it was made on. */
 export function setSuggestion(english: string, text: string, seenOn = ""): void {
   const lang = snapshot.lang;
   const all = suggestions(lang);
   const places = suggestionPlaces(lang);
+  const before = suggestionBefore(lang);
   if (text.trim() && seenOn) places[english] = seenOn;
   else if (!text.trim()) delete places[english];
+  // The wording being replaced: kept from the first save, not the latest.
+  if (text.trim() && before[english] === undefined) before[english] = officialTranslation(english);
+  else if (!text.trim()) delete before[english];
   const own = { ...parts.frontend, ...parts.app, ...parts.desktop };
   if (text.trim()) all[english] = text.trim();
   else delete all[english];
   try {
     localStorage.setItem(SUGGESTIONS_KEY + lang, JSON.stringify(all));
     localStorage.setItem(PLACES_KEY + lang, JSON.stringify(places));
+    localStorage.setItem(BEFORE_KEY + lang, JSON.stringify(before));
   } catch {
     // localStorage unavailable: the suggestion lasts until the page reloads.
   }
@@ -317,6 +376,7 @@ export async function setLanguage(newLang: string): Promise<void> {
     newLang === "en" ? Promise.resolve({}) : fetchTranslations(desktopStrings, newLang),
   ]);
   parts = { frontend, app, desktop };
+  tidySuggestions(newLang);
   snapshot = {
     lang: newLang,
     // The app's own catalog wins over Gramps Web's, whose wording was
@@ -351,6 +411,7 @@ export async function addDesktopTranslations(strings: string[]): Promise<void> {
   // The active language may have changed while this was in flight -- don't
   // merge a stale-language result into the new snapshot.
   if (snapshot.lang !== lang || Object.keys(extra).length === 0) return;
+  parts = { ...parts, desktop: { ...parts.desktop, ...extra } };
   snapshot = { lang, strings: { ...snapshot.strings, ...extra } };
   emit();
 }
