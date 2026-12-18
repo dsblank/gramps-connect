@@ -59,6 +59,7 @@ file. Changing a README changes the download, so bump `version`.
 | `license` | no | e.g. `"GPL-2.0-or-later"`. Shown in the Store. |
 | `requires` | no | The oldest Gramps Connect version it works with, e.g. `"1.16"`. A too-old app won't install or update it. |
 | `files` | no | Files kept in another GitHub repository, pinned to a commit: `{"from": "https://github.com/<owner>/<repo>", "commit": "<full 40-character id>", "path": "<folder>", "names": ["a.py", ...]}`. Downloaded into the zip when the Store is built. |
+| `translations` | no | `{"de": {"name": "...", "description": "..."}}`: the name and description in other languages, named like the wiki's translated pages. Either field may be left out. The app shows the one in its own language, else the English. A person's suggestion from **Help translate** for the entry's name or description goes in here: `node scripts/i18n-extract.mjs --merge FILE --write` writes it and bumps the patch version, then rebuild the catalog. |
 
 A Gramplet (`"kind": "window"`) runs as soon as its window opens; to ask
 for input first, draw it with the `st.*` widgets and do the real work

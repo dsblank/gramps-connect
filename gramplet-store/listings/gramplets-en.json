@@ -26,7 +26,7 @@
     "id": "age-at-death-histogram",
     "name": "Age-at-Death Histogram",
     "description": "An interactive plotly histogram of age at death across everyone in the tree (or the current filtered list) with both a birth and death date recorded.",
-    "version": "1.3.2",
+    "version": "1.3.3",
     "added": "2026-09-01",
     "author": "Gramps Connect",
     "category": "chart",
@@ -39,14 +39,17 @@
         "name": "Histogramm des Sterbealters",
         "description": "Ein interaktives Plotly-Histogramm des Sterbealters aller Personen im Stammbaum (oder in der aktuell gefilterten Liste), bei denen Geburts- und Sterbedatum verzeichnet sind."
       },
+      "pl": {
+        "name": "Histogram długości życia"
+      },
       "en": {
         "name": "Age-at-Death Histogram",
         "description": "An interactive plotly histogram of age at death across everyone in the tree (or the current filtered list) with both a birth and death date recorded."
       }
     },
     "iconUrl": "../icons/age-at-death-histogram.svg",
-    "url": "../download/age-at-death-histogram-1.3.2.zip",
-    "sha256": "979c19a2542b20dede9104a004edd7c8890fa51e0dc43329c8c4d2ecedeb12bf"
+    "url": "../download/age-at-death-histogram-1.3.3.zip",
+    "sha256": "48336182adb61149a378955e57c7463999e46f4dbf1476c76ad7d1fdcba87bbb"
   },
   {
     "id": "all-relationships",
