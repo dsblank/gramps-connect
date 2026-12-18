@@ -8,6 +8,8 @@ anonymous limit is 100 a day).
     component, {english: translated} JSON), merged with each addon's own
     strings from ../addons-source/*/po/{locale}-local.po when that checkout
     is there. One file per locale.
+  - app/public/lang/names.json -- each language's name in that language,
+    for the language picker.
   - app/public/lang/gramps/{locale}.json -- the Gramps desktop words the app
     shows (the list in app/src/i18n/i18n.ts, read through
     `node scripts/i18n-extract.mjs --vocabulary`), from the latest Gramps
@@ -153,6 +155,30 @@ def gramps_words(archive: zipfile.ZipFile, member: str, words: list[str], contex
     return found
 
 
+def language_names(archive: zipfile.ZipFile, po_files: dict[str, str]) -> dict[str, str]:
+    """Each language's name in that language ("de": "Deutsch"): Gramps' own
+    translation of the language's English name, in that language's catalog.
+    The language picker used to take these from the server, whose installed
+    Gramps may lack the catalog, which left "German" in its place. The English
+    names are Gramps' own (`_LOCALE_NAMES`, the table the server's list is built from)."""
+    try:
+        from gramps.gen.utils.grampslocale import _LOCALE_NAMES
+    except Exception as err:  # gramps isn't installed here
+        print(f"  language names skipped: gramps isn't importable ({err})")
+        return {}
+    names = {}
+    for code, member in po_files.items():
+        known = _LOCALE_NAMES.get(code) or _LOCALE_NAMES.get(code[:2])
+        if not known or len(known) < 3:
+            continue
+        english = known[2]
+        for entry in polib.pofile(archive.read(member).decode("utf-8")):
+            if entry.msgid == english and not entry.msgctxt and not entry.obsolete and entry.msgstr:
+                names[code] = entry.msgstr
+                break
+    return names
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--lang", nargs="+", metavar="XX", help="Only refresh these locale(s)")
@@ -199,13 +225,19 @@ def main() -> None:
         elif path.exists():
             path.unlink()
 
+    if not args.lang:
+        names = language_names(gramps, po_files)
+        if names:
+            write_json(OUT_DIR / "names.json", names)
+            print(f"  wrote {len(names)} language names -> app/public/lang/names.json")
+
     # What the app actually has static data for, regardless of which subset
     # --lang targeted this run -- app/src/components/UserMenu.tsx's language
     # picker fetches this (a plain static file, no auth needed) and
     # intersects it with gramps-web-api's live /api/translations/ list, so
     # it only ever offers a language this app can genuinely show something
     # translated in.
-    available = sorted(p.stem for p in OUT_DIR.glob("*.json") if p.stem != "index")
+    available = sorted(p.stem for p in OUT_DIR.glob("*.json") if p.stem not in ("index", "names"))
     index_path = OUT_DIR / "index.json"
     index_path.write_text(json.dumps(available, indent=2) + "\n", encoding="utf-8")
     print(f"  wrote {index_path.relative_to(REPO_ROOT)} ({len(available)} locales)")

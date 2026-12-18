@@ -57,14 +57,20 @@ let languageOptionsPromise: Promise<{ value: string; label: string }[]> | null =
 function loadLanguageOptions(): Promise<{ value: string; label: string }[]> {
   if (!languageOptionsPromise) {
     languageOptionsPromise = (async () => {
-      const [available, languages] = await Promise.all([
+      const [available, languages, names] = await Promise.all([
         fetch("/lang/index.json").then((res) => (res.ok ? res.json() : [])).catch(() => [] as string[]),
         fetchLanguages(),
+        // Each language's own name from Gramps' latest catalogs, shipped with
+        // the app: a server whose Gramps lacks a catalog answers "German"
+        // where this says "Deutsch".
+        fetch("/lang/names.json")
+          .then((res): Promise<Record<string, string>> => (res.ok ? res.json() : Promise.resolve({})))
+          .catch((): Record<string, string> => ({})),
       ]);
       const availableSet = new Set<string>(available);
       const options = languages
         .filter((l) => availableSet.has(l.language))
-        .map((l) => ({ value: l.language, label: l.native }));
+        .map((l) => ({ value: l.language, label: names[l.language] || l.native }));
       return [ENGLISH_OPTION, ...options];
     })().catch((err) => {
       languageOptionsPromise = null;
