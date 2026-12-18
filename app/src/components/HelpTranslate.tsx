@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Anchor, Badge, Button, Group, Modal, Paper, Stack, Switch, Table, Text, Textarea } from "@mantine/core";
+import { Anchor, Badge, Button, Group, Modal, Paper, Portal, Stack, Switch, Table, Text, Textarea } from "@mantine/core";
 import { copyText } from "../clipboard";
 import {
   contextKey, contextsFor, englishFor, getI18nSnapshot, officialTranslation, setSuggestion, splitKey,
@@ -183,6 +183,64 @@ export function HelpTranslateToggle() {
   );
 }
 
+/** True while one of the app's dialogs is open (not this panel). A dialog's
+ * content comes and goes inside Mantine's own portal, which stays under
+ * <body> (and so does the dialog's empty root) after it closes, so what is
+ * looked for is the content: role="dialog" with aria-modal, which a popover's
+ * dropdown (also a "dialog") doesn't have. Watching the whole page is cheap
+ * with one check a frame. */
+function useDialogOpen(): boolean {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      const dialogs = document.querySelectorAll('[role="dialog"][aria-modal="true"]');
+      setOpen([...dialogs].some((el) => !el.closest(`[${UI_MARK}]`)));
+    };
+    check();
+    const watch = new MutationObserver(() => {
+      if (!frame) frame = requestAnimationFrame(check);
+    });
+    watch.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      watch.disconnect();
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
+  return open;
+}
+
+/** The status bar sits under a dialog's overlay, so its Translate switch can't
+ * be reached while a dialog is open -- and a dialog's own texts are the ones
+ * you'd want to translate. While one is open, the same switch floats above it. */
+function FloatingTranslateToggle() {
+  const on = useEnabled();
+  const isPicking = usePicking();
+  const { lang } = useSyncExternalStore(subscribeI18n, getI18nSnapshot);
+  const dialogOpen = useDialogOpen();
+  if (!on || lang === "en" || !dialogOpen) return null;
+  return (
+    <Portal>
+      <Paper
+        {...{ [UI_MARK]: true }}
+        withBorder
+        shadow="md"
+        px="sm"
+        py={6}
+        style={{ position: "fixed", right: 16, bottom: 48, zIndex: 4000 }}
+      >
+        <Switch
+          size="xs"
+          label={t("Translate")}
+          checked={isPicking}
+          onChange={(e) => setPicking(e.currentTarget.checked)}
+        />
+      </Paper>
+    </Portal>
+  );
+}
+
 function sourceLabel(source: TranslationSource): string {
   switch (source) {
     case "app": return t("From the app's own translation");
@@ -303,7 +361,7 @@ export function HelpTranslateHost() {
     };
   }, [active]);
 
-  if (!active) return null;
+  if (!active) return <FloatingTranslateToggle />;
   // The texts that read like this on screen, then the meanings this English has
   // been asked for (tx) that have no wording yet and so still show in English.
   const candidates = shown === null ? [] : [...new Set([
@@ -325,6 +383,8 @@ export function HelpTranslateHost() {
     }, 250);
   };
   return (
+    <>
+    <FloatingTranslateToggle />
     <Modal
       opened={shown !== null}
       onClose={() => setShown(null)}
@@ -353,5 +413,6 @@ export function HelpTranslateHost() {
         )}
       </Stack>
     </Modal>
+    </>
   );
 }
