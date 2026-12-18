@@ -208,14 +208,24 @@ function SidebarPhoto({ url, onClick }: { url: string; onClick: () => void }) {
   );
 }
 
-/** A crop of a photo to someone's face; a dashed "?" when no face is marked. */
-function FaceThumb({ url, size = 32 }: { url: string | null; size?: number }) {
+/** A crop of a photo to someone's face. With no face marked yet (`marked`
+ * false), the whole photo, since many photos are of one person, with a "?"
+ * badge; a dashed "?" box only when there is no picture to show at all. */
+function FaceThumb({ url, size = 32, marked = true }: { url: string | null; size?: number; marked?: boolean }) {
   const { src, onError } = useApiImageSrc(url);
-  return src ? (
-    <img src={src} onError={onError} alt="" width={size} height={size} style={{ objectFit: "cover", borderRadius: 4, flexShrink: 0 }} />
-  ) : (
-    <Box w={size} h={size} title={t("Not identified in the photo yet")} style={{ flexShrink: 0, border: "1px dashed var(--mantine-color-dimmed)", borderRadius: 4, display: "grid", placeItems: "center" }}>
-      <Text size="xs" c="dimmed">?</Text>
+  if (!src) {
+    return (
+      <Box w={size} h={size} title={t("Not identified in the photo yet")} style={{ flexShrink: 0, border: "1px dashed var(--mantine-color-dimmed)", borderRadius: 4, display: "grid", placeItems: "center" }}>
+        <Text size="xs" c="dimmed">?</Text>
+      </Box>
+    );
+  }
+  return (
+    <Box w={size} h={size} title={marked ? undefined : t("Not identified in the photo yet")} style={{ flexShrink: 0, position: "relative" }}>
+      <img src={src} onError={onError} alt="" width={size} height={size} style={{ objectFit: "cover", borderRadius: 4, display: "block" }} />
+      {!marked && (
+        <Box style={{ position: "absolute", right: 0, bottom: 0, minWidth: Math.max(12, size * 0.35), height: Math.max(12, size * 0.35), borderRadius: "50%", background: "var(--mantine-color-dark-7)", color: "white", display: "grid", placeItems: "center", fontSize: Math.max(9, size * 0.24), fontWeight: 700, lineHeight: 1 }}>?</Box>
+      )}
     </Box>
   );
 }
@@ -537,7 +547,7 @@ export function CardPanel(props: {
           <Stack gap={4} mt={4}>
             {inPhoto?.map((p) => (
               <Group key={p.handle} gap="xs" wrap="nowrap">
-                <FaceThumb url={faceUrl(handle, p.rect)} />
+                <FaceThumb url={faceUrl(handle, p.rect)} marked={!!p.rect} />
                 <Text size="sm" style={{ flex: 1, minWidth: 0 }} truncate>{p.label}</Text>
                 {onBoard.has(p.handle) ? (
                   <Button size="compact-xs" variant="subtle" onClick={() => onShow(p.handle)}>{t("Show")}</Button>
@@ -735,7 +745,7 @@ function PersonPhoto({ person, all, readOnly, faceUrl, onFace, onNotInPhoto, onM
         </Text>
       ) : (
         <Group gap="sm" wrap="nowrap" align="flex-start" mt={4}>
-          <FaceThumb url={faceUrl(main.media, main.rect)} size={56} />
+          <FaceThumb url={faceUrl(main.media, main.rect)} size={56} marked={!!main.rect} />
           <Stack gap={4} style={{ minWidth: 0 }}>
             <Text size="sm" truncate>{titleOf(main.media, all) || t("Photo")}</Text>
             {!readOnly && (
@@ -752,7 +762,7 @@ function PersonPhoto({ person, all, readOnly, faceUrl, onFace, onNotInPhoto, onM
           <Text size="xs" c="dimmed">{t("Also in")}:</Text>
           {others.map((o) => (
             <Group key={o.media} gap="xs" wrap="nowrap">
-              <FaceThumb url={faceUrl(o.media, o.rect)} size={24} />
+              <FaceThumb url={faceUrl(o.media, o.rect)} size={24} marked={!!o.rect} />
               <Text size="xs" style={{ flex: 1, minWidth: 0 }} truncate>{titleOf(o.media, all) || t("Photo")}</Text>
               <Button size="compact-xs" variant="subtle" onClick={() => onMainPhoto(person, o.media)} rightSection={<TreeMark />}>{t("Use on the card")}</Button>
             </Group>
