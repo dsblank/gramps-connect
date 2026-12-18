@@ -79,22 +79,49 @@ describe("styledText", () => {
     expect(cssColor("red; background:url(x)")).toBeUndefined();
   });
 
-  it("names the record an inline image's box comes from, and holds no crop itself", () => {
+  // Gramps reads everything after "handle/" as the handle (Note.get_links:
+  // value[9:].split("/", 2)); the same here, so a link written that doesn't
+  // survive it is caught without a server. A suffix on the handle once made
+  // a 66-character "handle" that PostgreSQL's 50-character column refused.
+  const grampsHandles = (text: StyledText) =>
+    (text.tags ?? [])
+      .filter((t) => t.name === "link" && String(t.value).startsWith("gramps://"))
+      .map((t) => String(t.value).slice(9).split("/", 3)[2]);
+
+  it("names the record an inline image's box comes from in a second plain link", () => {
     const ref = { objectClass: "Citation", handle: "C1" };
     const text: StyledText = {
       string: IMAGE_PLACEHOLDER,
-      tags: [{ name: "link", value: mediaLink("M1", ref), ranges: [[0, 1]] }],
+      tags: [
+        { name: "link", value: mediaLink("M1"), ranges: [[0, 1]] },
+        { name: "link", value: "gramps://Citation/handle/C1", ranges: [[0, 1]] },
+      ],
     };
-    expect(mediaLink("M1", ref)).toBe("gramps://Media/handle/M1?ref=Citation/C1");
+    expect(mediaLink("M1")).toBe("gramps://Media/handle/M1");
     const para = styledTextToDoc(text).content![0].content!;
+    expect(para).toHaveLength(1);
     expect(para[0].attrs).toMatchObject({ handle: "M1", ref });
+    // The owner's link isn't also a link mark on the picture.
+    expect(para[0].marks).toBeUndefined();
     expect(sameStyledText(docToStyledText(styledTextToDoc(text)), text)).toBe(true);
-    // A box chosen in the editor is written into the link.
+    // A box chosen in the editor is written as that second link.
     const edited = { type: "doc", content: [{ type: "paragraph", content: [{ type: "grampsImage", attrs: { handle: "M1", link: mediaLink("M1"), ref } }] }] };
-    expect(docToStyledText(edited).tags![0].value).toBe("gramps://Media/handle/M1?ref=Citation/C1");
+    const written = docToStyledText(edited);
+    expect(written.tags!.map((t) => t.value).sort()).toEqual(["gramps://Citation/handle/C1", "gramps://Media/handle/M1"]);
+    expect(grampsHandles(written).sort()).toEqual(["C1", "M1"]);
     // Choosing the whole picture drops it again.
     const whole = { type: "doc", content: [{ type: "paragraph", content: [{ type: "grampsImage", attrs: { handle: "M1", link: mediaLink("M1"), ref: null } }] }] };
-    expect(docToStyledText(whole).tags![0].value).toBe("gramps://Media/handle/M1");
+    expect(docToStyledText(whole).tags!.map((t) => t.value)).toEqual(["gramps://Media/handle/M1"]);
+  });
+
+  it("still reads the first form of a crop, and writes it as the second link", () => {
+    const text: StyledText = {
+      string: IMAGE_PLACEHOLDER,
+      tags: [{ name: "link", value: "gramps://Media/handle/M1?ref=Citation/C1", ranges: [[0, 1]] }],
+    };
+    const node = styledTextToDoc(text).content![0].content![0];
+    expect(node.attrs).toMatchObject({ handle: "M1", link: "gramps://Media/handle/M1", ref: { objectClass: "Citation", handle: "C1" } });
+    expect(grampsHandles(docToStyledText(styledTextToDoc(text))).sort()).toEqual(["C1", "M1"]);
   });
 
   it("recognizes the paragraph that places a post's list of sources", () => {

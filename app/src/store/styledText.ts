@@ -50,18 +50,21 @@ export const IMAGE_PLACEHOLDER = "￼";
 const MEDIA_LINK_RE = /^gramps:\/\/Media\/handle\/([^/#?]+)/;
 const GRAMPS_LINK_RE = /^gramps:\/\/([A-Za-z]+)\/handle\/([^?#]+)/;
 
-/** `ref` names the record whose box on this photo the picture is shown
- * cropped to (mediaBoxes.ts), written after the handle as
- * `?ref=Citation/<handle>`. The note holds no crop of its own, so the box
- * can change on that record. Anything reading only the handle still finds
- * the photo. */
-export function mediaLink(handle: string, ref?: { objectClass: string; handle: string } | null): string {
-  const base = `gramps://Media/handle/${handle}`;
-  return ref ? `${base}?ref=${ref.objectClass}/${ref.handle}` : base;
+/** The link under an inline picture: always just the photo. Gramps reads
+ * everything after `handle/` as the handle itself (Note.get_links), so
+ * nothing may be added to it: a suffix made a reference to a record that
+ * isn't there, and on PostgreSQL, whose reference column holds 50
+ * characters, failed the whole save. A picture shown cropped to a record's
+ * box (mediaBoxes.ts) names that record in a second link on the same
+ * character instead (see docToStyledText), a plain link Gramps understands. */
+export function mediaLink(handle: string): string {
+  return `gramps://Media/handle/${handle}`;
 }
 
-/** The record a media link takes its box from, if it names one. */
-export function mediaLinkRef(link: string): { objectClass: string; handle: string } | null {
+/** The record a media link takes its box from, in the form first written
+ * (`?ref=Citation/<handle>` after the handle). Still read, and written back
+ * as a second link the next time the note is saved. */
+export function legacyMediaLinkRef(link: string): { objectClass: string; handle: string } | null {
   const m = /[?&]ref=([A-Za-z]+)\/([^&#/]+)/.exec(link);
   return m ? { objectClass: m[1], handle: m[2] } : null;
 }
@@ -187,11 +190,20 @@ export function styledTextToDoc(text: StyledText | null | undefined): PmNode {
     const mediaTag = segment === IMAGE_PLACEHOLDER
       ? active.find((t) => String(t.name) === "link" && MEDIA_LINK_RE.test(String(t.value ?? "")))
       : undefined;
+    // A second link on the same picture, to a record other than the photo:
+    // the record whose box the picture is cropped to.
+    const refTag = mediaTag
+      ? active.find((t) => {
+          if (t === mediaTag || String(t.name) !== "link") return false;
+          const target = parseGrampsLink(String(t.value ?? ""));
+          return !!target && target.objectClass !== "Media";
+        })
+      : undefined;
     // One mark per type (ProseMirror allows no more): a later tag of the
     // same type wins, the way it would display in Gramps.
     const byType = new Map<string, PmMark>();
     for (const tag of active) {
-      if (tag === mediaTag) continue;
+      if (tag === mediaTag || tag === refTag) continue;
       const mark = tagToMark(tag);
       const key = mark.type === UNKNOWN_TAG_MARK ? `${mark.type}:${String(tag.name)}` : mark.type;
       byType.set(key, mark);
@@ -199,8 +211,9 @@ export function styledTextToDoc(text: StyledText | null | undefined): PmNode {
     const marks = [...byType.values()];
     if (mediaTag) {
       const link = String(mediaTag.value);
-      const node: PmNode = { type: "grampsImage", attrs: { handle: MEDIA_LINK_RE.exec(link)![1], link } };
-      const ref = mediaLinkRef(link);
+      const handle = MEDIA_LINK_RE.exec(link)![1];
+      const node: PmNode = { type: "grampsImage", attrs: { handle, link: mediaLink(handle) } };
+      const ref = refTag ? parseGrampsLink(String(refTag.value)) : legacyMediaLinkRef(link);
       if (ref) node.attrs!.ref = ref;
       if (marks.length) node.marks = marks;
       current.push(node);
@@ -248,11 +261,11 @@ export function docToStyledText(doc: PmNode): StyledText {
       pos += 1;
     } else if (node.type === "grampsImage") {
       const ref = node.attrs?.ref as { objectClass: string; handle: string } | null | undefined;
-      const link = ref
-        ? mediaLink(String(node.attrs?.handle ?? ""), ref)
-        : String(node.attrs?.link || mediaLink(String(node.attrs?.handle ?? "")));
+      const handle = String(node.attrs?.handle ?? "");
+      const link = ref ? mediaLink(handle) : String(node.attrs?.link || mediaLink(handle));
       parts.push(IMAGE_PLACEHOLDER);
       addRange("link", link, pos, pos + 1);
+      if (ref) addRange("link", recordLink(ref.objectClass, ref.handle), pos, pos + 1);
       addMarks(node.marks, pos, pos + 1);
       pos += 1;
     } else {

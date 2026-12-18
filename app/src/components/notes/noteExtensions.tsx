@@ -130,7 +130,7 @@ function GrampsImageView({ node, selected, updateAttributes, editor }: ReactNode
           photo={handle}
           current={ref}
           onPick={(owner) => {
-            updateAttributes({ ref: owner, link: mediaLink(handle, owner) });
+            updateAttributes({ ref: owner, link: mediaLink(handle) });
             setPicking(false);
           }}
         />
