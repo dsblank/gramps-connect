@@ -14,9 +14,10 @@
     <updated>2026-12-18T00:00:00Z</updated>
     <author><name>Doug Blank</name></author>
     <media:thumbnail url="https://dsblank.github.io/gramps-connect/blog/img/articles-list.jpg"/>
-    <summary>Several great ideas for the blog, to put cropped pictures, maps and a list of sources into a post, showed that what people wanted to write was no longer a blog post. Gramps Connect now has Articles: a note that can hold text, links, crops, maps with overlays and a bibliography, and that becomes a blog post only if you say so.</summary>
-    <content type="html">&lt;p&gt;We have received several great ideas to enhance the blog. Three of them
-arrived as issues in a row. The first asked to put a
+    <summary>Several great ideas for blog posts, to put cropped pictures, maps and a list of sources into a post, showed that what people wanted to write was no longer a blog post. Gramps Connect now has Articles: a note that can hold text, links, crops, maps with overlays and a bibliography, and that becomes a blog post only if you say so.</summary>
+    <content type="html">&lt;p&gt;In Gramps Connect, you can create a blog post from a source, media, and a
+note. It is a fairly simple system. We have received several great ideas to
+enhance it. Three of them arrived as issues in a row. The first asked to put a
 &lt;a href=&quot;https://github.com/dsblank/gramps-connect/issues/246&quot;&gt;cropped piece of a picture&lt;/a&gt;
 in a post, such as one line of a census page or one face in a group. The
 second asked for a &lt;a href=&quot;https://github.com/dsblank/gramps-connect/issues/247&quot;&gt;map&lt;/a&gt;,
