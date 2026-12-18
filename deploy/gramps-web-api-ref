@@ -27,7 +27,3 @@ master
 # siblings_of(...), enclosed_by(...) and encloses(...); the person ones take
 # a list of up to 1,000 starting people (needs GOQL 0.5.27).
 29aec0779a2931db389dbeba5f824bd2b168e1bb
-
-# PR #1226: delete search index rows in parts, below SQLite's SQL variable
-# limit (gramps-connect #178).
-b539e0c78f8e52863d35533ffc6572c8ed7101c0
