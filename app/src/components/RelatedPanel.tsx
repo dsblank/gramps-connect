@@ -45,7 +45,7 @@ import { recordLinkedJson, type StyledText } from "../store/styledText";
 import { CaseFileSection } from "./related/CaseFileSection";
 import { getTopicActivityVersion, openTopicWindow, subscribeTopicActivity } from "../store/topicWindows";
 import { StoryActions } from "./related/StoryActions";
-import { BlogActions, isReportSource } from "./related/BlogActions";
+import { BlogActions, isArticleSource } from "./related/BlogActions";
 import { isCurrentPage, useCurrentPage } from "./related/CurrentPageContext";
 import type { OnNavigate, OnViewGallery } from "./related/types";
 import type { UseDraftStack } from "../store/draftStack";
@@ -629,8 +629,8 @@ export function RelatedPanel({
 
   const { detail } = state;
   const sections = RELATED_CONFIG[view.key] ?? [];
-  // A Source tagged Report or Blog is read and edited as a report as well.
-  const reportSource = view.key === "blog" || (view.key === "source" && isReportSource(detail));
+  // A Source tagged Article or Blog is read and edited as an article as well.
+  const articleSource = view.key === "blog" || (view.key === "source" && isArticleSource(detail));
 
   const body = (
     <Stack gap="md" p="md">
@@ -655,13 +655,13 @@ export function RelatedPanel({
             </Button>
           )}
           {draftStack && (
-            // A report is a Source: its own Edit (below the title) opens the
-            // report editor, and this opens the standard Source editor.
+            // An article is a Source: its own Edit (below the title) opens the
+            // article editor, and this opens the standard Source editor.
             <EditButton
               view={view.key === "blog" ? SOURCE_VIEW : view}
               detail={detail}
               draftStack={draftStack}
-              label={reportSource ? t("Edit as a source") : undefined}
+              label={articleSource ? t("Edit as a source") : undefined}
             />
           )}
           {draftStack && <DuplicateButton view={view} detail={detail} draftStack={draftStack} />}
@@ -706,7 +706,7 @@ export function RelatedPanel({
         </Group>
       )}
       {view.key === "story" && <StoryActions detail={detail} />}
-      {reportSource && <BlogActions detail={detail} onNavigate={onNavigate} />}
+      {articleSource && <BlogActions detail={detail} onNavigate={onNavigate} />}
       <HistoryButton view={view} detail={detail} />
       <DetailFields type={view.key} detail={detail} />
       {view.key === "media" && <MediaMissingNotice detail={detail} />}

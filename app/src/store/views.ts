@@ -1094,29 +1094,32 @@ export const STORY_VIEW: ViewConfig = {
   ],
 };
 
-// Reports: ordinary Source objects (title/author are already real Source
-// fields, nothing added) tagged "Report" at creation (see blogApi.ts's
+// Articles: ordinary Source objects (title/author are already real Source
+// fields, nothing added) tagged "Article" at creation (see blogApi.ts's
 // createBlogPost), with the body as a separate Note attached via the normal
 // note_list mechanism -- same "existing object type under a fixed tag
 // filter" trick as GENERATED_VIEW above, just tag-based like that one
-// instead of type-based like TOPICS_VIEW/STORY_VIEW. A blog post is a
-// report that is also tagged "Blog" (its "Show in the blog" box): the list
+// instead of type-based like TOPICS_VIEW/STORY_VIEW. A blog post is an
+// article that is also tagged "Blog" (its "Show in the blog" box): the list
 // holds both, the Blog column says which are published, and the Home page
-// shows only those. Posts written before reports existed carry just "Blog".
+// shows only those. Posts written before articles existed carry just "Blog", and ones made
+// while they were called reports carry "Report": both still listed.
 // Ported from gramps-web's own blog feature (GrampsjsViewBlog.js).
 export const BLOG_TAG = "Blog";
-export const REPORT_TAG = "Report";
+export const ARTICLE_TAG = "Article";
+/** What articles were tagged while they were called reports -- still listed. */
+export const LEGACY_REPORT_TAG = "Report";
 /** What the Home page's Blog section lists: only the published ones. */
 export const BLOG_PUBLISHED_FILTER = `any(t.name == '${BLOG_TAG}' for t in tags)`;
 
 export const BLOG_VIEW: ViewConfig = {
   key: "blog",
-  label: N_("Reports"),
+  label: N_("Articles"),
   icon: iconBlog,
   table: "source",
   endpoint: "/api/sources/query/",
   // Two separate any()s, the form the Output list's own filter uses.
-  baseFilter: `any(t.name == '${BLOG_TAG}' for t in tags) or any(t.name == '${REPORT_TAG}' for t in tags)`,
+  baseFilter: [BLOG_TAG, ARTICLE_TAG, LEGACY_REPORT_TAG].map((tag) => `any(t.name == '${tag}' for t in tags)`).join(" or "),
   // Continues the same "not an ordinary object type" sidebar group
   // GENERATED_VIEW/TOPICS_VIEW/STORY_VIEW opened -- no separator of its own.
   orderBy: [{ column: "change", direction: "desc" }],

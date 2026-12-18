@@ -42,7 +42,7 @@ interface DraftMedia {
 }
 
 interface BlogDraft {
-  /** Shown in the blog too (tagged "Blog"), not only listed under Reports. */
+  /** Shown in the blog too (tagged "Blog"), not only listed under Articles. */
   published: boolean;
   title: string;
   author: string;
@@ -119,7 +119,7 @@ export function NewBlogPostButton() {
   }
 
   async function discard() {
-    if (!isEmpty(draft) && !(await confirmDialog(t("Discard this report draft?"), t("Discard")))) return;
+    if (!isEmpty(draft) && !(await confirmDialog(t("Discard this article draft?"), t("Discard")))) return;
     saveDraft(EMPTY);
     setDraft(EMPTY);
     setEditorKey((k) => k + 1);
@@ -145,10 +145,10 @@ export function NewBlogPostButton() {
 
   return (
     <>
-      <Button size="xs" onClick={open}>{t("New report")}</Button>
+      <Button size="xs" onClick={open}>{t("New article")}</Button>
       <BlogEditorModal
         opened={opened}
-        heading={t("New report")}
+        heading={t("New article")}
         draft={draft}
         update={update}
         editorKey={editorKey}
@@ -241,7 +241,7 @@ export function EditBlogPostButton({ handle }: { handle: string }) {
       {error && !opened && <Text size="xs" c="red">{error}</Text>}
       <BlogEditorModal
         opened={opened}
-        heading={t("Edit report")}
+        heading={t("Edit article")}
         draft={draft}
         update={update}
         editorKey={editorKey}

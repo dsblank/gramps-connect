@@ -400,7 +400,7 @@ const CASE_FILE_HELP: SearchHelp = {
 const BLOG_HELP: SearchHelp = {
   typeName: "Source",
   scopeNote:
-    "This list already shows only the sources tagged \"Report\" or \"Blog\" -- they are stored as ordinary " +
+    "This list already shows only the sources tagged \"Article\" or \"Blog\" -- they are stored as ordinary " +
     "sources (title/author and all), so a search here searches those same fields, and is " +
     "narrowed down further within the list rather than reaching the rest of your sources.",
   examples: [

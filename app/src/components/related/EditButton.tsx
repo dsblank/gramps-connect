@@ -28,7 +28,7 @@ export function EditButton({
   view: ViewConfig;
   detail: ObjectDetail;
   draftStack: UseDraftStack;
-  /** Wording for when another editor is offered beside this one (a report's
+  /** Wording for when another editor is offered beside this one (an article's
    * "Edit as a source"); "Edit" otherwise. */
   label?: string;
 }) {

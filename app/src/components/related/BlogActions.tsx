@@ -6,16 +6,16 @@ import { BlogDownloadDialog } from "./BlogDownloadDialog";
 import { ViewButton } from "./ViewButton";
 import { EditBlogPostButton } from "./NewBlogPostDialog";
 import type { OnNavigate } from "./types";
-import { BLOG_TAG, REPORT_TAG } from "../../store/views";
+import { ARTICLE_TAG, BLOG_TAG, LEGACY_REPORT_TAG } from "../../store/views";
 import { t } from "../../i18n/i18n";
 
-/** A Source tagged "Report" or "Blog" is a report wherever it is met, in the
- * Sources list as much as in Reports: the tag says how to view and edit it
+/** A Source tagged "Article" or "Blog" is an article wherever it is met, in
+ * the Sources list as much as in Articles: the tag says how to view and edit it
  * (RelatedPanel.tsx offers this row, and the standard editor as "Edit as a
  * source"). */
-export function isReportSource(detail: ObjectDetail): boolean {
+export function isArticleSource(detail: ObjectDetail): boolean {
   const tags = (detail.extended?.tags as { name?: string }[] | undefined) ?? [];
-  return tags.some((tag) => tag?.name === BLOG_TAG || tag?.name === REPORT_TAG);
+  return tags.some((tag) => tag?.name === BLOG_TAG || tag?.name === ARTICLE_TAG || tag?.name === LEGACY_REPORT_TAG);
 }
 
 /** RelatedPanel's "ways of viewing this record" row (same spot
