@@ -6,7 +6,7 @@
 import { useEffect, useState } from "react";
 import { getToken } from "../auth/auth";
 import { API_BASE } from "../config";
-import { t } from "../i18n/i18n";
+import { getI18nSnapshot, t } from "../i18n/i18n";
 import { parseErrorMessage } from "./api";
 import { apiFetch } from "./apiFetch";
 import { getRelationshipPaths, type PathPerson, type RelationshipPath, type ServerPath } from "./relationshipPath";
@@ -22,13 +22,17 @@ export function fetchRelationshipPaths(
   handle2: string,
   options: { maxPaths?: number; bloodOnly?: boolean } = {},
 ): Promise<RelationshipPath[]> {
+  // Gramps' relationship words ("father", "great-grandmother") come from the
+  // server's calculator, which answers in the language asked for.
+  const lang = getI18nSnapshot().lang;
+  const locale = lang.length <= 5 ? `&locale=${encodeURIComponent(lang)}` : "";
   return getRelationshipPaths(
     handle1,
     handle2,
     {
       fetchPaths: (h1, h2, { depth, max, bloodOnly }) =>
         getJson<ServerPath[]>(
-          `/api/relations/${encodeURIComponent(h1)}/${encodeURIComponent(h2)}/paths?depth=${depth}&max=${max}${bloodOnly ? "&blood_only=true" : ""}`,
+          `/api/relations/${encodeURIComponent(h1)}/${encodeURIComponent(h2)}/paths?depth=${depth}&max=${max}${bloodOnly ? "&blood_only=true" : ""}${locale}`,
         ),
       async fetchPeople(handles) {
         const chunks: string[][] = [];
@@ -51,7 +55,7 @@ const cache = new Map<string, Promise<RelationshipPath[]>>();
 const CACHE_LIMIT = 50;
 
 function cached(handle1: string, handle2: string, maxPaths: number, revision: number): Promise<RelationshipPath[]> {
-  const key = `${handle1}\n${handle2}\n${maxPaths}\n${revision}`;
+  const key = `${handle1}\n${handle2}\n${maxPaths}\n${revision}\n${getI18nSnapshot().lang}`;
   let paths = cache.get(key);
   if (!paths) {
     paths = fetchRelationshipPaths(handle1, handle2, { maxPaths });
