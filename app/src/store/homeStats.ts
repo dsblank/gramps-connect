@@ -8,7 +8,7 @@ import { API_BASE } from "../config";
 import { fetchPage, parseErrorMessage, type QueryItem } from "./api";
 import { countsFromMetadata } from "./cacheMeta";
 import { fetchMetadata } from "./metadataApi";
-import { VIEWS, TOPICS_VIEW, STORY_VIEW, BLOG_VIEW, formatChange, type ViewConfig } from "./views";
+import { VIEWS, TOPICS_VIEW, STORY_VIEW, BLOG_VIEW, BLOG_PUBLISHED_FILTER, formatChange, type ViewConfig } from "./views";
 import { getI18nSnapshot } from "../i18n/i18n";
 import { apiFetch } from "./apiFetch";
 import { forgetVisits, getVisits } from "./visitedHistory";
@@ -288,7 +288,7 @@ export interface BlogPostItem {
  * ran the same "one newest tagged Source" query via a HasTag Rule. */
 export async function fetchLatestBlogPosts(token: string, limit: number): Promise<BlogPostItem[]> {
   const { page } = await fetchPage(
-    BLOG_VIEW, token, null, false, combinedFilter(BLOG_VIEW),
+    BLOG_VIEW, token, null, false, BLOG_PUBLISHED_FILTER,
     [{ column: "change", direction: "desc" }], limit
   );
   return page.items.map((item) => ({

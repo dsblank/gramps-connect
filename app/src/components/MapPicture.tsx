@@ -23,16 +23,20 @@ export const MAP_PIN_COLOR = "#c0392b";
 export const MAP_CREDIT = "© OpenStreetMap";
 
 /** The picture for [lat, long] at `zoom`, or null until it's drawn (or when
- * it can't be). `coords` null asks for nothing. A tile passes "low"
+ * it can't be). With `overlays` (placeOverlays.ts's placeOverlayHandles) the
+ * place's overlays are drawn and the picture is framed around them, `zoom`
+ * unused. `coords` null asks for nothing. A tile passes "low"
  * priority and stops waiting when it unmounts (scrolled away). */
-export function usePlaceMapPicture(coords: [number, number] | null, zoom: number, priority: SnapshotOptions["priority"] = "low"): string | null {
+export function usePlaceMapPicture(
+  coords: [number, number] | null, zoom: number, priority: SnapshotOptions["priority"] = "low", overlays: string[] = [],
+): string | null {
   const dark = useComputedColorScheme("light") === "dark";
-  const key = coords ? `${coords[0]},${coords[1]},${zoom},${dark}` : "";
+  const key = coords ? `${coords[0]},${coords[1]},${zoom},${dark},${overlays.join("+")}` : "";
   const [picture, setPicture] = useState<{ key: string; url: string | null } | null>(null);
   useEffect(() => {
     if (!coords) return;
     const controller = new AbortController();
-    placeMapSnapshot(coords[0], coords[1], dark, zoom, { priority, signal: controller.signal }).then((url) => {
+    placeMapSnapshot(coords[0], coords[1], dark, zoom, { priority, signal: controller.signal, overlays }).then((url) => {
       if (!controller.signal.aborted) setPicture({ key, url });
     });
     return () => controller.abort();

@@ -22,6 +22,7 @@ export type RelatedSection =
   | "repositories"
   | "citations"
   | "notes"
+  | "postText"
   | "media"
   | "comparisons"
   | "attributes"
@@ -81,6 +82,6 @@ export const RELATED_CONFIG: Record<string, RelatedSection[]> = {
   // Source view, minus Repositories/Attributes (a blog post doesn't cite a
   // repository or carry gramps attributes the way a genealogical Source
   // might).
-  blog: ["tags", "media", "notes", "backlinks"],
+  blog: ["postText", "tags", "media", "notes", "backlinks"],
   tag: ["backlinks"],
 };

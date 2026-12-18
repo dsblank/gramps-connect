@@ -18,6 +18,7 @@ import { SourceSection } from "./SourceSection";
 import { RepositoriesSection } from "./RepositoriesSection";
 import { CitationsSection } from "./CitationsSection";
 import { NotesSection } from "./NotesSection";
+import { PostTextSection } from "./PostTextSection";
 import { MediaSection } from "./MediaSection";
 import { ComparisonsSection } from "./ComparisonsSection";
 import { AttributesSection } from "./AttributesSection";
@@ -42,6 +43,7 @@ export const SECTION_COMPONENTS: Record<RelatedSection, ComponentType<SectionPro
   repositories: RepositoriesSection,
   citations: CitationsSection,
   notes: NotesSection,
+  postText: PostTextSection,
   media: MediaSection,
   comparisons: ComparisonsSection,
   attributes: AttributesSection,

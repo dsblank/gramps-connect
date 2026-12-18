@@ -1094,21 +1094,29 @@ export const STORY_VIEW: ViewConfig = {
   ],
 };
 
-// Gramps Connect blog posts: ordinary Source objects (title/author are
-// already real Source fields, nothing added) tagged "Blog" at creation
-// (see blogApi.ts's createBlogPost), with the post body as a separate Note
-// attached via the normal note_list mechanism -- same "existing object type
-// under a fixed tag filter" trick as GENERATED_VIEW above, just tag-based
-// like that one instead of type-based like TOPICS_VIEW/STORY_VIEW. Ported
-// from gramps-web's own blog feature (GrampsjsViewBlog.js), which used a
-// HasTag Rule for the same query this baseFilter compiles to directly.
+// Reports: ordinary Source objects (title/author are already real Source
+// fields, nothing added) tagged "Report" at creation (see blogApi.ts's
+// createBlogPost), with the body as a separate Note attached via the normal
+// note_list mechanism -- same "existing object type under a fixed tag
+// filter" trick as GENERATED_VIEW above, just tag-based like that one
+// instead of type-based like TOPICS_VIEW/STORY_VIEW. A blog post is a
+// report that is also tagged "Blog" (its "Show in the blog" box): the list
+// holds both, the Blog column says which are published, and the Home page
+// shows only those. Posts written before reports existed carry just "Blog".
+// Ported from gramps-web's own blog feature (GrampsjsViewBlog.js).
+export const BLOG_TAG = "Blog";
+export const REPORT_TAG = "Report";
+/** What the Home page's Blog section lists: only the published ones. */
+export const BLOG_PUBLISHED_FILTER = `any(t.name == '${BLOG_TAG}' for t in tags)`;
+
 export const BLOG_VIEW: ViewConfig = {
   key: "blog",
-  label: N_("Blog"),
+  label: N_("Reports"),
   icon: iconBlog,
   table: "source",
   endpoint: "/api/sources/query/",
-  baseFilter: "any(t.name == 'Blog' for t in tags)",
+  // Two separate any()s, the form the Output list's own filter uses.
+  baseFilter: `any(t.name == '${BLOG_TAG}' for t in tags) or any(t.name == '${REPORT_TAG}' for t in tags)`,
   // Continues the same "not an ordinary object type" sidebar group
   // GENERATED_VIEW/TOPICS_VIEW/STORY_VIEW opened -- no separator of its own.
   orderBy: [{ column: "change", direction: "desc" }],
@@ -1126,6 +1134,13 @@ export const BLOG_VIEW: ViewConfig = {
     { key: "gramps_id", label: N_("Gramps ID"), select: "gramps_id", sqlType: "TEXT", hidden: true },
     { key: "title", label: N_("Title"), select: "title", sqlType: "TEXT" },
     { key: "author", label: N_("Author"), select: "author", sqlType: "TEXT" },
+    {
+      // Tagged "Blog": shown in the blog (the Home page's Blog section).
+      key: "published", label: N_("In the blog"),
+      select: `len([t for t in tags if t.name == ${JSON.stringify(BLOG_TAG)}]) as published`,
+      // Not sortable: a count of tags worked out per row, not a stored field.
+      sqlType: "INTEGER", sortBy: null, toDisplay: (value) => (Number(value) > 0 ? "✓" : ""),
+    },
     { key: "change", label: N_("Last changed"), select: "change", sqlType: "INTEGER", toDisplay: formatChange, toTitle: formatChangeTitle },
   ],
 };

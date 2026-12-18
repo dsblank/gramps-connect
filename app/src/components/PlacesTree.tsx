@@ -36,6 +36,7 @@ import { getPlaceTreeState, setPlaceTreeState } from "../store/placeListMode";
 import { PLACE_NODE_COLUMNS, placeLabel, placeNodeFromRow } from "../store/placeNodes";
 import { tagOfFolder, withTagFolders, type TagInfo } from "../store/placeTagFolders";
 import { buildPlaceTree, linkDates, pathTo, type PlaceNode } from "../store/placeTree";
+import { placeOverlayHandles } from "../store/placeOverlays";
 import { placeZoom } from "../store/placeZoom";
 import { getViewStore } from "../store/registry";
 import type { ViewConfig } from "../store/views";
@@ -74,7 +75,7 @@ function PinIcon({ size = 40 }: { size?: number }) {
 /** A tile's picture: the map around the place when it has coordinates,
  * over a pin icon that shows until then (and for places without any). */
 function PlaceThumb({ node }: { node: PlaceNode }) {
-  const url = usePlaceMapPicture(node.coords, placeZoom(node.type), "low");
+  const url = usePlaceMapPicture(node.coords, placeZoom(node.type), "low", placeOverlayHandles(node.handle));
   return (
     <TileThumb
       icon={<PinIcon />}

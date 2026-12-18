@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  IMAGE_PLACEHOLDER, cssColor, docToStyledText, mediaLink, sameStyledText, styledTextToDoc, type StyledText,
+  IMAGE_PLACEHOLDER, cssColor, isBibliographyMarker, mapBlockText, parseMapBlock, docToStyledText, mediaLink, sameStyledText, styledTextToDoc, type StyledText,
 } from "../styledText";
 
 function roundTrip(text: StyledText): StyledText {
@@ -77,5 +77,39 @@ describe("styledText", () => {
     expect(cssColor("#ffff00000000")).toBe("#ff0000");
     expect(cssColor("#00FF00")).toBe("#00FF00");
     expect(cssColor("red; background:url(x)")).toBeUndefined();
+  });
+
+  it("names the record an inline image's box comes from, and holds no crop itself", () => {
+    const ref = { objectClass: "Citation", handle: "C1" };
+    const text: StyledText = {
+      string: IMAGE_PLACEHOLDER,
+      tags: [{ name: "link", value: mediaLink("M1", ref), ranges: [[0, 1]] }],
+    };
+    expect(mediaLink("M1", ref)).toBe("gramps://Media/handle/M1?ref=Citation/C1");
+    const para = styledTextToDoc(text).content![0].content!;
+    expect(para[0].attrs).toMatchObject({ handle: "M1", ref });
+    expect(sameStyledText(docToStyledText(styledTextToDoc(text)), text)).toBe(true);
+    // A box chosen in the editor is written into the link.
+    const edited = { type: "doc", content: [{ type: "paragraph", content: [{ type: "grampsImage", attrs: { handle: "M1", link: mediaLink("M1"), ref } }] }] };
+    expect(docToStyledText(edited).tags![0].value).toBe("gramps://Media/handle/M1?ref=Citation/C1");
+    // Choosing the whole picture drops it again.
+    const whole = { type: "doc", content: [{ type: "paragraph", content: [{ type: "grampsImage", attrs: { handle: "M1", link: mediaLink("M1"), ref: null } }] }] };
+    expect(docToStyledText(whole).tags![0].value).toBe("gramps://Media/handle/M1");
+  });
+
+  it("recognizes the paragraph that places a post's list of sources", () => {
+    const para = (text: string) => styledTextToDoc({ string: text }).content![0];
+    expect(isBibliographyMarker(para("{{bibliography}}"))).toBe(true);
+    expect(isBibliographyMarker(para("  {{bibliography}} "))).toBe(true);
+    expect(isBibliographyMarker(para("see {{bibliography}}"))).toBe(false);
+    expect(isBibliographyMarker(para("Sources"))).toBe(false);
+  });
+
+  it("reads the place a map paragraph names", () => {
+    const para = (text: string) => styledTextToDoc({ string: text }).content![0];
+    expect(parseMapBlock(para(mapBlockText("P1")))).toEqual({ place: "P1" });
+    expect(parseMapBlock(para(" {{map place=abc123}} "))).toEqual({ place: "abc123" });
+    expect(parseMapBlock(para("{{map}}"))).toBeNull();
+    expect(parseMapBlock(para("a {{map place=P1}}"))).toBeNull();
   });
 });

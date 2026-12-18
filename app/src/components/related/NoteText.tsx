@@ -2,9 +2,12 @@ import type { CSSProperties, ReactNode } from "react";
 import { Anchor } from "@mantine/core";
 import type { OnNavigate } from "./types";
 import {
-  cssColor, cssFontSize, isSafeExternalUrl, parseGrampsLink, styledTextToDoc, type PmMark, type PmNode, type StyledText,
+  cssColor, cssFontSize, isBibliographyMarker, isSafeExternalUrl, parseGrampsLink, parseMapBlock, styledTextToDoc, type PmMark, type PmNode, type StyledText,
 } from "../../store/styledText";
+import { t } from "../../i18n/i18n";
+import { PostMap } from "../PostMap";
 import { InlineMediaImage } from "../notes/InlineMediaImage";
+import type { BoxOwner } from "../../store/mediaBoxes";
 
 function GrampsLink({ value, onNavigate, children }: { value: string; onNavigate: OnNavigate; children: ReactNode }) {
   const target = parseGrampsLink(value);
@@ -98,21 +101,32 @@ function applyMarks(content: ReactNode, marks: PmMark[] | undefined, onNavigate:
  * read-only editor, since a list can show many notes at once. Lines stay
  * lines (`white-space: pre-wrap`); a preformatted note (Gramps' note
  * format 1) is shown in a monospace font, as Gramps does. */
-export function NoteText({ text, onNavigate, preformatted = false }: {
+export function NoteText({ text, onNavigate, preformatted = false, postBlocks = false }: {
   text: StyledText;
   onNavigate: OnNavigate;
   preformatted?: boolean;
+  /** A blog post or report, whose text can hold blocks (a list of sources). */
+  postBlocks?: boolean;
 }) {
   const doc = styledTextToDoc(text);
   const lines: ReactNode[] = [];
   (doc.content ?? []).forEach((para: PmNode, i: number) => {
     if (i > 0) lines.push("\n");
+    if (postBlocks && isBibliographyMarker(para)) {
+      lines.push(<em key={i * 100000} style={{ opacity: 0.6 }}>{t("The sources are listed here in the PDF.")}</em>);
+      return;
+    }
+    const mapBlock = postBlocks ? parseMapBlock(para) : null;
+    if (mapBlock) {
+      lines.push(<PostMap key={i * 100000} place={mapBlock.place} />);
+      return;
+    }
     (para.content ?? []).forEach((node, j) => {
       const key = i * 100000 + j;
       if (node.type === "grampsImage") {
         // Clickable like any other link: it opens the Media record.
         const marks = [...(node.marks ?? []), { type: "link", attrs: { href: String(node.attrs?.link ?? "") } }];
-        lines.push(applyMarks(<InlineMediaImage handle={String(node.attrs?.handle ?? "")} />, marks, onNavigate, key));
+        lines.push(applyMarks(<InlineMediaImage handle={String(node.attrs?.handle ?? "")} owner={(node.attrs?.ref as BoxOwner | null | undefined) ?? null} />, marks, onNavigate, key));
       } else if (!node.marks?.length) {
         lines.push(<span key={key}>{node.text}</span>);
       } else {

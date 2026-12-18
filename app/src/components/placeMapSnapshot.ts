@@ -7,6 +7,11 @@
 // picture in turn and its canvas copied out, one at a time.
 // maplibre-gl is loaded only when the first picture is asked for.
 import type { Map as MapLibreMap } from "maplibre-gl";
+import type { Feature } from "geojson";
+import { getToken } from "../auth/auth";
+import { fetchAuthedBlobUrl } from "../store/authedFetch";
+import { fetchAllKmlFeatures, fetchAllKmlImageOverlays } from "../store/kmlMedia";
+import { overlayBounds, type Bounds } from "../store/placeOverlays";
 import { DEFAULT_PLACE_ZOOM } from "../store/placeZoom";
 
 /** The picture's size on the card, in board units (CSS pixels at 100%). */
@@ -80,12 +85,99 @@ function resizeTo(map: MapLibreMap, width: number, height: number): void {
   map.resize();
 }
 
-async function draw(lat: number, long: number, dark: boolean, zoom: number): Promise<string | null> {
+/** The most a picture zooms in to fit a small overlay (a single building's
+ * plan would otherwise fill the frame with no streets round it). */
+const OVERLAY_MAX_ZOOM = 18;
+const OVERLAY_PADDING = 16;
+const SHAPE_COLOR = "#c0392b";
+const SNAP_SOURCE = "snapshot-overlay";
+
+/** Draws a place's overlays on the hidden map: its shapes (outlines, routes,
+ * points) and the old maps laid over it, in their own stacking order. The
+ * Maps view's own look, without its date filter or per-session switches.
+ * Returns what was added's cleanup, since the one hidden map is shared by
+ * every picture. */
+async function addOverlays(map: MapLibreMap, kmlHandles: string[]): Promise<() => void> {
+  const [features, images, token] = await Promise.all([
+    fetchAllKmlFeatures(kmlHandles).catch(() => [] as Feature[]),
+    fetchAllKmlImageOverlays(kmlHandles).catch(() => []),
+    getToken(),
+  ]);
+  const layers: string[] = [];
+  const sources: string[] = [];
+  const urls: string[] = [];
+  const cleanup = () => {
+    for (const id of layers) if (map.getLayer(id)) map.removeLayer(id);
+    for (const id of sources) if (map.getSource(id)) map.removeSource(id);
+    for (const url of urls) URL.revokeObjectURL(url);
+  };
+  try {
+    // Old maps first, so shapes draw on top of them.
+    const ordered = [...images].sort((a, b) => kmlHandles.indexOf(a.kmlHandle) - kmlHandles.indexOf(b.kmlHandle) || a.order - b.order);
+    for (const [i, overlay] of ordered.entries()) {
+      const id = `${SNAP_SOURCE}-image-${i}`;
+      const url = await fetchAuthedBlobUrl(`/api/media/${encodeURIComponent(overlay.imageHandle)}/file`, token);
+      urls.push(url);
+      map.addSource(id, { type: "image", url, coordinates: overlay.corners });
+      sources.push(id);
+      map.addLayer({ id, type: "raster", source: id, paint: { "raster-opacity": overlay.opacity } });
+      layers.push(id);
+    }
+    if (features.length) {
+      map.addSource(SNAP_SOURCE, { type: "geojson", data: { type: "FeatureCollection", features } });
+      sources.push(SNAP_SOURCE);
+      const colour = ["coalesce", ["get", "color"], SHAPE_COLOR] as unknown as string;
+      map.addLayer({
+        id: `${SNAP_SOURCE}-fill`, type: "fill", source: SNAP_SOURCE, filter: ["==", ["geometry-type"], "Polygon"],
+        paint: { "fill-color": colour, "fill-opacity": ["coalesce", ["to-number", ["get", "opacity"]], 0.25] },
+      });
+      map.addLayer({
+        id: `${SNAP_SOURCE}-line`, type: "line", source: SNAP_SOURCE,
+        filter: ["any", ["==", ["geometry-type"], "Polygon"], ["==", ["geometry-type"], "LineString"]],
+        paint: { "line-color": colour, "line-width": 2 },
+      });
+      map.addLayer({
+        id: `${SNAP_SOURCE}-point`, type: "circle", source: SNAP_SOURCE, filter: ["==", ["geometry-type"], "Point"],
+        paint: { "circle-radius": 4, "circle-color": colour, "circle-stroke-width": 1, "circle-stroke-color": "#ffffff" },
+      });
+      layers.push(`${SNAP_SOURCE}-fill`, `${SNAP_SOURCE}-line`, `${SNAP_SOURCE}-point`);
+    }
+  } catch (error) {
+    cleanup();
+    throw error;
+  }
+  return cleanup;
+}
+
+/** `bounds` grown to be symmetrical about the place, so a picture framed on
+ * it keeps the place in the middle. */
+export function centredOn(bounds: Bounds, lat: number, long: number): Bounds {
+  const dLng = Math.max(Math.abs(bounds[0] - long), Math.abs(bounds[2] - long), 1e-4);
+  const dLat = Math.max(Math.abs(bounds[1] - lat), Math.abs(bounds[3] - lat), 1e-4);
+  return [long - dLng, Math.max(-85, lat - dLat), long + dLng, Math.min(85, lat + dLat)];
+}
+
+async function draw(
+  lat: number, long: number, dark: boolean, zoom: number, overlays: string[] = [], size: [number, number] = [SNAPSHOT_W, SNAPSHOT_H],
+): Promise<string | null> {
+  let cleanup: (() => void) | null = null;
   try {
     const map = await hiddenMap(dark);
-    resizeTo(map, SNAPSHOT_W, SNAPSHOT_H);
+    resizeTo(map, size[0], size[1]);
+    // With overlays the picture is framed around them, whatever their size,
+    // and not at the zoom a kind of place would otherwise get.
+    let bounds: Bounds | null = null;
+    if (overlays.length) {
+      bounds = await overlayBounds(overlays);
+      if (bounds) cleanup = await addOverlays(map, overlays).catch(() => null);
+    }
     const settled = settle(map);
-    map.jumpTo({ center: [long, lat], zoom });
+    // The place stays at the centre, where the pin is drawn: the zoom is the
+    // one that fits the overlays on both sides of it.
+    const camera = bounds && cleanup
+      ? map.cameraForBounds(centredOn(bounds, lat, long), { padding: OVERLAY_PADDING, maxZoom: OVERLAY_MAX_ZOOM })
+      : undefined;
+    map.jumpTo({ center: [long, lat], zoom: camera?.zoom ?? zoom });
     // Even when it's already there, so "idle" comes round again.
     map.triggerRepaint();
     const done = await settled;
@@ -93,6 +185,8 @@ async function draw(lat: number, long: number, dark: boolean, zoom: number): Pro
     return map.getCanvas().toDataURL("image/jpeg", 0.85);
   } catch {
     return null;
+  } finally {
+    cleanup?.();
   }
 }
 
@@ -135,6 +229,11 @@ export interface SnapshotOptions {
   /** Aborted when the picture is no longer wanted (a tile scrolled out of
    * view): a picture nobody is waiting for any more isn't drawn. */
   signal?: AbortSignal;
+  /** The place's map overlay files (placeOverlays.ts's placeOverlayHandles):
+   * drawn on the picture, which is then framed around them. */
+  overlays?: string[];
+  /** The picture's size in CSS pixels; a place card's by default. */
+  size?: [number, number];
 }
 
 /** Queues a picture under `key` (shared by everyone asking for the same
@@ -178,8 +277,10 @@ function enqueue<T>(key: string, drawIt: () => Promise<T | null>, options: Snaps
  * from the place's type), or null if it can't be drawn (offline, no
  * WebGL) or stopped being wanted. One at a time, cached for the session. */
 export function placeMapSnapshot(lat: number, long: number, dark: boolean, zoom: number = DEFAULT_PLACE_ZOOM, options: SnapshotOptions = {}): Promise<string | null> {
-  const key = `${lat.toFixed(5)},${long.toFixed(5)},${zoom},${dark ? "d" : "l"}`;
-  return enqueue(key, () => draw(lat, long, dark, zoom), options);
+  const overlays = options.overlays ?? [];
+  const size = options.size ?? [SNAPSHOT_W, SNAPSHOT_H];
+  const key = `${lat.toFixed(5)},${long.toFixed(5)},${zoom},${dark ? "d" : "l"},${size.join("x")},${overlays.join("+")}`;
+  return enqueue(key, () => draw(lat, long, dark, zoom, overlays, size), options);
 }
 
 // ---- fitted to several places ----------------------------------------------

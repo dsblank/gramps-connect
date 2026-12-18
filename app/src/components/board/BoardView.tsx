@@ -9,6 +9,7 @@ import { Alert, Anchor, Badge, Box, Button, Checkbox, Divider, Group, Paper, Tit
 import { parseCoords } from "../../store/visualData";
 import { placeMapSnapshot } from "../placeMapSnapshot";
 import { placeZoom } from "../../store/placeZoom";
+import { placeOverlayHandles } from "../../store/placeOverlays";
 import { notifications } from "@mantine/notifications";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getCurrentUsername, getToken } from "../../auth/auth";
@@ -341,13 +342,13 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
   const [mapUrls, setMapUrls] = useState<Record<string, string | null>>({});
   // Zoomed by place type, so a country card shows the country, not a field.
   const zoomOf = (handle: string) => placeZoom(working[handle]?.place_type);
-  const wantMaps = cards.filter((c) => c.size === "expanded" && c.coords).map((c) => `${c.handle}@${c.coords!.join(",")}@${zoomOf(c.handle)}`).join("|");
+  const wantMaps = cards.filter((c) => c.size === "expanded" && c.coords).map((c) => `${c.handle}@${c.coords!.join(",")}@${zoomOf(c.handle)}@${placeOverlayHandles(c.handle).join("+")}`).join("|");
   useEffect(() => {
     let cancelled = false;
     for (const c of cards) {
       if (c.size !== "expanded" || !c.coords) continue;
       const [lat, long] = c.coords;
-      placeMapSnapshot(lat, long, dark, zoomOf(c.handle)).then((url) => {
+      placeMapSnapshot(lat, long, dark, zoomOf(c.handle), { overlays: placeOverlayHandles(c.handle) }).then((url) => {
         if (!cancelled) setMapUrls((m) => (m[c.handle] === url ? m : { ...m, [c.handle]: url }));
       });
     }

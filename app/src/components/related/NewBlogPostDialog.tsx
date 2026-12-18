@@ -16,13 +16,14 @@
 // saves back to the same Source and Note. An edit isn't kept as a browser
 // draft; closing with unsaved changes asks first.
 import { useEffect, useState } from "react";
+import { useMediaQuery } from "@mantine/hooks";
 import {
-  Alert, Box, Button, Group, Modal, ScrollArea, SegmentedControl, Stack, Text, TextInput, Title,
+  Alert, Box, Button, Checkbox, Group, Modal, ScrollArea, SegmentedControl, Stack, Text, TextInput, Title,
 } from "@mantine/core";
 import { getCurrentUsername, getToken, getTreeId, hasPermissions } from "../../auth/auth";
 import { createBlogPost, updateBlogPost } from "../../store/blogApi";
 import { fetchObjectExtended, zipRefs } from "../../store/objectDetail";
-import { BLOG_VIEW } from "../../store/views";
+import { BLOG_TAG, BLOG_VIEW } from "../../store/views";
 import { confirmDialog } from "../../store/confirmDialog";
 import type { StyledText } from "../../store/styledText";
 import { NoteEditor } from "../notes/NoteEditor";
@@ -41,13 +42,15 @@ interface DraftMedia {
 }
 
 interface BlogDraft {
+  /** Shown in the blog too (tagged "Blog"), not only listed under Reports. */
+  published: boolean;
   title: string;
   author: string;
   content: StyledText;
   media: DraftMedia[];
 }
 
-const EMPTY: BlogDraft = { title: "", author: "", content: { string: "" }, media: [] };
+const EMPTY: BlogDraft = { published: false, title: "", author: "", content: { string: "" }, media: [] };
 
 /** Per tree and user, like visitedHistory.ts's own key. */
 function draftKey(): string {
@@ -60,6 +63,7 @@ function loadDraft(): BlogDraft {
     if (!raw) return EMPTY;
     const d = JSON.parse(raw) as Partial<BlogDraft>;
     return {
+      published: d.published === true,
       title: typeof d.title === "string" ? d.title : "",
       author: typeof d.author === "string" ? d.author : "",
       content: d.content && typeof d.content.string === "string" ? d.content : { string: "" },
@@ -115,7 +119,7 @@ export function NewBlogPostButton() {
   }
 
   async function discard() {
-    if (!isEmpty(draft) && !(await confirmDialog(t("Discard this blog post draft?"), t("Discard")))) return;
+    if (!isEmpty(draft) && !(await confirmDialog(t("Discard this report draft?"), t("Discard")))) return;
     saveDraft(EMPTY);
     setDraft(EMPTY);
     setEditorKey((k) => k + 1);
@@ -128,7 +132,7 @@ export function NewBlogPostButton() {
     setError(null);
     try {
       const token = await getToken();
-      await createBlogPost(token, draft.title.trim(), draft.author.trim(), draft.content, draft.media.map((m) => m.handle));
+      await createBlogPost(token, draft.title.trim(), draft.author.trim(), draft.content, draft.media.map((m) => m.handle), draft.published);
       saveDraft(EMPTY);
       setDraft(EMPTY);
       setOpened(false);
@@ -141,10 +145,10 @@ export function NewBlogPostButton() {
 
   return (
     <>
-      <Button size="xs" onClick={open}>{t("New blog post")}</Button>
+      <Button size="xs" onClick={open}>{t("New report")}</Button>
       <BlogEditorModal
         opened={opened}
-        heading={t("New blog post")}
+        heading={t("New report")}
         draft={draft}
         update={update}
         editorKey={editorKey}
@@ -155,7 +159,7 @@ export function NewBlogPostButton() {
         onClose={() => setOpened(false)}
         onDiscard={discard}
         onSave={publish}
-        saveLabel={t("Publish")}
+        saveLabel={t("Save")}
       />
     </>
   );
@@ -186,7 +190,9 @@ export function EditBlogPostButton({ handle }: { handle: string }) {
       const detail = await fetchObjectExtended(token, BLOG_VIEW, handle);
       const notes = (detail.extended?.notes as { text?: StyledText }[] | undefined) ?? [];
       const text = notes[0]?.text;
+      const tags = (detail.extended?.tags as { name?: string }[] | undefined) ?? [];
       const loaded: BlogDraft = {
+        published: tags.some((tag) => tag?.name === BLOG_TAG),
         title: typeof detail.title === "string" ? detail.title : "",
         author: typeof detail.author === "string" ? detail.author : "",
         content: text && typeof text.string === "string" ? { string: text.string, tags: text.tags ?? [] } : { string: "" },
@@ -220,7 +226,7 @@ export function EditBlogPostButton({ handle }: { handle: string }) {
     setError(null);
     try {
       const token = await getToken();
-      await updateBlogPost(token, handle, draft.title.trim(), draft.author.trim(), draft.content, draft.media.map((m) => m.handle));
+      await updateBlogPost(token, handle, draft.title.trim(), draft.author.trim(), draft.content, draft.media.map((m) => m.handle), draft.published);
       setOpened(false);
     } catch (err: any) {
       setError(err.message ?? String(err));
@@ -235,7 +241,7 @@ export function EditBlogPostButton({ handle }: { handle: string }) {
       {error && !opened && <Text size="xs" c="red">{error}</Text>}
       <BlogEditorModal
         opened={opened}
-        heading={t("Edit blog post")}
+        heading={t("Edit report")}
         draft={draft}
         update={update}
         editorKey={editorKey}
@@ -271,6 +277,78 @@ function BlogEditorModal({
   saveLabel: string;
   saveDisabled?: boolean;
 }) {
+  // Room for two columns; a narrower window keeps the Write / Preview switch.
+  const sideBySide = useMediaQuery("(min-width: 75em)") ?? false;
+  const writeForm = (
+    <Stack gap="md">
+      <Checkbox
+        label={t("Show in the blog")}
+        description={t("Also list this on the Home page's Blog section, as a blog post.")}
+        checked={draft.published}
+        onChange={(e) => update({ published: e.currentTarget.checked })}
+      />
+      <TextInput
+        placeholder={t("Title")}
+        aria-label={t("Title")}
+        size="xl"
+        variant="unstyled"
+        styles={{ input: { fontSize: "2rem", fontWeight: 700 } }}
+        value={draft.title}
+        onChange={(e) => update({ title: e.currentTarget.value })}
+        autoFocus={!draft.title}
+      />
+      <TextInput
+        label={t("Author")}
+        value={draft.author}
+        onChange={(e) => update({ author: e.currentTarget.value })}
+      />
+      <Stack gap={2}>
+        <MediaListField
+          label={t("Media")}
+          refs={draft.media.map((m) => m.handle)}
+          labels={Object.fromEntries(draft.media.map((m) => [m.handle, m.label]))}
+          onAddExisting={(item) =>
+            update({
+              media: [...draft.media, {
+                handle: item.handle,
+                label: pickerResultLabel("media", item),
+                mime: typeof item.mime === "string" ? item.mime : undefined,
+              }],
+            })
+          }
+          onAdded={(handle, label) =>
+            update({ media: [...draft.media, { handle, label, mime: mimeFromName(label) }] })
+          }
+          onRemove={(handle) => update({ media: draft.media.filter((m) => m.handle !== handle) })}
+          onMove={(from, to) => update({ media: moveItem(draft.media, from, to) })}
+          orderHint=""
+        />
+        <Text size="xs" c="dimmed">
+          {t("The first image leads the post; the rest are shown under the text. Use the editor's image button to place a picture inside the story.")}
+        </Text>
+      </Stack>
+      <NoteEditor
+        key={editorKey}
+        value={draft.content}
+        onChange={(content) => update({ content })}
+        minHeight="50vh"
+        prose
+        postBlocks
+        placeholder={t("Tell the story…")}
+      />
+    </Stack>
+  );
+  const previewPane = (
+    <Stack gap="md">
+      <Title order={1}>{draft.title.trim() || t("(untitled)")}</Title>
+      <BlogArticle
+        author={draft.author.trim() || undefined}
+        media={draft.media.map((m) => ({ handle: m.handle, mime: m.mime }))}
+        note={draft.content}
+        onNavigate={() => {}}
+      />
+    </Stack>
+  );
   return (
     <Modal
       opened={opened}
@@ -296,7 +374,7 @@ function BlogEditorModal({
         <Group justify="space-between" wrap="wrap" gap="xs">
           <Group gap="md">
             <Text fw={600}>{heading}</Text>
-            <SegmentedControl
+            {!sideBySide && <SegmentedControl
               size="xs"
               value={mode}
               onChange={(v) => setMode(v as "write" | "preview")}
@@ -304,7 +382,7 @@ function BlogEditorModal({
                 { value: "write", label: t("Write") },
                 { value: "preview", label: t("Preview") },
               ]}
-            />
+            />}
           </Group>
           <Group gap="xs">
             {onDiscard && <Button variant="subtle" color="red" size="xs" onClick={onDiscard} disabled={saving}>{t("Discard")}</Button>}
@@ -313,73 +391,29 @@ function BlogEditorModal({
           </Group>
         </Group>
       </Box>
-      <ScrollArea.Autosize mah="calc(100dvh - 60px)">
-        <Box maw={760} mx="auto" px="md" py="lg">
-          {error && <Alert color="red" mb="md">{error}</Alert>}
-          {mode === "write" ? (
-            <Stack gap="md">
-              <TextInput
-                placeholder={t("Title")}
-                aria-label={t("Title")}
-                size="xl"
-                variant="unstyled"
-                styles={{ input: { fontSize: "2rem", fontWeight: 700 } }}
-                value={draft.title}
-                onChange={(e) => update({ title: e.currentTarget.value })}
-                autoFocus={!draft.title}
-              />
-              <TextInput
-                label={t("Author")}
-                value={draft.author}
-                onChange={(e) => update({ author: e.currentTarget.value })}
-              />
-              <Stack gap={2}>
-                <MediaListField
-                  label={t("Media")}
-                  refs={draft.media.map((m) => m.handle)}
-                  labels={Object.fromEntries(draft.media.map((m) => [m.handle, m.label]))}
-                  onAddExisting={(item) =>
-                    update({
-                      media: [...draft.media, {
-                        handle: item.handle,
-                        label: pickerResultLabel("media", item),
-                        mime: typeof item.mime === "string" ? item.mime : undefined,
-                      }],
-                    })
-                  }
-                  onAdded={(handle, label) =>
-                    update({ media: [...draft.media, { handle, label, mime: mimeFromName(label) }] })
-                  }
-                  onRemove={(handle) => update({ media: draft.media.filter((m) => m.handle !== handle) })}
-                  onMove={(from, to) => update({ media: moveItem(draft.media, from, to) })}
-                  orderHint=""
-                />
-                <Text size="xs" c="dimmed">
-                  {t("The first image leads the post; the rest are shown under the text. Use the editor's image button to place a picture inside the story.")}
-                </Text>
-              </Stack>
-              <NoteEditor
-                key={editorKey}
-                value={draft.content}
-                onChange={(content) => update({ content })}
-                minHeight="50vh"
-                prose
-                placeholder={t("Tell the story…")}
-              />
-            </Stack>
-          ) : (
-            <Stack gap="md">
-              <Title order={1}>{draft.title.trim() || t("(untitled)")}</Title>
-              <BlogArticle
-                author={draft.author.trim() || undefined}
-                media={draft.media.map((m) => ({ handle: m.handle, mime: m.mime }))}
-                note={draft.content}
-                onNavigate={() => {}}
-              />
-            </Stack>
-          )}
-        </Box>
-      </ScrollArea.Autosize>
+      {sideBySide ? (
+        // Wide enough: the writing and the post as it will read, side by side.
+        <Group align="stretch" gap={0} wrap="nowrap" style={{ height: "calc(100dvh - 60px)" }}>
+          <ScrollArea style={{ flex: 1, minWidth: 0 }}>
+            <Box maw={760} mx="auto" px="md" py="lg">
+              {error && <Alert color="red" mb="md">{error}</Alert>}
+              {writeForm}
+            </Box>
+          </ScrollArea>
+          <ScrollArea style={{ flex: 1, minWidth: 0, borderLeft: "1px solid var(--mantine-color-default-border)" }}>
+            <Box maw={760} mx="auto" px="md" py="lg">
+              {previewPane}
+            </Box>
+          </ScrollArea>
+        </Group>
+      ) : (
+        <ScrollArea.Autosize mah="calc(100dvh - 60px)">
+          <Box maw={760} mx="auto" px="md" py="lg">
+            {error && <Alert color="red" mb="md">{error}</Alert>}
+            {mode === "write" ? writeForm : previewPane}
+          </Box>
+        </ScrollArea.Autosize>
+      )}
     </Modal>
   );
 }

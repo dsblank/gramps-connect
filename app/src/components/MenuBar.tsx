@@ -22,7 +22,7 @@ import { AboutDialog } from "./AboutDialog";
 import { DocumentationDialog } from "./DocumentationDialog";
 import { formatHash } from "../hash";
 import { getHomePersonHandle } from "../store/homePersonPreference";
-import { BLOG_VIEW, GENERATED_VIEW, STORY_VIEW, TOPICS_VIEW } from "../store/views";
+import { GENERATED_VIEW, VIEWS, type ViewConfig } from "../store/views";
 import { BLOG_URL, DISCUSSION_FORUM_URL } from "../config";
 import { getBlogNewsCount, markBlogNewsSeen, subscribeBlogNews } from "../store/blogNews";
 import { listReports, REPORT_CATEGORIES, type ReportSummary } from "../store/reportsApi";
@@ -293,7 +293,16 @@ interface MenuBarProps {
   onTreeRenamed: () => void;
 }
 
+/** The rail's views split at Output: the ordinary Gramps lists (People to
+ * Tags) before it, the app's own lists from Output down. */
+function viewGroups(): { gramps: ViewConfig[]; appViews: ViewConfig[] } {
+  const available = isGuest() ? VIEWS.filter((view) => view.key !== "topics") : VIEWS;
+  const at = available.indexOf(GENERATED_VIEW);
+  return { gramps: available.slice(0, at), appViews: available.slice(at) };
+}
+
 export function MenuBar({ draftStack, onTreeRenamed }: MenuBarProps) {
+  const { gramps, appViews } = viewGroups();
   const [importOpened, setImportOpened] = useState(false);
   const [importMediaOpened, setImportMediaOpened] = useState(false);
   const [exportOpened, setExportOpened] = useState(false);
@@ -497,15 +506,19 @@ export function MenuBar({ draftStack, onTreeRenamed }: MenuBarProps) {
             // A chart needs a root (TreeView.tsx), so this roots it on the
             // home person; with none set, TreeView's own person picker.
             { label: N_("Graphs, home person"), onClick: goToHomePersonGraphs },
-            // The rail's non-Gramps-type lists, which are ordinary table
-            // views (store/views.ts) -- labels taken from there so the menu
-            // and the rail can't drift apart. Discussions is left out for
-            // Guests, matching the rail (Sidebar.tsx).
-            ...[GENERATED_VIEW, ...(isGuest() ? [] : [TOPICS_VIEW]), STORY_VIEW, BLOG_VIEW].map((view, i) => ({
-              label: view.label,
-              onClick: () => goTo(view.key),
-              separatorBefore: i === 0,
-            })),
+            // Every view the left-hand rail has an icon for, so one hidden
+            // from the rail (Preferences > General > Sidebar) is still a
+            // click away. Taken from the same list as the rail (store/
+            // views.ts's VIEWS) so the menu and the rail can't drift apart:
+            // the Gramps lists first, in a submenu, then the app's own
+            // (Output and the rest) from Output down. Discussions is left
+            // out for Guests, matching the rail (Sidebar.tsx).
+            {
+              label: N_("Lists"),
+              separatorBefore: true,
+              children: gramps.map((view) => ({ label: view.label, onClick: () => goTo(view.key) })),
+            },
+            ...appViews.map((view) => ({ label: view.label, onClick: () => goTo(view.key) })),
           ]}
         />
         {/* Per-tree maintenance actions, all ROLE_OWNER-level -- distinct
