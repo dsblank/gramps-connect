@@ -1,8 +1,8 @@
 // The boxes (a MediaRef's `rect`) that already mark a part of a photo on the
 // records that use it -- a citation's box around the census line it cites, a
 // person's around their face. A picture placed in a note names one of these
-// (`gramps://Media/handle/<photo>?ref=Citation/<handle>`, styledText.ts's
-// mediaLink) instead of holding a crop of its own, so changing the box on
+// (a second link on the picture, `gramps://Citation/handle/<handle>`,
+// beside the photo's own; styledText.ts) instead of holding a crop of its own, so changing the box on
 // the record changes it everywhere the note shows it.
 //
 // A MediaRef is not a record with a handle: it is embedded in its owner's
