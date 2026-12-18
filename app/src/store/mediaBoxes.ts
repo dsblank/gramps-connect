@@ -42,8 +42,11 @@ export function boxIn(mediaList: unknown, photo: string): number[] | null {
   return null;
 }
 
-const viewFor = (objectClass: string): ViewConfig | undefined =>
-  VIEWS.find((v) => v.table === objectClass.toLowerCase());
+/** The list view for a Gramps class ("Place" -> PLACE_VIEW). By key: `table`
+ * is only set on the views that share one with another (Media, Notes), so
+ * matching on it found no view at all for a person, place or citation. */
+export const viewFor = (objectClass: string): ViewConfig | undefined =>
+  VIEWS.find((v) => v.key === objectClass.toLowerCase());
 
 // One fetch per owner for a short while: a note with several pictures from
 // one citation, or a list of posts, asks for the same record again and again.
