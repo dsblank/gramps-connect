@@ -9,6 +9,7 @@ import { fetchPage, parseErrorMessage, type QueryItem } from "./api";
 import { countsFromMetadata } from "./cacheMeta";
 import { fetchMetadata } from "./metadataApi";
 import { VIEWS, TOPICS_VIEW, STORY_VIEW, BLOG_VIEW, formatChange, type ViewConfig } from "./views";
+import { getI18nSnapshot } from "../i18n/i18n";
 import { apiFetch } from "./apiFetch";
 import { forgetVisits, getVisits } from "./visitedHistory";
 import { BOOKMARKABLE_TYPES, getBookmarks, loadBookmarks } from "./bookmarks";
@@ -182,6 +183,9 @@ export async function fetchRecentlyChanged(token: string, limit: number): Promis
     page: "1",
     pagesize: String(limit * RECENT_OVERFETCH),
   });
+  // The profiles' dates and types in the UI language, as on Search all.
+  const { lang } = getI18nSnapshot();
+  if (lang.length <= 5) params.set("locale", lang);
   let hits: SearchHit[];
   try {
     // No nameFormatParam(): /api/search/'s query schema has no name_format

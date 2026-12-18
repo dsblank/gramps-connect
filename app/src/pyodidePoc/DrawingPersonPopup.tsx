@@ -10,7 +10,7 @@ import { getToken } from "../auth/auth";
 import { API_BASE } from "../config";
 import { apiFetch } from "../store/apiFetch";
 import { useDraftStackContext } from "../store/draftStackContext";
-import { t } from "../i18n/i18n";
+import { getI18nSnapshot, t } from "../i18n/i18n";
 
 interface EventProfile {
   date?: string;
@@ -36,6 +36,12 @@ function lines(...values: (string | undefined)[]): string {
   return values.filter(Boolean).join("\n");
 }
 
+/** The server's dates in the UI language, as on the detail panel. */
+function popupLocale(): string {
+  const { lang } = getI18nSnapshot();
+  return lang.length <= 5 ? `&locale=${encodeURIComponent(lang)}` : "";
+}
+
 export interface PersonPopupAt {
   handle: string;
   href: string;
@@ -55,7 +61,7 @@ export function DrawingPersonPopup({ at, onClose }: { at: PersonPopupAt; onClose
     setError(null);
     getToken()
       .then((token) =>
-        apiFetch(`${API_BASE}/api/people/${encodeURIComponent(at.handle)}?profile=self,families`, {
+        apiFetch(`${API_BASE}/api/people/${encodeURIComponent(at.handle)}?profile=self,families${popupLocale()}`, {
           headers: { Authorization: `Bearer ${token}` },
         }),
       )

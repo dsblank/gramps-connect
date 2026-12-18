@@ -339,7 +339,7 @@ function CardText({ name, years, label, accent }: { name: string; years: string;
           {years}
         </Text>
         <Text size="xs" fs="italic" truncate lh={1.4} style={{ flex: "none", color: "var(--mantine-primary-color-light-color)" }}>
-          {label}
+          {t(label)}
         </Text>
       </div>
     </>

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const apiFetch = vi.hoisted(() => vi.fn());
 vi.mock("../apiFetch", () => ({ apiFetch }));
 vi.mock("../../auth/auth", () => ({ getToken: async () => "tok" }));
-vi.mock("../../i18n/i18n", () => ({ t: (s: string) => (s === "{0}'s {1}" ? "{1} van {0}" : s) }));
+vi.mock("../../i18n/i18n", () => ({ getI18nSnapshot: () => ({ lang: "nl", strings: {} }), t: (s: string) => (s === "{0}'s {1}" ? "{1} van {0}" : s) }));
 
 import { fetchRelationshipPaths, useRelationshipPaths } from "../relationshipPathsApi";
 
@@ -46,7 +46,9 @@ describe("fetchRelationshipPaths", () => {
   it("asks /paths with a bearer token and builds labels in the user's language", async () => {
     const [path] = await fetchRelationshipPaths("H", "BW", { maxPaths: 1 });
     const [url, init] = apiFetch.mock.calls[0];
-    expect(url).toContain("/api/relations/H/BW/paths?depth=15&max=5");
+    expect(url).toContain("/api/relations/H/BW/paths?depth=15&max=5")
+    // The server is asked for the app's language, so its relationship words match.
+    expect(url).toContain("&locale=nl");
     expect((init as RequestInit).headers).toEqual({ Authorization: "Bearer tok" });
     expect(path.steps[3].label).toBe("wife van brother-in-law");
   });

@@ -13,6 +13,7 @@ import { parseErrorMessage } from "./api";
 import type { ViewConfig } from "./views";
 import { displayNameFormat, nameFormatParam } from "./nameDisplay";
 import { apiFetch } from "./apiFetch";
+import { getI18nSnapshot } from "../i18n/i18n";
 
 /** The subset of ref-wrapper fields any of gramps-web-api's *ReferenceSchema
  * classes (ChildReferenceSchema, EventReferenceSchema, PersonReferenceSchema,
@@ -80,8 +81,11 @@ export async function fetchObjectExtended(
 ): Promise<ObjectDetail> {
   // Every profile name_display (this person, spouses, parents, children...)
   // follows the tree's name format, as names formatted locally do.
+  // The profile's own words (an event's role, dates) in the UI language.
+  const { lang } = getI18nSnapshot();
+  const locale = lang.length <= 5 ? `&locale=${encodeURIComponent(lang)}` : "";
   const url =
-    `${API_BASE}${endpointBaseFor(view)}${encodeURIComponent(handle)}?extend=all&profile=all&backlinks=1&${nameFormatParam()}`;
+    `${API_BASE}${endpointBaseFor(view)}${encodeURIComponent(handle)}?extend=all&profile=all&backlinks=1&${nameFormatParam()}${locale}`;
   const res = await apiFetch(url, {
     headers: { Authorization: `Bearer ${token}` },
     signal,

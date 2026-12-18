@@ -6,7 +6,7 @@ import { API_BASE } from "../config";
 import { parseErrorMessage } from "./api";
 import { apiFetch } from "./apiFetch";
 
-import { N_ } from "../i18n/i18n";
+import { getI18nSnapshot, N_ } from "../i18n/i18n";
 /** gramps.gen.plug.report's CATEGORY_* constants, which the API passes
  * through as `category`, paired with the section names desktop Gramps
  * shows for them (gramps/gen/plug/report/_constants.py's
@@ -78,6 +78,10 @@ export async function runReport(
   options: Record<string, string>
 ): Promise<RunReportResult> {
   const query = new URLSearchParams({ options: JSON.stringify(options) });
+  // The report is written in the app's language (its headings, dates, names of
+  // relationships), not the server's default.
+  const { lang } = getI18nSnapshot();
+  if (lang.length <= 5) query.set("locale", lang);
   const res = await apiFetch(`${API_BASE}/api/reports/${encodeURIComponent(id)}/file?${query}`, {
     method: "POST",
     headers: { Authorization: `Bearer ${token}` },
