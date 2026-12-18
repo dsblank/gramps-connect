@@ -3,6 +3,8 @@
 // the two), and nothing it can't -- no headings, lists, quotes or code
 // blocks, since a Gramps note has nowhere to store them. Mark and node
 // names match the ones styledText.ts produces.
+import { useState } from "react";
+import { Button } from "@mantine/core";
 import { Mark, Node, markInputRule, markPasteRule, mergeAttributes, type Extensions } from "@tiptap/core";
 import { NodeViewWrapper, ReactNodeViewRenderer, type ReactNodeViewProps } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
@@ -13,6 +15,9 @@ import Superscript from "@tiptap/extension-superscript";
 import { Placeholder } from "@tiptap/extensions";
 import { UNKNOWN_TAG_MARK, cssColor, cssFontSize, mediaLink } from "../../store/styledText";
 import { InlineMediaImage } from "./InlineMediaImage";
+import { PictureBoxPicker } from "./PictureBoxPicker";
+import type { BoxOwner } from "../../store/mediaBoxes";
+import { t } from "../../i18n/i18n";
 
 /** gramps-web's highlight color, so a highlight from either app looks the
  * same in both. */
@@ -101,10 +106,35 @@ const UnknownTag = Mark.create({
   },
 });
 
-function GrampsImageView({ node, selected }: ReactNodeViewProps) {
+function GrampsImageView({ node, selected, updateAttributes, editor }: ReactNodeViewProps) {
+  const [picking, setPicking] = useState(false);
+  const handle = String(node.attrs.handle);
+  const ref = node.attrs.ref as BoxOwner | null;
   return (
-    <NodeViewWrapper as="span" style={{ display: "inline-block", maxWidth: "100%" }} data-drag-handle>
-      <InlineMediaImage handle={String(node.attrs.handle)} maxHeight={300} selected={selected} />
+    <NodeViewWrapper as="span" style={{ display: "inline-block", maxWidth: "100%", position: "relative" }} data-drag-handle>
+      <InlineMediaImage handle={handle} owner={ref} maxHeight={300} selected={selected} />
+      {selected && editor.isEditable && (
+        <Button
+          size="compact-xs"
+          variant="default"
+          style={{ position: "absolute", top: 4, right: 4 }}
+          onClick={() => setPicking(true)}
+        >
+          {ref ? t("Change crop") : t("Crop")}
+        </Button>
+      )}
+      {picking && (
+        <PictureBoxPicker
+          opened
+          onClose={() => setPicking(false)}
+          photo={handle}
+          current={ref}
+          onPick={(owner) => {
+            updateAttributes({ ref: owner, link: mediaLink(handle, owner) });
+            setPicking(false);
+          }}
+        />
+      )}
     </NodeViewWrapper>
   );
 }
@@ -121,6 +151,7 @@ const GrampsImage = Node.create({
     return {
       handle: { default: "" },
       link: { default: null },
+      ref: { default: null },
     };
   },
   parseHTML() {

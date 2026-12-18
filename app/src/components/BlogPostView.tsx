@@ -106,7 +106,7 @@ export function BlogArticle({ author, change, media, note, onNavigate, footer }:
       </Group>
       {hero && <HeroImage handle={hero.handle} mime={hero.mime} rect={hero.rect} />}
       <Box style={{ fontSize: "1.1rem", lineHeight: 1.7 }}>
-        {note?.string ? <NoteText text={note} onNavigate={onNavigate} /> : (
+        {note?.string ? <NoteText text={note} onNavigate={onNavigate} postBlocks /> : (
           <Text c="dimmed" fs="italic">{t("This post has no content yet.")}</Text>
         )}
       </Box>

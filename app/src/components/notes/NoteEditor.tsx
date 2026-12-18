@@ -9,10 +9,11 @@ import { RichTextEditor } from "@mantine/tiptap";
 import { useEditor, type Editor } from "@tiptap/react";
 import "@mantine/tiptap/styles.css";
 import { getToken } from "../../auth/auth";
+import { parseCoords } from "../../store/visualData";
 import { uploadMediaFile } from "../../store/jobsApi";
 import { prepareImageUploads } from "../../store/imageResize";
 import {
-  docToStyledText, recordLink, sameStyledText, styledTextToDoc, type StyledText,
+  BIBLIOGRAPHY_MARKER, docToStyledText, mapBlockText, recordLink, sameStyledText, styledTextToDoc, type StyledText,
 } from "../../store/styledText";
 import {
   CITATION_VIEW, EVENT_VIEW, FAMILY_VIEW, MEDIA_VIEW, NOTE_VIEW, PERSON_VIEW, PLACE_VIEW, REPOSITORY_VIEW, SOURCE_VIEW,
@@ -43,7 +44,11 @@ const FONT_COLORS = [
   "#0B7285", "#1864AB", "#5F3DC4", "#A61E4D", "#862E9C", "#868E96",
 ];
 
-type Panel = null | "record" | "image";
+type Panel = null | "record" | "image" | "map";
+
+/** A toolbar button that is a word, not an icon: the toolbar's buttons are
+ * square, so a word needs to size itself (and have room either side). */
+const WORD_CONTROL: CSSProperties = { width: "auto", padding: "0 10px" };
 
 function Svg({ style, children }: { style?: CSSProperties; children: React.ReactNode }) {
   return (
@@ -138,6 +143,14 @@ function FontColorControl({ editor }: { editor: Editor }) {
   );
 }
 
+/** Only places a map can be drawn for: the ordinary place search, ANDed with
+ * "has a latitude and a longitude". */
+function placesWithCoordinatesExpr(term: string): string | null {
+  const termExpr = PLACE_VIEW.simpleSearch?.buildExpr(term);
+  const fixed = "lat != '' and long != ''";
+  return termExpr ? `(${termExpr}) and ${fixed}` : fixed;
+}
+
 /** "Link to a record" and "Insert image": shown between the toolbar and
  * the text rather than in a nested dialog, since Escape in a nested Mantine
  * Modal also closes the edit dialog underneath it. */
@@ -146,12 +159,23 @@ function PickerPanel({ editor, panel, onClose }: { editor: Editor; panel: Exclud
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const target = LINK_TARGETS.find((x) => x.value === targetType) ?? LINK_TARGETS[0];
-  const view = panel === "image" ? MEDIA_VIEW : target.view;
-  const type = panel === "image" ? "media" : target.value;
+  const view = panel === "image" ? MEDIA_VIEW : panel === "map" ? PLACE_VIEW : target.view;
+  const type = panel === "image" ? "media" : panel === "map" ? "place" : target.value;
 
   function pick(item: QueryItem) {
     if (panel === "image") {
       editor.chain().focus().insertGrampsImage(item.handle).run();
+    } else if (panel === "map") {
+      // The list already leaves out places with no coordinates; this catches
+      // ones whose coordinates can't be read (or are 0, 0).
+      const spot = parseCoords(typeof item.lat === "string" ? item.lat : "", typeof item.long === "string" ? item.long : "");
+      if (!spot) {
+        setError(t("That place's coordinates can't be read, so there is no map to show."));
+        return;
+      }
+      editor.chain().focus().insertContent({
+        type: "paragraph", content: [{ type: "text", text: mapBlockText(item.handle) }],
+      }).run();
     } else {
       const href = recordLink(target.objectClass, item.handle);
       if (editor.state.selection.empty) {
@@ -189,7 +213,7 @@ function PickerPanel({ editor, panel, onClose }: { editor: Editor; panel: Exclud
     <Paper withBorder p="xs" m="xs" radius="sm">
       <Stack gap="xs">
         <Group justify="space-between" wrap="nowrap">
-          <Text size="sm" fw={500}>{panel === "image" ? t("Insert image") : t("Link to a record")}</Text>
+          <Text size="sm" fw={500}>{panel === "image" ? t("Insert image") : panel === "map" ? t("Insert map of a place") : t("Link to a record")}</Text>
           <CloseButton size="sm" onClick={onClose} aria-label={t("Close")} />
         </Group>
         {panel === "record" ? (
@@ -202,7 +226,7 @@ function PickerPanel({ editor, panel, onClose }: { editor: Editor; panel: Exclud
             comboboxProps={{ withinPortal: false }}
             w={180}
           />
-        ) : (
+        ) : panel === "map" ? null : (
           <Group gap="xs">
             <FileButton onChange={upload} accept="image/*">
               {(props) => (
@@ -216,7 +240,7 @@ function PickerPanel({ editor, panel, onClose }: { editor: Editor; panel: Exclud
           key={type}
           view={view}
           searchField="gramps_id"
-          buildExpr={view.simpleSearch?.buildExpr}
+          buildExpr={panel === "map" ? placesWithCoordinatesExpr : view.simpleSearch?.buildExpr}
           renderLabel={(item) => pickerResultLabel(type, item)}
           placeholder={view.simpleSearch?.placeholder ?? t("Search…")}
           onPick={pick}
@@ -244,10 +268,13 @@ export interface NoteEditorProps {
    * Shift+Tab still moves focus out. Read when a key is pressed, so turning
    * it on or off applies to an editor that's already open. */
   preformatted?: boolean;
+  /** Offers the blocks a blog post or report can hold, like where its list
+   * of sources goes (styledText.ts's BIBLIOGRAPHY_MARKER). */
+  postBlocks?: boolean;
 }
 
 export function NoteEditor({
-  value, onChange, minHeight = 240, maxHeight, prose = false, autofocus = false, placeholder, preformatted = false,
+  value, onChange, minHeight = 240, maxHeight, prose = false, autofocus = false, placeholder, preformatted = false, postBlocks = false,
 }: NoteEditorProps) {
   const [panel, setPanel] = useState<Panel>(null);
   // What this editor last reported, so a parent echoing it back isn't
@@ -338,6 +365,29 @@ export function NoteEditor({
             <ImageIcon />
           </RichTextEditor.Control>
         </RichTextEditor.ControlsGroup>
+        {postBlocks && editor && (
+          <RichTextEditor.ControlsGroup>
+            <RichTextEditor.Control
+              active={panel === "map"}
+              style={WORD_CONTROL}
+              aria-label={t("Insert map of a place")}
+              title={t("Insert map of a place")}
+              onClick={() => setPanel((p) => (p === "map" ? null : "map"))}
+            >
+              <span style={{ fontSize: 12, fontWeight: 600 }}>{t("Map")}</span>
+            </RichTextEditor.Control>
+            <RichTextEditor.Control
+              style={WORD_CONTROL}
+              aria-label={t("Insert bibliography")}
+              title={t("Insert bibliography")}
+              onClick={() => editor.chain().focus().insertContent({
+                type: "paragraph", content: [{ type: "text", text: BIBLIOGRAPHY_MARKER }],
+              }).run()}
+            >
+              <span style={{ fontSize: 12, fontWeight: 600 }}>{t("Bibliography")}</span>
+            </RichTextEditor.Control>
+          </RichTextEditor.ControlsGroup>
+        )}
         <RichTextEditor.ControlsGroup>
           <RichTextEditor.Undo />
           <RichTextEditor.Redo />

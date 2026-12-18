@@ -23,11 +23,14 @@ import { thisOne } from "../../i18n/typePhrases";
  * ✎ glyph read as too small/minor for what is actually a primary action on
  * the record. */
 export function EditButton({
-  view, detail, draftStack,
+  view, detail, draftStack, label,
 }: {
   view: ViewConfig;
   detail: ObjectDetail;
   draftStack: UseDraftStack;
+  /** Wording for when another editor is offered beside this one (a report's
+   * "Edit as a source"); "Edit" otherwise. */
+  label?: string;
 }) {
   const eligible = EDITABLE_TYPES.includes(view.key as DraftType);
   if (!eligible || !hasPermissions("EditObject")) return null;
@@ -39,7 +42,7 @@ export function EditButton({
       onClick={() => draftStack.openEditDraft(view.key as DraftType, detail.handle)}
       aria-label={t("Edit {record}").replace("{record}", thisOne(view.key))}
     >
-      {t("Edit")}
+      {label ?? t("Edit")}
     </Button>
   );
 }

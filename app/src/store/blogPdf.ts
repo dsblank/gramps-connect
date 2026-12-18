@@ -29,8 +29,10 @@ import {
   type CitedRecord,
 } from "./citationBibliography";
 import type { DisplaySettings } from "./displaySettings";
-import { cssColor, isSafeExternalUrl, parseGrampsLink, styledTextToDoc, type PmNode, type StyledText } from "./styledText";
+import { cssColor, isBibliographyMarker, isSafeExternalUrl, parseGrampsLink, parseMapBlock, styledTextToDoc, type PmNode, type StyledText } from "./styledText";
 import { BLOG_VIEW, MEDIA_VIEW } from "./views";
+import { boxKey, resolveBox, type BoxOwner } from "./mediaBoxes";
+import { fetchPostMap, postMapPicture, type PostMapPicture } from "./postMaps";
 import { PAPER_SIZES } from "./chartExport/paperSizes";
 import { PDF_FONT_FAMILY, pdfFontsCover, registerPdfFonts } from "./chartExport/pdfFonts";
 import {
@@ -70,6 +72,10 @@ export interface BlogPdfSource {
   /** Images inside the text: handle -> marked private. Missing: an image
    * this user can't see, or that's gone. */
   inlineMedia: Map<string, boolean>;
+  /** The box each cropped picture in the text has now (mediaBoxes.ts's boxKey). */
+  inlineBoxes: Map<string, number[]>;
+  /** Each place a `{{map place=…}}` names: its name, whether it is private, and its picture (null when it could not be drawn). */
+  maps: Map<string, { title: string; private: boolean; picture: PostMapPicture | null }>;
   /** The Citations and Sources the text links to, in order. */
   cited: CitedRecord[];
   data: BibliographyData;
@@ -104,6 +110,29 @@ function imagesIn(doc: PmNode): string[] {
   return out.filter(Boolean);
 }
 
+/** Each picture placed in the text, with the record whose box it is cropped to, if any. */
+export function inlineImagesIn(doc: PmNode): { handle: string; ref?: BoxOwner }[] {
+  const out: { handle: string; ref?: BoxOwner }[] = [];
+  const walk = (node: PmNode) => {
+    if (node.type === "grampsImage" && node.attrs?.handle) {
+      out.push({ handle: String(node.attrs.handle), ref: (node.attrs.ref as BoxOwner | null | undefined) ?? undefined });
+    }
+    node.content?.forEach(walk);
+  };
+  walk(doc);
+  return out;
+}
+
+/** The places the text shows maps of. */
+export function mapsIn(doc: PmNode): string[] {
+  const out = new Set<string>();
+  for (const para of doc.content ?? []) {
+    const block = parseMapBlock(para);
+    if (block) out.add(block.place);
+  }
+  return [...out];
+}
+
 /** The records the text cites, in order of first mention. */
 export function citedRecords(doc: PmNode): CitedRecord[] {
   const seen = new Set<string>();
@@ -119,7 +148,13 @@ export function citedRecords(doc: PmNode): CitedRecord[] {
   return out;
 }
 
-export function blogSourceFromDetail(detail: ObjectDetail, data: BibliographyData, inlineMedia: Map<string, boolean>): BlogPdfSource {
+export function blogSourceFromDetail(
+  detail: ObjectDetail,
+  data: BibliographyData,
+  inlineMedia: Map<string, boolean>,
+  inlineBoxes: Map<string, number[]> = new Map(),
+  maps: BlogPdfSource["maps"] = new Map(),
+): BlogPdfSource {
   const notes = (detail.extended?.notes as { text?: StyledText; private?: boolean }[] | undefined) ?? [];
   const note = notes[0];
   const doc = styledTextToDoc(note?.text?.string ? note.text : null);
@@ -138,6 +173,8 @@ export function blogSourceFromDetail(detail: ObjectDetail, data: BibliographyDat
     doc,
     media,
     inlineMedia,
+    inlineBoxes,
+    maps,
     cited: citedRecords(doc),
     data,
   };
@@ -163,7 +200,17 @@ export async function gatherBlogPdf(handle: string, signal?: AbortSignal): Promi
   for (const [h, v] of rawImages) {
     if (String(v.get("mime") ?? "").startsWith("image/")) inlineMedia.set(h, Boolean(v.get("private")));
   }
-  return blogSourceFromDetail(detail, data, inlineMedia);
+  const inlineBoxes = new Map<string, number[]>();
+  await Promise.all(inlineImagesIn(doc).filter((w) => w.ref).map(async (w) => {
+    const rect = await resolveBox(token, w.handle, w.ref!);
+    if (rect) inlineBoxes.set(boxKey(w.handle, w.ref!), rect);
+  }));
+  const maps: BlogPdfSource["maps"] = new Map();
+  await Promise.all(mapsIn(doc).map(async (place) => {
+    const info = await fetchPostMap(token, place);
+    if (info) maps.set(place, { title: info.title, private: info.private, picture: await postMapPicture(info) });
+  }));
+  return blogSourceFromDetail(detail, data, inlineMedia, inlineBoxes, maps);
 }
 
 // --- step 2: plan ------------------------------------------------------------
@@ -178,6 +225,8 @@ export interface BlogPdfPlan {
   blocked: string | null;
   media: BlogPdfMedia[];
   inlineMedia: Set<string>;
+  /** The places whose maps are written out. */
+  maps: Set<string>;
   /** The citations and sources kept; a left-out one gets no mark. */
   data: BibliographyData;
   photosLeftOut: number;
@@ -204,6 +253,7 @@ export function planBlogPdf(source: BlogPdfSource, options: BlogPdfOptions): Blo
     blocked: source.private && !keep ? t('This post is marked private. Turn on "Include data marked private" to download it.') : null,
     media,
     inlineMedia: new Set(inline),
+    maps: new Set([...source.maps].filter(([, m]) => keep || !m.private).map(([h]) => h)),
     data: { citations, sources },
     photosLeftOut: source.media.length - media.length + new Set(imagesInText.filter((h) => !inline.includes(h))).size,
     sourcesLeftOut: source.cited.filter((c) => known(c) && !shown(c)).length,
@@ -380,7 +430,9 @@ export async function buildBlogPdf(source: BlogPdfSource, plan: BlogPdfPlan, opt
   // Images first, so the layout knows their shapes.
   const wanted: { handle: string; rect?: number[] }[] = [
     ...plan.media.map((m) => ({ handle: m.handle, rect: m.rect })),
-    ...[...plan.inlineMedia].map((handle) => ({ handle })),
+    ...inlineImagesIn(source.doc)
+      .filter((w) => plan.inlineMedia.has(w.handle))
+      .map((w) => ({ handle: w.handle, rect: w.ref ? source.inlineBoxes.get(boxKey(w.handle, w.ref)) : undefined })),
   ];
   const images = new Map<string, LoadedImage>();
   let failedImages = 0;
@@ -526,6 +578,37 @@ export async function buildBlogPdf(source: BlogPdfSource, plan: BlogPdfPlan, opt
     y += 6;
   }
 
+  let sourcesPlaced = false;
+  // The numbered list of sources: where the text puts its marker, else the end.
+  const drawSources = () => {
+    sourcesPlaced = true;
+    if (!bibliography.blocks.length) return;
+    y += 6;
+    ensure(20);
+    doc.setDrawColor("#cccccc");
+    doc.setLineWidth(0.3);
+    doc.line(MARGIN, y, MARGIN + width, y);
+    y += 5;
+    paragraph([{ text: t("Sources"), style: { size: 14, bold: true, color: TEXT_COLOR } }], 14);
+    y += 1.5;
+    const numberWidth = 9;
+    const letterWidth = 6;
+    for (const block of bibliography.blocks) {
+      ensure(NOTE_PT * MM_PER_PT * 2);
+      const lineTop = y;
+      paragraph([{ text: block.number, style: { size: NOTE_PT, color: TEXT_COLOR } }], NOTE_PT, MARGIN, numberWidth - 2);
+      y = lineTop;
+      paragraph(templateRuns(block.head, NOTE_PT), NOTE_PT, MARGIN + numberWidth, width - numberWidth);
+      for (const sub of block.subs) {
+        const subTop = y;
+        paragraph([{ text: sub.letter, style: { size: NOTE_PT, color: DIM_COLOR } }], NOTE_PT, MARGIN + numberWidth, letterWidth);
+        y = subTop;
+        paragraph(templateRuns(sub.line, NOTE_PT), NOTE_PT, MARGIN + numberWidth + letterWidth, width - numberWidth - letterWidth);
+      }
+      y += 1.5;
+    }
+  };
+
   // The text, an inline image splitting its paragraph where it stands.
   const base: RunStyle = { size: BODY_PT, color: TEXT_COLOR };
   const paragraphs = source.doc.content ?? [];
@@ -534,6 +617,21 @@ export async function buildBlogPdf(source: BlogPdfSource, plan: BlogPdfPlan, opt
     paragraph([{ text: t("This post has no content yet."), style: { ...base, italic: true, color: DIM_COLOR } }], BODY_PT);
   } else {
     for (const para of paragraphs) {
+      if (isBibliographyMarker(para)) {
+        drawSources();
+        continue;
+      }
+      const mapBlock = parseMapBlock(para);
+      if (mapBlock) {
+        const shown = plan.maps.has(mapBlock.place) ? source.maps.get(mapBlock.place) : undefined;
+        if (shown?.picture) {
+          y += 2;
+          image(shown.picture, 90);
+          if (shown.title) paragraph([{ text: shown.title, style: { size: 9, color: DIM_COLOR } }], 9);
+          y += 2;
+        }
+        continue;
+      }
       let pending: PmNode[] = [];
       let sawImage = false;
       const flush = (force: boolean) => {
@@ -548,7 +646,9 @@ export async function buildBlogPdf(source: BlogPdfSource, plan: BlogPdfPlan, opt
         flush(false);
         sawImage = true;
         const handle = String(node.attrs?.handle ?? "");
-        const img = plan.inlineMedia.has(handle) ? imageFor(handle) : undefined;
+        const ref = node.attrs?.ref as BoxOwner | null | undefined;
+        const rect = ref ? source.inlineBoxes.get(boxKey(handle, ref)) : undefined;
+        const img = plan.inlineMedia.has(handle) ? imageFor(handle, rect) : undefined;
         if (img) {
           y += 2;
           image(img, 100);
@@ -586,33 +686,8 @@ export async function buildBlogPdf(source: BlogPdfSource, plan: BlogPdfPlan, opt
     }
   }
 
-  // Sources.
-  if (bibliography.blocks.length) {
-    y += 6;
-    ensure(20);
-    doc.setDrawColor("#cccccc");
-    doc.setLineWidth(0.3);
-    doc.line(MARGIN, y, MARGIN + width, y);
-    y += 5;
-    paragraph([{ text: t("Sources"), style: { size: 14, bold: true, color: TEXT_COLOR } }], 14);
-    y += 1.5;
-    const numberWidth = 9;
-    const letterWidth = 6;
-    for (const block of bibliography.blocks) {
-      ensure(NOTE_PT * MM_PER_PT * 2);
-      const lineTop = y;
-      paragraph([{ text: block.number, style: { size: NOTE_PT, color: TEXT_COLOR } }], NOTE_PT, MARGIN, numberWidth - 2);
-      y = lineTop;
-      paragraph(templateRuns(block.head, NOTE_PT), NOTE_PT, MARGIN + numberWidth, width - numberWidth);
-      for (const sub of block.subs) {
-        const subTop = y;
-        paragraph([{ text: sub.letter, style: { size: NOTE_PT, color: DIM_COLOR } }], NOTE_PT, MARGIN + numberWidth, letterWidth);
-        y = subTop;
-        paragraph(templateRuns(sub.line, NOTE_PT), NOTE_PT, MARGIN + numberWidth + letterWidth, width - numberWidth - letterWidth);
-      }
-      y += 1.5;
-    }
-  }
+  // Sources, unless the text has already placed them.
+  if (!sourcesPlaced) drawSources();
 
   // Page numbers, once the count is known.
   const pages = doc.getNumberOfPages();

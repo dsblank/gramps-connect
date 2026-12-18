@@ -158,6 +158,8 @@ function post(extra: Partial<BlogPdfSource> = {}): BlogPdfSource {
       { handle: "M3", private: false, desc: "The house" },
     ],
     inlineMedia: new Map(),
+    inlineBoxes: new Map(),
+    maps: new Map(),
     cited: citedRecords(doc),
     data,
     ...extra,
@@ -165,6 +167,15 @@ function post(extra: Partial<BlogPdfSource> = {}): BlogPdfSource {
 }
 
 describe("planBlogPdf", () => {
+  it("leaves out the map of a private place", () => {
+    const maps = new Map([
+      ["P1", { title: "Town", private: false, picture: null }],
+      ["P2", { title: "Hideout", private: true, picture: null }],
+    ]);
+    expect([...planBlogPdf(post({ maps }), { includePrivate: false }).maps]).toEqual(["P1"]);
+    expect([...planBlogPdf(post({ maps }), { includePrivate: true }).maps]).toEqual(["P1", "P2"]);
+  });
+
   it("leaves out private photos, private citations and citations of private sources", () => {
     const plan = planBlogPdf(post(), { includePrivate: false });
     expect(plan.blocked).toBeNull();

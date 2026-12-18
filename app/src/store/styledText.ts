@@ -48,10 +48,46 @@ export interface PmNode {
 export const IMAGE_PLACEHOLDER = "￼";
 
 const MEDIA_LINK_RE = /^gramps:\/\/Media\/handle\/([^/#?]+)/;
-const GRAMPS_LINK_RE = /^gramps:\/\/([A-Za-z]+)\/handle\/(.+)$/;
+const GRAMPS_LINK_RE = /^gramps:\/\/([A-Za-z]+)\/handle\/([^?#]+)/;
 
-export function mediaLink(handle: string): string {
-  return `gramps://Media/handle/${handle}`;
+/** `ref` names the record whose box on this photo the picture is shown
+ * cropped to (mediaBoxes.ts), written after the handle as
+ * `?ref=Citation/<handle>`. The note holds no crop of its own, so the box
+ * can change on that record. Anything reading only the handle still finds
+ * the photo. */
+export function mediaLink(handle: string, ref?: { objectClass: string; handle: string } | null): string {
+  const base = `gramps://Media/handle/${handle}`;
+  return ref ? `${base}?ref=${ref.objectClass}/${ref.handle}` : base;
+}
+
+/** The record a media link takes its box from, if it names one. */
+export function mediaLinkRef(link: string): { objectClass: string; handle: string } | null {
+  const m = /[?&]ref=([A-Za-z]+)\/([^&#/]+)/.exec(link);
+  return m ? { objectClass: m[1], handle: m[2] } : null;
+}
+
+/** A paragraph that is just this marks where a post's list of sources goes
+ * (the PDF writes it there; a post without one gets it at the end). Plain
+ * text, so any reader of the note sees it as written. */
+export const BIBLIOGRAPHY_MARKER = "{{bibliography}}";
+
+export function isBibliographyMarker(paragraph: PmNode): boolean {
+  const text = (paragraph.content ?? []).map((n) => (n.type === "text" ? n.text ?? "" : "\u0000")).join("").trim();
+  return text === BIBLIOGRAPHY_MARKER;
+}
+
+/** A paragraph `{{map place=<handle>}}` shows the map around that place,
+ * with the overlays attached to it. Like the bibliography line, plain text
+ * in the note; the place's own coordinates are the only thing it needs. */
+export function mapBlockText(placeHandle: string): string {
+  return `{{map place=${placeHandle}}}`;
+}
+
+/** The place a map paragraph names, or null for any other paragraph. */
+export function parseMapBlock(paragraph: PmNode): { place: string } | null {
+  const text = (paragraph.content ?? []).map((n) => (n.type === "text" ? n.text ?? "" : "\u0000")).join("").trim();
+  const m = /^\{\{map place=([^\s{}]+)\}\}$/.exec(text);
+  return m ? { place: m[1] } : null;
 }
 
 export function recordLink(objectClass: string, handle: string): string {
@@ -164,6 +200,8 @@ export function styledTextToDoc(text: StyledText | null | undefined): PmNode {
     if (mediaTag) {
       const link = String(mediaTag.value);
       const node: PmNode = { type: "grampsImage", attrs: { handle: MEDIA_LINK_RE.exec(link)![1], link } };
+      const ref = mediaLinkRef(link);
+      if (ref) node.attrs!.ref = ref;
       if (marks.length) node.marks = marks;
       current.push(node);
       continue;
@@ -209,7 +247,10 @@ export function docToStyledText(doc: PmNode): StyledText {
       parts.push("\n");
       pos += 1;
     } else if (node.type === "grampsImage") {
-      const link = String(node.attrs?.link || mediaLink(String(node.attrs?.handle ?? "")));
+      const ref = node.attrs?.ref as { objectClass: string; handle: string } | null | undefined;
+      const link = ref
+        ? mediaLink(String(node.attrs?.handle ?? ""), ref)
+        : String(node.attrs?.link || mediaLink(String(node.attrs?.handle ?? "")));
       parts.push(IMAGE_PLACEHOLDER);
       addRange("link", link, pos, pos + 1);
       addMarks(node.marks, pos, pos + 1);

@@ -315,7 +315,7 @@ function TreeHome() {
                 mt="sm"
                 display="inline-block"
               >
-                {t("See all blog posts")}
+                {t("See all reports")}
               </Anchor>
             </Panel>
 

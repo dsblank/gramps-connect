@@ -13,6 +13,7 @@ import { t } from "../../i18n/i18n";
 import { placeChildren } from "../../store/placeNodes";
 import { getViewStore } from "../../store/registry";
 import { parseCoords } from "../../store/visualData";
+import { placeOverlayHandles } from "../../store/placeOverlays";
 import { placeZoom } from "../../store/placeZoom";
 import { MapPicture, usePlaceMapPicture } from "../MapPicture";
 import { PinMapPicture } from "../PinMapPicture";
@@ -27,7 +28,7 @@ export function PlaceMapPicture({ handle, lat, long, placeType }: { handle: stri
   const inside = placeChildren(getViewStore("place"), handle);
   const pinMap = inside.some((p) => p.coords);
   // Drawn before any waiting tile pictures: it's the one being looked at.
-  const url = usePlaceMapPicture(pinMap ? null : coords, placeZoom(placeType), "high");
+  const url = usePlaceMapPicture(pinMap ? null : coords, placeZoom(placeType), "high", placeOverlayHandles(handle));
   if (pinMap) return <PinMapPicture handle={handle} places={inside} own={coords} maxWidth={MAX_WIDTH} />;
   if (!coords || !url) return null;
   return (
