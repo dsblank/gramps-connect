@@ -1,8 +1,8 @@
-// Write path for reports and blog posts -- ported from gramps-web's own blog
+// Write path for articles and blog posts -- ported from gramps-web's own blog
 // feature (GrampsjsViewNewBlogPost.js's _processedData/_fetchBlogTagHandle/
 // _createBlogTag), same shape: a Source (title/author) plus its body as a
 // separate Note, the Note attached via the Source's own note_list. Every one
-// is tagged "Report" (store/views.ts's BLOG_VIEW lists those), and one shown
+// is tagged "Article" (store/views.ts's BLOG_VIEW lists those), and one shown
 // in the blog (the Home page's Blog section) is also tagged "Blog".
 // One createObjects() batch, same two-object shape storyApi.ts's
 // createStoryNote/generateStory uses for its own Note-plus-attach sequence.
@@ -10,21 +10,21 @@ import { createHandle, createObjects, fetchPlainObject, updateObject } from "./o
 import { getOrCreateTagHandle } from "./jobsApi";
 import { getViewStore } from "./registry";
 import type { StyledText } from "./styledText";
-import { BLOG_TAG, NOTE_VIEW, REPORT_TAG, SOURCE_VIEW } from "./views";
+import { ARTICLE_TAG, BLOG_TAG, NOTE_VIEW, SOURCE_VIEW } from "./views";
 
-/** The post's tags: "Report" always, "Blog" when it's shown in the blog;
+/** The post's tags: "Article" always, "Blog" when it's shown in the blog;
  * `others` (tags someone added by hand) are kept. */
 async function postTags(token: string, published: boolean, others: string[] = []): Promise<string[]> {
-  const [report, blog] = await Promise.all([getOrCreateTagHandle(token, REPORT_TAG), getOrCreateTagHandle(token, BLOG_TAG)]);
-  const kept = others.filter((h) => h !== report && h !== blog);
-  return [report, ...(published ? [blog] : []), ...kept];
+  const [article, blog] = await Promise.all([getOrCreateTagHandle(token, ARTICLE_TAG), getOrCreateTagHandle(token, BLOG_TAG)]);
+  const kept = others.filter((h) => h !== article && h !== blog);
+  return [article, ...(published ? [blog] : []), ...kept];
 }
 
 function requeryPostList(): void {
   getViewStore("blog").requeryDebounced();
 }
 
-/** Creates a new report, shown in the blog too when `published`, and
+/** Creates a new article, shown in the blog too when `published`, and
  * requeries the list so it shows up
  * immediately (same immediate-feedback reasoning as generateStory()'s own
  * requeryDebounced() call), returning the new Source's handle. Gets or

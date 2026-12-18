@@ -952,8 +952,9 @@ export const APP_MEDIA_TAGS = [
   // Generated reports and exports (jobsPromote.ts tags them with the job kind).
   "report", "export",
 ];
-/** Reports and blog posts: Sources tagged "Report" or "Blog" (blogApi.ts). */
-export const APP_SOURCE_TAGS = ["Blog", "Report"];
+/** Articles and blog posts: Sources tagged "Article" or "Blog" (blogApi.ts),
+ * or "Report", as articles were first tagged. */
+export const APP_SOURCE_TAGS = ["Blog", "Article", "Report"];
 /** "To Do" and "Link" are the two note types Gramps' own Remove Unused
  * Objects tool skips (bug 7619); the rest are Gramps Connect's own:
  * discussions, messages, stories, Evidence Board case files and saved

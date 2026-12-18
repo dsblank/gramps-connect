@@ -105,7 +105,7 @@ export function NoteText({ text, onNavigate, preformatted = false, postBlocks = 
   text: StyledText;
   onNavigate: OnNavigate;
   preformatted?: boolean;
-  /** A blog post or report, whose text can hold blocks (a list of sources). */
+  /** A blog post or article, whose text can hold blocks (a list of sources). */
   postBlocks?: boolean;
 }) {
   const doc = styledTextToDoc(text);

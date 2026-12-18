@@ -44,7 +44,7 @@ const THIS_ONE: Record<string, string> = {
   person: N_("this person"), family: N_("this family"), event: N_("this event"), place: N_("this place"),
   repository: N_("this repository"), source: N_("this source"), citation: N_("this citation"),
   media: N_("this media item"), note: N_("this note"), story: N_("this story"), topics: N_("this discussion"),
-  tag: N_("this tag"), generated: N_("this output"), casefile: N_("this case file"), blog: N_("this report"),
+  tag: N_("this tag"), generated: N_("this output"), casefile: N_("this case file"), blog: N_("this article"),
 };
 
 /** The same after "from": "Remove {item} from {record}?". Kept apart from
