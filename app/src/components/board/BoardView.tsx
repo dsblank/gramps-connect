@@ -1640,7 +1640,7 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
             inPhoto={inPhoto && inPhoto.media === selectedCard.handle
               ? inPhoto.subjects && subjectsOnBoard(inPhoto.subjects, working, inPhoto.media)
               : undefined}
-            faceUrl={(media, rect) => (token && rect ? mediaThumbnailUrl(media, 96, token, { rect }) : null)}
+            faceUrl={(media, rect) => (token ? mediaThumbnailUrl(media, 96, token, rect ? { rect } : undefined) : null)}
             onFace={(person, media) => void openFace(person, media)}
             onNotInPhoto={(person, media) => void notInPhoto(person, media)}
             onMainPhoto={mainPhoto}
