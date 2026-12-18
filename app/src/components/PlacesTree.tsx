@@ -696,7 +696,7 @@ export function PlacesTree({ view }: { view: ViewConfig }) {
       <Group gap="xs" wrap="nowrap" style={{ flexShrink: 0 }}>
         {anyMap && <Text size="xs" c="dimmed">{t("Maps {credit}").replace("{credit}", MAP_CREDIT)}</Text>}
         <TileBrowserActions
-          newLabel={openHandle ? t("New place here") : t("New place")}
+          newLabel={openHandle ? t("New place here") : t("New Place")}
           onNew={canAdd ? newPlaceHere : undefined}
           moveLabel={movable.length > 1 ? t("Move {count} places to…").replace("{count}", String(movable.length)) : t("Move to place…")}
           onMove={canMove ? openMoveTo : undefined}

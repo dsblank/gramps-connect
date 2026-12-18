@@ -29,7 +29,7 @@ import { setPlaceListMode, usePlaceListMode, type PlaceListMode } from "../store
  * (see gqlFilterPresets.ts's namespaceForViewKey). People also gets a
  * "Go to home person" button at the far right (HomePersonButton below),
  * and every list a gear after it for its Columns dialog.
- * The per-type "Add a Person"/"Start a discussion" action used to live
+ * The per-type "Add a new person"/"Start a discussion" action used to live
  * here too; it now lives beside RelatedPanel's own Edit/Delete/etc row
  * instead (see related/AddButton.tsx's own doc comment for why). */
 export function ListHeader({ view }: { view: ViewConfig }) {

@@ -57,7 +57,7 @@ export const TREE_SECTIONS: { value: TreeSection; label: string }[] = [
   { value: "names", label: N_("Names") },
   { value: "places", label: N_("Places") },
   { value: "citations", label: N_("Citations") },
-  { value: "living", label: N_("Living people") },
+  { value: "living", label: N_("Living People") },
   { value: "ids", label: N_("New records") },
 ];
 

@@ -190,7 +190,7 @@ export function UserManagementPanel({ active }: { active: boolean }) {
         <Table.Thead>
           <Table.Tr>
             <Table.Th>{t("Name")}</Table.Th>
-            <Table.Th>{t("Full name")}</Table.Th>
+            <Table.Th>{t("Full Name")}</Table.Th>
             <Table.Th>{t("Email")}</Table.Th>
             {canManageOtherTrees && <Table.Th>{t("Tree")}</Table.Th>}
             <Table.Th>{t("Role")}</Table.Th>
@@ -404,7 +404,7 @@ function EditUserDialog({
     <Modal opened onClose={onClose} title={t("Edit user")} size="sm">
       <Stack gap="sm">
         <TextInput label={t("Username")} value={name} onChange={(e) => setName(e.currentTarget.value)} />
-        <TextInput label={t("Full name")} value={fullName} onChange={(e) => setFullName(e.currentTarget.value)} />
+        <TextInput label={t("Full Name")} value={fullName} onChange={(e) => setFullName(e.currentTarget.value)} />
         <TextInput label={t("Email")} type="email" value={email} onChange={(e) => setEmail(e.currentTarget.value)} />
         {canLinkPerson && <LinkedPersonField handle={personHandle} onChange={setPersonHandle} />}
         {error && <Alert color="red">{error}</Alert>}
@@ -538,7 +538,7 @@ function NewUserForm({
   return (
     <Stack gap="xs" p="sm" style={{ border: "1px solid var(--mantine-color-default-border)", borderRadius: 4 }}>
       <TextInput label={t("Username")} value={name} onChange={(e) => setName(e.currentTarget.value)} />
-      <TextInput label={t("Full name")} value={fullName} onChange={(e) => setFullName(e.currentTarget.value)} />
+      <TextInput label={t("Full Name")} value={fullName} onChange={(e) => setFullName(e.currentTarget.value)} />
       <TextInput label={t("Email")} type="email" value={email} onChange={(e) => setEmail(e.currentTarget.value)} />
       <PasswordInput label={t("Password")} value={password} onChange={(e) => setPassword(e.currentTarget.value)} />
       <Select

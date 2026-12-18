@@ -237,7 +237,7 @@ interface UrlListFieldProps {
 export function UrlListField({ items, onChange }: UrlListFieldProps) {
   return (
     <ListShell
-      label={t("Web links")}
+      label={t("Web Links")}
       addLabel={t("Add web link")}
       items={items}
       onChange={onChange}

@@ -21,13 +21,13 @@ describe("PreferencesDialog", () => {
     const onClose = vi.fn();
     renderWithProviders(<PreferencesDialog opened onClose={onClose} initialTab="living" treeName="Royal Family" />);
     expect(await screen.findByRole("tab", { name: "Royal Family" })).toHaveAttribute("aria-selected", "true");
-    for (const name of ["General", "Dates", "Names", "Places", "Citations", "Living people", "New records", "Import"]) {
+    for (const name of ["General", "Dates", "Names", "Places", "Citations", "Living People", "New records", "Import"]) {
       expect(screen.getByRole("tab", { name: new RegExp(`^${name}`) })).toBeInTheDocument();
     }
     // Opened on Living people; change it, then look at Citations and General.
     const age = await screen.findByRole("textbox", { name: /Living age limit/ });
     fireEvent.change(age, { target: { value: "95" } });
-    await waitFor(() => expect(screen.getByRole("tab", { name: "Living people •" })).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole("tab", { name: "Living People •" })).toBeInTheDocument());
     expect(screen.getByRole("tab", { name: "Royal Family •" })).toBeInTheDocument();
     await user.click(screen.getByRole("tab", { name: "Citations" }));
     expect(screen.getByRole("textbox", { name: /Default display template/ })).toBeInTheDocument();
@@ -47,10 +47,10 @@ describe("PreferencesDialog", () => {
     // Back on the tree's tab, the subtab last shown is still selected.
     await user.click(screen.getByRole("tab", { name: /^Royal Family/ }));
     expect(screen.getByRole("tab", { name: "Citations" })).toHaveAttribute("aria-selected", "true");
-    await user.click(screen.getByRole("tab", { name: /^Living people/ }));
+    await user.click(screen.getByRole("tab", { name: /^Living People/ }));
     // The edit is still there, and saved with the rest.
     expect(screen.getByRole("textbox", { name: /Living age limit/ })).toHaveValue("95");
-    expect(screen.getByText("Unsaved changes: Living people")).toBeInTheDocument();
+    expect(screen.getByText("Unsaved changes: Living People")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Save" }));
     expect(saveDisplaySettings).toHaveBeenCalledWith(expect.objectContaining({ living: { maxAge: 95 } }));
   });
@@ -60,9 +60,9 @@ describe("PreferencesDialog", () => {
     renderWithProviders(<PreferencesDialog opened onClose={onClose} initialTab="living" treeName="Royal Family" />);
     const age = await screen.findByRole("textbox", { name: /Living age limit/ });
     fireEvent.change(age, { target: { value: "96" } });
-    await waitFor(() => expect(screen.getByRole("tab", { name: "Living people •" })).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole("tab", { name: "Living People •" })).toBeInTheDocument());
     fireEvent.keyDown(age, { key: "Escape" });
-    await waitFor(() => expect(getConfirmDialogRequest()?.message).toBe("Discard your unsaved changes to Living people?"));
+    await waitFor(() => expect(getConfirmDialogRequest()?.message).toBe("Discard your unsaved changes to Living People?"));
     expect(onClose).not.toHaveBeenCalled();
     getConfirmDialogRequest()!.resolve(true);
     await waitFor(() => expect(onClose).toHaveBeenCalled());

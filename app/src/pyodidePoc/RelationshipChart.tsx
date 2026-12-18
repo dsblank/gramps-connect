@@ -446,7 +446,7 @@ export function RelationshipChart({
   const [index, setIndex] = useState(0);
   const path = paths[Math.min(index, paths.length - 1)];
   const [cardH, sample] = useCardHeight();
-  const layout = layoutRelationshipChart(path, startLabel ?? t("Home person"), cardH);
+  const layout = layoutRelationshipChart(path, startLabel ?? t("Home Person"), cardH);
   const people = usePeople(layout.cards.map((c) => c.node.handle));
   const end = path.steps[path.steps.length - 1];
   return (

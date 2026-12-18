@@ -758,7 +758,7 @@ export function WikidataPlaceLookupDialog({
         {phase.name === "search" && (
           <>
             <TextInput
-              label={t("Place name")}
+              label={t("Place Name")}
               placeholder={t("e.g. Indianapolis")}
               value={query}
               onChange={(e) => setQuery(e.currentTarget.value)}

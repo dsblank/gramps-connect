@@ -1,5 +1,5 @@
 // Whole phrases per record type, for wording that names a type: "New
-// Person", "Edit Event", "Add a Place". Built from the type's name in
+// Person", "Edit Event", "Add a new place". Built from the type's name in
 // English ("New " + label), they can't be translated: other languages
 // change the words around a noun with its gender ("Neue Person", "Neues
 // Ereignis", "Neuer Ort").
@@ -19,9 +19,9 @@ const EDIT_TITLE: Record<DraftType, string> = {
 };
 
 const ADD_ONE: Record<DraftType, string> = {
-  person: N_("Add a Person"), family: N_("Add a Family"), event: N_("Add an Event"), place: N_("Add a Place"),
-  repository: N_("Add a Repository"), source: N_("Add a Source"), citation: N_("Add a Citation"), note: N_("Add a Note"),
-  tag: N_("Add a Tag"), story: N_("Add a Story"),
+  person: N_("Add a new person"), family: N_("Add a new family"), event: N_("Add a new event"), place: N_("Add a new place"),
+  repository: N_("Add a new repository"), source: N_("Add a new source"), citation: N_("Add a new citation"), note: N_("Add a new note"),
+  tag: N_("Add a new tag"), story: N_("Add a new story"),
 };
 
 /** "New Person" -- a create dialog's title, or the menu item (plus "…"). */
@@ -34,7 +34,7 @@ export function editTitle(type: DraftType): string {
   return t(EDIT_TITLE[type]);
 }
 
-/** "Add a Person" -- a list view's Add button. */
+/** "Add a new person" -- a list view's Add button. */
 export function addOne(type: DraftType): string {
   return t(ADD_ONE[type]);
 }

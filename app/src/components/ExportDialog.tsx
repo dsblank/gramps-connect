@@ -186,7 +186,7 @@ export function ExportDialog({ opened, onClose }: ExportDialogProps) {
             <Collapse in={showOptions}>
               <Stack gap="md">
                 <Select
-                  label={t("Living people")}
+                  label={t("Living People")}
                   data={LIVING_MODES.map((mode) => ({ value: mode.value, label: t(mode.label) }))}
                   value={living}
                   onChange={(next) => setLiving(next ?? living)}

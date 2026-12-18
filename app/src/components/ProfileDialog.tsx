@@ -113,7 +113,7 @@ export function ProfileDialog({ opened, onClose }: ProfileDialogProps) {
           disabled={!canEdit || loading}
         />
         <TextInput
-          label={t("Full name")}
+          label={t("Full Name")}
           value={fullName}
           onChange={(e) => setFullName(e.currentTarget.value)}
           disabled={!canEdit || loading}

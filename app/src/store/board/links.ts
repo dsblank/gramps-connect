@@ -303,7 +303,7 @@ export function detachNote(b: ChangeBuilder, target: string, note: string): void
   b.pull(target, "note_list", note);
 }
 
-/** What a "What's next?" gap (view.ts's whatsMissing) makes when it's
+/** What a "What's Next?" gap (view.ts's whatsMissing) makes when it's
  * clicked: a new record, already tied to `holder`, for the user to fill in.
  * Gaps filled in on the card itself (a name, an event's date or place)
  * aren't here. */

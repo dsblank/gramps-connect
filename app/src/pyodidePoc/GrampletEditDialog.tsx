@@ -32,7 +32,7 @@ import { readMainViewContext } from "./grampletContext";
 import { GrampletTestContextBar, initialTestContext, type GrampletTestContext } from "./GrampletTestContext";
 import { GrampletResultView, type RunStatus } from "./GrampletResultView";
 import { OBJECT_TYPES, OBJECT_TYPE_LABELS } from "./objectEndpoints";
-import { t } from "../i18n/i18n";
+import { t, tx } from "../i18n/i18n";
 import { PythonCodeEditor } from "./PythonCodeEditor";
 import type { Gramplet, GrampletKind, GrampletOutputResponse, PyodideWorkerResponse } from "./types";
 import { answerTokenRequest } from "./workerToken";
@@ -412,7 +412,7 @@ export function GrampletEditDialog({
               <Tabs.Tab value="settings" c={isDuplicateName ? "red" : undefined}>
                 {t("Settings")}
               </Tabs.Tab>
-              <Tabs.Tab value="code">{t("Code")}</Tabs.Tab>
+              <Tabs.Tab value="code">{tx("source code", "Code")}</Tabs.Tab>
             </Tabs.List>
             <Tabs.Panel value="settings" pt="sm">
               <Stack gap="sm">
@@ -533,7 +533,7 @@ export function GrampletEditDialog({
                 )}
                 <Group gap="xs">
                   <Text size="sm" fw={500}>
-                    {t("Code")}
+                    {tx("source code", "Code")}
                   </Text>
                   <InfoButton label={t("How to write a Gramplet")} onClick={() => setHelpOpen(true)} />
                 </Group>

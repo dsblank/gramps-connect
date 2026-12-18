@@ -94,14 +94,14 @@ export const DETAIL_FIELDS: Record<string, DetailField[]> = {
       },
     },
     {
-      label: N_("Also known as"),
+      label: N_("Also Known As"),
       value: (d) => (((d.alternate_names as Name[] | undefined) ?? []).map(formatName).filter(Boolean).join("; ")),
     },
   ],
   place: [
     { label: N_("Type"), value: (d) => (d.place_type as string | undefined) ?? "" },
     {
-      label: N_("Also known as"),
+      label: N_("Also Known As"),
       value: (d) => (((d.alt_names as { value?: string }[] | undefined) ?? []).map((n) => n.value).filter(Boolean).join("; ")),
     },
     { label: N_("Coordinates"), value: (d) => [d.lat, d.long].filter(Boolean).join(", ") },

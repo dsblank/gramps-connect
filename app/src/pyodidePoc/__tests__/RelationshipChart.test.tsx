@@ -89,7 +89,7 @@ function expectNoOverlap(cards: { x: number; y: number }[]) {
 
 describe("layoutRelationshipChart", () => {
   it("puts the couple on top and one leg per side, one row per generation", () => {
-    const { cards, rings } = layoutRelationshipChart(COUSIN, "Home person");
+    const { cards, rings } = layoutRelationshipChart(COUSIN, "Home Person");
     expect(at(cards, "GM").y).toBe(at(cards, "GF").y);
     expect(at(cards, "GM").x).toBeLessThan(at(cards, "GF").x);
     // The left leg (to H) is a row shorter than the right one (to X).
@@ -100,7 +100,7 @@ describe("layoutRelationshipChart", () => {
     expect(at(cards, "B").x).toBe(at(cards, "X").x);
     expect(at(cards, "H").x).toBeLessThan(at(cards, "X").x);
     expect(rings).toHaveLength(1);
-    expect(at(cards, "H").label).toBe("Home person");
+    expect(at(cards, "H").label).toBe("Home Person");
     expect([at(cards, "H").kind, at(cards, "X").kind, at(cards, "GM").kind, at(cards, "A").kind]).toEqual(["end", "end", "top", "mid"]);
     expectNoOverlap(cards);
   });
@@ -140,7 +140,7 @@ describe("layoutRelationshipChart", () => {
   it("puts the first person beside their spouse, under her father", () => {
     const { cards, rings } = layoutRelationshipChart(
       { steps: [step("L", null), step("W", "spouse", "wife"), step("F", "parent", "father-in-law")] },
-      "Home person",
+      "Home Person",
     );
     expect(at(cards, "L").y).toBe(at(cards, "W").y);
     expect(at(cards, "L").x).toBeLessThan(at(cards, "W").x);
@@ -224,7 +224,7 @@ describe("layoutRelationshipChart", () => {
           step("X", "child", "cousin-in-law"),
         ],
       },
-      "Home person",
+      "Home Person",
     );
     const g = at(cards, "G");
     const fromG = lines.filter((l) => l[0][1] === g.y + CARD_H);
@@ -245,7 +245,7 @@ describe("relationship_chart block", () => {
     expect(await screen.findByText("Home, Hal")).toBeTruthy();
     expect(screen.getByText("Cousin, Xena")).toBeTruthy();
     expect(screen.getByText("1971–")).toBeTruthy();
-    expect(screen.getByText("Home person")).toBeTruthy();
+    expect(screen.getByText("Home Person")).toBeTruthy();
     expect(screen.getByText("first cousin once removed")).toBeTruthy();
     // Not in the cache (a filtered People list) but on the server.
     expect(await screen.findByText("Grand, Gwen")).toBeTruthy();

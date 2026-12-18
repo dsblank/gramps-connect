@@ -9,10 +9,10 @@ describe("downloading a case file", () => {
   it("holds the case and its saved records, and only names unsaved work", () => {
     const john = blank<GrampsRecord>("Person", { handle: "john", gramps_id: "I1" });
     const file = { ...emptyCaseFile("Ruth's parents", "doug"), cards: [card("john"), card("draft-made")] };
-    const out = caseExport(file, { john, other: blank<GrampsRecord>("Person", { handle: "other" }) }, ["New person"], new Date("2026-11-24T00:00:00Z"));
+    const out = caseExport(file, { john, other: blank<GrampsRecord>("Person", { handle: "other" }) }, ["New Person"], new Date("2026-11-24T00:00:00Z"));
     expect(out.case.cards.map((c) => c.handle)).toEqual(["john"]);
     expect(Object.keys(out.records)).toEqual(["john"]);
-    expect(out.unsaved).toEqual(["New person"]);
+    expect(out.unsaved).toEqual(["New Person"]);
     expect(out.exported).toBe("2026-11-24T00:00:00.000Z");
   });
 

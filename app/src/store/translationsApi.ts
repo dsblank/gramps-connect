@@ -7,14 +7,30 @@
 // `grampsStrings` corpus (GrampsJs.js's _loadStrings), reused unchanged here.
 import { API_BASE } from "../config";
 import { getToken } from "../auth/auth";
+import { contextKey } from "../i18n/marker";
 import { apiFetch } from "./apiFetch";
 
-export async function fetchTranslations(strings: string[], lang: string): Promise<Record<string, string>> {
+/** Gramps keeps a few words only under a gettext context (the calendar names,
+ * "Bookmarks"). A compiled catalog stores those as "context<EOT>text", and the
+ * endpoint looks the string it is given up as it is, so asking for
+ * "calendar\x04Julian" finds Gramps' translation of the calendar's name. */
+/** `contexts` maps an English text to the Gramps context its translation lives
+ * under; the result is still keyed by the plain English text. */
+export async function fetchTranslations(
+  strings: string[],
+  lang: string,
+  contexts: Record<string, string> = {},
+): Promise<Record<string, string>> {
   const token = await getToken();
+  // A string that already carries its context ("paper size<EOT>Letter") is asked
+  // as it is and answered under that same key; one the table gives a context
+  // is asked under it and answered under its plain English.
+  const asked = strings.map((s) => (contexts[s] ? contextKey(contexts[s], s) : s));
+  const answeredAs = new Map(strings.map((s, i) => [asked[i], s]));
   const res = await apiFetch(`${API_BASE}/api/translations/${lang}`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-    body: JSON.stringify({ strings }),
+    body: JSON.stringify({ strings: asked }),
   });
   if (!res.ok) return {};
   const data: { original: string; translation: string }[] = await res.json();
@@ -23,7 +39,9 @@ export async function fetchTranslations(strings: string[], lang: string): Promis
   // genuine static-corpus translation for the same string (see i18n.ts's
   // "desktop wins on collision" merge).
   return Object.fromEntries(
-    data.filter(({ original, translation }) => translation !== original).map(({ original, translation }) => [original, translation]),
+    data
+      .filter(({ original, translation }) => translation !== original)
+      .map(({ original, translation }) => [answeredAs.get(original) ?? original, translation]),
   );
 }
 

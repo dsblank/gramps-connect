@@ -12,7 +12,7 @@ import {
   type BlogPdfSource,
   type PaperChoice,
 } from "../../store/blogPdf";
-import { t, N_ } from "../../i18n/i18n";
+import { t, tx, N_ } from "../../i18n/i18n";
 
 // Matches gramps-web-api's PERMISSIONS map (auth/const.py) -- the same
 // check StoryDownloadDialog.tsx makes.
@@ -142,7 +142,7 @@ export function BlogDownloadDialog({ opened, onClose, handle }: {
                 value={paper}
                 disabled={busy}
                 onChange={(value) => setPaper(value as PaperChoice)}
-                data={[{ value: "A4", label: N_("A4") }, { value: "Letter", label: t("Letter") }]}
+                data={[{ value: "A4", label: N_("A4") }, { value: "Letter", label: tx("paper size", "Letter") }]}
                 style={{ alignSelf: "flex-start" }}
               />
             </Stack>
