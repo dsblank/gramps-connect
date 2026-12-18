@@ -183,16 +183,30 @@ export function HelpTranslateToggle() {
   );
 }
 
-/** True while one of the app's dialogs is open (not this panel). Mantine mounts
- * a dialog straight under <body>, so watching that level is enough. */
+/** True while one of the app's dialogs is open (not this panel). A dialog's
+ * content comes and goes inside Mantine's own portal, which stays under
+ * <body> (and so does the dialog's empty root) after it closes, so what is
+ * looked for is the content: role="dialog" with aria-modal, which a popover's
+ * dropdown (also a "dialog") doesn't have. Watching the whole page is cheap
+ * with one check a frame. */
 function useDialogOpen(): boolean {
   const [open, setOpen] = useState(false);
   useEffect(() => {
-    const check = () => setOpen(document.querySelector(`.mantine-Modal-root:not([${UI_MARK}]), .mantine-Drawer-root`) !== null);
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      const dialogs = document.querySelectorAll('[role="dialog"][aria-modal="true"]');
+      setOpen([...dialogs].some((el) => !el.closest(`[${UI_MARK}]`)));
+    };
     check();
-    const watch = new MutationObserver(check);
-    watch.observe(document.body, { childList: true });
-    return () => watch.disconnect();
+    const watch = new MutationObserver(() => {
+      if (!frame) frame = requestAnimationFrame(check);
+    });
+    watch.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      watch.disconnect();
+      if (frame) cancelAnimationFrame(frame);
+    };
   }, []);
   return open;
 }

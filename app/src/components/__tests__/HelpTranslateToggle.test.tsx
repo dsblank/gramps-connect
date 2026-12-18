@@ -15,26 +15,53 @@ import { setLanguage } from "../../i18n/i18n";
 describe("the Translate switch while a dialog is open", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
-    document.querySelectorAll(".mantine-Modal-root").forEach((el) => el.remove());
+    document.body.innerHTML = "";
   });
 
-  it("floats above the dialog, since the status bar's copy is under its overlay", async () => {
+  /** What Mantine leaves under <body>: a portal holding the dialog's root,
+   * which stays after the dialog closes, and the dialog's content, which
+   * doesn't. */
+  function mountDialog(): { close: () => void } {
+    const portal = document.createElement("div");
+    portal.innerHTML = '<div class="mantine-Modal-root"><section role="dialog" aria-modal="true">Preferences</section></div>';
+    document.body.appendChild(portal);
+    return { close: () => portal.querySelector("section")?.remove() };
+  }
+
+  const toggle = () => screen.queryByRole("switch", { name: "Translate" });
+
+  it("floats above the dialog while it is open, and goes when the dialog closes", async () => {
     vi.stubGlobal("fetch", async () => new Response("{}"));
     await setLanguage("de");
     renderWithProviders(<HelpTranslateHost />);
-    expect(screen.queryByRole("switch", { name: "Translate" })).toBeNull();
+    expect(toggle()).toBeNull();
 
-    // Mantine puts a dialog straight under <body>.
-    const dialog = document.createElement("div");
-    dialog.className = "mantine-Modal-root";
+    let dialog!: { close: () => void };
     await act(async () => {
-      document.body.appendChild(dialog);
+      dialog = mountDialog();
     });
-    await waitFor(() => expect(screen.getByRole("switch", { name: "Translate" })).toBeInTheDocument());
+    await waitFor(() => expect(toggle()).toBeInTheDocument());
 
+    // Escape: the content is removed, the empty root and its portal stay.
     await act(async () => {
-      dialog.remove();
+      dialog.close();
     });
-    await waitFor(() => expect(screen.queryByRole("switch", { name: "Translate" })).toBeNull());
+    expect(document.querySelector(".mantine-Modal-root")).not.toBeNull();
+    await waitFor(() => expect(toggle()).toBeNull());
+  });
+
+  it("isn't shown for a popover, which is a dialog but not a modal one", async () => {
+    vi.stubGlobal("fetch", async () => new Response("{}"));
+    await setLanguage("de");
+    renderWithProviders(<HelpTranslateHost />);
+    await act(async () => {
+      const popover = document.createElement("div");
+      popover.setAttribute("role", "dialog");
+      document.body.appendChild(popover);
+    });
+    await act(async () => {
+      await new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
+    });
+    expect(toggle()).toBeNull();
   });
 });
