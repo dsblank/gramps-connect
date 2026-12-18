@@ -453,3 +453,12 @@ Roughly by value, most first:
     tables, plus the app-only words in `app/src/components/story/storyStrings.ts`
     (`APP_WORDS`). Translations are machine-drafted: get a native speaker
     to check them.
+
+- **Translations between releases.** The app's static translations
+  (`app/public/lang/`, including `gramps/`) only reach people with a
+  release; the Gramplet Store's names and descriptions don't wait, since the
+  Store is published separately. Releases are frequent, so this waits. If it
+  starts to hurt: serve `lang/` from GitHub Pages, fetch it at runtime with
+  the bundled copy as the fallback, and refresh it from Weblate on a
+  schedule (`scripts/bootstrap-translations.py`, two requests of the 100 a
+  day an anonymous client gets).

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import bootstrappedLocales from "../../../public/lang/index.json";
-import { addDesktopTranslations, browserLangToLocale, setLanguage, t } from "../i18n";
+import { addDesktopTranslations, browserLangToLocale, contextKey, contextsFor, setLanguage, t, tx } from "../i18n";
 import { STORAGE_KEYS } from "../../store/storageKeys";
 
 // setLanguage() also asks gramps-web-api for the desktop vocabulary; these
@@ -88,6 +88,67 @@ describe("t", () => {
     desktopReply.strings = {};
     expect(t("Clear")).toBe("Leeren");
     expect(t("Cancel")).toBe("Abbrechen");
+  });
+});
+
+describe("Gramps' words from its latest catalog", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    desktopReply.strings = {};
+  });
+
+  it("uses the latest wording, and the server's for any word it lacks", async () => {
+    desktopReply.strings = { Father: "Vater (old)", Child: "Kind" };
+    vi.stubGlobal("fetch", async (url: string) => new Response(JSON.stringify(
+      url.includes("/lang/gramps/") ? { Father: "Vater", Mother: "Mutter", Bookmarks: "Lesezeichen" } : {},
+    )));
+    await setLanguage("de");
+    expect(t("Father")).toBe("Vater");
+    expect(t("Child")).toBe("Kind");
+    expect(t("Mother")).toBe("Mutter");
+    expect(t("Bookmarks")).toBe("Lesezeichen");
+  });
+});
+
+describe("tx(): the same English with two meanings", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    desktopReply.strings = {};
+  });
+
+  it("uses the wording for its own meaning, and the plain text's where an app-only word has none", async () => {
+    vi.stubGlobal("fetch", async (url: string) => new Response(JSON.stringify(
+      url.includes("/lang/app/")
+        ? { [contextKey("source code", "Code")]: "Quelltext", Zorp: "Zorpen" }
+        : {},
+    )));
+    await setLanguage("de");
+    expect(tx("source code", "Code")).toBe("Quelltext");
+    // No wording for this meaning: the plain text's, for text that is the app's own.
+    expect(tx("a window", "Zorp")).toBe("Zorpen");
+  });
+
+  it("never lends a Gramps word's wording to another meaning", async () => {
+    // "Parent" is a Gramps word; its Gramps wording is for Gramps' meaning.
+    desktopReply.strings = { Parent: "Elternteil" };
+    vi.stubGlobal("fetch", async () => new Response("{}"));
+    await setLanguage("de");
+    expect(t("Parent")).toBe("Elternteil");
+    expect(tx("a scout's", "Parent")).toBe("Parent");
+  });
+
+  it("takes Gramps' wording for a word kept under Gramps' own context", async () => {
+    desktopReply.strings = { [contextKey("paper size", "Letter")]: "Lettre US" };
+    vi.stubGlobal("fetch", async () => new Response("{}"));
+    await setLanguage("fr");
+    expect(tx("paper size", "Letter")).toBe("Lettre US");
+  });
+
+  it("remembers the meanings an English text was asked for, for 'Help translate'", () => {
+    tx("a made-up meaning", "Unlisted text");
+    tx("another meaning", "Unlisted text");
+    expect(contextsFor("Unlisted text").sort()).toEqual(["a made-up meaning", "another meaning"]);
+    expect(contextsFor("Never asked")).toEqual([]);
   });
 });
 

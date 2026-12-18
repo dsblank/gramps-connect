@@ -87,7 +87,7 @@ export const PART_ROLES: { label: string; role: string; custom?: string; /** The
   { label: N_("Best man"), role: "CUSTOM", custom: "Best man", phrase: N_("{person} was the best man: {event}"), weddingOnly: true },
   { label: N_("Guest"), role: "CUSTOM", custom: "Guest", phrase: N_("{person} was a guest: {event}") },
   { label: N_("Officiant"), role: "CLERGY", phrase: N_("{person} was the officiant: {event}") },
-  { label: N_("Family member"), role: "FAMILY", phrase: N_("{person} was there as family: {event}") },
+  { label: N_("Family Member"), role: "FAMILY", phrase: N_("{person} was there as family: {event}") },
   { label: N_("Other"), role: "UNKNOWN", phrase: N_("{person} was there: {event}") },
 ];
 

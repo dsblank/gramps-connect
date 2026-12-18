@@ -1,5 +1,9 @@
-import { describe, expect, it } from "vitest";
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { setLanguage, setSuggestion } from "../../i18n/i18n";
 import { entryDescription, entryName, grampletDescription, grampletName } from "../grampletText";
+
+vi.mock("../../store/translationsApi", () => ({ fetchTranslations: async () => ({}) }));
 
 const translations = {
   de: { name: "Inseln", description: "Personen ohne Verbindung" },
@@ -21,5 +25,29 @@ describe("Gramplet names and descriptions in the app's language", () => {
     expect(grampletDescription({ description: "People with no connection", translations }, "de")).toBe("Personen ohne Verbindung");
     expect(grampletDescription({ description: "Edited", translations }, "de")).toBe("Edited");
     expect(grampletName({ label: "Islands" }, "de")).toBe("Islands");
+  });
+});
+
+describe("a person's own suggestion for a Gramplet's name", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    localStorage.clear();
+  });
+
+  it("shows where the Store has no translation yet, and gives way to one it has", async () => {
+    vi.stubGlobal("fetch", async () => new Response("{}"));
+    await setLanguage("pl");
+    setSuggestion("Islands", "Wyspy", "person");
+    setSuggestion("People with no connection", "Osoby bez połączeń");
+    const entry = { name: "Islands", description: "People with no connection", translations };
+    expect(entryName(entry, "pl")).toBe("Wyspy");
+    expect(entryDescription(entry, "pl")).toBe("Osoby bez połączeń");
+    expect(grampletName({ label: "Islands", translations }, "pl")).toBe("Wyspy");
+    // Not in another language, and never over a name someone gave it themselves.
+    expect(entryName(entry, "de")).toBe("Inseln");
+    expect(entryName(entry, "fr")).toBe("Islands");
+    expect(grampletName({ label: "My islands", translations }, "pl")).toBe("My islands");
+    // The Store's own translation, once it has one, wins.
+    expect(entryName({ ...entry, translations: { ...translations, pl: { name: "Wyspy (Store)" } } }, "pl")).toBe("Wyspy (Store)");
   });
 });

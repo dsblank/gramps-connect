@@ -161,7 +161,7 @@ function TreeHome() {
       {stage === "ready" && (
         <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="lg">
           <Stack gap="lg">
-            <Panel title={t("Home person")}>
+            <Panel title={t("Home Person")}>
               <HomePersonContent
                 homePerson={homePerson}
                 onChange={(person) => setHomePerson(person)}
@@ -648,7 +648,7 @@ function HomePersonContent({
                 onChange(null);
               }}
             >
-              {t("No home person")}
+              {t("No Home Person")}
             </Button>
           )}
         </Group>

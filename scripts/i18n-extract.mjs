@@ -5,6 +5,8 @@
 // Found by parsing app/src (TypeScript/JSX turned into plain JavaScript by
 // Vite's own esbuild step, then parsed with Vite's parseAst), not by regex:
 //  - t("text"), including both arms of t(cond ? "a" : "b")
+//  - tx("context", "text"): text that means something else elsewhere, kept
+//    under "context\u0004text" (gettext's own separator)
 //  - N_("text"): marks text kept in a list or setting and translated later
 //    by a t(variable) call, the same convention as gettext's N_()
 //  - tNodes("text", {...}): a sentence with elements inside it
@@ -16,6 +18,7 @@
 //   node scripts/i18n-extract.mjs                # JSON list of strings
 //   node scripts/i18n-extract.mjs --calls        # t(variable) call sites
 //   node scripts/i18n-extract.mjs --missing de   # strings with no German
+//   node scripts/i18n-extract.mjs --vocabulary   # Gramps' words the app shows, as JSON
 //   node scripts/i18n-extract.mjs --where de "Clear" "Birth"
 //                                  # where each word's German comes from
 //   node scripts/i18n-extract.mjs --lowercased   # translated text lowercased
@@ -30,6 +33,9 @@
 import { readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join, relative, dirname, basename } from "node:path";
 import { fileURLToPath } from "node:url";
+
+/** gettext's separator between a context and its text (app/src/i18n/marker.ts). */
+const CONTEXT_SEPARATOR = "\u0004";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SRC = join(ROOT, "app", "src");
@@ -91,7 +97,22 @@ export async function extract() {
     walk(parseAst(code), (node) => {
       if (node.type !== "CallExpression" || node.callee.type !== "Identifier") return;
       const name = node.callee.name;
-      if (!["t", "N_", "tNodes"].includes(name) || node.arguments.length === 0) return;
+      if (!["t", "tx", "N_", "tNodes"].includes(name) || node.arguments.length === 0) return;
+      // tx(context, text): kept under "context<EOT>text", as the catalogs have it.
+      if (name === "tx") {
+        const contexts = literalTexts(node.arguments[0]);
+        const texts = node.arguments[1] ? literalTexts(node.arguments[1]) : null;
+        if (contexts && texts) {
+          for (const c of contexts) for (const text of texts) {
+            const key = c + CONTEXT_SEPARATOR + text;
+            if (!strings.has(key)) strings.set(key, []);
+            if (!strings.get(key).includes(where)) strings.get(key).push(where);
+          }
+        } else {
+          calls.push(`${where}  tx(${code.slice(node.arguments[0].start, node.arguments[node.arguments.length - 1].end)})`);
+        }
+        return;
+      }
       const texts = literalTexts(node.arguments[0]);
       if (texts) {
         for (const s of texts) {
@@ -116,8 +137,15 @@ export async function desktopVocabulary() {
   const { code } = await transformWithEsbuild(readFileSync(file, "utf8"), file, {});
   const listed = [];
   const overrides = [];
+  const contexts = {};
   walk(parseAst(code), (node) => {
     if (node.type !== "VariableDeclarator" || node.id.type !== "Identifier" || !node.init) return;
+    if (node.id.name === "desktopContexts" && node.init.type === "ObjectExpression") {
+      for (const prop of node.init.properties) {
+        const key = prop.key?.type === "Identifier" ? prop.key.name : prop.key?.value;
+        if (typeof key === "string" && prop.value?.type === "Literal") contexts[key] = prop.value.value;
+      }
+    }
     const strings = (arr) => arr.elements.flatMap((e) => (e?.type === "Literal" && typeof e.value === "string" ? [e.value] : []));
     if (node.id.name === "listedDesktopStrings" && node.init.type === "ArrayExpression") listed.push(...strings(node.init));
     if (node.id.name === "desktopOverrides" && node.init.type === "NewExpression" && node.init.arguments[0]?.type === "ArrayExpression") {
@@ -126,7 +154,7 @@ export async function desktopVocabulary() {
   });
   const shapes = JSON.parse(readFileSync(join(SRC, "data", "grampsRecordShapes.json"), "utf8"));
   const typeNames = Object.values(shapes.type_names).flatMap((names) => Object.values(names));
-  return { desktop: new Set([...listed, ...typeNames]), overrides: new Set(overrides) };
+  return { desktop: new Set([...listed, ...typeNames]), overrides: new Set(overrides), contexts };
 }
 
 /** Gramps' own catalog for a language, from a sibling ../gramps checkout's
@@ -158,6 +186,15 @@ export function grampsCatalog(lang) {
   return catalog;
 }
 
+/** Gramps' words from its latest catalog, as bootstrap-translations.py wrote them. */
+function readLatestGramps(lang) {
+  try {
+    return JSON.parse(readFileSync(join(ROOT, "app", "public", "lang", "gramps", `${lang}.json`), "utf8"));
+  } catch {
+    return {};
+  }
+}
+
 /** Where each word's translation comes from, in the order setLanguage()
  * merges them (later wins): Gramps Web's words, the app catalog, then
  * Gramps' own words, except the few the app catalog may override. */
@@ -171,7 +208,9 @@ export async function whereFrom(lang, words) {
     }
   })();
   const app = readCatalog(lang);
-  const gramps = grampsCatalog(lang);
+  // Gramps' latest catalog (app/public/lang/gramps/, from Weblate) first; a
+  // sibling checkout's po only for a word that file lacks.
+  const gramps = { ...grampsCatalog(lang), ...readLatestGramps(lang) };
   return words.map((word) => {
     const sources = [];
     if (web[word]) sources.push(["Gramps Web", web[word]]);
@@ -226,6 +265,30 @@ function placeholders(text) {
   return (text.match(/\{[^{}]*\}/g) ?? []).sort().join(" ");
 }
 
+/** A suggestions file as {language, own: {key: text}, places: {key: screen}},
+ * whichever form it is in: what "Copy my suggestions" writes now (a language
+ * and a list of {english, context?, text, seen_on?}), or the older flat
+ * {english: text} with a "_seen_on" map. A key is the English text, or
+ * "context\u0004english" for a text with a context. */
+export function readSuggestionFile(content) {
+  if (Array.isArray(content?.suggestions)) {
+    const own = {};
+    const places = {};
+    for (const { english, context, text, seen_on: seenOn } of content.suggestions) {
+      if (typeof english !== "string") continue;
+      const key = context ? context + CONTEXT_SEPARATOR + english : english;
+      own[key] = text;
+      if (seenOn) places[key] = seenOn;
+    }
+    return { language: content.language, own, places };
+  }
+  const { _seen_on: places = {}, ...own } = content ?? {};
+  return { language: undefined, own, places };
+}
+
+/** A key as it reads in a message: "context / english". */
+const shownKey = (key) => key.replace(CONTEXT_SEPARATOR, " / ");
+
 /** Put several suggestion files together. Where two files give the same
  * English text different wording, neither is taken: it is listed as a
  * conflict for a person to settle. The same wording twice counts once. */
@@ -234,7 +297,7 @@ export function combineSuggestions(files) {
   const seenOn = {};
   const wordings = {};
   for (const { name, content } of files) {
-    const { _seen_on: places = {}, ...own } = content;
+    const { own, places } = readSuggestionFile(content);
     for (const [english, text] of Object.entries(own)) {
       if (typeof text !== "string" || !text.trim()) continue;
       (wordings[english] ??= []).push({ file: name, text: text.trim() });
@@ -249,18 +312,74 @@ export function combineSuggestions(files) {
   return { combined: { ...combined, _seen_on: seenOn }, conflicts };
 }
 
+/** The Gramplet Store entries' names and descriptions, by English text, with
+ * what each says in `lang` now: {english -> [{id, field, current}]}. */
+export function storeTexts(lang) {
+  const found = new Map();
+  const dir = join(ROOT, "gramplet-store", "source");
+  let ids = [];
+  try {
+    ids = readdirSync(dir);
+  } catch {
+    return found;
+  }
+  for (const id of ids) {
+    let manifest;
+    try {
+      manifest = JSON.parse(readFileSync(join(dir, id, "manifest.json"), "utf8"));
+    } catch {
+      continue;
+    }
+    for (const field of ["name", "description"]) {
+      const english = manifest[field];
+      if (typeof english !== "string" || !english) continue;
+      if (!found.has(english)) found.set(english, []);
+      found.get(english).push({ id, field, current: manifest.translations?.[lang]?.[field] });
+    }
+  }
+  return found;
+}
+
+/** Writes accepted Store-entry suggestions into their manifests, bumping each
+ * touched entry's patch version (a changed manifest is a new release of it).
+ * Returns the ids written. */
+export function writeStoreTranslations(accepted, lang) {
+  const byId = new Map();
+  for (const { text, store = [] } of accepted) {
+    for (const { id, field } of store) {
+      if (!byId.has(id)) byId.set(id, {});
+      byId.get(id)[field] = text;
+    }
+  }
+  for (const [id, fields] of byId) {
+    const path = join(ROOT, "gramplet-store", "source", id, "manifest.json");
+    const manifest = JSON.parse(readFileSync(path, "utf8"));
+    manifest.translations = { ...(manifest.translations ?? {}), [lang]: { ...(manifest.translations?.[lang] ?? {}), ...fields } };
+    const [major, minor, patch] = manifest.version.split(".").map(Number);
+    manifest.version = `${major}.${minor}.${patch + 1}`;
+    writeFileSync(path, JSON.stringify(manifest, null, 2) + "\n");
+  }
+  return [...byId.keys()];
+}
+
 /** Check suggested translations (the file the app's "Help translate" panel
  * copies: English text -> better wording) against the app's own text and
  * catalog. Returns what can be taken, with the wording it replaces, and what
  * can't, with the reason. Nothing is written here. */
-export function checkSuggestions(file, strings, catalog, desktop) {
-  const { _seen_on: seenOn = {}, ...suggested } = file;
+export function checkSuggestions(file, strings, catalog, desktop, store = new Map()) {
+  const { own: suggested, places: seenOn } = readSuggestionFile(file);
   const accepted = [];
   const rejected = [];
   for (const [english, text] of Object.entries(suggested)) {
     const reject = (reason) => rejected.push({ english, reason });
     if (typeof text !== "string" || !text.trim()) reject("empty");
-    else if (!strings.has(english)) reject("this English text is not in the app (any more)");
+    else if (!strings.has(english) && store.has(english)) {
+      // A Gramplet Store entry's name or description: it belongs in that
+      // entry's manifest (its `translations`), not in the app's catalog.
+      const places = store.get(english);
+      if (places.every((p) => p.current === text.trim())) reject("already the current translation");
+      else accepted.push({ english, old: places[0].current ?? "", text: text.trim(), seenOn: seenOn[english] ?? "", store: places });
+    } else if (!strings.has(english)) reject("this English text is not in the app (any more)");
     else if (desktop.has(english)) reject("a Gramps word: it comes from Gramps' own translation, not this app's");
     else if (placeholders(english) !== placeholders(text)) {
       reject(`the {placeholders} differ: ${placeholders(english) || "none"} vs ${placeholders(text) || "none"}`);
@@ -283,6 +402,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const missing = needed.filter((s) => !catalog[s]).sort();
     console.log(JSON.stringify(missing, null, 1));
     console.error(`${missing.length} of ${needed.length} strings have no ${lang} translation (Gramps' own words come from the server)`);
+  } else if (arg === "--vocabulary") {
+    // Gramps' words the app shows, and the gettext context each is kept under
+    // (scripts/bootstrap-translations.py reads this to pick them out of Gramps'
+    // catalogs).
+    const { desktop, overrides, contexts } = await desktopVocabulary();
+    console.log(JSON.stringify({ words: [...desktop].sort(), overrides: [...overrides].sort(), contexts }, null, 1));
   } else if (arg === "--where") {
     const [lang, ...words] = process.argv.slice(3);
     for (const { word, shown, sources } of await whereFrom(lang, words)) {
@@ -297,7 +422,15 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     // only --write changes the catalog.
     const rest = process.argv.slice(3).filter((a) => a !== "--write");
     const files = rest.filter((a) => a.endsWith(".json"));
-    const lang = rest.find((a) => !a.endsWith(".json")) ?? basename(files[0] ?? "").match(/-([A-Za-z_]+)\.json$/)?.[1];
+    const language = (f) => {
+      try {
+        return readSuggestionFile(JSON.parse(readFileSync(f, "utf8"))).language;
+      } catch {
+        return undefined;
+      }
+    };
+    const lang = rest.find((a) => !a.endsWith(".json")) ?? files.map(language).find(Boolean)
+      ?? basename(files[0] ?? "").match(/-([A-Za-z_]+)\.json$/)?.[1];
     if (!files.length || !lang) {
       console.error("usage: --merge FILE... [LANG] [--write]");
       process.exit(2);
@@ -308,17 +441,22 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       files.map((f) => ({ name: basename(f), content: JSON.parse(readFileSync(f, "utf8")) })),
     );
     for (const { english, wordings } of conflicts) {
-      console.log(`CONFLICT ${JSON.stringify(english)}: not taken, decide between`);
+      console.log(`CONFLICT ${JSON.stringify(shownKey(english))}: not taken, decide between`);
       for (const { file, text } of wordings) console.log(`   ${file}: ${JSON.stringify(text)}`);
     }
-    const { accepted, rejected } = checkSuggestions(combined, strings, catalog, desktop);
-    for (const { english, old, text, seenOn } of accepted) {
-      console.log(`${JSON.stringify(english)}\n   was: ${JSON.stringify(old)}\n   now: ${JSON.stringify(text)}${seenOn ? `\n   seen on: ${seenOn}` : ""}`);
+    const { accepted, rejected } = checkSuggestions(combined, strings, catalog, desktop, storeTexts(lang));
+    for (const { english, old, text, seenOn, store } of accepted) {
+      const where = store ? `\n   Gramplet Store: ${store.map((p) => `${p.id} ${p.field}`).join(", ")}` : "";
+      console.log(`${JSON.stringify(shownKey(english))}\n   was: ${JSON.stringify(old)}\n   now: ${JSON.stringify(text)}${seenOn ? `\n   seen on: ${seenOn}` : ""}${where}`);
     }
-    for (const { english, reason } of rejected) console.log(`SKIPPED ${JSON.stringify(english)}: ${reason}`);
-    if (process.argv.includes("--write") && accepted.length) {
+    for (const { english, reason } of rejected) console.log(`SKIPPED ${JSON.stringify(shownKey(english))}: ${reason}`);
+    if (process.argv.includes("--write") && accepted.some((a) => a.store)) {
+      const written = writeStoreTranslations(accepted.filter((a) => a.store), lang);
+      console.error(`Gramplet Store: ${written.join(", ")} -- now run: npm --prefix app run build:gramplet-catalog`);
+    }
+    if (process.argv.includes("--write") && accepted.some((a) => !a.store)) {
       const next = { ...catalog };
-      for (const { english, text } of accepted) next[english] = text;
+      for (const { english, text, store } of accepted) if (!store) next[english] = text;
       const sorted = Object.fromEntries(Object.entries(next).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
       writeFileSync(join(ROOT, "app", "public", "lang", "app", `${lang}.json`), JSON.stringify(sorted, null, 1) + "\n");
     }

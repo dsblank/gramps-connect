@@ -1716,7 +1716,7 @@ def relationship_chart(paths, start_label=None):
     relationship is the "inverted V", and a chain through marriages is
     several side by side. Each card shows that person's name and years
     (from the app, in the user's display settings) and their "label";
-    start_label names the first person, who has none ("Home person", in
+    start_label names the first person, who has none ("Home Person", in
     the user's language, when left out).
 
     paths is one path or a list of them: with more than one, a pager

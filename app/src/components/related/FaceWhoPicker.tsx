@@ -45,13 +45,13 @@ export function FaceWhoPicker({ known = [], exclude, onPick, onCancel, saveIcon 
     seen.add(o.value);
     data.push(o);
   }
-  if (q.length >= 2) data.push({ value: NEW_PERSON, label: `${t("New person")}: ${q}` });
+  if (q.length >= 2) data.push({ value: NEW_PERSON, label: `${t("New Person")}: ${q}` });
 
   return (
     <Paper shadow="lg" p="sm" radius="md" w={300} data-lightbox-keep onPointerDown={(e) => e.stopPropagation()}>
       {draft ? (
         <Stack gap="xs">
-          <Text size="sm" fw={600}>{t("New person")}</Text>
+          <Text size="sm" fw={600}>{t("New Person")}</Text>
           <TextInput size="xs" label={t("First name")} value={draft.first} onChange={(e) => setDraft({ ...draft, first: e.currentTarget.value })} data-autofocus />
           <TextInput size="xs" label={t("Surname")} value={draft.surname} onChange={(e) => setDraft({ ...draft, surname: e.currentTarget.value })} />
           <Group justify="flex-end" gap="xs">

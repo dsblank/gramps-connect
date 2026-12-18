@@ -383,7 +383,7 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
     for (const h of noEvidence) out.push({ group: N_("No evidence yet"), handle: h, ...(onBoard.has(h) ? {} : { pin: "Event" as const }) });
     for (const h of onBoard) {
       const missing = whatsMissing(working[h], withKin);
-      if (missing.length) out.push({ group: N_("What's next?"), handle: h, what: missing });
+      if (missing.length) out.push({ group: N_("What's Next?"), handle: h, what: missing });
     }
     for (const h of onBoard) {
       if (isUndatedMedia(working[h], withKin)) out.push({ group: isPicture(working[h]) ? N_("When was it taken?") : N_("When is it from?"), handle: h });
@@ -596,7 +596,7 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
     onMedia: pickLeadMedia,
     onWhat(title, kind, details, format) {
       let made = { source: "", citation: "" };
-      const change = stage(`${t("New source")}: ${title}`, (b) => {
+      const change = stage(`${t("New Source")}: ${title}`, (b) => {
         made = addLeadSource(b, title, lead?.media ?? null, lead?.attach, details, format);
       });
       if (!change) return;
@@ -608,7 +608,7 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
       if (!loaded[source]) return;
       const sourceTitle = titleOf(source, loaded);
       let citation = "";
-      const change = stage(`${t("New citation")}: ${sourceTitle}${page ? `, ${page}` : ""}`, (b) => {
+      const change = stage(`${t("New Citation")}: ${sourceTitle}${page ? `, ${page}` : ""}`, (b) => {
         citation = addLeadCitation(b, source, page, lead?.media ?? null, lead?.attach, details);
       }, false, loaded);
       if (!change) return;
@@ -817,7 +817,7 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
     pinMadeAlongTheWay(change.creates.filter((h) => h !== made), [positions[from], at], applyChanges(opened.base, [...changes, change]));
   }
 
-  /** A "What's next?" gap, clicked: makes what's missing, tied to the card
+  /** A "What's Next?" gap, clicked: makes what's missing, tied to the card
    * (a birth, the parents' family, the other partner, ...), and selects it
    * to be filled in. A gap filled in on the card itself just shows the card. */
   function fillGap(handle: string, what: string) {
@@ -855,7 +855,7 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
         stage(t("Type of {record} → {type}").replace("{record}", who).replace("{type}", t(edit.name)), (b) => setEventType(b, handle, edit.typeKey ?? "CUSTOM", edit.typeKey ? "" : edit.name));
         break;
       case "placeName":
-        stage(`${t("Place name")} → ${edit.name}`, (b) => {
+        stage(`${t("Place Name")} → ${edit.name}`, (b) => {
           const name = { ...(working[handle].name as Record<string, unknown>), value: edit.name };
           b.set(handle, "name", name);
           b.set(handle, "title", edit.name);

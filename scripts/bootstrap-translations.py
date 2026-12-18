@@ -1,66 +1,93 @@
 #!/usr/bin/env python3
-"""Bootstrap app/public/lang/{locale}.json from sibling Gramps checkouts --
-no network access, no Weblate rate limits. Both sibling repos already carry
-Weblate's translations merged in locally:
+"""Refresh the app's static translations from Weblate (hosted.weblate.org),
+where Gramps and Gramps Web are translated. Weblate's read-only API is
+public; each component comes as one zip, so a run is two requests (the
+anonymous limit is 100 a day).
 
-  - ../gramps-web/lang/*.json -- gramps-web's own UI strings, already
-    {english: translated} JSON, one file per locale it ships.
-  - ../addons-source/*/po/{locale}-local.po -- each addon's own translated
-    strings, kept in that addon's own po/ directory (see that repo's
-    make.py, whose "update" command is what merges Weblate's translations
-    into these files in the first place).
+  - app/public/lang/{locale}.json -- Gramps Web's UI strings (Weblate's "web"
+    component, {english: translated} JSON), merged with each addon's own
+    strings from ../addons-source/*/po/{locale}-local.po when that checkout
+    is there. One file per locale.
+  - app/public/lang/gramps/{locale}.json -- the Gramps desktop words the app
+    shows (the list in app/src/i18n/i18n.ts, read through
+    `node scripts/i18n-extract.mjs --vocabulary`), from the latest Gramps
+    catalog (the "gramps" component's po files). The server translates those
+    words itself with whichever Gramps it has installed, and its answer wins;
+    these fill in whatever an older Gramps doesn't have yet. A word kept under
+    a gettext context is stored under its plain English, like the server's
+    answer.
 
-Merges the two into one flat dict per locale. The third relevant corpus, the
-Gramps desktop app's ~7644-string vocabulary (../gramps/po/*.po), is
-deliberately NOT bootstrapped here: it's translated live at runtime instead,
-by POSTing the strings gramps-connect actually needs to gramps-web-api's
-existing GET/POST /api/translations/<lang> endpoint (see
-app/src/store/translationsApi.ts) -- no static copy to keep in sync with
-whatever `gramps` version the server has installed.
-
-Run manually and re-run occasionally to refresh the seed data (e.g. after
-pulling newer ../gramps-web or ../addons-source checkouts) -- this is not
-part of the npm build; app/public/lang/*.json is tracked in git, like gramps-
-web's own lang/*.json, so the app works without anyone needing these sibling
-checkouts at all.
+Weblate's locale codes can differ from the ones used here (nb_NO, zh_Hans);
+the files in each component are already named with the ones Gramps and
+Gramps Web use (nb, zh_CN), and those names are what is used.
 
 Usage:
     python3 scripts/bootstrap-translations.py [--lang xx [xx ...]] [--force]
+                                              [--cache DIR]
 
-Requires: polib (`pip install polib`), and ../gramps-web and ../addons-source
-checked out as sibling directories of this repo.
+--cache DIR keeps the two downloads (web.zip, gramps.zip) in DIR and reuses
+them when they are already there, to run again without asking Weblate.
+Requires polib (`pip install polib`) and node.
 """
 
 import argparse
+import io
 import json
+import subprocess
 import sys
+import tempfile
+import urllib.request
+import zipfile
 from pathlib import Path
 
 import polib
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-GRAMPS_WEB_LANG_DIR = REPO_ROOT.parent / "gramps-web" / "lang"
 ADDONS_SOURCE_DIR = REPO_ROOT.parent / "addons-source"
 OUT_DIR = REPO_ROOT / "app" / "public" / "lang"
+GRAMPS_OUT_DIR = OUT_DIR / "gramps"
+
+# What gettext puts between a context and its text (app/src/i18n/marker.ts).
+CONTEXT_SEPARATOR = "\x04"
+
+WEBLATE = "https://hosted.weblate.org/api/components/gramps-project"
+# Tells Weblate who is asking, without saying anything about the person.
+USER_AGENT = "gramps-connect-translation-refresh"
 
 
-def available_locales() -> list[str]:
-    """Driven by what ../gramps-web/lang/ actually ships -- gramps-web has
-    already done the work of picking sane locale codes (e.g. "nb", "zh_CN")
-    over the raw ones Weblate itself uses (e.g. "nb_NO", "zh_Hans") -- so
-    reusing its file names sidesteps re-deriving that mapping."""
-    return sorted(p.stem for p in GRAMPS_WEB_LANG_DIR.glob("*.json") if p.stem != "en")
+def download(component: str, cache: Path | None) -> zipfile.ZipFile:
+    """Every translation of a Weblate component, as one zip (kept in `cache`
+    when given, and reused from there if it is already present)."""
+    kept = cache / f"{component}.zip" if cache else None
+    if kept and kept.exists():
+        print(f"  {component}: using {kept}")
+        return zipfile.ZipFile(kept)
+    url = f"{WEBLATE}/{component}/file/?format=zip"
+    print(f"  {component}: downloading {url}")
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(request, timeout=300) as response:
+        data = response.read()
+    if kept:
+        kept.parent.mkdir(parents=True, exist_ok=True)
+        kept.write_bytes(data)
+    return zipfile.ZipFile(io.BytesIO(data))
 
 
-def fetch_web_strings(locale: str) -> dict[str, str]:
-    """Already {english: translated} JSON -- use directly, minus untranslated
-    entries: Weblate exports those as "" (gramps-web's ln.json is nothing
-    else), and an empty string would render as blank text rather than
-    falling back to English -- same as fetch_addons_strings() skipping them."""
-    path = GRAMPS_WEB_LANG_DIR / f"{locale}.json"
-    if not path.exists():
-        return {}
-    strings = json.loads(path.read_text(encoding="utf-8"))
+def members(archive: zipfile.ZipFile, folder: str, suffix: str) -> dict[str, str]:
+    """{locale: member name} for each file in the zip's `folder`."""
+    found = {}
+    for name in archive.namelist():
+        parent, _, leaf = name.rpartition("/")
+        if parent.endswith(folder) and leaf.endswith(suffix):
+            found[leaf[: -len(suffix)]] = name
+    return found
+
+
+def web_strings(archive: zipfile.ZipFile, member: str) -> dict[str, str]:
+    """{english: translated} JSON, minus untranslated entries: Weblate exports
+    those as "", and an empty string would render as blank text rather than
+    falling back to English."""
+    strings = json.loads(archive.read(member).decode("utf-8"))
     return {english: translated for english, translated in strings.items() if translated}
 
 
@@ -71,6 +98,8 @@ def fetch_addons_strings(locale: str) -> dict[str, str]:
     ambiguous to match by source text alone or need per-language plural-rule
     handling this simple bootstrap doesn't do."""
     result: dict[str, str] = {}
+    if not ADDONS_SOURCE_DIR.is_dir():
+        return result
     for po_path in sorted(ADDONS_SOURCE_DIR.glob(f"*/po/{locale}-local.po")):
         po = polib.pofile(po_path.read_text(encoding="utf-8"))
         for entry in po:
@@ -82,48 +111,93 @@ def fetch_addons_strings(locale: str) -> dict[str, str]:
     return result
 
 
-def bootstrap_locale(locale: str, force: bool) -> None:
-    out_path = OUT_DIR / f"{locale}.json"
-    if out_path.exists() and not force:
-        print(f"  skipping {locale} (already exists, use --force to refresh)")
-        return
-    addons_strings = fetch_addons_strings(locale)
-    web_strings = fetch_web_strings(locale)
-    if not addons_strings and not web_strings:
-        print(f"  {locale}: nothing found, skipping")
-        return
-    merged = {**addons_strings, **web_strings}  # web wins on collision
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(
-        json.dumps(merged, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
-        encoding="utf-8",
-    )
-    print(f"  {locale}: {len(merged)} strings -> {out_path.relative_to(REPO_ROOT)}")
+def write_json(path: Path, strings: dict[str, str]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(strings, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def app_vocabulary() -> tuple[list[str], dict[str, str]]:
+    """The Gramps words the app shows, and the gettext context some are kept under."""
+    out = subprocess.run(
+        ["node", str(REPO_ROOT / "scripts" / "i18n-extract.mjs"), "--vocabulary"],
+        check=True, capture_output=True, text=True, cwd=REPO_ROOT,
+    ).stdout
+    vocabulary = json.loads(out)
+    return vocabulary["words"], vocabulary["contexts"]
+
+
+def gramps_words(archive: zipfile.ZipFile, member: str, words: list[str], contexts: dict[str, str]) -> dict[str, str]:
+    """Gramps' translation of each word, keyed by the English text. Fuzzy and
+    plural entries are left out, as gettext's plain lookup does (obsolete ones
+    only for a word with no live entry). A word the
+    translation leaves as it is adds nothing, so it is left out too."""
+    po = polib.pofile(archive.read(member).decode("utf-8"))
+    usable = [entry for entry in po if entry.msgstr and not entry.msgid_plural and "fuzzy" not in entry.flags]
+    table = {(entry.msgctxt or "", entry.msgid): entry.msgstr for entry in usable if not entry.obsolete}
+    # A text Gramps has dropped from its code (an event or attribute type it
+    # no longer defines) keeps its translation as an obsolete entry in
+    # Weblate. The app still shows such names, since they are in its data, so
+    # use that wording for a word with no live entry.
+    dropped = {(entry.msgctxt or "", entry.msgid): entry.msgstr for entry in usable if entry.obsolete}
+    found = {}
+    for word in words:
+        # "context<EOT>text": the app asks for it under Gramps' own context
+        # and keeps the key as it is; a plain word listed in `contexts` is
+        # looked up under its context but kept under its plain English.
+        context, separator, english = word.partition(CONTEXT_SEPARATOR)
+        key = (context, english) if separator else (contexts.get(word, ""), word)
+        english = english if separator else word
+        translated = table.get(key) or dropped.get(key)
+        if translated and translated != english:
+            found[word] = translated
+    return found
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--lang", nargs="+", metavar="XX", help="Only bootstrap these locale(s)")
+    parser.add_argument("--lang", nargs="+", metavar="XX", help="Only refresh these locale(s)")
     parser.add_argument("--force", action="store_true", help="Overwrite existing lang/*.json files")
+    parser.add_argument("--cache", type=Path, metavar="DIR", help="Keep the downloads in DIR and reuse them")
     args = parser.parse_args()
 
-    if not GRAMPS_WEB_LANG_DIR.is_dir():
-        print(f"Expected ../gramps-web checked out as a sibling: {GRAMPS_WEB_LANG_DIR} not found", file=sys.stderr)
-        sys.exit(1)
-    if not ADDONS_SOURCE_DIR.is_dir():
-        print(f"Expected ../addons-source checked out as a sibling: {ADDONS_SOURCE_DIR} not found", file=sys.stderr)
-        sys.exit(1)
+    web = download("web", args.cache)
+    gramps = download("gramps", args.cache)
+    web_files = {locale: name for locale, name in members(web, "/lang", ".json").items() if locale != "en"}
+    po_files = members(gramps, "/po", ".po")
 
-    all_locales = available_locales()
-    locales = args.lang if args.lang else all_locales
-    unknown = set(locales) - set(all_locales)
+    locales = args.lang if args.lang else sorted(web_files)
+    unknown = set(locales) - set(web_files)
     if unknown:
-        print(f"Unknown locale(s) (not in {GRAMPS_WEB_LANG_DIR}): {', '.join(sorted(unknown))}", file=sys.stderr)
+        print(f"Unknown locale(s) (Weblate's Gramps Web has no {', '.join(sorted(unknown))})", file=sys.stderr)
         sys.exit(1)
 
-    print(f"Bootstrapping {len(locales)} locale(s) into {OUT_DIR}/")
+    print(f"Refreshing {len(locales)} locale(s) into {OUT_DIR}/")
     for locale in locales:
-        bootstrap_locale(locale, args.force)
+        out_path = OUT_DIR / f"{locale}.json"
+        if out_path.exists() and not args.force:
+            print(f"  skipping {locale} (already exists, use --force to refresh)")
+            continue
+        addons = fetch_addons_strings(locale)
+        strings = web_strings(web, web_files[locale])
+        if not addons and not strings:
+            print(f"  {locale}: nothing found, skipping")
+            continue
+        merged = {**addons, **strings}  # web wins on collision
+        write_json(out_path, merged)
+        print(f"  {locale}: {len(merged)} strings -> {out_path.relative_to(REPO_ROOT)}")
+
+    words, contexts = app_vocabulary()
+    print(f"Gramps' words ({len(words)}) from Weblate's latest catalog into {GRAMPS_OUT_DIR}/")
+    for locale in (args.lang if args.lang else sorted(po_files)):
+        if locale not in po_files:
+            continue
+        found = gramps_words(gramps, po_files[locale], words, contexts)
+        path = GRAMPS_OUT_DIR / f"{locale}.json"
+        if found:
+            write_json(path, found)
+            print(f"  {locale}: {len(found)} words")
+        elif path.exists():
+            path.unlink()
 
     # What the app actually has static data for, regardless of which subset
     # --lang targeted this run -- app/src/components/UserMenu.tsx's language

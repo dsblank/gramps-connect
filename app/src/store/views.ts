@@ -565,7 +565,7 @@ export const EVENT_VIEW: ViewConfig = {
     },
     // Hidden: place_title's own fallback source -- see placeTitleOrName.
     {
-      key: "place_name", label: N_("Place name"), select: { json_path: ["place", "name"] },
+      key: "place_name", label: N_("Place Name"), select: { json_path: ["place", "name"] },
       sqlType: "TEXT", hidden: true, toSql: toSqlJson,
     },
     // An Event's raw `place` *is* the target handle, so this is a flat
@@ -618,7 +618,7 @@ export const PLACE_VIEW: ViewConfig = {
     // select the whole primary_name) since a scalar-only path isn't needed
     // anywhere else this column could be reused for.
     {
-      key: "name", label: N_("Primary name"), select: { json_path: ["name"] },
+      key: "name", label: N_("Primary Name"), select: { json_path: ["name"] },
       sqlType: "TEXT", hidden: true, toSql: toSqlJson,
     },
     // Hidden: the handles of the places this one sits inside (PlaceRef.ref).

@@ -612,7 +612,7 @@ export function MapItemEditorDialog({ target, onClose, onSaved }: MapItemEditorD
                 <CircleGlyphButton
                   glyph="⊕"
                   label={t("Create a new place from this shape's location")}
-                  textLabel={t("New place")}
+                  textLabel={t("New Place")}
                   onClick={() => setCreatePlaceOpen(true)}
                 />
               )}
@@ -681,7 +681,7 @@ export function MapItemEditorDialog({ target, onClose, onSaved }: MapItemEditorD
             }}
           />
           <TextInput
-            label={t("Place title")}
+            label={t("Place Title")}
             placeholder={t("e.g. Smith family farm")}
             value={newPlaceTitle}
             onChange={(e) => setNewPlaceTitle(e.currentTarget.value)}

@@ -9,8 +9,8 @@ time; writing it down keeps the next change consistent with the rest.
 
 | Text | File | Notes |
 |---|---|---|
-| Gramps' own words (Cancel, Birth, Father, types, roles) | Gramps' own catalog, through the server | Listed in `desktopStrings` in `app/src/i18n/i18n.ts`. Don't translate these in the app catalog. |
-| Gramps Web's words | `app/public/lang/de.json` | Copied in by `scripts/bootstrap-translations.py`. Don't edit by hand. |
+| Gramps' own words (Cancel, Birth, Father, types, roles) | Gramps' own catalog: `app/public/lang/gramps/de.json` (its latest, from Weblate) and the server | Listed in `desktopStrings` in `app/src/i18n/i18n.ts`, spelled as Gramps spells them. Don't translate these in the app catalog; to change one, change it in Gramps' Weblate. |
+| Gramps Web's words | `app/public/lang/de.json` | Copied in from Weblate by `scripts/bootstrap-translations.py`. Don't edit by hand. |
 | The app's own text | `app/public/lang/app/de.json` | A test fails when a string the app shows is missing here. |
 | Gramplet Store entries | `translations.de` in each `gramplet-store/source/<id>/manifest.json`, and an optional `README.de.md` | Gramplet output stays English. |
 | Wiki | `{Page}.de.md` in the wiki repo | Stamped with `scripts/sync-wiki-translations.py stamp PAGE de`. |
@@ -105,7 +105,8 @@ Gramps Connect's own terms:
 | Administration | Verwaltung |
 | General | Allgemein |
 | Legacy / Enhanced (citation styles) | Alt / Erweitert |
-| place code | Code (the app's label, not Gramps' "Kennung") |
+| place code | Kennung (Gramps' word) |
+| a Gramplet's code | Code (`tx("source code", "Code")`, the app's own meaning) |
 | Clear (empty a form) | Leeren |
 
 ## When Gramps' word doesn't fit
@@ -118,9 +119,12 @@ simply be translated differently in `de.json`. Two ways out:
   this way, because Gramps says "Löschen" for both Clear and Delete, which
   sit side by side in the Filters dialog. Other languages keep Gramps'
   word unless their catalog also has an entry.
-- **Leave it off `desktopStrings`** when the app means something else by
-  it altogether ("Code" is a Gramplet's source code as well as a place
-  code).
+- **Give the app's meaning a context** when the app uses the same word for
+  something else as well: a Gramplet's source code is
+  `tx("source code", "Code")`, so the plain "Code" stays Gramps' place
+  code. See "When one word means two things" in the wiki's Development
+  page. A word the app means differently throughout, with no context for
+  it yet, is left off `desktopStrings`.
 
 ## Checks
 

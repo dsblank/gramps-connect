@@ -9,7 +9,7 @@
  * - "Bookmarked": `handle in Env.BOOKMARKED_PEOPLE` (or that type's own
  *   name, goqlEnvNames.ts), the tree's shared bookmarks as they are each
  *   time the list loads (goqlEnv.ts sends them).
- * - "Home person": `handle == Env.HOME_PERSON`, this app's home person
+ * - "Home Person": `handle == Env.HOME_PERSON`, this app's home person
  *   (homePersonPreference.ts) -- per browser, unlike gramps-core's
  *   IsDefaultPerson, which uses the database's default person.
  * - "Matches saved filter": one rule per Saved Filter of the same type,
@@ -72,7 +72,7 @@ function bookmarkedPreset(namespace: GqlFilterNamespace): GqlFilterPreset {
 
 function homePersonPreset(context: PresetContext): GqlFilterPreset {
   const preset: GqlFilterPreset = {
-    id: HOME_PERSON_PRESET_ID, label: N_("Home person"), category: N_("Properties"), namespace: "Person",
+    id: HOME_PERSON_PRESET_ID, label: N_("Home Person"), category: N_("Properties"), namespace: "Person",
     sourceRule: "IsDefaultPerson", expr: `handle == Env.${HOME_PERSON_ENV_NAME}`, supported: true,
     notes: "This app's home person (set on the Home page), not the database's default person that the desktop rule uses.",
   };

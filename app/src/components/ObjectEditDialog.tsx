@@ -177,7 +177,7 @@ const FIELD_SPECS: Partial<Record<DraftType, { quick: FieldSpec[]; details: Fiel
       { kind: "text", key: "code", label: N_("Code"), placeholder: "e.g. a country or postal code" },
       { kind: "switch", key: "private", label: N_("Private") },
       { kind: "placeLocations" },
-      { kind: "urlList", key: "urls", label: N_("Web links") },
+      { kind: "urlList", key: "urls", label: N_("Web Links") },
       CITATIONS_FIELD, NOTES_FIELD, MEDIA_FIELD, TAGS_FIELD,
       GRAMPS_ID_FIELD,
     ],
@@ -207,7 +207,7 @@ const FIELD_SPECS: Partial<Record<DraftType, { quick: FieldSpec[]; details: Fiel
     details: [
       { kind: "switch", key: "private", label: N_("Private") },
       { kind: "addressList", key: "address_list", label: N_("Addresses") },
-      { kind: "urlList", key: "urls", label: N_("Web links") },
+      { kind: "urlList", key: "urls", label: N_("Web Links") },
       // Repository carries neither citations nor media in Gramps' own
       // schema -- just these two.
       NOTES_FIELD, TAGS_FIELD,

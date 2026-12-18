@@ -343,7 +343,7 @@ export function CitationPasteDialog({
   const plain = empty || (!fromEarlier && (chosen === PLAIN || readings.length === 0));
   const reading = plain || fromEarlier ? null : readings.find((g) => g.name === chosen) ?? null;
 
-  /** Marks the text the way the chosen reading splits it; "Plain text"
+  /** Marks the text the way the chosen reading splits it; "Plain Text"
    * leaves it unmarked, to mark by hand. */
   function format() {
     if (!ready || empty) return;
@@ -457,7 +457,7 @@ export function CitationPasteDialog({
                 : []),
               {
                 group: t("Recognised"),
-                items: [...(empty ? [] : groups.recognised).map(option), { value: PLAIN, label: t("Plain text") }],
+                items: [...(empty ? [] : groups.recognised).map(option), { value: PLAIN, label: t("Plain Text") }],
               },
               ...(empty ? [] : [{ group: t("Also fits"), items: groups.alsoFits.map(option) }]),
             ].filter((g) => g.items.length)}

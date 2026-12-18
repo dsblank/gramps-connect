@@ -160,7 +160,7 @@ export function MediaFolderInfo({ folder, flow }: { folder: string; flow?: boole
           }}
         >
           <Stack>
-            <TextInput label={t("New name")} value={newName} onChange={(e) => setNewName(e.currentTarget.value)} error={newName && nameProblem} data-autofocus />
+            <TextInput label={t("New Name")} value={newName} onChange={(e) => setNewName(e.currentTarget.value)} error={newName && nameProblem} data-autofocus />
             {mergesInto && (
               <Text size="sm">{t("There's already a folder called {folder}: the files will be put together with its files.").replace("{folder}", folderLabel(renameTo))}</Text>
             )}

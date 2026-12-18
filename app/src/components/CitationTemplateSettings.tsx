@@ -410,10 +410,10 @@ function CitationElementsSettings({
                 <Table.Td>
                   {canEdit && (
                     <Group gap={2} wrap="nowrap" justify="flex-end">
-                      <ActionIcon size="sm" variant="subtle" disabled={i === 0} onClick={() => move(i, -1)} aria-label={t("Move up")}>
+                      <ActionIcon size="sm" variant="subtle" disabled={i === 0} onClick={() => move(i, -1)} aria-label={t("Move Up")}>
                         ↑
                       </ActionIcon>
-                      <ActionIcon size="sm" variant="subtle" disabled={i === parts.length - 1} onClick={() => move(i, 1)} aria-label={t("Move down")}>
+                      <ActionIcon size="sm" variant="subtle" disabled={i === parts.length - 1} onClick={() => move(i, 1)} aria-label={t("Move Down")}>
                         ↓
                       </ActionIcon>
                       <ActionIcon size="sm" variant="subtle" color="red" onClick={() => set(parts.filter((x) => x.key !== p.key))} aria-label={t("Remove")}>

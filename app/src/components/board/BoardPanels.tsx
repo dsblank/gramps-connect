@@ -46,8 +46,8 @@ export const CLASS_LABEL: Record<GrampsClass, string> = {
 };
 /** The button and change wording for making a new record of each kind. */
 export const NEW_LABEL: Record<GrampsClass, string> = {
-  Person: N_("New person"), Family: N_("New family"), Event: N_("New event"), Place: N_("New place"), Source: N_("New source"),
-  Citation: N_("New citation"), Repository: N_("New repository"), Media: N_("New photo or document"), Note: N_("New note"),
+  Person: N_("New Person"), Family: N_("New Family"), Event: N_("New Event"), Place: N_("New Place"), Source: N_("New Source"),
+  Citation: N_("New Citation"), Repository: N_("New Repository"), Media: N_("New photo or document"), Note: N_("New Note"),
 };
 /** The card panel's link to the record's own list view (same wording as
  * the Gramplet object buttons). A plain link, so Ctrl/⌘-click opens a tab. */
@@ -103,7 +103,7 @@ export function EventPlacePicker({ value, all, readOnly, onPick, onNew }: {
   for (const o of known) if (!q || q === currentLabel || o.label.toLowerCase().includes(lower)) add(o);
   for (const o of found) add(o);
   if (q.length >= 2 && q !== currentLabel && !data.some((o) => o.label.toLowerCase() === lower)) {
-    data.push({ value: NEW_PLACE, label: `${t("New place")}: ${q}` });
+    data.push({ value: NEW_PLACE, label: `${t("New Place")}: ${q}` });
   }
   return (
     <Select
@@ -339,7 +339,7 @@ export function CardPanel(props: {
   onSize: (size: CardSize) => void;
   onEdit: (edit: CardEdit) => void;
   onPinUp: (cls: GrampsClass, handle: string) => void;
-  /** A "What's next?" gap, clicked (BoardView's fillGap). */
+  /** A "What's Next?" gap, clicked (BoardView's fillGap). */
   onFill?: (what: string) => void;
   /** For a citation: it written out in the tree's citation format, and
    * whether that's the standard format standing in for the tree's own
@@ -631,7 +631,7 @@ export function CardPanel(props: {
       )}
       {missing.length > 0 && (
         <Box>
-          <Text size="xs" fw={600} c="dimmed" tt="uppercase">{t("What's next?")}</Text>
+          <Text size="xs" fw={600} c="dimmed" tt="uppercase">{t("What's Next?")}</Text>
           <GapList what={missing} onFill={readOnly ? undefined : props.onFill} />
           <Text size="xs" c="dimmed">
             {readOnly
@@ -978,7 +978,7 @@ function associationRel(person: GrampsRecord | undefined, other: string): string
   return typeof ref?.rel === "string" ? ref.rel : "";
 }
 
-/** "What's next?" gaps as small links: one that makes a record (GAP_FILLS)
+/** "What's Next?" gaps as small links: one that makes a record (GAP_FILLS)
  * calls `onFill`; one filled in on the card (a name, a date) calls `onShow`
  * when given, else stays plain text. All plain text without `onFill`. */
 function GapList({ what, onFill, onShow }: { what: string[]; onFill?: (what: string) => void; onShow?: () => void }) {
@@ -1002,7 +1002,7 @@ function GapList({ what, onFill, onShow }: { what: string[]; onFill?: (what: str
 export interface OpenQuestion {
   group: string;
   handle: string;
-  /** "What's next?": what's missing (English, translated here). */
+  /** "What's Next?": what's missing (English, translated here). */
   what?: string[];
   /** Not on the board: offer to pin it up (as this kind of card) instead of Show. */
   pin?: GrampsClass;
@@ -1025,7 +1025,7 @@ export function CaseNotesPanel({ file, changes, questions, records, onCaseField,
   onShowChange: (change: Change) => void;
   onShow: (handle: string) => void;
   onPinUp: (cls: GrampsClass, handle: string) => void;
-  /** A "What's next?" gap, clicked (BoardView's fillGap). */
+  /** A "What's Next?" gap, clicked (BoardView's fillGap). */
   onFill?: (handle: string, what: string) => void;
   onSave: () => void;
   canSave: boolean;

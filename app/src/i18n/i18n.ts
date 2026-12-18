@@ -20,7 +20,8 @@ import { STORAGE_KEYS } from "../store/storageKeys";
 
 // In its own module, with no imports, so modules this one imports (api.ts,
 // through translationsApi.ts) can use it while loading.
-export { N_ } from "./marker";
+export { N_, contextKey, splitKey, CONTEXT_SEPARATOR } from "./marker";
+import { contextKey } from "./marker";
 
 const STORAGE_KEY = STORAGE_KEYS.language;
 
@@ -81,9 +82,7 @@ const listedDesktopStrings = [
   "Years", "new", "to",
   // Added 2026-11-01: Gramps desktop msgids the app already used (in t() or in
   // a label rendered through t()) but never listed. Each checked against its
-  // meaning in Gramps; left out on purpose: "Code" (Gramps: a place code,
-  // but GrampletEditDialog's t("Code") means source code, and the Place
-  // editor's Code shares that one key), "Run" (de translation ends in a
+  // meaning in Gramps; left out on purpose: "Run" (de translation ends in a
   // stray period) and "Tag" (Gramps: the noun).
   // Added 2026-11-08 for the Place editor's alternate locations:
   "Parish", "Alternate Locations",
@@ -133,6 +132,38 @@ const listedDesktopStrings = [
   "Baptism", "Endowment", "Sealed to Parents", "Sealed to Spouse", "Confirmation", "Initiatory",
   "Born in Covenant", "Canceled", "Cleared", "Completed", "Do not seal", "Infant", "Pre-1970",
   "Qualified", "Do not seal/Cancel", "Stillborn", "Submitted", "Uncleared",
+  // Words the app's own text shares with Gramps, spelled the way Gramps spells
+  // them (scripts/i18n-extract.mjs --where shows the match), so each language
+  // reads them as Gramps does, whatever the app once chose. Only words Gramps
+  // still has (not its obsolete entries) belong here: a word it dropped has no
+  // translation to take. Where the app means something else by the same word,
+  // the app's meaning gets a context -- tx("source code", "Code") -- and the
+  // plain word stays Gramps'. A word Gramps keeps under a context is listed
+  // with it, as "context\u0004text" (tx("paper size", "Letter")). Left out
+  // on purpose, because the app means something else by them and has no
+  // context for it yet: "Records" (what was visited), "Kind" (a Gramplet's),
+  // "from" (the evidence's direction) and "Run" (Gramps' German has a stray
+  // period).
+  "(empty)", "(untitled)", "Add a new event", "Add a new family", "Add a new note",
+  "Add a new person", "Add a new place", "Add a new repository", "Add a new source",
+  "Add a person", "Ancestors", "Association", "Attribute", "Birth year", "Bookmarked people",
+  "Bookmarks", "Charts", "Check and Repair", "Choose file…", "Citation formatter", "Code",
+  "Columns", "Contributor", "Count", "Create", "Death year", "Descendants", "Details",
+  "Edit Citation", "Edit Event", "Edit Family", "Edit Note", "Edit Person", "Edit Place",
+  "Edit Repository", "Edit Source", "Edit person", "Edited", "Event type", "Export",
+  "Family Member", "Family Tree name", "FamilySearch", "File", "Filter", "Folder",
+  "French Republican", "Full", "Full Name", "Funeral", "Generating report", "Germany", "Given",
+  "Given Surname Suffix", "Gramplet", "Gregorian", "Highlight", "Home Person", "ID", "Islamic",
+  "Julian", "Living People", "Main Surnames, Given Patronymic Suffix Prefix", "Merge",
+  "Move Down", "Move Up", "New Citation", "New Event", "New Family", "New Name", "New Note",
+  "New Person", "New Place", "New Repository", "New Source", "New Tag", "No Home Person",
+  "Not found", "Note", "Number of children", "Number of repositories", "OK", "Persian",
+  "Place Name", "Place Title", "Plain Text", "Primary Name", "Privacy",
+  "Publication information", "Relationships", "Repository", "Reset", "Search", "Search URL",
+  "Selected", "Settings", "Sidebar", "Sign in", "Starting", "Status", "Surname, Given Suffix",
+  "Tag", "Tags:", "Utilities", "Web Links", "Wedding", "What's Next?", "Yes", "and", "child",
+  "date", "death", "father", "female", "male", "marriage", "more than", "mother", "name",
+  "note", "paper size\u0004Letter", "place", "source", "surname", "title",
 ];
 
 /** Every value of Gramps' own types (event, place, attribute, note,
@@ -140,6 +171,17 @@ const listedDesktopStrings = [
  * data/grampsRecordShapes.json: shown wherever a record's type is, and
  * already translated in Gramps' own catalog. */
 const grampsTypeNames = Object.values(recordShapes.type_names).flatMap((names) => Object.values(names));
+
+/** Gramps words whose translation Gramps keeps under a gettext context, so a
+ * plain lookup of the English misses them: the context to ask under. They are
+ * in the list above like any other Gramps word. */
+export const desktopContexts: Record<string, string> = {
+  Bookmarks: "manual",
+  Gregorian: "calendar", Julian: "calendar", Islamic: "calendar", Persian: "calendar",
+  "French Republican": "calendar",
+  // A note type (a Gramplet of the same name has its own entry).
+  "To Do": "notetype",
+};
 
 export const desktopStrings = [...new Set([...listedDesktopStrings, ...grampsTypeNames])];
 
@@ -370,11 +412,16 @@ export function setSuggestion(english: string, text: string, seenOn = ""): void 
 }
 
 export async function setLanguage(newLang: string): Promise<void> {
-  const [frontend, app, desktop] = await Promise.all([
+  const [frontend, app, latest, server] = await Promise.all([
     newLang === "en" ? Promise.resolve({}) : fetchStatic(`/lang/${newLang}.json`),
     newLang === "en" ? Promise.resolve({}) : fetchStatic(`/lang/app/${newLang}.json`),
-    newLang === "en" ? Promise.resolve({}) : fetchTranslations(desktopStrings, newLang),
+    // Gramps' words from its latest catalog (scripts/bootstrap-translations.py):
+    // newer than whichever Gramps the server has installed.
+    newLang === "en" ? Promise.resolve({}) : fetchStatic(`/lang/gramps/${newLang}.json`),
+    newLang === "en" ? Promise.resolve({}) : fetchTranslations(desktopStrings, newLang, desktopContexts),
   ]);
+  // The latest wording wins; the server's Gramps fills in any word it lacks.
+  const desktop = { ...server, ...latest };
   parts = { frontend, app, desktop };
   tidySuggestions(newLang);
   snapshot = {
@@ -441,4 +488,29 @@ export function t(s: string): string {
   // English instead of rendering as blank text.
   const out = snapshot.strings[s] || s;
   return mnemonicStrings.has(s) ? out.replace("_", "") : out;
+}
+
+/** The contexts each English text has been asked for under, so "Help
+ * translate" can offer them for text that is still in English on screen. */
+const contextsSeen = new Map<string, Set<string>>();
+
+export function contextsFor(english: string): string[] {
+  return [...(contextsSeen.get(english) ?? [])];
+}
+
+/** t() for a text that means something else somewhere else, like gettext's
+ * pgettext(): the same English with two meanings gets two catalog entries,
+ * "context<EOT>text". With no wording for this meaning, the plain text's is
+ * used, unless that is a word Gramps translates (its wording is for Gramps'
+ * meaning, which this one isn't); then the English shows. When the context
+ * is Gramps' own (e.g. "paper size"), the word is in `desktopStrings` as
+ * contextKey("paper size", "Letter") and Gramps' wording is used. */
+export function tx(context: string, s: string): string {
+  const seen = contextsSeen.get(s);
+  if (seen) seen.add(context);
+  else contextsSeen.set(s, new Set([context]));
+  const key = contextKey(context, s);
+  const own = snapshot.strings[key];
+  if (own) return mnemonicStrings.has(key) ? own.replace("_", "") : own;
+  return mnemonicStrings.has(s) ? s : t(s);
 }

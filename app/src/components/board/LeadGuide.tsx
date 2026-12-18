@@ -1031,7 +1031,7 @@ function OccasionStep({ lead, records, actions }: { lead: LeadState; records: Re
                 onPick={(h, name) => setPlace(h ? { handle: h, name } : null)}
                 onNew={(name) => setPlace({ name })}
               />
-              {place && !("handle" in place) && <Note>{t("New place")}: {place.name}</Note>}
+              {place && !("handle" in place) && <Note>{t("New Place")}: {place.name}</Note>}
             </>
           )}
         </>

@@ -2,10 +2,11 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Anchor, Badge, Button, Group, Modal, Paper, Stack, Switch, Table, Text, Textarea } from "@mantine/core";
 import { copyText } from "../clipboard";
 import {
-  englishFor, getI18nSnapshot, officialTranslation, setSuggestion, subscribe as subscribeI18n, suggestionBefore,
-  suggestionPlaces, suggestionStatus, suggestions, t,
+  contextKey, contextsFor, englishFor, getI18nSnapshot, officialTranslation, setSuggestion, splitKey,
+  subscribe as subscribeI18n, suggestionBefore, suggestionPlaces, suggestionStatus, suggestions, t, tx,
   translationSource, type TranslationSource,
 } from "../i18n/i18n";
+import { suggestionFile } from "../i18n/suggestionFile";
 
 /** "Help translate": Settings > Language turns it on, which adds a
  * "Translate" switch to the status bar. While that switch is on, clicking
@@ -135,7 +136,7 @@ export function HelpTranslateSwitch() {
           <Table.Tbody>
             {Object.entries(suggestions(lang)).map(([english, mine]) => (
               <Table.Tr key={english}>
-                <Table.Td>{english}</Table.Td>
+                <Table.Td><KeyLabel id={english} /></Table.Td>
                 <Table.Td c="dimmed">
                   {(suggestionBefore(lang)[english] ?? officialTranslation(english)) || t("Not translated yet")}
                   {suggestionStatus(english) === "changed" && (
@@ -192,15 +193,33 @@ function sourceLabel(source: TranslationSource): string {
   }
 }
 
+/** A catalog key's English text, with its context (when it has one) beneath:
+ * the same English can need different wording for a different meaning. */
+function KeyLabel({ id }: { id: string }) {
+  const { context, english } = splitKey(id);
+  return (
+    <>
+      {english}
+      {context && <Text size="xs" c="dimmed">{context}</Text>}
+    </>
+  );
+}
+
+/** What the app shows now for a catalog key. */
+function shownFor(id: string): string {
+  const { context, english } = splitKey(id);
+  return context ? tx(context, english) : t(english);
+}
+
 function Candidate({ english, onDone }: { english: string; onDone: () => void }) {
   useSyncExternalStore(subscribeI18n, getI18nSnapshot);
   const source = translationSource(english);
-  const [text, setText] = useState(t(english) === english ? "" : t(english));
+  const [text, setText] = useState(splitKey(english).english === shownFor(english) ? "" : shownFor(english));
   return (
     <Paper withBorder p="sm">
       <Stack gap="xs">
         <Group gap="xs" justify="space-between">
-          <Text size="sm" fw={600}>{english}</Text>
+          <Text size="sm" fw={600}><KeyLabel id={english} /></Text>
           <Badge variant="light" color={source === "missing" ? "red" : "gray"}>{sourceLabel(source)}</Badge>
         </Group>
         {source === "gramps" && (
@@ -242,11 +261,9 @@ function currentScreen(): string {
 
 /** Put the suggestions on the clipboard as the same JSON the catalog uses. */
 async function copySuggestions(lang: string): Promise<void> {
-  const places = suggestionPlaces(lang);
-  const own = suggestions(lang);
-  // "_seen_on" rides along for the reviewer; --merge reads it and skips it.
-  const file = Object.keys(places).length ? { ...own, _seen_on: places } : own;
-  await copyText(JSON.stringify(file, null, 2) + "\n");
+  // One entry per text, with the language, any context and the screen it was
+  // on (a hint for the reviewer); --merge reads it.
+  await copyText(JSON.stringify(suggestionFile(lang, suggestions(lang), suggestionPlaces(lang)), null, 2) + "\n");
 }
 
 /** Mounted once at the top of the app: catches clicks while the status bar
@@ -287,7 +304,12 @@ export function HelpTranslateHost() {
   }, [active]);
 
   if (!active) return null;
-  const candidates = shown === null ? [] : englishFor(shown.text);
+  // The texts that read like this on screen, then the meanings this English has
+  // been asked for (tx) that have no wording yet and so still show in English.
+  const candidates = shown === null ? [] : [...new Set([
+    ...englishFor(shown.text),
+    ...contextsFor(shown.text).map((context) => contextKey(context, shown.text)),
+  ])];
   const openIt = () => {
     const opener = shown?.opener;
     setShown(null);

@@ -119,8 +119,8 @@ describe("CitationPasteDialog, from earlier citations", () => {
     await vi.waitFor(() => expect(select).toHaveValue("Like Drents Archief, Assen"));
     const user = userEvent.setup();
     await user.click(select);
-    await user.click(await screen.findByRole("option", { name: "Plain text", hidden: true }));
-    expect(select).toHaveValue("Plain text");
+    await user.click(await screen.findByRole("option", { name: "Plain Text", hidden: true }));
+    expect(select).toHaveValue("Plain Text");
     await format();
     expect(document.querySelector("mark")).toBeNull();
   });
@@ -209,14 +209,14 @@ describe("CitationPasteDialog", () => {
     expect(document.querySelectorAll("mark").length).toBeGreaterThan(0);
     const user = userEvent.setup();
     await user.click(screen.getByRole("textbox", { name: "Citation template it looks like" }));
-    await user.click(await screen.findByRole("option", { name: "Plain text", hidden: true }));
+    await user.click(await screen.findByRole("option", { name: "Plain Text", hidden: true }));
     await user.click(screen.getByRole("button", { name: "Split into elements" }));
     expect(document.querySelector("mark")).toBeNull();
 
     const box = screen.getByRole("textbox", { name: "Pasted citation" });
     fireEvent.change(box, { target: { value: "Letter from Aunt May, 1952, in the family box." } });
     await vi.waitFor(() => expect(screen.getByRole("button", { name: "Split into elements" })).toBeEnabled());
-    expect(screen.getByRole("textbox", { name: "Citation template it looks like" })).toHaveValue("Plain text");
+    expect(screen.getByRole("textbox", { name: "Citation template it looks like" })).toHaveValue("Plain Text");
   });
 
   it("always shows the \"Looks like\" line", async () => {
@@ -225,7 +225,7 @@ describe("CitationPasteDialog", () => {
         <CitationPasteDialog opened onClose={vi.fn()} />
       </DraftStackContext.Provider>,
     );
-    expect(screen.getByRole("textbox", { name: "Citation template it looks like" })).toHaveValue("Plain text");
+    expect(screen.getByRole("textbox", { name: "Citation template it looks like" })).toHaveValue("Plain Text");
     expect(screen.getByRole("button", { name: "Split into elements" })).toBeDisabled();
   });
 
@@ -280,7 +280,7 @@ describe("CitationPasteDialog", () => {
     fireEvent.change(screen.getByRole("textbox", { name: "Pasted citation" }), { target: { value: legacy, selectionEnd: legacy.length } });
     const looks = screen.getByRole("textbox", { name: "Citation template it looks like" });
     await vi.waitFor(() => expect(screen.getByRole("button", { name: "Split into elements" })).toBeEnabled());
-    expect(looks).toHaveValue("Plain text");
+    expect(looks).toHaveValue("Plain Text");
     await userEvent.setup().click(looks);
     expect(await screen.findByText("Also fits")).toBeInTheDocument();
     // The tree's own format (Legacy) first there, though Enhanced scores a little higher.

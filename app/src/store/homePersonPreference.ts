@@ -5,7 +5,7 @@
 // Set Home Person in Gramps desktop, /api/metadata/'s read-only
 // default_person). Same per-browser, tree-scoped shape as gramps-web's
 // GrampsjsHomePerson.js, kept in localStorage keyed by handle like every
-// other Home-page item. An empty string records "No home person", so that
+// other Home-page item. An empty string records "No Home Person", so that
 // choice also sticks when the account has a linked person.
 //
 // From gramps-web-api 3.27 an owner can link a user to a person in the tree
@@ -67,7 +67,7 @@ export function setLinkedPersonHandle(handle: string | null): void {
   }
 }
 
-/** This browser's choice for this tree: a handle, "" for "No home person",
+/** This browser's choice for this tree: a handle, "" for "No Home Person",
  * or undefined when none was made. */
 function ownChoice(): string | undefined {
   return readAll()[treeKey()];
