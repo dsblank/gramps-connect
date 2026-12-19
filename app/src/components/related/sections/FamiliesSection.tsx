@@ -213,7 +213,7 @@ export function FamiliesSection({ type, detail, onNavigate, onRefetch }: Section
               type="family"
               handle={fam.handle}
               obj={fam}
-              label={spouse ? withGrampsId(fam.gramps_id, `Spouse: ${spouse.name_display}`) : undefined}
+              label={spouse ? withGrampsId(fam.gramps_id, t("Partner: %s").replace("%s", spouse.name_display ?? "")) : undefined}
               onNavigate={onNavigate}
               onRemove={canEdit ? () => handleClear(fam) : undefined}
             />
