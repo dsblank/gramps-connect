@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Alert, Badge, Button, Group, Modal, ScrollArea, Stack, Table, Text, TextInput, Tooltip } from "@mantine/core";
 import { getCurrentUsername, getToken, getTreeId, hasPermissions, refreshTokenNow, reloadAtRoot } from "../auth/auth";
-import { fetchServerMetadata } from "../store/metadataApi";
+import { fetchMetadata, fetchServerMetadata } from "../store/metadataApi";
 import { type Tree, createTree, fetchTrees, renameTree, setTreeEnabled, updateUser } from "../store/adminApi";
 import { fetchGrampsTrees, unlinkGrampsTree } from "../store/desktopTrees";
 import { UseGrampsTreeDialog } from "./UseGrampsTreeDialog";
@@ -92,7 +92,13 @@ export function ManageTreesDialog({ opened, onClose, onTreeRenamed }: ManageTree
         fetchServerMetadata(token).catch(() => null),
         hasPermissions("AddTree") ? fetchGrampsTrees().catch(() => null) : Promise.resolve(null),
       ]);
-      setTrees(treeList);
+      // The server's People count is only updated by imports and similar
+      // jobs, so it's missing for a tree filled in by hand and goes stale as
+      // people are added: the current tree's own count is always up to date.
+      const currentPeople = await fetchMetadata(token).then((m) => m.object_counts?.people ?? null, () => null);
+      setTrees(currentPeople === null ? treeList : treeList.map((tree) => (
+        tree.id === currentTreeId ? { ...tree, usage_people: currentPeople } : tree
+      )));
       setGrampsLinked(gramps ? gramps.linked : null);
       setMultiTree(metadata ? (metadata.server?.multi_tree ?? false) : true);
       setSelectedId((prev) => (treeList.some((tree) => tree.id === prev) ? prev : null));

@@ -1023,9 +1023,34 @@ def ensure_setup(app) -> str:
     with app.app_context():
         tree_id = find_or_create_tree()
         migrate_to_multi_tree(tree_id)
+        record_people_count(tree_id)
         # Uploads create it on demand, but other media requests expect it.
         ensure_media_dir(data_path("media", tree_id))
     return tree_id
+
+
+def record_people_count(tree_id: str) -> None:
+    """Fill in the tree's People count for Manage Family Trees, if missing.
+
+    gramps-web-api only records it after an import or a similar job, so a
+    new tree would show "—" there rather than 0. Best effort; needs an app
+    context.
+    """
+    from gramps_webapi.auth import get_tree_usage, set_tree_usage
+    from gramps_webapi.dbmanager import WebDbManager
+
+    try:
+        usage = get_tree_usage(tree_id)
+        if usage is not None and usage["usage_people"] is not None:
+            return
+        db = WebDbManager(dirname=tree_id, create_if_missing=False).get_db(readonly=True).db
+        try:
+            people = db.get_number_of_people()
+        finally:
+            db.close()
+        set_tree_usage(tree_id, usage_people=people)
+    except Exception:  # pylint: disable=broad-except
+        pass
 
 
 def install_first_account_tree(app, tree_id: str) -> None:

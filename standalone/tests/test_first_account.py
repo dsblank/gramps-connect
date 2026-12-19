@@ -108,3 +108,22 @@ def test_warns_while_the_old_admin_password_is_unchanged(app):
     with app.app_context():
         modify_user(name="admin", password="something else")
     assert not launcher.has_default_admin_password(app)
+
+
+def test_a_new_tree_counts_zero_people(app):
+    from gramps_webapi.auth import get_tree_usage
+
+    with app.app_context():
+        tree_id = launcher.find_or_create_tree()
+        launcher.record_people_count(tree_id)
+        assert get_tree_usage(tree_id)["usage_people"] == 0
+
+
+def test_a_recorded_people_count_is_kept(app):
+    from gramps_webapi.auth import get_tree_usage, set_tree_usage
+
+    with app.app_context():
+        tree_id = launcher.find_or_create_tree()
+        set_tree_usage(tree_id, usage_people=7)
+        launcher.record_people_count(tree_id)
+        assert get_tree_usage(tree_id)["usage_people"] == 7
