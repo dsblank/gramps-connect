@@ -16,6 +16,7 @@ import {
 import type { DraftEntry, DraftType } from "../store/draftStack";
 import { SortableList } from "./SortableList";
 import { t } from "../i18n/i18n";
+import { DialogActions } from "./DialogActions";
 
 // FamilyRelType's built-in values (gramps/gen/lib/familyreltype.py) as plain
 // English strings -- gramps-web-api's fix_object_dict() turns a `type`
@@ -691,14 +692,14 @@ export function FamilyEditDialog({
           </Alert>
         )}
 
-        <Group justify="flex-end">
+        <DialogActions>
           <Button variant="default" onClick={onCancel} disabled={saving}>
             {t("Cancel")}
           </Button>
           <Button onClick={onPrimary} loading={saving}>
             {primaryLabel}
           </Button>
-        </Group>
+        </DialogActions>
       </Stack>
     </Modal>
   );

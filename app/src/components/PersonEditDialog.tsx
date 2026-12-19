@@ -22,6 +22,7 @@ import {
   EventsField, MediaListField, moveItem, OccupiedRefRow, RefListField, SearchOrCreate, cancelledNewDraftHandles, findEditDraft,
   nestedDraftLabel, newDraftsByHandle, openNewListItemPatch, personLabel, pickerResultLabel, type EventRefLite,
 } from "./RefPickerField";
+import { DialogActions } from "./DialogActions";
 
 // Person.{FEMALE,MALE,UNKNOWN,OTHER} (gramps/gen/lib/person.py) -- gender is
 // a plain integer on the wire, not a GrampsType struct.
@@ -897,14 +898,14 @@ export function PersonEditDialog({
           </Alert>
         )}
 
-        <Group justify="flex-end">
+        <DialogActions>
           <Button variant="default" onClick={onCancel} disabled={saving}>
             {t("Cancel")}
           </Button>
           <Button onClick={onPrimary} loading={saving}>
             {t(primaryLabel)}
           </Button>
-        </Group>
+        </DialogActions>
       </Stack>
     );
   }

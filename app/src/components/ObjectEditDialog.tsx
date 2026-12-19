@@ -36,6 +36,7 @@ import type { ViewConfig } from "../store/views";
 import { t, N_ } from "../i18n/i18n";
 
 import { editTitle, newTitle } from "../i18n/typePhrases";
+import { DialogActions } from "./DialogActions";
 type FieldSpec =
   | { kind: "text"; key: string; label: string; placeholder?: string }
   | { kind: "grampsType"; key: string; label: string; typeKind: GrampsTypeKind }
@@ -879,14 +880,14 @@ export function ObjectEditDialog({
           </Alert>
         )}
 
-        <Group justify="flex-end">
+        <DialogActions>
           <Button variant="default" onClick={onCancel} disabled={saving}>
             {t("Cancel")}
           </Button>
           <Button onClick={onPrimary} loading={saving} disabled={missingRequired || invalidStory}>
             {primaryLabel}
           </Button>
-        </Group>
+        </DialogActions>
       </Stack>
     </Modal>
   );
