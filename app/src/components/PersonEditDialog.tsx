@@ -691,7 +691,7 @@ export function PersonEditDialog({
           label={t("Given name")}
           value={givenName}
           onChange={(e) => patchName("first_name", e.currentTarget.value)}
-          autoFocus
+          data-autofocus
         />
         <Group gap="xs" align="flex-end" wrap="nowrap">
           <TextInput
