@@ -219,7 +219,7 @@ function AddParentButton({ child, role, familyHandle, onRefetch }: {
         opened={opened}
         onClose={() => setOpened(false)}
         title={role === "father" ? t("Adding a father") : t("Adding a mother")}
-        exclude={child}
+        exclude={[child]}
         createData={{ gender: role === "father" ? MALE : FEMALE }}
         onChosen={async (parent) => {
           await addParent(await getToken(), child, role, parent, familyHandle);

@@ -48,16 +48,20 @@ interface FamilyProfile {
  * goes in as mother if female, otherwise father (a new family has nothing
  * to go by but the person's own gender) -- unless they were already put in
  * a slot in that dialog. */
-function AddFamilyControl({ personHandle, gender, families, onAdded }: {
+function AddFamilyControl({ personHandle, gender, families, parents, onAdded }: {
   personHandle: string;
+  /** This person's parents, never offered as a partner or a child. */
+  parents: string[];
   /** Person.gender: 0 female, 1 male, 2 unknown, 3 other. */
   gender: number | undefined;
-  /** This person's own families, for which one a child joins. */
-  families: { handle: string; label: string }[];
+  /** This person's own families, for which one a child joins, with the
+   * partner and children in each. */
+  families: { handle: string; label: string; partner?: string; children: string[] }[];
   onAdded: () => void;
 }) {
   const [opened, setOpened] = useState(false);
   const [adding, setAdding] = useState<"partner" | "child" | null>(null);
+  const partners = families.flatMap((f) => (f.partner ? [f.partner] : []));
   // A child joins the only family there is, or the one picked; "" is a
   // new family with just this person as parent.
   const [childFamily, setChildFamily] = useState<string>("");
@@ -112,7 +116,7 @@ function AddFamilyControl({ personHandle, gender, families, onAdded }: {
         opened={adding === "partner"}
         onClose={() => setAdding(null)}
         title={t("Adding a partner")}
-        exclude={personHandle}
+        exclude={[personHandle, ...parents, ...partners, ...families.flatMap((f) => f.children)]}
         onChosen={async (partner) => {
           await addPartner(await getToken(), personHandle, gender, partner);
           onAdded();
@@ -122,7 +126,7 @@ function AddFamilyControl({ personHandle, gender, families, onAdded }: {
         opened={adding === "child"}
         onClose={() => setAdding(null)}
         title={t("Adding a child")}
-        exclude={personHandle}
+        exclude={[personHandle, ...parents, ...partners]}
         onChosen={async (child) => {
           await addChild(await getToken(), child, childFamily || null, personHandle, gender);
           onAdded();
@@ -173,6 +177,14 @@ function spouseOf(fam: FamilyProfile, me: string) {
       : undefined;
 }
 
+/** The parents in every family this person is a child of. */
+function parentHandles(profile: unknown): string[] {
+  const p = profile as { primary_parent_family?: FamilyProfile; other_parent_families?: FamilyProfile[] } | undefined;
+  return [p?.primary_parent_family, ...(p?.other_parent_families ?? [])]
+    .flatMap((f) => [f?.father?.handle, f?.mother?.handle])
+    .filter((h): h is string => Boolean(h));
+}
+
 export function FamiliesSection({ type, detail, onNavigate, onRefetch }: SectionProps) {
   if (type !== "person") return null;
   const families = ((detail.profile as any)?.families as FamilyProfile[] | undefined) ?? [];
@@ -199,8 +211,14 @@ export function FamiliesSection({ type, detail, onNavigate, onRefetch }: Section
         gender={detail.gender as number | undefined}
         families={families.map((fam) => {
           const spouse = spouseOf(fam, detail.handle);
-          return { handle: fam.handle, label: spouse?.name_display || withGrampsId(fam.gramps_id, t("A family with no partner")) };
+          return {
+            handle: fam.handle,
+            label: spouse?.name_display || withGrampsId(fam.gramps_id, t("A family with no partner")),
+            partner: spouse?.handle,
+            children: (fam.children ?? []).flatMap((c) => (c.handle ? [c.handle] : [])),
+          };
         })}
+        parents={parentHandles(detail.profile)}
         onAdded={() => onRefetch?.()}
       />}
     >

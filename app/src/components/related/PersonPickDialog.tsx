@@ -16,8 +16,9 @@ import { t } from "../../i18n/i18n";
  * a child joins. */
 export function PersonPickDialog({ opened, onClose, title, createData, onChosen, exclude, children }: {
   opened: boolean;
-  /** Left out of the search, e.g. the person being given a father. */
-  exclude?: string;
+  /** Left out of the search: the person being given a father, say, and
+   * anyone who couldn't sensibly be chosen (a partner offered as a child). */
+  exclude?: string[];
   onClose: () => void;
   title: string;
   createData?: Record<string, unknown>;
@@ -28,9 +29,13 @@ export function PersonPickDialog({ opened, onClose, title, createData, onChosen,
   const [busy, setBusy] = useState(false);
   const base = PERSON_VIEW.simpleSearch?.buildExpr;
   // Memoized: the picker searches again whenever this changes.
-  const buildExpr = useMemo(() => exclude
-    ? (term: string) => [base?.(term), `handle != "${exclude}"`].filter(Boolean).map((c) => `(${c})`).join(" and ")
-    : base, [base, exclude]);
+  const excludeKey = (exclude ?? []).join(",");
+  const buildExpr = useMemo(() => {
+    const left = excludeKey ? excludeKey.split(",") : [];
+    return left.length
+      ? (term: string) => [base?.(term), ...left.map((h) => `handle != "${h}"`)].filter(Boolean).map((c) => `(${c})`).join(" and ")
+      : base;
+  }, [base, excludeKey]);
   const createNew = createViaDraft(draftStack, "person", createData ? () => createData : undefined, "person", onChosen);
 
   async function pick(handle: string) {
