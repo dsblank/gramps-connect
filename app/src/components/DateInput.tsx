@@ -581,14 +581,10 @@ function QuickEntryField({
     if (!focusedRef.current) setBuffer(formatDisplayDate(value));
   }, [value, displayVersion]);
 
-  function commitBuffer() {
-    const trimmed = buffer.trim();
-    if (!trimmed) {
-      onChange(null);
-      return;
-    }
-    // In the interface language and format the buffer is shown in.
-    onChange(parseDisplayDate(trimmed));
+  // In the interface language and format the buffer is shown in.
+  function commitText(text: string) {
+    const trimmed = text.trim();
+    onChange(trimmed ? parseDisplayDate(trimmed) : null);
   }
 
   return (
@@ -598,9 +594,13 @@ function QuickEntryField({
         aria-label={label}
         placeholder={t("about Jan 1983, before 1960, 1745/6…")}
         value={buffer}
-        onChange={(e) => setBuffer(e.currentTarget.value)}
+        // Passed on as it's typed, not only on blur: clicking Save straight
+        // from this field blurs it a few milliseconds before the click, too
+        // late for an editor that turns the date into an event (a Person's
+        // birth) to have caught up. Blur re-reads it and shows it formatted.
+        onChange={(e) => { setBuffer(e.currentTarget.value); commitText(e.currentTarget.value); }}
         onFocus={() => { focusedRef.current = true; }}
-        onBlur={() => { focusedRef.current = false; commitBuffer(); }}
+        onBlur={() => { focusedRef.current = false; commitText(buffer); }}
         onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
       />
       <NativeDatePickerButton part={start} onChange={onCommitStart} enabled={calendar === Calendar.GREGORIAN} />
