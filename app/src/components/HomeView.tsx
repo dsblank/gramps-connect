@@ -173,6 +173,10 @@ function TreeHome() {
   const [blogPosts, setBlogPosts] = useState<BlogPostItem[]>([]);
   const [openBlogHandle, setOpenBlogHandle] = useState<string | null>(null);
   const [homePerson, setHomePerson] = useState<QueryItem | null>(null);
+  const draftStack = useDraftStackContext();
+  // Someone who can't start the tree (a Guest, say) still gets the cards.
+  const startOnly = stage === "ready" && (counts[PERSON_VIEW.key] ?? 0) === 0
+    && (hasPermissions("ImportFile") || (draftStack !== null && hasPermissions("AddObject")));
   const blogThumbs = useThumbs(blogPosts.map((post) => ({ type: "source", handle: post.handle })));
 
   useEffect(() => {
@@ -232,9 +236,10 @@ function TreeHome() {
         <Alert color="red" title={t("Couldn't load the overview")}>{error}</Alert>
       )}
 
-      {stage === "ready" && (counts[PERSON_VIEW.key] ?? 0) === 0 && <GetStarted />}
+      {startOnly && <GetStarted />}
 
-      {stage === "ready" && (
+      {/* An empty tree's other cards would all be empty: just the way in. */}
+      {stage === "ready" && !startOnly && (
         <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="lg">
           <Stack gap="lg">
             <Panel title={t("Home Person")}>
