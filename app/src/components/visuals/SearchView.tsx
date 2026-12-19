@@ -28,7 +28,8 @@ const RESULTS_LIMIT = 10;
 let lastSearch: { query: string; type: string | null } = { query: "", type: null };
 
 /** Makes the next mount of this page run `query` -- how View > Visited's
- * Activity tab goes back to a search, before routing here. */
+ * Activity tab and the header's search box (HeaderSearch.tsx) go back to
+ * a search, before routing here. */
 export function presetSearch(query: string, type: string | null): void {
   lastSearch = { query, type };
 }

@@ -81,6 +81,7 @@ import { OBJECT_QUERY_ENDPOINTS } from "./pyodidePoc/objectEndpoints";
 import logo from "./assets/icons/gramps-connect-logo.svg";
 import { STORAGE_KEYS } from "./store/storageKeys";
 import { openPendingGrampsWebLink } from "./grampsWebLinks";
+import { HeaderSearch } from "./components/HeaderSearch";
 
 // Every route the app formats names the signed-in tree -- see hash.ts.
 setRouteTreeSource(getTreeId);
@@ -567,6 +568,7 @@ function AuthenticatedApp() {
                 <MenuBar draftStack={draftStack} onTreeRenamed={refreshTreeName} />
               </Group>
               <Group gap="xs" wrap="nowrap">
+                {activeKey !== "search" && <HeaderSearch />}
                 <GrampsTreeStatus />
                 <ActiveUsers />
                 <UserMenu treeName={treeName} />
