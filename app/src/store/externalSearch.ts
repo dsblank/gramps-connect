@@ -209,27 +209,59 @@ export const SUGGESTED_SITES: readonly SuggestedSite[] = [
 interface RawPersonName {
   first_name?: string;
   surname_list?: { surname?: string; prefix?: string; primary?: boolean }[];
+  type?: string;
+}
+
+type NameTerms = Pick<SearchTerms, "name_given" | "name_middle" | "name_surname">;
+
+/** One name's search terms. The surname keeps its prefix ("van Gogh"); the
+ * middle name is the given name's second word, as in gramps-web (Gramps
+ * has no separate middle-name field). */
+function nameTerms(name: RawPersonName): NameTerms {
+  const given = (name.first_name ?? "").trim();
+  const surnames = name.surname_list ?? [];
+  const primary = surnames.find((s) => s.primary) ?? surnames[0];
+  const surname = primary ? [primary.prefix, primary.surname].filter(Boolean).join(" ").trim() : "";
+  return { name_given: given, name_middle: given.split(/\s+/)[1] ?? "", name_surname: surname };
+}
+
+/** A name a person is recorded under, to search by: the main name first,
+ * then each alternate name (a married name, a birth name, an alias). */
+export interface NameOption extends NameTerms {
+  /** The name's type as stored, e.g. "Married Name" -- Gramps' own
+   * vocabulary, translated by the caller. */
+  type: string;
+}
+
+/** The person's recorded names that give different search terms, main name
+ * first. Names that would search the same are listed once, and nameless
+ * ones not at all. Only recorded names: a partner's surname isn't offered,
+ * since a married woman didn't always take it. */
+export function nameOptionsFor(detail: ObjectDetail): NameOption[] {
+  const names = [detail.primary_name, ...((detail.alternate_names as unknown[] | undefined) ?? [])]
+    .filter(Boolean) as RawPersonName[];
+  const seen = new Set<string>();
+  const options: NameOption[] = [];
+  for (const name of names) {
+    const terms = nameTerms(name);
+    const key = `${terms.name_given}\u0000${terms.name_surname}`;
+    if ((!terms.name_given && !terms.name_surname) || seen.has(key)) continue;
+    seen.add(key);
+    options.push({ ...terms, type: name.type ?? "" });
+  }
+  return options;
 }
 
 /** The search terms for a person record as RelatedPanel fetched it.
  * Names come from the raw primary name, not the profile's name_display:
  * that follows the tree's display format ("Smith, John"), and sites want
- * the parts separately. The surname keeps its prefix ("van Gogh"); the
- * middle name is the given name's second word, as in gramps-web (Gramps
- * has no separate middle-name field). Years and the place come from the
+ * the parts separately (see nameTerms). Years and the place come from the
  * same birth/death-or-fallback events the profile shows, the place being
  * the birth's, else the death's. `lookup` supplies events the caller
  * holds itself (the Evidence Board's), ahead of the Events cache. */
 export function searchTermsFor(detail: ObjectDetail, lookup?: EventLookup): SearchTerms {
-  const name = (detail.primary_name ?? {}) as RawPersonName;
-  const given = (name.first_name ?? "").trim();
-  const surnames = name.surname_list ?? [];
-  const primary = surnames.find((s) => s.primary) ?? surnames[0];
-  const surname = primary ? [primary.prefix, primary.surname].filter(Boolean).join(" ").trim() : "";
   return {
-    name_given: given,
-    name_middle: given.split(/\s+/)[1] ?? "",
-    name_surname: surname,
+    ...nameTerms((detail.primary_name ?? {}) as RawPersonName),
     place_name: lifeEventPlace(detail, "birth", lookup) || lifeEventPlace(detail, "death", lookup),
     birth_year: lifeEventYear(detail, "birth", lookup),
     death_year: lifeEventYear(detail, "death", lookup),
