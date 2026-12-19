@@ -510,11 +510,24 @@ function DateForms({ text }: { text: string }) {
 
 function DateTypingHelp() {
   const [open, setOpen] = useState(false);
+  // Escape closes just this help. Focus stays on the button, outside the
+  // dropdown where the Popover looks for Escape itself, so this listens
+  // on the window. The button's data-mantine-stop-propagation (InfoButton's
+  // `open`) keeps the editor's Modal from closing too; closing a moment
+  // later leaves it in place until every listener has seen the key.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setTimeout(() => setOpen(false), 0);
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [open]);
   return (
     <Popover opened={open} onChange={setOpen} width={340} position="bottom-end" withArrow shadow="md" withinPortal>
       <Popover.Target>
         <Box component="span" style={{ display: "inline-flex" }}>
-          <InfoButton label={t("What can I type in a date?")} onClick={() => setOpen((o) => !o)} />
+          <InfoButton label={t("What can I type in a date?")} onClick={() => setOpen((o) => !o)} open={open} />
         </Box>
       </Popover.Target>
       <Popover.Dropdown>

@@ -1905,6 +1905,7 @@
  "Saved, but couldn't add it to this relationship.": "Gespeichert, konnte aber nicht zu dieser Beziehung hinzugefügt werden.",
  "Saved, but couldn't add it {to}.": "Gespeichert, aber konnte nicht {to} hinzugefügt werden.",
  "Saved, but couldn't change the grouping of {surname}: {error}": "Gespeichert, aber die Gruppierung von {surname} konnte nicht geändert werden: {error}",
+ "Saved, but couldn't open it.": "Gespeichert, konnte aber nicht geöffnet werden.",
  "Saved, but the titles of the places inside it weren't updated": "Gespeichert, aber die Titel der darin liegenden Orte wurden nicht aktualisiert",
  "Saved. This chart has names in a script the PDF's built-in font doesn't cover, so the PDF contains a high-resolution picture of the chart rather than selectable text.": "Gespeichert. Dieses Diagramm enthält Namen in einer Schrift, die die eingebaute Schriftart des PDF nicht abdeckt, daher enthält das PDF ein hochauflösendes Bild des Diagramms statt auswählbaren Text.",
  "Saves the whole family tree, including private records and living people, as a Gramps XML (.gramps) file. Restore from Backup reads this file, and desktop Gramps can import it.": "Speichert den gesamten Stammbaum, einschließlich vertraulicher Datensätze und lebender Personen, als Gramps-XML-Datei (.gramps). „Aus Sicherung wiederherstellen“ liest diese Datei, und Gramps (Desktop) kann sie importieren.",

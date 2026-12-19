@@ -13,8 +13,8 @@ import { usePersonLabels } from "../store/personLabels";
 import { subscribeFilterRuleRequests, takeFilterRuleRequest, type FilterRuleRequest } from "../store/filterPickerRequests";
 import { getViewStore } from "../store/registry";
 import { getHomePersonHandle, setHomePersonHandle } from "../store/homePersonPreference";
-import { formatHash, parseHash } from "../hash";
-import type { ViewConfig } from "../store/views";
+import { formatHash } from "../hash";
+import { PERSON_VIEW, type ViewConfig } from "../store/views";
 import { t } from "../i18n/i18n";
 import { FilterPickerDialog } from "./FilterPickerDialog";
 import { ColumnSettingsDialog } from "./ColumnSettingsDialog";
@@ -226,13 +226,12 @@ function ColumnsButton({ onClick }: { onClick: () => void }) {
  * at render, and again when the selection (the URL) changes. */
 function HomePersonButton() {
   const [, setTick] = useState(0);
-  useEffect(() => {
-    const onHash = () => setTick((n) => n + 1);
-    window.addEventListener("hashchange", onHash);
-    return () => window.removeEventListener("hashchange", onHash);
-  }, []);
+  // The list's own selection, not the address: the list selects its first
+  // row by itself without putting it in the address.
+  const store = getViewStore(PERSON_VIEW.key);
+  const listSelected = useSyncExternalStore(store.subscribe, () => store.getSnapshot().selectedHandle);
   const handle = getHomePersonHandle();
-  const selected = handle ? null : parseHash().handle;
+  const selected = handle ? null : listSelected;
   const label = handle
     ? t("Go to home person")
     : selected

@@ -8,6 +8,11 @@ interface InfoButtonProps {
   label: string;
   onClick: () => void;
   size?: "xs" | "sm" | "md";
+  /** For help shown in a Popover beside the button: while it's open,
+   * Escape on the button doesn't close the Modal (an editor) it sits in.
+   * Mantine's Modal ignores an Escape whose target carries
+   * data-mantine-stop-propagation, as its own open dropdowns do. */
+  open?: boolean;
 }
 
 /** The small circled-"i" trigger for a help popup -- pulled out of
@@ -19,10 +24,11 @@ interface InfoButtonProps {
  * something more structured (FilterBar's own per-view search syntax
  * reference, SearchHelpDialog.tsx) -- this button doesn't need an opinion
  * on that, it just needs to look and read the same everywhere. */
-export function InfoButton({ label, onClick, size = "sm" }: InfoButtonProps) {
+export function InfoButton({ label, onClick, size = "sm", open }: InfoButtonProps) {
   return (
     <Tooltip label={label} withArrow>
-      <ActionIcon variant="default" radius="xl" size={size} aria-label={label} onClick={onClick}>
+      <ActionIcon variant="default" radius="xl" size={size} aria-label={label} onClick={onClick}
+        data-mantine-stop-propagation={open ? "true" : undefined}>
         <Text component="span" size="xs" fw={700} ff="serif" fs="italic">{t("i")}</Text>
       </ActionIcon>
     </Tooltip>

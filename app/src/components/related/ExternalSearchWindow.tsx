@@ -209,7 +209,9 @@ function NameChoice({ detail, terms, onPick }: {
         {options.map((o, i) => (
           <Chip key={i} value={String(i)} size="xs">
             {[o.name_given, o.name_surname].filter(Boolean).join(" ")}
-            {o.type && <Text span size="xs" c="dimmed">{` · ${t(o.type)}`}</Text>}
+            {/* The chip's own text color, faded: "dimmed" grey is unreadable on the
+                selected chip's blue. */}
+            {o.type && <Text span size="xs" c="inherit" style={{ opacity: 0.75 }}>{` · ${t(o.type)}`}</Text>}
           </Chip>
         ))}
       </Group>

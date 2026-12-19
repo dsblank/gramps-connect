@@ -134,7 +134,14 @@ function GetStarted() {
           <StartChoice
             label={t("Add the first person…")}
             description={t("Start from scratch, with yourself or anyone in the family.")}
-            onClick={() => draftStack!.openDraft("person")}
+            onClick={() => draftStack!.openDraft("person", undefined, {
+              // Straight to the new person, off this card: Home doesn't
+              // reload its counts, and the person is where to go next.
+              afterSave: {
+                run: async (handle) => { window.location.hash = formatHash({ viewKey: "person", handle }); },
+                failureTitle: t("Saved, but couldn't open it."),
+              },
+            })}
           />
         )}
       </Stack>
