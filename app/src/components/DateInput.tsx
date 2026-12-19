@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ActionIcon, Button, Group, Modal, NumberInput, Select, Stack, Switch, Text, TextInput, Tooltip } from "@mantine/core";
+import { ActionIcon, Box, Button, Group, List, Modal, NumberInput, Popover, Select, Stack, Switch, Text, TextInput, Tooltip } from "@mantine/core";
 import { CircleGlyphButton } from "./CircleGlyphButton";
+import { InfoButton } from "./InfoButton";
 import {
   Calendar,
   EMPTY_DATE_PART,
@@ -379,12 +380,15 @@ export function DateInput({ label, description, id, value, onChange }: DateInput
         start={start}
         calendar={calendar}
         trailing={
-          <CircleGlyphButton
-            glyph="»"
-            label={t("Edit all details of {field}").replace("{field}", label)}
-            onClick={() => setDetailsOpen(true)}
-            size={34}
-          />
+          <>
+            <DateTypingHelp />
+            <CircleGlyphButton
+              glyph="»"
+              label={t("Edit all details of {field}").replace("{field}", label)}
+              onClick={() => setDetailsOpen(true)}
+              size={34}
+            />
+          </>
         }
       />
 
@@ -491,6 +495,40 @@ export function DateInput({ label, description, id, value, onChange }: DateInput
  * edit here is never clobbered out from under the user. Parses via
  * parseDisplayDate() on blur/Enter, matching Gramps desktop's own MonitoredDate
  * ("content-changed", not per-keystroke). */
+/** The (i) beside the quick-entry box: what can be typed in it. A Popover,
+ * not a Modal, so it needs no stackId and works inside any editor. The
+ * forms listed are the ones parseDate() reads (checked against it); the
+ * words themselves are in the interface language, so only English examples
+ * are shown here and the text says so. */
+function DateTypingHelp() {
+  const [open, setOpen] = useState(false);
+  return (
+    <Popover opened={open} onChange={setOpen} width={340} position="bottom-end" withArrow shadow="md" withinPortal>
+      <Popover.Target>
+        <Box component="span" style={{ display: "inline-flex" }}>
+          <InfoButton label={t("What can I type in a date?")} onClick={() => setOpen((o) => !o)} />
+        </Box>
+      </Popover.Target>
+      <Popover.Dropdown>
+        <Text size="sm" fw={600} mb={4}>{t("Typing a date")}</Text>
+        <List size="xs" spacing={2}>
+          <List.Item>{t("A day, month or year alone: 1850, Jan 1850, 12 Jan 1850, January 12, 1850. 1850-01-12 always works.")}</List.Item>
+          <List.Item>{t("Numbers like 12/1/1850 are read in your tree's date format (Preferences).")}</List.Item>
+          <List.Item>{t("Unsure: about 1850, estimated 1850, calculated 1850.")}</List.Item>
+          <List.Item>{t("One side only: before 1850, after 1850.")}</List.Item>
+          <List.Item>{t("A range: between 1840 and 1850 (somewhere in it), or from 1840 to 1850 (the whole time).")}</List.Item>
+          <List.Item>{t("Double dates: 1745/6 (the year then counted as 1745, now 1746).")}</List.Item>
+          <List.Item>{t("Another calendar: 12 Jan 1850 (Julian), or (Hebrew), (French Republican), (Islamic), (Persian).")}</List.Item>
+          <List.Item>{t("Years before year 1: 44 BC.")}</List.Item>
+        </List>
+        <Text size="xs" c="dimmed" mt={6}>
+          {t("Use the words of your language. Anything that can't be read as a date is kept just as you typed it, as text only. » opens every detail.")}
+        </Text>
+      </Popover.Dropdown>
+    </Popover>
+  );
+}
+
 function QuickEntryField({
   label,
   value,
