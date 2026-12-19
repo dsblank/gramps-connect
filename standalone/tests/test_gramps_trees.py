@@ -256,6 +256,11 @@ def _add_note(client, headers, text):
     )
 
 
+def test_hello_answers_before_signing_in(api):
+    _app, client, *_ = api
+    assert client.get("/api/desktop/hello").json == {"desktop": True}
+
+
 def test_in_place_through_the_api(api):
     app, client, login, trees, watcher, folder, media = api
     headers = login()
@@ -267,7 +272,10 @@ def test_in_place_through_the_api(api):
     rv = client.post("/api/desktop/gramps-trees", headers=headers, json={"db_path": folder})
     assert rv.status_code == 201
     tree_id = rv.json["tree_id"]
-    assert tree_id in [t["id"] for t in client.get("/api/trees/", headers=headers).json]
+    listed = {t["id"]: t for t in client.get("/api/trees/", headers=headers).json}
+    assert tree_id in listed
+    # Manage Family Trees shows the people count straight away.
+    assert listed[tree_id]["usage_people"] == 1
 
     _use_tree(app, tree_id)
     headers = login()

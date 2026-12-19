@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Center, Paper, Stack, Group, Image, Title, TextInput, PasswordInput, Button, Text, Anchor, Loader } from "@mantine/core";
 import { login } from "./auth";
 import { createFirstAccount, requestFirstAccountToken } from "../store/api";
+import { isDesktopServer } from "../store/desktopTrees";
 import logo from "../assets/icons/gramps-connect-logo.svg";
 import { t } from "../i18n/i18n";
 import { PROJECT_HOME_URL } from "../config";
@@ -115,9 +116,18 @@ function FirstAccountForm({ onTaken }: { onTaken: () => void }) {
   const [repeat, setRepeat] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  // No email on the desktop app: it's for password resets and invitations,
+  // and nothing on a person's own computer sends mail. The server stores
+  // the account without one.
+  const [desktop, setDesktop] = useState(false);
+  useEffect(() => {
+    let live = true;
+    isDesktopServer().then((d) => { if (live) setDesktop(d); });
+    return () => { live = false; };
+  }, []);
 
   const mismatch = repeat !== "" && repeat !== password;
-  const ready = username.trim() !== "" && email.trim() !== "" && password !== "" && repeat === password;
+  const ready = username.trim() !== "" && (desktop || email.trim() !== "") && password !== "" && repeat === password;
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -133,7 +143,7 @@ function FirstAccountForm({ onTaken }: { onTaken: () => void }) {
       await createFirstAccount(token, {
         username: username.trim(),
         password,
-        email: email.trim(),
+        email: desktop ? "" : email.trim(),
         fullName: fullName.trim(),
       });
       await login(username.trim(), password);
@@ -147,7 +157,9 @@ function FirstAccountForm({ onTaken }: { onTaken: () => void }) {
     <form onSubmit={handleSubmit}>
       <Stack gap="md">
         <Text size="sm">
-          {t("Welcome! No one has an account here yet. Create the administrator account: you'll use it to create family trees and invite others.")}
+          {desktop
+            ? t("Welcome! Make up a username and password for Gramps Connect on this computer.")
+            : t("Welcome! No one has an account here yet. Create the administrator account: you'll use it to create family trees and invite others.")}
         </Text>
         <TextInput
           label={t("Username")}
@@ -163,15 +175,17 @@ function FirstAccountForm({ onTaken }: { onTaken: () => void }) {
           onChange={(e) => setFullName(e.currentTarget.value)}
           autoComplete="name"
         />
-        <TextInput
-          label={t("Email")}
-          description={t("For resetting your password if you forget it.")}
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.currentTarget.value)}
-          autoComplete="email"
-          required
-        />
+        {!desktop && (
+          <TextInput
+            label={t("Email")}
+            description={t("For resetting your password if you forget it.")}
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.currentTarget.value)}
+            autoComplete="email"
+            required
+          />
+        )}
         <PasswordInput
           label={t("Password")}
           value={password}

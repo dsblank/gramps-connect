@@ -771,6 +771,16 @@ def install(app, trees: GrampsTrees, watcher: TreeWatcher) -> None:
             return error(403, "forbidden", "Only the site administrator can do this.")
         return None
 
+    @bp.get("/hello")
+    def hello():
+        """Says this server is the desktop app, before anyone signs in.
+
+        The first-account form uses it to leave out the email address,
+        which only matters on a shared server (password resets, invites):
+        nothing on a person's own computer sends mail.
+        """
+        return jsonify({"desktop": True})
+
     @bp.get("/status")
     def status():
         verify_jwt_in_request()
@@ -884,6 +894,20 @@ def install(app, trees: GrampsTrees, watcher: TreeWatcher) -> None:
             return error(422, "db_path_required")
         return jsonify(_with_messages(trees.check(db_path, media_path)))
 
+    def _record_people_count(tree_id: str) -> None:
+        """Fill in the tree's People count for Manage Family Trees.
+
+        gramps-web-api only records it after an import or a similar job, so a
+        linked tree would show "—" there until then. Best effort.
+        """
+        from flask_jwt_extended import get_jwt_identity
+        from gramps_webapi.api.util import update_usage_people
+
+        try:
+            update_usage_people(tree=tree_id, user_id=get_jwt_identity())
+        except Exception:  # pylint: disable=broad-except
+            pass
+
     @bp.post("/gramps-trees")
     def link_tree():
         denied = require_admin()
@@ -900,6 +924,7 @@ def install(app, trees: GrampsTrees, watcher: TreeWatcher) -> None:
             return error(500, "link_failed", f"Couldn't link the folder: {exc}")
         watcher.problem[result["tree_id"]] = None
         _build_index(result["tree_id"])
+        _record_people_count(result["tree_id"])
         response = jsonify(_with_messages(result))
         response.status_code = 201
         return response

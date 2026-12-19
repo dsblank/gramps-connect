@@ -1,9 +1,11 @@
 // The home person: a per-browser choice, or else the person an owner linked
-// to this account.
+// to this account, or else the tree's own Home Person.
 //
-// The choice is client-side only, not Gramps' own db.default_person (Edit >
-// Set Home Person in Gramps desktop, /api/metadata/'s read-only
-// default_person). Same per-browser, tree-scoped shape as gramps-web's
+// The choice is client-side only: it doesn't change Gramps' own
+// db.default_person (Edit > Set Home Person in Gramps desktop,
+// /api/metadata/'s read-only default_person). That one is the last fallback,
+// so a tree opened from Gramps, or imported from a Gramps backup, starts on
+// the Home Person its owner already chose there. Same per-browser, tree-scoped shape as gramps-web's
 // GrampsjsHomePerson.js, kept in localStorage keyed by handle like every
 // other Home-page item. An empty string records "No Home Person", so that
 // choice also sticks when the account has a linked person.
@@ -18,6 +20,7 @@
 // first selection have it right away after a reload.
 import { getToken, getTreeId } from "../auth/auth";
 import { fetchOwnUser } from "./usersApi";
+import { fetchMetadata } from "./metadataApi";
 import { STORAGE_KEYS } from "./storageKeys";
 
 const STORAGE_KEY = STORAGE_KEYS.homePerson;
@@ -58,12 +61,24 @@ export function getLinkedPersonHandle(): string | null {
 }
 
 /** Records the account's linked person (null: none), as read from the
- * server. */
-export function setLinkedPersonHandle(handle: string | null): void {
+ * server, and the tree's own Home Person when known. */
+export function setLinkedPersonHandle(handle: string | null, treeDefault: string | null = getTreeDefaultPersonHandle()): void {
   try {
-    sessionStorage.setItem(LINKED_KEY, JSON.stringify({ tree: treeKey(), handle }));
+    sessionStorage.setItem(LINKED_KEY, JSON.stringify({ tree: treeKey(), handle, treeDefault }));
   } catch {
     // Storage full or blocked: the link just isn't the fallback this time.
+  }
+}
+
+/** The tree's own Home Person (Gramps' default person), as last read. */
+export function getTreeDefaultPersonHandle(): string | null {
+  try {
+    const raw = sessionStorage.getItem(LINKED_KEY);
+    if (!raw) return null;
+    const linked = JSON.parse(raw) as { tree: string; treeDefault?: string | null };
+    return linked.tree === treeKey() ? linked.treeDefault ?? null : null;
+  } catch {
+    return null;
   }
 }
 
@@ -76,7 +91,7 @@ function ownChoice(): string | undefined {
 export function getHomePersonHandle(): string | null {
   const own = ownChoice();
   if (own !== undefined) return own || null;
-  return getLinkedPersonHandle();
+  return getLinkedPersonHandle() ?? getTreeDefaultPersonHandle();
 }
 
 /** Whether this browser's choice differs from the linked person, so "Back
@@ -100,7 +115,7 @@ export function clearHomePersonHandle(): void {
 }
 
 /** Forgets this browser's choice: the linked person, if any, is the home
- * person again. */
+ * person again, else the tree's own. */
 export function resetHomePersonToLinked(): void {
   const all = readAll();
   delete all[treeKey()];
@@ -109,15 +124,20 @@ export function resetHomePersonToLinked(): void {
 
 let linkedLoad: Promise<void> | null = null;
 
-/** Reads the account's linked person once per page load. Resolves (never
+/** Reads the account's linked person, and the tree's own Home Person, once
+ * per page load. Resolves (never
  * rejects) when done, so Home can wait for it before showing the home
  * person; on failure the last value read stays in place. An older server
  * has no `person_handle` field, which reads as no link. */
 export function loadLinkedPerson(): Promise<void> {
   if (!linkedLoad) {
     linkedLoad = getToken()
-      .then(fetchOwnUser)
-      .then((user) => setLinkedPersonHandle(user.person_handle ?? null))
+      .then((token) => Promise.all([
+        fetchOwnUser(token),
+        // The tree's own Home Person; an error here just means no fallback.
+        fetchMetadata(token).then((m) => m.default_person ?? null, () => null),
+      ]))
+      .then(([user, treeDefault]) => setLinkedPersonHandle(user.person_handle ?? null, treeDefault || null))
       .catch((err) => {
         console.error("linked person load failed", err);
         linkedLoad = null;

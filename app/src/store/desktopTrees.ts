@@ -94,6 +94,18 @@ async function desktopFetch(path: string, init: RequestInit = {}, options?: ApiF
   );
 }
 
+/** Whether this server is the desktop app. Asked before anyone has signed
+ * in (no token), so the first-account form can leave out the email
+ * address; any server but the desktop app answers 404. */
+export async function isDesktopServer(): Promise<boolean> {
+  try {
+    const res = await apiFetch(`${API_BASE}/api/desktop/hello`);
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
 /** The current tree's in-place status, or null on a server without the
  * feature (anything but the desktop app). */
 export async function fetchDesktopStatus(): Promise<DesktopTreeStatus | null> {

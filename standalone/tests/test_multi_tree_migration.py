@@ -85,3 +85,33 @@ def test_finishes_an_interrupted_migration(env):
         launcher.migrate_to_multi_tree(TREE)
     assert sorted(os.listdir(tmp_path / "media")) == [TREE]
     assert sorted(os.listdir(tree_media)) == ["photo.png", "sub"]
+
+
+@pytest.fixture
+def grampsdb(tmp_path, monkeypatch):
+    from gramps.gen.config import config as gramps_config
+
+    monkeypatch.setattr(launcher, "data_path", lambda *p: os.path.join(tmp_path, *p))
+    old = gramps_config.get("database.path")
+    gramps_config.set("database.path", str(tmp_path / "grampsdb"))
+    os.makedirs(tmp_path / "grampsdb")
+    yield tmp_path
+    gramps_config.set("database.path", old)
+
+
+def _tree_name(dirname):
+    from gramps_webapi.dbmanager import WebDbManager
+
+    return WebDbManager(dirname=dirname, create_if_missing=False).name
+
+
+def test_new_install_tree_gets_a_name_for_people(grampsdb):
+    assert _tree_name(launcher.find_or_create_tree()) == launcher.NEW_TREE_NAME
+
+
+def test_install_from_before_the_migration_keeps_its_tree(grampsdb):
+    from gramps_webapi.dbmanager import WebDbManager
+
+    old = WebDbManager(name=launcher.TREE_NAME, create_if_missing=True)
+    old.get_db(readonly=False).db.close()
+    assert launcher.find_or_create_tree() == old.dirname

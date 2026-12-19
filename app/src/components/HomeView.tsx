@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { ActionIcon, Alert, Anchor, Box, Button, Checkbox, Group, Image, Loader, Modal, Paper, SimpleGrid, Stack, Text, Title } from "@mantine/core";
-import { getToken, getTreeId, isGuest } from "../auth/auth";
+import { getToken, getTreeId, hasPermissions, isGuest } from "../auth/auth";
 import { useDisplaySettings } from "../store/displaySettings";
 import type { QueryItem } from "../store/api";
 import { formatHash } from "../hash";
@@ -31,7 +31,11 @@ import iconBlog from "../assets/icons/blog-post.svg";
 import { t } from "../i18n/i18n";
 import { RecentActivityRows } from "./visuals/ActivityList";
 import { showActivityTab, showRecordsTab } from "./visuals/VisitedView";
-import { ManageTreesDialog } from "./ManageTreesDialog";
+import { ManageTreesDialog, switchToTree } from "./ManageTreesDialog";
+import { ImportDialog } from "./ImportDialog";
+import { UseGrampsTreeDialog } from "./UseGrampsTreeDialog";
+import { isDesktopServer } from "../store/desktopTrees";
+import { useDraftStackContext } from "../store/draftStackContext";
 
 const RECENT_LIMIT = 8;
 const TOPIC_LIMIT = 5;
@@ -83,6 +87,69 @@ function NoTreeYet() {
       </Paper>
       <ManageTreesDialog opened={manageOpened} onClose={() => setManageOpened(false)} onTreeRenamed={() => {}} />
     </Box>
+  );
+}
+
+/** Home's first card while the tree has no people: the ways to begin, in
+ * plain words, so a new tree isn't just a page of zeros. Each opens what the
+ * menus already offer (Family Trees > Manage > From Gramps…, Family Trees >
+ * Import…, Add > New Person…), shown only to someone allowed to do it. The
+ * card goes away by itself once the tree has a person. */
+function GetStarted() {
+  const draftStack = useDraftStackContext();
+  const [desktop, setDesktop] = useState(false);
+  const [fromGrampsOpen, setFromGrampsOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
+  const canUseGramps = desktop && hasPermissions("AddTree");
+  const canImport = hasPermissions("ImportFile");
+  const canAdd = draftStack !== null && hasPermissions("AddObject");
+
+  useEffect(() => {
+    let live = true;
+    isDesktopServer().then((d) => { if (live) setDesktop(d); });
+    return () => { live = false; };
+  }, []);
+
+  if (!canUseGramps && !canImport && !canAdd) return null;
+  return (
+    <Paper withBorder p="lg" radius="md" mb="lg" maw={720}>
+      <Stack gap="sm">
+        <Title order={4}>{t("Get started")}</Title>
+        <Text size="sm">{t("This family tree is empty. How would you like to begin?")}</Text>
+        {canUseGramps && (
+          <StartChoice
+            label={t("Use my family tree from Gramps…")}
+            description={t("Open a tree you keep in Gramps on this computer, as it is. Nothing is copied.")}
+            onClick={() => setFromGrampsOpen(true)}
+          />
+        )}
+        {canImport && (
+          <StartChoice
+            label={t("Import a file…")}
+            description={t("A GEDCOM file from another program or website, or a Gramps backup.")}
+            onClick={() => setImportOpen(true)}
+          />
+        )}
+        {canAdd && (
+          <StartChoice
+            label={t("Add the first person…")}
+            description={t("Start from scratch, with yourself or anyone in the family.")}
+            onClick={() => draftStack!.openDraft("person")}
+          />
+        )}
+      </Stack>
+      <UseGrampsTreeDialog opened={fromGrampsOpen} onClose={() => setFromGrampsOpen(false)} onLinked={(id) => switchToTree(id)} />
+      <ImportDialog opened={importOpen} onClose={() => setImportOpen(false)} />
+    </Paper>
+  );
+}
+
+function StartChoice({ label, description, onClick }: { label: string; description: string; onClick: () => void }) {
+  return (
+    <Group gap="md" wrap="nowrap" align="center">
+      <Button variant="light" onClick={onClick} style={{ flexShrink: 0 }} w={260}>{label}</Button>
+      <Text size="sm" c="dimmed">{description}</Text>
+    </Group>
   );
 }
 
@@ -157,6 +224,8 @@ function TreeHome() {
       {stage === "error" && (
         <Alert color="red" title={t("Couldn't load the overview")}>{error}</Alert>
       )}
+
+      {stage === "ready" && (counts[PERSON_VIEW.key] ?? 0) === 0 && <GetStarted />}
 
       {stage === "ready" && (
         <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="lg">

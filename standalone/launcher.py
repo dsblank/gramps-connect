@@ -37,7 +37,11 @@ import windows_webview
 from PIL import Image
 
 APP_NAME = "gramps-connect-desktop"
+# The name earlier versions gave the first tree, still used to find it in
+# an install from before the multi-tree migration (find_or_create_tree).
 TREE_NAME = "gramps-connect-desktop"
+# The first tree's name on a new install: the person sees it in the header.
+NEW_TREE_NAME = "Family Tree"
 # The account earlier versions created on first launch, with the password
 # "admin". New installs don't get it: the first person to open the window
 # creates their own account instead (see install_first_account_tree()).
@@ -883,8 +887,8 @@ def find_or_create_tree() -> str:
     """The desktop tree's id (its directory name), creating it if missing.
 
     After the multi-tree migration the id is read from TREE_ID_FILE. Before
-    it, or on a first run, the tree is looked up by TREE_NAME, as the
-    single-tree setup always did, and created under that name if absent.
+    it, the tree is looked up by TREE_NAME, as the single-tree setup always
+    did. On a first run there is neither, and it's created as NEW_TREE_NAME.
     """
     from gramps_webapi.dbmanager import WebDbManager
 
@@ -901,7 +905,12 @@ def find_or_create_tree() -> str:
             # Its folder is gone (deleted by hand): fall back to the name.
             db_manager = None
     if db_manager is None:
-        db_manager = WebDbManager(name=TREE_NAME, create_if_missing=True)
+        try:
+            db_manager = WebDbManager(name=TREE_NAME, create_if_missing=False)
+        except ValueError:
+            # A new install: create the first tree under a name meant for
+            # people, not the old internal one.
+            db_manager = WebDbManager(name=NEW_TREE_NAME, create_if_missing=True)
     dbstate = db_manager.get_db(readonly=False)
     dbstate.db.close()
     return db_manager.dirname

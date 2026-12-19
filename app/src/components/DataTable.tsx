@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
+import { noteMultiSelectUsed, noteRowHintShown, rowHintWanted } from "../store/rowHint";
 import { Tooltip } from "@mantine/core";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useViewStore } from "../hooks/useViewStore";
@@ -24,7 +25,8 @@ const MIN_COLUMN_WIDTH = 60;
 // Multi-select's ctrl/shift modifiers aren't discoverable from the UI alone
 // -- this is the delay (from the cursor going idle, not from hover-start)
 // before the hint tooltip appears, so it doesn't flash on every pass of the
-// mouse across the rows while scanning/scrolling.
+// mouse across the rows while scanning/scrolling. It's shown only a few
+// times per browser, and not after Ctrl/Shift has been used (rowHint.ts).
 const ROW_HINT_DELAY_MS = 500;
 
 interface DataTableProps {
@@ -309,11 +311,12 @@ export function DataTable({ view }: DataTableProps) {
         onMouseMove={(e) => {
           window.clearTimeout(rowHintTimer.current);
           setRowHintPos(null);
+          if (!rowHintWanted()) return;
           const { clientX, clientY } = e;
-          rowHintTimer.current = window.setTimeout(
-            () => setRowHintPos({ x: clientX, y: clientY }),
-            ROW_HINT_DELAY_MS,
-          );
+          rowHintTimer.current = window.setTimeout(() => {
+            noteRowHintShown();
+            setRowHintPos({ x: clientX, y: clientY });
+          }, ROW_HINT_DELAY_MS);
         }}
         onMouseLeave={() => {
           window.clearTimeout(rowHintTimer.current);
@@ -339,6 +342,7 @@ export function DataTable({ view }: DataTableProps) {
               }}
               onClick={(e) => {
                 if (!rawRow) return;
+                if (e.shiftKey || e.ctrlKey || e.metaKey) noteMultiSelectUsed();
                 if (e.shiftKey) store.selectRange(item.index);
                 else if (e.ctrlKey || e.metaKey) store.toggleSelect(item.index);
                 else store.select(item.index);

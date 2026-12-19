@@ -161,9 +161,19 @@ export function ManageTreesDialog({ opened, onClose, onTreeRenamed }: ManageTree
     }
   }
 
+  // Using a Gramps tree means wanting to open it: switch to it straight
+  // away, as "Select Family Tree" would, instead of back to the list.
   async function handleLinked(treeId: string) {
-    await reload();
-    setSelectedId(treeId);
+    setBusy(true);
+    setError(null);
+    try {
+      await switchToTree(treeId);
+    } catch (err: any) {
+      setError(err.message ?? String(err));
+      setBusy(false);
+      await reload();
+      setSelectedId(treeId);
+    }
   }
 
   async function handleUnlink() {
@@ -197,15 +207,11 @@ export function ManageTreesDialog({ opened, onClose, onTreeRenamed }: ManageTree
   }
 
   async function handleSelectTree() {
-    const username = getCurrentUsername();
-    if (!selected || !username) return;
+    if (!selected || !getCurrentUsername()) return;
     setBusy(true);
     setError(null);
     try {
-      const token = await getToken();
-      await updateUser(token, username, { tree: selected.id });
-      await refreshTokenNow();
-      reloadAtRoot();
+      await switchToTree(selected.id);
     } catch (err: any) {
       setError(err.message ?? String(err));
       setBusy(false);
@@ -388,4 +394,16 @@ export function ManageTreesDialog({ opened, onClose, onTreeRenamed }: ManageTree
       <UseGrampsTreeDialog opened={fromGrampsOpen} onClose={() => setFromGrampsOpen(false)} onLinked={handleLinked} />
     </Modal>
   );
+}
+
+/** Makes `treeId` this account's tree and reloads the app into it -- what
+ * "Select Family Tree" does, also used right after a Gramps tree is put to
+ * use (here and on Home's Get started card). */
+export async function switchToTree(treeId: string): Promise<void> {
+  const username = getCurrentUsername();
+  if (!username) return;
+  const token = await getToken();
+  await updateUser(token, username, { tree: treeId });
+  await refreshTokenNow();
+  reloadAtRoot();
 }

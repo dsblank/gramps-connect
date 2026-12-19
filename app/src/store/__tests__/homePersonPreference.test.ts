@@ -20,6 +20,8 @@ let treeId = "tree1";
 vi.mock("../../auth/auth", () => ({ getTreeId: () => treeId, getToken: async () => "token" }));
 const fetchOwnUser = vi.fn();
 vi.mock("../usersApi", () => ({ fetchOwnUser: (token: string) => fetchOwnUser(token) }));
+const fetchMetadata = vi.fn();
+vi.mock("../metadataApi", () => ({ fetchMetadata: (token: string) => fetchMetadata(token) }));
 
 const {
   getHomePersonHandle, setHomePersonHandle, clearHomePersonHandle, resetHomePersonToLinked,
@@ -33,6 +35,8 @@ describe("homePersonPreference", () => {
     treeId = "tree1";
     resetLinkedPersonLoad();
     fetchOwnUser.mockReset();
+    fetchMetadata.mockReset();
+    fetchMetadata.mockResolvedValue({ default_person: null });
   });
 
   async function link(handle: string | null) {
@@ -89,5 +93,21 @@ describe("homePersonPreference", () => {
     await loadLinkedPerson();
     expect(fetchOwnUser).toHaveBeenCalledTimes(2);
     expect(getHomePersonHandle()).toBe("LINKED");
+  });
+  it("falls back to the tree's own Home Person after the linked person", async () => {
+    fetchMetadata.mockResolvedValue({ default_person: "gramps-home" });
+    await link(null);
+    expect(getHomePersonHandle()).toBe("gramps-home");
+    resetLinkedPersonLoad();
+    await link("linked");
+    expect(getHomePersonHandle()).toBe("linked");
+    clearHomePersonHandle();
+    expect(getHomePersonHandle()).toBeNull();
+  });
+
+  it("still reads the linked person when the metadata can't be read", async () => {
+    fetchMetadata.mockRejectedValue(new Error("offline"));
+    await link("linked");
+    expect(getHomePersonHandle()).toBe("linked");
   });
 });

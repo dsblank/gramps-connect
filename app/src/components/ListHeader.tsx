@@ -12,8 +12,8 @@ import { peopleInTree, summarizeFilterTree } from "../store/filterTreeSummary";
 import { usePersonLabels } from "../store/personLabels";
 import { subscribeFilterRuleRequests, takeFilterRuleRequest, type FilterRuleRequest } from "../store/filterPickerRequests";
 import { getViewStore } from "../store/registry";
-import { getHomePersonHandle } from "../store/homePersonPreference";
-import { formatHash } from "../hash";
+import { getHomePersonHandle, setHomePersonHandle } from "../store/homePersonPreference";
+import { formatHash, parseHash } from "../hash";
 import type { ViewConfig } from "../store/views";
 import { t } from "../i18n/i18n";
 import { FilterPickerDialog } from "./FilterPickerDialog";
@@ -220,20 +220,36 @@ function ColumnsButton({ onClick }: { onClick: () => void }) {
 }
 
 /** Selects the home person (homePersonPreference.ts) in the People list,
- * the same hash navigation a Home-page link uses. Read at render rather
- * than subscribed to: the preference is only ever set on the Home page,
- * and ListHeader remounts per view, so it's fresh whenever People shows. */
+ * the same hash navigation a Home-page link uses. With no home person yet,
+ * it makes the selected person the home person instead, as Gramps' Edit >
+ * Set Home Person does, so nobody has to go to the Home page for it. Read
+ * at render, and again when the selection (the URL) changes. */
 function HomePersonButton() {
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const onHash = () => setTick((n) => n + 1);
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
   const handle = getHomePersonHandle();
-  const label = handle ? t("Go to home person") : t("No home person set (set one on the Home page)");
+  const selected = handle ? null : parseHash().handle;
+  const label = handle
+    ? t("Go to home person")
+    : selected
+      ? t("Make the selected person the home person")
+      : t("No home person set (select someone to make them the home person)");
   return (
     <Tooltip label={label} openDelay={400}>
       <ActionIcon
         variant="subtle"
         color="gray"
-        data-disabled={!handle || undefined}
+        data-disabled={(!handle && !selected) || undefined}
         onClick={() => {
           if (handle) window.location.hash = formatHash({ viewKey: "person", handle });
+          else if (selected) {
+            setHomePersonHandle(selected);
+            setTick((n) => n + 1);
+          }
         }}
         aria-label={label}
         style={{ flexShrink: 0 }}

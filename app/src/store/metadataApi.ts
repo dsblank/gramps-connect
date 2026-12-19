@@ -15,6 +15,8 @@ import { apiFetch } from "./apiFetch";
  * deployment doesn't build. */
 export interface Metadata {
   database?: { id?: string; name?: string; type?: string; version?: string };
+  /** The tree's own Home Person (Gramps' Edit > Set Home Person), if any. */
+  default_person?: string | null;
   gramps?: { version?: string };
   gramps_webapi?: { version?: string; schema?: string };
   /** Gramps Object Query Language, the library behind the fast `/query/`

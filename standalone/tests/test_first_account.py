@@ -53,13 +53,13 @@ def _user(app, name):
         return user.role, user.tree
 
 
-def _create_first_account(client, name):
+def _create_first_account(client, name, email="me@example.invalid"):
     res = client.post("/api/token/create_owner/", json={})
     assert res.status_code == 201
     token = res.json["access_token"]
     return client.post(
         f"/api/users/{name}/create_owner/",
-        json={"email": "me@example.invalid", "full_name": "Me", "password": "a long password"},
+        json={"email": email, "full_name": "Me", "password": "a long password"},
         headers={"Authorization": f"Bearer {token}"},
     )
 
@@ -78,6 +78,14 @@ def test_first_account_is_site_admin_of_the_desktop_tree(app):
     assert launcher.count_accounts(app) == 1
     # The setup is only offered while no account exists.
     assert client.post("/api/token/create_owner/", json={}).status_code == 405
+
+
+def test_first_account_needs_no_email(app):
+    # The desktop form leaves the email out and sends "".
+    from gramps_webapi.auth.const import ROLE_ADMIN
+
+    assert _create_first_account(app.test_client(), "me", email="").status_code == 201
+    assert _user(app, "me") == (ROLE_ADMIN, TREE)
 
 
 def test_other_accounts_keep_their_tree(app):

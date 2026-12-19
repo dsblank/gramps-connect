@@ -12,9 +12,9 @@
 // christening, burial, ...). When that event isn't cached (Events not
 // loaded yet, or not reached by a background fill), the server's string is
 // used as before.
-import { Calendar, gregorianYmd, type GrampsDate } from "@gramps-connect/gramps-date";
+import { Calendar, gregorianYmd, parseDate, type GrampsDate } from "@gramps-connect/gramps-date";
 import { getViewStore } from "./registry";
-import { displayPlaceTitle, formatDisplayDate } from "./placeIndex";
+import { displayPlaceTitle, formatDisplayDate, parseDisplayDate } from "./placeIndex";
 
 // gen/lib/eventtype.py / eventroletype.py values.
 const MARRIAGE = 1;
@@ -119,12 +119,28 @@ function resolveEvent(obj: ObjectWithEvents, which: Which, lookup?: EventLookup)
   return fallback ?? "none";
 }
 
+/** The server's own formatted date (a profile's, written in the server's
+ * date format, usually ISO: "1855-06-21") in the tree's display format, so
+ * it reads like every other date while the Events cache is still loading.
+ * Profiles come in English or in the interface language, so both are
+ * tried; text neither can read is shown as the server wrote it. */
+export function displayServerDate(text: string): string {
+  if (!text) return "";
+  try {
+    let date = parseDate(text, { locale: "en" });
+    if (date.text) date = parseDisplayDate(text);
+    return date.text ? text : formatDisplayDate(date) || text;
+  } catch {
+    return text;
+  }
+}
+
 /** A person's birth/death or a family's marriage date as display text, ""
  * when there's none. */
 export function lifeEventDate(obj: ObjectWithEvents | null | undefined, which: Which): string {
   if (!obj) return "";
   const event = resolveEvent(obj, which);
-  if (event === null) return obj.profile?.[which]?.date ?? "";
+  if (event === null) return displayServerDate(obj.profile?.[which]?.date ?? "");
   return event === "none" ? "" : formatDisplayDate(event.date);
 }
 
