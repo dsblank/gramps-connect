@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Modal, Stack, Text } from "@mantine/core";
+import { Menu, Modal, Select, Stack, Text } from "@mantine/core";
 import { getToken, hasPermissions } from "../../../auth/auth";
 import { confirmDialog } from "../../../store/confirmDialog";
 import { fetchPlainObject } from "../../../store/objectsApi";
@@ -15,6 +15,8 @@ import type { SectionProps } from "../types";
 import { t } from "../../../i18n/i18n";
 import { useDraftStackContext } from "../../../store/draftStackContext";
 import { createViaDraft } from "../AttachControl";
+import { PersonPickDialog } from "../PersonPickDialog";
+import { addChild, addPartner } from "../../../store/familyLinks";
 
 /** Person.family_list -- families this person is a spouse/parent in (as
  * opposed to ParentsSection's parent_family_list, families they're a
@@ -27,6 +29,7 @@ interface FamilyProfile {
   gramps_id?: string;
   father?: { handle?: string; name_display?: string };
   mother?: { handle?: string; name_display?: string };
+  children?: { handle?: string; gramps_id?: string; name_display?: string }[];
 }
 
 /** "+" for this section is a reverse write -- unlike every other section's
@@ -45,13 +48,19 @@ interface FamilyProfile {
  * goes in as mother if female, otherwise father (a new family has nothing
  * to go by but the person's own gender) -- unless they were already put in
  * a slot in that dialog. */
-function AddFamilyControl({ personHandle, gender, onAdded }: {
+function AddFamilyControl({ personHandle, gender, families, onAdded }: {
   personHandle: string;
   /** Person.gender: 0 female, 1 male, 2 unknown, 3 other. */
   gender: number | undefined;
+  /** This person's own families, for which one a child joins. */
+  families: { handle: string; label: string }[];
   onAdded: () => void;
 }) {
   const [opened, setOpened] = useState(false);
+  const [adding, setAdding] = useState<"partner" | "child" | null>(null);
+  // A child joins the only family there is, or the one picked; "" is a
+  // new family with just this person as parent.
+  const [childFamily, setChildFamily] = useState<string>("");
   const [error, setError] = useState<string | null>(null);
   const draftStack = useDraftStackContext();
   if (!hasPermissions("EditObject")) return null;
@@ -86,14 +95,53 @@ function AddFamilyControl({ personHandle, gender, onAdded }: {
 
   return (
     <>
-      <CircleGlyphButton
-        glyph="+"
-        label={t("Add a family")}
-        onClick={() => {
-          setError(null);
-          setOpened(true);
+      {/* In plain words first ("a partner", "a child"), each making the
+          family behind it; joining an existing family stays for Gramps
+          users, who think in families. */}
+      <Menu position="bottom-start" withinPortal>
+        <Menu.Target>
+          <CircleGlyphButton glyph="+" label={t("Add a partner, a child or a family")} onClick={() => {}} />
+        </Menu.Target>
+        <Menu.Dropdown>
+          <Menu.Item onClick={() => setAdding("partner")}>{t("Add a partner…")}</Menu.Item>
+          <Menu.Item onClick={() => { setChildFamily(families[0]?.handle ?? ""); setAdding("child"); }}>{t("Add a child…")}</Menu.Item>
+          <Menu.Item onClick={() => { setError(null); setOpened(true); }}>{t("Add to an existing family…")}</Menu.Item>
+        </Menu.Dropdown>
+      </Menu>
+      <PersonPickDialog
+        opened={adding === "partner"}
+        onClose={() => setAdding(null)}
+        title={t("Adding a partner")}
+        exclude={personHandle}
+        onChosen={async (partner) => {
+          await addPartner(await getToken(), personHandle, gender, partner);
+          onAdded();
         }}
       />
+      <PersonPickDialog
+        opened={adding === "child"}
+        onClose={() => setAdding(null)}
+        title={t("Adding a child")}
+        exclude={personHandle}
+        onChosen={async (child) => {
+          await addChild(await getToken(), child, childFamily || null, personHandle, gender);
+          onAdded();
+        }}
+      >
+        {families.length > 0 && (
+          <Select
+            label={t("With")}
+            data={[
+              ...families.map((f) => ({ value: f.handle, label: f.label })),
+              { value: "", label: t("No one else yet") },
+            ]}
+            value={childFamily}
+            onChange={(v) => setChildFamily(v ?? "")}
+            allowDeselect={false}
+            comboboxProps={{ withinPortal: true }}
+          />
+        )}
+      </PersonPickDialog>
       <Modal opened={opened} onClose={() => setOpened(false)} title={t("Adding a family")} size="sm">
         <Stack gap="xs">
           {error && <Text size="xs" c="red">{error}</Text>}
@@ -112,6 +160,17 @@ function AddFamilyControl({ personHandle, gender, onAdded }: {
       </Modal>
     </>
   );
+}
+
+/** The *other* member of the family (the spouse) -- father/mother is {}
+ * rather than absent when missing (see hasPerson's original doc comment in
+ * the old PersonDetail.tsx), so check for a handle, not just truthiness. */
+function spouseOf(fam: FamilyProfile, me: string) {
+  return fam.father?.handle && fam.father.handle !== me
+    ? fam.father
+    : fam.mother?.handle && fam.mother.handle !== me
+      ? fam.mother
+      : undefined;
 }
 
 export function FamiliesSection({ type, detail, onNavigate, onRefetch }: SectionProps) {
@@ -138,29 +197,43 @@ export function FamiliesSection({ type, detail, onNavigate, onRefetch }: Section
       action={canEdit && <AddFamilyControl
         personHandle={detail.handle}
         gender={detail.gender as number | undefined}
+        families={families.map((fam) => {
+          const spouse = spouseOf(fam, detail.handle);
+          return { handle: fam.handle, label: spouse?.name_display || withGrampsId(fam.gramps_id, t("A family with no partner")) };
+        })}
         onAdded={() => onRefetch?.()}
       />}
     >
       {families.map((fam) => {
-        // Show the *other* member of the family (the spouse), not both --
-        // father/mother is {} rather than absent when missing (see
-        // hasPerson's original doc comment in the old PersonDetail.tsx),
-        // so check for a handle, not just truthiness.
-        const spouse = fam.father?.handle && fam.father.handle !== detail.handle
-          ? fam.father
-          : fam.mother?.handle && fam.mother.handle !== detail.handle
-            ? fam.mother
-            : undefined;
+        const spouse = spouseOf(fam, detail.handle);
+        const children = (fam.children ?? []).filter((c) => c.handle);
         return (
-          <RefRow
-            key={fam.handle}
-            type="family"
-            handle={fam.handle}
-            obj={fam}
-            label={spouse ? withGrampsId(fam.gramps_id, `Spouse: ${spouse.name_display}`) : undefined}
-            onNavigate={onNavigate}
-            onRemove={canEdit ? () => handleClear(fam) : undefined}
-          />
+          <div key={fam.handle}>
+            <RefRow
+              type="family"
+              handle={fam.handle}
+              obj={fam}
+              label={spouse ? withGrampsId(fam.gramps_id, `Spouse: ${spouse.name_display}`) : undefined}
+              onNavigate={onNavigate}
+              onRemove={canEdit ? () => handleClear(fam) : undefined}
+            />
+            {/* The family's children, as Gramps' Relationship view shows
+                them, so "Add a child" shows up here. */}
+            {children.length > 0 && (
+              <Stack gap={0} pl="lg">
+                {children.map((c) => (
+                  <RefRow
+                    key={c.handle}
+                    type="person"
+                    handle={c.handle!}
+                    obj={c}
+                    label={withGrampsId(c.gramps_id, c.name_display ?? "")}
+                    onNavigate={onNavigate}
+                  />
+                ))}
+              </Stack>
+            )}
+          </div>
         );
       })}
     </SectionShell>

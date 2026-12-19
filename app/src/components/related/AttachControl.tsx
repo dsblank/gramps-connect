@@ -310,6 +310,9 @@ interface SetFieldControlProps {
   /** Same as AttachControl's: "Create <type>" in the picker, whose save
    * also sets `field` here to the new record. */
   createType?: DraftType;
+  /** For `createType`: fields the new record starts with, e.g. a mother's
+   * gender. */
+  createData?: Record<string, unknown>;
 }
 
 /** AttachControl's counterpart for a *singular* ref field (Family's
@@ -321,13 +324,13 @@ interface SetFieldControlProps {
  * clear, where the field isn't required) instead of this control, same as
  * every list section shows existing rows above its own AttachControl. */
 export function SetFieldControl({
-  targetView, targetHandle, pickerView, field, itemLabel, onSet, iconOnly, createType,
+  targetView, targetHandle, pickerView, field, itemLabel, onSet, iconOnly, createType, createData,
 }: SetFieldControlProps) {
   const [opened, setOpened] = useState(false);
   const draftStack = useDraftStackContext();
   if (!hasPermissions("EditObject")) return null;
 
-  const createNew = createViaDraft(draftStack, createType, undefined, targetView.key, async (handle) => {
+  const createNew = createViaDraft(draftStack, createType, createData && (() => createData), targetView.key, async (handle) => {
     const token = await getToken();
     await setRefField(token, targetView, targetHandle, field, handle);
     onSet();

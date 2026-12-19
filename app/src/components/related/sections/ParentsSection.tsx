@@ -1,10 +1,14 @@
+import { useState } from "react";
 import { Stack, Text } from "@mantine/core";
 import { getToken, hasPermissions } from "../../../auth/auth";
 import { confirmDialog } from "../../../store/confirmDialog";
 import type { RawRef } from "../../../store/objectDetail";
 import { setRefField } from "../../../store/refListApi";
 import { PERSON_VIEW } from "../../../store/views";
+import { addParent, removeChild, FEMALE, MALE, type ParentRole } from "../../../store/familyLinks";
+import { CircleGlyphButton } from "../../CircleGlyphButton";
 import { SetFieldControl } from "../AttachControl";
+import { PersonPickDialog } from "../PersonPickDialog";
 import { SectionShell, RefRow, PairGroup } from "./shared";
 import { summaryLine, withGrampsId } from "../summary";
 import type { OnNavigate, SectionProps } from "../types";
@@ -20,16 +24,28 @@ interface FamilyProfile {
 /** One parent-family's father+mother pair, labeled with this child's own
  * frel/mrel within it -- shared by the primary parent family and each
  * "other" one below, rather than duplicating the same RefRow pair twice. */
-function ParentFamilyPair({ profileFamily, rawFamily, childHandle, onNavigate }: {
+function ParentFamilyPair({ profileFamily, rawFamily, childHandle, onNavigate, onRefetch }: {
   profileFamily: FamilyProfile;
   rawFamily: { child_ref_list?: RawRef[] } | undefined;
   childHandle: string;
   onNavigate: OnNavigate;
+  onRefetch?: () => void;
 }) {
   const father = profileFamily.father;
   const mother = profileFamily.mother;
-  if (!father?.handle && !mother?.handle) return null;
+  const canEdit = hasPermissions("EditObject");
+  if (!father?.handle && !mother?.handle && !canEdit) return null;
   const myRef = rawFamily?.child_ref_list?.find((r) => r.ref === childHandle);
+  // Either parent's "−" takes this person out of the family's children:
+  // a person only refers to their parents through that family.
+  const onRemove = canEdit ? async () => {
+    if (!(await confirmDialog(t("Remove these parents from this person? This takes the person out of the family's children; it doesn't delete the family or the parents.")))) return;
+    await removeChild(await getToken(), childHandle, profileFamily.handle);
+    onRefetch?.();
+  } : undefined;
+  const missing = (role: ParentRole) => (
+    <AddParentButton child={childHandle} role={role} familyHandle={profileFamily.handle} onRefetch={onRefetch} />
+  );
   return (
     <PairGroup>
       {father?.handle && (
@@ -41,8 +57,10 @@ function ParentFamilyPair({ profileFamily, rawFamily, childHandle, onNavigate }:
           refOwner={myRef && { type: "family", handle: profileFamily.handle, listField: "child_ref_list", ref: childHandle }}
           label={father.name_display ? withGrampsId(profileFamily.gramps_id, father.name_display) : undefined}
           onNavigate={onNavigate}
+          onRemove={onRemove}
         />
       )}
+      {!father?.handle && canEdit && missing("father")}
       {mother?.handle && (
         <RefRow
           type="family"
@@ -52,8 +70,10 @@ function ParentFamilyPair({ profileFamily, rawFamily, childHandle, onNavigate }:
           refOwner={myRef && { type: "family", handle: profileFamily.handle, listField: "child_ref_list", ref: childHandle }}
           label={mother.name_display ? withGrampsId(profileFamily.gramps_id, mother.name_display) : undefined}
           onNavigate={onNavigate}
+          onRemove={onRemove}
         />
       )}
+      {!mother?.handle && canEdit && missing("mother")}
     </PairGroup>
   );
 }
@@ -114,6 +134,7 @@ export function ParentsSection({ type, view, detail, onNavigate, onRefetch }: Se
               field="father_handle"
               itemLabel="a father"
               createType="person"
+              createData={{ gender: MALE }}
               onSet={() => onRefetch?.()}
             />
           ) : null}
@@ -133,6 +154,7 @@ export function ParentsSection({ type, view, detail, onNavigate, onRefetch }: Se
               field="mother_handle"
               itemLabel="a mother"
               createType="person"
+              createData={{ gender: FEMALE }}
               onSet={() => onRefetch?.()}
             />
           ) : null}
@@ -144,8 +166,14 @@ export function ParentsSection({ type, view, detail, onNavigate, onRefetch }: Se
   const profile = detail.profile as { primary_parent_family?: FamilyProfile; other_parent_families?: FamilyProfile[] } | undefined;
   const primary = profile?.primary_parent_family;
   const others = profile?.other_parent_families ?? [];
-  const hasPrimary = !!(primary?.father?.handle || primary?.mother?.handle);
-  if (!hasPrimary && others.length === 0) return null;
+  // A parent family with neither parent yet still counts once someone can
+  // fill it in.
+  const canEdit = hasPermissions("EditObject");
+  const primaryHandle = primary?.handle;
+  const hasPrimary = !!primaryHandle && (canEdit || !!(primary?.father?.handle || primary?.mother?.handle));
+  if (!hasPrimary && others.length === 0) {
+    return canEdit ? <NoParentsYet child={detail.handle} onRefetch={onRefetch} /> : null;
+  }
 
   const rawPrimary = detail.extended?.primary_parent_family as { child_ref_list?: RawRef[] } | undefined;
   // Same shape as rawPrimary, one per entry in Person.parent_family_list
@@ -157,7 +185,7 @@ export function ParentsSection({ type, view, detail, onNavigate, onRefetch }: Se
     <SectionShell label={t("Parents")}>
       <Stack gap="md">
         {hasPrimary && primary && (
-          <ParentFamilyPair profileFamily={primary} rawFamily={rawPrimary} childHandle={detail.handle} onNavigate={onNavigate} />
+          <ParentFamilyPair profileFamily={primary} rawFamily={rawPrimary} childHandle={detail.handle} onNavigate={onNavigate} onRefetch={onRefetch} />
         )}
         {others.map((fam) => (
           <div key={fam.handle}>
@@ -167,10 +195,49 @@ export function ParentsSection({ type, view, detail, onNavigate, onRefetch }: Se
               rawFamily={rawParentFamilies.find((r) => r.handle === fam.handle)}
               childHandle={detail.handle}
               onNavigate={onNavigate}
+              onRefetch={onRefetch}
             />
           </div>
         ))}
       </Stack>
+    </SectionShell>
+  );
+}
+
+/** "Add a father"/"Add a mother": someone in the tree or a new person
+ * (store/familyLinks.ts's addParent), in `familyHandle` when the person is
+ * already a child there, else in a new family. */
+function AddParentButton({ child, role, familyHandle, onRefetch }: {
+  child: string; role: ParentRole; familyHandle?: string; onRefetch?: () => void;
+}) {
+  const [opened, setOpened] = useState(false);
+  const label = role === "father" ? t("Add a father") : t("Add a mother");
+  return (
+    <>
+      <CircleGlyphButton glyph="+" label={label} textLabel={label} onClick={() => setOpened(true)} />
+      <PersonPickDialog
+        opened={opened}
+        onClose={() => setOpened(false)}
+        title={role === "father" ? t("Adding a father") : t("Adding a mother")}
+        exclude={child}
+        createData={{ gender: role === "father" ? MALE : FEMALE }}
+        onChosen={async (parent) => {
+          await addParent(await getToken(), child, role, parent, familyHandle);
+          onRefetch?.();
+        }}
+      />
+    </>
+  );
+}
+
+/** A person with no parents yet: the family is made with the first one. */
+function NoParentsYet({ child, onRefetch }: { child: string; onRefetch?: () => void }) {
+  return (
+    <SectionShell label={t("Parents")}>
+      <PairGroup>
+        <AddParentButton child={child} role="father" onRefetch={onRefetch} />
+        <AddParentButton child={child} role="mother" onRefetch={onRefetch} />
+      </PairGroup>
     </SectionShell>
   );
 }
