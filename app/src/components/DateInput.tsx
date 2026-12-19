@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ActionIcon, Box, Button, Group, List, Modal, NumberInput, Popover, Select, Stack, Switch, Text, TextInput, Tooltip } from "@mantine/core";
+import { ActionIcon, Box, Button, Code, Group, List, Modal, NumberInput, Popover, Select, Stack, Switch, Text, TextInput, Tooltip } from "@mantine/core";
 import { CircleGlyphButton } from "./CircleGlyphButton";
 import { InfoButton } from "./InfoButton";
 import {
@@ -500,6 +500,14 @@ export function DateInput({ label, description, id, value, onChange }: DateInput
  * forms listed are the ones parseDate() reads (checked against it); the
  * words themselves are in the interface language, so only English examples
  * are shown here and the text says so. */
+/** Help text with its `backticked` date forms shown as blue code, so a
+ * form such as `12 Jan 1850 (Julian)` reads as one thing to type and not
+ * as words with a remark in brackets. Same split as SystemInfoDialog's
+ * InlineCode; the backticks stay in the translatable string. */
+function DateForms({ text }: { text: string }) {
+  return <>{text.split("`").map((part, i) => (i % 2 ? <Code key={i} c="blue" style={{ whiteSpace: "nowrap" }}>{part}</Code> : part))}</>;
+}
+
 function DateTypingHelp() {
   const [open, setOpen] = useState(false);
   return (
@@ -512,17 +520,17 @@ function DateTypingHelp() {
       <Popover.Dropdown>
         <Text size="sm" fw={600} mb={4}>{t("Typing a date")}</Text>
         <List size="xs" spacing={2}>
-          <List.Item>{t("A day, month or year alone: 1850, Jan 1850, 12 Jan 1850, January 12, 1850. 1850-01-12 always works.")}</List.Item>
-          <List.Item>{t("Numbers like 12/1/1850 are read in your tree's date format (Preferences).")}</List.Item>
-          <List.Item>{t("Unsure: about 1850, estimated 1850, calculated 1850.")}</List.Item>
-          <List.Item>{t("One side only: before 1850, after 1850.")}</List.Item>
-          <List.Item>{t("A range: between 1840 and 1850 (somewhere in it), or from 1840 to 1850 (the whole time).")}</List.Item>
-          <List.Item>{t("Double dates: 1745/6 (the year then counted as 1745, now 1746).")}</List.Item>
-          <List.Item>{t("Another calendar: 12 Jan 1850 (Julian), or (Hebrew), (French Republican), (Islamic), (Persian).")}</List.Item>
-          <List.Item>{t("Years before year 1: 44 BC.")}</List.Item>
+          <List.Item><DateForms text={t("A day, month or year alone: `1850`, `Jan 1850`, `12 Jan 1850`, `January 12, 1850`. `1850-01-12` always works.")} /></List.Item>
+          <List.Item><DateForms text={t("Numbers like `12/1/1850` are read in your tree's date format (Preferences).")} /></List.Item>
+          <List.Item><DateForms text={t("Unsure: `about 1850`, `estimated 1850`, `calculated 1850`.")} /></List.Item>
+          <List.Item><DateForms text={t("One side only: `before 1850`, `after 1850`.")} /></List.Item>
+          <List.Item><DateForms text={t("A range: `between 1840 and 1850` (somewhere in it), or `from 1840 to 1850` (the whole time).")} /></List.Item>
+          <List.Item><DateForms text={t("Double dates: `1745/6` (the year then counted as 1745, now 1746).")} /></List.Item>
+          <List.Item><DateForms text={t("Another calendar, in brackets after the date: `12 Jan 1850 (Julian)`. Also `(Hebrew)`, `(French Republican)`, `(Islamic)`, `(Persian)`.")} /></List.Item>
+          <List.Item><DateForms text={t("Years before year 1: `44 BC`.")} /></List.Item>
         </List>
         <Text size="xs" c="dimmed" mt={6}>
-          {t("Use the words of your language. Anything that can't be read as a date is kept just as you typed it, as text only. » opens every detail.")}
+          <DateForms text={t("Use the words of your language. Anything that can't be read as a date is kept just as you typed it, as text only. `»` opens every detail.")} />
         </Text>
       </Popover.Dropdown>
     </Popover>
