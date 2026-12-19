@@ -135,9 +135,14 @@ export function DataTable({ view }: DataTableProps) {
   // (rather than "auto"'s minimal nearest-edge scroll) lands the row well
   // inside the viewport instead of right at its edge, where a rounding/
   // measurement hair can clip it.
+  //
+  // On a fresh load of a link to a record, the selection lands before the
+  // list knows how many rows it has, and the virtualizer can't scroll to a
+  // row past its count; `reachable` runs this again once it can.
+  const reachable = snapshot.selectedIndex !== null && snapshot.selectedIndex < snapshot.totalCount;
   useEffect(() => {
     const el = scrollRef.current;
-    if (snapshot.selectedIndex === null || !el) return;
+    if (snapshot.selectedIndex === null || !el || !reachable) return;
     const itemStart = headerHeight + snapshot.selectedIndex * ROW_HEIGHT;
     const itemEnd = itemStart + ROW_HEIGHT;
     const viewStart = el.scrollTop + headerHeight;
@@ -146,7 +151,7 @@ export function DataTable({ view }: DataTableProps) {
     if (!fullyVisible) {
       virtualizer.scrollToIndex(snapshot.selectedIndex, { align: "center" });
     }
-  }, [snapshot.selectedIndex, headerHeight]);
+  }, [snapshot.selectedIndex, headerHeight, reachable]);
 
   // Up/down arrows move the selection instead of scrolling the table --
   // but only once a row is already selected; with nothing selected there's
