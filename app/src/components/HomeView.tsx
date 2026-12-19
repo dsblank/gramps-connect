@@ -138,7 +138,12 @@ function GetStarted() {
               // Straight to the new person, off this card: Home doesn't
               // reload its counts, and the person is where to go next.
               afterSave: {
-                run: async (handle) => { window.location.hash = formatHash({ viewKey: "person", handle }); },
+                run: async (handle) => {
+                  // The first person is where the tree starts: the Home
+                  // Person, unless one was already chosen.
+                  if (getHomePersonHandle() === null) setHomePersonHandle(handle);
+                  window.location.hash = formatHash({ viewKey: "person", handle });
+                },
                 failureTitle: t("Saved, but couldn't open it."),
               },
             })}
