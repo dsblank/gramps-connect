@@ -5,8 +5,166 @@
   <link href="https://dsblank.github.io/gramps-connect/blog/"/>
   <link rel="self" href="https://dsblank.github.io/gramps-connect/blog/feed.xml"/>
   <id>https://dsblank.github.io/gramps-connect/blog/</id>
-  <updated>2026-12-18T00:00:00Z</updated>
+  <updated>2026-12-19T00:00:00Z</updated>
   <author><name>Gramps Connect</name></author>
+  <entry>
+    <title>🌱 Your first ten minutes with Gramps Connect</title>
+    <link href="https://dsblank.github.io/gramps-connect/blog/getting-started.html"/>
+    <id>https://dsblank.github.io/gramps-connect/blog/getting-started.html</id>
+    <updated>2026-12-19T00:00:00Z</updated>
+    <author><name>Doug Blank</name></author>
+    <media:thumbnail url="https://dsblank.github.io/gramps-connect/blog/img/getting-started-empty-home.jpg"/>
+    <summary>We installed the desktop app on a clean computer and wrote down every place a newcomer would stop and wonder what to do. Then we fixed them. This is what the first ten minutes look like now, whether you already keep a tree in Gramps or are starting from nothing.</summary>
+    <content type="html">&lt;p&gt;A recent
+&lt;a href=&quot;https://gramps.discourse.group/t/genealogy-and-family-tree-software-16-platforms-reviewed-and-ranked-late-2026-update/10337&quot;&gt;review of genealogy programs&lt;/a&gt;,
+and the discussion that followed it, kept coming back to one thing about
+Gramps: how much it asks of you on your first day. That&amp;rsquo;s a fair test for
+any program, so we put Gramps Connect through it. We installed the
+desktop app on a clean computer, went through it the way a newcomer
+would, and wrote down every place we had to stop and think.&lt;/p&gt;
+&lt;p&gt;There were more of those places than we&amp;rsquo;d like. A form asked for an
+email address that a program on your own computer has no use for. A
+date we typed was quietly dropped. The Save button was hidden below the
+bottom of the window. This post shows what the first ten minutes look
+like now that they&amp;rsquo;re fixed, along the two paths people usually take.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;You already keep a tree in Gramps&lt;/strong&gt; and want to see it in Gramps
+  Connect.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;You&amp;rsquo;re starting from nothing&lt;/strong&gt;, with yourself and the people you
+  know.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2&gt;First, an account&lt;/h2&gt;
+&lt;p&gt;The first time it opens, Gramps Connect asks you to make up a username
+and a password. That&amp;rsquo;s all it asks. There is no email address and no
+server to set up, because on the desktop everything stays on your
+computer.&lt;/p&gt;
+&lt;figure&gt;&lt;img alt=&quot;The welcome form: Username &amp;quot;sam&amp;quot;, Your name &amp;quot;Sam&amp;quot;, a password typed twice, and a Create account button&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/getting-started-account.jpg&quot; /&gt;&lt;/figure&gt;
+&lt;p&gt;Then it opens on an empty family tree, called simply &lt;em&gt;Family Tree&lt;/em&gt;, with
+one card on the Home page asking how you&amp;rsquo;d like to begin.&lt;/p&gt;
+&lt;figure&gt;&lt;img alt=&quot;Home with only a Get started card: &amp;quot;This family tree is empty. How would you like to begin?&amp;quot; and three choices: Use my family tree from Gramps, Import a file, Add the first person&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/getting-started-empty-home.jpg&quot; /&gt;&lt;/figure&gt;
+&lt;p&gt;We used to fill this page with cards for discussions, stories, blog
+posts and statistics, every one of them empty. Now the Get started card
+is all there is until the tree has someone in it.&lt;/p&gt;
+&lt;h2&gt;Path 1: You already have a tree in Gramps&lt;/h2&gt;
+&lt;p&gt;&lt;strong&gt;Use my family tree from Gramps…&lt;/strong&gt; lists the trees Gramps knows about
+on this computer, with how many people are in each. Pick one, and
+Gramps Connect fills in the folder the tree lives in and the folder its
+photos are in, and checks that it can find the photos.&lt;/p&gt;
+&lt;figure&gt;&lt;img alt=&quot;The &amp;quot;Use a family tree from Gramps&amp;quot; dialog with Example Family (2157 people) selected, its folders filled in, and &amp;quot;7 of 7 media files can be shown&amp;quot;&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/getting-started-from-gramps.jpg&quot; /&gt;&lt;/figure&gt;
+&lt;p&gt;Nothing is copied or converted. Gramps Connect works on the tree&amp;rsquo;s own
+files, the ones Gramps uses, so a change made in either program is there
+in the other. The one rule is that both can&amp;rsquo;t write at once: while Gramps
+has the tree open, Gramps Connect shows it read-only.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Use this tree&lt;/strong&gt; opens it straight away.&lt;/p&gt;
+&lt;figure&gt;&lt;img alt=&quot;Home for Example Family: the Home Person card with Lewis Anderson Garner von Zieliński&#x27;s photo, statistics (2,157 people, 762 families, 3,432 events), the Change Log, Anniversaries and Bookmarks&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/getting-started-gramps-home.jpg&quot; /&gt;&lt;/figure&gt;
+&lt;p&gt;The Home Person is the one you chose in Gramps (&lt;strong&gt;Edit → Set Home
+Person&lt;/strong&gt;), and your bookmarks came along too. Click the Home Person and
+you&amp;rsquo;re on their page, with the People list scrolled to them.&lt;/p&gt;
+&lt;figure&gt;&lt;img alt=&quot;The People list on the left, scrolled to Garner von Zieliński, Lewis Anderson Sr; his page on the right with his events, tag, photos and parents&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/getting-started-home-person.jpg&quot; /&gt;&lt;/figure&gt;
+&lt;p&gt;If you know Gramps, this will look familiar on purpose: the same
+records, the same Gramps IDs, the same events, citations and families,
+in the layout Gramps uses. &lt;strong&gt;Graphs&lt;/strong&gt; draws the family around the
+person.&lt;/p&gt;
+&lt;figure&gt;&lt;img alt=&quot;The Tree chart centred on Lewis Anderson Garner von Zieliński: his parents and grandparents to the right, his children and grandchildren to the left, photos on some boxes&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/getting-started-gramps-chart.jpg&quot; /&gt;&lt;/figure&gt;
+&lt;p&gt;The &lt;strong&gt;Search all&lt;/strong&gt; box at the top right of every page looks everywhere
+at once: people, families, events, places, sources, notes.&lt;/p&gt;
+&lt;figure&gt;&lt;img alt=&quot;Search all results for &amp;quot;Zieliński&amp;quot;: two people with their birth, death and partner, then the events of Phoebe Emily Zieliński&#x27;s life&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/getting-started-search-all.jpg&quot; /&gt;&lt;/figure&gt;
+&lt;p&gt;That&amp;rsquo;s the whole of path 1. There&amp;rsquo;s no import step and nothing to keep
+in sync, so you can go back to Gramps whenever you like.&lt;/p&gt;
+&lt;h2&gt;Path 2: Starting from nothing&lt;/h2&gt;
+&lt;p&gt;On the empty tree&amp;rsquo;s Home page, &lt;strong&gt;Add the first person…&lt;/strong&gt; opens a short
+form: a name, a surname and a gender.&lt;/p&gt;
+&lt;figure&gt;&lt;img alt=&quot;The New Person form: Given name Rose, Surname Miller, Gender Female, a Details link, and Cancel and Save&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/getting-started-new-person.jpg&quot; /&gt;&lt;/figure&gt;
+&lt;p&gt;&lt;strong&gt;Details&lt;/strong&gt; opens the rest, starting with birth and death. Dates can be
+typed the way you&amp;rsquo;d say them: &lt;em&gt;about 1985&lt;/em&gt;, &lt;em&gt;before 1960&lt;/em&gt;, &lt;em&gt;between 1840
+and 1850&lt;/em&gt;. The &lt;strong&gt;i&lt;/strong&gt; next to the box lists everything it understands.&lt;/p&gt;
+&lt;figure&gt;&lt;img alt=&quot;The form with Details open, &amp;quot;about 1985&amp;quot; typed as the birth date, and the &amp;quot;Typing a date&amp;quot; help beside it listing examples such as 1850, about 1850, before 1850 and between 1840 and 1850&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/getting-started-date-help.jpg&quot; /&gt;&lt;/figure&gt;
+&lt;p&gt;Save, and you&amp;rsquo;re on that person&amp;rsquo;s page. The first person you add is also
+the tree&amp;rsquo;s Home Person, where the Home page and the house button in the
+People list take you.&lt;/p&gt;
+&lt;figure&gt;&lt;img alt=&quot;Rose Miller&#x27;s page: &amp;quot;This is your Home person.&amp;quot;, her birth about 1985, and under Parents two buttons, Add a father and Add a mother&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/getting-started-first-person.jpg&quot; /&gt;&lt;/figure&gt;
+&lt;h3&gt;Parents&lt;/h3&gt;
+&lt;p&gt;With no parents yet, the Parents section offers &lt;strong&gt;Add a father&lt;/strong&gt; and
+&lt;strong&gt;Add a mother&lt;/strong&gt;. Each opens the same small window: find someone who&amp;rsquo;s
+already in the tree, or create someone new.&lt;/p&gt;
+&lt;figure&gt;&lt;img alt=&quot;The &amp;quot;Adding a father&amp;quot; window: &amp;quot;Find someone already in the tree, or create a new person.&amp;quot;, a Create Person button, and a search box&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/getting-started-adding-father.jpg&quot; /&gt;&lt;/figure&gt;
+&lt;p&gt;A new father starts out as male and a new mother as female, but the
+surname is left blank for you to fill in. Plenty of families don&amp;rsquo;t share
+one. Behind the scenes the first parent creates the family that Rose is
+a child of, and the second parent joins that same family.&lt;/p&gt;
+&lt;figure&gt;&lt;img alt=&quot;Rose&#x27;s Parents section showing Miller, Thomas and Walsh, Mary, each marked as birth parents&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/getting-started-parents.jpg&quot; /&gt;&lt;/figure&gt;
+&lt;p&gt;The &lt;strong&gt;−&lt;/strong&gt; next to a parent takes them off Rose&amp;rsquo;s page, after asking.
+Nobody is deleted; it only says Rose isn&amp;rsquo;t their child.&lt;/p&gt;
+&lt;h3&gt;Partners and children&lt;/h3&gt;
+&lt;p&gt;The &lt;strong&gt;+&lt;/strong&gt; next to &lt;strong&gt;Families&lt;/strong&gt; offers the rest of the family.&lt;/p&gt;
+&lt;figure&gt;&lt;img alt=&quot;The Families + menu open with three choices: Add a partner…, Add a child…, Add to an existing family…&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/getting-started-families-menu.jpg&quot; /&gt;&lt;/figure&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Add a partner…&lt;/strong&gt; makes a family for the two of them.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Add a child…&lt;/strong&gt; asks which partner the child is with, or &amp;ldquo;No one else
+  yet&amp;rdquo;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Add to an existing family…&lt;/strong&gt; is the Gramps way, for joining a family
+  that&amp;rsquo;s already in the tree.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;figure&gt;&lt;img alt=&quot;The &amp;quot;Adding a child&amp;quot; window with &amp;quot;With: Okafor, Daniel&amp;quot; chosen above the search, and Create Person&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/getting-started-adding-child.jpg&quot; /&gt;&lt;/figure&gt;
+&lt;p&gt;The lists leave out people who couldn&amp;rsquo;t be the answer, so Rose&amp;rsquo;s
+parents and partner aren&amp;rsquo;t offered as her children. Each family on the
+page lists its children underneath.&lt;/p&gt;
+&lt;figure&gt;&lt;img alt=&quot;Rose&#x27;s page: parents Thomas Miller and Mary Walsh, and under Families, &amp;quot;Partner: Okafor, Daniel&amp;quot; with their son Liam Okafor below&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/getting-started-child-added.jpg&quot; /&gt;&lt;/figure&gt;
+&lt;p&gt;Every one of these is a single change, so &lt;strong&gt;History&lt;/strong&gt; on the record, or
+&lt;strong&gt;See all changes&lt;/strong&gt; on the Home page, can undo it.&lt;/p&gt;
+&lt;p&gt;Five people in, the chart already shows three generations, and the Home
+page has filled in.&lt;/p&gt;
+&lt;figure&gt;&lt;img alt=&quot;The Tree chart for Rose Miller: her son Liam on the left, her parents Thomas Miller and Mary Walsh on the right&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/getting-started-scratch-chart.jpg&quot; /&gt;&lt;/figure&gt;
+&lt;figure&gt;&lt;img alt=&quot;Home for Family Tree with Rose Miller as the Home Person, statistics of 5 people and 2 families, and a Change Log listing each person and family just added&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/getting-started-scratch-home.jpg&quot; /&gt;&lt;/figure&gt;
+&lt;h2&gt;What we fixed along the way&lt;/h2&gt;
+&lt;p&gt;Most of these came straight from that first run.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;No email address on the desktop account form, and the first tree is
+  called &lt;em&gt;Family Tree&lt;/em&gt;.&lt;/li&gt;
+&lt;li&gt;An empty tree&amp;rsquo;s Home page shows only the Get started card.&lt;/li&gt;
+&lt;li&gt;Opening a tree from Gramps switches to it straight away and brings
+  its Home Person.&lt;/li&gt;
+&lt;li&gt;The People list scrolls to the person you&amp;rsquo;ve opened, even right after
+  the app starts.&lt;/li&gt;
+&lt;li&gt;A date typed into a form is kept even if you click Save straight from
+  it. Before, it could be lost.&lt;/li&gt;
+&lt;li&gt;Save stays at the bottom of long forms instead of scrolling out of
+  sight.&lt;/li&gt;
+&lt;li&gt;The New Person form puts you straight in the name box, so you can
+  start typing.&lt;/li&gt;
+&lt;li&gt;Adding parents, partners and children from a person&amp;rsquo;s page, in plain
+  words. This was also
+  &lt;a href=&quot;https://github.com/dsblank/gramps-connect/issues/234&quot;&gt;asked for&lt;/a&gt; by
+  GeorgeWilmes.&lt;/li&gt;
+&lt;li&gt;Manage Family Trees shows how many people a new tree has (none),
+  instead of a dash.&lt;/li&gt;
+&lt;li&gt;The Gramplet Store&amp;rsquo;s &amp;ldquo;new Gramplets&amp;rdquo; notice no longer greets you
+  before you&amp;rsquo;ve seen any, and the Ctrl/Shift tip in lists stops after a
+  few times.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;If you try Gramps Connect for the first time and get stuck anywhere,
+we&amp;rsquo;d like to hear exactly where. That&amp;rsquo;s how this list was made.&lt;/p&gt;
+&lt;aside class=&quot;support&quot;&gt;
+&lt;p&gt;&lt;strong&gt;Support Gramps Connect.&lt;/strong&gt; It&#x27;s free and open source, and stays that way. If it&#x27;s useful to you or your family, you can help pay for its development.&lt;/p&gt;
+&lt;p class=&quot;buttons&quot;&gt;&lt;a class=&quot;ko-fi&quot; href=&quot;https://ko-fi.com/dsblank&quot;&gt;Give on Ko-fi&lt;/a&gt; &lt;a class=&quot;sponsors&quot; href=&quot;https://github.com/sponsors/dsblank&quot;&gt;Sponsor on GitHub&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;Ko-fi takes a card or PayPal and needs no account. GitHub Sponsors is for people who already have a GitHub account.&lt;/p&gt;
+&lt;/aside&gt;
+&lt;h2&gt;Try it&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;The &lt;a href=&quot;https://dsblank.github.io/gramps-connect/tour/?tour=getting-started&quot;&gt;Getting started tour&lt;/a&gt;
+  plays these same steps with the pointer moving and the words read aloud.&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://github.com/dsblank/gramps-connect/releases/latest&quot;&gt;Download Gramps Connect&lt;/a&gt;
+  for Windows, macOS or Linux.&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://github.com/dsblank/gramps-connect/wiki/Installing#getting-started&quot;&gt;Installing&lt;/a&gt;
+  in the documentation covers the Get started card, and
+  &lt;a href=&quot;https://github.com/dsblank/gramps-connect/wiki/Data-Model-and-Editing#adding-parents-partners-and-children-from-a-person&quot;&gt;Data Model and Editing&lt;/a&gt;
+  covers adding family from a person&amp;rsquo;s page.&lt;/li&gt;
+&lt;li&gt;Ideas and problems go to the
+  &lt;a href=&quot;https://github.com/dsblank/gramps-connect/issues&quot;&gt;Gramps Connect issues&lt;/a&gt;
+  or the
+  &lt;a href=&quot;https://gramps.discourse.group/c/gramps-connect/35&quot;&gt;Gramps Discourse forum&lt;/a&gt;.&lt;/li&gt;
+&lt;/ul&gt;</content>
+  </entry>
   <entry>
     <title>📝 The blog is dead; long live the blog</title>
     <link href="https://dsblank.github.io/gramps-connect/blog/articles.html"/>
