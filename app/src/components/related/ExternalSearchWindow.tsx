@@ -3,6 +3,7 @@ import {
   Anchor,
   Badge,
   Button,
+  Chip,
   CloseButton,
   Group,
   SimpleGrid,
@@ -18,6 +19,7 @@ import {
   fillTemplate,
   isValidSearchUrl,
   loadPrefs,
+  nameOptionsFor,
   savePrefs,
   searchTermsFor,
   SUGGESTED_SITES,
@@ -26,6 +28,7 @@ import {
   visibleSites,
   type ExternalSearchPrefs,
   type ExternalSite,
+  type NameOption,
   type SearchTerms,
   type SiteAccess,
   type TemplateVar,
@@ -135,6 +138,12 @@ function ExternalSearchContent({ detail, initialTerms }: { detail: ObjectDetail;
       <Text size="sm" c="dimmed">
         {t("Search external services for matching records.")}
       </Text>
+      <NameChoice detail={detail} terms={terms} onPick={(name) => setTerms({
+        ...terms,
+        name_given: name.name_given,
+        name_middle: name.name_middle,
+        name_surname: name.name_surname,
+      })} />
       <Group gap="xs" wrap="nowrap" align="flex-start">
         <Text size="sm" fw={500} style={{ flex: 1, minWidth: 0 }}>
           {termsSummary(terms) || "—"}
@@ -172,6 +181,39 @@ function ExternalSearchContent({ detail, initialTerms }: { detail: ObjectDetail;
         </Button>
       </Group>
     </Stack>
+  );
+}
+
+/** One chip per name the person is recorded under (a birth name, a married
+ * name, an alias), when there's more than one: records list a person under
+ * the name they had then, so a married woman's later records are found by
+ * her married name. Picking one changes only the name terms. The chip that
+ * matches the current terms is the selected one, so none is after the
+ * name is changed by hand under Edit. */
+function NameChoice({ detail, terms, onPick }: {
+  detail: ObjectDetail;
+  terms: SearchTerms;
+  onPick: (name: NameOption) => void;
+}) {
+  const options = nameOptionsFor(detail);
+  if (options.length < 2) return null;
+  const selected = options.findIndex(
+    (o) => o.name_given === terms.name_given && o.name_surname === terms.name_surname,
+  );
+  return (
+    <Chip.Group
+      value={selected < 0 ? "" : String(selected)}
+      onChange={(v) => { const pick = options[Number(v)]; if (pick) onPick(pick); }}
+    >
+      <Group gap={6}>
+        {options.map((o, i) => (
+          <Chip key={i} value={String(i)} size="xs">
+            {[o.name_given, o.name_surname].filter(Boolean).join(" ")}
+            {o.type && <Text span size="xs" c="dimmed">{` · ${t(o.type)}`}</Text>}
+          </Chip>
+        ))}
+      </Group>
+    </Chip.Group>
   );
 }
 

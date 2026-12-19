@@ -15,6 +15,7 @@ const {
   fillTemplate,
   isValidSearchUrl,
   loadPrefs,
+  nameOptionsFor,
   savePrefs,
   searchTermsFor,
   SUGGESTED_SITES,
@@ -47,6 +48,28 @@ describe("searchTermsFor", () => {
     const terms = searchTermsFor({ handle: "h" });
     expect(terms.name_given).toBe("");
     expect(terms.name_surname).toBe("");
+  });
+});
+
+describe("nameOptionsFor", () => {
+  it("lists the main name, then each different alternate name, with its type", () => {
+    const options = nameOptionsFor({
+      handle: "h",
+      primary_name: { first_name: "Mary Ann", type: "Birth Name", surname_list: [{ surname: "Smith" }] },
+      alternate_names: [
+        { first_name: "Mary Ann", type: "Married Name", surname_list: [{ surname: "Jones" }] },
+        { first_name: "Mary Ann", type: "Also Known As", surname_list: [{ surname: "Smith" }] },
+        { type: "Married Name", surname_list: [] },
+      ],
+    });
+    expect(options).toEqual([
+      { name_given: "Mary Ann", name_middle: "Ann", name_surname: "Smith", type: "Birth Name" },
+      { name_given: "Mary Ann", name_middle: "Ann", name_surname: "Jones", type: "Married Name" },
+    ]);
+  });
+
+  it("gives one option for a person with one name", () => {
+    expect(nameOptionsFor({ handle: "h", primary_name: { first_name: "Jo", surname_list: [] } })).toHaveLength(1);
   });
 });
 
