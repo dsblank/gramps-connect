@@ -25,7 +25,7 @@ describe("wedgeLabelLines", () => {
   const p = person("Antoni Józef", "Pieniążek", "1844-02-08", "1910-06-15");
 
   it("puts the whole name on one line when it fits, then both dates", () => {
-    expect(texts(wedgeLabelLines(p, 400, 100, 10, 8))).toEqual(["Antoni Józef Pieniążek", "*1844-02-08", "†1910-06-15"]);
+    expect(texts(wedgeLabelLines(p, 400, 100, 10, 8))).toEqual(["Antoni Józef Pieniążek", "*8 Feb 1844", "†15 Jun 1910"]);
   });
 
   it("drops middle given names before splitting the name", () => {
@@ -41,7 +41,7 @@ describe("wedgeLabelLines", () => {
   });
 
   it("fills remaining height with dates, birth first", () => {
-    expect(texts(wedgeLabelLines(p, 60, 34, 10, 8))).toEqual(["Antoni", "Pieniążek", "*1844-02-08"]);
+    expect(texts(wedgeLabelLines(p, 60, 34, 10, 8))).toEqual(["Antoni", "Pieniążek", "*8 Feb 1844"]);
   });
 
   it("returns nothing when not even one name line fits", () => {
