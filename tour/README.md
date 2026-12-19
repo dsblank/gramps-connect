@@ -11,9 +11,17 @@ republishes it.
 | `img/*.jpg` | One screenshot per frame, all the same size (here 1519 × 784). |
 | `index.html` | The player (camera, pointer, highlighter, read-aloud). It holds no text of its own, apart from the `?edit` tool bar for authors. |
 
-Because all of the words live in `tour.js`, the player can be reused for a
-tour of a different app: copy `index.html`, write a new `tour.js`, and add
-screenshots.
+Because all of the words live in `tour.js`, the player plays other tours
+too. `index.html?tour=<name>` plays `<name>/tour.js` instead; its own
+screenshots go in `<name>/img/`, named by the tour's `img` field. There is
+one so far:
+
+| Tour | Address | What it shows |
+| --- | --- | --- |
+| `getting-started/` | <https://dsblank.github.io/gramps-connect/tour/?tour=getting-started> | The first ten minutes with the desktop app, on a new computer: opening a tree kept in Gramps, and starting from nothing. Screenshots are 1456 × 820. |
+
+Links and the `icon` and `logo` paths in such a tour are relative to
+`tour/`, where the player is, not to the tour's own folder.
 
 ## The tour.js format
 
@@ -28,6 +36,7 @@ after `window.TOUR =` is plain JSON.
 | `title`, `description`, `icon` | The browser tab's title, the page's description and its icon. |
 | `kicker`, `heading`, `intro` | The small label, the heading and the paragraph at the top of the narration column. |
 | `screen` | `[width, height]` of every screenshot, in pixels. |
+| `img` | Folder of the screenshots, relative to `tour/`. Default `img`. |
 | `address` | Shown in the window's address bar, followed by each scene's `path`. |
 | `typeAt` | Default `[x, y]` for typed text (see `type` below). |
 | `labels` | The player's button labels and screen-reader text. `{scene}` in `jumpTo` is replaced with a scene's title. |
@@ -74,7 +83,7 @@ Positions are in screenshot pixels, which are hard to guess, so the player
 has an edit mode for finding them:
 
 1. Serve the repo locally, for example `python3 -m http.server` from the
-   repo root, and open `http://localhost:8000/tour/?edit`. (Opening the file
+   repo root, and open `http://localhost:8000/tour/?edit` (or `?tour=<name>&edit`). (Opening the file
    directly also works, but copying to the clipboard may not.)
 2. Go to the step you want with the arrows or by clicking its line.
 3. Click on the screenshot to pick a point, then **Pointer here**,

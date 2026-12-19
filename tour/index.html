@@ -4,7 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title></title>
-<script src="tour.js"></script>
+<script>
+// ?tour=<name> plays tour/<name>/tour.js instead of tour/tour.js (e.g. ?tour=getting-started).
+(function () {
+  const name = new URLSearchParams(location.search).get("tour");
+  const src = name && /^[a-z0-9-]+$/.test(name) ? name + "/tour.js" : "tour.js";
+  document.write('<script src="' + src + '"><\/script>');
+})();
+</script>
 <script>
 // Set the page's title, description, icon and language from tour.js before anything renders.
 (function (t) {
@@ -250,11 +257,18 @@ body.editing .viewport { cursor: crosshair; }
 const TOUR = window.TOUR, SCENES = TOUR.scenes, L = TOUR.labels || {};
 const [IW, IH] = TOUR.screen || [1519, 784];
 const LANG = TOUR.lang || "en-US";
+const IMG = TOUR.img || "img";  // folder of the screenshots, relative to this page
 document.documentElement.style.cssText += `--iw:${IW}px;--ih:${IH}px;--iw-n:${IW};--ih-n:${IH}`;
 
 // <serialize> Writes tour.js in its standard layout: one JSON object, assigned to window.TOUR.
 // Used by edit mode's "Copy tour.js"; the same code generated the file, so a copy round-trips exactly.
-const TOUR_HEADER = `// The Gramps Connect tour: everything it says and shows. index.html is the player and needs no changes.
+const TOUR_NAME = (n => n && /^[a-z0-9-]+$/.test(n) ? n : "")(new URLSearchParams(location.search).get("tour"));
+const TOUR_HEADER = TOUR_NAME
+  ? `// The ${TOUR_NAME} tour: everything it says and shows, played by ../index.html?tour=${TOUR_NAME}.
+// Everything after "window.TOUR =" is plain JSON. See ../README.md for what each field means.
+// To find coordinates, open ../index.html?tour=${TOUR_NAME}&edit and click on a screenshot.
+`
+  : `// The Gramps Connect tour: everything it says and shows. index.html is the player and needs no changes.
 // Everything after "window.TOUR =" is plain JSON. See README.md for what each field means.
 // To find coordinates, open index.html?edit and click on a screenshot.
 `;
@@ -324,7 +338,7 @@ const STEPS = []; SCENES.forEach((s, si) => s.steps.forEach((st, k) => STEPS.pus
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // Preload
-const cache = {}; for (const s of STEPS) if (s.img && !cache[s.img]) { const im = new Image(); im.src = `img/${s.img}.jpg`; cache[s.img] = im; }
+const cache = {}; for (const s of STEPS) if (s.img && !cache[s.img]) { const im = new Image(); im.src = `${IMG}/${s.img}.jpg`; cache[s.img] = im; }
 
 let idx = 0, playing = false, timer = null, stepStart = 0, stepDur = 0, rafId = 0, finished = false, firstShow = true;
 let cam = { cx: IW / 2, cy: IH / 2, z: 1 }, cur = { x: 760, y: 420 }, curScale = 1;
@@ -350,7 +364,7 @@ function placeCursor(animate) {
   cursorEl.style.transform = `scale(${curScale})`;
 }
 function setImage(name) {
-  const src = `img/${name}.jpg`;
+  const src = `${IMG}/${name}.jpg`;
   if (imgs[front].getAttribute("src") === src) return;
   const back = 1 - front;
   imgs[back].src = src; imgs[back].alt = "";
@@ -659,7 +673,7 @@ if (synth) { loadVoices(); synth.addEventListener?.("voiceschanged", loadVoices)
 else $("voice").hidden = true;
 setVoice(voiceOn);
 if (EDIT) initEdit();
-imgs[0].src = `img/${STEPS.find(s => s.img).img}.jpg`;
+imgs[0].src = `${IMG}/${STEPS.find(s => s.img).img}.jpg`;
 show(0, { animate: false });
 firstShow = false;
 </script>

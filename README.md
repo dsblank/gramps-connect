@@ -32,7 +32,9 @@ around two ideas:
   refreshing the page.
 
 To see it in action, watch the narrated
-[ten-minute tour](https://dsblank.github.io/gramps-connect/tour/). News
+[ten-minute tour](https://dsblank.github.io/gramps-connect/tour/), or the
+[Getting started tour](https://dsblank.github.io/gramps-connect/tour/?tour=getting-started)
+for your first ten minutes with the desktop app. News
 about releases is posted on the
 [blog](https://dsblank.github.io/gramps-connect/blog/)
 ([feed](https://dsblank.github.io/gramps-connect/blog/feed.xml)).
