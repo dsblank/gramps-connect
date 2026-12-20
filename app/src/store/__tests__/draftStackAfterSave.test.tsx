@@ -10,6 +10,8 @@ vi.mock("@mantine/notifications", () => ({ notifications: { show: showNotificati
 vi.mock("../nameGroups", () => ({ setNameGroup: vi.fn(async () => {}) }));
 vi.mock("../registry", () => ({ getViewStore: () => ({ requeryDebounced: () => {} }) }));
 vi.mock("../../auth/auth", () => ({ getToken: async () => "token" }));
+const recordPick = vi.fn();
+vi.mock("../recentPicks", () => ({ recordPick }));
 vi.mock("../objectsApi", () => ({
   createHandle: () => "new1",
   createObjects: vi.fn(async () => { calls.push("create"); }),
@@ -28,6 +30,7 @@ describe("afterSave on a new draft", () => {
   beforeEach(() => {
     calls.length = 0;
     showNotification.mockClear();
+    recordPick.mockClear();
   });
 
   it("runs with the new handle after the object is created, and starts from the given data", async () => {
@@ -43,6 +46,8 @@ describe("afterSave on a new draft", () => {
     });
     expect(calls).toEqual(["create", "link new1"]);
     expect(saved).toHaveLength(1);
+    // Offered under a picker's "Recent" before it's ever been picked.
+    expect(recordPick).toHaveBeenCalledWith("tag", "new1");
   });
 
   it("skips the ordinary create for a tag saved as a reorder transaction, and still links it", async () => {

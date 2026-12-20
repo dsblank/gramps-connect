@@ -7,6 +7,7 @@ import { uploadMediaFile } from "./jobsApi";
 import { prepareImageUploads } from "./imageResize";
 import { getViewStore } from "./registry";
 import { getMediaUploadFolder } from "./mediaListMode";
+import { recordPick } from "./recentPicks";
 import { t } from "../i18n/i18n";
 
 /** Uploads each file as a new Media object, one at a time, into `folder`
@@ -22,7 +23,11 @@ export async function uploadMediaFiles(files: File[], folder = getMediaUploadFol
   const uploaded: string[] = [];
   for (const file of prepared) {
     try {
-      uploaded.push(await uploadMediaFile(token, file, { folder }));
+      const handle = await uploadMediaFile(token, file, { folder });
+      // Offered first in a Media picker's "Recent" (recentPicks.ts), ready
+      // to attach without a search.
+      recordPick("media", handle);
+      uploaded.push(handle);
     } catch (err: any) {
       notifications.show({ color: "red", title: t("Media upload failed"), message: err.message ?? String(err) });
     }

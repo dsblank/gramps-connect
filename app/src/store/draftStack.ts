@@ -20,6 +20,7 @@ import { setNameGroup } from "./nameGroups";
 import { saveTagDraft, withoutMoveMarker } from "./tagOrder";
 import { prepareTitlesBelow } from "./placeTitlesBelow";
 import { createHandle, createObjects, fetchPlainObject, updateObject } from "./objectsApi";
+import { recordPick } from "./recentPicks";
 import {
   CITATION_VIEW, EVENT_VIEW, FAMILY_VIEW, NOTE_VIEW, PERSON_VIEW, PLACE_VIEW, REPOSITORY_VIEW, SOURCE_VIEW,
   TAG_VIEW, type ViewConfig,
@@ -187,6 +188,25 @@ const CLASS_NAME: Record<DraftType, string> = {
 const TYPE_BY_CLASS: Record<string, DraftType> = Object.fromEntries(
   (Object.entries(CLASS_NAME) as [DraftType, string][]).map(([type, cls]) => [cls, type])
 );
+
+/** Puts objects a draft also created (a birth Event, a "+ New Place")
+ * among their type's recent picks. */
+function recordCreatedExtras(extras: Record<string, unknown>[]): void {
+  for (const extra of extras) {
+    const type = TYPE_BY_CLASS[extra._class as string];
+    if (type && typeof extra.handle === "string") recordPick(type, extra.handle);
+  }
+}
+
+/** Puts newly created drafts, and what each also created, among their
+ * type's recent picks. Recorded last to first, so the first draft (the
+ * dialog that was opened) ends up most recent. */
+function recordCreated(drafts: DraftEntry[]): void {
+  for (const draft of [...drafts].reverse()) {
+    recordCreatedExtras(draft.extraCreate);
+    recordPick(draft.type, draft.handle);
+  }
+}
 
 function defaultDataFor(type: DraftType, handle: string): Record<string, unknown> {
   if (type === "person") {
@@ -556,6 +576,10 @@ export function useDraftStack(): UseDraftStack {
       if (createBatch.length > 0) {
         await createObjects(token, createBatch);
       }
+      // What was just made is likely what's wanted next: a new citation to
+      // cite, a new place to choose for an event. Offer it under a picker's
+      // "Recent" (recentPicks.ts) before anyone has picked it.
+      recordCreated(newDrafts);
 
       // A place's rename (or new type, other names, enclosing places)
       // changes the built titles of the places inside it: worked out now,
@@ -571,6 +595,7 @@ export function useDraftStack(): UseDraftStack {
         if (savedAsTransaction.has(draft.handle)) continue;
         if (draft.extraCreate.length > 0) {
           await createObjects(token, draft.extraCreate);
+          recordCreatedExtras(draft.extraCreate);
         }
         for (const upd of draft.extraUpdate) {
           await updateObject(token, VIEW_BY_TYPE[upd.type], upd.handle, upd.data);
