@@ -6,6 +6,7 @@
 import { loadPyodide, type PyodideInterface } from "pyodide";
 import { API_BASE } from "../config";
 import { AUTO_AWAIT_PY } from "./autoAwait";
+import { USE_GRAMPLET_ZIP_PY } from "./grampletZipPy";
 import { OBJECT_QUERY_ENDPOINTS, grampletOrderBy, objectEndpointBase } from "./objectEndpoints";
 import { preprocessPipInstalls } from "./pipInstall";
 import { CHANGES_BOOTSTRAP_PY } from "./changesBootstrap";
@@ -113,24 +114,6 @@ function transitivePackageClosure(lock: LockFile, packageNames: string[]): strin
 // (not swallowed the way loadPackagesFromImports()'s internal per-package
 // handling does) -- surfaces as a clear error instead of a bare
 // ModuleNotFoundError several lines into the Gramplet's own code.
-// See runOne(): puts one Gramplet's zip on sys.path (or none) and
-// returns the text of its other .py files.
-const USE_GRAMPLET_ZIP_PY = `
-def _use_gramplet_zip(z):
-    import sys, zipfile, importlib
-    sys.path[:] = [p for p in sys.path if not p.startswith("/gramplets/")]
-    for name, m in list(sys.modules.items()):
-        f = getattr(m, "__file__", None) or ""
-        if f.startswith("/gramplets/") and not (z and f.startswith(z + "/")):
-            del sys.modules[name]
-    importlib.invalidate_caches()
-    if not z:
-        return ""
-    sys.path.insert(0, z)
-    with zipfile.ZipFile(z) as zf:
-        return "\\n".join(zf.read(n).decode("utf-8", "replace") for n in zf.namelist() if n.endswith(".py") and n != "gramplet.py")
-`;
-
 async function ensureCatalogPackagesForCode(pyodide: PyodideInterface, code: string): Promise<void> {
   await pyodide.loadPackagesFromImports(code, { messageCallback: () => {} });
 
