@@ -1,27 +1,38 @@
-# The Gramps Connect tour
+# The Gramps Connect tours
 
-A narrated, self-playing walkthrough of Gramps Connect, published with the
+Narrated, self-playing walkthroughs of Gramps Connect, published with the
 rest of the repo on GitHub Pages at
 <https://dsblank.github.io/gramps-connect/tour/>. Any push to `main`
-republishes it.
+republishes them.
 
 | File | What it is |
 | --- | --- |
-| `tour.js` | Everything the tour says and shows: titles, narration, cards, links, button labels. This is the file to edit. |
-| `img/*.jpg` | One screenshot per frame, all the same size (here 1519 × 784). |
-| `index.html` | The player (camera, pointer, highlighter, read-aloud). It holds no text of its own, apart from the `?edit` tool bar for authors. |
-
-Because all of the words live in `tour.js`, the player plays other tours
-too. `index.html?tour=<name>` plays `<name>/tour.js` instead; its own
-screenshots go in `<name>/img/`, named by the tour's `img` field. There is
-one so far:
+| `index.html` | The tours' home page: lists every tour, like the blog's front page lists posts. |
+| `play.html` | The player (camera, pointer, highlighter, read-aloud). `play.html?tour=<name>` plays `<name>/tour.js`. It holds no text of its own, apart from the `?edit` tool bar for authors, and links back to the home page above the narration. |
+| `<name>/tour.js` | Everything one tour says and shows: titles, narration, cards, links, button labels. This is the file to edit. |
+| `<name>/img/*.jpg` | That tour's screenshots, one per frame, all the same size. |
 
 | Tour | Address | What it shows |
 | --- | --- | --- |
-| `getting-started/` | <https://dsblank.github.io/gramps-connect/tour/?tour=getting-started> | The first ten minutes with the desktop app, on a new computer: opening a tree kept in Gramps, and starting from nothing. Screenshots are 1456 × 820. |
+| `overview/` | <https://dsblank.github.io/gramps-connect/tour/play.html?tour=overview> | What Gramps Connect can do, with the US Presidents example tree. Screenshots are 1519 × 784. |
+| `getting-started/` | <https://dsblank.github.io/gramps-connect/tour/play.html?tour=getting-started> | The first ten minutes with the desktop app, on a new computer: opening a tree kept in Gramps, and starting from nothing. Screenshots are 1456 × 820. |
 
-Links and the `icon` and `logo` paths in such a tour are relative to
-`tour/`, where the player is, not to the tour's own folder.
+Links and the `icon` and `logo` paths in a tour are relative to `tour/`,
+where the player is, not to the tour's own folder; so `./` is the tours'
+home page and `play.html?tour=<name>` another tour. Older addresses
+(`tour/?tour=<name>`, `tour/?edit`) still work: the home page sends them
+on to the player.
+
+## Adding a tour
+
+1. Make a folder `<name>/` (lower-case letters, digits and dashes) with a
+   `tour.js` and an `img/` folder, and set the tour's `img` to
+   `"<name>/img"`. Copying an existing tour's `tour.js` is the easiest start.
+2. Add `<name>` to the `TOURS` list near the end of `index.html`. The home
+   page reads each tour's `title`, `description`, number of scenes and first
+   screenshot from its `tour.js`, so there is nothing else to write there.
+3. End the tour on a card with a **More tours** link to `./`, like the
+   others.
 
 ## The tour.js format
 
@@ -39,7 +50,7 @@ after `window.TOUR =` is plain JSON.
 | `img` | Folder of the screenshots, relative to `tour/`. Default `img`. |
 | `address` | Shown in the window's address bar, followed by each scene's `path`. |
 | `typeAt` | Default `[x, y]` for typed text (see `type` below). |
-| `labels` | The player's button labels and screen-reader text. `{scene}` in `jumpTo` is replaced with a scene's title. |
+| `labels` | The player's button labels and screen-reader text. `{scene}` in `jumpTo` is replaced with a scene's title; `allTours` is the link back to the home page. |
 | `credits` | Below the narration: `paragraphs` (plain text) and `links`. |
 | `scenes` | The scenes, in order; see below. |
 
@@ -63,19 +74,19 @@ place. All text is plain text, not HTML.
 
 ## Changing the words
 
-Edit the `text` of a step in `tour.js`. The highlighter, the read-aloud
+Edit the `text` of a step in the tour's `tour.js`. The highlighter, the read-aloud
 voice, the timing and the progress bar all follow the text, so nothing else
 needs to change. Adding, removing or reordering steps and scenes works the
-same way. Read aloud, the tour runs about 9 minutes; keep the `heading`
+same way. Read aloud, the overview runs about 9 minutes; keep its `heading`
 in step if it grows a lot.
 
 ## The opening and closing cards
 
-The first scene, **Welcome**, introduces Gramps Connect on a title card
+In the overview, the first scene, **Welcome**, introduces Gramps Connect on a title card
 before any screenshots. The last scene, **Where next**, ends on a card
 with the same links as the [home page](../index.html): download, hosting,
-the documentation, the forum and GitHub. Keep those links in step with the
-home page's.
+the documentation, the forum and GitHub, plus **More tours**. Keep those links
+in step with the home page's.
 
 ## Changing where the camera and pointer go
 
@@ -83,14 +94,14 @@ Positions are in screenshot pixels, which are hard to guess, so the player
 has an edit mode for finding them:
 
 1. Serve the repo locally, for example `python3 -m http.server` from the
-   repo root, and open `http://localhost:8000/tour/?edit` (or `?tour=<name>&edit`). (Opening the file
+   repo root, and open `http://localhost:8000/tour/play.html?tour=<name>&edit`. (Opening the file
    directly also works, but copying to the clipboard may not.)
 2. Go to the step you want with the arrows or by clicking its line.
 3. Click on the screenshot to pick a point, then **Pointer here**,
    **Camera here** or **Typing here**. **Zoom −/+** and **Click** adjust the
    rest. Each change plays straight away so you can see it.
 4. **Copy tour.js** copies the whole file with your changes; paste it over
-   `tour/tour.js`. **Copy step** copies just the current step.
+   `tour/<name>/tour.js`. **Copy step** copies just the current step.
 
 Edit mode never saves anything itself, so reloading the page discards
 changes that weren't copied.
@@ -101,9 +112,11 @@ Take it from the app in a browser window whose page area is 1519 × 784, so
 it lines up with the others when the frames crossfade. (A screenshot of a
 1920 × 991 page area scaled down by 1.264 comes out at exactly that size;
 Claude in Chrome's screenshots of a maximized 1080p window do this.) Move the mouse
-pointer off the page first; the player draws its own. Save it as
-`img/<name>.jpg` and use `<name>` as the step's `img`.
+pointer off the page first; the player draws its own. Save it in the
+tour's `img/` folder and use its name, without `.jpg`, as the step's `img`.
+(Each tour has its own screenshot size; the getting-started tour's come from
+the desktop app at 1456 × 820.)
 
-The tour uses the US Presidents example tree. Photos shown in it come from
-Wikimedia Commons; keep the `credits` in `tour.js` in step with any you
+The overview uses the US Presidents example tree. Photos shown in it come from
+Wikimedia Commons; keep the `credits` in its `tour.js` in step with any you
 add.

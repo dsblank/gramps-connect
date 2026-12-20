@@ -1,6 +1,6 @@
-// The getting-started tour: everything it says and shows, played by ../index.html?tour=getting-started.
+// The getting-started tour: everything it says and shows, played by ../play.html?tour=getting-started.
 // Everything after "window.TOUR =" is plain JSON. See ../README.md for what each field means.
-// To find coordinates, open ../index.html?tour=getting-started&edit and click on a screenshot.
+// To find coordinates, open ../play.html?tour=getting-started&edit and click on a screenshot.
 window.TOUR = {
   "lang": "en-US",
   "title": "Getting started with Gramps Connect",
@@ -23,14 +23,15 @@ window.TOUR = {
     "readAloudOff": "Read aloud (off)",
     "voice": "Voice",
     "jumpTo": "Jump to {scene}",
-    "stage": "Animated walkthrough of getting started with Gramps Connect"
+    "stage": "Animated walkthrough of getting started with Gramps Connect",
+    "allTours": "All tours"
   },
   "credits": {
     "paragraphs": [
       "Shown with the desktop app on a new computer. Path 1 uses Gramps' Example tree; path 2 starts from an empty tree."
     ],
     "links": [
-      { "label": "The full tour", "href": "./" },
+      { "label": "The full tour", "href": "play.html?tour=overview" },
       { "label": "Gramps Connect home page", "href": "../" },
       {
         "label": "Installing and getting started ↗",
@@ -134,10 +135,11 @@ window.TOUR = {
               "href": "https://github.com/dsblank/gramps-connect/releases/latest",
               "primary": true
             },
-            { "label": "Take the full tour", "href": "./" },
+            { "label": "Take the full tour", "href": "play.html?tour=overview" },
             { "label": "Read the documentation", "href": "https://github.com/dsblank/gramps-connect/wiki" }
           ],
           "links": [
+            { "label": "More tours", "href": "./" },
             { "label": "Gramps Connect home page", "href": "../" },
             { "label": "Discourse forum", "href": "https://gramps.discourse.group/c/gramps-connect/35" },
             { "label": "GitHub", "href": "https://github.com/dsblank/gramps-connect" }

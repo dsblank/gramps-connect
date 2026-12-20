@@ -1,6 +1,6 @@
-// The Gramps Connect tour: everything it says and shows. index.html is the player and needs no changes.
-// Everything after "window.TOUR =" is plain JSON. See README.md for what each field means.
-// To find coordinates, open index.html?edit and click on a screenshot.
+// The overview tour: everything it says and shows, played by ../play.html?tour=overview.
+// Everything after "window.TOUR =" is plain JSON. See ../README.md for what each field means.
+// To find coordinates, open ../play.html?tour=overview&edit and click on a screenshot.
 window.TOUR = {
   "lang": "en-US",
   "title": "Gramps Connect Walkthrough",
@@ -10,6 +10,7 @@ window.TOUR = {
   "heading": "Gramps Connect, in ten minutes",
   "intro": "Press Play to hear the tour read aloud and follow along, or click any line below to jump to it.",
   "screen": [1519, 784],
+  "img": "overview/img",
   "address": "gramps-connect.duckdns.org/#/t/…",
   "typeAt": [131, 95],
   "labels": {
@@ -22,7 +23,8 @@ window.TOUR = {
     "readAloudOff": "Read aloud (off)",
     "voice": "Voice",
     "jumpTo": "Jump to {scene}",
-    "stage": "Animated walkthrough of the Gramps Connect app"
+    "stage": "Animated walkthrough of the Gramps Connect app",
+    "allTours": "All tours"
   },
   "credits": {
     "paragraphs": [
@@ -192,6 +194,7 @@ window.TOUR = {
             { "label": "Read the documentation", "href": "https://github.com/dsblank/gramps-connect/wiki" }
           ],
           "links": [
+            { "label": "More tours", "href": "./" },
             { "label": "Gramps Connect home page", "href": "../" },
             { "label": "Discourse forum", "href": "https://gramps.discourse.group/c/gramps-connect/35" },
             { "label": "GitHub", "href": "https://github.com/dsblank/gramps-connect" },

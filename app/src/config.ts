@@ -16,7 +16,7 @@ export const PROJECT_HOME_URL = "https://dsblank.github.io/gramps-connect/";
  * can change without a release. */
 export const SUPPORT_URL = "https://github.com/dsblank/gramps-connect/wiki/FAQ#how-can-i-support-gramps-connect";
 
-/** The Gramps Connect blog, opened by Help > Gramps Connect Blog; its Atom feed is what
+/** The Gramps Connect blog, opened by Help > Gramps Connect Blog & Tours; its Atom feed is what
  * store/blogNews.ts checks daily for new posts. */
 export const BLOG_URL = `${PROJECT_HOME_URL}blog/`;
 export const BLOG_FEED_URL = `${BLOG_URL}feed.xml`;
