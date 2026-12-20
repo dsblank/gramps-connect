@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } fro
 import { Alert, Badge, Box, Button, Group, Loader, ScrollArea, Stack, Text, Title, Tooltip, UnstyledButton } from "@mantine/core";
 import { getToken } from "../auth/auth";
 import { BOARD_KEY, formatHash } from "../hash";
+import { canChangeData } from "../pyodidePoc/grampletCommit";
+import { startLeadFromMedia } from "../store/board/leadFromMedia";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { fetchObjectExtended, getCachedObjectDetail, setCachedObjectDetail, zipRefs } from "../store/objectDetail";
 import type { ObjectDetail } from "../store/objectDetail";
@@ -648,6 +650,13 @@ export function RelatedPanel({
           {addButton && <AddButton view={view} draftStack={draftStack} />}
           {view.key === "topics" && (
             <EditTopicButton detail={detail} onSaved={() => setRefetchNonce((n) => n + 1)} />
+          )}
+          {view.key === "media" && canChangeData() && (
+            <Tooltip label={t("A new Evidence Board, with a few questions that turn this file into records that cite it.")} multiline w={260} withArrow>
+              <Button size="xs" variant="default" onClick={() => startLeadFromMedia(detail.handle)}>
+                {t("Got a lead?")}
+              </Button>
+            </Tooltip>
           )}
           {view.key === "casefile" && (
             <Button size="xs" component="a" href={formatHash({ viewKey: BOARD_KEY, handle: detail.handle })}>
