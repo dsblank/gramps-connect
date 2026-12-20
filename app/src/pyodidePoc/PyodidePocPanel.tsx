@@ -10,6 +10,7 @@
 // themselves are real tree data -- "Gramplet"-tagged Media objects,
 // fetched fresh on mount (see grampletMedia.ts) -- not a hardcoded list,
 // so this panel looks the same to every client/session on the same tree.
+import { OWN_ARROW_KEYS } from "../components/ownArrowKeys";
 import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent } from "react";
 import { createPortal } from "react-dom";
 import { Alert, Box, Button, Group, Loader, Menu, ScrollArea, Tabs, Text, Tooltip, UnstyledButton } from "@mantine/core";
@@ -792,7 +793,7 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
   if (activeId && !activeExpanded && resultInlineHost) resultTargets.push({ id: activeId, host: resultInlineHost });
 
   return (
-    <Box style={{ flex: "0 0 auto", display: "flex", flexDirection: "column" }}>
+    <Box {...OWN_ARROW_KEYS} style={{ flex: "0 0 auto", display: "flex", flexDirection: "column" }}>
       {/* Drag handle, same pattern as DataTable's resizeHandle -- only
           meaningful (and only shown) while there's a panel below it to
           resize. */}

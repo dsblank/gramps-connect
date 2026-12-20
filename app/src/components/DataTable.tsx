@@ -1,3 +1,4 @@
+import { ownsArrowKeys } from "./ownArrowKeys";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { noteMultiSelectUsed, noteRowHintShown, rowHintWanted } from "../store/rowHint";
 import { Tooltip } from "@mantine/core";
@@ -159,19 +160,32 @@ export function DataTable({ view }: DataTableProps) {
   // normal scroll behavior. Skipped while typing in a form field (e.g.
   // FilterBar's where_expr box) so arrow keys there keep their usual
   // text-editing/history meaning instead of jumping the table selection.
+  // Skipped too while working in a dialog or floating window, or in an
+  // area marked OWN_ARROW_KEYS (the Gramplet panel): there the arrows
+  // scroll what's in front of you (#254). Clicking a plain div doesn't
+  // focus it, so the last click says where you are, not just the focus.
+  const lastPointerOwnsArrows = useRef(false);
   useEffect(() => {
+    function onPointerDown(e: PointerEvent) {
+      lastPointerOwnsArrows.current = ownsArrowKeys(e.target);
+    }
     function onKeyDown(e: KeyboardEvent) {
       if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
       if (snapshot.selectedIndex === null) return;
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
+      if (ownsArrowKeys(target) || (lastPointerOwnsArrows.current && (!target || target === document.body))) return;
       const next = snapshot.selectedIndex + (e.key === "ArrowDown" ? 1 : -1);
       if (next < 0 || next >= snapshot.totalCount) return;
       e.preventDefault();
       store.select(next);
     }
+    window.addEventListener("pointerdown", onPointerDown, true);
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("pointerdown", onPointerDown, true);
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, [store, snapshot.selectedIndex, snapshot.totalCount]);
 
   // Ctrl/Cmd+A selects every row the list shows (its search/filter
