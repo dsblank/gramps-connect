@@ -79,6 +79,7 @@ export function ManageTreesDialog({ opened, onClose, onTreeRenamed }: ManageTree
 
   const selected = trees.find((tree) => tree.id === selectedId) ?? null;
   const currentTreeId = getTreeId();
+  const disablingCurrent = !!selected && selected.enabled && selected.id === currentTreeId;
 
   async function reload() {
     setError(null);
@@ -319,15 +320,26 @@ export function ManageTreesDialog({ opened, onClose, onTreeRenamed }: ManageTree
               </Button>
             )}
             {canToggle && (
-              <Button
-                variant="default"
-                size="sm"
-                onClick={handleToggleEnabled}
-                loading={busy && pendingAction === null}
-                disabled={!selected || !multiTree || busy}
+              // Not the tree in use: disabling it would leave this account
+              // signed in to a tree the server refuses (503), with no way
+              // back to this dialog to undo it (#249).
+              <Tooltip
+                label={t("This is the family tree you are using. Switch to another one first.")}
+                disabled={!disablingCurrent}
+                withArrow
               >
-                {selected && !selected.enabled ? t("Enable") : t("Disable")}
-              </Button>
+                <span>
+                  <Button
+                    variant="default"
+                    size="sm"
+                    onClick={handleToggleEnabled}
+                    loading={busy && pendingAction === null}
+                    disabled={!selected || !multiTree || busy || disablingCurrent}
+                  >
+                    {selected && !selected.enabled ? t("Enable") : t("Disable")}
+                  </Button>
+                </span>
+              </Tooltip>
             )}
             {canCreate && selected && grampsLinked?.[selected.id] && (
               <Button
