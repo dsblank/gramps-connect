@@ -14,8 +14,11 @@ except British English, which reads the English text), it counts:
 - Story editor: whether the story editor speaks it (packages/story).
 - Gramplet Store: each Store entry's name and description, and each
   Gramplet's help page.
-- Wiki pages / up to date: English wiki pages with a translation, and how
-  many of those match the current English page.
+- Wiki: how much of the English wiki, counted in words, has a translation
+  that still says what the English says. A translation records the English
+  page it was made from; the paragraphs of today's English page that are
+  unchanged since that version count as translated, new or reworded ones
+  don't, and a page with no translation counts as none.
 
 Writes images/translation-status.svg into the wiki checkout and prints the
 numbers as a table.
@@ -26,6 +29,8 @@ numbers as a table.
 
 import argparse
 import datetime
+import difflib
+import hashlib
 import importlib.util
 import json
 import re
@@ -42,8 +47,7 @@ COLUMNS = [
     ("dates", "Dates"),
     ("story", "Story editor"),
     ("store", "Gramplet Store"),
-    ("wiki", "Wiki pages"),
-    ("wiki_current", "Wiki up to date"),
+    ("wiki", "Wiki"),
 ]
 
 # Shorter than Intl's "Chinese (Hong Kong SAR China)".
@@ -102,17 +106,59 @@ def store_counts(lang: str) -> tuple[int, int]:
     return done, total
 
 
-def wiki_counts(sync, langs: set[str]) -> dict[str, tuple[int, int, int]]:
+def paragraphs(text: str) -> list[str]:
+    return [" ".join(p.split()) for p in re.split(r"\n\s*\n", text) if p.strip()]
+
+
+def words(paragraph: str) -> int:
+    return len(paragraph.split())
+
+
+class EnglishHistory:
+    """Each English page's earlier versions, found by the hash a translation
+    records (sync-wiki-translations.py's content_hash), from the wiki's git
+    history."""
+
+    def __init__(self, sync):
+        self.sync = sync
+        self.versions: dict[str, dict[str, str]] = {}
+
+    def git(self, *args: str) -> str:
+        return subprocess.run(["git", *args], cwd=self.sync.WIKI_DIR, check=True, capture_output=True,
+                              text=True).stdout
+
+    def version(self, page: str, sha: str) -> str | None:
+        if page not in self.versions:
+            found = {}
+            for commit in self.git("log", "--format=%H", "--", f"{page}.md").split():
+                text = self.git("show", f"{commit}:{page}.md")
+                text = self.sync.strip_crosslink_block(text)
+                found.setdefault(hashlib.sha256(text.encode("utf-8")).hexdigest()[:self.sync.SHA_LEN], text)
+            self.versions[page] = found
+        return self.versions[page].get(sha)
+
+
+def wiki_counts(sync, langs: set[str]) -> dict[str, tuple[int, int]]:
+    """Words of today's English wiki that each language's translations
+    still cover, and the English wiki's words in all."""
     locales = sync.available_locales()
     pages = [p for p in sync.english_pages(locales) if p not in sync.SPECIAL_PAGES]
-    counts = {lang: [0, 0] for lang in langs}
+    history = EnglishHistory(sync)
+    covered = {lang: 0 for lang in langs}
+    total = 0
     for page in pages:
-        en_hash = sync.content_hash(sync.WIKI_DIR / f"{page}.md")
+        current = paragraphs(sync.strip_crosslink_block((sync.WIKI_DIR / f"{page}.md").read_text(encoding="utf-8")))
+        total += sum(map(words, current))
         for lang, path in sync.translations_for(page, locales).items():
-            if lang in counts:
-                counts[lang][0] += 1
-                counts[lang][1] += sync.marker_sha(path) == en_hash
-    return {lang: (done, current, len(pages)) for lang, (done, current) in counts.items()}
+            if lang not in covered:
+                continue
+            sha = sync.marker_sha(path)
+            old = history.version(page, sha) if sha else None
+            if old is None:
+                continue  # never stamped, or made from a version not in the history
+            matcher = difflib.SequenceMatcher(None, paragraphs(old), current, autojunk=False)
+            covered[lang] += sum(sum(map(words, current[b.b:b.b + b.size])) for b in matcher.get_matching_blocks())
+    return {lang: (covered[lang], total) for lang in langs}
 
 
 def gather(sync) -> list[dict]:
@@ -122,7 +168,6 @@ def gather(sync) -> list[dict]:
     wiki = wiki_counts(sync, set(langs))
     rows = []
     for lang in langs:
-        done, current, pages = wiki[lang]
         rows.append({
             "lang": lang,
             "name": NAMES.get(lang, status[lang]["name"]),
@@ -131,8 +176,7 @@ def gather(sync) -> list[dict]:
             "dates": (int(lang in dates), 1),
             "story": (int(lang in story), 1),
             "store": store_counts(lang),
-            "wiki": (done, pages),
-            "wiki_current": (current, pages),
+            "wiki": wiki[lang],
         })
     return sorted(rows, key=lambda r: r["name"])
 
