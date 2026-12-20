@@ -121,7 +121,7 @@ RUN if [ -f /tmp/gramps-web-api/pyproject.toml ]; then \
 # base image shipped. Bump the version here when a newer GOQL release is
 # needed (see .github/workflows/build-standalone.yml and
 # deploy/Dockerfile.slim for the same pin on the other builds).
-RUN pip install --no-cache-dir "gramps-object-query-language>=0.5.27"
+RUN pip install --no-cache-dir "gramps-object-query-language>=0.5.28"
 
 COPY --from=frontend-build /src/app/dist /app/static
 
