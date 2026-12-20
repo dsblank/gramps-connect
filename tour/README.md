@@ -16,6 +16,7 @@ republishes them.
 | --- | --- | --- |
 | `overview/` | <https://dsblank.github.io/gramps-connect/tour/play.html?tour=overview> | What Gramps Connect can do, with the US Presidents example tree. Screenshots are 1519 × 784. |
 | `getting-started/` | <https://dsblank.github.io/gramps-connect/tour/play.html?tour=getting-started> | The first ten minutes with the desktop app, on a new computer: opening a tree kept in Gramps, and starting from nothing. Screenshots are 1456 × 820. |
+| `evidence-board/` | <https://dsblank.github.io/gramps-connect/tour/play.html?tour=evidence-board> | The Evidence Board: case files, cards and yarn, loose ends and Save, Got a lead?. Screenshots are 1500 × 950, from the blog's Evidence Board post; the yarn menu, Save dialog and Got a lead? frames are that post's close-ups pasted back onto a full screenshot. |
 
 Links and the `icon` and `logo` paths in a tour are relative to `tour/`,
 where the player is, not to the tour's own folder; so `./` is the tours'
