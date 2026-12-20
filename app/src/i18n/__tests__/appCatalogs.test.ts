@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import { extract, readCatalog } from "../../../../scripts/i18n-extract.mjs";
 import { desktopOverrides, desktopStrings } from "../i18n";
 
-const COMPLETE_LANGUAGES = ["de"];
+const COMPLETE_LANGUAGES = ["de", "fr"];
 
 const placeholders = (s: string) => (s.match(/\{[a-zA-Z]+\}/g) ?? []).sort();
 

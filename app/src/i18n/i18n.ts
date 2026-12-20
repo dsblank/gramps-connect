@@ -188,9 +188,10 @@ export const desktopStrings = [...new Set([...listedDesktopStrings, ...grampsTyp
 /** Gramps words an app catalog may translate differently from Gramps,
  * because the app puts them where Gramps' word would be wrong or
  * ambiguous: German Gramps says "Löschen" for both Clear and Delete, which
- * sit side by side in the Filters dialog. A language without its own entry
- * keeps Gramps' word. */
-export const desktopOverrides = new Set(["Clear"]);
+ * sit side by side in the Filters dialog. French Gramps calls "Home" (its
+ * go-to-home-person button) "Souche", which is wrong for the Home page.
+ * A language without its own entry keeps Gramps' word. */
+export const desktopOverrides = new Set(["Clear", "Home"]);
 
 // Locale codes actually bootstrapped by scripts/bootstrap-translations.py --
 // read straight from the app/public/lang/index.json it writes, the same list
