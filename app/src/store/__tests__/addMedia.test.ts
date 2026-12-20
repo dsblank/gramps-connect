@@ -6,11 +6,13 @@ vi.mock("../jobsApi", () => ({ uploadMediaFile: vi.fn() }));
 const requeryDebounced = vi.fn();
 vi.mock("../registry", () => ({ getViewStore: () => ({ requeryDebounced }) }));
 vi.mock("@mantine/notifications", () => ({ notifications: { show: vi.fn() } }));
+vi.mock("../recentPicks", () => ({ recordPick: vi.fn() }));
 
 import { notifications } from "@mantine/notifications";
 import { uploadMediaFile } from "../jobsApi";
 import { addMediaFiles, openFilePicker, pickAndAddMedia, uploadMediaFiles } from "../addMedia";
 import { setMediaUploadFolder } from "../mediaListMode";
+import { recordPick } from "../recentPicks";
 
 function pickerInput(): HTMLInputElement {
   const input = document.querySelector<HTMLInputElement>('input[type="file"]');
@@ -65,7 +67,10 @@ describe("uploadMediaFiles", () => {
       .mockRejectedValueOnce(new Error("quota exceeded"))
       .mockResolvedValueOnce("m2");
     vi.mocked(notifications.show).mockReset();
+    vi.mocked(recordPick).mockClear();
     expect(await uploadMediaFiles([new File(["a"], "a.jpg"), new File(["b"], "b.jpg")])).toEqual(["m2"]);
+    // Each new Media is offered under a Media picker's "Recent".
+    expect(vi.mocked(recordPick).mock.calls).toEqual([["media", "m2"]]);
     expect(notifications.show).toHaveBeenCalledWith(expect.objectContaining({ color: "red", message: "quota exceeded" }));
   });
 });

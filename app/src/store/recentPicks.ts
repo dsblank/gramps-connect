@@ -1,6 +1,7 @@
 // The records a picker offers under "Recent" before anything is typed
 // (RecordPicker.tsx): the ones this user picked most recently in a picker
-// of that type, then the ones they opened most recently (Visited,
+// of that type, or created (draftStack.ts's save, addMedia.ts's uploads),
+// then the ones they opened most recently (Visited,
 // visitedHistory.ts). Picking the same source for citation after citation,
 // or adding the person just looked at as a child, then takes one click
 // instead of a search.
