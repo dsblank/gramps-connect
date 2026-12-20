@@ -20,6 +20,7 @@
 //   node scripts/i18n-extract.mjs --missing de   # strings with no German
 //   node scripts/i18n-extract.mjs --vocabulary   # Gramps' words the app shows, as JSON
 //   node scripts/i18n-extract.mjs --template     # rewrite app/public/lang/app/en.json
+//   node scripts/i18n-extract.mjs --status       # how much each language covers, as JSON
 //   node scripts/i18n-extract.mjs --where de "Clear" "Birth"
 //                                  # where each word's German comes from
 //   node scripts/i18n-extract.mjs --lowercased   # translated text lowercased
@@ -422,6 +423,33 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const text = JSON.stringify(templateCatalog(strings, desktop, overrides), null, 1) + "\n";
     writeFileSync(TEMPLATE_PATH, text);
     console.error(`wrote ${relative(ROOT, TEMPLATE_PATH)}: ${text.split("\n").length - 3} strings`);
+  } else if (arg === "--status") {
+    // How much of the app each language covers, as JSON for
+    // scripts/translation-status.py: its own text (from its app catalog or
+    // Gramps Web's), and the Gramps words it shows (Gramps' latest catalog).
+    const { desktop, contexts } = await desktopVocabulary();
+    const own = [...strings.keys()].filter((s) => !desktop.has(s));
+    const grampsWords = [...strings.keys()].filter((s) => desktop.has(s));
+    const locales = JSON.parse(readFileSync(join(ROOT, "app", "public", "lang", "index.json"), "utf8"));
+    const names = new Intl.DisplayNames(["en"], { type: "language" });
+    const status = {};
+    for (const lang of locales) {
+      const app = readCatalog(lang);
+      let web = {};
+      try {
+        web = JSON.parse(readFileSync(join(ROOT, "app", "public", "lang", `${lang}.json`), "utf8"));
+      } catch { /* no Gramps Web catalog */ }
+      // The latest catalog leaves out words a language spells as English
+      // does ("Name" in German), so a sibling ../gramps checkout's po counts too.
+      const gramps = { ...grampsCatalog(lang), ...readLatestGramps(lang) };
+      const inGramps = (w) => gramps[contexts[w] ? `${contexts[w]}\u0004${w}` : w] || gramps[w];
+      status[lang] = {
+        name: names.of(lang.replace("_", "-")),
+        own: [own.filter((s) => app[s] || web[s]).length, own.length],
+        gramps: [grampsWords.filter(inGramps).length, grampsWords.length],
+      };
+    }
+    console.log(JSON.stringify(status, null, 1));
   } else if (arg === "--vocabulary") {
     // Gramps' words the app shows, and the gettext context each is kept under
     // (scripts/bootstrap-translations.py reads this to pick them out of Gramps'
