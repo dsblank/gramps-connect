@@ -34,6 +34,7 @@ import { getViewStore } from "../../store/registry";
 import { fetchObjectExtended } from "../../store/objectDetail";
 import { openTopicWindow } from "../../store/topicWindows";
 import { findCaseTopic, startCaseTopic } from "../../store/board/caseTopic";
+import { takeLeadMedia } from "../../store/board/leadFromMedia";
 import { ImageLightbox } from "../related/ImageLightbox";
 import { MediaRegionDialog } from "../related/MediaRegionDialog";
 import { subjectsFromBacklinks, subjectsOnBoard, type PhotoSubject } from "../../store/board/faces";
@@ -581,6 +582,18 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
     pinAround(null, [[media, -240, -120]], null, loaded);
     setLead((l) => l && goTo({ ...l, media }, "what"));
   }
+
+  // Opened from a Media file's "Got a lead?" (#126): the guide starts on
+  // that file, as if it had been picked in the first step. Once only, when
+  // the new board has opened.
+  useEffect(() => {
+    if (!opened || !canSave) return;
+    const media = takeLeadMedia(caseKey);
+    if (!media) return;
+    setLead({ ...NEW_LEAD });
+    void pickLeadMedia(media);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [opened]);
 
   const leadActions: LeadActions = {
     async onFile(f, folder) {

@@ -204,7 +204,12 @@ export function formatHash(route: Partial<HashRoute> & { viewKey: string }): str
   return route.handle ? `${prefix}${route.viewKey}/${route.handle}` : `${prefix}${route.viewKey}`;
 }
 
+/** A new, unsaved case's route handle (see isNewBoardHandle). */
+export function newBoardHandle(): string {
+  return `new-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+}
+
 /** The route of a new, unsaved case's board. */
 export function newBoardHash(): string {
-  return formatHash({ viewKey: BOARD_KEY, handle: `new-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}` });
+  return formatHash({ viewKey: BOARD_KEY, handle: newBoardHandle() });
 }
