@@ -3,9 +3,10 @@
 // its translation in each of them, or this fails.
 //
 // To see what's missing: node scripts/i18n-extract.mjs --missing de
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 // @ts-expect-error -- a plain .mjs script, no type declarations
-import { extract, readCatalog } from "../../../../scripts/i18n-extract.mjs";
+import { extract, readCatalog, templateCatalog, TEMPLATE_PATH } from "../../../../scripts/i18n-extract.mjs";
 import { desktopOverrides, desktopStrings } from "../i18n";
 
 const COMPLETE_LANGUAGES = ["de", "fr"];
@@ -17,6 +18,12 @@ describe("the app's own translation catalogs", async () => {
   // Gramps' own vocabulary comes from the server in every language.
   const desktop = new Set<string>(desktopStrings);
   const needed = [...strings.keys()].filter((s) => !desktop.has(s));
+
+  it("the English template (en.json) lists exactly the text there is to translate", () => {
+    // Rewrite it with: node scripts/i18n-extract.mjs --template
+    const template = JSON.parse(readFileSync(TEMPLATE_PATH, "utf8"));
+    expect(template).toEqual(templateCatalog(strings, desktop, desktopOverrides));
+  });
 
   for (const lang of COMPLETE_LANGUAGES) {
     const catalog = readCatalog(lang) as Record<string, string>;

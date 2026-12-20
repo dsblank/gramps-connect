@@ -19,6 +19,7 @@
 //   node scripts/i18n-extract.mjs --calls        # t(variable) call sites
 //   node scripts/i18n-extract.mjs --missing de   # strings with no German
 //   node scripts/i18n-extract.mjs --vocabulary   # Gramps' words the app shows, as JSON
+//   node scripts/i18n-extract.mjs --template     # rewrite app/public/lang/app/en.json
 //   node scripts/i18n-extract.mjs --status       # how much each language covers, as JSON
 //   node scripts/i18n-extract.mjs --where de "Clear" "Birth"
 //                                  # where each word's German comes from
@@ -261,6 +262,20 @@ export function readCatalog(lang) {
   }
 }
 
+/** The English template translators work from (app/public/lang/app/en.json,
+ * Weblate's "monolingual base language file"): every key a language's own
+ * catalog may hold, each with the English it shows. That is the app's own
+ * text plus the Gramps words a catalog may override (desktopOverrides), so
+ * a translation tool that rewrites a catalog keeps those entries. A key
+ * with a context ("source code\u0004Code") shows the text after it. */
+export function templateCatalog(strings, desktop, overrides) {
+  const keys = [...strings.keys()].filter((s) => !desktop.has(s) || overrides.has(s));
+  keys.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  return Object.fromEntries(keys.map((k) => [k, k.split(CONTEXT_SEPARATOR).at(-1)]));
+}
+
+export const TEMPLATE_PATH = join(ROOT, "app", "public", "lang", "app", "en.json");
+
 /** The {placeholders} in a text, sorted, so two wordings can be compared. */
 function placeholders(text) {
   return (text.match(/\{[^{}]*\}/g) ?? []).sort().join(" ");
@@ -403,6 +418,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const missing = needed.filter((s) => !catalog[s]).sort();
     console.log(JSON.stringify(missing, null, 1));
     console.error(`${missing.length} of ${needed.length} strings have no ${lang} translation (Gramps' own words come from the server)`);
+  } else if (arg === "--template") {
+    const { desktop, overrides } = await desktopVocabulary();
+    const text = JSON.stringify(templateCatalog(strings, desktop, overrides), null, 1) + "\n";
+    writeFileSync(TEMPLATE_PATH, text);
+    console.error(`wrote ${relative(ROOT, TEMPLATE_PATH)}: ${text.split("\n").length - 3} strings`);
   } else if (arg === "--status") {
     // How much of the app each language covers, as JSON for
     // scripts/translation-status.py: its own text (from its app catalog or
