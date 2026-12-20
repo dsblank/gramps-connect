@@ -52,7 +52,7 @@ has the tree open, Gramps Connect shows it read-only.
 ![Home for Example Family: the Home Person card with Lewis Anderson Garner von Zieliński's photo, statistics (2,157 people, 762 families, 3,432 events), the Change Log, Anniversaries and Bookmarks](img/getting-started-gramps-home.jpg)
 
 The Home Person is the one you chose in Gramps (**Edit → Set Home
-Person**), and your bookmarks came along too. Click the Home Person and
+Person**), and your bookmarks are there too. Click the Home Person and
 you're on their page, with the People list scrolled to them.
 
 ![The People list on the left, scrolled to Garner von Zieliński, Lewis Anderson Sr; his page on the right with his events, tag, photos and parents](img/getting-started-home-person.jpg)
@@ -69,8 +69,8 @@ at once: people, families, events, places, sources, notes.
 
 ![Search all results for "Zieliński": two people with their birth, death and partner, then the events of Phoebe Emily Zieliński's life](img/getting-started-search-all.jpg)
 
-That's the whole of path 1. There's no import step and nothing to keep
-in sync, so you can go back to Gramps whenever you like.
+That's the whole of path 1, and you can go back to Gramps whenever you
+like.
 
 ## Path 2: Starting from nothing
 
@@ -121,6 +121,10 @@ The **+** next to **Families** offers the rest of the family.
 - **Add to an existing family…** is the Gramps way, for joining a family
   that's already in the tree.
 
+Adding family this way was also
+[asked for](https://github.com/dsblank/gramps-connect/issues/234) by
+GeorgeWilmes.
+
 ![The "Adding a child" window with "With: Okafor, Daniel" chosen above the search, and Create Person](img/getting-started-adding-child.jpg)
 
 The lists leave out people who couldn't be the answer, so Rose's
@@ -139,35 +143,23 @@ page has filled in.
 
 ![Home for Family Tree with Rose Miller as the Home Person, statistics of 5 people and 2 families, and a Change Log listing each person and family just added](img/getting-started-scratch-home.jpg)
 
-## What we fixed along the way
+## The small things
 
-Most of these came straight from that first run.
+Some of the care is in things you may never notice:
 
-- No email address on the desktop account form, and the first tree is
-  called *Family Tree*.
-- An empty tree's Home page shows only the Get started card.
-- Opening a tree from Gramps switches to it straight away and brings
-  its Home Person.
-- The People list scrolls to the person you've opened, even right after
-  the app starts.
-- A date typed into a form is kept even if you click Save straight from
-  it. Before, it could be lost.
-- Save stays at the bottom of long forms instead of scrolling out of
-  sight.
-- The New Person form puts you straight in the name box, so you can
-  start typing.
-- Adding parents, partners and children from a person's page, in plain
-  words. This was also
-  [asked for](https://github.com/dsblank/gramps-connect/issues/234) by
-  GeorgeWilmes.
-- Manage Family Trees shows how many people a new tree has (none),
-  instead of a dash.
-- The Gramplet Store's "new Gramplets" notice no longer greets you
-  before you've seen any, and the Ctrl/Shift tip in lists stops after a
-  few times.
+- The New Person form starts with the cursor in the name box, so you
+  can just type.
+- A date you've typed is kept even if you click **Save** straight from
+  the date box.
+- **Save** and **Cancel** stay at the bottom of long forms, however far
+  down you scroll.
+- The People list scrolls to whoever you open, so you can see where
+  they sit.
+- Hints, like the one about selecting several rows in a list, show a
+  few times and then stop.
 
 If you try Gramps Connect for the first time and get stuck anywhere,
-we'd like to hear exactly where. That's how this list was made.
+we'd like to hear exactly where.
 
 ## Try it
 

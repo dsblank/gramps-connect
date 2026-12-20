@@ -50,7 +50,7 @@ has the tree open, Gramps Connect shows it read-only.&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;Use this tree&lt;/strong&gt; opens it straight away.&lt;/p&gt;
 &lt;figure&gt;&lt;img alt=&quot;Home for Example Family: the Home Person card with Lewis Anderson Garner von Zieliński&#x27;s photo, statistics (2,157 people, 762 families, 3,432 events), the Change Log, Anniversaries and Bookmarks&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/getting-started-gramps-home.jpg&quot; /&gt;&lt;/figure&gt;
 &lt;p&gt;The Home Person is the one you chose in Gramps (&lt;strong&gt;Edit → Set Home
-Person&lt;/strong&gt;), and your bookmarks came along too. Click the Home Person and
+Person&lt;/strong&gt;), and your bookmarks are there too. Click the Home Person and
 you&amp;rsquo;re on their page, with the People list scrolled to them.&lt;/p&gt;
 &lt;figure&gt;&lt;img alt=&quot;The People list on the left, scrolled to Garner von Zieliński, Lewis Anderson Sr; his page on the right with his events, tag, photos and parents&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/getting-started-home-person.jpg&quot; /&gt;&lt;/figure&gt;
 &lt;p&gt;If you know Gramps, this will look familiar on purpose: the same
@@ -61,8 +61,8 @@ person.&lt;/p&gt;
 &lt;p&gt;The &lt;strong&gt;Search all&lt;/strong&gt; box at the top right of every page looks everywhere
 at once: people, families, events, places, sources, notes.&lt;/p&gt;
 &lt;figure&gt;&lt;img alt=&quot;Search all results for &amp;quot;Zieliński&amp;quot;: two people with their birth, death and partner, then the events of Phoebe Emily Zieliński&#x27;s life&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/getting-started-search-all.jpg&quot; /&gt;&lt;/figure&gt;
-&lt;p&gt;That&amp;rsquo;s the whole of path 1. There&amp;rsquo;s no import step and nothing to keep
-in sync, so you can go back to Gramps whenever you like.&lt;/p&gt;
+&lt;p&gt;That&amp;rsquo;s the whole of path 1, and you can go back to Gramps whenever you
+like.&lt;/p&gt;
 &lt;h2&gt;Path 2: Starting from nothing&lt;/h2&gt;
 &lt;p&gt;On the empty tree&amp;rsquo;s Home page, &lt;strong&gt;Add the first person…&lt;/strong&gt; opens a short
 form: a name, a surname and a gender.&lt;/p&gt;
@@ -97,6 +97,9 @@ Nobody is deleted; it only says Rose isn&amp;rsquo;t their child.&lt;/p&gt;
 &lt;li&gt;&lt;strong&gt;Add to an existing family…&lt;/strong&gt; is the Gramps way, for joining a family
   that&amp;rsquo;s already in the tree.&lt;/li&gt;
 &lt;/ul&gt;
+&lt;p&gt;Adding family this way was also
+&lt;a href=&quot;https://github.com/dsblank/gramps-connect/issues/234&quot;&gt;asked for&lt;/a&gt; by
+GeorgeWilmes.&lt;/p&gt;
 &lt;figure&gt;&lt;img alt=&quot;The &amp;quot;Adding a child&amp;quot; window with &amp;quot;With: Okafor, Daniel&amp;quot; chosen above the search, and Create Person&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/getting-started-adding-child.jpg&quot; /&gt;&lt;/figure&gt;
 &lt;p&gt;The lists leave out people who couldn&amp;rsquo;t be the answer, so Rose&amp;rsquo;s
 parents and partner aren&amp;rsquo;t offered as her children. Each family on the
@@ -108,34 +111,22 @@ page lists its children underneath.&lt;/p&gt;
 page has filled in.&lt;/p&gt;
 &lt;figure&gt;&lt;img alt=&quot;The Tree chart for Rose Miller: her son Liam on the left, her parents Thomas Miller and Mary Walsh on the right&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/getting-started-scratch-chart.jpg&quot; /&gt;&lt;/figure&gt;
 &lt;figure&gt;&lt;img alt=&quot;Home for Family Tree with Rose Miller as the Home Person, statistics of 5 people and 2 families, and a Change Log listing each person and family just added&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/getting-started-scratch-home.jpg&quot; /&gt;&lt;/figure&gt;
-&lt;h2&gt;What we fixed along the way&lt;/h2&gt;
-&lt;p&gt;Most of these came straight from that first run.&lt;/p&gt;
+&lt;h2&gt;The small things&lt;/h2&gt;
+&lt;p&gt;Some of the care is in things you may never notice:&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;No email address on the desktop account form, and the first tree is
-  called &lt;em&gt;Family Tree&lt;/em&gt;.&lt;/li&gt;
-&lt;li&gt;An empty tree&amp;rsquo;s Home page shows only the Get started card.&lt;/li&gt;
-&lt;li&gt;Opening a tree from Gramps switches to it straight away and brings
-  its Home Person.&lt;/li&gt;
-&lt;li&gt;The People list scrolls to the person you&amp;rsquo;ve opened, even right after
-  the app starts.&lt;/li&gt;
-&lt;li&gt;A date typed into a form is kept even if you click Save straight from
-  it. Before, it could be lost.&lt;/li&gt;
-&lt;li&gt;Save stays at the bottom of long forms instead of scrolling out of
-  sight.&lt;/li&gt;
-&lt;li&gt;The New Person form puts you straight in the name box, so you can
-  start typing.&lt;/li&gt;
-&lt;li&gt;Adding parents, partners and children from a person&amp;rsquo;s page, in plain
-  words. This was also
-  &lt;a href=&quot;https://github.com/dsblank/gramps-connect/issues/234&quot;&gt;asked for&lt;/a&gt; by
-  GeorgeWilmes.&lt;/li&gt;
-&lt;li&gt;Manage Family Trees shows how many people a new tree has (none),
-  instead of a dash.&lt;/li&gt;
-&lt;li&gt;The Gramplet Store&amp;rsquo;s &amp;ldquo;new Gramplets&amp;rdquo; notice no longer greets you
-  before you&amp;rsquo;ve seen any, and the Ctrl/Shift tip in lists stops after a
-  few times.&lt;/li&gt;
+&lt;li&gt;The New Person form starts with the cursor in the name box, so you
+  can just type.&lt;/li&gt;
+&lt;li&gt;A date you&amp;rsquo;ve typed is kept even if you click &lt;strong&gt;Save&lt;/strong&gt; straight from
+  the date box.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Save&lt;/strong&gt; and &lt;strong&gt;Cancel&lt;/strong&gt; stay at the bottom of long forms, however far
+  down you scroll.&lt;/li&gt;
+&lt;li&gt;The People list scrolls to whoever you open, so you can see where
+  they sit.&lt;/li&gt;
+&lt;li&gt;Hints, like the one about selecting several rows in a list, show a
+  few times and then stop.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;If you try Gramps Connect for the first time and get stuck anywhere,
-we&amp;rsquo;d like to hear exactly where. That&amp;rsquo;s how this list was made.&lt;/p&gt;
+we&amp;rsquo;d like to hear exactly where.&lt;/p&gt;
 &lt;aside class=&quot;support&quot;&gt;
 &lt;p&gt;&lt;strong&gt;Support Gramps Connect.&lt;/strong&gt; It&#x27;s free and open source, and stays that way. If it&#x27;s useful to you or your family, you can help pay for its development.&lt;/p&gt;
 &lt;p class=&quot;buttons&quot;&gt;&lt;a class=&quot;ko-fi&quot; href=&quot;https://ko-fi.com/dsblank&quot;&gt;Give on Ko-fi&lt;/a&gt; &lt;a class=&quot;sponsors&quot; href=&quot;https://github.com/sponsors/dsblank&quot;&gt;Sponsor on GitHub&lt;/a&gt;&lt;/p&gt;
