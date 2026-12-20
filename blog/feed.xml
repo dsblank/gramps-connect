@@ -14,19 +14,16 @@
     <updated>2026-12-19T00:00:00Z</updated>
     <author><name>Doug Blank</name></author>
     <media:thumbnail url="https://dsblank.github.io/gramps-connect/blog/img/getting-started-empty-home.jpg"/>
-    <summary>We installed the desktop app on a clean computer and wrote down every place a newcomer would stop and wonder what to do. Then we fixed them. This is what the first ten minutes look like now, whether you already keep a tree in Gramps or are starting from nothing.</summary>
-    <content type="html">&lt;p&gt;A recent
-&lt;a href=&quot;https://gramps.discourse.group/t/genealogy-and-family-tree-software-16-platforms-reviewed-and-ranked-late-2026-update/10337&quot;&gt;review of genealogy programs&lt;/a&gt;,
-and the discussion that followed it, kept coming back to one thing about
-Gramps: how much it asks of you on your first day. That&amp;rsquo;s a fair test for
-any program, so we put Gramps Connect through it. We installed the
-desktop app on a clean computer, went through it the way a newcomer
-would, and wrote down every place we had to stop and think.&lt;/p&gt;
-&lt;p&gt;There were more of those places than we&amp;rsquo;d like. A form asked for an
-email address that a program on your own computer has no use for. A
-date we typed was quietly dropped. The Save button was hidden below the
-bottom of the window. This post shows what the first ten minutes look
-like now that they&amp;rsquo;re fixed, along the two paths people usually take.&lt;/p&gt;
+    <summary>Gramps Connect is designed to ask as little of a newcomer as possible. We installed the desktop app on a clean computer to check, and smoothed out what we found. This is what the first ten minutes look like now, whether you already keep a tree in Gramps or are starting from nothing.</summary>
+    <content type="html">&lt;p&gt;A genealogy program asks a lot of you on your first day: where your
+tree lives, what a &amp;ldquo;family&amp;rdquo; means to it, which of a dozen boxes you
+actually have to fill in. We&amp;rsquo;ve thought hard about that first day, and
+designed Gramps Connect to get out of your way: ask only what it needs,
+start you somewhere useful, and keep the next step in plain sight.&lt;/p&gt;
+&lt;p&gt;To check that we got there, we installed the desktop app on a clean
+computer, went through it the way a newcomer would, and smoothed out
+every place we had to stop and think. This post shows what the first
+ten minutes look like, along the two paths people usually take.&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;You already keep a tree in Gramps&lt;/strong&gt; and want to see it in Gramps
   Connect.&lt;/li&gt;
