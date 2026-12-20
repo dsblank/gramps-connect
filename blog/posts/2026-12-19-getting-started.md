@@ -24,9 +24,7 @@ ten minutes look like, along the two paths people usually take.
 ## First, an account
 
 The first time it opens, Gramps Connect asks you to make up a username
-and a password. That's all it asks. There is no email address and no
-server to set up, because on the desktop everything stays on your
-computer.
+and a password. That's all it asks.
 
 ![The welcome form: Username "sam", Your name "Sam", a password typed twice, and a Create account button](img/getting-started-account.jpg)
 
