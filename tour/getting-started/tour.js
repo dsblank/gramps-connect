@@ -45,11 +45,11 @@ window.TOUR = {
           "title": "Getting started",
           "subtitle": "Your first ten minutes with Gramps Connect."
         },
-        "text": "This tour shows the first ten minutes with the Gramps Connect desktop app. There are two paths: opening a family tree you already keep in Gramps, or starting a new one from nothing." }
+        "text": "Gramps Connect is designed to ask very little of you on your first day. This tour shows the first ten minutes with the desktop app, along two paths: opening a family tree you already keep in Gramps, or starting a new one from nothing." }
     ]},
     { "title": "An account", "address": "127.0.0.1:5050/", "steps": [
       { "img": "account", "cam": [728, 400, 1.6], "cur": [727, 339],
-        "text": "The first time it opens, Gramps Connect asks you to make up a username and a password. That's all. There's no email address and no server to set up; on your own computer, everything stays on your computer." },
+        "text": "The first time it opens, Gramps Connect asks you to make up a username and a password, and what name to show for you." },
       { "img": "account", "cam": [728, 400, 1.6], "cur": [727, 553], "click": true,
         "text": "Create account, and you're in." }
     ]},
@@ -69,7 +69,7 @@ window.TOUR = {
       { "img": "from-gramps", "cam": [727, 300, 1.4], "cur": [942, 410], "click": true,
         "text": "Use this tree opens it straight away." },
       { "img": "gramps-home", "cam": [728, 410, 1], "cur": [265, 163],
-        "text": "Here's the Example tree: over two thousand people. The Home Person is the one you chose in Gramps, and your bookmarks came along too." },
+        "text": "Here's the Example tree: over two thousand people. The Home Person is the one you chose in Gramps, and your bookmarks are there too." },
       { "img": "gramps-home", "cam": [300, 200, 2], "cur": [265, 163], "click": true, "path": "/home",
         "text": "Click the Home Person to open their page." },
       { "img": "home-person", "cam": [728, 410, 1], "cur": [380, 461], "path": "/person",
@@ -81,7 +81,7 @@ window.TOUR = {
       { "img": "search-all", "cam": [600, 300, 1.4], "cur": [400, 162], "path": "/search",
         "text": "And the Search all box, at the top of every page, looks through people, families, events, places, sources and notes at once." },
       { "img": "search-all", "cam": [728, 410, 1], "cur": [400, 288], "path": "/search",
-        "text": "That's all of path 1. There's no import step and nothing to keep in sync, so you can go back to Gramps whenever you like. While Gramps has the tree open, Gramps Connect only shows it." }
+        "text": "That's all of path 1, and you can go back to Gramps whenever you like. While Gramps has the tree open, Gramps Connect only shows it." }
     ]},
     { "title": "Path 2: from nothing", "path": "/home", "steps": [
       { "img": "empty-home", "cam": [400, 240, 1.8], "cur": [190, 268], "click": true,
