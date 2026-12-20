@@ -6,7 +6,7 @@ import {
 import type { GrampsDate } from "@gramps-connect/gramps-date";
 import { getToken } from "../auth/auth";
 import { fetchPage, type QueryItem } from "../store/api";
-import { CITATION_VIEW, CONFIDENCE_LABELS, MEDIA_VIEW, NOTE_VIEW, PLACE_VIEW, SOURCE_VIEW, TAG_VIEW } from "../store/views";
+import { CITATION_VIEW, CONFIDENCE_LABELS, MEDIA_VIEW, NOTE_VIEW, PLACE_VIEW, REPOSITORY_VIEW, SOURCE_VIEW, TAG_VIEW } from "../store/views";
 import { DRAFT_TYPE_LABELS, type DraftEntry, type DraftType } from "../store/draftStack";
 import { DateInput } from "./DateInput";
 import { TagOrderField } from "./TagOrderField";
@@ -93,6 +93,11 @@ type FieldSpec =
        * override (same convention every other picker in this app uses). */
       kind: "refList"; key: string; label: string; refView: ViewConfig; refType: DraftType; searchField: string;
       createLabel: string;
+      /** Set when the list holds wrapped refs (`{_class, ref, ...}`) rather
+       * than bare handles -- Source.reporef_list's RepoRef. Builds the entry
+       * for a newly added handle; existing entries keep their other fields
+       * (call number, media type) untouched. */
+      wrap?: (handle: string) => Record<string, unknown>;
     }
   | {
       /** Media -- same list shape as refList, but a wrapped `{_class:
@@ -151,6 +156,20 @@ const TAGS_FIELD: FieldSpec = {
 };
 const MEDIA_FIELD: FieldSpec = { kind: "mediaList", key: "media_list", label: N_("Media") };
 
+type RefListSpec = Extract<FieldSpec, { kind: "refList" }>;
+type RefListEntry = string | { ref: string };
+
+/** A refList field's stored entries and their handles, bare or wrapped. */
+function refListEntries(data: Record<string, unknown>, f: RefListSpec): RefListEntry[] {
+  return (data[f.key] as RefListEntry[] | undefined) ?? [];
+}
+function entryHandle(entry: RefListEntry): string {
+  return typeof entry === "string" ? entry : entry.ref;
+}
+function wrapEntry(f: RefListSpec, handle: string): RefListEntry {
+  return f.wrap ? (f.wrap(handle) as { ref: string }) : handle;
+}
+
 const FIELD_SPECS: Partial<Record<DraftType, { quick: FieldSpec[]; details: FieldSpec[] }>> = {
   event: {
     quick: [
@@ -196,6 +215,11 @@ const FIELD_SPECS: Partial<Record<DraftType, { quick: FieldSpec[]; details: Fiel
       // No CITATIONS_FIELD -- a Source has no citation_list of its own
       // (see components/related/config.ts's own comment on why: citations
       // point *at* a source, not the other way around).
+      {
+        kind: "refList", key: "reporef_list", label: N_("Repositories"), refView: REPOSITORY_VIEW, refType: "repository",
+        searchField: "name", createLabel: "Repository",
+        wrap: (handle) => ({ _class: "RepoRef", ref: handle, call_number: "", media_type: "" }),
+      },
       NOTES_FIELD, MEDIA_FIELD, TAGS_FIELD,
       GRAMPS_ID_FIELD,
     ],
@@ -386,8 +410,7 @@ export function ObjectEditDialog({
           return withGrampsId(item.gramps_id as string | undefined, text);
         });
       } else if (f.kind === "refList") {
-        const refs = (draft.data[f.key] as string[] | undefined) ?? [];
-        for (const h of refs) maybeAdd(h, f.refView, (item) => pickerResultLabel(f.refType, item));
+        for (const e of refListEntries(draft.data, f)) maybeAdd(entryHandle(e), f.refView, (item) => pickerResultLabel(f.refType, item));
       } else if (f.kind === "mediaList") {
         const refs = (draft.data[f.key] as { ref: string }[] | undefined) ?? [];
         for (const r of refs) maybeAdd(r.ref, MEDIA_VIEW, (item) => pickerResultLabel("media", item));
@@ -433,9 +456,9 @@ export function ObjectEditDialog({
     for (const f of listFields) {
       const cancelled = cancelledNewDraftHandles(stack, draft.handle, f.refType, `__${f.key}_`);
       if (cancelled.length === 0) continue;
-      const refs = (data[f.key] as string[] | undefined) ?? [];
-      if (refs.some((h) => cancelled.includes(h))) {
-        patch[f.key] = refs.filter((h) => !cancelled.includes(h));
+      const entries = refListEntries(data, f);
+      if (entries.some((e) => cancelled.includes(entryHandle(e)))) {
+        patch[f.key] = entries.filter((e) => !cancelled.includes(entryHandle(e)));
         changed = true;
       }
     }
@@ -783,7 +806,8 @@ export function ObjectEditDialog({
           />
         );
       case "refList": {
-        const refs = (draft.data[f.key] as string[] | undefined) ?? [];
+        const entries = refListEntries(draft.data, f);
+        const refs = entries.map(entryHandle);
         const fieldPrefix = `__${f.key}_`;
         const editFieldPrefix = `__${f.key}_edit_`;
         return (
@@ -792,16 +816,21 @@ export function ObjectEditDialog({
             label={t(f.label)}
             refs={refs}
             displayOrder={f.refType === "tag" ? orderTags : undefined}
-            onMove={f.refType === "tag" ? undefined : (from, to) => onChange({ [f.key]: moveItem(refs, from, to) })}
+            onMove={f.refType === "tag" ? undefined : (from, to) => onChange({ [f.key]: moveItem(entries, from, to) })}
             labels={pickedLabels}
             newDraftsByHandle={newDraftsByHandle(stack, draft.handle, f.refType, fieldPrefix)}
             findEditDraft={(h) => findEditDraft(stack, draft.handle, editFieldPrefix, h)}
             onAddExisting={(item) => {
               setPickedLabels((prev) => ({ ...prev, [item.handle]: pickerResultLabel(f.refType, item) }));
-              onChange({ [f.key]: [...refs, item.handle] });
+              onChange({ [f.key]: [...entries, wrapEntry(f, item.handle)] });
             }}
-            onAddNew={() => onChange(openNewListItemPatch(onOpenDraft, f.refType, fieldPrefix, f.key, refs))}
-            onRemoveExisting={(h) => onChange({ [f.key]: refs.filter((x) => x !== h) })}
+            onAddNew={() => {
+              const patch = openNewListItemPatch(onOpenDraft, f.refType, fieldPrefix, f.key, refs);
+              const handles = patch[f.key] as string[];
+              const added = handles[handles.length - 1];
+              onChange({ ...patch, [f.key]: [...entries, wrapEntry(f, added)] });
+            }}
+            onRemoveExisting={(h) => onChange({ [f.key]: entries.filter((e) => entryHandle(e) !== h) })}
             onOpenEditDraft={(h) => onOpenEditDraft(f.refType, h, `${editFieldPrefix}${h}`)}
             onReopenDraft={onShowDraft}
             onCancelDraft={onCloseDraft}
