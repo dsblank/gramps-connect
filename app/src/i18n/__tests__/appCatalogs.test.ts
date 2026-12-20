@@ -6,7 +6,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 // @ts-expect-error -- a plain .mjs script, no type declarations
-import { extract, readCatalog, templateCatalog, TEMPLATE_PATH } from "../../../../scripts/i18n-extract.mjs";
+import { catalogFileText, extract, readCatalog, templateCatalog, TEMPLATE_PATH } from "../../../../scripts/i18n-extract.mjs";
 import { desktopOverrides, desktopStrings } from "../i18n";
 
 const COMPLETE_LANGUAGES = ["de", "fr"];
@@ -21,8 +21,16 @@ describe("the app's own translation catalogs", async () => {
 
   it("the English template (en.json) lists exactly the text there is to translate", () => {
     // Rewrite it with: node scripts/i18n-extract.mjs --template
-    const template = JSON.parse(readFileSync(TEMPLATE_PATH, "utf8"));
-    expect(template).toEqual(templateCatalog(strings, desktop, desktopOverrides));
+    expect(readFileSync(TEMPLATE_PATH, "utf8")).toBe(catalogFileText(templateCatalog(strings, desktop, desktopOverrides)));
+  });
+
+  it("no catalog file holds a control character, which translation tools refuse", () => {
+    for (const lang of ["en", ...COMPLETE_LANGUAGES]) {
+      const file = lang === "en" ? TEMPLATE_PATH : TEMPLATE_PATH.replace(/en\.json$/, `${lang}.json`);
+      const keys = Object.keys(JSON.parse(readFileSync(file, "utf8")));
+      // eslint-disable-next-line no-control-regex
+      expect(keys.filter((k) => /[\u0000-\u001f]/.test(k)), lang).toEqual([]);
+    }
   });
 
   for (const lang of COMPLETE_LANGUAGES) {

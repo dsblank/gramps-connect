@@ -119,7 +119,8 @@ describe("tx(): the same English with two meanings", () => {
   it("uses the wording for its own meaning, and the plain text's where an app-only word has none", async () => {
     vi.stubGlobal("fetch", async (url: string) => new Response(JSON.stringify(
       url.includes("/lang/app/")
-        ? { [contextKey("source code", "Code")]: "Quelltext", Zorp: "Zorpen" }
+        // As the catalog file writes it: "␄" stands for the separator.
+        ? { "source code\u2404Code": "Quelltext", Zorp: "Zorpen" }
         : {},
     )));
     await setLanguage("de");

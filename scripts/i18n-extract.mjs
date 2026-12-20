@@ -253,10 +253,25 @@ export async function lowercasedTranslations() {
   return found;
 }
 
-/** The app's own catalog for a language ({} if there isn't one yet). */
+/** What stands for CONTEXT_SEPARATOR in the catalog files: "␄", the visible
+ * symbol for it, since translation tools such as Weblate refuse a control
+ * character in a key (app/src/i18n/marker.ts's FILE_CONTEXT_SEPARATOR). */
+const FILE_CONTEXT_SEPARATOR = "\u2404";
+const toFileKey = (key) => key.split(CONTEXT_SEPARATOR).join(FILE_CONTEXT_SEPARATOR);
+const fromFileKey = (key) => key.split(FILE_CONTEXT_SEPARATOR).join(CONTEXT_SEPARATOR);
+
+/** A catalog as its file holds it: keys in file form, sorted, one per line. */
+export function catalogFileText(catalog) {
+  const keys = Object.keys(catalog).map(toFileKey).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  return JSON.stringify(Object.fromEntries(keys.map((k) => [k, catalog[fromFileKey(k)]])), null, 1) + "\n";
+}
+
+/** The app's own catalog for a language ({} if there isn't one yet), with
+ * the keys the app looks up. */
 export function readCatalog(lang) {
   try {
-    return JSON.parse(readFileSync(join(ROOT, "app", "public", "lang", "app", `${lang}.json`), "utf8"));
+    const entries = JSON.parse(readFileSync(join(ROOT, "app", "public", "lang", "app", `${lang}.json`), "utf8"));
+    return Object.fromEntries(Object.entries(entries).map(([k, v]) => [fromFileKey(k), v]));
   } catch {
     return {};
   }
@@ -267,10 +282,10 @@ export function readCatalog(lang) {
  * catalog may hold, each with the English it shows. That is the app's own
  * text plus the Gramps words a catalog may override (desktopOverrides), so
  * a translation tool that rewrites a catalog keeps those entries. A key
- * with a context ("source code\u0004Code") shows the text after it. */
+ * with a context ("source code\u0004Code") shows the text after it. Keys
+ * are as the app looks them up; catalogFileText() writes the file. */
 export function templateCatalog(strings, desktop, overrides) {
   const keys = [...strings.keys()].filter((s) => !desktop.has(s) || overrides.has(s));
-  keys.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
   return Object.fromEntries(keys.map((k) => [k, k.split(CONTEXT_SEPARATOR).at(-1)]));
 }
 
@@ -420,7 +435,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.error(`${missing.length} of ${needed.length} strings have no ${lang} translation (Gramps' own words come from the server)`);
   } else if (arg === "--template") {
     const { desktop, overrides } = await desktopVocabulary();
-    const text = JSON.stringify(templateCatalog(strings, desktop, overrides), null, 1) + "\n";
+    const text = catalogFileText(templateCatalog(strings, desktop, overrides));
     writeFileSync(TEMPLATE_PATH, text);
     console.error(`wrote ${relative(ROOT, TEMPLATE_PATH)}: ${text.split("\n").length - 3} strings`);
   } else if (arg === "--status") {
@@ -505,8 +520,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     if (process.argv.includes("--write") && accepted.some((a) => !a.store)) {
       const next = { ...catalog };
       for (const { english, text, store } of accepted) if (!store) next[english] = text;
-      const sorted = Object.fromEntries(Object.entries(next).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
-      writeFileSync(join(ROOT, "app", "public", "lang", "app", `${lang}.json`), JSON.stringify(sorted, null, 1) + "\n");
+      writeFileSync(join(ROOT, "app", "public", "lang", "app", `${lang}.json`), catalogFileText(next));
     }
     console.error(`${accepted.length} to take, ${rejected.length} skipped, ${conflicts.length} in conflict${process.argv.includes("--write") ? " (written)" : " (use --write to apply)"}`);
   } else if (arg === "--lowercased") {

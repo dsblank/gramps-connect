@@ -2889,7 +2889,7 @@
  "showing {count}": "zeige {count}",
  "showing {count} / {total}": "zeige {count} / {total}",
  "shows": "zeigt",
- "source code\u0004Code": "Code",
+ "source code␄Code": "Code",
  "text": "Text",
  "the document": "das Dokument",
  "the home person": "der Hauptperson",
