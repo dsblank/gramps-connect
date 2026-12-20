@@ -21,7 +21,7 @@ import { STORAGE_KEYS } from "../store/storageKeys";
 // In its own module, with no imports, so modules this one imports (api.ts,
 // through translationsApi.ts) can use it while loading.
 export { N_, contextKey, splitKey, CONTEXT_SEPARATOR } from "./marker";
-import { contextKey } from "./marker";
+import { contextKey, fromCatalogFile } from "./marker";
 
 const STORAGE_KEY = STORAGE_KEYS.language;
 
@@ -415,7 +415,7 @@ export function setSuggestion(english: string, text: string, seenOn = ""): void 
 export async function setLanguage(newLang: string): Promise<void> {
   const [frontend, app, latest, server] = await Promise.all([
     newLang === "en" ? Promise.resolve({}) : fetchStatic(`/lang/${newLang}.json`),
-    newLang === "en" ? Promise.resolve({}) : fetchStatic(`/lang/app/${newLang}.json`),
+    newLang === "en" ? Promise.resolve({}) : fetchStatic(`/lang/app/${newLang}.json`).then(fromCatalogFile),
     // Gramps' words from its latest catalog (scripts/bootstrap-translations.py):
     // newer than whichever Gramps the server has installed.
     newLang === "en" ? Promise.resolve({}) : fetchStatic(`/lang/gramps/${newLang}.json`),

@@ -18,6 +18,20 @@ export function contextKey(context: string, text: string): string {
   return context + CONTEXT_SEPARATOR + text;
 }
 
+/** What stands for CONTEXT_SEPARATOR in the app's catalog files
+ * (app/public/lang/app/*.json): "␄", the visible symbol for the same
+ * character. Translation tools such as Weblate refuse a control character
+ * in a key, so the files hold "source code␄Code", and reading a file turns
+ * it back into the key the app looks up. */
+export const FILE_CONTEXT_SEPARATOR = "\u2404";
+
+/** A catalog file's entries with the keys the app looks up. */
+export function fromCatalogFile(entries: Record<string, string>): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(entries).map(([key, text]) => [key.split(FILE_CONTEXT_SEPARATOR).join(CONTEXT_SEPARATOR), text]),
+  );
+}
+
 /** A catalog key as { context, english }; the context is "" for plain text. */
 export function splitKey(key: string): { context: string; english: string } {
   const at = key.indexOf(CONTEXT_SEPARATOR);
