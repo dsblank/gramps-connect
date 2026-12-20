@@ -32,14 +32,11 @@ ten minutes look like, along the two paths people usually take.&lt;/p&gt;
 &lt;/ul&gt;
 &lt;h2&gt;First, an account&lt;/h2&gt;
 &lt;p&gt;The first time it opens, Gramps Connect asks you to make up a username
-and a password. That&amp;rsquo;s all it asks.&lt;/p&gt;
+and a password, and what name to show for you.&lt;/p&gt;
 &lt;figure&gt;&lt;img alt=&quot;The welcome form: Username &amp;quot;sam&amp;quot;, Your name &amp;quot;Sam&amp;quot;, a password typed twice, and a Create account button&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/getting-started-account.jpg&quot; /&gt;&lt;/figure&gt;
 &lt;p&gt;Then it opens on an empty family tree, called simply &lt;em&gt;Family Tree&lt;/em&gt;, with
 one card on the Home page asking how you&amp;rsquo;d like to begin.&lt;/p&gt;
 &lt;figure&gt;&lt;img alt=&quot;Home with only a Get started card: &amp;quot;This family tree is empty. How would you like to begin?&amp;quot; and three choices: Use my family tree from Gramps, Import a file, Add the first person&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/getting-started-empty-home.jpg&quot; /&gt;&lt;/figure&gt;
-&lt;p&gt;We used to fill this page with cards for discussions, stories, blog
-posts and statistics, every one of them empty. Now the Get started card
-is all there is until the tree has someone in it.&lt;/p&gt;
 &lt;h2&gt;Path 1: You already have a tree in Gramps&lt;/h2&gt;
 &lt;p&gt;&lt;strong&gt;Use my family tree from Gramps…&lt;/strong&gt; lists the trees Gramps knows about
 on this computer, with how many people are in each. Pick one, and

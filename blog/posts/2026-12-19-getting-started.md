@@ -24,7 +24,7 @@ ten minutes look like, along the two paths people usually take.
 ## First, an account
 
 The first time it opens, Gramps Connect asks you to make up a username
-and a password. That's all it asks.
+and a password, and what name to show for you.
 
 ![The welcome form: Username "sam", Your name "Sam", a password typed twice, and a Create account button](img/getting-started-account.jpg)
 
@@ -32,10 +32,6 @@ Then it opens on an empty family tree, called simply *Family Tree*, with
 one card on the Home page asking how you'd like to begin.
 
 ![Home with only a Get started card: "This family tree is empty. How would you like to begin?" and three choices: Use my family tree from Gramps, Import a file, Add the first person](img/getting-started-empty-home.jpg)
-
-We used to fill this page with cards for discussions, stories, blog
-posts and statistics, every one of them empty. Now the Get started card
-is all there is until the tree has someone in it.
 
 ## Path 1: You already have a tree in Gramps
 
