@@ -1629,6 +1629,7 @@
  "Optional": "Optional",
  "Optional comment alongside the date above": "Optional comment alongside the date above",
  "Optional: groups the changes in between under that message, saved together as one transaction when end_changes() is reached -- if the server refuses it (say, someone else changed one of its records meanwhile), none of the group is saved. Without them, the whole run is one group named after the Gramplet, saved when the run ends.": "Optional: groups the changes in between under that message, saved together as one transaction when end_changes() is reached -- if the server refuses it (say, someone else changed one of its records meanwhile), none of the group is saved. Without them, the whole run is one group named after the Gramplet, saved when the run ends.",
+ "Options": "Options",
  "Or Ctrl+click two people on the board (⌘+click on a Mac).": "Or Ctrl+click two people on the board (⌘+click on a Mac).",
  "Or drag from the tape at the top of the note to a card.": "Or drag from the tape at the top of the note to a card.",
  "Or find one already in the tree's Media…": "Or find one already in the tree's Media…",

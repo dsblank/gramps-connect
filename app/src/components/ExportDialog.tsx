@@ -260,7 +260,7 @@ export function ExportDialog({ opened, onClose }: ExportDialogProps) {
             </Modal>
 
             <Anchor component="button" type="button" size="sm" onClick={() => setShowOptions((v) => !v)}>
-              {showOptions ? "▾" : "▸"} Options ({optionToggles.length + 1})
+              {showOptions ? "▾" : "▸"} {t("Options")} ({optionToggles.length + 1})
             </Anchor>
             <Collapse in={showOptions}>
               <Stack gap="md">
