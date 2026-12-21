@@ -473,3 +473,34 @@ def test_gramps_startup_locale_is_english_and_languages_get_their_own(tmp_path):
     # Without compiled catalogs (a checkout that hasn't run
     # compile-gramps-translations.py) Gramps has no German to give.
     assert out in ("Abbrechen", "Cancel")
+
+
+class _FakeThread:
+    """Stands in for the server thread: records each join() call's timeout."""
+
+    def __init__(self, alive_for=0, interrupt_on=None):
+        self.alive_for = alive_for
+        self.interrupt_on = interrupt_on
+        self.timeouts = []
+
+    def is_alive(self):
+        return len(self.timeouts) < self.alive_for
+
+    def join(self, timeout=None):
+        self.timeouts.append(timeout)
+        if self.interrupt_on is not None and len(self.timeouts) == self.interrupt_on:
+            raise KeyboardInterrupt
+
+
+def test_wait_for_shutdown_joins_in_short_steps():
+    # A join with no timeout can't be interrupted by Ctrl+C on Windows (#288).
+    thread = _FakeThread(alive_for=3)
+    launcher.wait_for_shutdown(thread)
+    assert thread.timeouts == [launcher.SHUTDOWN_POLL_SECONDS] * 3
+
+
+def test_wait_for_shutdown_exits_quietly_on_ctrl_c(capsys):
+    thread = _FakeThread(alive_for=10, interrupt_on=2)
+    launcher.wait_for_shutdown(thread)
+    assert len(thread.timeouts) == 2
+    assert "Shutting down" in capsys.readouterr().out

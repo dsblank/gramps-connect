@@ -541,6 +541,9 @@ def wait_for_server(server_thread: Thread, timeout: float = 30.0) -> None:
     raise RuntimeError(f"Server did not start within {timeout}s on {HOST}:{PORT}")
 
 
+SHUTDOWN_POLL_SECONDS = 0.5
+
+
 def wait_for_shutdown(server_thread: Thread) -> None:
     """Block until Ctrl+C, exiting quietly instead of via PyInstaller's
     generic "unhandled exception" banner.
@@ -555,9 +558,14 @@ def wait_for_shutdown(server_thread: Thread) -> None:
     "Failed to execute script 'launcher' due to unhandled exception!",
     which reads as a crash even though it isn't one. Catching it here
     turns an intentional Ctrl+C into a normal, quiet exit.
+
+    The join waits in short steps, not all at once: on Windows a wait with
+    no timeout can't be interrupted, so Ctrl+C did nothing there (issue
+    #288). With a timeout, the KeyboardInterrupt is raised between steps.
     """
     try:
-        server_thread.join()
+        while server_thread.is_alive():
+            server_thread.join(SHUTDOWN_POLL_SECONDS)
     except KeyboardInterrupt:
         print("\nShutting down ...")
 
