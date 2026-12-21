@@ -15,15 +15,15 @@ import { RefRow, SectionShell } from "./sections/shared";
 import { MediaRegionDialog } from "./MediaRegionDialog";
 import { MediaThumbnail } from "./MediaThumbnail";
 import { AttributeListField, type Attribute, type AttributeOwner } from "../EmbeddedListFields";
-import { SOURCE_MEDIA_TYPES } from "../../data/grampsTypeTables";
+import { GrampsTypeInput } from "../GrampsTypeInput";
 import { t, N_ } from "../../i18n/i18n";
 
-// ChildRefType/EventRoleType/SourceMediaType built-ins (gramps/gen/lib/
-// childreftype.py, eventroletype.py, srcmediatype.py) as plain English
-// strings, "Custom" excluded -- same fix_object_dict()-on-save convention
-// FamilyEditDialog's REL_TYPE_OPTIONS doc comment already explains for
-// FamilyRelType, applied here to a *ref's* own frel/mrel/role/media_type
-// instead of a whole object's type.
+// ChildRefType/EventRoleType built-ins (gramps/gen/lib/childreftype.py,
+// eventroletype.py) as plain English strings, "Custom" excluded -- same
+// fix_object_dict()-on-save convention FamilyEditDialog's REL_TYPE_OPTIONS
+// doc comment already explains for FamilyRelType, applied here to a *ref's*
+// own frel/mrel/role instead of a whole object's type. A RepoRef's
+// media_type takes custom types too (GrampsTypeInput), stored the same way.
 // Exported for FamilyEditDialog.tsx's own "add child" Selects (set frel/mrel
 // up front, rather than only after the fact via this dialog) -- same
 // built-in values, no reason to duplicate the list for a second "new
@@ -335,11 +335,12 @@ export function RefEditDialog({
                   value={fields.call_number}
                   onChange={(e) => set({ call_number: e.currentTarget.value })}
                 />
-                <Select
+                {/* Gramps' own media types, those this tree uses, or a new one. */}
+                <GrampsTypeInput
+                  kind="source_media_types"
                   label={t("Media type")}
-                  data={SOURCE_MEDIA_TYPES.map((v) => ({ value: v, label: t(v) }))}
-                  value={fields.media_type || null}
-                  onChange={(next) => set({ media_type: next ?? "" })}
+                  value={fields.media_type}
+                  onChange={(next) => set({ media_type: next })}
                 />
               </>
             )}

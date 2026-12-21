@@ -38,6 +38,7 @@ import { SITE_TEMPLATES } from "../store/citationTemplateSyntax";
 import { GoqlCompletionDropdown, useGoqlCompletion, COMPLETION_Z_INDEX } from "./goqlCompletion/useGoqlCompletion";
 import { InfoButton } from "./InfoButton";
 import { SOURCE_MEDIA_TYPES } from "../data/grampsTypeTables";
+import { GrampsTypeInput } from "./GrampsTypeInput";
 import { t, N_ } from "../i18n/i18n";
 
 type CitationSettings = DisplaySettings["citation"];
@@ -506,7 +507,18 @@ function MediaTypeTemplates({
 }) {
   const rows = citation.byMediaType;
   const set = (next: CitationSettings["byMediaType"]) => onChange({ ...citation, byMediaType: next });
-  const unused = SOURCE_MEDIA_TYPES.filter((m) => !rows.some((r) => r.mediaType.toLowerCase() === m.toLowerCase()));
+  // The media type being added: Gramps' own, one this tree uses, or new.
+  const [adding, setAdding] = useState("");
+  const addName = adding.trim();
+  const addError = !addName
+    ? null
+    : addName.toLowerCase() === "unknown"
+      ? t("Sources with an unknown media type use the default template")
+      : rows.some((r) => r.mediaType.toLowerCase() === addName.toLowerCase())
+        ? t("Already in the list")
+        : addName.length > 60
+          ? t("At most 60 characters")
+          : null;
   const data = formatterData(citation);
 
   // A built-in the tree has its own copy of is listed as the copy.
@@ -516,18 +528,21 @@ function MediaTypeTemplates({
     return copy ? copy.id : id;
   };
 
-  function add(mediaType: string) {
+  function add(typed: string) {
+    // Gramps' own types in their own spelling, so the suggestion is found.
+    const mediaType = SOURCE_MEDIA_TYPES.find((m) => m.toLowerCase() === typed.toLowerCase()) ?? typed;
     const suggested = SUGGESTED_FOR_MEDIA_TYPE[mediaType];
     const own = suggested && citation.templates.find((tpl) => tpl.name.trim().toLowerCase() === suggested.toLowerCase());
     const formatter = own ? own.id : suggested ? `builtin:${suggested}` : citation.formatter;
     set([...rows, { mediaType, formatter }]);
+    setAdding("");
   }
 
   return (
     <Stack gap="xs">
       <Text fw={600}>{t("Templates for kinds of source")}</Text>
       <Text size="xs" c="dimmed">
-        {t("A source whose first repository has one of these media types uses its template here, unless the source or the citation chose another. The media type is set on the source's repository, in its Repositories list.")}
+        {t("A source whose first repository has one of these media types uses its template here, unless the source or the citation chose another. The media type is set on the source's repository, in its Repositories list: one of Gramps' own, or one you name.")}
       </Text>
       {rows.length > 0 && (
         <Table withTableBorder verticalSpacing={4}>
@@ -569,16 +584,27 @@ function MediaTypeTemplates({
           </Table.Tbody>
         </Table>
       )}
-      {canEdit && unused.length > 0 && (
-        <Select
-          size="xs"
-          w={240}
-          placeholder={t("Add a media type")}
-          aria-label={t("Add a media type")}
-          value={null}
-          onChange={(value) => value && add(value)}
-          data={unused.map((m) => ({ value: m, label: t(m) }))}
-        />
+      {canEdit && (
+        <Group gap="xs" align="flex-start">
+          <Stack gap={2} w={240}>
+            <GrampsTypeInput
+              kind="source_media_types"
+              size="xs"
+              aria-label={t("Add a media type")}
+              placeholder={t("Add a media type")}
+              value={adding}
+              onChange={setAdding}
+            />
+            {addError && (
+              <Text size="xs" c="red">
+                {addError}
+              </Text>
+            )}
+          </Stack>
+          <Button size="xs" variant="default" disabled={!addName || !!addError} onClick={() => add(addName)}>
+            {t("Add")}
+          </Button>
+        </Group>
       )}
     </Stack>
   );
