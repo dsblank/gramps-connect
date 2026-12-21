@@ -37,6 +37,7 @@ import { TemplateSampleTest } from "./TemplateSampleTest";
 import { SITE_TEMPLATES } from "../store/citationTemplateSyntax";
 import { GoqlCompletionDropdown, useGoqlCompletion, COMPLETION_Z_INDEX } from "./goqlCompletion/useGoqlCompletion";
 import { InfoButton } from "./InfoButton";
+import { SOURCE_MEDIA_TYPES } from "../data/grampsTypeTables";
 import { t, N_ } from "../i18n/i18n";
 
 type CitationSettings = DisplaySettings["citation"];
@@ -184,6 +185,8 @@ export function CitationTemplateSettings({
       ...citation,
       formatter: citation.formatter === id ? "legacy" : citation.formatter,
       templates: citation.templates.filter((tpl) => tpl.id !== id),
+      // Kinds of source that used it go back to the default.
+      byMediaType: citation.byMediaType.filter((e) => e.formatter !== id),
     });
   }
 
@@ -200,17 +203,13 @@ export function CitationTemplateSettings({
         allowDeselect={false}
         value={citation.formatter}
         onChange={(value) => value && onChange({ ...citation, formatter: value })}
-        data={[
-          { group: t("Gramps' own"), items: CITATION_FORMATTERS.map((f) => ({ value: f, label: citationFormatterLabel(f) })) },
-          ...(citation.templates.length ? [{ group: t("This tree's"), items: citation.templates.map((tpl) => ({ value: tpl.id, label: tpl.name })) }] : []),
-          { group: t("Websites"), items: group("website").map((b) => ({ value: b.id, label: b.name })) },
-          { group: t("General"), items: group("general").map((b) => ({ value: b.id, label: t(b.name) })) },
-        ].filter((g) => g.items.length)}
+        data={formatterData(citation)}
       />
       <CitationFormatPreview
         formatter={isBuiltinFormatter(citation.formatter) ? citation.formatter : "legacy"}
         template={active}
       />
+      <MediaTypeTemplates citation={citation} canEdit={canEdit} onChange={onChange} />
 
       {/* Before the templates: they're written with these names. */}
       <CitationElementsSettings citation={citation} canEdit={canEdit} onChange={onChange} />
@@ -461,6 +460,125 @@ function CitationElementsSettings({
             {t("Add")}
           </Button>
         </Group>
+      )}
+    </Stack>
+  );
+}
+
+/** Every format a Select can choose, grouped as the Default display
+ * template lists them: values are formatter ids (Legacy, Enhanced, a
+ * template's id). */
+function formatterData(citation: CitationSettings) {
+  const builtins = BUILTIN_TEMPLATES.filter((b) => !citation.templates.some((tpl) => tpl.name.trim().toLowerCase() === b.name.trim().toLowerCase()));
+  const group = (g: "website" | "general") => builtins.filter((b) => b.group === g);
+  return [
+    { group: t("Gramps' own"), items: CITATION_FORMATTERS.map((f) => ({ value: f, label: citationFormatterLabel(f) })) },
+    ...(citation.templates.length ? [{ group: t("This tree's"), items: citation.templates.map((tpl) => ({ value: tpl.id, label: tpl.name })) }] : []),
+    { group: t("Websites"), items: group("website").map((b) => ({ value: b.id, label: b.name })) },
+    { group: t("General"), items: group("general").map((b) => ({ value: b.id, label: t(b.name) })) },
+  ].filter((g) => g.items.length);
+}
+
+/** The general template a kind of source suits, offered first when it's
+ * added (it can be changed right away). */
+const SUGGESTED_FOR_MEDIA_TYPE: Record<string, string> = {
+  Book: "Book",
+  Magazine: "Book",
+  Newspaper: "Newspaper",
+  Tombstone: "Gravestone",
+  Electronic: "Online record",
+  Film: "Archive record",
+  Fiche: "Archive record",
+  Manuscript: "Archive record",
+};
+
+/** "Templates for kinds of source": a template for each Media type (of a
+ * source's first repository reference), used by sources and citations
+ * that don't choose their own (chooseCitationFormat). */
+function MediaTypeTemplates({
+  citation,
+  canEdit,
+  onChange,
+}: {
+  citation: CitationSettings;
+  canEdit: boolean;
+  onChange: (next: CitationSettings) => void;
+}) {
+  const rows = citation.byMediaType;
+  const set = (next: CitationSettings["byMediaType"]) => onChange({ ...citation, byMediaType: next });
+  const unused = SOURCE_MEDIA_TYPES.filter((m) => !rows.some((r) => r.mediaType.toLowerCase() === m.toLowerCase()));
+  const data = formatterData(citation);
+
+  // A built-in the tree has its own copy of is listed as the copy.
+  const shownFormatter = (id: string) => {
+    const builtin = BUILTIN_TEMPLATES.find((b) => b.id === id);
+    const copy = builtin && citation.templates.find((tpl) => tpl.name.trim().toLowerCase() === builtin.name.trim().toLowerCase());
+    return copy ? copy.id : id;
+  };
+
+  function add(mediaType: string) {
+    const suggested = SUGGESTED_FOR_MEDIA_TYPE[mediaType];
+    const own = suggested && citation.templates.find((tpl) => tpl.name.trim().toLowerCase() === suggested.toLowerCase());
+    const formatter = own ? own.id : suggested ? `builtin:${suggested}` : citation.formatter;
+    set([...rows, { mediaType, formatter }]);
+  }
+
+  return (
+    <Stack gap="xs">
+      <Text fw={600}>{t("Templates for kinds of source")}</Text>
+      <Text size="xs" c="dimmed">
+        {t("A source whose first repository has one of these media types uses its template here, unless the source or the citation chose another. The media type is set on the source's repository, in its Repositories list.")}
+      </Text>
+      {rows.length > 0 && (
+        <Table withTableBorder verticalSpacing={4}>
+          <Table.Thead>
+            <Table.Tr>
+              <Table.Th>{t("Media type")}</Table.Th>
+              <Table.Th>{t("Template")}</Table.Th>
+              <Table.Th />
+            </Table.Tr>
+          </Table.Thead>
+          <Table.Tbody>
+            {rows.map((row) => (
+              <Table.Tr key={row.mediaType}>
+                <Table.Td>
+                  <Text size="sm">{t(row.mediaType)}</Text>
+                </Table.Td>
+                <Table.Td>
+                  <Select
+                    size="xs"
+                    aria-label={t("Template for {type} sources").replace("{type}", t(row.mediaType))}
+                    disabled={!canEdit}
+                    allowDeselect={false}
+                    value={shownFormatter(row.formatter)}
+                    onChange={(value) => value && set(rows.map((r) => (r.mediaType === row.mediaType ? { ...r, formatter: value } : r)))}
+                    data={data}
+                  />
+                </Table.Td>
+                <Table.Td>
+                  {canEdit && (
+                    <Group justify="flex-end">
+                      <ActionIcon size="sm" variant="subtle" color="red" onClick={() => set(rows.filter((r) => r.mediaType !== row.mediaType))} aria-label={t("Remove")}>
+                        ✕
+                      </ActionIcon>
+                    </Group>
+                  )}
+                </Table.Td>
+              </Table.Tr>
+            ))}
+          </Table.Tbody>
+        </Table>
+      )}
+      {canEdit && unused.length > 0 && (
+        <Select
+          size="xs"
+          w={240}
+          placeholder={t("Add a media type")}
+          aria-label={t("Add a media type")}
+          value={null}
+          onChange={(value) => value && add(value)}
+          data={unused.map((m) => ({ value: m, label: t(m) }))}
+        />
       )}
     </Stack>
   );

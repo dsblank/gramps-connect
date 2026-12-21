@@ -15,6 +15,7 @@ import { RefRow, SectionShell } from "./sections/shared";
 import { MediaRegionDialog } from "./MediaRegionDialog";
 import { MediaThumbnail } from "./MediaThumbnail";
 import { AttributeListField, type Attribute, type AttributeOwner } from "../EmbeddedListFields";
+import { SOURCE_MEDIA_TYPES } from "../../data/grampsTypeTables";
 import { t, N_ } from "../../i18n/i18n";
 
 // ChildRefType/EventRoleType/SourceMediaType built-ins (gramps/gen/lib/
@@ -35,10 +36,6 @@ export const EVENT_ROLE_OPTIONS = [
   "Primary", "Clergy", "Celebrant", "Aide", "Bride", "Groom", "Witness", "Family",
   "Informant", "Godparent", "Father", "Mother", "Parent", "Child", "Multiple birth",
   "Friend", "Neighbor", "Officiator",
-];
-const REPO_MEDIA_TYPE_OPTIONS = [
-  "Audio", "Book", "Card", "Electronic", "Fiche", "Film", "Magazine", "Manuscript",
-  "Map", "Newspaper", "Photo", "Tombstone", "Video",
 ];
 
 export type RefEditType = "child" | "event" | "person" | "repo" | "media";
@@ -340,7 +337,7 @@ export function RefEditDialog({
                 />
                 <Select
                   label={t("Media type")}
-                  data={REPO_MEDIA_TYPE_OPTIONS.map((v) => ({ value: v, label: t(v) }))}
+                  data={SOURCE_MEDIA_TYPES.map((v) => ({ value: v, label: t(v) }))}
                   value={fields.media_type || null}
                   onChange={(next) => set({ media_type: next ?? "" })}
                 />

@@ -47,7 +47,7 @@ describe("normalizeDisplaySettings", () => {
       place: { auto: false, active: 1, formats: [FULL_PLACE_FORMAT, custom] },
       ids: DEFAULT_DISPLAY_SETTINGS.ids,
       living: { maxAge: 110 },
-      citation: { formatter: "legacy", templates: [], elements: DEFAULT_CITATION_ELEMENTS, minCoverage: DEFAULT_MIN_COVERAGE, minLead: DEFAULT_MIN_LEAD },
+      citation: { formatter: "legacy", templates: [], elements: DEFAULT_CITATION_ELEMENTS, minCoverage: DEFAULT_MIN_COVERAGE, minLead: DEFAULT_MIN_LEAD, byMediaType: [] },
     });
   });
 
@@ -190,7 +190,7 @@ describe("chooseCitationFormat", () => {
   const settings = normalizeDisplaySettings({ citation: { formatter: "enhanced", templates: [mine] } });
 
   it("uses the tree's format when nothing is asked for", () => {
-    expect(chooseCitationFormat(settings, "")).toEqual({ choice: { formatter: "enhanced", template: null }, unknown: null });
+    expect(chooseCitationFormat(settings, "")).toEqual({ choice: { formatter: "enhanced", template: null }, unknown: null, byMediaType: null });
   });
 
   it("finds a template or built-in by name, ignoring case and spaces", () => {
@@ -202,6 +202,7 @@ describe("chooseCitationFormat", () => {
     expect(chooseCitationFormat(settings, "Gone ")).toEqual({
       choice: { formatter: "enhanced", template: null },
       unknown: "Gone",
+      byMediaType: null,
     });
     const withTemplate = normalizeDisplaySettings({ citation: { formatter: "tpl-a", templates: [mine] } });
     expect(chooseCitationFormat(withTemplate, "Gone").choice).toEqual({ formatter: null, template: mine });
@@ -218,6 +219,56 @@ describe("chooseCitationFormat", () => {
     expect(chooseCitationFormat(own, "Find a Grave").choice.template).toEqual(copy);
     // Chosen in Preferences by the built-in's id, it's the tree's copy that's used.
     expect(activeCitationTemplate(own)).toEqual(copy);
+  });
+
+  describe("a template for a kind of source", () => {
+    const byType = normalizeDisplaySettings({
+      citation: {
+        formatter: "enhanced",
+        templates: [mine],
+        byMediaType: [
+          { mediaType: "Newspaper", formatter: builtinTemplateId("Newspaper") },
+          { mediaType: "Book", formatter: "tpl-a" },
+          { mediaType: "Film", formatter: "legacy" },
+        ],
+      },
+    });
+
+    it("is used when nothing is asked for, matching the media type in any case", () => {
+      expect(chooseCitationFormat(byType, "", "newspaper")).toMatchObject({ choice: { template: { name: "Newspaper" } }, byMediaType: "Newspaper" });
+      expect(chooseCitationFormat(byType, "", "Book").choice).toEqual({ formatter: null, template: mine });
+      expect(chooseCitationFormat(byType, "", "Film").choice).toEqual({ formatter: "legacy", template: null });
+    });
+
+    it("gives way to a template the record asks for", () => {
+      expect(chooseCitationFormat(byType, "Legacy", "Newspaper")).toEqual({ choice: { formatter: "legacy", template: null }, unknown: null, byMediaType: null });
+    });
+
+    it("is what a name the tree doesn't have falls back to", () => {
+      expect(chooseCitationFormat(byType, "Gone", "Newspaper")).toMatchObject({ unknown: "Gone", byMediaType: "Newspaper" });
+    });
+
+    it("leaves other kinds of source, and sources with none, to the tree's default", () => {
+      expect(chooseCitationFormat(byType, "", "Map")).toEqual({ choice: { formatter: "enhanced", template: null }, unknown: null, byMediaType: null });
+      expect(chooseCitationFormat(byType, "", "").byMediaType).toBeNull();
+    });
+
+    it("keeps each kind once and only formats there are", () => {
+      const s = normalizeDisplaySettings({
+        citation: {
+          templates: [mine],
+          byMediaType: [
+            { mediaType: " Book ", formatter: "tpl-a" },
+            { mediaType: "book", formatter: "legacy" },
+            { mediaType: "Map", formatter: "tpl-gone" },
+            { mediaType: "", formatter: "legacy" },
+            { mediaType: "Photo" },
+          ],
+        },
+      });
+      expect(s.citation.byMediaType).toEqual([{ mediaType: "Book", formatter: "tpl-a" }]);
+      expect(normalizeDisplaySettings({}).citation.byMediaType).toEqual([]);
+    });
   });
 
   it("keeps a built-in template chosen as the tree's format", () => {

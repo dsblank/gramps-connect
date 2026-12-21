@@ -48,10 +48,11 @@ export async function formatsWritingAsPasted<T extends CitationTemplate>(
 type StoredAttribute = { type?: { string?: string } | string; value?: string };
 const nameOf = (a: StoredAttribute) => (typeof a.type === "string" ? a.type : a.type?.string ?? "");
 
-/** `record` (as stored) with its "Citation template" set to `value`. */
-function withFormat(record: GrampsRecord, value: string): GrampsRecord {
+/** `record` (as stored) with its "Citation template" set to `value`
+ * ("" removes it). */
+export function withFormat(record: GrampsRecord, value: string): GrampsRecord {
   const list = ((record.attribute_list as StoredAttribute[] | undefined) ?? []).filter((a) => nameOf(a) !== CITATION_TEMPLATE_ATTRIBUTE);
-  list.push(blank("SrcAttribute", { type: { _class: "SrcAttributeType", value: 0, string: CITATION_TEMPLATE_ATTRIBUTE }, value }));
+  if (value) list.push(blank("SrcAttribute", { type: { _class: "SrcAttributeType", value: 0, string: CITATION_TEMPLATE_ATTRIBUTE }, value }));
   return { ...record, attribute_list: list };
 }
 

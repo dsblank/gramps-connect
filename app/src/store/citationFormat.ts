@@ -11,6 +11,7 @@ import type { CitationFormatter } from "./displaySettings";
 import { API_BASE } from "../config";
 import { getToken } from "../auth/auth";
 import { apiFetch } from "./apiFetch";
+import { grampsTypeName } from "../data/grampsTypeTables";
 import { t } from "../i18n/i18n";
 
 export function citationFormatterLabel(formatter: CitationFormatter): string {
@@ -112,6 +113,22 @@ export function attributeText(attributeList: unknown, type: string): string {
   if (!Array.isArray(attributeList)) return "";
   const attr = (attributeList as RawAttribute[]).find((a) => attributeTypeName(a?.type) === type);
   return typeof attr?.value === "string" ? attr.value.trim() : "";
+}
+
+/** The Media type of a Source's first repository reference ("Newspaper",
+ * "Book", a custom type's own name), or "" when it has no repository or
+ * the type is Unknown. Takes the REST API's reporef_list (a plain string)
+ * or a stored one (`{"value": 10, "string": ""}`). The first repository
+ * is the one the formatted citation names, so it's the one that counts. */
+export function sourceMediaType(source: object | null | undefined): string {
+  const refs = (source as { reporef_list?: unknown } | null | undefined)?.reporef_list;
+  const type = Array.isArray(refs) ? (refs[0] as { media_type?: unknown } | undefined)?.media_type : undefined;
+  let name: unknown = type;
+  if (type && typeof type === "object") {
+    const { value, string } = type as { value?: unknown; string?: unknown };
+    name = typeof string === "string" && string.trim() ? string : typeof value === "number" ? grampsTypeName("SourceMediaType", value) : "";
+  }
+  return typeof name === "string" && name.trim() && name !== "Unknown" ? name.trim() : "";
 }
 
 /** `attributeList` with the attribute of `type` set to `text`: replaced

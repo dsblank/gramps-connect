@@ -72,4 +72,25 @@ describe("Preferences > Citations", () => {
     expect(saved.citation.endsWith("`attribute_list['URL'].value`")).toBe(true);
     expect(saved.citation).not.toContain("Page or number");
   });
+  it("sets a template for a kind of source, starting from the one it suits", async () => {
+    const user = userEvent.setup();
+    const mine = { id: "tpl-a", name: "My Papers", source: "`title`", citation: "`page`" };
+    renderWithProviders(<Harness initial={{ ...DEFAULT_DISPLAY_SETTINGS.citation, templates: [mine] }} />);
+    // An option of the Select `name`'s own list (others offer the same names).
+    const pick = async (name: string, option: string) => {
+      const input = screen.getByRole("textbox", { name });
+      await user.click(input);
+      const list = document.getElementById(input.getAttribute("aria-controls")!)!;
+      await user.click(within(list).getByRole("option", { name: option, hidden: true }));
+    };
+    await pick("Add a media type", "Newspaper");
+    expect(latest.byMediaType).toEqual([{ mediaType: "Newspaper", formatter: "builtin:Newspaper" }]);
+    // Changed to the tree's own template.
+    await pick("Template for Newspaper sources", "My Papers");
+    expect(latest.byMediaType).toEqual([{ mediaType: "Newspaper", formatter: "tpl-a" }]);
+    // Deleting that template takes the kind back to the default.
+    const row = screen.getByText("My Papers", { selector: "p" }).closest("div[style]")!;
+    await user.click(within(row as HTMLElement).getByRole("button", { name: "Delete" }));
+    expect(latest.byMediaType).toEqual([]);
+  });
 });

@@ -10,6 +10,7 @@ import {
   formatSourceText,
   formattedCitationLines,
   pastedCitationText,
+  sourceMediaType,
   withPastedCitationText,
 } from "../citationFormat";
 import { formatDisplayDate } from "../placeIndex";
@@ -124,5 +125,21 @@ describe("citationTemplateValue", () => {
       const list = [...(has ? [{ type: "Citation text", value: "Text" }] : []), ...(own ? [{ type: "Citation template", value: own }] : [])];
       expect(citationFormatRequest(list, []).citationAsks).toBe(asks);
     }
+  });
+});
+
+describe("sourceMediaType", () => {
+  it("reads the first repository reference's media type, from the REST API or as stored", () => {
+    expect(sourceMediaType({ reporef_list: [{ media_type: "Newspaper" }, { media_type: "Book" }] })).toBe("Newspaper");
+    expect(sourceMediaType({ reporef_list: [{ media_type: { _class: "SourceMediaType", value: 10, string: "" } }] })).toBe("Newspaper");
+    expect(sourceMediaType({ reporef_list: [{ media_type: { _class: "SourceMediaType", value: 0, string: "Probate file" } }] })).toBe("Probate file");
+  });
+
+  it("is empty with no repository, or an Unknown type", () => {
+    expect(sourceMediaType({ reporef_list: [] })).toBe("");
+    expect(sourceMediaType({})).toBe("");
+    expect(sourceMediaType(null)).toBe("");
+    expect(sourceMediaType({ reporef_list: [{ media_type: { value: -1, string: "" } }] })).toBe("");
+    expect(sourceMediaType({ reporef_list: [{ media_type: "Unknown" }] })).toBe("");
   });
 });

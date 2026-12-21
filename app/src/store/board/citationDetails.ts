@@ -6,7 +6,7 @@
 // Legacy/Enhanced written as templates), so whatever attributes a tree's
 // templates name ("Film", "Item", "URL"...) are what's asked: there is no
 // second list of attribute names to keep in step with them.
-import { CITATION_TEMPLATE_ATTRIBUTE } from "../citationFormat";
+import { CITATION_TEMPLATE_ATTRIBUTE, sourceMediaType } from "../citationFormat";
 import { ENHANCED_TEMPLATE, LEGACY_TEMPLATE, parseTemplate, templateExpressions, type CitationTemplate } from "../citationTemplateSyntax";
 import { allCitationTemplates, chooseCitationFormat, type DisplaySettings } from "../displaySettings";
 import type { ChangeBuilder } from "./changes";
@@ -34,8 +34,8 @@ const ATTRIBUTE = /^attribute_list\[\s*(['"])(.+?)\1\s*\]\.value$/;
 
 /** The template a format choice writes with: a tree template, or the
  * built-in one it imitates. */
-function templateOf(settings: DisplaySettings, requested: string): { template: CitationTemplate; name: string | null } {
-  const { choice } = chooseCitationFormat(settings, requested);
+function templateOf(settings: DisplaySettings, requested: string, mediaType = ""): { template: CitationTemplate; name: string | null } {
+  const { choice } = chooseCitationFormat(settings, requested, mediaType);
   if (choice.template) return { template: choice.template, name: choice.template.name };
   return { template: choice.formatter === "enhanced" ? ENHANCED_TEMPLATE : LEGACY_TEMPLATE, name: null };
 }
@@ -85,7 +85,7 @@ export function formatChoices(settings: DisplaySettings): string[] {
  * for a built-in), and the details it asks for. */
 export function leadFormat(settings: DisplaySettings, source: GrampsRecord | null, requested = ""): { name: string | null; fields: DetailField[] } {
   const asked = source ? attributeOf(source, CITATION_TEMPLATE_ATTRIBUTE) : requested;
-  const { template, name } = templateOf(settings, asked);
+  const { template, name } = templateOf(settings, asked, sourceMediaType(source));
   return { name, fields: detailFields(template) };
 }
 
