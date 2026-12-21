@@ -18,7 +18,7 @@ import {
 import { GEOJSON_MIME, isMapFileMime, MAP_FILE_MIMES } from "./mapFileMime";
 import { effectiveFolder } from "./mediaFolderPath";
 import { gtkColorToCss } from "../components/related/color";
-import { t, N_ } from "../i18n/i18n";
+import { t, N_, getI18nSnapshot } from "../i18n/i18n";
 import iconPerson from "../assets/icons/gramps-person.svg";
 import iconFamily from "../assets/icons/gramps-family.svg";
 import iconEvent from "../assets/icons/gramps-event.svg";
@@ -311,7 +311,22 @@ export function parseHandleList(sqlValue: unknown): string[] {
   return sqlValue.split(",");
 }
 
-const RELATIVE_TIME = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+// One formatter per UI language, made on first use: "vor 5 Minuten" in
+// German, "il y a 5 minutes" in French.
+const relativeTimeFormats = new Map<string, Intl.RelativeTimeFormat>();
+function relativeTime(): Intl.RelativeTimeFormat {
+  const lang = getI18nSnapshot().lang.replace(/_/g, "-");
+  let fmt = relativeTimeFormats.get(lang);
+  if (!fmt) {
+    try {
+      fmt = new Intl.RelativeTimeFormat(lang, { numeric: "auto" });
+    } catch {
+      fmt = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+    }
+    relativeTimeFormats.set(lang, fmt);
+  }
+  return fmt;
+}
 const TIME_UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
   ["year", 60 * 60 * 24 * 365],
   ["month", 60 * 60 * 24 * 30],
@@ -334,10 +349,10 @@ export function formatChange(unixSeconds: unknown): string {
   const diffSeconds = n - Date.now() / 1000;
   for (const [unit, secondsInUnit] of TIME_UNITS) {
     if (Math.abs(diffSeconds) >= secondsInUnit) {
-      return RELATIVE_TIME.format(Math.round(diffSeconds / secondsInUnit), unit);
+      return relativeTime().format(Math.round(diffSeconds / secondsInUnit), unit);
     }
   }
-  return RELATIVE_TIME.format(Math.round(diffSeconds / 60), "minute");
+  return relativeTime().format(Math.round(diffSeconds / 60), "minute");
 }
 
 // Full date/time, for the "Last changed" column's hover tooltip -- the cell
@@ -346,7 +361,12 @@ export function formatChange(unixSeconds: unknown): string {
 export function formatChangeTitle(unixSeconds: unknown): string {
   const n = unixSeconds as number | null;
   if (!n) return "";
-  return new Date(n * 1000).toLocaleString();
+  const date = new Date(n * 1000);
+  try {
+    return date.toLocaleString(getI18nSnapshot().lang.replace(/_/g, "-"));
+  } catch {
+    return date.toLocaleString();
+  }
 }
 
 // A primary_name select entry (People's Name column, a family's father/
