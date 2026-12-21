@@ -12,13 +12,14 @@ const FULL: Metadata = {
 };
 
 describe("systemInfoLines", () => {
-  it("reports the versions, the locale and the task queue", () => {
-    expect(systemInfoLines(FULL, "0.1.0")).toEqual([
+  it("reports the versions, both languages and the task queue", () => {
+    expect(systemInfoLines(FULL, "0.1.0", "fr")).toEqual([
       "Gramps 6.0.8",
       "Gramps Web API 3.19.0",
       "Gramps Connect 0.1.0",
       "Gramps Object Query Language 0.3.4",
-      "locale: en",
+      "display language: fr",
+      "server locale: en",
       "task queue: true",
     ]);
   });
@@ -37,7 +38,8 @@ describe("systemInfoLines", () => {
         search: { sifts: { version: "1.3.1" } },
         server: { multi_tree: true, task_queue: true, ocr: true, chat: false, face_detection: true },
       } as Metadata,
-      "0.1.0"
+      "0.1.0",
+      "fr"
     );
     expect(lines.some((line) => /sifts|OCR|chat|multi-tree|face/i.test(line))).toBe(false);
     // Gramps Object Query Language is the only query-language line: neither
@@ -48,7 +50,7 @@ describe("systemInfoLines", () => {
   });
 
   it("omits versions the server didn't report", () => {
-    const lines = systemInfoLines({ ...FULL, gramps_object_query_language: undefined }, "0.1.0");
+    const lines = systemInfoLines({ ...FULL, gramps_object_query_language: undefined }, "0.1.0", "fr");
     expect(lines.some((line) => line.startsWith("Gramps Object Query Language"))).toBe(false);
     // A neighbour's absence leaves the rest untouched.
     expect(lines).toContain("Gramps Web API 3.19.0");
@@ -58,16 +60,16 @@ describe("systemInfoLines", () => {
     // "no queue configured" and "too old to say" are different answers --
     // printing the second as `task queue: false` would be a lie in a bug
     // report.
-    expect(systemInfoLines({ ...FULL, server: { task_queue: false } }, "0.1.0")).toContain(
+    expect(systemInfoLines({ ...FULL, server: { task_queue: false } }, "0.1.0", "fr")).toContain(
       "task queue: false"
     );
-    expect(systemInfoLines({ ...FULL, server: {} }, "0.1.0").some((l) => l.startsWith("task queue"))).toBe(
+    expect(systemInfoLines({ ...FULL, server: {} }, "0.1.0", "fr").some((l) => l.startsWith("task queue"))).toBe(
       false
     );
   });
 
   it("survives a response with nothing in it", () => {
-    expect(systemInfoLines({}, "0.1.0")).toEqual(["Gramps Connect 0.1.0"]);
+    expect(systemInfoLines({}, "0.1.0", "fr")).toEqual(["Gramps Connect 0.1.0", "display language: fr"]);
   });
 
   it("reports email and thumbnail support, only when the server says", () => {
@@ -81,7 +83,8 @@ describe("systemInfoLines", () => {
           max_thumbnail_file_bytes: 52428800,
         },
       },
-      "0.1.0"
+      "0.1.0",
+      "fr"
     );
     expect(lines.slice(-5)).toEqual([
       "task queue: false",
@@ -91,7 +94,7 @@ describe("systemInfoLines", () => {
       "max thumbnail file size: 50 MB",
     ]);
     // a pre-3.22 server sends none of them: no line claims otherwise
-    expect(systemInfoLines(FULL, "0.1.0").some((l) => /email|thumbnail/.test(l))).toBe(false);
+    expect(systemInfoLines(FULL, "0.1.0", "fr").some((l) => /email|thumbnail/.test(l))).toBe(false);
   });
 
   it("lists deprecated settings last, one line each", () => {
@@ -102,7 +105,7 @@ describe("systemInfoLines", () => {
         { option: "SEARCH_INDEX_DIR", replacement: "SEARCH_INDEX_DB_URI" },
       ],
     };
-    expect(systemInfoLines(metadata, "0.1.0").slice(-2)).toEqual([
+    expect(systemInfoLines(metadata, "0.1.0", "fr").slice(-2)).toEqual([
       "deprecated setting: TREE -> GRAMPSWEB_TREE",
       "deprecated setting: SEARCH_INDEX_DIR -> SEARCH_INDEX_DB_URI",
     ]);

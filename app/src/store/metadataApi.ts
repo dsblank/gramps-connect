@@ -78,6 +78,11 @@ export interface Deprecation {
  * and email (the admin tools' password-reset mail can't go out without
  * it).
  *
+ * The language line is ours too: the server's locale is only its own
+ * default (always English in the desktop app), and read as the app's
+ * language when it was labelled plain "locale". So it says "server
+ * locale", next to the language this person actually sees.
+ *
  * Any deprecated server settings follow last, one line each, so they
  * travel with a bug report too; the dialog also shows them in full (see
  * deprecationWarnings).
@@ -87,7 +92,7 @@ export interface Deprecation {
  * the answer and a line claiming otherwise would mislead. Same rule for
  * the feature flag -- "task queue: false" and "this server is too old to
  * say" are different facts. */
-export function systemInfoLines(metadata: Metadata, appVersion: string): string[] {
+export function systemInfoLines(metadata: Metadata, appVersion: string, displayLanguage: string): string[] {
   const lines: string[] = [];
   const version = (label: string, value: string | undefined) => {
     if (value) lines.push(`${label} ${value}`);
@@ -97,7 +102,8 @@ export function systemInfoLines(metadata: Metadata, appVersion: string): string[
   version("Gramps Web API", metadata.gramps_webapi?.version);
   version("Gramps Connect", appVersion);
   version("Gramps Object Query Language", metadata.gramps_object_query_language?.version);
-  if (metadata.locale?.lang) lines.push(`locale: ${metadata.locale.lang}`);
+  lines.push(`display language: ${displayLanguage}`);
+  if (metadata.locale?.lang) lines.push(`server locale: ${metadata.locale.lang}`);
   const flag = (label: string, value: boolean | undefined) => {
     if (typeof value === "boolean") lines.push(`${label}: ${value}`);
   };

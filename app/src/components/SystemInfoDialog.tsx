@@ -11,7 +11,7 @@ import {
 } from "@mantine/core";
 import { getToken } from "../auth/auth";
 import { deprecationWarnings, fetchServerMetadata, systemInfoLines, type Deprecation } from "../store/metadataApi";
-import { t } from "../i18n/i18n";
+import { getI18nSnapshot, t } from "../i18n/i18n";
 import { CopyTextButton } from "./CopyTextButton";
 
 interface SystemInfoDialogProps {
@@ -80,7 +80,7 @@ export function SystemInfoDialog({ opened, onClose }: SystemInfoDialogProps) {
     (async () => {
       const metadata = await fetchServerMetadata(await getToken());
       if (cancelled) return;
-      setLines(systemInfoLines(metadata, __APP_VERSION__));
+      setLines(systemInfoLines(metadata, __APP_VERSION__, getI18nSnapshot().lang));
       setWarnings(deprecationWarnings(metadata));
       setStage("ready");
     })().catch((err: any) => {
