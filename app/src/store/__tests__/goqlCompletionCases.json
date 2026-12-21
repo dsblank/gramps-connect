@@ -1470,6 +1470,126 @@
     },
     {
       "namespace": "Person",
+      "source": "primary_name.first_name + ",
+      "contains": [
+        "\"",
+        "primary_name",
+        "birth",
+        "len"
+      ],
+      "kind": {
+        "\"": "punctuation"
+      },
+      "excludes": [
+        "not",
+        "any",
+        "None"
+      ]
+    },
+    {
+      "namespace": "Person",
+      "source": "birth.date.sortval - ",
+      "contains": [
+        "birth",
+        "len"
+      ],
+      "excludes": [
+        "\""
+      ]
+    },
+    {
+      "namespace": "Person",
+      "source": "primary_name.first_name + \" \" + primary_name.ca",
+      "expect": [
+        "call"
+      ]
+    },
+    {
+      "namespace": "Person",
+      "source": "primary_name.first_name + \" \" + primary_name.call ",
+      "contains": [
+        "==",
+        "<",
+        "and"
+      ]
+    },
+    {
+      "namespace": "Person",
+      "source": "primary_name.call or ",
+      "contains": [
+        "\"",
+        "primary_name",
+        "len"
+      ],
+      "excludes": [
+        "any",
+        "not",
+        "like",
+        "regex",
+        "exists"
+      ],
+      "kind": {
+        "\"": "punctuation"
+      }
+    },
+    {
+      "namespace": "Person",
+      "source": "gender == 1 and (primary_name.call or ",
+      "contains": [
+        "\"",
+        "primary_name"
+      ],
+      "excludes": [
+        "any",
+        "not"
+      ]
+    },
+    {
+      "namespace": "Person",
+      "source": "(primary_name.call or primary_name.fi",
+      "expect": [
+        "first_name"
+      ]
+    },
+    {
+      "namespace": "Person",
+      "source": "(primary_name.call or primary_name.first_name) ",
+      "contains": [
+        "==",
+        "!=",
+        "<"
+      ]
+    },
+    {
+      "namespace": "Person",
+      "source": "gender == 1 or ",
+      "contains": [
+        "any",
+        "not",
+        "primary_name"
+      ],
+      "excludes": [
+        "\""
+      ]
+    },
+    {
+      "namespace": "Person",
+      "source": "any(events) or ",
+      "contains": [
+        "any",
+        "not"
+      ]
+    },
+    {
+      "namespace": "Person",
+      "source": "any(e for e in events if e.gramps_id or ",
+      "contains": [
+        "any",
+        "not"
+      ]
+    },
+    {
+      "namespace": "Person",
       "source": "attribute_list['Age'].",
       "expect": [
         "citation_list",

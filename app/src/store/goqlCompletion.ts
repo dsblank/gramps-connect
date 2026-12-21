@@ -208,6 +208,8 @@ const TOKEN_RE = new RegExp(
 type Expected =
   | "operand"
   | "number"
+  | "sum"
+  | "value_or"
   | "operator"
   | "value"
   | "is_value"
@@ -338,9 +340,13 @@ function expected(text: string): [Expected, boolean] {
     if (previous && previous[0] === "string") return ["path", comprehension];
     return ["in_list", comprehension];
   }
+  // `call or `: or between values, picking the first that isn't empty.
+  if (isWord(last, "or") && orBetweenValues(toks.slice(0, -1))) return ["value_or", comprehension];
   if (last[0] === "name" && OPERAND_AFTER.has(last[1])) return ["operand", comprehension];
-  // After an arithmetic operator: something with a numeric value.
-  if (last[0] === "other" && "+-*/".includes(last[1])) return ["number", comprehension];
+  // After `+`, which also joins text: a number or text.
+  if (last[0] === "other" && last[1] === "+") return ["sum", comprehension];
+  // After any other arithmetic operator: something with a numeric value.
+  if (last[0] === "other" && "-*/".includes(last[1])) return ["number", comprehension];
   if (last[0] === "operator") return ["value", comprehension];
   if (endsOperand(last)) {
     if (top && (top.values || top.subscript || SINGLE_TOKEN_ROLES.has(frameRole(top) as Expected))) {
@@ -349,6 +355,81 @@ function expected(text: string): [Expected, boolean] {
     return ["operator", comprehension];
   }
   return ["nothing", comprehension];
+}
+
+// Calls that are conditions, not values.
+const CONDITION_CALLS = new Set(["any", "exists", "like", "regex"]);
+
+function isBracket(token: Token, brackets: string): boolean {
+  return token[0] === "other" && brackets.includes(token[1]);
+}
+
+/** Are `toks` one value -- a path, a literal, a computed value, or a
+ * `(...)` group holding one -- rather than a condition? */
+function isValueSpan(toks: Token[]): boolean {
+  if (!toks.length) return false;
+  const [firstKind, firstText] = toks[0];
+  if (firstKind === "name" && (CONDITION_CALLS.has(firstText) || NON_OPERAND_WORDS.has(firstText))) return false;
+  if (isBracket(toks[0], "(") && isBracket(toks[toks.length - 1], ")")) {
+    let depth = 0;
+    let oneGroup = true;
+    for (let i = 0; i < toks.length; i++) {
+      if (isBracket(toks[i], "([")) depth++;
+      else if (isBracket(toks[i], ")]")) depth--;
+      if (depth === 0 && i < toks.length - 1) {
+        oneGroup = false; // `(a) + (b)`: not one group
+        break;
+      }
+    }
+    if (oneGroup) return partsAreValues(toks.slice(1, -1));
+  }
+  let depth = 0;
+  for (const token of toks) {
+    const [kind, text] = token;
+    if (isBracket(token, "([")) depth++;
+    else if (isBracket(token, ")]")) depth--;
+    else if (depth === 0 && (kind === "operator" || (kind === "name" && NON_OPERAND_WORDS.has(text)))) return false;
+  }
+  return true;
+}
+
+/** `a or b or ...` with every part a value (isValueSpan). */
+function partsAreValues(toks: Token[]): boolean {
+  const parts: Token[][] = [[]];
+  let depth = 0;
+  for (const token of toks) {
+    if (isBracket(token, "([")) depth++;
+    else if (isBracket(token, ")]")) depth--;
+    if (depth === 0 && isWord(token, "or")) parts.push([]);
+    else parts[parts.length - 1].push(token);
+  }
+  return parts.every(isValueSpan);
+}
+
+/** Is the `or` after `toks` one between values (`call or `)? Only where a
+ * value can stand on its own: at the start of the text (a select or
+ * order_by entry) or of a plain `(` group, the or-chain so far all
+ * values. Anywhere else `or` joins conditions. */
+function orBetweenValues(toks: Token[]): boolean {
+  let depth = 0;
+  for (let i = toks.length - 1; i >= 0; i--) {
+    const token = toks[i];
+    const [kind, text] = token;
+    if (isBracket(token, ")]")) {
+      depth++;
+    } else if (isBracket(token, "([,")) {
+      if (depth === 0) {
+        const previous = i > 0 ? toks[i - 1] : null;
+        const opensGroup =
+          text === "(" && !(previous !== null && previous[0] === "name" && !NON_OPERAND_WORDS.has(previous[1]));
+        return opensGroup && partsAreValues(toks.slice(i + 1));
+      }
+      depth--;
+    } else if (depth === 0 && kind === "name" && ["and", "not", "if", "for", "in", "is"].includes(text)) {
+      return false;
+    }
+  }
+  return partsAreValues(toks);
 }
 
 /** The constants the value being written at the end of `text` takes,
@@ -1226,8 +1307,10 @@ export function completeFromVocabularies(
       }
     } else if (want === "path") {
       candidates = paths;
-    } else if (want === "number") {
+    } else if (want === "number" || want === "sum" || want === "value_or") {
       candidates = [...paths, ["len", "function", null], ...envNames];
+      // `+` joins text, and `or` picks between texts too.
+      if (want !== "number") candidates.push(quote);
     } else if (want === "string") {
       candidates = [quote];
     } else if (want === "collection") {
@@ -1309,13 +1392,13 @@ export function completeFromVocabularies(
       const typed = typedBacklinksWalk(vocabs, chain);
       const context = typed.typed ? typed.context : walk(vocabs, namespace, segs, bindings);
       candidates = context ? namesAt(vocabs, context) : [];
-      if (context && ["operand", "value", "is_value", "number"].includes(role)) {
+      if (context && ["operand", "value", "is_value", "number", "sum", "value_or"].includes(role)) {
         // `father.families[0]...`: one entry of a collection, across a hop.
         candidates = [...candidates, ...indexedSteps(vocabs, context)];
       }
       if (role === "iterable") {
         candidates = listSteps(vocabs, context, candidates, segs, bindings, laterLoop);
-      } else if (!["operand", "value", "is_value", "path", "number"].includes(role)) {
+      } else if (!["operand", "value", "is_value", "path", "number", "sum", "value_or"].includes(role)) {
         candidates = [];
       }
     }

@@ -129,7 +129,7 @@ RUN python /tmp/webapi-requirements.py /src/gramps-web-api/pyproject.toml \
 RUN pip install --no-cache-dir -r /tmp/requirements.txt gunicorn
 # Same pin as deploy/Dockerfile, Dockerfile.slim and
 # .github/workflows/build-standalone.yml; bump them together.
-RUN pip install --no-cache-dir "gramps-object-query-language>=0.5.27"
+RUN pip install --no-cache-dir "gramps-object-query-language>=0.5.28"
 
 # --- Stage 4: runtime ----------------------------------------------------
 FROM python:3.13-slim
