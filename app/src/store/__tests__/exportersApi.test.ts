@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_LIVING,
+  DEFAULT_PEOPLE,
   exportQueryParams,
   initialToggleValues,
   togglesFor,
@@ -70,6 +71,23 @@ describe("exportQueryParams", () => {
       state({ living: "ExcludeAll", yearsAfterDeath: 30 })
     );
     expect(restricted).toMatchObject({ living: "ExcludeAll", years_after_death: "30" });
+  });
+
+  it("sends a people filter with the handle of the person it starts from", () => {
+    const params = exportQueryParams("ged", state({ people: "Ancestors", startPerson: "GNUJQCL9MD64AM56OH" }));
+    expect(params).toMatchObject({ person: "Ancestors", handle: "GNUJQCL9MD64AM56OH" });
+  });
+
+  it("sends no people filter for everyone, or without a starting person", () => {
+    // the server refuses `person` with no starting person
+    for (const people of [DEFAULT_PEOPLE, undefined]) {
+      const params = exportQueryParams("ged", state({ people, startPerson: "GNUJQCL9MD64AM56OH" }));
+      expect(params.person).toBeUndefined();
+      expect(params.handle).toBeUndefined();
+    }
+    const noPerson = exportQueryParams("ged", state({ people: "Descendants", startPerson: null }));
+    expect(noPerson.person).toBeUndefined();
+    expect(noPerson.handle).toBeUndefined();
   });
 
   it("falls back to a toggle's own initial value when state has no entry", () => {
