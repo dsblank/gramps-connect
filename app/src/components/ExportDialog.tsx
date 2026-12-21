@@ -16,16 +16,23 @@ import {
 import { getToken, hasPermissions } from "../auth/auth";
 import {
   DEFAULT_LIVING,
+  DEFAULT_PEOPLE,
   DEFAULT_YEARS_AFTER_DEATH,
   exportQueryParams,
   initialToggleValues,
   listExporters,
   LIVING_MODES,
+  PEOPLE_FILTERS,
   togglesFor,
   type ExporterSummary,
 } from "../store/exportersApi";
+import { getHomePersonHandle } from "../store/homePersonPreference";
 import { stripMnemonic } from "../store/jobsPromote";
+import { rememberPersonLabel, usePersonLabels } from "../store/personLabels";
 import { startTreeExport } from "../store/startExport";
+import { PERSON_VIEW } from "../store/views";
+import { RecordPicker } from "./RecordPicker";
+import { pickerResultLabel } from "./RefPickerField";
 import { t } from "../i18n/i18n";
 
 type Stage = "loading" | "ready" | "error";
@@ -76,6 +83,11 @@ export function ExportDialog({ opened, onClose }: ExportDialogProps) {
   const [toggles, setToggles] = useState<Record<string, boolean>>(initialToggleValues);
   const [living, setLiving] = useState(DEFAULT_LIVING);
   const [yearsAfterDeath, setYearsAfterDeath] = useState(DEFAULT_YEARS_AFTER_DEATH);
+  const [people, setPeople] = useState(DEFAULT_PEOPLE);
+  const [startPerson, setStartPerson] = useState<string | null>(null);
+  const [picking, setPicking] = useState(false);
+  const labelOf = usePersonLabels(startPerson ? [startPerson] : []);
+  const startLabel = startPerson ? labelOf(startPerson) : undefined;
   const [showOptions, setShowOptions] = useState(false);
   const [error, setError] = useState("");
 
@@ -116,16 +128,36 @@ export function ExportDialog({ opened, onClose }: ExportDialogProps) {
     setToggles((prev) => ({ ...prev, [key]: value }));
   }
 
+  /** A people filter starts from the home person until another is chosen.
+   * Choosing one also leaves out records nothing links to: the server's
+   * person filter keeps every event, place, source, note and media record
+   * in the tree (FilterProxyDb), and only that option (`reference`, which
+   * runs after it) trims them to what the chosen people link to. It stays
+   * an option, under Options, for anyone who wants the rest. */
+  function choosePeople(next: string) {
+    if (people === DEFAULT_PEOPLE && next !== DEFAULT_PEOPLE) setToggle("reference", true);
+    setPeople(next);
+    if (next !== DEFAULT_PEOPLE && !startPerson) setStartPerson(getHomePersonHandle());
+  }
+
+  // A people filter needs someone to start from who still exists.
+  const peopleReady = people === DEFAULT_PEOPLE || (startPerson !== null && startLabel !== null);
+
   /** Starts the export and closes at once -- see startTreeExport() on why
    * the request isn't awaited here. */
   function handleExport() {
     if (!exporter) return;
     onClose();
-    startTreeExport(extension, exporter.name, exportQueryParams(extension, { toggles, living, yearsAfterDeath }));
+    startTreeExport(
+      extension,
+      exporter.name,
+      exportQueryParams(extension, { toggles, living, yearsAfterDeath, people, startPerson })
+    );
   }
 
   return (
-    <Modal opened={opened} onClose={onClose} title={t("Export Family Tree")}>
+    // Escape closes only the person search while it's open.
+    <Modal opened={opened} onClose={onClose} title={t("Export Family Tree")} closeOnEscape={!picking}>
       <Stack gap="md">
         {stage === "loading" && (
           <Group justify="center" py="md">
@@ -180,8 +212,55 @@ export function ExportDialog({ opened, onClose }: ExportDialogProps) {
               </Text>
             )}
 
+            {/* The server's built-in person filters (PEOPLE_FILTERS),
+                each from one starting person, as in desktop Gramps'
+                export assistant. */}
+            <Select
+              label={t("People")}
+              data={PEOPLE_FILTERS.map((filter) => ({ value: filter.value, label: t(filter.label) }))}
+              value={people}
+              onChange={(next) => choosePeople(next ?? people)}
+              allowDeselect={false}
+              comboboxProps={{ withinPortal: true }}
+            />
+            {people !== DEFAULT_PEOPLE && (
+              <Stack gap={4}>
+                <Text size="sm" fw={500}>
+                  {t("Starting from")}
+                </Text>
+                <Group gap="xs" wrap="nowrap">
+                  <Text size="sm" truncate c={startPerson && startLabel !== null ? undefined : "dimmed"}>
+                    {!startPerson ? t("No one chosen yet") : startLabel === null ? t("Not found") : startLabel ?? "…"}
+                  </Text>
+                  <Button size="compact-sm" variant="light" onClick={() => setPicking(true)}>
+                    {startPerson ? t("Change…") : t("Choose…")}
+                  </Button>
+                </Group>
+                <Text size="xs" c="dimmed">
+                  {toggles.reference
+                    ? t("Includes this person. Records nothing links to are left out; see Options.")
+                    : t("Includes this person.")}
+                </Text>
+              </Stack>
+            )}
+            <Modal opened={picking} onClose={() => setPicking(false)} title={t("Choose a person")} zIndex={1000}>
+              <RecordPicker
+                view={PERSON_VIEW}
+                searchField="gramps_id"
+                placeholder={PERSON_VIEW.simpleSearch?.placeholder ?? t("Search…")}
+                buildExpr={PERSON_VIEW.simpleSearch?.buildExpr}
+                renderLabel={(item) => pickerResultLabel(PERSON_VIEW.key, item)}
+                onPick={(item) => {
+                  rememberPersonLabel(item.handle, pickerResultLabel(PERSON_VIEW.key, item));
+                  setStartPerson(item.handle);
+                  setPicking(false);
+                }}
+                confirmWithButton
+              />
+            </Modal>
+
             <Anchor component="button" type="button" size="sm" onClick={() => setShowOptions((v) => !v)}>
-              {showOptions ? "▾" : "▸"} Options ({optionToggles.length + 1})
+              {showOptions ? "▾" : "▸"} {t("Options")} ({optionToggles.length + 1})
             </Anchor>
             <Collapse in={showOptions}>
               <Stack gap="md">
@@ -230,7 +309,7 @@ export function ExportDialog({ opened, onClose }: ExportDialogProps) {
               <Button variant="default" onClick={onClose}>
                 {t("Cancel")}
               </Button>
-              <Button onClick={handleExport} disabled={!exporter}>
+              <Button onClick={handleExport} disabled={!exporter || !peopleReady}>
                 {t("Export")}
               </Button>
             </Group>

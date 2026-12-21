@@ -83,6 +83,27 @@ export const LIVING_MODES: { value: string; label: string }[] = [
 
 export const DEFAULT_LIVING = "IncludeAll";
 
+/** Who goes into the export: everyone, or the people one of the server's
+ * built-in person filters finds from a starting person, sent as `person`
+ * plus that person's `handle` (ExporterFileQueryArgs). export.py's
+ * set_person_filter() builds the same four rules desktop Gramps' export
+ * assistant offers for the active person, each including the starting
+ * person themselves. Labels are plain words; Gramps' own names are in the
+ * comments. */
+export const PEOPLE_FILTERS: { value: string; label: string }[] = [
+  { value: "all", label: N_("Everyone") },
+  // "Descendants of <name>" (IsDescendantOf)
+  { value: "Descendants", label: N_("Descendants") },
+  // "Descendant Families of <name>" (IsDescendantFamilyOf)
+  { value: "DescendantFamilies", label: N_("Descendants and their spouses") },
+  // "Ancestors of <name>" (IsAncestorOf)
+  { value: "Ancestors", label: N_("Ancestors") },
+  // "People with common ancestor with <name>" (HasCommonAncestorWith)
+  { value: "CommonAncestor", label: N_("People who share an ancestor") },
+];
+
+export const DEFAULT_PEOPLE = "all";
+
 // The API's own default (ExporterFileQueryArgs.years_after_death), and the
 // value the field is seeded with whenever a living-people restriction is
 // switched on.
@@ -171,6 +192,10 @@ export interface ExportOptionState {
   toggles: Record<string, boolean>;
   living: string;
   yearsAfterDeath: number;
+  /** A PEOPLE_FILTERS value; DEFAULT_PEOPLE or omitted for everyone. */
+  people?: string;
+  /** The handle of the person `people` starts from. */
+  startPerson?: string | null;
 }
 
 /** Turns dialog state into the query args for one format, sending only
@@ -180,7 +205,10 @@ export interface ExportOptionState {
  *
  * `years_after_death` rides along only when a living-people restriction is
  * in force, since that's the only case it means anything: it widens who
- * counts as "living" (see LivingProxyDb). */
+ * counts as "living" (see LivingProxyDb).
+ *
+ * A people filter goes out only with the person it starts from: the server
+ * refuses `person` without one. */
 export function exportQueryParams(
   extension: string,
   state: ExportOptionState
@@ -188,6 +216,10 @@ export function exportQueryParams(
   const params: Record<string, string> = { living: state.living };
   if (state.living !== "IncludeAll") {
     params.years_after_death = String(state.yearsAfterDeath);
+  }
+  if (state.people && state.people !== DEFAULT_PEOPLE && state.startPerson) {
+    params.person = state.people;
+    params.handle = state.startPerson;
   }
   for (const toggle of togglesFor(extension)) {
     const value = state.toggles[toggle.key] ?? toggle.initial;
