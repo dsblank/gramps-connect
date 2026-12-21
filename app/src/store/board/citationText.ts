@@ -15,7 +15,7 @@
 // saved; until a citation like that is saved, the board shows Gramps'
 // standard (Legacy) format instead and says so.
 import type { GrampsDate } from "@gramps-connect/gramps-date";
-import { citationFormatRequest, formattedCitationLines, type RepositoryFields } from "../citationFormat";
+import { citationFormatRequest, formattedCitationLines, sourceMediaType, type RepositoryFields } from "../citationFormat";
 import type { TemplateRun } from "../citationTemplateSyntax";
 import { chooseCitationFormat, type DisplaySettings, type TreeCitationTemplate } from "../displaySettings";
 import { templateLines } from "../templateLocal";
@@ -65,7 +65,7 @@ export function boardCitationText(handle: string, records: Records, base: Record
   const source = sourceHandle ? records[sourceHandle] : undefined;
   const { pasted, requested } = citationFormatRequest(citation.attribute_list, source?.attribute_list);
   if (pasted) return { kind: "manual", lines: plain([pasted]) };
-  const { choice } = chooseCitationFormat(settings, requested);
+  const { choice } = chooseCitationFormat(settings, requested, sourceMediaType(source));
   const write = (formatter: "legacy" | "enhanced") =>
     plain(
       formattedCitationLines(

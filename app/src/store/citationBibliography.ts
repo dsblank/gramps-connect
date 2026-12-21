@@ -15,6 +15,7 @@ import {
   attributeText,
   CITATION_TEMPLATE_ATTRIBUTE,
   citationFormatRequest,
+  sourceMediaType,
   formatCitationText,
   formatSourceText,
 } from "./citationFormat";
@@ -48,6 +49,8 @@ export interface SourceRow {
   attributes: unknown;
   callNumber?: string;
   repositoryName?: string | null;
+  /** Its first repository reference's Media type (sourceMediaType), "" for none. */
+  mediaType?: string;
   private: boolean;
 }
 
@@ -131,6 +134,7 @@ export async function fetchBibliographyData(
       abbrev: v.get("abbrev") as string | undefined,
       attributes: v.get("attribute_list"),
       callNumber: refs?.[0]?.call_number,
+      mediaType: sourceMediaType({ reporef_list: refs }),
       repositoryName: (v.get("repositories[0].name") as string | null | undefined) ?? null,
       private: Boolean(v.get("private")),
     });
@@ -161,7 +165,7 @@ function buildEntries(settings: DisplaySettings, cited: CitedRecord[], data: Bib
     let entry = bySource.get(source.handle);
     if (!entry) {
       const sourceAsks = attributeText(source.attributes, CITATION_TEMPLATE_ATTRIBUTE);
-      entry = { kind: "source", source, choice: chooseCitationFormat(settings, sourceAsks).choice, citations: [] };
+      entry = { kind: "source", source, choice: chooseCitationFormat(settings, sourceAsks, source.mediaType).choice, citations: [] };
       bySource.set(source.handle, entry);
       entries.push(entry);
     }
@@ -196,7 +200,7 @@ function buildEntries(settings: DisplaySettings, cited: CitedRecord[], data: Bib
       continue;
     }
     if (!source) continue;
-    sourceEntry(source).citations.push({ row, choice: chooseCitationFormat(settings, requested).choice });
+    sourceEntry(source).citations.push({ row, choice: chooseCitationFormat(settings, requested, source.mediaType).choice });
   }
   return entries;
 }

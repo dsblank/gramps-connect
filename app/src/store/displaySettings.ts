@@ -103,7 +103,18 @@ export interface DisplaySettings {
     /** ... and how many times the next template's share it must be,
      * the next one that reads the text differently (citationMarks.ts). */
     minLead: number;
+    /** A template for each kind of source: the Media type of a source's
+     * first repository reference ("Newspaper", "Book", ...) and the
+     * format its citations use when neither they nor the source chose
+     * one. `formatter` is as above: a built-in or a template's id. */
+    byMediaType: MediaTypeFormat[];
   };
+}
+
+/** One kind of source and the format its citations use (see byMediaType). */
+export interface MediaTypeFormat {
+  mediaType: string;
+  formatter: string;
 }
 
 /** One citation element: a template's blank and a piece of a pasted citation. */
@@ -202,16 +213,32 @@ export function readingTemplates(settings: DisplaySettings): TreeCitationTemplat
   return [...all, ...own.filter((o) => !all.some((tpl) => sameName(tpl.name, o.name)))];
 }
 
-/** The template `settings` format citations with, or null for Legacy or
- * Enhanced. A built-in chosen by id falls to the tree's copy of the same
- * name, if it has one. */
-export function activeCitationTemplate(settings: DisplaySettings): TreeCitationTemplate | null {
-  const { formatter, templates } = settings.citation;
+/** The template `formatter` (a built-in's or a template's id) names, or
+ * null for Legacy, Enhanced or an id nothing has. A built-in chosen by id
+ * falls to the tree's copy of the same name, if it has one. */
+function templateForFormatter(settings: DisplaySettings, formatter: string): TreeCitationTemplate | null {
   if (isBuiltinFormatter(formatter)) return null;
-  const own = templates.find((tpl) => tpl.id === formatter);
+  const own = settings.citation.templates.find((tpl) => tpl.id === formatter);
   if (own) return own;
   const builtin = BUILTIN_TEMPLATES.find((b) => b.id === formatter);
   return builtin ? allCitationTemplates(settings).find((tpl) => sameName(tpl.name, builtin.name)) ?? null : null;
+}
+
+/** The template `settings` format citations with, or null for Legacy or
+ * Enhanced. */
+export function activeCitationTemplate(settings: DisplaySettings): TreeCitationTemplate | null {
+  return templateForFormatter(settings, settings.citation.formatter);
+}
+
+/** The format the tree uses for sources of `mediaType` (ignoring case),
+ * or null when it sets none. */
+function mediaTypeChoice(settings: DisplaySettings, mediaType: string): { choice: CitationFormatChoice; mediaType: string } | null {
+  if (!mediaType.trim()) return null;
+  const entry = settings.citation.byMediaType.find((e) => sameName(e.mediaType, mediaType));
+  if (!entry) return null;
+  if (isBuiltinFormatter(entry.formatter)) return { choice: { formatter: entry.formatter, template: null }, mediaType: entry.mediaType };
+  const template = templateForFormatter(settings, entry.formatter);
+  return template ? { choice: { formatter: null, template }, mediaType: entry.mediaType } : null;
 }
 
 /** How one citation is formatted: a built-in, or a tree template. */
@@ -223,25 +250,32 @@ const BUILTIN_NAMES: Record<CitationFormatter, string> = { legacy: "Legacy", enh
 
 /** The format a record asks for by name (its "Citation template"
  * attribute: a tree template's name, a built-in one's, or Legacy/Enhanced, ignoring case
- * and surrounding spaces), else the tree's own choice. `unknown` is the
- * name asked for when nothing has it (a renamed or deleted template), so
- * the panel can say why the default is used. */
+ * and surrounding spaces), else the one the tree sets for its source's
+ * `mediaType` (sourceMediaType in citationFormat.ts), else the tree's
+ * default. `unknown` is the name asked for when nothing has it (a renamed
+ * or deleted template), so the panel can say why it wasn't used;
+ * `byMediaType` is the kind of source, as the tree's setting spells it,
+ * when that setting chose the format. */
 export function chooseCitationFormat(
   settings: DisplaySettings,
   requested: string,
-): { choice: CitationFormatChoice; unknown: string | null } {
+  mediaType = "",
+): { choice: CitationFormatChoice; unknown: string | null; byMediaType: string | null } {
   const wanted = requested.trim().toLowerCase();
   if (wanted) {
     const template = allCitationTemplates(settings).find((tpl) => tpl.name.trim().toLowerCase() === wanted);
-    if (template) return { choice: { formatter: null, template }, unknown: null };
+    if (template) return { choice: { formatter: null, template }, unknown: null, byMediaType: null };
     const builtin = CITATION_FORMATTERS.find((f) => f === wanted || BUILTIN_NAMES[f].toLowerCase() === wanted);
-    if (builtin) return { choice: { formatter: builtin, template: null }, unknown: null };
+    if (builtin) return { choice: { formatter: builtin, template: null }, unknown: null, byMediaType: null };
   }
+  const unknown = wanted ? requested.trim() : null;
+  const byType = mediaTypeChoice(settings, mediaType);
+  if (byType) return { choice: byType.choice, unknown, byMediaType: byType.mediaType };
   const template = activeCitationTemplate(settings);
   const fallback: CitationFormatChoice = template
     ? { formatter: null, template }
     : { formatter: isBuiltinFormatter(settings.citation.formatter) ? settings.citation.formatter : "legacy", template: null };
-  return { choice: fallback, unknown: wanted ? requested.trim() : null };
+  return { choice: fallback, unknown, byMediaType: null };
 }
 
 /** The name of the format the tree uses by default ("Legacy", a template's name). */
@@ -277,6 +311,18 @@ function normalizeCitationTemplate(raw: unknown): TreeCitationTemplate | null {
   if (typeof name !== "string" || !name.trim()) return null;
   if (typeof source !== "string" || typeof citation !== "string" || !parses(source) || !parses(citation)) return null;
   return { id, name: name.trim(), source, citation };
+}
+
+/** The stored kinds of source with a format each: each kind once
+ * (ignoring case), and only formats there are. */
+function normalizeByMediaType(raw: unknown, isFormatter: (id: string) => boolean): MediaTypeFormat[] {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<string>();
+  return raw
+    .filter((e): e is MediaTypeFormat => !!e && typeof e.mediaType === "string" && typeof e.formatter === "string")
+    .map((e) => ({ mediaType: e.mediaType.trim(), formatter: e.formatter }))
+    .filter((e) => e.mediaType && e.mediaType.length <= 60 && isFormatter(e.formatter))
+    .filter((e) => !seen.has(e.mediaType.toLowerCase()) && !!seen.add(e.mediaType.toLowerCase()));
 }
 
 /** A fresh id for a tree citation template. */
@@ -317,7 +363,7 @@ export const DEFAULT_DISPLAY_SETTINGS: DisplaySettings = {
   place: { auto: true, active: 0, formats: [FULL_PLACE_FORMAT] },
   ids: Object.fromEntries(ID_TYPES.map((type) => [type, ""])) as Record<IdType, string>,
   living: { maxAge: DEFAULT_MAX_AGE_PROB_ALIVE },
-  citation: { formatter: "legacy", templates: [], elements: DEFAULT_CITATION_ELEMENTS, minCoverage: DEFAULT_MIN_COVERAGE, minLead: DEFAULT_MIN_LEAD },
+  citation: { formatter: "legacy", templates: [], elements: DEFAULT_CITATION_ELEMENTS, minCoverage: DEFAULT_MIN_COVERAGE, minLead: DEFAULT_MIN_LEAD, byMediaType: [] },
 };
 
 /** Desktop's own defaults (gen/config.py's preferences.*prefix). */
@@ -430,16 +476,14 @@ export function normalizeDisplaySettings(raw: unknown): DisplaySettings {
     .map(normalizeCitationTemplate)
     .filter((tpl): tpl is TreeCitationTemplate => !!tpl && !seenIds.has(tpl.id) && !!seenIds.add(tpl.id));
   const formatter = r.citation?.formatter;
+  const isFormatter = (id: string) => isBuiltinFormatter(id) || templates.some((tpl) => tpl.id === id) || BUILTIN_TEMPLATES.some((b) => b.id === id);
   const citation = {
-    formatter:
-      typeof formatter === "string" &&
-      (isBuiltinFormatter(formatter) || templates.some((tpl) => tpl.id === formatter) || BUILTIN_TEMPLATES.some((b) => b.id === formatter))
-        ? formatter
-        : d.citation.formatter,
+    formatter: typeof formatter === "string" && isFormatter(formatter) ? formatter : d.citation.formatter,
     templates,
     elements: normalizeCitationElements(r.citation?.elements),
     minCoverage: isValidMinCoverage(r.citation?.minCoverage) ? r.citation.minCoverage : DEFAULT_MIN_COVERAGE,
     minLead: isValidMinLead(r.citation?.minLead) ? r.citation.minLead : DEFAULT_MIN_LEAD,
+    byMediaType: normalizeByMediaType(r.citation?.byMediaType, isFormatter),
   };
 
   return { version: 1, date, name, place, ids, living, citation };

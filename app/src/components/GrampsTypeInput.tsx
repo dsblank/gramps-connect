@@ -1,5 +1,5 @@
-// Select-or-enter Type field for Place, Event, Note, Repository and
-// attributes: pick one of Gramps' built-in types or a custom type this tree
+// Select-or-enter Type field for Place, Event, Note, Repository,
+// attributes and a repository reference's Media type: pick one of Gramps' built-in types or a custom type this tree
 // already uses, or type a new custom one. Leaving the field snaps a case-only variant
 // ("county") to the existing spelling ("County"), so it can't become a
 // near-duplicate custom type. See store/grampsTypes.ts for the lists.

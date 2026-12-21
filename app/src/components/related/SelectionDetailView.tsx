@@ -8,6 +8,7 @@ import { MergeButton } from "./MergeButton";
 import { BulkDeleteButton } from "./BulkDeleteButton";
 import { BulkTagButton } from "./BulkTagButton";
 import { BulkPrivacyButton } from "./BulkPrivacyButton";
+import { BulkSourceTemplateButton } from "./BulkSourceTemplateButton";
 import { BulkPlaceTitlesButton } from "./BulkPlaceTitlesButton";
 import { FilterByRelativesButton } from "./FilterByRelativesButton";
 import { RelationshipBetween } from "./RelationshipBetween";
@@ -75,6 +76,7 @@ export function SelectionDetailView({
           <BulkTagButton view={view} handles={handles} />
           <BulkPrivacyButton view={view} handles={handles} />
           <BulkPlaceTitlesButton view={view} handles={handles} />
+          <BulkSourceTemplateButton view={view} handles={handles} />
         </Group>
       )}
       {isSplit && sentence && (

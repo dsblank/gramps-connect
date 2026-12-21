@@ -94,4 +94,15 @@ describe("CitationFormatDialog", () => {
     // Websites still lists FamilySearch, but not Find a Grave again.
     expect(screen.getAllByRole("button", { name: /FamilySearch/ })).toHaveLength(1);
   });
+  it("names the template set for the source's kind as its default", async () => {
+    stored.records = records;
+    const settings = normalizeDisplaySettings({
+      citation: { formatter: "legacy", templates: [], byMediaType: [{ mediaType: "Newspaper", formatter: "builtin:Newspaper" }] },
+    });
+    renderWithProviders(
+      <CitationFormatDialog settings={settings} isCitation={false} source={{ handle: "S1", title: "Leeds Mercury", reporef_list: [{ ref: "R1", media_type: "Newspaper" }] }}
+        citationFields={null} sourceAsks="" citationAsks="" onCancel={() => {}} onApply={async () => {}} />,
+    );
+    expect(screen.getByRole("button", { name: /The template for Newspaper sources \(Newspaper\)/ })).toBeInTheDocument();
+  });
 });

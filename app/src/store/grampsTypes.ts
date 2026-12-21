@@ -15,7 +15,7 @@ import { apiFetch } from "./apiFetch";
 /** A /api/types/default/ list. */
 export type GrampsTypeKind =
   | "place_types" | "event_types" | "note_types" | "repository_types"
-  | "attribute_types" | "source_attribute_types";
+  | "attribute_types" | "source_attribute_types" | "source_media_types";
 
 /** A /api/types/custom/ list: the same names, except attributes, whose
  * custom types are kept per record kind ("person_attribute_types", ...)

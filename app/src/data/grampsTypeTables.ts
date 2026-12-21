@@ -178,6 +178,12 @@ export const SOURCE_MEDIA_TYPE_VALUES: Readonly<Record<string, number>> = {
   "Video": 13,
 };
 
+/** The kinds of source Gramps offers as a repository reference's Media
+ * type, in its own order (srcmediatype.py), Unknown and Custom left out. */
+export const SOURCE_MEDIA_TYPES: readonly string[] = Object.entries(SOURCE_MEDIA_TYPE_VALUES)
+  .filter(([, v]) => v > 0)
+  .map(([name]) => name);
+
 export const NAME_TYPE_VALUES: Readonly<Record<string, number>> = {
   "Unknown": -1,
   "Custom": 0,

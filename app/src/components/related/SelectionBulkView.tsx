@@ -11,6 +11,7 @@ import { BulkDeleteButton } from "./BulkDeleteButton";
 import { BulkTagButton } from "./BulkTagButton";
 import { FilterByRelativesButton } from "./FilterByRelativesButton";
 import { BulkPrivacyButton } from "./BulkPrivacyButton";
+import { BulkSourceTemplateButton } from "./BulkSourceTemplateButton";
 import { BulkPlaceTitlesButton } from "./BulkPlaceTitlesButton";
 import type { OnNavigate } from "./types";
 import { t } from "../../i18n/i18n";
@@ -125,6 +126,7 @@ export function SelectionBulkView({ view, handles, onNavigate }: { view: ViewCon
         <BulkTagButton view={view} handles={handles} />
         <BulkPrivacyButton view={view} handles={handles} />
         <BulkPlaceTitlesButton view={view} handles={handles} />
+        <BulkSourceTemplateButton view={view} handles={handles} />
       </Group>
       {error && (
         <Alert color="red" title={t("Failed to load")}>

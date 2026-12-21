@@ -21,6 +21,7 @@ import {
   citationFormatterName,
   fetchRepositoryName,
   formattedCitationLines,
+  sourceMediaType,
   type SourceFields,
 } from "../../store/citationFormat";
 import { renderTemplateFor, type TemplateRun } from "../../store/citationTemplate";
@@ -34,7 +35,7 @@ export type FormatScope = "source" | "citation";
 
 interface RawSource extends SourceFields {
   handle?: string;
-  reporef_list?: { ref: string; call_number?: string }[];
+  reporef_list?: { ref: string; call_number?: string; media_type?: unknown }[];
 }
 
 interface Option {
@@ -100,13 +101,20 @@ export function CitationFormatDialog({
     group: b.group === "website" ? t("Websites") : t("General"),
   }));
   const templates = allCitationTemplates(settings);
+  // A source that chooses nothing uses the template set for its kind
+  // (its first repository's Media type), else the tree's.
+  const mediaType = sourceMediaType(source);
+  const sourceDefault = chooseCitationFormat(settings, "", mediaType);
+  const sourceDefaultName = sourceDefault.choice.template?.name ?? citationFormatterLabel(sourceDefault.choice.formatter ?? "legacy");
   const fallback: Option =
     scope === "citation"
-      ? { value: "", label: t("Same as its source"), choice: chooseCitationFormat(settings, sourceAsks).choice }
+      ? { value: "", label: t("Same as its source"), choice: chooseCitationFormat(settings, sourceAsks, mediaType).choice }
       : {
           value: "",
-          label: `${t("The tree's template")} (${citationFormatterName(settings.citation)})`,
-          choice: chooseCitationFormat(settings, "").choice,
+          label: sourceDefault.byMediaType
+            ? `${t("The template for {type} sources").replace("{type}", t(sourceDefault.byMediaType))} (${sourceDefaultName})`
+            : `${t("The tree's template")} (${citationFormatterName(settings.citation)})`,
+          choice: sourceDefault.choice,
         };
   // "As pasted" is one citation's own text, so only for "Only this citation".
   const asPasted: Option = { value: AS_PASTED, label: t("As pasted"), choice: null };
