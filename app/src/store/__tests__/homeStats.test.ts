@@ -8,6 +8,11 @@ vi.mock("../metadataApi", () => ({
   fetchMetadata: vi.fn(),
 }));
 
+const uiLang = vi.hoisted(() => ({ lang: "en" }));
+vi.mock("../../i18n/i18n", async () => {
+  const actual = await vi.importActual<typeof import("../../i18n/i18n")>("../../i18n/i18n");
+  return { ...actual, getI18nSnapshot: () => ({ ...actual.getI18nSnapshot(), lang: uiLang.lang }) };
+});
 import { fetchPage, type QueryItem } from "../api";
 import { fetchMetadata } from "../metadataApi";
 import { fetchHomeCounts, fetchHomePerson, fetchRecentTopics, fetchLatestStories, fetchRecentlyChanged, fetchThumbs, thumbOf, timeAgo } from "../homeStats";
@@ -189,6 +194,7 @@ describe("timeAgo", () => {
   });
   afterEach(() => {
     vi.useRealTimers();
+    uiLang.lang = "en";
   });
 
   it("formats a recent change in minutes", () => {
@@ -199,6 +205,14 @@ describe("timeAgo", () => {
   it("formats an older change in months", () => {
     const aboutAMonthAgo = Math.floor(Date.now() / 1000) - 32 * 24 * 60 * 60;
     expect(timeAgo(aboutAMonthAgo)).toBe("last month");
+  });
+
+  it("uses the UI language, not English (#289)", () => {
+    uiLang.lang = "de";
+    const now = Math.floor(Date.now() / 1000);
+    expect(timeAgo(now - 5 * 60)).toBe("vor 5 Minuten");
+    expect(timeAgo(now - 9 * 365 * 24 * 60 * 60)).toBe("vor 9 Jahren");
+    expect(timeAgo(now - 25 * 60 * 60)).toBe("gestern");
   });
 
   it("returns empty for no timestamp at all", () => {
