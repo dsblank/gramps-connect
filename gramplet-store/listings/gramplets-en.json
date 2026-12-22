@@ -26,7 +26,10 @@
         "description": "A chart of the typical (median) age at death for each decade of birth or death, with how many people each bar is based on. Uses the current People filter, if there is one."
       }
     },
-    "iconUrl": "../icons/age-at-death-by-decade.svg",
+    "screenshot": {
+      "small": "../screenshots/age-at-death-by-decade-bf30dde9-small.webp",
+      "full": "../screenshots/age-at-death-by-decade-bf30dde9.webp"
+    },
     "url": "../download/age-at-death-by-decade-1.0.2.zip",
     "sha256": "bb9ca238fc265cdba0dbb7dc0738c553fffd8b10e3b269169147b69082b752a0",
     "readmeUrl": "readme/age-at-death-by-decade.json"
@@ -64,7 +67,10 @@
         "description": "An interactive plotly histogram of age at death across everyone in the tree (or the current filtered list) with both a birth and death date recorded."
       }
     },
-    "iconUrl": "../icons/age-at-death-histogram.svg",
+    "screenshot": {
+      "small": "../screenshots/age-at-death-histogram-a9c51879-small.webp",
+      "full": "../screenshots/age-at-death-histogram-a9c51879.webp"
+    },
     "url": "../download/age-at-death-histogram-1.3.3.zip",
     "sha256": "48336182adb61149a378955e57c7463999e46f4dbf1476c76ad7d1fdcba87bbb",
     "readmeUrl": "readme/age-at-death-histogram.json"
@@ -99,7 +105,10 @@
         "description": "Every way the selected person is related to your Home person, with the common ancestor(s) each path goes through."
       }
     },
-    "iconUrl": "../icons/all-relationships.svg",
+    "screenshot": {
+      "small": "../screenshots/all-relationships-c4de881c-small.webp",
+      "full": "../screenshots/all-relationships-c4de881c.webp"
+    },
     "url": "../download/all-relationships-1.1.2.zip",
     "sha256": "ea40b0c8106be4dab18cf68ddb71026a3b556a71804fe81fa33152cbac9f7103",
     "readmeUrl": "readme/all-relationships.json"
@@ -131,7 +140,10 @@
         "description": "Every attribute type in use in the tree, as a table: how many people, families, events, media, sources and citations have each, and how many links (a person's part in an event, a link to a photo). Click a count to see those records with their values."
       }
     },
-    "iconUrl": "../icons/attribute-usage.svg",
+    "screenshot": {
+      "small": "../screenshots/attribute-usage-40fc86c5-small.webp",
+      "full": "../screenshots/attribute-usage-40fc86c5.webp"
+    },
     "url": "../download/attribute-usage-1.4.2.zip",
     "sha256": "9ac6d7f12105990bebf6d420a70b523ca854dcee38310e50d64adb7c5565b8ac",
     "readmeUrl": "readme/attribute-usage.json"
@@ -166,7 +178,10 @@
         "description": "Every attribute recorded on the selected person."
       }
     },
-    "iconUrl": "../icons/attributes.svg",
+    "screenshot": {
+      "small": "../screenshots/attributes-c21a3f95-small.webp",
+      "full": "../screenshots/attributes-c21a3f95.webp"
+    },
     "url": "../download/attributes-1.1.1.zip",
     "sha256": "7c9dccd098b7b493d42cc3e61c92671b74a09799996072eda5d7ca3f8a8a0893"
   },
@@ -200,7 +215,10 @@
         "description": "Every other record in the tree that refers to the selected person."
       }
     },
-    "iconUrl": "../icons/backlinks.svg",
+    "screenshot": {
+      "small": "../screenshots/backlinks-0b02ff61-small.webp",
+      "full": "../screenshots/backlinks-0b02ff61.webp"
+    },
     "url": "../download/backlinks-1.1.1.zip",
     "sha256": "8299332ca3c9849caf821555bc9610a02cac95cf81668ad7cb4945d17031c643"
   },
@@ -240,7 +258,10 @@
         "description": "Every source behind the selected record -- its own citations and those of its names, events and families, and of a person's link to their parents -- as a numbered bibliography in the tree's citation formats, ready to copy."
       }
     },
-    "iconUrl": "../icons/bibliography.svg",
+    "screenshot": {
+      "small": "../screenshots/bibliography-1142b88c-small.webp",
+      "full": "../screenshots/bibliography-1142b88c.webp"
+    },
     "url": "../download/bibliography-1.1.2.zip",
     "sha256": "e8ced5283d66fbe33350ee3f820ba52bd0c2f7def85f717bc97f2bb3b5640c53",
     "readmeUrl": "readme/bibliography.json"
@@ -313,7 +334,10 @@
         "description": "The children of the selected person, with their birth and death dates and other parent."
       }
     },
-    "iconUrl": "../icons/children.svg",
+    "screenshot": {
+      "small": "../screenshots/children-63b00cc2-small.webp",
+      "full": "../screenshots/children-63b00cc2.webp"
+    },
     "url": "../download/children-1.1.1.zip",
     "sha256": "32a849fe1e5ad2e01f3c49e50f6b319760f16895c8d6dda95447cd6f1d3ad94f"
   },
@@ -347,7 +371,10 @@
         "description": "The citations attached to the selected person, with source, page and confidence."
       }
     },
-    "iconUrl": "../icons/citations.svg",
+    "screenshot": {
+      "small": "../screenshots/citations-11055a91-small.webp",
+      "full": "../screenshots/citations-11055a91.webp"
+    },
     "url": "../download/citations-1.1.1.zip",
     "sha256": "d1329c477adec450c847e2e74b8259f5cc80120dd5e6cbf37e01e9c77e2c7647"
   },
@@ -427,7 +454,10 @@
         "description": "Latitude and longitude of every place the selected person (and their families) have an event at."
       }
     },
-    "iconUrl": "../icons/coordinates.svg",
+    "screenshot": {
+      "small": "../screenshots/coordinates-91e826fb-small.webp",
+      "full": "../screenshots/coordinates-91e826fb.webp"
+    },
     "url": "../download/coordinates-1.1.1.zip",
     "sha256": "ff90d15b3051105ac13366e906c6a95875f9a5f3b1702ad8372e56f68a72c434"
   },
@@ -504,7 +534,10 @@
         "description": "Every event the selected person takes part in, with role, date and place."
       }
     },
-    "iconUrl": "../icons/events.svg",
+    "screenshot": {
+      "small": "../screenshots/events-40630dcc-small.webp",
+      "full": "../screenshots/events-40630dcc.webp"
+    },
     "url": "../download/events-1.1.1.zip",
     "sha256": "31bd57edaca7d4873615dc6aa4d66a0f23ef68f00197c08bd245f470f33ae041"
   },
@@ -580,7 +613,10 @@
         "description": "The media records attached to the selected person."
       }
     },
-    "iconUrl": "../icons/gallery.svg",
+    "screenshot": {
+      "small": "../screenshots/gallery-00f4c0e3-small.webp",
+      "full": "../screenshots/gallery-00f4c0e3.webp"
+    },
     "url": "../download/gallery-1.1.1.zip",
     "sha256": "0c6f7bcb01bc74c52a53adee47dff69533ff8738f18ed06548fca3c0111c2f30"
   },
@@ -649,7 +685,10 @@
         "description": "Marks everyone with no source at all -- no citation on the person or anything recorded on them (names, attributes, addresses, associations, photos), on their events or their part in them, or on their link to their parents' family -- as private. Opening it shows who would change; Save these changes saves it. Uses the current People filter, if there is one."
       }
     },
-    "iconUrl": "../icons/mark-unsourced-private.svg",
+    "screenshot": {
+      "small": "../screenshots/mark-unsourced-private-f2bbb9b7-small.webp",
+      "full": "../screenshots/mark-unsourced-private-f2bbb9b7.webp"
+    },
     "url": "../download/mark-unsourced-private-1.2.2.zip",
     "sha256": "908c19bb1416b00530927b8c5822f068109cd3aa621303d7a53bfa60b18ae291",
     "readmeUrl": "readme/mark-unsourced-private.json"
@@ -684,7 +723,10 @@
         "description": "The notes attached to the selected person."
       }
     },
-    "iconUrl": "../icons/notes.svg",
+    "screenshot": {
+      "small": "../screenshots/notes-872fab65-small.webp",
+      "full": "../screenshots/notes-872fab65.webp"
+    },
     "url": "../download/notes-1.1.1.zip",
     "sha256": "d93dc301c10d27fc893b1208273208c6b5ee7147e3d715222ae499fc5cdaf8c3"
   },
@@ -715,7 +757,10 @@
         "description": "Everyone with no source at all -- no citation on the person or anything recorded on them (names, attributes, addresses, associations, photos), on their events or their part in them, or on their link to their parents' family. Uses the current People filter, if there is one."
       }
     },
-    "iconUrl": "../icons/people-without-sources.svg",
+    "screenshot": {
+      "small": "../screenshots/people-without-sources-0e514fa3-small.webp",
+      "full": "../screenshots/people-without-sources-0e514fa3.webp"
+    },
     "url": "../download/people-without-sources-1.2.2.zip",
     "sha256": "170f4792856a72195686b3a5967a9e3f1ef487a644dc08a05772ba01fe2e59cc",
     "readmeUrl": "readme/people-without-sources.json"
@@ -750,7 +795,10 @@
         "description": "A summary of the selected person: IDs, gender, alternate names, parents, life events and key attributes."
       }
     },
-    "iconUrl": "../icons/person-details.svg",
+    "screenshot": {
+      "small": "../screenshots/person-details-71349e44-small.webp",
+      "full": "../screenshots/person-details-71349e44.webp"
+    },
     "url": "../download/person-details-1.1.1.zip",
     "sha256": "4bac3fc94a878f74403e7e1cf3f4b38c5147d97ef63b21df5bda2623c854f4c1"
   },
@@ -781,7 +829,10 @@
         "description": "Pairs of people with the same name (ignoring accents and case) born within a few years of each other -- candidates to check and merge."
       }
     },
-    "iconUrl": "../icons/possible-duplicate-people.svg",
+    "screenshot": {
+      "small": "../screenshots/possible-duplicate-people-70ae17f5-small.webp",
+      "full": "../screenshots/possible-duplicate-people-70ae17f5.webp"
+    },
     "url": "../download/possible-duplicate-people-1.1.2.zip",
     "sha256": "30f2667035ebcbdffdea0a3d1d9ed4f916b32e217ef74d8b389f2bf09f3ff000",
     "readmeUrl": "readme/possible-duplicate-people.json"
@@ -816,7 +867,10 @@
         "description": "Top-10 surnames as a bar chart and a gender split as a pie chart, drawn with the offline pygal library, within the current filter if one is applied."
       }
     },
-    "iconUrl": "../icons/pygal-charts.svg",
+    "screenshot": {
+      "small": "../screenshots/pygal-charts-0645796a-small.webp",
+      "full": "../screenshots/pygal-charts-0645796a.webp"
+    },
     "url": "../download/pygal-charts-1.2.1.zip",
     "sha256": "f496d9402f4998d8996c7566146fc204993ab3ed7d587ee5f8b0ad28ef725575"
   },
@@ -850,7 +904,10 @@
         "description": "How the selected person is related to your Home person -- the same wording Gramps Desktop uses, in-laws and connections through marriages included -- with a chart of the people the relationship goes through."
       }
     },
-    "iconUrl": "../icons/relationship.svg",
+    "screenshot": {
+      "small": "../screenshots/relationship-81649729-small.webp",
+      "full": "../screenshots/relationship-81649729.webp"
+    },
     "url": "../download/relationship-2.0.2.zip",
     "sha256": "badf7a7dceeb8200704a214c5c722e5c72bf37bfc973130ed8d0c26c01e3cb06",
     "readmeUrl": "readme/relationship.json"
@@ -885,7 +942,10 @@
         "description": "Research notes across the tree, with a toggle to only show ones mentioning TODO."
       }
     },
-    "iconUrl": "../icons/todo-tracker.svg",
+    "screenshot": {
+      "small": "../screenshots/todo-tracker-6a36da0c-small.webp",
+      "full": "../screenshots/todo-tracker-6a36da0c.webp"
+    },
     "url": "../download/todo-tracker-1.2.1.zip",
     "sha256": "fe0a2701943ca4742a9e9c425ff44071ca97bbf769ea64d3d1610c368b061d2c"
   },
@@ -916,7 +976,10 @@
         "description": "Extra detail about whichever record is currently selected -- works across every object type (Person, Family, and everything else)."
       }
     },
-    "iconUrl": "../icons/selected-record.svg",
+    "screenshot": {
+      "small": "../screenshots/selected-record-b2b81b81-small.webp",
+      "full": "../screenshots/selected-record-b2b81b81.webp"
+    },
     "url": "../download/selected-record-1.1.1.zip",
     "sha256": "c3cac99acad621c8004eccb2fca4cb9f1d2481f8e4c7ce63a36d4ad0d0517584"
   },
@@ -948,7 +1011,10 @@
         "description": "Adds a tag you choose to everyone in the current People filter. Opening it shows who would change; Save these changes saves it."
       }
     },
-    "iconUrl": "../icons/tag-people.svg",
+    "screenshot": {
+      "small": "../screenshots/tag-people-83d1cbc7-small.webp",
+      "full": "../screenshots/tag-people-83d1cbc7.webp"
+    },
     "url": "../download/tag-people-1.1.3.zip",
     "sha256": "79b7916555482997da35c3b4cbb5e5df62fba5bda350b76eee4b0211a2bb67c9",
     "readmeUrl": "readme/tag-people.json"
@@ -983,7 +1049,10 @@
         "description": "The To Do notes attached to the selected person."
       }
     },
-    "iconUrl": "../icons/to-do.svg",
+    "screenshot": {
+      "small": "../screenshots/to-do-d1eade93-small.webp",
+      "full": "../screenshots/to-do-d1eade93.webp"
+    },
     "url": "../download/to-do-1.1.1.zip",
     "sha256": "95091fa9989294bda26ee2bce1a037df8c6d49d50394fedef2f9c752e067acfe"
   },
@@ -1013,7 +1082,10 @@
         "description": "A quick summary of how big this tree is: counts of people, families, events and more, plus a gender/missing-birth-date breakdown."
       }
     },
-    "iconUrl": "../icons/tree-statistics.svg",
+    "screenshot": {
+      "small": "../screenshots/tree-statistics-4d01af7e-small.webp",
+      "full": "../screenshots/tree-statistics-4d01af7e.webp"
+    },
     "url": "../download/tree-statistics-1.1.1.zip",
     "sha256": "6eb53db14be50b6415c32143b1dd542c4397ff1720db4c81deee02406df5cacb"
   }

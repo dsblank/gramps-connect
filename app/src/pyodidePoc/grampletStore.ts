@@ -81,8 +81,8 @@ export async function fetchCatalog(catalogUrl: string = DEFAULT_CATALOG_URL): Pr
   return parsed as CatalogEntry[];
 }
 
-/** Resolves a CatalogEntry's `iconUrl` (a path relative to the catalog
- * itself, e.g. "icons/hello-table.png") against the catalog's own URL --
+/** Resolves a CatalogEntry's picture or download (a path relative to the catalog
+ * itself, e.g. "screenshots/hello-table.webp") against the catalog's own URL --
  * `new URL()` handles this correctly regardless of whether `catalogUrl`
  * ends in a filename (catalog.json) or a directory, since it always
  * resolves relative to the last path *segment* being replaced, exactly

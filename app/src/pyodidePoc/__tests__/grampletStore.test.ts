@@ -97,9 +97,9 @@ describe("fetchCatalog", () => {
 });
 
 describe("resolveCatalogAssetUrl", () => {
-  it("resolves a relative icon path against the catalog's own URL", () => {
-    expect(resolveCatalogAssetUrl("https://example.test/gramplet-store/catalog.json", "icons/hello-table.png")).toBe(
-      "https://example.test/gramplet-store/icons/hello-table.png"
+  it("resolves a relative path against the catalog's own URL", () => {
+    expect(resolveCatalogAssetUrl("https://example.test/gramplet-store/catalog.json", "screenshots/hello-table.webp")).toBe(
+      "https://example.test/gramplet-store/screenshots/hello-table.webp"
     );
   });
 });

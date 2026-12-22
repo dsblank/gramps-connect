@@ -16,7 +16,7 @@ gramplet-store/source/
   <slug>/
     manifest.json   # required
     gramplet.py         # required -- the Gramplet's Python source
-    screenshot.png      # a picture of it at work, shown on its Store card
+    screenshot.png      # required -- a picture of it at work, shown on its Store card
     README.md       # optional -- how to use it, shown by its (?) button
     README.de.md    # optional -- the same in another language
 ```
@@ -59,8 +59,7 @@ npm --prefix app run build:gramplet-catalog
 ```
 
 The picture isn't part of the installed Gramplet, so a new one doesn't need
-a new `version`. Entries without a picture yet still show an `icon.svg`;
-don't add one to a new entry.
+a new `version`.
 
 ### manifest.json
 
