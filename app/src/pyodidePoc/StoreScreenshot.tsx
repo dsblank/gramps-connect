@@ -2,7 +2,7 @@
 // Both files are public static content next to the listing, so plain <img>
 // loads are fine (no apiImage.ts).
 import { useState } from "react";
-import { ActionIcon, AspectRatio, Center, Loader, Modal, UnstyledButton } from "@mantine/core";
+import { ActionIcon, AspectRatio, Loader, Modal, UnstyledButton } from "@mantine/core";
 import { TransformComponent, TransformWrapper } from "react-zoom-pan-pinch";
 import { DEFAULT_CATALOG_URL, resolveCatalogAssetUrl } from "./grampletStore";
 import { entryName } from "./grampletText";
@@ -13,13 +13,7 @@ export function StoreScreenshot({ entry, onOpen }: { entry: CatalogEntry; onOpen
   const [failed, setFailed] = useState(false);
   if (!entry.screenshot || failed) {
     // The same space, so the cards beside it still line up.
-    return (
-      <AspectRatio ratio={16 / 10} bg="var(--mantine-color-default-hover)">
-        <Center>
-          {entry.iconUrl && <img src={resolveCatalogAssetUrl(DEFAULT_CATALOG_URL, entry.iconUrl)} alt="" width={64} height={64} />}
-        </Center>
-      </AspectRatio>
-    );
+    return <AspectRatio ratio={16 / 10} bg="var(--mantine-color-default-hover)" />;
   }
   return (
     <UnstyledButton

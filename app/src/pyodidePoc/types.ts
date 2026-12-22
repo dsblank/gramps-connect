@@ -240,7 +240,7 @@ export interface Gramplet {
  * `label`, `code`/`description`/`views`/`listensToSelection`/
  * `listensToFilter` carried straight through) but a distinct type -- a
  * catalog entry is never itself a tree object, and carries a few fields
- * (`version`, `author`, `category`, `iconUrl`) a Gramplet manifest has no
+ * (`version`, `author`, `category`, `screenshot`) a Gramplet manifest has no
  * use for. */
 /** A repository and the exact commit some of a Gramplet's files came from. */
 export interface GrampletSource {
@@ -280,11 +280,6 @@ export interface CatalogEntry {
   /** Same meaning as the matching Gramplet fields. */
   kind?: GrampletKind;
   allowChanges?: boolean;
-  /** Relative to the catalog's own base URL (e.g. "icons/hello-table.png"),
-   * not an absolute URL -- resolved against `fetchCatalog()`'s own
-   * `catalogUrl` by whichever component renders it. Undefined when the
-   * entry has no icon. */
-  iconUrl?: string;
   /** A picture of it at work, relative to the listing: small for its Store
    * card, full for the view a click opens. */
   screenshot?: { small: string; full: string };

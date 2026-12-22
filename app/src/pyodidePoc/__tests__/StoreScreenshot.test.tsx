@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const entry = (id: string, extra: object) => ({ id, name: id, description: "d", version: "1.0.0", author: "a", category: "c", kind: "window", ...extra });
 const catalog = [
   entry("islands", { screenshot: { small: "../screenshots/islands-1-small.webp", full: "../screenshots/islands-1.webp" } }),
-  entry("plain", { iconUrl: "../icons/plain.svg" }),
+  entry("plain", {}),
 ];
 vi.mock("../grampletStore", async (original) => ({ ...(await original<object>()), fetchCatalog: async () => catalog }));
 vi.mock("../grampletMedia", async (original) => ({ ...(await original<object>()), fetchGramplets: async () => [], canAuthorGramplets: () => true }));
@@ -28,7 +28,7 @@ describe("Store pictures", () => {
     render(<MantineProvider env="test"><GrampletStorePanel onClose={onClose} /></MantineProvider>);
     const open = await screen.findByRole("button", { name: "islands: View full size" });
     const srcs = () => [...document.querySelectorAll("img")].map((i) => i.src.split("/gramplet-store/")[1]);
-    expect(srcs()).toEqual(["screenshots/islands-1-small.webp", "icons/plain.svg"]);
+    expect(srcs()).toEqual(["screenshots/islands-1-small.webp"]);
 
     fireEvent.click(open);
     expect(srcs()).toContain("screenshots/islands-1.webp");
