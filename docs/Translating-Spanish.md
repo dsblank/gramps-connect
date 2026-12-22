@@ -32,12 +32,11 @@ To see which catalog a word comes from and what it says:
 - **Name both** where a relative can be either: "hijo o hija de",
   "hermano o hermana". The plain plural ("hijos", "hermanos", "padres")
   covers everyone.
-- **Dates** are written the way the date parser reads them: "hacia 1850",
-  "antes de 1850", "después de 1850", "entre 1840 y 1850", "de 1840 a
-  1850", "estimado 1850", "calculado 1850", "12 enero 1850", "44 B.C.",
+- **Dates** in examples are ones the date parser reads: "12 de enero de
+  1850", "hacia 1850", "antes de 1850", "después de 1850", "entre 1840 y
+  1850", "de 1840 a 1850", "estimado 1850", "calculado 1850", "44 a. C.",
   and calendars "(Juliano)", "(Hebreo)", "(Republicano francés)",
-  "(Islámico)", "(Persa)". "12 de enero de 1850" and "44 a.C." are not
-  read as dates, so don't use them as examples.
+  "(Islámico)", "(Persa)".
 - **Punctuation:** « » quotes with no space inside, and opening ¿ and ¡.
   Use a colon, comma or semicolon where the English has a dash. Code keeps
   its straight quotes.

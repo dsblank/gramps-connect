@@ -78,11 +78,27 @@ date sets through every language and format.
 
 ## Dates as people write them, not read
 
-- **Spanish.** "12 de enero de 1850", the usual written form, becomes
-  text-only: Gramps reads only "12 enero 1850". So do the wordings that go
-  with it ("antes del 12 de enero de 1850", "del ... al ...") and "a. C."
-  for BCE ("44 a. C."; Gramps wants "44 B.C."). gramps-date reads them
-  (`DateLocale.typedForms`), and still displays dates as Gramps does.
+In about 30 languages Gramps' parser makes the language's standard written
+date text-only. gramps-date reads them (`src/locales/typedForms.ts`), and
+still displays dates as Gramps does.
+
+- **Linking words.** "12 de enero de 1850" (es), "12 de janeiro de 1850"
+  (pt), "12 d'abril del 1850" (ca), "ngày 12 tháng 1 năm 1850" (vi).
+- **A dot after the day or an abbreviated month, a comma before the year.**
+  "12. januar 1850" (da, nb, nn), "12 janv. 1850" (fr), "12 ஜனவரி, 1850" (ta).
+- **Day first.** "12 januari 1850" (sv): the parser only reads year first.
+- **A word after the year.** "12 января 1850 г." (ru), and the same in ba,
+  bg and uk.
+- **Month forms the tables lack.** "12. januára 1850" (sk), "12 Ιανουαρίου
+  1850" (el), "12. studenoga 1850." (hr), "12 يناير 1850" (ar).
+- **Articles and ordinals.** "avant le 12 janvier 1850", "1er janvier 1850"
+  (fr), "vor dem 12. Januar 1850" (de), "January 12th, 1850" (en).
+- **BCE in the language's own words.** "44 av. J.-C." (fr), "44 a. C." (es).
+
+Read as the wrong month:
+
+- **Croatian.** "lip" (lipanj, June) reads as July and "lis" (listopad,
+  October) as November, from the Polish names in the shared month table.
 
 ## Generator-only
 
