@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="de">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nachrichten · Gramps Connect</title>
+<meta name="description" content="Gramps Connect hat einen eingebauten Weg, mit den anderen, die mit dir am Stammbaum arbeiten, darüber zu sprechen, ohne die App zu verlassen oder einen Zettel…">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Nachrichten · Gramps Connect">
+<meta property="og:description" content="Gramps Connect hat einen eingebauten Weg, mit den anderen, die mit dir am Stammbaum arbeiten, darüber zu sprechen, ohne die App zu verlassen oder einen Zettel…">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/de/messaging.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/de/messaging.html">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/messaging.html">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/messaging.html">
+<link rel="alternate" hreflang="es" href="https://dsblank.github.io/gramps-connect/docs/es/messaging.html">
+<link rel="alternate" hreflang="fr" href="https://dsblank.github.io/gramps-connect/docs/fr/messaging.html">
+<link rel="alternate" hreflang="nl" href="https://dsblank.github.io/gramps-connect/docs/nl/messaging.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/messaging.html">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/messaging.html">
+<link rel="icon" href="../../app/public/favicon-32.png">
+<link rel="stylesheet" href="../../app/src/design/tokens.css">
+<link rel="stylesheet" href="../docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="../docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../../"><img src="../../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../../blog/">Blog</a>
+<a href="../../tour/">Tours</a>
+<a href="./">Dokumentation</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="Suchen …" aria-label="Suche" data-lang="de" data-none="Keine Treffer">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">Menü</button>
+</div>
+<nav class="pages" id="pages" aria-label="Dokumentation">
+<p><strong><a href="./">Startseite</a></strong></p>
+<p><strong>Erste Schritte</strong></p>
+<ul>
+<li><a href="overview.html">Übersicht</a></li>
+<li><a href="installing.html">Installation</a></li>
+<li><a href="deploying.html">Bereitstellung</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<p><strong>Die App nutzen</strong></p>
+<ul>
+<li><a href="working-together.html">Gemeinsam arbeiten</a></li>
+<li><a href="messaging.html" aria-current="page">Nachrichten</a></li>
+<li><a href="search-and-filters.html">Suche &amp; Filter</a></li>
+<li><a href="goql.html">GOQL (erweiterte Suche)</a></li>
+<li><a href="charts.html">Diagramme</a></li>
+<li><a href="maps.html">Karten</a></li>
+<li><a href="stories-and-photos.html">Geschichten &amp; Fotos</a></li>
+<li><a href="data-model-and-editing.html">Datenmodell &amp; Bearbeitung</a></li>
+<li><a href="citations.html">Fundstellen</a></li>
+<li><a href="evidence-board.html">Beweistafel</a></li>
+<li><a href="gramplets.html">Gramplets &amp; Add-on-Store</a></li>
+<li><a href="administration-and-settings.html">Verwaltung &amp; Einstellungen</a></li>
+</ul>
+<p><strong>Mitwirken &amp; Entwicklung</strong></p>
+<ul>
+<li><a href="architecture.html">Architektur</a></li>
+<li><a href="under-the-hood.html">Unter der Haube</a></li>
+<li><a href="development.html">Entwicklung</a></li>
+<li><a href="writing-gramplets.html">Gramplets schreiben</a></li>
+<li><a href="roadmap.html">Roadmap &amp; Einschränkungen</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">GitHub-Repository</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="Suchergebnisse" hidden></section>
+<article data-lang="de">
+<p>🌐 <em><a href="../messaging.html">English</a> · <a href="../es/messaging.html">Español</a> · <a href="../fr/messaging.html">Français</a> · <a href="../nl/messaging.html">Nederlands</a> · <a href="../zh-cn/messaging.html">简体中文</a></em></p>
+<h1 id="nachrichten">Nachrichten</h1>
+<p>Gramps Connect hat einen eingebauten Weg, mit den anderen, die mit dir am
+Stammbaum arbeiten, darüber zu sprechen, ohne die App zu verlassen oder
+einen Zettel an einen Ausdruck zu kleben. Alles ist eine <strong>Diskussion</strong>:
+ein Gesprächsfaden mit Titel, in dem alle schreiben können und der sich
+mit beliebig vielen Datensätzen verknüpfen lässt. Das kann ein
+Forschungsziel sein, das die Personen, Quellen, Fundstellen und
+Aufbewahrungsorte versammelt, auf denen es aufbaut, oder nur ein lockeres
+Gespräch über einen Datensatz, oder über gar nichts Bestimmtes.</p>
+<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/messaging.gif" alt="Eine Diskussion über Georg VI. über seine Schaltfläche „Besprechen“ beginnen: Sie öffnet sich als schwebendes Fenster, eine Frage wird gestellt, und die Antwort einer anderen Person erscheint darin live" width="720" height="428"></p>
+<h2 id="ein-schwebendes-fenster-keine-seite">Ein schwebendes Fenster, keine Seite <a id="a-floating-window-not-a-page"></a></h2>
+<p>Eine Diskussion öffnet sich als kleines schwebendes Fenster, ein
+Chatfenster unten rechts am Bildschirmrand im Stil von Messenger, und
+nicht als Seite, die verdrängt, was du gerade angesehen hast. Eine zu
+öffnen führt dich nie von dem Datensatz oder der Liste weg, auf der du
+bist: Das Fenster schwebt darüber, du kannst darunter weiter blättern und
+bearbeiten, und es bleibt offen, egal was du als Nächstes anklickst. Über
+seine Titelleiste lässt es sich zu einem schmalen Titelstreifen
+minimieren (ein Klick klappt es wieder auf) oder ganz schließen. Mehrere
+Diskussionen können gleichzeitig offen sein, jede in ihrem eigenen
+Fenster, bis zu 5; eine sechste schließt die älteste, um Platz zu machen.
+Von der Diskussion selbst geht nichts verloren, wenn ihr Fenster so (oder
+anders) geschlossen wird. Öffne sie jederzeit wieder über ihre eigene
+Schaltfläche <strong>Besprechen</strong> oder den Abschnitt <strong>Diskussionen</strong> ihres
+Datensatzes.</p>
+<p>Darin steht der Gesprächsverlauf: alles, was jemand geschrieben hat, das
+Älteste zuerst, jede Sprechblase mit Verfasser und Zeitpunkt, deine
+eigenen Nachrichten rechtsbündig. Dazu kommt eine einklappbare Liste
+<strong>Verknüpfte Objekte</strong>. Tippe eine Antwort und schicke sie ab, und sie
+erscheint sofort im Verlauf. Die Tabs aller anderen übernehmen sie auf dem
+üblichen Weg des Live-Abgleichs, und ein schon offenes Fenster
+aktualisiert sich ebenfalls live.</p>
+<p>Wer Bearbeitungsrechte hat, kann einen Tippfehler in jeder Nachricht
+korrigieren (ein Stiftsymbol an der Sprechblase macht daraus an Ort und
+Stelle ein kleines Textfeld) oder eine ganz löschen, nicht nur die
+eigenen. Das ist dieselbe Regel „wer die Rechte hat“, die für jedes andere
+Bearbeiten und Löschen in Gramps Connect gilt, statt einer strengeren
+Regel „nur die eigenen Nachrichten“. In beiden Fällen zeigt jedes offene
+Fenster mit dieser Diskussion die Änderung sofort, auch das von jemand
+anderem, live.</p>
+<h2 id="einen-datensatz-besprechen">Einen Datensatz besprechen <a id="discussing-a-record"></a></h2>
+<p>Die meisten Datensatztypen (Personen, Familien, Ereignisse, Orte,
+Aufbewahrungsorte, Quellen, Fundstellen) haben in ihrem Detailbereich eine
+Schaltfläche <strong>Besprechen</strong>. Ist mit dem Datensatz noch keine Diskussion
+verknüpft, führt sie direkt zu einem kleinen Formular: ein Titel (aus dem
+Datensatz vorausgefüllt, änderbar), eine Beschreibung und wer eingeladen
+werden soll. Sobald mindestens eine Diskussion mit dem Datensatz verknüpft
+ist, bietet <strong>Besprechen</strong> stattdessen eine Wahl: einer davon aus einer
+Liste <strong>beitreten</strong> oder daneben <strong>eine neue beginnen</strong>, für einen
+Datensatz, zu dem sinnvollerweise mehr als ein Gespräch läuft (etwa ein
+allgemeines und eine engere Forschungsfrage). So oder so öffnet sich ein
+schwebendes Fenster. Der eigene Abschnitt <strong>Diskussionen</strong> des Datensatzes
+(neben seinen Notizen und Geschichten) listet außerdem jede mit ihm
+verknüpfte Diskussion auf, sodass man leicht zu jeder zurückfindet, ohne
+an <strong>Besprechen</strong> denken zu müssen.</p>
+<p>Jemandem direkt zu schreiben, funktioniert genauso: Klicke in der Liste
+der aktiven Benutzer auf den Avatar der Person, um eine private Diskussion
+nur zwischen euch beiden zu öffnen (oder zu beginnen), als schwebendes
+Fenster. Sie ist mit keinem Datensatz verknüpft und steht auch nicht auf
+der Seite <strong>Diskussionen</strong>, bleibt also aus der allgemeinen Liste heraus,
+solange man nicht gezielt danach sucht.</p>
+<p>Eingeladene Teilnehmende werden an der Diskussion angezeigt (in ihrem
+schwebenden Fenster und auf ihrer Verwaltungsseite), damit alle sehen, an
+wen sie sich richtet. Die Teilnehmenden sind aber eine Beschriftung, kein Schloss: Wer
+den Stammbaum ohnehin sehen kann, kann mitreden, auch ohne auf der
+ursprünglichen Liste zu stehen. Eingeladene lassen sich später auf der
+Verwaltungsseite der Diskussion hinzufügen oder entfernen.</p>
+<p>Ein Konto mit der Rolle Gast kann nicht eingeladen werden: Da Diskussionen
+vor Gästen ganz verborgen sind (siehe unten), würde das nur einen Namen
+hinzufügen, mit dem niemand etwas anfangen kann.</p>
+<p>Wer genannt wird, bekommt eine eigene Benachrichtigung („Du wurdest zu
+einer Diskussion eingeladen“, anders als die gewöhnliche Meldung über
+Aktivität), egal ob beim Beginn der Diskussion oder später zur
+Einladungsliste hinzugefügt. Sie kommt pro Diskussion nur einmal, wenn du
+zum ersten Mal auf der Liste stehst, und meldet sich nicht jedes Mal neu,
+wenn danach jemand dieselbe Diskussion bearbeitet.</p>
+<h2 id="diskussionen-durchsehen-und-verwalten">Diskussionen durchsehen und verwalten <a id="browsing-and-managing-discussions"></a></h2>
+<p>Die Ansicht <strong>Diskussionen</strong> in der Seitenleiste ist eine Liste aller
+Diskussionen im Stammbaum, ob mit etwas verknüpft oder nicht. Wer eine
+auswählt, öffnet ihre eigene Verwaltungsseite (nicht das schwebende
+Fenster) mit Titel, Beschreibung und einer Schaltfläche <strong>Anzeigen</strong>, die
+die Diskussion selbst öffnet. Die Liste ist nach ihrer Spalte <strong>Letzte
+Änderung</strong> sortiert, die neueste zuerst, und eine neue Nachricht schiebt
+ihre Diskussion ebenfalls wieder nach oben, nicht nur ein echtes Umbenennen
+oder eine geänderte Beschreibung. So zeigt die Liste auf einen Blick, in
+welchen Gesprächen zuletzt etwas los war. Mit der Schaltfläche <strong>Eine
+Diskussion beginnen</strong> der Liste beginnst du eine von Grund auf (gib ihr
+einen Titel und, wenn du magst, eine Beschreibung, wozu sie dient), und
+mit ihrem eigenen Bedienelement <strong>Ein Objekt verknüpfen</strong> holst du die
+Personen, Quellen, Fundstellen, Aufbewahrungsorte, Ereignisse, Orte, Medien
+oder Notizen hinzu, um die es bei einer Forschungsfrage wirklich geht,
+eines nach dem anderen und von jedem Typ. So baut man eine echte
+Forschungsdiskussion auf: hier beginnen und dann ihr schwebendes Fenster
+offen lassen, während man die Quellen und Fundstellen hinzufügt, die sich
+als nötig herausstellen. Alle können später einen Datensatz von einer
+Diskussion lösen, ohne die Diskussion oder den Datensatz selbst zu
+löschen.</p>
+<p>Wer Bearbeitungsrechte hat, kann eine Diskussion umbenennen, ihre
+Beschreibung oder Einladungsliste ändern oder sie ganz löschen, alles auf
+ihrer Verwaltungsseite; das schwebende Fenster ist zum Chatten da, nicht
+zum Bearbeiten. Eine Diskussion zu löschen löscht auch jede Nachricht
+darin, nicht nur Titel und Beschreibung, damit nichts zurückbleibt, und
+schließt ihr schwebendes Fenster, falls es offen war. Das lässt sich nicht
+rückgängig machen, deshalb wird vorher nachgefragt.</p>
+<h2 id="echte-namen-statt-benutzernamen">Echte Namen statt Benutzernamen <a id="real-names-not-usernames"></a></h2>
+<p>Eine Nachricht zeigt den echten Namen der absendenden Person, nicht ihren
+Anmeldenamen, sobald dieser Name verfügbar ist; er wird im Hintergrund
+nachgeschlagen, ähnlich wie in einem Benutzerverzeichnis. Dein eigener Name
+wird immer aufgelöst (wer du bist, darfst du ohne besondere Rechte
+wissen); die echten Namen aller anderen zu sehen, hängt davon ab, ob deine
+Rolle die Benutzerliste einsehen darf. Ein Benutzername ohne auflösbaren
+Namen wird einfach so angezeigt.</p>
+<h2 id="unter-der-haube">Unter der Haube <a id="under-the-hood"></a></h2>
+<p>Eine Diskussion ist eine gewöhnliche Gramps-<code>Note</code>, gekennzeichnet mit
+einem eigenen Notiztyp („topic“, der Name in den zugrunde liegenden Daten
+aus der Zeit, bevor „Diskussion“ der in der App angezeigte Name wurde),
+damit sie sich von einer normalen Notiz oder einer automatisch erzeugten
+<a href="stories-and-photos.html#life-stories">Lebensgeschichte</a> unterscheiden lässt;
+derselbe Kniff hält auch diese beiden auseinander. Titel und Beschreibung
+stehen als kleines JSON-Objekt im Text der Notiz statt als freier Text, so
+wie der Text einer erzeugten Geschichte deren eigene strukturierte
+Beschreibung enthält. Jede Nachricht ist eine eigene <code>Note</code> vom Typ
+„topic-message“ und wird ihrer Diskussion zugeordnet, indem das Handle der
+Diskussion in der ersten Zeile ihres Textes steht (Benutzername der
+absendenden Person und Nachricht folgen im Rest, in derselben Form
+„Benutzername: die Nachricht selbst“, die eine Nachrichtennotiz immer
+verwendet hat, da <code>Note</code> kein eigenes Verfasserfeld hat). Eine Nachricht
+zu schreiben ändert also nie die Notiz der Diskussion und auch nie die
+verknüpften Datensätze. Der Preis zeigt sich beim Löschen: Eine Nachricht
+wird über dieses eingebettete Handle zugeordnet, nicht über den
+<code>note_list</code>-Verweis von Gramps. Das übliche Aufräumen von Gramps beim
+Löschen (das nur <code>note_list</code>-Rückverweisen folgt) findet die Nachrichten
+einer Diskussion also nicht, wenn die Diskussion selbst gelöscht wird.
+Gramps Connect löscht sie deshalb selbst zuerst, als Teil derselben
+Aktion, damit eine gelöschte Diskussion ihre Nachrichten nicht
+stillschweigend zurücklässt.</p>
+<p>Eine Diskussion mit einem Datensatz zu verknüpfen nutzt den
+<code>note_list</code>-Mechanismus von Gramps selbst: Das Handle der Notiz der
+Diskussion kommt in die Notizliste dieses Datensatzes, dieselbe Liste, in
+der seine gewöhnlichen Notizen stehen. Unter den Verknüpfungen einer
+Diskussion liegt also nichts Proprietäres; eine Diskussion (und womit sie
+verknüpft ist) ist genauso übertragbar wie der Rest des Stammbaums, wenn
+er in Gramps Desktop oder gramps-web geöffnet wird. Dort erscheint sie
+einfach als Notiz mit einem JSON-artigen Text und einem titelartigen
+Etikett, wenn man danach sucht.</p>
+<p>Jede Diskussion und jede Nachrichtennotiz ist als <code>private</code> (vertraulich)
+markiert, damit sie vor Konten mit der Rolle Gast verborgen bleibt;
+dasselbe Kennzeichen, das eine gewöhnliche heikle Notiz verwenden würde.
+Deshalb erscheinen Diskussionen für Gäste nirgends: weder das Symbol in
+der Seitenleiste noch die Karte <strong>Diskussionen</strong> auf der Startseite noch
+der Eintrag <strong>Diskussionen</strong> im Menü <strong>Anzeigen</strong>, da dahinter nur eine
+immer leere Liste stünde. Das ist die einzige Zugriffskontrolle: Im
+stärkeren Sinne wirklich privat ist es nicht, denn wer gewöhnliche Notizen
+sehen darf (jede Rolle außer Gast), kann eine Diskussion über die API
+lesen, wenn er danach sucht. Eine Diskussion unter vier Augen ist nur eine
+gewöhnliche Diskussion mit privat klingendem Namen, keine kryptografische
+Garantie, und eine Einladungsliste ist es auch nicht. Eine Nachricht zu
+schreiben erfordert nur das Recht, neue Objekte zum Stammbaum
+hinzuzufügen. Eine Diskussion mit einem vorhandenen Datensatz zu
+verknüpfen (oder über dessen Schaltfläche <strong>Besprechen</strong> eine neue zu ihm
+zu beginnen) braucht zusätzlich Bearbeitungsrechte, wie das Anhängen jedes
+anderen Verweises an einen Datensatz. Deshalb bietet <strong>Besprechen</strong> auch
+denen, die keine neue Diskussion <em>beginnen</em> dürfen, immer an, einer
+vorhandenen <em>beizutreten</em> (dafür sind keine weiteren Rechte nötig).</p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/Messaging.de">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>

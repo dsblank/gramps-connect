@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>概览 · Gramps Connect</title>
+<meta name="description" content="Gramps Connect 是一种基于 HTML 的方式，用来编辑由 Gramps（自由的家谱软件）创建的家谱。它沿用 Gramps 本身的布局和术语，所以如果您用过…">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="概览 · Gramps Connect">
+<meta property="og:description" content="Gramps Connect 是一种基于 HTML 的方式，用来编辑由 Gramps（自由的家谱软件）创建的家谱。它沿用 Gramps 本身的布局和术语，所以如果您用过…">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/zh-cn/overview.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/overview.html">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/overview.html">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/overview.html">
+<link rel="alternate" hreflang="es" href="https://dsblank.github.io/gramps-connect/docs/es/overview.html">
+<link rel="alternate" hreflang="fr" href="https://dsblank.github.io/gramps-connect/docs/fr/overview.html">
+<link rel="alternate" hreflang="nl" href="https://dsblank.github.io/gramps-connect/docs/nl/overview.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/overview.html">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/overview.html">
+<link rel="icon" href="../../app/public/favicon-32.png">
+<link rel="stylesheet" href="../../app/src/design/tokens.css">
+<link rel="stylesheet" href="../docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="../docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../../"><img src="../../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../../blog/">Blog</a>
+<a href="../../tour/">Tours</a>
+<a href="./">文档</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="搜索…" aria-label="搜索" data-lang="zh_CN" data-none="没有匹配项">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">菜单</button>
+</div>
+<nav class="pages" id="pages" aria-label="文档">
+<p><strong><a href="./">首页</a></strong></p>
+<p><strong>入门</strong></p>
+<ul>
+<li><a href="overview.html" aria-current="page">概览</a></li>
+<li><a href="installing.html">安装</a></li>
+<li><a href="deploying.html">部署</a></li>
+<li><a href="faq.html">常见问题</a></li>
+</ul>
+<p><strong>使用应用</strong></p>
+<ul>
+<li><a href="working-together.html">协作</a></li>
+<li><a href="messaging.html">消息</a></li>
+<li><a href="search-and-filters.html">搜索与筛选</a></li>
+<li><a href="goql.html">GOQL（高级搜索）</a></li>
+<li><a href="charts.html">图表</a></li>
+<li><a href="maps.html">地图</a></li>
+<li><a href="stories-and-photos.html">故事与照片</a></li>
+<li><a href="data-model-and-editing.html">数据模型与编辑</a></li>
+<li><a href="gramplets.html">Gramplet 与插件商店</a></li>
+<li><a href="administration-and-settings.html">管理与设置</a></li>
+</ul>
+<p><strong>开发与贡献</strong></p>
+<ul>
+<li><a href="architecture.html">架构</a></li>
+<li><a href="under-the-hood.html">底层细节</a></li>
+<li><a href="development.html">开发</a></li>
+<li><a href="writing-gramplets.html">编写 Gramplet</a></li>
+<li><a href="roadmap.html">路线图与限制</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">GitHub 仓库</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="搜索结果" hidden></section>
+<article data-lang="zh_CN">
+<p>🌐 <em><a href="../overview.html">English</a> · <a href="../de/overview.html">Deutsch</a> · <a href="../es/overview.html">Español</a> · <a href="../fr/overview.html">Français</a> · <a href="../nl/overview.html">Nederlands</a></em></p>
+<h1 id="概览">概览</h1>
+<p>Gramps Connect 是一种基于 HTML 的方式，用来编辑由 <a href="https://gramps-project.org/" target="_blank" rel="noreferrer noopener">Gramps</a>（自由的家谱软件）创建的家谱。它沿用 Gramps 本身的布局和术语，所以如果您用过 Gramps，它应该让您感到熟悉，而不像一个需要重新学习的另一个程序。它有两点与众不同：即使面对非常庞大的家谱也能保持快速，并且专为多人同时编辑同一棵家谱而设计。</p>
+<p>它有两种形式。独立版本完全在您自己的电脑上运行——在自己的家谱上进行日常工作时，它是 Gramps 桌面版的真正替代品，而不是其他什么东西的受限预览版，并且您在其中所做的任何事情都不会被发送到任何地方（见<a href="installing.html">安装</a>）。共享的托管版本让全家人都能登录并一起编辑一棵家谱，下文描述的实时协作功能在这里才真正大显身手（见<a href="deploying.html">部署</a>）。无论哪种形式，界面都是一样的——唯一的区别在于家谱里是否还有其他人和您一起工作。</p>
+<h2 id="协作">协作 <a id="working-together"></a></h2>
+<p>多人可以同时编辑同一棵家谱。您能在别人修改时即时看到变化，每条记录都保存着谁改了什么的历史，讨论也可以关联到它所涉及的记录。</p>
+<p>见<a href="working-together.html">协作</a>和<a href="messaging.html">消息</a>。</p>
+<h2 id="讲述故事">讲述故事 <a id="telling-the-story"></a></h2>
+<p>为任何人物或家庭生成可编辑的人生故事，经营家庭博客，对比两张照片，并标注照片中的人物，点击即可跳转到他们。</p>
+<p>见<a href="stories-and-photos.html">故事与照片</a>。</p>
+<h2 id="探索您的家谱">探索您的家谱 <a id="exploring-your-tree"></a></h2>
+<ul>
+<li><strong>浏览与搜索。</strong> 从列表深入查看与某条记录相关的一切而不迷失位置，一次搜索整棵家谱，并通过从列表中选择规则而不是编写查询来构建筛选器。见<a href="search-and-filters.html">搜索与筛选</a>，以及背后的查询语言 <a href="goql.html">GOQL</a>。</li>
+<li><strong>图表。</strong> 祖先图和后代图、可按寿命着色并可旋转的扇形图，以及显示完整兄弟姐妹行的世代图。任何图表都可导出为 PNG、JPEG、SVG 或 PDF。见<a href="charts.html">图表</a>。</li>
+<li><strong>地图。</strong> 查看事件发生的地点，切换到历史地图，绘制边界和路线，把旧地图叠加到地形上，并在 Wikidata 上查询地点。见<a href="maps.html">地图</a>。</li>
+</ul>
+<h2 id="设置与管理">设置与管理 <a id="settings-and-administration"></a></h2>
+<p>家谱所有者为所有人设定日期、姓名和地点的书写方式，管理用户，并选择 Gramps ID 格式；设置可以从 Gramps 桌面版导入。您还可以为其他程序创建 API 密钥，“帮助”菜单中有用于问题报告的系统信息和本 wiki。</p>
+<p>见<a href="administration-and-settings.html">管理与设置</a>。</p>
+<h2 id="编辑">编辑 <a id="editing"></a></h2>
+<h3 id="完整的编辑表单">完整的编辑表单 <a id="full-editing-forms"></a></h3>
+<p>点击任意记录的编辑按钮，会打开其完整的编辑表单：人物、家庭、事件等。用它来修改记录本身的信息（姓名、日期、描述），或它与其他记录的关联，例如孩子与父母之间的确切关系。</p>
+<h3 id="创建新记录">创建新记录 <a id="creating-new-records"></a></h3>
+<p>用于创建所浏览类型新记录（新人物、新地点等）的按钮就在该记录的“编辑/删除”按钮旁边，因此添加新记录和操作当前记录都在同一处。</p>
+<h3 id="添加媒体">添加媒体 <a id="adding-media"></a></h3>
+<p>新的媒体项总是从一个文件开始。媒体列表的 <strong>添加媒体</strong> 按钮，或在任何地方使用 <strong>添加 → 添加媒体…</strong>，都会打开电脑的文件选择器，您选择的每个文件（可多选）都会成为一个独立的媒体项。</p>
+<p>您也可以把文件拖放到应用的任意位置。它们会附加到您打开或选中的记录上，如果没有，则加入媒体列表。</p>
+<h3 id="用和快速关联">用“+”和“−”快速关联 <a id="quick-links-with--and-"></a></h3>
+<p>对于日常的小改动，“+”和“−”按钮可以在不打开完整表单的情况下附加已有的引用、照片或人物，或移除已关联的项。它们只改变记录与什么相关联，而不改变记录本身的信息。</p>
+<p>每个部分的“+”都在其标题旁（悬停可查看它添加什么，例如“添加孩子”），因此大部分部分为空的记录依然紧凑。标签也显示在其标题行上，旁边是它自己的“+”。</p>
+<h3 id="合并重复记录">合并重复记录 <a id="merging-duplicates"></a></h3>
+<p>选择两条同类型的记录，然后选择“合并”。冲突如何处理见<a href="data-model-and-editing.html#merging-duplicate-records">数据模型与编辑</a>。</p>
+<p>并非每种记录类型的每个字段目前都可编辑。目前具体涵盖哪些内容见<a href="data-model-and-editing.html">数据模型与编辑</a>。</p>
+<h2 id="社区插件用-python-编写可随意修改">社区插件：用 Python 编写，可随意修改 <a id="community-add-ons-written-and-editable-in-python"></a></h2>
+<p>除了内置功能，还有一个由其他人编写和分享的小工具目录：亲属关系计算器、统计、自定义查询等。在应用内浏览它，一键安装、更新或移除其中任何一个。</p>
+<p>每个插件都是真正的 Python 程序，直接在您的浏览器中运行，无需安装，也不经过服务器。您可以在应用内打开任何插件的代码进行修改，或从头编写一个新插件。</p>
+<p>有些插件位于列表下方的面板中，跟随您在那里的选择；另一些从 <strong>Gramplets</strong> 菜单在自己的窗口中运行，并可以在您工作时最小化继续运行。见 <a href="gramplets.html">Gramplet</a>，以及用于编写自己插件的<a href="writing-gramplets.html">编写 Gramplet</a>。</p>
+<h2 id="速度">速度 <a id="speed"></a></h2>
+<p>一旦您查看过家谱的某一部分，应用就会记住它，因此之后的浏览、排序和搜索都是即时的，即使家谱有数万人也是如此。本地缓存如何做到这一点见<a href="architecture.html#local-first-cache">架构</a>。</p>
+<h2 id="仍在成长">仍在成长 <a id="still-growing"></a></h2>
+<p>Gramps Connect 正在积极开发中，有些功能还没有。更完整的情况见<a href="roadmap.html">路线图与已知限制</a>。</p>
+<h2 id="gramps-大家庭的一员">Gramps 大家庭的一员 <a id="part-of-the-gramps-family"></a></h2>
+<p>Gramps Connect 读写与 Gramps 桌面版和 gramps-web 相同的文件格式（GEDCOM 和 Gramps XML），因此一棵家谱可以在它们之间自由迁移。</p>
+<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/gramps-repo-map.svg" alt="Gramps 生态系统"></p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/Overview.zh_CN">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>

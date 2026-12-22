@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>图表 · Gramps Connect</title>
+<meta name="description" content="Gramps Connect 可以绘制三种家谱图：祖先图和后代图、圆形的扇形图，以及显示完整兄弟姐妹行的世代图。">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="图表 · Gramps Connect">
+<meta property="og:description" content="Gramps Connect 可以绘制三种家谱图：祖先图和后代图、圆形的扇形图，以及显示完整兄弟姐妹行的世代图。">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/zh-cn/charts.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/charts.html">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/charts.html">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/charts.html">
+<link rel="alternate" hreflang="es" href="https://dsblank.github.io/gramps-connect/docs/es/charts.html">
+<link rel="alternate" hreflang="fr" href="https://dsblank.github.io/gramps-connect/docs/fr/charts.html">
+<link rel="alternate" hreflang="nl" href="https://dsblank.github.io/gramps-connect/docs/nl/charts.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/charts.html">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/charts.html">
+<link rel="icon" href="../../app/public/favicon-32.png">
+<link rel="stylesheet" href="../../app/src/design/tokens.css">
+<link rel="stylesheet" href="../docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="../docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../../"><img src="../../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../../blog/">Blog</a>
+<a href="../../tour/">Tours</a>
+<a href="./">文档</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="搜索…" aria-label="搜索" data-lang="zh_CN" data-none="没有匹配项">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">菜单</button>
+</div>
+<nav class="pages" id="pages" aria-label="文档">
+<p><strong><a href="./">首页</a></strong></p>
+<p><strong>入门</strong></p>
+<ul>
+<li><a href="overview.html">概览</a></li>
+<li><a href="installing.html">安装</a></li>
+<li><a href="deploying.html">部署</a></li>
+<li><a href="faq.html">常见问题</a></li>
+</ul>
+<p><strong>使用应用</strong></p>
+<ul>
+<li><a href="working-together.html">协作</a></li>
+<li><a href="messaging.html">消息</a></li>
+<li><a href="search-and-filters.html">搜索与筛选</a></li>
+<li><a href="goql.html">GOQL（高级搜索）</a></li>
+<li><a href="charts.html" aria-current="page">图表</a></li>
+<li><a href="maps.html">地图</a></li>
+<li><a href="stories-and-photos.html">故事与照片</a></li>
+<li><a href="data-model-and-editing.html">数据模型与编辑</a></li>
+<li><a href="gramplets.html">Gramplet 与插件商店</a></li>
+<li><a href="administration-and-settings.html">管理与设置</a></li>
+</ul>
+<p><strong>开发与贡献</strong></p>
+<ul>
+<li><a href="architecture.html">架构</a></li>
+<li><a href="under-the-hood.html">底层细节</a></li>
+<li><a href="development.html">开发</a></li>
+<li><a href="writing-gramplets.html">编写 Gramplet</a></li>
+<li><a href="roadmap.html">路线图与限制</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">GitHub 仓库</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="搜索结果" hidden></section>
+<article data-lang="zh_CN">
+<p>🌐 <em><a href="../charts.html">English</a> · <a href="../de/charts.html">Deutsch</a> · <a href="../es/charts.html">Español</a> · <a href="../fr/charts.html">Français</a> · <a href="../nl/charts.html">Nederlands</a></em></p>
+<h1 id="图表">图表</h1>
+<p>Gramps Connect 可以绘制三种家谱图：祖先图和后代图、圆形的扇形图，以及显示完整兄弟姐妹行的世代图。</p>
+<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/charts.gif" alt="乔治六世的三种图表：拖动树状图查看他的祖先，扇形图按去世年龄着色并多展开一代，世代图用 + 按钮显示他的父母" width="720" height="428"></p>
+<h3 id="打开图表">打开图表 <a id="opening-a-chart"></a></h3>
+<p><strong>视图 → 图表（主人翁）</strong> 会以您的主人翁为中心打开图表（见<a href="search-and-filters.html#the-home-person">主人翁</a>）。如果您还没有设置主人翁，它会先请您选择一个人。人物或家庭自己的“图表”按钮会以该人物为中心打开图表，或者以该家庭的父亲为中心（没有父亲时则为母亲）。</p>
+<h2 id="祖先图和后代图">祖先图和后代图 <a id="ancestor-and-descendant-charts"></a></h2>
+<p>经典的树状布局，向上展示一个人的祖先，或向下展示其后代。在图上任意位置点击并拖动即可平移。它可以像扇形图一样导出（见<a href="#exporting-a-chart">导出图表</a>）。</p>
+<h2 id="扇形图">扇形图 <a id="fan-chart"></a></h2>
+<p>一个人祖先的圆形“扇形”图。</p>
+<h3 id="按寿命着色">按寿命着色 <a id="shading-by-lifespan"></a></h3>
+<p>有一个选项可以按每个人实际在世的时间为其扇区着色，让长寿与短寿一目了然。</p>
+<h3 id="更多或更少的世代">更多或更少的世代 <a id="more-or-fewer-generations"></a></h3>
+<p>状态栏有“+”和“−”按钮，用于增减显示的世代数。减少时从不重新获取数据，因此再增加回来是即时的。</p>
+<h3 id="每个扇区中的姓名和日期">每个扇区中的姓名和日期 <a id="names-and-dates-in-each-wedge"></a></h3>
+<p>每个扇区显示此人的姓名，下方是其出生和去世日期，能放多少就显示多少，每一行都沿其所在的环弯曲。</p>
+<ul>
+<li>一行放不下的姓名会分成两行：先是名，然后是姓。</li>
+<li>只能放下一行时保留名，因为正是名能区分不同世代。</li>
+<li>在远代较窄的扇区中，文字会改为从中心向外排列，从而容纳每个姓名的更多部分。</li>
+</ul>
+<p>开启 <strong>翻转标签</strong>（默认开启）时，原本会倒过来的文字（在扇形下半部分，或您旋转到的任何位置）会被翻转为正向可读。</p>
+<h3 id="旋转扇形图">旋转扇形图 <a id="rotating-the-fan"></a></h3>
+<p>在扇形图上任意位置按住 Ctrl 拖动（或 Cmd 拖动），在任一着色模式下，都能让它绕自身中心旋转，把某个分支转到顶部。</p>
+<ul>
+<li>同时按住 Shift 可按 15° 步进旋转。</li>
+<li>在距竖直方向几度以内松开拖动，会精确停在正向位置。</li>
+<li>扇形图被旋转时，右上角会有一个小指南针按钮显示其朝向。点击它可让扇形图平滑转回原始方向。</li>
+</ul>
+<h2 id="世代图">世代图 <a id="generations-chart"></a></h2>
+<p>世代图显示一个人的父母及其完整的兄弟姐妹行，包括普通祖先图没有空间显示的同父异母/同母异父、继亲和收养的兄弟姐妹。一条水平分隔线标出各世代之间的界限。</p>
+<p>除了滚动条，您还可以在图上任意位置点击并拖动来平移，与其他图表相同。</p>
+<h3 id="展开与折叠">展开与折叠 <a id="expanding-and-folding"></a></h3>
+<p>“+”会继续向外展开。展开到的每一代都会出现完整的兄弟姐妹行，而不只是起始的那个人。</p>
+<p>任何已展开分支的“+”旁会出现一个浅灰色的“−”，用于把它折叠回去。数据仍保持加载，因此再次展开是即时的。</p>
+<h3 id="半血缘与继亲兄弟姐妹">半血缘与继亲兄弟姐妹 <a id="half-and-step-siblings"></a></h3>
+<p>全血缘兄弟姐妹共用一个“+”归为一组，因为他们总是展开到同一对父母。半血缘或继亲的分支有自己的组和标签，各自有一条线连到自己的父亲和母亲，而不是中间一条含糊的线。</p>
+<p>只有共有一位亲生父母的组才会标为“半血缘”。没有共同亲生父母的组（例如后一任配偶与前一段婚姻所生的孩子）会标为“继亲”，尽管这段后一婚姻的家庭记录在其他方面与半血缘家庭记录看起来完全一样。</p>
+<h3 id="配偶">配偶 <a id="spouses"></a></h3>
+<p>选择一个人，并在其详情卡片中选择 <strong>展开配偶</strong>，即可在其卡片旁显示其配偶，无论该卡片出现在图中何处。每位配偶都显示为自己完整的兄弟姐妹组，带有自己的“+”以继续展开。</p>
+<p>展开配偶后，他们子女的连线会同时连接到父母双方，而不只是最初显示的那个人。</p>
+<h3 id="多段婚姻的子女">多段婚姻的子女 <a id="children-from-several-marriages"></a></h3>
+<p>有多段婚姻子女的人，每段婚姻各有一个子女框，每个框都有自己的连线连到该段婚姻的父母双方。</p>
+<h3 id="关系徽章">关系徽章 <a id="relationship-badges"></a></h3>
+<p>凡是与父母之间不是普通出生关系的卡片，无论是兄弟姐妹还是子女，都会带一个注明关系的小徽章：收养、继子女、寄养、资助或未知。这些与应用中其他地方使用的 Gramps 关系术语相同。</p>
+<h3 id="紧凑布局">紧凑布局 <a id="compact-layout"></a></h3>
+<p>图表说明旁的 <strong>紧凑</strong> 复选框会：</p>
+<ul>
+<li>去掉每张卡片的照片，</li>
+<li>把出生和去世日期放在姓名旁边而不是下方，</li>
+<li>将兄弟姐妹组或子女组纵向堆叠，而不是并排排列。</li>
+</ul>
+<p>当兄弟姐妹行变得很宽时，这很有用。</p>
+<h2 id="导出图表">导出图表 <a id="exporting-a-chart"></a></h2>
+<p>扇形图和祖先/后代图都有一个导出图标，可将图表保存为 PNG、JPEG、SVG 或 PDF，就像 Gramps 桌面版自己的图表导出一样。对话框会记住您上次的选择。</p>
+<h3 id="导出什么">导出什么 <a id="what-gets-exported"></a></h3>
+<p>默认导出整张图，无论您在屏幕上缩放或平移到了哪里。您也可以选择只导出当前视图。导出使用浅色、适合打印的配色，即使在深色模式下也是如此。</p>
+<h3 id="尺寸和纸张">尺寸和纸张 <a id="size-and-paper"></a></h3>
+<ul>
+<li>PNG 和 JPEG 按您选择的像素尺寸保存。</li>
+<li>SVG 和 PDF 在任何尺寸下都保持清晰。</li>
+<li>PDF 可以选择纸张尺寸（A0–A5、B3–B5、Letter、Legal、Tabloid、ANSI C/D）、方向和页边距。</li>
+</ul>
+<h3 id="旋转后的扇形图">旋转后的扇形图 <a id="rotated-fans"></a></h3>
+<p>旋转后的扇形图可以按显示的样子导出，也可以正向导出。正向导出会翻转其标签，使其在正向视图中可读。</p>
+<h3 id="其他文字的姓名">其他文字的姓名 <a id="names-in-other-scripts"></a></h3>
+<p>拉丁、希腊或西里尔字母书写的姓名在 PDF 中仍是真正的、可选中的文字。含有其他文字（中文、阿拉伯文、希伯来文……）姓名的图表则会以高分辨率图片的形式保存在 PDF 中。</p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/Charts.zh_CN">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>

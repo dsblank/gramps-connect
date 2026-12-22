@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desarrollo · Gramps Connect</title>
+<meta name="description" content="Esta página explica cómo preparar un entorno de desarrollo local para el propio app/, a diferencia de Instalación (ejecutar la versión de escritorio…">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Desarrollo · Gramps Connect">
+<meta property="og:description" content="Esta página explica cómo preparar un entorno de desarrollo local para el propio app/, a diferencia de Instalación (ejecutar la versión de escritorio…">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/es/development.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/es/development.html">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/development.html">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/development.html">
+<link rel="alternate" hreflang="es" href="https://dsblank.github.io/gramps-connect/docs/es/development.html">
+<link rel="alternate" hreflang="fr" href="https://dsblank.github.io/gramps-connect/docs/fr/development.html">
+<link rel="alternate" hreflang="nl" href="https://dsblank.github.io/gramps-connect/docs/nl/development.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/development.html">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/development.html">
+<link rel="icon" href="../../app/public/favicon-32.png">
+<link rel="stylesheet" href="../../app/src/design/tokens.css">
+<link rel="stylesheet" href="../docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="../docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../../"><img src="../../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../../blog/">Blog</a>
+<a href="../../tour/">Tours</a>
+<a href="./">Documentación</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="Buscar..." aria-label="Buscar" data-lang="es" data-none="Sin coincidencias">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">Menú</button>
+</div>
+<nav class="pages" id="pages" aria-label="Documentación">
+<p><strong><a href="./">Inicio</a></strong></p>
+<p><strong>Primeros pasos</strong></p>
+<ul>
+<li><a href="overview.html">Descripción general</a></li>
+<li><a href="installing.html">Instalación</a></li>
+<li><a href="deploying.html">Despliegue</a></li>
+<li><a href="faq.html">Preguntas frecuentes</a></li>
+</ul>
+<p><strong>Usar la aplicación</strong></p>
+<ul>
+<li><a href="working-together.html">Trabajar en equipo</a></li>
+<li><a href="messaging.html">Mensajería</a></li>
+<li><a href="search-and-filters.html">Búsqueda y filtros</a></li>
+<li><a href="goql.html">GOQL (búsqueda avanzada)</a></li>
+<li><a href="charts.html">Diagramas</a></li>
+<li><a href="maps.html">Mapas</a></li>
+<li><a href="stories-and-photos.html">Historias y fotos</a></li>
+<li><a href="data-model-and-editing.html">Modelo de datos y edición</a></li>
+<li><a href="gramplets.html">Gramplets y tienda de complementos</a></li>
+<li><a href="administration-and-settings.html">Administración y ajustes</a></li>
+</ul>
+<p><strong>Desarrollo y contribuciones</strong></p>
+<ul>
+<li><a href="architecture.html">Arquitectura</a></li>
+<li><a href="under-the-hood.html">Bajo el capó</a></li>
+<li><a href="development.html" aria-current="page">Desarrollo</a></li>
+<li><a href="writing-gramplets.html">Escribir Gramplets</a></li>
+<li><a href="roadmap.html">Hoja de ruta y limitaciones</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">Repositorio en GitHub</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="Resultados de la búsqueda" hidden></section>
+<article data-lang="es">
+<p>🌐 <em><a href="../development.html">English</a> · <a href="../de/development.html">Deutsch</a> · <a href="../fr/development.html">Français</a> · <a href="../nl/development.html">Nederlands</a> · <a href="../zh-cn/development.html">简体中文</a></em></p>
+<h1 id="desarrollo">Desarrollo</h1>
+<p>Esta página explica cómo preparar un entorno de desarrollo local para el
+propio <code>app/</code>, a diferencia de <a href="installing.html">Instalación</a> (ejecutar la
+versión de escritorio empaquetada) o <a href="deploying.html">Despliegue</a> (ejecutar la
+forma de producción en contenedores). Consulte primero
+<a href="architecture.html">Arquitectura</a> para ver cómo encajan las piezas.</p>
+<h2 id="primeros-pasos">Primeros pasos <a id="getting-started"></a></h2>
+<pre><code class="language-sh">npm install                 # instala el espacio de trabajo (app/ + packages/gramps-date)
+cp app/.env.example app/.env.local   # apunta a una instancia de gramps-web-api en ejecución
+npm run dev -w app          # inicia el servidor de desarrollo de Vite
+</code></pre>
+<p><code>app/</code> necesita un backend <code>gramps-web-api</code> real con el que hablar: es un
+cliente puro, no hay modo de datos simulados. La opción más ligera es
+<code>dev-fixtures/layer2-local-cache/api-fixture-example/setup.sh</code> (véase
+<a href="#dev-fixtures">Entornos de prueba de desarrollo</a> más abajo).</p>
+<p>Todos los entornos de prueba ejecutan <code>gramps-web-api</code> desde una copia
+del código fuente en el <em>mismo</em> entorno de Python que el script del
+entorno de prueba, así que ese entorno necesita:</p>
+<pre><code class="language-sh">pip install -e ~/gramps/gramps --no-deps          # el propio gramps
+pip install -e ~/gramps/gramps-web-api --no-deps  # + sus dependencias, véase abajo
+python3 deploy/webapi-requirements.py ~/gramps/gramps-web-api/pyproject.toml \
+  | pip install -r /dev/stdin
+</code></pre>
+<p>El <code>const.py</code> de <code>gramps-web-api</code> hace <code>gi.require_version("Gtk", "3.0")</code>
+al importarse, así que tienen que estar presentes PyGObject real <em>y</em> las
+typelibs de GTK3 (<code>apt install python3-gi gir1.2-gtk-3.0</code>, o
+<code>conda install -c conda-forge pygobject gtk3</code>); <code>PyICU</code> es opcional, pero
+silencia una advertencia de localización y corrige la ordenación de
+nombres.</p>
+<p>Tenga en cuenta que los endpoints <code>/api/&lt;type&gt;/query/</code> sobre los que se
+construye <code>app/</code> se incorporaron a la rama master de
+<code>gramps-project/gramps-web-api</code>: un fork o rama más antiguo devuelve 404
+en todos ellos.</p>
+<h2 id="entornos-de-prueba-de-desarrollo">Entornos de prueba de desarrollo <a id="dev-fixtures"></a></h2>
+<p><code>dev-fixtures/</code> contiene backends <code>gramps-web-api</code> reales contra los que
+ejecutar <code>app/</code> localmente. No forman parte del producto distribuido,
+simplemente hacen posible el desarrollo local sin configurar a mano un
+servidor propio. <strong>Lea un script antes de ejecutarlo</strong>: ninguno es
+idempotente frente a un árbol ya poblado. Todos los entornos de prueba
+inician sesión como <code>gramps</code>/<code>gramps</code>.</p>
+<ul>
+<li><strong><code>layer2-local-cache/api-fixture-example/</code></strong>: la opción más ligera:
+una instancia de SQLite simple en <code>:5002</code> cargada con la base de datos
+de ejemplo oficial de Gramps, <code>example.gramps</code>, útil por su variedad
+real de fechas (modificadores, calidad, rangos/intervalos). Ponga
+<code>VITE_API_BASE=http://localhost:5002</code> en <code>app/.env.local</code> para apuntar
+a ella. La sincronización en vivo también funciona con ella, ya que es
+solo un sondeo de <code>/api/transactions/history/</code>, no ligado a Postgres.</li>
+<li><strong><code>layer2-local-cache/api-fixture/</code></strong>: otra instancia de SQLite simple,
+cargada en cambio con datos sintéticos generados por <code>gramps-bench</code>,
+para pruebas de escala con un árbol grande.</li>
+<li><strong><code>layer3-sync/api-fixture/</code></strong>: una instancia respaldada por un
+Postgres real (<code>SharedPostgreSQL</code>), útil para ejercitar ediciones
+realmente simultáneas de varios escritores sobre el mismo árbol. Es a
+la que apunta el <code>VITE_API_BASE</code> por defecto de <code>app/.env.example</code>, y
+necesita un Postgres en ejecución y el complemento <code>SharedPostgreSQL</code>,
+además de todo lo que necesitan los entornos de prueba con SQLite.</li>
+</ul>
+<h3 id="secretos-de-los-fixtures">Secretos de los fixtures <a id="fixture-secrets"></a></h3>
+<p>El <code>SECRET_KEY</code> de cada fixture (y, en los de Postgres, la contraseña de
+la base de datos) no está en su <code>config.cfg</code>. Vienen de las variables de
+entorno <code>GRAMPSWEB_SECRET_KEY</code> y <code>GRAMPSWEB_POSTGRES_PASSWORD</code>, que
+<code>config.cfg</code> rellena desde un <code>.env</code> sin seguimiento situado a su lado.
+Antes de la primera ejecución, copie el <code>.env.example</code> de ese fixture a
+<code>.env</code> y rellénelo: cualquier cadena aleatoria larga para la clave, y la
+contraseña de su rol local de Postgres.</p>
+<h3 id="multimedia-de-los-fixtures">Multimedia de los fixtures <a id="fixture-media"></a></h3>
+<p>Los archivos multimedia subidos de <code>layer3-sync</code> están en su propia
+carpeta <code>api-fixture/media/</code>, con una subcarpeta por árbol. Sin un
+<code>MEDIA_BASE_DIR</code>, gramps-web-api recurriría a la ruta multimedia de
+Gramps del árbol, que es la carpeta Imágenes del escritorio cuando no hay
+ninguna configurada.</p>
+<h2 id="compilar-las-wheels-de-los-gramplets">Compilar las wheels de los Gramplets <a id="building-gramplet-wheels"></a></h2>
+<p>Los <a href="gramplets.html">Gramplets</a> ejecutan Python en el navegador con Pyodide,
+sobre wheels compiladas localmente que el paso postinstall de
+<code>npm install</code> <em>omite</em> (con una línea en el registro) cuando todavía no
+existen, lo que deja los Gramplets fallando en tiempo de ejecución con
+<code>No known package with name 'gramps-gen-lib'</code>. Compílelas una vez:</p>
+<pre><code class="language-sh">python3 scripts/build-stub-wheels.py    # sustitutos de gi + orjson para Pyodide
+python3 scripts/build-gramps-wheel.py   # gramps.gen.lib como wheel de Pyodide
+node app/scripts/copy-wasm.mjs          # las registra en public/pyodide/
+</code></pre>
+<h2 id="pruebas">Pruebas <a id="testing"></a></h2>
+<pre><code class="language-sh">npm run test -w app         # Vitest: lógica pura de almacén/sincronización, no renderizado completo de la aplicación
+npm run typecheck -w app    # tsc --noEmit
+npm run test -w packages/gramps-date
+pytest tests/               # filtros predefinidos de GOQL frente a las reglas reales de gramps-core
+</code></pre>
+<p>El conjunto de pruebas de <code>pytest</code> (<code>tests/gql_presets/</code>, véase su propio
+README) comprueba cada filtro predefinido de Filtros
+(<code>app/src/data/gqlFilterPresets.ts</code>) frente a la clase <code>Rule</code> real de
+gramps-core que pretende adaptar, ejecutándose sobre el árbol de ejemplo
+incluido en gramps-core: detecta no solo «¿compila esto?», sino «¿selecciona
+las mismas filas que seleccionaría la regla de escritorio?». Necesita que
+<code>gramps</code>/<code>gramps-object-query-language</code> se puedan importar (ya es así
+dondequiera que se ejecute gramps-web-api); no hace falta ningún paso
+aparte para mantener sincronizada su propia instantánea JSON de los
+filtros predefinidos, eso ocurre automáticamente.</p>
+<h2 id="traducciones">Traducciones <a id="translations"></a></h2>
+<p>Las cadenas de la interfaz de <code>app/</code> pasan por <code>t()</code>
+(<code>app/src/i18n/i18n.ts</code>), que imita el enfoque del propio
+<a href="https://github.com/gramps-project/gramps-web" target="_blank" rel="noreferrer noopener">gramps-web</a> (una simple
+búsqueda <code>{english: translated}</code>, sin biblioteca de i18n), combinando dos
+fuentes por idioma, elegidas en el momento de <code>setLanguage()</code> y guardadas
+en memoria hasta el siguiente cambio de idioma:</p>
+<ul>
+<li><strong>El vocabulario de Gramps de escritorio</strong>: se traduce <em>en vivo</em>, por
+petición, enviando por POST las cadenas realmente en uso al endpoint
+existente <code>GET/POST /api/translations/&lt;lang&gt;</code> de <code>gramps-web-api</code>, que
+las pasa por el catálogo gettext del paquete <code>gramps</code> instalado. No hay
+ninguna copia estática que mantener sincronizada; siempre está tan al
+día como la versión de <code>gramps</code> que tenga instalada el servidor. La
+lista fija de qué cadenas del vocabulario de escritorio pedir está en el
+array <code>desktopStrings</code> de <code>i18n.ts</code>, ampliado a mano, una entrada por
+cadena, cada vez que una llamada <code>t()</code> recién añadida resulta ser
+vocabulario real de Gramps y no algo específico de gramps-connect.</li>
+<li><strong>Las cadenas de la interfaz del propio gramps-web y las de los
+complementos de Gramps</strong>: se generan inicialmente como archivos
+estáticos <code>app/public/lang/{locale}.json</code> (versionados en git, para que
+la aplicación funcione sin que nadie necesite una conexión a Weblate)
+mediante <code>scripts/bootstrap-translations.py</code>, que lee
+<code>../gramps-web/lang/</code> y <code>../addons-source/*/po/*-local.po</code>, copias
+hermanas de este repositorio, sin ninguna llamada de red. Ejecútelo
+(<code>python3 scripts/bootstrap-translations.py</code>, necesita
+<code>pip install polib</code>) cada vez que se actualicen esas copias hermanas y
+quiera refrescar el corpus estático; no está conectado a ningún paso de
+compilación, así que nada lo ejecuta automáticamente. Es seguro volver a
+ejecutarlo: sin <code>--force</code> omite cualquier <code>.json</code> de configuración
+regional que ya exista, e incluso con <code>--force</code> solo sobrescribe
+archivos dentro de <code>app/public/lang/</code>: sin llamadas de red, sin
+operaciones de git, y cualquier mal resultado se deshace con un
+<code>git checkout</code>.</li>
+</ul>
+<p>Envolver más cadenas propias de la aplicación en <code>t()</code> es un trabajo
+continuo e incremental: <code>app/scripts/wrap-translations.mjs</code> es un codemod
+de un solo uso (conservado como herramienta reutilizable) que envuelve
+mecánicamente el texto JSX simple y una lista segura de atributos
+permitidos (<code>label</code>/<code>title</code>/<code>placeholder</code>); todo lo que procede de una
+variable o de una propiedad de un literal de objeto (configuraciones de
+vistas/columnas en <code>app/src/store/views.ts</code>, datos dinámicos de la API,
+llamadas a <code>notifications.show()</code>) necesita en cambio un <code>t(...)</code> manual
+en el componente que lo muestre.</p>
+<h2 id="contribuir">Contribuir <a id="contributing"></a></h2>
+<p>Las conversaciones tienen lugar en el
+<a href="https://gramps.discourse.group/" target="_blank" rel="noreferrer noopener">foro Discourse de Gramps</a>; las
+incidencias y pull requests en el
+<a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">repositorio de gramps-connect</a>
+son bienvenidas.</p>
+<h2 id="licencia">Licencia <a id="license"></a></h2>
+<p>AGPL-3.0-or-later, igual que <code>gramps-web-api</code> y <code>gramps-web</code>.
+<code>packages/gramps-date</code> traduce código del núcleo de Gramps con licencia
+GPL-2.0-or-later a la base de código AGPL-3.0-or-later de este proyecto;
+consulte su propio README (y <a href="architecture.html#repo-layout">Arquitectura</a>)
+para ver cómo se combinan esas dos licencias.</p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/Development.es">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>

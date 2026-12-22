@@ -1,0 +1,1327 @@
+<!doctype html>
+<html lang="de">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suche und Filter · Gramps Connect</title>
+<meta name="description" content="Wie du Dinge in deinem Stammbaum findest: verwandte Datensätze durchblättern, suchen und Filter bauen, ohne eine Abfragesprache zu lernen.">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Suche und Filter · Gramps Connect">
+<meta property="og:description" content="Wie du Dinge in deinem Stammbaum findest: verwandte Datensätze durchblättern, suchen und Filter bauen, ohne eine Abfragesprache zu lernen.">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/de/search-and-filters.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/de/search-and-filters.html">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/search-and-filters.html">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/search-and-filters.html">
+<link rel="alternate" hreflang="es" href="https://dsblank.github.io/gramps-connect/docs/es/search-and-filters.html">
+<link rel="alternate" hreflang="fr" href="https://dsblank.github.io/gramps-connect/docs/fr/search-and-filters.html">
+<link rel="alternate" hreflang="nl" href="https://dsblank.github.io/gramps-connect/docs/nl/search-and-filters.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/search-and-filters.html">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/search-and-filters.html">
+<link rel="icon" href="../../app/public/favicon-32.png">
+<link rel="stylesheet" href="../../app/src/design/tokens.css">
+<link rel="stylesheet" href="../docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="../docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../../"><img src="../../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../../blog/">Blog</a>
+<a href="../../tour/">Tours</a>
+<a href="./">Dokumentation</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="Suchen …" aria-label="Suche" data-lang="de" data-none="Keine Treffer">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">Menü</button>
+</div>
+<nav class="pages" id="pages" aria-label="Dokumentation">
+<p><strong><a href="./">Startseite</a></strong></p>
+<p><strong>Erste Schritte</strong></p>
+<ul>
+<li><a href="overview.html">Übersicht</a></li>
+<li><a href="installing.html">Installation</a></li>
+<li><a href="deploying.html">Bereitstellung</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<p><strong>Die App nutzen</strong></p>
+<ul>
+<li><a href="working-together.html">Gemeinsam arbeiten</a></li>
+<li><a href="messaging.html">Nachrichten</a></li>
+<li><a href="search-and-filters.html" aria-current="page">Suche &amp; Filter</a></li>
+<li><a href="goql.html">GOQL (erweiterte Suche)</a></li>
+<li><a href="charts.html">Diagramme</a></li>
+<li><a href="maps.html">Karten</a></li>
+<li><a href="stories-and-photos.html">Geschichten &amp; Fotos</a></li>
+<li><a href="data-model-and-editing.html">Datenmodell &amp; Bearbeitung</a></li>
+<li><a href="citations.html">Fundstellen</a></li>
+<li><a href="evidence-board.html">Beweistafel</a></li>
+<li><a href="gramplets.html">Gramplets &amp; Add-on-Store</a></li>
+<li><a href="administration-and-settings.html">Verwaltung &amp; Einstellungen</a></li>
+</ul>
+<p><strong>Mitwirken &amp; Entwicklung</strong></p>
+<ul>
+<li><a href="architecture.html">Architektur</a></li>
+<li><a href="under-the-hood.html">Unter der Haube</a></li>
+<li><a href="development.html">Entwicklung</a></li>
+<li><a href="writing-gramplets.html">Gramplets schreiben</a></li>
+<li><a href="roadmap.html">Roadmap &amp; Einschränkungen</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">GitHub-Repository</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="Suchergebnisse" hidden></section>
+<article data-lang="de">
+<p>🌐 <em><a href="../search-and-filters.html">English</a> · <a href="../es/search-and-filters.html">Español</a> · <a href="../fr/search-and-filters.html">Français</a> · <a href="../nl/search-and-filters.html">Nederlands</a> · <a href="../zh-cn/search-and-filters.html">简体中文</a></em></p>
+<h1 id="suche-und-filter">Suche und Filter</h1>
+<p>Wie du Dinge in deinem Stammbaum findest: verwandte Datensätze
+durchblättern, suchen und Filter bauen, ohne eine Abfragesprache zu
+lernen.</p>
+<h2 id="tiefer-gehen-ohne-den-platz-zu-verlieren">Tiefer gehen, ohne den Platz zu verlieren <a id="drilling-down-without-losing-your-place"></a></h2>
+<p>Wähle eine Person (oder Familie, einen Ort, ein Ereignis …) aus einer
+Liste, und alles, was mit ihr zusammenhängt, erscheint daneben: ihre
+Ereignisse, Familie, Fotos, Notizen und Quellen. Klicke auf eines davon,
+und seine eigenen Details öffnen sich darunter, während die Liste und
+deine ursprüngliche Auswahl genau bleiben, wo sie waren, egal wie tief du
+gehst.</p>
+<h3 id="was-der-untere-bereich-bietet">Was der untere Bereich bietet <a id="what-the-lower-pane-offers"></a></h3>
+<p>Der untere Bereich zeigt einen Datensatz, zu dem du über einen Link
+gekommen bist, und hat daher keine Schaltfläche <strong>Hinzufügen</strong>. Um eine
+neue Person, Familie, ein Ereignis oder einen anderen Datensatz
+hinzuzufügen, verwende die Schaltfläche <strong>… hinzufügen</strong> im oberen Bereich
+oder das Menü <strong>Hinzufügen</strong>. <strong>Bearbeiten</strong>, <strong>Löschen</strong> und die anderen
+Schaltflächen des Datensatzes sind weiterhin da.</p>
+<h3 id="zurück-und-vorwärts">Zurück und Vorwärts <a id="back-and-forward"></a></h3>
+<p>Die beiden Pfeile neben dem Namen Gramps Connect oben auf jeder Seite
+gehen zurück und vorwärts durch die Stellen, an denen du warst: jeden
+gewählten Datensatz, jede Liste, zu der du gewechselt bist, und jede
+geöffnete Karte, Zeitleiste, jedes Diagramm und jede Suchseite. Die Pfeile sind
+ausgegraut, wenn es nirgendwohin geht.</p>
+<p>Die Pfeile folgen demselben Verlauf wie die Schaltflächen Zurück und Vorwärts
+des Browsers, sodass beides funktioniert. Der Unterschied: Der Pfeil
+Zurück der App hält bei der ersten Seite an, die du in Gramps Connect
+geöffnet hast, statt dich von der Seite wegzuführen. In der Desktop-App,
+die keine Browserleiste hat, sind diese Pfeile der Weg zurück.</p>
+<h3 id="links-nennen-ihren-stammbaum">Links nennen ihren Stammbaum <a id="links-name-their-tree"></a></h3>
+<p>Die Adresse jeder Seite enthält den Stammbaum, zu dem sie gehört, als
+<code>#/t/&lt;Stammbaum-ID&gt;/</code> vor dem Rest der Adresse. Ein Link, den du kopierst
+und jemandem schickst, zeigt auf diesen Stammbaum, nicht auf den, bei dem
+die lesende Person gerade angemeldet ist. Ältere Links ohne Stammbaum
+funktionieren weiterhin: Solche Links öffnen sich in deinem aktuellen Stammbaum,
+und die Adresse bekommt den Stammbaum hinzugefügt.</p>
+<p>Öffnest du einen Link aus einem anderen Stammbaum, folgt Gramps Connect
+ihm nicht, weil seine Datensätze in dem Stammbaum, bei dem du angemeldet
+bist, nicht existieren. Stattdessen sagt eine Meldung, dass der Link für
+einen anderen Stammbaum ist. Ein Administrator der Seite sieht auch den
+Namen dieses Stammbaums. <strong>Hierbleiben</strong> schließt die Meldung. <strong>Bei
+diesem Stammbaum anmelden</strong> meldet dich ab und behält den Link, sodass er
+sich öffnet, sobald du dich mit einem Konto für diesen Stammbaum
+anmeldest.</p>
+<h2 id="den-ganzen-stammbaum-durchsuchen">Den ganzen Stammbaum durchsuchen <a id="searching-the-whole-tree"></a></h2>
+<p>Ein einziges Suchfeld durchsucht alle Arten von Datensätzen (Personen,
+Familien, Ereignisse, Orte, Quellen) zusammen. Die Ergebnisse sind wie bei
+einer Suchmaschine angeordnet, nach Güte der Übereinstimmung sortiert, mit
+einem Textausschnitt als Zusammenhang.</p>
+<h3 id="das-menü-ansicht">Das Menü Ansicht <a id="the-view-menu"></a></h3>
+<p><strong>Ansicht &gt; Alle durchsuchen</strong> ist der erste Eintrag im Menü Ansicht.
+Darunter stehen die Wege zurück zu Datensätzen, die du schon kennst:
+<strong>Lesezeichen</strong>, <strong>Besucht</strong> und <strong>Änderungsprotokoll</strong>.</p>
+<p>Nach einem Trennstrich kommen die Bilder des ganzen Stammbaums. <strong>Alle auf
+der Karte</strong> und <strong>Alle auf der Zeitleiste</strong> zeigen jeden Datensatz, anders
+als die Schaltflächen Karte und Zeitleiste an einem einzelnen Datensatz,
+die nur diesen zeigen. <strong>Diagramme, Hauptperson</strong> öffnet die
+Stammbaumdiagramme bei deiner <a href="#the-home-person">Hauptperson</a> oder bittet
+dich, jemanden zu wählen, wenn du keine festgelegt hast.</p>
+<p>Eine letzte Gruppe nach einem weiteren Trennstrich öffnet die eigenen
+Listen der App: <strong>Ausgabe</strong>, <strong>Diskussionen</strong>, <strong>Geschichten</strong> und
+<strong>Blog</strong>, dieselben Listen wie in der Seitenleiste.</p>
+<h3 id="in-deiner-sprache-suchen">In deiner Sprache suchen <a id="searching-in-your-language"></a></h3>
+<p>Die Suche verwendet die Sprache, die du für die App gewählt hast. Die
+Angaben unter jedem Ergebnis (Daten, Ereignistypen) sind in dieser
+Sprache geschrieben. Ab Gramps Web API 3.25.0 kannst du übliche Typen
+auch über ihren Namen in deiner Sprache suchen: Bei deutscher App findet
+„Taufe“ Taufen.</p>
+<h3 id="wenn-der-suchindex-noch-nicht-aufgebaut-ist">Wenn der Suchindex noch nicht aufgebaut ist <a id="when-the-search-index-isnt-built-yet"></a></h3>
+<p>Die Suche im ganzen Stammbaum braucht den Suchindex des Servers, der
+getrennt vom Stammbaum selbst aufgebaut wird. Ein Server mit einer
+Warteschlange für Hintergrundaufgaben baut ihn selbst auf. Ohne eine
+bleibt er leer, bis jemand ihn aufbaut, etwa nach dem Update auf Gramps
+Web API 3.25.0, das den alten Index durch einen neuen ersetzt hat.</p>
+<p>Ist der Index leer, sagt die Suchseite das, statt einfach nichts zu
+finden. Eigentümer und Administratoren des Stammbaums bekommen gleich dort
+eine Schaltfläche <strong>Suchindex aufbauen</strong>; ist er fertig, läuft die
+eingetippte Suche erneut. Alle anderen werden gebeten, den Eigentümer des
+Stammbaums zu fragen, der ihn auch über <strong>Werkzeuge &gt; Suchindex neu
+aufbauen</strong> aufbauen kann. Baut der Server den Index gerade selbst auf,
+sagt die Seite auch das und bittet, es in ein paar Minuten erneut zu
+versuchen.</p>
+<h3 id="wenn-dem-suchindex-die-meisten-datensätze-fehlen">Wenn dem Suchindex die meisten Datensätze fehlen <a id="when-the-search-index-is-missing-most-records"></a></h3>
+<p>Ein Index kann auch nur teilweise gefüllt sein. Jeder Datensatz, den du
+in Gramps Connect speicherst, kommt in den Index, auch wenn der Index nie
+aufgebaut wurde. So kann ein Stammbaum mit nicht aufgebautem Index
+trotzdem ein paar Datensätze darin haben, etwa einen auf der Beweistafel
+gespeicherten Fall. Suchen finden dann diese wenigen Datensätze und
+verfehlen alles andere.</p>
+<p>Enthält der Index weniger als die Hälfte der Datensätze des Stammbaums,
+zeigt die Suchseite einen Hinweis darauf. Eigentümer und Administratoren
+des Stammbaums bekommen gleich dort eine Schaltfläche <strong>Suchindex neu
+aufbauen</strong>; alle anderen werden gebeten, den Eigentümer des Stammbaums
+zu fragen. Das Feld <strong>Zur Tafel hinzufügen</strong> der Tafel und <strong>Ansicht &gt;
+Änderungsprotokoll</strong> zeigen denselben Hinweis.</p>
+<h3 id="kürzlich-geänderte-datensätze">Kürzlich geänderte Datensätze <a id="recently-changed-records"></a></h3>
+<p><strong>Ansicht &gt; Änderungsprotokoll</strong> listet jeden Datensatz des Stammbaums,
+den zuletzt geänderten zuerst, egal wer ihn geändert hat, gruppiert unter
+Heute, Gestern, Letzte 7 Tage, Letzte 30 Tage und Älter. Jeder sieht aus
+wie ein Suchergebnis, mit Vorschaubild und einer Zeile Angaben, und ein
+Klick öffnet den Datensatz. Die Reiter oben beschränken die Liste auf eine
+Art von Datensatz, etwa nur Personen oder nur Orte.</p>
+<p>Drei Spalten rechts neben jedem Datensatz sagen mehr über seine letzte
+Änderung:</p>
+<ul>
+<li><strong>Wann:</strong> Datum und Uhrzeit und wie lange das her ist.</li>
+<li><strong>Wer:</strong> die Person, die sie gemacht hat.</li>
+<li><strong>Was:</strong> ob der Datensatz hinzugefügt oder aktualisiert wurde, welche
+Felder sich geändert haben und wie viele Änderungen er insgesamt hatte.</li>
+</ul>
+<p>Die Spalten Wer und Was kommen aus dem Änderungsverlauf des Datensatzes,
+demselben, den seine Schaltfläche <strong>Verlauf</strong> zeigt. Ein Datensatz, der
+zuletzt geändert wurde, bevor der Server einen Verlauf führte, oder nur
+in Gramps Desktop, zeigt dort „Nicht erfasst“. In einem schmalen Fenster
+rücken die Spalten unter jeden Datensatz.</p>
+<p>Die Seite zeigt zwanzig auf einmal; <strong>Mehr laden</strong> unten bringt die
+nächsten zwanzig. Diskussionen, Geschichten und Chatnachrichten fehlen, da
+sie eigene Seiten haben. Es ist die vollständige Fassung der Karte
+<strong>Änderungsprotokoll</strong> auf der Startseite, deren Link <strong>Alle Änderungen
+ansehen</strong> sie öffnet.</p>
+<p>Sie liest denselben Suchindex wie die Suche im ganzen Stammbaum und zeigt
+daher denselben Hinweis und dieselbe Schaltfläche <strong>Suchindex aufbauen</strong>,
+wenn der Index nicht aufgebaut ist.</p>
+<h3 id="datensätze-die-du-besucht-hast">Datensätze, die du besucht hast <a id="records-youve-visited"></a></h3>
+<p><strong>Ansicht &gt; Besucht</strong> listet die Datensätze, die du geöffnet hast, den
+neuesten zuerst, gruppiert unter Heute, Gestern, Letzte 7 Tage, Letzte 30
+Tage und Älter. Jeder sieht aus wie ein Suchergebnis und zeigt, wann du
+ihn zuletzt geöffnet hast und wann er sich zuletzt geändert hat. Einen
+Datensatz erneut zu öffnen holt ihn wieder nach oben, statt ihn zweimal
+aufzuführen. Die Reiter oben beschränken die Liste auf eine Art von
+Datensatz.</p>
+<p>Ein Datensatz gilt als besucht, wenn du ihn in einer Liste wählst und eine
+Sekunde dabei bleibst, sodass schnelles Durchgehen einer Liste mit den
+Pfeiltasten die Seite nicht füllt. Einem Link zu einem Datensatz zu
+folgen, ein Suchergebnis oder Zurück und Vorwärts zählen auch. Der erste
+Datensatz, den eine Liste beim Öffnen von selbst auswählt, zählt nicht.</p>
+<p>Die Liste liegt in deinem Browser, nicht auf dem Server, gehört also nur
+dir und nur auf diesem Rechner: Die Desktop-App und ein Webbrowser führen
+jeweils ihre eigene. Sie enthält deine letzten 200 Datensätze, mit einer
+eigenen Liste für jeden Stammbaum und jede angemeldete Person. Seitdem
+gelöschte Datensätze fallen aus der Liste. <strong>Verlauf löschen</strong> oben leert
+sie.</p>
+<p>Die Karte <strong>Zuletzt besucht</strong> auf der Startseite zeigt deine letzten acht,
+mit <strong>Alle besuchten ansehen</strong>, um diese Seite zu öffnen.</p>
+<p>Die Liste oben ist der Reiter <strong>Datensätze</strong>. Der Reiter <strong>Aktivität</strong>
+daneben oben auf der Seite zeigt stattdessen deine Forschung Schritt für
+Schritt.</p>
+<h3 id="deine-forschungsaktivität">Deine Forschungsaktivität <a id="your-research-activity"></a></h3>
+<p><strong>Ansicht &gt; Besucht &gt; Aktivität</strong> listet jeden Schritt deiner Forschung in
+der Reihenfolge, in der du ihn gemacht hast, den neuesten zuerst. Dazu
+gehören die Datensätze, die du öffnest, die Listen, Karten, Zeitleisten
+und Diagramme, die du ansiehst, Suchen in einer Liste oder in Alle
+durchsuchen, Filter, die du anwendest, die Seiten, die du aus der Externen
+Suche öffnest, das Fenster Beziehung, Berichte, Gramplets und deine
+eigenen Änderungen. Anders als im Reiter Datensätze erscheint ein dreimal
+geöffneter Datensatz dreimal.</p>
+<p>Schritte werden in Sitzungen gruppiert. Eine Pause von einer halben Stunde
+oder mehr beginnt eine neue. Die Überschrift jeder Sitzung zeigt ihren
+Tag, Anfangs- und Endzeit, wie lange sie dauerte und wie viele Schritte sie
+hatte. Jeder Schritt zeigt die Uhrzeit, zu der du ihn gemacht hast, und
+rechts ungefähr, wie lange du damit verbracht hast: die Zeit bis zu
+deinem nächsten Schritt. Zeit, in der der Tab der App im Hintergrund war,
+zählt nicht.</p>
+<p>Klicke auf einen Schritt, um zu ihm zurückzukehren. Ein Datensatz oder
+Diagramm öffnet sich erneut, eine Suche läuft erneut mit denselben
+Wörtern, ein Filter wird erneut angewandt, und eine fremde Seite öffnet
+sich erneut mit derselben Suche. Berichte und Gramplets werden
+aufgeführt, lassen sich von hier aber nicht wiederholen. Ein seitdem
+gelöschter Datensatz erscheint als „(gelöscht)“.</p>
+<p>Mehrere nacheinander geöffnete Datensätze derselben Art werden zu einer
+Zeile zusammengefasst, etwa „5 Personen geöffnet“, und mehrere Änderungen
+an einem Datensatz zu „… bearbeitet, 3 Änderungen“. Klicke auf die Zeile,
+um jeden Schritt zu sehen.</p>
+<p>Deine Schritte liegen nur in diesem Browser, wie beim Reiter Datensätze,
+mit einer eigenen Liste pro Stammbaum und angemeldeter Person. Sie
+enthält deine letzten 3.000 Schritte. Deine Änderungen sind anders: Sie
+kommen aus dem eigenen Änderungsverlauf des Stammbaums, sodass hier auch
+Änderungen erscheinen, die du an einem anderen Rechner gemacht hast. Wer
+die Rolle Gast hat, sieht keine Änderungen. <strong>Aktivität löschen</strong> leert
+die Liste der Schritte, lässt deine Änderungen aber im Verlauf des
+Stammbaums.</p>
+<p>Die Karte <strong>Neueste Aktivität</strong> auf der Startseite zeigt deine letzten
+acht Schritte, jeweils mit der Angabe, wie lange das her ist. Geöffnete
+Datensätze fehlen dort, da die Karte <strong>Zuletzt besucht</strong> sie schon zeigt.
+Klicke auf einen, um zu ihm zurückzukehren, wie auf dieser Seite. <strong>Alle
+Aktivitäten ansehen</strong> öffnet den Reiter Aktivität.</p>
+<h3 id="lesezeichen">Lesezeichen <a id="bookmarks"></a></h3>
+<p>Der Stern neben dem Namen eines Datensatzes in seinen Details setzt ein
+Lesezeichen; ein erneuter Klick entfernt es. <strong>Ansicht &gt; Lesezeichen</strong>
+listet sie alle, mit einem Abschnitt für jede Art von Datensatz (Personen,
+Familien, Orte und so weiter) in der Reihenfolge, in der sie hinzugefügt
+wurden, und mit dem Zeitpunkt der letzten Änderung jedes Datensatzes. Die
+Reiter oben zeigen nur eine Art.</p>
+<p>Das sind die eigenen Lesezeichen von Gramps, im Stammbaum selbst
+gespeichert, sodass alle, die am Stammbaum arbeiten, dieselbe Liste sehen,
+und auch Gramps Desktop, wenn es dieselbe Datenbank öffnet. Eines
+hinzuzufügen oder zu entfernen braucht die Erlaubnis, den Stammbaum zu
+bearbeiten. Alle anderen sehen den Stern nur an Datensätzen, die schon ein
+Lesezeichen haben, und können ihn nicht ändern. Etiketten können kein
+Lesezeichen bekommen, da Gramps für sie keine Lesezeichen hat.</p>
+<p>Die Seite lädt die Liste bei jedem Öffnen neu und bekommt so Lesezeichen
+mit, die andere inzwischen hinzugefügt haben. Ein Lesezeichen, dessen
+Datensatz gelöscht wurde, wird nicht gezeigt, bleibt aber in der
+gemeinsamen Liste; die Zeile unten auf der Seite zählt solche.</p>
+<p>Die Karte <strong>Lesezeichen</strong> auf der Startseite zeigt die ersten acht, mit
+<strong>Alle Lesezeichen ansehen</strong>, um diese Seite zu öffnen.</p>
+<h3 id="jahrestage">Jahrestage <a id="anniversaries"></a></h3>
+<p>Die Karte <strong>Jahrestage</strong> auf der Startseite zeigt die Geburten,
+Hochzeiten und Todesfälle, deren Tag und Monat in die nächsten 7 Tage
+fallen, die nächsten zuerst, mit den abgedeckten Tagen („4.–10. Nov.“) in
+der Ecke der Karte. Jede Zeile zeigt das Ereignis und zu wem es gehört,
+das ursprüngliche Datum, wie viele Jahre es zurückliegt und wie bald es
+ist: „heute“, „morgen“, „in 5 Tagen“. Ein Klick auf eine Zeile öffnet
+diese Person oder bei einer Hochzeit das Paar.</p>
+<h3 id="frühere-und-spätere-jahrestage">Frühere und spätere Jahrestage <a id="earlier-and-later-anniversaries"></a></h3>
+<p>Die Pfeile <strong>‹</strong> und <strong>›</strong> gehen mit der Karte eine Woche zurück oder vor.
+<strong>‹</strong> vom Anfang zeigt die Woche, die du gerade verpasst hast, mit
+„gestern“ oder „vor 5 Tagen“ und den Jahren, die jeder damals markierte.
+Die Pfeile reichen ein Jahr in jede Richtung.</p>
+<p>Schon gesehene Zeiträume kommen sofort zurück. Ein neuer zeigt die
+aktuelle Liste blass, mit einem kleinen Ladekreis bei den Pfeilen, bis er
+da ist.</p>
+<h3 id="nur-lebende">Nur Lebende <a id="only-living"></a></h3>
+<p>Hake <strong>Nur Lebende</strong> unter dem Titel der Karte an, um alle Verstorbenen
+wegzulassen. Todesfälle verschwinden, eine Geburt erscheint nur, wenn
+diese Person lebt, und eine Hochzeit nur, wenn beide Ehepartner leben. Ein
+Ereignis, das mit niemandem verknüpft ist, fällt ebenfalls weg.</p>
+<p>Jemand gilt als verstorben, wenn ein Tod für ihn verzeichnet ist (auch
+eine Beerdigung oder Einäscherung zählt) oder wenn er länger vor heute
+geboren wurde als die <strong>Altersgrenze für Lebende</strong> des Stammbaums, 110
+Jahre, wenn sie nicht in den
+<a href="administration-and-settings.html#living-age-limit">Einstellungen</a> geändert
+wurde. Eine Taufe tritt an die Stelle einer fehlenden Geburt. Wer weder
+einen Tod noch ein Geburtsjahr verzeichnet hat, gilt als lebend.</p>
+<p>Dieselbe Grenze gilt für das Ereignis selbst: Eine Hochzeit, die länger
+zurückliegt als die Altersgrenze für Lebende, fällt weg, auch wenn weder
+Geburt noch Tod eines Ehepartners verzeichnet sind, da nicht beide noch
+leben können.</p>
+<p>Das Kästchen merkt sich dieser Browser. Ist es angehakt, sagt die Karte
+vielleicht „… und vielleicht weitere in diesen 7 Tagen“ statt einer
+genauen Zahl, da sie aufhört zu prüfen, sobald sie acht hat.</p>
+<h3 id="welche-daten-zählen">Welche Daten zählen <a id="which-dates-count"></a></h3>
+<p>Nur genaue Daten zählen. Ein Datum mit um, vor, nach oder geschätzt, ein
+Bereich oder eine Spanne, eines ohne Tag oder Monat oder eines in einem
+anderen als dem gregorianischen Kalender fällt weg. Ein Datum mit Tag und
+Monat, aber ohne Jahr, zählt mit, nur ohne die Zahl der Jahre.</p>
+<p>Die Karte umfasst alle im Stammbaum, lebend oder nicht. Vertrauliche
+Ereignisse erscheinen nur für Personen, die vertrauliche Datensätze sehen
+dürfen.</p>
+<p>Die Karte lädt getrennt vom Rest der Startseite und zeigt „Jahrestage
+werden gesucht …“, bis ihre Liste da ist, sodass die anderen Karten nicht
+auf sie warten. In einem sehr großen Stammbaum kann das für jemanden, der
+als Gast angemeldet ist, mehrere Sekunden dauern.</p>
+<h2 id="eine-liste-durchsuchen">Eine Liste durchsuchen <a id="searching-one-list"></a></h2>
+<p>Jede Liste hat außerdem ihr eigenes Suchfeld.</p>
+<h3 id="suche-nach-einfachem-text">Suche nach einfachem Text <a id="plain-text-search"></a></h3>
+<p>Standardmäßig sucht das Feld schnell nach einfachem Text in den üblichen
+Feldern dieses Datensatztyps.</p>
+<p>In der Personenliste passt ein Wort auch zur Gruppe eines Nachnamens,
+sodass eine Suche nach „Meier“ einen als Meier gruppierten Maier findet.
+Siehe <a href="administration-and-settings.html#surname-groups">Nachnamensgruppen</a>.</p>
+<p>In der Ereignisliste passt ein Wort zum Ort des Ereignisses, über dessen
+Titel oder dessen eigenen Namen. Stammbäume, die das „Ortsformat
+automatisieren“ von Gramps verwenden, lassen Ortstitel leer, also findet
+der Name sie, genau wie die Suche der Ortsliste. Nur der eigene Name des
+Ortes zählt: Eine Suche nach einem Bundesland findet keine Ereignisse in
+den Städten dieses Landes.</p>
+<h3 id="nach-typ-suchen">Nach Typ suchen <a id="searching-by-type"></a></h3>
+<p>In Listen, deren Datensätze einen Typ haben, passt das Feld auch zum
+Namen des Typs: Ereignisse (Volkszählung, Geburt), Orte (Stadt, Kreis),
+Familien (Verheiratet, Eingetragene Partnerschaft), Aufbewahrungsorte
+(Bibliothek, Archiv), Notizen (Forschung, Abschrift) und Medien (Bild,
+Dokument, Gramplet, Kartendatei). „Volkszählung“ in der Ereignisliste
+findet jedes Volkszählungsereignis, dazu jedes Ereignis, dessen
+Beschreibung oder Ort es erwähnt.</p>
+<p>Der Typ muss in ganzen Wörtern genannt werden, auf Englisch oder in der
+Sprache, in der die App erscheint: „marriage“ findet Marriage, Marriage
+Banns und die anderen Heiratstypen, und „service“ findet Military
+Service, aber „mar“ passt zu keinem Typ. So bringt eine Suche nach einem
+Namen wie Margaret nicht auch jede verheiratete Familie mit.</p>
+<p>Ein eigener Typ (einer, den du in Gramps eingetippt statt aus seiner
+Liste gewählt hast, etwa „Steuerliste“) wird gefunden, wenn du seinen
+ganzen Namen tippst, in beliebiger Groß- und Kleinschreibung.</p>
+<p>In der Medienliste sind die Typen die, die ihre Spalte Typ zeigt, sodass
+„Bild“ Bilder und „gramplet“ Gramplets findet.</p>
+<h3 id="goql-suche">GOQL-Suche <a id="goql-search"></a></h3>
+<p>Ein Kästchen neben dem Feld schaltet es auf <a href="goql.html">GOQL</a> um, eine kleine
+Abfragesprache für viel genauere Fragen: etwa alle mit einem bestimmten
+Nachnamen, die vor einem bestimmten Jahr an einem bestimmten Ort geboren
+wurden, oder jede Familie, in der die Mutter vor dem Vater starb.</p>
+<h3 id="den-namen-einer-spalte-in-goql-verwenden">Den Namen einer Spalte in GOQL verwenden <a id="using-a-columns-name-in-goql"></a></h3>
+<p>Statt das GOQL hinter einer Spalte auszuschreiben, kannst du die Spalte
+in Backticks nennen. Bei Familien findet <code>"Fred" in `Father`</code> jede
+Familie, deren Vatername „Fred“ enthält. Bei Personen mit einer Spalte
+namens „Enkel“ findet <code>`Enkel` &gt; 5</code> Personen mit mehr als fünf.
+Namen ignorieren Groß- und Kleinschreibung.</p>
+<p>Jede Spalte der Liste funktioniert: die eingebauten (<code>Father</code>, <code>Birth</code>,
+<code>Gramps ID</code>, mit ihren englischen Namen), die gemeinsamen Spalten des
+Stammbaums, auch wenn deine Liste sie nicht zeigt, und in diesem Browser
+gespeicherte Spalten. Kurz bevor die Suche läuft, wird jeder Name durch
+das GOQL dieser Spalte ersetzt, sodass eine Suche immer die Spalte
+verwendet, wie sie jetzt ist. Ist die Spalte ein einfacher Pfad, kannst
+du daran weiterlesen: <code>`Birth`.sortval</code> ist <code>birth.date.sortval</code>.</p>
+<p>Ein Name, der zu keiner Spalte passt, stoppt die Suche und sagt, welcher.
+Die Tab-Vervollständigung bietet die Spaltennamen der Liste überall an,
+wo ein Feld stehen könnte, und nach einem Backtick nur Spaltennamen.</p>
+<h3 id="die-hauptperson-und-lesezeichen-in-goql">Die Hauptperson und Lesezeichen in GOQL <a id="the-home-person-and-bookmarks-in-goql"></a></h3>
+<p>Eine Suche kann die Hauptperson und deine Lesezeichen nennen, statt
+Handles aufzuzählen: <code>handle == Env.HOME_PERSON</code> findet die Hauptperson,
+und <code>handle in Env.BOOKMARKED_PEOPLE</code> findet die Personen mit
+Lesezeichen. Es gibt einen Namen für jede Art von Lesezeichen:
+<code>Env.BOOKMARKED_FAMILIES</code>, <code>Env.BOOKMARKED_EVENTS</code>,
+<code>Env.BOOKMARKED_PLACES</code>, <code>Env.BOOKMARKED_SOURCES</code>,
+<code>Env.BOOKMARKED_CITATIONS</code>, <code>Env.BOOKMARKED_REPOSITORIES</code>,
+<code>Env.BOOKMARKED_MEDIA</code> und <code>Env.BOOKMARKED_NOTES</code>.</p>
+<p>Diese Namen werden bei jedem Lauf der Suche ausgefüllt, sodass ein gespeicherter
+Filter oder eine Listenspalte, die sie verwendet, deinen Lesezeichen
+folgt, wenn sie sich ändern. Die Namen funktionieren auch in den
+Familienfunktionen: <code>handle in ancestors(handle=Env.BOOKMARKED_PEOPLE)</code>
+findet die Vorfahren aller mit Lesezeichen. Ist keine Hauptperson
+festgelegt, stoppt eine Suche mit <code>Env.HOME_PERSON</code> und sagt das.</p>
+<p>Die Tab-Vervollständigung bietet diese Namen nach <code>Env.</code> an und bietet
+<code>Env</code> nach <code>handle in</code> und überall, wo ein Wert ein Datensatz sein soll.</p>
+<h3 id="tab-vervollständigung-in-der-goql-suche">Tab-Vervollständigung in der GOQL-Suche <a id="tab-completion-in-goql-search"></a></h3>
+<p>Im GOQL-Modus endet der Hinweis im leeren Feld mit „ vervollständigt“
+als Erinnerung. Drück Tab, um das Wort zu beenden, das du tippst. Passt
+nur ein Wort, wird es ausgefüllt. Passen mehrere, füllt das Feld den
+gemeinsamen Teil aus und listet sie. Tipp weiter, um die Liste
+einzugrenzen, geh mit den Pfeiltasten durch sie und drück Tab oder Enter,
+um eines zu wählen. Escape schließt die Liste.</p>
+<p>Die Vorschläge passen zur Stelle im Ausdruck. Am Anfang oder nach <code>and</code>,
+<code>or</code>, <code>not</code> oder <code>(</code> bekommst du Felder und Funktionen. Nach einem Feld
+bekommst du, was darauf folgen kann: <code>==</code>, <code>&lt;</code>, <code>in</code>, <code>and</code> und so
+weiter. Nach <code>==</code> oder einem anderen Vergleich bekommst du Werte: Felder,
+<code>None</code>, <code>True</code>, <code>Date(...)</code> und benannte Werte wie <code>Person.MALE</code>. Ein
+halb getipptes <code>&lt;</code> bietet <code>&lt;</code> und <code>&lt;=</code> an.</p>
+<p>Innerhalb einer Funktion bekommst du nur, was dieses Argument sein kann.
+<code>Date(</code> bietet nur <code>"</code> an, da ein Datum immer in Anführungszeichen steht.
+<code>like(</code> und <code>regex(</code> bieten Felder an, dann <code>"</code> für das Muster nach dem
+Komma. <code>len(</code> bietet <code>[</code> an, um eine Listenabstraktion zu beginnen, sowie
+die Listen, die ein Datensatz hat. Nach <code>for e in</code> bekommst du Dinge, die
+sich eins nach dem anderen durchgehen lassen, wie <code>events</code>, <code>children</code>
+oder <code>alternate_names</code>. Nach <code>gender in</code> bekommst du <code>[</code>, um eine Liste
+von Werten zu beginnen. Nach einem Listenfeld mit <code>[</code>, etwa
+<code>address_list[</code>, bekommst du <code>0</code> für den ersten Eintrag; alles, was keine
+Liste ist, bietet dort nichts an.</p>
+<p>Ist das getippte Wort schon vollständig, folgt aber immer etwas darauf,
+fügt Tab das für dich hinzu und listet, was als Nächstes kommen kann:</p>
+<ul>
+<li>ein <code>.</code> nach einem Datensatz, einem Objekt oder einer Gruppe benannter
+Werte: <code>primary_name.date</code> + Tab wird zu <code>primary_name.date.</code>, mit den
+Feldern des Datums aufgelistet.</li>
+<li>ein <code>[</code> nach einer Liste: <code>address_list</code> + Tab wird zu <code>address_list[</code>.</li>
+<li>ein <code>(</code> nach einer Funktion: <code>any</code> + Tab wird zu <code>any(</code>.</li>
+<li>ein Leerzeichen nach <code>and</code>, <code>or</code>, <code>not</code>, <code>in</code>, <code>is</code> oder einem
+Vergleich wie <code>==</code>.</li>
+</ul>
+<p><code>Date</code> nach <code>==</code> kann sowohl <code>Date(</code> (ein ausgeschriebenes Datum) als
+auch <code>Date.</code> (ein benannter Wert wie <code>Date.MOD_ABOUT</code>) sein, also werden
+beide aufgelistet.</p>
+<h3 id="werte-die-zum-feld-passen">Werte, die zum Feld passen <a id="values-that-fit-the-field"></a></h3>
+<p>Manche Felder speichern einen Code statt Text: das Geschlecht einer
+Person, das Vertrauen einer Fundstelle, den Modifikator oder die
+Qualität eines Datums. Nach <code>==</code> (oder innerhalb von <code>in [...]</code>) bei einem
+davon bietet Tab nur die passende Gruppe benannter Werte an.
+<code>gender == </code> + Tab wird zu <code>gender == Person.</code> und listet die
+Geschlechter (<code>MALE</code>, <code>FEMALE</code>, …). <code>birth.date.modifier == </code> + Tab wird
+zu <code>Date.</code> mit nur den Modifikatoren (<code>MOD_ABOUT</code>, <code>MOD_BEFORE</code>, …),
+nicht den anderen benannten Werten des Datums.</p>
+<p>Text- und Ja/Nein-Felder funktionieren genauso. Nach <code>surname == </code> (oder
+einem anderen Textfeld) fügt Tab das öffnende <code>"</code> hinzu, da Text fast
+immer mit etwas in Anführungszeichen verglichen wird. Tipp zuerst einen
+Buchstaben, wenn du stattdessen mit einem anderen Feld vergleichen willst
+(<code>father.surname == mother.su</code>). Nach <code>private == </code> bietet Tab <code>True</code> und
+<code>False</code> an.</p>
+<p>Ein Typ lässt sich auch mit seinem Namen vergleichen (siehe
+<a href="goql.html#comparing-a-type-with-its-name">Einen Typ mit seinem Namen vergleichen</a>).
+Nach <code>type == </code> oder <code>type in [</code> bietet Tab das öffnende <code>"</code> an, und
+innerhalb der Anführungszeichen listet es die Namen dieses Typs, passend
+zum Getippten, egal in welcher Schreibweise: <code>type == "cen</code> + Tab wird zu
+<code>type == "Census"</code>. Das schließende Anführungszeichen wird hinzugefügt,
+außer es ist schon da. Das funktioniert für jedes Feld, das einen Typ
+enthält: <code>birth.type</code>, <code>primary_name.type</code> oder <code>c.frel</code> innerhalb von
+<code>any(... for c in child_ref_list)</code>.</p>
+<p>Innerhalb von <code>any(...)</code> ist der Typ der Variablen erst bekannt, wenn der
+Teil <code>for e in events</code> getippt ist.</p>
+<p>Die Vervollständigung weiß, was nach einem Punkt kommt. Nach <code>birth.</code>
+bietet sie die Felder des Ereignisses an, nach
+<code>primary_name.surname_list[0].</code> die Felder eines Nachnamens und nach
+<code>Person.</code> oder <code>EventType.</code> die benannten Werte (<code>MALE</code>, <code>BIRTH</code>, …).
+Innerhalb von <code>any(e.date.sortval &gt; 0 for e in events)</code> bietet <code>e.</code> die
+Felder eines Ereignisses an, sobald der Teil <code>for e in events</code> getippt
+ist. Jeder Vorschlag sagt, was er ist: den Typ eines Feldes, wohin eine
+Beziehung führt (<code>→ Event</code>) oder was eine Liste enthält (<code>[Event]</code>).</p>
+<p>Außer den Namen eines Typs wird innerhalb von Text in Anführungszeichen
+nichts vorgeschlagen. Im GOQL-Modus bleibt Tab immer im Feld, auch wenn
+nichts zu vervollständigen ist; verwende Umschalt+Tab, um es zu
+verlassen. Die Suche nach einfachem Text verwendet keine
+Vervollständigung, dort funktioniert Tab also normal.</p>
+<h3 id="ancestors-und-descendants-vervollständigen">ancestors() und descendants() vervollständigen <a id="completing-ancestors-and-descendants"></a></h3>
+<p><code>ancestors(...)</code> und <code>descendants(...)</code> finden die ganze Linie einer
+Person in einer Suche: <code>handle in ancestors(gramps_id='I0001')</code> in der
+Personenliste zeigt alle über dieser Person, und in der Familienliste
+zeigt <code>father in descendants(gramps_id='I0001')</code> die Familien, in denen
+ein Nachkomme Vater war. Die Tab-Vervollständigung kennt sie. Nach <code>in</code>
+bietet Tab sie neben <code>[</code> überall an, wo das Wort vor <code>in</code> für eine Person
+steht: <code>handle</code> in der Personenliste oder <code>father</code>, <code>mother</code> oder
+<code>parent_families[0].father</code>.</p>
+<p>Innerhalb der Klammern bietet Tab zuerst die zwei Arten an, die
+Ausgangsperson zu nennen, <code>gramps_id=</code> und <code>handle=</code>, dann die noch nicht
+angegebenen Einstellungen: <code>generations=</code> (wie weit es geht; ohne Angabe
+jede Generation), <code>min_generations=</code> (die nächste Generation, die
+behalten wird, sodass <code>min_generations=2</code> bei den Großeltern beginnt) und
+<code>blood_only=</code> (nur leiblichen Verknüpfungen folgen, nicht Adoptionen,
+Stief- oder Pflegeverknüpfungen). <code>descendants(...)</code> nimmt außerdem
+<code>with_spouses=</code>, das die Ehepartner und Partner aller Gefundenen
+hinzufügt. Nach <code>blood_only=</code> oder <code>with_spouses=</code> bietet Tab <code>True</code> und
+<code>False</code> an.</p>
+<p>Zwei weitere Funktionen gehen einen Schritt: <code>spouses_of(...)</code>, alle, die
+mit der Person in einer Familie sind, und <code>siblings_of(...)</code>, die anderen
+Kinder der Familien der Person. <code>siblings_of(..., half=True)</code> fügt die
+Kinder hinzu, die nur einen Elternteil teilen; nach <code>half=</code> bietet Tab
+ebenfalls <code>True</code> und <code>False</code> an. Ihre Namen enden auf <code>_of</code>, weil
+<code>siblings</code> allein schon die Liste der Geschwister jeder Person ist, wie in
+<code>len(siblings) &gt; 3</code>.</p>
+<p>Alle vier können von mehreren Personen auf einmal ausgehen. Setz ihre IDs
+in eckige Klammern: <code>handle in descendants(gramps_id=['I0001', 'I0002'])</code>
+zeigt alle Nachkommen einer der beiden. Nach <code>gramps_id=</code> bietet Tab <code>[</code>
+und <code>'</code> an. Eine Suche kann von bis zu 1.000 Personen ausgehen. Das ist
+schneller, als eine Suche pro Person mit <code>or</code> zu verbinden, weil die
+gemeinsame Familie nur einmal nachgeschlagen wird.</p>
+<p>Eine Verknüpfung wie <code>father</code> oder <code>birth</code> lässt sich auch allein
+verwenden, als Handle dieses Datensatzes, sodass <code>father</code> + Tab sowohl
+<code>father</code> als auch <code>father.</code> auflistet.</p>
+<h3 id="enclosed_by-und-encloses-vervollständigen">enclosed_by() und encloses() vervollständigen <a id="completing-enclosed_by-and-encloses"></a></h3>
+<p><code>enclosed_by(...)</code> und <code>encloses(...)</code> tun dasselbe für Orte.
+<code>enclosed_by(gramps_id='P0042')</code> ist jeder Ort innerhalb von P0042, egal
+wie tief (die Städte eines Kreises und die Dörfer in diesen Städten), und
+<code>encloses(...)</code> ist jeder Ort um einen herum (sein Kreis, sein Land, sein
+Staat). In der Ereignisliste findet
+<code>place in enclosed_by(gramps_id='P0042')</code> jedes Ereignis, das irgendwo in
+diesem Kreis stattfand, und in der Personenliste findet
+<code>birth.place in enclosed_by(gramps_id='P0042')</code> alle, die dort geboren
+wurden.</p>
+<p>Nach <code>in</code> bietet Tab sie neben <code>[</code> überall an, wo das Wort vor <code>in</code> für
+einen Ort steht: <code>handle</code> in der Ortsliste, <code>place</code> in der Ereignisliste
+oder <code>birth.place</code> in der Personenliste. Innerhalb der Klammern bietet Tab
+<code>gramps_id=</code> und <code>handle=</code> an; andere Einstellungen gibt es nicht.</p>
+<p>Ein Ort hat außerdem ein Feld <code>enclosed_by</code>: den einen Ort direkt über
+ihm, wie in <code>enclosed_by.title == 'Cook County'</code>. Allein getippt
+vervollständigt Tab weiterhin dieses Feld. Mit den Klammern ist es die
+Suche nach jedem Ort darin. Lässt du die Klammern nach <code>in</code> weg
+(<code>handle in enclosed_by</code>), sagt die Suche, dass sie hinzugefügt werden
+müssen.</p>
+<h3 id="vervollständigung-für-schleifen-in-schleifen">Vervollständigung für Schleifen in Schleifen <a id="completion-for-loops-inside-loops"></a></h3>
+<p>Nach <code>for x in</code> folgt Tab auch einem Pfad hinunter zu einer Liste, nicht
+nur zu den Listen, die ein Datensatz selbst hat. In der Familienliste
+bietet <code>for s in father.</code> an, was vom Vater zu einer Liste führt, und
+<code>father.primary_name.</code> bietet dann <code>surname_list</code> an. Auch <code>[</code> wird
+angeboten, da eine Schleife über eine Listenabstraktion gehen kann:
+<code>any(s.given_name == "Ann" for s in [c for c in children if ...])</code>.</p>
+<p>Folgt eine Schleife auf eine andere, geht die zweite über etwas, das zur
+ersten gehört. In <code>any(... for f in parent_families for c in f.</code> bietet
+Tab nur die Listen von <code>f</code> an, etwa <code>children</code>, und danach bietet <code>c.</code> die
+Felder einer Person an.</p>
+<p>Tab schlägt nur die Schleifenvariable vor, die du an dieser Stelle
+verwenden kannst. Im Teil vor <code>for</code> ist das die Variable der letzten
+Schleife. Innerhalb eines <code>if</code> ist es die Variable des <code>for</code> direkt davor.
+Außerhalb jeder Schleife wird keine Schleifenvariable vorgeschlagen.</p>
+<p><code>backlinks[</code> bietet <code>"</code> an, und innerhalb der Anführungszeichen listet es
+die Arten von Datensätzen: <code>backlinks["Pe</code> + Tab wird zu
+<code>backlinks["Person"]</code>.</p>
+<h3 id="vervollständigung-für-die-personen-eines-ereignisses-und-die-familie-eines-kindes">Vervollständigung für die Personen eines Ereignisses und die Familie eines Kindes <a id="completion-for-an-events-people-and-a-childs-family"></a></h3>
+<p>In der Ereignisliste sind <code>event_refs</code> die Personen und Familien, zu
+denen ein Ereignis gehört, jede mit einer Rolle. Nach <code>for r in event_refs</code> bietet <code>r.</code> die Rolle und die anderen Felder der Verknüpfung
+an, dazu <code>referrer</code>, die Person oder Familie selbst. Nach <code>r.referrer.</code>
+listet Tab, was eine Person oder Familie hat (<code>primary_name</code>, <code>birth</code>,
+<code>father</code>, <code>children[</code>, …), und der nächste Punkt folgt dem, zu dem der
+Name gehört: <code>r.referrer.primary_name.</code> bietet die Felder eines Namens an.</p>
+<p>Auch hier passen die Werte. <code>r.role == "</code> listet die Rollen (<code>Primary</code>,
+<code>Witness</code>, <code>Family</code>, …), und <code>r.referrer.gender == </code> bietet <code>Person.</code> an.
+In der Personenliste funktioniert <code>child_refs</code> genauso, und sein
+<code>c.referrer.</code> ist die Familie, in der die Person Kind ist.</p>
+<p>Auch eine Schleife über einen Typ von Einträgen wird vervollständigt:
+Nach <code>for a in attribute_list['Occupation']</code> bietet <code>a.</code> die Felder eines
+Attributs an, und <code>for r in event_refs['Primary']</code> bietet an, was
+<code>event_refs</code> anbietet.</p>
+<p><code>backlinks['Person']</code> sind die Personen, die auf einen Datensatz zeigen
+(eine Notiz, eine Quelle, ein Ereignis, …), und jede andere Art von
+Datensatz funktioniert in den Klammern genauso. Nach <code>for p in backlinks['Person']</code> bietet <code>p.</code> die Felder einer Person an, ebenso
+<code>backlinks['Person'].</code>, das eine davon liest.</p>
+<h2 id="die-spalten-einer-liste">Die Spalten einer Liste <a id="a-lists-columns"></a></h2>
+<p>Das Zahnrad ganz rechts in der Titelzeile einer Liste öffnet ihren Dialog
+Spalten. Welche Spalten eine Liste zeigt, ihre Reihenfolge und welche
+ausgeblendet sind, wird in diesem Browser gespeichert, getrennt für jeden
+Stammbaum und jede Liste, sodass die Listen anderer bleiben, wie sie
+waren. Die Spalten, die du hinzufügst, werden mit dem Stammbaum geteilt
+(siehe <a href="#columns-shared-with-the-tree">Mit dem Stammbaum geteilte Spalten</a>).</p>
+<h3 id="spalten-umordnen-und-ausblenden">Spalten umordnen und ausblenden <a id="reordering-and-hiding-columns"></a></h3>
+<p>Der Dialog listet jede Spalte der Liste, eingebaute und eigene, in der
+Reihenfolge, in der die Liste sie zeigt. Jede Zeile zeigt den Namen der
+Spalte und wie ein Klick auf ihre Kopfzeile die Liste sortiert
+(„Sortiert nach Geburt, dann Name“).</p>
+<p>Zieh den Griff einer Spalte, um sie zu verschieben, und entferne den
+Haken, um sie auszublenden. Mindestens eine Spalte muss sichtbar bleiben.
+Blendest du die Spalte aus, nach der die Liste sortiert ist, bleibt diese
+Reihenfolge erhalten; du kannst nur nicht auf ihre Kopfzeile klicken, bis
+du sie wieder einblendest.</p>
+<p>Umordnen und Ausblenden wirken, sobald du speicherst, ohne dass etwas neu
+geladen wird.</p>
+<h3 id="die-details-einer-spalte">Die Details einer Spalte <a id="a-columns-details"></a></h3>
+<p>Klicke auf die Zeile einer Spalte, um ihre Details darunter zu öffnen;
+ein erneuter Klick schließt sie. Mehrere können gleichzeitig offen sein.</p>
+<p>Die Details zeigen den <strong>Titel</strong> der Spalte, ihren <strong>Wert</strong> (das
+<a href="goql.html">GOQL</a>, das sie liest) und ihr <strong>Danach sortieren nach</strong> (siehe
+<a href="#sorting-by-two-things-at-once">Nach zwei Dingen auf einmal sortieren</a>).
+Darunter stehen <strong>Als neue Spalte duplizieren</strong> und, bei eigenen Spalten,
+eine Schaltfläche, um die Spalte aus der Liste zu nehmen.</p>
+<p>Titel und Wert einer eingebauten Spalte lassen sich nicht ändern. Für
+eine, die etwas anders liest, verwende <strong>Als neue Spalte duplizieren</strong>:
+Die Kopie erscheint direkt darunter mit demselben Wert, bereit zum
+Bearbeiten, und das Original wird ausgeblendet. Ihr „Danach sortieren
+nach“ lässt sich direkt ändern.</p>
+<p>Findet das Speichern ein Problem mit einer Spalte, etwa einen Tippfehler
+in ihrem Wert, sagt ihre Zeile „Muss korrigiert werden“, und ihre Details
+öffnen sich beim Fehler.</p>
+<h3 id="anfangs-ausgeblendete-spalten">Anfangs ausgeblendete Spalten <a id="columns-that-start-hidden"></a></h3>
+<p><strong>Gramps-ID</strong> und <strong>Letzte Änderung</strong> sind anfangs ausgeblendet in den
+Listen der Personen, Familien, Ereignisse, Orte, Quellen, Fundstellen,
+Aufbewahrungsorte, Medien, Notizen und Etiketten. Das lässt mehr Platz für
+Namen, Daten und Orte. Die Gramps-ID eines Datensatzes wird weiterhin im
+Bereich rechts gezeigt, wenn du ihn auswählst.</p>
+<p>Um eine der beiden Spalten zu zeigen, hake sie im Dialog Spalten an.
+<strong>Auf Standardwerte zurücksetzen</strong> blendet sie wieder aus. Listen, bei
+denen es um das Datum geht, etwa Blog, Diskussionen, Geschichten,
+Fallakten und Ausgabe, zeigen weiterhin <strong>Letzte Änderung</strong>.</p>
+<h3 id="eine-eigene-spalte-hinzufügen">Eine eigene Spalte hinzufügen <a id="adding-a-column-of-your-own"></a></h3>
+<p><strong>Spalte hinzufügen</strong> fügt am Ende eine Zeile mit geöffneten Details
+hinzu: einen <strong>Titel</strong>, einen <strong>Wert</strong> (einen <a href="goql.html">GOQL</a>-Ausdruck) und
+ein <strong>Danach sortieren nach</strong> (siehe
+<a href="#sorting-by-two-things-at-once">Nach zwei Dingen auf einmal sortieren</a>).
+Der Wert kann alles sein, was diese Liste für einen Datensatz zeigen kann,
+etwa <code>birth.place.title</code>, <code>primary_name.nick</code> oder <code>len(citations)</code> (wie
+viele Fundstellen an der Person selbst hängen). Tab vervollständigt
+Feldnamen wie im Suchfeld. Ohne Titel ist die Kopfzeile der Spalte der
+Ausdruck selbst. Eine Zeile ohne Wert fällt beim Speichern weg.</p>
+<p>Weil der Name einer Spalte in GOQL verwendet werden kann (siehe
+<a href="#using-a-columns-name-in-goql">Den Namen einer Spalte in GOQL verwenden</a>),
+dürfen zwei Spalten einer Liste nicht denselben Namen haben, und ein
+Titel oder Ausdruck darf keinen Backtick (<code>`</code>) enthalten. Das
+Speichern sagt, welcher Name vergeben ist.</p>
+<p>Das Speichern prüft zuerst jeden neuen oder geänderten Ausdruck beim
+Server, sodass ein Tippfehler seinen Fehler in den Details dieser Spalte
+zeigt, statt die Liste kaputtzumachen. Dann lädt die Liste neu vom
+Server, um die neue Spalte zu holen; in einem großen Stammbaum dauert das
+so lange wie das erste Laden der Liste.</p>
+<p>Eine Spalte zeigt einen Wert pro Zeile: Text, eine Zahl oder Ja/Nein.
+Daten (<code>birth.date</code>) und Namen (<code>primary_name</code>) erscheinen im
+Anzeigeformat des Stammbaums, und Typen wie der Typ eines Ereignisses
+erscheinen mit ihrem Namen. Ein Pfad, der auf <code>.change</code> endet
+(<code>birth.place.change</code>), erscheint wie die Spalte Letzte Änderung: wie
+lange her, mit der genauen Zeit, wenn du mit der Maus darüberfährst.</p>
+<p>Ein Ausdruck, der einen ganzen Datensatz (<code>birth</code>), eine Liste
+(<code>tag_list</code>) oder eine andere Gruppe von Werten (<code>address_list[0]</code>)
+erreicht, wird nicht angenommen, da er nur als Rohdaten erscheinen
+könnte. Der Dialog sagt, warum, und schlägt stattdessen einen einzelnen
+Wert vor: eines seiner Felder, einen Eintrag einer Liste (<code>tag_list[0]</code>)
+oder eine Anzahl (<code>len(tag_list)</code>).</p>
+<h3 id="mit-dem-stammbaum-geteilte-spalten">Mit dem Stammbaum geteilte Spalten <a id="columns-shared-with-the-tree"></a></h3>
+<p>Eine Spalte, die du hinzufügst, wird im Stammbaum gespeichert, für alle
+darin, wenn du den Stammbaum bearbeiten darfst. Andere sehen sie nicht
+sofort in ihren Listen: Sie erscheint unter „Spalte hinzufügen“ in ihrem
+Dialog Spalten, unter „Neue Spalte …“, und sie wählen sie, wenn sie sie
+wollen. Deine eigene Liste behält genau die Spalten, die du gewählt hast.</p>
+<p>Wert, Titel oder „Danach sortieren nach“ einer geteilten Spalte zu ändern
+ändert sie für alle, die sie zeigen; ihre Details sagen das, sobald du sie
+änderst. Ihre Listen übernehmen die Änderung von selbst, ein paar
+Sekunden später. Um sie nur für dich zu ändern, dupliziere sie stattdessen
+und ändere die Kopie. <strong>Aus dieser Liste entfernen (bleibt im Stammbaum)</strong>
+nimmt sie nur aus deiner Liste; für andere bleibt sie im Stammbaum.</p>
+<p>Jede geteilte Spalte ist ein Medienobjekt mit dem Etikett „List Column“,
+erscheint also in der Medienliste, mit „List Column“ als Typ. Sie dort zu
+löschen entfernt sie aus dem Stammbaum und aus den Listen aller, und wie
+jede andere Änderung lässt sich das über den Verlauf rückgängig machen.</p>
+<p>Darfst du den Stammbaum nicht bearbeiten, werden die Spalten, die du
+hinzufügst, nur in diesem Browser gespeichert, wie oben im Dialog steht,
+und die Spalten des Stammbaums werden gezeigt, lassen sich aber nicht
+ändern (dupliziere eine, um eine eigene Kopie zu bekommen). Spalten, die
+in einem Browser angelegt wurden, bevor Spalten geteilt wurden, kommen in
+den Stammbaum, wenn jemand, der ihn bearbeiten darf, das nächste Mal den
+Dialog Spalten dieser Liste in diesem Browser speichert.</p>
+<h3 id="spalten-aus-verknüpften-datensätzen">Spalten aus verknüpften Datensätzen <a id="columns-from-linked-records"></a></h3>
+<p>Eine Spalte kann einen Wert aus einem anderen Datensatz zeigen, indem sie
+einer Verknüpfung folgt: <code>birth.place.title</code> aus dem Geburtsereignis einer
+Person, <code>father.primary_name</code> aus dem Vater einer Familie. Ein Eintrag
+einer Liste von Verknüpfungen funktioniert genauso, wenn du seine
+Position angibst: <code>parent_families[0]</code> sind die Haupteltern einer Person
+(die erste Elternfamilie in Gramps), sodass
+<code>parent_families[0].father.primary_name</code> und
+<code>parent_families[0].mother.primary_name</code> Vater und Mutter zur
+Personenliste hinzufügen. <code>families[0].children[0].primary_name</code> ist das
+erste Kind in der ersten Familie, und <code>citations[0].source.title</code> ist die
+Quelle der ersten Fundstelle eines Datensatzes. Tab bietet diese Listen
+nach einem <code>.</code> an und <code>0</code> nach ihrem <code>[</code>.</p>
+<p>Um einen Eintrag nach seinem Inhalt statt nach seiner Position zu wählen,
+schreib eine Listenabstraktion und nimm einen Eintrag davon:
+<code>[a.value for a in attribute_list if a.type == "Occupation"][0]</code>
+zeigt das erste Attribut Beruf einer Person, und
+<code>[f for f in parent_families if f.father.surname == "Smith"][0].mother.primary_name</code>
+die Mutter in der ersten Elternfamilie, deren Vater ein Smith ist. Passt
+nichts, bleibt die Zelle leer. Tab bietet die Felder des Eintrags nach
+<code>][0].</code> an.</p>
+<p>Eine Spalte kann auch rechnen:
+<code>death.date.dateval[2] - birth.date.dateval[2]</code> zeigt das Sterbealter
+jeder Person nach Jahren, und <code>(death.date.sortval - birth.date.sortval) // 365</code> die ganzen Jahre zwischen den genauen Daten.
+Sie ist leer für alle ohne datierte Geburt und datierten Tod und lässt
+sich wie jede Zahlenspalte sortieren. Siehe <a href="goql.html#arithmetic">Rechnen</a>.</p>
+<p>Eine Anzahl kann eine Bedingung haben, als Abstraktion geschrieben. In der
+Familienliste zählt <code>len([c for c in child_ref_list if c.frel == "Birth" and c.mrel == "Birth"])</code> die Kinder, die leibliche Kinder beider
+Eltern sind, ohne adoptierte und Stiefkinder.</p>
+<h3 id="verschiedene-werte-zählen">Verschiedene Werte zählen <a id="counting-different-values"></a></h3>
+<p><code>distinct(...)</code> zählt jeden verschiedenen Wert einmal. In der
+Personenliste ist <code>len(distinct([f.father for f in parent_families]))</code>
+die Zahl der verschiedenen Väter einer Person über ihre Elternfamilien
+hinweg. Ein Mann, der in zwei davon als Vater verzeichnet ist, zählt
+einmal, und eine Familie ohne verzeichneten Vater zählt gar nicht. Zieh
+eins ab, <code>len(distinct([f.father for f in parent_families])) - 1</code>, für
+„weitere Väter“ neben einem; bei jemandem ohne verzeichneten Vater zeigt
+es -1.</p>
+<p>Dasselbe funktioniert für jedes Feld: <code>len(distinct([e.place for e in events]))</code> ist die Zahl der verschiedenen Orte, an denen die Ereignisse
+einer Person stattfanden. Ohne <code>distinct</code> zählt
+<code>len([f.father for f in parent_families])</code> die Familien, die einen Vater
+haben, sodass die Differenz der beiden,
+<code>len([f.father for f in parent_families]) - len(distinct([f.father for f in parent_families]))</code>,
+einen Vater findet, der in mehr als einer Elternfamilie einer Person
+verzeichnet ist, was oft eine doppelte Familie ist. Beides funktioniert
+auch in einer Suche, z. B.
+<code>len(distinct([f.father for f in parent_families])) &gt; 1</code>.</p>
+<p><code>distinct</code> braucht ein Feld zum Vergleichen (<code>f.father</code>, nicht nur <code>f</code>)
+und lässt sich bisher nur zählen, innerhalb von <code>len(...)</code>. Tab bietet
+<code>distinct</code> nach <code>len(</code> an. Es braucht einen Server mit GOQL 0.5.19 oder
+neuer; ein älterer zeigt einen Fehler für die Spalte.</p>
+<h3 id="die-personen-eines-ereignisses">Die Personen eines Ereignisses <a id="an-events-people"></a></h3>
+<p>Ein Ereignis speichert nicht, zu wem es gehört: Jede Person oder Familie
+listet das Ereignis, mit einer Rolle (Hauptperson, Zeuge, Familie, …). In
+der Ereignisliste dreht <code>event_refs</code> das um, und <code>referrer</code> ist die
+Person oder Familie an jeder Verknüpfung.
+<code>event_refs['Primary'].referrer.primary_name</code> ist die Hauptperson des
+Ereignisses, dieselbe Person, die Gramps als Hauptbeteiligte zeigt.</p>
+<p>Das ergibt eine Spalte für das Alter der Person beim Ereignis:
+<code>(date.sortval - event_refs['Primary'].referrer.birth.date.sortval) // 365</code>.
+Suche nach <code>type == 'Death'</code>, um es als Sterbealter zu sehen, oder füge
+<code>and (date.sortval - event_refs['Primary'].referrer.birth.date.sortval) // 365 &gt; 90</code>
+hinzu, um alle zu finden, die mit über 90 starben. Das Alter zählt Jahre
+zu 365 Tagen, kann also nahe einem Geburtstag ein Jahr zu hoch sein;
+durch <code>365.25</code> zu teilen ist genauer. Die Zelle ist leer, wenn die Person
+keine datierte Geburt hat oder das Ereignis zu einer Familie gehört.</p>
+<p>Bei mehreren Hauptpersonen wählt die Spalte eine davon, immer dieselbe.
+Verwende dafür <code>event_refs</code>, nicht <code>backlinks['Person']</code>: <code>backlinks</code>
+enthält Zeugen und alle anderen mit dem Ereignis Verknüpften, ohne sie zu
+unterscheiden. Es braucht einen Server mit GOQL 0.5.21 oder neuer; ein
+älterer zeigt einen Fehler für die Spalte.</p>
+<h3 id="ein-attribut-nach-seinem-typ">Ein Attribut nach seinem Typ <a id="an-attribute-by-its-type"></a></h3>
+<p>Für Attribute gibt es eine Kurzform: Schreib den Namen des Typs in die
+Klammern. <code>attribute_list['Occupation'].value</code> zeigt den ersten Beruf
+einer Person, und in der Fundstellenliste zeigt
+<code>source.attribute_list['Film'].value</code> das Attribut „Film“ der zitierten
+Quelle. Die eigenen Typen von Gramps (Occupation, Age, Nickname, …) und
+selbst erfundene funktionieren beide, so geschrieben, wie Gramps sie
+zeigt. Dasselbe funktioniert in einer Suche, z. B.
+<code>attribute_list['Occupation'].value == 'Farmer'</code>. Tab bietet die Felder
+des Attributs nach <code>['Occupation'].</code> an.</p>
+<h3 id="eine-liste-sortieren">Eine Liste sortieren <a id="sorting-a-list"></a></h3>
+<p>Klicke auf die Kopfzeile einer Spalte, um die Liste danach zu sortieren,
+und erneut, um die Reihenfolge umzukehren. Das funktioniert auch für
+eigene Spalten.</p>
+<p>Daten sortieren nach Datum. Ereignisse ohne Datum und Personen ohne
+Geburts- oder Todesereignis kommen bei aufsteigender Reihenfolge zuerst.
+Namen sortieren wie die Spalte Name der Personenliste: nach Nachname,
+dann Vorname, oder umgekehrt, je nach Namensformat des Stammbaums. Das
+gilt für die Spalten Vater und Mutter der Familienliste und jede eigene
+Namensspalte. Der Ort eines Ereignisses sortiert wie die Ortsliste, nach
+dem eigenen Namen des Ortes und dann nach seinem Titel.</p>
+<p>Ein paar Spalten lassen sich nicht sortieren, und ein Klick auf ihre
+Kopfzeile tut nichts. Typen, etwa der Typ eines Ereignisses, gehören
+dazu. Gramps speichert einen Typ als Zahl, und diese Zahlen sind nicht
+alphabetisch geordnet (Hochzeit kommt vor Geburt), sodass eine Sortierung
+danach falsch aussähe. Dasselbe gilt für die Spalte Typ der Medienliste
+und die Titel von Diskussionen und Geschichten. Im Dialog Spalten sagt
+eine Spalte, die einen Typ zeigt, „Nicht sortierbar“.</p>
+<h3 id="nach-zwei-dingen-auf-einmal-sortieren">Nach zwei Dingen auf einmal sortieren <a id="sorting-by-two-things-at-once"></a></h3>
+<p>Jede sortierbare Spalte hat in ihren Details im Dialog Spalten ein
+<strong>Danach sortieren nach</strong>. Ein Klick auf die Kopfzeile der Spalte
+sortiert zuerst nach der Spalte und Zeilen mit gleichem Wert nach dem,
+was du dort wählst. So gruppierst du Datensätze nach einer Sache und
+ordnest jede Gruppe nach einer anderen. In der Personenliste listet eine
+Spalte <code>birth.place.title</code> mit <strong>Geburt</strong> als „Danach sortieren nach“
+alle an jedem Ort Geborenen zusammen, die Ältesten zuerst. Eine Spalte
+„Sterbealter“ mit <strong>Name</strong> listet Personen nach Alter, alphabetisch
+innerhalb jedes Alters.</p>
+<p>Wähle eine andere Spalte der Liste oder <strong>Eigener Ausdruck …</strong>, um einen
+eigenen GOQL-Ausdruck zu tippen, etwa <code>len(citations)</code>; Tab
+vervollständigt Feldnamen wie im Feld Wert. <strong>Nichts weiter</strong> lässt nur
+die übliche Reihenfolge der Liste. Darunter schreibt <strong>Vollständige
+Reihenfolge</strong> die ganze Sortierung aus, endend mit der üblichen
+Reihenfolge der Liste („Geburtsort, dann Geburt, dann Name“), die
+entscheidet, was dann noch gleich ist.</p>
+<p>Daten sortieren nach Datum, und Namen folgen dem Namensformat des
+Stammbaums, wie in einer Spalte. Die zweite Sortierung läuft in dieselbe
+Richtung wie die Spalte: Die Spalte umzukehren kehrt auch sie um.</p>
+<p>Bei eigenen Spalten ist „Danach sortieren nach“ Teil der Spalte, also ist
+es bei einer geteilten Spalte ebenfalls geteilt. Bei einer eingebauten
+Spalte wird es in diesem Browser gespeichert, wie die Reihenfolge der
+Liste, und <strong>Auf Standardwerte zurücksetzen</strong> stellt es zurück. Manche
+eingebauten Spalten bringen eines mit: Die Spalte Datum der Ereignisliste
+sortiert Ereignisse am selben Datum nach ihrer Beschreibung, und die
+Spalte Quelle der Fundstellenliste nach Seite.</p>
+<p>Typen lassen sich nicht verwenden, aus demselben Grund, aus dem sie sich
+nicht sortieren lassen, und auch kein ganzer Datensatz oder keine Liste;
+das Feld sagt beim Speichern, warum. Liest der Ausdruck etwas, das noch
+keine Spalte zeigt, etwa <code>birth.place.title</code>, lädt das Speichern die
+Liste neu, um es zu holen.</p>
+<h3 id="große-listen-sortieren">Große Listen sortieren <a id="sorting-big-lists"></a></h3>
+<p>Nach einem Wert in jedem Datensatz zu sortieren bedeutet, dass der Server
+für jede gesendete Seite jeden Datensatz der Liste liest, was in einem
+großen Stammbaum Minuten dauert und den Server für alle anderen bremst.
+Spalten wie Daten, Eltern, der Ort eines Ereignisses, die Quelle einer
+Fundstelle, der Text einer Notiz und die meisten eigenen Spalten
+sortieren daher nur, solange die Liste höchstens 5.000 Zeilen hat. Bei
+einer größeren Liste reagiert die Kopfzeile nicht, und wenn du mit der
+Maus darüberfährst, steht da, warum; durchsuche oder filtere die Liste
+erst. Wächst eine sortierte Liste darüber hinaus, etwa wenn du die Suche
+leerst, kehrt sie zu ihrer üblichen Reihenfolge zurück und sagt das.</p>
+<p>Spalten, die als eigenes Feld in jedem Datensatz gespeichert sind, etwa
+Gramps-ID, Beschreibung, Seite oder Letzte Änderung, sortieren bei jeder
+Größe, ebenso die Spalte, nach der eine Liste normalerweise geordnet ist
+(Name bei Personen, Titel bei Orten).</p>
+<h3 id="deine-spalten-aktuell-halten">Deine Spalten aktuell halten <a id="keeping-your-columns-up-to-date"></a></h3>
+<p>Eine Spalte, die einen anderen Datensatz liest, etwa
+<code>birth.place.title</code>, aktualisiert sich, wenn dieser Datensatz bearbeitet
+wird, so wie die eingebaute Spalte Geburt einem bearbeiteten
+Geburtsereignis folgt, und <code>parent_families[0].father.primary_name</code> folgt
+einer Änderung am Vater. Ebenso eine Anzahl über die eigenen Ereignisse,
+Fundstellen, Kinder und so weiter eines Datensatzes:
+<code>len([e for e in events if e.type == "Burial"])</code> ändert sich, wenn eines
+der Ereignisse der Person bearbeitet wird.</p>
+<p>Ist die Liste nach einem solchen Wert sortiert (Geburt, Vater oder eine
+eigene Spalte), verschiebt eine Änderung am verknüpften Datensatz die
+Zeile auch an ihren neuen Platz in der Liste.</p>
+<p>Ein paar Ausdrücke lesen Datensätze, die die Liste nicht beobachten kann:
+Verweise aus anderen Datensätzen (<code>backlinks</code>) und eine Verknüpfung in der
+Bedingung einer Anzahl, etwa
+<code>len([e for e in events if e.place.title == "Chicago"])</code> (die Ereignisse
+werden beobachtet, ihre Orte nicht). <code>f.father</code> über Elternfamilien zu
+zählen wird beobachtet (es ist an den Familien gespeichert), aber
+<code>len(distinct([f.father.primary_name.first_name for f in parent_families]))</code>
+liest die eigenen Datensätze der Väter, die nicht beobachtet werden. Der
+Dialog markiert diese. Nachdem solche Datensätze bearbeitet wurden, kann
+die Spalte veraltet bleiben, auch nach dem Neuladen der Seite, bis die
+Liste das nächste Mal vom Server geholt wird: wenn du suchst, sortierst
+oder den Dialog Spalten speicherst oder wenn sich der eigene Datensatz
+dieser Zeile ändert.</p>
+<h2 id="filter">Filter <a id="filters"></a></h2>
+<p>Eine Schaltfläche <strong>Filter</strong> neben dem Titel jeder Hauptliste (Personen,
+Familien, Ereignisse, Orte, Aufbewahrungsorte, Quellen, Fundstellen,
+Medien, Notizen; jede Liste außer Etiketten) öffnet einen Dialog, um die
+Liste einzugrenzen.</p>
+<p>Ein Filter besteht aus <strong>Regeln</strong>, etwa „Weibliche Personen“, „Personen
+mit Medien“ oder „Geburtsdatum zwischen“. Jede Regel wirkt für sich als
+Filter: Wähle sie und drück Anwenden. Reicht eine Regel nicht, kann ein
+Filter mehrere mit UND, ODER und NICHT verbinden, und du kannst diese
+Kombination unter einem Namen speichern, um sie wieder zu verwenden.</p>
+<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/filters.gif" alt="Ein Filter in der Personenliste aus zwei Regeln, Weibliche Personen und Personen mit Medien: Anwenden grenzt die Liste auf 34 Personen ein, die Kopfzeile nennt den Filter, und Leeren bringt die ganze Liste zurück" width="720" height="428"></p>
+<h3 id="einen-filter-wählen">Einen Filter wählen <a id="picking-a-filter"></a></h3>
+<p><strong>Filter wählen …</strong> oben im Dialog listet alles, was du auf die aktuelle
+Liste anwenden kannst:</p>
+<ul>
+<li><strong>Gespeicherte Filter</strong>: die in diesem Stammbaum gespeicherten
+Kombinationen</li>
+<li><strong>Eingebaute Filter</strong>: fertige Kombinationen, die mit Gramps Connect
+kommen</li>
+<li>jede <strong>Regel</strong> für diese Liste, nach Kategorie gruppiert (Beziehungen
+bei Personen, dann Daten, Eigenschaften, Verbindungen, Etiketten,
+Vertraulichkeit)</li>
+<li><strong>Eigene Regeln</strong>: für diesen Stammbaum geschriebene Regeln</li>
+</ul>
+<p>Tipp ein paar Buchstaben ins Feld, um eine zu finden, wähle sie und drück
+Anwenden. In der Liste ändert sich nichts, bis du Anwenden drückst. Der
+erste Eintrag, „Neuer Filter“, beginnt von vorn ohne Auswahl.</p>
+<p>Eine Regel, die etwas von dir braucht, etwa „Geburtsdatum zwischen“ oder
+„Mit Etikett“, zeigt ihre Felder direkt unter der Liste, bereit zum
+Tippen. Füll sie aus und drück dann Anwenden.</p>
+<p>Der Rest des Dialogs bleibt hinter einem eingeklappten Schalter <strong>▸
+Optionen bearbeiten</strong>, sodass für die meisten Wählen und Anwenden genügt.
+Der vollständige Editor zum Verbinden von Regeln ist einen Klick entfernt.</p>
+<h3 id="nach-verwandten-filtern">Nach Verwandten filtern <a id="filtering-by-relatives"></a></h3>
+<p>Um die Familie von jemandem in der Personenliste zu sehen, wähle die
+Person aus und verwende <strong>Nach Verwandten filtern ▾</strong> im unteren Bereich.
+Es gibt das für eine Person und für eine Auswahl mehrerer, bis zu 1.000
+Personen. Das Menü bietet <strong>Vorfahren</strong>, <strong>Nachkommen</strong>, <strong>Eltern</strong>,
+<strong>Kinder</strong>, <strong>Ehe- und Lebenspartner</strong> und <strong>Geschwister</strong>.</p>
+<p>Wählst du eines, öffnet sich der Dialog Filter mit dieser Regel für die
+ausgewählten Personen ausgefüllt, kurz hervorgehoben, damit du siehst,
+was hinzugekommen ist. Drück Anwenden, um sie zu sehen. In der Liste
+ändert sich nichts, bis du das tust.</p>
+<p>Die neue Regel wird dem vorhandenen Filter hinzugefügt, mit UND
+verbunden. Zeigt die Liste nur Frauen und du wählst Nachkommen, bekommst
+du die Frauen unter diesen Nachkommen. Um stattdessen alle zu bekommen,
+die die beiden Regeln zusammen finden, stell die Gruppe im
+Filter-Baukasten auf ODER. Um nur mit den Verwandten neu zu beginnen,
+entferne die anderen Regeln.</p>
+<p>Die Regel nennt die ausgewählten Personen, nicht die gefundenen
+Verwandten, sodass der Filter aktuell bleibt: Wende ihn erneut an,
+nachdem ein Kind zum Stammbaum hinzugekommen ist, und das Kind ist dabei.
+Er lässt sich wie jeder andere Filter speichern. Die Regeln und ihre
+Optionen sind unter <a href="#relationship-rules">Beziehungsregeln</a> beschrieben.</p>
+<p>Die Überschrift des Menüs nennt die Personen, von denen es ausgeht:
+„Verwandte von Thomas Hale:“ oder bei einer Auswahl „Verwandte von Thomas
+Hale und 2 weitere:“. Ein langer Name wird gekürzt; halte den Zeiger
+darüber, um ihn ganz zu lesen.</p>
+<h3 id="verwandte-der-personen-die-eine-liste-zeigt">Verwandte der Personen, die eine Liste zeigt <a id="relatives-of-the-people-a-list-shows"></a></h3>
+<p>Ist die Personenliste mit einer einzigen Regel gefiltert, die sagt, wen
+sie zeigt, hat <strong>Nach Verwandten filtern ▾</strong> einen zweiten Abschnitt, der
+von diesen Personen ausgeht statt von den ausgewählten. Diese Regel kann
+<strong>Mit Lesezeichen</strong>, <strong>Hauptperson</strong> oder eine der Beziehungsregeln sein.
+Ist die Liste nach Mit Lesezeichen gefiltert, heißt der Abschnitt
+„Verwandte von Personen mit Lesezeichen:“; nach Vorfahren der
+Hauptperson „Verwandte von Vorfahren von der Hauptperson:“.</p>
+<p>Aus diesem Abschnitt zu wählen ersetzt die Regel der Liste, statt sie zu
+ergänzen, und die neue Regel behält die alte in sich. Ihr Chip lautet
+„Personen mit Lesezeichen“ oder „Vorfahren von der Hauptperson“, und sie wird
+bei jedem Lauf des Filters neu ermittelt: Setz ein Lesezeichen für
+jemand anderen, und dessen Verwandte werden beim nächsten Mal gefunden.</p>
+<p>Schritt für Schritt geht das so weit durch den Stammbaum, wie du willst.
+Filtere nach deinen Lesezeichen, wähle Vorfahren mit Ab Generation 2, um
+die Großeltern zu bekommen, dann Kinder aus dem zweiten Abschnitt, um
+deren Kinder zu bekommen: die Tanten und Onkel und deine Eltern. Eine
+Kette kann bis zu vier Regeln tief sein.</p>
+<p>Eine Regel, die in einer anderen steckt, kann <strong>Diese Personen
+einschließen</strong> nicht angehakt haben und muss von einer Sache ausgehen:
+einzeln gewählten Personen, einer Gruppe oder einer anderen Regel. Passt
+die Regel der Liste nicht oder hat der Filter mehr als eine Regel,
+erscheint der zweite Abschnitt nicht. Um die Optionen der inneren Regel
+zu ändern, entferne ihren Chip und bau die Kette neu auf.</p>
+<h3 id="eingebaute-filter">Eingebaute Filter <a id="built-in-filters"></a></h3>
+<p>Jeder Stammbaum beginnt mit ein paar fertigen Filtern, unter
+„Eingebaute Filter“ in <strong>Filter wählen …</strong>:</p>
+<ul>
+<li><strong>Forschungslücken</strong>: Personen ohne Geburtsdatum, mit fehlendem
+Elternteil oder ohne Quellen</li>
+<li><strong>Personen ohne Quellen</strong></li>
+<li><strong>Unvollständige Personen</strong>: Personen mit unvollständigem Namen, ohne
+Geburtsdatum oder mit einem Ereignis ohne Datum oder Ort</li>
+<li><strong>Familien ohne Quellen</strong> und <strong>Ereignisse ohne Quellen</strong>, in diesen
+Listen</li>
+</ul>
+<p>Diese Filter kommen mit der App, statt in deinem Stammbaum gespeichert zu sein,
+sodass alle sie sehen, auch Gäste, und sie können in späteren Versionen
+besser werden.</p>
+<h3 id="einen-eingebauten-filter-ändern">Einen eingebauten Filter ändern <a id="changing-a-built-in-filter"></a></h3>
+<p>Wähle einen eingebauten Filter, ändere seine Regeln unter <strong>Optionen
+bearbeiten</strong> und drück <strong>Speichern</strong>. Das speichert deine Fassung im
+Stammbaum, wo sie für alle an die Stelle des eingebauten tritt. Sie
+erscheint mit „(bearbeitet)“ nach ihrem Namen. Alles, was ihn verwendet,
+etwa eine Regel „Passt zum gespeicherten Filter“, verwendet ab dann deine
+Fassung.</p>
+<p><strong>Original wiederherstellen</strong> unten im Dialog löscht deine Fassung und
+bringt die zurück, die mit der App kam. Eine Meldung bietet gleich danach
+<strong>Rückgängig machen</strong> an, falls du es dir anders überlegst.</p>
+<p>Ändert eine spätere Version von Gramps Connect einen eingebauten Filter,
+den du bearbeitet hast, zeigt seine Auswahl einen Hinweis darauf. <strong>Meine
+behalten</strong> behält deine Fassung, und der Hinweis verschwindet; <strong>Neue
+Fassung verwenden</strong> stellt das Original wieder her.</p>
+<p>Um stattdessen einen eigenen Filter aus einem eingebauten zu beginnen,
+verwende <strong>Kopieren …</strong>.</p>
+<h3 id="einen-eingebauten-filter-verbergen">Einen eingebauten Filter verbergen <a id="hiding-a-built-in-filter"></a></h3>
+<p>Ein eingebauter Filter lässt sich nicht löschen, aber <strong>Verbergen</strong> (wo
+sonst Löschen steht) nimmt ihn aus der Liste. Verbergen gilt nur für
+dich, in diesem Browser, und ändert den Stammbaum nicht. <strong>Ausgeblendete
+eingebaute Filter zeigen</strong> neben der Liste bringt sie alle zurück. Ein
+Filter, der einen verborgenen verwendet, funktioniert weiter.</p>
+<h3 id="die-eingebauten-regeln">Die eingebauten Regeln <a id="the-built-in-rules"></a></h3>
+<p>Es gibt Dutzende eingebaute Regeln, passend zu den Regeln der
+benutzerdefinierten Filter der Desktop-App. Beispiele für Personen:</p>
+<ul>
+<li>Weibliche Personen / Männliche Personen</li>
+<li>kein verzeichnetes Geburtsdatum</li>
+<li>fehlende Eltern</li>
+<li>hat Medien</li>
+<li>mit einem Etikett, dessen Namen du eintippst (jedes Etikett im
+Stammbaum)</li>
+<li>geboren oder gestorben zwischen zwei Daten, die du eintippst (jedes
+Datum, das Gramps versteht, nicht nur eine bloße Jahreszahl)</li>
+</ul>
+<h4 id="beziehungsregeln">Beziehungsregeln <a id="relationship-rules"></a></h4>
+<p>In der Personenliste finden die Regeln unter <strong>Beziehungen</strong> Personen
+danach, wie sie mit von dir gewählten Personen verwandt sind:
+<strong>Vorfahren von</strong>, <strong>Nachkommen von</strong>, <strong>Eltern von</strong>, <strong>Kinder von</strong>,
+<strong>Ehe- und Lebenspartner von</strong> und <strong>Geschwister von</strong>. <strong>Eine Person
+hinzufügen …</strong> sucht jemanden zum Hinzufügen. Jede Person erscheint als
+Namens-Chip mit ihrer Gramps-ID, und eine Regel kann von bis zu 1.000
+Personen ausgehen. Eine seitdem gelöschte Person erscheint als „Nicht
+gefunden“.</p>
+<p>Über der Suche fügen <strong>Die Hauptperson</strong> und <strong>Personen mit Lesezeichen</strong>
+eine Gruppe statt einer Person hinzu. Eine Gruppe wird bei jedem Lauf des
+Filters neu ermittelt, sodass die Regel einem Wechsel der Hauptperson oder
+der Lesezeichen folgt. Gruppen zählen nicht zu den 1.000.</p>
+<p>Jede Regel hat ein paar Optionen:</p>
+<ul>
+<li><strong>Generationen</strong> (Vorfahren und Nachkommen): wie weit es geht. Auf
+„Alles“ gelassen, jede Generation.</li>
+<li><strong>Ab Generation</strong> (Vorfahren und Nachkommen): die nächste Generation,
+die behalten wird. 1, die Eltern oder Kinder, wenn du nichts änderst;
+2 beginnt bei den Großeltern oder Enkeln. Wer auf zwei Wegen verwandt
+ist, zählt nach dem näheren.</li>
+<li><strong>Nur leibliche Eltern</strong> (Vorfahren und Eltern): lässt Adoptiv-, Stief-
+und Pflegeeltern weg.</li>
+<li><strong>Mit ihren Ehepartnern</strong> (Nachkommen und Kinder): fügt die Ehe- und
+Lebenspartner aller Gefundenen hinzu.</li>
+<li><strong>Halbgeschwister einschließen</strong> (Geschwister): aus findet es Kinder
+derselben Eltern, wie in Gramps; an fügt es Kinder hinzu, die nur einen
+Elternteil teilen.</li>
+<li><strong>Diese Personen einschließen</strong>: fügt die gewählten Personen dem
+Ergebnis hinzu. Ohne es bleiben sie weg, außer eine von ihnen ist mit
+einer anderen in derselben Regel verwandt, etwa zwei zusammen gewählte
+Geschwister bei Geschwister.</li>
+</ul>
+<p>Ein Filter kann über diese Regeln höchstens 10.000 Personen finden.
+Darüber sagt der Dialog das und schlägt weniger Generationen oder weniger
+Personen vor.</p>
+<p>Ein Gast sieht nur Personen, die nicht vertraulich sind, also halten diese
+Regeln für einen Gast an einer vertraulichen Person an: Über einen
+vertraulichen Elternteil werden keine Vorfahren gefunden.</p>
+<h4 id="eingebaute-regeln-in-jeder-liste">Eingebaute Regeln in jeder Liste <a id="built-in-rules-on-every-list"></a></h4>
+<p>Jede Liste mit einer Schaltfläche Filter (alle außer Etiketten) hat eine
+Grundausstattung eingebauter Regeln. Jede Liste bekommt die, die für
+ihren Typ sinnvoll sind:</p>
+<ul>
+<li><strong>Mit Etikett</strong> (mit einem eingetippten Etikettnamen), <strong>Vertraulich</strong>
+und <strong>Nicht vertraulich</strong>, in jeder Liste</li>
+<li><strong>mit Notizen</strong>, in allen außer Notizen</li>
+<li><strong>mit Medien</strong>, bei Familien, Ereignissen, Orten, Quellen und
+Fundstellen</li>
+<li><strong>mit Quellen</strong>, bei Familien, Ereignissen, Orten und Medien</li>
+<li><strong>mit Attributen</strong>, bei Personen, Familien, Ereignissen, Quellen,
+Fundstellen und Medien</li>
+<li><strong>Unbenutzte Personen</strong>, <strong>Unbenutzte Familien</strong>, <strong>Unbenutzte
+Ereignisse</strong> und so weiter, eine in jeder Liste (siehe
+<a href="#finding-unused-records">Unbenutzte Datensätze finden</a>)</li>
+</ul>
+<h4 id="regeln-für-jeden-typ">Regeln für jeden Typ <a id="rules-for-each-type"></a></h4>
+<p>Jede Liste außer Personen hat außerdem die meisten eigenen Regeln der
+Desktop-App für ihren Typ, mit einem auszufüllenden Wert:</p>
+<ul>
+<li><strong>Familien:</strong> Vorname enthält, Nachname enthält und Gramps-ID passt zu
+einem regulären Ausdruck, jeweils für den Vater, die Mutter oder ein
+Kind; Beziehungstyp ist; Anzahl der Kinder; Hat ein Familienereignis
+des Typs (wahlweise zwischen zwei Daten); Hat ein Familienereignis,
+dessen Ortsname oder Beschreibung enthält; Hat Attribut; Zitiert die
+Quelle mit Gramps-ID; Hat eine Fundstelle, deren Band/Seite enthält;
+Anzahl der HLT-Verordnungen</li>
+<li><strong>Ereignisse:</strong> Ereignistyp ist, Ereignisdatum zwischen, Beschreibung
+enthält, Hat Attribut (ein Attributtyp und ein Teil seines Wertes)</li>
+<li><strong>Orte:</strong> Ortstyp ist, Name enthält (der eigene Name des Ortes oder ein
+alternativer Name), Code enthält, Orte ohne Koordinaten</li>
+<li><strong>Quellen:</strong> Titel, Autor, Abkürzung oder Veröffentlichungsangaben
+enthalten, Anzahl der Aufbewahrungsorte, Signatur im Aufbewahrungsort
+enthält, Hat Attribut</li>
+<li><strong>Fundstellen:</strong> Band/Seite enthält, Vertrauen mindestens, Datum
+zwischen, Gramps-ID der Quelle ist oder passt zu einem regulären
+Ausdruck, Titel oder Autor der Quelle enthält, Hat Attribut</li>
+<li><strong>Medien:</strong> Titel, Medientyp oder Pfad enthält, Datum zwischen, Hat
+Attribut, Zitiert die Quelle mit Gramps-ID, Hat eine Fundstelle, deren
+Band/Seite enthält</li>
+<li><strong>Aufbewahrungsorte:</strong> Name enthält, Aufbewahrungsorttyp ist, Adresse
+enthält, Webadresse enthält</li>
+<li><strong>Notizen:</strong> Text enthält, Text passt zu einem regulären Ausdruck,
+Notiztyp ist</li>
+</ul>
+<h4 id="gemeinsame-regeln-dieser-listen">Gemeinsame Regeln dieser Listen <a id="rules-shared-by-those-lists"></a></h4>
+<p>Diese acht Listen teilen außerdem diese Regeln:</p>
+<ul>
+<li><strong>Gramps-ID ist</strong>, <strong>Gramps-ID passt zu einem regulären Ausdruck</strong>,
+<strong>Geändert seit</strong> und <strong>Anzahl der Verweise</strong> (mehr als, weniger als
+oder genau eine Zahl), in allen acht</li>
+<li><strong>Notizen enthalten Text</strong>, <strong>Notizen passen zu einem regulären
+Ausdruck</strong> und <strong>Hat eine Notiz der Art</strong>, in allen außer Notizen</li>
+<li><strong>Hat eine Fundstelle mit Vertrauen mindestens</strong>, bei Familien,
+Ereignissen, Orten und Medien</li>
+</ul>
+<h4 id="werte-ausfüllen">Werte ausfüllen <a id="filling-in-values"></a></h4>
+<p>Ein Typwert (Ereignis-, Orts-, Notiz-, Aufbewahrungsort-, Beziehungs-
+oder Attributtyp) bietet beim Tippen die üblichen Typen von Gramps an und
+nimmt auch den Namen eines eigenen Typs. Attribute von Quellen und
+Fundstellen sind in Gramps immer eigene, also tipp einfach den Namen.
+Text und reguläre Ausdrücke ignorieren Groß- und Kleinschreibung, wie in
+der Desktop-App. <strong>Geändert seit</strong> nimmt ein Datum wie 2024-05-01,
+wahlweise mit Uhrzeit wie 2024-05-01 14:30, in deiner eigenen Zeitzone.</p>
+<h4 id="unterschiede-zur-desktop-app">Unterschiede zur Desktop-App <a id="differences-from-the-desktop-app"></a></h4>
+<p>Ein paar Desktop-Regeln funktionieren hier anders:</p>
+<ul>
+<li>Die Regeln <strong>zwischen zwei Daten</strong> verwenden einen einfachen
+Datumsbereich. Die Datumsregel der Desktop-App zählt auch „um“- und
+„vor“-Daten als überlappend.</li>
+<li><strong>Name enthält</strong> bei Orten und <strong>Ortsname enthält</strong> bei
+Familienereignissen durchsuchen nicht den vollen Ortstitel, der aus den
+umgebenden Orten gebildet wird.</li>
+<li>Die Regeln für Namen von Familienmitgliedern betrachten den ersten
+Nachnamen jedes Namens. Das ist der Hauptnachname, außer jemand mit
+mehreren Nachnamen hat einen späteren als Hauptnachnamen markiert.</li>
+<li><strong>Adresse enthält</strong> bei Aufbewahrungsorten sucht in jedem Teil einer
+Adresse (Straße, Stadt, Land, …) einzeln, sodass Text über zwei Teile
+hinweg, etwa „Hauptstraße, Musterstadt“, nicht passt.</li>
+<li><strong>Gramps-ID der Quelle ist</strong> bei Fundstellen findet, was sie sagt. Die
+gleiche Regel in der Desktop-App (Gramps 6.0) passt nie zu etwas.</li>
+<li>Die Regeln unter <strong>Beziehungen</strong> gehen von Personen aus, die du wählst,
+bis zu 1.000 in einer Regel. Die Vorfahren- und Nachkommenregeln der
+Desktop-App gehen von einer Person aus. Ihre Regeln für Eltern, Kinder,
+Partner und Geschwister gehen nur von den Personen aus, die ein anderer
+Filter findet, sodass man dort für die Geschwister einer Person erst
+einen Filter für diese Person anlegen muss.</li>
+<li><strong>Geschwister von</strong> betrachtet jede Familie, in der eine Person Kind
+ist, und kann Halbgeschwister einschließen. Die Geschwisterregel der
+Desktop-App betrachtet nur die erste Elternfamilie einer Person.</li>
+<li><strong>Ab Generation</strong> zählt jede Person nach ihrer nächsten Verwandtschaft.
+Die Regeln „mindestens  Generationen entfernt“ der Desktop-App zählen
+jeden Weg, auf dem jemand verwandt ist, sodass bei Cousins, die
+geheiratet haben, jemand, der zugleich Großelternteil und
+Urgroßelternteil ist, dort zu „ab Generation 3“ passt, hier aber nicht.</li>
+</ul>
+<p>Personen haben ihre eigenen Regeln, oben beschrieben. Ihre übrigen
+Desktop-Regeln gibt es hier noch nicht; bis dahin kannst du eigene als
+Eigene Regeln schreiben.</p>
+<h4 id="lesezeichen-hauptperson-und-gespeicherte-filter">Lesezeichen, Hauptperson und gespeicherte Filter <a id="bookmarks-home-person-and-saved-filters"></a></h4>
+<p>Drei Regeln verwenden, was in der App schon eingerichtet ist, statt eines
+eingetippten Wertes:</p>
+<ul>
+<li><strong>Mit Lesezeichen</strong>, in jeder Liste, findet die Datensätze, die als
+<a href="#bookmarks">Lesezeichen</a> markiert sind. Die Lesezeichen sind die
+gemeinsamen des Stammbaums, sodass sie für alle dieselben Datensätze
+findet.</li>
+<li><strong>Hauptperson</strong>, bei Personen, findet deine
+<a href="#the-home-person">Hauptperson</a>. Sie ist ausgegraut, bis du eine
+festgelegt hast. Die Fassung dieser Regel in der Desktop-App verwendet
+stattdessen die Standardperson der Datenbank, die jemand anderes sein
+kann.</li>
+<li><strong>Passt zum gespeicherten Filter „…“</strong> erscheint in <strong>+ Regel
+hinzufügen</strong> unter <strong>Gespeicherte Filter</strong>, einmal für jeden
+gespeicherten Filter derselben Art. Sie findet, was dieser Filter
+findet, sodass du auf einem schon gespeicherten Filter aufbauen oder mit
+NICHT alle finden kannst, die er auslässt. Ein gespeicherter Filter
+kann einen anderen verwenden. Der Filter, den du gerade bearbeitest, ist
+in der Liste ausgegraut, da ein Filter sich nicht selbst verwenden kann.</li>
+</ul>
+<p>Diese Regeln verwenden Lesezeichen, Hauptperson und gespeicherte Filter so,
+wie sie beim Klick auf <strong>Anwenden</strong> sind. Ändert sich ein Lesezeichen oder
+ein gespeicherter Filter später, wende den Filter erneut an, um das zu
+übernehmen.</p>
+<h3 id="regeln-zu-einem-filter-verbinden">Regeln zu einem Filter verbinden <a id="combining-rules-into-a-filter"></a></h3>
+<p>Öffne <strong>Optionen bearbeiten</strong>, um den <strong>Filter-Baukasten</strong> zu sehen. Was
+du in <strong>Filter wählen …</strong> gewählt hast, ist schon da, sodass du mit einer
+Regel beginnen und weitere hinzufügen kannst.</p>
+<p><strong>+ Regel hinzufügen</strong> öffnet eine durchsuchbare Liste derselben Regeln,
+genauso gruppiert; ein Klick fügt eine hinzu. Ist der Filter leer, ist die
+Liste schon offen.</p>
+<p>Verbinde mehrere Regeln mit UND oder ODER, und setz eine Regelgruppe in
+eine andere, um beides zu mischen. Verneine eine einzelne Regel oder eine
+ganze Gruppe mit ihrem eigenen Kästchen <strong>NICHT</strong>. Anders als in der
+Desktop-App muss kein eigener „Nicht“-Filter angelegt werden.</p>
+<p>Unter der Haube baut der Dialog dasselbe GOQL, das der GOQL-Modus des
+Suchfelds verwendet, schreibgeschützt unter dem Filter-Baukasten gezeigt.</p>
+<h4 id="wenn-es-keine-regeln-zum-hinzufügen-gibt">Wenn es keine Regeln zum Hinzufügen gibt <a id="when-there-are-no-rules-to-add"></a></h4>
+<p>Hat eine Liste einmal nichts zur Auswahl, ohne eingebaute und ohne eigene
+Regeln dafür, zeigt <strong>+ Regel hinzufügen</strong> kein leeres Suchfeld. Es sagt,
+dass es für diese Liste noch keine Regeln gibt, und verweist auf die
+Schaltfläche <strong>Eigene Regeln</strong> direkt über dem Filter-Baukasten. Sobald du
+dort eine eigene Regel speicherst, erscheint sie in <strong>+ Regel
+hinzufügen</strong> mit dem üblichen Suchfeld.</p>
+<h3 id="einen-gespeicherten-filter-ändern">Einen gespeicherten Filter ändern <a id="changing-a-saved-filter"></a></h3>
+<p>Um einen gespeicherten Filter zu ändern, wähle ihn und bearbeite seine
+Regeln unter Optionen bearbeiten. Solange du das tust, erscheint neben der
+Auswahlliste ein Hinweis „Ungespeicherte Änderungen“.</p>
+<p>Wählst du etwas anderes in <strong>Filter wählen …</strong>, während dieser Hinweis zu
+sehen ist, wirst du zuerst um Bestätigung gebeten, sodass eine laufende
+Änderung nie verloren geht. Von einer einzelnen Regel zu einer anderen zu
+wechseln fragt nicht, da die Regel erneut zu wählen ein Klick ist.</p>
+<h3 id="einen-filter-speichern">Einen Filter speichern <a id="saving-a-filter"></a></h3>
+<ul>
+<li><strong>Speichern</strong> (aktiv, sobald du etwas geändert hast) speichert deine
+Änderungen in den geladenen Filter zurück.</li>
+<li><strong>Kopieren …</strong> lässt das Original unberührt und legt einen eigenen
+Filter an, anfangs „Name dieses Filters (Kopie)“ genannt.</li>
+<li><strong>Speichern …</strong> (wenn kein gespeicherter Filter gewählt ist) benennt
+einen neuen Filter zum ersten Mal, sodass auch eine einzelne Regel mit
+ausgefüllten Werten gespeichert werden kann.</li>
+</ul>
+<p>Kopieren und Speichern lehnen einen Namen, den schon ein anderer
+gespeicherter Filter derselben Liste hat, gleich im Dialog zum Benennen
+ab, sodass ein zweiter Filter den ersten nicht verdecken kann.</p>
+<h3 id="einen-filter-löschen">Einen Filter löschen <a id="deleting-a-filter"></a></h3>
+<p><strong>Löschen</strong> entfernt den gewählten gespeicherten Filter und leert den
+Filter-Baukasten. Es steht in der Schaltflächenzeile unten, neben Leeren,
+Speichern und Anwenden, und ist nur aktiv, wenn ein gespeicherter Filter
+gewählt ist. Eingebaute und eigene Regeln lassen sich hier nicht löschen.
+Bei einem eingebauten Filter heißt die Schaltfläche stattdessen
+<strong>Verbergen</strong>, oder <strong>Original wiederherstellen</strong>, wenn er bearbeitet
+wurde (siehe <a href="#built-in-filters">Eingebaute Filter</a>).</p>
+<h3 id="eigene-regeln">Eigene Regeln <a id="custom-rules"></a></h3>
+<p>Fehlt eine Regel in der eingebauten Liste? <strong>Eigene Regeln</strong> unter
+Optionen bearbeiten öffnet eine kleine Verwaltung, in der du ein
+GOQL-Stück benennst und speicherst. Das ist die einzige Stelle in Filter,
+die eine rohe Abfrage annimmt. Ein eingekreistes „i“ daneben öffnet
+dieselbe GOQL-Übersicht, die auch das Suchfeld verwendet.</p>
+<p>Das Stück läuft beim Tippen im Hintergrund gegen deinen Stammbaum, sodass
+<strong>Erstellen</strong> und <strong>Speichern</strong> erst aktiv werden, wenn es gültig ist. Ein
+Tippfehler fällt gleich dort auf, nicht erst beim nächsten Gebrauch der
+Regel.</p>
+<p>Das Feld hat dieselbe Tab-Vervollständigung wie das GOQL-Suchfeld (siehe
+<a href="#tab-completion-in-goql-search">Tab-Vervollständigung in der GOQL-Suche</a>).
+Ein Parameter wie <code>{minAge}</code> zählt als Wert, sodass
+<code>birth.date.sortval &lt; {minAge} </code> + Tab weiterhin <code>and</code> und <code>or</code> anbietet.</p>
+<p>Bearbeite oder lösche jede Regel, die du angelegt hast. Ab dann steht sie
+in <strong>Filter wählen …</strong> unter Eigene Regeln, für sich allein zu verwenden,
+und in <strong>+ Regel hinzufügen</strong>, um sie mit anderen zu verbinden.</p>
+<h4 id="spaltennamen-in-regeln">Spaltennamen in Regeln <a id="column-names-in-rules"></a></h4>
+<p>Eine Regel kann eine Spalte in Backticks nennen, wie im Suchfeld (siehe
+<a href="#using-a-columns-name-in-goql">Den Namen einer Spalte in GOQL verwenden</a>).
+Die Regel bleibt mit der Spalte verbunden: Ändere den Ausdruck der
+Spalte, und jede Regel, die sie nennt, und jeder gespeicherte Filter mit
+diesen Regeln folgt beim nächsten Lauf. Die Spalte umzubenennen macht die
+Regel nicht kaputt; beim Bearbeiten der Regel erscheint der neue Name.</p>
+<p>Regeln werden mit allen im Stammbaum geteilt, also kann eine Regel nur
+eingebaute und mit dem Stammbaum geteilte Spalten nennen, nicht solche,
+die nur in deinem Browser liegen. Wird eine Spalte, die eine Regel nennt,
+aus dem Stammbaum gelöscht, sagt der Gebrauch der Regel, welche Regel und
+welche Spalte.</p>
+<h4 id="regeln-mit-parametern">Regeln mit Parametern <a id="rules-with-parameters"></a></h4>
+<p>Eine eigene Regel kann eigene benannte Parameter mit Typ haben, wie die
+eingebauten Etikett- und Datumsregeln. Füge einen oder mehrere Parameter
+hinzu (Text oder Ganzzahl) und verweise im GOQL auf jeden als <code>{name}</code>.
+Einmal gespeichert, zeigt die Auswahl der Regel ein Feld für jeden Wert,
+wie bei einer eingebauten Regel, die einen braucht.</p>
+<h3 id="wo-filter-und-regeln-liegen">Wo Filter und Regeln liegen <a id="where-filters-and-rules-are-kept"></a></h3>
+<p>Gespeicherte Filter und eigene Regeln liegen im Stammbaum, sodass alle
+darin sie verwenden können. Jede ist ein Medienobjekt mit dem Etikett
+„Saved Filter“ oder „Custom Rule“, und so erscheint sie in der
+Medienliste. Ihre Spalte Typ sagt „Saved Filter“ oder „Custom Rule“ statt
+„Dokument“, sodass sie leicht von echten Dokumenten zu unterscheiden sind.</p>
+<p>Ändere sie wie oben beschrieben unter Filter, nicht in der Medienliste.
+Eine in der Medienliste zu löschen entfernt sie für alle, und wie jede
+andere Änderung lässt sich das über den Verlauf rückgängig machen.</p>
+<h3 id="unbenutzte-datensätze-finden">Unbenutzte Datensätze finden <a id="finding-unused-records"></a></h3>
+<p>Jede Liste hat eine eingebaute Regel, die die Datensätze findet, die
+sonst nichts im Stammbaum verwendet: <strong>Unbenutzte Personen</strong>,
+<strong>Unbenutzte Familien</strong>, <strong>Unbenutzte Ereignisse</strong>, <strong>Unbenutzte Orte</strong>,
+<strong>Unbenutzte Aufbewahrungsorte</strong>, <strong>Unbenutzte Quellen</strong>, <strong>Unbenutzte
+Fundstellen</strong>, <strong>Unbenutzte Medien</strong> und <strong>Unbenutzte Notizen</strong>. Sie
+stehen unter <strong>Verbindungen</strong> in <strong>+ Regel hinzufügen</strong>. Zusammen
+erledigen sie die Arbeit des Werkzeugs „Nicht verwendete Objekte
+entfernen“ der Desktop-App, das sie alle in einem Fenster zeigt.</p>
+<p>Ein Datensatz gilt als unbenutzt, wenn nichts auf ihn zeigt. Ein Ereignis
+gehört niemandem, eine Notiz hängt an nichts, eine Quelle hat keine
+Fundstellen, ein Ort hat keine Ereignisse und keine Orte darin. Eine
+unbenutzte Familie hat niemanden darin. Eine unbenutzte Person gehört zu
+keiner Familie und hat keine Beziehungen, weder zu noch von jemandem.
+Eine Notiz, die auf einen Datensatz verlinkt, etwa ein Bild im Text einer
+Notiz, zählt als Verwendung.</p>
+<p>Manche Datensätze sollen allein stehen, also lassen diese Regeln sie weg:
+Notizen der Arten Zu erledigen und Verknüpfung (wie das Desktop-Werkzeug),
+Diskussionen, Nachrichten, Geschichten, Fallakten und Niederschriften der
+Beweistafel, Blogbeiträge und die eigenen Medien der App: Gramplets,
+gespeicherte Filter, eigene Regeln, Listenspalten, Kartenüberlagerungen
+sowie erzeugte Berichte und Exporte.</p>
+<p>Ein Foto oder Ereignis, das in einer Geschichte verwendet wird, und ein
+auf einer Beweistafel angehefteter Datensatz zählen als verwendet (siehe
+<a href="data-model-and-editing.html#stories-and-case-files-in-referenced-by">Geschichten und Fallakten unter Referenziert von</a>).
+Eine Geschichte oder Fallakte, die vorher gespeichert wurde, zählt erst,
+wenn sie bearbeitet und erneut gespeichert wird. Bis dahin kann, was sie
+zeigt, als unbenutzt aufgeführt werden.</p>
+<p>Unbenutzte Datensätze zu löschen kann andere unbenutzt machen. Hast du
+unbenutzte Fundstellen gelöscht, haben ihre Quellen vielleicht keine
+mehr, also lass danach <strong>Unbenutzte Quellen</strong> erneut laufen. Das
+Desktop-Werkzeug funktioniert genauso.</p>
+<p>Um zu löschen, was eine Regel findet, siehe
+<a href="#acting-on-everything-a-filter-finds">Mit allem arbeiten, was ein Filter findet</a>.
+Ein Löschen lässt sich rückgängig machen: siehe
+<a href="data-model-and-editing.html#undoing-a-delete">Ein Löschen rückgängig machen</a>.</p>
+<h3 id="mit-allem-arbeiten-was-ein-filter-findet">Mit allem arbeiten, was ein Filter findet <a id="acting-on-everything-a-filter-finds"></a></h3>
+<p>Um jeden Datensatz, den ein Filter oder eine Suche findet, zu löschen
+oder mit einem Etikett zu versehen, drück in der Liste Strg/Cmd+A, um
+alle auszuwählen, und verwende dann Löschen oder Etikett. Siehe
+<a href="data-model-and-editing.html#selecting-everything-a-list-shows">Alles auswählen, was eine Liste zeigt</a>.</p>
+<h2 id="die-hauptperson">Die Hauptperson <a id="the-home-person"></a></h2>
+<p>Leg eine bestimmte Person als deinen eigenen Bezugspunkt im Stammbaum
+fest. Die Startseite und einige Erweiterungen aus der Gemeinschaft bauen
+darauf auf.</p>
+<p>Öffnest du die Personenliste zum ersten Mal in einer Sitzung, beginnt sie
+mit der Hauptperson ausgewählt statt der ersten Zeile, außer du bist mit
+einer schon gewählten Person gekommen.</p>
+<h3 id="die-hauptperson-ändern-oder-entfernen">Die Hauptperson ändern oder entfernen <a id="changing-or-clearing-the-home-person"></a></h3>
+<p>Auf der Startseite wählt der Stift neben dem Namen deiner Hauptperson
+jemand anderen. Derselbe Dialog hat <strong>Keine Hauptperson</strong>, das sie
+entfernt; Startseite, Diagramme und Personenliste sind dann wie bei
+jemandem, der nie eine festgelegt hat.</p>
+<p>Deine Wahl wird in diesem Browser gespeichert, sodass ein anderer Rechner
+oder Browser ohne sie beginnt, außer der Eigentümer des Stammbaums hat
+dein Konto mit einer Person verknüpft (siehe unten).</p>
+<h3 id="die-mit-deinem-konto-verknüpfte-person">Die mit deinem Konto verknüpfte Person <a id="the-person-linked-to-your-account"></a></h3>
+<p>Der Eigentümer des Stammbaums kann dein Konto mit der Person verknüpfen,
+die im Stammbaum du bist (siehe
+<a href="administration-and-settings.html#linking-a-user-to-a-person">Einen Benutzer mit einer Person verknüpfen</a>).
+Diese Person ist dann deine Hauptperson auf jedem Rechner und in jedem
+Browser, in dem du dich anmeldest, ohne dass du etwas einstellst.</p>
+<p>Du kannst trotzdem jemand anderen wählen oder <strong>Keine Hauptperson</strong>; diese
+Wahl gilt nur in diesem Browser. Weicht sie von der mit deinem Konto
+verknüpften Person ab, hat derselbe Dialog <strong>Zurück zu mir</strong>, das zu
+dieser Person zurückführt.</p>
+<p>Nur der Eigentümer kann die Verknüpfung setzen oder ändern; ist sie
+falsch, frag ihn. Sie braucht Gramps Web API Server 3.27 oder neuer.</p>
+<h3 id="zur-hauptperson-gehen">Zur Hauptperson gehen <a id="going-to-the-home-person"></a></h3>
+<p>Die Haus-Schaltfläche ganz rechts in der Kopfzeile der Personenliste,
+gegenüber von <strong>Filter</strong>, springt direkt zu deiner Hauptperson: Sie wählt
+sie in der Liste aus und zeigt ihre Details, egal wo du in der Liste bist.</p>
+<p>Hast du noch keine Hauptperson festgelegt, ist die Schaltfläche
+ausgegraut; fährst du mit der Maus darüber, erinnert sie dich daran, eine
+auf der Startseite festzulegen.</p>
+<h3 id="beziehung-zu-deiner-hauptperson">Beziehung zu deiner Hauptperson <a id="relationship-to-your-home-person"></a></h3>
+<p>Wählst du bei Personen eine Person aus, sagt eine Zeile direkt unter den
+Schaltflächen oben im rechten Bereich, wie sie mit deiner Hauptperson
+verwandt ist, z. B. „Xena Cousin ist Cousine 2. Grades von Hal Home“ oder
+„… Schwiegervater“. <strong>Diagramm</strong> zeigt die Personen dazwischen im
+<a href="data-model-and-editing.html#the-relationship-window">Fenster Beziehung</a>. Bei
+zwei ausgewählten Personen setzt derselbe Satz sie stattdessen
+miteinander in Beziehung (siehe
+<a href="data-model-and-editing.html#how-two-selected-people-are-related">Wie zwei ausgewählte Personen verwandt sind</a>).</p>
+<p>Die Suche folgt Eltern, Kindern, Geschwistern und Ehen bis zu 15
+Verbindungen; darüber hinaus sagt die Zeile, dass sie nicht verwandt
+sind. Für die Hauptperson selbst sagt sie das. Sie wartet einen Moment,
+nachdem du jemanden ausgewählt hast, sodass schnelles Durchgehen der
+Liste nicht für jede Zeile unterwegs sucht.</p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/Search-and-Filters.de">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>

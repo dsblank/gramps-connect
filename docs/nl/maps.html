@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaarten · Gramps Connect</title>
+<meta name="description" content="Zie waar gebeurtenissen plaatsvonden, teken op de kaart en leg oude kaarten over het echte terrein.">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Kaarten · Gramps Connect">
+<meta property="og:description" content="Zie waar gebeurtenissen plaatsvonden, teken op de kaart en leg oude kaarten over het echte terrein.">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/nl/maps.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/nl/maps.html">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/maps.html">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/maps.html">
+<link rel="alternate" hreflang="es" href="https://dsblank.github.io/gramps-connect/docs/es/maps.html">
+<link rel="alternate" hreflang="fr" href="https://dsblank.github.io/gramps-connect/docs/fr/maps.html">
+<link rel="alternate" hreflang="nl" href="https://dsblank.github.io/gramps-connect/docs/nl/maps.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/maps.html">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/maps.html">
+<link rel="icon" href="../../app/public/favicon-32.png">
+<link rel="stylesheet" href="../../app/src/design/tokens.css">
+<link rel="stylesheet" href="../docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="../docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../../"><img src="../../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../../blog/">Blog</a>
+<a href="../../tour/">Tours</a>
+<a href="./">Documentatie</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="Zoeken..." aria-label="Zoeken" data-lang="nl" data-none="Geen resultaten">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">Menu</button>
+</div>
+<nav class="pages" id="pages" aria-label="Documentatie">
+<p><strong><a href="./">Startpagina</a></strong></p>
+<p><strong>Aan de slag</strong></p>
+<ul>
+<li><a href="overview.html">Overzicht</a></li>
+<li><a href="installing.html">Installeren</a></li>
+<li><a href="deploying.html">Implementeren</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<p><strong>De app gebruiken</strong></p>
+<ul>
+<li><a href="working-together.html">Samenwerken</a></li>
+<li><a href="messaging.html">Berichten</a></li>
+<li><a href="search-and-filters.html">Zoeken &amp; filters</a></li>
+<li><a href="goql.html">GOQL (geavanceerd zoeken)</a></li>
+<li><a href="charts.html">Grafieken</a></li>
+<li><a href="maps.html" aria-current="page">Kaarten</a></li>
+<li><a href="stories-and-photos.html">Verhalen &amp; foto's</a></li>
+<li><a href="data-model-and-editing.html">Datamodel &amp; bewerken</a></li>
+<li><a href="gramplets.html">Gramplets &amp; add-onwinkel</a></li>
+<li><a href="administration-and-settings.html">Beheer &amp; instellingen</a></li>
+</ul>
+<p><strong>Bouwen &amp; bijdragen</strong></p>
+<ul>
+<li><a href="architecture.html">Architectuur</a></li>
+<li><a href="under-the-hood.html">Onder de motorkap</a></li>
+<li><a href="development.html">Ontwikkeling</a></li>
+<li><a href="writing-gramplets.html">Gramplets schrijven</a></li>
+<li><a href="roadmap.html">Roadmap &amp; beperkingen</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">GitHub-repository</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="Zoekresultaten" hidden></section>
+<article data-lang="nl">
+<p>🌐 <em><a href="../maps.html">English</a> · <a href="../de/maps.html">Deutsch</a> · <a href="../es/maps.html">Español</a> · <a href="../fr/maps.html">Français</a> · <a href="../zh-cn/maps.html">简体中文</a></em></p>
+<h1 id="kaarten">Kaarten</h1>
+<p>Zie waar gebeurtenissen plaatsvonden, teken op de kaart en leg oude kaarten
+over het echte terrein.</p>
+<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/maps.gif" alt="De plaatsen van George VI op de kaart, daarna ‘In context’ met die van alle anderen, uitgezoomd naar Europa, overgeschakeld naar ‘Historical’ en teruggesleept van 1952 naar 1553, waarin de grenzen het Koninkrijk Frankrijk en de Poolse Kroon tonen" width="720" height="428"></p>
+<h2 id="gebeurtenissen-op-de-kaart">Gebeurtenissen op de kaart <a id="events-on-the-map"></a></h2>
+<p>De kaart toont waar de gebeurtenissen in uw stamboom plaatsvonden.</p>
+<h3 id="coördinaten-in-elke-gramps-notatie">Coördinaten in elke Gramps-notatie <a id="coordinates-in-any-gramps-format"></a></h3>
+<p>De breedte- en lengtegraad van een plaats kunnen worden geschreven in elke
+vorm die Gramps Desktop accepteert: decimale graden (<code>42.6986</code>), graden,
+minuten en seconden (<code>42° 41′ 55″ N</code>, <code>N42º41'55"</code>), decimale minuten
+(<code>42°41.92'N</code>) of dubbelepuntnotatie (<code>42:41:55</code>). Elke vorm wordt precies
+daar geplaatst waar Gramps hem zet, inclusief de tekens voor zuid en west.</p>
+<p>De richtingsletters kunnen ook die van uw interfacetaal zijn, zoals Gramps
+Desktop ze in zijn taal leest: <code>O</code> voor west in het Frans, <code>O</code> voor oost
+in het Duits, <code>С</code>/<code>Ю</code>/<code>В</code>/<code>З</code> in het Russisch, <code>北纬</code>/<code>东经</code> in het Chinees,
+enzovoort. Omdat dezelfde letter in verschillende talen iets anders kan
+betekenen, worden ze gelezen in de taal waarop Gramps Connect op dat
+moment is ingesteld. De Engelse N, S, E en W werken altijd, in elke taal.</p>
+<p>De plaatseditor toont elke waarde tijdens het typen als decimaal getal,
+zodat u die kunt controleren voordat u opslaat (zie
+<a href="data-model-and-editing.html#checking-coordinates-as-you-type">Gegevensmodel en bewerken</a>).</p>
+<h2 id="historische-kaarten">Historische kaarten <a id="historical-maps"></a></h2>
+<p>Schakel het uiterlijk van de kaart om naar hoe het gebied er in een
+historische periode uitzag, in plaats van een moderne kaart.</p>
+<h2 id="kaartoverlays">Kaartoverlays <a id="map-overlays"></a></h2>
+<p>Een kaartoverlay is iets dat op de kaart wordt getekend: de grens van een
+familieboerderij, een route die iemand aflegde, of een oude kadasterkaart
+of foto over de echte locatie gelegd.</p>
+<h3 id="overlays-horen-bij-plaatsen">Overlays horen bij plaatsen <a id="overlays-belong-to-places"></a></h3>
+<p>Elke overlay hoort bij minstens één plaats en wordt toegevoegd vanuit de
+eigen sectie <strong>Kaartoverlays</strong> van die plaats. Eén knop biedt zowel een
+nieuwe overlay tekenen als een bestaande koppelen.</p>
+<p>Een overlay kan bij meerdere plaatsen tegelijk horen (een grens of route
+die er meer dan één beslaat, bijvoorbeeld). Hij kan alleen niet twee keer
+aan dezelfde plaats worden gekoppeld.</p>
+<h3 id="beginnen-met-een-kaartbestand">Beginnen met een kaartbestand <a id="starting-from-a-map-file"></a></h3>
+<p>U kunt ook beginnen met een kaartbestand, zoals een GPS-track van een
+wandeling naar een familiegraf, of een parochiegrens die u van een
+kaartensite hebt gedownload. In de sectie Kaartoverlays van de plaats kiest
+<strong>+ → Kaartbestand uploaden</strong> een of meer <code>.kml</code>-, <code>.geojson</code>- of
+<code>.gpx</code>-bestanden.</p>
+<p>Elk bestand wordt precies zo bewaard als u het uploadde, in de gewone
+medialijst van de plaats, en er wordt een kaartoverlay van gemaakt. De
+overlay is wat op de kaart wordt getekend en wat u bewerkt. Dit vereist
+Gramps Web API 3.24 of later om de bestandstypen te herkennen.</p>
+<h4 id="kaartbestanden-die-al-in-uw-stamboom-staan">Kaartbestanden die al in uw stamboom staan <a id="map-files-already-in-your-tree"></a></h4>
+<p>Een kaartbestand dat al in uw stamboom staat (als gewone media geüpload,
+of gekoppeld in Gramps Desktop) heeft in plaats daarvan een knop
+<strong>Kaartoverlay maken</strong>. Die voegt de nieuwe overlay toe aan elke plaats
+waaraan het bestand is gekoppeld.</p>
+<h4 id="wat-uit-het-bestand-behouden-blijft">Wat uit het bestand behouden blijft <a id="whats-kept-from-the-file"></a></h4>
+<p>Overlays houden alles wat het bestand had: namen, beschrijvingen, de tijden
+van een GPS-track, vormen uit meerdere delen, en de eigen kleuren van het
+bestand als het die instelt. Hoogtes worden niet behouden.</p>
+<p>Een vorm die van het bestand geen kleur kreeg, blijft zonder kleur als u
+opslaat in de overlay-editor, zodat hij altijd in de eigen kleur van de
+kaart wordt getekend (die meeverandert met de lichte en donkere modus) tot
+u er een kiest. De editor toont hem ook in die kleur.</p>
+<p>Een vorm die de editor niet kan wijzigen, zoals een gebied met een gat of
+een gebied waarvan de omtrek zichzelf kruist, wordt gestippeld getoond en
+precies zo opgeslagen als hij was.</p>
+<h3 id="tekenen-en-bewerken">Tekenen en bewerken <a id="drawing-and-editing"></a></h3>
+<p>De tekeneditor plaatst lijnen, vormen en afbeeldingen. Een beschrijving is
+verplicht voordat een overlay kan worden opgeslagen.</p>
+<h3 id="afbeeldingsoverlays">Afbeeldingsoverlays <a id="image-overlays"></a></h3>
+<p>Sleep de vier hoeken van een afbeelding los van elkaar (vrij vervormen) om
+die op het echte terrein af te stemmen. Elke afbeeldingsoverlay heeft een
+eigen dekking en stapelvolgorde, die bepaalt welke bovenop ligt als er
+meerdere overlappen, zoals een oude provinciekaart onder een
+gedetailleerdere gemeentekaart.</p>
+<h3 id="het-paneel-overlays">Het paneel Overlays <a id="the-overlays-panel"></a></h3>
+<p>Na het opslaan toont een live paneel op de kaart elke overlay, getekend
+gebied en lijn (een route of GPS-track) van de geopende plaats <em>en</em> van
+alles wat die omvat. Als u een staat opent, ziet u de eigen overlay naast
+die van elk van de county's.</p>
+<p>Heeft het niveau eronder geen eigen overlays (bijvoorbeeld een land
+waarvan de regio's geen omtrek hebben maar de kleinere indelingen wel),
+dan daalt het paneel verder af tot het een redelijk aantal overlays vindt
+of er geen plaatsen meer zijn.</p>
+<p>In het paneel kunt u:</p>
+<ul>
+<li>elke overlay verbergen,</li>
+<li>voor de rest van deze sessie een andere dekking uitproberen, een snelle
+manier om een moderne kaart met een oude te vergelijken zonder de
+opgeslagen instellingen te wijzigen,</li>
+<li>op een overlay klikken om de kaart naar de volledige omvang ervan te
+brengen.</li>
+</ul>
+<p>De vorm of afbeelding van een onderliggende plaats wordt boven die van de
+bovenliggende plaats getekend, zodat een kleinere overlay nooit verdwijnt
+onder een grotere die hem omvat.</p>
+<h3 id="wanneer-een-overlay-verschijnt">Wanneer een overlay verschijnt <a id="when-an-overlay-appears"></a></h3>
+<p>De periode waarin een overlay zichtbaar is, komt van de datum van de
+plaats van waaruit u hem bekijkt. Een boerderijgrens zonder datum is
+altijd zichtbaar, terwijl een oude kaart alleen verschijnt als het jaar
+van de historische modus binnen de periode valt waarin de naam van de
+plaats gold.</p>
+<p>Overlays uit verschillende perioden op dezelfde fysieke plek hebben eigen
+plaatsrecords nodig (een voor de naam uit de provincietijd, een voor die
+uit de gemeentetijd, bijvoorbeeld), omdat de datum van een plaats aan de
+naam hangt, niet aan de overlay.</p>
+<h3 id="coördinaten-voor-u-ingevuld">Coördinaten voor u ingevuld <a id="coordinates-filled-in-for-you"></a></h3>
+<p>Een overlay opslaan vult coördinaten in voor elke gekoppelde plaats die er
+nog geen heeft, op basis van het midden van wat er is getekend. Een plaats
+die alleen is gemaakt om een boerderijgrens of route te bevatten, komt zo
+op de kaart terecht zonder dat u breedte- en lengtegraad hoeft op te
+zoeken.</p>
+<p>Delen meerdere plaatsen één overlay, dan wordt elke plaats iets rond dat
+midden verspreid, zodat ze als aparte markeringen blijven verschijnen.
+Bestaande coördinaten worden nooit overschreven.</p>
+<h2 id="markeringen-op-dezelfde-plek">Markeringen op dezelfde plek <a id="markers-on-the-same-spot"></a></h2>
+<p>Komen markeringen toch op dezelfde plek terecht (niets houdt twee plaatsen
+tegen om met de hand dezelfde coördinaten te krijgen), dan toont een klik
+op hun gezamenlijke getal de plaatsen eronder, zodat u er een kunt kiezen.</p>
+<h2 id="aankomen-vanaf-een-plaats">Aankomen vanaf een plaats <a id="arriving-from-a-place"></a></h2>
+<p>Komt u vanaf een bepaalde plaats op de kaart (via de eigen link "Kaart" of
+een uit Wikidata geïmporteerde overlay), dan opent de detailkaart met de
+overlay zichtbaar, genoemd op een chip in de kopregel. Klikken op een lege
+plek om rond te kijken sluit de kaart; klikken op het label van de chip
+brengt die terug zonder de markering opnieuw te hoeven zoeken.</p>
+<h2 id="een-plaats-opzoeken-in-wikidata">Een plaats opzoeken in Wikidata <a id="looking-up-a-place-on-wikidata"></a></h2>
+<p>Bij het toevoegen van een nieuwe plaats wordt eerst gevraagd hoe u die wilt
+toevoegen: handmatig of uit Wikidata. Wikidata opent meteen de zoekfunctie;
+handmatig gaat direct naar de gewone velden. Bij het bewerken van een
+<em>bestaande</em> plaats is de Wikidata-zoekfunctie in plaats daarvan een knop.</p>
+<h3 id="wat-een-zoekopdracht-invult">Wat een zoekopdracht invult <a id="what-a-lookup-fills-in"></a></h3>
+<p>Zoek op naam en bevestig een treffer. Gramps Connect vult de coördinaten
+van de plaats in en maakt of koppelt in één keer de hele omvattende
+hiërarchie (stad, county, staat, land), elk met eigen coördinaten, in
+plaats van dat u elk niveau met de hand maakt en verbindt.</p>
+<h3 id="namen-en-titels-uit-wikidata">Namen en titels uit Wikidata <a id="names-and-titles-from-wikidata"></a></h3>
+<p>Elke plaats krijgt alleen de eigen naam ("Indianapolis"), nooit de hele
+hiërarchie, zodat automatische plaatstitels hem in elke plaatsnotatie
+onder <strong>Voorkeuren</strong> goed tonen. De opgeslagen titel wordt in de actieve
+plaatsnotatie geschreven, zodat die er hetzelfde uitziet als automatische
+titels uit staan.</p>
+<p>Namen komen in de taal van de actieve plaatsnotatie, of in de taal van de
+interface als die notatie er geen heeft. Elke andere taal die uw
+plaatsnotaties gebruiken, wordt als alternatieve naam toegevoegd als
+Wikidata in die taal een andere naam heeft, zodat overschakelen naar een
+Duitse notatie "München" toont in plaats van "Munich". Ook het zoeken
+gebeurt in die eerste taal. Voor een taal waarin Wikidata geen naam heeft,
+wordt een taalneutrale of Engelse naam gebruikt.</p>
+<h3 id="de-naam-van-een-plaats-vervangen-door-die-van-wikidata">De naam van een plaats vervangen door die van Wikidata <a id="replacing-a-places-name-from-wikidata"></a></h3>
+<p>Een plaats opzoeken die al een naam heeft, verandert die naam nooit
+vanzelf – hij kan bewust afwijken van die van Wikidata ("Oma's boerderij
+bij Indianapolis"). Als de bestaande naam verschilt van de plaats die u
+koos, biedt het bevestigingsscherm onder de plaats zelf een vakje
+<strong>De naam "…" vervangen door "…"</strong> aan (standaard uit).</p>
+<p>Aanvinken geeft de plaats de naam van Wikidata en een nieuwe titel in de
+actieve plaatsnotatie. De oude naam gaat niet verloren: hij blijft
+bewaard als alternatieve naam, zodat hij nog steeds in de zoekresultaten
+en in de namenlijst van de plaats verschijnt.</p>
+<h3 id="omtrekken-uit-wikidata">Omtrekken uit Wikidata <a id="outlines-from-wikidata"></a></h3>
+<p>Een selectievakje op het bevestigingsscherm (standaard aan) haalt ook een
+omtrek uit Wikidata op, als die bestaat, voor elk nieuw gemaakt niveau
+<em>en</em> voor de plaats die wordt toegevoegd. Een staat of land dat zo is
+toegevoegd, toont de echte grens op de kaart in plaats van alleen een
+speld, net als een met de hand getekende overlay.</p>
+<p>Elke omtrek wordt gevuld met een kleur: een tint per plaatstype (land,
+staat, county, stad, ...), zodat elke county naast de omtrek van een staat
+als dezelfde familie leest, met een schakering op basis van de
+Wikidata-ID van de plaats zodat naburige plaatsen van hetzelfde type toch
+van elkaar te onderscheiden zijn. De omtrek draagt de naam van de plaats,
+zowel in de mediabeschrijving van de overlay als in het paneel Overlays.</p>
+<p>Een plaats opzoeken die zijn Wikidata-omtrek al heeft, koppelt er geen
+tweede aan; de bestaande overlay, en alle bewerkingen daaraan, blijven
+zoals ze zijn.</p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/Maps.nl">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>

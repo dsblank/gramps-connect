@@ -1,0 +1,1346 @@
+<!doctype html>
+<html lang="de">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Datenmodell und Bearbeitung · Gramps Connect</title>
+<meta name="description" content="Gramps Connect arbeitet mit demselben Objektmodell wie Gramps selbst. Es gibt zehn Datensatztypen, jeder mit eigener Listenansicht, eigenem Suchfeld…">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Datenmodell und Bearbeitung · Gramps Connect">
+<meta property="og:description" content="Gramps Connect arbeitet mit demselben Objektmodell wie Gramps selbst. Es gibt zehn Datensatztypen, jeder mit eigener Listenansicht, eigenem Suchfeld…">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/de/data-model-and-editing.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/de/data-model-and-editing.html">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/data-model-and-editing.html">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/data-model-and-editing.html">
+<link rel="alternate" hreflang="es" href="https://dsblank.github.io/gramps-connect/docs/es/data-model-and-editing.html">
+<link rel="alternate" hreflang="fr" href="https://dsblank.github.io/gramps-connect/docs/fr/data-model-and-editing.html">
+<link rel="alternate" hreflang="nl" href="https://dsblank.github.io/gramps-connect/docs/nl/data-model-and-editing.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/data-model-and-editing.html">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/data-model-and-editing.html">
+<link rel="icon" href="../../app/public/favicon-32.png">
+<link rel="stylesheet" href="../../app/src/design/tokens.css">
+<link rel="stylesheet" href="../docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="../docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../../"><img src="../../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../../blog/">Blog</a>
+<a href="../../tour/">Tours</a>
+<a href="./">Dokumentation</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="Suchen …" aria-label="Suche" data-lang="de" data-none="Keine Treffer">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">Menü</button>
+</div>
+<nav class="pages" id="pages" aria-label="Dokumentation">
+<p><strong><a href="./">Startseite</a></strong></p>
+<p><strong>Erste Schritte</strong></p>
+<ul>
+<li><a href="overview.html">Übersicht</a></li>
+<li><a href="installing.html">Installation</a></li>
+<li><a href="deploying.html">Bereitstellung</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<p><strong>Die App nutzen</strong></p>
+<ul>
+<li><a href="working-together.html">Gemeinsam arbeiten</a></li>
+<li><a href="messaging.html">Nachrichten</a></li>
+<li><a href="search-and-filters.html">Suche &amp; Filter</a></li>
+<li><a href="goql.html">GOQL (erweiterte Suche)</a></li>
+<li><a href="charts.html">Diagramme</a></li>
+<li><a href="maps.html">Karten</a></li>
+<li><a href="stories-and-photos.html">Geschichten &amp; Fotos</a></li>
+<li><a href="data-model-and-editing.html" aria-current="page">Datenmodell &amp; Bearbeitung</a></li>
+<li><a href="citations.html">Fundstellen</a></li>
+<li><a href="evidence-board.html">Beweistafel</a></li>
+<li><a href="gramplets.html">Gramplets &amp; Add-on-Store</a></li>
+<li><a href="administration-and-settings.html">Verwaltung &amp; Einstellungen</a></li>
+</ul>
+<p><strong>Mitwirken &amp; Entwicklung</strong></p>
+<ul>
+<li><a href="architecture.html">Architektur</a></li>
+<li><a href="under-the-hood.html">Unter der Haube</a></li>
+<li><a href="development.html">Entwicklung</a></li>
+<li><a href="writing-gramplets.html">Gramplets schreiben</a></li>
+<li><a href="roadmap.html">Roadmap &amp; Einschränkungen</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">GitHub-Repository</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="Suchergebnisse" hidden></section>
+<article data-lang="de">
+<p>🌐 <em><a href="../data-model-and-editing.html">English</a> · <a href="../es/data-model-and-editing.html">Español</a> · <a href="../fr/data-model-and-editing.html">Français</a> · <a href="../nl/data-model-and-editing.html">Nederlands</a> · <a href="../zh-cn/data-model-and-editing.html">简体中文</a></em></p>
+<h1 id="datenmodell-und-bearbeitung">Datenmodell und Bearbeitung</h1>
+<p>Gramps Connect arbeitet mit demselben Objektmodell wie Gramps selbst. Es
+gibt zehn Datensatztypen, jeder mit eigener Listenansicht, eigenem
+Suchfeld (standardmäßig einfacher Text, oder <a href="goql.html">GOQL</a> über ein
+Kästchen) und eigenem REST-Endpunkt bei <code>gramps-web-api</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Typ</th>
+<th>Listenansicht</th>
+<th>Abfrage-Endpunkt</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Person</td>
+<td>Personen</td>
+<td><code>/api/people/query/</code></td>
+</tr>
+<tr>
+<td>Familie</td>
+<td>Familien</td>
+<td><code>/api/families/query/</code></td>
+</tr>
+<tr>
+<td>Ereignis</td>
+<td>Ereignisse</td>
+<td><code>/api/events/query/</code></td>
+</tr>
+<tr>
+<td>Ort</td>
+<td>Orte</td>
+<td><code>/api/places/query/</code></td>
+</tr>
+<tr>
+<td>Aufbewahrungsort</td>
+<td>Aufbewahrungsorte</td>
+<td><code>/api/repositories/query/</code></td>
+</tr>
+<tr>
+<td>Quelle</td>
+<td>Quellen</td>
+<td><code>/api/sources/query/</code></td>
+</tr>
+<tr>
+<td>Fundstelle</td>
+<td>Fundstellen</td>
+<td><code>/api/citations/query/</code></td>
+</tr>
+<tr>
+<td>Medien</td>
+<td>Medien</td>
+<td><code>/api/media/query/</code></td>
+</tr>
+<tr>
+<td>Notiz</td>
+<td>Notizen</td>
+<td><code>/api/notes/query/</code></td>
+</tr>
+<tr>
+<td>Etikett</td>
+<td>Etiketten</td>
+<td><code>/api/tags/query/</code></td>
+</tr>
+</tbody></table>
+<p>Weil ein Stammbaum frei zwischen Gramps Desktop, gramps-web und Gramps
+Connect wechseln kann (siehe <a href="overview.html#part-of-the-gramps-family">Überblick</a>),
+sind das genau die Datensatztypen und Felder, die Gramps XML und GEDCOM
+schon tragen — Gramps Connect fügt keine hinzu und entfernt keine.</p>
+<h2 id="durchblättern">Durchblättern <a id="browsing"></a></h2>
+<p>Wähle einen Datensatz aus einer Liste, und alles, was damit
+zusammenhängt — Ereignisse, Familie, Fotos, Notizen, Quellen —, erscheint
+daneben. Klicke auf eines davon, und seine eigenen Details öffnen sich
+darunter, während die Liste und deine ursprüngliche Auswahl bleiben, wo
+sie waren, egal wie tief du gehst (siehe
+<a href="search-and-filters.html#drilling-down-without-losing-your-place">Suche und Filter</a>).</p>
+<h3 id="ein-lesezeichen-für-einen-datensatz-setzen">Ein Lesezeichen für einen Datensatz setzen <a id="bookmarking-a-record"></a></h3>
+<p>Der Stern neben dem Namen eines Datensatzes setzt ein Lesezeichen, in den
+gemeinsamen Gramps-Lesezeichen des Stammbaums, die <strong>Ansicht &gt;
+Lesezeichen</strong> listet. Es zu ändern braucht die Erlaubnis, den Stammbaum
+zu bearbeiten (siehe <a href="search-and-filters.html#bookmarks">Suche und Filter</a>).</p>
+<h3 id="formatierte-fundstellen">Formatierte Fundstellen <a id="formatted-citations"></a></h3>
+<p>Eine ausgewählte Fundstelle beginnt mit <strong>Formatierte Fundstelle</strong>: ihre
+Quelle als Literaturangabe ausgeschrieben, mit Seite, Datum und Vertrauen
+in der Zeile darunter, so wie Gramps die Endnoten eines Berichts druckt.
+Eine Quelle zeigt die erste Zeile als <strong>Formatierte Quelle</strong>, und
+<strong>Kopieren</strong> legt den Text in die Zwischenablage.</p>
+<p>Bearbeiter können mit <strong>Vorlage</strong> eine andere Vorlage für die Fundstellen
+einer Quelle wählen. Eine von einer Website kopierte Fundstelle lässt sich
+mit <strong>Fundstelle einfügen …</strong> einfügen und in ihre Quellen- und
+Fundstellenfelder aufteilen. Alles darüber, wie Fundstellen geschrieben
+werden, auch die eigenen Vorlagen des Stammbaums, steht auf der Seite
+<a href="citations.html">Fundstellen</a>, die das (i) neben Formatierte Fundstelle öffnet.</p>
+<h3 id="fundstellen-an-einem-datensatz">Fundstellen an einem Datensatz <a id="citations-on-a-record"></a></h3>
+<p><strong>Fundstellen</strong> im Bereich neben einem Datensatz listet die eigenen
+Fundstellen des Datensatzes und die Fundstellen an allem, was zu ihm
+gehört. Bei einer Person sind das ihre Namen, Ereignisse, Adressen,
+Attribute, Verbindungen, HLT-Verordnungen und Fotos. Bei einer Familie
+sind es ihre Ereignisse und ihre Kinder. Das ist dieselbe Menge, die das
+Gramplet Fundstellen von Gramps Desktop zeigt.</p>
+<p>Fundstellen sind unter ihrer Quelle gruppiert, sodass du siehst, welche
+Datensätze stützen, was du weißt. Quellen sind nach ihrem
+Aufbewahrungsort sortiert, dann nach Titel, mit Quellen ohne
+Aufbewahrungsort nach den übrigen. Unter jeder Quelle sind Fundstellen
+nach Datum sortiert, dann nach Seite, undatierte zuletzt. Das
+Literaturverzeichnis eines Gramplets verwendet dieselbe Reihenfolge.</p>
+<p>Jede Fundstelle zeigt ihre Seite, ihr Datum und ihr Vertrauen, außer es
+ist Normal. Eine Fundstelle, die nicht am Datensatz selbst hängt, sagt,
+wo sie ist, etwa „an Geburt: 1850“, und dieser Link öffnet das Ereignis.
+Das <strong>−</strong>, das eine Fundstelle entfernt, steht nur an den eigenen
+Fundstellen des Datensatzes. Um eine von einem Ereignis zu entfernen,
+öffne dieses Ereignis.</p>
+<p>Der Abschnitt beginnt geschlossen und zeigt nur, wie viele Fundstellen
+es gibt. Ihn zu öffnen lädt sie. Er bleibt für jeden danach angesehenen
+Datensatz offen oder geschlossen, in diesem Browser, bis du es änderst.</p>
+<h3 id="fundstellen-nach-aufbewahrungsort-gruppiert">Fundstellen nach Aufbewahrungsort gruppiert <a id="citations-grouped-by-repository"></a></h3>
+<p>Hat eine der Quellen eines Datensatzes einen Aufbewahrungsort, zeigt
+<strong>Fundstellen</strong> jeden Aufbewahrungsort als Überschrift, mit seinen Quellen
+und deren Fundstellen darunter. So siehst du leichter, wo jeder Beleg
+liegt und warum die Quellen in ihrer Reihenfolge kommen. Klicke auf den
+Namen eines Aufbewahrungsortes, um ihn zu öffnen.</p>
+<p>Eine Quelle steht nur unter ihrem ersten Aufbewahrungsort, dem, nach dem
+sortiert wird. Quellen ohne Aufbewahrungsort kommen zuletzt, unter <strong>(kein
+Aufbewahrungsort)</strong>. Hat keine der Quellen des Datensatzes einen
+Aufbewahrungsort, zeigt die Liste nur Quellen und Fundstellen, ohne
+Überschriften für Aufbewahrungsorte.</p>
+<h3 id="weitere-aufbewahrungsorte-einer-quelle">Weitere Aufbewahrungsorte einer Quelle <a id="other-repositories-for-a-source"></a></h3>
+<p>Liegt eine Quelle in mehr als einem Aufbewahrungsort, nennt eine kurze
+Zeile <strong>Auch in:</strong> unter ihrem Namen die anderen. Ein Buch etwa, das du
+einmal in einer Bibliothek gelesen hast und jetzt selbst besitzt, kann
+unter deinem eigenen Aufbewahrungsort stehen, mit <strong>Auch in:</strong> und der
+Bibliothek. Klicke auf einen Namen, um diesen Aufbewahrungsort zu öffnen.</p>
+<p>Um zu wählen, unter welchem Aufbewahrungsort eine Quelle steht, setz ihn
+in der Liste der Aufbewahrungsorte der Quelle an die erste Stelle.</p>
+<p>Jedes Ereignis unter <strong>Ereignisse</strong> zeigt eine Anzahl wie „2 Fundstellen,
+1 Notiz“ für das, was am Ereignis selbst hängt. Fundstellen und Notizen
+an der Verknüpfung der Person oder Familie damit werden getrennt gezählt,
+nach einem 🔗: „🔗 1 Fundstelle · 2 Fundstellen, 1 Notiz“. Andere Zeilen,
+etwa Kinder und Verbindungen, zeigen 🔗-Zahlen für ihre Verknüpfungen
+genauso.</p>
+<h3 id="um-wen-es-bei-einem-ereignis-geht-unter-verwiesen-von">Um wen es bei einem Ereignis geht, unter Verwiesen von <a id="who-an-event-is-about-in-referenced-by"></a></h3>
+<p><strong>Verwiesen von</strong> unten im Bereich neben einem Datensatz listet die
+Datensätze, die auf ihn zeigen. Ereignisse in dieser Liste nennen die
+Personen, um die es geht, nach Typ und Datum, etwa „Geburt: 1850 · Smith,
+John“. Ein Familienereignis nennt das Paar, jeden mit seinem eigenen
+Namen. Zeugen und andere mit einer Nebenrolle werden nicht aufgeführt;
+öffne das Ereignis, um alle darin zu sehen.</p>
+<p>Die Namen erscheinen nach einem Moment: Gramps Connect schlägt sie für alle
+Ereignisse
+der Liste auf einmal nach, sobald der Rest des Bereichs geladen ist.</p>
+<h3 id="verbindungen-unter-verwiesen-von">Verbindungen unter Verwiesen von <a id="associations-in-referenced-by"></a></h3>
+<p>Hat jemand eine Verbindung zu der Person, die du ansiehst, erscheint er
+unter <strong>Verwiesen von</strong>, mit der Art der Verbindung in Klammern, etwa
+„Doe, Jane (Patin)“. Eine Verbindung ohne Beschreibung zeigt nur den
+Namen.</p>
+<h3 id="geschichten-und-fallakten-unter-verwiesen-von">Geschichten und Fallakten unter Verwiesen von <a id="stories-and-case-files-in-referenced-by"></a></h3>
+<p>Eine <a href="stories-and-photos.html#life-stories">Geschichte</a> gilt als Verwendung der
+Ereignisse und Fotos auf ihren Folien, und eine Fallakte der
+<a href="evidence-board.html">Beweistafel</a> als Verwendung jedes darauf angehefteten
+Datensatzes. Diese Datensätze listen die Geschichte oder Fallakte unter
+<strong>Verwiesen von</strong>, mit ihrem Titel. Klicke darauf, um die Geschichte oder
+die Fallakte zu öffnen.</p>
+<p>Das verhindert auch, dass sie als
+<a href="search-and-filters.html#finding-unused-records">unbenutzt</a> gelten, und es
+übersteht ein Zusammenführen. Wird ein Datensatz auf einer Tafel oder in
+einer Geschichte mit einem anderen zusammengeführt, zeigt die Tafel oder
+Geschichte den behaltenen Datensatz.</p>
+<p>Eine Geschichte oder Fallakte, die vor dieser Neuerung angelegt wurde,
+zählt ab dem nächsten Bearbeiten und Speichern.</p>
+<h3 id="andere-genealogie-websites-durchsuchen">Andere Genealogie-Websites durchsuchen <a id="searching-other-genealogy-websites"></a></h3>
+<p>Die Seite einer Person hat eine Schaltfläche <strong>Externe Suche</strong> neben
+Landkarte, Zeitleiste und Diagramme, ebenso die Seitenleiste einer Person
+auf der <a href="evidence-board.html#searching-other-websites">Beweistafel</a>. Sie öffnet
+eine Liste von Websites, jede ein Link, der die Suchergebnisse dieser
+Seite für diese Person in einem neuen Tab öffnet:</p>
+<ul>
+<li>Datensammlungen: FamilySearch, Ancestry, MyHeritage und Findmypast</li>
+<li>geteilte Stammbäume: WikiTree, Geni und Geneanet</li>
+<li>Gräber: Find A Grave und BillionGraves</li>
+<li>Bücher und das weitere Web: Volltextsuchen in den gescannten Büchern
+des Internet Archive und von HathiTrust (Adressbücher, Orts- und
+Familiengeschichten) sowie Google</li>
+</ul>
+<p>Jede Seite sagt, ob ihre Datensätze für alle offen sind, ein kostenloses
+Konto oder ein Abonnement brauchen.</p>
+<p>Oben im Fenster steht, wonach gesucht wird: Vorname und Nachname der
+Person, Geburts- und Sterbejahr und Geburtsort (oder Sterbeort, wenn es
+keinen Geburtsort gibt). Klicke auf <strong>Bearbeiten</strong>, um etwas davon nur für
+diese Suche zu ändern, etwa um eine andere Schreibweise zu versuchen oder
+einen falschen Ort wegzulassen. Der Datensatz der Person ändert sich
+nicht. Die Suche schickt diese Angaben als Teil des Links an die Seite,
+die du anklickst.</p>
+<p><strong>Anpassen …</strong> lässt dich Seiten abschalten, die du nicht verwendest, und
+eigene hinzufügen. Eine eigene Suchmaschine ist ein Name plus eine
+Such-URL mit Platzhaltern wie <code>{{name_surname}}</code> oder <code>{{birth_year}}</code>.
+Klicke auf einen Platzhalter, um ihn einzufügen, und prüfe den Link mit
+<strong>Mit dieser Person ausprobieren</strong>, bevor du ihn hinzufügst. Die
+Platzhalter sind dieselben wie bei Gramps Web, sodass eine eigene URL von
+dort hier unverändert funktioniert. Diese Einstellungen werden nur in
+deinem Browser gespeichert, nicht mit anderen Benutzern oder Geräten
+geteilt.</p>
+<h3 id="das-fenster-externe-suche">Das Fenster Externe Suche <a id="the-external-search-window"></a></h3>
+<p>Die Externe Suche öffnet sich in einem schwebenden Fenster, wie
+Unterhaltungen und Gramplets, statt in einem Dialog, der die Seite
+blockiert. Es bleibt offen, während du dich in der App bewegst, sodass du
+die Ereignisse und Quellen der Person im Blick behalten oder eine andere
+Person nachschlagen kannst, während du die Seiten durchgehst. Zieh es an
+seiner Titelleiste, ändere seine Größe an jeder Kante oder Ecke, und ein
+Doppelklick auf den Titel maximiert es. Position und Größe werden
+gespeichert.</p>
+<p>Es gibt ein Fenster Externe Suche. Ein Klick auf <strong>Externe Suche</strong> auf der
+Seite einer anderen Person wechselt es zu dieser Person und beginnt
+wieder mit ihren eigenen Angaben. Die Schaltfläche <strong>▾</strong> verkleinert es
+zu einem Chip am unteren Bildschirmrand, neben verkleinerten Gramplets
+und Unterhaltungen. Klicke auf den Chip, um das Fenster zurückzuholen.</p>
+<h3 id="vorgeschlagene-regionale-seiten">Vorgeschlagene regionale Seiten <a id="suggested-regional-sites"></a></h3>
+<p>Die Hauptliste enthält nur Seiten, die die ganze Welt abdecken.
+<strong>Anpassen …</strong> bietet außerdem unter <strong>Vorgeschlagene Seiten</strong> ein paar
+regionale an: CompGen (Deutschland), Open Archives (Niederlande und
+Belgien) und die Familienanzeigen von Trove (Australien). <strong>Hinzufügen</strong>
+setzt eine in die Liste neben deine eigenen Suchmaschinen, und sie dort
+zu entfernen macht sie wieder zum Hinzufügen verfügbar.</p>
+<h2 id="bearbeiten">Bearbeiten <a id="editing"></a></h2>
+<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/editing.gif" alt="George VI in seinem vollständigen Formular bearbeiten: Angaben öffnen, einen Wikipedia-Weblink hinzufügen und speichern, dann den Verlauf öffnen, dessen neuester Eintrag den hinzugefügten Link zeigt" width="720" height="428"></p>
+<h3 id="vollständige-bearbeitungsformulare">Vollständige Bearbeitungsformulare <a id="full-editing-forms"></a></h3>
+<p>Die Bearbeiten-Schaltfläche an einem Datensatz öffnet sein vollständiges
+Formular, für die eigenen Angaben des Datensatzes (einen Namen, ein Datum,
+eine Beschreibung) oder seine Verknüpfungen mit anderen Datensätzen: etwa
+genau, wie ein Kind zu seinen Eltern steht.</p>
+<h3 id="schnelle-verknüpfungen-mit--und-">Schnelle Verknüpfungen mit „+“ und „−“ <a id="quick-links-with--and-"></a></h3>
+<p>Für kleinere, alltägliche Änderungen sind die Schaltflächen „+“ und „−“
+eine Abkürzung: eine Fundstelle, ein Foto oder eine Person anhängen, ohne
+ein vollständiges Formular zu öffnen, oder eine schon verknüpfte
+entfernen. Diese Schaltflächen ändern nur, womit ein Datensatz verknüpft ist, nicht seine
+eigenen Angaben.</p>
+<p>Das „+“ jedes Abschnitts sitzt direkt neben seiner Überschrift (fahr mit
+der Maus darüber, um zu sehen, was es hinzufügt, z. B. „Ein Kind
+hinzufügen“), sodass ein Datensatz mit überwiegend leeren Abschnitten
+kompakt bleibt. Etiketten erscheinen ebenfalls in der Zeile ihrer
+Überschrift, neben ihrem eigenen „+“.</p>
+<h3 id="einen-neuen-datensatz-über--anlegen">Einen neuen Datensatz über „+“ anlegen <a id="creating-a-new-record-from-"></a></h3>
+<p>Ist das, was du hinzufügen willst, noch nicht im Stammbaum, legt die
+Schaltfläche <strong>Erstellen</strong> im „+“-Dialog es an. Bei den Notizen einer
+Person klickst du auf „+“ und dann auf <strong>Notiz erstellen</strong>: Ein Dialog
+Neue Notiz öffnet sich, und beim Speichern kommt die Notiz zu den Notizen
+dieser Person, alles in einem Schritt. Dasselbe funktioniert für
+Fundstellen, Ereignisse, Personen (Verbindungen, Kinder, Eltern und
+Beteiligte an Ereignissen), Familien, Orte (auch übergeordnete Orte), Quellen,
+Aufbewahrungsorte und Etiketten. Bei Etiketten wird, was du ins Suchfeld
+getippt hast, zum Namen des neuen Etiketts.</p>
+<p>Unter Medien heißt die Schaltfläche <strong>Dateien hochladen</strong>. Die gewählten
+Dateien werden hochgeladen und zusammen zum Datensatz hinzugefügt.</p>
+<p>Anlegen braucht die Erlaubnis, Datensätze hinzuzufügen, und den aktuellen
+zu bearbeiten. Ohne sie bietet „+“ nur schon vorhandene Datensätze an.</p>
+<p>Der neue Datensatz wird zuerst gespeichert, dann verknüpft, als zwei
+getrennte Änderungen, sodass jede einzeln im Verlauf erscheint und
+einzeln rückgängig gemacht werden kann. Schlägt das Verknüpfen fehl, ist
+der neue Datensatz trotzdem gespeichert, und eine Meldung sagt das; finde
+ihn in seiner Liste und füge ihn mit „+“ hinzu.</p>
+<h3 id="eine-quelle-oder-fundstelle-duplizieren">Eine Quelle oder Fundstelle duplizieren <a id="duplicating-a-source-or-citation"></a></h3>
+<p>Unterscheiden sich mehrere Quellen nur in ein, zwei Details, etwa
+Kirchenbücher desselben Archivs für verschiedene Jahre, öffne eine und
+klicke auf <strong>Duplizieren</strong> neben <strong>Bearbeiten</strong>. Ein Formular Neue Quelle
+öffnet sich mit allem schon ausgefüllt: Titel, Autor, Aufbewahrungsorte
+mit ihren Signaturen, Notizen, Medien und Etiketten. Ändere, was anders
+ist (etwa die Jahre im Titel und die Signatur), und speichere. Du kommst
+dann direkt zur neuen Quelle.</p>
+<p>Fundstellen funktionieren genauso: Eine duplizierte Fundstelle behält
+Quelle, Seite, Datum, Vertrauen, Attribute und Etiketten. Ihre Notizen und
+Medien beginnen leer, weil die Notiz einer Fundstelle meist die Abschrift
+dieser Seite ist und ihr Medium das Bild davon, was zur neuen Seite nicht
+passt. Füge Abschrift und Bild der neuen Seite hinzu, oder wähle eine
+vorhandene Notiz unter <strong>Zuletzt</strong>, wenn du wirklich eine teilen willst.</p>
+<p>Die Kopie bekommt beim Speichern ihre eigene Gramps-ID. Die Notizen und
+Medien einer Quelle werden mit der Kopie verknüpft, nicht selbst kopiert,
+sodass beide Datensätze dieselbe Notiz teilen. Nichts wird gespeichert,
+bevor du auf <strong>Speichern</strong> klickst, und der neue Datensatz lässt sich wie
+jede andere Änderung über den Verlauf rückgängig machen. Duplizieren
+braucht die Erlaubnis, Datensätze hinzuzufügen.</p>
+<h3 id="eine-art-wählen">Eine Art wählen <a id="choosing-a-type"></a></h3>
+<p>Das Feld <strong>Art</strong> eines Ortes, Ereignisses, einer Notiz, eines
+Aufbewahrungsortes oder Attributs ist ein Feld zum Wählen oder Eintippen,
+mit demselben Auf-und-ab-Pfeil wie andere Auswahllisten. Ein Klick listet
+die eingebauten Arten von Gramps (Land, Bundesland, Kreis, Stadt, … bei
+einem Ort), dann unter <strong>In diesem Stammbaum verwendet</strong> die eigenen
+Arten, die in diesem Stammbaum schon vorkommen. Tippen grenzt die Liste
+ein, und alles, was nicht darin steht, wird als neue eigene Art
+gespeichert.</p>
+<p>Verlässt du das Feld, rastet eine Schreibweise, die sich nur in Groß- und
+Kleinschreibung oder Leerzeichen unterscheidet, auf die vorhandene ein,
+sodass „kreis“ zu „Kreis“ wird statt zu einer zweiten, fast gleichen
+eigenen Art. Die Felder Art auf dem Bestätigungsbildschirm der
+Wikidata-Suche funktionieren genauso.</p>
+<p>Die Art eines Attributs funktioniert ebenso. Personen, Familien,
+Ereignisse und Medien teilen die eingebauten Attributarten von Gramps
+(Alter, Ursache, Spitzname, Beruf, …), und <strong>In diesem Stammbaum
+verwendet</strong> listet nur die eigenen Arten, die an dieser Art von Datensatz
+schon vorkommen. Quellen und Fundstellen haben ihre eigenen Attributarten.</p>
+<h3 id="ereignisse-zu-einer-person-oder-familie-hinzufügen">Ereignisse zu einer Person oder Familie hinzufügen <a id="adding-events-to-a-person-or-family"></a></h3>
+<p>Öffne im Dialog <strong>Bearbeiten</strong> einer Person oder Familie die <strong>Angaben</strong>
+und scroll zu <strong>Ereignisse</strong>. Klicke auf <strong>+ Neues Ereignis</strong>, um ein
+neues anzulegen, etwa einen Abschluss oder einen Beruf, oder durchsuche
+das Feld, um ein schon vorhandenes Ereignis zu verknüpfen, etwa eine
+Volkszählung, die du mit anderen teilst.</p>
+<p>Jedes Ereignis in der Liste hat eine Auswahl <strong>Rolle</strong>, die zeigt, wie
+diese Person oder Familie beteiligt war. Ein neues Ereignis beginnt bei
+einer Person als <strong>Primär</strong> (es ist ihr eigenes Ereignis) und bei einer
+Familie als <strong>Familie</strong>, was du fast immer willst. Ändere es in dieser
+Zeile, etwa auf <strong>Zeuge</strong> oder <strong>Informant</strong>, wenn du jemanden mit dem
+Ereignis einer anderen Person verknüpfst. Die Rolle lässt sich bei früher
+hinzugefügten Ereignissen genauso ändern.</p>
+<h3 id="ereignisse-nach-datum-aufgelistet">Ereignisse nach Datum aufgelistet <a id="events-listed-by-date"></a></h3>
+<p>Unter <strong>Ereignisse</strong> im Bereich neben einer Person oder Familie stehen
+die Ereignisse nach Datum, das früheste zuerst, egal in welcher
+Reihenfolge sie hinzugefügt wurden. Eine nach einem Tod hinzugefügte
+Taufe erscheint trotzdem davor.</p>
+<p>Ein Ereignis ohne Datum bleibt, wo es in der Liste ist, zwischen den
+datierten Ereignissen um es herum. Gleiche Daten behalten die Reihenfolge
+des Hinzufügens. Das ändert nur die Anzeige der Liste: Die im Stammbaum
+gespeicherte Reihenfolge, die Gramps in seinem eigenen Reiter Ereignisse
+zeigt, ändert sich nicht.</p>
+<h3 id="verbindungen-hinzufügen">Verbindungen hinzufügen <a id="adding-associations"></a></h3>
+<p><strong>Verbindungen</strong> verknüpfen eine Person mit jemandem, der nicht zur
+Familie gehört, ihr aber wichtig war, etwa einem Paten, einem Lehrer oder
+einem Geschäftspartner. Verbindungen stehen im selben Abschnitt <strong>Angaben</strong> des
+Dialogs <strong>Bearbeiten</strong> einer Person, unter den Weblinks. Suche die andere
+Person oder klicke auf <strong>+ Neue Person</strong>, wenn sie noch nicht im
+Stammbaum ist.</p>
+<p>Jede Verbindung hat dann ihr eigenes Feld <strong>Beziehung</strong> in ihrer Zeile.
+Tipp ein, wie die beiden verbunden sind, etwa „Taufpate“. Es ist freier
+Text, und du kannst ihn später genauso ändern.</p>
+<h3 id="kinder-zu-einer-familie-hinzufügen">Kinder zu einer Familie hinzufügen <a id="adding-children-to-a-family"></a></h3>
+<p>Im Dialog <strong>Bearbeiten</strong> einer Familie steht die Liste <strong>Kinder</strong> unter
+Vater und Mutter. Suche ein Kind, das schon im Stammbaum ist, oder klicke
+auf <strong>+ Neue Person</strong>, um ein neues hinzuzufügen.</p>
+<p>Ein Kind wird als leibliches Kind (<strong>Geburt</strong>) beider Eltern hinzugefügt.
+Unter dem Namen jedes Kindes stehen die Auswahlen <strong>Vater</strong> und
+<strong>Mutter</strong>. Ändere eine davon für ein adoptiertes, Stief-, Pflege- oder
+Patenkind, etwa <strong>Geburt</strong> zur Mutter und <strong>Stiefkind</strong> zum Vater.</p>
+<h3 id="eine-eltern-kind-beziehung-belegen">Eine Eltern-Kind-Beziehung belegen <a id="citing-a-parent-and-child-relationship"></a></h3>
+<p>Eine Fundstelle kann sagen, woher du weißt, dass eine Person Kind einer
+Familie ist, und ob leiblich, adoptiert oder anders. In Gramps gehört
+dieser Beleg zur Beziehung, nicht zum Kind oder zur Familie.</p>
+<p>Klicke auf ein Kind unter <strong>Kinder</strong> auf der Seite einer Familie oder auf
+eine Familie unter <strong>Eltern</strong> auf der Seite einer Person. Der untere
+Bereich beginnt dann mit der Beziehung selbst, etwa „<strong>Mary Smith</strong> als
+Kind von <strong>John Smith &amp; Anne Jones</strong>“, und darunter <strong>Fundstellen für
+diese Beziehung</strong> und <strong>Notizen zu dieser Beziehung</strong>. Mit <strong>+</strong> fügst du
+eine vorhandene Fundstelle oder Notiz hinzu, legst eine neue an oder fügst
+eine Fundstelle ein, und mit <strong>−</strong> nimmst du eine weg. <strong>Ändern</strong> neben
+der Art der Beziehung setzt sie auf Geburt, Adoptiert und so weiter, wie
+die 🔗-Schaltfläche in der Zeile.</p>
+<p>Jede Änderung wird sofort als Änderung an der Familie gespeichert, sodass
+sie sich über den Verlauf der Familie rückgängig machen lässt.</p>
+<h3 id="eine-verbindung-belegen">Eine Verbindung belegen <a id="citing-an-association"></a></h3>
+<p>Verbindungen funktionieren genauso. Klicke auf eine Person unter
+<strong>Verbindungen</strong> oder, auf der Seite der anderen Person, auf die Person
+unter <strong>Verwiesen von</strong>. Der untere Bereich beginnt mit „Verbindung von
+<strong>Jane Doe</strong> mit <strong>John Doe</strong>“, der Beschreibung der Verbindung und ihren
+eigenen Fundstellen und Notizen. <strong>Ändern</strong> bearbeitet die Beschreibung.
+Änderungen werden bei der Person gespeichert, die die Verbindung hat, und
+lassen sich über ihren Verlauf rückgängig machen.</p>
+<h3 id="die-rolle-einer-person-bei-einem-ereignis">Die Rolle einer Person bei einem Ereignis <a id="a-persons-part-in-an-event"></a></h3>
+<p>Jede Person oder Familie in einem Ereignis hat eine Rolle, etwa <strong>Zeuge</strong>
+oder <strong>Taufpate</strong>, und kann eigene Fundstellen, Notizen und Attribute
+haben. Ein Taufeintrag kann etwa als Beleg dafür zitiert werden, dass
+jemand dort Pate war. Ein häufiges Attribut ist das <strong>Alter</strong> der Person
+beim Ereignis, das GEDCOM-Importe oft mitbringen. Diese gehören zur Rolle
+dieser Person beim Ereignis, nicht zur Person oder zum Ereignis.</p>
+<p>Klicke auf ein Ereignis unter <strong>Ereignisse</strong> auf der Seite einer Person
+oder Familie oder auf eine Person oder Familie unter <strong>Beteiligte</strong> auf
+der Seite eines Ereignisses. Der untere Bereich beginnt mit „Rolle von
+<strong>Mary Smith</strong> bei <strong>Taufe: 1890</strong>“, dann <strong>Fundstellen für diese
+Beziehung</strong>, <strong>Notizen zu dieser Beziehung</strong> und <strong>Attribute dieser
+Beziehung</strong>. Mit <strong>+</strong> oder <strong>✎</strong> neben den Attributen fügst du sie hinzu
+oder änderst sie, und <strong>Speichern</strong> behält sie alle auf einmal. <strong>Ändern</strong>
+setzt die Rolle, wie die 🔗-Schaltfläche in der Zeile; die
+🔗-Schaltfläche gibt es jetzt auch in den Zeilen unter <strong>Ereignisse</strong>.</p>
+<p>Änderungen werden bei der Person oder Familie gespeichert und lassen sich
+über ihren Verlauf rückgängig machen.</p>
+<h3 id="kinder-ordnen">Kinder ordnen <a id="putting-children-in-order"></a></h3>
+<p>Die Kinder einer Familie werden in der aufgeführten Reihenfolge
+gespeichert, meist das älteste zuerst. Neue Kinder kommen ans Ende, also
+muss ein später hinzugefügtes Kind vielleicht verschoben werden. Zieh auf
+der Seite einer Familie unter <strong>Kinder</strong> im Bereich daneben ein Kind am
+Griff (⋮⋮) links in seiner Zeile und lass es an seinem Platz los. Jede
+Verschiebung wird sofort gespeichert und lässt sich über den Verlauf der
+Familie rückgängig machen.</p>
+<p>Der Dialog <strong>Bearbeiten</strong> der Familie hat dieselben Griffe in seiner
+Liste <strong>Kinder</strong>; dort wird die neue Reihenfolge beim <strong>Speichern</strong>
+behalten. Ein Kind behält beim Verschieben seine Beziehungen zu <strong>Vater</strong>
+und <strong>Mutter</strong>.</p>
+<h3 id="durch-ziehen-umordnen">Durch Ziehen umordnen <a id="dragging-to-reorder"></a></h3>
+<p>Listen, deren Reihenfolge zählt (Fotos und Notizen eines Datensatzes, die
+Kinder einer Familie, die übergeordneten Orte eines Ortes, dieselben Listen in
+den Bearbeitungsdialogen, Notizen und Fundstellen eines Datensatzes in
+seinem Bearbeitungsdialog sowie die Folien einer Geschichte und die Fotos
+jeder Folie), zeigen links in jeder Zeile einen Griff (⋮⋮), wenn du
+bearbeiten darfst und es mehr als eine Zeile gibt. Zieh den Griff nach
+oben oder unten und lass die Zeile dort los, wo sie hingehört; der Rest
+der Zeile funktioniert wie vorher, ein Klick auf einen Namen öffnet ihn
+also weiterhin.</p>
+<p>Das funktioniert auch mit dem Finger auf Telefon oder Tablet. Mit der
+Tastatur gehst du mit Tab zu einem Griff, nimmst die Zeile mit der
+Leertaste auf, bewegst sie mit den Pfeiltasten und legst sie mit der
+Leertaste wieder ab (Escape setzt sie zurück).</p>
+<p>Im Bereich neben einem Datensatz wird die neue Reihenfolge gespeichert,
+sobald du loslässt, als eine Änderung, die du über den Verlauf des
+Datensatzes rückgängig machen kannst. Hat jemand anderes die Liste
+inzwischen geändert, springt die Zeile zurück, und du wirst gebeten, neu
+zu laden.</p>
+<h3 id="notizen-und-fundstellen-ordnen">Notizen und Fundstellen ordnen <a id="ordering-notes-and-citations"></a></h3>
+<p>Die <strong>Notizen</strong> und <strong>Fundstellen</strong> eines Datensatzes werden in der
+aufgeführten Reihenfolge gespeichert, in der die Berichte und Exporte von
+Gramps sie drucken. Zieh in jedem Bearbeitungsdialog (einer Person,
+Familie, eines Ereignisses, Ortes und so weiter) eine Notiz oder
+Fundstelle an ihrem Griff (⋮⋮), um sie zu verschieben. Die neue
+Reihenfolge wird beim <strong>Speichern</strong> behalten.</p>
+<p>Notizen lassen sich auch im Bereich neben einem Datensatz umordnen, unter
+<strong>Notizen</strong>, <strong>Diskussionen</strong> und <strong>Geschichten</strong>. Jede Liste wird für
+sich umgeordnet, und jede Verschiebung wird gespeichert, sobald du
+loslässt, wie dort bei Kindern und Medien. Fundstellen lassen sich im
+Bereich nicht umordnen, weil er sie nach Quelle gruppiert und auch
+Fundstellen von den Ereignissen und Namen des Datensatzes zeigt, sodass
+die Liste dort nicht in der gespeicherten Reihenfolge ist.</p>
+<p>Ein Feld <strong>Etiketten</strong> hat keine Griffe: Die Etiketten eines Datensatzes
+stehen immer in der Etikettenreihenfolge (siehe unten).</p>
+<h3 id="etiketten-ordnen">Etiketten ordnen <a id="ordering-tags"></a></h3>
+<p>Hat ein Datensatz mehrere Etiketten, gewinnt das, das in der
+Etikettenliste weiter oben steht, etwa für die Farbe des Datensatzes in
+Diagrammen. Im Dialog <strong>Bearbeiten</strong> eines Etiketts listet <strong>Rangfolge</strong>
+unter <strong>Angaben</strong> jedes Etikett in dieser Reihenfolge, mit dem bearbeiteten
+Etikett hervorgehoben. Zieh es an seinem Griff (⋮⋮) nach oben oder unten
+an seinen Platz und dann <strong>Speichern</strong>.</p>
+<p>Jede Zeile zeigt die Nummer des Etiketts (die „Priorität“ von Gramps; 0
+ist oben). Mehrere Etiketten können dieselbe Nummer haben; dann stehen sie
+nach Name geordnet. Sobald du ein Etikett verschiebst, wird jedes
+Etikett in der neuen Reihenfolge mit 0, 1, 2, … neu nummeriert, und eine
+Zeile, deren Nummer sich ändert, zeigt alte und neue Nummer, etwa
+„5 → 1“. So nummeriert auch der Dialog Etiketten organisieren von Gramps
+sie neu.</p>
+<p>Das Etikett und jedes neu nummerierte Etikett werden zusammen als eine
+Änderung gespeichert, „Reorder tags“, die sich in einem Schritt über den
+Verlauf rückgängig machen lässt. Hat jemand anderes inzwischen eines
+dieser Etiketten geändert, wird nichts gespeichert, und du wirst gebeten,
+es erneut zu versuchen. Nur Name oder Farbe eines Etiketts zu ändern,
+ohne es zu verschieben, lässt die anderen Etiketten in Ruhe. Ein neues
+Etikett kommt ans Ende der Liste, außer du verschiebst es. Nur Bearbeiter
+können die Reihenfolge ändern.</p>
+<h2 id="was-heute-vollständig-bearbeitbar-ist">Was heute vollständig bearbeitbar ist <a id="whats-fully-editable-today"></a></h2>
+<p>Datensätze für <strong>Personen</strong> und <strong>Familien</strong> sind am vollständigsten, mit
+einer nennenswerten Ausnahme: HLT-Verordnungen sind ganz schreibgeschützt,
+ohne Bearbeiten, Hinzufügen oder Lösen.</p>
+<h3 id="ort">Ort <a id="place"></a></h3>
+<p>Jedes Feld eines Ortes lässt sich bearbeiten, im vollständigen
+Orts-Editor wie im kleineren, der sich aus dem Feld Ort eines Ereignisses
+öffnet.</p>
+<h4 id="übergeordnete-orte-aus-wikidata">Übergeordnete Orte aus Wikidata <a id="enclosing-places-from-wikidata"></a></h4>
+<p>Die übergeordnete Hierarchie eines Ortes lässt sich mit einer
+Wikidata-Suche ausfüllen: nach Namen suchen, einen Treffer bestätigen, und
+die Kette Stadt/Kreis/Land/Staat wird angelegt oder verknüpft, jede Ebene
+mit eigenen Koordinaten. Für eine datierte Geschichte (ein Ort, der von
+einem Bezirk in einen anderen wechselte) siehe den nächsten Abschnitt. Du
+kannst die Hierarchie auch von Hand bearbeiten.</p>
+<h4 id="datierte-geschichte-aus-gov">Datierte Geschichte aus GOV <a id="dated-history-from-gov"></a></h4>
+<p>Für Orte in Mitteleuropa holt <strong>In GOV nachschlagen …</strong> (neben <strong>Auf
+Wikidata nachschlagen …</strong> im Editor eines gespeicherten Ortes) die
+Geschichte des Ortes aus dem GOV, dem Geschichtlichen Orts-Verzeichnis
+des Vereins für Computergenealogie: wie er wann hieß und in welchen
+Kreisen, Provinzen und Ländern er lag, mit den Daten. Ohlau etwa lag bis
+zum 30. September 1932 im Kreis Ohlau, ein Jahr lang im Kreis Brieg und
+dann wieder im Kreis Ohlau.</p>
+<p>Suche nach Namen oder füge einen GOV-Link oder eine GOV-Kennung ein. Ist
+der Ort schon mit GOV oder Wikidata verknüpft, steht sein GOV-Eintrag an
+erster Stelle. Städte und Kreise stehen vor Kirchen- und
+Gerichtseinträgen, und Orte nahe dem bearbeiteten kommen zuerst, jeweils
+mit der Entfernung. Wählst du einen, wird seine Geschichte aus dem GOV
+gelesen (bei einem typischen Ort ein paar Sekunden).</p>
+<p>Dann siehst du jeden Ort, den das GOV über diesem hat, den höchsten
+zuerst, jeweils mit seinen anderen Namen und den Jahren, in denen er zu
+den anderen gehörte. Orte, die schon in deinem Stammbaum sind, sind
+markiert; ein Ort, der nur über seinen Namen zugeordnet wurde, ist ein
+<strong>Möglicher Treffer</strong>, den du ablehnen kannst. <strong>Weglassen</strong> lässt einen
+Ort weg, den du nicht behalten willst, und verbindet die Orte um ihn
+herum direkt, für die Jahre, in denen beide Verbindungen galten. Städte,
+Dörfer und die Kreise, Provinzen und Länder, in denen sie lagen, sind
+immer dabei; Kirchspiele, Gerichtsbezirke und Standesämter lassen sich
+mit den Kästchen hinzufügen. Übersetzungen der Namen großer Orte
+(Deutschland auf Dänisch oder Russisch) bleiben weg, aber Namen in den
+Sprachen deiner Ortsformate, in den eigenen Sprachen der Gegend und jeder
+Name mit Daten bleiben.</p>
+<p><strong>Zum Stammbaum hinzufügen</strong> fügt die neuen Orte mit ihren datierten
+Verbindungen, anderen Namen, Koordinaten und einem Link zu ihrer GOV-Seite
+als eine Änderung hinzu. Orte, die schon in deinem Stammbaum sind,
+bekommen nur, was ihnen fehlt: Nichts Vorhandenes wird geändert oder
+entfernt, und eine undatierte Verbindung zum selben Ort bekommt die Daten
+aus dem GOV. Der bearbeitete Ort bekommt seine Ergänzungen im Editor, zum
+Speichern oder Abbrechen wie üblich. Eine Meldung mit <strong>Rückgängig
+machen</strong> nimmt die ganze Änderung zurück, ebenso ihr Eintrag im
+<strong>Verlauf</strong>.</p>
+<p>Das GOV stellt seine Daten unter der
+<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer noopener">Lizenz CC BY-SA 4.0</a>
+bereit. Jeder Ort, zu dem es etwas hinzufügt, bekommt eine Fundstelle
+einer Quelle „GOV – Geschichtliches Orts-Verzeichnis“, deren Notiz die
+Lizenz nennt. Gibst du diese Daten weiter, nenne das GOV und behalte
+diese Lizenz bei.</p>
+<h4 id="übergeordnete-orte-von-hand-bearbeiten">Übergeordnete Orte von Hand bearbeiten <a id="editing-enclosing-places-by-hand"></a></h4>
+<p>Die Liste <strong>Übergeordnete Orte</strong> eines Ortes in der Seitenleiste lässt
+sich direkt bearbeiten. Klicke auf <strong>+</strong> und wähle einen Ort. Hat der Ort
+schon einen übergeordneten Ort, wählst du, wohin der neue kommt:
+<strong>Zwischen diesem Ort und …</strong>, was eine Ebene hinzufügt (eine Stadt in
+einem Land wird zu einer Stadt in einem Kreis in diesem Land, wobei der
+Kreis für dich in das Land gesetzt wird), oder <strong>Als weiteren
+übergeordneten Ort</strong> neben den vorhandenen.</p>
+<p>Jede Zeile hat ihr eigenes <strong>−</strong> zum Entfernen, das den übergeordneten
+Ort selbst nicht löscht. Ein Ort ohne übergeordnete Orte wird ein Ort der
+obersten Ebene. Die Schaltfläche <strong>📅</strong> legt fest, wann dieser Ort in
+jenem lag („von 1820 bis 1850“), für Orte, deren Grenzen sich mit der
+Zeit änderten. Gibt es mehrere, zieh sie an ihren Griffen (⋮⋮), um sie
+umzuordnen. Titel verwenden den ersten, dessen Datum passt, und ein
+undatierter passt immer.</p>
+<p>Ein Ort kann nicht in sich selbst oder in einen Ort gesetzt werden, der
+schon in ihm liegt. Folgte der Titel eines Ortes noch seinem Namen und
+seiner Hierarchie, wird er für die neue Hierarchie neu gebildet. Ein
+selbst eingetippter Titel bleibt. Weiter unten liegende Orte, deren Titel
+aus der Hierarchie gebildet wurden, werden ebenfalls aktualisiert (siehe
+<a href="#titles-inside-a-renamed-place">Titel in einem umbenannten Ort</a>).</p>
+<h4 id="ortshierarchie">Ortshierarchie <a id="place-hierarchy"></a></h4>
+<p>Liegt ein Ort mehr als eine Ebene tief, zeigt die Seitenleiste über der
+Liste <strong>Übergeordnete Orte</strong> einen Baum <strong>Ortshierarchie</strong>. Er geht vom
+Ort der obersten Ebene hinunter zu diesem, pro Ebene eine Stufe
+eingerückt, mit der Art jeder Ebene neben ihrem Namen, sodass du eine
+ganze Kette wie Staat, Land, Kreis, Stadt auf einen Blick prüfen kannst.</p>
+<p>Klicke auf eine Ebene, um diesen Ort zu öffnen, sodass du dich Klick für
+Klick die Hierarchie hinaufbewegen kannst. Der Baum folgt auf jeder Ebene
+dem ersten übergeordneten Ort. Ein Ort mit mehr als einem übergeordneten
+Ort zeigt hier nur diesen ersten Zweig, und die vollständige Liste bleibt
+unten unter <strong>Übergeordnete Orte</strong>.</p>
+<h4 id="orte-als-hierarchie">Orte als Hierarchie <a id="places-as-a-hierarchy"></a></h4>
+<p>Die Ortsliste lässt sich auch als Hierarchie zeigen, wie Ordner in einem
+Dateimanager. Wechsle mit den Schaltflächen oben rechts in der Liste:
+<strong>Als Hierarchie zeigen</strong> oder <strong>Als Liste zeigen</strong>. Die Liste ist
+weiterhin der Standard, und deine Wahl merkt sich dieser Browser.</p>
+<p>Ein Ort, in dem andere Orte liegen, erscheint als Ordner. Der Baum links
+beginnt bei den Orten der obersten Ebene (etwa Staaten, dann Länder und
+Kreise) und listet jeden Ort: zuerst die einzelnen Orte, jeder mit einer
+Nadel, dann die Ordner. Die Kacheln stehen in derselben Reihenfolge.
+Klicke auf einen Ordner, um ihn zu öffnen, oder auf einen einzelnen Ort,
+um ihn zwischen den Orten neben ihm zu sehen. Eine Ebene mit sehr vielen
+einzelnen Orten listet die ersten 200 und eine Zeile „weitere Orte“, die
+den Ordner öffnet. Zieh die Linie zwischen Baum und Kacheln, um den Baum
+breiter oder schmaler zu machen, und ein Doppelklick stellt sie zurück.
+Im Ordner kommt zuerst der Ort selbst, markiert mit „Dieser Ort“, dann die
+Orte darin. Orte mit eigenen Orten sind wieder Ordner, die übrigen sind
+Kacheln mit einer kleinen Karte, wo jeder liegt (wenn er Koordinaten
+hat). Die Brotkrümel darüber führen wieder hinauf.</p>
+<p>Ein Klick auf die Kachel eines Ortes zeigt ihn in der Seitenleiste, wie
+ein Klick auf eine Zeile in der Liste. Einen Ordner zu öffnen zeigt
+diesen Ort dort ebenfalls.</p>
+<p>Um mehrere Orte zu wählen, etwa zwei zum Zusammenführen, halte Strg (Cmd
+auf dem Mac) und klicke auf jeden. Das funktioniert auch bei Ordnern, in
+den Kacheln wie im Baum: Mit gehaltener Strg-Taste kommt ein Ordner zur
+Auswahl hinzu, statt sich zu öffnen. Umschalt-Klick wählt eine Folge von
+Kacheln, wie in der Liste.</p>
+<p>Ein Ort in mehr als einem Ort (eine Stadt bis 1850 in einem Kreis und
+danach in einem anderen) steht unter jedem davon, mit den Daten dieser
+Verbindung unter seinem Namen.</p>
+<p>Eine Suche behält die Hierarchie: Die passenden Orte erscheinen in den
+Orten, in denen sie liegen, und der Baum öffnet sich bis zu ihnen.
+Übergeordnete Orte, die nicht passen, sind abgeblendet, da sie nur zeigen,
+wo die Treffer liegen. Leere die Suche, um wieder jeden Ort zu sehen.</p>
+<p>Ist ein Ort in einem Ort gespeichert, der in ihm liegt (eine Schleife),
+steht er auf der obersten Ebene, markiert mit „In einer Schleife“, damit
+du ihn finden und seine übergeordneten Orte korrigieren kannst. Liegen
+die meisten deiner Orte noch in keinem anderen Ort, sagt der Baum das.
+Übergeordnete Orte von Hand oder mit der Wikidata-Suche hinzuzufügen baut
+den Baum auf.</p>
+<p>Hat der geöffnete Ort Orte mit Koordinaten in sich, zeigt eine Karte über
+den Kacheln eine Nadel für jeden (siehe
+<a href="maps.html#a-map-of-the-places-inside-a-place">Karten</a>).</p>
+<h4 id="orte-wie-sie-in-einem-jahr-waren">Orte, wie sie in einem Jahr waren <a id="places-as-they-were-in-a-year"></a></h4>
+<p>Orte bekommen neue Namen und wechseln in andere Kreise und Länder. Der
+Schieberegler über den Kacheln zeigt die Hierarchie, wie sie war: Zieh
+ihn, oder schalte daneben <strong>Zeitraum wählen</strong> ein. Liegen beide Enden
+zusammen, zeigt er ein Jahr („1900“); zieh sie auseinander für eine
+Spanne von Jahren („1900–1950“). Die Hierarchie ändert sich, wenn du den
+Regler loslässt oder ihn mit den Pfeiltasten bewegst. Schalte <strong>Zeitraum
+wählen</strong> aus, um wieder jeden Ort zu jedem Datum zu sehen.</p>
+<p>Jeder Ort steht dann nur in den Orten, in denen er in diesen Jahren lag,
+und heißt so, wie er damals hieß. Die Stadt Ohlau, bis 1945 in Preußen,
+und Oława, ab 1945 in Polen, steht 1900 unter Preußen, 1960 unter Polen
+und für 1900–1950 unter beiden. Über eine Spanne zeigt ein Ort den Namen,
+den er an ihrem Ende hatte, mit seinen anderen Namen aus diesen Jahren
+grau dahinter: „Oława (Ohlau)“. Hatte ein Ort Namen in mehreren Sprachen,
+verwendet er die Sprache des in den Einstellungen gewählten Ortsformats,
+wie Ortstitel. Leg dafür die Sprache jedes Namens im Orts-Editor fest.</p>
+<p>Namen und übergeordnete Orte ohne Datum zählen immer. „Vor 1945“ und „ab
+1945“ reichen ohne Grenze zurück oder voraus; ein Jahr allein („1945“)
+umfasst das ganze Jahr. Ein Name mit „um 1850“ (oder geschätzt) zählt für
+die Jahre zu beiden Seiten, die unter <strong>Reichweite von „um“-Daten</strong> in
+den Einstellungen stehen: standardmäßig 50, wie in Gramps, also 1800 bis
+1900. Verkleinere sie dort, wenn deine „um“-Daten genauer sind.</p>
+<p>Orte mit einer Lücke in diesen Jahren werden außerdem oben in einem
+Ordner gesammelt, <strong>Name oder übergeordneter Ort fehlt in 1900</strong>: ein
+Ort ohne Namen für diese Jahre (Gramps würde „?“ in seinen Titel
+schreiben) oder einer, der in anderen Orten liegt, damals aber in keinem
+davon. Jede Kachel sagt, was zutrifft. So findest du schnell ein
+fehlendes oder vertipptes Datum.</p>
+<p>Manche datieren einen übergeordneten Ort absichtlich auf „1. Januar 1“,
+sodass er nie zu einem echten Datum passt und aus dem Titel des Ortes
+herausbleibt, wie in Gramps: Harvard unter Cambridge, aber nur „Harvard“
+betitelt, oder die Ozeane unter einem Ort „Ozeane“ gesammelt. Jedes
+solche Datum im Jahr 1 oder früher gilt hier als immer wirksam: Der Ort
+bleibt für jedes Jahr in diesem Ort, zählt nicht als Lücke und dehnt den
+Regler nicht bis zum Jahr 1 aus. Sein Titel lässt diesen Ort trotzdem
+weg. Zum Gruppieren von Orten (statt einen Ort aus einem Titel
+herauszuhalten) erledigt ein <a href="#tag-folders">Etikett-Ordner</a> dasselbe ohne
+erfundenen Ort oder erfundenes Datum.</p>
+<p>Solange <strong>Zeitraum wählen</strong> eingeschaltet ist, verzeichnet das
+Verschieben eines Ortes eine Grenzänderung ab einem Datum (siehe
+<a href="#recording-a-boundary-change">Eine Grenzänderung verzeichnen</a>). <strong>Neuer
+Ort hier</strong> ist dann aus. Die Jahre des Reglers werden gespeichert, wie der
+geöffnete Ordner.</p>
+<h4 id="orte-in-der-hierarchie-verschieben">Orte in der Hierarchie verschieben <a id="moving-places-in-the-hierarchy"></a></h4>
+<p>Zieh Orte, um sie zu verschieben: Wähle eine oder mehrere Kacheln
+(Strg/Cmd-Klick) und zieh sie auf die Kachel eines anderen Ortes (einen
+Ordner oder einen einzelnen Ort, der dann zum Ordner wird), auf einen Ort
+im Baum links oder auf einen Ort in den Brotkrümeln über den Kacheln.
+Lass sie auf <strong>Orte</strong> los, um sie zu Orten der obersten Ebene zu machen.
+Halte den Zeiger einen Moment über einen geschlossenen Ort im Baum, und er
+öffnet sich, sodass du tiefer ablegen kannst.</p>
+<p>Verschieben ändert den übergeordneten Ort jedes Ortes: Der, in dem er
+angezeigt wurde, wird durch den ersetzt, auf den du ihn gezogen hast,
+wobei die Daten dieser Verbindung bleiben. Orte, in denen er außerdem
+liegt, bleiben, wie sie sind. Halte beim Loslassen Strg (Cmd auf dem Mac),
+um ihn zu lassen, wo er ist, und den neuen Ort stattdessen als weiteren
+übergeordneten Ort hinzuzufügen.</p>
+<p><strong>In Ort verschieben …</strong> über den Kacheln tut dasselbe ohne Ziehen: Wähle
+den Ort über eine Suche, oder wähle die oberste Ebene. <strong>Neuer Ort hier</strong>
+öffnet den Editor für einen neuen Ort, der schon im geöffneten Ort liegt.</p>
+<p>Eine Verschiebung ist eine Änderung, egal wie viele Orte du verschiebst,
+mit <strong>Rückgängig machen</strong> gleich danach. Ein Ort kann nicht in sich selbst
+oder in einen Ort verschoben werden, der in ihm liegt.</p>
+<p>Titel folgen der Verschiebung. Ein verschobener Ort, dessen Titel aus der
+Hierarchie gebildet, leer oder nur sein Name war, bekommt einen aus seinem
+neuen Ort gebildeten Titel, außer sein Name nennt seine Orte schon, wie
+oft bei importierten Namen („17 Bruton St., London, England“); der
+bleibt, statt doppelt zu erscheinen. Unterhalb der verschobenen Orte
+werden aus der Hierarchie gebildete Titel ebenfalls neu gebildet
+(verschiebst du einen Kreis, nennen die Titel seiner Städte das neue
+Land); ein selbst eingetippter, leerer oder nur aus dem Namen bestehender
+Titel bleibt dort unverändert. Die Meldung sagt, wie viele Titel darunter
+aktualisiert wurden, und Rückgängig machen stellt auch sie zurück.
+Verschieben braucht die Rechte eines Bearbeiters oder höher. Du kannst
+auch in der Liste <strong>Übergeordnete Orte</strong> in der Seitenleiste ändern, wo
+ein Ort hingehört.</p>
+<h4 id="etikett-ordner">Etikett-Ordner <a id="tag-folders"></a></h4>
+<p>Manche Gruppen von Orten sind keine Geografie: die Ozeane, Orte, die es
+nicht mehr gibt, die Orte einer Namensstudie, noch zu prüfende Orte. Um
+sie ohne erfundenen Ort „Ozeane“ beisammenzuhalten, verwende ein Etikett,
+dessen Name mit <strong>Places:</strong> beginnt („Places: Ozeane“; das Wort
+„Places:“ bleibt in jeder Sprache englisch). Jedes solche Etikett ist ein
+Ordner oben in der Hierarchie, benannt nach dem Rest des Etiketts
+(„Ozeane“), mit jedem Ort, der dieses Etikett trägt. Leg das Etikett in
+der Seitenleiste eines Ortes an (<strong>Etiketten</strong>, dann <strong>+</strong>) oder in der
+Etikettenliste.</p>
+<p>Zieh Orte auf einen Etikett-Ordner, um ihnen sein Etikett zu geben. Das
+nimmt sie nicht aus den Orten, in denen sie liegen: Ein Ort in einem Kreis
+und im Ordner „Zu prüfen“ steht in beiden. Zieh einen Ort aus einem
+Etikett-Ordner (auf einen Ort oder auf <strong>Orte</strong>), um das Etikett
+abzunehmen, und <strong>Neuer Ort hier</strong> in einem Etikett-Ordner legt einen Ort
+mit diesem Etikett an. Jedes davon ist eine Änderung mit <strong>Rückgängig
+machen</strong>.</p>
+<p>Ein Etikett-Ordner gilt zu jedem Datum, bleibt also, wenn <strong>Zeitraum
+wählen</strong> eingeschaltet ist, aber darin zu sein zählt nicht als Liegen in
+einem Ort: Ein Ort in einem Etikett-Ordner, der in diesen Jahren in keinem
+Ort liegt, wird trotzdem als einer ohne aufgeführt. Etiketten ändern nie
+den Titel eines Ortes. In Gramps Desktop sind dieselben Etiketten da, um
+die Ortsansicht danach zu filtern.</p>
+<h4 id="eine-grenzänderung-verzeichnen">Eine Grenzänderung verzeichnen <a id="recording-a-boundary-change"></a></h4>
+<p>Grenzen verschieben sich: Holland teilte sich 1840 in Nord- und
+Südholland, ein Kreis zerfällt in mehrere, Greater London nahm 1965 Teile
+von Middlesex, Kent, Surrey und Essex auf. Der übergeordnete Ort jeder
+Stadt ändert sich an einem Datum, und bisher war jede Stadt einzeln zu
+bearbeiten der einzige Weg, das zu verzeichnen.</p>
+<p>Eine Verschiebung mit Datum erledigt das für viele Orte auf einmal.
+Schalte <strong>Zeitraum wählen</strong> ein, öffne den alten Ort, wähle die Städte,
+die wechselten (Strg/Cmd-Klick oder Strg/Cmd+A für alle), und zieh sie
+auf ihren neuen Ort. <strong>Ab wann?</strong> fragt nach dem Datum, beginnend beim
+ersten Jahr des Reglers; tipp einen Monat oder Tag, wenn du ihn kennst
+(„1. April 1840“). Ab diesem Datum liegen die Städte im neuen Ort, und
+ihre Verbindung zum alten endet am Tag davor. <strong>In Ort verschieben …</strong> hat
+dasselbe Feld <strong>Ab</strong>, und bei ausgeschaltetem Zeitraum ist es freiwillig.</p>
+<p>Wie die alte Verbindung endet, hängt von ihrem Datum ab. Eine undatierte
+Verbindung wird zu „bis 31. März 1840“, und „ab 1600“ wird zu „von 1600
+bis 31. März 1840“. Eine Verbindung mit einem „um“-, „vor“-, Einzel- oder
+Bereichsdatum lässt sich nicht sauber kürzen, also wird dieser Ort gar
+nicht geändert: Die Meldung sagt, wie viele so blieben, und sie bleiben
+ausgewählt, damit du jeden öffnen kannst. Eine Verbindung mit „1. Januar
+1“ endet nie.</p>
+<p>Kommen die Orte aus einem <a href="#tag-folders">Etikett-Ordner</a> oder dem Ordner
+<strong>fehlt</strong> statt aus ihrem alten Ort, endet die Verbindung zu einem Ort
+derselben Art wie der neue: Kreis für Kreis, Provinz für Provinz.
+Kirchliche, gerichtliche und andere Hierarchien einer anderen Art bleiben
+unberührt. Eine Stadt, die damals in keinem Ort dieser Art lag, wird
+einfach hinzugefügt, und die Meldung zählt auch diese.</p>
+<p>So werden Etikett-Ordner zum Weg, die Orte einer grenzüberschreitenden
+Änderung zu sammeln. Gib den Städten das Etikett „Places: Nach Greater
+London“, wenn du sie findest; bist du bereit, öffne diesen Ordner, wähle
+alle und zieh sie mit dem Datum auf Greater London. Die Städte verlassen den
+Ordner, da das Herausziehen aus einem Etikett-Ordner sein Etikett
+abnimmt.</p>
+<p>Strg (Cmd auf dem Mac) beim Loslassen fügt den neuen Ort ab diesem Datum
+hinzu und beendet nichts. Loslassen auf <strong>Orte</strong> beendet die Verbindung
+zum alten Ort, ohne eine hinzuzufügen. Jede Grenzänderung ist eine
+Änderung mit <strong>Rückgängig machen</strong>, und Titel, die der Hierarchie folgen,
+werden wie bei jeder Verschiebung aktualisiert.</p>
+<h4 id="ortsarten">Ortsarten <a id="place-types"></a></h4>
+<p>Die Art jeder Ebene wird ebenfalls aus Wikidata erraten, anhand einer
+Tabelle mit etwa 2700 Klassen von Verwaltungseinheiten und Siedlungen in
+den meisten Ländern (nicht nur dem US-typischen Stadt/Kreis/Bundesstaat/
+Land). Eine unbekannte Klasse lässt die Art auf dem Bestätigungsbildschirm
+leer, damit du sie selbst wählst oder eintippst.</p>
+<h4 id="titel-nachgeschlagener-orte">Titel nachgeschlagener Orte <a id="titles-for-looked-up-places"></a></h4>
+<p>Jede Ebene, die die Suche anlegt, bekommt einen eigenen Namen und einen
+Titel im aktiven Ortsformat des Stammbaums. Wie Namen, Titel und ihre
+Sprachen gewählt werden, steht unter
+<a href="maps.html#names-and-titles-from-wikidata">Karten</a>.</p>
+<h4 id="durchsuchbare-ortstitel">Durchsuchbare Ortstitel <a id="place-titles-you-can-search"></a></h4>
+<p>Ein Ort hat sowohl einen <strong>Namen</strong> („Indianapolis“) als auch einen
+gespeicherten <strong>Titel</strong> („Indianapolis, Marion County, Indiana, United
+States“). Der Orts-Editor zeigt beide. Die Ortstabelle zeigt den
+gespeicherten Titel, und ihr Suchfeld durchsucht ihn, sodass eine Suche
+nach „Marion“ jeden Ort findet, dessen Titel Marion County nennt, und die
+Liste zeigt, warum jeder passte.</p>
+<p>Weicht der Titel von dem ab, den das aktive Ortsformat (siehe
+<strong>Einstellungen</strong>) aus dem Namen und den übergeordneten Orten bilden
+würde, erscheinen unter dem Feld Titel zwei Möglichkeiten: <strong>Dein
+Titel:</strong> und <strong>Aus dem Namen und den übergeordneten Orten:</strong>, jede mit
+ihrem vollen Text. Wähle eine davon, und wechsle zurück, wenn du es dir
+vor dem Speichern anders überlegst. Das kommt vor, nachdem eine
+Wikidata-Suche einem Ort mit Titel übergeordnete Orte hinzugefügt hat,
+nachdem ein Ort in einen anderen übergeordneten Ort verschoben wurde, bei
+einem Titel, der älter ist als die Hierarchie des Ortes, oder bei einem
+ganz ohne Titel gespeicherten Ort (<strong>Dein Titel:</strong> sagt das dann, und die
+Ortsliste zeigt nur seinen Namen). Die Auswahl erscheint, sobald die
+übergeordneten Orte geladen sind, und gar nicht, wenn beide Titel schon
+übereinstimmen.</p>
+<p>Einen neuen Namen zu tippen bildet den Titel für dich neu, solange der
+Titel noch dem Namen folgte: leer, der bloße Name oder ein gebildeter
+Titel. Ein selbst eingetippter Titel bleibt. Der Name selbst bleibt nur
+der eigene Name des Ortes, sodass automatische Titel anderswo die
+übergeordneten Orte nicht wiederholen.</p>
+<p>Um vielen Orten auf einmal ihre gebildeten Titel zu geben, wähle sie in
+der Ortsliste aus und verwende <strong>Titel</strong> (siehe
+<a href="#rebuilding-many-place-titles">Viele Ortstitel neu bilden</a>).</p>
+<h4 id="titel-in-einem-umbenannten-ort">Titel in einem umbenannten Ort <a id="titles-inside-a-renamed-place"></a></h4>
+<p>Einen Ort umzubenennen ändert die Titel der Orte darin: Benenne „Illinois
+Territory“ in „Illinois“ um, und „Springfield, Sangamon County, Illinois
+Territory“ ist veraltet. Beim Speichern der Umbenennung bekommen Orte
+darin, deren gespeicherter Titel aus Name und Hierarchie gebildet war, den
+neuen gebildeten Titel. Art, alternative Namen oder übergeordnete Orte
+eines Ortes zu ändern, tut dasselbe.</p>
+<p>Selbst eingetippte Titel, leere Titel und Titel, die nur der Name des
+Ortes sind, bleiben. Eine Meldung sagt, wie viele Titel aktualisiert
+wurden, mit <strong>Rückgängig machen</strong>, das nur diese Titel zurückstellt; die
+Umbenennung selbst bleibt und lässt sich über den <strong>Verlauf</strong> des Ortes
+rückgängig machen. Das braucht die Rechte eines Bearbeiters oder höher.
+Laden beim Speichern noch Orte, bleiben die Titel darin, wie sie waren.</p>
+<h4 id="alternative-namen">Alternative Namen <a id="alternate-names"></a></h4>
+<p>Die <strong>Angaben</strong> eines Ortes listen seine <strong>Alternativen Namen</strong>, die du
+hinzufügen, bearbeiten und entfernen kannst. Jeder hat einen Namen, eine
+Sprache (etwa <code>de</code>, <code>fr</code> oder <code>la</code>, oder leer) und ein freiwilliges Datum,
+wann der Name galt, z. B. ein älterer Name und seine Zeit. Jeder Name
+steht in einem eigenen Kasten mit seiner Sprache und seinem Datum, sodass
+klar ist, welches Datum zu welchem Namen gehört. Der Detailbereich listet
+sie unter <strong>Auch bekannt als</strong>, und sie werden für die Suche behalten.</p>
+<p>Orte zusammenzuführen und <strong>Den Namen … durch … ersetzen</strong> bei Wikidata
+fügen alternative Namen für dich hinzu: Ein Zusammenführen behält die
+Namen des wegfallenden Ortes, und ein ersetzter Name bleibt als
+alternativer erhalten. Das kann fast doppelte Namen hinterlassen, etwa
+„Indianapolis“ in zwei Sprachen oder alte volle Titel als Namen wie
+„Indianapolis, Marion Co., IN“, die du hier entfernen kannst.</p>
+<p>Ein Titel verwendet zuerst den Hauptnamen, dann diese der Reihe nach: den
+ersten, der zum Datum gilt, in der Sprache des Ortsformats. Wann ein
+alternativer Name statt des Hauptnamens in Titeln landet, steht unten.</p>
+<h4 id="sprachen-der-ortsnamen-korrigieren">Sprachen der Ortsnamen korrigieren <a id="fixing-place-name-languages"></a></h4>
+<p>Ein Titel verwendet für jeden Ort dessen ersten Namen in der Sprache des
+Ortsformats, wie Gramps Desktop, beginnend mit dem Hauptnamen. Ein Ort,
+dessen Hauptname eine andere Sprache hat als einer seiner alternativen
+Namen, zeigt in Titeln stattdessen den alternativen. Frühere Versionen von
+<strong>Den Namen … ersetzen</strong> bei Wikidata haben solche Orte hinterlassen: Der
+neue Name bekam die Sprache von Wikidata („en“), und der alte, ohne
+Sprache behalten, gewann weiterhin.</p>
+<p><strong>Werkzeuge &gt; Sprachen der Ortsnamen korrigieren …</strong> findet diese Orte und
+listet, was es ändern würde, bevor es etwas ändert. Es gibt jedem
+Hauptnamen die Sprache des Ortsformats. Es bildet außerdem gespeicherte
+Titel neu, die den alten Namen folgten, auch Titel tiefer liegender Orte,
+die den Namen eines korrigierten Ortes enthalten. Ein selbst
+geschriebener Titel bleibt.</p>
+<p>Jeder Ort wird einzeln gespeichert, sodass sich jeder über seinen
+<strong>Verlauf</strong> rückgängig machen lässt. Orte, die jemand anderes geändert
+hat, nachdem die Liste gezeigt wurde, behalten diese Änderungen.</p>
+<h4 id="einen-neuen-ort-hinzufügen">Einen neuen Ort hinzufügen <a id="adding-a-new-place"></a></h4>
+<p>Der Editor eines ganz neuen Ortes fragt gleich zu Beginn, ob er von Hand
+oder aus Wikidata hinzugefügt werden soll, statt die Suche als ein Feld
+unter den manuellen zu zeigen. Ein gespeicherter Ort, der erneut
+bearbeitet wird, behält die Suche als einfache Schaltfläche zum Ergänzen.</p>
+<h4 id="umrisse-aus-wikidata">Umrisse aus Wikidata <a id="outlines-from-wikidata"></a></h4>
+<p>Dieselbe Suche kann auch einen Umriss aus Wikidata holen (ein Kästchen
+auf dem Bestätigungsbildschirm, standardmäßig an), für jede neu angelegte
+Ebene <em>und</em> für den hinzugefügten Ort. Die Karte zeigt dann die
+tatsächliche Grenze des Ortes statt nur einer Nadel an seinen
+Koordinaten.</p>
+<p>Der Umriss wird so angehängt wie eine von Hand gezeichnete Kartenform,
+lässt sich also danach wie jeder andere Anhang in der Medienansicht
+bearbeiten oder entfernen. Er ist nach Art und Wikidata-ID des Ortes
+eingefärbt, sodass verschiedene Orte nicht alle dieselbe Füllung
+bekommen. Ebenen der Hierarchie, die schon existierten oder
+wiederverwendet wurden, bekommen keinen.</p>
+<p>Denselben Ort erneut nachzuschlagen fügt keine zweite Kopie seines
+Umrisses hinzu: Hat der Ort den Umriss für dieses Wikidata-Objekt schon,
+bleibt er, wie er ist (samt deiner Änderungen daran), und kein neuer wird
+geholt.</p>
+<h4 id="datierte-ortsnamen">Datierte Ortsnamen <a id="dated-place-names"></a></h4>
+<p>Der eigene (Haupt-)Name eines Ortes kann ein Datum und eine Sprache
+tragen, mit demselben Datumseditor wie bei Ereignissen und Fundstellen.
+Das liest die datumsabhängige Sichtbarkeit der Kartenüberlagerungen
+(siehe <a href="maps.html#when-an-overlay-appears">Karten</a>).</p>
+<h4 id="koordinaten-von-einer-kartenseite-einfügen">Koordinaten von einer Kartenseite einfügen <a id="pasting-coordinates-from-a-map-site"></a></h4>
+<p>Ein Paar „Breite, Länge“ einzufügen, wie Google Maps oder OpenStreetMap
+es kopieren (<code>42.69861, 2.89556</code>), füllt in jedes der beiden Felder
+beide aus. Alles, was kein Paar ist, wird normal eingefügt. Ein einzelner
+Wert mit Dezimalkomma wie <code>42,5</code> bleibt, wie er ist, statt in Breite 42
+und Länge 5 aufgeteilt zu werden.</p>
+<h4 id="ortscode">Ortscode <a id="place-code"></a></h4>
+<p>Das Feld Code enthält einen kurzen Code für den Ort, etwa einen
+Ländercode (<code>GB</code>) oder eine Postleitzahl, dasselbe Feld, das im
+Orts-Editor von Gramps Desktop Kennung heißt.</p>
+<h4 id="alternative-standorte">Alternative Standorte <a id="alternate-locations"></a></h4>
+<p>Alternative Standorte listet Adressen alter Art für einen Ort: Straße,
+Ortsteil, Stadt, Pfarrei, Kreis, Bundesland, Postleitzahl, Land und
+Telefon. Gramps verwendete sie, bevor Orte eine Hierarchie wurden, und
+behält sie, um festzuhalten, wozu ein Ort zu anderen Zeiten gehörte,
+etwa eine frühere Pfarrei oder ein früherer Kreis. Aus GEDCOM oder älteren
+Gramps-Versionen importierte Stammbäume haben sie oft.</p>
+<p>Füge einen mit „Alternativen Standort hinzufügen“ hinzu, füll beliebige
+Felder aus und entferne ihn mit „−“. Es ist dieselbe Liste wie der Reiter
+Alternative Standorte von Gramps Desktop, sodass Änderungen auch dort
+erscheinen.</p>
+<h3 id="notiz">Notiz <a id="note"></a></h3>
+<p>Jedes Feld einer Notiz lässt sich bearbeiten: Text und Formatierung, Art,
+Vertraulichkeit, Etiketten und ob sie vorformatiert ist.</p>
+<h3 id="vorformatierte-notizen">Vorformatierte Notizen <a id="preformatted-notes"></a></h3>
+<p>Der Schalter Vorformatiert im Notiz-Editor ist dieselbe Einstellung wie
+das Kästchen Vorformatiert von Gramps Desktop. Schalte ihn für eine Notiz
+ein, die mit Leerzeichen und Tabulatoren gesetzt ist, etwa eine als
+Tabelle angelegte Abschrift einer Volkszählung. Gramps behält diese
+Abstände dann in Berichten, statt den Text neu umzubrechen.</p>
+<p>Solange er an ist, verwendet der Editor eine Schrift mit fester Breite
+und bricht lange Zeilen nicht um, sodass Spalten beim Tippen
+untereinanderstehen, so wie die Notiz an ihrem Datensatz angezeigt wird.
+Die Tab-Taste tippt einen Tabulator, statt zum nächsten Feld zu springen;
+Umschalt+Tab führt weiterhin aus dem Editor heraus.</p>
+<h3 id="eine-notiz-formatieren">Eine Notiz formatieren <a id="formatting-a-note"></a></h3>
+<p>Der Text einer Notiz wird mit einem Editor für formatierten Text
+bearbeitet. Die Werkzeugleiste hat Fett, Kursiv, Unterstrichen,
+Durchgestrichen, Hochgestellt, Tiefgestellt, Hervorhebung und
+Textfarbe, dazu eine Schaltfläche, die Formatierung entfernt, sowie
+Rückgängig/Wiederholen. Strg/Cmd+B, I und U funktionieren wie üblich,
+Strg/Cmd+Umschalt+H hebt hervor, und ein paar Kürzel wirken beim Tippen:
+<code>**fett**</code>, <code>_kursiv_</code>, <code>~~durchgestrichen~~</code> und <code>==hervorgehoben==</code>.
+Ein einzelnes <code>*</code> bleibt, sodass Geburtszeichen wie <code>*1850</code> bleiben, wie
+getippt.</p>
+<p>Die Formatierung wird so gespeichert, wie Gramps sie speichert (der eigene
+formatierte Text der Notiz), nicht als HTML oder Markdown. Eine hier
+formatierte Notiz sieht in Gramps Desktop und in Gramps Web gleich aus,
+und umgekehrt. Formatierung, die diese Programme können, diese
+Werkzeugleiste aber nicht anbietet, etwa Schriftart und Schriftgröße,
+wird angezeigt und behalten, wenn du den Text darum herum bearbeitest.</p>
+<p>Notizen sind Zeile für Zeile angelegt, wie in Gramps: Enter beginnt eine
+neue Zeile, und eine Leerzeile ist einfach eine leere Zeile. Es gibt keine
+Überschriften oder Listen, weil eine Gramps-Notiz sie nicht speichern
+kann.</p>
+<h3 id="links-in-einer-notiz">Links in einer Notiz <a id="links-in-a-note"></a></h3>
+<p>Die Link-Schaltfläche macht den markierten Text zu einem Link auf eine
+Webseite. Die Schaltfläche mit Person und Pfeil daneben verlinkt
+stattdessen auf einen Datensatz im Stammbaum: Wähle den Datensatztyp
+(Person, Familie, Ereignis, Ort, Quelle, Fundstelle, Aufbewahrungsort,
+Medien oder Notiz) und suche ihn. Ist Text markiert, wird er zum Link;
+ist nichts markiert, wird der Name des Datensatzes als Link eingefügt. Das
+sind dieselben Datensatz-Links, die der Notiz-Editor von Gramps Desktop
+anlegt.</p>
+<p>Ein Klick auf einen Datensatz-Link in einer Notiz öffnet diesen
+Datensatz. Weblinks öffnen sich in einem neuen Tab.</p>
+<h3 id="bilder-in-einer-notiz">Bilder in einer Notiz <a id="pictures-in-a-note"></a></h3>
+<p>Die Bild-Schaltfläche setzt ein Bild in den Text: Wähle ein vorhandenes
+Medienobjekt oder lade ein neues Bild hoch. Das Bild sitzt in der Zeile,
+in der der Cursor war, lässt sich woandershin ziehen und wird wie jedes
+Zeichen entfernt.</p>
+<p>Das Bild wird so gespeichert, wie Gramps Web es speichert: als Link zum
+Medienobjekt, sodass Gramps Desktop es als Link zeigt. Ein Klick auf ein
+Bild in einer Notiz öffnet seinen Mediendatensatz.</p>
+<h2 id="was-teilweise-bearbeitbar-ist-nach-typ">Was teilweise bearbeitbar ist, nach Typ <a id="whats-partially-editable-by-type"></a></h2>
+<h3 id="medien">Medien <a id="media"></a></h3>
+<h4 id="was-du-bearbeiten-kannst">Was du bearbeiten kannst <a id="what-you-can-edit"></a></h4>
+<p>Die Schaltfläche <strong>Bearbeiten</strong> öffnet den Dialog Medium bearbeiten, mit
+Pfad, Beschreibung, Datum, Vertraulichkeit und Attributen des Eintrags.
+Dateityp und Prüfsumme bleiben, wie der Server sie beim Hochladen
+ermittelt hat. Fundstellen, Notizen und Etiketten lassen sich über
+dieselben Abschnitte für verwandte Datensätze bearbeiten wie bei jedem
+anderen Datensatztyp.</p>
+<h4 id="medienpfad">Medienpfad <a id="media-path"></a></h4>
+<p>Der Pfad sagt, wo die Datei liegt, relativ zum Medienordner des
+Stammbaums, wie in Gramps Desktop. Ihn zu ändern lässt den Medieneintrag
+auf eine andere Datei zeigen; die Datei selbst wird weder verschoben noch
+umbenannt. Verwende das, um einen Eintrag zu reparieren, dessen Datei auf
+dem Server verschoben oder umbenannt wurde. Liegt unter dem neuen Pfad
+nichts, zeigt der Eintrag kein Bild.</p>
+<h4 id="medienattribute">Medienattribute <a id="media-attributes"></a></h4>
+<p>Attribute sind zusätzliche Angaben zur Datei als Paare aus Art und Wert,
+etwa ein Fotograf, ein Urheberrecht oder eine Archivsignatur. Füge sie im
+Dialog Medium bearbeiten mit <strong>+ Attribut hinzufügen</strong> hinzu, ändere oder
+entferne sie dort. Gespeicherte Attribute erscheinen im Abschnitt
+Attribute der Seitenleiste des Medieneintrags.</p>
+<h4 id="große-bilder-verkleinern">Große Bilder verkleinern <a id="shrinking-large-images"></a></h4>
+<p>Fügst du ein großes Bild hinzu, über 5 MB oder an der längsten Seite mehr
+als 5000 Pixel, fragt Gramps Connect vor dem Hochladen. Du kannst das
+Original behalten oder eine kleinere Kopie hochladen, an der längsten
+Seite 4000, 2500 oder 1600 Pixel. Der Dialog zeigt die Größe, die jede
+Wahl ergibt. Das gilt, egal wie du das Bild hinzufügst: auf die App
+ziehen, über die Dateiauswahl, die Medienliste eines Datensatzes, <strong>Bild
+einfügen</strong> in einer Notiz oder die Fotos einer Geschichte.</p>
+<p>Eine kleinere Kopie genügt für alles, was am Bildschirm angesehen wird,
+etwa eine Kartenüberlagerung, ein Foto auf einer Folie oder ein Bild in
+einer Notiz, und sie lädt überall, wo sie erscheint, viel schneller.
+Behalte das Original, wenn feine Details zählen, etwa kleine Schrift auf
+einem gescannten Dokument.</p>
+<p>Das Verkleinern geschieht in deinem Browser, bevor etwas gesendet wird.
+Die Kopie behält das Format des Bildes (ein PNG behält seine Transparenz),
+und ein JPEG behält seine Fotoangaben wie Aufnahmedatum, Kamera und Ort.
+Fügst du mehrere große Bilder auf einmal hinzu, gilt eine Frage für alle.
+Der Dialog merkt sich deine letzte Wahl, und <strong>Abbrechen</strong> lädt nichts
+hoch. Gewöhnliche Handyfotos sind klein genug, dass du nicht gefragt
+wirst.</p>
+<h4 id="das-mediendatum">Das Mediendatum <a id="the-media-date"></a></h4>
+<p>Das Datum eines Medieneintrags ist, wann das Foto aufgenommen (oder das
+Dokument geschrieben) wurde, wie in Gramps Desktop. Der Dialog Medium
+bearbeiten sagt das unter dem Feld Datum.</p>
+<p>Verwende bei einem Scan das Datum des Originals, nicht den Tag des
+Scannens. Zeigt ein Foto etwas, das zu einer anderen Zeit geschah, etwa
+ein späteres Bild einer früheren Hochzeit, behalte hier das eigene Datum
+des Fotos und verknüpfe das Foto stattdessen mit diesem Ereignis. Das
+Ereignis hat sein eigenes Datum.</p>
+<h4 id="dateien-im-browser-ansehen">Dateien im Browser ansehen <a id="viewing-files-in-the-browser"></a></h4>
+<p>Fotos öffnen sich per Klick in voller Größe. Ein Medien- (oder Ausgabe-)
+Eintrag, dessen Datei ein PDF, Video, Audio, SVG oder ein textartiges
+Format ist (HTML, JSON, einfacher Text, CSV, GEDCOM, KML/XML, …), bekommt
+stattdessen eine Schaltfläche Anzeigen, die die Datei im Browser öffnet,
+statt einen Download zu verlangen.</p>
+<p>HTML-Vorschauen werden abgeschottet dargestellt (ohne Skripte), sodass
+die Formatierung eines erzeugten Berichts erscheint, ohne dass darin je
+etwas ausgeführt wird. Dateien, die sie über einen relativen Pfad
+verlinkt, laden allerdings nicht, da nur diese eine Datei verfügbar ist,
+kein Ordner mit Geschwisterdateien.</p>
+<h4 id="ein-foto-zoomen">Ein Foto zoomen <a id="zooming-a-photo"></a></h4>
+<p>Der Vollbild-Fotobetrachter hat oben rechts neben Herunterladen
+Schaltflächen zum Verkleinern (−) und Vergrößern (+). Jeder Klick zoomt
+um die Hälfte weiter, zur Bildschirmmitte hin, bis zur 8-fachen
+eingepassten Größe.</p>
+<p>Du kannst auch mit dem Mausrad oder durch Auseinanderziehen zweier Finger
+zoomen, was zu der Stelle hin zoomt, auf die du zeigst, oder mit einem
+Doppelklick hinein- und mit einem weiteren zurückzoomen. Auch die Tasten +
+und − zoomen, und 0 passt das Foto wieder in den Bildschirm ein.</p>
+<p>Ist hineingezoomt, zieh das Foto (oder verwende die Pfeiltasten), um dich
+darin zu bewegen. Es hält an den Rändern des Fotos an, sodass du es nicht
+aus dem Bildschirm verlieren kannst.</p>
+<p>Klicke auf die dunkle Fläche um das Foto oder auf die
+Schließen-Schaltfläche oder drück Escape, um den Betrachter zu schließen.
+Ein Klick auf das Foto selbst schließt ihn nicht.</p>
+<h4 id="eine-datei-herunterladen">Eine Datei herunterladen <a id="downloading-a-file"></a></h4>
+<p>Jeder Medieneintrag hat eine Schaltfläche Herunterladen, in derselben
+Zeile wie Anzeigen (und Landkarte bei einer Kartenüberlagerung). Dateien,
+die der Browser gar nicht zeigen kann, etwa ein Zip, bekommen sie
+ebenfalls, als einzigen Weg zur Datei. Ausgabe-Einträge haben
+Herunterladen an derselben Stelle, neben Anzeigen; nach dem Herunterladen
+fragen sie, ob die erzeugte Datei behalten werden soll. Geschichten und
+Blogbeiträge haben ihr Herunterladen ebenfalls in dieser Zeile, sodass es
+immer unter dem Titel des Datensatzes steht, neben der Schaltfläche, die
+den Datensatz zeigt.</p>
+<p>Der Vollbild-Fotobetrachter und der Dateibetrachter haben oben rechts
+neben der Schließen-Schaltfläche ebenfalls eine Schaltfläche
+Herunterladen. Sie speichert die Datei, die schon auf dem Bildschirm ist,
+sodass nichts zweimal geholt wird.</p>
+<p>Die Datei wird unter ihrem ursprünglichen Namen gespeichert: dem Namen,
+den ein erzeugter Bericht oder Export bekommen hat, sonst dem eigenen
+Dateinamen aus ihrem gespeicherten Pfad (ohne Ordner), sonst dem Handle
+des Datensatzes.</p>
+<h2 id="mit-vielen-datensätzen-arbeiten">Mit vielen Datensätzen arbeiten <a id="working-with-many-records"></a></h2>
+<h3 id="mehrere-datensätze-auswählen">Mehrere Datensätze auswählen <a id="selecting-several-records"></a></h3>
+<p>Klicke auf eine Zeile, um sie auszuwählen. Strg/Cmd+Klick fügt eine
+weitere Zeile hinzu oder nimmt sie heraus, und Umschalt+Klick wählt jede
+Zeile zwischen der zuletzt angeklickten und dieser, egal wie weit sie
+auseinanderliegen. Hältst du den Zeiger einen Moment über die Liste,
+erscheint eine Erinnerung daran.</p>
+<p>Bei zwei ausgewählten Zeilen zeigt der rechte Bereich beide
+nebeneinander, mit Zusammenführen, Löschen, Etikett und Vertraulichkeit
+darüber. Bei drei oder mehr listet er die Auswahl (die ersten 100, dann
+wie viele weitere) mit Löschen, Etikett und Vertraulichkeit. Jeder Eintrag
+ist so benannt wie in seiner eigenen Kopfzeile: eine Person nach Namen,
+ein Ereignis nach Art und Datum (z. B. „Geburt: 1990“).</p>
+<h3 id="wie-zwei-ausgewählte-personen-verwandt-sind">Wie zwei ausgewählte Personen verwandt sind <a id="how-two-selected-people-are-related"></a></h3>
+<p>Bei Personen sagt ein einzeiliger Satz direkt unter den Schaltflächen oben
+im rechten Bereich, wie Personen verwandt sind, mit denselben Worten wie
+Gramps. Bei einer ausgewählten Person setzt er sie mit deiner
+<a href="search-and-filters.html#relationship-to-your-home-person">Hauptperson</a> in
+Beziehung. Wähle eine zweite (Strg/Cmd+Klick), und dieselbe Zeile, unter
+Zusammenführen, Löschen und Etikett, sagt, wie die zweite gewählte Person
+mit der ersten verwandt ist. <strong>Diagramm</strong> öffnet das Fenster Beziehung für
+die beiden (siehe unten).</p>
+<p>Die Zeile ist immer gleich hoch, sodass die Schaltflächen darüber und die
+Details darunter beim Durchgehen der Liste an ihrem Platz bleiben. Ein
+Satz, der zu lang für den Bereich ist, wird gekürzt; fahr mit der Maus
+darüber, um ihn ganz zu lesen.</p>
+<p>Die Suche läuft bei gramps-web-api und folgt Eltern, Kindern,
+Geschwistern und Ehen bis zu 15 Verbindungen, sodass auch angeheiratete
+Verwandte und Verbindungen über Ehen zählen. Gibt es innerhalb davon
+nichts, sagt die Zeile, dass sie nicht verwandt sind.</p>
+<h3 id="das-fenster-beziehung">Das Fenster Beziehung <a id="the-relationship-window"></a></h3>
+<p>Das Diagramm, wie zwei Personen verwandt sind, öffnet sich in einem
+schwebenden Fenster, wie die Externe Suche: der Satz und darunter die
+Personen dazwischen, dasselbe Diagramm wie das
+<a href="charts.html#relationship-chart">Beziehungsdiagramm</a>, mit
+Seiten-Schaltflächen, wenn sie auf mehr als einem Weg verbunden sind.
+Klicke auf jemanden im Diagramm, um ihn zu öffnen oder ihn auf der Karte,
+der Zeitleiste oder im Stammbaum zu sehen.</p>
+<p>Das Fenster bleibt bei den beiden Personen, für die es geöffnet wurde,
+während du dich in der App bewegst, sodass du die Verbindung im Blick
+behältst, während du den Personen darauf nachgehst. Es gibt ein Fenster
+Beziehung: Es für ein anderes Paar zu öffnen wechselt es zu diesem. Zieh
+es an seiner Titelleiste, ändere seine Größe an jeder Kante oder Ecke,
+maximiere es mit einem Doppelklick auf den Titel oder verkleinere es zu
+einem Chip am unteren Bildschirmrand. Position und Größe werden
+gespeichert.</p>
+<h3 id="alles-auswählen-was-eine-liste-zeigt">Alles auswählen, was eine Liste zeigt <a id="selecting-everything-a-list-shows"></a></h3>
+<p>Strg/Cmd+A (wenn du nicht gerade in einem Feld tippst) wählt jede Zeile
+der Liste: alles, was deine aktuelle Suche oder dein Filter zeigt, oder
+die ganze Liste, wenn es keine gibt. Bei einer großen Liste, die noch
+lädt, zeigt der Bereich „Auswählen … 12.000 von 48.000“, und die Auswahl
+ist vollständig, sobald jede Zeile da ist.</p>
+<p>So löschst du alles, was ein Filter findet, versiehst es mit einem
+Etikett oder machst es vertraulich: filtern, Strg/Cmd+A drücken, dann
+Löschen, Etikett oder Vertraulichkeit.</p>
+<h3 id="ein-löschen-rückgängig-machen">Ein Löschen rückgängig machen <a id="undoing-a-delete"></a></h3>
+<p>Nachdem du einen Datensatz mit seiner Schaltfläche <strong>Löschen</strong> gelöscht
+hast, sagt eine Meldung unten am Bildschirm, was gelöscht wurde, mit einem
+Link <strong>Rückgängig machen</strong>. Sie bleibt etwa 12 Sekunden. Rückgängig
+machen bringt den Datensatz zurück, samt jeder Verknüpfung zu ihm, die
+das Löschen aufgeräumt hat, und jedem mitgelöschten Datensatz (etwa den
+Fundstellen einer gelöschten Quelle), alles in einem Schritt.</p>
+<p>Einen gelöschten Ort zurückzuholen stellt auch die Orte zurück, die er
+umfasste und die das Löschen zu seinem übergeordneten Ort hochgerückt
+hatte. Hat jemand inzwischen einen dieser Datensätze geändert, geht das
+Rückgängigmachen nicht durch, und die Meldung sagt das.</p>
+<p>Diskussionen und Ausgaben bieten kein Rückgängig machen an: Ihre
+Nachrichten und Berichtsnotizen werden getrennt gelöscht. Ihr Dialog zum
+Löschen sagt das.</p>
+<h3 id="viele-datensätze-löschen">Viele Datensätze löschen <a id="deleting-many-records"></a></h3>
+<p>Der Dialog sagt, wie viele Datensätze er löschen wird. Bei mehr als 500
+fragt er zuerst nach deinem Passwort (außer du hast dich in den letzten
+etwa 15 Minuten angemeldet), als Schutz davor, versehentlich die falsche
+Menge zu löschen, z. B. ein Strg/Cmd+A mit dem falschen Filter.</p>
+<p>Ein großes Löschen zeigt seinen Fortschritt und lässt sich nicht
+schließen, bevor es fertig ist. Ab Gramps Web API 3.25.0 läuft es auf dem
+Server als eine Änderung. Auf älteren Servern läuft es in Stapeln von
+500, sodass der Dialog bei einem Fehler mittendrin sagt, wie viele schon
+gelöscht waren, und die Liste zeigt, was übrig ist.</p>
+<p>Orte zu löschen hängt jeden Ort, den sie umfassten, an den nächsten noch
+vorhandenen Ort an, egal wie viele auf einmal gelöscht werden.</p>
+<p>Anders als das Löschen eines einzelnen Datensatzes lässt sich ein
+Massenlöschen <a href="#what-cant-be-undone-yet">in Gramps Connect noch nicht rückgängig
+machen</a>.</p>
+<h3 id="viele-datensätze-mit-einem-etikett-versehen">Viele Datensätze mit einem Etikett versehen <a id="tagging-many-records"></a></h3>
+<p><strong>Etikett</strong> fügt jedem ausgewählten Datensatz ein Etikett hinzu oder
+nimmt mit <strong>Etikett entfernen</strong> eines ab. Hinzufügen nimmt auch einen
+neuen Namen, der das Etikett anlegt. Die ganze Auswahl wird als eine
+Änderung auf dem Server geändert: Entweder geschieht alles oder nichts,
+und es erscheint als ein einziger Eintrag im Verlauf des Stammbaums. Ist
+es fertig, sagt eine Meldung, wie viele Datensätze sich geändert haben und
+wie viele das Etikett schon hatten (oder nicht hatten).</p>
+<p>Bei mehr als 500 Datensätzen läuft es auf dem Server im Hintergrund, und
+der Dialog zeigt, wie weit es ist. Es lässt sich mittendrin nicht
+abbrechen, da es eine Änderung ist.</p>
+<h3 id="viele-datensätze-vertraulich-oder-öffentlich-machen">Viele Datensätze vertraulich oder öffentlich machen <a id="making-many-records-private-or-public"></a></h3>
+<p><strong>Vertraulichkeit</strong> neben Etikett macht jeden ausgewählten Datensatz
+vertraulich oder öffentlich, in derselben einzelnen Änderung. Vertrauliche
+Datensätze sind für Benutzer mit der Rolle Gast verborgen. Nur jeder
+Datensatz selbst ändert sich, nicht die Verweise und anderen Angaben
+darin, wie beim Schalter Vertraulich im Editor eines Datensatzes.</p>
+<p>Etikett und Vertraulichkeit brauchen Gramps Web API 3.26 oder neuer und
+werden in der Etikettenliste nicht angeboten, da ein Etikett weder ein
+Etikett tragen noch vertraulich sein kann.</p>
+<h3 id="viele-ortstitel-neu-bilden">Viele Ortstitel neu bilden <a id="rebuilding-many-place-titles"></a></h3>
+<p><strong>Titel</strong> neben Vertraulichkeit in der Ortsliste gibt jedem ausgewählten
+Ort den Titel, der aus seinem Namen und den Orten, in denen er liegt,
+gebildet wird, im unter <strong>Einstellungen</strong> gewählten Ortsformat. Es ist
+die Wahl <strong>Aus dem Namen und den übergeordneten Orten:</strong> des Editors, für
+Hunderte von Orten auf einmal: nützlich, wenn Titel über die Jahre von
+Hand getippt, in gemischten Stilen importiert oder geschrieben wurden,
+bevor die Orte eine Hierarchie hatten.</p>
+<p>Um eine Gruppe zu korrigieren, filtere die Ortsliste (etwa auf ein Land
+oder eine Suche), drück Strg/Cmd+A, um alle auszuwählen, dann <strong>Titel</strong>.
+Eine Liste zeigt für jeden Ort den jetzigen und den neuen Titel, bevor
+etwas gespeichert wird. Orte, die den gebildeten Titel schon haben, und
+Orte ohne Namen bleiben weg. Selbst eingetippte Titel werden ebenfalls
+ersetzt, also sieh dir die Liste vorher an.</p>
+<p>Alle Titel werden als eine Änderung gespeichert, mit <strong>Rückgängig
+machen</strong> gleich danach, und Rückgängig machen im <strong>Verlauf</strong> eines dieser
+Orte stellt sie alle zurück. Ändert jemand anderes einen der Orte,
+während du die Liste ansiehst, wird nichts gespeichert, und du kannst es
+erneut versuchen. Titel braucht die Rechte eines Bearbeiters oder höher.</p>
+<h2 id="doppelte-datensätze-zusammenführen">Doppelte Datensätze zusammenführen <a id="merging-duplicate-records"></a></h2>
+<p>Jeder Datensatztyp außer Etikett lässt sich zusammenführen: Wähle zwei
+Datensätze desselben Typs (Strg/Cmd+Klick in einer Liste), dann
+Zusammenführen.</p>
+<h3 id="welcher-datensatz-bleibt">Welcher Datensatz bleibt <a id="which-record-survives"></a></h3>
+<p>Wähle, welcher bleibt. Seine eigenen bestimmenden Felder (Name, Titel,
+Datum usw., je nach Typ) werden behalten und die des anderen verworfen,
+während listenartige Dinge wie Notizen, Fundstellen, Medien und Attribute
+aus beiden zusammengelegt werden.</p>
+<p>Nach dem Zusammenführen ist der verbleibende Datensatz ausgewählt, sodass
+seine Seitenleiste das zusammengeführte Ergebnis zeigt.</p>
+<h3 id="ein-zusammenführen-rückgängig-machen">Ein Zusammenführen rückgängig machen <a id="undoing-a-merge"></a></h3>
+<p>Eine Meldung nach dem Zusammenführen sagt, was in was zusammengeführt
+wurde, mit einem Link <strong>Rückgängig machen</strong>. Rückgängig machen stellt
+beide Datensätze wieder her, wie sie waren, wobei alles, was auf den
+entfernten zeigte, wieder auf ihn zeigt, in einem Schritt. Hat das
+Zusammenführen auch den Namen des anderen Ortes aus den alternativen Namen
+genommen, wird das mit rückgängig gemacht.</p>
+<p>Wurde einer der Datensätze nach dem Zusammenführen geändert (von dir oder
+jemand anderem), hält Rückgängig machen an und sagt das, statt diese
+Änderung zu überschreiben.</p>
+<h3 id="zwei-orte-auseinanderhalten">Zwei Orte auseinanderhalten <a id="telling-two-places-apart"></a></h3>
+<p>Beim Zusammenführen von Orten zeigt jede Wahl den gespeicherten Titel des
+Ortes genau so, wie er ist, nicht den aus den übergeordneten Orten
+gebildeten. Zwei Doppelte bilden aus ihrer Hierarchie meist denselben
+Titel, also unterscheidet sie der gespeicherte Titel (mit der ID).</p>
+<h3 id="der-name-des-anderen-ortes">Der Name des anderen Ortes <a id="the-other-places-name"></a></h3>
+<p>Gramps behält den Namen des wegfallenden Ortes als alternativen Namen des
+bleibenden. Das ist richtig, wenn es ein echter anderer Name des Ortes
+ist, aber nicht bei einem Tippfehler („Kentuky“) oder demselben Namen,
+anders geschrieben („indiana“, „, , Indiana“), der dann für immer bliebe.</p>
+<p>Unterscheiden sich die Namen, fragt der Dialog daher: <strong>„…“ als
+alternativen Namen behalten</strong>. Das Kästchen beginnt ohne Haken, wenn sich
+die beiden Namen nur in Großschreibung, Leerzeichen und Satzzeichen
+unterscheiden, sonst mit Haken. Entfernst du den Haken, wird der Name
+gleich nach dem Zusammenführen wieder aus den alternativen Namen
+genommen. Das ist eine zweite Änderung, also listet der Verlauf sie
+getrennt vom Zusammenführen.</p>
+<h3 id="verweise-auf-den-zusammengeführten-datensatz">Verweise auf den zusammengeführten Datensatz <a id="references-to-the-merged-record"></a></h3>
+<p>Jeder andere Verweis auf den Datensatz, der nicht bleibt, wird auf den
+bleibenden umgelenkt, bevor er gelöscht wird.</p>
+<h3 id="familien-mit-unterschiedlichen-eltern">Familien mit unterschiedlichen Eltern <a id="families-with-different-parents"></a></h3>
+<p>Familie ist der einzige Typ, bei dem sich zwei Datensätze bei einem
+Elternteil widersprechen können. Dann wirst du für jede Rolle
+(Vater/Mutter) gefragt, welche Seite bleiben soll.</p>
+<h3 id="etiketten-zusammenführen">Etiketten zusammenführen <a id="merging-tags"></a></h3>
+<p>Etiketten haben in Gramps selbst keinen Weg zum Zusammenführen, also
+erledigt die App das: Alles mit dem verworfenen Etikett bekommt das
+bleibende, und das verworfene wird dann gelöscht. Es ist trotzdem eine
+Änderung, ganz oder gar nicht, mit demselben <strong>Rückgängig machen</strong> wie
+andere Zusammenführungen.</p>
+<h2 id="den-bearbeitungsverlauf-ansehen">Den Bearbeitungsverlauf ansehen <a id="viewing-edit-history"></a></h2>
+<p>Jeder Datensatz hat eine Schaltfläche Verlauf neben seinen Links Karte/
+Zeitleiste/Diagramm. Sie öffnet ein Protokoll der eigenen Änderungen des
+Datensatzes (wer jede gemacht hat, wann und ob es ein Hinzufügen,
+Aktualisieren oder Löschen war), die neueste zuerst, seitenweise.</p>
+<p>Klicke auf einen Eintrag, um genau zu sehen, was sich geändert hat: einen
+Vorher-nachher-Vergleich Feld für Feld, nicht nur die Tatsache, dass sich
+etwas geändert hat.</p>
+<p>Das ist die nachträgliche Ergänzung zur Live-Synchronisierung (siehe
+<a href="architecture.html#live-sync">Architektur</a>), die Änderungen nur zeigt, wenn sie
+eintreffen. Beide lesen aus demselben Transaktionsprotokoll von
+<code>gramps-web-api</code>.</p>
+<h3 id="eine-änderung-über-den-verlauf-rückgängig-machen">Eine Änderung über den Verlauf rückgängig machen <a id="undoing-a-change-from-history"></a></h3>
+<p>Bearbeiter und höher sehen an jedem Eintrag im Verlauf eines Datensatzes
+eine Schaltfläche <strong>Rückgängig machen</strong>. Sie nimmt die ganze Änderung
+zurück, zu der der Eintrag gehörte, nicht nur den Teil dieses Datensatzes:
+„15 Orte nach London verschieben“ von einem dieser Orte aus rückgängig zu
+machen stellt alle 15 zurück. Bevor etwas geschieht, sagt ein kurzer
+Dialog, was die Änderung war, wer sie wann gemacht hat und wie viele
+Datensätze sie umfasste.</p>
+<p>Eine Änderung lässt sich nur rückgängig machen, solange ihre Datensätze
+noch das enthalten, was sie hinterließ. Im Verlauf eines Datensatzes ist
+das meist der neueste Eintrag: Jeder Eintrag darunter hat denselben
+Datensatz geändert, und eine neuere Änderung kam danach. Mach zuerst die
+neueren rückgängig, die neueste zuerst, und jeder darunter wird der Reihe
+nach rückgängig machbar. Lässt sich eine Änderung noch nicht rückgängig
+machen, nennt der Dialog die Datensätze, die sich seitdem geändert haben,
+und die Schaltfläche bleibt aus.</p>
+<p>Eine Änderung rückgängig zu machen, die einen Datensatz hinzugefügt hat,
+löscht diesen Datensatz wieder, wird also abgelehnt, wenn inzwischen
+andere Datensätze auf ihn zeigen, etwa eine Familie, die die neue Person
+als Kind aufgenommen hat. Der Dialog nennt sie.</p>
+<p>Das Rückgängigmachen ist selbst eine Änderung im Verlauf, und die Meldung
+danach hat ihr eigenes Rückgängig machen, das die Änderung wieder
+herstellt.</p>
+<h3 id="änderungen-aus-der-zeit-vor-gramps-connect">Änderungen aus der Zeit vor Gramps Connect <a id="changes-from-before-gramps-connect"></a></h3>
+<p>Datensätze, die über einen Import kamen, etwa eine Gramps-Sicherung oder
+eine GEDCOM-Datei, haben für den Import selbst keine Einträge im Verlauf.
+Stattdessen zeigt die letzte Zeile des Verlaufs, wann der Datensatz
+zuletzt geändert wurde, bevor Gramps Connect Buch zu führen begann:
+„Zuletzt geändert, bevor der Verlauf von Gramps Connect begann“, mit dem
+Datum.</p>
+<p>Bei einer Gramps-Sicherung ist das das eigene Änderungsdatum des
+Datensatzes aus der Datei. Hatte die Datei kein solches Datum, ist es der
+Zeitpunkt des Imports. Die Zeile bleibt nach späteren Änderungen gleich,
+sodass du weiterhin das Datum siehst, das der Datensatz beim Hereinkommen
+hatte, und die Spalte Letzte Änderung dafür nicht einblenden musst.</p>
+<p>Die Zeile erscheint nicht bei Datensätzen, die in Gramps Connect
+hinzugefügt wurden, da ihr Verlauf schon mit „Hinzugefügt“ beginnt.</p>
+<h3 id="hinzugefügte-und-entfernte-einträge">Hinzugefügte und entfernte Einträge <a id="added-and-removed-items"></a></h3>
+<p>Fügt eine Änderung einer Liste einen ganzen Eintrag hinzu oder entfernt
+einen (einen Weblink, ein Attribut, eine Adresse, einen
+Ereignisverweis), zeigt der Vergleich diesen Eintrag in einer Zeile mit
+seinen ausgefüllten Feldern, etwa
+<code>path: https://en.wikipedia.org/wiki/George_VI, desc: Wikipedia</code>.</p>
+<p>Leere Felder fehlen, Arten und Daten erscheinen mit Namen, und ein
+vertraulicher Eintrag ist als Vertraulich markiert.</p>
+<h3 id="was-sich-noch-nicht-rückgängig-machen-lässt">Was sich noch nicht rückgängig machen lässt <a id="what-cant-be-undone-yet"></a></h3>
+<p>Die meisten Änderungen lassen sich gleich danach über die folgende
+Meldung rückgängig machen oder später über den Verlauf eines Datensatzes
+(siehe
+<a href="#undoing-a-change-from-history">Eine Änderung über den Verlauf rückgängig machen</a>).
+Ein gelöschter Datensatz hat keine Schaltfläche Verlauf, von der man
+ausgehen könnte, also lässt sich ein Massenlöschen in Gramps Connect noch
+nicht zurückholen, und ein einzelnes Löschen auch nicht mehr, sobald seine
+Meldung weg ist. Der Server behält trotzdem jede Änderung, auch
+Löschungen, im Verlauf des Stammbaums. Wie es darum steht, siehe
+<a href="roadmap.html">Fahrplan und bekannte Einschränkungen</a>.</p>
+<h2 id="übergreifende-lücken">Übergreifende Lücken <a id="cross-cutting-gaps"></a></h2>
+<h3 id="manche-art-auswahlen-nehmen-keine-eigenen-werte">Manche Art-Auswahlen nehmen keine eigenen Werte <a id="some-type-dropdowns-dont-take-custom-values"></a></h3>
+<p>Orts-, Ereignis-, Notiz-, Aufbewahrungsort- und Attributarten schlagen
+eingebaute und verwendete Arten vor und nehmen eigene (siehe
+<a href="#choosing-a-type">Eine Art wählen</a>), ebenso die Art eines Weblinks. Die
+Beziehungsart einer Familie, Art und Herkunft eines Namens, die Beziehung
+eines Kindes zu jedem Elternteil, die Rolle in einem Ereignisverweis und
+die Medienart eines Aufbewahrungsort-Verweises sind Auswahllisten nur mit
+den eingebauten Werten von Gramps, sodass sich dort noch kein eigener Wert
+eingeben lässt.</p>
+<h3 id="gleichzeitige-änderungen-werden-erkannt-nicht-zusammengeführt">Gleichzeitige Änderungen werden erkannt, nicht zusammengeführt <a id="concurrent-edits-are-caught-not-merged"></a></h3>
+<p>Hat sich ein Datensatz auf dem Server geändert, nachdem du sein
+Bearbeitungsformular geöffnet hast (durch jemand anderen oder einen
+anderen eigenen Tab), wird das Speichern mit einem Fehler abgelehnt, statt
+die andere Änderung still zu überschreiben. Es gibt noch keinen Weg, zu
+sehen, was sich geändert hat, oder die beiden Änderungen
+zusammenzuführen; du musst das Formular neu öffnen und deine Änderung
+wiederholen.</p>
+<p>Wie es um diese Punkte in der laufenden Arbeit steht, siehe
+<a href="roadmap.html">Fahrplan und bekannte Einschränkungen</a>.</p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/Data-Model-and-Editing.de">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>

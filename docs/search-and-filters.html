@@ -1,0 +1,1230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search and Filters · Gramps Connect</title>
+<meta name="description" content="How to find things in your tree: browsing related records, searching, and building filters without learning a query language.">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Search and Filters · Gramps Connect">
+<meta property="og:description" content="How to find things in your tree: browsing related records, searching, and building filters without learning a query language.">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/search-and-filters.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/search-and-filters.html">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/search-and-filters.html">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/search-and-filters.html">
+<link rel="alternate" hreflang="es" href="https://dsblank.github.io/gramps-connect/docs/es/search-and-filters.html">
+<link rel="alternate" hreflang="fr" href="https://dsblank.github.io/gramps-connect/docs/fr/search-and-filters.html">
+<link rel="alternate" hreflang="nl" href="https://dsblank.github.io/gramps-connect/docs/nl/search-and-filters.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/search-and-filters.html">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/search-and-filters.html">
+<link rel="icon" href="../app/public/favicon-32.png">
+<link rel="stylesheet" href="../app/src/design/tokens.css">
+<link rel="stylesheet" href="docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../"><img src="../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../blog/">Blog</a>
+<a href="../tour/">Tours</a>
+<a href="./">Documentation</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="Search..." aria-label="Search" data-lang="en" data-none="No matches">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">Menu</button>
+</div>
+<nav class="pages" id="pages" aria-label="Documentation">
+<p><strong><a href="./">Home</a></strong></p>
+<p><strong>Getting started</strong></p>
+<ul>
+<li><a href="overview.html">Overview</a></li>
+<li><a href="installing.html">Installing</a></li>
+<li><a href="deploying.html">Deploying</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<p><strong>Using the app</strong></p>
+<ul>
+<li><a href="working-together.html">Working Together</a></li>
+<li><a href="messaging.html">Messaging</a></li>
+<li><a href="search-and-filters.html" aria-current="page">Search &amp; Filters</a></li>
+<li><a href="goql.html">GOQL (advanced search)</a></li>
+<li><a href="charts.html">Charts</a></li>
+<li><a href="maps.html">Maps</a></li>
+<li><a href="stories-and-photos.html">Stories &amp; Photos</a></li>
+<li><a href="data-model-and-editing.html">Data Model &amp; Editing</a></li>
+<li><a href="citations.html">Citations</a></li>
+<li><a href="evidence-board.html">Evidence Board</a></li>
+<li><a href="gramplets.html">Gramplets &amp; Add-on Store</a></li>
+<li><a href="administration-and-settings.html">Administration &amp; Settings</a></li>
+</ul>
+<p><strong>Building &amp; contributing</strong></p>
+<ul>
+<li><a href="architecture.html">Architecture</a></li>
+<li><a href="under-the-hood.html">Under the Hood</a></li>
+<li><a href="development.html">Development</a></li>
+<li><a href="writing-gramplets.html">Writing Gramplets</a></li>
+<li><a href="roadmap.html">Roadmap &amp; Limitations</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">GitHub repo</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="Search results" hidden></section>
+<article data-lang="en">
+<p>🌐 <em>Also available in: <a href="de/search-and-filters.html">Deutsch</a> · <a href="es/search-and-filters.html">Español</a> · <a href="fr/search-and-filters.html">Français</a> · <a href="nl/search-and-filters.html">Nederlands</a> · <a href="zh-cn/search-and-filters.html">简体中文</a></em></p>
+<h1 id="search-and-filters">Search and Filters</h1>
+<p>How to find things in your tree: browsing related records, searching, and
+building filters without learning a query language.</p>
+<h2 id="drilling-down-without-losing-your-place">Drilling down without losing your place</h2>
+<p>Pick a person (or family, place, event...) from a list, and everything
+related to them appears alongside it: their events, family, photos, notes
+and sources. Click into any of those and its own details open below, while
+the list and your original selection stay exactly where they were, however
+deep you go.</p>
+<h3 id="what-the-lower-pane-offers">What the lower pane offers</h3>
+<p>The lower pane shows a record you reached by following a link, so it
+has no <strong>Add</strong> button. To add a new person, family, event or other
+record, use the <strong>Add a …</strong> button in the upper pane or the <strong>Add</strong> menu. <strong>Edit</strong>,
+<strong>Delete</strong> and the record's other buttons are still there.</p>
+<h3 id="back-and-forward">Back and Forward</h3>
+<p>The two arrows next to the Gramps Connect name at the top of every page
+step back and forward through where you've been: each record you picked,
+each list you switched to, and each map, timeline, chart or search page you
+opened. They're greyed out when there's nowhere to go.</p>
+<p>They follow the same history as the browser's own Back and Forward buttons,
+so either works. The difference is that the app's Back arrow stops at the
+first page you opened in Gramps Connect instead of taking you off the site.
+In the desktop app, which has no browser toolbar, these arrows are the way
+to go back.</p>
+<h3 id="links-name-their-tree">Links name their tree</h3>
+<p>Every page's address includes the tree it belongs to, as <code>#/t/&lt;tree ID&gt;/</code>
+before the rest of the address. A link you copy and send to someone points
+to that tree, not to whichever tree the person reading it happens to be
+signed in to. Older links without a tree still work: they open in your
+current tree, and the address gets the tree added.</p>
+<p>If you open a link made in a different tree, Gramps Connect doesn't follow
+it, because its records don't exist in the tree you're signed in to.
+Instead, a message says the link is for another tree. A site administrator
+also sees that tree's name. <strong>Stay here</strong> closes the message.
+<strong>Sign in to that tree</strong> signs you out and keeps the link, so it opens
+once you sign in with an account for that tree.</p>
+<h2 id="searching-the-whole-tree">Searching the whole tree</h2>
+<p>One search box looks through every kind of record (people, families,
+events, places, sources) together. Results are laid out like a search
+engine's, ranked by how well each one matches, with a snippet of context.</p>
+<h3 id="the-search-box-at-the-top">The search box at the top</h3>
+<p>A <strong>Search all</strong> box sits at the top right of every page. Type what you're looking for and press Enter to see what matches
+across the whole tree. It's the same search as <strong>View &gt; Search all</strong>, and
+is hidden on that page, which has its own box.</p>
+<p>On a narrow window the box isn't shown; use <strong>View &gt; Search all</strong> there.</p>
+<h3 id="the-view-menu">The View menu</h3>
+<p><strong>View &gt; Search all</strong> is the first item in the View menu. Below it are the
+ways back to records you already know about: <strong>Bookmarks</strong>, <strong>Visited</strong> and
+<strong>Change Log</strong>.</p>
+<p>After a divider come the whole-tree pictures. <strong>Map all</strong> and <strong>Timeline
+all</strong> show every record, unlike the Map and Timeline buttons on a single
+record, which show just that one. <strong>Graphs, home person</strong> opens the family
+tree charts on your <a href="#the-home-person">home person</a>, or asks you to pick
+someone if you haven't set one.</p>
+<p>A last group, after another divider, opens the app's own lists: <strong>Output</strong>,
+<strong>Discussions</strong>, <strong>Stories</strong> and <strong>Blog</strong>, the same lists as in the side
+rail.</p>
+<h3 id="searching-in-your-language">Searching in your language</h3>
+<p>The search uses the language you've picked for the app. The details under
+each result (dates, event types) are written in that language. On Gramps
+Web API 3.25.0 or later you can also search for standard types by their
+name in your language: with the app in German, "Taufe" finds baptisms.</p>
+<h3 id="when-the-search-index-isnt-built-yet">When the search index isn't built yet</h3>
+<p>The whole-tree search needs the server's search index, which is built
+separately from the tree itself. A server with a background task queue
+builds it on its own. Without one, it stays empty until someone builds it,
+for example after upgrading to Gramps Web API 3.25.0, which replaced the
+old index with a new one.</p>
+<p>When the index is empty, the search page says so instead of just finding
+nothing. Tree owners and admins get a <strong>Build search index</strong> button right
+there; once it finishes, the search you typed runs again. Everyone else is
+told to ask the tree's owner, who can also build it from <strong>Tools &gt; Rebuild
+Search Index</strong>. While the server is building the index by itself, the page
+says that too and asks you to try again in a few minutes.</p>
+<h3 id="when-the-search-index-is-missing-most-records">When the search index is missing most records</h3>
+<p>An index can also be only partly filled. Every record you save in
+Gramps Connect is added to the index, even when the index was never
+built. So a tree with an unbuilt index can still hold a few records, such
+as a case you saved on the Evidence Board. Searches then find those few
+records and miss everything else.</p>
+<p>When the index holds less than half of the tree's records, the search
+page shows a notice saying so. Tree owners and admins get a
+<strong>Rebuild search index</strong> button right there; everyone else is told to
+ask the tree's owner. The board's <strong>Add to the board</strong> box and
+<strong>View &gt; Change Log</strong> show the same notice.</p>
+<h3 id="recently-changed-records">Recently changed records</h3>
+<p><strong>View &gt; Change Log</strong> lists every record in the tree with the most recently
+changed first, whoever changed it, grouped under Today, Yesterday, Last 7
+days, Last 30 days and Older. Each one looks like a search result, with a
+thumbnail and a line of detail, and clicking it opens that record. The tabs
+along the top narrow the list to one kind of record, such as just people or
+just places.</p>
+<p>Three columns to the right of each record say more about its latest change:</p>
+<ul>
+<li><strong>When:</strong> the date and time, and how long ago that was.</li>
+<li><strong>Who:</strong> the person who made it.</li>
+<li><strong>What:</strong> whether the record was added or updated, which fields changed,
+and how many changes it has had in all.</li>
+</ul>
+<p>The Who and What columns come from the record's change history, the same
+one its <strong>History</strong> button shows. A record last changed before the server
+kept history, or only from Gramps desktop, shows "Not recorded" there. On a
+narrow window, the columns move underneath each record.</p>
+<p>The page shows twenty at a time; <strong>Load more</strong> at the bottom brings the
+next twenty. Discussions, stories and chat messages are left out, since they
+have their own pages. It's the full version of the <strong>Change Log</strong> card on
+the Home page, whose <strong>See all changes</strong> link opens it.</p>
+<p>It reads the same search index as the whole-tree search, so it shows the
+same notice and <strong>Build search index</strong> button when the index hasn't been
+built.</p>
+<h3 id="records-youve-visited">Records you've visited</h3>
+<p><strong>View &gt; Visited</strong> lists the records you've opened, the most recent first,
+grouped under Today, Yesterday, Last 7 days, Last 30 days and Older. Each
+one looks like a search result and shows when you last opened it and when
+it last changed. Opening a record again moves it back to the top rather
+than listing it twice. The tabs along the top narrow the list to one kind
+of record.</p>
+<p>A record counts as visited when you pick it in a list and stay on it for a
+second, so stepping quickly through a list with the arrow keys doesn't fill
+the page up. Following a link to a record, a search result, or Back and
+Forward counts too. The first record a list selects by itself when you open
+it doesn't.</p>
+<p>The list is kept in your browser, not on the server, so it's yours alone
+and only on that computer: the desktop app and a web browser each keep
+their own. It holds your last 200 records, with a separate list for each
+tree and each person signed in. Records deleted since you opened them drop
+out of the list. <strong>Clear history</strong> at the top empties it.</p>
+<p>The <strong>Recently visited</strong> card on the Home page shows your last eight, with
+<strong>See all visited</strong> to open this page.</p>
+<p>The list above is the <strong>Records</strong> tab. The <strong>Activity</strong> tab, next to it at
+the top of the page, shows your research step by step instead.</p>
+<h3 id="your-research-activity">Your research activity</h3>
+<p><strong>View &gt; Visited &gt; Activity</strong> lists every step of your research in the
+order you took it, the newest first. It includes the records you open, the
+lists, maps, timelines and graphs you look at, searches in a list or in
+Search all, filters you apply, the sites you open from External Search,
+the Relationship window, reports, Gramplets, and your own edits. Unlike
+the Records tab, a record you open three times shows up three times.</p>
+<p>Steps are grouped into sessions. A break of half an hour or more starts a
+new one. Each session's heading shows its day, start and end time, how long
+it lasted, and how many steps it had. Each step shows the time you took it,
+and on the right, roughly how long you spent on it: the time until your
+next step. Time while the app's tab was in the background isn't counted.</p>
+<p>Click a step to go back to it. A record or chart opens again, a search runs
+again with the same words, a filter is applied again, and an external site
+opens again with the same search. Reports and Gramplets are listed but
+can't be repeated from here. A record that has since been deleted shows as
+"(deleted)".</p>
+<p>Several records of the same kind opened in a row fold into one line, like
+"Opened 5 People", and several edits to one record fold into "Edited ...
+3 changes". Click the line to see each step.</p>
+<p>Your steps are kept in this browser only, like the Records tab, with a
+separate list per tree and person signed in. It keeps your last 3,000
+steps. Your edits are different: they come from the tree's own change
+history, so edits you made on another computer show here too. Someone with
+the Guest role sees no edits. <strong>Clear activity</strong> empties the list of steps
+but leaves your edits in the tree's history.</p>
+<p>The <strong>Recent activity</strong> card on the Home page shows your last eight steps,
+each with how long ago it was. It leaves out records you opened, since the
+<strong>Recently visited</strong> card already shows those. Click one to go back to it, the same as on
+this page. <strong>See all activity</strong> opens the Activity tab.</p>
+<h3 id="bookmarks">Bookmarks</h3>
+<p>The star next to a record's name in its details marks it as a bookmark;
+click it again to remove the bookmark. <strong>View &gt; Bookmarks</strong> lists them all,
+with a section for each kind of record (people, families, places and so on)
+in the order they were added, and when each record last changed. The tabs
+along the top show just one kind.</p>
+<p>These are Gramps' own bookmarks, kept in the tree itself, so everyone
+working on the tree sees the same list, and so does Gramps desktop if it
+opens the same database. Adding or removing one needs permission to edit
+the tree. Anyone else sees the star only on records that are already
+bookmarked, and can't change it. Tags can't be bookmarked, since Gramps has
+no bookmarks for them.</p>
+<p>The page loads the list fresh each time you open it, so it picks up
+bookmarks other people have added since. A bookmark whose record has been
+deleted isn't shown, but stays in the shared list; the line at the bottom
+of the page counts any of those.</p>
+<p>The <strong>Bookmarks</strong> card on the Home page shows the first eight, with
+<strong>See all bookmarks</strong> to open this page.</p>
+<h3 id="anniversaries">Anniversaries</h3>
+<p>The <strong>Anniversaries</strong> card on the Home page shows the births, marriages
+and deaths whose day and month fall in the next 7 days, soonest first, with
+the dates it covers ("Nov 4 – 10") in the card's corner. Each row shows the event
+and who it belongs to, the original date, how many years it marks, and how
+soon: "today", "tomorrow", "in 5 days". Click a row to open that person,
+or the couple for a marriage.</p>
+<h3 id="earlier-and-later-anniversaries">Earlier and later anniversaries</h3>
+<p>The <strong>‹</strong> and <strong>›</strong> arrows step the card back or forward a week at a
+time. <strong>‹</strong> from the start shows the week you just missed, with
+"yesterday" or "5 days ago" and the years each one marked then. The arrows
+go a year either way.</p>
+<p>Windows you've already seen come back at once. A new one shows the
+current list faded, with a small spinner by the arrows, until it arrives.</p>
+<h3 id="only-living">Only living</h3>
+<p>Tick <strong>Only living</strong> under the card's title to leave out anyone who has
+died. Deaths disappear, a birth shows only when that person is living, and
+a marriage only when both spouses are. An event that isn't attached to
+anyone is left out too.</p>
+<p>Someone counts as having died when a death is recorded for them (a burial
+or cremation counts too), or when they were born longer ago than the tree's
+<strong>Living age limit</strong>, 110 years unless changed in
+<a href="administration-and-settings.html#living-age-limit">Preferences</a>. A baptism or
+christening stands in for a missing birth. Someone with neither a death
+nor a birth year recorded counts as living.</p>
+<p>The same limit applies to the event itself: a marriage from longer ago
+than the living age limit is left out even when neither spouse's birth
+or death is recorded, since they can't both still be living.</p>
+<p>The box is remembered in this browser. With it ticked, the card may say
+"…and maybe more" instead of an exact count, since it stops checking once
+it has eight.</p>
+<h3 id="which-dates-count">Which dates count</h3>
+<p>Only exact dates count. A date marked about, before, after or estimated,
+a range or span, one missing its day or month, or one in a calendar other
+than Gregorian is left out. A date with a day and month but no year is
+included, just without the number of years.</p>
+<p>The card covers everyone in the tree, living or not. Private events show
+only to people allowed to see private records.</p>
+<p>The card loads separately from the rest of the Home page, showing "Looking
+for anniversaries…" until its list arrives, so the other cards don't wait
+for it. On a very large tree that can take several seconds for someone
+signed in as a Guest.</p>
+<h2 id="searching-one-list">Searching one list</h2>
+<p>Each list also has its own search box.</p>
+<h3 id="plain-text-search">Plain-text search</h3>
+<p>By default, the box does a fast plain-text match against that record
+type's common fields.</p>
+<p>On the People list, a word also matches a surname's group, so searching
+for "Smith" finds a Smyth grouped as Smith. See <a href="administration-and-settings.html#surname-groups">Surname
+groups</a>.</p>
+<p>On the Events list, a word matches the event's place by its title or by
+its own name. Trees using Gramps' "Automate Place Format" leave place
+titles empty, so the name is what finds them, the same way the Places
+list's search does. Only the place's own name is matched: searching for a
+state doesn't find events in that state's towns.</p>
+<h3 id="searching-by-type">Searching by type</h3>
+<p>On lists whose records have a type, the box also matches the type by
+name: Events (Census, Birth), Places (City, County), Families (Married,
+Civil Union), Repositories (Library, Archive), Notes (Research,
+Transcript) and Media (Image, Document, Gramplet, Map file). Typing
+"census" on the Events list finds every census event, along with any
+event whose description or place mentions it.</p>
+<p>The type has to be named in whole words, in English or in the language
+the app shows: "marriage" finds Marriage, Marriage Banns and the other
+marriage types, and "service" finds Military Service, but "mar" matches
+no type. That keeps a search for a name, such as Margaret, from also
+bringing every Married family.</p>
+<p>A type of your own (one you typed in Gramps instead of choosing from its
+list, such as "Tax list") is found when you type its whole name, in any
+mix of capitals.</p>
+<p>On the Media list, the types are the ones its Type column shows, so
+"image" finds pictures and "gramplet" finds Gramplets.</p>
+<h3 id="goql-search">GOQL search</h3>
+<p>A checkbox next to the box switches it into <a href="goql.html">GOQL</a>, a small query
+language for much more specific questions: everyone with a given surname
+born in a certain place before a certain year, say, or every family where
+the mother died before the father.</p>
+<h3 id="using-a-columns-name-in-goql">Using a column's name in GOQL</h3>
+<p>Instead of writing out the GOQL behind a column, you can name the column
+in backticks. On Families, <code>"Fred" in `Father`</code> finds every family whose
+father's name contains "Fred". On People, with a column titled
+"Grandchildren", <code>`Grandchildren` &gt; 5</code> finds people with more than five.
+Names ignore upper and lower case.</p>
+<p>Any column of the list works: the built-in ones (<code>Father</code>, <code>Birth</code>,
+<code>Gramps ID</code>), the tree's shared columns even if your list doesn't show
+them, and columns kept in this browser. Just before the search runs, each
+name is replaced with that column's GOQL, so a search always uses the
+column as it is now. When the column is a plain path, you can read on
+from it: <code>`Birth`.sortval</code> is <code>birth.date.sortval</code>.</p>
+<p>A name that matches no column stops the search and says which one. Tab
+completion offers the list's column names wherever a field could go, and
+after a backtick it offers only column names.</p>
+<h3 id="the-home-person-home-family-and-bookmarks-in-goql">The home person, home family and bookmarks in GOQL</h3>
+<p>A search can name the home person, the <a href="#the-home-family">home family</a> and
+your bookmarks instead of listing handles: <code>handle == Env.HOME_PERSON</code>
+finds the home person, on Families <code>handle == Env.HOME_FAMILY</code> finds the
+home family, and
+<code>handle in Env.BOOKMARKED_PEOPLE</code> finds the people you've bookmarked.
+There's one name for each kind of bookmark: <code>Env.BOOKMARKED_FAMILIES</code>,
+<code>Env.BOOKMARKED_EVENTS</code>, <code>Env.BOOKMARKED_PLACES</code>, <code>Env.BOOKMARKED_SOURCES</code>,
+<code>Env.BOOKMARKED_CITATIONS</code>, <code>Env.BOOKMARKED_REPOSITORIES</code>,
+<code>Env.BOOKMARKED_MEDIA</code> and <code>Env.BOOKMARKED_NOTES</code>.</p>
+<p>They're filled in each time the search runs, so a saved filter or a list
+column that uses them follows your bookmarks as they change. They work
+inside the family functions too: <code>handle in ancestors(handle=Env.BOOKMARKED_PEOPLE)</code> finds the ancestors of everyone
+you've bookmarked. With no home person set, a search using
+<code>Env.HOME_PERSON</code> stops and says so, and the same goes for
+<code>Env.HOME_FAMILY</code> with no home family.</p>
+<p>Tab completion offers these names after <code>Env.</code>, and offers <code>Env</code> after
+<code>handle in</code> and wherever a value should be a record.</p>
+<h3 id="tab-completion-in-goql-search">Tab completion in GOQL search</h3>
+<p>In GOQL mode, the empty box's hint ends with " completes" as a
+reminder. Press Tab to finish the word you're typing. If only one
+word fits, it's filled in. If several fit, the box fills in the part they
+share and lists them. Keep typing to narrow the list, use the arrow keys
+to move through it, and press Tab or Enter to pick one. Escape closes the
+list.</p>
+<p>Suggestions fit where you are in the expression. At the start, or after
+<code>and</code>, <code>or</code>, <code>not</code> or <code>(</code>, you get fields and functions. After a field,
+you get what can follow it: <code>==</code>, <code>&lt;</code>, <code>in</code>, <code>and</code>, and so on. After
+<code>==</code> or another comparison, you get values: fields, <code>None</code>, <code>True</code>,
+<code>Date(...)</code> and named values like <code>Person.MALE</code>. A half-typed <code>&lt;</code> offers
+<code>&lt;</code> and <code>&lt;=</code>.</p>
+<p>Inside a function, you get only what that argument can be. <code>Date(</code>
+offers just <code>"</code>, since a date is always written in quotes. <code>like(</code> and
+<code>regex(</code> offer fields, then <code>"</code> for the pattern after the comma.
+<code>len(</code> offers <code>[</code> to start a list comprehension, as well as the lists a
+record has. After <code>for e in</code> you get things that can be gone through one
+by one, like <code>events</code>, <code>children</code> or <code>alternate_names</code>. After <code>gender in</code> you get <code>[</code> to start a list of values. After a list
+field followed by <code>[</code>, such as <code>address_list[</code>, you get <code>0</code> for the first
+item; anything that isn't a list offers nothing there.</p>
+<p>If the word you've typed is already complete but something always
+follows it, Tab adds that for you and lists what can come next:</p>
+<ul>
+<li>a <code>.</code> after a record, an object or a named-value group:
+<code>primary_name.date</code> + Tab becomes <code>primary_name.date.</code> with the date's
+fields listed.</li>
+<li>a <code>[</code> after a list: <code>address_list</code> + Tab becomes <code>address_list[</code>.</li>
+<li>a <code>(</code> after a function: <code>any</code> + Tab becomes <code>any(</code>.</li>
+<li>a space after <code>and</code>, <code>or</code>, <code>not</code>, <code>in</code>, <code>is</code> or a comparison like <code>==</code>.</li>
+</ul>
+<p><code>Date</code> after <code>==</code> can be either <code>Date(</code> (a date you write out) or
+<code>Date.</code> (a named value like <code>Date.MOD_ABOUT</code>), so both are listed.</p>
+<h3 id="values-that-fit-the-field">Values that fit the field</h3>
+<p>Some fields store a code rather than text: a person's gender, a
+citation's confidence, a date's modifier or quality. After
+<code>==</code> (or inside <code>in [...]</code>) on one of these, Tab offers only the matching
+group of named values. <code>gender == </code> + Tab becomes
+<code>gender == Person.</code> and lists the genders (<code>MALE</code>, <code>FEMALE</code>, ...).
+<code>birth.date.modifier == </code> + Tab becomes <code>Date.</code> with only the
+modifiers listed (<code>MOD_ABOUT</code>, <code>MOD_BEFORE</code>, ...), not the date's other
+named values.</p>
+<p>Text and yes/no fields work the same way. After <code>surname == </code> (or any
+other text field), Tab adds the opening <code>"</code>, since text is almost always
+compared with something in quotes. Type a letter first if you mean to
+compare with another field instead (<code>father.surname == mother.su</code>). After
+<code>private == </code>, Tab offers <code>True</code> and <code>False</code>.</p>
+<p>A type can also be compared with its name (see
+<a href="goql.html#comparing-a-type-with-its-name">Comparing a type with its name</a>).
+After <code>type == </code> or <code>type in [</code>, Tab offers the opening <code>"</code>, and inside
+the quotes it lists that type's names, matching what you've typed whatever
+the capitals: <code>type == "cen</code> + Tab becomes <code>type == "Census"</code>. The
+closing quote is added unless it's already there. This works for every
+field that holds a type: <code>birth.type</code>, <code>primary_name.type</code>, or <code>c.frel</code>
+inside <code>any(... for c in child_ref_list)</code>.</p>
+<p>Inside <code>any(...)</code>, the variable's type is only known once the
+<code>for e in events</code> part has been typed.</p>
+<p>Completion knows what comes after a dot. After <code>birth.</code> it offers the
+event's fields, after <code>primary_name.surname_list[0].</code> a surname's fields,
+and after <code>Person.</code> or <code>EventType.</code> the named values (<code>MALE</code>, <code>BIRTH</code>, ...).
+Inside <code>any(e.date.sortval &gt; 0 for e in events)</code>, <code>e.</code> offers an event's
+fields once the <code>for e in events</code> part has been typed. Each suggestion
+says what it is: a field's type, where a relationship leads (<code>→ Event</code>),
+or what a list holds (<code>[Event]</code>).</p>
+<p>Apart from a type's names, nothing is suggested inside quoted text. In GOQL mode Tab always stays in
+the box, even when there's nothing to complete; use Shift+Tab to move
+out of it. Plain-text search doesn't use completion, so Tab works
+normally there.</p>
+<h3 id="completing-ancestors-and-descendants">Completing ancestors() and descendants()</h3>
+<p><code>ancestors(...)</code> and <code>descendants(...)</code> find a person's whole line in a
+search: <code>handle in ancestors(gramps_id='I0001')</code> in the People list
+shows everyone above that person, and in the Families list
+<code>father in descendants(gramps_id='I0001')</code> shows the families a
+descendant fathered. Tab completion knows them. After <code>in</code>, Tab offers
+them next to <code>[</code> wherever the word before <code>in</code> stands for a person:
+<code>handle</code> in the People list, or <code>father</code>, <code>mother</code> or
+<code>parent_families[0].father</code>.</p>
+<p>Inside the parentheses, Tab first offers the two ways to name the
+starting person, <code>gramps_id=</code> and <code>handle=</code>, then the settings you
+haven't given yet: <code>generations=</code> (how far to go; every generation if
+left out), <code>min_generations=</code> (the nearest generation to keep, so
+<code>min_generations=2</code> starts at the grandparents) and <code>blood_only=</code> (follow
+only birth links, not adoptions, step- or foster links).
+<code>descendants(...)</code> also takes <code>with_spouses=</code>, which adds the spouses and
+partners of everyone found. After <code>blood_only=</code> or <code>with_spouses=</code>, Tab
+offers <code>True</code> and <code>False</code>.</p>
+<p>Two more functions go one step: <code>spouses_of(...)</code>, everyone in a family
+with the person, and <code>siblings_of(...)</code>, the other children of the
+person's families. <code>siblings_of(..., half=True)</code> adds the children who
+share only one parent; after <code>half=</code>, Tab offers <code>True</code> and <code>False</code> too. Their names end in <code>_of</code> because <code>siblings</code> on its
+own is already each person's list of brothers and sisters, as in
+<code>len(siblings) &gt; 3</code>.</p>
+<p>All four can start from several people at once. Put their IDs in square
+brackets: <code>handle in descendants(gramps_id=['I0001', 'I0002'])</code> shows
+everyone descended from either of them. After <code>gramps_id=</code>, Tab offers
+<code>[</code> as well as <code>'</code>. One search can start from up to 1,000 people. This
+is quicker than joining one search per person with <code>or</code>, because the
+family they share is looked up only once.</p>
+<p>A link like <code>father</code> or <code>birth</code> can also be used on its own, as that
+record's handle, so <code>father</code> + Tab lists both <code>father</code> and <code>father.</code>.</p>
+<h3 id="completing-enclosed_by-and-encloses">Completing enclosed_by() and encloses()</h3>
+<p><code>enclosed_by(...)</code> and <code>encloses(...)</code> do the same for places.
+<code>enclosed_by(gramps_id='P0042')</code> is every place inside P0042, however
+deep (a county's towns, and the villages in those towns), and
+<code>encloses(...)</code> is every place around one (its county, state and
+country). In the Events list, <code>place in enclosed_by(gramps_id='P0042')</code>
+finds every event that happened anywhere in that county, and in the
+People list <code>birth.place in enclosed_by(gramps_id='P0042')</code> finds
+everyone born there.</p>
+<p>After <code>in</code>, Tab offers them next to <code>[</code> wherever the word before <code>in</code>
+stands for a place: <code>handle</code> in the Places list, <code>place</code> in the Events
+list, or <code>birth.place</code> in the People list. Inside the parentheses, Tab
+offers <code>gramps_id=</code> and <code>handle=</code>; there are no other settings.</p>
+<p>A place also has an <code>enclosed_by</code> field: the one place directly above it,
+as in <code>enclosed_by.title == 'Cook County'</code>. Typed on its own, Tab still
+completes that field. With the parentheses it's the search for every
+place inside. If you leave the parentheses off after <code>in</code>
+(<code>handle in enclosed_by</code>), the search says to add them.</p>
+<h3 id="completion-for-loops-inside-loops">Completion for loops inside loops</h3>
+<p>After <code>for x in</code>, Tab also follows a path down to a list, not just the
+lists a record has itself. In the Families list, <code>for s in father.</code>
+offers what leads to a list from the father, and
+<code>father.primary_name.</code> then offers <code>surname_list</code>. <code>[</code> is offered too,
+since a loop can go over a list comprehension:
+<code>any(s.given_name == "Ann" for s in [c for c in children if ...])</code>.</p>
+<p>When one loop follows another, the second goes over something belonging
+to the first. In <code>any(... for f in parent_families for c in f.</code>, Tab
+offers only <code>f</code>'s lists, such as <code>children</code>, and after that <code>c.</code> offers a
+person's fields.</p>
+<p>Tab only suggests the loop variable you can use at that spot. Inside the
+part before <code>for</code>, that's the last loop's variable. Inside an <code>if</code>, it's
+the variable of the <code>for</code> just before it. Outside every loop, no loop
+variable is suggested.</p>
+<p><code>backlinks[</code> offers <code>"</code>, and inside the quotes it lists the kinds of
+record: <code>backlinks["Pe</code> + Tab becomes <code>backlinks["Person"]</code>.</p>
+<h3 id="completion-for-an-events-people-and-a-childs-family">Completion for an event's people and a child's family</h3>
+<p>In the Events list, <code>event_refs</code> is the people and families an event
+belongs to, each with a role. After <code>for r in event_refs</code>, <code>r.</code> offers
+the role and the link's other fields, plus <code>referrer</code>, the person or
+family itself. After <code>r.referrer.</code>, Tab lists what a person or a family
+has (<code>primary_name</code>, <code>birth</code>, <code>father</code>, <code>children[</code>, ...), and the next
+dot follows whichever of the two the name belongs to:
+<code>r.referrer.primary_name.</code> offers a name's fields.</p>
+<p>Values fit here too. <code>r.role == "</code> lists the roles (<code>Primary</code>, <code>Witness</code>,
+<code>Family</code>, ...), and <code>r.referrer.gender == </code> offers <code>Person.</code>. In the
+People list, <code>child_refs</code> works the same way, and its <code>c.referrer.</code> is
+the family the person is a child in.</p>
+<p>A loop over one type of entry completes as well: after
+<code>for a in attribute_list['Occupation']</code>, <code>a.</code> offers an attribute's
+fields, and <code>for r in event_refs['Primary']</code> offers what <code>event_refs</code>
+does.</p>
+<p><code>backlinks['Person']</code> is the people pointing at a record (a note, a
+source, an event, ...), and any other kind of record works the same way
+in the brackets. After <code>for p in backlinks['Person']</code>, <code>p.</code> offers a
+person's fields, and so does <code>backlinks['Person'].</code>, which reads one of
+them.</p>
+<h2 id="a-lists-columns">A list's columns</h2>
+<p>The gear at the far right of a list's title row opens its Columns dialog.
+Which columns a list shows, their order and which are hidden are saved in
+this browser, separately for each tree and each list, so other people's
+lists stay as they were. The columns you add are shared with the tree
+(see <a href="#columns-shared-with-the-tree">Columns shared with the tree</a>).</p>
+<h3 id="reordering-and-hiding-columns">Reordering and hiding columns</h3>
+<p>The dialog lists every column of the list, built-in and your own, in the
+order the list shows them. Each row shows the column's name and how
+clicking its header sorts the list ("Sorts by Birth, then Name").</p>
+<p>Drag a column's grip to move it, and untick it to hide it. At least one
+column has to stay visible. Hiding the column the list is sorted by keeps
+that order; you just can't click its header until you show it again.</p>
+<p>Reordering and hiding take effect as soon as you save, with nothing
+reloaded.</p>
+<h3 id="a-columns-details">A column's details</h3>
+<p>Click a column's row to open its details under it; click again to close
+them. Several can be open at once.</p>
+<p>The details show the column's <strong>Title</strong>, its <strong>Value</strong> (the
+<a href="goql.html">GOQL</a> it reads) and its <strong>Then sort by</strong> (see
+<a href="#sorting-by-two-things-at-once">Sorting by two things at once</a>). Below
+them are <strong>Duplicate as a new column</strong> and, for your own columns, a
+button to take the column off the list.</p>
+<p>A built-in column's title and value can't be changed. To get one that
+reads a little differently, use <strong>Duplicate as a new column</strong>: the copy
+appears just below it with the same value, ready to edit, and the
+original is hidden. Its "Then sort by" can be changed directly.</p>
+<p>If saving finds a problem with a column, such as a typo in its value,
+its row says "Needs fixing" and its details open on the error.</p>
+<h3 id="columns-that-start-hidden">Columns that start hidden</h3>
+<p><strong>Gramps ID</strong> and <strong>Last changed</strong> are hidden at first in the lists of
+people, families, events, places, sources, citations, repositories, media,
+notes and tags. That leaves more room for names, dates and places. A
+record's Gramps ID is still shown in the pane on the right when you select
+it.</p>
+<p>To show either column, tick it in the Columns dialog. <strong>Reset to
+defaults</strong> hides them again. Lists where the date is the point, such as
+Blog, Topics, Stories, Case files and Generated items, still show <strong>Last
+changed</strong>.</p>
+<h3 id="adding-a-column-of-your-own">Adding a column of your own</h3>
+<p><strong>Add column</strong> adds a row at the end with its details open: a
+<strong>Title</strong>, a <strong>Value</strong> (a <a href="goql.html">GOQL</a> expression) and a <strong>Then sort by</strong>
+(see <a href="#sorting-by-two-things-at-once">Sorting by two things at once</a>). The
+value can be anything this list can show for a record, such as <code>birth.place.title</code>, <code>primary_name.nick</code> or
+<code>len(citations)</code> (how many citations are on the person themself). Tab
+completes field names, as in the search box. With no title, the column's
+header is the expression itself. A row left without a value is dropped
+when you save.</p>
+<p>Because a column's name can be used in GOQL (see
+<a href="#using-a-columns-name-in-goql">Using a column's name in GOQL</a>), two
+columns of a list can't have the same name, and a title or expression
+can't contain a backtick (<code>`</code>). Saving says which name is taken.</p>
+<p>Saving checks each new or changed expression against the server first,
+so a typo shows its error in that column's details instead of breaking
+the list.
+Then the list reloads from the server to fetch the new column; on a large
+tree that takes as long as the list's first load did.</p>
+<p>A column shows one value per row: text, a number or a yes/no. Dates
+(<code>birth.date</code>) and names (<code>primary_name</code>) show in the tree's display
+format, and types such as an event's type show their name. A path ending
+in <code>.change</code> (<code>birth.place.change</code>) shows like the Last changed column:
+how long ago, with the exact time when you hover.</p>
+<p>An expression that reaches a whole record (<code>birth</code>), a list (<code>tag_list</code>)
+or another group of values (<code>address_list[0]</code>) isn't accepted, since it
+could only show as raw data. The dialog says why and suggests a single
+value instead: one of its fields, one item of a list (<code>tag_list[0]</code>), or
+a count (<code>len(tag_list)</code>).</p>
+<h3 id="columns-shared-with-the-tree">Columns shared with the tree</h3>
+<p>A column you add is saved in the tree, for everyone on it, if you can edit
+the tree. Other people don't see it in their lists straight away: it
+appears under "Add column" in their Columns dialog, below "New column…",
+and they pick it if they want it. Your own list keeps exactly the columns
+you chose.</p>
+<p>Changing a shared column's value, title or "Then sort by" changes it for
+everyone who shows it; its details say so as soon as you change it. Their
+lists pick up the change on their own, a few seconds later. To change it
+only for yourself, duplicate it instead and change the copy. <strong>Remove
+from this list (it stays in the tree)</strong> only takes it off your list; it
+stays in the tree for others.</p>
+<p>Each shared column is a Media object tagged "List Column", so it appears in
+the Media list, with "List Column" as its Type. Deleting it there removes it from the tree and from
+everyone's lists, and like any other change it can be undone from History.</p>
+<p>If you can't edit the tree, columns you add are kept in this browser only,
+as the top of the dialog says, and the tree's columns are shown but can't
+be changed (duplicate one to make a copy of your own). Columns made in a browser before columns
+were shared are added to the tree the next time someone who can edit it
+saves that list's Columns dialog in that browser.</p>
+<h3 id="columns-from-linked-records">Columns from linked records</h3>
+<p>A column can show a value from another record by following a link:
+<code>birth.place.title</code> from a person's birth event, <code>father.primary_name</code>
+from a family's father. One entry of a list of links works the same way
+when you give its position: <code>parent_families[0]</code> is a person's main
+parents (Gramps' first parent family), so <code>parent_families[0].father.primary_name</code>
+and <code>parent_families[0].mother.primary_name</code> add their father and
+mother to the People list. <code>families[0].children[0].primary_name</code> is the
+first child in their first family, and <code>citations[0].source.title</code> is
+the source of a record's first citation. Tab offers these lists after a
+<code>.</code> and <code>0</code> after their <code>[</code>.</p>
+<p>To pick an entry by what it holds rather than by its position, write a
+list comprehension and take an entry of it:
+<code>[a.value for a in attribute_list if a.type == "Occupation"][0]</code>
+shows a person's first Occupation attribute, and
+<code>[f for f in parent_families if f.father.surname == "Smith"][0].mother.primary_name</code>
+the mother in their first parent family whose father is a Smith. When
+nothing matches, the cell is empty. Tab offers the entry's fields after
+<code>][0].</code>.</p>
+<p>A column can also calculate: <code>death.date.dateval[2] - birth.date.dateval[2]</code>
+shows each person's age at death by year, and <code>(death.date.sortval - birth.date.sortval) // 365</code> the whole years between the exact dates. It's
+empty for anyone without a dated birth and death, and, like any number
+column, it can be sorted. See <a href="goql.html#arithmetic">Arithmetic</a>.</p>
+<p>A count can have a condition, written as a comprehension. On the
+Families list, <code>len([c for c in child_ref_list if c.frel == "Birth" and c.mrel == "Birth"])</code> counts the
+children who are a birth child of both parents, leaving out adopted and
+step children.</p>
+<h3 id="counting-different-values">Counting different values</h3>
+<p><code>distinct(...)</code> counts each different value once. On the People list,
+<code>len(distinct([f.father for f in parent_families]))</code> is how many
+different fathers a person has across their parent families. A man
+recorded as father in two of them counts once, and a family with no
+father recorded doesn't count at all. Subtract one,
+<code>len(distinct([f.father for f in parent_families])) - 1</code>, for "other
+fathers" besides one; it shows -1 for someone with no father recorded.</p>
+<p>The same works for any field: <code>len(distinct([e.place for e in events]))</code>
+is how many different places a person's events happened in. Without
+<code>distinct</code>, <code>len([f.father for f in parent_families])</code> counts the
+families that have a father, so subtracting the two,
+<code>len([f.father for f in parent_families]) - len(distinct([f.father for f in parent_families]))</code>,
+finds a father recorded in more than one of someone's parent families,
+which is often a duplicate family. Both work in a search too, e.g.
+<code>len(distinct([f.father for f in parent_families])) &gt; 1</code>.</p>
+<p><code>distinct</code> needs a field to compare (<code>f.father</code>, not just <code>f</code>), and so
+far it can only be counted, inside <code>len(...)</code>. Tab offers <code>distinct</code>
+after <code>len(</code>. It needs a server with GOQL 0.5.19 or newer; an older one
+shows an error for the column.</p>
+<h3 id="an-events-people">An event's people</h3>
+<p>An event doesn't store who it belongs to: each person or family lists
+the event, with a role (Primary, Witness, Family, ...). In the Events
+list, <code>event_refs</code> turns that around, and <code>referrer</code> is the person or
+family on each link. <code>event_refs['Primary'].referrer.primary_name</code> is
+the event's main person, the same person Gramps shows as Main
+Participants.</p>
+<p>That makes a column for the person's age at the event:
+<code>(date.sortval - event_refs['Primary'].referrer.birth.date.sortval) // 365</code>.
+Search for <code>type == 'Death'</code> to see it as age at death, or add
+<code>and (date.sortval - event_refs['Primary'].referrer.birth.date.sortval) // 365 &gt; 90</code>
+to find everyone who died over 90. The age counts 365-day years, so
+near a birthday it can be a year high; dividing by <code>365.25</code> is closer.
+The cell is empty when the person has no dated birth, or when the event
+belongs to a family.</p>
+<p>With several Primary people, the column picks one of them, always the
+same one. Use <code>event_refs</code>, not <code>backlinks['Person']</code>, for this:
+<code>backlinks</code> includes witnesses and anyone else linked to the event,
+without telling them apart. It needs a server with GOQL 0.5.21 or
+newer; an older one shows an error for the column.</p>
+<h3 id="an-attribute-by-its-type">An attribute by its type</h3>
+<p>Attributes have a shorthand: put the type's name in the brackets.
+<code>attribute_list['Occupation'].value</code> shows a person's first Occupation,
+and in the Citations list <code>source.attribute_list['Film'].value</code> shows
+the cited source's "Film" attribute. Gramps' own types (Occupation, Age,
+Nickname, ...) and ones you made up yourself both work, spelled as Gramps
+shows them. The same works in a search, e.g.
+<code>attribute_list['Occupation'].value == 'Farmer'</code>. Tab offers the
+attribute's fields after <code>['Occupation'].</code>.</p>
+<h3 id="sorting-a-list">Sorting a list</h3>
+<p>Click any column's header to sort the list by it, and click again to
+reverse the order. That works for your own columns too.</p>
+<p>Dates sort by date. Events with no date, and people with no birth or
+death event, come first in ascending order. Names sort the way the People
+list's Name column does: by surname then given name, or the other way
+round, following the tree's name format. That covers the Families list's
+Father and Mother columns and any name column of your own. An event's
+Place sorts the way the Places list does, by the place's own name and
+then its title.</p>
+<p>A few columns can't be sorted, and clicking their header does nothing.
+Types, such as an event's type, are among them. Gramps stores a type as a
+number, and those numbers aren't in alphabetical order (Marriage comes
+before Birth), so sorting by them would look wrong. The same goes for
+the Media list's Type column and the titles of discussions and stories.
+In the Columns dialog, a column that shows a type says "Can't be sorted".</p>
+<h3 id="sorting-by-two-things-at-once">Sorting by two things at once</h3>
+<p>Every column that can be sorted has a <strong>Then sort by</strong> in its details in
+the Columns dialog. Clicking the column's header sorts by the column
+first, and rows with the same value by what you pick there. That's how
+you group records by one thing and order each group by another. On the
+People list, a <code>birth.place.title</code> column with <strong>Birth</strong> as its "Then
+sort by" lists everyone born in each place together, oldest first. An
+"Age at death" column with <strong>Name</strong> lists people by age, alphabetically
+within each age.</p>
+<p>Pick another of the list's columns, or <strong>Custom expression…</strong> to type a
+GOQL expression of your own, such as <code>len(citations)</code>; Tab completes field
+names, as in the value box. <strong>Nothing more</strong> leaves only the list's usual
+order. Under it, <strong>Full order</strong> spells out the whole sort, ending with the
+list's usual order ("Birth place, then Birth, then Name"), which settles
+whatever is still tied.</p>
+<p>Dates sort by date and names follow the tree's name format, as they do in
+a column. The second sort runs the same way as the column: reversing the
+column reverses it too.</p>
+<p>For your own columns, "Then sort by" is part of the column, so a shared
+column's is shared too. For a built-in column it's kept in this browser,
+like the list's order, and <strong>Reset to defaults</strong> puts it back. Some
+built-in columns come with one: the Events list's Date column sorts
+events on the same date by their description, and the Citations list's
+Source column by page.</p>
+<p>Types can't be used, for the same reason they can't be sorted, and
+neither can a whole record or a list; the box says why when you save. If
+the expression reads something no column shows yet, such as
+<code>birth.place.title</code>, saving reloads the list to fetch it.</p>
+<h3 id="sorting-big-lists">Sorting big lists</h3>
+<p>Sorting by a value inside each record means the server reading every
+record in the list for each page it sends, which on a large tree takes
+minutes and slows the server down for everyone else. So columns such as
+dates, parents, an event's place, a citation's source, a note's text and
+most of your own columns only sort while the list has at most 5,000 rows. On a
+bigger list the header doesn't respond, and hovering over it says why;
+search or filter the list down first. If a sorted list grows past that,
+for example when you clear the search, it goes back to its usual order
+and says so.</p>
+<p>Columns stored as their own field on each record, such as Gramps ID,
+Description, Page or Last changed, sort at any size, and so does the
+column a list is normally in order by (People's Name, Places' Title).</p>
+<h3 id="keeping-your-columns-up-to-date">Keeping your columns up to date</h3>
+<p>A column that reads another record, such as <code>birth.place.title</code>, updates
+when that record is edited, the same way the built-in Birth column
+follows an edited birth event, and <code>parent_families[0].father.primary_name</code>
+follows an edit to the father. So does a count over a record's own
+events, citations, children and so on: <code>len([e for e in events if e.type == "Burial"])</code> changes when one of the person's
+events is edited.</p>
+<p>If the list is sorted by such a value (Birth, Father, or a column of
+your own), an edit to the linked record also moves the row to its new
+place in the list.</p>
+<p>A few expressions read records the list can't watch: references from
+other records (<code>backlinks</code>), and a link inside a count's condition, such
+as <code>len([e for e in events if e.place.title == "Chicago"])</code> (the events are watched,
+their places aren't). Counting <code>f.father</code> across parent families is
+watched (it's stored on the families), but
+<code>len(distinct([f.father.primary_name.first_name for f in parent_families]))</code>
+reads the fathers' own records, which aren't. The dialog marks these. After those records are
+edited, the column can stay out of date, even after reloading the page,
+until the list is next fetched from the server: when you search, sort or
+save the Columns dialog, or when that row's own record changes.</p>
+<h2 id="filters">Filters</h2>
+<p>A <strong>Filters</strong> button next to every primary list's title (People, Families,
+Events, Places, Repositories, Sources, Citations, Media, Notes; every list
+except Tags) opens a dialog for narrowing the list down.</p>
+<p>A filter is made of <strong>rules</strong>, such as "Females", "People with media" or
+"Birth date between". Every rule works as a filter on its own: pick it and
+press Apply. When one rule isn't enough, a filter can combine several with
+AND, OR and NOT, and you can save that combination under a name to use
+again.</p>
+<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/filters.gif" alt="Building a filter on the People list from two rules, Females and People with media: applying it narrows the list to 34 people and the header names the filter, and clearing it brings the whole list back" width="720" height="428"></p>
+<h3 id="picking-a-filter">Picking a filter</h3>
+<p><strong>Choose a filter…</strong> at the top of the dialog lists everything you can
+apply to the list you're on:</p>
+<ul>
+<li><strong>Saved filters</strong>: the combinations saved on this tree</li>
+<li><strong>Built-in filters</strong>: ready-made combinations that come with Gramps
+Connect</li>
+<li>every <strong>rule</strong> for this list, grouped by category (Relationships on
+People, then Dates, Properties, Associations, Tags, Privacy)</li>
+<li><strong>Custom Rules</strong>: rules written for this tree</li>
+</ul>
+<p>Type a few letters in the box to find one, pick it, and press Apply. Nothing
+changes in the list until you press Apply. The first entry, "New Filter",
+starts over with nothing picked.</p>
+<p>A rule that needs something from you, such as "Birth date between" or
+"Tagged", shows its boxes right under the list, ready for typing. Fill them
+in, then press Apply.</p>
+<p>The rest of the dialog stays tucked behind a collapsed <strong>▸ Edit options</strong>
+toggle, so picking something and pressing Apply is all most people need.
+The full editor for combining rules is one click away.</p>
+<h3 id="filtering-by-relatives">Filtering by relatives</h3>
+<p>To see someone's family in the People list, select them and use
+<strong>Filter by relatives ▾</strong> in the lower pane. It's there for one person and
+for a selection of several, up to 1,000 people. The menu offers
+<strong>Ancestors</strong>, <strong>Descendants</strong>, <strong>Parents</strong>, <strong>Children</strong>, <strong>Spouses and
+partners</strong> and <strong>Brothers and sisters</strong>.</p>
+<p>Picking one opens the Filters dialog with that rule filled in for the
+people you selected, highlighted for a moment so you can see what was
+added. Press Apply to see them. Nothing changes in the list until you do.</p>
+<p>The new rule is added to the filter you already have, joined with AND. If
+the list shows only women and you pick Descendants, you get the women
+among those descendants. To get everyone the two rules find between them
+instead, switch the group to OR in the Filter Builder. To start over from
+just the relatives, remove the other rules.</p>
+<p>The rule names the people you selected, not the relatives found, so the
+filter stays up to date: apply it again after adding a child to the tree
+and the child is included. It can be saved like any other filter. The
+rules and their options are described under
+<a href="#relationship-rules">Relationship rules</a>.</p>
+<p>The menu's heading names the people it starts from: "Relatives of Thomas
+Hale:", or "Relatives of Thomas Hale and 2 others:" for a selection. A long
+name is cut short; hold the pointer over it to read it all.</p>
+<h3 id="relatives-of-the-people-a-list-shows">Relatives of the people a list shows</h3>
+<p>When the People list is filtered by a single rule that says who it shows,
+<strong>Filter by relatives ▾</strong> has a second section that starts from those
+people instead of the ones selected. That rule can be <strong>Bookmarked</strong>,
+<strong>Home Person</strong> or one of the relationship rules. With the list filtered
+by Bookmarked, the section is "Relatives of bookmarked people:"; with it
+filtered by Ancestors of the home person, "Relatives of ancestors of the
+home person:".</p>
+<p>Picking from this section replaces the list's rule instead of adding to
+it, and the new rule keeps the old one inside it. Its chip reads
+"Bookmarked people", or "Ancestors of the home person", and it's worked
+out again each time the filter runs: bookmark someone else and their
+relatives are found next time.</p>
+<p>Step by step, this walks the tree as far as you like. Filter by your
+bookmarks, pick Ancestors with From generation 2 to get the grandparents,
+then Children from the second section to get their children: the aunts
+and uncles, and your parents. A chain can be up to four rules deep.</p>
+<p>A rule kept inside another can't have <strong>Include these people</strong> ticked,
+and it has to start from one thing: people chosen one by one, a group, or
+another rule. When the list's rule doesn't fit, or the filter has more
+than one rule, the second section doesn't appear. To change the options
+of the rule inside, remove its chip and build the chain again.</p>
+<h3 id="built-in-filters">Built-in filters</h3>
+<p>Every tree starts with a few ready-made filters, under "Built-in filters"
+in <strong>Choose a filter…</strong>:</p>
+<ul>
+<li><strong>Research gaps</strong>: people with no birth date, missing a parent, or with
+no sources</li>
+<li><strong>People without sources</strong></li>
+<li><strong>Incomplete people</strong>: people with an incomplete name, no birth date, or
+an event missing its date or place</li>
+<li><strong>Families without sources</strong> and <strong>Events without sources</strong>, on those
+lists</li>
+</ul>
+<p>They come with the app rather than being stored in your tree, so everyone
+sees them, including guests, and they can improve in later versions.</p>
+<h3 id="changing-a-built-in-filter">Changing a built-in filter</h3>
+<p>Pick a built-in filter, change its rules under <strong>Edit options</strong>, and press
+<strong>Save</strong>. That saves your version in the tree, where it takes the
+built-in's place for everyone. It's listed as "(edited)" after its name.
+Anything that uses it, such as a "Matches saved filter" rule, uses your
+version from then on.</p>
+<p><strong>Restore original</strong>, at the bottom of the dialog, deletes your version
+and brings back the one that came with the app. A notice offers <strong>Undo</strong>
+right afterwards, in case you change your mind.</p>
+<p>If a later version of Gramps Connect changes a built-in filter you've
+edited, picking it shows a note saying so. <strong>Keep mine</strong> keeps your
+version and the note goes away; <strong>Use the new version</strong> restores the
+original.</p>
+<p>To start a separate filter from a built-in instead, use <strong>Copy…</strong>.</p>
+<h3 id="hiding-a-built-in-filter">Hiding a built-in filter</h3>
+<p>A built-in filter can't be deleted, but <strong>Hide</strong> (where Delete usually is)
+takes it out of the list. Hiding is only for you, in this browser, and
+doesn't change the tree. <strong>Show hidden built-in filters</strong>, next to the
+list, brings them all back. A filter that uses a hidden one keeps working.</p>
+<h3 id="the-built-in-rules">The built-in rules</h3>
+<p>There are dozens of built-in rules, matching the desktop app's Custom
+Filter rules. Examples for People:</p>
+<ul>
+<li>Females / Males</li>
+<li>no recorded birth date</li>
+<li>missing parents</li>
+<li>has media</li>
+<li>tagged with a name you type in (any tag on the tree)</li>
+<li>born or died between two dates you type in (any date Gramps understands,
+not just a bare year)</li>
+</ul>
+<h4 id="relationship-rules">Relationship rules</h4>
+<p>On the People list, the <strong>Relationships</strong> rules find people by how they're
+related to people you choose: <strong>Ancestors of</strong>, <strong>Descendants of</strong>,
+<strong>Parents of</strong>, <strong>Children of</strong>, <strong>Spouses and partners of</strong> and <strong>Brothers
+and sisters of</strong>. <strong>Add a person…</strong> searches for someone to add. Each
+person shows as a name chip with their Gramps ID, and one rule can start
+from up to 1,000 people. A person who has since been deleted shows as "Not
+found".</p>
+<p>Above the search, <strong>The home person</strong> and <strong>Bookmarked people</strong> add a
+group instead of one person. A group is worked out each time the filter
+runs, so the rule follows a change of home person or bookmarks. Groups
+don't count toward the 1,000.</p>
+<p>Each rule has a few options:</p>
+<ul>
+<li><strong>Generations</strong> (Ancestors and Descendants): how far to go. Left at
+"All", every generation.</li>
+<li><strong>From generation</strong> (Ancestors and Descendants): the nearest generation
+to keep. 1, the parents or children, unless you change it; 2 starts at
+the grandparents or grandchildren. Someone related in two ways counts by
+the nearer one.</li>
+<li><strong>Birth parents only</strong> (Ancestors and Parents): leaves out adoptive,
+step and foster parents.</li>
+<li><strong>With their spouses</strong> (Descendants and Children): adds the spouses and
+partners of everyone found.</li>
+<li><strong>Include half-brothers and sisters</strong> (Brothers and sisters): off, it
+finds children of the same parents, as in Gramps; on, it adds children
+who share only one parent.</li>
+<li><strong>Include these people</strong>: adds the people you chose to the result.
+Without it they're left out, unless one of them is related to another
+in the same rule, such as two siblings chosen together in Brothers and
+sisters.</li>
+</ul>
+<p>A filter can find at most 10,000 people through these rules. Past that, the
+dialog says so and suggests fewer generations or fewer people.</p>
+<p>A guest sees only people who aren't private, so for a guest these rules stop
+at a private person: no ancestors are found through a private parent.</p>
+<h4 id="built-in-rules-on-every-list">Built-in rules on every list</h4>
+<p>Every list with a Filters button (all but Tags) has a basic set of
+built-in rules. Each list gets the ones that make sense for that type:</p>
+<ul>
+<li><strong>Tagged</strong> (with a tag name you type in), <strong>Private</strong> and <strong>Not private</strong>,
+on every list</li>
+<li><strong>with notes</strong>, on all but Notes</li>
+<li><strong>with media</strong>, on Families, Events, Places, Sources and Citations</li>
+<li><strong>with sources</strong>, on Families, Events, Places and Media</li>
+<li><strong>with attributes</strong>, on People, Families, Events, Sources, Citations
+and Media</li>
+<li><strong>Unused people</strong>, <strong>Unused families</strong>, <strong>Unused events</strong> and so on, one
+on each list (see <a href="#finding-unused-records">Finding unused records</a>)</li>
+</ul>
+<h4 id="rules-for-each-type">Rules for each type</h4>
+<p>Every list except People also has most of the desktop app's own rules
+for its type, with a value to fill in:</p>
+<ul>
+<li><strong>Families:</strong> given name contains, surname contains, and Gramps ID
+matches a regular expression, each for the father, the mother or any
+child;
+Relationship type is; Number of children; Has a family event of type
+(optionally between two dates); Has a family event with place name or
+description containing; Has attribute; Cites the source with Gramps ID;
+Has a citation with Volume/Page containing; Number of LDS ordinances</li>
+<li><strong>Events:</strong> Event type is, Event date between, Description contains,
+Has attribute (an attribute type and part of its value)</li>
+<li><strong>Places:</strong> Place type is, Name contains (the place's own name or an
+alternative name), Code contains, Places without coordinates</li>
+<li><strong>Sources:</strong> Title, Author, Abbreviation or Publication info contains,
+Number of repositories, Repository call number contains, Has attribute</li>
+<li><strong>Citations:</strong> Volume/Page contains, Confidence at least, Date between,
+Source's Gramps ID is or matches a regular expression, Source title or
+author contains, Has attribute</li>
+<li><strong>Media:</strong> Title, Media type or Path contains, Date between, Has
+attribute, Cites the source with Gramps ID, Has a citation with
+Volume/Page containing</li>
+<li><strong>Repositories:</strong> Name contains, Repository type is, Address contains,
+Web address contains</li>
+<li><strong>Notes:</strong> Text contains, Text matches a regular expression, Note type is</li>
+</ul>
+<h4 id="rules-shared-by-those-lists">Rules shared by those lists</h4>
+<p>Those eight lists also share these rules:</p>
+<ul>
+<li><strong>Gramps ID is</strong>, <strong>Gramps ID matches a regular expression</strong>,
+<strong>Changed since</strong> and <strong>Number of references</strong> (more than, fewer than
+or exactly a count), on all eight</li>
+<li><strong>Notes contain text</strong>, <strong>Notes match a regular expression</strong> and <strong>Has a
+note of type</strong>, on all but Notes</li>
+<li><strong>Has a citation with confidence at least</strong>, on Families, Events, Places
+and Media</li>
+</ul>
+<h4 id="filling-in-values">Filling in values</h4>
+<p>A type value (event, place, note, repository, relationship or attribute
+type) offers Gramps' standard types as you type, and also takes the name
+of a custom type. Source and citation attributes are always custom in Gramps, so just
+type the name. Text and regular-expression matches ignore upper and lower
+case, as in the desktop app. <strong>Changed since</strong> takes a date like
+2024-05-01, with an optional time like 2024-05-01 14:30, in your own time
+zone.</p>
+<h4 id="differences-from-the-desktop-app">Differences from the desktop app</h4>
+<p>A few desktop rules work differently here:</p>
+<ul>
+<li>The <strong>date between</strong> rules use a plain date range. The desktop's date
+rule also counts "about" and "before" dates as overlapping.</li>
+<li><strong>Name contains</strong> for Places, and <strong>place name containing</strong> for family
+events, don't search the full place title built from the places that
+enclose it.</li>
+<li>The family member name rules look at each name's first surname. That's
+its primary surname unless a person with several surnames has marked a
+later one primary.</li>
+<li><strong>Address contains</strong> for Repositories looks in each part of an address
+(street, city, country, ...) separately, so text that runs across two
+parts, like "Main St, Springfield", won't match.</li>
+<li><strong>Source's Gramps ID is</strong> for Citations finds what it says. The same
+rule in the desktop app (Gramps 6.0) never matches anything.</li>
+<li>The <strong>Relationships</strong> rules start from people you choose, up to 1,000
+in one rule. The desktop's ancestor and descendant rules start from one
+person. Its parents, children, spouses and siblings rules start only from
+the people another filter matches, so finding one person's brothers and
+sisters there means making a filter for that person first.</li>
+<li><strong>Brothers and sisters of</strong> looks at every family a person is a child
+in, and can include half-brothers and sisters. The desktop's siblings
+rule looks only at a person's first parent family.</li>
+<li><strong>From generation</strong> counts each person by their nearest relationship.
+The desktop's "at least  generations away" rules count every way
+someone is related, so with cousins who married, someone who is both a
+grandparent and a great-grandparent matches "from generation 3" there
+but not here.</li>
+</ul>
+<p>People have their own rules, described above. Their remaining desktop
+rules aren't here yet; until they are, you can write your own as Custom
+Rules.</p>
+<h4 id="bookmarks-home-person-and-saved-filters">Bookmarks, home person and saved filters</h4>
+<p>Three rules use what's already set up in the app instead of a value you
+type:</p>
+<ul>
+<li><strong>Bookmarked</strong>, on every list, matches the records starred as
+<a href="#bookmarks">bookmarks</a>. The bookmarks are the tree's shared ones, so it
+finds the same records for everyone.</li>
+<li><strong>Home Person</strong>, on People, matches your <a href="#the-home-person">home person</a>.
+It's greyed out until you've set one. The desktop app's version of this
+rule uses the database's default person instead, which can be someone
+else.</li>
+<li><strong>Matches saved filter "…"</strong> appears in <strong>+ Add rule</strong> under <strong>Saved
+filters</strong>, once for each saved filter of the same kind. It matches whatever that filter
+matches, so you can build on a filter you've already saved, or use NOT
+to find everyone it leaves out. A saved filter can use another one. The
+filter you're editing is greyed out in the list, since a filter can't
+use itself.</li>
+</ul>
+<p>These rules use the bookmarks, home person and saved filters as they are
+when you click <strong>Apply</strong>. If a bookmark or a saved filter changes later,
+apply the filter again to pick that up.</p>
+<h3 id="combining-rules-into-a-filter">Combining rules into a filter</h3>
+<p>Open <strong>Edit options</strong> to see the <strong>Filter Builder</strong>. Whatever you picked in
+<strong>Choose a filter…</strong> is already there, so you can start from one rule and
+add more.</p>
+<p><strong>+ Add rule</strong> opens a searchable list of the same rules, grouped the same
+way; click one to add it. When the filter is empty the list is already
+open.</p>
+<p>Combine several rules with AND or OR, and nest a rule group inside another
+to mix the two. Negate any single rule or whole group with its own <strong>NOT</strong>
+checkbox. There's no separate "not" filter to create, unlike the desktop
+app.</p>
+<p>Under the hood the dialog builds the same GOQL the search box's GOQL mode
+uses, shown read-only underneath the Filter Builder.</p>
+<h4 id="when-there-are-no-rules-to-add">When there are no rules to add</h4>
+<p>If a list ever has nothing to pick, with no built-in rules and no Custom
+Rules for it, <strong>+ Add rule</strong> doesn't show an empty search box. It says
+there are no rules for this list yet and points you to the <strong>Custom
+Rules</strong> button just above the Filter Builder. Once you save a Custom Rule
+there, it appears in <strong>+ Add rule</strong> with the usual search box.</p>
+<h3 id="changing-a-saved-filter">Changing a saved filter</h3>
+<p>To change a saved filter, pick it and edit its rules inside Edit options.
+An "Unsaved changes" note appears next to the dropdown while you do.</p>
+<p>Picking something else from <strong>Choose a filter…</strong> while that note is
+showing asks you to confirm first, so an edit in progress is never thrown
+away. Switching from one single rule to another doesn't ask, since picking
+the rule again is one click.</p>
+<h3 id="saving-a-filter">Saving a filter</h3>
+<ul>
+<li><strong>Save</strong> (enabled once you've changed something) saves your changes back
+to the loaded filter.</li>
+<li><strong>Copy…</strong> leaves the original untouched and makes a separate filter,
+named "that filter's name (copy)" to start with.</li>
+<li><strong>Save…</strong> (when no saved filter is picked) names a new filter for the
+first time, so a single rule with its values filled in can be saved
+too.</li>
+</ul>
+<p>Copy and Save reject a name already used by another saved filter in the
+same list, right in the naming dialog, so a second filter can't shadow the
+first.</p>
+<h3 id="deleting-a-filter">Deleting a filter</h3>
+<p><strong>Delete</strong> removes the picked saved filter and empties the Filter Builder.
+It sits in the button row at the bottom, next to Clear, Save and Apply, and
+is disabled unless a saved filter is picked. Built-in rules and Custom
+Rules can't be deleted from here. For a built-in filter the button is
+<strong>Hide</strong> instead, or <strong>Restore original</strong> if it has been edited (see
+<a href="#built-in-filters">Built-in filters</a>).</p>
+<h3 id="custom-rules">Custom rules</h3>
+<p>Need a rule that's not in the built-in list? <strong>Custom Rules</strong>, inside Edit
+options, opens a small manager where you name and save a raw GOQL snippet.
+This is the one place in Filters that accepts raw query text. A circled
+"i" next to it opens the same GOQL syntax reference the search box uses.</p>
+<p>The snippet runs against your tree in the background as you type, so
+<strong>Create</strong> and <strong>Save</strong> only enable once it's valid. A typo is caught right
+there, not the next time the rule gets used.</p>
+<p>The snippet box has the same Tab completion as the GOQL search box (see
+<a href="#tab-completion-in-goql-search">Tab completion in GOQL search</a>). A
+parameter like <code>{minAge}</code> counts as a value, so
+<code>birth.date.sortval &lt; {minAge} </code> + Tab still offers <code>and</code> and <code>or</code>.</p>
+<p>Edit or delete any rule you've made. From then on it's in <strong>Choose a
+filter…</strong>, under Custom Rules, to use on its own, and in <strong>+ Add rule</strong> to
+combine with others.</p>
+<h4 id="column-names-in-rules">Column names in rules</h4>
+<p>A rule can name a column in backticks, as in the search box (see
+<a href="#using-a-columns-name-in-goql">Using a column's name in GOQL</a>). The rule
+stays linked to the column: change the column's expression, and every
+rule that names it, and every saved filter using those rules, follows the
+next time it runs. Renaming the column doesn't break the rule; editing
+the rule shows the new name.</p>
+<p>Rules are shared with everyone on the tree, so a rule can only name
+built-in columns and columns shared with the tree, not ones kept in your
+browser only. If a column a rule names is deleted from the tree, using
+the rule says which rule and which column.</p>
+<h4 id="rules-with-parameters">Rules with parameters</h4>
+<p>A custom rule can take its own named, typed parameters, as the built-in
+tag and date rules do. Add one or more parameters (String or Integer) and
+reference each as <code>{name}</code> in the GOQL. Once saved, picking the rule
+shows a box for each value, the same as a built-in rule that needs one.</p>
+<h3 id="where-filters-and-rules-are-kept">Where filters and rules are kept</h3>
+<p>Saved filters and Custom Rules are kept in the tree, so everyone on it
+can use them. Each one is a Media item, tagged "Saved Filter" or
+"Custom Rule", which is how it appears in the Media list. Its Type column
+says "Saved Filter" or "Custom Rule" rather than "Document", so they're
+easy to tell apart from real documents.</p>
+<p>Change them in Filters, as described above, not from the Media list.
+Deleting one in the Media list removes it for everyone, and like any other
+change it can be undone from History.</p>
+<h3 id="finding-unused-records">Finding unused records</h3>
+<p>Every list has a built-in rule that finds the records nothing else in the
+tree uses: <strong>Unused people</strong>, <strong>Unused families</strong>, <strong>Unused events</strong>,
+<strong>Unused places</strong>, <strong>Unused repositories</strong>, <strong>Unused sources</strong>, <strong>Unused
+citations</strong>, <strong>Unused media</strong> and <strong>Unused notes</strong>. They're under
+<strong>Associations</strong> in <strong>+ Add rule</strong>. Together they do the job of the
+desktop app's Remove Unused Objects tool, which shows them all in one
+window.</p>
+<p>A record counts as unused when nothing points to it. An event belongs to
+no one, a note is attached to nothing, a source has no citations, a place
+has no events and no places inside it. An unused family has no one in it.
+An unused person belongs to no family and has no associations, to or from
+anyone. A note that links to a record, like an image placed in a note's
+text, counts as using it.</p>
+<p>Some records are meant to stand alone, so these rules leave them out:
+To Do and Link notes (as the desktop tool does), discussions, messages,
+stories, Evidence Board case files and write-ups, blog posts, and the
+app's own media: Gramplets, saved filters, custom rules, list columns, map
+overlays and generated reports and exports.</p>
+<p>A photo or event used in a story, and a record pinned on an Evidence
+Board, counts as used (see
+<a href="data-model-and-editing.html#stories-and-case-files-in-referenced-by">Stories and case files in Referenced by</a>).
+A story or case file saved before that was added counts only once it's
+edited and saved again. Until then, what it shows can be listed as unused.</p>
+<p>Deleting unused records can make others unused. Once you've deleted
+unused citations, their sources may have none left, so run <strong>Unused
+sources</strong> again afterwards. The desktop tool works the same way.</p>
+<p>To delete what a rule finds, see
+<a href="#acting-on-everything-a-filter-finds">Acting on everything a filter finds</a>.
+A delete can be undone: see
+<a href="data-model-and-editing.html#undoing-a-delete">Undoing a delete</a>.</p>
+<h3 id="acting-on-everything-a-filter-finds">Acting on everything a filter finds</h3>
+<p>To delete or tag every record a filter or search finds, press Ctrl/Cmd+A
+in the list to select them all, then use Delete or Tag. See
+<a href="data-model-and-editing.html#selecting-everything-a-list-shows">Selecting everything a list shows</a>.</p>
+<h2 id="the-home-person">The home person</h2>
+<p>Set a particular person as your own point of reference in the tree. The
+Home page and some community add-ons build on it.</p>
+<p>Opening the People list for the first time in a session starts with the
+home person selected instead of the first row, unless you arrived with a
+specific person already chosen.</p>
+<h3 id="changing-or-clearing-the-home-person">Changing or clearing the home person</h3>
+<p>In the Home page's <strong>Home Person &amp; Family</strong> card, the pencil next to your home person's name picks someone
+else. The same dialog has <strong>No Home Person</strong>, which clears it, leaving the
+Home page, the charts and the People list as they are for someone who
+never set one.</p>
+<p>Your choice is kept in this browser, so another computer or browser starts
+without it, unless the tree's owner has linked your account to a person
+(see below).</p>
+<h3 id="the-person-linked-to-your-account">The person linked to your account</h3>
+<p>The tree's owner can link your account to the person who is you in the
+tree (see <a href="administration-and-settings.html#linking-a-user-to-a-person">Linking a user to a person</a>).
+That person is then your home person on every computer and browser you
+sign in from, without your setting anything.</p>
+<p>You can still pick someone else, or choose <strong>No Home Person</strong>; that choice
+applies in that browser only. When it differs from the person linked to
+your account, the same dialog has <strong>Back to me</strong>, which goes back to that
+person.</p>
+<p>Only the owner can set or change the link, so if it's wrong, ask them. It
+needs Gramps Web API server 3.27 or later.</p>
+<h3 id="the-trees-own-home-person">The tree's own Home Person</h3>
+<p>A tree can also have a Home Person of its own: the one set in Gramps with
+<strong>Edit → Set Home Person</strong>, which comes along when you open a tree from
+Gramps or import a Gramps backup. When you haven't picked anyone in this
+browser and your account isn't linked to a person, that person is your
+home person. Picking someone else doesn't change the tree's own Home
+Person, which Gramps still shows.</p>
+<h3 id="going-to-the-home-person">Going to the home person</h3>
+<p>The house button at the far right of the People list's header, across from
+<strong>Filters</strong>, jumps straight to your home person: it selects them in the list
+and shows their details, wherever you are in the list.</p>
+<p>If you haven't set a home person yet, the button makes the selected person
+your home person instead, like <strong>Edit → Set Home Person</strong> in Gramps. With
+no one selected, it's greyed out.</p>
+<h3 id="the-home-family">The home family</h3>
+<p>A home family is a bookmark with a name: one family you come back to
+often, such as the couple a project's cousins all descend from. It's on
+the Home page, in the <strong>Home Person &amp; Family</strong> card.</p>
+<p>It starts out as your home person's own family (the first, if they have
+several), or their parents' family if they have none of their own. After
+that it stays as it is, even if you change your home person.</p>
+<p>The pencil next to it picks another family, or choose <strong>Use the home
+person's family</strong> in the same dialog to set it from your home person as
+they are now. Like the home person, it's kept in this browser, separately
+for each tree, and nobody else sees a difference.</p>
+<p>The house button at the far right of the Families list's header jumps to
+it, as the one on People does for the home person. If there's no home
+family, the button makes the selected family the home family instead.</p>
+<p>Searches, filters and Gramplets can use it by name (see
+<a href="#the-home-person-home-family-and-bookmarks-in-goql">The home person, home family and bookmarks in GOQL</a>).</p>
+<h3 id="relationship-to-your-home-person">Relationship to your home person</h3>
+<p>When you select one person on People, a line just below the buttons at the
+top of the right-hand pane says how they're related to your home person, e.g. "Xena Cousin is Hal Home's
+second cousin" or "... father-in-law". <strong>Graph</strong> shows the
+people in between in the
+<a href="data-model-and-editing.html#the-relationship-window">Relationship window</a>. With
+two people selected, the same sentence relates them to each other instead (see
+<a href="data-model-and-editing.html#how-two-selected-people-are-related">How two selected people are related</a>).</p>
+<p>The search follows parents, children, siblings and marriages up to 15
+links; past that, the line says they aren't related. For the home person
+themselves it says so. It waits a moment after you select
+someone, so moving quickly through the list doesn't search for every row on
+the way.</p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/Search-and-Filters">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>

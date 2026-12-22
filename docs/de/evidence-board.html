@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="de">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beweistafel · Gramps Connect</title>
+<meta name="description" content="Die Beweistafel ist die Pinnwand eines Detektivs für die Arbeit an einer Forschungsfrage. Du heftest die beteiligten Personen und Datensätze an, verbindest…">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Beweistafel · Gramps Connect">
+<meta property="og:description" content="Die Beweistafel ist die Pinnwand eines Detektivs für die Arbeit an einer Forschungsfrage. Du heftest die beteiligten Personen und Datensätze an, verbindest…">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/de/evidence-board.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/de/evidence-board.html">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/evidence-board.html">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/evidence-board.html">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/evidence-board.html">
+<link rel="icon" href="../../app/public/favicon-32.png">
+<link rel="stylesheet" href="../../app/src/design/tokens.css">
+<link rel="stylesheet" href="../docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="../docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../../"><img src="../../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../../blog/">Blog</a>
+<a href="../../tour/">Tours</a>
+<a href="./">Dokumentation</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="Suchen …" aria-label="Suche" data-lang="de" data-none="Keine Treffer">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">Menü</button>
+</div>
+<nav class="pages" id="pages" aria-label="Dokumentation">
+<p><strong><a href="./">Startseite</a></strong></p>
+<p><strong>Erste Schritte</strong></p>
+<ul>
+<li><a href="overview.html">Übersicht</a></li>
+<li><a href="installing.html">Installation</a></li>
+<li><a href="deploying.html">Bereitstellung</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<p><strong>Die App nutzen</strong></p>
+<ul>
+<li><a href="working-together.html">Gemeinsam arbeiten</a></li>
+<li><a href="messaging.html">Nachrichten</a></li>
+<li><a href="search-and-filters.html">Suche &amp; Filter</a></li>
+<li><a href="goql.html">GOQL (erweiterte Suche)</a></li>
+<li><a href="charts.html">Diagramme</a></li>
+<li><a href="maps.html">Karten</a></li>
+<li><a href="stories-and-photos.html">Geschichten &amp; Fotos</a></li>
+<li><a href="data-model-and-editing.html">Datenmodell &amp; Bearbeitung</a></li>
+<li><a href="citations.html">Fundstellen</a></li>
+<li><a href="evidence-board.html" aria-current="page">Beweistafel</a></li>
+<li><a href="gramplets.html">Gramplets &amp; Add-on-Store</a></li>
+<li><a href="administration-and-settings.html">Verwaltung &amp; Einstellungen</a></li>
+</ul>
+<p><strong>Mitwirken &amp; Entwicklung</strong></p>
+<ul>
+<li><a href="architecture.html">Architektur</a></li>
+<li><a href="under-the-hood.html">Unter der Haube</a></li>
+<li><a href="development.html">Entwicklung</a></li>
+<li><a href="writing-gramplets.html">Gramplets schreiben</a></li>
+<li><a href="roadmap.html">Roadmap &amp; Einschränkungen</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">GitHub-Repository</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="Suchergebnisse" hidden></section>
+<article data-lang="de">
+<p>🌐 <em><a href="../evidence-board.html">English</a></em></p>
+<h1 id="beweistafel">Beweistafel</h1>
+<p>Die Beweistafel ist die Pinnwand eines Detektivs für die Arbeit an einer
+Forschungsfrage. Du heftest die beteiligten Personen und Datensätze an,
+verbindest sie mit Fäden und speicherst, wenn der Fall standhält. Sie
+zeigt nur die wichtigsten Angaben jedes Datensatzes und die Verbindungen
+dazwischen, mit den Belegen im Mittelpunkt. Das vollständige Bearbeiten
+bleibt in den üblichen Editoren und Listen.</p>
+<p>Nichts, was du auf der Tafel tust, kommt in den Stammbaum, bevor du
+speicherst. Bis dahin wartet jede Änderung als <em>offenes Ende</em>, und du
+kannst dir die ganze Liste ansehen, Dinge herausnehmen oder alles
+verwerfen.</p>
+<h2 id="fallakten">Fallakten <a id="case-files"></a></h2>
+<h3 id="einen-fall-beginnen">Einen Fall beginnen <a id="starting-a-case"></a></h3>
+<p>Jede Tafel gehört zu einer <em>Fallakte</em>. Öffne <strong>Fallakten</strong> in der
+Navigationsleiste und klicke auf <strong>Neue Fallakte</strong>. Gib dem Fall einen
+Namen und, wenn du willst, die Frage, die er beantworten soll („Wer waren
+Ruth Carters Eltern?“). Beides erscheint oben auf der Tafel, nach
+<strong>Beweistafel</strong>. Ein Klick auf eines davon ändert es.</p>
+<p>Eine neue Tafel zeigt eine Karte mit zwei Wegen zu beginnen: <strong>Jemanden
+im Stammbaum finden</strong>, das vorhandene Datensätze anheftet, und <strong>Eine
+Spur?</strong>, das von einem Foto oder Dokument ausgeht (siehe
+<a href="#got-a-lead">Eine Spur?</a> unten).</p>
+<h3 id="einen-fall-öffnen">Einen Fall öffnen <a id="opening-a-case"></a></h3>
+<p>Wähle einen Fall in der Liste Fallakten aus und klicke in seinen Details
+auf <strong>Beweistafel öffnen</strong>. Die Liste zeigt Name, Frage, Status und Zahl
+der Karten jedes Falls, wer ihn begonnen hat und wann er sich zuletzt
+geändert hat.</p>
+<h3 id="wo-ein-fall-steht">Wo ein Fall steht <a id="where-a-case-stands"></a></h3>
+<p>Jeder Fall hat einen Status: <strong>Offen</strong>, solange du daran arbeitest,
+<strong>Ungelöster Fall</strong>, wenn er vorerst feststeckt und auf neue Belege
+wartet, oder <strong>Abgeschlossen</strong>, wenn er beantwortet ist. Lege ihn in den
+<strong>Fallnotizen</strong> auf der Tafel fest. Ein neuer Fall beginnt offen, und ein
+ungelöster oder abgeschlossener Fall lässt sich jederzeit wieder auf
+Offen setzen, um ihn wieder aufzunehmen.</p>
+<p>Die <strong>Fallnotizen</strong> haben außerdem ein Feld <strong>Schlussfolgerung</strong>,
+getrennt von den <strong>Notizen zum Fall</strong>: Die Notizen sind zum Durchdenken,
+die Schlussfolgerung sagt, was die Belege zeigen und warum. Wie der Rest
+des Falls werden beide beim Speichern behalten.</p>
+<p>Der Status ist eine Spalte in der Liste Fallakten, und die Details des
+ausgewählten Falls zeigen Status, Notizen und Schlussfolgerung.</p>
+<p>Den Status zu ändern schließt die Tafel nicht. <strong>Schließen</strong> rechts in
+der Werkzeugleiste führt nur zurück zur Liste (siehe
+<a href="#closing-the-board">Die Tafel schließen</a> unten).</p>
+<h3 id="was-in-einem-fall-steckt">Was in einem Fall steckt <a id="whats-in-a-case"></a></h3>
+<p>Du musst die Tafel nicht öffnen, um zu sehen, was ein Fall enthält. Wähle
+ihn in der Liste Fallakten aus, und seine Details listen <strong>Auf der
+Tafel</strong>, die darauf angehefteten Datensätze nach Typ gruppiert, und seine
+<strong>Haftnotizen</strong>.</p>
+<p>Klicke auf einen Datensatz, um seine Details im Bereich darunter zu
+sehen, wie bei einem von irgendwo anders verlinkten Datensatz. Die Namen
+sind die heutigen Namen der Datensätze, nicht die beim Speichern des
+Falls. Ein Datensatz, den jemand seitdem geändert hat, ist mit
+<strong>Geändert, seit der Fall gespeichert wurde</strong> markiert. Ein gelöschter
+Datensatz steht durchgestrichen unter <strong>Nicht mehr im Stammbaum</strong>. Wenn du
+keine vertraulichen Datensätze sehen darfst, werden die, die du nicht
+sehen darfst, nur gezählt.</p>
+<p>Das zeigt den Fall, wie er zuletzt gespeichert wurde. Ungespeicherte
+Arbeit, die du in diesem Browser behalten hast, erscheint erst, wenn du
+die Tafel öffnest.</p>
+<h3 id="die-tafel-schließen">Die Tafel schließen <a id="closing-the-board"></a></h3>
+<p><strong>Schließen</strong> rechts in der Werkzeugleiste führt zurück zu den Fallakten.
+Gibt es ungespeicherte Arbeit, fragt es vorher:</p>
+<ul>
+<li><strong>Speichern …</strong> öffnet den Dialog Speichern.</li>
+<li><strong>Für später behalten</strong> schließt die Tafel und behält deine
+ungespeicherte Arbeit in diesem Browser, sodass alles da ist, wenn du
+den Fall hier wieder öffnest. Niemand sonst sieht sie, und auf deinen
+anderen Rechnern ist sie nicht.</li>
+<li><strong>Änderungen verwerfen</strong> wirft die ungespeicherte Arbeit weg.</li>
+</ul>
+<p>Die Tafel hält deine ungespeicherte Arbeit außerdem laufend im Browser,
+sodass ein geschlossener Tab oder ein Absturz sie nicht verliert.</p>
+<h2 id="auf-der-tafel">Auf der Tafel <a id="on-the-board"></a></h2>
+<h3 id="datensätze-anheften">Datensätze anheften <a id="pinning-records"></a></h3>
+<p><strong>Hinzufügen …</strong> durchsucht den ganzen Stammbaum. Wähle eine Person, ein
+Ereignis, einen Ort, eine Quelle oder einen anderen Datensatz, um seine
+Karte an die Tafel zu heften. Derselbe Dialog kann einen neuen Datensatz
+anlegen (<strong>Neue Person</strong>, <strong>Neues Ereignis</strong>, …), der bis zum Speichern
+als Entwurf auf die Tafel kommt.</p>
+<p><strong>Hinzufügen …</strong> verwendet den Suchindex des Stammbaums. Ist der Index
+noch nicht aufgebaut, sagt der Dialog das, statt nichts zu finden.
+Eigentümer und Administratoren bekommen gleich dort eine Schaltfläche
+<strong>Suchindex aufbauen</strong>; die Suche läuft erneut, wenn er fertig ist.</p>
+<p>Ist eine Karte ausgewählt, listet ihre Seitenleiste die Datensätze, zu
+denen sie führt (die Familie der Eltern einer Person, die Personen auf
+einem Foto, den Ort eines Ereignisses). <strong>Anheften</strong> heftet einen davon
+daneben an die Tafel. <strong>Abnehmen</strong> oben in der Seitenleiste nimmt eine
+Karte von der Tafel. Abnehmen ändert nie den Stammbaum, und <strong>Rückgängig
+machen</strong> in der folgenden Meldung bringt die Karte zurück, wo sie war.</p>
+<h3 id="wie-die-kinder-einer-familie-verwandt-sind">Wie die Kinder einer Familie verwandt sind <a id="how-a-familys-children-are-related"></a></h3>
+<p>Ist eine Familienkarte ausgewählt, listen ihre Spuren jedes Kind mit dem
+Wort <strong>Kind</strong> daneben, wenn es das leibliche Kind beider Eltern ist, was
+der übliche Fall ist.</p>
+<p>Ist es das nicht, steht stattdessen die Beziehung zu jedem Elternteil
+da, zuerst zum Vater, dann zur Mutter: etwa <strong>Geburt/Stiefkind</strong> für das
+Stiefkind von jemandem oder <strong>Adoptiert/Adoptiert</strong> für ein von beiden
+adoptiertes Kind. Fahre mit der Maus darüber, um zu sehen, welcher
+Elternteil welcher ist. Diese stammen aus der Beziehung des Kindes zu
+jedem Elternteil im Datensatz der Familie.</p>
+<h3 id="die-verbindungen-einer-person">Die Verbindungen einer Person <a id="a-persons-associations"></a></h3>
+<p>Die Seitenleiste einer Person listet außerdem ihre <strong>Verbindungen</strong>:
+Personen, die im Stammbaum durch eine andere Beziehung als die Familie
+mit ihr verbunden sind, etwa ein Pate, ein Zeuge, ein Nachbar oder ein
+Geschäftspartner, mit dieser Beziehung neben jedem Namen. Solche Personen sind oft die
+besten Spuren, wenn die Familie selbst nichts mehr hergibt.</p>
+<p><strong>Anheften</strong> heftet diese Person daneben an die Tafel, und <strong>Zeigen</strong>
+findet eine, die schon dort ist. Sind mehrere noch nicht auf der Tafel,
+heftet <strong>Alle anheften</strong> jede davon an. Anheften ändert nie den
+Stammbaum.</p>
+<h3 id="verbindungen-als-faden">Verbindungen als Faden <a id="associations-as-yarn"></a></h3>
+<p>Sind beide Personen auf der Tafel, ist ihre Verbindung ein violetter
+Faden, beschriftet mit dem, was sie ist („Pate“, „DNA-Treffer“), oder
+„verbunden“, wenn das nicht verzeichnet ist. Das ist nützlich für
+Verbindungen, bei denen du noch nicht sicher bist, wo sie hingehören,
+etwa in einem Nachruf genannte Enkel, deren Eltern noch unbekannt sind.</p>
+<p>Um eine hinzuzufügen, zieh vom Pin der einen Person zu dem der anderen
+und wähle <strong>… sind verbunden</strong>. Klicke auf den Faden, um im Feld <strong>Was …
+für … ist</strong> zu sagen, was die zweite Person für die erste ist.
+<strong>Verbindung entfernen</strong> nimmt die Verbindung beim Speichern weg, wie jeden
+anderen Faden.</p>
+<h3 id="karten-und-ihre-größen">Karten und ihre Größen <a id="cards-and-their-sizes"></a></h3>
+<p>Jede Art von Datensatz ist ein anderes Stück Papier: eine Karteikarte für
+eine Person, eine Landkarte für einen Ort, ein Fotoabzug für ein Foto, ein
+getipptes Blatt für eine Quelle. Jede Karte hat drei Größen, <strong>Symbol</strong>,
+<strong>Karte</strong> und <strong>Dossier</strong>, oben in ihrer Seitenleiste gewählt. Ein
+Doppelklick auf eine Karte wechselt zur nächsten Größe. Die Größe Dossier
+zeigt mehr Angaben, und das Dossier eines Ortes hat eine kleine Karte,
+wenn der Ort Koordinaten hat. Das Dossier einer Familie ist ein
+Familienbogen: Es listet Vater, Mutter und jedes Kind, ob sie an die
+Tafel geheftet sind oder nicht.</p>
+<p>Die Seitenleiste einer Karte zeigt die wichtigsten Fakten des
+Datensatzes. Ein Foto oder eine Person mit Foto zeigt außerdem das Bild.
+Bei einer Person ist es nur der Teil des Fotos, in dem sie erkannt wurde.
+Klicke darauf oder auf <strong>In voller Größe ansehen und Personen erkennen</strong>,
+um das ganze Foto zu sehen.</p>
+<h3 id="was-die-zeichen-auf-einer-karte-bedeuten">Was die Zeichen auf einer Karte bedeuten <a id="what-the-marks-on-a-card-mean"></a></h3>
+<ul>
+<li>Ein roter Stempel <strong>UNBELEGT</strong>: ein Ereignis, das noch nichts im
+Stammbaum stützt. Verbinde eine Fundstelle oder eine Quelle damit.</li>
+<li><strong>geändert</strong>, oben mit Bleistift: Der Datensatz hat sich im Stammbaum
+geändert, seit dieser Fall zuletzt gespeichert wurde.</li>
+<li><strong>Datum?</strong>, unten mit Bleistift: ein Foto oder Dokument ohne Datum.
+Siehe <a href="#undated-photos-and-documents">Undatierte Fotos und Dokumente</a>.</li>
+<li>Eine Büroklammer statt eines Pins und ein gestrichelter Umriss: ein auf
+der Tafel angelegter Datensatz, der noch nicht gespeichert ist.</li>
+<li>Eine rot eingekreiste Zahl oben rechts an einer Person oder Familie:
+wie viele ihrer Ereignisse noch nichts stützt. Siehe unten.</li>
+</ul>
+<h3 id="ereignisse-ohne-belege">Ereignisse ohne Belege <a id="events-with-no-evidence"></a></h3>
+<p>Die Karte einer Person oder Familie zeigt eine rot eingekreiste Zahl,
+wenn einige ihrer Ereignisse (eine Geburt, eine Hochzeit, eine
+Volkszählung) keine verbundene Fundstelle haben. So siehst du schnell,
+wo ein Fall noch Forschung braucht. Fahre mit der Maus darüber, um zu
+lesen, was sie zählt.</p>
+<p>Wähle die Karte aus, um diese Ereignisse in ihrer Seitenleiste unter
+<strong>Ereignisse ohne Belege</strong> zu sehen, jedes mit seinem Datum. <strong>Anheften</strong>
+heftet ein Ereignis an die Tafel, mit dem Stempel UNBELEGT, damit du eine
+Quelle oder Fundstelle damit verbinden kannst. Hat jedes Ereignis Belege,
+verschwindet die Zahl.</p>
+<p>Gezählt werden nur Ereignisse, die du im Stammbaum sehen darfst.</p>
+<h3 id="die-belege-einer-karte">Die Belege einer Karte <a id="a-cards-evidence"></a></h3>
+<p>Die Seitenleiste einer Karte hat einen Abschnitt <strong>Belege</strong>, der die
+Fundstellen hinter dem Datensatz zählt. Bei einer Person oder Familie
+zählen auch Fundstellen an ihren eigenen Ereignissen: Eine Familie, deren
+Hochzeit belegt ist, gilt als gestützt, auch wenn an der Familie selbst
+nichts belegt ist. Die Zahl sagt, wie viele davon an ihren Ereignissen
+hängen.</p>
+<p>Fundstellen an den Beziehungen eines Datensatzes zählen ebenfalls: an der
+Verknüpfung eines Kindes mit der Familie seiner Eltern, einer Verbindung,
+der Rolle einer Person bei einem Ereignis oder der Verknüpfung eines Fotos
+(siehe <a href="data-model-and-editing.html#citing-a-parent-and-child-relationship">Eine Eltern-Kind-Beziehung belegen</a>).
+Diese erscheinen als „an ihren Beziehungen“. Die Verknüpfung einer Person
+mit ihren Eltern wird nur gezählt, wenn die Tafel die Angaben dieser
+Familie hat, etwa wenn die Familie angeheftet ist.</p>
+<p>Ist nichts am Datensatz belegt, sagt der Abschnitt <strong>Unbelegt</strong>. Sind
+einige seiner Ereignisse solche, die du nicht sehen darfst, sagt er nur,
+dass nichts, was du sehen kannst, belegt ist, da es an den übrigen Belege
+geben kann.</p>
+<h3 id="wie-eine-fundstelle-geschrieben-wird">Wie eine Fundstelle geschrieben wird <a id="how-a-citation-is-written"></a></h3>
+<p>Die Karte einer Fundstelle in der Größe Dossier und ihre Seitenleiste
+zeigen die Fundstelle im Fundstellenformat des Stammbaums ausgeschrieben,
+derselbe Text wie <strong>Formatierte Fundstelle</strong> auf ihrer eigenen Seite: die
+Quelle in der ersten Zeile, dann wo darin und wann. Hat eine Quelle oder
+Fundstelle ein eigenes Format oder eigenen Text von Hand, wird stattdessen
+das verwendet. <strong>Kopieren</strong> in der Seitenleiste kopiert sie samt
+Kursivschrift, zum Einfügen in ein Dokument.</p>
+<p>Änderungen auf der Tafel erscheinen sofort, in den üblichen Formaten wie
+in den eigenen Fundstellenvorlagen des Stammbaums, sodass eine noch nicht
+gespeicherte Fundstelle schon so aussieht, wie sie aussehen wird. Eine
+Vorlage, die mehr tut, als Felder zu lesen (eine GOQL-Funktion wie
+<code>len()</code>), wird stattdessen vom Server ausgefüllt: Bis zum Speichern
+erscheint eine Fundstelle, die eine solche verwendet, im üblichen Format.</p>
+<h3 id="wie-geht-es-weiter">Wie geht es weiter? <a id="whats-next"></a></h3>
+<p>Wie das Gramplet „Was nun?“ von Gramps weist die Tafel auf Lücken hin,
+aber nur für die Datensätze dieses Falls. Die Seitenleiste einer Karte
+zeigt <strong>Wie geht es weiter?</strong>, wenn etwas fehlt, und eine Karte in der
+Größe Dossier listet dasselbe unten auf:</p>
+<ul>
+<li>für eine Person: ein Vorname, ein Nachname, eine Geburt (oder Taufe),
+Eltern und ein Tod bei jemandem, der vor mehr als 110 Jahren geboren
+wurde;</li>
+<li>für eine Familie: der andere Partner und eine Hochzeit (außer die
+Familie ist als unverheiratet markiert);</li>
+<li>für ein Ereignis: ein Datum und ein Ort.</li>
+</ul>
+<p>Es zählt die ungespeicherten Änderungen der Tafel mit, sodass jemanden
+auf der Tafel mit seinen Eltern zu verbinden „Eltern“ sofort von der
+Liste nimmt.</p>
+<h3 id="lücken-schließen">Lücken schließen <a id="acting-on-whats-next"></a></h3>
+<p>Die Lücken sind Schaltflächen, in der Seitenleiste einer Karte wie unter
+<strong>Wie geht es weiter?</strong> in den Fallnotizen. Ein Klick fügt das Fehlende
+hinzu, schon mit der Karte verbunden, und wählt es aus, damit du es
+ausfüllen kannst:</p>
+<ul>
+<li><strong>+ Geburt</strong>, <strong>+ Tod</strong> oder <strong>+ Hochzeit</strong> fügt dieses Ereignis hinzu;</li>
+<li><strong>+ Eltern</strong> fügt die Familie der Eltern hinzu, mit der Person als
+Kind, über ihrer Karte;</li>
+<li><strong>+ anderer Partner</strong> fügt eine neue Person als anderen Partner der
+Familie hinzu.</li>
+</ul>
+<p>Wie alles andere auf der Tafel ist jedes davon bis zum Speichern ein
+offenes Ende, und <strong>Entfernen</strong> nimmt es zurück. Eine Lücke, die auf der
+Karte selbst gefüllt wird (ein Name oder Datum oder Ort eines Ereignisses),
+erscheint bei den eigenen Feldern der Karte; in den Fallnotizen wählt ein
+Klick darauf diese Karte aus. Die Schaltflächen erscheinen nur für
+jemanden, der die Tafel speichern darf.</p>
+<h3 id="fäden">Fäden <a id="yarn"></a></h3>
+<p>Fäden zeigen, wie Datensätze im Stammbaum verbunden sind, und ihre Farbe
+sagt, wie:</p>
+<ul>
+<li><strong>Rot</strong>: Familie (Eltern, Kinder, Partner).</li>
+<li><strong>Blau</strong>: wann und wo (die Ereignisse einer Person oder Familie, der Ort
+eines Ereignisses).</li>
+<li><strong>Grün</strong>: Belege. Nur Fundstellen, Quellen und Aufbewahrungsorte sind
+grün.</li>
+<li><strong>Violett</strong>: eine Verbindung (ein Pate, ein DNA-Treffer, …).</li>
+<li><strong>Grau</strong>: ein Foto oder eine Notiz.</li>
+</ul>
+<p>Um zwei Datensätze zu verbinden, zieh vom Pin einer Karte zu einer
+anderen Karte und wähle, was die Verbindung ist („Anna ist ein Kind von
+John und Ruth“, „Es ist ein Beleg für die Hochzeit“, …). Lass den Faden
+stattdessen auf einem leeren Teil der Tafel los, um einen neuen
+Datensatz anzulegen, der schon mit dem ersten verbunden ist.</p>
+<p>Klicke auf einen Faden, um zu sehen, was er sagt. <strong>Verbindung entfernen</strong>
+nimmt ihn beim Speichern weg. Beide Datensätze bleiben im Stammbaum, und
+<strong>Zurücklegen</strong> macht es vor dem Speichern rückgängig.</p>
+<h3 id="sich-bewegen">Sich bewegen <a id="moving-around"></a></h3>
+<p>Zieh die leere Tafel, um dich zu bewegen, und zoome mit dem Mausrad oder
+mit zwei Fingern. <strong>Einpassen</strong> zeigt alle Karten und Haftnotizen auf
+einmal. <strong>Aufräumen</strong> richtet die Karten und Haftnotizen gerade aus und
+rückt sie näher zusammen. <strong>Rückgängig machen</strong> in der folgenden Meldung
+stellt sie zurück, wo sie waren.</p>
+<p>Die Seitenleiste rechts lässt sich durch Ziehen ihres linken Randes
+breiter oder schmaler machen. Ein Doppelklick auf den Rand stellt sie
+zurück.</p>
+<h3 id="mehrere-karten-auswählen">Mehrere Karten auswählen <a id="selecting-several-cards"></a></h3>
+<p>Um mit mehreren Karten auf einmal zu arbeiten, halte <strong>Strg</strong> (<strong>⌘</strong> auf
+dem Mac) oder <strong>Umschalt</strong> und klicke auf jede. Ein erneuter Klick auf eine
+ausgewählte Karte auf diese Weise nimmt sie wieder heraus. Oder halte
+<strong>Umschalt</strong> und zieh über die leere Tafel, um einen Kasten zu zeichnen:
+Alles, was er berührt, wird ausgewählt. Haftnotizen lassen sich genauso
+auswählen.</p>
+<p>Zieh eine der ausgewählten Karten, und alle bewegen sich zusammen und
+behalten ihre Lage zueinander.</p>
+<p>Die Seitenleiste listet, was ausgewählt ist. Dort kannst du alle Karten
+auf einmal auf <strong>Symbol</strong>, <strong>Karte</strong> oder <strong>Dossier</strong> stellen, mit
+<strong>Anordnen</strong> nur diese Karten anordnen (siehe unten) oder sie mit <strong>Alle
+abnehmen</strong> zusammen von der Tafel nehmen. Abnehmen lässt ausgewählte
+Haftnotizen auf der Tafel. Wie bei einer Karte ändert Abnehmen nie den
+Stammbaum, und <strong>Rückgängig machen</strong> in der Meldung bringt sie alle
+zurück.</p>
+<p>Wähle genau zwei Personen aus, und die Seitenleiste zeigt stattdessen, wie
+sie verwandt sind (siehe <a href="#how-two-people-are-related">Wie zwei Personen verwandt sind</a>).
+Du kannst sie trotzdem zusammen ziehen.</p>
+<h3 id="die-tafel-anordnen">Die Tafel anordnen <a id="arranging-the-board"></a></h3>
+<p><strong>Anordnen</strong> in der Werkzeugleiste ordnet die Tafel für dich an, auf eine
+von zwei Arten: <strong>Als Stammbaum</strong> oder <strong>In Kreisen</strong>.</p>
+<p><strong>Als Stammbaum</strong>: Personen kommen in Reihen, eine Generation pro Reihe,
+mit jeder Familie in einer eigenen Reihe zwischen den Eltern und ihren
+Kindern. Wer eingeheiratet hat, kommt in die Reihe seines Partners.</p>
+<p>Die anderen Karten kommen in eine Spalte neben die Person oder Familie,
+mit der sie verbunden sind: ein Ereignis neben seine Person und dessen
+Ort und Fundstellen ebenfalls neben die Person. Eine Haftnotiz kommt ans
+Ende der Spalte der Karte, um die es geht (der ersten, wenn ihre Linien
+zu mehreren gehen). Karten und Haftnotizen ohne Verbindung kommen in
+Reihen darunter. Innerhalb jeder Reihe behalten Karten ihre Reihenfolge
+von links nach rechts, wo der Stammbaum es zulässt.</p>
+<p><strong>In Kreisen</strong>: Die Karte mit den meisten Verbindungen kommt in die
+Mitte. Die mit ihr verbundenen Karten kommen in einen Ring darum, die mit
+diesen verbundenen in den nächsten Ring nach außen und so weiter. Jede
+Verbindung zählt: Fäden, die Eltern und Kinder einer Familie und die
+Linien einer Haftnotiz zu den Karten, um die es geht. Jede Karte sitzt auf
+der Seite ihres Rings, die der Karte am nächsten ist, mit der sie innen
+verbunden ist, sodass eine Fundstelle direkt außerhalb des Ereignisses
+landet, das sie stützt. Gruppen von Karten, die nicht miteinander
+verbunden sind, bekommen eigene Kreise nebeneinander, und Karten ohne
+Verbindung kommen in Reihen darunter.</p>
+<p>Die Schaltfläche in der Werkzeugleiste ordnet immer die ganze Tafel an.
+Um nur einige Karten anzuordnen, wähle sie aus (siehe
+<a href="#selecting-several-cards">Mehrere Karten auswählen</a>) und verwende
+stattdessen <strong>Anordnen</strong> in der Seitenleiste: Diese Karten und mit ihnen
+ausgewählte Haftnotizen werden dort angeordnet, wo sie sind, und der Rest
+der Tafel bleibt, wo er ist. <strong>Rückgängig machen</strong> in der folgenden
+Meldung stellt alles zurück.</p>
+<h3 id="haftnotizen">Haftnotizen <a id="sticky-notes"></a></h3>
+<p>Eine Haftnotiz ist eine Vermutung, die du im Blick behalten willst, etwa
+„Könnte die Mary in der Volkszählung von 1880 Ruths Mutter sein?“. Füge
+eine über <strong>Hinzufügen …</strong> unter <strong>Nur auf dieser Tafel</strong> hinzu und tippe
+in der Seitenleiste. Zieh Notizen herum wie Karten. <strong>Wegwerfen</strong> entfernt
+eine.</p>
+<p>Haftnotizen werden mit der Fallakte gespeichert, sodass alle, die den Fall
+öffnen, sie sehen. Haftnotizen kommen nie in den Stammbaum, und Fäden lassen sich
+nicht mit ihnen verbinden.</p>
+<h3 id="worum-es-in-einer-haftnotiz-geht">Worum es in einer Haftnotiz geht <a id="what-a-sticky-note-is-about"></a></h3>
+<p>Eine Notiz kann auf die Karten zeigen, um die es geht, etwa
+„Unterschriften passen nicht zusammen?“ neben zwei unterschriebenen
+Dokumenten. Zieh vom Klebestreifen oben an der Notiz zu einer Karte, und
+eine gestrichelte Bleistiftlinie verbindet sie. Wiederhole das für jede
+Karte. Oder wähle die Karten in der Liste <strong>Betrifft diese Karten</strong> der
+Notiz in der Seitenleiste, wo du auch eine wieder entfernst.</p>
+<p>Die Linien sind nur Zeichen auf der Tafel, keine Verbindungen im
+Stammbaum, und sehen daher ganz anders aus als Fäden. Wird die Notiz oder
+eine ihrer Karten ausgewählt, werden ihre Linien dunkler. Eine Karte
+abzunehmen entfernt auch ihre Linien. In der Liste Fallakten zeigt jede
+Notiz unter ihrem Text, worum es geht.</p>
+<h2 id="an-den-datensätzen-arbeiten">An den Datensätzen arbeiten <a id="working-on-the-records"></a></h2>
+<h3 id="auf-einer-karte-bearbeiten">Auf einer Karte bearbeiten <a id="editing-on-a-card"></a></h3>
+<p>Die Seitenleiste einer Karte kann die wichtigsten Fakten eines
+Datensatzes ändern: Name und Geschlecht einer Person, Typ, Datum, Ort und
+Beschreibung eines Ereignisses, den Namen eines Ortes, Titel und Autor
+einer Quelle, den Text einer Notiz. Jede Änderung wird ein offenes Ende.
+Alles andere wird weiterhin in den Editoren an anderer Stelle der App
+geändert.</p>
+<h3 id="einen-datensatz-in-seiner-liste-öffnen">Einen Datensatz in seiner Liste öffnen <a id="opening-a-record-in-its-list"></a></h3>
+<p>Die Seitenleiste einer Karte hat einen Link zur eigenen Liste des
+Datensatzes, etwa <strong>In Personen öffnen</strong> oder <strong>In Orten öffnen</strong>, mit dem
+Datensatz schon ausgewählt. Dort findest du seinen vollständigen Editor,
+alles, was auf ihn verweist, und seinen Verlauf. Die Tafel bleibt, wie du
+sie verlassen hast, sodass <strong>Zurück</strong> in der Kopfzeile dich direkt
+zurückbringt. Strg+Klick (⌘+Klick auf dem Mac) öffnet die Liste
+stattdessen in einem neuen Tab.</p>
+<p>Die Liste zeigt den Datensatz, wie er im Stammbaum ist. Hast du ihn auf
+der Tafel geändert und noch nicht gespeichert, sagt ein Hinweis unter dem
+Link, dass deine Änderungen dort noch nicht erscheinen. Ein neuer,
+ungespeicherter Datensatz hat keinen Link, weil er noch nicht im
+Stammbaum ist.</p>
+<h3 id="andere-websites-durchsuchen">Andere Websites durchsuchen <a id="searching-other-websites"></a></h3>
+<p>Die Seitenleiste einer Person hat eine Schaltfläche <strong>Externe Suche</strong>. Sie
+öffnet dasselbe schwebende Fenster wie <strong>Externe Suche</strong> auf der Seite
+einer Person (siehe
+<a href="data-model-and-editing.html#searching-other-genealogy-websites">Andere Genealogie-Websites durchsuchen</a>),
+mit Links zu dieser Person auf FamilySearch, Ancestry, WikiTree und
+anderen Seiten. Das Fenster bleibt offen, während du an der Tafel
+arbeitest, sodass du Spuren weiter prüfen kannst, während du Datensätze
+anheftest und verbindest.</p>
+<p>Die Suche verwendet die Person so, wie sie auf der Tafel ist,
+einschließlich noch nicht gespeicherter Änderungen: ein korrigierter Name
+oder ein gerade hinzugefügtes Geburtsereignis mit Datum und Ort. Wählst du
+eine andere Person aus und klickst erneut auf <strong>Externe Suche</strong>, wechselt
+das Fenster zu ihr.</p>
+<h3 id="was-den-stammbaum-ändert">Was den Stammbaum ändert <a id="what-changes-the-tree"></a></h3>
+<p>Ein kleines Baumzeichen erscheint auf jeder Schaltfläche, die beim
+Speichern den Stammbaum ändern wird: eine Verbindung hinzufügen, eine
+entfernen, ein neuer Datensatz, eine Änderung, ein auf einem Foto
+erkanntes Gesicht. Schaltflächen ohne es, etwa <strong>Anheften</strong>, <strong>Abnehmen</strong>,
+das Verschieben einer Karte oder Haftnotiz, ändern nur die Tafel.</p>
+<p>Jedes Mal, wenn deinen offenen Enden etwas hinzugefügt wird, sagt eine
+kurze Meldung das, und die Zahl der offenen Enden in der Werkzeugleiste
+blinkt.</p>
+<h3 id="fotos-und-die-personen-darauf">Fotos und die Personen darauf <a id="photos-and-the-people-in-them"></a></h3>
+<p>Die Seitenleiste eines Fotos listet <strong>In diesem Foto</strong>: alle, die der
+Stammbaum darauf hat, mit einem Ausschnitt jedes Gesichts, plus alle, die
+du auf der Tafel hinzugefügt und noch nicht gespeichert hast. Ein
+gestricheltes <strong>?</strong> bedeutet, dass die Person auf dem Foto ist, aber noch
+nicht markiert ist, wo. Das <strong>⋯</strong> neben einer Person hat <strong>Im Foto
+erkennen …</strong> (oder <strong>Ändern, wo sie sind …</strong>) und <strong>Nicht in diesem
+Foto</strong>.</p>
+<p>Die Seitenleiste einer Person hat einen Abschnitt <strong>Foto</strong>: das Foto auf
+ihrer Karte, mit denselben Möglichkeiten. Ist sie auch auf anderen Fotos,
+macht <strong>Auf der Karte verwenden</strong> eines davon zu dem Foto, das ihre Karte
+zeigt.</p>
+<p>Um jemanden zu einem Foto hinzuzufügen, öffne es mit <strong>In voller Größe
+ansehen und Personen erkennen</strong> und zeichne einen Kasten um das Gesicht
+(siehe
+<a href="stories-and-photos.html#identifying-people-in-a-photo">Personen auf einem Foto erkennen</a>).
+Auf der Tafel wird das wie alles andere ein offenes Ende.</p>
+<h3 id="wie-zwei-personen-verwandt-sind">Wie zwei Personen verwandt sind <a id="how-two-people-are-related"></a></h3>
+<p>Wähle eine Person aus und dann mit <strong>Strg+Klick</strong> (<strong>⌘+Klick</strong> auf dem
+Mac) eine andere. Beide Karten bekommen einen roten Kreis, und die
+Seitenleiste sagt, wie sie verwandt sind, mit einem Diagramm des Weges
+zwischen ihnen. Du kannst auch in der Seitenleiste einer Person <strong>Wie ist
+… verwandt mit …</strong> wählen und jemand anderen auf der Tafel aussuchen.</p>
+<p><strong>Die Personen dazwischen anheften</strong> heftet alle auf diesem Weg an die
+Tafel, mit den Familien, die sie verbinden, angeordnet zwischen den
+beiden Karten, sodass die Fäden die ganze Kette zeigen. <strong>Diagramm</strong>
+öffnet dasselbe Diagramm in einem eigenen Fenster.</p>
+<p>Die Suche verwendet den gespeicherten Stammbaum. Gibt es offene Enden,
+sagt die Seitenleiste das: Speichere, um Verbindungen einzubeziehen, die
+du gerade auf der Tafel gezogen hast.</p>
+<h2 id="eine-spur">Eine Spur? <a id="got-a-lead"></a></h2>
+<p><strong>Eine Spur?</strong> in der Werkzeugleiste macht aus einem Dokument oder Foto
+Datensätze, die es als Beleg angeben, indem es in der Seitenleiste ein
+paar einfache Fragen stellt. Du kannst jederzeit aufhören und auf der
+Tafel von Hand weitermachen, denn jede Antwort kommt sofort auf die Tafel.</p>
+<ol>
+<li><p><strong>Beginne mit dem Beleg selbst.</strong> Wähle einen Scan oder ein Foto, zieh
+die Datei von deinem Rechner in den gestrichelten Kasten, finde eine,
+die schon in den Medien des Stammbaums ist, indem du einen Teil ihres
+Titels oder Pfades tippst, oder klicke auf <strong>Ich habe keine Kopie</strong>.
+Eine neue Datei kommt in die Medien des Stammbaums, sobald du sie
+wählst oder hineinziehst. Alles andere wartet auf Speichern. <strong>In
+Ordner ablegen</strong> legt sie in einen der Ordner der Medienliste (siehe
+<a href="stories-and-photos.html#folders-for-photos-and-documents">Ordner</a>) oder in
+einen neuen, den du eintippst, etwa <code>Volkszählung/1900</code>. Die Anleitung
+merkt sich den Ordner für das nächste Mal.</p>
+</li>
+<li><p><strong>Was ist es?</strong> Wähle eine Art (ein Foto, eine Geburtsurkunde, eine
+Seite einer Volkszählung, …) und gib ihm einen kurzen Titel. Daraus
+wird die Quelle und eine Fundstelle davon, die jede Tatsache aus dem
+Dokument als Beleg angibt. Hast du eine Datei gewählt, sagt <strong>Die
+Datei anhängen an</strong>, an welche Datensätze sie kommt (siehe
+<a href="#where-the-file-goes">Wohin die Datei kommt</a> unten). <strong>Weitere Angaben
+zur Fundstelle</strong> lässt dich den Rest der Fundstelle gleich ausfüllen
+(siehe <a href="#more-details-for-the-citation">unten</a>).</p>
+<p>Ist es Teil einer Quelle, die schon im Stammbaum ist, etwa eine weitere
+Seite derselben Volkszählung, wähle stattdessen diese Quelle unter
+<strong>Oder Teil einer Quelle, die schon im Stammbaum ist</strong>: Angeboten
+werden die Quellen, die schon auf der Tafel sind, und kürzlich
+besuchte, oder suche nach einer. Sag dann <strong>Wo darin?</strong> (eine Seite,
+ein Eintrag). Es wird nur eine neue Fundstelle dieser Quelle
+hinzugefügt, und die nächste Frage entfällt, da die Quelle schon sagt,
+wo sie aufbewahrt wird. Die Datei kommt nie an diese Quelle, die für
+die ganze Volkszählung oder das ganze Register steht, nicht für diese
+Seite.</p>
+</li>
+<li><p><strong>Woher hast du es?</strong> Ein Archiv, eine Bibliothek oder etwas Neues wie
+„Tante Marthas Sammlung“. Das lässt sich überspringen.</p>
+</li>
+<li><p><strong>Wer ist darin zu sehen oder wird darin genannt?</strong> Deine nahe Familie
+wird zuerst angeboten, ermittelt aus deiner Hauptperson (die Anleitung
+fragt, wer du bist, wenn du keine festgelegt hast). Sobald jemand aus
+dem Stammbaum genannt ist, wird auch dessen nahe Familie (Eltern,
+Geschwister, Partner, Kinder) angeboten, unter <strong>Familien dieser
+Personen</strong>. Du kannst auch den Stammbaum durchsuchen oder jemand Neues
+hinzufügen. Für jemand Neues verbindet <strong>Wie sind sie verwandt?</strong> die
+Person: Wähle, was sie ist (<strong>Ein Kind von</strong>, <strong>Ein Elternteil von</strong>,
+<strong>Ein Geschwister von</strong>, <strong>Ein Partner von</strong>) und von wem, aus allen
+anderen im Dokument, dir oder deinen Eltern, dann <strong>Verbinden</strong>. Ein
+Kind von jemandem mit Partner kommt in die Familie dieses Paares.
+<strong>Noch nicht sicher</strong> lässt es für später.</p>
+</li>
+<li><p><strong>Was ist der Anlass?</strong> Eine Hochzeit, Geburt, Taufe, ein Abschluss,
+Tod, eine Beerdigung, Volkszählung, ein Familientreffen oder etwas
+anderes. Die Art des Dokuments aus Schritt 2 wählt einen als Anfang
+(eine Seite einer Volkszählung beginnt bei Volkszählung, eine
+Sterbeurkunde bei Tod), den du ändern kannst. Hat der Stammbaum ihn
+schon, fragt die Anleitung <strong>Ist das derselbe?</strong>. Wenn ja, wird das
+Dokument zum Beleg dafür. Wenn nicht, gib das Datum (ein Jahr genügt)
+und den Ort an. Bei etwas anderem benennt <strong>Was war es?</strong> es, wenn du
+es weißt; leer gelassen, wird es als Ereignis unbekannten Typs
+gespeichert.</p>
+</li>
+<li><p><strong>Welche Rolle spielten die anderen?</strong> Zeuge, Brautjungfer,
+Trauzeuge, Gast, Amtsperson, Familienmitglied oder etwas anderes.</p>
+</li>
+</ol>
+<p>Wenn es fertig ist: <strong>Speichern …</strong>, <strong>Ein weiteres Dokument</strong> beginnen
+oder <strong>Schließen</strong>.</p>
+<h3 id="wohin-die-datei-kommt">Wohin die Datei kommt <a id="where-the-file-goes"></a></h3>
+<p>Die Art des gewählten Dokuments entscheidet, an welche Datensätze die
+Datei angehängt wird. Ein Foto kommt an die Quelle, die Fundstelle, den
+Anlass und alle darauf, sodass es in ihren Galerien erscheint und ihr Bild
+werden kann. Eine Seite einer Volkszählung, eine Urkunde oder ein
+Zeitungsausschnitt kommt nur an ihre Fundstelle, damit eine Seite einer
+Volkszählung nicht zum Foto aller wird. Ein Brief kommt an die Quelle,
+die Fundstelle und die Personen darin.</p>
+<p>Um das zu ändern, hake unter <strong>Die Datei anhängen an</strong> bei <strong>Was ist
+es?</strong> <strong>Die Quelle</strong>, <strong>Diese Fundstelle</strong>, <strong>Der Anlass</strong> und <strong>Die
+Personen darin</strong> an oder ab. Deine Wahl gilt für den Rest dieses
+Dokuments.</p>
+<h3 id="weitere-angaben-zur-fundstelle">Weitere Angaben zur Fundstelle <a id="more-details-for-the-citation"></a></h3>
+<p>Unter <strong>Was ist es?</strong> öffnet <strong>Weitere Angaben zur Fundstelle</strong> die
+Felder, die dein Fundstellenformat ausschreibt, sodass du sie gleich
+ausfüllen kannst, statt sie später einzeln zu Quelle und Fundstelle
+hinzuzufügen. Es bleibt zu, außer du öffnest es, und einmal geöffnet
+bleibt es beim nächsten Mal offen.</p>
+<p>Die Felder kommen aus dem Format selbst. Beim üblichen Format von Gramps
+sind das Autor, Veröffentlichungsangaben und Abkürzung der Quelle und
+Seite und Datum der Fundstelle. Bei einer eigenen Vorlage des Stammbaums
+(siehe <a href="citations.html">Fundstellen</a>) ist es, was diese Vorlage verwendet,
+etwa <strong>Place</strong> bei der Quelle und <strong>Item</strong> und <strong>Film</strong> bei der Fundstelle
+eines Archivdatensatzes. Fülle aus, was du weißt, und lass den Rest leer.</p>
+<p>Unter den Feldern zeigt die Anleitung die Fundstelle so, wie sie
+geschrieben wird, und aktualisiert sie beim Tippen. Für eine neue Quelle
+zeigt <strong>Fundstellenvorlage</strong>, wenn der Stammbaum eigene Vorlagen hat, die
+Fundstelle in jeder davon nebeneinander, sodass du nach dem Aussehen
+wählen kannst. Wählst du eine, wird nach dem gefragt, was dieses Format
+ausschreibt. Eine andere als die des Stammbaums wird an der Quelle
+vermerkt, sodass alle ihre Fundstellen sie verwenden. Für eine Seite einer
+Quelle, die schon im Stammbaum ist, verwendet die Anleitung das Format
+dieser Quelle und fragt nur nach dieser Fundstelle; die Quelle selbst
+bleibt unverändert.</p>
+<h3 id="zurückgehen-und-später-weitermachen">Zurückgehen und später weitermachen <a id="going-back-and-picking-up-later"></a></h3>
+<p><strong>← Zurück</strong> neben dem Fortschrittsbalken geht zum vorigen Schritt. Du
+kannst auch auf jeden schon durchlaufenen Teil des Fortschrittsbalkens
+klicken, um direkt dorthin zu gehen, und erneut klicken, um
+zurückzukommen.</p>
+<p>Bei einem schon beantworteten Schritt (die Datei, was es ist, woher du es
+hast, der Anlass) zeigt die Anleitung <strong>Deine Antwort</strong>. <strong>Weiter</strong> geht
+weiter, ohne etwas zu ändern. <strong>Erneut beantworten</strong> nimmt zurück, was
+diese Antwort hinzugefügt hat, damit du anders antworten kannst. Vorher
+sagt es, wie viele offene Enden es zurücknimmt, einschließlich allem, was
+seitdem darauf aufbaut: <strong>Was ist es?</strong> erneut zu beantworten nimmt auch
+die Personen zurück, die es als Beleg angeben. Die Schritte, wer darin ist
+und welche Rolle sie spielten, lassen dich nur weitere hinzufügen oder
+eine Rolle ändern.</p>
+<p>Verlässt du die Tafel mittendrin, wird die Anleitung mit der
+ungespeicherten Arbeit des Falls in deinem Browser behalten. Öffne den
+Fall wieder, und sie ist da, wo du aufgehört hast. Ein offenes Ende in den
+Fallnotizen oder mit Strg+Z (⌘+Z) zurückzunehmen nimmt auch seine Antwort
+aus der Anleitung. Einmal gespeichert, ist eine Antwort im Stammbaum,
+also zeigt die Anleitung sie, bietet aber nicht an, sie erneut zu
+beantworten; ändere sie stattdessen im Stammbaum.</p>
+<p>Verwirfst du den Fall vor dem Speichern, bietet der Dialog Schließen an,
+auch die dafür hochgeladenen Dateien zu löschen.</p>
+<h2 id="speichern">Speichern <a id="saving"></a></h2>
+<h3 id="offene-enden">Offene Enden <a id="loose-ends"></a></h3>
+<p>Die <strong>Fallnotizen</strong>, in der Seitenleiste gezeigt, wenn nichts ausgewählt
+ist, listen deine offenen Enden: jede Änderung, die auf das Speichern
+wartet, der Reihe nach. <strong>Zeigen</strong> findet sie auf der Tafel. <strong>Entfernen</strong>
+nimmt sie heraus, mit allem, was von ihr abhängt. Strg+Z (⌘+Z) nimmt die
+letzte heraus.</p>
+<p>Die Fallnotizen haben außerdem Name, Frage und Notizen des Falls und
+<strong>Offene Fragen</strong>: Karten ohne Verbindung, Ereignisse noch ohne Belege,
+wie es weitergeht und Fotos und Dokumente ohne Datum. <strong>Noch keine
+Belege</strong> listet jedes Ereignis einmal, ob es selbst angeheftet ist oder zu
+einer Person oder Familie auf der Tafel gehört. <strong>Anheften</strong> heftet eines,
+das nicht auf der Tafel ist, an, damit du eine Quelle damit verbinden
+kannst.</p>
+<h3 id="undatierte-fotos-und-dokumente">Undatierte Fotos und Dokumente <a id="undated-photos-and-documents"></a></h3>
+<p>Ein angeheftetes Foto, ein Scan oder eine andere Datei ohne eigenes Datum
+steht unter <strong>Wann wurde es aufgenommen?</strong>, wenn es ein Bild ist, und
+unter <strong>Aus welcher Zeit stammt es?</strong> bei allem anderen, etwa einem Buch,
+einem Brief oder einer Aufnahme.</p>
+<p>Eine Datei, die an einem datierten Ereignis oder einer datierten
+Fundstelle hängt, steht nicht dort: Ihr Datum kommt von dort. Es zählen
+nur Ereignisse und Fundstellen, die die Tafel geladen hat, sodass eine,
+die an einem Ereignis anderswo im Stammbaum hängt, so lange noch
+aufgeführt sein kann, bis dieses Ereignis auf der Tafel ist oder zu einer
+Person oder Familie darauf gehört.</p>
+<h3 id="die-tafel-speichern">Die Tafel speichern <a id="saving-the-board"></a></h3>
+<p><strong>Speichern</strong> zeigt jedes offene Ende mit einem Kästchen. Entferne den
+Haken bei allem, bei dem du dir noch nicht sicher bist; es bleibt für
+später auf der Tafel. <strong>Speichern</strong> bringt die angehakten alle zusammen in
+den Stammbaum, als eine Änderung im Verlauf des Stammbaums, sodass ein
+einziges <strong>Rückgängig machen</strong> alles zurücknimmt. Die Meldung nach dem
+Speichern hat dieses Rückgängig machen ebenfalls. Die Fallakte selbst (ihr
+Name, ihre Notizen, Karten und Haftnotizen) wird mit gespeichert.</p>
+<p>Hat jemand anderes einen dieser Datensätze geändert, seit du die Tafel
+geöffnet hast, wird nichts gespeichert, und die Tafel sagt das, statt
+seine Änderung zu überschreiben. Öffne die Tafel erneut, um sie zu sehen.</p>
+<p>Speichern braucht die Rechte eines Bearbeiters. Alle, die den Stammbaum
+ansehen dürfen, können einen Fall öffnen, Datensätze anheften und die
+Tafel anordnen. Ihre Anordnung wird in ihrem eigenen Browser behalten.</p>
+<h3 id="wenn-sich-der-stammbaum-unter-einem-fall-ändert">Wenn sich der Stammbaum unter einem Fall ändert <a id="when-the-tree-changes-under-a-case"></a></h3>
+<p>Beim Öffnen eines Falls sagt ein gelber Balken, ob sich Karten seit dem
+letzten Speichern im Stammbaum geändert haben oder gelöscht wurden
+(<strong>Abnehmen</strong> räumt diese weg), oder ob eine ungespeicherte Änderung
+einen zweiten Blick braucht, weil sich ihr Datensatz seitdem geändert
+hat.</p>
+<h2 id="einen-fall-teilen">Einen Fall teilen <a id="sharing-a-case"></a></h2>
+<h3 id="einen-fall-besprechen">Einen Fall besprechen <a id="discussing-a-case"></a></h3>
+<p><strong>Diesen Fall besprechen</strong> in den Fallnotizen beginnt eine Diskussion
+darüber unter <a href="messaging.html">Nachrichten</a>. Gibt es eine, heißt die
+Schaltfläche <strong>Beweistafel besprechen</strong>, und die Diskussion hat einen
+Link zurück zur Tafel. Ein Fall muss gespeichert sein, bevor er
+besprochen werden kann.</p>
+<h3 id="den-fall-aufschreiben">Den Fall aufschreiben <a id="writing-up-the-case"></a></h3>
+<p><strong>Den Fall aufschreiben</strong> in den Fallnotizen macht aus der Tafel ein
+kurzes Dokument, das du anderswo weiter bearbeiten kannst. Es beginnt mit
+Name, Frage, Status und Schlussfolgerung des Falls und deinen Notizen zum
+Fall. Dann kommen <strong>Wer beteiligt ist</strong> (die angehefteten Personen und
+Familien), <strong>Was geschah</strong> (ihre Ereignisse nach Datum, mit Daten und
+Orten), <strong>Belege</strong> (die angehefteten Quellen, Fundstellen, Fotos und
+Notizen) und deine Haftnotizen.</p>
+<p>Auf jede Tatsache folgt eine kleine Nummer für jede Fundstelle, die sie
+stützt, und die nummerierten Endnoten am Ende schreiben diese Fundstellen
+im Fundstellenformat des Stammbaums aus. Nur an der Tafel angeheftete
+Fundstellen bekommen Endnoten, außer du hakst <strong>Endnoten für jede
+Fundstelle dieser Datensätze, nicht nur für die angehefteten</strong> an.</p>
+<p>Die Niederschrift zeigt die Tafel, wie sie jetzt ist, einschließlich noch
+nicht gespeicherter offener Enden. <strong>Kopieren</strong> legt sie mit
+Überschriften und Kursivschrift in die Zwischenablage, bereit zum
+Einfügen in eine Textverarbeitung oder eine E-Mail. <strong>Als Notiz
+speichern</strong> fügt sie dem Stammbaum als an die Tafel geheftete Notiz
+hinzu; wie jedes offene Ende kommt sie beim Speichern in den Stammbaum,
+und bis dahin kannst du sie zurücknehmen.</p>
+<h3 id="einen-fall-herunterladen">Einen Fall herunterladen <a id="downloading-a-case"></a></h3>
+<p><strong>Diese Fallakte herunterladen</strong> in den Fallnotizen speichert den Fall in
+einer Datei: die Tafel, ihre Notizen und eine Kopie jedes angehefteten
+Datensatzes, zum Aufbewahren oder Teilen. Noch nicht gespeicherte offene
+Enden werden nur aufgelistet.</p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/Evidence-Board.de">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>

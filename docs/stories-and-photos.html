@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stories and Photos · Gramps Connect</title>
+<meta name="description" content="Ways to tell your family's story: generated life stories, a family blog, and photos you can compare and tag.">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Stories and Photos · Gramps Connect">
+<meta property="og:description" content="Ways to tell your family's story: generated life stories, a family blog, and photos you can compare and tag.">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/stories-and-photos.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/stories-and-photos.html">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/stories-and-photos.html">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/stories-and-photos.html">
+<link rel="alternate" hreflang="es" href="https://dsblank.github.io/gramps-connect/docs/es/stories-and-photos.html">
+<link rel="alternate" hreflang="fr" href="https://dsblank.github.io/gramps-connect/docs/fr/stories-and-photos.html">
+<link rel="alternate" hreflang="nl" href="https://dsblank.github.io/gramps-connect/docs/nl/stories-and-photos.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/stories-and-photos.html">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/stories-and-photos.html">
+<link rel="icon" href="../app/public/favicon-32.png">
+<link rel="stylesheet" href="../app/src/design/tokens.css">
+<link rel="stylesheet" href="docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../"><img src="../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../blog/">Blog</a>
+<a href="../tour/">Tours</a>
+<a href="./">Documentation</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="Search..." aria-label="Search" data-lang="en" data-none="No matches">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">Menu</button>
+</div>
+<nav class="pages" id="pages" aria-label="Documentation">
+<p><strong><a href="./">Home</a></strong></p>
+<p><strong>Getting started</strong></p>
+<ul>
+<li><a href="overview.html">Overview</a></li>
+<li><a href="installing.html">Installing</a></li>
+<li><a href="deploying.html">Deploying</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<p><strong>Using the app</strong></p>
+<ul>
+<li><a href="working-together.html">Working Together</a></li>
+<li><a href="messaging.html">Messaging</a></li>
+<li><a href="search-and-filters.html">Search &amp; Filters</a></li>
+<li><a href="goql.html">GOQL (advanced search)</a></li>
+<li><a href="charts.html">Charts</a></li>
+<li><a href="maps.html">Maps</a></li>
+<li><a href="stories-and-photos.html" aria-current="page">Stories &amp; Photos</a></li>
+<li><a href="data-model-and-editing.html">Data Model &amp; Editing</a></li>
+<li><a href="citations.html">Citations</a></li>
+<li><a href="evidence-board.html">Evidence Board</a></li>
+<li><a href="gramplets.html">Gramplets &amp; Add-on Store</a></li>
+<li><a href="administration-and-settings.html">Administration &amp; Settings</a></li>
+</ul>
+<p><strong>Building &amp; contributing</strong></p>
+<ul>
+<li><a href="architecture.html">Architecture</a></li>
+<li><a href="under-the-hood.html">Under the Hood</a></li>
+<li><a href="development.html">Development</a></li>
+<li><a href="writing-gramplets.html">Writing Gramplets</a></li>
+<li><a href="roadmap.html">Roadmap &amp; Limitations</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">GitHub repo</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="Search results" hidden></section>
+<article data-lang="en">
+<p>🌐 <em>Also available in: <a href="de/stories-and-photos.html">Deutsch</a> · <a href="es/stories-and-photos.html">Español</a> · <a href="fr/stories-and-photos.html">Français</a> · <a href="nl/stories-and-photos.html">Nederlands</a> · <a href="zh-cn/stories-and-photos.html">简体中文</a></em></p>
+<h1 id="stories-and-photos">Stories and Photos</h1>
+<p>Ways to tell your family's story: generated life stories, a family blog,
+and photos you can compare and tag.</p>
+<h2 id="life-stories">Life stories</h2>
+<p>For any person or family, the app puts together a narrative slideshow of
+their lives: their events, the places they happened, and any related
+photos, with a short written description for each moment. These are
+editable, not fixed.</p>
+<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/stories.gif" alt="Editing George VI's story: picking the slide for his birth, adding a sentence to its text, then playing it full screen with Present, where the new sentence shows under the photo of York Cottage" width="720" height="428"></p>
+<h3 id="starting-a-new-story">Starting a new story</h3>
+<p>There are two ways to start one:</p>
+<ul>
+<li><strong>From the Stories page:</strong> click <strong>New story</strong>, choose <strong>A person</strong> or
+<strong>A family</strong>, and find them by name or Gramps ID.</li>
+<li><strong>From the person or family:</strong> use the <strong>+</strong> in the Stories section of
+their details.</li>
+</ul>
+<p>Either way, the story is made from their events and is added to their
+Stories, so it's listed both on the Stories page and with them. <strong>New
+story</strong> is offered to anyone who can add to and edit the tree.</p>
+<h3 id="options-when-generating-a-story">Options when generating a story</h3>
+<p>Generating a story offers a couple of options first:</p>
+<ul>
+<li><strong>For a person:</strong> whether to pull in their families too (spouse,
+children, parents, siblings), not just their own events.</li>
+<li><strong>For a family:</strong> which members' own births and deaths to include.</li>
+</ul>
+<h3 id="what-a-generated-story-says">What a generated story says</h3>
+<p>Each slide starts with one sentence, which you can then rewrite. The
+sentences are written in English, whatever language the app is in, so
+rewrite them in your own words if you write in another. People
+are named the way you'd say them, given names first ("George V
+Windsor"), with no ID. A suffix such as "Jr" or "III" is kept, but a
+title that a GEDCOM import stored as a suffix ("King of England") is
+left out.</p>
+<p>When a moment belongs to a relative, the sentence says who they are:
+"His father, George V Windsor, was born…", "Her parents, … were
+married…", "Their daughter, … died…". The opening slide counts the
+moments and gives the person's years, for example "13 moments from the
+life of George VI Windsor (1895–1952)."</p>
+<p>Places in the sentences leave out empty parts of the place's name, codes
+such as postcodes, and a part that only repeats the one before it, so
+", Florence, , Florence, Italy" reads "Florence, Italy". An event's own
+description is added after the sentence, without the footnote markers
+("[124]") that text copied from Wikipedia carries, and cut to its first
+sentence when it's long. It starts with a capital letter even when the
+description doesn't.</p>
+<h3 id="events-without-a-ready-made-sentence">Events without a ready-made sentence</h3>
+<p>Common events have a sentence of their own ("was born", "were married",
+"retired"). Any other event is named instead, followed by who it belongs
+to: "Cause of death of Abraham Lincoln on 14 Apr 1865 in Ford's Theater,
+Washington DC, USA." Gramps' own event types are written in ordinary
+sentence case there ("Cause of death", not "Cause Of Death"). A custom
+event type keeps the capitals you gave it, since it may contain a name or
+an abbreviation.</p>
+<p>Record-keeping that a GEDCOM import leaves behind as events, such as
+"_UPD" (when the record was last changed), an ancestor number, or a
+"Reference Number" with no date or place, doesn't get a slide.</p>
+<h3 id="photos-on-a-generated-story">Photos on a generated story</h3>
+<p>A slide shows the event's own photo if it has one. Otherwise it shows
+the portrait of whoever the moment is about, and for a couple's event,
+such as a marriage, both spouses' portraits. Failing that, it shows a
+photo of the place. The person's own events don't repeat their
+portrait on every slide: like any slide left with no photo, they show
+the opening slide's photo.</p>
+<h3 id="editing-a-story">Editing a story</h3>
+<p>Editing a story is laid out like the editor for downloaded stories (see
+<a href="#changing-a-downloaded-story">Changing a downloaded story</a>): the
+slides as a list on the left, the chosen slide's fields in the middle,
+and the story itself playing on the right. On a narrow screen the three
+are stacked instead.</p>
+<p>Each row in the list shows the slide's first photo, and its title, or its
+event when it has no title of its own. Click a slide to edit it, and
+drag the grip (⋮⋮) at its left up or down the list to move it (see
+<a href="data-model-and-editing.html#dragging-to-reorder">Dragging to reorder</a> for
+touch and the keyboard). <strong>Story</strong>, at the top of the list, holds the
+story's own settings (see below).</p>
+<p>A slide has a title, an event, its text and its photos. The event decides
+the slide's date and place, and those come from the tree each time the
+story is shown. Beside the slide's heading, <strong>Duplicate</strong> makes a copy
+right after it, and <strong>Delete</strong> removes it.
+<strong>Add slide</strong>, under the list, puts a new, empty slide right after the
+one you're editing.</p>
+<h3 id="story-settings">Story settings</h3>
+<p><strong>Story</strong>, at the top of the slide list, has the story's title and two
+settings:</p>
+<ul>
+<li><strong>Language</strong>: the language the story is written in, as a short code
+such as <code>en</code>, <code>de</code> or <code>fr-CA</code>. A downloaded story records it, so the
+viewer's buttons are in that language where it has them.
+Left empty, a download uses the language Gramps Connect is set to.</li>
+<li><strong>Map</strong>: how the map starts when the story plays. <strong>Viewer's choice</strong>
+(the default) and <strong>Today's map</strong> start on the present-day map,
+<strong>Historical maps for each slide's year</strong> starts on the map of each
+slide's era, and <strong>No map</strong> plays the story without one. Readers can
+still switch between today's and historical maps while watching.</li>
+</ul>
+<p>Both apply to Present, to the preview beside the editor, and to
+downloads.</p>
+<h3 id="several-photos-on-a-slide">Several photos on a slide</h3>
+<p>A slide can show several photos. <strong>Select existing…</strong> picks one from
+your tree's media, and <strong>Upload photo</strong> adds new ones from your
+computer (they become media in your tree straight away, even if you
+then cancel the story). Drag a photo by its grip (⋮⋮) to put them in
+order, and <strong>Remove</strong> takes one off the slide, leaving it in your tree.</p>
+<p>When the story plays, the slide shows its first photo, with a small
+thumbnail of each photo underneath: click one to show it instead. Downloaded stories
+keep every photo, except any left out by the privacy options, which
+are checked photo by photo. Only images appear on a slide: a PDF or
+other file can be added but isn't shown. A slide with no photos of its
+own shows the opening slide's first photo, as before.</p>
+<h3 id="presenting-a-story">Presenting a story</h3>
+<p><strong>Present</strong>, under the story's title, plays it full screen, one slide at a time. Use the
+arrow keys or swipe to move between slides. When the story has places,
+a map fills the background and moves to each slide's place. A place
+with only a point is shown with its region around it (Le Havre with
+Paris and London in view), so you can tell where it is. A place with a
+shape or historical map overlay is framed around it, but never closer
+than the town it's in. Shapes keep the
+color and fill opacity they were given in the map overlay editor, as on
+the Map view.</p>
+<p>The opening slide shows where the whole story happens: the map takes in
+all of its places at once, with a dot on each. From the first moment on,
+a pin marks the current slide's place, and a slide without a place
+leaves the map where it was, with the pin dimmed.</p>
+<h3 id="formatting-a-slides-text">Formatting a slide's text</h3>
+<p>A slide's text can use <strong>bold</strong> and <em>italic</em> (the buttons above the text
+field, or <code>**bold**</code> and <code>*italic*</code> typed directly). Line breaks you type
+are kept when presenting, and a blank line starts a new paragraph.
+Nothing else is treated as formatting, so the text looks the same in a
+downloaded story as it does here.</p>
+<h3 id="downloading-a-story">Downloading a story</h3>
+<p><strong>Download</strong>, next to <strong>Present</strong> on a story, saves it as a single
+<code>.story.zip</code> file: every slide's text, dates and places, its photos, and
+any map shapes and historical map overlays. The file needs nothing else
+to open: no Gramps Connect, no server, no account. It's a snapshot, so
+later edits to your tree don't change a story you've already downloaded.</p>
+<p>Photos are resized for viewing on screen and saved in a compact format.
+Their hidden metadata, such as camera details and GPS location, is
+removed. Your originals in the tree aren't touched.</p>
+<p>The format is open and documented, so other programs can make and show
+stories too. The specification and examples are in the
+<a href="https://github.com/dsblank/gramps-connect-stories" target="_blank" rel="noreferrer noopener">gramps-connect-stories</a>
+project.</p>
+<h3 id="privacy-options-when-downloading">Privacy options when downloading</h3>
+<p>A downloaded file leaves your tree's access controls behind, so the
+Download dialog asks what to include:</p>
+<ul>
+<li><strong>Include data marked private</strong> (off by default). Off leaves out slides
+about private events or people, private photos and map overlays, and the
+place of any slide whose place is private. Only shown if you can see
+private records; if you can't, they were never sent to you.</li>
+<li><strong>Include living people</strong> (off by default). Off leaves out slides about
+anyone who may still be living, and any photo they appear in, using the
+same rule as Gramps' own exports.</li>
+<li><strong>Include record IDs</strong> (off by default). Adds the Gramps IDs of the
+story's events and photos, so someone with access to your tree can find
+the records again.</li>
+</ul>
+<p>As you change the switches, the dialog shows how many slides and photos
+will be included and what's being left out. Text written into a slide is
+never changed, so check it doesn't mention anyone you're leaving out. A
+story that's itself about a living or private person can't be downloaded
+until you turn the matching switch on.</p>
+<h3 id="sharing-a-downloaded-story">Sharing a downloaded story</h3>
+<p>A downloaded <code>.story.zip</code> is a single file you can email, put on a USB
+stick, or share through any file-sharing service. Whoever gets it can
+open it in the <a href="https://dsblank.github.io/gramps-connect-stories/" target="_blank" rel="noreferrer noopener">Gramps Connect Story Viewer</a>,
+a free web page that plays it exactly as <strong>Present</strong> does: pick or drop
+the file, then use the arrow keys or swipe between slides. The story is
+never uploaded; it stays on their computer.</p>
+<p>To show a story on a blog or family website, the Story Viewer page has a
+short snippet to paste in.</p>
+<h3 id="sharing-a-story-by-link">Sharing a story by link</h3>
+<p>If you keep the file on a website, the Story Viewer can open it from
+there. Paste the file's address into <strong>or paste a link to a .story.zip</strong>
+under <strong>Open a story…</strong> and choose <strong>Open link</strong>. The story opens, and
+the page's own address becomes a link straight to it: the viewer's
+address with <code>?src=</code> and the file's address added.</p>
+<p>While a story opened this way is playing, <strong>Copy link</strong> in the bar along
+the top copies that link, including the slide you're on, so whoever
+opens it starts there. A story opened from a file on your computer has
+no link to share, so the button isn't shown.</p>
+<p>The website holding the file has to allow other sites to fetch it.
+GitHub and GitHub Pages do; share links from Dropbox, Google Drive and
+OneDrive usually don't, because they lead to a preview page rather than
+the file. If it can't be fetched, the viewer says so.</p>
+<h3 id="changing-a-downloaded-story">Changing a downloaded story</h3>
+<p>A downloaded story can be changed without Gramps Connect, in the
+<a href="https://dsblank.github.io/gramps-connect-stories/edit.html" target="_blank" rel="noreferrer noopener">Story Editor</a>,
+or with <strong>Edit</strong> while a story is open in the Story Viewer. You can
+change titles, dates and text, add or swap photos, set or move each
+slide's place on a map, draw shapes and lay scans of old maps over it,
+and add, remove or reorder slides. The preview beside the form shows
+each slide as readers will see it.</p>
+<p>The Story Editor is in your browser's language when it's German,
+Spanish, French or Dutch, and in English otherwise.</p>
+<p><strong>Save</strong> writes the changes back into the file you opened in Chrome and
+Edge; other browsers download a new copy. Unsaved work is kept in the
+browser, so closing the tab doesn't lose it. Like the viewer, the editor
+works entirely in your browser: the story is never uploaded. The one
+exception is <strong>Find on Wikidata</strong>, which sends a place's name to Wikidata
+when you click it.</p>
+<p>Changes made there stay in that file and never go back to your tree.
+Downloading the story again makes a new file from your tree as it is
+then, without them.</p>
+<h3 id="photo-captions-and-credits">Photo captions and credits</h3>
+<p>When a story plays, each photo's caption and credit appear under it,
+joined by a dot, and the credit is shown exactly as written. Earlier
+versions put a "©" in front of every credit, which was wrong for
+public-domain and freely licensed photos.</p>
+<p>In Gramps Connect, both come from the photo's Media record, each time
+the story is shown or downloaded:</p>
+<ul>
+<li><strong>Caption:</strong> the media's description. One that's really a file name,
+like <code>York_Cottage.jpg</code>, is tidied to "York Cottage"; a camera's file
+name, like <code>IMG_2041</code>, gives no caption.</li>
+<li><strong>Credit:</strong> Gramps has no field for this, so it's read from the
+media's attributes by name. A <strong>Credit</strong> attribute is used as it's
+written. Otherwise the credit is built from <strong>Author</strong>,
+<strong>Photographer</strong>, <strong>Creator</strong>, <strong>Artist</strong> or <strong>Copyright</strong>, then
+<strong>License</strong>, then <strong>Source</strong>, for example "John Fielding · CC BY 2.0 ·
+Wikimedia Commons".</li>
+</ul>
+<p>In the Story Editor, you can type each photo's caption and credit
+yourself. Write the credit the way the photo's licence asks: for example
+"Jane Smith · CC BY-SA 4.0 · Wikimedia Commons" for a freely licensed
+photo, or "© Jane Smith" for one you have permission to use.</p>
+<h2 id="articles-and-the-family-blog">Articles and the family blog</h2>
+<p>Write your own articles, with a title, author, a formatted body and photos,
+and download them as PDFs. An article you want the family to see can also be
+shown in the blog.</p>
+<p>The <strong>Articles</strong> view in the sidebar lists every article, newest first. Click
+View to see one full-screen. A checkmark in the <strong>In the blog</strong> column
+marks the ones shown in the blog, and only those show up in the Blog
+section on Home.</p>
+<p>Under the hood, an article is an ordinary Source tagged "Article" with its
+body as an attached Note, so it's searchable and editable like any other
+record. One shown in the blog is also tagged "Blog". Posts written before
+there were articles have only that tag, and show up in the same list, as do
+any tagged "Report" while articles were called reports.</p>
+<h3 id="showing-an-article-in-the-blog">Showing an article in the blog</h3>
+<p>At the top of the writing page is a <strong>Show in the blog</strong> box. Tick it to
+make the article a blog post, and clear it to take it back out of the blog
+without deleting anything. The same box is there when you edit.</p>
+<h3 id="articles-in-the-sources-list">Articles in the Sources list</h3>
+<p>A source tagged "Article" or "Blog" is an article wherever you meet it, not
+only in the Articles list. In the Sources list, or after following a link
+to it, its details have the same <strong>View</strong>, <strong>Download</strong> and <strong>Edit</strong>
+buttons, and <strong>Edit</strong> opens the article editor.</p>
+<p>The standard Source editor is still there as <strong>Edit as a source</strong> at the
+top, for the fields an article doesn't use, like publication details and
+repositories. Articles has it too.</p>
+<h3 id="a-posts-details">A post's details</h3>
+<p>Selecting a post shows its text, written out in full with the note's
+Gramps ID, type and when it last changed, above its tags, photos and
+notes. Click the note's ID to open it in the Notes list.</p>
+<h3 id="writing-a-post">Writing a post</h3>
+<p><strong>New article</strong> in the Articles view opens a full-screen page made for
+writing a whole story: a large title, the author, the post's photos, and
+a wide writing area. The text is written with the same editor as any
+note, so it can have bold, italics, highlights, colored text, links to
+people and other records, and pictures placed in the text (see
+<a href="data-model-and-editing.html#formatting-a-note">Formatting a note</a>).</p>
+<p>The first photo under <strong>Media</strong> is shown large at the top of the post and
+the others as a row of thumbnails under the text; drag a photo by the
+grip (⋮⋮) at its left to change the order. For a picture in the middle of the story, use
+the editor's image button instead.</p>
+<h3 id="showing-part-of-a-picture">Showing part of a picture</h3>
+<p>A picture placed in the text doesn't have to be the whole photo. To show
+just a detail, such as one line of a census page or one face in a group,
+click the picture in the editor and choose <strong>Crop</strong>. The list shows the
+boxes already drawn on that photo, on the people, citations and other
+records that use it, each with a small preview. Choose one and the text
+shows that part, enlarged, in the post and in its PDF.</p>
+<p>The note doesn't keep a copy of the box, only which record it comes from.
+Change the box where it's drawn, in that record's Media section, and every
+post using it shows the new part. If that box or record is later removed,
+the whole picture is shown instead. To make a new box, draw it in the
+Media section of the record it belongs to, then choose it here. <strong>Show the
+whole picture</strong> in the same list undoes the crop.</p>
+<p>The photo itself is never changed.</p>
+<h3 id="putting-a-map-in-a-post">Putting a map in a post</h3>
+<p>To show where something happened, click <strong>Map</strong> in the editor's toolbar
+and pick a place; only places with coordinates are listed. A picture of the map around that place, with its pin
+and name, is added to the text. It shows in the post, where clicking it
+opens the place in Maps, and in the PDF.</p>
+<p>The post only remembers which place, so if the place's coordinates are
+corrected, every post with that map follows. The map is zoomed for the
+kind of place it is, closer for a house than for a country. A place that has
+been deleted, or whose coordinates were removed later, shows no map. In the PDF, a
+place marked private is left out unless you choose to include private data.</p>
+<p>If the place has map overlays, they are drawn on the map, and the map is
+zoomed to fit them (see <a href="maps.html#pictures-of-a-place-with-overlays">Maps</a>).</p>
+<h3 id="choosing-where-the-sources-go">Choosing where the sources go</h3>
+<p>When a post links to citations or sources, its PDF numbers them in the
+text (1a, 2b…) and lists them under a <strong>Sources</strong> heading at the end.
+To put that list somewhere else, such as before a closing paragraph or
+ahead of the photos, click the <strong>Bibliography</strong> button in the editor's toolbar.
+It adds a line reading <code>{{bibliography}}</code>, and the list is written there
+instead of at the end. Move or delete the line like any other.</p>
+<p>While reading the post on screen, that line shows as a note that the
+sources are listed in the PDF. A post with no such line keeps its list
+at the end.</p>
+<h3 id="writing-with-a-live-preview">Writing with a live preview</h3>
+<p>On a wide window, the writing page is split in two: the writing on the
+left and the post as it will read on the right, updating as you type. It
+shows the lead photo, pictures and their crops, the map, and where the
+sources will go. On a narrower window, the <strong>Write</strong> and <strong>Preview</strong>
+switch at the top shows one at a time instead.</p>
+<h3 id="editing-a-post">Editing a post</h3>
+<p>Select an article in the Articles view and click <strong>Edit</strong>, next to <strong>View</strong>. The
+post opens in the same full-screen page used for writing it, with its
+title, author, photos and text as they are now. <strong>Save</strong> puts your
+changes back into the same post; a photo you keep stays as it was,
+including any crop.</p>
+<p>An edit isn't kept as a draft the way a new post is. <strong>Close</strong> with
+unsaved changes asks before throwing them away. <strong>Edit</strong> is only offered
+to someone who's allowed to edit the tree.</p>
+<h3 id="drafts-of-a-post">Drafts of a post</h3>
+<p>What you write is kept in your browser as you go, so <strong>Close</strong>, a reload
+or a closed tab doesn't lose it: the next <strong>New article</strong> picks up
+where you left off. The draft is cleared when you <strong>Save</strong>, or when
+you choose <strong>Discard</strong>. It's kept separately for each tree and user, and
+only in that browser.</p>
+<p>Escape doesn't close this page, so an Escape meant for a toolbar menu
+can't close the post by accident.</p>
+<h3 id="downloading-a-post-as-a-pdf">Downloading a post as a PDF</h3>
+<p>Select an article in the Articles view and click <strong>Download</strong>, next to <strong>View</strong>, to
+save it as a PDF you can keep, print, or send to relatives who don't use
+Gramps Connect. While reading a post full screen, the download arrow at
+the top right, beside the close button, does the same. The PDF has the title, author and date, the lead photo,
+the text with its formatting and pictures, and the other photos two to a
+row with their descriptions.</p>
+<p>Choose <strong>A4</strong> or <strong>Letter</strong> paper; the choice starts at whichever is usual
+where you are. The PDF is made in your browser (or the desktop app), so
+nothing is sent anywhere.</p>
+<h3 id="sources-in-a-downloaded-post">Sources in a downloaded post</h3>
+<p>Links can't be clicked on paper, so the PDF writes out the sources
+instead. Each link in the text to a citation or a source gets a small
+number after it, and <strong>Sources</strong> at the end lists them in the order the
+post first mentions them, the way Gramps' reports print endnotes: each
+source once, with the citations of it lettered below (so a mark reads
+"1a"). Each one is written in the same format its own Citation panel
+uses. To have a fact's source written out, link the words to the
+citation when you write the post.</p>
+<p>A link to a web page stays clickable, with its address printed after it.
+A link to a person, place or other record is just its text.</p>
+<h3 id="privacy-when-downloading-a-post">Privacy when downloading a post</h3>
+<p>If you can see data marked private, <strong>Include data marked private</strong> is
+offered, and is off to begin with. Off leaves out photos and citations
+marked private, and citations of a private source, and the dialog says
+how many it leaves out. A post that's itself marked private can only be
+downloaded with the switch on, since its text can't be left out. Text
+written into the post isn't changed, so check it doesn't mention anything
+you'd rather not share.</p>
+<h2 id="photos-on-a-record">Photos on a record</h2>
+<h3 id="choosing-which-photo-comes-first">Choosing which photo comes first</h3>
+<p>A person, family, place or other record can have several photos, and
+the first one is the picture used for that record: it's a person's photo
+in the boxes on the charts and on the Home page, the photo a generated
+story uses, and the picture Gramps itself shows for them.</p>
+<p>To change which comes first, open the record and, under <strong>Media</strong> in the
+pane beside it, drag a photo by the grip (⋮⋮) at its left and drop it at
+the top. The grips appear when you can edit and the record has more than
+one item under <strong>Media</strong> (see
+<a href="data-model-and-editing.html#dragging-to-reorder">Dragging to reorder</a>).</p>
+<p>The record's edit form has the same grips on its <strong>Media</strong> list; there
+the new order is kept when you <strong>Save</strong>. Moving a photo keeps its
+selected region (the crop used for a face), and each move can be undone
+from the record's History like any other change.</p>
+<h3 id="citations-and-notes-on-a-photos-link">Citations and notes on a photo's link</h3>
+<p>The link between a record and a photo or document can carry its own
+citations, notes and attributes. For example, a note can say who
+identified the person in a group photo, or a citation can give where a
+copy of a certificate came from. In Gramps these belong to the link,
+not to the record or the photo.</p>
+<p>Click a photo under <strong>Media</strong> on a record's page, or a record under
+<strong>Referenced by</strong> on a photo's page. The lower pane starts with
+"<strong>Mary Smith</strong> in <strong>Wedding photo 1920</strong>", a small picture of the
+selected region and <strong>Edit relationship</strong>, followed by any citations,
+notes and attributes the link has.</p>
+<p><strong>Edit relationship</strong> opens one dialog for the link: <strong>Change region</strong>
+picks a different part of the image (as the ✂ button on the row does),
+and below it are the link's citations, notes and attributes, each with
+<strong>+</strong> to add. <strong>Save</strong> keeps everything at once (see <a href="data-model-and-editing.html#editing-a-relationship">Editing a
+relationship</a>).</p>
+<p>Changes are saved to the record that holds the photo, and can be undone
+from its History.</p>
+<h3 id="photos-on-the-home-page">Photos on the Home page</h3>
+<p>The Home page shows each record's first photo beside it: your home
+person, and the people, families, places and other records listed under
+Recently visited, Change Log, Bookmarks, Anniversaries and Blog. A photo
+uses the same region (the crop chosen for a face) as on the charts. A
+record without a photo shows its usual icon instead, as do discussions
+and stories.</p>
+<p>Clicking the photo opens the record, just like clicking its name. From
+there you can go on to its charts, map and so on.</p>
+<h2 id="photo-comparisons">Photo comparisons</h2>
+<p>Place two photos on top of each other. This is useful for "then and now"
+pairs, or comparing photos of the same person at different ages.</p>
+<h3 id="adding-a-photo-to-compare">Adding a photo to compare</h3>
+<p>On a photo's page, click "+" next to <strong>Comparisons</strong>. Search for another
+photo already in the tree, or click <strong>Upload image</strong> to add one from your
+computer, such as a better scan, a restored copy or the same house today.</p>
+<p>The uploaded image becomes a new item in the Media list, linked to this
+photo as a comparison and ready for the slider. It isn't added to the
+people or places the original photo is attached to; use "+" on their
+pages if it belongs there too.</p>
+<h2 id="tagging-photos">Tagging photos</h2>
+<p>Draw a region on a photo to mark who or what's in that part of it. Open the
+photo full-screen and click a tagged face or object to jump straight to
+that person's or record's page.</p>
+<h3 id="identifying-people-in-a-photo">Identifying people in a photo</h3>
+<p>In the full-size view of a photo, the round button beside the zoom
+buttons, <strong>Identify someone in this photo</strong>, lets you mark who's in it. It's
+there for anyone who can change the tree.</p>
+<p>With it on, the button turns yellow and dragging draws a box instead of
+moving the photo. You can still zoom in first to reach a small face. Draw a
+box around someone's face, and <strong>Who is this?</strong> opens under it. Type a name
+to find them in the tree, or choose <strong>New Person</strong> to add someone who isn't
+in it yet; their first name and surname are filled in from what you typed,
+and you can change them before adding.</p>
+<p>It stays on, so you can box several people in a row. Esc drops the box
+you're drawing, then turns it off, then closes the photo.</p>
+<p>Each person is saved as soon as you name them, with a notice that has
+<strong>Undo</strong>. On the <a href="evidence-board.html#photos-and-the-people-in-them">Evidence Board</a>
+it waits as a loose end until the board is saved instead.</p>
+<h2 id="folders-for-photos-and-documents">Folders for photos and documents</h2>
+<p>The Media list shows your photos and documents in folders, the way a file
+manager on your computer does. Folders are kept in the family tree, so
+everyone working on it sees the same ones.</p>
+<h3 id="showing-media-as-folders">Showing media as folders</h3>
+<p>The folder tree is on the left, with <strong>Media</strong> at the top holding every
+other folder. The open folder's folders and files are in the middle, as
+pictures.</p>
+<p>Opening a folder shows its details in the pane on the right: how many
+files are in it, how many folders are inside it and how many files there
+are in all, and what kinds of files they are. <strong>Add media here</strong> adds
+files to it, and <strong>Select the files</strong> selects every file in it, ready to
+move together. Click a file to see that file in the pane instead.</p>
+<p>The switch at the top right of the Media list changes between folders and
+a list with columns, like the other lists; <strong>Columns</strong> is there while it
+shows the list. The app remembers which way you left it, and which
+folders you had open.</p>
+<p>Going to a file from somewhere else, such as a person's photos or
+History, opens the folder it's in and shows it.</p>
+<p>Click a folder to open it; the arrow beside a folder opens or closes it
+without leaving the folder you're in. With the folder tree focused, the
+arrow keys move around it and Enter opens a folder.</p>
+<p>Drag the line between the folder tree and the files to make the tree
+wider or narrower. Double-click the line to put it back. The width is
+remembered in this browser, separately from the Places tree's.</p>
+<p>A file is in a folder because someone put it there. Files that came from
+Gramps on a computer with their own folders show up in those folders, and
+new uploads start in <strong>Media</strong> at the top.</p>
+<p>Searching or filtering the list shows the matches in the open folder and
+the folders inside it. Open <strong>Media</strong> to search everywhere.</p>
+<h3 id="the-system-folder">The System folder</h3>
+<p>Some media records aren't family photos or documents: they're things the
+app keeps for you, such as Gramplets, saved filters, custom rules, list
+columns, map overlays, and reports and exports. These go in <strong>System</strong>, in
+a folder for each kind, each with its own small picture, so they stay out
+of the way of the family's files. Each kind is still used from its usual
+place (the Gramplets menu, the Filters dialog, the Output list and so on).</p>
+<p>Files in System can't be moved, and nothing can be moved into it. In the
+list view they're shown as before.</p>
+<h3 id="moving-files-into-folders">Moving files into folders</h3>
+<p>Drag a file onto a folder: in the folder tree, in the path above the
+files, or a folder among the files. Dragging one of several selected files
+moves them all. While you drag, a closed folder opens if you hold the
+files over it for a moment.</p>
+<p>You can also select files and use <strong>Move to folder…</strong>, which works
+without a mouse and on a phone or tablet. Click one file, Ctrl-click (Cmd
+on a Mac) to add more, Shift-click to take every file in between, or press
+Ctrl+A (Cmd+A) to take every file in the folder.</p>
+<p>The pane on the right shows a file's <strong>Folder</strong> under its date, in the
+list as well as in folders. <strong>Move…</strong> beside it moves just that file,
+without switching to folders.</p>
+<p>A move is saved as one change with a notice that has <strong>Undo</strong>, however
+many files it moved. Moving needs Editor rights or above.</p>
+<h3 id="adding-files-to-a-folder">Adding files to a folder</h3>
+<p>While the Media list shows folders, new files go into the open folder:
+<strong>Add media</strong> in the pane on the right, <strong>Add → Media…</strong>, and files
+dragged onto the window from your computer all land there, and the notice
+says which folder they went to. Files added while <strong>System</strong> is open go
+to the top, <strong>Media</strong>, instead.</p>
+<p>On the Evidence Board, <strong>Got a lead?</strong> asks which folder a new scan or
+photo goes in, under <strong>Put it in folder</strong>, and remembers it for the next
+one.
+A file that's already here can start one too: select it and click <strong>Got
+a lead?</strong> above its details (see
+<a href="evidence-board.html#starting-from-a-file-already-in-the-tree">Starting from a file already in the tree</a>).</p>
+<p>Every file you add keeps its own name, such as <em>grandma 1923.jpg</em>, as its
+title and as an attribute called <strong>File name</strong>, even though the server
+stores it under a name of its own. Downloading the file later gives it
+back that original name. A file added before names were kept downloads
+under its title instead, such as <em>Grandma 1923.jpg</em>, rather than the
+string of letters and numbers the server stored it as.</p>
+<h3 id="new-folders">New folders</h3>
+<p><strong>New folder</strong> makes a folder inside the open one. <strong>Move to folder…</strong>
+can also make one: pick a folder, then type a name for a new folder inside
+it. A new folder is only kept once you move files into it.</p>
+<h3 id="renaming-and-removing-folders">Renaming and removing folders</h3>
+<p>With a folder open, the pane on the right has <strong>Rename folder…</strong> and
+<strong>Remove folder…</strong> for anyone who can change the tree.</p>
+<p>Renaming keeps everything inside the folder in its place, folders inside
+it included. If a folder with the new name is already there, the files are
+put together with its files.</p>
+<p>Removing a folder doesn't delete any files: what was in it moves up into
+the folder above, and so do the folders inside it. Either way it's saved
+as one change with a notice that has <strong>Undo</strong>.</p>
+<h3 id="what-a-folder-changes">What a folder changes</h3>
+<p>Putting a file in a folder doesn't move the file on the server or on
+anyone's computer, and the file stays attached to the same people, places
+and events. Gramps keeps the folder as an attribute on the media record
+called <strong>Folder</strong>, so it also shows in the media editor's attributes, in
+Gramps Connect and in Gramps.</p>
+<h3 id="checking-media-files">Checking media files</h3>
+<p><strong>Tools → Check Media Files…</strong> looks over every media record, like
+Gramps' Media Verify tool, and lists what needs attention, each with a way
+to fix it. It's for anyone who can change the tree, and it only checks when
+you open it, since finding missing files means looking for every file.</p>
+<ul>
+<li><strong>Files that can't be found</strong>: the record is there but the server has
+no file for it. <strong>Upload the file</strong> puts the same file back where the
+record expects it; a different file is refused. <strong>Restore several from a
+ZIP…</strong> does many at once.</li>
+<li><strong>Files saved with a full computer location</strong>, such as
+<em>C:\Users\…</em>, which the server can't reach. If the files were copied
+into the tree's media folder, or a folder of files has moved, give the
+start of their locations and what it should become: <strong>Change N
+records</strong> changes them all as one change, then checks again and says
+how many files are now found, with <strong>Undo</strong>. Files that aren't in a
+folder of their own then show in the folder their new location names.</li>
+<li><strong>The same file added twice</strong>: records holding exactly the same file.
+<strong>Compare and merge</strong> keeps one record and moves everything attached to
+the other onto it.</li>
+</ul>
+<p>Click a record's title to go to it in the Media list. A file that can't be
+found also says so in the pane on the right, with a link to this check.</p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/Stories-and-Photos">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>

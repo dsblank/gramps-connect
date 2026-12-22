@@ -5,7 +5,7 @@ A faster, real-time-collaborative web frontend for
 
 <p>
   <a href="https://dsblank.github.io/gramps-connect/tour/"><img alt="Watch the tour" src="https://img.shields.io/badge/%E2%96%B6%20Watch%20the%20tour-1c6fd1?style=for-the-badge"></a>
-  <a href="https://github.com/dsblank/gramps-connect/wiki/Installing"><img alt="Download" src="https://img.shields.io/badge/Download-2b8a3e?style=for-the-badge"></a>
+  <a href="https://dsblank.github.io/gramps-connect/docs/installing.html"><img alt="Download" src="https://img.shields.io/badge/Download-2b8a3e?style=for-the-badge"></a>
   <a href="https://dsblank.github.io/gramps-connect/"><img alt="Home page" src="https://img.shields.io/badge/Home%20page-495057?style=for-the-badge"></a>
   <a href="https://dsblank.github.io/gramps-connect/blog/"><img alt="Blog" src="https://img.shields.io/badge/Blog-495057?style=for-the-badge"></a>
 </p>
@@ -48,39 +48,41 @@ about releases is posted on the
   Windows, macOS or Linux from the
   [latest release](https://github.com/dsblank/gramps-connect/releases/latest).
   It's a single app with everything included, for one person on one
-  machine. See [Installing](https://github.com/dsblank/gramps-connect/wiki/Installing)
+  machine. See [Installing](https://dsblank.github.io/gramps-connect/docs/installing.html)
   for each platform, configuration and troubleshooting.
 - **On a home server, NAS or Raspberry Pi:** the **tiny-host** image runs
   everything in one container, and installs from a community app store
   on [Umbrel](https://github.com/dsblank/gramps-connect-umbrel). See
-  [tiny-host](https://github.com/dsblank/gramps-connect/wiki/Deploying#one-container-for-a-small-server-tiny-host).
+  [tiny-host](https://dsblank.github.io/gramps-connect/docs/deploying.html#one-container-for-a-small-server-tiny-host).
 - **On a hosted server for your family:** the full Docker stack, with
   Postgres and HTTPS. See
-  [Deploying](https://github.com/dsblank/gramps-connect/wiki/Deploying).
+  [Deploying](https://dsblank.github.io/gramps-connect/docs/deploying.html).
 
 Common questions, such as how the desktop app differs from a server or
 whether it sends your data anywhere, are answered in the
-[FAQ](https://github.com/dsblank/gramps-connect/wiki/FAQ).
+[FAQ](https://dsblank.github.io/gramps-connect/docs/faq.html).
 
 ## Documentation
 
-The **[project wiki](https://github.com/dsblank/gramps-connect/wiki)** is
-kept up to date as features change. Good places to start:
+The **[documentation](https://dsblank.github.io/gramps-connect/docs/)** is
+kept up to date as features change, and can be searched. It's written in the
+[project wiki](https://github.com/dsblank/gramps-connect/wiki). Good places to
+start:
 
-- [Overview](https://github.com/dsblank/gramps-connect/wiki/Overview): a
+- [Overview](https://dsblank.github.io/gramps-connect/docs/overview.html): a
   tour of what it can do
-- [Search and Filters](https://github.com/dsblank/gramps-connect/wiki/Search-and-Filters)
-  and [GOQL](https://github.com/dsblank/gramps-connect/wiki/GOQL), the
+- [Search and Filters](https://dsblank.github.io/gramps-connect/docs/search-and-filters.html)
+  and [GOQL](https://dsblank.github.io/gramps-connect/docs/goql.html), the
   search-box query language
-- [Working Together](https://github.com/dsblank/gramps-connect/wiki/Working-Together)
-  and [Messaging](https://github.com/dsblank/gramps-connect/wiki/Messaging)
-- [Data Model and Editing](https://github.com/dsblank/gramps-connect/wiki/Data-Model-and-Editing)
-- [Charts](https://github.com/dsblank/gramps-connect/wiki/Charts),
-  [Maps](https://github.com/dsblank/gramps-connect/wiki/Maps) and
-  [Stories and Photos](https://github.com/dsblank/gramps-connect/wiki/Stories-and-Photos)
-- [Gramplets](https://github.com/dsblank/gramps-connect/wiki/Gramplets)
-- [Administration and Settings](https://github.com/dsblank/gramps-connect/wiki/Administration-and-Settings)
-- [Roadmap](https://github.com/dsblank/gramps-connect/wiki/Roadmap)
+- [Working Together](https://dsblank.github.io/gramps-connect/docs/working-together.html)
+  and [Messaging](https://dsblank.github.io/gramps-connect/docs/messaging.html)
+- [Data Model and Editing](https://dsblank.github.io/gramps-connect/docs/data-model-and-editing.html)
+- [Charts](https://dsblank.github.io/gramps-connect/docs/charts.html),
+  [Maps](https://dsblank.github.io/gramps-connect/docs/maps.html) and
+  [Stories and Photos](https://dsblank.github.io/gramps-connect/docs/stories-and-photos.html)
+- [Gramplets](https://dsblank.github.io/gramps-connect/docs/gramplets.html)
+- [Administration and Settings](https://dsblank.github.io/gramps-connect/docs/administration-and-settings.html)
+- [Roadmap](https://dsblank.github.io/gramps-connect/docs/roadmap.html)
 
 ## For developers
 
@@ -92,10 +94,10 @@ npm run dev -w app
 ```
 
 `app/` needs a running gramps-web-api backend. See
-[Development](https://github.com/dsblank/gramps-connect/wiki/Development)
+[Development](https://dsblank.github.io/gramps-connect/docs/development.html)
 for the dev fixtures, the Python environment they need, tests and
 translations, and
-[Architecture](https://github.com/dsblank/gramps-connect/wiki/Architecture)
+[Architecture](https://dsblank.github.io/gramps-connect/docs/architecture.html)
 for how the local cache, live sync and the repository fit together.
 
 ## Contributing

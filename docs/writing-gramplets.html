@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Writing Gramplets · Gramps Connect</title>
+<meta name="description" content="How to write your own Gramplet and publish it to the Gramplet Store. Only a tree's Owner or a site Admin can create or edit Gramplets (see Who can use…">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Writing Gramplets · Gramps Connect">
+<meta property="og:description" content="How to write your own Gramplet and publish it to the Gramplet Store. Only a tree's Owner or a site Admin can create or edit Gramplets (see Who can use…">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/writing-gramplets.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/writing-gramplets.html">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/writing-gramplets.html">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/writing-gramplets.html">
+<link rel="alternate" hreflang="es" href="https://dsblank.github.io/gramps-connect/docs/es/writing-gramplets.html">
+<link rel="alternate" hreflang="fr" href="https://dsblank.github.io/gramps-connect/docs/fr/writing-gramplets.html">
+<link rel="alternate" hreflang="nl" href="https://dsblank.github.io/gramps-connect/docs/nl/writing-gramplets.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/writing-gramplets.html">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/writing-gramplets.html">
+<link rel="icon" href="../app/public/favicon-32.png">
+<link rel="stylesheet" href="../app/src/design/tokens.css">
+<link rel="stylesheet" href="docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../"><img src="../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../blog/">Blog</a>
+<a href="../tour/">Tours</a>
+<a href="./">Documentation</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="Search..." aria-label="Search" data-lang="en" data-none="No matches">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">Menu</button>
+</div>
+<nav class="pages" id="pages" aria-label="Documentation">
+<p><strong><a href="./">Home</a></strong></p>
+<p><strong>Getting started</strong></p>
+<ul>
+<li><a href="overview.html">Overview</a></li>
+<li><a href="installing.html">Installing</a></li>
+<li><a href="deploying.html">Deploying</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<p><strong>Using the app</strong></p>
+<ul>
+<li><a href="working-together.html">Working Together</a></li>
+<li><a href="messaging.html">Messaging</a></li>
+<li><a href="search-and-filters.html">Search &amp; Filters</a></li>
+<li><a href="goql.html">GOQL (advanced search)</a></li>
+<li><a href="charts.html">Charts</a></li>
+<li><a href="maps.html">Maps</a></li>
+<li><a href="stories-and-photos.html">Stories &amp; Photos</a></li>
+<li><a href="data-model-and-editing.html">Data Model &amp; Editing</a></li>
+<li><a href="citations.html">Citations</a></li>
+<li><a href="evidence-board.html">Evidence Board</a></li>
+<li><a href="gramplets.html">Gramplets &amp; Add-on Store</a></li>
+<li><a href="administration-and-settings.html">Administration &amp; Settings</a></li>
+</ul>
+<p><strong>Building &amp; contributing</strong></p>
+<ul>
+<li><a href="architecture.html">Architecture</a></li>
+<li><a href="under-the-hood.html">Under the Hood</a></li>
+<li><a href="development.html">Development</a></li>
+<li><a href="writing-gramplets.html" aria-current="page">Writing Gramplets</a></li>
+<li><a href="roadmap.html">Roadmap &amp; Limitations</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">GitHub repo</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="Search results" hidden></section>
+<article data-lang="en">
+<p>🌐 <em>Also available in: <a href="de/writing-gramplets.html">Deutsch</a> · <a href="es/writing-gramplets.html">Español</a> · <a href="fr/writing-gramplets.html">Français</a> · <a href="nl/writing-gramplets.html">Nederlands</a> · <a href="zh-cn/writing-gramplets.html">简体中文</a></em></p>
+<h1 id="writing-gramplets">Writing Gramplets</h1>
+<p>How to write your own <a href="gramplets.html">Gramplet</a> and publish it to the Gramplet
+Store. Only a tree's Owner or a site Admin can create or edit Gramplets
+(see <a href="gramplets.html#who-can-use-gramplets">Who can use Gramplets</a>).</p>
+<h2 id="getting-started">Getting started</h2>
+<p>A Gramplet's code runs in a sandbox with a set of functions and objects
+already available, so no imports are needed to reach the tree.</p>
+<p>The
+<a href="https://github.com/dsblank/gramps-connect/tree/main/gramplet_examples" target="_blank" rel="noreferrer noopener">`gramplet_examples/`</a>
+directory in the repo is a numbered tour through the API, from simplest to
+most advanced. The same reference is available inside the app, from the
+(i) "Writing a Gramplet" help button in the Gramplet editor.</p>
+<h2 id="the-smallest-useful-gramplet">The smallest useful Gramplet</h2>
+<pre><code class="language-python">matches = people(
+    "gender == Person.MALE and birth.date.sortval &gt;= Date('Jan 1, 1900')",
+    limit=25,
+)
+
+set_column_titles("Person")
+for person in matches:
+    row(person)
+</code></pre>
+<h3 id="fetching-records">Fetching records</h3>
+<p><strong><code>people(where=None, what=None, order=None, limit=50)</code></strong> fetches People
+matching a query, as full records, in one call. With
+<code>what=["gramps_id", "primary_name"]</code> it fetches just those fields.</p>
+<p>There's a <code>families()</code> / <code>events()</code> / <code>places()</code> / <code>repositories()</code> /
+<code>sources()</code> / <code>citations()</code> / <code>media()</code> / <code>notes()</code> / <code>tags()</code> for every
+other record type, with the same signature.</p>
+<h3 id="writing-the-query">Writing the query</h3>
+<p><code>where=</code> is written in <a href="goql.html">GOQL</a>, the same syntax as the search box on
+any list. It can reach across relationships (<code>birth.date.sortval</code>), even
+when the field you're filtering on isn't one you're displaying.</p>
+<p>No <code>await</code> is needed, even though this is a real network call under the
+hood. It's inserted for you automatically.</p>
+<h3 id="sorting-results">Sorting results</h3>
+<p><code>order=</code> is a list of columns, most significant first. A leading <code>-</code>
+sorts that column from highest to lowest:</p>
+<pre><code class="language-python">recent = people(order=["-change"], limit=10)
+by_name = people(order=["surname", "given_name"])
+oldest_first = people("birth.date.sortval &gt; 0", order=["birth.date.sortval"])
+</code></pre>
+<p>A column can be anything <code>what=</code> accepts, including a path across a
+relationship like <code>birth.date.sortval</code>. Sorting by a field inside a record
+is slower on a large tree than sorting by a name or ID, so narrow the
+results with <code>where=</code> first.</p>
+<p>Gramplets written with the older <code>{"column": ..., "direction": ...}</code> form
+still work.</p>
+<h3 id="where-lookups-can-go">Where lookups can go</h3>
+<p>Lookups (<code>people()</code>, <code>get_object()</code>, <code>count()</code>, <code>db.…</code> and the rest) work
+at the top level of your code, in list comprehensions, and in functions
+you define with <code>def</code> and call by name. A generator expression works too
+when it's passed straight to <code>any()</code>, <code>all()</code>, <code>sum()</code>, <code>min()</code>, <code>max()</code>,
+<code>sorted()</code>, <code>list()</code>, <code>set()</code>, <code>tuple()</code>, <code>dict()</code> or a <code>", ".join()</code>:</p>
+<pre><code class="language-python">if any(get_object("Person", h).gender == 0 for h in handles):
+    print("At least one woman")
+</code></pre>
+<p>A lookup can't go inside a lambda, a method of a class, a function with a
+decorator, a function that uses <code>yield</code>, or a function passed around as a
+value (such as <code>key=my_func</code>). If you try, the error names the lookup and
+the line, says which of these is the reason, and suggests what to write
+instead. Usually that means looking the data up first in a list
+comprehension, then using the results:</p>
+<pre><code class="language-python">found = [get_object("Person", h) for h in handles]
+found.sort(key=lambda p: p.gramps_id)
+</code></pre>
+<p>A generator expression that looks up data and is used anywhere else, such
+as saved in a variable and looped over later, stops with a note saying to
+use a list comprehension instead.</p>
+<h3 id="showing-results">Showing results</h3>
+<ul>
+<li><strong><code>row(*values)</code></strong> adds one row to the table. Passing a whole
+Person/Event/Place/... object, rather than one of its fields, renders it
+as a clickable link showing its full name or title and Gramps ID.
+Clicking it opens a popup to view that record in List, Map, Graph or
+Timeline.</li>
+<li><strong><code>set_column_titles(*names)</code></strong> names the table's columns, for example
+<code>set_column_titles("Person", "Born")</code>. Without it, a column holding
+records of one kind is titled by that kind ("Person", "Family"), a
+column of dates "Date", and any other column "Column 1", "Column 2" and
+so on.</li>
+<li><strong><code>name_of(person)</code></strong> is a person's name as text, given name then
+surnames ("Root Ancestor"), the way <code>row()</code> labels them, for a heading or
+a sentence. It also takes one of their names, e.g.
+<code>name_of(person.alternate_names[0])</code>.</li>
+<li><code>row()</code>, <code>html()</code> and <code>print()</code> can each be called as many times as you
+like, in any order. Everything shows up in the order you added it.</li>
+</ul>
+<p>Text your code writes, column titles included, appears exactly as you
+wrote it. Only the titles Gramps Connect makes up for you ("Person",
+"Date", "Column 1") are shown in the reader's language.</p>
+<h3 id="sorting-a-table">Sorting a table</h3>
+<p>People can sort a <code>row()</code> table by clicking a column title. Numbers sort
+as numbers. Dates sort by date, whether a Gramps date (<code>person.birth.date</code>)
+or a Python <code>datetime</code>, such as a record's last-changed time:
+<code>row(person, datetime.fromtimestamp(person.change))</code>, after
+<code>from datetime import datetime</code>.</p>
+<h3 id="working-with-records">Working with records</h3>
+<p>Every record returned by <code>people()</code>, <code>families()</code> and the rest is a Gramps
+"DataDict": a plain dict of the record's fields, with dot access on top.
+<code>person.primary_name.first_name</code> is the same value as
+<code>person["primary_name"]["first_name"]</code>. Use it whenever you want to compute
+something from a field, or show one that <code>row()</code> doesn't.</p>
+<h3 id="printing-a-record">Printing a record</h3>
+<p>Printing a record never fails. <code>print(person)</code> or <code>f"{person}"</code> shows a
+whole record the way <code>row()</code> labels it ("Root Ancestor [I0001]"), a date as
+a date, and anything else (a <code>filter()</code> result, <code>person.primary_name</code>) as
+its plain fields.</p>
+<h2 id="counting-without-downloading-the-tree">Counting without downloading the tree</h2>
+<pre><code class="language-python">total_people = db.get_number_of_people()
+women = db.get_number_of("person", where="gender == Person.FEMALE")
+no_birth_date = db.get_number_of("person", where="birth.date.sortval is None")
+</code></pre>
+<p><code>db.get_number_of_&lt;type&gt;()</code> is a cheap, whole-tree count. The total comes
+back in a response header, so no records are downloaded.
+<code>db.get_number_of(object_type, where=...)</code> is the same with a filter.</p>
+<h2 id="reaching-across-relationships">Reaching across relationships</h2>
+<h3 id="in-a-query">In a query</h3>
+<p>A <code>where=</code> condition can reach across a relationship to filter on it: a
+person's birth event, a family's father, an event's place.</p>
+<pre><code class="language-python">born_and_died_same_place = people(
+    "birth.place.title == death.place.title and birth.place.title is not None",
+    order=["surname"],
+    limit=50,
+)
+</code></pre>
+<h3 id="for-display">For display</h3>
+<p><code>people()</code>, <code>families()</code> and the rest always hand back the record itself,
+with no way to ask for a related record's field directly. Getting one back
+for display is a separate lookup through <code>db</code>'s own methods, such as
+<code>db.get_event_from_handle(...)</code>, following the same handles Gramps' own
+data model uses.</p>
+<h3 id="collections">Collections</h3>
+<p><code>any(c.given_name == 'Steve' for c in children)</code> matches a family if any
+child satisfies a condition, and
+<code>len([c for c in children if c.gender == Person.MALE]) &gt; 1</code> counts just
+the sons. See <a href="goql.html#collections-any-and-len">GOQL</a> for more, including the
+current limit: one hop into a collection, no further chaining past what's
+inside it.</p>
+<h2 id="reacting-to-the-selected-record">Reacting to the selected record</h2>
+<pre><code class="language-python">record = get_selected()
+if record is not None:
+    if isinstance(record, Person):
+        ...
+</code></pre>
+<p><code>get_selected()</code> returns whichever record is open in the view's detail
+pane. It's <code>None</code> when nothing is selected, or when running from the
+editor preview, which has no view. It makes one network fetch on its first
+call in a run, then remembers the result for the rest of it.</p>
+<p><code>isinstance(record, Person)</code> (etc.) tells you what kind of record you got,
+which matters for a Gramplet attached to "All" views.</p>
+<h3 id="several-selected-records">Several selected records</h3>
+<p><code>get_selection()</code> returns every record selected in the list (with
+Ctrl+click, Shift+click or Ctrl+A), in the order they were selected:</p>
+<pre><code class="language-python">for person in get_selection(limit=30):
+    row(person)
+</code></pre>
+<p>It always includes the record <code>get_selected()</code> returns, so with one row
+selected you get a list of just that record. It's an empty list when
+nothing is selected, or in the editor preview.</p>
+<p>A selection can be thousands of records, and <code>get_selection()</code> fetches
+every one. Give <code>limit</code> to fetch only the first that many. To find out how
+many are selected without fetching them, count them with a query:
+<code>count("person", where="handle in Env.SELECTION")</code>.</p>
+<h3 id="the-selection-the-home-person-and-bookmarks-in-a-query">The selection, the home person and bookmarks in a query</h3>
+<p>A query can name the selected record, the ticked records, the home person
+and your bookmarks with <code>Env</code>:</p>
+<pre><code class="language-python">people("handle in Env.BOOKMARKED_PEOPLE")
+people("handle in ancestors(handle=Env.HOME_PERSON)")
+people("handle in descendants(handle=Env.SELECTED, generations=1)")
+</code></pre>
+<ul>
+<li><code>Env.SELECTED</code>: the record open in the detail pane, the same one
+<code>get_selected()</code> returns. A query using it stops with an error when
+nothing is selected.</li>
+<li><code>Env.SELECTION</code>: the records ticked in the list, as a list of handles.</li>
+<li><code>Env.HOME_PERSON</code>: the home person. A query using it stops with an
+error when none is set.</li>
+<li><code>Env.HOME_FAMILY</code>: the <a href="search-and-filters.html#the-home-family">home family</a>.
+It also stops with an error when there is none.</li>
+<li><code>Env.BOOKMARKED_PEOPLE</code>, <code>Env.BOOKMARKED_FAMILIES</code> and so on, one per
+kind of bookmark: lists of handles.</li>
+</ul>
+<p>Each is filled in when the query runs. <code>Env.SELECTED</code> and
+<code>Env.SELECTION</code> are for Gramplets only; list searches and filters don't
+have them, since a filter that changed with every click in its own list
+would keep re-filtering it. The code editor's Tab completion offers all of
+them after <code>Env.</code>.</p>
+<h3 id="updating-as-the-selection-changes">Updating as the selection changes</h3>
+<p>For the Gramplet to update live as you click through the list, turn on
+"Re-run automatically when the selected record changes" in its editor.
+It then also re-runs when you add rows to the selection or take them out,
+so <code>get_selection()</code> stays current too. With that off (the default),
+<code>get_selected()</code> and <code>get_selection()</code> still work, but only reflect
+whatever was selected the last time the Gramplet ran.</p>
+<h2 id="reacting-to-the-active-filter">Reacting to the active filter</h2>
+<p>A Gramplet can layer its own query on top of the filter applied to the
+view, whether typed into the search box or picked under Filters (a saved
+filter or a custom rule). Filtering the list to one branch of the tree then
+narrows the Gramplet's output the same way:</p>
+<pre><code class="language-python">rows = filter(
+    "person",
+    where=and_filters(get_filter(), "birth.date.sortval is not None and death.date.sortval is not None"),
+)
+</code></pre>
+<p>This needs two manifest settings:</p>
+<ul>
+<li><code>views: [...]</code>, since <code>get_filter()</code> only returns a <code>where_expr</code> that
+matches the view's own record type;</li>
+<li><code>listensToFilter: true</code>, so the Gramplet re-runs when the filter changes.</li>
+</ul>
+<h2 id="charts">Charts</h2>
+<p>pygal, matplotlib and plotly are bundled, so a plain <code>import</code> (or, for
+plotly, <code>from plotly.subplots import make_subplots</code>) works offline, with no
+<code>%pip install</code>.</p>
+<p><code>print(fig)</code> on a plotly Figure, an SVG string from pygal, or a matplotlib
+figure is recognized and drawn as a chart, with no manual <code>to_html()</code> or
+embedding.</p>
+<p>For chart data, pass <code>what=[...]</code> when you only need a field or two.
+<code>people()</code> on its own downloads every field of every record, which is
+wasteful for a chart that only plots, say, age at death.</p>
+<h2 id="side-by-side-layout">Side-by-side layout</h2>
+<pre><code class="language-python">col1, col2 = st.columns([2, 1])
+with col1:
+    row("Wider column")
+with col2:
+    row("Narrower column")
+</code></pre>
+<p><code>st.columns(spec)</code> lays out regions side by side: an int for that many
+equal-width columns, or a list of weights (<code>st.columns([2, 1])</code>) for
+proportional widths. It returns one region per column.</p>
+<p>Anything written inside <code>with col:</code> (<code>row()</code>, <code>html()</code>, <code>print()</code>, or
+another <code>st.*</code> call, including a nested <code>st.columns()</code>) lands in that
+column. <code>col.write(x)</code> does the same without a <code>with</code> block.</p>
+<h2 id="a-gramplet-in-its-own-window">A Gramplet in its own window</h2>
+<p><strong>Gramplets → New Gramplet…</strong> opens the Gramplet editor ready for this
+kind. In an existing Gramplet, set <strong>Kind</strong> to <em>Gramplet — opens in a
+window from the Gramplets menu</em>.</p>
+<p>In place of the View Gramplet settings there's a <strong>Category</strong> field, which
+groups it with others in the Gramplets menu (e.g. <code>chart</code>). Left blank, it
+goes under <em>Other</em>.</p>
+<h3 id="asking-for-input">Asking for input</h3>
+<p>The code runs as soon as the window opens. To ask for input first, draw it
+with the <code>st.*</code> widgets and do the real work behind an <code>st.button</code>. They
+follow <a href="https://docs.streamlit.io/develop/api-reference" target="_blank" rel="noreferrer noopener">Streamlit</a>'s names
+and arguments, and work the same in View Gramplets:</p>
+<ul>
+<li><code>st.button</code>, <code>st.text_input</code>, <code>st.number_input</code>, <code>st.checkbox</code>,
+<code>st.selectbox</code>, <code>st.radio</code></li>
+<li><code>st.columns</code>, <code>st.progress</code></li>
+<li>the message boxes <code>st.info</code> / <code>st.success</code> / <code>st.warning</code> / <code>st.error</code></li>
+<li><code>st.session_state</code></li>
+</ul>
+<h3 id="showing-progress">Showing progress</h3>
+<p>For a long-running Gramplet, show a bar with <code>st.progress(value, text)</code>, as
+in Streamlit. <code>value</code> is 0–100 (or 0.0–1.0). The returned bar's
+<code>.progress(...)</code> moves it in place and <code>.empty()</code> removes it, cheap enough
+to call once per row.</p>
+<p><code>people(..., limit=None)</code> (and the other list functions) return every
+match rather than the first 50:</p>
+<pre><code class="language-python">surname = st.text_input("Surname", "Smith")
+if st.button("Run"):
+    everyone = people(f"primary_name.surname_list[0].surname == '{surname}'", limit=None)
+    bar = st.progress(0, text="Checking people...")
+    for i, person in enumerate(everyone):
+        bar.progress((i + 1) / len(everyone))
+        ...
+    bar.empty()
+</code></pre>
+<h3 id="long-runs">Long runs</h3>
+<p>A Gramplet can run for as long as it needs, and a page left open for hours
+can still run them. Every request a Gramplet makes uses your current
+sign-in, renewed in the background like the rest of the app. Only if the
+sign-in itself has ended does a run stop, with <em>Your session has expired.
+Sign in again, then rerun this Gramplet.</em></p>
+<h2 id="installing-a-third-party-package">Installing a third-party package</h2>
+<pre><code class="language-python">%pip install unidecode
+from unidecode import unidecode
+</code></pre>
+<p><code>%pip install</code> is Jupyter-style syntax, rewritten into a real
+<code>await micropip.install([...])</code> call before your code runs. It must be on
+its own line, at the top, as in a notebook; inside an <code>if</code>, for instance,
+it won't work.</p>
+<p>This only works for <strong>pure-Python</strong> packages with no compiled or C
+extension code. Most small pure-Python utilities on PyPI install fine this
+way.</p>
+<h2 id="changing-data-from-code">Changing data from code</h2>
+<p>A Gramplet (not a View Gramplet, which never changes data) can change and
+delete records once <strong>Allow data changes</strong> is turned on in the Gramplet
+editor. The API is the one Gram.py Script uses on Gramps desktop: change a
+record the way you'd change any Python object.</p>
+<pre><code class="language-python">for person in people("len(citation_list) == 0", limit=None):
+    person.private = True
+</code></pre>
+<h3 id="examples-in-the-store">Examples in the Store</h3>
+<ul>
+<li><strong>Mark Unsourced People Private</strong> finds people cheaply with <code>filter()</code>
+first, then fetches and changes only the ones that need it, inside one
+named <code>begin_changes()</code> group.</li>
+<li><strong>Tag People</strong> adds to a list (<code>person.tag_list.append(tag.handle)</code>;
+records store tags as handles, not names) and uses an <code>st.selectbox()</code>
+you must choose from before anything changes.</li>
+<li><strong>Islands</strong> can make a new tag with <code>new("Tag", ...)</code> and tag people
+with it in the same group.</li>
+</ul>
+<h3 id="changing-deleting-and-grouping">Changing, deleting and grouping</h3>
+<ul>
+<li><code>record.field = value</code> changes a field, nested ones too
+(<code>person.primary_name.first_name = "Chris"</code>). So do list edits
+(<code>.append()</code>, <code>.pop()</code>, ...) and any <code>set_*()</code> method, e.g.
+<code>person.set_privacy(True)</code>.</li>
+<li><code>delete(record)</code> deletes a record. It doesn't remove references to it
+from other records.</li>
+<li><code>new("Tag", name="Strays")</code> makes a new record (see below).</li>
+<li><code>begin_changes("message")</code> / <code>end_changes()</code> group the changes in
+between under that message. They're optional: without them the whole run
+is one group, named after the Gramplet.</li>
+</ul>
+<h3 id="making-new-records">Making new records</h3>
+<p><code>new(type, field=value, ...)</code> makes a new record of any type: <code>"Person"</code>,
+<code>"Family"</code>, <code>"Event"</code>, <code>"Place"</code>, <code>"Source"</code>, <code>"Citation"</code>,
+<code>"Repository"</code>, <code>"Media"</code>, <code>"Note"</code> or <code>"Tag"</code>. It starts out empty
+except for the fields you give, and you change it like any other record:</p>
+<pre><code class="language-python">tag = new("Tag", name="Strays")
+for person in people("len(family_list) == 0", limit=None):
+    person.tag_list.append(tag.handle)
+</code></pre>
+<p>It's saved with the group it was made in, before that group's other
+changes, so they can refer to it. It gets its Gramps ID when it's saved,
+from the tree's own ID formats, so a dry run shows it without one. Undo
+takes it back like any other change.</p>
+<p>Until it's saved, searches (<code>filter()</code>, <code>count()</code>, <code>where=</code>) don't find it
+and <code>get_object()</code> can't read it; use the record <code>new()</code> returned. Making
+one and then deleting it before it's saved just never saves it.</p>
+<p>A record is checked against its Gramps schema like any change, so one that
+needs another record says so: a new <code>"Citation"</code> needs its
+<code>source_handle</code>.</p>
+<h3 id="which-records-can-be-changed">Which records can be changed</h3>
+<p>Records from <code>people()</code> and the other plural functions, <code>get_raw_object()</code>,
+<code>get_object()</code>, <code>get_selected()</code> and <code>db.*</code> can be changed. <code>filter()</code>
+results can't, since they hold only some of a record's fields.</p>
+<p>Asking for the same record twice in a run gives back the same object, with
+your changes in it.</p>
+<h3 id="dry-runs-while-you-develop">Dry runs while you develop</h3>
+<p>In the Gramplet editor every run is a dry run. Each changed record is first
+checked against its Gramps schema, the same check the server makes; an
+invalid value stops the run and names the field.</p>
+<p>One way a dry run can differ from the real thing: searches (<code>filter()</code>,
+<code>count()</code>, <code>where=</code>) run on the server, so they still see the tree as it
+was before the run's changes.</p>
+<h3 id="when-changes-are-saved">When changes are saved</h3>
+<p>In a real run, started with <strong>Save these changes</strong>, each group is saved as the code closes it, at
+<code>end_changes()</code> or when the run ends. See
+<a href="gramplets.html#changing-data">Changing data</a> for what the user sees, including
+Undo.</p>
+<p>Widgets in the output (<code>st.button("Apply")</code> and so on) always rerun the
+code as a dry run. <strong>Save these changes</strong> repeats the run on screen,
+including the widget click that produced it, so work done behind an
+<code>st.button</code> is saved too.</p>
+<h2 id="publishing-to-the-store">Publishing to the Store</h2>
+<h3 id="folder-layout">Folder layout</h3>
+<p>One folder per Gramplet in
+<a href="https://github.com/dsblank/gramps-connect/tree/main/gramplet-store/source" target="_blank" rel="noreferrer noopener">`gramplet-store/source/`</a>,
+named by its <code>id</code>. The folder name and the manifest's own <code>id</code> field must
+match.</p>
+<pre><code>gramplet-store/source/
+  &lt;slug&gt;/
+    manifest.json   # required
+    gramplet.py     # required -- the Gramplet's Python source
+    icon.png        # optional (png/jpg/jpeg/svg/webp)
+    README.md       # optional -- its help, shown by its ? button
+    README.de.md    # optional -- the same in another language
+</code></pre>
+<h3 id="readmemd">README.md</h3>
+<p><code>README.md</code> is the Gramplet's help, in Markdown: how to use it and how to
+read what it shows. Every installed Gramplet's <strong>?</strong> button shows it under
+the description (see
+<a href="gramplets.html#help-for-a-gramplet">Help for a Gramplet</a>). Write it for
+someone who has never seen the Gramplet: what the colours and marks
+mean, and what to do when it shows nothing. Web links open in a new tab;
+relative links and pictures don't work, because the help isn't shown
+next to the folder's other files.</p>
+<p>For other languages, add <code>README.&lt;lang&gt;.md</code> beside it, named like the
+wiki's translated pages: <code>README.de.md</code>, <code>README.fr.md</code>,
+<code>README.zh_CN.md</code>. Gramps Connect shows the one in its own language,
+falling back to <code>README.md</code>.</p>
+<p>The README files become part of the Gramplet's settings, not files of
+their own, so a Gramplet that is only code stays a single file. Changing
+one changes what's downloaded, so bump <code>version</code> too.</p>
+<h3 id="manifestjson">manifest.json</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Required</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>id</code></td>
+<td>yes</td>
+<td>Must match the folder name.</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>yes</td>
+<td>Shown as the entry's title in the Store.</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>yes</td>
+<td>Shown under the name in the Store.</td>
+</tr>
+<tr>
+<td><code>translations</code></td>
+<td>no</td>
+<td>The name and description in other languages, by language code: <code>{"de": {"name": "Inseln", "description": "..."}}</code>. Shown in the Store, the menus and the Gramplet's tab, title bar and help, in the app's language. A copy someone renamed after installing keeps their name.</td>
+</tr>
+<tr>
+<td><code>version</code></td>
+<td>yes</td>
+<td>Plain semver, e.g. <code>"1.0.0"</code> — bump it whenever <code>gramplet.py</code>, a README or the manifest changes, so installed copies can detect an update is available.</td>
+</tr>
+<tr>
+<td><code>author</code></td>
+<td>yes</td>
+<td>Shown in the Store.</td>
+</tr>
+<tr>
+<td><code>category</code></td>
+<td>yes</td>
+<td>A short tag (<code>"example"</code>, <code>"detail"</code>, <code>"utility"</code>, <code>"chart"</code>, ...) used to group/filter entries.</td>
+</tr>
+<tr>
+<td><code>views</code></td>
+<td>no</td>
+<td>Which object-type views (<code>"person"</code>, <code>"family"</code>, ...) this Gramplet can be added to. Omit for "every type".</td>
+</tr>
+<tr>
+<td><code>listensToSelection</code></td>
+<td>no</td>
+<td>Whether this Gramplet should re-run when the selected record changes.</td>
+</tr>
+<tr>
+<td><code>listensToFilter</code></td>
+<td>no</td>
+<td>Whether this Gramplet should re-run when the active filter changes (search box or Filters picker).</td>
+</tr>
+<tr>
+<td><code>kind</code></td>
+<td>no</td>
+<td><code>"view"</code> (the default) for a View Gramplet; <code>"window"</code> for a Gramplet run from the Gramplets menu. <code>views</code>/<code>listensTo*</code> only apply to View Gramplets.</td>
+</tr>
+<tr>
+<td><code>allowChanges</code></td>
+<td>no</td>
+<td><code>true</code> to install it with <strong>Allow data changes</strong> on (the Store shows a <em>Changes your data</em> badge). Only allowed with <code>"kind": "window"</code>.</td>
+</tr>
+</tbody></table>
+<h3 id="rebuilding-the-catalog">Rebuilding the catalog</h3>
+<p>After adding or editing an entry, regenerate <code>catalog.json</code>, the single
+file the app fetches:</p>
+<pre><code class="language-sh">npm --prefix app run build:gramplet-catalog
+</code></pre>
+<p>This checks every entry (required fields present, <code>id</code> matches its folder,
+<code>version</code> looks like semver, <code>gramplet.py</code> not empty, <code>kind</code> valid) and fails
+loudly on the first problem rather than publishing a broken catalog.</p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/Writing-Gramplets">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>

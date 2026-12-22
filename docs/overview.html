@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview · Gramps Connect</title>
+<meta name="description" content="Gramps Connect is an HTML-based way to work on a family tree built with Gramps, the free genealogy software. It follows the same layout and vocabulary as…">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Overview · Gramps Connect">
+<meta property="og:description" content="Gramps Connect is an HTML-based way to work on a family tree built with Gramps, the free genealogy software. It follows the same layout and vocabulary as…">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/overview.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/overview.html">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/overview.html">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/overview.html">
+<link rel="alternate" hreflang="es" href="https://dsblank.github.io/gramps-connect/docs/es/overview.html">
+<link rel="alternate" hreflang="fr" href="https://dsblank.github.io/gramps-connect/docs/fr/overview.html">
+<link rel="alternate" hreflang="nl" href="https://dsblank.github.io/gramps-connect/docs/nl/overview.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/overview.html">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/overview.html">
+<link rel="icon" href="../app/public/favicon-32.png">
+<link rel="stylesheet" href="../app/src/design/tokens.css">
+<link rel="stylesheet" href="docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../"><img src="../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../blog/">Blog</a>
+<a href="../tour/">Tours</a>
+<a href="./">Documentation</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="Search..." aria-label="Search" data-lang="en" data-none="No matches">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">Menu</button>
+</div>
+<nav class="pages" id="pages" aria-label="Documentation">
+<p><strong><a href="./">Home</a></strong></p>
+<p><strong>Getting started</strong></p>
+<ul>
+<li><a href="overview.html" aria-current="page">Overview</a></li>
+<li><a href="installing.html">Installing</a></li>
+<li><a href="deploying.html">Deploying</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<p><strong>Using the app</strong></p>
+<ul>
+<li><a href="working-together.html">Working Together</a></li>
+<li><a href="messaging.html">Messaging</a></li>
+<li><a href="search-and-filters.html">Search &amp; Filters</a></li>
+<li><a href="goql.html">GOQL (advanced search)</a></li>
+<li><a href="charts.html">Charts</a></li>
+<li><a href="maps.html">Maps</a></li>
+<li><a href="stories-and-photos.html">Stories &amp; Photos</a></li>
+<li><a href="data-model-and-editing.html">Data Model &amp; Editing</a></li>
+<li><a href="citations.html">Citations</a></li>
+<li><a href="evidence-board.html">Evidence Board</a></li>
+<li><a href="gramplets.html">Gramplets &amp; Add-on Store</a></li>
+<li><a href="administration-and-settings.html">Administration &amp; Settings</a></li>
+</ul>
+<p><strong>Building &amp; contributing</strong></p>
+<ul>
+<li><a href="architecture.html">Architecture</a></li>
+<li><a href="under-the-hood.html">Under the Hood</a></li>
+<li><a href="development.html">Development</a></li>
+<li><a href="writing-gramplets.html">Writing Gramplets</a></li>
+<li><a href="roadmap.html">Roadmap &amp; Limitations</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">GitHub repo</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="Search results" hidden></section>
+<article data-lang="en">
+<p>🌐 <em>Also available in: <a href="de/overview.html">Deutsch</a> · <a href="es/overview.html">Español</a> · <a href="fr/overview.html">Français</a> · <a href="nl/overview.html">Nederlands</a> · <a href="zh-cn/overview.html">简体中文</a></em></p>
+<h1 id="overview">Overview</h1>
+<p>Gramps Connect is an HTML-based way to work on a family tree built with
+<a href="https://gramps-project.org/" target="_blank" rel="noreferrer noopener">Gramps</a>, the free genealogy software. It
+follows the same layout and vocabulary as Gramps itself, so if you've used
+Gramps before, it should feel familiar rather than like a different program
+you have to relearn. Two things set it apart: it stays fast even on very
+large trees, and it's built for more than one person to be working on the
+same tree at the same time.</p>
+<p>It comes in two forms. A standalone version runs entirely on your own
+computer — a genuine alternative to Gramps Desktop for day-to-day work on
+your own tree, not a limited preview of anything else, and nothing you do in
+it is sent anywhere (see <a href="installing.html">Installing</a>). A shared, hosted
+version lets a whole family log in and work on one tree together, which is
+where the live collaboration features described below come into their own
+(see <a href="deploying.html">Deploying</a>). Either way, the interface is the same — the
+only difference is whether anyone else is in the tree with you.</p>
+<h2 id="working-together">Working together</h2>
+<p>Several people can work on one tree at once. You see each other's changes
+as they happen, every record keeps a history of who changed what, and
+discussions can be attached to the records they're about.</p>
+<p>See <a href="working-together.html">Working Together</a> and <a href="messaging.html">Messaging</a>.</p>
+<h2 id="telling-the-story">Telling the story</h2>
+<p>Generate an editable life story for any person or family, keep a family
+blog, compare two photos, and tag the people in a photo so a click takes
+you to them.</p>
+<p>See <a href="stories-and-photos.html">Stories and Photos</a>.</p>
+<h2 id="working-on-a-research-question">Working on a research question</h2>
+<p>The Evidence Board is a detective's corkboard for one question, such as
+"Who were Ruth Carter's parents?". Pin the people and records it involves,
+tie them together with yarn, turn a photo or document into records that
+cite it, and save when the case holds up. Nothing goes into the tree
+until then.</p>
+<p>See <a href="evidence-board.html">Evidence Board</a>.</p>
+<h2 id="exploring-your-tree">Exploring your tree</h2>
+<ul>
+<li><strong>Browse and search.</strong> Drill down from a list into everything related to
+a record without losing your place, search the whole tree at once, and
+build filters by picking rules from a list instead of writing queries. See
+<a href="search-and-filters.html">Search and Filters</a>, and <a href="goql.html">GOQL</a> for the query
+language behind them.</li>
+<li><strong>Charts.</strong> Ancestor and descendant charts, a fan chart you can shade by
+lifespan and rotate, and a Generations chart that shows whole sibling
+rows. Export any of them as PNG, JPEG, SVG or PDF. See <a href="charts.html">Charts</a>.</li>
+<li><strong>Maps.</strong> See where events happened, switch to a historical map, draw
+boundaries and routes, lay old maps over the terrain, and look places up
+on Wikidata. See <a href="maps.html">Maps</a>.</li>
+</ul>
+<h2 id="settings-and-administration">Settings and administration</h2>
+<p>A tree's owner sets how dates, names and places are written for everyone,
+manages users, and chooses Gramps ID formats; settings can be imported
+from Gramps desktop. You can also create API keys for other programs, and
+the Help menu has system information for bug reports and this wiki.</p>
+<p>See <a href="administration-and-settings.html">Administration and Settings</a>.</p>
+<h2 id="editing">Editing</h2>
+<h3 id="full-editing-forms">Full editing forms</h3>
+<p>Clicking the edit button on any record opens its full editing form: a
+person, family, event, and so on. Use it to change the record's own details
+(a name, a date, a description) or its connections to other records, such
+as exactly how a child relates to their parents.</p>
+<h3 id="creating-new-records">Creating new records</h3>
+<p>The button for creating a new record of the type you're browsing (a new
+person, a new place, and so on) sits right next to the record's own
+Edit/Delete buttons, so adding one and acting on the one you're looking at
+are in the same place.</p>
+<h3 id="adding-media">Adding media</h3>
+<p>A new media item always starts from a file. The Media list's <strong>Add media</strong>
+button, or <strong>Add → Add Media…</strong> from anywhere, opens your computer's file
+picker, and each file you choose (you can pick several) becomes its own
+media item.</p>
+<p>You can also drop files anywhere on the app. They attach to the record you
+have open or selected, or join the Media list if there isn't one.</p>
+<h3 id="quick-links-with--and-">Quick links with "+" and "−"</h3>
+<p>For smaller, everyday changes, the "+" and "−" buttons attach a citation,
+photo or person without opening a full form, or remove one that's already
+linked. "+" can attach an existing record or create a new one. Either way,
+it doesn't change the record's own details, only what it's connected to.</p>
+<p>Each section's "+" sits next to its heading (hover it to see what it adds,
+e.g. "Add a child"), so a record with mostly empty sections stays compact.
+Tags are shown on their heading's line too, next to their own "+".</p>
+<h3 id="merging-duplicates">Merging duplicates</h3>
+<p>Select two records of the same type and choose Merge. See
+<a href="data-model-and-editing.html#merging-duplicate-records">Data Model and Editing</a>
+for how conflicts are handled.</p>
+<p>Not every field of every record type is editable yet. See
+<a href="data-model-and-editing.html">Data Model and Editing</a> for exactly what's covered
+today.</p>
+<h2 id="community-add-ons-written-and-editable-in-python">Community add-ons, written and editable in Python</h2>
+<p>Alongside the built-in features is a catalog of small tools other people
+have written and shared: relationship calculators, statistics, custom
+lookups and more. Browse it from inside the app, and install, update or
+remove any of them with a click.</p>
+<p>Each add-on is an actual Python program that runs right in your browser,
+with nothing installed and no server involved. You can open any add-on's
+code inside the app and change it, or write a new one from scratch.</p>
+<p>Some sit in a panel under a list and follow what you select there; others
+run from the <strong>Gramplets</strong> menu in their own window, and can keep running
+minimized while you work. See <a href="gramplets.html">Gramplets</a>, and
+<a href="writing-gramplets.html">Writing Gramplets</a> to make your own.</p>
+<h2 id="speed">Speed</h2>
+<p>Once you've looked at part of your tree, the app remembers it, so browsing,
+sorting and searching feel instant afterward, even on trees with tens of
+thousands of people. See <a href="architecture.html#local-first-cache">Architecture</a>
+for how the local cache makes this possible.</p>
+<h2 id="still-growing">Still growing</h2>
+<p>Gramps Connect is under active development, and some things aren't there
+yet. See <a href="roadmap.html">Roadmap and Known Limitations</a> for the fuller picture.</p>
+<h2 id="part-of-the-gramps-family">Part of the Gramps family</h2>
+<p>Gramps Connect reads and writes the same file formats as Gramps Desktop and
+gramps-web (GEDCOM and Gramps XML), so a tree can move freely between all of
+them.</p>
+<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/gramps-repo-map.svg" alt="The Gramps ecosystem"></p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/Overview">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>

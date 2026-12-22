@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Messaging · Gramps Connect</title>
+<meta name="description" content="Gramps Connect has a built-in way to discuss the tree with the other people working on it with you, without leaving the app or attaching a sticky note to a…">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Messaging · Gramps Connect">
+<meta property="og:description" content="Gramps Connect has a built-in way to discuss the tree with the other people working on it with you, without leaving the app or attaching a sticky note to a…">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/messaging.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/messaging.html">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/messaging.html">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/messaging.html">
+<link rel="alternate" hreflang="es" href="https://dsblank.github.io/gramps-connect/docs/es/messaging.html">
+<link rel="alternate" hreflang="fr" href="https://dsblank.github.io/gramps-connect/docs/fr/messaging.html">
+<link rel="alternate" hreflang="nl" href="https://dsblank.github.io/gramps-connect/docs/nl/messaging.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/messaging.html">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/messaging.html">
+<link rel="icon" href="../app/public/favicon-32.png">
+<link rel="stylesheet" href="../app/src/design/tokens.css">
+<link rel="stylesheet" href="docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../"><img src="../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../blog/">Blog</a>
+<a href="../tour/">Tours</a>
+<a href="./">Documentation</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="Search..." aria-label="Search" data-lang="en" data-none="No matches">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">Menu</button>
+</div>
+<nav class="pages" id="pages" aria-label="Documentation">
+<p><strong><a href="./">Home</a></strong></p>
+<p><strong>Getting started</strong></p>
+<ul>
+<li><a href="overview.html">Overview</a></li>
+<li><a href="installing.html">Installing</a></li>
+<li><a href="deploying.html">Deploying</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<p><strong>Using the app</strong></p>
+<ul>
+<li><a href="working-together.html">Working Together</a></li>
+<li><a href="messaging.html" aria-current="page">Messaging</a></li>
+<li><a href="search-and-filters.html">Search &amp; Filters</a></li>
+<li><a href="goql.html">GOQL (advanced search)</a></li>
+<li><a href="charts.html">Charts</a></li>
+<li><a href="maps.html">Maps</a></li>
+<li><a href="stories-and-photos.html">Stories &amp; Photos</a></li>
+<li><a href="data-model-and-editing.html">Data Model &amp; Editing</a></li>
+<li><a href="citations.html">Citations</a></li>
+<li><a href="evidence-board.html">Evidence Board</a></li>
+<li><a href="gramplets.html">Gramplets &amp; Add-on Store</a></li>
+<li><a href="administration-and-settings.html">Administration &amp; Settings</a></li>
+</ul>
+<p><strong>Building &amp; contributing</strong></p>
+<ul>
+<li><a href="architecture.html">Architecture</a></li>
+<li><a href="under-the-hood.html">Under the Hood</a></li>
+<li><a href="development.html">Development</a></li>
+<li><a href="writing-gramplets.html">Writing Gramplets</a></li>
+<li><a href="roadmap.html">Roadmap &amp; Limitations</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">GitHub repo</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="Search results" hidden></section>
+<article data-lang="en">
+<p>🌐 <em>Also available in: <a href="de/messaging.html">Deutsch</a> · <a href="es/messaging.html">Español</a> · <a href="fr/messaging.html">Français</a> · <a href="nl/messaging.html">Nederlands</a> · <a href="zh-cn/messaging.html">简体中文</a></em></p>
+<h1 id="messaging">Messaging</h1>
+<p>Gramps Connect has a built-in way to discuss the tree with the other
+people working on it with you, without leaving the app or attaching a
+sticky note to a printout. Everything is a <strong>Discussion</strong>: a thread with a
+title that anyone can post in, and that can optionally be linked to any
+number of records — a research goal gathering the People, Sources,
+Citations and Repositories it's built on, or just a casual conversation
+about one record, or nothing in particular.</p>
+<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/messaging.gif" alt="Starting a discussion about George VI from his Discuss button: it opens as a floating window, a question is posted, and another person's reply arrives in it live" width="720" height="428"></p>
+<h2 id="a-floating-window-not-a-page">A floating window, not a page</h2>
+<p>A discussion opens as a small floating window — a chat head anchored to
+the bottom-right corner of the screen, Messenger-style — not a page that
+takes over what you were looking at. Opening one never navigates you away
+from the record or list you're on: the window floats on top, you can keep
+browsing and editing underneath it, and it stays open across whatever you
+click next. Its header bar minimizes it down to a small title strip (click
+to expand again) or closes it outright; more than one discussion can be
+open at once, each its own window, up to 5 — opening a 6th closes the
+oldest one to make room. Nothing about the discussion itself is lost when
+its window closes this way (or any other way); reopen it any time from
+its own Discuss button or its record's Discussions section.</p>
+<p>Inside, it's a message thread — everything anyone has said, oldest first,
+each bubble showing who wrote it and when, with your own messages aligned
+to the right — plus a collapsible <strong>Linked objects</strong> list. Type a reply
+and send it, and it's added to the thread immediately; everyone else's
+tab picks it up the normal live-sync way, and an already-open window
+updates live too.</p>
+<p>Anyone with edit permissions can fix a typo in any message (a pencil icon
+on the bubble swaps it for a small text box in place) or delete one
+outright — not just the author's own, the same anyone-with-permission rule
+every other edit/delete in Gramps Connect follows, rather than a stricter
+"only your own messages" one. Either way, every open window showing that
+discussion reflects it right away, including someone else's, live.</p>
+<h2 id="discussing-a-record">Discussing a record</h2>
+<p>Most record types — People, Families, Events, Places, Repositories,
+Sources, Citations — have a <strong>Discuss</strong> button in their detail panel.
+With no discussion linked to the record yet, it goes straight to a small
+form: a title (pre-filled from the record, editable), a description, and
+who to invite. Once at least one discussion is already linked to the
+record, Discuss instead offers a choice — <strong>join</strong> one of those from a
+list, or <strong>start a new one</strong> alongside them, for a record that reasonably
+has more than one live conversation going (a general one, and a narrower
+research question, say). Either way it pops open a floating window; the
+record's own <strong>Discussions</strong> section (alongside its Notes and Stories)
+also lists every discussion linked to it, so it's easy to get back to any
+of them without remembering to click Discuss.</p>
+<p>Messaging someone directly works the same way: click their avatar in the
+active-users list to open (or start) a private discussion between just the
+two of you, as a floating window. It won't show up linked to any record,
+and it isn't listed on the Discussions page either, so it stays out of the
+general list unless you know to look for it.</p>
+<p>Invited participants are shown on the discussion (in its floating window
+and on its management page) so everyone can see who it's meant for, but
+they're a label, not a lock — anyone who can already see the tree can
+still join in even if they weren't on the original list. Add or remove
+invitees later from the discussion's management page.</p>
+<p>A Guest-role account can't be picked as an invited participant — since
+discussions are hidden from Guests entirely (see below), inviting one
+would only add a name no one could ever act on.</p>
+<p>Being named gets you a notification of its own — "You've been invited to
+a discussion," distinct from the ordinary activity toast — whether you
+were named when it was first started or added to its invite list later.
+It only fires once per discussion, the first time you're found on the
+list, so it won't keep re-announcing itself every time someone else edits
+that same discussion afterward.</p>
+<h2 id="browsing-and-managing-discussions">Browsing and managing discussions</h2>
+<p>The sidebar's <strong>Discussions</strong> view is a tree-wide list of every
+discussion, whether or not it's linked to anything — selecting one opens
+its own management page (not the floating window) with its title,
+description, and a <strong>View</strong> button that opens the discussion itself. The list is sorted newest
+first by its <strong>Last changed</strong> column, and posting a new message bumps its
+own discussion back to the top of that list too, not just an actual
+rename or description edit — so the list doubles as an at-a-glance view
+of which conversations have recent activity. Use the list's <strong>Start a
+discussion</strong> button to start one from scratch — give it a title and,
+optionally, a description of what it's for — and its own <strong>Link an
+object</strong> control to pull in the specific People, Sources, Citations,
+Repositories, Events, Places, Media or Notes a research question is
+actually about, one at a time, from any type. This is the way to build up
+a real research discussion: start it here, then keep its floating window
+open while you go add the sources and citations it turns out to need.
+Anyone can unlink a record from a discussion later without deleting
+either the discussion or the record itself.</p>
+<p>Anyone with edit permissions can rename a discussion, change its
+description or invite list, or delete it outright, all from its
+management page — the floating window is for chatting, not editing.
+Deleting a discussion deletes every message in it too, not just its
+title/description, so nothing is left behind, and closes its own floating
+window if it was open — there's no undo, so it asks for confirmation
+first.</p>
+<h2 id="real-names-not-usernames">Real names, not usernames</h2>
+<p>A message shows the real name of whoever sent it, not their login
+username, whenever that name is available — resolved from a background
+lookup similar to a user directory. Your own name always resolves (no
+special permission needed to know who you are); seeing everyone else's
+real name depends on your role having visibility into the user list. A
+username with no resolvable name just displays as-is.</p>
+<h2 id="under-the-hood">Under the hood</h2>
+<p>A discussion is an ordinary Gramps <code>Note</code>, marked with a custom note type
+("topic" — the name in the underlying data, from before "Discussion"
+became the name shown in the app) so it can be told apart from a regular
+note or an auto-generated <a href="stories-and-photos.html#life-stories">life story</a> — the
+same trick used to keep those two out of each other's way. Its title and
+description live in the note's own text as a small JSON object rather
+than free text, the same way a generated story's text holds its own
+structured spec. Each message is its own separate <code>Note</code>, typed
+"topic-message" and addressed to its discussion by putting the
+discussion's own handle on the first line of its text (its sender's
+username and message follow on the rest, the same "username: the message
+itself" folding a message note has always used, since <code>Note</code> has no
+author field of its own) — so posting a message never has to modify the
+discussion's own note, and never modifies the linked records either. The
+trade-off is on delete: a message is addressed by that embedded handle,
+not Gramps' own <code>note_list</code> reference mechanism, so Gramps' usual
+delete-time cleanup (which only follows <code>note_list</code> backlinks) has no way
+to find a discussion's messages when the discussion itself is deleted.
+Gramps Connect deletes them itself first, as part of the same action, so
+a deleted discussion doesn't quietly leave its messages behind.</p>
+<p>Linking a discussion to a record uses Gramps' own <code>note_list</code> mechanism —
+the discussion's own note handle is added to that record's list of notes,
+the same list its ordinary notes live in — so there's nothing proprietary
+underneath a discussion's links; a discussion (and what it's linked to) is
+exactly as portable as the rest of the tree if opened in Gramps Desktop or
+gramps-web, just as a plain note with a JSON-looking body and a
+title-like tag if you go looking for it there.</p>
+<p>Every discussion and message note is marked <code>private</code> so it stays hidden
+from Guest-role accounts, the same flag an ordinary sensitive note would
+use. Because of that, Discussions doesn't appear anywhere for a Guest-role
+account — not the sidebar icon, the Home page's Discussions card, or the
+<strong>View</strong> menu's Discussions item — since there'd be nothing but an
+always-empty list behind it. That's the only access control there is: it's not truly private in a
+stronger sense, since anyone with regular note-viewing permission (any
+non-Guest role) can still read one via the API if they went looking — a
+one-on-one discussion is just an ordinary discussion with a
+private-feeling name, not a cryptographic guarantee, and neither is an
+invited-participants list. Posting a message only ever requires permission
+to add new objects to the tree; linking a discussion to an existing record
+(or starting a new discussion about one via its own Discuss button) needs
+edit permission too, the same as attaching any other reference to a
+record — which is also why Discuss always offers <em>joining</em> an existing
+discussion (no extra permission needed) even for someone who can't
+<em>start</em> a new one.</p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/Messaging">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>

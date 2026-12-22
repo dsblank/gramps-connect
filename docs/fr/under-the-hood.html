@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sous le capot · Gramps Connect</title>
+<meta name="description" content="Notes d'implémentation qui ne s'intègrent pas dans le fil narratif de Architecture — des détails utiles à connaître si vous déboguez quelque chose, vérifiez…">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Sous le capot · Gramps Connect">
+<meta property="og:description" content="Notes d'implémentation qui ne s'intègrent pas dans le fil narratif de Architecture — des détails utiles à connaître si vous déboguez quelque chose, vérifiez…">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/fr/under-the-hood.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/fr/under-the-hood.html">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/under-the-hood.html">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/under-the-hood.html">
+<link rel="alternate" hreflang="es" href="https://dsblank.github.io/gramps-connect/docs/es/under-the-hood.html">
+<link rel="alternate" hreflang="fr" href="https://dsblank.github.io/gramps-connect/docs/fr/under-the-hood.html">
+<link rel="alternate" hreflang="nl" href="https://dsblank.github.io/gramps-connect/docs/nl/under-the-hood.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/under-the-hood.html">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/under-the-hood.html">
+<link rel="icon" href="../../app/public/favicon-32.png">
+<link rel="stylesheet" href="../../app/src/design/tokens.css">
+<link rel="stylesheet" href="../docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="../docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../../"><img src="../../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../../blog/">Blog</a>
+<a href="../../tour/">Tours</a>
+<a href="./">Documentation</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="Rechercher..." aria-label="Recherche" data-lang="fr" data-none="Aucune correspondance">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">Menu</button>
+</div>
+<nav class="pages" id="pages" aria-label="Documentation">
+<p><strong><a href="./">Accueil</a></strong></p>
+<p><strong>Pour commencer</strong></p>
+<ul>
+<li><a href="overview.html">Aperçu</a></li>
+<li><a href="installing.html">Installation</a></li>
+<li><a href="deploying.html">Déploiement</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<p><strong>Utiliser l'application</strong></p>
+<ul>
+<li><a href="working-together.html">Travailler ensemble</a></li>
+<li><a href="messaging.html">Messagerie</a></li>
+<li><a href="search-and-filters.html">Recherche et filtres</a></li>
+<li><a href="goql.html">GOQL (recherche avancée)</a></li>
+<li><a href="charts.html">Diagrammes</a></li>
+<li><a href="maps.html">Cartes</a></li>
+<li><a href="stories-and-photos.html">Récits et photos</a></li>
+<li><a href="data-model-and-editing.html">Modèle de données et édition</a></li>
+<li><a href="gramplets.html">Gramplets et boutique d'extensions</a></li>
+<li><a href="administration-and-settings.html">Administration et paramètres</a></li>
+</ul>
+<p><strong>Construire et contribuer</strong></p>
+<ul>
+<li><a href="architecture.html">Architecture</a></li>
+<li><a href="under-the-hood.html" aria-current="page">Sous le capot</a></li>
+<li><a href="development.html">Développement</a></li>
+<li><a href="writing-gramplets.html">Écrire des Gramplets</a></li>
+<li><a href="roadmap.html">Feuille de route et limitations</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">Dépôt GitHub</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="Résultats de la recherche" hidden></section>
+<article data-lang="fr">
+<p>🌐 <em><a href="../under-the-hood.html">English</a> · <a href="../de/under-the-hood.html">Deutsch</a> · <a href="../es/under-the-hood.html">Español</a> · <a href="../nl/under-the-hood.html">Nederlands</a> · <a href="../zh-cn/under-the-hood.html">简体中文</a></em></p>
+<h1 id="sous-le-capot">Sous le capot</h1>
+<p>Notes d'implémentation qui ne s'intègrent pas dans le fil narratif de
+<a href="architecture.html">Architecture</a> — des détails utiles à connaître si vous
+déboguez quelque chose, vérifiez ce que l'application stocke et où, ou
+vous demandez pourquoi elle se comporte d'une certaine façon.</p>
+<h2 id="stockage-navigateur--sessionstorage-vs-localstorage">Stockage navigateur : <code>sessionStorage</code> vs <code>localStorage</code> <a id="browser-storage-sessionstorage-vs-localstorage"></a></h2>
+<p>Les deux sont délimités au <strong>profil de navigateur + origine</strong>, pas à
+qui est connecté. Si l'Utilisateur A se déconnecte et que l'Utilisateur
+B se connecte sur le même navigateur (même machine, même profil de
+navigateur), l'onglet de l'Utilisateur B démarre avec ce que le
+stockage de cette origine contenait déjà — sauf si l'application
+l'efface explicitement ou lui applique un espace de noms. Gramps
+Connect répartit son stockage côté client entre les deux API exactement
+selon cette ligne :</p>
+<p><strong><code>sessionStorage</code></strong> (<code>app/src/auth/auth.ts</code>) contient le jeton
+d'accès, le jeton de rafraîchissement, le nom d'utilisateur et l'écart
+entre l'horloge du serveur et celle du navigateur. <code>logout()</code> efface
+explicitement les quatre, et <code>sessionStorage</code> lui-même ne survit pas à un
+onglet fermé — une nouvelle connexion démarre donc toujours propre, et
+rien ici ne fuit entre utilisateurs.</p>
+<p>Les jetons d'accès durent 15 minutes. L'application en renouvelle un peu
+avant son expiration, en jugeant l'expiration selon l'horloge du serveur
+(mesurée à chaque nouveau jeton), pour qu'un navigateur dont l'horloge est
+décalée n'envoie pas de jetons expirés. Une requête qui part malgré tout
+avec un jeton expiré — typiquement une requête lancée juste avant la mise
+en veille de l'ordinateur — est renvoyée une fois avec un jeton renouvelé
+(<code>apiFetch()</code>), et une image qui ne se charge pas réessaie avec le jeton
+actuel, si bien qu'au réveil de l'ordinateur aucune partie de la page ne
+reste en échec.</p>
+<p><strong><code>localStorage</code></strong> contient les préférences d'interface, et —
+contrairement aux jetons d'authentification — <strong>rien de tout cela
+n'est effacé à la déconnexion</strong> :</p>
+<table>
+<thead>
+<tr>
+<th>Clé</th>
+<th>Portée</th>
+<th>Fichier</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>gramps-connect:homePerson</code></td>
+<td>par arbre (indexée par <code>getTreeId()</code>)</td>
+<td><code>app/src/store/homePersonPreference.ts</code></td>
+</tr>
+<tr>
+<td><code>gramps-connect:columnWidths</code></td>
+<td>globale</td>
+<td><code>app/src/store/columnWidths.ts</code></td>
+</tr>
+<tr>
+<td><code>gramps-connect:treeManualExpand</code></td>
+<td>globale</td>
+<td><code>app/src/store/treeExpandPreference.ts</code></td>
+</tr>
+<tr>
+<td><code>gramps-connect:asideWidths</code></td>
+<td>globale</td>
+<td><code>app/src/App.tsx</code></td>
+</tr>
+<tr>
+<td><code>gramps-connect:mapViewport</code></td>
+<td>globale</td>
+<td><code>app/src/components/visuals/MapCanvas.tsx</code></td>
+</tr>
+<tr>
+<td><code>gramps-connect:browserNotifications</code></td>
+<td>globale</td>
+<td><code>app/src/store/browserNotifications.ts</code></td>
+</tr>
+</tbody></table>
+<p>Aucune n'a d'espace de noms par utilisateur, et seule <code>homePerson</code> en
+a un par arbre. Effet pratique : sur une machine partagée, la
+prochaine personne à se connecter (même dans un arbre différent, pour
+les clés globales) hérite des largeurs de colonnes, tailles de
+panneaux, cadrage de carte, et bascule de notifications de
+l'utilisateur précédent — et, si c'est le même arbre, aussi son choix
+de personne de référence. Rien de sensible n'est exposé (aucune donnée
+d'arbre ni identifiant ne réside ici, seulement des préférences
+d'affichage), mais c'est un comportement réel qu'un utilisateur
+pourrait remarquer et sur lequel il pourrait poser des questions.</p>
+<p>Si une isolation par utilisateur est un jour souhaitée, la solution est
+le même schéma que <code>homePersonPreference.ts</code> utilise déjà pour la
+délimitation par arbre — indexer l'objet stocké par ID utilisateur (ou
+nom d'utilisateur) au lieu de, ou en plus de, l'ID d'arbre.</p>
+<h2 id="panneau-liédétail--redessin-instantané-en-cas-de-nouvelle-visite">Panneau lié/détail : redessin instantané en cas de nouvelle visite <a id="relateddetail-pane-instant-repaint-on-revisit"></a></h2>
+<p>La récupération par fiche (<code>fetchObjectExtended</code>,
+<code>app/src/store/objectDetail.ts</code>) du panneau supérieur droit (et du bas
+« Détail de référence ») s'appuie sur un petit cache en mémoire,
+« stale-while-revalidate », indexé par vue + handle et plafonné à 50
+entrées (évincées en LRU). Quitter une fiche puis y revenir redessine
+immédiatement le dernier détail connu au lieu d'afficher un indicateur
+de chargement — les vues de liste sous-jacentes (<code>DataTable</code>) le
+faisaient déjà via leur propre cache persistant <code>ViewStore</code>/SQLite
+(voir <a href="architecture.html">Architecture</a>) ; cela comble la même lacune pour
+le panneau de détail, qui auparavant récupérait tout depuis zéro à
+chaque montage.</p>
+<p>Ce n'est pas un vrai cache au sens « éviter la récupération » : chaque
+montage appelle toujours <code>fetchObjectExtended</code> exactement comme avant
+et écrase l'entrée du cache avec le résultat frais. Comme les clés
+<code>localStorage</code> ci-dessus, c'est un cache au niveau du module — non
+effacé à la déconnexion ou au changement d'arbre.</p>
+<p>Le panneau récupère aussi à nouveau chaque fois que la
+<a href="architecture.html#live-sync">synchronisation en direct</a> signale
+<em>n'importe quel</em> changement de l'arbre, pas seulement un changement à
+sa propre (vue, handle). Le chemin normal de la synchronisation en
+direct n'incrémente que la révision d'un <code>ViewStore</code> pour un
+changement correspondant à la propre table/handle de ce store, ce qui
+est précis pour les vues de liste mais insuffisant ici : une
+modification apportée à une <em>autre</em> fiche intégrée dans les références
+résolues de celle-ci (le texte d'une Note, la date d'un Événement
+ramenée via <code>extend=all</code>/rétro-liens) ne déclencherait sinon aucune
+nouvelle récupération, et resterait donc obsolète jusqu'à ce que le
+panneau soit remonté. Récupérer à nouveau à chaque changement de
+l'arbre échange un peu de trafic de requêtes supplémentaire contre la
+correctitude, plutôt que de redériver quels handles sont intégrés —
+cette forme varie selon le type d'objet (voir
+<a href="data-model-and-editing.html">Modèle de données et édition</a>).</p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/Under-the-Hood.fr">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modèle de données et édition · Gramps Connect</title>
+<meta name="description" content="Gramps Connect fonctionne avec le même modèle d'objets que Gramps lui-même. Il y a dix types de fiches, chacun avec sa propre vue de liste, son propre champ…">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Modèle de données et édition · Gramps Connect">
+<meta property="og:description" content="Gramps Connect fonctionne avec le même modèle d'objets que Gramps lui-même. Il y a dix types de fiches, chacun avec sa propre vue de liste, son propre champ…">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/fr/data-model-and-editing.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/fr/data-model-and-editing.html">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/data-model-and-editing.html">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/data-model-and-editing.html">
+<link rel="alternate" hreflang="es" href="https://dsblank.github.io/gramps-connect/docs/es/data-model-and-editing.html">
+<link rel="alternate" hreflang="fr" href="https://dsblank.github.io/gramps-connect/docs/fr/data-model-and-editing.html">
+<link rel="alternate" hreflang="nl" href="https://dsblank.github.io/gramps-connect/docs/nl/data-model-and-editing.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/data-model-and-editing.html">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/data-model-and-editing.html">
+<link rel="icon" href="../../app/public/favicon-32.png">
+<link rel="stylesheet" href="../../app/src/design/tokens.css">
+<link rel="stylesheet" href="../docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="../docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../../"><img src="../../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../../blog/">Blog</a>
+<a href="../../tour/">Tours</a>
+<a href="./">Documentation</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="Rechercher..." aria-label="Recherche" data-lang="fr" data-none="Aucune correspondance">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">Menu</button>
+</div>
+<nav class="pages" id="pages" aria-label="Documentation">
+<p><strong><a href="./">Accueil</a></strong></p>
+<p><strong>Pour commencer</strong></p>
+<ul>
+<li><a href="overview.html">Aperçu</a></li>
+<li><a href="installing.html">Installation</a></li>
+<li><a href="deploying.html">Déploiement</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<p><strong>Utiliser l'application</strong></p>
+<ul>
+<li><a href="working-together.html">Travailler ensemble</a></li>
+<li><a href="messaging.html">Messagerie</a></li>
+<li><a href="search-and-filters.html">Recherche et filtres</a></li>
+<li><a href="goql.html">GOQL (recherche avancée)</a></li>
+<li><a href="charts.html">Diagrammes</a></li>
+<li><a href="maps.html">Cartes</a></li>
+<li><a href="stories-and-photos.html">Récits et photos</a></li>
+<li><a href="data-model-and-editing.html" aria-current="page">Modèle de données et édition</a></li>
+<li><a href="gramplets.html">Gramplets et boutique d'extensions</a></li>
+<li><a href="administration-and-settings.html">Administration et paramètres</a></li>
+</ul>
+<p><strong>Construire et contribuer</strong></p>
+<ul>
+<li><a href="architecture.html">Architecture</a></li>
+<li><a href="under-the-hood.html">Sous le capot</a></li>
+<li><a href="development.html">Développement</a></li>
+<li><a href="writing-gramplets.html">Écrire des Gramplets</a></li>
+<li><a href="roadmap.html">Feuille de route et limitations</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">Dépôt GitHub</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="Résultats de la recherche" hidden></section>
+<article data-lang="fr">
+<p>🌐 <em><a href="../data-model-and-editing.html">English</a> · <a href="../de/data-model-and-editing.html">Deutsch</a> · <a href="../es/data-model-and-editing.html">Español</a> · <a href="../nl/data-model-and-editing.html">Nederlands</a> · <a href="../zh-cn/data-model-and-editing.html">简体中文</a></em></p>
+<h1 id="modèle-de-données-et-édition">Modèle de données et édition</h1>
+<p>Gramps Connect fonctionne avec le même modèle d'objets que Gramps
+lui-même. Il y a dix types de fiches, chacun avec sa propre vue de
+liste, son propre champ de recherche consultable (texte simple par
+défaut, ou <a href="goql.html">GOQL</a> via une case à cocher), et son propre endpoint
+REST sur <code>gramps-web-api</code> :</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Vue de liste</th>
+<th>Endpoint de requête</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Person</td>
+<td>Individus</td>
+<td><code>/api/people/query/</code></td>
+</tr>
+<tr>
+<td>Family</td>
+<td>Familles</td>
+<td><code>/api/families/query/</code></td>
+</tr>
+<tr>
+<td>Event</td>
+<td>Événements</td>
+<td><code>/api/events/query/</code></td>
+</tr>
+<tr>
+<td>Place</td>
+<td>Lieux</td>
+<td><code>/api/places/query/</code></td>
+</tr>
+<tr>
+<td>Repository</td>
+<td>Dépôts</td>
+<td><code>/api/repositories/query/</code></td>
+</tr>
+<tr>
+<td>Source</td>
+<td>Sources</td>
+<td><code>/api/sources/query/</code></td>
+</tr>
+<tr>
+<td>Citation</td>
+<td>Citations</td>
+<td><code>/api/citations/query/</code></td>
+</tr>
+<tr>
+<td>Media</td>
+<td>Media</td>
+<td><code>/api/media/query/</code></td>
+</tr>
+<tr>
+<td>Note</td>
+<td>Notes</td>
+<td><code>/api/notes/query/</code></td>
+</tr>
+<tr>
+<td>Tag</td>
+<td>Étiquettes</td>
+<td><code>/api/tags/query/</code></td>
+</tr>
+</tbody></table>
+<p>Puisqu'un arbre peut circuler librement entre Gramps Desktop,
+gramps-web, et Gramps Connect (voir
+<a href="overview.html#part-of-the-gramps-family">Aperçu</a>), ce sont exactement les
+types de fiches et les champs que Gramps XML et GEDCOM portent déjà —
+Gramps Connect n'en ajoute ni n'en retire aucun.</p>
+<h2 id="parcourir">Parcourir <a id="browsing"></a></h2>
+<p>Choisir une fiche dans une liste, et tout ce qui s'y rapporte —
+événements, famille, photos, notes, sources — apparaît à côté. Cliquer
+sur l'un d'eux ouvre ses propres détails en dessous, tandis que la
+liste et la sélection d'origine restent où elles étaient, quelle que
+soit la profondeur atteinte (voir
+<a href="search-and-filters.html#drilling-down-without-losing-your-place">Recherche et filtres</a>).</p>
+<h3 id="mettre-un-signet-sur-un-enregistrement">Mettre un signet sur un enregistrement <a id="bookmarking-a-record"></a></h3>
+<p>L'étoile à côté du nom d'un enregistrement le met en signet, dans les
+signets Gramps partagés de l'arbre, que liste <strong>Affichage → Signets</strong>. La
+modifier nécessite la permission de modifier l'arbre (voir
+<a href="search-and-filters.html#bookmarks">Recherche et filtres</a>).</p>
+<h3 id="rechercher-sur-dautres-sites-de-généalogie">Rechercher sur d'autres sites de généalogie <a id="searching-other-genealogy-websites"></a></h3>
+<p>La page d'une personne a un bouton <strong>Recherche externe</strong> à côté de
+Carte, Chronologie et Diagrammes. Il ouvre une liste de sites web, chacun
+étant un lien qui ouvre dans un nouvel onglet les résultats de recherche
+de ce site pour cette personne :</p>
+<ul>
+<li>collections d'archives : FamilySearch, Ancestry, MyHeritage et
+Findmypast</li>
+<li>arbres partagés : WikiTree, Geni et Geneanet</li>
+<li>sépultures : Find A Grave et BillionGraves</li>
+<li>livres et le reste du web : recherches en texte intégral dans les
+livres numérisés d'Internet Archive et de HathiTrust (annuaires,
+histoires locales et familiales), et Google</li>
+</ul>
+<p>Chaque site indique si ses archives sont ouvertes à tous, nécessitent un
+compte gratuit ou un abonnement.</p>
+<p>Le haut de la boîte de dialogue montre ce qui sera recherché : le prénom
+et le nom de la personne, ses années de naissance et de décès, et son lieu
+de naissance (ou de décès s'il n'y a pas de lieu de naissance). Cliquez
+sur <strong>Modifier</strong> pour changer l'un d'eux pour cette recherche seulement,
+par exemple pour essayer une autre orthographe ou retirer un lieu erroné.
+L'enregistrement de la personne n'est pas modifié. La recherche envoie
+ces informations au site sur lequel vous cliquez, dans le lien.</p>
+<p><strong>Personnaliser…</strong> vous permet de désactiver les sites que vous
+n'utilisez pas et d'ajouter les vôtres. Un moteur de recherche
+personnalisé, c'est un nom plus une URL de recherche avec des
+paramètres comme <code>{{name_surname}}</code> ou <code>{{birth_year}}</code>. Cliquez sur un
+paramètre pour l'insérer, et utilisez <strong>Essayer avec cette personne</strong>
+pour vérifier le lien avant de l'ajouter. Les paramètres sont les mêmes
+que ceux de Gramps Web, donc une URL personnalisée venue de là fonctionne
+ici telle quelle. Ces choix sont enregistrés dans votre navigateur
+uniquement, sans être partagés avec d'autres utilisateurs ou d'autres
+appareils.</p>
+<h3 id="sites-régionaux-suggérés">Sites régionaux suggérés <a id="suggested-regional-sites"></a></h3>
+<p>La liste principale ne contient que des sites couvrant le monde entier.
+<strong>Personnaliser…</strong> propose aussi quelques sites régionaux sous <strong>Sites
+suggérés</strong> : CompGen (Allemagne), Open Archives (Pays-Bas et Belgique) et
+les avis de famille de Trove (Australie). <strong>Ajouter</strong> en place un dans la
+liste à côté de vos moteurs personnalisés, et le retirer de là le rend de
+nouveau disponible à l'ajout.</p>
+<h2 id="éditer">Éditer <a id="editing"></a></h2>
+<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/editing.gif" alt="Modifier George VI dans son formulaire complet : ouvrir « Details », ajouter un lien web vers Wikipédia et enregistrer, puis ouvrir « History », où l’entrée la plus récente montre le lien ajouté" width="720" height="428"></p>
+<h3 id="formulaires-dédition-complets">Formulaires d'édition complets <a id="full-editing-forms"></a></h3>
+<p>Cliquer sur le bouton d'édition d'un enregistrement ouvre son formulaire
+d'édition complet, pour les informations propres de l'enregistrement (un
+nom, une date, une description) ou ses liens avec d'autres
+enregistrements : par exemple la relation exacte d'un enfant avec ses
+parents.</p>
+<h3 id="liens-rapides-avec----et---">Liens rapides avec « + » et « − » <a id="quick-links-with--and-"></a></h3>
+<p>Pour les petits changements du quotidien, les boutons « + » et « − » sont
+un raccourci : rattacher une citation, une photo ou une personne
+existante sans ouvrir de formulaire complet, ou en retirer une déjà liée.
+Ils ne changent que ce à quoi un enregistrement est relié, pas ses propres
+informations.</p>
+<p>Le « + » de chaque section se trouve juste à côté de son titre
+(survolez-le pour voir ce qu'il ajoute, par exemple « Ajouter un
+enfant »), si bien qu'un enregistrement aux sections presque vides reste
+compact. Les étiquettes sont aussi affichées sur la ligne de leur titre, à
+côté de leur propre « + ».</p>
+<h3 id="types-de-lien-web">Types de lien web <a id="web-link-types"></a></h3>
+<p>La case Type d'un lien web propose les types de lien intégrés de Gramps :
+« E-mail », « Web Home », « Web Search » et « FTP ». Cliquez dans la case
+vide pour les voir tous, ou commencez à taper pour les filtrer.</p>
+<p>Vous pouvez toujours saisir votre propre libellé, enregistré comme type
+personnalisé. Si la case reste vide, le lien est enregistré comme
+« Unknown », la valeur par défaut de Gramps lui-même.</p>
+<h2 id="ce-qui-est-entièrement-modifiable-aujourdhui">Ce qui est entièrement modifiable aujourd'hui <a id="whats-fully-editable-today"></a></h2>
+<p>Les enregistrements <strong>Personne</strong> et <strong>Famille</strong> sont les plus complets,
+avec une exception notable : les ordonnances SDJ sont entièrement en
+lecture seule, sans modification, ajout ni détachement.</p>
+<h2 id="ce-qui-est-partiellement-modifiable-par-type">Ce qui est partiellement modifiable, par type <a id="whats-partially-editable-by-type"></a></h2>
+<h3 id="lieu">Lieu <a id="place"></a></h3>
+<h4 id="lieux-englobants-depuis-wikidata">Lieux englobants depuis Wikidata <a id="enclosing-places-from-wikidata"></a></h4>
+<p>La hiérarchie des lieux englobants d'un lieu peut être remplie par une
+recherche sur Wikidata : cherchez par nom, confirmez une correspondance,
+et la chaîne ville/comté/État/pays est créée ou reliée, chaque niveau avec
+ses propres coordonnées. Il n'existe toujours aucun moyen d'ajouter, de
+retirer ou de réordonner à la main un lieu englobant, indépendamment de
+Wikidata.</p>
+<h4 id="types-de-lieu">Types de lieu <a id="place-types"></a></h4>
+<p>Le champ Type de chaque niveau est aussi déduit de Wikidata, d'après une
+table d'environ 2700 classes de divisions administratives et d'habitats
+couvrant la plupart des pays (pas seulement le schéma américain
+ville/comté/État/pays). Une classe non reconnue laisse le Type vide sur
+l'écran de confirmation, à remplir à la main.</p>
+<h4 id="titres-des-lieux-recherchés">Titres des lieux recherchés <a id="titles-for-looked-up-places"></a></h4>
+<p>Chaque niveau créé par la recherche reçoit son propre nom et un titre
+écrit dans le format de lieu actif de l'arbre. Voir
+<a href="maps.html#names-and-titles-from-wikidata">Cartes</a> pour la façon dont les noms,
+les titres et leurs langues sont choisis.</p>
+<h4 id="des-titres-de-lieu-où-lon-peut-chercher">Des titres de lieu où l'on peut chercher <a id="place-titles-you-can-search"></a></h4>
+<p>Un lieu a à la fois un <strong>Nom</strong> (« Indianapolis ») et un <strong>Titre</strong>
+enregistré (« Indianapolis, Marion County, Indiana, United States »).
+L'éditeur de lieu montre les deux. Le tableau des Lieux montre le titre
+enregistré, et sa zone de recherche porte sur lui, si bien qu'une
+recherche de « Marion » trouve tous les lieux dont le titre mentionne
+Marion County, et la liste montre pourquoi chacun correspond.</p>
+<p>Le bouton <strong>Reconstruire</strong> du champ Titre réécrit le titre dans le format
+de lieu actif (voir <strong>Préférences</strong>) à partir du nom et de ses lieux
+englobants. Utilisez-le après avoir déplacé un lieu dans un autre lieu
+englobant, ou pour un titre antérieur à la hiérarchie du lieu. Il est
+grisé tant que la liste des lieux est en cours de chargement, et quand le
+titre est déjà à jour.</p>
+<p>Taper un nouveau nom reconstruit le titre pour vous, tant que le titre
+suivait encore le nom : vide, le nom seul, ou un titre reconstruit. Un
+titre que vous avez tapé vous-même n'est pas touché. Le nom lui-même reste
+seulement le nom propre du lieu, pour que les titres automatiques ailleurs
+ne répètent pas les lieux englobants.</p>
+<h4 id="ajouter-un-nouveau-lieu">Ajouter un nouveau lieu <a id="adding-a-new-place"></a></h4>
+<p>L'éditeur d'un tout nouveau lieu demande d'abord s'il faut l'ajouter
+manuellement ou depuis Wikidata, au lieu d'afficher la recherche comme un
+champ de plus parmi les champs manuels. Un lieu déjà enregistré qu'on
+modifie à nouveau garde la recherche sous forme de simple bouton
+d'enrichissement.</p>
+<h4 id="contours-depuis-wikidata">Contours depuis Wikidata <a id="outlines-from-wikidata"></a></h4>
+<p>La même recherche peut aussi récupérer un contour sur Wikidata (une case à
+cocher sur l'écran de confirmation, activée par défaut), pour chaque
+niveau nouvellement créé <em>et</em> pour le lieu ajouté. La carte montre alors
+la vraie frontière du lieu au lieu d'une simple épingle à ses coordonnées.</p>
+<p>Le contour est rattaché de la même façon qu'une forme dessinée à la main
+sur la carte, il peut donc ensuite être modifié ou retiré depuis la vue
+Médias comme n'importe quelle autre pièce jointe. Il est coloré selon le
+type du lieu et son ID Wikidata, pour que les lieux n'aient pas tous le
+même remplissage. Les niveaux de la hiérarchie qui existaient déjà, ou qui
+ont été réutilisés, n'en reçoivent pas.</p>
+<p>Rechercher à nouveau le même lieu n'ajoute pas une seconde copie de son
+contour : si le lieu a déjà le contour de cet élément Wikidata, il est
+gardé tel quel (y compris vos modifications) et aucun nouveau n'est
+récupéré.</p>
+<h4 id="noms-de-lieu-datés">Noms de lieu datés <a id="dated-place-names"></a></h4>
+<p>Le nom propre (principal) d'un lieu peut porter une date et une langue,
+avec le même éditeur de date que les événements et les citations. C'est
+ce que lit la visibilité par date des superpositions de carte (voir
+<a href="maps.html#when-an-overlay-appears">Cartes</a>).</p>
+<h4 id="vérifier-les-coordonnées-pendant-la-saisie">Vérifier les coordonnées pendant la saisie <a id="checking-coordinates-as-you-type"></a></h4>
+<p>Les champs Latitude et Longitude sont vérifiés pendant la saisie, de la
+même façon que la carte les lit (voir
+<a href="maps.html#coordinates-in-any-gramps-format">Cartes</a>). Sous une valeur
+lisible, une petite ligne l'affiche en décimal, par exemple
+<code>= 42.698611° N</code>. La lettre y est toujours l'anglaise, donc une lettre de
+direction tapée dans la mauvaise langue se voit tout de suite : par ex.
+un <code>O</code> allemand (est) s'affiche en aperçu comme <code>E</code>.</p>
+<p>Une valeur illisible est marquée en rouge avec quelques exemples de
+formats, et ne remplir qu'un des deux champs signale que le lieu a besoin
+des deux pour apparaître sur la carte. Comme dans Gramps de bureau, une
+valeur en rouge peut quand même être enregistrée, pour que corriger un
+autre champ d'un lieu aux coordonnées importées défectueuses ne soit pas
+bloqué.</p>
+<h4 id="coller-des-coordonnées-depuis-un-site-de-cartes">Coller des coordonnées depuis un site de cartes <a id="pasting-coordinates-from-a-map-site"></a></h4>
+<p>Coller une paire « latitude, longitude », telle que Google Maps ou
+OpenStreetMap la copient (<code>42.69861, 2.89556</code>), dans l'un des deux champs
+remplit les deux. Tout ce qui n'est pas une paire se colle normalement.
+Une valeur seule avec une virgule décimale comme <code>42,5</code> est laissée telle
+quelle au lieu d'être coupée en latitude 42 et longitude 5.</p>
+<h4 id="ce-qui-manque-encore">Ce qui manque encore <a id="still-missing"></a></h4>
+<ul>
+<li>Noms alternatifs : la liste <code>alt_names</code> d'un lieu est affichée en
+lecture seule, sans moyen d'ajouter, de modifier ou de retirer des
+entrées. Chaque entrée est un nom avec sa propre date et sa propre
+langue, par exemple pour consigner un ancien nom et l'époque où il
+s'appliquait.</li>
+<li>Emplacements historiques.</li>
+<li>Code.</li>
+</ul>
+<h3 id="note">Note</h3>
+<p>Manquent : la mise en forme du texte et les liens (les notes sont du texte
+brut uniquement), et l'indicateur de format (Fluide/Formaté).</p>
+<h3 id="média">Média <a id="media"></a></h3>
+<h4 id="ce-qui-est-modifiable">Ce qui est modifiable <a id="what-you-can-edit"></a></h4>
+<p>La description, la date et la confidentialité se modifient avec un bouton
+Modifier. Le fichier lui-même, son type et sa somme de contrôle restent
+tels que le serveur les a tirés du téléversement. Les attributs,
+citations, notes et étiquettes se modifient avec les mêmes sections
+d'enregistrements liés que tous les autres types d'enregistrement.</p>
+<h4 id="afficher-les-fichiers-dans-le-navigateur">Afficher les fichiers dans le navigateur <a id="viewing-files-in-the-browser"></a></h4>
+<p>Les photos s'ouvrent en taille réelle au clic. Un élément Médias (ou
+Sortie) dont le fichier est un PDF, une vidéo, un son, un SVG ou un format
+de type texte (HTML, JSON, texte brut, CSV, GEDCOM, KML/XML, ...) a à la
+place un bouton Afficher, qui ouvre le fichier dans le navigateur au lieu
+d'obliger à le télécharger.</p>
+<p>Les aperçus HTML sont affichés de façon isolée (sans scripts), pour que la
+mise en forme d'un rapport généré s'affiche sans jamais rien y exécuter.
+Les ressources liées par un chemin relatif ne se chargent toutefois pas,
+puisque seul ce fichier est disponible, pas un dossier de fichiers voisins.</p>
+<h4 id="télécharger-un-fichier">Télécharger un fichier <a id="downloading-a-file"></a></h4>
+<p>Chaque objet média a un bouton Télécharger à côté de Voir, y compris les
+fichiers que le navigateur ne peut pas du tout afficher, comme un zip,
+pour lesquels c'est le seul moyen d'obtenir le fichier. Les éléments de
+Sortie gardent leur propre bouton Télécharger en haut du volet, qui
+demande alors s'il faut garder le fichier généré.</p>
+<p>La visionneuse de photos en plein écran et la visionneuse de fichiers ont
+aussi un bouton Télécharger dans le coin supérieur droit, à côté du bouton
+de fermeture. Il enregistre le fichier déjà affiché, donc rien n'est
+récupéré deux fois.</p>
+<p>Le fichier est enregistré sous son nom d'origine : le nom donné à un
+rapport ou un export généré, sinon le nom propre du fichier d'après son
+chemin enregistré (sans dossiers), sinon le handle de l'enregistrement.</p>
+<h2 id="travailler-avec-de-nombreux-enregistrements">Travailler avec de nombreux enregistrements <a id="working-with-many-records"></a></h2>
+<h3 id="sélectionner-plusieurs-enregistrements">Sélectionner plusieurs enregistrements <a id="selecting-several-records"></a></h3>
+<p>Cliquez sur une ligne pour la sélectionner. Ctrl/Cmd+clic ajoute ou
+retire une ligne de plus, et Maj+clic sélectionne toutes les lignes entre
+la dernière sur laquelle vous avez cliqué et celle-ci, aussi éloignées
+soient-elles. Survoler la liste un instant affiche un rappel de ces
+raccourcis.</p>
+<p>Avec deux lignes sélectionnées, le volet de droite les montre côte à côte,
+avec Fusionner, Supprimer et Étiquette au-dessus. Avec trois ou plus, il
+liste la sélection (les 100 premières, puis combien d'autres) avec
+Supprimer et Étiquette. Chacune est nommée comme dans son propre en-tête :
+une personne par son nom, un événement par son type et sa date (par ex.
+« Naissance : 1990 »).</p>
+<h3 id="sélectionner-tout-ce-quaffiche-une-liste">Sélectionner tout ce qu'affiche une liste <a id="selecting-everything-a-list-shows"></a></h3>
+<p>Ctrl/Cmd+A (quand vous n'êtes pas en train de taper dans un champ)
+sélectionne toutes les lignes de la liste : tout ce qu'affiche votre
+recherche ou filtre actuel, ou la liste entière s'il n'y en a pas. Sur une
+grande liste encore en chargement, le volet affiche « Sélection… 12 000
+sur 48 000 » et la sélection se complète une fois toutes les lignes
+arrivées.</p>
+<p>C'est ainsi qu'on supprime ou étiquette tout ce que trouve un filtre :
+filtrez, appuyez sur Ctrl/Cmd+A, puis Supprimer ou Étiquette.</p>
+<h3 id="supprimer-de-nombreux-enregistrements">Supprimer de nombreux enregistrements <a id="deleting-many-records"></a></h3>
+<p>La boîte de dialogue indique combien d'enregistrements elle va supprimer.
+Au-delà de 500, elle demande d'abord votre mot de passe (sauf si vous vous
+êtes connecté dans les 15 dernières minutes environ), comme garde-fou
+contre la suppression par erreur du mauvais ensemble, par ex. un
+Ctrl/Cmd+A avec le mauvais filtre.</p>
+<p>Une grosse suppression affiche sa progression et ne peut pas être fermée
+avant la fin. Avec Gramps Web API 3.25.0 ou ultérieur, elle s'exécute sur
+le serveur en une seule modification. Sur les serveurs plus anciens, elle
+procède par lots de 500 : si quelque chose échoue en cours de route, la
+boîte de dialogue indique combien ont déjà été supprimés et la liste
+montre ce qui reste.</p>
+<p>Supprimer des lieux rattache tout lieu qu'ils englobaient au lieu le plus
+proche qui existe encore, quel que soit le nombre supprimé d'un coup.</p>
+<p>Comme toute suppression, elle
+<a href="#no-undo-yet">ne peut pas être annulée depuis Gramps Connect</a>.</p>
+<h3 id="étiqueter-de-nombreux-enregistrements">Étiqueter de nombreux enregistrements <a id="tagging-many-records"></a></h3>
+<p>L'étiquetage ajoute l'étiquette à chaque enregistrement sélectionné, un
+par un. Au-delà de 50, la boîte de dialogue montre combien sont faits et
+propose un bouton Annuler ; ce qui est déjà étiqueté le reste.</p>
+<h2 id="fusionner-les-enregistrements-en-double">Fusionner les enregistrements en double <a id="merging-duplicate-records"></a></h2>
+<p>Tous les types d'enregistrement sauf Étiquette peuvent être fusionnés :
+sélectionnez deux enregistrements du même type (ctrl/cmd+clic dans une
+liste), puis Fusionner.</p>
+<h3 id="quel-enregistrement-est-conservé">Quel enregistrement est conservé <a id="which-record-survives"></a></h3>
+<p>Choisissez celui qui est conservé. Ses propres champs définitoires (nom,
+titre, date, etc., selon le type) sont gardés et ceux de l'autre écartés,
+tandis que ce qui a la forme d'une liste, comme les notes, citations,
+médias et attributs, est combiné à partir des deux.</p>
+<h3 id="références-à-lenregistrement-fusionné">Références à l'enregistrement fusionné <a id="references-to-the-merged-record"></a></h3>
+<p>Toutes les autres références à l'enregistrement qui n'est pas conservé
+sont redirigées vers celui qui l'est, avant sa suppression.</p>
+<h3 id="familles-aux-parents-différents">Familles aux parents différents <a id="families-with-different-parents"></a></h3>
+<p>Famille est le seul type dont les deux enregistrements peuvent diverger
+sur un parent. Dans ce cas, on vous demande, par rôle (père/mère), quel
+côté garder.</p>
+<h3 id="fusionner-des-étiquettes">Fusionner des étiquettes <a id="merging-tags"></a></h3>
+<p>Gramps ne sait pas fusionner des étiquettes, l'application s'en charge
+donc elle-même : tout ce qui porte l'étiquette écartée reçoit celle qui
+est conservée, puis l'étiquette écartée est supprimée.</p>
+<h2 id="voir-lhistorique-des-modifications">Voir l'historique des modifications <a id="viewing-edit-history"></a></h2>
+<p>Chaque enregistrement a un bouton Historique à côté de ses liens
+Carte/Chronologie/Graphe. Il ouvre le journal des modifications de cet
+enregistrement (qui a fait chacune, quand, et s'il s'agissait d'un ajout,
+d'une modification ou d'une suppression), du plus récent au plus ancien,
+page par page.</p>
+<p>Cliquez sur une entrée pour voir exactement ce qui a changé : une
+comparaison avant/après champ par champ, pas seulement le fait que
+quelque chose a changé.</p>
+<p>C'est le complément a posteriori de la synchronisation en direct (voir
+<a href="architecture.html#live-sync">Architecture</a>), qui ne montre les modifications
+qu'à leur arrivée. Les deux lisent le même journal de transactions de
+<code>gramps-web-api</code>.</p>
+<h3 id="éléments-ajoutés-et-supprimés">Éléments ajoutés et supprimés <a id="added-and-removed-items"></a></h3>
+<p>Quand une modification ajoute un élément entier à une liste ou en supprime
+un (un lien web, un attribut, une adresse, une référence d'événement), la
+comparaison montre cet élément sur une seule ligne avec ses champs remplis,
+par exemple <code>path: https://en.wikipedia.org/wiki/George_VI, desc: Wikipedia</code>.</p>
+<p>Les champs vides sont omis, les types et les dates sont affichés par leur
+nom, et un élément privé est marqué comme privé.</p>
+<h3 id="pas-encore-dannulation">Pas encore d'annulation <a id="no-undo-yet"></a></h3>
+<p>Revenir sur un changement veut dire remodifier l'enregistrement à la main.
+Un enregistrement supprimé ne peut pas non plus être récupéré depuis
+Gramps Connect. Le serveur garde quand même chaque modification,
+suppressions comprises, dans l'historique de l'arbre ; c'est pourquoi les
+boîtes de dialogue de suppression disent « Cela ne peut pas être annulé
+d'ici. » Voir <a href="roadmap.html">Feuille de route et limitations connues</a> pour
+l'état d'avancement.</p>
+<h2 id="lacunes-transversales">Lacunes transversales <a id="cross-cutting-gaps"></a></h2>
+<h3 id="les-champs-grampstype-sont-surtout-du-texte-libre">Les champs GrampsType sont surtout du texte libre <a id="grampstype-fields-are-mostly-free-text"></a></h3>
+<p>Le type de relation d'une famille ainsi que le type et l'origine d'un
+nom ont une liste déroulante des valeurs intégrées de Gramps, et le type
+d'un lien web propose ses types intégrés tout en acceptant votre propre
+libellé (voir <a href="#web-link-types">Types de lien web</a>). Les autres champs
+GrampsType, dont le type d'un attribut, sont du texte brut, encore sans
+suggestions ni validation.</p>
+<h3 id="les-modifications-simultanées-sont-détectées-pas-fusionnées">Les modifications simultanées sont détectées, pas fusionnées <a id="concurrent-edits-are-caught-not-merged"></a></h3>
+<p>Si un enregistrement a changé sur le serveur après que vous avez ouvert
+son formulaire (par quelqu'un d'autre, ou dans un autre de vos onglets),
+l'enregistrement est refusé avec une erreur au lieu d'écraser en silence
+l'autre modification. Il n'existe toujours aucun moyen de voir ce qui a
+changé ou de fusionner les deux modifications ; il faut rouvrir le
+formulaire et refaire la vôtre.</p>
+<p>Voir <a href="roadmap.html">Feuille de route et limitations connues</a> pour l'état
+d'avancement de ces points.</p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/Data-Model-and-Editing.fr">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>

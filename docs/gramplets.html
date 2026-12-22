@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gramplets and the Add-on Store · Gramps Connect</title>
+<meta name="description" content="Gramplets are Gramps Connect's add-ons: small Python programs that query the tree and show a result, such as a table, a chart, plain text or HTML. To write…">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Gramplets and the Add-on Store · Gramps Connect">
+<meta property="og:description" content="Gramplets are Gramps Connect's add-ons: small Python programs that query the tree and show a result, such as a table, a chart, plain text or HTML. To write…">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/gramplets.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/gramplets.html">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/gramplets.html">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/gramplets.html">
+<link rel="alternate" hreflang="es" href="https://dsblank.github.io/gramps-connect/docs/es/gramplets.html">
+<link rel="alternate" hreflang="fr" href="https://dsblank.github.io/gramps-connect/docs/fr/gramplets.html">
+<link rel="alternate" hreflang="nl" href="https://dsblank.github.io/gramps-connect/docs/nl/gramplets.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/gramplets.html">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/gramplets.html">
+<link rel="icon" href="../app/public/favicon-32.png">
+<link rel="stylesheet" href="../app/src/design/tokens.css">
+<link rel="stylesheet" href="docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../"><img src="../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../blog/">Blog</a>
+<a href="../tour/">Tours</a>
+<a href="./">Documentation</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="Search..." aria-label="Search" data-lang="en" data-none="No matches">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">Menu</button>
+</div>
+<nav class="pages" id="pages" aria-label="Documentation">
+<p><strong><a href="./">Home</a></strong></p>
+<p><strong>Getting started</strong></p>
+<ul>
+<li><a href="overview.html">Overview</a></li>
+<li><a href="installing.html">Installing</a></li>
+<li><a href="deploying.html">Deploying</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<p><strong>Using the app</strong></p>
+<ul>
+<li><a href="working-together.html">Working Together</a></li>
+<li><a href="messaging.html">Messaging</a></li>
+<li><a href="search-and-filters.html">Search &amp; Filters</a></li>
+<li><a href="goql.html">GOQL (advanced search)</a></li>
+<li><a href="charts.html">Charts</a></li>
+<li><a href="maps.html">Maps</a></li>
+<li><a href="stories-and-photos.html">Stories &amp; Photos</a></li>
+<li><a href="data-model-and-editing.html">Data Model &amp; Editing</a></li>
+<li><a href="citations.html">Citations</a></li>
+<li><a href="evidence-board.html">Evidence Board</a></li>
+<li><a href="gramplets.html" aria-current="page">Gramplets &amp; Add-on Store</a></li>
+<li><a href="administration-and-settings.html">Administration &amp; Settings</a></li>
+</ul>
+<p><strong>Building &amp; contributing</strong></p>
+<ul>
+<li><a href="architecture.html">Architecture</a></li>
+<li><a href="under-the-hood.html">Under the Hood</a></li>
+<li><a href="development.html">Development</a></li>
+<li><a href="writing-gramplets.html">Writing Gramplets</a></li>
+<li><a href="roadmap.html">Roadmap &amp; Limitations</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">GitHub repo</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="Search results" hidden></section>
+<article data-lang="en">
+<p>🌐 <em>Also available in: <a href="de/gramplets.html">Deutsch</a> · <a href="es/gramplets.html">Español</a> · <a href="fr/gramplets.html">Français</a> · <a href="nl/gramplets.html">Nederlands</a> · <a href="zh-cn/gramplets.html">简体中文</a></em></p>
+<h1 id="gramplets-and-the-add-on-store">Gramplets and the Add-on Store</h1>
+<p>Gramplets are Gramps Connect's add-ons: small Python programs that query
+the tree and show a result, such as a table, a chart, plain text or HTML.
+To write your own, see <a href="writing-gramplets.html">Writing Gramplets</a>.</p>
+<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/gramplets.gif" alt="Installing the Age at Death by Decade Gramplet from the Gramplet Store, then running it from the Gramplets menu: it opens in a window of its own and draws its chart" width="720" height="428"></p>
+<h2 id="two-kinds-of-gramplet">Two kinds of Gramplet</h2>
+<ul>
+<li><strong>Gramplets</strong> run from the <strong>Gramplets</strong> menu, in a window of their own.</li>
+<li><strong>View Gramplets</strong> sit in a panel under a list (People, Families, or any
+other record type) and follow what you select there.</li>
+</ul>
+<h2 id="real-python-in-your-browser">Real Python, in your browser</h2>
+<p>Each Gramplet is real Python, running directly in your browser tab under
+<a href="https://pyodide.org/" target="_blank" rel="noreferrer noopener">Pyodide</a> (CPython compiled to WebAssembly), against
+locally built wheels of Gramps' own <code>gramps.gen.lib</code> data model. Nothing is
+installed on your machine, and nothing runs on a server. See
+<a href="architecture.html#add-ons-run-python-in-the-browser">Architecture</a>.</p>
+<p>That also means every Gramplet is editable. Open one in the app's Gramplet
+editor and you're looking at its actual source, which you can change: how
+a chart looks, what a lookup searches for, or a new Gramplet from scratch,
+all without leaving the app.</p>
+<h2 id="who-can-use-gramplets">Who can use Gramplets</h2>
+<p>Anyone logged in to the tree can <strong>run</strong> its Gramplets. Only the tree's
+<strong>Owner</strong> or a site <strong>Admin</strong> can <strong>write</strong> them: create one, edit its
+code, or install, update or remove one through the Store. For everyone
+else, the Store, <strong>New Gramplet…</strong> and the edit pencils don't appear.</p>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Run Gramplets</th>
+<th>Write / install Gramplets</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Guest</td>
+<td>✓ (except private ones)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Member</td>
+<td>✓</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Contributor</td>
+<td>✓</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Editor</td>
+<td>✓</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Owner</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>Admin</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+</tbody></table>
+<h3 id="why-writing-needs-owner-rights">Why writing needs Owner rights</h3>
+<p>A Gramplet's code runs in the browser of everyone who uses it, so changing
+it affects the tree for everyone, not just your own edits. That takes more
+than an Editor's usual rights.</p>
+<h3 id="private-gramplets">Private Gramplets</h3>
+<p>A Gramplet is stored as an ordinary Media object tagged <em>Gramplet</em>, so the
+usual privacy rules apply: if it's marked private, Guests won't see it.</p>
+<h3 id="gramplets-that-change-data">Gramplets that change data</h3>
+<p>Only an Owner or Admin can turn on <strong>Allow data changes</strong> for a Gramplet
+(see <a href="#changing-data">Changing data</a>). Anyone can open such a Gramplet
+and see a <strong>preview</strong> of what it would change, which saves nothing.
+<strong>Saving</strong> its changes takes <strong>Editor</strong> rights or above (the server's own
+add, edit and delete permissions), so for Guests, Members and Contributors
+the <strong>Save these changes</strong> button is disabled.</p>
+<h2 id="the-gramplet-store">The Gramplet Store</h2>
+<p>The Store is a catalog inside the app: open it from
+<strong>Gramplets → Gramplet Store…</strong>. It has two tabs, <strong>Gramplets</strong> and <strong>View
+Gramplets</strong>. Install, update or remove any entry with a click.</p>
+<p>The Store shows each entry's description, not its code. A Gramplet is
+downloaded only when you install or update it, and is checked against the
+Store's listing first, so what's installed is exactly what was published.
+To read a Gramplet's code, install it and open it in the Gramplet editor.</p>
+<p>A Gramplet installed from the Store keeps the name of whoever wrote it,
+shown under its name in the Gramplet editor.</p>
+<p>Each entry also shows its license, a Help link to a page on how to use
+it, and a link to its homepage, where its code lives and problems are
+reported, when it has them. An entry that
+carries code kept in someone else's repository says which repository,
+and which exact version of it (a commit), so it's clear the code is
+theirs and what was packaged. An entry that needs a newer Gramps Connect
+says so, and can't be installed or updated until you upgrade.</p>
+<p>Removing or updating a Gramplet can be undone from History, like any
+other change.</p>
+<h3 id="after-installing">After installing</h3>
+<ul>
+<li>An installed Gramplet appears straight away in the Gramplets menu,
+grouped by its category.</li>
+<li>An installed View Gramplet is added to a list with the <strong>+</strong> in that
+list's View Gramplets panel.</li>
+</ul>
+<h3 id="help-for-a-gramplet">Help for a Gramplet</h3>
+<p>Every Gramplet has a <strong>?</strong> button, on its tab below a list and in its
+window's title bar. It opens a short help page about that Gramplet:
+what it does, how to use it, and how to read what it shows, such as what
+the colours and marks in a chart mean. Under that are who wrote it, its
+version, and a <strong>More help</strong> link when it has a page of its own
+elsewhere.</p>
+<p>The help is in your language when the Gramplet's author has translated
+it, and in English otherwise. It's part of the installed Gramplet, so it
+works without a connection to the Store.</p>
+<p>When you write your own Gramplet, type its help in the <strong>Help</strong> box on
+the editor's Settings tab (see below). A Gramplet with no help written
+still shows its description.</p>
+<h3 id="new-gramplets-without-upgrading">New Gramplets without upgrading</h3>
+<p>The Store is published separately from Gramps Connect's own releases. The
+catalog is static content
+(<a href="https://github.com/dsblank/gramps-connect/tree/main/gramplet-store" target="_blank" rel="noreferrer noopener">`gramplet-store/`</a>
+in the repo) that the running app fetches, not part of the app build, so
+new Gramplets can appear without anyone upgrading Gramps Connect.</p>
+<h3 id="hearing-about-new-gramplets">Hearing about new Gramplets</h3>
+<p>Gramps Connect checks the Store in the background shortly after it starts,
+then once a day while it stays open. It looks for Gramplets added since
+you last opened the Store, and for newer versions of
+the ones installed in this tree. Only people who can install Gramplets
+(Owners and Admins) are told.</p>
+<p>When there's something new, a small notice says so, with an <strong>Open the Store</strong>
+button that goes straight to the Store. A dot also appears on the
+<strong>Gramplets</strong> menu, with a count next to <strong>Gramplet Store…</strong>. Opening the
+Store clears them.</p>
+<p>What you've already seen is remembered by each computer (and by each
+browser on it), for each tree. So the first check on a computer, or in a
+tree you haven't opened there before, can't tell what you've seen
+elsewhere. It treats everything already in the Store as known, so a new
+install isn't told about every Gramplet at once, and only reports updates
+to Gramplets installed in that tree. Gramplets added to the Store after
+that first check are news as usual.</p>
+<p>To turn the check off, switch off <strong>Check for Gramps Connect news</strong> in
+<strong>Preferences → General</strong>. It also turns off the blog check on the Help
+menu, and is a setting for this browser only.</p>
+<h3 id="which-lists-a-view-gramplet-is-for">Which lists a View Gramplet is for</h3>
+<p>Each View Gramplet says which lists it can be added under: one (most are
+for People), a few, or all of them. The Store shows this beside its name,
+for example <strong>Person</strong> or <strong>Person, Family</strong>, or <strong>All</strong>.</p>
+<p>When you write your own, choose them under <strong>Views</strong> in the Gramplet
+editor. Pick as many as it makes sense for, or leave it empty for every
+list.</p>
+<h3 id="relationship-charts-in-your-own-gramplets">Relationship charts in your own Gramplets</h3>
+<p>The <a href="charts.html#relationship-chart">relationship chart</a> is part of the app, so
+any Gramplet can show one. <code>db.get_relationship_paths()</code> finds the chains between two
+people. Each chain lists every person on it, how they're linked to the
+person before them, and a label saying how they're related to the first
+person. <code>relationship_chart(paths)</code> draws a chain, or several with page
+buttons. Options limit the search to blood relatives (<code>blood_only=True</code>),
+to fewer links (<code>depth</code>), or to fewer chains (<code>max_paths</code>). A path is plain
+data, so a Gramplet can change any card's label first, or build a path of
+its own. See the editor's <strong>Writing a Gramplet</strong> help.</p>
+<h3 id="clicking-a-person-in-a-drawing">Clicking a person in a drawing</h3>
+<p>In a Gramplet's drawing of people, such as a family tree, clicking a
+person opens a small popup beside them. It shows their recorded birth,
+marriages and death, with dates and places, and two buttons: <strong>Edit
+person</strong> opens their editor, and <strong>Make this person the root</strong> selects
+them, so a Gramplet that follows the selection redraws around them.</p>
+<p>Double-clicking a person makes them the root straight away. A click
+anywhere else, or Escape, closes the popup.</p>
+<h3 id="zooming-a-drawing">Zooming a drawing</h3>
+<p>A Gramplet's drawing has zoom out (−), zoom in (+) and fit (⤢) buttons in
+its corner. To zoom with the mouse, hold Ctrl (or ⌘ on a Mac) and turn the
+wheel, or pinch on a trackpad. Drag the drawing to move it around.</p>
+<p>The wheel on its own scrolls the Gramplet, as it does anywhere else, and
+the up and down arrow keys scroll it too after you click in the Gramplet.
+They go back to moving through the list once you click the list again.</p>
+<h3 id="saving-a-drawing-as-an-image">Saving a drawing as an image</h3>
+<p>A Gramplet's drawing has an <strong>Export image</strong> button (⭳) next to its zoom
+buttons, the same one the tree and fan
+charts have. It saves the drawing as SVG, PNG, JPEG or PDF.</p>
+<p>Choose <strong>Whole chart</strong> to save the entire drawing however it is zoomed or
+panned on screen, or <strong>Current view</strong> to save just what you see.</p>
+<h3 id="your-own-popups-and-dialogs">Your own popups and dialogs</h3>
+<p>A Gramplet can show its own content when a person in its drawing is
+clicked. Give the drawing a key, <code>html(svg, key="chart")</code>; on the run
+the click starts, that call returns the clicked person's handle instead
+of the app showing its popup.</p>
+<p>To show something in a dialog, decorate a function with
+<code>@st.dialog("Title")</code>, as in Streamlit. Whatever the function writes
+(<code>print()</code>, <code>html()</code>, tables, buttons and other controls) appears in a
+dialog when it is called:</p>
+<pre><code class="language-python">@st.dialog("Person")
+def show(handle):
+    person = sync_db.get_person_from_handle(handle)
+    print(person.get_primary_name().get_name())
+
+clicked = html(svg, key="chart")
+if clicked:
+    show(clicked)
+</code></pre>
+<h3 id="bibliographies-in-your-own-gramplets">Bibliographies in your own Gramplets</h3>
+<p>Like the relationship chart, a bibliography is drawn by the app, so any
+Gramplet can show one: <code>bibliography(citations, title=None)</code> takes a
+citation or a list of them (Citation objects, records from
+<code>citations()</code>, or their handles) and lists them the way Gramps' reports
+print endnotes. Each source appears once, numbered, with its citations
+lettered below it:</p>
+<pre><code>1. "St Peter's Parish Register", Leeds
+   a. p. 12, no. 96 - 3 May 1820
+   b. p. 40, no. 311 - 9 June 1823 [High]
+2. Jane Doe, "A History of Leeds", London: Smith &amp; Co., 1890
+   a. p. 45
+</code></pre>
+<p>Every citation is written exactly as its own Formatted citation shows it:
+its manual text, or the format chosen for it, for its source, or for the
+tree (see <a href="citations.html">Citations</a>). A citation with manual text is an entry
+of its own, since its text already names the source.</p>
+<p>The list is sorted the same way as <strong>Citations</strong> beside a record: sources
+by their repository, then by title, and each source's citations by date,
+then by page. A source with no repository comes after those that have
+one, and an undated citation after the dated ones. A call number can
+appear in the written-out citation, but it doesn't change the order, and
+neither does the order the Gramplet passes the citations in. Repeats are listed
+once, a citation the viewer can't see is left out, and <strong>Copy</strong> copies
+the whole list, italics included. A source's number and a citation's
+letter are links: click one for the same menu a record in a Gramplet's
+table offers, e.g. <strong>Open in Sources</strong> or <strong>Open in Citations</strong>. The <strong>Bibliography</strong> View Gramplet in
+the Store is a complete example.</p>
+<h3 id="charts-in-your-own-gramplets">Charts in your own Gramplets</h3>
+<p>A Gramplet can show charts, and the app draws them for you. For an
+interactive chart, build a <a href="https://plotly.com/python/" target="_blank" rel="noreferrer noopener">Plotly</a> figure and
+<code>print()</code> it:</p>
+<pre><code class="language-python">import plotly.graph_objects as go
+fig = go.Figure(go.Bar(x=["Births", "Marriages", "Deaths"], y=[42, 18, 37]))
+fig.update_layout(title="Events by type")
+print(fig)
+</code></pre>
+<p>The chart appears with Plotly's usual zoom, pan and hover, and it resizes to
+fit its window. For a still image, <code>print()</code> a
+<a href="https://matplotlib.org/" target="_blank" rel="noreferrer noopener">Matplotlib</a> figure the same way, or pass a
+<a href="https://www.pygal.org/" target="_blank" rel="noreferrer noopener">pygal</a> chart's own SVG to <code>html()</code>:</p>
+<pre><code class="language-python">import pygal
+chart = pygal.Bar()
+chart.title = "Events by type"
+chart.add("count", [42, 18, 37])
+html(chart.render(is_unicode=True))
+</code></pre>
+<p>Alongside charts, <code>html(markup)</code> shows your own formatted HTML or SVG, and
+images (including ones you build in the Gramplet and pass as a data URL).
+Links in that markup work too: a link to a record (<code>#/person/…</code>) opens it in
+the app, and a link to an outside page (a source's web address or DOI, say)
+opens in a new tab. The <strong>Pygal Charts</strong> Gramplet in the Store is a complete
+example.</p>
+<h3 id="your-preferences-in-your-own-gramplets">Your Preferences in your own Gramplets</h3>
+<p>A Gramplet that uses Gramps' own code shows names and places, and
+decides who may still be living, the way the rest of the app does. Before
+every run, the tree's Preferences are handed to Gramps as its own settings:</p>
+<ul>
+<li><strong>Living People</strong>: the living age limit, which Gramps code reads as
+<code>config.get("behavior.max-age-prob-alive")</code>.</li>
+<li><strong>Names</strong>: the name format, so Gramps' name displayer
+(<code>gramps.gen.display.name.displayer</code>) writes names the same way. The
+tree's own name formats come too, so a name set to display a particular
+way still does.</li>
+<li><strong>Places</strong>: whether places are written from their hierarchy, and which
+place format, so Gramps' place displayer
+(<code>gramps.gen.display.place.displayer</code>) matches the app's place titles.</li>
+<li><strong>Dates</strong>: how far an "about" date reaches
+(<code>config.get("behavior.date-about-range")</code>). The chosen date format can
+be read as <code>config.get("preferences.date-format")</code>, but Gramps' own
+date display isn't available in Gramplets yet.</li>
+</ul>
+<p>Desktop Gramps reads the same settings from its own Preferences, so
+Gramplet code written this way behaves the same in both.</p>
+<h2 id="the-gramplet-editor">The Gramplet editor</h2>
+<p>New Gramplet… on the Gramplets menu, <strong>Create new View Gramplet</strong> in a
+list's panel, and the pencil (✎) on an existing Gramplet all open the
+Gramplet editor.</p>
+<h3 id="settings-and-code">Settings and Code</h3>
+<p>The editor has two tabs. <strong>Settings</strong> holds the name, the kind (a
+Gramplet in its own window, or a View Gramplet under a list), the
+description, and its <strong>Help</strong>: how to use it, shown by its <strong>?</strong> button,
+written in Markdown (<code>**bold**</code>, lists, <code>[links](https://…)</code>). A Gramplet also has its category and <strong>Allow data
+changes</strong> there. A View Gramplet has its <strong>Views</strong> and whether it
+re-runs when the selection or filter changes.</p>
+<p><strong>Code</strong> holds the code itself, <strong>Execute</strong> and the result. A new
+Gramplet opens on Settings, so you can name it first, and an existing
+one opens on Code. If the name is already taken by another Gramplet,
+the Settings tab turns red and Save waits until you change it.</p>
+<h3 id="trying-it-on-records">Trying it on records</h3>
+<p>Above the code, three choices stand in for the list a Gramplet would
+normally run on, so you can try one that works on a selected record
+without saving it first:</p>
+<ul>
+<li><strong>Run on list</strong> picks the list, for example People or Families. A View
+Gramplet offers only its own Views. A Gramplet in its own window can
+also run with <strong>No list</strong>.</li>
+<li><strong>Selected</strong> picks the records selected on that list. Type to search
+for more. The first one is what <code>get_selected()</code> gives the code, and
+all of them are <code>get_selection()</code>.</li>
+<li><strong>Filter</strong> picks the filter applied to the list, from its saved
+filters, built-in filters and Custom Rules. It's what <code>get_filter()</code>
+gives the code.</li>
+</ul>
+<p>The editor starts on the list you opened it from when something is
+selected or filtered there. Otherwise it starts on People, with the
+person selected on the People list, your Home person, or else the first
+person. Every other list starts with its own selected record, or else
+its first one. Each list keeps what you picked on it while the editor
+is open. Once you've pressed <strong>Execute</strong>, changing any of the three
+runs the code again.</p>
+<h2 id="result-tables">Result tables</h2>
+<p>Many Gramplets show their result as a table. These work the same in a
+View Gramplet tab and in a Gramplet's own window.</p>
+<h3 id="links-to-records">Links to records</h3>
+<p>A record in a table is a link, labeled the same way as everywhere else in
+the app, for example in a record's <strong>Referenced by</strong> list: its Gramps ID
+first, then a person's name, a family's parents, an event's type and date,
+or a citation's source and page. Names and dates follow the tree's
+<strong>Preferences</strong>.</p>
+<p>A family link shows its parents' names even when the Gramplet only looked up
+the family itself. The app finds the names when the Gramplet finishes, so a
+long run's partial results may show just "Family" until then.</p>
+<p>Click the link for a menu that opens the record in its list, or shows it on
+the Map, Timeline or Tree.</p>
+<h2 id="the-view-gramplets-panel">The View Gramplets panel</h2>
+<p>On each list (People, Families, Events, …), the View Gramplets you've added
+show up as tabs in a collapsible <strong>View Gramplets</strong> panel under the table.</p>
+<p>The panel starts collapsed, and a View Gramplet only runs while the panel
+is open: expanding it runs the selected tab. Keeping the panel collapsed
+costs nothing, since no Python is loaded until you open it.</p>
+<p>The first run in a session also loads the in-browser Python runtime, so it
+can take a few seconds. Later runs are quick.</p>
+<h3 id="a-bigger-view-of-a-view-gramplet">A bigger view of a View Gramplet</h3>
+<p>Click ⤢, at the right end of the row of View Gramplet tabs, to open the
+selected one in its own floating window, the same kind a Gramplet gets: drag it by its title bar,
+resize it from any edge or corner, or maximize it. Your browser remembers
+each View Gramplet's window size and position separately.</p>
+<p>Minimize it (▾) and it becomes a chip at the bottom of the screen, next to
+any minimized Gramplet windows. Click the chip to bring it back.</p>
+<h3 id="several-view-gramplets-open-at-once">Several View Gramplets open at once</h3>
+<p>Each View Gramplet gets its own window, so you can have several up side by
+side. The window stays on its View Gramplet: switching to another tab
+leaves it open and shows the new tab in the panel, where you can open that
+one in a window of its own too. Each window updates whenever its View
+Gramplet would in the panel, for example when you pick another row in the
+list.</p>
+<p>You can collapse the panel to give the list its room back and keep the
+windows up. Close a window, or click <strong>Show here</strong> on its tab, to put its
+result back in the panel. A window also closes when you go to a list that
+View Gramplet isn't added to, or remove it from the list.</p>
+<h2 id="gramplets-in-their-own-window">Gramplets in their own window</h2>
+<p>A Gramplet (as opposed to a View Gramplet) isn't tied to any list. Pick one
+from the <strong>Gramplets</strong> menu, grouped into submenus by category once there's
+more than one, and it opens in a floating window.</p>
+<h3 id="running">Running</h3>
+<p>A Gramplet runs as soon as its window opens. One that needs input first,
+such as a surname or a number of generations, draws its own fields and a
+<strong>Run</strong> button, the same widgets View Gramplets use.</p>
+<p>Gramplets that change data (marked ✎ in the menu) only show a preview
+until you click <strong>Save these changes</strong> below it. See <a href="#changing-data">Changing
+data</a>.</p>
+<h3 id="the-list-behind-it">The list behind it</h3>
+<p>If a list is open in the main view, the Gramplet sees its selected record
+and its current filter, as they were when the run started. Navigating
+elsewhere afterwards doesn't change a run in progress.</p>
+<h3 id="progress-and-cancel">Progress and Cancel</h3>
+<p>A longer Gramplet shows a progress bar while it works. <strong>Cancel</strong> stops it
+right away and keeps whatever it had produced so far.</p>
+<h3 id="working-while-it-runs">Working while it runs</h3>
+<p>Minimize a window (▾) and it becomes a small chip at the bottom of the
+screen showing how far along it is; the run carries on. When a minimized
+Gramplet finishes you get a notification with a <strong>Show</strong> button.</p>
+<p>Several Gramplets can run at the same time (up to five windows), each
+independently, and they stay open as you move between views.</p>
+<h3 id="editing-its-code">Editing its code</h3>
+<p>For the tree's Owner or a site Admin, the window's title bar has a pencil
+(✎) that opens the Gramplet editor. Saving restarts the window with your
+changes.</p>
+<h3 id="tab-completion-in-queries">Tab completion in queries</h3>
+<p>In the Gramplet editor, the query strings you pass to <code>people()</code>,
+<code>families()</code> and the other record functions, and to <code>filter("Person", ...)</code>, <code>count(...)</code> and <code>db.get_number_of(...)</code>, get the same Tab
+completion as the GOQL search box (see <a href="search-and-filters.html#tab-completion-in-goql-search">Search and
+Filters</a>). The
+record type comes from the function, or from <code>filter()</code>'s first
+argument. The list opens right at the cursor.</p>
+<p>Everywhere else in the code, Tab indents as usual. Inside a <code>"..."</code>
+string, a suggested quote comes out as <code>'</code>, so it doesn't end your Python
+string. f-string parts like <code>{surname}</code> are treated as values.</p>
+<h3 id="closing">Closing</h3>
+<p>To run a Gramplet again from the start, close its window and pick it from
+the menu again. Closing a window that's still running asks first, and so
+does leaving or reloading the page. Closing the browser tab stops every
+run.</p>
+<p>Results are shown in the window only; they aren't saved anywhere yet.</p>
+<h2 id="changing-data">Changing data</h2>
+<p>A Gramplet (never a View Gramplet) can change and delete records once
+<strong>Allow data changes</strong> is turned on for it. These Gramplets are marked ✎
+in the menu, and nothing they do is saved until you ask.</p>
+<h3 id="preview-first">Preview first</h3>
+<p>Opening the window shows a preview. Nothing is saved; below the output, a
+yellow <strong>Preview</strong> box lists each record that would be added or changed,
+with every changed field's old and new value, and each record that would
+be deleted, with how many other records still refer to it. A field that
+points to another record, such as a tag or a place, shows that record's
+name, even when it's a record the same run is making (a new tag, say).</p>
+<p>Changing one of the Gramplet's own fields or buttons (a tag to use, a
+name to look for) updates the preview. That never saves anything, even
+right after a save.</p>
+<h3 id="save-these-changes">Save these changes</h3>
+<p>Once you've read the preview, <strong>Save these changes</strong>, below it, saves
+exactly that: the Gramplet runs again with the same choices and the same
+list behind it, this time for real. If the preview wouldn't change
+anything, there's no button.</p>
+<p>Each group of changes is saved as one transaction, so it shows up as one
+entry in the tree's history. While a saving run's result is shown, the
+title bar says <strong>Saving changes</strong>, and the box below the output turns
+green and marks each group <em>saved</em>.</p>
+<p>If the server refuses a group, most likely because someone else changed
+one of its records after the Gramplet read it, none of that group is
+saved, the run stops with an error, and groups saved before it stay saved.</p>
+<h3 id="undo">Undo</h3>
+<p>After a save, the window shows how many groups it saved and an <strong>Undo</strong>
+button below the output, which takes them back, last first. Undo refuses a group
+whose records someone has changed since, rather than overwriting those
+edits. It's only offered for the window's current result: changing one of the
+Gramplet's fields, or closing its window, ends it.</p>
+<p>For how to write a Gramplet that changes data, see
+<a href="writing-gramplets.html#changing-data-from-code">Writing Gramplets</a>.</p>
+<h2 id="gramplets-with-several-files">Gramplets with several files</h2>
+<p>Most Gramplets are a single piece of code, written and changed right in
+the Gramplet editor. A larger one can come as several Python files, the
+way a desktop Gramps add-on is a folder of files. Its code can then
+import its own files by name.</p>
+<h3 id="adding-one">Adding one</h3>
+<p>Such a Gramplet is a zip file holding <code>gramplet.json</code> (its name, kind,
+views and other settings), <code>gramplet.py</code> (the code that runs), and its
+other files. The tree's Owner or a site Admin adds it with
+<strong>Gramplets → Upload Gramplet Zip…</strong>. It's stored in the tree like any
+other Gramplet, so everyone using the tree has it, and nothing is
+downloaded from elsewhere when it runs. Undo it from History like any
+other change.</p>
+<p>If its <code>gramplet.json</code> doesn't name an <code>author</code>, you become its author,
+the same as for a Gramplet you write in the editor.</p>
+<h3 id="changing-one">Changing one</h3>
+<p>The Gramplet editor changes its name, description, views and other
+settings, and its own code (<code>gramplet.py</code>) the same as any Gramplet's:
+edit it, try it with <strong>Execute</strong>, and save. Saving writes the change
+back into the zip.</p>
+<p>A <strong>File</strong> list picks which of its files to look at. The other files are
+shown but can't be changed in the editor. To change one of those, change
+the files and upload a new zip.</p>
+<p>Two Gramplets can both have a file of the same name, such as
+<code>utils.py</code>. Each one only sees its own.</p>
+<h2 id="what-gramplets-cant-do-yet">What Gramplets can't do yet</h2>
+<p>There's no equivalent yet for other Gramps add-on types (tools,
+reports). See <a href="roadmap.html">Roadmap and Known Limitations</a> for the current
+state of these.</p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/Gramplets">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>

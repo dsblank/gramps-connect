@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Working Together · Gramps Connect</title>
+<meta name="description" content="Gramps Connect is built for more than one person to work on the same tree at the same time. Most of this page matters on a shared, hosted instance (see…">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Working Together · Gramps Connect">
+<meta property="og:description" content="Gramps Connect is built for more than one person to work on the same tree at the same time. Most of this page matters on a shared, hosted instance (see…">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/working-together.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/working-together.html">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/working-together.html">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/working-together.html">
+<link rel="alternate" hreflang="es" href="https://dsblank.github.io/gramps-connect/docs/es/working-together.html">
+<link rel="alternate" hreflang="fr" href="https://dsblank.github.io/gramps-connect/docs/fr/working-together.html">
+<link rel="alternate" hreflang="nl" href="https://dsblank.github.io/gramps-connect/docs/nl/working-together.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/working-together.html">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/working-together.html">
+<link rel="icon" href="../app/public/favicon-32.png">
+<link rel="stylesheet" href="../app/src/design/tokens.css">
+<link rel="stylesheet" href="docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../"><img src="../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../blog/">Blog</a>
+<a href="../tour/">Tours</a>
+<a href="./">Documentation</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="Search..." aria-label="Search" data-lang="en" data-none="No matches">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">Menu</button>
+</div>
+<nav class="pages" id="pages" aria-label="Documentation">
+<p><strong><a href="./">Home</a></strong></p>
+<p><strong>Getting started</strong></p>
+<ul>
+<li><a href="overview.html">Overview</a></li>
+<li><a href="installing.html">Installing</a></li>
+<li><a href="deploying.html">Deploying</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<p><strong>Using the app</strong></p>
+<ul>
+<li><a href="working-together.html" aria-current="page">Working Together</a></li>
+<li><a href="messaging.html">Messaging</a></li>
+<li><a href="search-and-filters.html">Search &amp; Filters</a></li>
+<li><a href="goql.html">GOQL (advanced search)</a></li>
+<li><a href="charts.html">Charts</a></li>
+<li><a href="maps.html">Maps</a></li>
+<li><a href="stories-and-photos.html">Stories &amp; Photos</a></li>
+<li><a href="data-model-and-editing.html">Data Model &amp; Editing</a></li>
+<li><a href="citations.html">Citations</a></li>
+<li><a href="evidence-board.html">Evidence Board</a></li>
+<li><a href="gramplets.html">Gramplets &amp; Add-on Store</a></li>
+<li><a href="administration-and-settings.html">Administration &amp; Settings</a></li>
+</ul>
+<p><strong>Building &amp; contributing</strong></p>
+<ul>
+<li><a href="architecture.html">Architecture</a></li>
+<li><a href="under-the-hood.html">Under the Hood</a></li>
+<li><a href="development.html">Development</a></li>
+<li><a href="writing-gramplets.html">Writing Gramplets</a></li>
+<li><a href="roadmap.html">Roadmap &amp; Limitations</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">GitHub repo</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="Search results" hidden></section>
+<article data-lang="en">
+<p>🌐 <em>Also available in: <a href="de/working-together.html">Deutsch</a> · <a href="es/working-together.html">Español</a> · <a href="fr/working-together.html">Français</a> · <a href="nl/working-together.html">Nederlands</a> · <a href="zh-cn/working-together.html">简体中文</a></em></p>
+<h1 id="working-together">Working Together</h1>
+<p>Gramps Connect is built for more than one person to work on the same tree
+at the same time. Most of this page matters on a shared, hosted instance
+(see <a href="deploying.html">Deploying</a>), where a whole family logs in to one tree. Edit
+history and shared results are useful on the standalone version too.</p>
+<h2 id="seeing-each-others-changes">Seeing each other's changes</h2>
+<h3 id="changes-appear-as-they-happen">Changes appear as they happen</h3>
+<p>When someone else corrects a date or adds a person, your screen updates on
+its own. There's no reloading, and no risk of working from a copy of the
+tree that's already gone stale. See <a href="architecture.html#live-sync">Architecture</a>
+for how this works under the hood.</p>
+<h3 id="whos-working-right-now">Who's working right now</h3>
+<p>Anyone who's changed something in the last few minutes shows up as an
+avatar next to the user menu, so you can see who else is actively working
+in the tree with you.</p>
+<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/working-together.gif" alt="Someone else tags George VI while you're looking at him: the tag appears on your screen without reloading, and their avatar shows up beside the user menu" width="720" height="428"></p>
+<h2 id="looking-back-edit-history">Looking back: edit history</h2>
+<p>Every record has a History button. Open it for a log of that record's own
+edits (who, when, added/updated/deleted), newest first. Click any entry for
+a field-by-field before/after diff.</p>
+<p>Live changes show you edits as they happen; History lets you look back
+later. See
+<a href="data-model-and-editing.html#viewing-edit-history">Data Model and Editing</a> for
+more.</p>
+<h2 id="discussions-and-messages">Discussions and messages</h2>
+<p>Discuss a specific record with one click, and keep chatting in a floating
+window while you browse. It never takes over the page you were on.</p>
+<p>You can also open the Discussions view and start a discussion from scratch,
+linking in whatever People, Sources, Citations and Repositories a research
+question turns on. A discussion can grow into a real gathering point for
+one line of research, not just a comment thread.</p>
+<p>One-on-one messages work the same way, just not linked to anything. See
+<a href="messaging.html">Messaging</a> for details.</p>
+<h2 id="shared-reports-and-exports">Shared reports and exports</h2>
+<p>When someone runs a report or exports the tree, the finished file shows up
+where everyone can find and download it, not just in that person's own
+folder.</p>
+<h3 id="downloading-a-file">Downloading a file</h3>
+<p>Clicking Download confirms with an in-app toast once the save hands off to
+the browser or operating system. This helps on desktop, where the native
+save dialog it opens can be easy to miss.</p>
+<h3 id="keeping-the-file-in-the-tree">Keeping the file in the tree</h3>
+<p>After a download, Gramps Connect asks whether to keep the generated file as
+a media object in the tree (green <strong>Save</strong>) or not (plain <strong>Don't Save</strong>).
+Save, or just dismissing the dialog, is the safe default. Either way the
+file is a quick regenerate away, so the choice isn't a big deal.</p>
+<h3 id="deleting-an-output-item-later">Deleting an Output item later</h3>
+<p>Any Output item can be deleted at any time with the <strong>Delete</strong> button at
+the top of its panel, the same one every other view has. It asks for
+confirmation first, and an export's "left out" note (see below) goes with
+it. Like Don't Save, this can't be undone, but the file can always be
+generated again from the tree.</p>
+<h3 id="viewing-instead-of-downloading">Viewing instead of downloading</h3>
+<p>Most generated files, like any other Media item, can be viewed in the
+browser with a View button. See
+<a href="data-model-and-editing.html#whats-partially-editable-by-type">Data Model and Editing</a>
+for which formats.</p>
+<h3 id="guests-and-members-get-the-file-directly">Guests and Members get the file directly</h3>
+<p>Saving a finished file into the tree means adding a record, which Guests
+and Members can't do. When one of them runs a report or an export, the
+file goes straight to their downloads instead, and the dialog says so
+before they start. A guest's report leaves out private records, as the
+server does for anyone who can't see them.</p>
+<p>Like a saved one, the download survives moving to another page or
+closing the tab. If the tab closes before the file is ready, it downloads
+the next time that person opens Gramps Connect, within a day.</p>
+<h3 id="exports-that-had-to-leave-something-out">Exports that had to leave something out</h3>
+<p>Some exports can't hold everything in the tree. The GEDCOM 7 export, for
+example, reports data GEDCOM 7 has no place for. When that happens, a
+yellow "Export ready" notice says so, and the full list is attached to the
+exported file as a note, so anyone who opens it in the Output view sees
+what's missing. Choosing Don't Save, or deleting the item later, removes that note along with the file.
+This needs gramps-web-api v3.23.0 or later. For a file that goes straight to someone's
+downloads (see above), the notice lists what was left out instead.</p>
+<h3 id="exporting-part-of-the-tree">Exporting part of the tree</h3>
+<p><strong>Family Trees → Export…</strong> exports everyone in the tree unless you choose
+otherwise under <strong>People</strong>:</p>
+<ul>
+<li><strong>Descendants</strong>: a person and everyone descended from them.</li>
+<li><strong>Descendants and their spouses</strong>: the same, plus each descendant's
+spouses.</li>
+<li><strong>Ancestors</strong>: a person and all their ancestors.</li>
+<li><strong>People who share an ancestor</strong>: everyone related to a person through
+a common ancestor.</li>
+</ul>
+<p>Each choice starts from one person, shown under <strong>Starting from</strong>, and
+includes that person. It starts as your home person; <strong>Change…</strong> picks
+someone else. These are the same choices desktop Gramps' export offers for
+the active person.</p>
+<p>Choosing one of these also turns on <strong>Exclude records nothing links to</strong>
+under <strong>Options</strong>, so the file holds the chosen people with their families,
+and only the events, places, sources, notes and media they link to.
+Without it, every one of those in the tree would still be exported. Turn
+it off under Options if you want them all.</p>
+<h2 id="knowing-where-you-are">Knowing where you are</h2>
+<h3 id="links-made-for-gramps-web">Links made for Gramps Web</h3>
+<p>Links written for Gramps Web, such as <code>https://your-site/media/O0123</code> or
+<code>/person/I0044</code>, also work here. Gramps Connect opens the record with that
+Gramps ID, after you sign in if you need to. This covers links you saved
+from Gramps Web and links other tools write, such as the "Gramps URL" that
+Bifrost puts on Paperless documents.</p>
+<p>People, families, events, places, sources, citations, repositories, notes
+and media all work this way. If the tree has no record with that ID, a
+short notice says so and you stay on Home.</p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/Working-Together">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>底层细节 · Gramps Connect</title>
+<meta name="description" content="一些放不进架构叙述主线的实现说明——如果您正在调试某个问题、审查应用在哪里存储了什么，或者想知道它为什么会有某种行为，这些细节值得了解。">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="底层细节 · Gramps Connect">
+<meta property="og:description" content="一些放不进架构叙述主线的实现说明——如果您正在调试某个问题、审查应用在哪里存储了什么，或者想知道它为什么会有某种行为，这些细节值得了解。">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/zh-cn/under-the-hood.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/under-the-hood.html">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/under-the-hood.html">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/under-the-hood.html">
+<link rel="alternate" hreflang="es" href="https://dsblank.github.io/gramps-connect/docs/es/under-the-hood.html">
+<link rel="alternate" hreflang="fr" href="https://dsblank.github.io/gramps-connect/docs/fr/under-the-hood.html">
+<link rel="alternate" hreflang="nl" href="https://dsblank.github.io/gramps-connect/docs/nl/under-the-hood.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/under-the-hood.html">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/under-the-hood.html">
+<link rel="icon" href="../../app/public/favicon-32.png">
+<link rel="stylesheet" href="../../app/src/design/tokens.css">
+<link rel="stylesheet" href="../docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="../docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../../"><img src="../../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../../blog/">Blog</a>
+<a href="../../tour/">Tours</a>
+<a href="./">文档</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="搜索…" aria-label="搜索" data-lang="zh_CN" data-none="没有匹配项">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">菜单</button>
+</div>
+<nav class="pages" id="pages" aria-label="文档">
+<p><strong><a href="./">首页</a></strong></p>
+<p><strong>入门</strong></p>
+<ul>
+<li><a href="overview.html">概览</a></li>
+<li><a href="installing.html">安装</a></li>
+<li><a href="deploying.html">部署</a></li>
+<li><a href="faq.html">常见问题</a></li>
+</ul>
+<p><strong>使用应用</strong></p>
+<ul>
+<li><a href="working-together.html">协作</a></li>
+<li><a href="messaging.html">消息</a></li>
+<li><a href="search-and-filters.html">搜索与筛选</a></li>
+<li><a href="goql.html">GOQL（高级搜索）</a></li>
+<li><a href="charts.html">图表</a></li>
+<li><a href="maps.html">地图</a></li>
+<li><a href="stories-and-photos.html">故事与照片</a></li>
+<li><a href="data-model-and-editing.html">数据模型与编辑</a></li>
+<li><a href="gramplets.html">Gramplet 与插件商店</a></li>
+<li><a href="administration-and-settings.html">管理与设置</a></li>
+</ul>
+<p><strong>开发与贡献</strong></p>
+<ul>
+<li><a href="architecture.html">架构</a></li>
+<li><a href="under-the-hood.html" aria-current="page">底层细节</a></li>
+<li><a href="development.html">开发</a></li>
+<li><a href="writing-gramplets.html">编写 Gramplet</a></li>
+<li><a href="roadmap.html">路线图与限制</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">GitHub 仓库</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="搜索结果" hidden></section>
+<article data-lang="zh_CN">
+<p>🌐 <em><a href="../under-the-hood.html">English</a> · <a href="../de/under-the-hood.html">Deutsch</a> · <a href="../es/under-the-hood.html">Español</a> · <a href="../fr/under-the-hood.html">Français</a> · <a href="../nl/under-the-hood.html">Nederlands</a></em></p>
+<h1 id="底层细节">底层细节</h1>
+<p>一些放不进<a href="architecture.html">架构</a>叙述主线的实现说明——如果您正在调试某个问题、审查应用在哪里存储了什么，或者想知道它为什么会有某种行为，这些细节值得了解。</p>
+<h2 id="浏览器存储sessionstorage-与-localstorage">浏览器存储：<code>sessionStorage</code> 与 <code>localStorage</code> <a id="browser-storage-sessionstorage-vs-localstorage"></a></h2>
+<p>两者的作用范围都是<strong>浏览器配置文件 + 源（origin）</strong>，而不是当前登录的用户。如果用户 A 退出登录、用户 B 在同一个浏览器上登录（同一台电脑、同一个浏览器配置文件），用户 B 的标签页会从该源的存储中已有的内容开始——除非应用显式地清除它或为它加上命名空间。Gramps Connect 正是沿着这条界线，把客户端存储分到这两个 API 中：</p>
+<p><strong><code>sessionStorage</code></strong>（<code>app/src/auth/auth.ts</code>）保存访问令牌、刷新令牌、用户名，以及服务器时钟与浏览器时钟之间的偏差。<code>logout()</code> 会显式清除这四项，而且 <code>sessionStorage</code> 本身在标签页关闭后不会保留——因此新的登录总是从干净的状态开始，这里不会在用户之间泄露任何东西。</p>
+<p>访问令牌的有效期为 15 分钟。应用会在令牌过期前不久续期，并按服务器的时钟（根据每个新令牌测得）判断是否过期，这样时钟不准的浏览器也不会发送过期的令牌。仍然带着过期令牌发出的请求——通常是在电脑进入睡眠前刚刚发起的请求——会用续期后的令牌重新发送一次（<code>apiFetch()</code>），加载失败的图片也会用当前令牌重试，因此电脑唤醒后页面不会留下加载失败的部分。</p>
+<p><strong><code>localStorage</code></strong> 保存界面偏好设置，而且——与认证令牌不同——<strong>退出登录时都不会清除</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>键</th>
+<th>作用范围</th>
+<th>文件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>gramps-connect:homePerson</code></td>
+<td>按家谱（以 <code>getTreeId()</code> 为键）</td>
+<td><code>app/src/store/homePersonPreference.ts</code></td>
+</tr>
+<tr>
+<td><code>gramps-connect:columnWidths</code></td>
+<td>全局</td>
+<td><code>app/src/store/columnWidths.ts</code></td>
+</tr>
+<tr>
+<td><code>gramps-connect:treeManualExpand</code></td>
+<td>全局</td>
+<td><code>app/src/store/treeExpandPreference.ts</code></td>
+</tr>
+<tr>
+<td><code>gramps-connect:asideWidths</code></td>
+<td>全局</td>
+<td><code>app/src/App.tsx</code></td>
+</tr>
+<tr>
+<td><code>gramps-connect:mapViewport</code></td>
+<td>全局</td>
+<td><code>app/src/components/visuals/MapCanvas.tsx</code></td>
+</tr>
+<tr>
+<td><code>gramps-connect:browserNotifications</code></td>
+<td>全局</td>
+<td><code>app/src/store/browserNotifications.ts</code></td>
+</tr>
+</tbody></table>
+<p>这些键都没有按用户划分命名空间，只有 <code>homePerson</code> 按家谱划分。实际影响是：在一台共用的电脑上，下一个登录的人（对于全局键而言，即使登录的是另一棵家谱）会继承上一个用户的列宽、窗格大小、地图视口和通知开关——如果是同一棵家谱，还会继承其主人翁选择。不会暴露任何敏感信息（这里没有家谱数据或凭据，只有显示偏好），但这是用户可能注意到并询问的真实行为。</p>
+<p>如果将来需要按用户隔离，修复方法与 <code>homePersonPreference.ts</code> 已用于按家谱划分的模式相同——用用户 id（或用户名）代替家谱 id 作为存储对象的键，或在家谱 id 之外再加上它。</p>
+<h2 id="相关详情窗格再次访问时立即重绘">相关/详情窗格：再次访问时立即重绘 <a id="relateddetail-pane-instant-repaint-on-revisit"></a></h2>
+<p>右上方（以及底部“Reference detail”）窗格的单条记录获取（<code>fetchObjectExtended</code>，<code>app/src/store/objectDetail.ts</code>）由一个小型内存缓存支撑，采用 stale-while-revalidate 策略，以视图 + handle 为键，最多 50 条（LRU 淘汰）。离开一条记录再回来时，会立即重绘最后一次已知的详情，而不是显示加载动画——底层列表视图（<code>DataTable</code>）早已通过其持久化的 <code>ViewStore</code>/SQLite 缓存做到这一点（见<a href="architecture.html">架构</a>）；这为详情窗格补上了同样的缺口，它以前每次挂载都会从头重新获取。</p>
+<p>它并不是“跳过请求”意义上的真正缓存：每次挂载仍然和以前一样调用 <code>fetchObjectExtended</code>，并用新结果覆盖缓存条目。与上面的 <code>localStorage</code> 键一样，它是模块级缓存——退出登录或切换家谱时不会清除。</p>
+<p>每当<a href="architecture.html#live-sync">实时同步</a>报告家谱有<em>任何</em>变化时，这个窗格也会重新获取，而不仅仅是它自己的（视图, handle）发生变化时。实时同步的常规路径只会在变化与某个 <code>ViewStore</code> 自己的表/handle 匹配时才增加其修订号，这对列表视图来说足够精确，但在这里不够：对嵌入在本记录已解析引用中的<em>其他</em>记录所做的编辑（某条摘录的文本、通过 <code>extend=all</code>/反向链接带入的某个事件的日期）否则不会触发重新获取，于是会一直过时，直到窗格重新挂载。在每次家谱变化时都重新获取，是用一点额外的轮询流量换取正确性，而不必重新推导哪些 handle 被嵌入——这种结构因对象类型而异（见<a href="data-model-and-editing.html">数据模型与编辑</a>）。</p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/Under-the-Hood.zh_CN">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagramas · Gramps Connect</title>
+<meta name="description" content="Gramps Connect dibuja tres tipos de diagrama de árbol genealógico: diagramas de ascendientes y descendientes, un diagrama circular en abanico y un diagrama de…">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Diagramas · Gramps Connect">
+<meta property="og:description" content="Gramps Connect dibuja tres tipos de diagrama de árbol genealógico: diagramas de ascendientes y descendientes, un diagrama circular en abanico y un diagrama de…">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/es/charts.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/es/charts.html">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/charts.html">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/charts.html">
+<link rel="alternate" hreflang="es" href="https://dsblank.github.io/gramps-connect/docs/es/charts.html">
+<link rel="alternate" hreflang="fr" href="https://dsblank.github.io/gramps-connect/docs/fr/charts.html">
+<link rel="alternate" hreflang="nl" href="https://dsblank.github.io/gramps-connect/docs/nl/charts.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/charts.html">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/charts.html">
+<link rel="icon" href="../../app/public/favicon-32.png">
+<link rel="stylesheet" href="../../app/src/design/tokens.css">
+<link rel="stylesheet" href="../docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="../docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../../"><img src="../../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../../blog/">Blog</a>
+<a href="../../tour/">Tours</a>
+<a href="./">Documentación</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="Buscar..." aria-label="Buscar" data-lang="es" data-none="Sin coincidencias">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">Menú</button>
+</div>
+<nav class="pages" id="pages" aria-label="Documentación">
+<p><strong><a href="./">Inicio</a></strong></p>
+<p><strong>Primeros pasos</strong></p>
+<ul>
+<li><a href="overview.html">Descripción general</a></li>
+<li><a href="installing.html">Instalación</a></li>
+<li><a href="deploying.html">Despliegue</a></li>
+<li><a href="faq.html">Preguntas frecuentes</a></li>
+</ul>
+<p><strong>Usar la aplicación</strong></p>
+<ul>
+<li><a href="working-together.html">Trabajar en equipo</a></li>
+<li><a href="messaging.html">Mensajería</a></li>
+<li><a href="search-and-filters.html">Búsqueda y filtros</a></li>
+<li><a href="goql.html">GOQL (búsqueda avanzada)</a></li>
+<li><a href="charts.html" aria-current="page">Diagramas</a></li>
+<li><a href="maps.html">Mapas</a></li>
+<li><a href="stories-and-photos.html">Historias y fotos</a></li>
+<li><a href="data-model-and-editing.html">Modelo de datos y edición</a></li>
+<li><a href="gramplets.html">Gramplets y tienda de complementos</a></li>
+<li><a href="administration-and-settings.html">Administración y ajustes</a></li>
+</ul>
+<p><strong>Desarrollo y contribuciones</strong></p>
+<ul>
+<li><a href="architecture.html">Arquitectura</a></li>
+<li><a href="under-the-hood.html">Bajo el capó</a></li>
+<li><a href="development.html">Desarrollo</a></li>
+<li><a href="writing-gramplets.html">Escribir Gramplets</a></li>
+<li><a href="roadmap.html">Hoja de ruta y limitaciones</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">Repositorio en GitHub</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="Resultados de la búsqueda" hidden></section>
+<article data-lang="es">
+<p>🌐 <em><a href="../charts.html">English</a> · <a href="../de/charts.html">Deutsch</a> · <a href="../fr/charts.html">Français</a> · <a href="../nl/charts.html">Nederlands</a> · <a href="../zh-cn/charts.html">简体中文</a></em></p>
+<h1 id="diagramas">Diagramas</h1>
+<p>Gramps Connect dibuja tres tipos de diagrama de árbol genealógico:
+diagramas de ascendientes y descendientes, un diagrama circular en abanico
+y un diagrama de Generaciones que muestra filas completas de hermanos.</p>
+<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/charts.gif" alt="Jorge VI en los tres gráficos: el árbol arrastrado hasta sus antepasados, el abanico sombreado por edad al morir y ampliado una generación, y el gráfico de Generaciones mostrando a sus padres con su botón +" width="720" height="428"></p>
+<h3 id="abrir-un-diagrama">Abrir un diagrama <a id="opening-a-chart"></a></h3>
+<p><strong>Ver → Diagramas, persona inicial</strong> abre los diagramas en su persona
+inicial (véase <a href="search-and-filters.html#the-home-person">La persona inicial</a>).
+Si no ha elegido una, primero le pide que elija a una persona. El botón
+Diagramas de una persona o familia abre los diagramas en esa persona, o
+en el padre de la familia (en la madre si no hay padre).</p>
+<h2 id="diagramas-de-ascendientes-y-descendientes">Diagramas de ascendientes y descendientes <a id="ancestor-and-descendant-charts"></a></h2>
+<p>La disposición clásica en árbol, subiendo por los ascendientes de una
+persona o bajando por sus descendientes. Haga clic y arrastre en cualquier
+parte del diagrama para desplazarlo. Puede exportarse como el diagrama en
+abanico (vea <a href="#exporting-a-chart">Exportar un diagrama</a>).</p>
+<h2 id="diagrama-en-abanico">Diagrama en abanico <a id="fan-chart"></a></h2>
+<p>Un «abanico» circular con los ascendientes de una persona.</p>
+<h3 id="sombreado-según-la-duración-de-la-vida">Sombreado según la duración de la vida <a id="shading-by-lifespan"></a></h3>
+<p>Una opción sombrea la porción de cada persona según cuánto vivió
+realmente, de modo que las vidas largas y cortas se ven de un vistazo.</p>
+<h3 id="más-o-menos-generaciones">Más o menos generaciones <a id="more-or-fewer-generations"></a></h3>
+<p>La barra de estado tiene botones «+» y «−» para aumentar o reducir cuántas
+generaciones se muestran. Reducir nunca vuelve a descargar nada, así que
+volver a ampliar es instantáneo.</p>
+<h3 id="nombres-y-fechas-en-cada-porción">Nombres y fechas en cada porción <a id="names-and-dates-in-each-wedge"></a></h3>
+<p>Cada porción muestra el nombre de la persona con sus fechas de nacimiento
+y defunción debajo, tanto como quepa, cada línea curvada a lo largo de su
+anillo.</p>
+<ul>
+<li>Un nombre demasiado largo para una línea se divide en dos: nombres de
+pila y luego apellido.</li>
+<li>Donde solo cabe una línea, se conserva el nombre de pila, ya que es lo
+que distingue unas generaciones de otras.</li>
+<li>En las porciones estrechas de las generaciones lejanas, el texto gira
+para ir desde el centro hacia fuera, y cabe mucho más de cada nombre.</li>
+</ul>
+<p>Con <strong>Voltear etiquetas</strong> activado (lo predeterminado), el texto que de
+otro modo quedaría al revés, en la mitad inferior del abanico o allí donde
+lo haya girado, se gira para leerse del derecho.</p>
+<h3 id="girar-el-abanico">Girar el abanico <a id="rotating-the-fan"></a></h3>
+<p>Ctrl+arrastrar (o Cmd+arrastrar) en cualquier parte del abanico, en
+cualquiera de los dos modos de sombreado, lo hace girar sobre su propio
+centro, para llevar una rama concreta arriba.</p>
+<ul>
+<li>Mantenga pulsado también Mayús para girarlo en pasos de 15°.</li>
+<li>Un arrastre que se suelta a pocos grados de la vertical queda
+exactamente derecho.</li>
+<li>Mientras el abanico está girado, un pequeño botón de brújula en su
+esquina superior derecha muestra hacia dónde apunta. Haga clic en él
+para devolver el abanico suavemente a su orientación original.</li>
+</ul>
+<h2 id="diagrama-de-generaciones">Diagrama de Generaciones <a id="generations-chart"></a></h2>
+<p>El diagrama de Generaciones muestra los padres de una persona y su fila
+completa de hermanos, incluidos medios hermanos, hermanastros y hermanos
+adoptivos, para los que el diagrama de ascendientes normal no tiene sitio.
+Una línea horizontal marca el límite entre generaciones.</p>
+<p>Además de las barras de desplazamiento, puede hacer clic y arrastrar en
+cualquier parte del diagrama para desplazarlo, como en los otros
+diagramas.</p>
+<h3 id="expandir-y-plegar">Expandir y plegar <a id="expanding-and-folding"></a></h3>
+<p>Un «+» sigue expandiendo hacia fuera. En cada generación hasta la que
+expande aparece una fila completa de hermanos, no solo en la persona de la
+que partió.</p>
+<p>Un «−» gris atenuado aparece junto a cualquier «+» cuya rama ya se ha
+mostrado, para volver a plegarla. Los datos siguen cargados, así que
+expandirla de nuevo es instantáneo.</p>
+<h3 id="medios-hermanos-y-hermanastros">Medios hermanos y hermanastros <a id="half-and-step-siblings"></a></h3>
+<p>Los hermanos de padre y madre se agrupan con un «+» compartido, ya que
+siempre se expanden hacia los mismos padres. Una rama de medios hermanos o
+hermanastros tiene su propio grupo y etiqueta, cada uno con su propia línea
+hasta su propio padre y su propia madre, en lugar de una línea ambigua en
+el medio.</p>
+<p>Un grupo se etiqueta como «medio» solo cuando comparte un progenitor
+biológico. Un grupo que no comparte ningún progenitor biológico (por
+ejemplo, los hijos propios de un cónyuge posterior de un matrimonio
+anterior) se etiqueta como «hermanastro», aunque el registro familiar de
+ese matrimonio posterior parezca en lo demás igual que uno de medios
+hermanos.</p>
+<h3 id="cónyuges">Cónyuges <a id="spouses"></a></h3>
+<p>Seleccione una persona y elija <strong>Expandir cónyuges</strong> en su tarjeta de
+detalle para mostrar sus cónyuges junto a su propia tarjeta, dondequiera
+que aparezca en el gráfico. Cada cónyuge se muestra como su propio grupo
+completo de hermanos, con su propio «+» para seguir expandiendo.</p>
+<p>Una vez expandido el cónyuge, la línea de sus hijos se conecta con ambos
+progenitores, en lugar de solo con la persona mostrada al principio.</p>
+<h3 id="hijos-de-varios-matrimonios">Hijos de varios matrimonios <a id="children-from-several-marriages"></a></h3>
+<p>Una persona con hijos de más de un matrimonio tiene un recuadro de hijos
+por matrimonio, cada uno con su propia línea de conexión hasta los dos
+progenitores de ese matrimonio.</p>
+<h3 id="insignias-de-relación">Insignias de relación <a id="relationship-badges"></a></h3>
+<p>Toda tarjeta cuyo vínculo con su progenitor no sea una simple relación de
+nacimiento, sea hermano o hijo, lleva una pequeña insignia que lo indica:
+Adoptado, Hijastro, Acogido, Apadrinado o Desconocido. Son los mismos
+términos de relación de Gramps que se usan en el resto de la aplicación.</p>
+<h3 id="disposición-compacta">Disposición compacta <a id="compact-layout"></a></h3>
+<p>Una casilla <strong>Compacto</strong>, junto a las instrucciones del diagrama:</p>
+<ul>
+<li>quita la foto de cada tarjeta,</li>
+<li>pone las fechas de nacimiento y defunción junto al nombre en lugar de
+debajo,</li>
+<li>muestra un grupo de hermanos o hijos como una pila vertical en lugar de
+uno al lado de otro.</li>
+</ul>
+<p>Ayuda cuando una fila de hermanos se vuelve ancha.</p>
+<h2 id="exportar-un-diagrama">Exportar un diagrama <a id="exporting-a-chart"></a></h2>
+<p>El diagrama en abanico y el de ascendientes/descendientes tienen un icono
+de exportación que guarda el diagrama como PNG, JPEG, SVG o PDF, como la
+exportación de diagramas de Gramps de escritorio. El diálogo recuerda sus
+últimas opciones.</p>
+<h3 id="qué-se-exporta">Qué se exporta <a id="what-gets-exported"></a></h3>
+<p>De forma predeterminada se exporta el diagrama completo, por mucho que lo
+haya ampliado o desplazado en pantalla. Puede elegir solo la vista actual.
+Las exportaciones usan colores claros, aptos para imprimir, incluso en
+modo oscuro.</p>
+<h3 id="tamaño-y-papel">Tamaño y papel <a id="size-and-paper"></a></h3>
+<ul>
+<li>PNG y JPEG se guardan con el tamaño en píxeles que elija.</li>
+<li>SVG y PDF se mantienen nítidos a cualquier tamaño.</li>
+<li>PDF le permite elegir el tamaño de papel (A0–A5, B3–B5, Letter, Legal,
+Tabloid, ANSI C/D), la orientación y el margen.</li>
+</ul>
+<h3 id="abanicos-girados">Abanicos girados <a id="rotated-fans"></a></h3>
+<p>Un abanico girado puede exportarse tal como se ve o derecho. Una
+exportación derecha voltea sus etiquetas para que se lean del derecho en
+esa vista.</p>
+<h3 id="nombres-en-otras-escrituras">Nombres en otras escrituras <a id="names-in-other-scripts"></a></h3>
+<p>Los nombres en escritura latina, griega o cirílica siguen siendo texto
+real y seleccionable en el PDF. Un diagrama con nombres en otras
+escrituras (chino, árabe, hebreo, …) se guarda en su lugar como una imagen
+de alta resolución dentro del PDF.</p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/Charts.es">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>

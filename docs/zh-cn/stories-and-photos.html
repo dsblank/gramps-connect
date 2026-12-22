@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>故事与照片 · Gramps Connect</title>
+<meta name="description" content="讲述家族故事的几种方式：自动生成的人生故事、家庭博客，以及可以对比和标注的照片。">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="故事与照片 · Gramps Connect">
+<meta property="og:description" content="讲述家族故事的几种方式：自动生成的人生故事、家庭博客，以及可以对比和标注的照片。">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/zh-cn/stories-and-photos.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/stories-and-photos.html">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/stories-and-photos.html">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/stories-and-photos.html">
+<link rel="alternate" hreflang="es" href="https://dsblank.github.io/gramps-connect/docs/es/stories-and-photos.html">
+<link rel="alternate" hreflang="fr" href="https://dsblank.github.io/gramps-connect/docs/fr/stories-and-photos.html">
+<link rel="alternate" hreflang="nl" href="https://dsblank.github.io/gramps-connect/docs/nl/stories-and-photos.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/stories-and-photos.html">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/stories-and-photos.html">
+<link rel="icon" href="../../app/public/favicon-32.png">
+<link rel="stylesheet" href="../../app/src/design/tokens.css">
+<link rel="stylesheet" href="../docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="../docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../../"><img src="../../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../../blog/">Blog</a>
+<a href="../../tour/">Tours</a>
+<a href="./">文档</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="搜索…" aria-label="搜索" data-lang="zh_CN" data-none="没有匹配项">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">菜单</button>
+</div>
+<nav class="pages" id="pages" aria-label="文档">
+<p><strong><a href="./">首页</a></strong></p>
+<p><strong>入门</strong></p>
+<ul>
+<li><a href="overview.html">概览</a></li>
+<li><a href="installing.html">安装</a></li>
+<li><a href="deploying.html">部署</a></li>
+<li><a href="faq.html">常见问题</a></li>
+</ul>
+<p><strong>使用应用</strong></p>
+<ul>
+<li><a href="working-together.html">协作</a></li>
+<li><a href="messaging.html">消息</a></li>
+<li><a href="search-and-filters.html">搜索与筛选</a></li>
+<li><a href="goql.html">GOQL（高级搜索）</a></li>
+<li><a href="charts.html">图表</a></li>
+<li><a href="maps.html">地图</a></li>
+<li><a href="stories-and-photos.html" aria-current="page">故事与照片</a></li>
+<li><a href="data-model-and-editing.html">数据模型与编辑</a></li>
+<li><a href="gramplets.html">Gramplet 与插件商店</a></li>
+<li><a href="administration-and-settings.html">管理与设置</a></li>
+</ul>
+<p><strong>开发与贡献</strong></p>
+<ul>
+<li><a href="architecture.html">架构</a></li>
+<li><a href="under-the-hood.html">底层细节</a></li>
+<li><a href="development.html">开发</a></li>
+<li><a href="writing-gramplets.html">编写 Gramplet</a></li>
+<li><a href="roadmap.html">路线图与限制</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">GitHub 仓库</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="搜索结果" hidden></section>
+<article data-lang="zh_CN">
+<p>🌐 <em><a href="../stories-and-photos.html">English</a> · <a href="../de/stories-and-photos.html">Deutsch</a> · <a href="../es/stories-and-photos.html">Español</a> · <a href="../fr/stories-and-photos.html">Français</a> · <a href="../nl/stories-and-photos.html">Nederlands</a></em></p>
+<h1 id="故事与照片">故事与照片</h1>
+<p>讲述家族故事的几种方式：自动生成的人生故事、家庭博客，以及可以对比和标注的照片。</p>
+<h2 id="人生故事">人生故事 <a id="life-stories"></a></h2>
+<p>对于任何人物或家庭，应用都会把他们的一生编成一段叙事幻灯片：他们的事件、事件发生的地点和相关照片，每个时刻配有一段简短的文字描述。这些内容可以编辑，并非固定不变。</p>
+<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/stories.gif" alt="编辑乔治六世的故事：选中他出生的那张幻灯片，在文字中加一句话，然后用“Present”全屏播放，新加的句子显示在约克小屋的照片下方" width="720" height="428"></p>
+<h3 id="生成故事时的选项">生成故事时的选项 <a id="options-when-generating-a-story"></a></h3>
+<p>生成故事前会先提供几个选项：</p>
+<ul>
+<li><strong>对于人物：</strong> 是否同时纳入其家庭成员（配偶、子女、父母、兄弟姐妹），而不只是其本人的事件。</li>
+<li><strong>对于家庭：</strong> 纳入哪些成员本人的出生和去世。</li>
+</ul>
+<h3 id="生成的故事会说些什么">生成的故事会说些什么 <a id="what-a-generated-story-says"></a></h3>
+<p>每张幻灯片以一句话开头，之后您可以改写它。人物按日常说法称呼，名在前（“George V Windsor”），不带 ID。像“Jr”或“III”这样的后缀会保留，但 GEDCOM 导入时作为后缀保存的头衔（“King of England”）会被略去。</p>
+<p>当某个时刻属于亲属时，句子会说明他们是谁：“他的父亲 George V Windsor 出生于……”“她的父母……结婚……”“他们的女儿……去世……”。开场幻灯片会统计时刻数并给出此人的生卒年，例如“George VI Windsor（1895–1952）一生中的 13 个时刻。”</p>
+<p>句子中的地点会略去地名中的空白部分、邮政编码之类的代码，以及只是重复前一部分的部分，因此“, Florence, , Florence, Italy”会读作“Florence, Italy”。事件自己的描述会附在句子之后，去掉从 Wikipedia 复制的文本所带的脚注标记（“[124]”），较长时截取到第一句。</p>
+<p>GEDCOM 导入作为事件留下的记录管理信息，例如“_UPD”（记录最后修改时间）、祖先编号，或没有日期和地点的“Reference Number”，不会生成幻灯片。</p>
+<h3 id="生成的故事中的照片">生成的故事中的照片 <a id="photos-on-a-generated-story"></a></h3>
+<p>如果事件有自己的照片，幻灯片就显示它。否则显示该时刻所涉及之人的肖像；对于夫妇的事件（例如婚姻），则显示双方的肖像。再没有的话，就显示地点的照片。此人自己的事件不会在每张幻灯片上重复其肖像：与任何没有照片的幻灯片一样，它们显示开场幻灯片的照片。</p>
+<h3 id="编辑故事">编辑故事 <a id="editing-a-story"></a></h3>
+<p>编辑故事的布局与下载故事的编辑器相同（见<a href="#changing-a-downloaded-story">修改已下载的故事</a>）：左侧是幻灯片列表，中间是所选幻灯片的字段，右侧是正在播放的故事本身。在窄屏上，三者改为上下堆叠。</p>
+<p>列表中的每一行显示幻灯片的第一张照片及其标题；没有自己的标题时显示其事件。点击一张幻灯片即可编辑它，在列表中上下拖动即可移动它。列表顶部的 <strong>故事</strong> 包含故事本身的设置（见下文）。</p>
+<p>一张幻灯片有标题、事件、文本和照片。事件决定幻灯片的日期和地点，每次显示故事时都从家谱中读取。在幻灯片标题旁，↑ 和 ↓ 用来移动它，<strong>复制</strong> 会紧随其后创建一份副本，<strong>删除</strong> 会移除它。列表下方的 <strong>添加幻灯片</strong> 会在您正在编辑的幻灯片之后放入一张新的空白幻灯片。</p>
+<h3 id="使用您语言的故事编辑器">使用您语言的故事编辑器 <a id="the-story-editor-in-your-language"></a></h3>
+<p>当 Gramps Connect 的语言是德语、西班牙语、法语或荷兰语（故事查看器所支持的语言）时，故事编辑器、“演示”的控件，以及地图叠加层编辑器的绘图工具和帮助都会使用该语言。地图叠加层编辑器的其他按钮跟随应用的其余部分。在其他任何语言下，这些都使用应用其余部分已有的翻译，目前还不多。</p>
+<p>这只是按钮和标签的语言。故事自己的文本保持原样，而其 <strong>语言</strong> 设置（见下文）是另一回事：它表示故事是用什么语言写的，而不是您用什么语言编辑它。</p>
+<h3 id="故事设置">故事设置 <a id="story-settings"></a></h3>
+<p>幻灯片列表顶部的 <strong>故事</strong> 包含故事的标题和两项设置：</p>
+<ul>
+<li><strong>语言</strong>：故事所用的语言，以简短代码表示，例如 <code>en</code>、<code>de</code> 或 <code>fr-CA</code>。下载的故事会记录它，因此查看器的按钮在其支持时会使用该语言。留空时，下载会使用 Gramps Connect 当前设置的语言。</li>
+<li><strong>地图</strong>：故事播放时地图如何开始。<strong>由观看者选择</strong>（默认）和 <strong>今日地图</strong> 从当今地图开始，<strong>按每张幻灯片的年份显示历史地图</strong> 从每张幻灯片所在年代的地图开始，<strong>不显示地图</strong> 则在没有地图的情况下播放故事。读者在观看时仍可在今日地图和历史地图之间切换。</li>
+</ul>
+<p>这两项都适用于“演示”、编辑器旁的预览以及下载。</p>
+<h3 id="一张幻灯片上的多张照片">一张幻灯片上的多张照片 <a id="several-photos-on-a-slide"></a></h3>
+<p>一张幻灯片可以显示多张照片。<strong>选择已有…</strong> 从您家谱的媒体中选择一张，<strong>上传照片</strong> 从您的电脑添加新照片（它们会立即成为您家谱中的媒体，即使您随后取消了故事）。↑ 和 ↓ 调整它们的顺序，<strong>移除</strong> 会把一张从幻灯片上拿掉，但仍留在您的家谱中。</p>
+<p>故事播放时，幻灯片显示其第一张照片，下方是每张照片的小缩略图：点击其中一张即可改为显示它。下载的故事会保留每张照片，但隐私选项排除的除外，这些选项会逐张照片检查。幻灯片上只显示图像：PDF 或其他文件可以添加，但不会显示。没有自己照片的幻灯片仍像以前一样显示开场幻灯片的第一张照片。</p>
+<h3 id="边编辑边查看故事">边编辑边查看故事 <a id="seeing-a-story-as-you-edit-it"></a></h3>
+<p>编辑器右侧会在您正在编辑的幻灯片处播放故事，并在每次修改后稍等片刻跟上：新的文本、不同的事件或照片，或者新增和移动的幻灯片。它的箭头可在幻灯片间切换，编辑器也会随之跟进。顶部的 <strong>演示</strong> 会从您正在编辑的幻灯片开始全屏播放故事。</p>
+<h3 id="编辑故事时撤销和重做">编辑故事时撤销和重做 <a id="undo-and-redo-while-editing-a-story"></a></h3>
+<p>编辑器顶部的 <strong>撤销</strong>（↶）和 <strong>重做</strong>（↷）可在您打开故事进行编辑以来所做的更改之间后退和前进，包括新增、移除和移动的幻灯片。Ctrl+Z 和 Ctrl+Shift+Z（或 Ctrl+Y）作用相同，但在您往字段里打字时除外，此时它们照常撤销您的输入。在一个字段中的输入算作一步。<strong>取消</strong> 仍会丢弃您所做的全部更改。</p>
+<h3 id="演示故事">演示故事 <a id="presenting-a-story"></a></h3>
+<p><strong>演示</strong> 会全屏播放故事，每次一张幻灯片。使用方向键或滑动在幻灯片间切换。当故事有地点时，地图会铺满背景并移动到每张幻灯片的地点。只有一个点的地点会连同其周围区域一起显示（勒阿弗尔连同巴黎和伦敦都在视野内），让您看出它在哪里。有形状或历史地图叠加层的地点会以其为中心取景，但绝不会比它所在的城镇更近。形状保持在地图叠加层编辑器中设定的颜色和填充不透明度，与地图视图中一样。</p>
+<p>开场幻灯片显示整个故事发生在哪里：地图一次涵盖所有地点，每处一个圆点。从第一个时刻起，图钉标出当前幻灯片的地点；没有地点的幻灯片会让地图停在原处，图钉变暗。</p>
+<h3 id="小屏幕上的地图切换">小屏幕上的地图切换 <a id="the-map-switch-on-a-small-screen"></a></h3>
+<p>故事播放时，<strong>自动</strong>、<strong>标准</strong> 和 <strong>历史</strong> 地图切换位于顶部栏的中间。当窗口太窄、它无法放在故事标题和右侧按钮之间时（例如在手机上），它会移到栏下方单独的一行，幻灯片也随之下移腾出空间，因此不会有任何重叠。</p>
+<h3 id="设置幻灯片文本的格式">设置幻灯片文本的格式 <a id="formatting-a-slides-text"></a></h3>
+<p>幻灯片的文本可以使用 <strong>粗体</strong> 和 <em>斜体</em>（文本框上方的按钮，或直接输入 <code>**粗体**</code> 和 <code>*斜体*</code>）。您输入的换行在演示时会保留，空行则开始新段落。其他内容都不会被当作格式，因此文本在下载的故事中与这里看起来一样。</p>
+<h3 id="下载故事">下载故事 <a id="downloading-a-story"></a></h3>
+<p>故事上 <strong>演示</strong> 旁边的 <strong>下载</strong> 会把它保存为单个 <code>.story.zip</code> 文件：每张幻灯片的文本、日期和地点、照片，以及所有地图形状和历史地图叠加层。打开这个文件不需要别的东西：不需要 Gramps Connect、服务器或账户。它是一份快照，因此之后对家谱的编辑不会改变已下载的故事。</p>
+<p>照片会缩放为适合屏幕查看的尺寸，并以紧凑格式保存。它们的隐藏元数据（例如相机信息和 GPS 位置）会被移除。家谱中的原始文件不受影响。</p>
+<p>该格式是开放且有文档的，因此其他程序也可以制作和显示故事。规范和示例见 <a href="https://github.com/dsblank/gramps-connect-stories" target="_blank" rel="noreferrer noopener">gramps-connect-stories</a> 项目。</p>
+<h3 id="下载时的隐私选项">下载时的隐私选项 <a id="privacy-options-when-downloading"></a></h3>
+<p>下载的文件不再受您家谱访问控制的保护，因此下载对话框会询问要包含哪些内容：</p>
+<ul>
+<li><strong>包含标为私密的数据</strong>（默认关闭）。关闭时会略去关于私密事件或人物的幻灯片、私密照片和地图叠加层，以及地点为私密的幻灯片的地点。只有在您能查看私密记录时才显示；如果不能，这些数据从未发送给您。</li>
+<li><strong>包含在世人物</strong>（默认关闭）。关闭时会略去关于任何可能仍在世之人的幻灯片，以及他们出现在其中的任何照片，规则与 Gramps 自身的导出相同。</li>
+<li><strong>包含记录 ID</strong>（默认关闭）。加入故事中事件和照片的 Gramps ID，以便有权访问您家谱的人可以重新找到这些记录。</li>
+</ul>
+<p>在您切换开关时，对话框会显示将包含多少张幻灯片和照片，以及略去了什么。写在幻灯片中的文本从不会被修改，所以请检查其中没有提到您要略去的人。故事本身是关于在世或私密人物的，必须打开相应的开关后才能下载。</p>
+<h3 id="分享已下载的故事">分享已下载的故事 <a id="sharing-a-downloaded-story"></a></h3>
+<p>下载的 <code>.story.zip</code> 是单个文件，您可以通过电子邮件发送、放到 U 盘上，或通过任何文件分享服务分享。收到的人可以在 <a href="https://dsblank.github.io/gramps-connect-stories/" target="_blank" rel="noreferrer noopener">Gramps Connect Story Viewer</a> 中打开它，这是一个免费网页，播放效果与 <strong>演示</strong> 完全相同：选择或拖入文件，然后用方向键或滑动在幻灯片间切换。故事从不上传，始终留在他们自己的电脑上。</p>
+<p>要在博客或家庭网站上展示故事，Story Viewer 页面提供了一小段可粘贴的代码。</p>
+<h3 id="通过链接分享故事">通过链接分享故事 <a id="sharing-a-story-by-link"></a></h3>
+<p>如果您把文件放在网站上，Story Viewer 可以从那里打开它。在 <strong>打开故事…</strong> 下方用于填写 .story.zip 链接的框中粘贴文件地址，然后选择 <strong>打开链接</strong>。故事会打开，页面本身的地址也会变成直接指向它的链接：即查看器的地址加上 <code>?src=</code> 和文件地址。</p>
+<p>以这种方式打开的故事播放时，顶部栏中的 <strong>复制链接</strong> 会复制该链接，包括您当前所在的幻灯片，这样打开链接的人会从那里开始。从您电脑上的文件打开的故事没有可分享的链接，因此不会显示该按钮。</p>
+<p>存放文件的网站必须允许其他网站获取它。GitHub 和 GitHub Pages 允许；Dropbox、Google Drive 和 OneDrive 的分享链接通常不允许，因为它们指向的是预览页而不是文件本身。如果无法获取，查看器会说明。</p>
+<h3 id="修改已下载的故事">修改已下载的故事 <a id="changing-a-downloaded-story"></a></h3>
+<p>无需 Gramps Connect 也能修改下载的故事：在 <a href="https://dsblank.github.io/gramps-connect-stories/edit.html" target="_blank" rel="noreferrer noopener">Story Editor</a> 中，或在 Story Viewer 中打开故事时点击 <strong>编辑</strong>。您可以修改标题、日期和文本，添加或替换照片，在地图上设置或移动每张幻灯片的地点，绘制形状并叠加旧地图的扫描件，以及添加、删除或重新排列幻灯片。表单旁的预览会按读者将看到的样子显示每张幻灯片。</p>
+<p>当浏览器语言是德语、西班牙语、法语或荷兰语时，Story Editor 使用该语言，否则使用英语。</p>
+<p>在 Chrome 和 Edge 中，<strong>保存</strong> 会把更改写回您打开的文件；其他浏览器会下载一份新副本。未保存的工作会保留在浏览器中，所以关闭标签页不会丢失。与查看器一样，编辑器完全在您的浏览器中运行：故事从不上传。唯一的例外是 <strong>在 Wikidata 上查找</strong>，点击它时会把地点名称发送给 Wikidata。</p>
+<p>在那里所做的更改只留在该文件中，永远不会回到您的家谱。再次下载故事会根据您家谱当时的状态生成一个新文件，不包含这些更改。</p>
+<h3 id="照片说明和署名">照片说明和署名 <a id="photo-captions-and-credits"></a></h3>
+<p>故事播放时，每张照片的说明和署名会显示在照片下方，以圆点连接，署名完全按原文显示。早期版本会在每个署名前加上“©”，这对公有领域和自由许可的照片来说是错误的。</p>
+<p>在 Gramps Connect 中，这两者都来自照片的媒体记录，每次显示或下载故事时读取：</p>
+<ul>
+<li><strong>说明：</strong> 媒体的描述。如果描述其实是文件名，例如 <code>York_Cottage.jpg</code>，会整理为“York Cottage”；相机文件名，例如 <code>IMG_2041</code>，则不生成说明。</li>
+<li><strong>署名：</strong> Gramps 没有专门的字段，因此按名称从媒体的属性中读取。<strong>Credit</strong> 属性会按原文使用。否则，署名由 <strong>Author</strong>、<strong>Photographer</strong>、<strong>Creator</strong>、<strong>Artist</strong> 或 <strong>Copyright</strong>，然后 <strong>License</strong>，然后 <strong>Source</strong> 组合而成，例如“John Fielding · CC BY 2.0 · Wikimedia Commons”。</li>
+</ul>
+<p>在 Story Editor 中，您可以自己输入每张照片的说明和署名。请按照片许可证的要求书写署名：例如自由许可的照片写“Jane Smith · CC BY-SA 4.0 · Wikimedia Commons”，获准使用的照片写“© Jane Smith”。</p>
+<h2 id="家庭博客">家庭博客 <a id="a-family-blog"></a></h2>
+<p>撰写您自己的文章，包括标题、作者、自由正文和照片。</p>
+<p>侧边栏中的 <strong>博客</strong> 视图以可浏览的杂志式信息流列出每篇文章。点击“查看”可全屏阅读一篇。最新的文章也会出现在首页上。</p>
+<p>在底层，一篇文章就是一个带“Blog”标签的普通来源，其正文是附加的笔记，因此可以像其他任何记录一样被搜索和编辑。</p>
+<h2 id="照片对比">照片对比 <a id="photo-comparisons"></a></h2>
+<p>把两张照片叠放在一起。这适用于“过去与现在”的对比，或比较同一个人在不同年龄的照片。</p>
+<h2 id="标注照片">标注照片 <a id="tagging-photos"></a></h2>
+<p>在照片上画出一个区域，标明那一部分是谁或是什么。全屏打开照片，点击已标注的面孔或物体，即可直接跳转到那个人或那条记录的页面。</p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/Stories-and-Photos.zh_CN">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>

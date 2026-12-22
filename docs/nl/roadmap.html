@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roadmap en bekende beperkingen · Gramps Connect</title>
+<meta name="description" content="Gramps Connect wordt actief ontwikkeld. Deze pagina is een eerlijk overzicht van wat er nog niet is, gebaseerd op de eigen lijst met open punten van het…">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Roadmap en bekende beperkingen · Gramps Connect">
+<meta property="og:description" content="Gramps Connect wordt actief ontwikkeld. Deze pagina is een eerlijk overzicht van wat er nog niet is, gebaseerd op de eigen lijst met open punten van het…">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/nl/roadmap.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/nl/roadmap.html">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/roadmap.html">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/roadmap.html">
+<link rel="alternate" hreflang="es" href="https://dsblank.github.io/gramps-connect/docs/es/roadmap.html">
+<link rel="alternate" hreflang="fr" href="https://dsblank.github.io/gramps-connect/docs/fr/roadmap.html">
+<link rel="alternate" hreflang="nl" href="https://dsblank.github.io/gramps-connect/docs/nl/roadmap.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/roadmap.html">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/roadmap.html">
+<link rel="icon" href="../../app/public/favicon-32.png">
+<link rel="stylesheet" href="../../app/src/design/tokens.css">
+<link rel="stylesheet" href="../docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="../docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../../"><img src="../../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../../blog/">Blog</a>
+<a href="../../tour/">Tours</a>
+<a href="./">Documentatie</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="Zoeken..." aria-label="Zoeken" data-lang="nl" data-none="Geen resultaten">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">Menu</button>
+</div>
+<nav class="pages" id="pages" aria-label="Documentatie">
+<p><strong><a href="./">Startpagina</a></strong></p>
+<p><strong>Aan de slag</strong></p>
+<ul>
+<li><a href="overview.html">Overzicht</a></li>
+<li><a href="installing.html">Installeren</a></li>
+<li><a href="deploying.html">Implementeren</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<p><strong>De app gebruiken</strong></p>
+<ul>
+<li><a href="working-together.html">Samenwerken</a></li>
+<li><a href="messaging.html">Berichten</a></li>
+<li><a href="search-and-filters.html">Zoeken &amp; filters</a></li>
+<li><a href="goql.html">GOQL (geavanceerd zoeken)</a></li>
+<li><a href="charts.html">Grafieken</a></li>
+<li><a href="maps.html">Kaarten</a></li>
+<li><a href="stories-and-photos.html">Verhalen &amp; foto's</a></li>
+<li><a href="data-model-and-editing.html">Datamodel &amp; bewerken</a></li>
+<li><a href="gramplets.html">Gramplets &amp; add-onwinkel</a></li>
+<li><a href="administration-and-settings.html">Beheer &amp; instellingen</a></li>
+</ul>
+<p><strong>Bouwen &amp; bijdragen</strong></p>
+<ul>
+<li><a href="architecture.html">Architectuur</a></li>
+<li><a href="under-the-hood.html">Onder de motorkap</a></li>
+<li><a href="development.html">Ontwikkeling</a></li>
+<li><a href="writing-gramplets.html">Gramplets schrijven</a></li>
+<li><a href="roadmap.html" aria-current="page">Roadmap &amp; beperkingen</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">GitHub-repository</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="Zoekresultaten" hidden></section>
+<article data-lang="nl">
+<p>🌐 <em><a href="../roadmap.html">English</a> · <a href="../de/roadmap.html">Deutsch</a> · <a href="../es/roadmap.html">Español</a> · <a href="../fr/roadmap.html">Français</a> · <a href="../zh-cn/roadmap.html">简体中文</a></em></p>
+<h1 id="roadmap-en-bekende-beperkingen">Roadmap en bekende beperkingen</h1>
+<p>Gramps Connect wordt actief ontwikkeld. Deze pagina is een eerlijk
+overzicht van wat er nog niet is, gebaseerd op de eigen lijst met open
+punten van het project — handig om te beslissen of het al dekt wat u
+nodig hebt, of om een plek te kiezen om bij te dragen.</p>
+<h2 id="grootste-hiaten-vandaag">Grootste hiaten vandaag <a id="biggest-gaps-today"></a></h2>
+<ul>
+<li><strong>Bewerken is nog niet volledig.</strong> LDS-wijdingen bij personen
+en gezinnen zijn nog alleen-lezen. Zie
+<a href="data-model-and-editing.html">Datamodel en bewerken</a> voor het volledige
+overzicht per type.</li>
+</ul>
+<p>Het samenvoegen van dubbele records wordt ondersteund voor elk type
+behalve Label (dat in plaats daarvan aan de clientzijde samenvoegt) — zie
+<a href="data-model-and-editing.html#merging-duplicate-records">Datamodel en bewerken</a>.</p>
+<h2 id="architectuur-en-productrichting">Architectuur en productrichting <a id="architecture-and-product-direction"></a></h2>
+<ul>
+<li><strong>Een aanwezigheidslaag</strong> (wie op dit moment wat bekijkt of bewerkt) is
+gepland als een bewust vluchtig mechanisme in het geheugen/in Redis,
+gescheiden gehouden van het duurzame synchronisatiepad via de
+transactiegeschiedenis dat in <a href="architecture.html#live-sync">Architectuur</a>
+wordt beschreven.</li>
+<li><strong>UX voor samenvoegen/conflicten</strong> bij echt gelijktijdige bewerkingen
+van hetzelfde object is een open ontwerpvraag die nog niet is opgelost
+— de fixture <code>dev-fixtures/layer3-sync/</code> (zie
+<a href="development.html#dev-fixtures">Ontwikkeling</a>) bestaat speciaal om dit
+scenario te oefenen. Bij het opslaan wordt nu gedetecteerd wanneer een
+record op de server is gewijzigd sinds het bewerkformulier werd
+geopend, en wordt overschrijven geweigerd (zie
+<a href="data-model-and-editing.html#cross-cutting-gaps">Datamodel en bewerken</a>),
+maar dat is conflict<em>detectie</em>, geen oplossing — er is nog steeds geen
+manier om de twee versies naast elkaar te zien of samen te voegen.</li>
+<li><strong>Een hiaat in filter-pushdown in <code>gramps-web-api</code></strong>: het oudere
+endpoint <code>GrampsObjectsResource.get()</code> laadt nog steeds onvoorwaardelijk
+elk object voordat <code>filter</code>/<code>rules</code>/<code>gql</code>/<code>oql</code> wordt toegepast — een
+bekend prestatieprobleem bij zeer grote stambomen. Een nieuwer endpoint
+<code>ObjectQueryResource</code> (waarvan de eigen <code>/query/</code>-endpoints van Gramps
+Connect en <a href="goql.html">GOQL</a> afhankelijk zijn) doet via een ander codepad al
+echte SQL-pushdown; of dat het repareren van het oudere endpoint
+overbodig maakt, is nog een open vraag.</li>
+</ul>
+<h2 id="ideeën-voor-functies-en-backlog">Ideeën voor functies en backlog <a id="feature-ideas-and-backlog"></a></h2>
+<ul>
+<li>Gramplets objecten laten aanmaken. Records wijzigen en verwijderen werkt
+al (zie <a href="gramplets.html#changing-data">Gramplets</a>).</li>
+<li>Meer typen Gramps-add-ons ondersteunen naast Gramplets — hulpmiddelen,
+rapporten.</li>
+<li>PDF-formulieren genereren (zou een PDF-importeur vereisen).</li>
+<li>Het project onderbrengen bij de GitHub-organisatie <code>gramps-project</code> —
+dat zou onder meer de deur kunnen openen naar vertalingen via de
+bestaande Weblate-infrastructuur van Gramps.</li>
+<li>Recent bezochte items.</li>
+<li><strong>Ongedaan maken</strong>, nu de wijzigingsgeschiedenis per object (zie
+<a href="data-model-and-editing.html#viewing-edit-history">Datamodel en bewerken</a>)
+een gebruikersinterface een plek geeft om het aan te bieden — een echte
+implementatie zou nog wel een eigen beoordeling van correctheid en
+conflictafhandeling nodig hebben (wat "ongedaan maken" betekent als
+iemand anders het record inmiddels heeft bewerkt), niet alleen een knop
+die aan de bestaande diff-gegevens is gekoppeld.</li>
+<li>Echte <code>&lt;a href&gt;</code>-links voor navigatie binnen de app (de titel van een
+record, "Openen in de lijstpagina", ...) in plaats van de huidige
+klikken in knopstijl, zodat de eigen rechtermuisklik "Openen in nieuw
+tabblad" / middelklik van de browser erop werkt — handig om twee
+records naast elkaar te vergelijken.</li>
+<li>Een echte koppeling op Gramps-niveau tussen een kaartoverlay met een
+afbeelding en de plaats waaraan die is gekoppeld. Vandaag bevat de KML
+van de overlay de handle van de bronafbeelding op een app-interne manier
+die Gramps zelf niet kan zien, zodat die niet verschijnt in een zoekactie
+naar "waarnaar verwezen door" en het hulpmiddel van Gramps Desktop voor
+het verwijderen van ongebruikte objecten niet weet dat de twee bij
+elkaar horen — als de afbeelding later wordt losgekoppeld van alles wat
+er verder naar verwijst, zou de overlay ongemerkt kapotgaan.</li>
+<li>Het bewerken van alternatieve namen voor Plaats (zie
+<a href="data-model-and-editing.html#whats-partially-editable-by-type">Datamodel en bewerken</a>)
+zou het ook mogelijk maken dat de datumzichtbaarheid van een
+kaartoverlay van een specifieke alternatieve naam wordt gelezen, in
+plaats van een aparte plaatsrecord per tijdperk te vereisen — vandaag
+hebben twee overlays met verschillende datumbereiken op dezelfde fysieke
+plek elk hun eigen plaats nodig, omdat de datum van een plaats bij haar
+(primaire) naam hoort.</li>
+</ul>
+<h2 id="ci-en-build-controles">CI en build-controles <a id="ci-and-build-gating"></a></h2>
+<p>Een <code>CI</code>-workflow draait nu bij elke push en pull request: tests,
+typecontrole en een build, zodat een kapotte commit automatisch wordt
+opgemerkt in plaats van erop te vertrouwen dat iemand deze met de hand
+uitvoert. <code>build-docker.yml</code> en <code>build-standalone.yml</code> blijven alleen
+handmatig te starten (ze hebben een push naar een registry of
+platformspecifieke runners nodig, wat het niet waard is bij elke commit).
+Er is nog nergens in de repository een linter (ESLint/Prettier)
+geconfigureerd — of er een wordt toegevoegd, staat als open werk op de
+lijst. Zie <a href="development.html#testing">Ontwikkeling</a> voor de test- en
+typecontrolecommando's die CI uitvoert.</p>
+<h2 id="waar-deze-lijst-wordt-bijgehouden">Waar deze lijst wordt bijgehouden <a id="where-this-list-lives"></a></h2>
+<p>Deze pagina is een momentopname. De gezaghebbende, voortdurend
+bijgewerkte versie is <code>TODO.md</code> in de
+<a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">gramps-connect-repository</a> —
+kijk daar (en in de issuetracker van de repository) voor de actuele stand
+voordat u aanneemt dat iets wat hier staat nog openstaat.</p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/Roadmap.nl">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>

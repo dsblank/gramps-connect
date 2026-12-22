@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>常见问题 · Gramps Connect</title>
+<meta name="description" content="gramps-connect-desktop 是独立版本（见安装）。一个文件把 `app/` 的前端和 gramps-web-api 的后端连同 SQLite 打包在一起，完全在您自己的电脑上运行，并且默认只监听 127.0.0.1——除非您用 --host…">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="常见问题 · Gramps Connect">
+<meta property="og:description" content="gramps-connect-desktop 是独立版本（见安装）。一个文件把 `app/` 的前端和 gramps-web-api 的后端连同 SQLite 打包在一起，完全在您自己的电脑上运行，并且默认只监听 127.0.0.1——除非您用 --host…">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/zh-cn/faq.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/faq.html">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/faq.html">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/faq.html">
+<link rel="alternate" hreflang="es" href="https://dsblank.github.io/gramps-connect/docs/es/faq.html">
+<link rel="alternate" hreflang="fr" href="https://dsblank.github.io/gramps-connect/docs/fr/faq.html">
+<link rel="alternate" hreflang="nl" href="https://dsblank.github.io/gramps-connect/docs/nl/faq.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/faq.html">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/faq.html">
+<link rel="icon" href="../../app/public/favicon-32.png">
+<link rel="stylesheet" href="../../app/src/design/tokens.css">
+<link rel="stylesheet" href="../docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="../docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../../"><img src="../../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../../blog/">Blog</a>
+<a href="../../tour/">Tours</a>
+<a href="./">文档</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="搜索…" aria-label="搜索" data-lang="zh_CN" data-none="没有匹配项">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">菜单</button>
+</div>
+<nav class="pages" id="pages" aria-label="文档">
+<p><strong><a href="./">首页</a></strong></p>
+<p><strong>入门</strong></p>
+<ul>
+<li><a href="overview.html">概览</a></li>
+<li><a href="installing.html">安装</a></li>
+<li><a href="deploying.html">部署</a></li>
+<li><a href="faq.html" aria-current="page">常见问题</a></li>
+</ul>
+<p><strong>使用应用</strong></p>
+<ul>
+<li><a href="working-together.html">协作</a></li>
+<li><a href="messaging.html">消息</a></li>
+<li><a href="search-and-filters.html">搜索与筛选</a></li>
+<li><a href="goql.html">GOQL（高级搜索）</a></li>
+<li><a href="charts.html">图表</a></li>
+<li><a href="maps.html">地图</a></li>
+<li><a href="stories-and-photos.html">故事与照片</a></li>
+<li><a href="data-model-and-editing.html">数据模型与编辑</a></li>
+<li><a href="gramplets.html">Gramplet 与插件商店</a></li>
+<li><a href="administration-and-settings.html">管理与设置</a></li>
+</ul>
+<p><strong>开发与贡献</strong></p>
+<ul>
+<li><a href="architecture.html">架构</a></li>
+<li><a href="under-the-hood.html">底层细节</a></li>
+<li><a href="development.html">开发</a></li>
+<li><a href="writing-gramplets.html">编写 Gramplet</a></li>
+<li><a href="roadmap.html">路线图与限制</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">GitHub 仓库</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="搜索结果" hidden></section>
+<article data-lang="zh_CN">
+<p>🌐 <em><a href="../faq.html">English</a> · <a href="../de/faq.html">Deutsch</a> · <a href="../es/faq.html">Español</a> · <a href="../fr/faq.html">Français</a> · <a href="../nl/faq.html">Nederlands</a></em></p>
+<h1 id="常见问题">常见问题</h1>
+<h2 id="gramps-connect-desktop-与基于服务器的部署有什么不同">gramps-connect-desktop 与基于服务器的部署有什么不同？ <a id="how-does-gramps-connect-desktop-differ-from-the-server-based-deployment"></a></h2>
+<p>gramps-connect-desktop 是独立版本（见<a href="installing.html">安装</a>）。一个文件把 <a href="architecture.html">`app/`</a> 的前端和 <code>gramps-web-api</code> 的后端连同 SQLite 打包在一起，完全在您自己的电脑上运行，并且默认只监听 <code>127.0.0.1</code>——除非您用 <code>--host</code> 启动它（见<a href="installing.html#choosing-the-port-or-reaching-it-from-another-computer">安装</a>），否则它的任何部分都无法通过网络访问；首次启动时，由您自己创建它的管理员账号。它用于在自己的电脑上试用 Gramps Connect，而不是与他人共享家谱。</p>
+<p><a href="deploying.html">`deploy/`</a> 才是真正的多用户形态：容器化的 <code>app/</code> + <code>gramps-web-api</code>，以真正的 Postgres 为后端，前面由 Caddy 提供 TLS，用于真正托管在某处——真实的密钥、真实的域名/证书，以及每人各有登录账号的多个用户。它也是亲眼看到实时协作的唯一方式——独立版在设计上就是单用户的，因此看不到别人的编辑出现。</p>
+<h2 id="gramps-connect-desktop-与-gramps-桌面版相比如何">gramps-connect-desktop 与 Gramps 桌面版相比如何？ <a id="how-does-gramps-connect-desktop-compare-to-gramps-desktop"></a></h2>
+<p>比上面的“基于服务器的部署”所暗示的更接近——两者都是基于同一个底层 Gramps 数据库的单用户、仅本地运行的应用。如今桌面版在功能上遥遥领先：几十年积累的原生工具、gramplet 和报告，是 <code>gramps-web-api</code> 的 REST 层（目前）还没有覆盖的，所以它还不能直接替代桌面版。但在同样的数据之上提供一个更快的、基于浏览器的界面，确实有望在日常使用中最终与桌面版一较高下。</p>
+<h2 id="我的数据或我在-gramps-connect-desktop-中的操作会被发送到任何地方吗">我的数据或我在 gramps-connect-desktop 中的操作会被发送到任何地方吗？ <a id="will-my-data-or-anything-i-do-in-gramps-connect-desktop-get-sent-anywhere"></a></h2>
+<p>不会。默认情况下它只监听 <code>127.0.0.1</code>，遥测已禁用，它存储的所有内容都位于您自己电脑上的 <code>~/.gramps-connect-desktop</code> 中。唯一需要主动开启的例外是外发电子邮件（密码重置等）——见 <a href="installing.html#configuration">Installing#configuration</a>——除非您特意设置，否则它是关闭的。</p>
+<h2 id="我可以把自己真实的家谱导入-gramps-connect-desktop-吗">我可以把自己真实的家谱导入 gramps-connect-desktop 吗？ <a id="can-i-import-my-real-family-tree-into-gramps-connect-desktop"></a></h2>
+<p>如果它在 Gramps 6.0 中，您无需导入：Gramps Connect Desktop 可以直接使用该家谱自己的文件，让 Gramps 和 Gramps Connect 共享它。请参阅<a href="installing.html#using-a-family-tree-from-desktop-gramps">使用 Gramps 桌面版中的家谱</a>。</p>
+<p>否则，家谱 → 导入... 接受 Gramps XML（<code>.gramps</code>）或 GEDCOM（<code>.ged</code>）文件，与真正的部署相同。它的预览步骤会列出文件包含的内容；如果导入器对其中某些内容处理有困难（最常见的是它不理解的 GEDCOM 行），还会在您确认导入之前显示这份报告——附有出问题的文件行号和一个复制按钮。如果实际导入同样报告了问题，对话框会在重新加载之前显示它们，而不是直接重新加载。（这份报告需要 v3.23.0 或更高版本的 gramps-web-api 服务器；较旧的服务器会直接跳过。）在带有任务队列的服务器上，Gramps Web API 3.24 或更高版本会先完成导入再更新搜索索引，因此重新加载后会有提示说明索引仍在更新——在它提示完成之前，搜索可能找不到新记录。同一棵家谱同一时间只能运行一个导入、恢复或“检查与修复”：在一个任务运行时再启动另一个，会告诉您正在运行的是什么以及由谁启动，以便您在它完成后重试。只是不要把它当作您唯一的副本——无论如何都要保留备份，对任何仍在积极开发中的工具都应如此。</p>
+<h2 id="升级-gramps-connect-desktop-会清除我的数据吗">升级 gramps-connect-desktop 会清除我的数据吗？ <a id="does-upgrading-gramps-connect-desktop-wipe-my-data"></a></h2>
+<p>不会——<code>~/.gramps-connect-desktop</code> 与应用程序本身是分开的，所以安装新版本会沿用已有的内容。如果想从头开始，请自行删除该文件夹。</p>
+<h2 id="使用-gramps-connect-desktop-时应该备份什么">使用 gramps-connect-desktop 时应该备份什么？ <a id="what-should-i-back-up-with-gramps-connect-desktop"></a></h2>
+<p>两样东西，就像 Gramps 桌面版用户会备份数据库以及 <code>custom_filters.xml</code> 和 <code>.ini</code> 文件一样：</p>
+<ol>
+<li><strong><code>~/.gramps-connect-desktop</code> 文件夹</strong>，在应用关闭时复制。其中包含您的家谱、媒体、用户账号，以及每棵家谱自己的首选项（日期和地点格式、引用模板）。您保存的过滤器和自定义规则与媒体存放在一起，所以也在其中。</li>
+<li><strong>您的首选项设置</strong>，在 首选项 → 常规 → <strong>下载设置</strong> 中。配色方案、语言、列布局、窗口位置、搜索网站等由您的浏览器保存，而在 Linux 上浏览器的数据不在那个文件夹中，因此只复制文件夹可能会漏掉它们。同一位置的 <strong>加载设置…</strong> 可以把它们恢复。</li>
+</ol>
+<p>另外，<strong>家谱 → 制作备份…</strong> 会生成家谱的 <code>.gramps</code> 文件，可用于 <strong>从备份恢复</strong> 或 Gramps 桌面版。各自涵盖哪些内容，请参阅<a href="administration-and-settings.html#backups">备份</a>。</p>
+<h2 id="gramps-web另一个-gramps-网页前端可以连接同一个后端吗">gramps-web（另一个 Gramps 网页前端）可以连接同一个后端吗？ <a id="can-gramps-web-the-other-gramps-web-frontend-run-against-the-same-backend"></a></h2>
+<p>在服务器部署中可以。<a href="deploying.html">部署</a>中的后端是一个普通的、未经修改的 <code>gramps-web-api</code> 实例，因此 <code>gramps-project/gramps-web</code> 也可以指向它——相同的数据、相同的家谱/用户，只是在另一个端口上提供不同的界面。如何连接见 <a href="deploying.html#running-gramps-web-alongside-gramps-connect">Deploying#running-gramps-web-alongside-gramps-connect</a>。</p>
+<h2 id="gramps-connect-支持哪些家谱文件格式">Gramps Connect 支持哪些家谱文件格式？ <a id="what-genealogy-file-formats-does-gramps-connect-support"></a></h2>
+<p>Gramps XML（<code>.gramps</code>）和 GEDCOM（<code>.ged</code>）——与 Gramps 桌面版和 gramps-web 使用的格式相同，因此一棵家谱可以在三者之间自由迁移。</p>
+<h2 id="我可以同时在多个浏览器标签页中打开-gramps-connect-吗">我可以同时在多个浏览器标签页中打开 Gramps Connect 吗？ <a id="can-i-have-gramps-connect-open-in-more-than-one-browser-tab-at-once"></a></h2>
+<p>可以——每个标签页都是同一个 <code>gramps-web-api</code> 后端的独立客户端（见<a href="architecture.html">架构</a>）；标签页之间从不互相通信，也不会自己存储您的家谱数据。在不同标签页中处理不同的成员、地点或事件是完全安全的，增加的负载也可以忽略不计——每个标签页唯一的后台活动就是实时同步每隔几秒进行的一次小型轮询（见 <a href="architecture.html#live-sync">Architecture#live-sync</a>）。</p>
+<p>有两点让这种做法真正安全，而不只是“通常没问题”：</p>
+<ul>
+<li><strong>存储的作用范围让标签页之间互不干扰。</strong> 您的登录信息保存在每个标签页各自的 <code>sessionStorage</code> 中，所以每个标签页都会开始自己的会话（见<a href="under-the-hood.html#browser-storage-sessionstorage-vs-localstorage">底层细节</a>）。标签页之间<em>确实</em>共享的，只有 <code>localStorage</code> 中少量的界面偏好设置（列宽、上次展开的树节点等）——从不包括家谱数据。</li>
+<li><strong>唯一真正的风险——在两个标签页中编辑同一条记录——会在造成损害之前被拦截。</strong> 保存一个成员/事件/地点等是整个对象的写入；在发出之前，应用会重新获取该记录，并与您打开它进行编辑时的内容进行比较（<code>app/src/store/draftStack.ts</code> 的 <code>saveAll()</code>）。如果它在此期间在别处被修改了——另一个标签页，或共享服务器上的另一位用户——保存就会被阻止，并显示一条错误，提示您重新打开它，而不是悄悄覆盖先保存者的修改。</li>
+</ul>
+<h2 id="在多个标签页中使用桌面版的-sqlite-数据库安全吗">在多个标签页中使用桌面版的 SQLite 数据库安全吗？ <a id="is-the-desktop-builds-sqlite-database-safe-to-use-from-multiple-tabs"></a></h2>
+<p>安全。尽管 gramps-connect-desktop 把您的家谱存储在单个 SQLite 文件中，但每个浏览器标签页都与同一个本地 <code>gramps-web-api</code> 副本通信，而该服务器被特意配置为一次只处理一个请求（<code>standalone/launcher.py</code> 中的 <code>threaded=False</code>），而不是同时处理多个。这并不是意外造成的瓶颈——之所以这样做，是因为如果两个请求同时调用 <code>close()</code>，Gramps 的 SQLite 后端可能会永久锁住数据库（已实际确认：导入一个约一万个对象的真实家谱后立即刷新页面就能复现，而且不杀掉进程的话家谱再也无法恢复）。让所有请求都经过一个线程串行处理，从根本上避免了这种竞态，因此无论您打开多少个标签页，该文件都不会同时被两个请求访问。</p>
+<h2 id="我在哪里提问或报告问题">我在哪里提问或报告问题？ <a id="where-do-i-ask-questions-or-report-a-problem"></a></h2>
+<p>讨论在 <a href="https://gramps.discourse.group/c/gramps-connect/35" target="_blank" rel="noreferrer noopener">Gramps Discourse 论坛</a>上进行；欢迎向 <a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">gramps-connect 仓库</a>提交 issue 和 pull request。见<a href="development.html#contributing">开发</a>。</p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/FAQ.zh_CN">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>

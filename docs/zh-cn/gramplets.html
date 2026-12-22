@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gramplet 与插件商店 · Gramps Connect</title>
+<meta name="description" content="Gramplet 是 Gramps Connect 的插件：查询家谱并显示结果的小型 Python 程序，结果可以是表格、图表、纯文本或 HTML。要编写自己的 Gramplet，见编写 Gramplet。">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Gramplet 与插件商店 · Gramps Connect">
+<meta property="og:description" content="Gramplet 是 Gramps Connect 的插件：查询家谱并显示结果的小型 Python 程序，结果可以是表格、图表、纯文本或 HTML。要编写自己的 Gramplet，见编写 Gramplet。">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/zh-cn/gramplets.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/gramplets.html">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/gramplets.html">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/gramplets.html">
+<link rel="alternate" hreflang="es" href="https://dsblank.github.io/gramps-connect/docs/es/gramplets.html">
+<link rel="alternate" hreflang="fr" href="https://dsblank.github.io/gramps-connect/docs/fr/gramplets.html">
+<link rel="alternate" hreflang="nl" href="https://dsblank.github.io/gramps-connect/docs/nl/gramplets.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/gramplets.html">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/gramplets.html">
+<link rel="icon" href="../../app/public/favicon-32.png">
+<link rel="stylesheet" href="../../app/src/design/tokens.css">
+<link rel="stylesheet" href="../docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="../docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../../"><img src="../../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../../blog/">Blog</a>
+<a href="../../tour/">Tours</a>
+<a href="./">文档</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="搜索…" aria-label="搜索" data-lang="zh_CN" data-none="没有匹配项">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">菜单</button>
+</div>
+<nav class="pages" id="pages" aria-label="文档">
+<p><strong><a href="./">首页</a></strong></p>
+<p><strong>入门</strong></p>
+<ul>
+<li><a href="overview.html">概览</a></li>
+<li><a href="installing.html">安装</a></li>
+<li><a href="deploying.html">部署</a></li>
+<li><a href="faq.html">常见问题</a></li>
+</ul>
+<p><strong>使用应用</strong></p>
+<ul>
+<li><a href="working-together.html">协作</a></li>
+<li><a href="messaging.html">消息</a></li>
+<li><a href="search-and-filters.html">搜索与筛选</a></li>
+<li><a href="goql.html">GOQL（高级搜索）</a></li>
+<li><a href="charts.html">图表</a></li>
+<li><a href="maps.html">地图</a></li>
+<li><a href="stories-and-photos.html">故事与照片</a></li>
+<li><a href="data-model-and-editing.html">数据模型与编辑</a></li>
+<li><a href="gramplets.html" aria-current="page">Gramplet 与插件商店</a></li>
+<li><a href="administration-and-settings.html">管理与设置</a></li>
+</ul>
+<p><strong>开发与贡献</strong></p>
+<ul>
+<li><a href="architecture.html">架构</a></li>
+<li><a href="under-the-hood.html">底层细节</a></li>
+<li><a href="development.html">开发</a></li>
+<li><a href="writing-gramplets.html">编写 Gramplet</a></li>
+<li><a href="roadmap.html">路线图与限制</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">GitHub 仓库</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="搜索结果" hidden></section>
+<article data-lang="zh_CN">
+<p>🌐 <em><a href="../gramplets.html">English</a> · <a href="../de/gramplets.html">Deutsch</a> · <a href="../es/gramplets.html">Español</a> · <a href="../fr/gramplets.html">Français</a> · <a href="../nl/gramplets.html">Nederlands</a></em></p>
+<h1 id="gramplet-与插件商店">Gramplet 与插件商店</h1>
+<p>Gramplet 是 Gramps Connect 的插件：查询家谱并显示结果的小型 Python 程序，结果可以是表格、图表、纯文本或 HTML。要编写自己的 Gramplet，见<a href="writing-gramplets.html">编写 Gramplet</a>。</p>
+<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/gramplets.gif" alt="从“Gramplet Store”安装“Age at Death by Decade”Gramplet，然后从“Gramplets”菜单运行它：它在自己的窗口中打开并绘制图表" width="720" height="428"></p>
+<h2 id="两种-gramplet">两种 Gramplet <a id="two-kinds-of-gramplet"></a></h2>
+<ul>
+<li><strong>Gramplet</strong> 从 <strong>Gramplets</strong> 菜单运行，在自己的窗口中打开。</li>
+<li><strong>视图 Gramplet</strong> 位于列表（人物、家庭或任何其他记录类型）下方的面板中，跟随您在那里的选择。</li>
+</ul>
+<h2 id="真正的-python运行在浏览器中">真正的 Python，运行在浏览器中 <a id="real-python-in-your-browser"></a></h2>
+<p>每个 Gramplet 都是真正的 Python，借助 <a href="https://pyodide.org/" target="_blank" rel="noreferrer noopener">Pyodide</a>（编译为 WebAssembly 的 CPython）直接在您的浏览器标签页中运行，使用本地构建的 Gramps 自身数据模型 <code>gramps.gen.lib</code> 的 wheel。您的电脑上不会安装任何东西，也没有任何东西在服务器上运行。见<a href="architecture.html#add-ons-run-python-in-the-browser">架构</a>。</p>
+<p>这也意味着每个 Gramplet 都可以编辑。在应用的 Gramplet 编辑器中打开一个，您看到的就是它真实的源代码，可以随意修改：图表的外观、查询要找的内容，或者从头写一个新的 Gramplet，全都无需离开应用。</p>
+<h2 id="谁可以使用-gramplet">谁可以使用 Gramplet <a id="who-can-use-gramplets"></a></h2>
+<p>任何登录到该家谱的人都可以 <strong>运行</strong> 其 Gramplet。只有家谱的 <strong>所有者</strong> 或站点 <strong>管理员</strong> 才能 <strong>编写</strong> 它们：创建、编辑代码，或通过商店安装、更新、移除。对其他人来说，商店、<strong>新建 Gramplet…</strong> 和编辑铅笔图标都不会显示。</p>
+<table>
+<thead>
+<tr>
+<th>角色</th>
+<th>运行 Gramplet</th>
+<th>编写 / 安装 Gramplet</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>访客</td>
+<td>✓（私密的除外）</td>
+<td>—</td>
+</tr>
+<tr>
+<td>成员</td>
+<td>✓</td>
+<td>—</td>
+</tr>
+<tr>
+<td>贡献者</td>
+<td>✓</td>
+<td>—</td>
+</tr>
+<tr>
+<td>编辑者</td>
+<td>✓</td>
+<td>—</td>
+</tr>
+<tr>
+<td>所有者</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>管理员</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+</tbody></table>
+<h3 id="为什么编写需要所有者权限">为什么编写需要所有者权限 <a id="why-writing-needs-owner-rights"></a></h3>
+<p>Gramplet 的代码在每个使用者的浏览器中运行，所以修改它会影响所有人的家谱，而不只是您自己的编辑。这需要比编辑者通常拥有的更多权限。</p>
+<h3 id="私有-gramplet">私有 Gramplet <a id="private-gramplets"></a></h3>
+<p>Gramplet 以带 <em>Gramplet</em> 标签的普通媒体对象存储，因此适用通常的隐私规则：如果它被标为私有，访客就看不到。</p>
+<h3 id="会修改数据的-gramplet">会修改数据的 Gramplet <a id="gramplets-that-change-data"></a></h3>
+<p>只有所有者或管理员才能为 Gramplet 开启 <strong>允许修改数据</strong>（见<a href="#changing-data">修改数据</a>）。任何人都可以对这样的 Gramplet 进行 <strong>试运行</strong>，试运行不会保存任何内容。<strong>保存</strong> 其修改需要 <strong>编辑者</strong> 或更高权限（服务器自己的添加、编辑和删除权限），因此对访客、成员和贡献者来说，<strong>运行</strong> 按钮是禁用的。</p>
+<h2 id="gramplet-商店">Gramplet 商店 <a id="the-gramplet-store"></a></h2>
+<p>商店是应用内的目录：从 <strong>Gramplets → Gramplet 商店…</strong> 打开。它有两个标签页：<strong>Gramplet</strong> 和 <strong>视图 Gramplet</strong>。一键安装、更新或移除任意条目。</p>
+<h3 id="安装之后">安装之后 <a id="after-installing"></a></h3>
+<ul>
+<li>已安装的 Gramplet 会立即按类别分组出现在 Gramplets 菜单中。</li>
+<li>已安装的视图 Gramplet 通过列表的视图 Gramplet 面板中的 <strong>+</strong> 添加到该列表。</li>
+</ul>
+<h3 id="无需升级即可获得新-gramplet">无需升级即可获得新 Gramplet <a id="new-gramplets-without-upgrading"></a></h3>
+<p>商店独立于 Gramps Connect 自身的版本发布。目录是静态内容（仓库中的 <a href="https://github.com/dsblank/gramps-connect/tree/main/gramplet-store" target="_blank" rel="noreferrer noopener">`gramplet-store/`</a>），由运行中的应用获取，而不是打包进应用构建，因此无需任何人升级 Gramps Connect 就能出现新的 Gramplet。</p>
+<h3 id="商店中的-gramplet">商店中的 Gramplet <a id="gramplets-in-the-store"></a></h3>
+<p>这些从 Gramplets 菜单运行：</p>
+<table>
+<thead>
+<tr>
+<th>Gramplet</th>
+<th>功能</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Age at Death by Decade</td>
+<td>按出生或去世年代显示去世年龄中位数的图表</td>
+</tr>
+<tr>
+<td>Mark Unsourced People Private</td>
+<td>把所有完全没有来源的人标记为私密——它会修改数据，所以打开它时是一次试运行，列出哪些人会被修改，点击<strong>运行</strong>才会保存（见<a href="#changing-data">修改数据</a>）</td>
+</tr>
+<tr>
+<td>People Without Sources</td>
+<td>本人及其所有事件都没有任何引用的人（带进度条的全家谱扫描）</td>
+</tr>
+<tr>
+<td>Possible Duplicate People</td>
+<td>同名且出生年份相差不多的人，供检查和合并</td>
+</tr>
+<tr>
+<td>Tag People</td>
+<td>给当前成员筛选器中的所有人添加一个您从列表中选择的标签——它会修改数据，所以在您点击<strong>运行</strong>之前都只是试运行</td>
+</tr>
+</tbody></table>
+<h3 id="商店中的视图-gramplet">商店中的视图 Gramplet <a id="view-gramplets-in-the-store"></a></h3>
+<p>这些位于列表下方：</p>
+<table>
+<thead>
+<tr>
+<th>视图 Gramplet</th>
+<th>功能</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Age-at-Death Histogram</td>
+<td>整棵家谱（或当前筛选后的列表）去世年龄的交互式 plotly 直方图</td>
+</tr>
+<tr>
+<td>All Relationships to Home Person</td>
+<td>所选人物与您的主人翁之间的每一种亲属关系，以及每种关系所经过的共同祖先</td>
+</tr>
+<tr>
+<td>Attributes / Backlinks / Children / Citations / Coordinates / Events / Gallery / Notes</td>
+<td>针对所选记录、风格类似桌面版 Gramplet 的详情面板</td>
+</tr>
+<tr>
+<td>Born In</td>
+<td>按出生地查询</td>
+</tr>
+<tr>
+<td>Crossing Relationships</td>
+<td>跨记录的查询：出生地和死亡地相同的人、来源充分但没有笔记的人、子女超过 4 个的家庭</td>
+</tr>
+<tr>
+<td>GOQL Query</td>
+<td>输入原始的 GOQL where 子句，并选择字段表达式作为列</td>
+</tr>
+<tr>
+<td>Hello Table</td>
+<td>最简单的入门示例</td>
+</tr>
+<tr>
+<td>People Search</td>
+<td>边输入边搜索成员的实时搜索，可按姓名、性别和去世日期筛选</td>
+</tr>
+<tr>
+<td>Phonebook Surname Sort</td>
+<td>忽略重音的姓氏排序（例如“Müller”排在“Muller”旁边）</td>
+</tr>
+<tr>
+<td>Relationship to Home Person</td>
+<td>所选人物与您的主人翁是什么关系，并附有中间人物的图表（见下文）</td>
+</tr>
+<tr>
+<td>Selected Record</td>
+<td>对当前打开的记录做出响应</td>
+</tr>
+<tr>
+<td>To-Do / Todo Tracker</td>
+<td>跟踪整棵家谱中的研究待办事项</td>
+</tr>
+<tr>
+<td>Tree Statistics</td>
+<td>显示记录数量及派生百分比的仪表板</td>
+</tr>
+</tbody></table>
+<h3 id="亲属关系图">亲属关系图 <a id="the-relationship-chart"></a></h3>
+<p><strong>Relationship to Home Person</strong> 会用与 Gramps 桌面版状态栏相同的措辞（例如“隔一代的从堂兄弟”）说明所选人物与您的主人翁是什么关系。在其下方，它会画出这段关系所经过的人。</p>
+<p>该图是家谱学中常见的“倒 V 形”。共同祖先位于顶部，或者祖先夫妇并排位于顶部。您的主人翁一支沿左侧向下，所选人物一支沿右侧向下，每代一行。在隔代的关系中，一侧只是多出一行。每张卡片显示此人的姓名（使用您家谱的姓名格式）、生卒年份，以及与您的主人翁的关系；将鼠标悬停在卡片上可查看完整日期。点击卡片会出现与 Gramplet 表格中人物相同的选项：在“人物”中打开，或在地图、时间线或家谱图上显示。</p>
+<p>配偶显示为并排相连的两张卡片，直系祖先或后代则是单独一列。</p>
+<h3 id="姻亲">姻亲 <a id="in-laws"></a></h3>
+<p>gramps-connect 用来获取措辞的 Gramps 亲属关系计算器只给出血亲（包括继亲和半血亲）以及配偶，所以 Gramps 桌面版的状态栏对您妻子的父亲什么也不显示。Gramps 桌面版只在其 <strong>所有关系</strong> 快速视图中找出姻亲。</p>
+<p>该图以相同的方式找出姻亲：没有血缘关系时，它会通过一端或两端的婚姻来查找。这涵盖了您配偶的亲属（“妻子的父亲”）、您亲属的配偶（“兄弟的妻子”），以及您配偶的亲属的配偶（“妻子的兄弟的妻子”）。每位因婚姻加入的人都位于其配偶旁边，以戒指相连，婚姻另一侧的卡片会说明他们通过这段婚姻是什么关系。</p>
+<h3 id="在您自己的-gramplet-中使用亲属关系图">在您自己的 Gramplet 中使用亲属关系图 <a id="relationship-charts-in-your-own-gramplets"></a></h3>
+<p>该图是应用的一部分，而不是由 Gramplet 绘制的，因此任何 Gramplet 都可以显示它。<code>db.get_relationship_paths()</code> 会找出两个人之间的人物，每人都标注着与第一个人的关系，<code>relationship_chart(path)</code> 则画出其中一条路径。路径是普通数据，因此 Gramplet 可以先修改任意卡片的标签，或自行构建一条路径。见编辑器中的 <strong>Writing a Gramplet</strong> 帮助。</p>
+<h2 id="视图-gramplet-面板">视图 Gramplet 面板 <a id="the-view-gramplets-panel"></a></h2>
+<p>在每个列表（人物、家庭、事件……）中，您添加的视图 Gramplet 会作为标签页显示在表格下方可折叠的 <strong>视图 Gramplet</strong> 面板中。</p>
+<p>面板默认折叠，视图 Gramplet 只在面板展开时运行：展开时会运行当前选中的标签页。保持面板折叠没有任何开销，因为在您打开它之前不会加载 Python。</p>
+<p>每次会话的第一次运行还会加载浏览器内的 Python 运行环境，所以可能需要几秒钟。之后的运行都很快。</p>
+<h2 id="在独立窗口中运行的-gramplet">在独立窗口中运行的 Gramplet <a id="gramplets-in-their-own-window"></a></h2>
+<p>Gramplet（区别于视图 Gramplet）不绑定任何列表。从 <strong>Gramplets</strong> 菜单中选择一个（类别多于一个时会按类别分成子菜单），它会在浮动窗口中打开。</p>
+<h3 id="运行">运行 <a id="running"></a></h3>
+<p>Gramplet 在窗口打开时即运行。需要先输入内容的 Gramplet（例如姓氏或世代数）会绘制自己的字段和一个 <strong>运行</strong> 按钮，与视图 Gramplet 使用的控件相同。</p>
+<p>会修改数据的 Gramplet（菜单中标有 ✎）打开时会先试运行，并有 <strong>试运行</strong> / <strong>运行</strong> 按钮和 <strong>撤销</strong>。见<a href="#changing-data">修改数据</a>。</p>
+<h3 id="它背后的列表">它背后的列表 <a id="the-list-behind-it"></a></h3>
+<p>如果主视图中打开了一个列表，Gramplet 会看到该列表的选中记录和当前筛选器，即运行开始时的状态。之后切换到别处不会改变正在进行的运行。</p>
+<h3 id="进度与取消">进度与取消 <a id="progress-and-cancel"></a></h3>
+<p>较长的 Gramplet 工作时会显示进度条。<strong>取消</strong> 会立即停止它，并保留到那时为止已产生的结果。</p>
+<h3 id="运行时继续工作">运行时继续工作 <a id="working-while-it-runs"></a></h3>
+<p>最小化窗口（▾）后，它会变成屏幕底部的一个小标签，显示运行进度；运行会继续。最小化的 Gramplet 完成时，您会收到一条带 <strong>显示</strong> 按钮的通知。</p>
+<p>多个 Gramplet 可以同时运行（最多五个窗口），彼此独立，并且在您切换视图时保持打开。</p>
+<h3 id="移动与调整大小">移动与调整大小 <a id="moving-and-resizing"></a></h3>
+<p>拖动窗口的标题栏来移动它，从角落调整大小，或将其最大化（⤢，或双击标题）。每个 Gramplet 都会在您的浏览器中记住其窗口的大小和位置。</p>
+<h3 id="编辑其代码">编辑其代码 <a id="editing-its-code"></a></h3>
+<p>对于家谱所有者或站点管理员，窗口标题栏上有一个铅笔图标（✎），用于打开 Gramplet 编辑器。保存后窗口会带着您的修改重新启动。</p>
+<h3 id="关闭">关闭 <a id="closing"></a></h3>
+<p>要从头再次运行某个 Gramplet，请关闭其窗口，然后从菜单中重新选择。关闭仍在运行的窗口会先询问确认，离开或重新加载页面也会。关闭浏览器标签页会停止所有运行。</p>
+<p>结果只在窗口中显示；目前还不会保存到任何地方。</p>
+<h2 id="修改数据">修改数据 <a id="changing-data"></a></h2>
+<p>开启 <strong>允许修改数据</strong> 后，Gramplet（视图 Gramplet 永远不会）可以修改和删除记录。这类 Gramplet 在菜单中标有 ✎，在您要求之前，它们所做的一切都不会保存。</p>
+<h3 id="先试运行">先试运行 <a id="dry-run-first"></a></h3>
+<p>打开窗口时会进行试运行。不会保存任何内容；输出下方的黄色 <strong>试运行</strong> 框会列出每条将被修改的记录（附每个被修改字段的旧值和新值），以及每条将被删除的记录（附仍引用它的其他记录数量）。</p>
+<h3 id="然后运行">然后运行 <a id="then-run"></a></h3>
+<p><strong>运行</strong> 会保存修改，每一组作为一个事务，因此在家谱历史中显示为一条记录。显示真实运行的结果时，标题栏会显示 <strong>正在保存修改</strong>，输出下方的框变为绿色，并将每一组标记为 <em>已保存</em>。</p>
+<p>如果服务器拒绝了某一组（最可能的原因是在 Gramplet 读取之后有别人修改了其中某条记录），该组的内容都不会保存，运行会报错停止，而在此之前已保存的组保持已保存状态。</p>
+<h3 id="撤销">撤销 <a id="undo"></a></h3>
+<p>真实运行之后，窗口会显示已保存了多少组，以及一个 <strong>撤销</strong> 按钮，从最后一组开始逐一撤回。如果某组的记录在此之后被别人修改过，撤销会拒绝该组，而不是覆盖那些编辑。它只对窗口的当前结果有效：再次运行该 Gramplet 或关闭其窗口都会使其失效。</p>
+<p>如何编写会修改数据的 Gramplet，见<a href="writing-gramplets.html#changing-data-from-code">编写 Gramplet</a>。</p>
+<h2 id="gramplet-尚不能做的事">Gramplet 尚不能做的事 <a id="what-gramplets-cant-do-yet"></a></h2>
+<p>Gramplet 可以修改和删除记录，但还不能创建新记录。其他类型的 Gramps 插件（工具、报告）也还没有对应功能。当前状态见<a href="roadmap.html">路线图与已知限制</a>。</p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/Gramplets.zh_CN">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>

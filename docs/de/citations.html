@@ -1,0 +1,859 @@
+<!doctype html>
+<html lang="de">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fundstellen · Gramps Connect</title>
+<meta name="description" content="Wie Gramps Connect eine Fundstelle als Text ausschreibt, wie aus einer von einer Website kopierten Fundstelle eine Quelle und eine Fundstelle werden und wie…">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Fundstellen · Gramps Connect">
+<meta property="og:description" content="Wie Gramps Connect eine Fundstelle als Text ausschreibt, wie aus einer von einer Website kopierten Fundstelle eine Quelle und eine Fundstelle werden und wie…">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/de/citations.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/de/citations.html">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/citations.html">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/citations.html">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/citations.html">
+<link rel="icon" href="../../app/public/favicon-32.png">
+<link rel="stylesheet" href="../../app/src/design/tokens.css">
+<link rel="stylesheet" href="../docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="../docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../../"><img src="../../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../../blog/">Blog</a>
+<a href="../../tour/">Tours</a>
+<a href="./">Dokumentation</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="Suchen …" aria-label="Suche" data-lang="de" data-none="Keine Treffer">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">Menü</button>
+</div>
+<nav class="pages" id="pages" aria-label="Dokumentation">
+<p><strong><a href="./">Startseite</a></strong></p>
+<p><strong>Erste Schritte</strong></p>
+<ul>
+<li><a href="overview.html">Übersicht</a></li>
+<li><a href="installing.html">Installation</a></li>
+<li><a href="deploying.html">Bereitstellung</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<p><strong>Die App nutzen</strong></p>
+<ul>
+<li><a href="working-together.html">Gemeinsam arbeiten</a></li>
+<li><a href="messaging.html">Nachrichten</a></li>
+<li><a href="search-and-filters.html">Suche &amp; Filter</a></li>
+<li><a href="goql.html">GOQL (erweiterte Suche)</a></li>
+<li><a href="charts.html">Diagramme</a></li>
+<li><a href="maps.html">Karten</a></li>
+<li><a href="stories-and-photos.html">Geschichten &amp; Fotos</a></li>
+<li><a href="data-model-and-editing.html">Datenmodell &amp; Bearbeitung</a></li>
+<li><a href="citations.html" aria-current="page">Fundstellen</a></li>
+<li><a href="evidence-board.html">Beweistafel</a></li>
+<li><a href="gramplets.html">Gramplets &amp; Add-on-Store</a></li>
+<li><a href="administration-and-settings.html">Verwaltung &amp; Einstellungen</a></li>
+</ul>
+<p><strong>Mitwirken &amp; Entwicklung</strong></p>
+<ul>
+<li><a href="architecture.html">Architektur</a></li>
+<li><a href="under-the-hood.html">Unter der Haube</a></li>
+<li><a href="development.html">Entwicklung</a></li>
+<li><a href="writing-gramplets.html">Gramplets schreiben</a></li>
+<li><a href="roadmap.html">Roadmap &amp; Einschränkungen</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">GitHub-Repository</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="Suchergebnisse" hidden></section>
+<article data-lang="de">
+<p>🌐 <em><a href="../citations.html">English</a></em></p>
+<h1 id="fundstellen">Fundstellen</h1>
+<p>Wie Gramps Connect eine Fundstelle als Text ausschreibt, wie aus einer von
+einer Website kopierten Fundstelle eine Quelle und eine Fundstelle werden
+und wie du eigene Vorlagen anlegst. Das eingekreiste (i) neben der
+<strong>Formatierten Fundstelle</strong> einer Fundstelle oder Quelle öffnet diese
+Seite.</p>
+<p>Eine <strong>Fundstellenvorlage</strong> erledigt zwei Aufgaben. Sie <em>schreibt</em> eine
+Fundstelle aus den Feldern der Quelle und der Fundstelle, und sie <em>liest</em>
+eine von einer Website eingefügte Fundstelle zurück in diese Felder. Eine
+Vorlage pro Website tut beides, wer also eine hinzufügt, bringt Gramps
+Connect bei, die Fundstellen dieser Seite zu zeigen und zu erkennen.</p>
+<h2 id="was-du-siehst">Was du siehst <a id="what-you-see"></a></h2>
+<h3 id="formatierte-fundstelle">Formatierte Fundstelle <a id="formatted-citation"></a></h3>
+<p>Eine ausgewählte Fundstelle beginnt mit <strong>Formatierte Fundstelle</strong>: ihre
+Quelle als Literaturangabe ausgeschrieben, mit Seite, Datum und
+Vertrauen in der Zeile darunter, so wie Gramps die Endnoten eines
+Berichts druckt:</p>
+<pre><code>Smith, John, "Parish Registers", London, 1890, (PR)
+    p. 12 - 1 May 1890 [High]
+</code></pre>
+<p>Eine Quelle zeigt dieselbe erste Zeile als <strong>Formatierte Quelle</strong>.
+<strong>Kopieren</strong> legt den Text in die Zwischenablage, bereit zum Einfügen in
+eine Geschichte, eine Notiz oder eine E-Mail. Es kopiert formatierten und
+einfachen Text zusammen: Eine Textverarbeitung oder ein E-Mail-Programm
+behält Kursiv- und Fettschrift, überall sonst kommen die einfachen Wörter
+an. Daten folgen dem Datumsformat des Stammbaums (Einstellungen &gt;
+<strong>Daten</strong>).</p>
+<h3 id="mit-einer-vorlage-geschrieben-oder-wie-eingefügt">Mit einer Vorlage geschrieben oder wie eingefügt <a id="written-with-a-template-or-as-pasted"></a></h3>
+<p>Der Text einer Fundstelle entsteht auf eine von zwei Arten:</p>
+<ul>
+<li><strong>Mit einer Vorlage</strong>: aus den Feldern der Quelle und der Fundstelle
+geschrieben. Er folgt jeder späteren Änderung dieser Felder.</li>
+<li><strong>Wie eingefügt</strong>: der Text, aus dem die Fundstelle eingefügt wurde,
+genau so gezeigt, wie er war (siehe <a href="#as-pasted">Wie eingefügt</a>).</li>
+</ul>
+<p>Die erste der folgenden Regeln, die zutrifft, entscheidet:</p>
+<ol>
+<li>Eine Wahl <strong>nur für diese Fundstelle</strong> (eine Vorlage oder Wie
+eingefügt).</li>
+<li>Eine Vorlage, die für <strong>diese Quelle</strong> gewählt ist, und damit für alle
+ihre Fundstellen.</li>
+<li>Eine Fundstelle mit eingefügtem Text, für die nichts gewählt ist, wird
+<strong>wie eingefügt</strong> gezeigt.</li>
+<li>Die <strong>Standard-Anzeigevorlage</strong> des Stammbaums in den Einstellungen.</li>
+</ol>
+<p>Eine kurze graue Zeile unter dem Text sagt immer, was gilt:</p>
+<table>
+<thead>
+<tr>
+<th>Die Zeile sagt</th>
+<th>Bedeutung</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Wie eingefügt: genau so angezeigt, wie eingegeben, nur für diese Fundstelle.</td>
+<td>die Fundstelle wird als ihr eingefügter Text gezeigt</td>
+</tr>
+<tr>
+<td>Mit der Vorlage des Stammbaums geschrieben (Alt).</td>
+<td>für sie und ihre Quelle wurde nichts gewählt</td>
+</tr>
+<tr>
+<td>Mit der Vorlage Find a Grave geschrieben, festgelegt für diese Quelle.</td>
+<td>ihre Quelle hat eine Vorlage gewählt</td>
+</tr>
+<tr>
+<td>Mit der Vorlage Find a Grave geschrieben, festgelegt nur für diese Fundstelle.</td>
+<td>diese Fundstelle hat eine eigene gewählt</td>
+</tr>
+<tr>
+<td>Für diese Quelle auf „…“ gesetzt, die es in diesem Stammbaum nicht gibt, …</td>
+<td>die dort genannte Vorlage wurde umbenannt oder gelöscht, also gilt die des Stammbaums</td>
+</tr>
+</tbody></table>
+<h3 id="daten-von-fundstellen-in-listen">Daten von Fundstellen in Listen <a id="citation-dates-in-lists"></a></h3>
+<p>Die Liste Fundstellen hat eine Spalte <strong>Datum</strong>, das bei jeder Fundstelle
+verzeichnete Datum (etwa das Datum des Eintrags in einem Register), im
+Datumsformat des Stammbaums. Ein Klick auf ihren Kopf sortiert danach.</p>
+<p><strong>Verwiesen von</strong> bei einer Quelle listet ihre Fundstellen mit Seite und
+Datum, sodass sich mehrere Fundstellen derselben Quelle leicht
+unterscheiden lassen. Der Titel der Quelle selbst fehlt in diesen Zeilen,
+da es der Datensatz ist, den du gerade ansiehst. Fundstellen, die anderswo
+unter <strong>Verwiesen von</strong> stehen (bei einer Notiz oder einem Medium), zeigen
+ihr Datum nach Quellentitel und Seite.</p>
+<h3 id="vertrauen">Vertrauen <a id="confidence"></a></h3>
+<p>Beim Bearbeiten einer Fundstelle ist <strong>Vertrauen</strong> eine Liste der fünf
+Stufen von Gramps: Sehr niedrig, Niedrig, Normal, Hoch und Sehr hoch. Eine
+neue Fundstelle beginnt bei Normal, wie in Gramps Desktop. Normal fehlt im
+formatierten Text, jede andere Stufe erscheint in eckigen Klammern nach
+Seite und Datum.</p>
+<h3 id="wer-es-ändern-kann">Wer es ändern kann <a id="who-can-change-it"></a></h3>
+<p>Alle, die eine Fundstelle sehen können, sehen ihren formatierten Text,
+<strong>Kopieren</strong> und dieses (i). <strong>Vorlage</strong>, <strong>Text der Fundstelle
+einfügen</strong> und das Einfügen einer neuen Fundstelle ändern Datensätze,
+erscheinen also nur für Personen, die sie bearbeiten dürfen (Bearbeiter,
+Eigentümer und Administratoren). Die Standard-Anzeigevorlage, die eigenen
+Vorlagen des Stammbaums, die Fundstellen-Elemente und wie eingefügte
+Fundstellen erkannt werden, sind Einstellungen des Stammbaums auf dem
+Reiter <strong>Fundstellen</strong> der Einstellungen: Alle können sie sehen, und ein
+Eigentümer oder Administrator des Stammbaums kann sie ändern.</p>
+<h2 id="eine-fundstelle-von-einer-website-einfügen">Eine Fundstelle von einer Website einfügen <a id="pasting-a-citation-from-a-website"></a></h2>
+<h3 id="eine-fundstelle-einfügen">Eine Fundstelle einfügen <a id="paste-a-citation"></a></h3>
+<p>Websites wie FamilySearch und Find a Grave geben dir eine fertige
+Fundstelle („Copy Citation“). So wird daraus eine Quelle und eine
+Fundstelle:</p>
+<ul>
+<li>Klicke im Editor einer neuen Fundstelle oben auf <strong>Fundstelle
+einfügen …</strong> („Von einer Website kopiert? Füge sie hier ein, um dies
+auszufüllen.“). Der Editor öffnet sich über <strong>Eine Fundstelle
+hinzufügen</strong> in der Liste Fundstellen, über das Menü Hinzufügen oder
+über <strong>+</strong> &gt; <strong>Fundstelle erstellen</strong> bei den Fundstellen eines
+Datensatzes.</li>
+<li>Oder wähle im <strong>+</strong> bei den Fundstellen eines Datensatzes <strong>Fundstelle
+einfügen …</strong> neben <strong>Fundstelle erstellen</strong>.</li>
+</ul>
+<p>Füge die Fundstelle in das Feld ein. Noch ist nichts markiert; die Zeile
+unter dem Feld sagt, wonach sie aussieht (siehe unten).</p>
+<h3 id="ihre-elemente-markieren">Ihre Elemente markieren <a id="marking-its-elements"></a></h3>
+<p>Der eingefügte Text funktioniert wie ein Textmarker: Du markierst jedes
+Stück mit dem <a href="#citation-elements">Fundstellen-Element</a>, das es ist, etwa
+<strong>Titel</strong>, <strong>Webadresse</strong> oder <strong>Was der Datensatz ist</strong>. Markierungen
+für die Quelle sind blau, für die Fundstelle orange, jeweils mit dem
+Namen ihres Elements darüber.</p>
+<ul>
+<li><strong>Ein Stück markieren</strong>: Wähle es aus und klicke dann in der
+Werkzeugleiste auf sein Element. Leerzeichen und Kommas an den Enden
+der Auswahl bleiben draußen.</li>
+<li><strong>Eine Markierung ändern</strong>: Klicke hinein und wähle dann ein anderes
+Element oder <strong>Markierung entfernen</strong>. Jedes Element hält ein Stück,
+erneutes Markieren verschiebt es also.</li>
+<li><strong>Den Text bearbeiten</strong> direkt im Feld. Markierungen folgen: Tippen in
+einer Markierung vergrößert sie, Tippen davor verschiebt sie, und eine
+Änderung über den Rand einer Markierung hinweg entfernt sie.</li>
+<li><strong>Markierungen löschen</strong> fängt von vorn an.</li>
+</ul>
+<h3 id="sieht-aus-wie-und-in-elemente-aufteilen">Sieht aus wie, und In Elemente aufteilen <a id="looks-like-and-split-into-elements"></a></h3>
+<p>Während du einfügst oder tippst, sagt die Zeile unter dem Feld, nach
+welcher Vorlage der Text aussieht, etwa <strong>Sieht aus wie Find a Grave
+23 %</strong>. Der Prozentsatz gibt an, wie viel des Textes die eigenen Wörter
+dieser Vorlage abdecken. Markiert wird erst, wenn du auf <strong>In Elemente
+aufteilen</strong> klickst; das markiert den Text so, wie diese Vorlage ihn
+liest. Ein erneuter Klick nach einer Änderung markiert ihn neu.</p>
+<p>Die Liste hat bis zu drei Gruppen:</p>
+<ul>
+<li><strong>Aus deinen früheren Fundstellen</strong>: <strong>Wie</strong> eine deiner früheren
+Fundstellen, wenn eine passt (siehe unten). Sie wird zuerst gewählt,
+vor jeder Vorlage.</li>
+<li><strong>Erkannt</strong>: die Vorlage, als die er erkannt wurde (höchstens eine),
+und <strong>Reiner Text</strong>. Reiner Text wird gewählt, wenn keine Vorlage
+erkannt wird: Du markierst die Stücke von Hand. Wer ihn wählt und auf
+In Elemente aufteilen klickt, entfernt die Markierungen einer Vorlage.</li>
+<li><strong>Passt auch</strong>: jede andere Vorlage, zu der der Text passt, zum Wählen
+von Hand, wenn die Vermutung falsch ist oder fehlt. Die eigene
+Standard-Anzeigevorlage des Stammbaums steht hier zuerst; bei Text aus
+einem Gramps-Bericht ist das meist Alt.</li>
+</ul>
+<p>Hat der Text einen Zeilenumbruch, wie ihn aus einem Bericht kopierter
+Text oft hat, gilt er als Stelle, an der die Quelle endet und die
+Fundstelle beginnt.</p>
+<h3 id="markiert-wie-eine-frühere-fundstelle">Markiert wie eine frühere Fundstelle <a id="marked-like-an-earlier-citation"></a></h3>
+<p>Von der Website eines Archivs kopierter Text ist jedes Mal gleich
+aufgebaut, aber seine Stücke haben oft eigene Kommas („Drents Archief,
+Assen, toegangsnummer 1100.18, inventarisnummer 1862, …“), sodass keine
+Vorlage erkennen kann, wo eines endet und das nächste beginnt. Hast du
+eine solche Fundstelle einmal von Hand markiert und gespeichert, braucht
+die nächste das nicht mehr.</p>
+<p>Beginnt der eingefügte Text genauso wie eine frühere eingefügte
+Fundstelle (bis zu ihrem ersten Komma) und zerfallen beide an ihren
+Kommas und Semikolons in gleich viele Stücke, bietet <strong>Sieht aus wie</strong>
+<strong>Wie Drents Archief, Assen</strong> an (benannt nach dem Archiv der früheren
+Fundstelle oder ihrer Quelle). <strong>In Elemente aufteilen</strong> markiert dann
+jedes Element über so viele Stücke wie beim letzten Mal. Verwendet wird
+die neueste solche Fundstelle; begannen oder endeten ihre Markierungen
+mitten in einem Stück, lässt sie sich nicht nachvollziehen, und
+stattdessen werden die üblichen Vorlagen angeboten.</p>
+<h3 id="wie-eine-vorlage-erkannt-wird">Wie eine Vorlage erkannt wird <a id="how-a-template-is-recognised"></a></h3>
+<p>Fast jeder Text passt locker zu irgendeiner Vorlage, weil Kommas,
+Anführungszeichen und Klammern als eigene Wörter einer Vorlage zählen.
+Eine Vorlage wird nur dann erkannt und ohne Nachfrage gewählt, wenn alle
+drei Bedingungen gelten:</p>
+<ol>
+<li>Ihre eigenen Wörter machen mindestens <strong>5 %</strong> des Textes aus
+(<strong>Benötigte feste Wörter</strong>);</li>
+<li>das ist mindestens das <strong>3-Fache</strong> des Anteils der nächsten Vorlage,
+die den Text anders aufteilt (<strong>Vorsprung vor der nächsten Vorlage</strong>):
+Eine für eine Fundstelle geschriebene Vorlage ragt weit über den Rest
+hinaus, eine, die nur locker passt, hat nahe Konkurrenten;</li>
+<li>sie teilt den Text nur auf eine Art auf.</li>
+</ol>
+<p>Beide Zahlen stehen auf dem Reiter Fundstellen der Einstellungen.
+Vorlagen, die passen, aber nicht erkannt werden, werden weiterhin unter
+<strong>Passt auch</strong> angeboten.</p>
+<h3 id="speichern">Speichern <a id="saving-it"></a></h3>
+<p>Unter dem Text zeigen zwei Kästen, wohin alles kommt: die <strong>Quelle</strong> und
+die <strong>Fundstelle</strong>. Hat der Stammbaum schon eine Quelle mit dem markierten
+Titel (ohne Rücksicht auf Groß- und Kleinschreibung), steht dort <strong>Schon
+in deinem Stammbaum</strong> mit ihrer ID, und die neue Fundstelle wird ihr
+hinzugefügt; an dieser Quelle ändert sich nichts. <strong>Stattdessen eine neue
+Quelle anlegen</strong> hält sie getrennt. Füge zehn Fundstellen von Find a Grave
+ein, und du bekommst eine Quelle „Find a Grave“ mit zehn Fundstellen.</p>
+<p>Dasselbe gilt für die markierte <strong>Website oder Archiv</strong>: Hat der Stammbaum
+einen Aufbewahrungsort dieses Namens, sagt der Quellenkasten <strong>Schon in
+deinem Stammbaum</strong> mit seiner ID, und eine neue Quelle wird mit ihm
+verknüpft statt mit einem zweiten Aufbewahrungsort gleichen Namens.</p>
+<p><strong>Weiter</strong> füllt den Fundstellen-Editor aus: die Quelle (eine vorhandene
+oder eine neue, als neue Quelle gezeigt), Seite, Datum und Attribute. Der
+eingefügte Text bleibt als <strong>Citation text</strong> (Fundstellentext) bei der
+Fundstelle. Speichern im Editor legt die Fundstelle und jede neue Quelle
+und jeden neuen Aufbewahrungsort in einer Änderung an, die der Verlauf
+rückgängig machen kann. Eine über das <strong>+</strong> eines Datensatzes begonnene
+Fundstelle wird auch mit diesem Datensatz verknüpft.</p>
+<h3 id="eine-eingefügte-fundstelle-später-korrigieren">Eine eingefügte Fundstelle später korrigieren <a id="fixing-a-pasted-citation-later"></a></h3>
+<p>Bei einer Fundstelle mit eingefügtem Text öffnet <strong>Eingefügten Text
+bearbeiten</strong> denselben Dialog, mit ihren gespeicherten Elementen wieder
+markiert (nur der Text wird gespeichert; die Markierungen werden aus den
+gespeicherten Feldern neu gefunden). Ein seitdem geändertes Feld, das
+deshalb nicht mehr im Text steht, wird einfach nicht markiert. <strong>Text der
+Fundstelle einfügen</strong> tut dasselbe bei einer Fundstelle ohne Text.</p>
+<p><strong>Speichern</strong> schreibt die Änderungen in einem Schritt, mit einer Meldung
+mit Rückgängig machen:</p>
+<ul>
+<li>Ein Element, dessen Markierung du entfernst, wird geleert; ein Feld,
+das der Text nie hatte (seitdem geändert oder von Hand hinzugefügt),
+bleibt unberührt.</li>
+<li>Wird ein anderer Quellentitel markiert, wandert die Fundstelle zu
+dieser Quelle oder zu einer neuen. Die alte Quelle ändert sich nie, da
+andere Fundstellen sie verwenden können.</li>
+<li>Wird der Text geleert, wird er entfernt, und die Fundstelle folgt
+wieder der Vorlage ihrer Quelle.</li>
+</ul>
+<h3 id="wenn-eine-vorlage-sie-genau-so-schreibt">Wenn eine Vorlage sie genau so schreibt <a id="when-a-template-writes-it-exactly"></a></h3>
+<p>Schreibt eine Vorlage unter einer wie eingefügt gezeigten Fundstelle aus
+deren Feldern genau denselben Text, sagt eine Zeile das: „<strong>Find a Grave</strong>
+schreibt diese Fundstelle genau so, wie sie eingefügt wurde.“ <strong>Für alle Fundstellen von
+… verwenden</strong> legt diese Vorlage für die Quelle fest und lässt diese
+Fundstelle ihr folgen, als eine Änderung mit Rückgängig machen; <strong>nur
+diese Fundstelle</strong> legt sie nur für diese fest. Der eingefügte Text bleibt
+so oder so bei der Fundstelle.</p>
+<h2 id="eine-vorlage-wählen">Eine Vorlage wählen <a id="choosing-a-template"></a></h2>
+<h3 id="die-standard-anzeigevorlage">Die Standard-Anzeigevorlage <a id="the-default-display-template"></a></h3>
+<p>Einstellungen &gt; <strong>Fundstellen</strong> &gt; <strong>Standard-Anzeigevorlage</strong> legt die
+Vorlage fest, die jede Fundstelle verwendet, wenn weder sie noch ihre
+Quelle eine andere gewählt hat. Sie entscheidet nur, wie Fundstellen
+gezeigt werden: Beim Lesen einer eingefügten Fundstelle wird jede Vorlage
+probiert. Sie entspricht der Einstellung Fundstellenformatierer von Gramps Desktop,
+die Gramps für die Endnoten von Berichten verwendet, und <strong>Aus Gramps
+(Desktop) importieren …</strong> liest sie aus deiner <code>gramps.ini</code>.</p>
+<p>Die Auswahl ist gruppiert: <strong>Gramps-eigene</strong> (Alt, Erweitert),
+<strong>Dieses Stammbaums</strong> Vorlagen, <strong>Websites</strong> und <strong>Allgemein</strong>. Die
+Beschreibung unter der Auswahl sagt, was die gewählte ist, und einige
+Fundstellen des Stammbaums werden damit ausgeschrieben, sodass du den
+Unterschied siehst, bevor du <strong>Speichern</strong> drückst.</p>
+<h3 id="alt-und-erweitert">Alt und Erweitert <a id="legacy-and-enhanced"></a></h3>
+<p><strong>Alt</strong> (Legacy), die Voreinstellung, ist die Vorlage, die mit Gramps
+kommt:</p>
+<pre><code>Autor, "Titel", Veröffentlichungsangaben, (Abkürzung)
+    Seite - Datum [Vertrauen]
+</code></pre>
+<p>Leere Felder fallen samt ihren Kommas weg, und das Vertrauen erscheint
+nur, wenn es nicht Normal ist.</p>
+<p><strong>Erweitert</strong> (Enhanced), aus dem Add-on CiteEnhanced von Gramps, ist
+dasselbe, beginnt aber mit dem ersten Aufbewahrungsort der Quelle und
+ihrer Signatur:</p>
+<pre><code>Aufbewahrungsort [Signatur], Autor, "Titel", Veröffentlichungsangaben, (Abkürzung)
+</code></pre>
+<p>Beide werden aus dem Datensatz geschrieben, der schon auf dem Bildschirm
+ist, erscheinen also sofort, und sie verwenden die eigenen Übersetzungen
+ihrer Satzzeichen von Gramps (im Französischen etwa französische
+Anführungszeichen).</p>
+<h3 id="vorlagen-die-mit-gramps-connect-kommen">Vorlagen, die mit Gramps Connect kommen <a id="templates-that-come-with-gramps-connect"></a></h3>
+<p>Neben Alt und Erweitert kommt Gramps Connect mit Vorlagen für Websites
+und für häufige Arten von Datensätzen. Diese stehen immer zur Verfügung, in
+der Standard-Anzeigevorlage, im Dialog <strong>Vorlage</strong> und beim Lesen
+eingefügter Fundstellen, ohne dass dem Stammbaum vorher etwas hinzugefügt
+werden muss:</p>
+<ul>
+<li><strong>Websites</strong>: <strong>Find a Grave</strong> und <strong>FamilySearch</strong>, jede aus echten,
+von dieser Seite kopierten Fundstellen geschrieben, sodass sie
+Fundstellen so schreiben wie die Seite und sie beim Einfügen erkennen.</li>
+<li><strong>Allgemein</strong>: die <a href="#starter-templates">Startvorlagen</a> für Datensätze,
+die online, in einem Archiv, in einem Buch, in einer Zeitung oder auf
+einem Grabstein gesehen wurden.</li>
+</ul>
+<p>Diese Vorlagen können mit neuen Versionen von Gramps Connect besser
+werden, und Fundstellen, die sie verwenden, ändern sich mit. Um eine für diesen
+Stammbaum zu ändern, leg eine <strong>Neue Vorlage</strong> an, die von ihr ausgeht,
+mit demselben Namen: Die eigene Vorlage des Stammbaums tritt an ihre
+Stelle, und wird sie gelöscht, kommt die eingebaute zurück.</p>
+<h3 id="eine-vorlage-für-die-fundstellen-einer-quelle">Eine Vorlage für die Fundstellen einer Quelle <a id="a-template-for-one-sources-citations"></a></h3>
+<p>Eine Volkszählung, ein Kirchenbuch und ein Buch werden meist
+unterschiedlich zitiert. <strong>Vorlage</strong> bei der Formatierten Fundstelle
+einer Fundstelle oder Quelle öffnet eine Liste aller Vorlagen: die des
+Stammbaums, <strong>Wie eingefügt</strong>, die eigenen des Stammbaums, Alt, Erweitert
+und die für Websites und die allgemeinen. Jede wird gezeigt, mit dem
+Datensatz, auf dem du bist, schon damit ausgeschrieben. Klicke auf eine,
+um sie auszuwählen, dann auf <strong>Anwenden</strong>; <strong>Abbrechen</strong> ändert nichts.</p>
+<p>Bei einer Fundstelle wählt der obere Teil der Liste zwischen <strong>Alle
+Fundstellen dieser Quelle</strong> und <strong>Nur diese Fundstelle</strong>, für die seltene
+Fundstelle, die eine eigene braucht; <strong>Wie ihre Quelle</strong> nimmt das
+zurück. <strong>Wie eingefügt</strong> wird nur für eine einzelne Fundstelle
+angeboten, da der Text zu ihr gehört.</p>
+<p>Neue Vorlagen werden hier nicht angelegt: Vorlagen gehören dem Stammbaum,
+werden also in den Einstellungen von einem Eigentümer oder Administrator
+des Stammbaums angelegt (siehe <a href="#making-a-template">Eine Vorlage anlegen</a>).
+Für diese hat das Ende der Liste <strong>In den Einstellungen eine anlegen</strong>,
+das die Einstellungen bei Fundstellen öffnet; alle anderen sehen einen
+Hinweis, dass ein Eigentümer des Stammbaums weitere hinzufügen kann.</p>
+<p>Die Wahl wird als Attribut <strong>Citation template</strong> an der Quelle (oder der
+Fundstelle) gespeichert, mit dem Namen der Vorlage, sodass Gramps Desktop
+sie behält und du sie unter den Attributen des Datensatzes siehst. Namen
+passen unabhängig von Groß- und Kleinschreibung. Hat der Stammbaum keine
+Vorlage dieses Namens mehr, gilt die Vorlage des Stammbaums, und die
+graue Zeile sagt, welchen Namen sie nicht gefunden hat.</p>
+<h3 id="wie-eingefügt">Wie eingefügt <a id="as-pasted"></a></h3>
+<p>Der eingefügte Text einer Fundstelle wird als ihr Attribut <strong>Citation
+text</strong> gespeichert, sodass auch Gramps Desktop ihn behält. <strong>Wie
+eingefügt</strong> zeigt ihn genau wie eingegeben, statt ihn aus den Feldern zu
+schreiben: Er ändert sich nicht, wenn Quelle oder Fundstelle bearbeitet
+werden. Eine Fundstelle mit eingefügtem Text, für die nichts gewählt ist,
+wird wie eingefügt gezeigt, so wie früher Fundstellen mit Text von Hand.</p>
+<p><strong>Wie ihre Quelle</strong> oder eine andere Vorlage zu wählen behält den Text
+bei der Fundstelle, sodass er später erneut aufgeteilt oder wie eingefügt
+gezeigt werden kann.</p>
+<h3 id="eine-änderung-rückgängig-machen">Eine Änderung rückgängig machen <a id="undoing-a-change"></a></h3>
+<p>Eine Fundstelle einzufügen, ihren eingefügten Text zu bearbeiten und eine
+Vorlage zu wählen ändert Datensätze jeweils in einem einzigen Schritt,
+sodass jeder im <strong>Verlauf</strong> erscheint und sich dort wie jede andere
+Änderung rückgängig machen lässt. Vorlagen, Fundstellen-Elemente und die
+Standard-Anzeigevorlage sind Einstellungen: Diese ändern sich, wenn du
+<strong>Speichern</strong> drückst, und <strong>Zurücksetzen</strong> verwirft davor deine
+Änderungen, aber gespeicherte Einstellungen haben keinen eigenen
+Verlauf.</p>
+<h2 id="eigene-vorlagen">Eigene Vorlagen <a id="your-own-templates"></a></h2>
+<h3 id="eine-vorlage-anlegen">Eine Vorlage anlegen <a id="making-a-template"></a></h3>
+<p>Einstellungen &gt; <strong>Fundstellen</strong> &gt; <strong>Neue Vorlage</strong> öffnet den
+Vorlageneditor. Eine Vorlage hat einen <strong>Namen</strong> und zwei Zeilen, in einem
+umrandeten Kasten:</p>
+<ul>
+<li>die <strong>Quellenzeile</strong>, für die Quelle geschrieben, und</li>
+<li>die <strong>Fundstellenzeile</strong>, für die Fundstelle geschrieben.</li>
+</ul>
+<p><strong>Ausgehen von</strong> füllt beide Zeilen mit Alt, Erweitert, einer Start- oder
+einer Website-Vorlage; eine Start- oder Website-Vorlage gibt außerdem
+ihren Namen, wenn die Vorlage noch keinen hat. Oben im Kasten öffnet ein
+(i) bei „ vervollständigt innerhalb von Backticks.“ eine kurze Übersicht, wie
+eine Vorlage geschrieben wird. Während du tippst, schreibt er einige
+Fundstellen des Stammbaums mit der Vorlage aus und nennt jeden Teil, den
+der Server nicht lesen kann. <strong>OK</strong> wartet, bis beide Zeilen sauber
+gelesen werden. Eine neue Vorlage wird zur Standard-Anzeigevorlage des
+Stammbaums; <strong>Bearbeiten</strong> und <strong>Löschen</strong> stehen neben jeder eigenen
+Vorlage des Stammbaums. Wird die voreingestellte gelöscht, gilt wieder
+Alt. Vorlagen werden gespeichert, wenn du <strong>Speichern</strong> drückst.</p>
+<h3 id="an-einer-eingefügten-fundstelle-ausprobieren">An einer eingefügten Fundstelle ausprobieren <a id="trying-it-on-a-pasted-citation"></a></h3>
+<p>Unter den Beispielen nimmt <strong>An einer eingefügten Fundstelle
+ausprobieren</strong> eine von einer Website kopierte Fundstelle und zeigt, wie
+die Vorlage sie liest: den Text mit markierten Elementen und ob die
+Vorlage den Text genau so zurückschreibt. Passt er nicht, sagt sie warum:
+Ihre eigenen Wörter stehen nicht alle im Text, oder sie passt nur, wenn
+fast der ganze Text in einem Element landet. Eine Vorlage, deren Lücke
+etwas berechnet (etwa eine Funktion), schreibt weiterhin Fundstellen, kann
+aber keine eingefügten lesen, und sie sagt, welche Lücke es ist. Eine
+Vorlage für eine Website schreibt man am einfachsten anhand von drei oder
+vier echten Fundstellen dieser Seite und passt sie an, bis jede sich so
+aufteilt, wie du willst.</p>
+<h3 id="wie-eine-vorlage-geschrieben-wird">Wie eine Vorlage geschrieben wird <a id="how-a-template-is-written"></a></h3>
+<p>Eine Vorlage ist gewöhnlicher Text, mit einem auszufüllenden
+Fundstellen-Element zwischen Backticks. Die Fundstellenzeile der
+Startvorlage Online-Datensatz lautet etwa (mit den englischen Namen der
+Elemente):</p>
+<pre><code>[`What the record is`][ (`Web address`[ : accessed `Date looked at`])][; citing `Where the original is`][, `Page or number`]
+</code></pre>
+<ul>
+<li><strong><code>`Name des Elements`</code></strong> wird durch den Wert dieses Elements
+ersetzt: jeder unter <a href="#citation-elements">Fundstellen-Elemente</a>
+aufgeführte Name. Tab ergänzt die Namen, jeweils mit dem Ort, an dem es
+gespeichert ist.</li>
+<li><strong>Alles andere</strong> zwischen Backticks ist ein <a href="goql.html">GOQL</a>-Ausdruck,
+genau wie in einer <a href="search-and-filters.html#adding-a-column-of-your-own">Listenspalte</a>,
+kann also Verknüpfungen zu anderen Datensätzen folgen: ein Attribut
+ohne Elementnamen, etwa <code>`attribute_list['Film'].value`</code>, oder eine
+Funktion wie <code>`len(notes)`</code> (siehe
+<a href="#fields-you-can-use">Felder, die du verwenden kannst</a>).</li>
+<li><strong>Vorlagen werden mit Feldpfaden gespeichert</strong>, nicht mit Elementnamen,
+sodass ältere Versionen von Gramps Connect und der Server sie
+unverändert lesen und das Umbenennen eines Elements nie eine Vorlage
+kaputt macht.</li>
+<li><strong><code>[ ... ]</code></strong> ist ein optionaler Teil: Er fällt weg, wenn ein Feld darin
+leer ist, sodass ein fehlender Autor oder eine fehlende Seite nie ein
+verwaistes Komma oder einen Strich hinterlässt. Optionale Teile können
+ineinander stecken; ist ein innerer Teil leer, entfällt der äußere
+deshalb nicht.</li>
+<li><strong>Trennzeichen am Anfang eines Teils</strong> (Leerzeichen, <code>,</code> <code>;</code> <code>:</code> <code>.</code>
+und Striche) fallen ebenfalls weg, wenn in seiner Zeile nichts vor dem
+Teil steht. So ergibt <code>`author`[, "`title`"]</code> ohne Autor <code>"Title"</code>,
+nicht <code>, "Title"</code>. Eine <code>(</code> oder ein Anführungszeichen bleibt.</li>
+<li><strong>Übrige Satzzeichen werden aufgeräumt</strong>, sobald die Zeile geschrieben
+ist, sodass auch ein leeres Feld außerhalb von <code>[ ]</code> keine verwaisten
+Zeichen hinterlässt: Ein Komma, Semikolon oder Doppelpunkt direkt nach
+einem anderen, ganz am Ende der Zeile (auch direkt vor einem
+schließenden Anführungszeichen) oder neben einer Klammer fällt weg;
+leere <code>()</code>, <code>[]</code> und <code>""</code> verschwinden; doppelte Leerzeichen werden zu
+einem. So wird <code>"Title,"</code> ohne etwas danach zu <code>"Title"</code>, und
+<code>"Local News," , p. 3</code> wird zu <code>"Local News," p. 3</code>. Aufgeräumt werden
+nur Satzzeichen, die die Vorlage geschrieben hat, nie etwas im eigenen
+Wert eines Feldes.</li>
+<li><strong><code>*kursiv*</code> und <code>**fett**</code></strong> funktionieren wie in Markdown:
+<code>*`title`*</code> schreibt den Titel kursiv. Nur der eigene Text der
+Vorlage wird auf diese Zeichen hin gelesen, nie der Wert eines Feldes,
+und ein in einem <code>[ ]</code>-Teil geöffnetes Zeichen muss im selben Teil
+geschlossen werden.</li>
+<li><strong>Ein Backslash</strong> macht das nächste Zeichen zu einfachem Text: <code>\[</code> und
+<code>\]</code> für eckige Klammern, <code>\`</code> für einen Backtick, <code>\*</code> für ein
+Sternchen, <code>\\</code> für einen Backslash.</li>
+</ul>
+<h3 id="fundstellen-elemente">Fundstellen-Elemente <a id="citation-elements"></a></h3>
+<p>Die Stücke, aus denen eine Fundstelle besteht, wie Evidence Explained sie
+nennt: Vorlagen werden mit ihren Namen geschrieben, und eingefügte
+Fundstellen werden in sie aufgeteilt. Einstellungen &gt; <strong>Fundstellen</strong> &gt;
+<strong>Fundstellen-Elemente</strong> listet jedes mit seinem Speicherort auf. Blaue
+Elemente stehen bei der Quelle, gemeinsam für alle ihre Fundstellen,
+orange bei der Fundstelle.</p>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Gespeichert in</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Titel</td>
+<td>dem Titel der Quelle</td>
+</tr>
+<tr>
+<td>Autor</td>
+<td>dem Autor der Quelle</td>
+</tr>
+<tr>
+<td>Verlag, Jahr</td>
+<td>den Veröffentlichungsangaben der Quelle</td>
+</tr>
+<tr>
+<td>Kurztitel</td>
+<td>der Abkürzung der Quelle</td>
+</tr>
+<tr>
+<td>Art des Datensatzes</td>
+<td>dem Attribut <strong>Medium</strong> der Quelle</td>
+</tr>
+<tr>
+<td>Website oder Archiv</td>
+<td>dem Namen des ersten Aufbewahrungsorts der Quelle</td>
+</tr>
+<tr>
+<td>Signatur</td>
+<td>ihrer Signatur dort</td>
+</tr>
+<tr>
+<td>Wo das Original ist</td>
+<td>dem Attribut <strong>Original</strong> der Quelle</td>
+</tr>
+<tr>
+<td>Was der Datensatz ist</td>
+<td>dem Attribut <strong>Item</strong> der Fundstelle</td>
+</tr>
+<tr>
+<td>Seite oder Nummer</td>
+<td>Band/Seite der Fundstelle</td>
+</tr>
+<tr>
+<td>Webadresse</td>
+<td>dem Attribut <strong>URL</strong> der Fundstelle</td>
+</tr>
+<tr>
+<td>Abrufdatum</td>
+<td>dem Attribut <strong>Accessed</strong> der Fundstelle</td>
+</tr>
+<tr>
+<td>Datum des Datensatzes</td>
+<td>dem Datum der Fundstelle</td>
+</tr>
+<tr>
+<td>Originaldatensatz</td>
+<td>dem Attribut <strong>Original</strong> der Fundstelle</td>
+</tr>
+<tr>
+<td>Beitragender</td>
+<td>dem Attribut <strong>Contributor</strong> der Fundstelle</td>
+</tr>
+<tr>
+<td>Vertrauen</td>
+<td>dem Vertrauen der Fundstelle</td>
+</tr>
+</tbody></table>
+<p>Benenne sie um, ändere ihre Reihenfolge (die Werkzeugleiste zum Markieren
+folgt ihr), entferne sie oder füge mit <strong>Element hinzufügen</strong> eines für
+ein anderes Attribut hinzu, etwa „Friedhof“. <strong>Auf Standardwerte
+zurücksetzen</strong> stellt die Liste wieder her. Ein Attribut ohne Namen hier
+wird unter seinem eigenen Namen gezeigt.</p>
+<h3 id="felder-die-du-verwenden-kannst">Felder, die du verwenden kannst <a id="fields-you-can-use"></a></h3>
+<p>Neben Elementnamen kann eine Vorlage jedes Feld über seinen Pfad
+verwenden. In der <strong>Quellenzeile</strong> gehören die Felder zur Quelle:</p>
+<table>
+<thead>
+<tr>
+<th>Feld</th>
+<th>Was es ist</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>`title`</code>, <code>`author`</code></td>
+<td>Titel und Autor der Quelle</td>
+</tr>
+<tr>
+<td><code>`pubinfo`</code></td>
+<td>ihre Veröffentlichungsangaben</td>
+</tr>
+<tr>
+<td><code>`abbrev`</code></td>
+<td>ihre Abkürzung</td>
+</tr>
+<tr>
+<td><code>`gramps_id`</code></td>
+<td>ihre Gramps-ID, z. B. S0012</td>
+</tr>
+<tr>
+<td><code>`repositories[0].name`</code></td>
+<td>der Name des ersten Aufbewahrungsorts, der sie hat</td>
+</tr>
+<tr>
+<td><code>`reporef_list[0].call_number`</code></td>
+<td>ihre Signatur dort</td>
+</tr>
+<tr>
+<td><code>`reporef_list[0].media_type`</code></td>
+<td>ihr Medientyp dort (Buch, Film, Elektronisch, …)</td>
+</tr>
+<tr>
+<td><code>`attribute_list['Film'].value`</code></td>
+<td>der Wert ihres Attributs „Film“</td>
+</tr>
+</tbody></table>
+<p>In der <strong>Fundstellenzeile</strong> gehören die Felder zur Fundstelle:</p>
+<table>
+<thead>
+<tr>
+<th>Feld</th>
+<th>Was es ist</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>`page`</code></td>
+<td>Band/Seite der Fundstelle</td>
+</tr>
+<tr>
+<td><code>`date`</code></td>
+<td>ihr Datum, im Datumsformat des Stammbaums</td>
+</tr>
+<tr>
+<td><code>`confidence`</code></td>
+<td>ihr Vertrauen, beim Namen (Sehr niedrig … Sehr hoch); Normal zeigt nichts</td>
+</tr>
+<tr>
+<td><code>`gramps_id`</code></td>
+<td>ihre Gramps-ID</td>
+</tr>
+<tr>
+<td><code>`attribute_list['URL'].value`</code></td>
+<td>der Wert eines ihrer Attribute</td>
+</tr>
+<tr>
+<td><code>`source.title`</code></td>
+<td>ein Feld ihrer Quelle: <code>source.</code> und dann ein beliebiges Feld der Quelle</td>
+</tr>
+</tbody></table>
+<p><code>[1]</code> statt <code>[0]</code> erreicht den zweiten Aufbewahrungsort und so weiter.
+Der Typ eines Attributs wird so geschrieben, wie Gramps ihn zeigt,
+entweder ein eigener Typ („Film“) oder einer der eingebauten Typen von
+Gramps; siehe
+<a href="search-and-filters.html#an-attribute-by-its-type">Ein Attribut nach seinem Typ</a>.</p>
+<h3 id="startvorlagen">Startvorlagen <a id="starter-templates"></a></h3>
+<p>Gramps Connect kommt mit fünf Vorlagen für häufige Arten von
+Datensätzen, im geschichteten Stil, den Genealogen für Quellenangaben
+verwenden (dem in den Büchern von Elizabeth Shown Mills beschriebenen
+Stil). Wähle eine mit <strong>Vorlage</strong> für die Quellen, zu denen sie passt,
+oder beginne mit <strong>Ausgehen von</strong> eine eigene Vorlage auf ihrer Grundlage.
+Die Beispiele sind auf Englisch, wie die Vorlagen.</p>
+<table>
+<thead>
+<tr>
+<th>Startvorlage</th>
+<th>Für</th>
+<th>Beispiel</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Online-Datensatz</strong></td>
+<td>einen auf einer Website gesehenen Datensatz: FamilySearch, Ancestry, FindMyPast, FreeBMD, Find a Grave, ein Online-Index</td>
+<td>"England and Wales Census, 1881," database with images, <em>FamilySearch</em><br>John Smith household, Leeds, Yorkshire (https://… : accessed 22 November 2026); citing The National Archives, Kew, RG11/4321, folio 56, page 7</td>
+</tr>
+<tr>
+<td><strong>Archivdatensatz</strong></td>
+<td>eine Volkszählung, ein Kirchenbuch oder ein Standesamtsregister, in einem Archiv oder auf Mikrofilm gesehen</td>
+<td>St Peter's Parish, Baptisms 1810-1840, Leeds, Yorkshire; West Yorkshire Archive Service, RDP68/3/1<br>John Smith baptism, p. 12, no. 96 (3 May 1820); microfilm 1,234,567</td>
+</tr>
+<tr>
+<td><strong>Buch</strong></td>
+<td>ein gedrucktes Buch</td>
+<td>Jane Doe, <em>A History of Leeds</em> (London: Smith &amp; Co., 1890)<br>p. 45</td>
+</tr>
+<tr>
+<td><strong>Zeitung</strong></td>
+<td>ein Artikel, gedruckt oder in einem Online-Archiv</td>
+<td><em>Leeds Mercury</em> (Leeds, Yorkshire)<br>"Local News," 4 May 1890, p. 3, col. 2</td>
+</tr>
+<tr>
+<td><strong>Grabstein</strong></td>
+<td>ein Grabstein oder Denkmal</td>
+<td>Beckett Street Cemetery, Leeds, Yorkshire<br>John Smith gravestone, section B, grave 412, photographed 12 June 2019</td>
+</tr>
+</tbody></table>
+<p>Jeder Teil, zu dem nichts verzeichnet ist, fällt weg, sodass eine Quelle
+ohne Aufbewahrungsort oder eine Fundstelle ohne URL trotzdem richtig
+lautet.</p>
+<h3 id="wohin-jeder-teil-kommt">Wohin jeder Teil kommt <a id="where-each-part-goes"></a></h3>
+<p>Die Startvorlagen verwenden die eigenen Felder von Gramps, wo es eines
+gibt:</p>
+<table>
+<thead>
+<tr>
+<th>Teil der Fundstelle</th>
+<th>Gespeichert in</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Titel der Datenbank, des Registers, Buches oder der Zeitung</td>
+<td>dem <strong>Titel</strong> der Quelle</td>
+</tr>
+<tr>
+<td>Autor</td>
+<td>dem <strong>Autor</strong> der Quelle</td>
+</tr>
+<tr>
+<td>Verlag, Ort und Jahr („London: Smith &amp; Co., 1890“)</td>
+<td>den <strong>Veröffentlichungsangaben</strong> der Quelle</td>
+</tr>
+<tr>
+<td>Website oder Archiv</td>
+<td>einem <strong>Aufbewahrungsort</strong> (seinem Namen)</td>
+</tr>
+<tr>
+<td>Archivsignatur oder Film für die ganze Quelle</td>
+<td>der <strong>Signatur</strong> des Verweises auf den Aufbewahrungsort</td>
+</tr>
+<tr>
+<td>Band, Seite, Blatt, Eintrag, Zählbezirk</td>
+<td><strong>Band/Seite</strong> der Fundstelle</td>
+</tr>
+<tr>
+<td>Datum des Datensatzes (bei einem Grabstein: wann er fotografiert wurde)</td>
+<td>dem <strong>Datum</strong> der Fundstelle</td>
+</tr>
+<tr>
+<td>Eine Abschrift</td>
+<td>einer <strong>Notiz</strong> an der Fundstelle</td>
+</tr>
+</tbody></table>
+<p>Für das, wofür Gramps kein Feld hat, lesen sie diese Attribute, die du in
+den eigenen Attributen der Quelle oder Fundstelle hinzufügst (mit den
+englischen Namen, wie hier geschrieben):</p>
+<table>
+<thead>
+<tr>
+<th>Attribut</th>
+<th>Bei</th>
+<th>Was es enthält</th>
+<th>Beispiel</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Place</strong></td>
+<td>Quelle</td>
+<td>den Ort, den die Sammlung abdeckt, oder wo eine Zeitung oder ein Friedhof ist</td>
+<td>Leeds, Yorkshire</td>
+</tr>
+<tr>
+<td><strong>Medium</strong></td>
+<td>Quelle</td>
+<td>die Form, die sie hat</td>
+<td>database with images</td>
+</tr>
+<tr>
+<td><strong>Original</strong></td>
+<td>Quelle</td>
+<td>die Originalunterlagen, aus denen eine Online-Datenbank erstellt wurde</td>
+<td>The National Archives, Kew</td>
+</tr>
+<tr>
+<td><strong>Item</strong></td>
+<td>Fundstelle</td>
+<td>welcher Datensatz es ist</td>
+<td>John Smith household</td>
+</tr>
+<tr>
+<td><strong>URL</strong></td>
+<td>Fundstelle</td>
+<td>die eigene Webadresse des Datensatzes</td>
+<td><a href="https://www.familysearch.org/ark:/…" target="_blank" rel="noreferrer noopener">https://www.familysearch.org/ark:/…</a></td>
+</tr>
+<tr>
+<td><strong>Accessed</strong></td>
+<td>Fundstelle</td>
+<td>wann du ihn online angesehen hast, so, wie du es schreiben würdest</td>
+<td>22 November 2026</td>
+</tr>
+<tr>
+<td><strong>Film</strong></td>
+<td>Fundstelle</td>
+<td>eine Filmnummer, wenn sie von Datensatz zu Datensatz verschieden ist</td>
+<td>1,234,567</td>
+</tr>
+</tbody></table>
+<p>Attribute bleiben so, wie sie geschrieben sind, und auch Gramps Desktop
+behält sie. Deine eigenen Vorlagen können beliebige Attributnamen
+verwenden; dies sind einfach die, die die Startvorlagen lesen.</p>
+<h3 id="vertrauliche-daten">Vertrauliche Daten <a id="private-data"></a></h3>
+<p>Eine Vorlage kann niemandem mehr zeigen, als er sehen darf. Für jemanden,
+der keine vertraulichen Datensätze sehen darf (einen Gast), ist ein
+vertrauliches Attribut, ein vertraulicher Aufbewahrungsort oder eine
+vertrauliche Quelle einfach leer, also fällt sein Teil der Vorlage weg.</p>
+<h3 id="geschwindigkeit">Geschwindigkeit <a id="speed"></a></h3>
+<p>Vorlagen werden vom Server ausgefüllt, daher erscheint der formatierte
+Text einer Fundstelle einen Moment nach dem Rest ihrer Seite; Alt und
+Erweitert erscheinen sofort.</p>
+<p>Manche Stellen füllen Vorlagen selbst im Browser aus und zeigen sie
+daher sofort:</p>
+<ul>
+<li>Der Dialog <strong>Vorlage</strong> schreibt diesen Datensatz gleich beim Öffnen in
+jeder Vorlage aus.</li>
+<li>Die <strong>Beispiele aus diesem Stammbaum</strong> im Vorlageneditor ändern sich
+beim Tippen. Der Server prüft die Vorlage trotzdem, wenn du aufhörst zu
+tippen, und nennt jeden Teil, den er nicht lesen kann.</li>
+<li>Die Beweistafel und <strong>Eine Spur?</strong> füllen Vorlagen aus den Datensätzen
+auf der Tafel aus, sodass auch noch nicht gespeicherte Fundstellen in
+der Vorlage des Stammbaums erscheinen.</li>
+</ul>
+<p>Diese lesen dieselben Felder, <code>[0]</code>-Positionen, <code>['Name']</code>-Attribute,
+<code>source.</code> und <code>repositories[0].</code> wie der Server. Eine Vorlage, die mehr
+verwendet (eine GOQL-Funktion wie <code>len()</code>), wird weiterhin vom Server
+ausgefüllt. Für einen Gast in einem sehr großen Stammbaum kann das etwa
+eine Sekunde dauern. Kehrst du zu einer gerade gesehenen Fundstelle
+zurück, erscheint ihr Text sofort, während er erneut geprüft wird.</p>
+<h2 id="eine-bibliografie-der-quellen-eines-datensatzes">Eine Bibliografie der Quellen eines Datensatzes <a id="a-bibliography-of-a-records-sources"></a></h2>
+<p>Das Ansichts-Gramplet <strong>Bibliografie</strong> (aus dem Gramplet-Store, für
+Personen, Familien, Ereignisse, Orte, Medien, Quellen und Fundstellen)
+listet jede Quelle hinter dem ausgewählten Datensatz als nummerierte
+Bibliografie: jede Quelle einmal, ihre Fundstellen darunter mit
+Buchstaben, jede in ihrem eigenen Format geschrieben, und <strong>Kopieren</strong> für
+die ganze Liste. Klicke auf eine Nummer, um ihre Quelle zu öffnen, oder
+auf einen Buchstaben, um diese Fundstelle zu öffnen. Für eine Person
+sammelt es ihre eigenen Fundstellen und die an ihren Namen, Ereignissen
+und Familien. Wer Gramplets schreibt, kann dieselbe Liste mit
+<code>bibliography()</code> zeichnen; siehe
+<a href="gramplets.html#bibliographies-in-your-own-gramplets">Gramplets</a>.</p>
+<h2 id="gramps-desktop">Gramps Desktop</h2>
+<p>Alles hier wird so gespeichert, dass Gramps Desktop es behält:</p>
+<ul>
+<li>Eingefügter Text ist das Attribut <strong>Citation text</strong> der Fundstelle.</li>
+<li>Eine gewählte Vorlage, oder Wie eingefügt, ist ein Attribut <strong>Citation
+template</strong> an der Quelle oder Fundstelle.</li>
+<li>Die Standard-Anzeigevorlage des Stammbaums, seine Vorlagen und die
+Fundstellen-Elemente gehören zu den Einstellungen des Stammbaums.</li>
+</ul>
+<p>Gramps Desktop schreibt seine Berichte allerdings nicht damit: Seine
+Berichte folgen seiner eigenen Einstellung Fundstellenformatierer. Die Attribute
+bleiben einfach an den Datensätzen, sichtbar in den Editoren von Gramps
+Desktop, und kommen unverändert zurück zu Gramps Connect.</p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/Citations.de">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>
