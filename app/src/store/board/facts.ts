@@ -21,7 +21,7 @@ import shapes from "../../data/grampsRecordShapes.json";
 import { N_, t, tx } from "../../i18n/i18n";
 import { CONFIDENCE_LABELS } from "../citationFormat";
 import { blank, type GrampsRecord, type Records } from "./records";
-import { titleOf, typeName } from "./view";
+import { titleOf, typeName, whatsMissing } from "./view";
 
 export const FACT_ATTRIBUTE = "Fact";
 export const SOURCE_TYPE_ATTRIBUTE = "Source type";
@@ -243,4 +243,51 @@ export function factTitle(fact: Fact, records: Records): string {
 /** What a fact rests on, in words: "secondary information, direct evidence". */
 export function factPhrase(fact: Fact): string {
   return [fact.information, fact.evidence, fact.confidence].filter(Boolean).map(evidencePhrase).join(", ");
+}
+
+/** Gramps IDs of the people an event belongs to: whoever has it, and both
+ * partners of a family that does. */
+function peopleOfEvent(handle: string, records: Records): Set<string> {
+  const out = new Set<string>();
+  const add = (p: unknown) => typeof p === "string" && records[p]?.gramps_id && out.add(records[p].gramps_id);
+  for (const r of Object.values(records)) {
+    if (!Array.isArray(r.event_ref_list) || !r.event_ref_list.some((e) => (e as { ref?: unknown }).ref === handle)) continue;
+    if (r._class === "Person") add(r.handle);
+    if (r._class === "Family") for (const p of [r.father_handle, r.mother_handle]) add(p);
+  }
+  return out;
+}
+
+/** What better evidence an event's date and place still need: first-hand
+ * information when all its facts have is secondary, direct evidence when
+ * they're all indirect or negative. Only from what someone said about each
+ * of them: a fact with its information or evidence left open, and an event
+ * with a citation that isn't loaded (or is private), are never faulted. A
+ * fact naming other people isn't about this event. */
+export function weakEvidence(event: GrampsRecord | undefined, records: Records): string[] {
+  if (event?._class !== "Event") return [];
+  const citations = (Array.isArray(event.citation_list) ? (event.citation_list as string[]) : []).map((h) => records[h]);
+  if (!citations.length || citations.some((c) => !c)) return [];
+  const type = typeName(event.type, "EventType");
+  const facts = citations.flatMap((c) => factsOf(c).map((f) => f.fact));
+  if (!type || !facts.length) return [];
+  const people = peopleOfEvent(event.handle, records);
+  const about = (name: string) => facts.filter((f) => same(f.name, name) && (!f.people.length || f.people.some((id) => people.has(id))));
+  const out: string[] = [];
+  for (const [name, primary, direct] of [
+    [dateOf(type), N_("first-hand information on the date"), N_("direct evidence for the date")],
+    [placeOf(type), N_("first-hand information on the place"), N_("direct evidence for the place")],
+  ]) {
+    const found = about(name);
+    if (!found.length) continue;
+    if (found.every((f) => f.information === "Secondary")) out.push(primary);
+    if (found.every((f) => f.evidence === "Indirect" || f.evidence === "Negative")) out.push(direct);
+  }
+  return out;
+}
+
+/** "What's next?" for a record: what's missing (view.ts), then what needs
+ * better evidence. English phrases, translated by the caller. */
+export function whatsNext(record: GrampsRecord | undefined, records: Records): string[] {
+  return [...whatsMissing(record, records), ...weakEvidence(record, records)];
 }

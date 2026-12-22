@@ -134,7 +134,7 @@ function lifespan(p: GrampsRecord, records: Records): string {
   const at = (index: unknown) => (typeof index === "number" && index >= 0 ? records[events[index]?.ref] : undefined);
   const born = yearOf(at(p.birth_ref_index)?.date);
   const died = yearOf(at(p.death_ref_index)?.date);
-  return born && died ? `${born}–${died}` : born ? `b. ${born}` : died ? `d. ${died}` : "";
+  return born && died ? `${born}–${died}` : born ? t("b. {year}").replace("{year}", born) : died ? t("d. {year}").replace("{year}", died) : "";
 }
 
 function familyName(f: GrampsRecord, records: Records): string {
@@ -371,29 +371,29 @@ export function detailsOf(handle: string, records: Records): string[] {
         if (!event) continue;
         const role = typeName(e.role, "EventRoleType");
         const place = records[event.place as string];
-        const what = typeName(event.type, "EventType") + (role && role !== "Primary" ? ` (${role.toLowerCase()})` : "");
-        out.push(`${what}: ${[shortDate(event.date) || "no date", place ? titleOf(place.handle, records) : ""].filter(Boolean).join(", ")}`);
+        const what = t(typeName(event.type, "EventType")) + (role && role !== "Primary" ? ` (${connectionLabel(role)})` : "");
+        out.push(`${what}: ${[shortDate(event.date) || t("no date"), place ? titleOf(place.handle, records) : ""].filter(Boolean).join(", ")}`);
       }
       const parents = families.filter((f) => refs(f.child_ref_list).some((c) => c.ref === handle)).flatMap((f) => [f.father_handle, f.mother_handle]).filter((h): h is string => typeof h === "string");
-      if (named(parents)) out.push(`Parents: ${named(parents)}`);
+      if (named(parents)) out.push(`${t("Parents")}: ${named(parents)}`);
       const own = families.filter((f) => f.father_handle === handle || f.mother_handle === handle);
       const partners = own.map((f) => (f.father_handle === handle ? f.mother_handle : f.father_handle)).filter((h): h is string => typeof h === "string");
-      if (named(partners)) out.push(`Partner: ${named(partners)}`);
+      if (named(partners)) out.push(`${t("Partner")}: ${named(partners)}`);
       const children = own.flatMap((f) => refs(f.child_ref_list).map((c) => c.ref));
-      if (named(children)) out.push(`Children: ${named(children)}`);
+      if (named(children)) out.push(`${t("Children")}: ${named(children)}`);
       break;
     }
     case "Family": {
       // A family group sheet lists the whole family, pinned or not: the
       // caller passes the members' records too (BoardView loads them).
-      if (named(handles([r.father_handle]))) out.push(`Father: ${named(handles([r.father_handle]))}`);
-      if (named(handles([r.mother_handle]))) out.push(`Mother: ${named(handles([r.mother_handle]))}`);
+      if (named(handles([r.father_handle]))) out.push(`${t("Father")}: ${named(handles([r.father_handle]))}`);
+      if (named(handles([r.mother_handle]))) out.push(`${t("Mother")}: ${named(handles([r.mother_handle]))}`);
       const children = refs(r.child_ref_list).map((c) => c.ref);
       const unseen = children.filter((h) => !records[h]).length;
-      if (children.length) out.push(`Children: ${[named(children), unseen ? `${unseen} you can't see` : ""].filter(Boolean).join(", ")}`);
+      if (children.length) out.push(`${t("Children")}: ${[named(children), unseen ? t("{n} you can't see").replace("{n}", String(unseen)) : ""].filter(Boolean).join(", ")}`);
       for (const e of refs(r.event_ref_list)) {
         const event = records[e.ref];
-        if (event) out.push(`${typeName(event.type, "EventType")}: ${shortDate(event.date) || "no date"}`);
+        if (event) out.push(`${t(typeName(event.type, "EventType"))}: ${shortDate(event.date) || t("no date")}`);
       }
       break;
     }
@@ -401,23 +401,23 @@ export function detailsOf(handle: string, records: Records): string[] {
       const people = Object.values(records)
         .filter((x) => x._class === "Person" && refs(x.event_ref_list).some((e) => e.ref === handle))
         .map((p) => titleOf(p.handle, records));
-      if (people.length) out.push(`People: ${people.join(", ")}`);
+      if (people.length) out.push(`${t("People")}: ${people.join(", ")}`);
       if (r.description) out.push(String(r.description));
       break;
     }
     case "Source": {
       const repos = refs(r.reporef_list).map((x) => x.ref);
-      if (named(repos)) out.push(`Kept at: ${named(repos)}`);
+      if (named(repos)) out.push(`${t("Kept at")}: ${named(repos)}`);
       break;
     }
     case "Citation": {
       const cited = Object.values(records).filter((x) => handles(x.citation_list).includes(handle)).map((x) => titleOf(x.handle, records));
-      if (cited.length) out.push(`Evidence for: ${cited.join(", ")}`);
+      if (cited.length) out.push(`${t("Evidence for")}: ${cited.join(", ")}`);
       break;
     }
     case "Media": {
       const shown = Object.values(records).filter((x) => refs(x.media_list).some((m) => m.ref === handle)).map((x) => titleOf(x.handle, records));
-      if (shown.length) out.push(`Shows: ${shown.join(", ")}`);
+      if (shown.length) out.push(`${t("Shows")}: ${shown.join(", ")}`);
       break;
     }
     case "Note":
@@ -427,8 +427,8 @@ export function detailsOf(handle: string, records: Records): string[] {
     const all = handles(r.citation_list);
     const shown = all.filter((c) => records[c]).map((c) => titleOf(records[c].source_handle as string, records) || titleOf(c, records));
     const others = all.length - shown.length;
-    if (!all.length) out.push(N_("Evidence: none yet"));
-    else out.push(`Evidence: ${[...shown, others ? `${others} more not on the board` : ""].filter(Boolean).join("; ")}`);
+    if (!all.length) out.push(t("Evidence: none yet"));
+    else out.push(`${t("Evidence")}: ${[...shown, others ? t("{n} more not on the board").replace("{n}", String(others)) : ""].filter(Boolean).join("; ")}`);
   }
   return out;
 }
