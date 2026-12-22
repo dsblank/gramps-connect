@@ -9,7 +9,7 @@
 import type { Feature } from "geojson";
 import { getToken } from "../auth/auth";
 import { fetchPage } from "./api";
-import { getOrCreateTagHandle, tagAndDescribeMedia, uploadMedia, uploadMediaFileDetailed } from "./jobsApi";
+import { deleteMedia, getOrCreateTagHandle, tagAndDescribeMedia, uploadMedia, uploadMediaFileDetailed } from "./jobsApi";
 import { countLeftOutImages, fetchAllKmlFeatures, fetchAllKmlImageOverlays } from "./kmlMedia";
 import { GEOJSON_MIME } from "./mapFileMime";
 import { mapItemToGeoJson, type ImageOverlay } from "@gramps-connect/story/map-edit";
@@ -61,15 +61,21 @@ function cleanFeature(feature: Feature): Feature {
 
 /** Uploads a new overlay -- the GeoJSON, then its tag and description.
  * `source` is what it was made from: a Media handle, or for a Wikidata
- * outline the item's URL. */
+ * or county outline its URL. */
 export async function createOverlay(
   token: string, features: Feature[], overlays: ImageOverlay[], desc: string, source?: string,
 ): Promise<string> {
   const blob = new Blob([mapItemToGeoJson(features, overlays, source)], { type: GEOJSON_MIME });
   const handle = await uploadMedia(token, blob, GEOJSON_MIME);
-  const tagHandle = await getOrCreateTagHandle(token, OVERLAY_TAG_NAME);
-  tagHandlePromise = Promise.resolve(tagHandle);
-  await tagAndDescribeMedia(token, handle, desc, tagHandle);
+  try {
+    const tagHandle = await getOrCreateTagHandle(token, OVERLAY_TAG_NAME);
+    tagHandlePromise = Promise.resolve(tagHandle);
+    await tagAndDescribeMedia(token, handle, desc, tagHandle);
+  } catch (err) {
+    // Without its tag it isn't an overlay, just an unnamed file.
+    await deleteMedia(token, handle).catch(() => {});
+    throw err;
+  }
   return handle;
 }
 

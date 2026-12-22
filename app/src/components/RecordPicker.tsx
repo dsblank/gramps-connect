@@ -70,10 +70,10 @@ interface RecordPickerProps {
    * Tag, which has no dialog of its own to open) needs it to know what name
    * to create. */
   onCreateNew?: (query: string) => void;
-  /** A second way to create one, shown beside the "(+) Create X" button --
+  /** Other ways to create one, shown beside the "(+) Create X" button --
    * e.g. MapOverlaysSection.tsx's "Upload map file" next to "draw a new
    * one". Ignored without `onCreateNew`. */
-  extraCreateAction?: ExtraCreateAction;
+  extraCreateActions?: ExtraCreateAction[];
 }
 
 export interface ExtraCreateAction {
@@ -93,7 +93,7 @@ export interface ExtraCreateAction {
  * to pick from the moment this opens. */
 export function RecordPicker({
   view, searchField, placeholder, onPick, buildExpr, renderLabel, confirmWithButton, createLabel, onCreateNew,
-  extraCreateAction, createButtonLabel,
+  extraCreateActions, createButtonLabel,
 }: RecordPickerProps) {
   const [query, setQuery] = useState("");
   const nameGroupsVersion = useNameGroupsVersion();
@@ -227,14 +227,15 @@ export function RecordPicker({
               textLabel={createButtonLabel ?? createOne(createLabel ?? "")}
               onClick={() => onCreateNew(query.trim())}
             />
-            {extraCreateAction && (
+            {extraCreateActions?.map((action) => (
               <CircleGlyphButton
-                glyph={extraCreateAction.glyph}
-                label={extraCreateAction.label}
-                textLabel={extraCreateAction.label}
-                onClick={extraCreateAction.onClick}
+                key={action.label}
+                glyph={action.glyph}
+                label={action.label}
+                textLabel={action.label}
+                onClick={action.onClick}
               />
-            )}
+            ))}
           </Group>
           <Divider label={t("or")} labelPosition="center" />
           <Text size="sm" fw={500}>{selectExisting(createLabel ?? "")}</Text>
