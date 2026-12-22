@@ -286,7 +286,7 @@ export function OverlayLayersPanel({
                       <Text size="xs" fw={500} truncate c={shown && visibleNow ? undefined : "dimmed"}>
                         {row.name || untitled(row.kind)}
                       </Text>
-                      <Text size="xs" c="dimmed" truncate>
+                      <Text size="xs" c="dimmed">
                         {row.placeTitle}
                         {formerName ? ` · ${t("called {name}").replace("{name}", formerName)}` : ""}
                         {dates ? ` · ${dates}` : ""}
