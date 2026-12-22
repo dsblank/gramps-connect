@@ -13,7 +13,7 @@ import {
 import {
   clearHomePersonHandle, getHomePersonHandle, homePersonOverridesLinked, loadLinkedPerson, resetHomePersonToLinked, setHomePersonHandle,
 } from "../store/homePersonPreference";
-import { getChosenHomeFamily, resolveHomeFamily, setHomeFamilyHandle } from "../store/homeFamilyPreference";
+import { resolveHomeFamily, setHomeFamilyHandle } from "../store/homeFamilyPreference";
 import { EVENT_VIEW, FAMILY_VIEW, PERSON_VIEW } from "../store/views";
 import { mediaThumbnailUrl } from "../store/mediaCrop";
 import { useApiImageSrc } from "../store/apiImage";
@@ -750,7 +750,7 @@ function HomePersonContent({
 
 /** The home family (homeFamilyPreference.ts), under the home person and
  * changed the same way. Loads on its own, and again when the home person
- * changes, since it's that person's family until another is picked. */
+ * changes, for a tree whose first home person was only just set. */
 function HomeFamilyContent({ homePersonHandle }: { homePersonHandle: string | null }) {
   // undefined: not known yet, so nothing is shown.
   const [family, setFamily] = useState<QueryItem | null | undefined>(undefined);
@@ -823,7 +823,7 @@ function HomeFamilyContent({ homePersonHandle }: { homePersonHandle: string | nu
           onPick={(item) => choose(item.handle)}
           confirmWithButton
         />
-        {getChosenHomeFamily() && (
+        {homePersonHandle && (
           <Button variant="subtle" size="xs" mt="sm" onClick={() => choose(null)}>
             {t("Use the home person's family")}
           </Button>

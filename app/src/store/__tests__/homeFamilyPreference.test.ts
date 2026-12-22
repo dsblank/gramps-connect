@@ -16,7 +16,7 @@ vi.mock("../homePersonPreference", () => ({
 const apiFetch = vi.fn();
 vi.mock("../apiFetch", () => ({ apiFetch: (...args: unknown[]) => apiFetch(...args) }));
 
-const { forgetDefaultHomeFamily, getChosenHomeFamily, resolveHomeFamily, setHomeFamilyHandle } = await import("../homeFamilyPreference");
+const { getHomeFamilyHandle, resolveHomeFamily, setHomeFamilyHandle } = await import("../homeFamilyPreference");
 const { goqlEnvValues } = await import("../goqlEnv");
 
 const answer = (body: object, status = 200) =>
@@ -30,10 +30,9 @@ describe("home family", () => {
     apiFetch.mockReset();
     loadLinkedPerson.mockReset();
     loadLinkedPerson.mockResolvedValue(undefined);
-    forgetDefaultHomeFamily();
   });
 
-  it("is the home person's first family", async () => {
+  it("starts as the home person's first family", async () => {
     answer({ family_list: ["F1", "F2"], parent_family_list: ["F0"] });
     expect(await resolveHomeFamily()).toBe("F1");
     expect(String(apiFetch.mock.calls[0][0])).toContain("/api/people/P1?");
@@ -42,6 +41,7 @@ describe("home family", () => {
   it("else their first parents' family, else none", async () => {
     answer({ family_list: [], parent_family_list: ["F0", "F9"] });
     expect(await resolveHomeFamily()).toBe("F0");
+    setHomeFamilyHandle(null);
     person = "P2";
     answer({ family_list: [], parent_family_list: [] });
     expect(await resolveHomeFamily()).toBeNull();
@@ -50,16 +50,32 @@ describe("home family", () => {
     expect(await resolveHomeFamily()).toBeNull();
   });
 
-  it("reads the home person once, and again when it changes or failed", async () => {
+  it("stays put when the home person changes", async () => {
     answer({ family_list: ["F1"] });
     await resolveHomeFamily();
-    await resolveHomeFamily();
-    expect(apiFetch).toHaveBeenCalledTimes(1);
     person = "P2";
+    expect(await resolveHomeFamily()).toBe("F1");
+    person = null;
+    expect(await resolveHomeFamily()).toBe("F1");
+    expect(apiFetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("tries again later when there was nothing to start from, or it failed", async () => {
+    answer({ family_list: [], parent_family_list: [] });
+    expect(await resolveHomeFamily()).toBeNull();
     answer({ error: { message: "down" } }, 500);
     await expect(resolveHomeFamily()).rejects.toThrow();
     answer({ family_list: ["F2"] });
     expect(await resolveHomeFamily()).toBe("F2");
+  });
+
+  it("keeps a family picked while the first one was loading", async () => {
+    apiFetch.mockImplementationOnce(async () => {
+      setHomeFamilyHandle("MINE");
+      return new Response(JSON.stringify({ family_list: ["F1"] }));
+    });
+    expect(await resolveHomeFamily()).toBe("MINE");
+    expect(getHomeFamilyHandle()).toBe("MINE");
   });
 
   it("waits for the account's linked person when there's no home person yet", async () => {
@@ -69,12 +85,12 @@ describe("home family", () => {
     expect(await resolveHomeFamily()).toBe("F3");
   });
 
-  it("is the chosen family, per tree, until put back", async () => {
+  it("is the chosen family, per tree, until started over", async () => {
     setHomeFamilyHandle("MINE");
     expect(await resolveHomeFamily()).toBe("MINE");
     expect(apiFetch).not.toHaveBeenCalled();
     treeId = "tree2";
-    expect(getChosenHomeFamily()).toBeNull();
+    expect(getHomeFamilyHandle()).toBeNull();
     treeId = "tree1";
     setHomeFamilyHandle(null);
     answer({ family_list: ["F1"] });

@@ -256,9 +256,9 @@ function HomePersonButton() {
   );
 }
 
-/** The same for the home family (homeFamilyPreference.ts). Its default
- * comes from the server, so the handle is looked up here, and again on the
- * click in case the home person changed since. */
+/** The same for the home family (homeFamilyPreference.ts). Its first
+ * value comes from the server, so the handle is looked up here, and again
+ * on the click in case that failed. */
 function HomeFamilyButton() {
   // undefined: still being looked up, or couldn't be.
   const [handle, setHandle] = useState<string | null | undefined>(undefined);

@@ -1,8 +1,9 @@
 // The home family: a named bookmark for one family, beside the home person
 // (homePersonPreference.ts). Kept the same way, per browser and per tree,
-// so nothing in the tree changes. With none chosen it's the home person's
-// own first family, else their first parents' family, and so follows a
-// change of home person.
+// so nothing in the tree changes. The first time it's needed it's set to the
+// home person's own first family, else their first parents' family. From
+// then on it's a choice like any other: changing the home person leaves it
+// alone.
 import { getToken, getTreeId } from "../auth/auth";
 import { API_BASE } from "../config";
 import { apiFetch } from "./apiFetch";
@@ -11,9 +12,6 @@ import { getHomePersonHandle, loadLinkedPerson } from "./homePersonPreference";
 import { STORAGE_KEYS } from "./storageKeys";
 
 const STORAGE_KEY = STORAGE_KEYS.homeFamily;
-/** How long a default is reused, so paging through a list filtered by
- * Env.HOME_FAMILY doesn't read the home person again for every page. */
-const DEFAULT_TTL_MS = 30_000;
 
 function readAll(): Record<string, string> {
   try {
@@ -29,12 +27,13 @@ function treeKey(): string {
   return getTreeId() ?? "unknown";
 }
 
-/** The family chosen in this browser, or null when it's the default one. */
-export function getChosenHomeFamily(): string | null {
+/** The home family kept in this browser, or null before there is one. */
+export function getHomeFamilyHandle(): string | null {
   return readAll()[treeKey()] || null;
 }
 
-/** null goes back to the home person's own family. */
+/** null forgets it, so resolveHomeFamily() starts again from the home
+ * person as they are now. */
 export function setHomeFamilyHandle(handle: string | null): void {
   const all = readAll();
   if (handle) all[treeKey()] = handle;
@@ -53,29 +52,27 @@ async function fetchDefault(person: string, token?: string): Promise<string | nu
   return own?.[0] ?? parents?.[0] ?? null;
 }
 
-let lastDefault: { key: string; at: number; handle: Promise<string | null> } | null = null;
-
-/** The home family's handle, or null when there's none: nothing chosen,
- * and no home person or one with no families. */
+/** The home family's handle, setting it from the home person if there's
+ * none yet. null when that gives nothing (no home person, or one with no
+ * families), and then it's tried again next time. */
 export async function resolveHomeFamily(token?: string): Promise<string | null> {
-  const chosen = getChosenHomeFamily();
-  if (chosen) return chosen;
+  const kept = getHomeFamilyHandle();
+  if (kept) return kept;
+  const tree = treeKey();
   // On a first visit the home person may still be on its way.
   if (!getHomePersonHandle()) await loadLinkedPerson();
   const person = getHomePersonHandle();
-  if (!person) return null;
-  const key = `${treeKey()}:${person}`;
-  if (lastDefault?.key !== key || Date.now() - lastDefault.at > DEFAULT_TTL_MS) {
-    const entry = { key, at: Date.now(), handle: fetchDefault(person, token) };
-    lastDefault = entry;
-    entry.handle.catch(() => {
-      if (lastDefault === entry) lastDefault = null;
-    });
+  const initial = person ? await fetchDefault(person, token) : null;
+  // Picked, or the tree changed, while that was loading.
+  if (treeKey() !== tree) return initial;
+  const picked = getHomeFamilyHandle();
+  if (picked) return picked;
+  if (initial) {
+    try {
+      setHomeFamilyHandle(initial);
+    } catch {
+      // Storage full or blocked: worked out again next time.
+    }
   }
-  return lastDefault.handle;
-}
-
-/** Test hook. */
-export function forgetDefaultHomeFamily(): void {
-  lastDefault = null;
+  return initial;
 }
