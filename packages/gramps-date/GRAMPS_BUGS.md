@@ -76,6 +76,14 @@ date sets through every language and format.
 - **Empty input becomes text-only.** `parse("")` gives a text-only date
   instead of an empty one.
 
+## Dates as people write them, not read
+
+- **Spanish.** "12 de enero de 1850", the usual written form, becomes
+  text-only: Gramps reads only "12 enero 1850". So do the wordings that go
+  with it ("antes del 12 de enero de 1850", "del ... al ...") and "a. C."
+  for BCE ("44 a. C."; Gramps wants "44 B.C."). gramps-date reads them
+  (`DateLocale.typedForms`), and still displays dates as Gramps does.
+
 ## Generator-only
 
 - **Parser state leaks between languages.** `DateParser` keeps its month

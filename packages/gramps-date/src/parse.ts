@@ -131,7 +131,8 @@ interface CalendarMonthTables {
 interface LayoutMatcher {
   re: RegExp;
   months: "names" | "number" | "roman";
-  /** The numbered format this came from (for ParseDateOptions.grampsFormat). */
+  /** The numbered format this came from (for ParseDateOptions.grampsFormat);
+   * -1 for a DateLocale.typedForms pattern, which is no format's. */
   index: number;
 }
 
@@ -237,10 +238,10 @@ function wordMaps(locale: DateLocale): WordMaps {
   const maps: WordMaps = {
     calendars: lowerMap(locale.calendarWords),
     qualities: lowerMap(locale.qualityWords),
-    modifiers: lowerMap(locale.modifierWords),
+    modifiers: lowerMap({ ...locale.modifierWords, ...locale.typedForms?.modifierWords }),
     modifiersAfter: lowerMap(locale.modifierWordsAfterDate),
     newyears: lowerMap(locale.newyearWords),
-    bce: [...locale.bceWords],
+    bce: [...locale.bceWords, ...(locale.typedForms?.bceWords ?? [])],
     originals: { calendars: [], qualities: [], modifiers: [], modifiersAfter: [] },
   };
   const add = <T,>(kind: keyof WordMaps["originals"], map: Map<string, T>, word: string, value: T) => {
@@ -447,6 +448,13 @@ function compileLocale(locale: DateLocale): CompiledLocale {
     [Calendar.VIETNAMESE_LUNAR]: buildTextTables(monthTable(t.vietnamese, locale.lunarMonths.vietnamese), locale.textPatterns.vietnamese, locale.lunarMonths.vietnamese, other, roman),
   };
 
+  for (const tables of Object.values(months)) {
+    const alt = reLongestFirst([...tables.toIndex.keys()]).slice(1, -1);
+    for (const source of locale.typedForms?.datePatterns ?? []) {
+      tables.layoutMatchers.push({ re: new RegExp(source.replace("{months}", alt), "i"), months: "names", index: -1 });
+    }
+  }
+
   const words = wordMaps(locale);
   const p = (name: keyof DateLocale["parserPatterns"]) => pattern(locale, name, words);
   const qualityAlt = reLongestFirst([...words.qualities.keys(), ...words.originals.qualities]).slice(1, -1);
@@ -454,7 +462,7 @@ function compileLocale(locale: DateLocale): CompiledLocale {
     locale,
     months,
     words,
-    spanTemplates: distinct(locale.templates.map((t) => t.span)).flatMap((t) => templateMatchers(t, qualityAlt)),
+    spanTemplates: distinct([...locale.templates.map((t) => t.span), ...(locale.typedForms?.spanTemplates ?? [])]).flatMap((t) => templateMatchers(t, qualityAlt)),
     rangeTemplates: distinct(locale.templates.map((t) => t.range)).flatMap((t) => templateMatchers(t, qualityAlt)),
     // Most literal text first, so a plain "{quality}{date}" can't claim
     // "tính toánto 1789" before "{quality}to {date}" does ("to" is also a
