@@ -187,13 +187,29 @@ items, they are numbered: "Indiana 1817 (1)", "(2)" and so on.</p>
 <p>A child place's shape or image draws on top of its parent's, so a smaller
 overlay never disappears under a larger one that encloses it.</p>
 <h3 id="when-an-overlay-appears">When an overlay appears</h3>
-<p>An overlay's visible date range comes from the date on whichever place
-you're viewing it from. A farm outline with no date shows all the time,
-while an old map only appears when the historical mode's year falls inside
-the era its place's name applied.</p>
-<p>Overlays with different eras at the same physical spot need their own
-place records (one for the county-era name, one for the township-era one,
-say), since a place's date lives on its name, not on the overlay.</p>
+<p>Shapes and images follow the historical map's year in different ways:</p>
+<ul>
+<li><strong>A shape</strong> (a region, line or point) can have years of its own. Select
+it in the drawing editor and fill in <strong>Years it shows</strong>: a year, or a
+range such as "from 1850 to 1880". Left empty, the shape always shows.</li>
+<li><strong>An image</strong> follows the date on the name of the place it belongs to. An
+old map on a place whose name is dated 1850 to 1880 shows only in those
+years, and one on a place with no date always shows.</li>
+</ul>
+<p>Images from different eras at the same spot need their own place records
+(one for the county-era name, one for the township-era one, say), since the
+date lives on the place's name.</p>
+<p>The Overlays panel gives the years beside each item, and says "hidden now"
+for one that's off the map because of them.</p>
+<h4 id="a-boundary-that-changed-over-time">A boundary that changed over time</h4>
+<p>One overlay can hold every version of a boundary. Give each version the
+same name and its own years, and the map shows the one for its year. In the
+year a boundary changed, that's the new one. A map that isn't showing a
+particular year has the latest version.</p>
+<p>Map files that already have dates on their shapes, such as those from the
+<a href="https://publications.newberry.org/ahcb/" target="_blank" rel="noreferrer noopener">Atlas of Historical County Boundaries</a>,
+work this way as soon as you upload them. A whole state is a very large
+overlay, so start with a small one.</p>
 <h3 id="coordinates-filled-in-for-you">Coordinates filled in for you</h3>
 <p>Saving an overlay fills in coordinates for any of its places that don't
 have any yet, using the center of whatever was drawn. A place created just
