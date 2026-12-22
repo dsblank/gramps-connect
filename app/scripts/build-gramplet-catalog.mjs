@@ -3,7 +3,8 @@
 // single gramplet-store/catalog.json: a plain JSON array of CatalogEntry
 // objects (app/src/pyodidePoc/types.ts), each manifest's fields plus its
 // code inlined and, if present, an iconUrl pointing at gramplet-store/
-// icons/<id>.<ext>.
+// icons/<id>.<ext>. An entry with a screenshot.png gets a screenshot (small
+// and full size) instead: see scripts/store-screenshots.py, which makes them.
 //
 // NOT part of `npm install`/the app build (see package.json's own
 // "postinstall", which is copy-wasm.mjs, not this) -- gramplet-store/ ships
@@ -31,6 +32,11 @@ const appDir = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const repoRoot = path.dirname(appDir);
 const storeDir = path.join(repoRoot, "gramplet-store");
 const iconsDir = path.join(storeDir, "icons");
+// Made from each entry's screenshot.png by scripts/store-screenshots.py; this
+// build only checks they're there and up to date.
+const screenshotsDir = path.join(storeDir, "screenshots");
+const MAX_SMALL_SCREENSHOT = 100 * 1024;
+const MAX_FULL_SCREENSHOT = 1024 * 1024;
 // The listing (metadata only, no code) and one zip per entry version
 // (MULTIFILE_GRAMPLETS_PLAN.md). A published zip is never replaced.
 const listingsDir = path.join(storeDir, "listings");
@@ -126,6 +132,25 @@ async function loadEntry(slug) {
     }
   }
 
+  // Its picture: named after the screenshot's own hash, so one made from an
+  // older screenshot is never taken for the current one.
+  let screenshot;
+  const screenshotPath = path.join(entryDir, "screenshot.png");
+  if (await fileExists(screenshotPath)) {
+    const hash = createHash("sha256").update(await readFile(screenshotPath)).digest("hex").slice(0, 8);
+    screenshot = { small: `screenshots/${slug}-${hash}-small.webp`, full: `screenshots/${slug}-${hash}.webp` };
+    for (const [file, limit] of [[screenshot.small, MAX_SMALL_SCREENSHOT], [screenshot.full, MAX_FULL_SCREENSHOT]]) {
+      const filePath = path.join(storeDir, file);
+      if (!(await fileExists(filePath))) {
+        throw new Error(`gramplet-store/source/${slug}/screenshot.png is new or changed: run python3 scripts/store-screenshots.py ${slug}`);
+      }
+      const { size } = await stat(filePath);
+      if (size > limit) {
+        throw new Error(`gramplet-store/${file} is ${Math.round(size / 1024)} KB; the most allowed is ${limit / 1024} KB. Use a simpler or smaller screenshot`);
+      }
+    }
+  }
+
   // Every other file in the folder goes into the zip as it is.
   const files = {};
   async function collect(dir, prefix) {
@@ -133,7 +158,7 @@ async function loadEntry(slug) {
       const rel = prefix + d.name;
       if (d.isDirectory()) {
         if (d.name !== "__pycache__") await collect(path.join(dir, d.name), rel + "/");
-      } else if (!(prefix === "" && (d.name === "manifest.json" || d.name === "gramplet.py" || /^README(\.[a-z]{2,3}(_[A-Z]{2})?)?\.md$/.test(d.name) || /^icon\./.test(d.name)))) {
+      } else if (!(prefix === "" && (d.name === "manifest.json" || d.name === "gramplet.py" || /^README(\.[a-z]{2,3}(_[A-Z]{2})?)?\.md$/.test(d.name) || /^icon\./.test(d.name) || d.name === "screenshot.png"))) {
         files[rel] = new Uint8Array(await readFile(path.join(dir, d.name)));
       }
     }
@@ -254,6 +279,7 @@ async function loadEntry(slug) {
     readmeTranslations: Object.keys(readmeTranslations).length ? readmeTranslations : undefined,
     source,
     iconUrl,
+    screenshot,
     code,
     files,
   };
@@ -348,6 +374,13 @@ await mkdir(listingsDir, { recursive: true });
 await mkdir(downloadDir, { recursive: true });
 await rm(readmeDir, { recursive: true, force: true });
 await mkdir(readmeDir);
+// Pictures nothing uses any more (a replaced screenshot, a removed entry).
+const usedScreenshots = new Set(entries.flatMap((e) => (e.screenshot ? Object.values(e.screenshot) : [])));
+if (await fileExists(screenshotsDir)) {
+  for (const name of await readdir(screenshotsDir)) {
+    if (!usedScreenshots.has(`screenshots/${name}`)) await rm(path.join(screenshotsDir, name));
+  }
+}
 const listing = [];
 for (const entry of entries) {
   const zipName = `${entry.id}-${entry.version}.zip`;
@@ -366,10 +399,11 @@ for (const entry of entries) {
     const help = { readme: entry.readme, readmeTranslations: entry.readmeTranslations };
     await writeFile(path.join(readmeDir, `${entry.id}.json`), JSON.stringify(help, null, 2) + "\n");
   }
-  const { code: _code, files: _files, readme: _readme, readmeTranslations: _readmeTranslations, iconUrl, ...meta } = entry;
+  const { code: _code, files: _files, readme: _readme, readmeTranslations: _readmeTranslations, iconUrl, screenshot, ...meta } = entry;
   listing.push({
     ...meta,
     ...(iconUrl ? { iconUrl: `../${iconUrl}` } : {}),
+    ...(screenshot ? { screenshot: { small: `../${screenshot.small}`, full: `../${screenshot.full}` } } : {}),
     url: `../download/${zipName}`,
     sha256: createHash("sha256").update(bytes).digest("hex"),
     ...(entry.readme ? { readmeUrl: `readme/${entry.id}.json` } : {}),
@@ -382,6 +416,6 @@ console.log(`build-gramplet-catalog: wrote ${listing.length} entries to ${path.r
 // Older Gramps Connect versions read catalog.json, with the code inside.
 // Only single-file entries can go there.
 const catalogPath = path.join(storeDir, "catalog.json");
-const singleFile = entries.filter((e) => Object.keys(e.files).length === 0).map(({ files: _files, readme: _readme, readmeTranslations: _readmeTranslations, ...e }) => e);
+const singleFile = entries.filter((e) => Object.keys(e.files).length === 0).map(({ files: _files, readme: _readme, readmeTranslations: _readmeTranslations, screenshot: _screenshot, ...e }) => e);
 await writeFile(catalogPath, JSON.stringify(singleFile, null, 2) + "\n");
 console.log(`build-gramplet-catalog: wrote ${singleFile.length} entries to ${path.relative(repoRoot, catalogPath)}`);

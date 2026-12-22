@@ -275,7 +275,10 @@
         "description": "An interactive plotly choropleth map colored by how many people (across the tree, or the current filtered list) were born in each country -- no ISO codes needed, just each birthplace's own recorded enclosing country."
       }
     },
-    "iconUrl": "../icons/births-by-country-choropleth.svg",
+    "screenshot": {
+      "small": "../screenshots/births-by-country-choropleth-67424fa2-small.webp",
+      "full": "../screenshots/births-by-country-choropleth-67424fa2.webp"
+    },
     "url": "../download/births-by-country-choropleth-1.3.2.zip",
     "sha256": "1ac3a665a43f49ef0629c59fc3d97115cc8947435a896031d1102496be9bee04",
     "readmeUrl": "readme/births-by-country-choropleth.json"
@@ -386,7 +389,10 @@
       "from": "https://github.com/jlmborges/ContextualFamilyTrees",
       "commit": "874dbbf513e51b382c01f23f9340b36065e62b79"
     },
-    "iconUrl": "../icons/contextual-family-trees.svg",
+    "screenshot": {
+      "small": "../screenshots/contextual-family-trees-1a73ea70-small.webp",
+      "full": "../screenshots/contextual-family-trees-1a73ea70.webp"
+    },
     "url": "../download/contextual-family-trees-1.1.2.zip",
     "sha256": "483313195dfb5d81de80a96d5aee17c195224ddefa4c32803a806978549a2c09",
     "readmeUrl": "readme/contextual-family-trees.json"
@@ -460,7 +466,10 @@
         "description": "The selected person's descendants and their partners as life bars on one time line, generation by generation, with marriages, divorces and remarriages, and dates worked out from the other events when they aren't recorded. Click a person to see their details."
       }
     },
-    "iconUrl": "../icons/descendants-timeline.svg",
+    "screenshot": {
+      "small": "../screenshots/descendants-timeline-5b6bef91-small.webp",
+      "full": "../screenshots/descendants-timeline-5b6bef91.webp"
+    },
     "url": "../download/descendants-timeline-1.0.2.zip",
     "sha256": "05f87a45d5b97b9e8e61d90c7a5c79f965a83fd691375cd1255604e775e9b4ff",
     "readmeUrl": "readme/descendants-timeline.json"
@@ -533,7 +542,10 @@
         "description": "A couple and their children as bars on one time line, from birth to death: the family's homes, the marriage, everyone's age at each family event, and each child's own marriages, divorces, partners' deaths and children. Click a person to see their details."
       }
     },
-    "iconUrl": "../icons/family-timeline.svg",
+    "screenshot": {
+      "small": "../screenshots/family-timeline-5c989205-small.webp",
+      "full": "../screenshots/family-timeline-5c989205.webp"
+    },
     "url": "../download/family-timeline-1.1.4.zip",
     "sha256": "045c3ce3a685b5776489fa1bc74b87fb244020523b011038023f463ea38f34bc",
     "readmeUrl": "readme/family-timeline.json"
@@ -601,7 +613,10 @@
         "description": "Finds the groups of people in the tree that aren't connected to each other by any family or association, largest first. Pick one to see who's in it and when each was last changed, or tag them all, with an existing tag or a new one."
       }
     },
-    "iconUrl": "../icons/islands.svg",
+    "screenshot": {
+      "small": "../screenshots/islands-e9da48c9-small.webp",
+      "full": "../screenshots/islands-e9da48c9.webp"
+    },
     "url": "../download/islands-1.1.3.zip",
     "sha256": "1d2b25d4f85072192120c36dcd334fb814dd9be9eac89ad3e0b705bc89ffa18c",
     "readmeUrl": "readme/islands.json"
