@@ -6,9 +6,17 @@
     "de": {
       "name": "Personen ohne Quellen vertraulich machen",
       "description": "Markiert alle ohne jede Quelle als vertraulich: ohne Fundstelle bei der Person oder bei etwas, das bei ihr verzeichnet ist (Namen, Attribute, Adressen, Beziehungen, Fotos), bei ihren Ereignissen oder ihrer Rolle darin, oder bei ihrer Verknüpfung mit der Familie ihrer Eltern. Beim Öffnen siehst du, wer sich ändern würde; „Diese Änderungen speichern“ speichert es. Verwendet den aktuellen Personenfilter, falls es einen gibt."
+    },
+    "es": {
+      "name": "Marcar como privadas las personas sin fuentes",
+      "description": "Marca como privadas todas las personas sin ninguna fuente: sin citas en la persona ni en nada de lo registrado en ella (nombres, atributos, direcciones, asociaciones, fotos), en sus eventos o su participación en ellos, ni en el vínculo con la familia de sus padres. Al abrirlo se muestra a quién afectaría; Guardar estos cambios lo guarda. Usa el filtro de personas actual, si lo hay."
+    },
+    "fr": {
+      "name": "Marquer privés les individus sans source",
+      "description": "Marque comme privés tous les individus sans aucune source : aucune citation sur l'individu ni sur ce qui est enregistré pour lui (noms, attributs, adresses, associations, photos), sur ses évènements ou sa participation à ceux-ci, ni sur le lien avec la famille de ses parents. À l'ouverture, il montre qui serait modifié ; Enregistrer ces modifications les enregistre. Utilise le filtre d'individus actuel, s'il y en a un."
     }
   },
-  "version": "1.2.2",
+  "version": "1.2.3",
   "added": "2026-10-10",
   "author": "Gramps Connect",
   "category": "data quality",

@@ -6,9 +6,17 @@
     "de": {
       "name": "Mögliche doppelte Personen",
       "description": "Paare von Personen mit demselben Namen (ohne Rücksicht auf Akzente und Groß- und Kleinschreibung), die im Abstand weniger Jahre geboren wurden: Kandidaten zum Prüfen und Zusammenführen."
+    },
+    "es": {
+      "name": "Posibles personas duplicadas",
+      "description": "Pares de personas con el mismo nombre (sin tener en cuenta acentos ni mayúsculas) nacidas con pocos años de diferencia: candidatas a revisar y fusionar."
+    },
+    "fr": {
+      "name": "Doublons possibles d'individus",
+      "description": "Paires d'individus portant le même nom (sans tenir compte des accents ni des majuscules) et nés à quelques années d'intervalle : des candidats à vérifier et à fusionner."
     }
   },
-  "version": "1.1.2",
+  "version": "1.1.3",
   "added": "2026-10-09",
   "author": "Gramps Connect",
   "category": "data quality",

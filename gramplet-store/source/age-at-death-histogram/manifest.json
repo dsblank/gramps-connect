@@ -7,11 +7,19 @@
       "name": "Histogramm des Sterbealters",
       "description": "Ein interaktives Plotly-Histogramm des Sterbealters aller Personen im Stammbaum (oder in der aktuell gefilterten Liste), bei denen Geburts- und Sterbedatum verzeichnet sind."
     },
+    "es": {
+      "name": "Histograma de la edad al fallecer",
+      "description": "Un histograma interactivo (plotly) de la edad al fallecer de todas las personas del árbol (o de la lista filtrada actual) que tienen registradas las fechas de nacimiento y de defunción."
+    },
+    "fr": {
+      "name": "Histogramme de l'âge au décès",
+      "description": "Un histogramme interactif (plotly) de l'âge au décès de tous les individus de l'arbre (ou de la liste filtrée actuelle) dont les dates de naissance et de décès sont enregistrées."
+    },
     "pl": {
       "name": "Histogram długości życia"
     }
   },
-  "version": "1.3.3",
+  "version": "1.3.4",
   "added": "2026-09-01",
   "author": "Gramps Connect",
   "category": "chart",

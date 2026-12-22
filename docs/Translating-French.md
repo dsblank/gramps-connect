@@ -12,6 +12,7 @@ only covers what is different for French.
 | Gramps' own words (Cancel, Birth, Father, types, roles) | `app/public/lang/gramps/fr.json` and the server | Listed in `desktopStrings` in `app/src/i18n/i18n.ts`. Change them in Gramps' Weblate, not here. |
 | Gramps Web's words | `app/public/lang/fr.json` | Copied in from Weblate. Don't edit by hand. |
 | The app's own text | `app/public/lang/app/fr.json` | A test fails when a string the app shows is missing here. |
+| Gramplet Store entries | `translations.fr` in each `gramplet-store/source/<id>/manifest.json`, and `README.fr.md` | Gramplet output stays English, so help pages quote its labels in English with the French beside them. Bump `version` and rebuild the Store. |
 | Wiki | `{Page}.fr.md` in the wiki repo | Stamped with `scripts/sync-wiki-translations.py stamp PAGE fr`. |
 | Story editor | `packages/story` | Already has French. |
 
@@ -73,6 +74,7 @@ Gramps' own terms:
 | undo | annuler |
 | merge | fusionner |
 | charts | graphiques |
+| timeline (a drawing of lives) | frise chronologique, ligne du temps |
 | preferences | préférences |
 | edit (menu) | éditer |
 

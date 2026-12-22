@@ -6,9 +6,17 @@
     "de": {
       "name": "Ereignisse",
       "description": "Jedes Ereignis, an dem die ausgewählte Person teilnimmt, mit Rolle, Datum und Ort."
+    },
+    "es": {
+      "name": "Eventos",
+      "description": "Todos los eventos en los que participa la persona seleccionada, con el papel, la fecha y el lugar."
+    },
+    "fr": {
+      "name": "Évènements",
+      "description": "Tous les évènements auxquels participe l'individu sélectionné, avec le rôle, la date et le lieu."
     }
   },
-  "version": "1.1.1",
+  "version": "1.1.2",
   "added": "2026-09-01",
   "author": "Gramps Connect",
   "category": "detail",

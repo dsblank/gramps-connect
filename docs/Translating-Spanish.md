@@ -12,6 +12,7 @@ only covers what is different for Spanish.
 | Gramps' own words (Cancel, Birth, Father, types, roles) | `app/public/lang/gramps/es.json` and the server | Listed in `desktopStrings` in `app/src/i18n/i18n.ts`. Change them in Gramps' Weblate, not here. |
 | Gramps Web's words | `app/public/lang/es.json` | Copied in from Weblate. Don't edit by hand. |
 | The app's own text | `app/public/lang/app/es.json` | A test fails when a string the app shows is missing here. |
+| Gramplet Store entries | `translations.es` in each `gramplet-store/source/<id>/manifest.json`, and `README.es.md` | Gramplet output stays English, so help pages quote its labels in English with the Spanish beside them. Bump `version` and rebuild the Store. |
 | Wiki | `{Page}.es.md` in the wiki repo | Stamped with `scripts/sync-wiki-translations.py stamp PAGE es`. |
 | Story editor | `packages/story` | Already has Spanish. |
 

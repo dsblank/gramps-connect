@@ -3,7 +3,7 @@
     "id": "age-at-death-by-decade",
     "name": "Age at Death by Decade",
     "description": "A chart of the typical (median) age at death for each decade of birth or death, with how many people each bar is based on. Uses the current People filter, if there is one.",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "added": "2026-10-09",
     "author": "Gramps Connect",
     "category": "chart",
@@ -13,20 +13,28 @@
         "name": "Sterbealter nach Jahrzehnt",
         "description": "Ein Diagramm des typischen Sterbealters (Median) für jedes Jahrzehnt der Geburt oder des Todes, mit der Zahl der Personen, auf der jeder Balken beruht. Verwendet den aktuellen Personenfilter, falls es einen gibt."
       },
+      "es": {
+        "name": "Edad al fallecer por década",
+        "description": "Un diagrama de la edad típica (mediana) al fallecer en cada década de nacimiento o defunción, con el número de personas en que se basa cada barra. Usa el filtro de personas actual, si lo hay."
+      },
+      "fr": {
+        "name": "Âge au décès par décennie",
+        "description": "Un graphique de l'âge typique (médian) au décès pour chaque décennie de naissance ou de décès, avec le nombre d'individus sur lequel repose chaque barre. Utilise le filtre d'individus actuel, s'il y en a un."
+      },
       "en": {
         "name": "Age at Death by Decade",
         "description": "A chart of the typical (median) age at death for each decade of birth or death, with how many people each bar is based on. Uses the current People filter, if there is one."
       }
     },
     "iconUrl": "../icons/age-at-death-by-decade.svg",
-    "url": "../download/age-at-death-by-decade-1.0.2.zip",
-    "sha256": "bb9ca238fc265cdba0dbb7dc0738c553fffd8b10e3b269169147b69082b752a0"
+    "url": "../download/age-at-death-by-decade-1.0.3.zip",
+    "sha256": "63eafcfda73be189ad09f944b525a92573efd52a789399fa4aac403bf6d8b2e8"
   },
   {
     "id": "age-at-death-histogram",
     "name": "Age-at-Death Histogram",
     "description": "An interactive plotly histogram of age at death across everyone in the tree (or the current filtered list) with both a birth and death date recorded.",
-    "version": "1.3.3",
+    "version": "1.3.4",
     "added": "2026-09-01",
     "author": "Gramps Connect",
     "category": "chart",
@@ -39,6 +47,14 @@
         "name": "Histogramm des Sterbealters",
         "description": "Ein interaktives Plotly-Histogramm des Sterbealters aller Personen im Stammbaum (oder in der aktuell gefilterten Liste), bei denen Geburts- und Sterbedatum verzeichnet sind."
       },
+      "es": {
+        "name": "Histograma de la edad al fallecer",
+        "description": "Un histograma interactivo (plotly) de la edad al fallecer de todas las personas del árbol (o de la lista filtrada actual) que tienen registradas las fechas de nacimiento y de defunción."
+      },
+      "fr": {
+        "name": "Histogramme de l'âge au décès",
+        "description": "Un histogramme interactif (plotly) de l'âge au décès de tous les individus de l'arbre (ou de la liste filtrée actuelle) dont les dates de naissance et de décès sont enregistrées."
+      },
       "pl": {
         "name": "Histogram długości życia"
       },
@@ -48,14 +64,14 @@
       }
     },
     "iconUrl": "../icons/age-at-death-histogram.svg",
-    "url": "../download/age-at-death-histogram-1.3.3.zip",
-    "sha256": "48336182adb61149a378955e57c7463999e46f4dbf1476c76ad7d1fdcba87bbb"
+    "url": "../download/age-at-death-histogram-1.3.4.zip",
+    "sha256": "eef526d4a12702001be8e4a585685ccafd50e458f7ddf5de9f85570c018d849c"
   },
   {
     "id": "all-relationships",
     "name": "All Relationships to Home Person",
     "description": "Every way the selected person is related to your Home person, with the common ancestor(s) each path goes through.",
-    "version": "1.1.2",
+    "version": "1.1.3",
     "added": "2026-09-01",
     "author": "Gramps Connect",
     "category": "detail",
@@ -68,20 +84,28 @@
         "name": "Alle Beziehungen zur Hauptperson",
         "description": "Jede Art, wie die ausgewählte Person mit deiner Hauptperson verwandt ist, mit dem oder den gemeinsamen Vorfahren, über die jeder Weg führt."
       },
+      "es": {
+        "name": "Todos los parentescos con la persona inicial",
+        "description": "Todas las formas en que la persona seleccionada está emparentada con su persona inicial, con los ascendientes comunes por los que pasa cada una."
+      },
+      "fr": {
+        "name": "Toutes les relations avec l'individu par défaut",
+        "description": "Toutes les façons dont l'individu sélectionné est apparenté à votre individu par défaut, avec le ou les ancêtres communs par lesquels passe chacune."
+      },
       "en": {
         "name": "All Relationships to Home Person",
         "description": "Every way the selected person is related to your Home person, with the common ancestor(s) each path goes through."
       }
     },
     "iconUrl": "../icons/all-relationships.svg",
-    "url": "../download/all-relationships-1.1.2.zip",
-    "sha256": "ea40b0c8106be4dab18cf68ddb71026a3b556a71804fe81fa33152cbac9f7103"
+    "url": "../download/all-relationships-1.1.3.zip",
+    "sha256": "713cf76051840f1a911500c4c66151c6be4241609fa55e6250140f6b4269d4ac"
   },
   {
     "id": "attribute-usage",
     "name": "Attribute Usage",
     "description": "Every attribute type in use in the tree, as a table: how many people, families, events, media, sources and citations have each, and how many links (a person's part in an event, a link to a photo). Click a count to see those records with their values.",
-    "version": "1.4.2",
+    "version": "1.4.3",
     "added": "2026-11-22",
     "author": "Gramps Connect",
     "category": "utility",
@@ -91,20 +115,28 @@
         "name": "Verwendung der Attribute",
         "description": "Jeder im Stammbaum verwendete Attributtyp als Tabelle: wie viele Personen, Familien, Ereignisse, Medien, Quellen und Fundstellen ihn haben und wie viele Verknüpfungen (die Rolle einer Person bei einem Ereignis, eine Verknüpfung zu einem Foto). Klicke auf eine Zahl, um diese Datensätze mit ihren Werten zu sehen."
       },
+      "es": {
+        "name": "Uso de los atributos",
+        "description": "Todos los tipos de atributo que se usan en el árbol, en una tabla: cuántas personas, familias, eventos, objetos, fuentes y citas tienen cada uno, y cuántos vínculos (la participación de una persona en un evento, el vínculo a una foto). Haga clic en un número para ver esos registros con sus valores."
+      },
+      "fr": {
+        "name": "Utilisation des attributs",
+        "description": "Tous les types d'attribut utilisés dans l'arbre, dans un tableau : combien d'individus, de familles, d'évènements, de médias, de sources et de citations ont chacun d'eux, et combien de liens (la participation d'un individu à un évènement, le lien vers une photo). Cliquez sur un nombre pour voir ces enregistrements avec leurs valeurs."
+      },
       "en": {
         "name": "Attribute Usage",
         "description": "Every attribute type in use in the tree, as a table: how many people, families, events, media, sources and citations have each, and how many links (a person's part in an event, a link to a photo). Click a count to see those records with their values."
       }
     },
     "iconUrl": "../icons/attribute-usage.svg",
-    "url": "../download/attribute-usage-1.4.2.zip",
-    "sha256": "9ac6d7f12105990bebf6d420a70b523ca854dcee38310e50d64adb7c5565b8ac"
+    "url": "../download/attribute-usage-1.4.3.zip",
+    "sha256": "7ae0b037a6080c38a3f857541850d517315eb85c40fbd8bd08bc5d8732f6f6ef"
   },
   {
     "id": "attributes",
     "name": "Attributes",
     "description": "Every attribute recorded on the selected person.",
-    "version": "1.1.1",
+    "version": "1.1.2",
     "added": "2026-09-01",
     "author": "Gramps Connect",
     "category": "detail",
@@ -117,20 +149,28 @@
         "name": "Attribute",
         "description": "Jedes bei der ausgewählten Person verzeichnete Attribut."
       },
+      "es": {
+        "name": "Atributos",
+        "description": "Todos los atributos registrados de la persona seleccionada."
+      },
+      "fr": {
+        "name": "Attributs",
+        "description": "Tous les attributs enregistrés pour l'individu sélectionné."
+      },
       "en": {
         "name": "Attributes",
         "description": "Every attribute recorded on the selected person."
       }
     },
     "iconUrl": "../icons/attributes.svg",
-    "url": "../download/attributes-1.1.1.zip",
-    "sha256": "7c9dccd098b7b493d42cc3e61c92671b74a09799996072eda5d7ca3f8a8a0893"
+    "url": "../download/attributes-1.1.2.zip",
+    "sha256": "6849819b4809dff0dc167003b9857df9f20fa6d359c9b441e3bfc639f7e48d61"
   },
   {
     "id": "backlinks",
     "name": "Backlinks",
     "description": "Every other record in the tree that refers to the selected person.",
-    "version": "1.1.1",
+    "version": "1.1.2",
     "added": "2026-09-01",
     "author": "Gramps Connect",
     "category": "detail",
@@ -143,20 +183,28 @@
         "name": "Rückverweise",
         "description": "Jeder andere Datensatz im Stammbaum, der auf die ausgewählte Person verweist."
       },
+      "es": {
+        "name": "Referencias a la persona",
+        "description": "Todos los demás registros del árbol que hacen referencia a la persona seleccionada."
+      },
+      "fr": {
+        "name": "Références à l'individu",
+        "description": "Tous les autres enregistrements de l'arbre qui font référence à l'individu sélectionné."
+      },
       "en": {
         "name": "Backlinks",
         "description": "Every other record in the tree that refers to the selected person."
       }
     },
     "iconUrl": "../icons/backlinks.svg",
-    "url": "../download/backlinks-1.1.1.zip",
-    "sha256": "8299332ca3c9849caf821555bc9610a02cac95cf81668ad7cb4945d17031c643"
+    "url": "../download/backlinks-1.1.2.zip",
+    "sha256": "4374cf556c1b5641411006dbc92f0203d97a88d5c17e600f6af1260ccf7f5940"
   },
   {
     "id": "bibliography",
     "name": "Bibliography",
     "description": "Every source behind the selected record -- its own citations and those of its names, events and families, and of a person's link to their parents -- as a numbered bibliography in the tree's citation formats, ready to copy.",
-    "version": "1.1.2",
+    "version": "1.1.3",
     "added": "2026-11-22",
     "author": "Gramps Connect",
     "category": "detail",
@@ -175,20 +223,28 @@
         "name": "Bibliografie",
         "description": "Jede Quelle hinter dem ausgewählten Datensatz (seine eigenen Fundstellen und die seiner Namen, Ereignisse und Familien sowie der Verknüpfung einer Person mit ihren Eltern) als nummerierte Bibliografie in den Fundstellenformaten des Stammbaums, bereit zum Kopieren."
       },
+      "es": {
+        "name": "Bibliografía",
+        "description": "Todas las fuentes en que se apoya el registro seleccionado (sus propias citas y las de sus nombres, eventos y familias, y las del vínculo de una persona con sus padres), como bibliografía numerada con los formatos de cita del árbol, lista para copiar."
+      },
+      "fr": {
+        "name": "Bibliographie",
+        "description": "Toutes les sources sur lesquelles s'appuie l'enregistrement sélectionné (ses propres citations et celles de ses noms, évènements et familles, et celles du lien d'un individu avec ses parents), sous forme de bibliographie numérotée dans les formats de citation de l'arbre, prête à copier."
+      },
       "en": {
         "name": "Bibliography",
         "description": "Every source behind the selected record -- its own citations and those of its names, events and families, and of a person's link to their parents -- as a numbered bibliography in the tree's citation formats, ready to copy."
       }
     },
     "iconUrl": "../icons/bibliography.svg",
-    "url": "../download/bibliography-1.1.2.zip",
-    "sha256": "e8ced5283d66fbe33350ee3f820ba52bd0c2f7def85f717bc97f2bb3b5640c53"
+    "url": "../download/bibliography-1.1.3.zip",
+    "sha256": "984b3b15286e47b1575671df1a799c85e44b69e417c272fdd0790395dba1b793"
   },
   {
     "id": "births-by-country-choropleth",
     "name": "Births by Country (Choropleth)",
     "description": "An interactive plotly choropleth map colored by how many people (across the tree, or the current filtered list) were born in each country -- no ISO codes needed, just each birthplace's own recorded enclosing country.",
-    "version": "1.3.2",
+    "version": "1.3.3",
     "added": "2026-09-19",
     "author": "Gramps Connect",
     "category": "chart",
@@ -201,20 +257,28 @@
         "name": "Geburten nach Land (Choroplethenkarte)",
         "description": "Eine interaktive Plotly-Choroplethenkarte, eingefärbt danach, wie viele Personen (im ganzen Stammbaum oder in der aktuell gefilterten Liste) in jedem Land geboren wurden. Keine ISO-Codes nötig, nur das für jeden Geburtsort verzeichnete übergeordnete Land."
       },
+      "es": {
+        "name": "Nacimientos por país (mapa de coropletas)",
+        "description": "Un mapa de coropletas interactivo (plotly) coloreado según cuántas personas (de todo el árbol o de la lista filtrada actual) nacieron en cada país. No hacen falta códigos ISO: basta con el país contenedor registrado en cada lugar de nacimiento."
+      },
+      "fr": {
+        "name": "Naissances par pays (carte choroplèthe)",
+        "description": "Une carte choroplèthe interactive (plotly) colorée selon le nombre d'individus (de tout l'arbre ou de la liste filtrée actuelle) nés dans chaque pays. Aucun code ISO n'est nécessaire : le pays englobant enregistré pour chaque lieu de naissance suffit."
+      },
       "en": {
         "name": "Births by Country (Choropleth)",
         "description": "An interactive plotly choropleth map colored by how many people (across the tree, or the current filtered list) were born in each country -- no ISO codes needed, just each birthplace's own recorded enclosing country."
       }
     },
     "iconUrl": "../icons/births-by-country-choropleth.svg",
-    "url": "../download/births-by-country-choropleth-1.3.2.zip",
-    "sha256": "1ac3a665a43f49ef0629c59fc3d97115cc8947435a896031d1102496be9bee04"
+    "url": "../download/births-by-country-choropleth-1.3.3.zip",
+    "sha256": "b90e4b3cded28a109e922ef28e39f7f6e8ecab48d00b05d3934ea6ac8c81e0f6"
   },
   {
     "id": "children",
     "name": "Children",
     "description": "The children of the selected person, with their birth and death dates and other parent.",
-    "version": "1.1.1",
+    "version": "1.1.2",
     "added": "2026-09-01",
     "author": "Gramps Connect",
     "category": "detail",
@@ -227,20 +291,28 @@
         "name": "Kinder",
         "description": "Die Kinder der ausgewählten Person, mit Geburts- und Sterbedaten und dem anderen Elternteil."
       },
+      "es": {
+        "name": "Hijos",
+        "description": "Los hijos de la persona seleccionada, con sus fechas de nacimiento y defunción y el otro progenitor."
+      },
+      "fr": {
+        "name": "Enfants",
+        "description": "Les enfants de l'individu sélectionné, avec leurs dates de naissance et de décès et leur autre parent."
+      },
       "en": {
         "name": "Children",
         "description": "The children of the selected person, with their birth and death dates and other parent."
       }
     },
     "iconUrl": "../icons/children.svg",
-    "url": "../download/children-1.1.1.zip",
-    "sha256": "32a849fe1e5ad2e01f3c49e50f6b319760f16895c8d6dda95447cd6f1d3ad94f"
+    "url": "../download/children-1.1.2.zip",
+    "sha256": "797ba3300444e8d354e07d7c8a3f5d9a3d8a9f5c3775257f8bc4c1a2e7ce72d0"
   },
   {
     "id": "citations",
     "name": "Citations",
     "description": "The citations attached to the selected person, with source, page and confidence.",
-    "version": "1.1.1",
+    "version": "1.1.2",
     "added": "2026-09-01",
     "author": "Gramps Connect",
     "category": "detail",
@@ -253,20 +325,28 @@
         "name": "Fundstellen",
         "description": "Die der ausgewählten Person beigefügten Fundstellen, mit Quelle, Seite und Glaubwürdigkeit."
       },
+      "es": {
+        "name": "Citas",
+        "description": "Las citas asociadas a la persona seleccionada, con la fuente, la página y la confianza."
+      },
+      "fr": {
+        "name": "Citations",
+        "description": "Les citations rattachées à l'individu sélectionné, avec la source, la page et le niveau de confiance."
+      },
       "en": {
         "name": "Citations",
         "description": "The citations attached to the selected person, with source, page and confidence."
       }
     },
     "iconUrl": "../icons/citations.svg",
-    "url": "../download/citations-1.1.1.zip",
-    "sha256": "d1329c477adec450c847e2e74b8259f5cc80120dd5e6cbf37e01e9c77e2c7647"
+    "url": "../download/citations-1.1.2.zip",
+    "sha256": "a30b3bdf5e2aa4c6261ae20ac8ccfd309f80edeb4cc3c83c82a5169bb498266e"
   },
   {
     "id": "contextual-family-trees",
     "name": "Contextual Family Trees",
     "description": "The selected person's family drawn in context: parents, partners and children, with each couple's own families around them. Click a person to see their details; double-click to move to them.",
-    "version": "1.1.2",
+    "version": "1.1.3",
     "added": "2026-12-05",
     "author": "José Luís Cabral de Moura Borges",
     "category": "chart",
@@ -283,6 +363,14 @@
         "name": "Stammbäume im Zusammenhang",
         "description": "Die Familie der ausgewählten Person im Zusammenhang gezeichnet: Eltern, Partner und Kinder, mit den eigenen Familien jedes Paares um sie herum. Klicke auf eine Person, um ihre Angaben zu sehen; ein Doppelklick wechselt zu ihr."
       },
+      "es": {
+        "name": "Árboles genealógicos en contexto",
+        "description": "La familia de la persona seleccionada dibujada en su contexto: padres, parejas e hijos, con las familias de cada pareja alrededor. Haga clic en una persona para ver sus detalles; haga doble clic para pasar a ella."
+      },
+      "fr": {
+        "name": "Arbres familiaux en contexte",
+        "description": "La famille de l'individu sélectionné dessinée dans son contexte : parents, conjoints et enfants, avec les familles de chaque couple autour. Cliquez sur un individu pour voir ses détails ; double-cliquez pour passer à lui."
+      },
       "en": {
         "name": "Contextual Family Trees",
         "description": "The selected person's family drawn in context: parents, partners and children, with each couple's own families around them. Click a person to see their details; double-click to move to them."
@@ -293,14 +381,14 @@
       "commit": "874dbbf513e51b382c01f23f9340b36065e62b79"
     },
     "iconUrl": "../icons/contextual-family-trees.svg",
-    "url": "../download/contextual-family-trees-1.1.2.zip",
-    "sha256": "483313195dfb5d81de80a96d5aee17c195224ddefa4c32803a806978549a2c09"
+    "url": "../download/contextual-family-trees-1.1.3.zip",
+    "sha256": "f6ab412d74b5a92c8ae94a03d008681451b8996d490050d00f76a8fbb29f6e88"
   },
   {
     "id": "coordinates",
     "name": "Coordinates",
     "description": "Latitude and longitude of every place the selected person (and their families) have an event at.",
-    "version": "1.1.1",
+    "version": "1.1.2",
     "added": "2026-09-01",
     "author": "Gramps Connect",
     "category": "detail",
@@ -313,20 +401,28 @@
         "name": "Koordinaten",
         "description": "Breiten- und Längengrad jedes Ortes, an dem die ausgewählte Person (und ihre Familien) ein Ereignis haben."
       },
+      "es": {
+        "name": "Coordenadas",
+        "description": "Latitud y longitud de cada lugar en el que la persona seleccionada (y sus familias) tiene un evento."
+      },
+      "fr": {
+        "name": "Coordonnées",
+        "description": "Latitude et longitude de chaque lieu où l'individu sélectionné (et ses familles) a un évènement."
+      },
       "en": {
         "name": "Coordinates",
         "description": "Latitude and longitude of every place the selected person (and their families) have an event at."
       }
     },
     "iconUrl": "../icons/coordinates.svg",
-    "url": "../download/coordinates-1.1.1.zip",
-    "sha256": "ff90d15b3051105ac13366e906c6a95875f9a5f3b1702ad8372e56f68a72c434"
+    "url": "../download/coordinates-1.1.2.zip",
+    "sha256": "58f4d2bfbc49b61cf7bce0180954579475837042af7fac978185060e57450be7"
   },
   {
     "id": "descendants-timeline",
     "name": "Descendants Timeline",
     "description": "The selected person's descendants and their partners as life bars on one time line, generation by generation, with marriages, divorces and remarriages, and dates worked out from the other events when they aren't recorded. Click a person to see their details.",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "added": "2026-12-16",
     "author": "Philippe Pouliquen, Brian McCullough",
     "category": "chart",
@@ -344,20 +440,28 @@
         "name": "Zeitleiste der Nachkommen",
         "description": "Die Nachkommen der ausgewählten Person und ihre Partner als Lebensbalken auf einer Zeitleiste, Generation für Generation, mit Ehen, Scheidungen und Wiederverheiratungen, und Daten, die aus den anderen Ereignissen erschlossen werden, wenn sie nicht verzeichnet sind. Klicke auf eine Person, um ihre Angaben zu sehen."
       },
+      "es": {
+        "name": "Cronograma de descendientes",
+        "description": "Los descendientes de la persona seleccionada y sus parejas como barras de vida en una sola línea de tiempo, generación a generación, con matrimonios, divorcios y nuevos matrimonios, y con fechas deducidas de los demás eventos cuando no están registradas. Haga clic en una persona para ver sus detalles."
+      },
+      "fr": {
+        "name": "Frise chronologique des descendants",
+        "description": "Les descendants de l'individu sélectionné et leurs conjoints sous forme de barres de vie sur une même ligne du temps, génération par génération, avec mariages, divorces et remariages, et des dates déduites des autres évènements quand elles ne sont pas enregistrées. Cliquez sur un individu pour voir ses détails."
+      },
       "en": {
         "name": "Descendants Timeline",
         "description": "The selected person's descendants and their partners as life bars on one time line, generation by generation, with marriages, divorces and remarriages, and dates worked out from the other events when they aren't recorded. Click a person to see their details."
       }
     },
     "iconUrl": "../icons/descendants-timeline.svg",
-    "url": "../download/descendants-timeline-1.0.2.zip",
-    "sha256": "05f87a45d5b97b9e8e61d90c7a5c79f965a83fd691375cd1255604e775e9b4ff"
+    "url": "../download/descendants-timeline-1.0.3.zip",
+    "sha256": "2b3536636b82873a8fbbb9b8c5fb0628ac97d5e42dba97de25247904433208a8"
   },
   {
     "id": "events",
     "name": "Events",
     "description": "Every event the selected person takes part in, with role, date and place.",
-    "version": "1.1.1",
+    "version": "1.1.2",
     "added": "2026-09-01",
     "author": "Gramps Connect",
     "category": "detail",
@@ -370,20 +474,28 @@
         "name": "Ereignisse",
         "description": "Jedes Ereignis, an dem die ausgewählte Person teilnimmt, mit Rolle, Datum und Ort."
       },
+      "es": {
+        "name": "Eventos",
+        "description": "Todos los eventos en los que participa la persona seleccionada, con el papel, la fecha y el lugar."
+      },
+      "fr": {
+        "name": "Évènements",
+        "description": "Tous les évènements auxquels participe l'individu sélectionné, avec le rôle, la date et le lieu."
+      },
       "en": {
         "name": "Events",
         "description": "Every event the selected person takes part in, with role, date and place."
       }
     },
     "iconUrl": "../icons/events.svg",
-    "url": "../download/events-1.1.1.zip",
-    "sha256": "31bd57edaca7d4873615dc6aa4d66a0f23ef68f00197c08bd245f470f33ae041"
+    "url": "../download/events-1.1.2.zip",
+    "sha256": "91cdaebeb5fece49237b18ca6974ae0dfe72e7dd9effc5e4d06ef440727b75ce"
   },
   {
     "id": "family-timeline",
     "name": "Family Timeline",
     "description": "A couple and their children as bars on one time line, from birth to death: the family's homes, the marriage, everyone's age at each family event, and each child's own marriages, divorces, partners' deaths and children. Click a person to see their details.",
-    "version": "1.1.4",
+    "version": "1.1.5",
     "added": "2026-12-16",
     "author": "Gramps Connect",
     "category": "chart",
@@ -400,20 +512,28 @@
         "name": "Familien-Zeitleiste",
         "description": "Ein Paar und seine Kinder als Balken auf einer Zeitleiste, von der Geburt bis zum Tod: die Wohnorte der Familie, die Hochzeit, das Alter aller bei jedem Familienereignis und die eigenen Ehen, Scheidungen, Todesfälle von Partnern und Kinder jedes Kindes. Klicke auf eine Person, um ihre Angaben zu sehen."
       },
+      "es": {
+        "name": "Cronograma familiar",
+        "description": "Una pareja y sus hijos como barras en una sola línea de tiempo, del nacimiento a la defunción: los domicilios de la familia, el matrimonio, la edad de cada uno en cada evento familiar y los matrimonios, divorcios, fallecimientos de la pareja e hijos de cada hijo. Haga clic en una persona para ver sus detalles."
+      },
+      "fr": {
+        "name": "Frise chronologique familiale",
+        "description": "Un couple et ses enfants sous forme de barres sur une même ligne du temps, de la naissance au décès : les domiciles de la famille, le mariage, l'âge de chacun à chaque évènement familial, et les mariages, divorces, décès du conjoint et enfants de chaque enfant. Cliquez sur un individu pour voir ses détails."
+      },
       "en": {
         "name": "Family Timeline",
         "description": "A couple and their children as bars on one time line, from birth to death: the family's homes, the marriage, everyone's age at each family event, and each child's own marriages, divorces, partners' deaths and children. Click a person to see their details."
       }
     },
     "iconUrl": "../icons/family-timeline.svg",
-    "url": "../download/family-timeline-1.1.4.zip",
-    "sha256": "045c3ce3a685b5776489fa1bc74b87fb244020523b011038023f463ea38f34bc"
+    "url": "../download/family-timeline-1.1.5.zip",
+    "sha256": "235d5e75eec97996be5078352ad363f7afd5a9c50fb986879a8087a95f03fc23"
   },
   {
     "id": "gallery",
     "name": "Gallery",
     "description": "The media records attached to the selected person.",
-    "version": "1.1.1",
+    "version": "1.1.2",
     "added": "2026-09-01",
     "author": "Gramps Connect",
     "category": "detail",
@@ -426,20 +546,28 @@
         "name": "Galerie",
         "description": "Die der ausgewählten Person beigefügten Medien."
       },
+      "es": {
+        "name": "Galería",
+        "description": "Los objetos audiovisuales asociados a la persona seleccionada."
+      },
+      "fr": {
+        "name": "Galerie",
+        "description": "Les médias rattachés à l'individu sélectionné."
+      },
       "en": {
         "name": "Gallery",
         "description": "The media records attached to the selected person."
       }
     },
     "iconUrl": "../icons/gallery.svg",
-    "url": "../download/gallery-1.1.1.zip",
-    "sha256": "0c6f7bcb01bc74c52a53adee47dff69533ff8738f18ed06548fca3c0111c2f30"
+    "url": "../download/gallery-1.1.2.zip",
+    "sha256": "5f3490d532a41bb9322f38dbfb007625745443541a4213c185c43b585ed2605c"
   },
   {
     "id": "islands",
     "name": "Islands",
     "description": "Finds the groups of people in the tree that aren't connected to each other by any family or association, largest first. Pick one to see who's in it and when each was last changed, or tag them all, with an existing tag or a new one.",
-    "version": "1.1.3",
+    "version": "1.1.4",
     "added": "2026-12-10",
     "author": "Gramps Connect",
     "category": "data quality",
@@ -451,20 +579,28 @@
         "name": "Inseln",
         "description": "Findet die Gruppen von Personen im Stammbaum, die durch keine Familie und keine Beziehung miteinander verbunden sind, die größte zuerst. Wähle eine aus, um zu sehen, wer dazugehört und wann jede Person zuletzt geändert wurde, oder versieh alle mit einem vorhandenen oder einem neuen Etikett."
       },
+      "es": {
+        "name": "Islas",
+        "description": "Encuentra los grupos de personas del árbol que no están conectados entre sí por ninguna familia ni asociación, del mayor al menor. Elija uno para ver quiénes lo forman y cuándo se modificó cada persona por última vez, o póngales a todas una etiqueta, existente o nueva."
+      },
+      "fr": {
+        "name": "Îlots",
+        "description": "Trouve les groupes d'individus de l'arbre qui ne sont reliés entre eux par aucune famille ni association, du plus grand au plus petit. Choisissez-en un pour voir qui en fait partie et quand chacun a été modifié pour la dernière fois, ou donnez à tous une étiquette, existante ou nouvelle."
+      },
       "en": {
         "name": "Islands",
         "description": "Finds the groups of people in the tree that aren't connected to each other by any family or association, largest first. Pick one to see who's in it and when each was last changed, or tag them all, with an existing tag or a new one."
       }
     },
     "iconUrl": "../icons/islands.svg",
-    "url": "../download/islands-1.1.3.zip",
-    "sha256": "1d2b25d4f85072192120c36dcd334fb814dd9be9eac89ad3e0b705bc89ffa18c"
+    "url": "../download/islands-1.1.4.zip",
+    "sha256": "d273db228a8ac54366084114c8673100157b03d0be62572c484d6ac2666090de"
   },
   {
     "id": "mark-unsourced-private",
     "name": "Mark Unsourced People Private",
     "description": "Marks everyone with no source at all -- no citation on the person or anything recorded on them (names, attributes, addresses, associations, photos), on their events or their part in them, or on their link to their parents' family -- as private. Opening it shows who would change; Save these changes saves it. Uses the current People filter, if there is one.",
-    "version": "1.2.2",
+    "version": "1.2.3",
     "added": "2026-10-10",
     "author": "Gramps Connect",
     "category": "data quality",
@@ -475,20 +611,28 @@
         "name": "Personen ohne Quellen vertraulich machen",
         "description": "Markiert alle ohne jede Quelle als vertraulich: ohne Fundstelle bei der Person oder bei etwas, das bei ihr verzeichnet ist (Namen, Attribute, Adressen, Beziehungen, Fotos), bei ihren Ereignissen oder ihrer Rolle darin, oder bei ihrer Verknüpfung mit der Familie ihrer Eltern. Beim Öffnen siehst du, wer sich ändern würde; „Diese Änderungen speichern“ speichert es. Verwendet den aktuellen Personenfilter, falls es einen gibt."
       },
+      "es": {
+        "name": "Marcar como privadas las personas sin fuentes",
+        "description": "Marca como privadas todas las personas sin ninguna fuente: sin citas en la persona ni en nada de lo registrado en ella (nombres, atributos, direcciones, asociaciones, fotos), en sus eventos o su participación en ellos, ni en el vínculo con la familia de sus padres. Al abrirlo se muestra a quién afectaría; Guardar estos cambios lo guarda. Usa el filtro de personas actual, si lo hay."
+      },
+      "fr": {
+        "name": "Marquer privés les individus sans source",
+        "description": "Marque comme privés tous les individus sans aucune source : aucune citation sur l'individu ni sur ce qui est enregistré pour lui (noms, attributs, adresses, associations, photos), sur ses évènements ou sa participation à ceux-ci, ni sur le lien avec la famille de ses parents. À l'ouverture, il montre qui serait modifié ; Enregistrer ces modifications les enregistre. Utilise le filtre d'individus actuel, s'il y en a un."
+      },
       "en": {
         "name": "Mark Unsourced People Private",
         "description": "Marks everyone with no source at all -- no citation on the person or anything recorded on them (names, attributes, addresses, associations, photos), on their events or their part in them, or on their link to their parents' family -- as private. Opening it shows who would change; Save these changes saves it. Uses the current People filter, if there is one."
       }
     },
     "iconUrl": "../icons/mark-unsourced-private.svg",
-    "url": "../download/mark-unsourced-private-1.2.2.zip",
-    "sha256": "908c19bb1416b00530927b8c5822f068109cd3aa621303d7a53bfa60b18ae291"
+    "url": "../download/mark-unsourced-private-1.2.3.zip",
+    "sha256": "34ed81d8ebfd02b5541e5372abf435f9138ba136ff52666c609982f9af120d7d"
   },
   {
     "id": "notes",
     "name": "Notes",
     "description": "The notes attached to the selected person.",
-    "version": "1.1.1",
+    "version": "1.1.2",
     "added": "2026-09-01",
     "author": "Gramps Connect",
     "category": "detail",
@@ -501,20 +645,28 @@
         "name": "Notizen",
         "description": "Die der ausgewählten Person beigefügten Notizen."
       },
+      "es": {
+        "name": "Notas",
+        "description": "Las notas asociadas a la persona seleccionada."
+      },
+      "fr": {
+        "name": "Notes",
+        "description": "Les notes rattachées à l'individu sélectionné."
+      },
       "en": {
         "name": "Notes",
         "description": "The notes attached to the selected person."
       }
     },
     "iconUrl": "../icons/notes.svg",
-    "url": "../download/notes-1.1.1.zip",
-    "sha256": "d93dc301c10d27fc893b1208273208c6b5ee7147e3d715222ae499fc5cdaf8c3"
+    "url": "../download/notes-1.1.2.zip",
+    "sha256": "16ad23a1e7b2783282736e92a5ae0f41fe338964b39036ce613f6ab837ee70a7"
   },
   {
     "id": "people-without-sources",
     "name": "People Without Sources",
     "description": "Everyone with no source at all -- no citation on the person or anything recorded on them (names, attributes, addresses, associations, photos), on their events or their part in them, or on their link to their parents' family. Uses the current People filter, if there is one.",
-    "version": "1.2.2",
+    "version": "1.2.3",
     "added": "2026-10-09",
     "author": "Gramps Connect",
     "category": "data quality",
@@ -524,20 +676,28 @@
         "name": "Personen ohne Quellen",
         "description": "Alle ohne jede Quelle: ohne Fundstelle bei der Person oder bei etwas, das bei ihr verzeichnet ist (Namen, Attribute, Adressen, Beziehungen, Fotos), bei ihren Ereignissen oder ihrer Rolle darin, oder bei ihrer Verknüpfung mit der Familie ihrer Eltern. Verwendet den aktuellen Personenfilter, falls es einen gibt."
       },
+      "es": {
+        "name": "Personas sin fuentes",
+        "description": "Todas las personas sin ninguna fuente: sin citas en la persona ni en nada de lo registrado en ella (nombres, atributos, direcciones, asociaciones, fotos), en sus eventos o su participación en ellos, ni en el vínculo con la familia de sus padres. Usa el filtro de personas actual, si lo hay."
+      },
+      "fr": {
+        "name": "Individus sans source",
+        "description": "Tous les individus sans aucune source : aucune citation sur l'individu ni sur ce qui est enregistré pour lui (noms, attributs, adresses, associations, photos), sur ses évènements ou sa participation à ceux-ci, ni sur le lien avec la famille de ses parents. Utilise le filtre d'individus actuel, s'il y en a un."
+      },
       "en": {
         "name": "People Without Sources",
         "description": "Everyone with no source at all -- no citation on the person or anything recorded on them (names, attributes, addresses, associations, photos), on their events or their part in them, or on their link to their parents' family. Uses the current People filter, if there is one."
       }
     },
     "iconUrl": "../icons/people-without-sources.svg",
-    "url": "../download/people-without-sources-1.2.2.zip",
-    "sha256": "170f4792856a72195686b3a5967a9e3f1ef487a644dc08a05772ba01fe2e59cc"
+    "url": "../download/people-without-sources-1.2.3.zip",
+    "sha256": "a1a1cf1f21fd5e6b24d51425b540de32ec696c3267966f74296ad772da2597d5"
   },
   {
     "id": "person-details",
     "name": "Person Details",
     "description": "A summary of the selected person: IDs, gender, alternate names, parents, life events and key attributes.",
-    "version": "1.1.1",
+    "version": "1.1.2",
     "added": "2026-09-01",
     "author": "Gramps Connect",
     "category": "detail",
@@ -550,20 +710,28 @@
         "name": "Personenangaben",
         "description": "Eine Übersicht über die ausgewählte Person: IDs, Geschlecht, weitere Namen, Eltern, Lebensereignisse und wichtige Attribute."
       },
+      "es": {
+        "name": "Detalles de la persona",
+        "description": "Un resumen de la persona seleccionada: identificadores, sexo, nombres alternativos, padres, eventos de su vida y atributos principales."
+      },
+      "fr": {
+        "name": "Détails de l'individu",
+        "description": "Un résumé de l'individu sélectionné : identifiants, sexe, autres noms, parents, évènements de sa vie et attributs principaux."
+      },
       "en": {
         "name": "Person Details",
         "description": "A summary of the selected person: IDs, gender, alternate names, parents, life events and key attributes."
       }
     },
     "iconUrl": "../icons/person-details.svg",
-    "url": "../download/person-details-1.1.1.zip",
-    "sha256": "4bac3fc94a878f74403e7e1cf3f4b38c5147d97ef63b21df5bda2623c854f4c1"
+    "url": "../download/person-details-1.1.2.zip",
+    "sha256": "9dfc94f61990ca25f2ad706d5fc242e4bb2f9ce4a1ad543e0a514cc07367054d"
   },
   {
     "id": "possible-duplicate-people",
     "name": "Possible Duplicate People",
     "description": "Pairs of people with the same name (ignoring accents and case) born within a few years of each other -- candidates to check and merge.",
-    "version": "1.1.2",
+    "version": "1.1.3",
     "added": "2026-10-09",
     "author": "Gramps Connect",
     "category": "data quality",
@@ -573,20 +741,28 @@
         "name": "Mögliche doppelte Personen",
         "description": "Paare von Personen mit demselben Namen (ohne Rücksicht auf Akzente und Groß- und Kleinschreibung), die im Abstand weniger Jahre geboren wurden: Kandidaten zum Prüfen und Zusammenführen."
       },
+      "es": {
+        "name": "Posibles personas duplicadas",
+        "description": "Pares de personas con el mismo nombre (sin tener en cuenta acentos ni mayúsculas) nacidas con pocos años de diferencia: candidatas a revisar y fusionar."
+      },
+      "fr": {
+        "name": "Doublons possibles d'individus",
+        "description": "Paires d'individus portant le même nom (sans tenir compte des accents ni des majuscules) et nés à quelques années d'intervalle : des candidats à vérifier et à fusionner."
+      },
       "en": {
         "name": "Possible Duplicate People",
         "description": "Pairs of people with the same name (ignoring accents and case) born within a few years of each other -- candidates to check and merge."
       }
     },
     "iconUrl": "../icons/possible-duplicate-people.svg",
-    "url": "../download/possible-duplicate-people-1.1.2.zip",
-    "sha256": "30f2667035ebcbdffdea0a3d1d9ed4f916b32e217ef74d8b389f2bf09f3ff000"
+    "url": "../download/possible-duplicate-people-1.1.3.zip",
+    "sha256": "281702c6c200f7fd81803a0f6edf44622caa4dfb695fbbcaa07f4f49a18d05ba"
   },
   {
     "id": "pygal-charts",
     "name": "Pygal Charts",
     "description": "Top-10 surnames as a bar chart and a gender split as a pie chart, drawn with the offline pygal library, within the current filter if one is applied.",
-    "version": "1.2.1",
+    "version": "1.2.2",
     "added": "2026-09-01",
     "author": "Gramps Connect",
     "category": "chart",
@@ -599,20 +775,28 @@
         "name": "Pygal-Diagramme",
         "description": "Die 10 häufigsten Nachnamen als Balkendiagramm und die Verteilung der Geschlechter als Tortendiagramm, gezeichnet mit der Offline-Bibliothek pygal, innerhalb des aktuellen Filters, falls einer angewandt ist."
       },
+      "es": {
+        "name": "Diagramas Pygal",
+        "description": "Los 10 apellidos más frecuentes en un diagrama de barras y la distribución por sexo en un diagrama circular, dibujados con la biblioteca pygal, que funciona sin conexión, dentro del filtro actual si hay uno aplicado."
+      },
+      "fr": {
+        "name": "Graphiques Pygal",
+        "description": "Les 10 noms de famille les plus fréquents dans un graphique à barres et la répartition par sexe dans un graphique circulaire, dessinés avec la bibliothèque pygal, qui fonctionne hors ligne, dans les limites du filtre actuel s'il y en a un."
+      },
       "en": {
         "name": "Pygal Charts",
         "description": "Top-10 surnames as a bar chart and a gender split as a pie chart, drawn with the offline pygal library, within the current filter if one is applied."
       }
     },
     "iconUrl": "../icons/pygal-charts.svg",
-    "url": "../download/pygal-charts-1.2.1.zip",
-    "sha256": "f496d9402f4998d8996c7566146fc204993ab3ed7d587ee5f8b0ad28ef725575"
+    "url": "../download/pygal-charts-1.2.2.zip",
+    "sha256": "24415a20dfa1068acd9bef15501ab8d3b5475f56ecf3b36f36f7cb67d1f51570"
   },
   {
     "id": "relationship",
     "name": "Relationship to Home Person",
     "description": "How the selected person is related to your Home person -- the same wording Gramps Desktop uses, in-laws and connections through marriages included -- with a chart of the people the relationship goes through.",
-    "version": "2.0.2",
+    "version": "2.0.3",
     "added": "2026-09-01",
     "author": "Gramps Connect",
     "category": "detail",
@@ -625,20 +809,28 @@
         "name": "Beziehung zur Hauptperson",
         "description": "Wie die ausgewählte Person mit deiner Hauptperson verwandt ist, in denselben Worten wie Gramps Desktop, einschließlich angeheirateter Verwandter und Verbindungen über Ehen, mit einem Diagramm der Personen, über die die Beziehung führt."
       },
+      "es": {
+        "name": "Parentesco con la persona inicial",
+        "description": "Qué parentesco tiene la persona seleccionada con su persona inicial, con las mismas palabras que usa Gramps de escritorio, incluidos los parientes políticos y las conexiones por matrimonio, y con un diagrama de las personas por las que pasa el parentesco."
+      },
+      "fr": {
+        "name": "Relation avec l'individu par défaut",
+        "description": "La relation entre l'individu sélectionné et votre individu par défaut, avec les mêmes mots que Gramps sur ordinateur, y compris la belle-famille et les liens par mariage, et un graphique des individus par lesquels passe la relation."
+      },
       "en": {
         "name": "Relationship to Home Person",
         "description": "How the selected person is related to your Home person -- the same wording Gramps Desktop uses, in-laws and connections through marriages included -- with a chart of the people the relationship goes through."
       }
     },
     "iconUrl": "../icons/relationship.svg",
-    "url": "../download/relationship-2.0.2.zip",
-    "sha256": "badf7a7dceeb8200704a214c5c722e5c72bf37bfc973130ed8d0c26c01e3cb06"
+    "url": "../download/relationship-2.0.3.zip",
+    "sha256": "2f52c4a1a03ecf1196d207ff7db9fd9e7a00694719442b0256968871066f81f4"
   },
   {
     "id": "todo-tracker",
     "name": "Research To-Do Tracker",
     "description": "Research notes across the tree, with a toggle to only show ones mentioning TODO.",
-    "version": "1.2.1",
+    "version": "1.2.2",
     "added": "2026-09-01",
     "author": "Gramps Connect",
     "category": "utility",
@@ -651,20 +843,28 @@
         "name": "Offene Forschungsaufgaben",
         "description": "Forschungsnotizen im ganzen Stammbaum, mit einem Schalter, der nur die zeigt, die TODO erwähnen."
       },
+      "es": {
+        "name": "Tareas de investigación pendientes",
+        "description": "Las notas de investigación de todo el árbol, con una opción para mostrar solo las que mencionan TODO."
+      },
+      "fr": {
+        "name": "Suivi des recherches à faire",
+        "description": "Les notes de recherche de tout l'arbre, avec une option pour n'afficher que celles qui mentionnent TODO."
+      },
       "en": {
         "name": "Research To-Do Tracker",
         "description": "Research notes across the tree, with a toggle to only show ones mentioning TODO."
       }
     },
     "iconUrl": "../icons/todo-tracker.svg",
-    "url": "../download/todo-tracker-1.2.1.zip",
-    "sha256": "fe0a2701943ca4742a9e9c425ff44071ca97bbf769ea64d3d1610c368b061d2c"
+    "url": "../download/todo-tracker-1.2.2.zip",
+    "sha256": "f19d62a8cdcc57809cec27593cd2942ac3555b139867df3aa3424c9b22d09f24"
   },
   {
     "id": "selected-record",
     "name": "Selected Record Detail",
     "description": "Extra detail about whichever record is currently selected -- works across every object type (Person, Family, and everything else).",
-    "version": "1.1.1",
+    "version": "1.1.2",
     "added": "2026-09-01",
     "author": "Gramps Connect",
     "category": "utility",
@@ -674,20 +874,28 @@
         "name": "Angaben zum ausgewählten Datensatz",
         "description": "Zusätzliche Angaben zu dem gerade ausgewählten Datensatz, egal welcher Art (Person, Familie und alles andere)."
       },
+      "es": {
+        "name": "Detalles del registro seleccionado",
+        "description": "Más detalles sobre el registro seleccionado en cada momento. Funciona con todos los tipos de registro (personas, familias y todos los demás)."
+      },
+      "fr": {
+        "name": "Détails de l'enregistrement sélectionné",
+        "description": "Plus de détails sur l'enregistrement sélectionné. Fonctionne avec tous les types d'enregistrement (individus, familles et tous les autres)."
+      },
       "en": {
         "name": "Selected Record Detail",
         "description": "Extra detail about whichever record is currently selected -- works across every object type (Person, Family, and everything else)."
       }
     },
     "iconUrl": "../icons/selected-record.svg",
-    "url": "../download/selected-record-1.1.1.zip",
-    "sha256": "c3cac99acad621c8004eccb2fca4cb9f1d2481f8e4c7ce63a36d4ad0d0517584"
+    "url": "../download/selected-record-1.1.2.zip",
+    "sha256": "86024a901dfaf821007972e4b026ba796c8b00694911bfe52ba6a2daf3d0548c"
   },
   {
     "id": "tag-people",
     "name": "Tag People",
     "description": "Adds a tag you choose to everyone in the current People filter. Opening it shows who would change; Save these changes saves it.",
-    "version": "1.1.3",
+    "version": "1.1.4",
     "added": "2026-10-10",
     "author": "Gramps Connect",
     "category": "utility",
@@ -698,20 +906,28 @@
         "name": "Personen mit Etikett versehen",
         "description": "Versieht alle im aktuellen Personenfilter mit einem Etikett deiner Wahl. Beim Öffnen siehst du, wer sich ändern würde; „Diese Änderungen speichern“ speichert es."
       },
+      "es": {
+        "name": "Etiquetar personas",
+        "description": "Agrega la etiqueta que elija a todas las personas del filtro de personas actual. Al abrirlo se muestra a quién afectaría; Guardar estos cambios lo guarda."
+      },
+      "fr": {
+        "name": "Étiqueter des individus",
+        "description": "Ajoute l'étiquette de votre choix à tous les individus du filtre d'individus actuel. À l'ouverture, il montre qui serait modifié ; Enregistrer ces modifications les enregistre."
+      },
       "en": {
         "name": "Tag People",
         "description": "Adds a tag you choose to everyone in the current People filter. Opening it shows who would change; Save these changes saves it."
       }
     },
     "iconUrl": "../icons/tag-people.svg",
-    "url": "../download/tag-people-1.1.3.zip",
-    "sha256": "79b7916555482997da35c3b4cbb5e5df62fba5bda350b76eee4b0211a2bb67c9"
+    "url": "../download/tag-people-1.1.4.zip",
+    "sha256": "e7e9846b0b7a583a524fdf76425a3e7029f35fdf43cd23fa7b87673770d20870"
   },
   {
     "id": "to-do",
     "name": "To Do",
     "description": "The To Do notes attached to the selected person.",
-    "version": "1.1.1",
+    "version": "1.1.2",
     "added": "2026-09-01",
     "author": "Gramps Connect",
     "category": "detail",
@@ -724,20 +940,28 @@
         "name": "Zu erledigen",
         "description": "Die der ausgewählten Person beigefügten Notizen vom Typ „Zu erledigen“."
       },
+      "es": {
+        "name": "Pendiente",
+        "description": "Las notas de tipo Pendiente asociadas a la persona seleccionada."
+      },
+      "fr": {
+        "name": "À faire",
+        "description": "Les notes de type À faire rattachées à l'individu sélectionné."
+      },
       "en": {
         "name": "To Do",
         "description": "The To Do notes attached to the selected person."
       }
     },
     "iconUrl": "../icons/to-do.svg",
-    "url": "../download/to-do-1.1.1.zip",
-    "sha256": "95091fa9989294bda26ee2bce1a037df8c6d49d50394fedef2f9c752e067acfe"
+    "url": "../download/to-do-1.1.2.zip",
+    "sha256": "331c3df6eb43854581e4ab4b68e5c81bedb0acb9b6c5ca65f4044916a1ad5061"
   },
   {
     "id": "tree-statistics",
     "name": "Tree Statistics",
     "description": "A quick summary of how big this tree is: counts of people, families, events and more, plus a gender/missing-birth-date breakdown.",
-    "version": "1.1.1",
+    "version": "1.1.2",
     "added": "2026-09-01",
     "author": "Gramps Connect",
     "category": "utility",
@@ -746,13 +970,21 @@
         "name": "Stammbaum-Statistik",
         "description": "Eine kurze Übersicht, wie groß dieser Stammbaum ist: Zahl der Personen, Familien, Ereignisse und mehr, dazu eine Aufschlüsselung nach Geschlecht und fehlendem Geburtsdatum."
       },
+      "es": {
+        "name": "Estadísticas del árbol",
+        "description": "Un resumen rápido del tamaño del árbol: número de personas, familias, eventos y más, con un desglose por sexo y por fechas de nacimiento que faltan."
+      },
+      "fr": {
+        "name": "Statistiques de l'arbre",
+        "description": "Un résumé rapide de la taille de l'arbre : nombre d'individus, de familles, d'évènements et plus encore, avec une répartition par sexe et par dates de naissance manquantes."
+      },
       "en": {
         "name": "Tree Statistics",
         "description": "A quick summary of how big this tree is: counts of people, families, events and more, plus a gender/missing-birth-date breakdown."
       }
     },
     "iconUrl": "../icons/tree-statistics.svg",
-    "url": "../download/tree-statistics-1.1.1.zip",
-    "sha256": "6eb53db14be50b6415c32143b1dd542c4397ff1720db4c81deee02406df5cacb"
+    "url": "../download/tree-statistics-1.1.2.zip",
+    "sha256": "64c94a1a0872bf491dec3a5dd2dc6718d1f8091716ad300f87057dfbbd66fc10"
   }
 ]

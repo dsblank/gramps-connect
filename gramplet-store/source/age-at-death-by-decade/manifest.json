@@ -6,9 +6,17 @@
     "de": {
       "name": "Sterbealter nach Jahrzehnt",
       "description": "Ein Diagramm des typischen Sterbealters (Median) für jedes Jahrzehnt der Geburt oder des Todes, mit der Zahl der Personen, auf der jeder Balken beruht. Verwendet den aktuellen Personenfilter, falls es einen gibt."
+    },
+    "es": {
+      "name": "Edad al fallecer por década",
+      "description": "Un diagrama de la edad típica (mediana) al fallecer en cada década de nacimiento o defunción, con el número de personas en que se basa cada barra. Usa el filtro de personas actual, si lo hay."
+    },
+    "fr": {
+      "name": "Âge au décès par décennie",
+      "description": "Un graphique de l'âge typique (médian) au décès pour chaque décennie de naissance ou de décès, avec le nombre d'individus sur lequel repose chaque barre. Utilise le filtre d'individus actuel, s'il y en a un."
     }
   },
-  "version": "1.0.2",
+  "version": "1.0.3",
   "added": "2026-10-09",
   "author": "Gramps Connect",
   "category": "chart",

@@ -6,9 +6,17 @@
     "de": {
       "name": "Familien-Zeitleiste",
       "description": "Ein Paar und seine Kinder als Balken auf einer Zeitleiste, von der Geburt bis zum Tod: die Wohnorte der Familie, die Hochzeit, das Alter aller bei jedem Familienereignis und die eigenen Ehen, Scheidungen, Todesfälle von Partnern und Kinder jedes Kindes. Klicke auf eine Person, um ihre Angaben zu sehen."
+    },
+    "es": {
+      "name": "Cronograma familiar",
+      "description": "Una pareja y sus hijos como barras en una sola línea de tiempo, del nacimiento a la defunción: los domicilios de la familia, el matrimonio, la edad de cada uno en cada evento familiar y los matrimonios, divorcios, fallecimientos de la pareja e hijos de cada hijo. Haga clic en una persona para ver sus detalles."
+    },
+    "fr": {
+      "name": "Frise chronologique familiale",
+      "description": "Un couple et ses enfants sous forme de barres sur une même ligne du temps, de la naissance au décès : les domiciles de la famille, le mariage, l'âge de chacun à chaque évènement familial, et les mariages, divorces, décès du conjoint et enfants de chaque enfant. Cliquez sur un individu pour voir ses détails."
     }
   },
-  "version": "1.1.4",
+  "version": "1.1.5",
   "added": "2026-12-16",
   "author": "Gramps Connect",
   "category": "chart",

@@ -6,9 +6,17 @@
     "de": {
       "name": "Fundstellen",
       "description": "Die der ausgewählten Person beigefügten Fundstellen, mit Quelle, Seite und Glaubwürdigkeit."
+    },
+    "es": {
+      "name": "Citas",
+      "description": "Las citas asociadas a la persona seleccionada, con la fuente, la página y la confianza."
+    },
+    "fr": {
+      "name": "Citations",
+      "description": "Les citations rattachées à l'individu sélectionné, avec la source, la page et le niveau de confiance."
     }
   },
-  "version": "1.1.1",
+  "version": "1.1.2",
   "added": "2026-09-01",
   "author": "Gramps Connect",
   "category": "detail",

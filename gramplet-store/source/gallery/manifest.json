@@ -6,9 +6,17 @@
     "de": {
       "name": "Galerie",
       "description": "Die der ausgewählten Person beigefügten Medien."
+    },
+    "es": {
+      "name": "Galería",
+      "description": "Los objetos audiovisuales asociados a la persona seleccionada."
+    },
+    "fr": {
+      "name": "Galerie",
+      "description": "Les médias rattachés à l'individu sélectionné."
     }
   },
-  "version": "1.1.1",
+  "version": "1.1.2",
   "added": "2026-09-01",
   "author": "Gramps Connect",
   "category": "detail",
