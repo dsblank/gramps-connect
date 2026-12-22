@@ -4,8 +4,10 @@ import type { ViewConfig } from "../../store/views";
 /** Every section calls this instead of navigating directly -- RelatedPanel
  * is mounted twice (top pane vs. inside ReferenceDetail's bottom pane) with
  * two different implementations wired in by AsideSplit: top sets a local
- * sub-selection, bottom rewrites location.hash to actually switch views. */
-export type OnNavigate = (type: string, handle: string, refMeta?: RefMeta, refOwner?: RefOwner) => void;
+ * sub-selection, bottom rewrites location.hash to actually switch views.
+ * `gallery` comes with a photo: every photo of the record it was clicked
+ * on, so the bottom pane's full-size view can go through them too. */
+export type OnNavigate = (type: string, handle: string, refMeta?: RefMeta, refOwner?: RefOwner, gallery?: string[]) => void;
 
 /** Where a reference lives: the record holding it (`type`/`handle`), the
  * list field it's in, and the handle it points at -- e.g. a ChildRef is

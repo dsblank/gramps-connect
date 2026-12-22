@@ -1,5 +1,6 @@
 import { Group, ScrollArea, Stack, Title, UnstyledButton } from "@mantine/core";
 import { MediaThumbnail } from "./MediaThumbnail";
+import { lightboxHandles } from "./mediaPreviewKind";
 import type { GalleryItem } from "./types";
 
 /** The bottom pane's alternative to a single-object RelatedPanel -- what
@@ -18,6 +19,7 @@ export function MediaGallery({ items, label, onPromote, flow }: {
    * hold, so both have to honour it). */
   flow?: boolean;
 }) {
+  const photos = lightboxHandles(items);
   const body = (
     <Stack gap="md" p="md">
       <Title order={4}>{label}</Title>
@@ -26,7 +28,7 @@ export function MediaGallery({ items, label, onPromote, flow }: {
       <Group gap="sm">
         {items.map((item) => (
           <UnstyledButton key={item.handle} onClick={() => onPromote("media", item.handle)}>
-            <MediaThumbnail handle={item.handle} mime={item.mime} size={110} zoomable />
+            <MediaThumbnail handle={item.handle} mime={item.mime} size={110} zoomable gallery={photos} />
           </UnstyledButton>
         ))}
       </Group>

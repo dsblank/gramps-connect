@@ -132,9 +132,11 @@ function handlesOf(value: unknown): string[] {
  *
  * Reads the holding record fresh rather than trusting the clicked row's
  * `refMeta`, which may be stale, and re-reads it after each change. */
-export function RefOwnSection({ owner, refMeta, onNavigate, onChanged }: {
+export function RefOwnSection({ owner, refMeta, gallery, onNavigate, onChanged }: {
   owner: RefOwner;
   refMeta?: RefMeta;
+  /** For a photo: the record's photos (see OnNavigate). */
+  gallery?: string[];
   onNavigate: OnNavigate;
   /** After any change saved here -- see ReferenceDetail's onRefChanged. */
   onChanged?: () => void;
@@ -216,7 +218,7 @@ export function RefOwnSection({ owner, refMeta, onNavigate, onChanged }: {
       {(entry || (canEdit && loaded)) && (
         <Group gap="xs">
           {kind.change === "media" && loaded && (
-            <MediaThumbnail handle={owner.ref} mime={loaded.mime} size={48} rect={loaded.entry.rect} zoomable />
+            <MediaThumbnail handle={owner.ref} mime={loaded.mime} size={48} rect={loaded.entry.rect} zoomable gallery={gallery} />
           )}
           <RefMetaRow refMeta={entry} counts={false} />
           {canEdit && loaded && (

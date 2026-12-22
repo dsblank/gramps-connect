@@ -112,11 +112,20 @@ export function extractRegions(detail: { extended?: Record<string, unknown> } | 
  * the photo's own edges (centerOnInit/centerZoomedOut center it, including
  * once the image loads late). The region overlays are positioned by percent
  * inside that same box, so they ride along on the one transform with no
- * measuring. */
-export function ImageLightbox({ opened, onClose, handle, onRegion, regionAction, faces }: {
+ * measuring.
+ *
+ * Opened from a record with several photos (`gallery`), it can go through
+ * them all: Previous/Next at the sides, or the left/right arrow keys while
+ * the photo is fitted (zoomed in, those pan). It wraps around at the ends. */
+export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRegion, regionAction, faces }: {
   opened: boolean;
   onClose: () => void;
+  /** The photo to open on. */
   handle: string;
+  /** Every photo in the set `handle` belongs to, in order (see
+   * lightboxHandles()). Without it, or with just the one, there's no
+   * Previous/Next. */
+  gallery?: string[];
   /** What clicking a region does instead of opening its record's page (the
    * Evidence Board pins the person up rather than leaving the board). */
   onRegion?: (region: Region) => void;
@@ -124,6 +133,13 @@ export function ImageLightbox({ opened, onClose, handle, onRegion, regionAction,
   regionAction?: string;
   faces?: LightboxFaces;
 }) {
+  /** The photo gone to with Previous/Next, or null for the one opened on. */
+  const [movedTo, setMovedTo] = useState<string | null>(null);
+  const handle = movedTo ?? openedOn;
+  useEffect(() => setMovedTo(null), [opened, openedOn]);
+  // A record can hold the same photo twice, with different regions.
+  const photos = [...new Set(gallery)];
+  const position = photos.indexOf(handle);
   const [src, setSrc] = useState<string | null>(null);
   const [fetchedRegions, setRegions] = useState<Region[]>([]);
   const regions = faces?.regions ?? fetchedRegions;
@@ -206,6 +222,15 @@ export function ImageLightbox({ opened, onClose, handle, onRegion, regionAction,
     setAskAt(null);
   }, [opened, handle]);
 
+  // Not while marking: it would drop the box being drawn or named.
+  const canStep = position >= 0 && photos.length > 1 && !marking;
+  function step(by: 1 | -1) {
+    if (canStep) setMovedTo(photos[(position + by + photos.length) % photos.length]);
+  }
+  // The key listener below is only added once per opening.
+  const stepRef = useRef(step);
+  stepRef.current = step;
+
   // Buttons and keys zoom toward the screen's center, multiplicatively.
   function zoomCentered(factor: number) {
     const z = zoomRef.current;
@@ -225,6 +250,12 @@ export function ImageLightbox({ opened, onClose, handle, onRegion, regionAction,
       const el = e.target as HTMLElement | null;
       if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable)) return;
       const z = zoomRef.current;
+      // Nothing to pan while fitted (or still loading), so these change photo.
+      if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && (!z || z.state.scale <= 1.001)) {
+        stepRef.current(e.key === "ArrowLeft" ? -1 : 1);
+        e.preventDefault();
+        return;
+      }
       if (!z) return;
       if (e.key === "+" || e.key === "=") zoomCentered(BUTTON_FACTOR);
       else if (e.key === "-" || e.key === "_") zoomCentered(1 / BUTTON_FACTOR);
@@ -460,6 +491,33 @@ export function ImageLightbox({ opened, onClose, handle, onRegion, regionAction,
               </TransformComponent>
             )}
           </TransformWrapper>
+        )}
+
+        {canStep && ([
+          { label: t("Previous"), by: -1 as const, side: { left: 16 }, glyph: "M15 5l-7 7 7 7" },
+          { label: t("Next"), by: 1 as const, side: { right: 16 }, glyph: "M9 5l7 7-7 7" },
+        ]).map((b) => (
+          <Tooltip key={b.label} label={b.label} withArrow position={b.by < 0 ? "right" : "left"}>
+            <ActionIcon
+              variant="filled" color="dark" size={44} radius="xl"
+              onClick={() => step(b.by)}
+              aria-label={b.label}
+              style={{ position: "absolute", top: "calc(50% - 22px)", ...b.side, zIndex: 3 }}
+            >
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d={b.glyph} />
+              </svg>
+            </ActionIcon>
+          </Tooltip>
+        ))}
+        {canStep && (
+          <Text
+            size="sm"
+            aria-live="polite"
+            style={{ position: "absolute", top: 22, left: 16, zIndex: 3, color: "#fff", background: "rgba(0, 0, 0, 0.65)", padding: "2px 10px", borderRadius: 4, pointerEvents: "none" }}
+          >
+            {position + 1} / {photos.length}
+          </Text>
         )}
 
         {/* Left of Download (right: 60), styled like it. */}
