@@ -71,16 +71,29 @@ export interface Inflection {
   shortMonthYear: Readonly<Record<InflectKey, MonthYearFormat>>;
 }
 
-/** What DateLocale.typedForms adds. */
+/** What DateLocale.typedForms adds. Every pattern is regex source, matched
+ * case-insensitively. */
 export interface TypedForms {
-  /** Month-name dates, as regex source with `{months}` where the month
-   * alternation goes and named groups day, month, year, slash (the
-   * "/6" of "1745/6"); day and slash may be absent. Tried after Gramps'
-   * own patterns, for every calendar. */
+  /** More spellings of each Gregorian month, January first: a genitive
+   * the language's tables lack (Slovak "januára"). */
+  months?: readonly (readonly string[])[];
+  /** What a day's number may end with besides "º" ("er", "st|nd|rd|th"). */
+  ordinal?: string;
+  /** What may join the day to the month (Spanish "de "), its space included. */
+  dayLink?: string;
+  /** What may join the month to the year. */
+  yearLink?: string;
+  /** What may come before a whole date (Spanish "el "). */
+  article?: string;
+  /** What may follow the year (Russian "г."). */
+  yearSuffix?: string;
+  /** Whole dates of another shape, with named groups day, month (a name or
+   * a number) and year. */
   datePatterns?: readonly string[];
   /** More `modifierWords`. */
   modifierWords?: Readonly<Record<string, Modifier>>;
-  /** More `bceWords` (case-sensitive, like Gramps'). */
+  /** More words for BCE, after the date or before it. Their dots, and the
+   * spaces after those, may be left out: "a. C." also reads "a.C." and "aC". */
   bceWords?: readonly string[];
   /** More DateTemplates.span wordings, for reading only. */
   spanTemplates?: readonly string[];
@@ -209,7 +222,8 @@ export interface DateLocale {
   compoundQualityModifiers?: Readonly<Record<string, readonly [Quality, Modifier]>>;
 
   /** Ways people write dates that the language's Gramps parser doesn't
-   * read, added to what it does (Spanish "12 de enero de 1850"). */
+   * read (Spanish "12 de enero de 1850"), tried on text it can't. See
+   * locales/typedForms.ts. */
   typedForms?: TypedForms;
 
   /** The language's own way of writing dates in its lunisolar calendar

@@ -38,7 +38,7 @@ import { Calendar, Modifier, Quality, isLunarCalendar, type NewYear, type DatePa
 import { makeDate } from "./entry.js";
 import { isValidCalendarDate } from "./calendar.js";
 import { parseLunarText } from "./locales/lunar.js";
-import { type DateLocale, type MonthNames, type GregorianLayout, getLocale } from "./locale.js";
+import { type DateLocale, type TypedForms, type MonthNames, type GregorianLayout, getLocale } from "./locale.js";
 
 export interface ParseDateOptions {
   /** Locale code (see locale.ts's registry) or a DateLocale object
@@ -131,8 +131,7 @@ interface CalendarMonthTables {
 interface LayoutMatcher {
   re: RegExp;
   months: "names" | "number" | "roman";
-  /** The numbered format this came from (for ParseDateOptions.grampsFormat);
-   * -1 for a DateLocale.typedForms pattern, which is no format's. */
+  /** The numbered format this came from (for ParseDateOptions.grampsFormat). */
   index: number;
 }
 
@@ -190,7 +189,13 @@ function monthTable(grampsTable: Readonly<Record<string, number>>, ...own: reado
   // their own month names). Gramps' table first among abbreviations: it
   // settles clashes ("mar": Finnish maaliskuu, not marraskuu).
   const table = new Map<string, number>();
-  for (const names of own) names.forEach((name, month) => { if (month && name) table.set(name.toLowerCase(), month); });
+  for (const names of own) names.forEach((name, month) => {
+    if (!month || !name) return;
+    table.set(name.toLowerCase(), month);
+    // An abbreviation without its dot too: Croatian "lip." is June, but
+    // "lip" is July in Gramps' shared table (Polish lipiec) -- a Gramps bug.
+    if (name.endsWith(".")) table.set(name.slice(0, -1).toLowerCase(), month);
+  });
   const prefixes = buildMonthTable(...own);
   for (const [word, month] of Object.entries(grampsTable)) {
     // Gramps' shared table has the bare numbers "1".."12" as month names
@@ -238,10 +243,10 @@ function wordMaps(locale: DateLocale): WordMaps {
   const maps: WordMaps = {
     calendars: lowerMap(locale.calendarWords),
     qualities: lowerMap(locale.qualityWords),
-    modifiers: lowerMap({ ...locale.modifierWords, ...locale.typedForms?.modifierWords }),
+    modifiers: lowerMap(locale.modifierWords),
     modifiersAfter: lowerMap(locale.modifierWordsAfterDate),
     newyears: lowerMap(locale.newyearWords),
-    bce: [...locale.bceWords, ...(locale.typedForms?.bceWords ?? [])],
+    bce: [...locale.bceWords],
     originals: { calendars: [], qualities: [], modifiers: [], modifiersAfter: [] },
   };
   const add = <T,>(kind: keyof WordMaps["originals"], map: Map<string, T>, word: string, value: T) => {
@@ -414,6 +419,8 @@ interface CompiledLocale {
   /** The BCE marker before the date (Hungarian "i. e. 90"): Gramps'
    * pattern wants it after, so its own Hungarian output doesn't read back. */
   bceLeadRe: RegExp;
+  /** Set only while reading text Gramps' patterns couldn't (typedTables). */
+  typed?: TypedMatchers;
   /** ParseDateOptions.grampsFormat, as an index into the language's layouts. */
   hintLayout?: number;
 }
@@ -448,13 +455,6 @@ function compileLocale(locale: DateLocale): CompiledLocale {
     [Calendar.VIETNAMESE_LUNAR]: buildTextTables(monthTable(t.vietnamese, locale.lunarMonths.vietnamese), locale.textPatterns.vietnamese, locale.lunarMonths.vietnamese, other, roman),
   };
 
-  for (const tables of Object.values(months)) {
-    const alt = reLongestFirst([...tables.toIndex.keys()]).slice(1, -1);
-    for (const source of locale.typedForms?.datePatterns ?? []) {
-      tables.layoutMatchers.push({ re: new RegExp(source.replace("{months}", alt), "i"), months: "names", index: -1 });
-    }
-  }
-
   const words = wordMaps(locale);
   const p = (name: keyof DateLocale["parserPatterns"]) => pattern(locale, name, words);
   const qualityAlt = reLongestFirst([...words.qualities.keys(), ...words.originals.qualities]).slice(1, -1);
@@ -462,7 +462,7 @@ function compileLocale(locale: DateLocale): CompiledLocale {
     locale,
     months,
     words,
-    spanTemplates: distinct([...locale.templates.map((t) => t.span), ...(locale.typedForms?.spanTemplates ?? [])]).flatMap((t) => templateMatchers(t, qualityAlt)),
+    spanTemplates: distinct(locale.templates.map((t) => t.span)).flatMap((t) => templateMatchers(t, qualityAlt)),
     rangeTemplates: distinct(locale.templates.map((t) => t.range)).flatMap((t) => templateMatchers(t, qualityAlt)),
     // Most literal text first, so a plain "{quality}{date}" can't claim
     // "tính toánto 1789" before "{quality}to {date}" does ("to" is also a
@@ -498,6 +498,103 @@ function compileLocale(locale: DateLocale): CompiledLocale {
   };
   compiledCache.set(locale.code, compiled);
   return compiled;
+}
+
+/** DateLocale.typedForms, compiled. */
+interface TypedMatchers {
+  /** Whole-date patterns per calendar, with that calendar's month names. */
+  dates: Record<Calendar, { res: RegExp[]; toIndex: Map<string, number> }>;
+  article: RegExp | null;
+  yearSuffix: RegExp | null;
+  bce: RegExp | null;
+  bceLead: RegExp | null;
+}
+
+/** A BCE word as a pattern whose dots, and the spaces after them, are optional. */
+function looseWord(word: string): string {
+  return escapeRegExp(word.replace(/\.\s*/g, "\u0000"))
+    .replace(/\u0000/g, "\\.?\\s*")
+    .replace(/-/g, "-?")
+    .replace(/ /g, "\\s+");
+}
+
+/** The whole dates typedForms reads: the shapes common to all languages,
+ * with the language's own linking words, then its own patterns. */
+function typedDateRes(alt: string, forms: TypedForms): RegExp[] {
+  const month = `(?<month>${alt})[.׳']?`;
+  const year = "(?<year>\\d+)(?<slash>/\\d+)?";
+  const day = `(?<day>\\d{1,2})(?:\\.?(?:[º°ª]${forms.ordinal ? `|${forms.ordinal}` : ""}))?`;
+  const optional = (source: string | undefined) => (source ? `(?:${source})?` : "");
+  return [
+    `(?:${day}(?:\\.\\s*|\\s+)${optional(forms.dayLink)})?${month},?\\s+${optional(forms.yearLink)}${year}`,
+    `${month}\\s+${day},?\\s+${year}`,
+    `(?<year>\\d{3,4})(?:-|\\.?\\s+)${month}(?:-|\\s+)(?<day>\\d{1,2})\\.?`,
+    // Year first with four digits can only be year, month, day.
+    "(?<year>\\d{4})\\s*[./-]\\s*(?<month>\\d{1,2})\\s*[./-]\\s*(?<day>\\d{1,2})\\.?",
+    ...(forms.datePatterns ?? []),
+  ].map((source) => new RegExp(`^\\s*${source}\\s*$`, "i"));
+}
+
+const typedCache = new Map<string, CompiledLocale>();
+
+/** The language's parser with its typedForms: a second try at text Gramps'
+ * patterns can't read, so it never changes a date they can. */
+function typedTables(base: CompiledLocale): CompiledLocale {
+  const { locale } = base;
+  let typed = typedCache.get(locale.code);
+  if (!typed) {
+    const forms = locale.typedForms ?? {};
+    const dates = Object.fromEntries(Object.entries(base.months).map(([key, tables]) => {
+      const calendar = Number(key) as Calendar;
+      const toIndex = new Map(tables.toIndex);
+      if (calendar === Calendar.GREGORIAN || calendar === Calendar.JULIAN || calendar === Calendar.SWEDISH) {
+        forms.months?.forEach((names, i) => names.forEach((name) => toIndex.set(name.toLowerCase(), i + 1)));
+      }
+      return [calendar, { toIndex, res: typedDateRes(reLongestFirst([...toIndex.keys()]).slice(1, -1), forms) }];
+    })) as TypedMatchers["dates"];
+    const bce = [...(forms.bceWords ?? [])].sort((a, b) => b.length - a.length).map(looseWord).join("|");
+    const words = wordMaps({ ...locale, modifierWords: { ...locale.modifierWords, ...forms.modifierWords } });
+    const qualities = reLongestFirst([...words.qualities.keys(), ...words.originals.qualities]).slice(1, -1);
+    typed = {
+      ...base,
+      words,
+      modifierRe: pattern(locale, "modifier", words),
+      spanTemplates: [...base.spanTemplates, ...(forms.spanTemplates ?? []).flatMap((t) => templateMatchers(t, qualities))],
+      typed: {
+        dates,
+        article: forms.article ? new RegExp(`^\\s*(?:${forms.article})(?=\\S)`, "i") : null,
+        yearSuffix: forms.yearSuffix ? new RegExp(`(?<=\\d)\\s*(?:${forms.yearSuffix})\\s*$`, "i") : null,
+        bce: bce ? new RegExp(`^(.*\\S)\\s+(?:${bce})\\s*$`, "i") : null,
+        bceLead: bce ? new RegExp(`^\\s*(?:${bce})\\s*(\\d.*)$`, "i") : null,
+      },
+    };
+    typedCache.set(locale.code, typed);
+  }
+  return base.hintLayout === undefined ? typed : { ...typed, hintLayout: base.hintLayout };
+}
+
+/** A date as DateLocale.typedForms describes it. */
+function parseTypedDate(text: string, tables: CompiledLocale, typed: TypedMatchers, calendar: Calendar): DatePart | null {
+  let bare = text;
+  if (typed.article) bare = bare.replace(typed.article, "");
+  if (typed.yearSuffix) bare = bare.replace(typed.yearSuffix, "");
+  if (bare !== text) {
+    const part = parseGrampsSubdate(bare, tables, calendar);
+    if (part) return part;
+  }
+  const { res, toIndex } = typed.dates[calendar];
+  for (const re of res) {
+    const m = re.exec(bare);
+    if (!m) continue;
+    const word = m.groups!.month;
+    const month = /^\d+$/.test(word) ? getInt(word) : toIndex.get(word.toLowerCase()) ?? 0;
+    const day = getInt(m.groups!.day);
+    const slash = !!m.groups!.slash;
+    const year = getInt(m.groups!.year) + (slash ? 1 : 0);
+    if (month < 1) continue;
+    if (slash ? isValidCalendarDate(Calendar.JULIAN, year, month, day) : validFor(calendar, year, month, day)) return [day, month, year, slash];
+  }
+  return null;
 }
 
 /** Sentinel for "this text didn't match" -- distinct from a *genuinely*
@@ -643,6 +740,11 @@ function lunarMonthNames(locale: DateLocale, calendar: Calendar): readonly strin
 }
 
 function parseSubdate(text: string, tables: CompiledLocale, calendar: Calendar): DatePart | null {
+  return parseGrampsSubdate(text, tables, calendar)
+    ?? (tables.typed ? parseTypedDate(text, tables, tables.typed, calendar) : null);
+}
+
+function parseGrampsSubdate(text: string, tables: CompiledLocale, calendar: Calendar): DatePart | null {
   const calTables = tables.months[calendar];
   const style = tables.locale.lunarStyle;
   if (style && calendar === style.calendar) {
@@ -777,6 +879,8 @@ function parseSubdate(text: string, tables: CompiledLocale, calendar: Calendar):
 // word from the middle), same as Python's `match.group(1) + match.group(N)`.
 
 function matchBce(text: string, tables: CompiledLocale): [string, boolean] {
+  const typed = tables.typed?.bce?.exec(text) ?? tables.typed?.bceLead?.exec(text);
+  if (typed) return [typed[1], true];
   const m = tables.bceRe.exec(text);
   if (m) return [m[1] + m[3], true];
   const lead = tables.bceLeadRe.exec(text);
@@ -1038,6 +1142,11 @@ export function parseDate(text: string, options: ParseDateOptions = {}): GrampsD
   let result: MatchResult;
   try {
     result = setDateFromText(text, tables);
+    if (result.modifier === Modifier.TEXTONLY) {
+      // Direction marks come with dates copied from right-to-left text.
+      const typed = setDateFromText(text.replace(/[\u200e\u200f\u061c]/g, ""), typedTables(tables));
+      if (typed.modifier !== Modifier.TEXTONLY) result = typed;
+    }
   } catch {
     return makeDate({ modifier: Modifier.TEXTONLY, text: text.trim() });
   }

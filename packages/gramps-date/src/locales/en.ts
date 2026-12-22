@@ -4,6 +4,7 @@
 // locale -- month-first numeric dates). Layouts: Gramps' base ones.
 
 import { strings } from "./en.generated.js";
+import { TYPED_FORMS } from "./typedForms.js";
 import { fromGramps } from "./fromGramps.js";
 
-export const en = fromGramps(strings, null);
+export const en = fromGramps(strings, { typedForms: TYPED_FORMS.en });
