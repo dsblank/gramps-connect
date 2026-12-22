@@ -71,6 +71,21 @@ export interface Inflection {
   shortMonthYear: Readonly<Record<InflectKey, MonthYearFormat>>;
 }
 
+/** What DateLocale.typedForms adds. */
+export interface TypedForms {
+  /** Month-name dates, as regex source with `{months}` where the month
+   * alternation goes and named groups day, month, year, slash (the
+   * "/6" of "1745/6"); day and slash may be absent. Tried after Gramps'
+   * own patterns, for every calendar. */
+  datePatterns?: readonly string[];
+  /** More `modifierWords`. */
+  modifierWords?: Readonly<Record<string, Modifier>>;
+  /** More `bceWords` (case-sensitive, like Gramps'). */
+  bceWords?: readonly string[];
+  /** More DateTemplates.span wordings, for reading only. */
+  spanTemplates?: readonly string[];
+}
+
 export interface DateLocale {
   /** BCP-47-ish tag, e.g. "en". Matched against gramps-web-api's own
    * `locale` request param where this package is driven by the same
@@ -192,6 +207,10 @@ export interface DateLocale {
    * estimated + before), tried before the quality words, as Gramps' zh
    * parsers' match_quality does. */
   compoundQualityModifiers?: Readonly<Record<string, readonly [Quality, Modifier]>>;
+
+  /** Ways people write dates that the language's Gramps parser doesn't
+   * read, added to what it does (Spanish "12 de enero de 1850"). */
+  typedForms?: TypedForms;
 
   /** The language's own way of writing dates in its lunisolar calendar
    * (zh 2024年正月1日, ko 2024년 정월 1일, vi Năm 2024 Tháng Giêng Ngày 1),
