@@ -13,15 +13,18 @@
 // once did here.
 import { useEffect, useState } from "react";
 import { Checkbox, Collapse, Group, Paper, ScrollArea, Slider, Stack, Text, UnstyledButton } from "@mantine/core";
+import type { Feature } from "geojson";
 import type { GrampsDate } from "@gramps-connect/gramps-date";
+import { shapesInYear, shapeTimespan } from "@gramps-connect/story/map-edit";
 import { formatDisplayDate } from "../../store/placeIndex";
 import type { MapPlace } from "../../store/visualData";
 import {
-  fetchAllKmlImageOverlays, fetchAllKmlLines, fetchAllKmlRegions, type KmlImageOverlay, type KmlLine, type KmlRegion,
+  fetchAllKmlFeatures, fetchAllKmlImageOverlays, fetchAllKmlLines, fetchAllKmlRegions, type KmlImageOverlay, type KmlLine, type KmlRegion,
 } from "../../store/kmlMedia";
 import { fetchObjectsByHandle } from "../../store/objectsByHandle";
 import { getToken } from "../../auth/auth";
 import { overlayDateVisible } from "./mapStyles";
+import { displayTimespan } from "./shapeDateText";
 import { t } from "../../i18n/i18n";
 
 type RowKind = "image" | "region" | "line";
@@ -153,6 +156,9 @@ export function OverlayLayersPanel({
   // counties.
   const kmlKey = [...new Set(places.flatMap((place) => place.kmlMedia))].join(",");
   const [rows, setRows] = useState<OverlayRow[]>([]);
+  // Each file's shapes, as MapCanvas draws them: for a row's own dates, and
+  // whether they put it on the map now.
+  const [shapes, setShapes] = useState<Map<string, Feature[]>>(new Map());
   // Expanded by default -- the panel only appears at all once a place with
   // an overlay is on screen, and selecting that place is already the
   // deliberate act; the controls it exists to offer shouldn't need a second
@@ -171,9 +177,10 @@ export function OverlayLayersPanel({
     );
     Promise.all([
       fetchAllKmlImageOverlays(handles), fetchAllKmlRegions(handles), fetchAllKmlLines(handles),
-      fetchFileDescs(handles),
-    ]).then(([overlays, regions, lines, descs]) => {
+      fetchFileDescs(handles), Promise.all(handles.map((handle) => fetchAllKmlFeatures([handle]))),
+    ]).then(([overlays, regions, lines, descs, files]) => {
       if (cancelled) return;
+      setShapes(new Map(handles.map((handle, i) => [handle, files[i]])));
       const titleOf = (kmlHandle: string) => placeByKmlHandle.get(kmlHandle)?.title ?? "";
       const imageRows = overlays.map((o) => imageToRow(o, titleOf(o.kmlHandle)));
       const regionRows = regions.map((r) => regionToRow(r, titleOf(r.kmlHandle)));
@@ -194,6 +201,8 @@ export function OverlayLayersPanel({
     return places.find((place) => place.kmlMedia.includes(row.kmlHandle))?.nameDate;
   }
 
+  const inYear = new Map([...shapes].map(([handle, features]) => [handle, shapesInYear(features, ohmYear)]));
+
   if (rows.length === 0) return null;
 
   return (
@@ -211,8 +220,14 @@ export function OverlayLayersPanel({
           <Stack gap={10}>
             {rows.map((row) => {
               const key = rowKey(row.kind, row.kmlHandle, row.indexInFile);
+              // An image goes by its place's date, a shape by its own.
               const nameDate = row.kind === "image" ? nameDateOf(row) : undefined;
-              const visibleNow = overlayDateVisible(nameDate, ohmYear);
+              const shape = row.kind === "image" ? undefined : shapes.get(row.kmlHandle)?.[row.indexInFile];
+              const span = shape && shapeTimespan(shape);
+              const dates = nameDate ? formatDisplayDate(nameDate) : span ? displayTimespan(span) : "";
+              const visibleNow = row.kind === "image"
+                ? overlayDateVisible(nameDate, ohmYear)
+                : inYear.get(row.kmlHandle)?.[row.indexInFile] ?? true;
               const shown = !hiddenKeys.has(key);
               // The override if one's been set this session, otherwise the
               // item's own saved value -- see this component's own doc
@@ -236,12 +251,12 @@ export function OverlayLayersPanel({
                       disabled={!shown}
                       style={{ flex: 1, minWidth: 0, textAlign: "left" }}
                     >
-                      <Text size="xs" fw={500} truncate c={shown ? undefined : "dimmed"}>
+                      <Text size="xs" fw={500} truncate c={shown && visibleNow ? undefined : "dimmed"}>
                         {row.name || untitled(row.kind)}
                       </Text>
                       <Text size="xs" c="dimmed" truncate>
                         {row.placeTitle}
-                        {nameDate ? ` · ${formatDisplayDate(nameDate)}` : ""}
+                        {dates ? ` · ${dates}` : ""}
                         {!visibleNow ? ` (${t("hidden now")})` : ""}
                       </Text>
                     </UnstyledButton>

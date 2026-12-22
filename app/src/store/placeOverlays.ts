@@ -3,7 +3,7 @@
 // area they cover, so a picture can be framed around them at whatever zoom
 // fits, not at a preset one.
 import { kmlBounds, kmlOverlayBounds, unionBounds } from "@gramps-connect/story/map-edit";
-import { fetchAllKmlFeatures, fetchAllKmlImageOverlays } from "./kmlMedia";
+import { fetchShapesInYear, fetchAllKmlImageOverlays } from "./kmlMedia";
 import { GEOJSON_MIME } from "./mapFileMime";
 import { selectForHandles } from "./citationTemplate";
 import { OVERLAY_TAG_NAME } from "./mapOverlays";
@@ -49,12 +49,12 @@ export function placeOverlayHandles(placeHandle: string): string[] {
   return refs.length ? overlaysAmong(refs) : [];
 }
 
-/** The box (west, south, east, north) covering every shape and image in
- * these overlay files, or null when they hold nothing with a position. */
+/** The box (west, south, east, north) covering every shape (as on a map of
+ * no particular year) and image in these overlay files, or null when they hold nothing with a position. */
 export async function overlayBounds(kmlHandles: string[]): Promise<Bounds | null> {
   if (kmlHandles.length === 0) return null;
   try {
-    const [features, images] = await Promise.all([fetchAllKmlFeatures(kmlHandles), fetchAllKmlImageOverlays(kmlHandles)]);
+    const [features, images] = await Promise.all([fetchShapesInYear(kmlHandles, null), fetchAllKmlImageOverlays(kmlHandles)]);
     return unionBounds(kmlBounds(features), kmlOverlayBounds(images));
   } catch {
     return null;

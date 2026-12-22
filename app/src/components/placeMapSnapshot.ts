@@ -10,7 +10,7 @@ import type { Map as MapLibreMap } from "maplibre-gl";
 import type { Feature } from "geojson";
 import { getToken } from "../auth/auth";
 import { fetchAuthedBlobUrl } from "../store/authedFetch";
-import { fetchAllKmlFeatures, fetchAllKmlImageOverlays } from "../store/kmlMedia";
+import { fetchShapesInYear, fetchAllKmlImageOverlays } from "../store/kmlMedia";
 import { overlayBounds, type Bounds } from "../store/placeOverlays";
 import { DEFAULT_PLACE_ZOOM } from "../store/placeZoom";
 
@@ -94,12 +94,13 @@ const SNAP_SOURCE = "snapshot-overlay";
 
 /** Draws a place's overlays on the hidden map: its shapes (outlines, routes,
  * points) and the old maps laid over it, in their own stacking order. The
- * Maps view's own look, without its date filter or per-session switches.
+ * Maps view's own look on a map of no particular year, without its
+ * per-session switches.
  * Returns what was added's cleanup, since the one hidden map is shared by
  * every picture. */
 async function addOverlays(map: MapLibreMap, kmlHandles: string[]): Promise<() => void> {
   const [features, images, token] = await Promise.all([
-    fetchAllKmlFeatures(kmlHandles).catch(() => [] as Feature[]),
+    fetchShapesInYear(kmlHandles, null).catch(() => [] as Feature[]),
     fetchAllKmlImageOverlays(kmlHandles).catch(() => []),
     getToken(),
   ]);
