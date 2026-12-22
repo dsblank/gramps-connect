@@ -1,6 +1,6 @@
 // What a map overlay is, and making one. An overlay is always its own
 // GeoJSON Media object tagged OVERLAY_TAG_NAME, written only by this app
-// (map-edit's mapItemToGeoJson) -- a map file someone uploads (KML, GPX, or GeoJSON
+// (map-edit's mapItemToGeoJson) -- a map file someone uploads (KML, KMZ, GPX, or GeoJSON
 // from a mapping site) is never edited or converted itself: an overlay is
 // made *from* it as a new file, and the original is attached to the same
 // place(s) alongside it, so it stays the record of what was actually
@@ -10,7 +10,7 @@ import type { Feature } from "geojson";
 import { getToken } from "../auth/auth";
 import { fetchPage } from "./api";
 import { getOrCreateTagHandle, tagAndDescribeMedia, uploadMedia, uploadMediaFileDetailed } from "./jobsApi";
-import { fetchAllKmlFeatures, fetchAllKmlImageOverlays } from "./kmlMedia";
+import { countLeftOutImages, fetchAllKmlFeatures, fetchAllKmlImageOverlays } from "./kmlMedia";
 import { GEOJSON_MIME } from "./mapFileMime";
 import { mapItemToGeoJson, type ImageOverlay } from "@gramps-connect/story/map-edit";
 import { fetchObjectExtended, getBacklinks } from "./objectDetail";
@@ -75,20 +75,28 @@ export async function createOverlay(
 
 /** "walk.gpx" -> "walk": an overlay's description, from its original's. */
 function descFromSource(desc: string): string {
-  return desc.replace(/\.(kml|geojson|gpx)$/i, "") || desc;
+  return desc.replace(/\.(kml|kmz|geojson|gpx)$/i, "") || desc;
 }
 
-/** Makes a new overlay from a map file (KML/GPX/GeoJSON Media), leaving
+export interface MadeOverlay {
+  /** The new overlay, or null if the file held nothing to draw. */
+  handle: string | null;
+  /** The file also had pictures, which the overlay doesn't. */
+  picturesLeftOut: boolean;
+}
+
+/** Makes a new overlay from a map file (KML/KMZ/GPX/GeoJSON Media), leaving
  * the file itself untouched, and attaches it to every place `placeHandles`
- * names. Null if the file holds nothing to draw. */
+ * names. */
 export async function makeOverlayFromMedia(
   token: string, sourceHandle: string, sourceDesc: string, placeHandles: string[],
-): Promise<string | null> {
-  const [features, imageOverlays] = await Promise.all([
+): Promise<MadeOverlay> {
+  const [features, imageOverlays, leftOut] = await Promise.all([
     fetchAllKmlFeatures([sourceHandle]),
     fetchAllKmlImageOverlays([sourceHandle]),
+    countLeftOutImages(sourceHandle),
   ]);
-  if (features.length === 0 && imageOverlays.length === 0) return null;
+  if (features.length === 0 && imageOverlays.length === 0) return { handle: null, picturesLeftOut: leftOut > 0 };
   const overlays: ImageOverlay[] = imageOverlays.map(({ imageHandle, corners, name, opacity, order }) => ({
     handle: imageHandle, corners, name, opacity, order,
   }));
@@ -99,12 +107,12 @@ export async function makeOverlayFromMedia(
   }
   getViewStore("media").requeryDebounced();
   getViewStore("place").requeryDebounced();
-  return handle;
+  return { handle, picturesLeftOut: leftOut > 0 };
 }
 
 /** "Make map overlay" on a map file's own detail: the new overlay goes on
  * every place the file is attached to. */
-export async function makeOverlayForMediaDetail(sourceHandle: string): Promise<string | null> {
+export async function makeOverlayForMediaDetail(sourceHandle: string): Promise<MadeOverlay> {
   const token = await getToken();
   const source = await fetchObjectExtended(token, MEDIA_VIEW, sourceHandle);
   const places = (getBacklinks(source).place as { handle: string }[] | undefined) ?? [];
@@ -115,6 +123,8 @@ export interface MapFileUploadResult {
   overlays: number;
   /** Files that uploaded but held nothing to draw (still attached). */
   empty: string[];
+  /** Files whose overlay was made without the pictures they had. */
+  picturesLeftOut: string[];
   failed: { name: string; message: string }[];
 }
 
@@ -122,13 +132,15 @@ export interface MapFileUploadResult {
  * attached to the place, and an overlay is made from it and attached too. */
 export async function addMapFilesToPlace(placeHandle: string, files: File[]): Promise<MapFileUploadResult> {
   const token = await getToken();
-  const result: MapFileUploadResult = { overlays: 0, empty: [], failed: [] };
+  const result: MapFileUploadResult = { overlays: 0, empty: [], picturesLeftOut: [], failed: [] };
   for (const file of files) {
     try {
       const { handle } = await uploadMediaFileDetailed(token, file);
       await attachRefListEntry(token, PLACE_VIEW, placeHandle, "media_list", { _class: "MediaRef", ref: handle });
-      if (await makeOverlayFromMedia(token, handle, file.name, [placeHandle])) result.overlays++;
+      const made = await makeOverlayFromMedia(token, handle, file.name, [placeHandle]);
+      if (made.handle) result.overlays++;
       else result.empty.push(file.name);
+      if (made.handle && made.picturesLeftOut) result.picturesLeftOut.push(file.name);
     } catch (err: any) {
       result.failed.push({ name: file.name, message: err.message ?? String(err) });
     }

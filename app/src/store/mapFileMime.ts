@@ -7,6 +7,8 @@
 /** What Python's mimetypes module (and so Gramps' own media-add) resolves a
  * ".kml" file to. */
 export const KML_MIME = "application/vnd.google-earth.kml+xml";
+/** Zipped KML, as Google Earth and many map downloads save it. */
+export const KMZ_MIME = "application/vnd.google-earth.kmz";
 /** RFC 7946's registered type -- gramps-web-api's MIME_TYPES (v3.24.0+).
  * Also the one format a map overlay is stored in (mapOverlays.ts). */
 export const GEOJSON_MIME = "application/geo+json";
@@ -15,18 +17,17 @@ export const GEOJSON_MIME = "application/geo+json";
 export const GPX_MIME = "application/gpx+xml";
 
 /** Map files: every type kmlMedia.ts can read, so a map overlay can be
- * made from it (mapOverlays.ts). KMZ (zipped KML) is left out until
- * something here can unzip it: listing it would offer "Make map overlay"
- * on a file that then has nothing to draw. */
-export const MAP_FILE_MIMES: readonly string[] = [KML_MIME, GEOJSON_MIME, GPX_MIME];
+ * made from it (mapOverlays.ts). */
+export const MAP_FILE_MIMES: readonly string[] = [KML_MIME, KMZ_MIME, GEOJSON_MIME, GPX_MIME];
 
 const MIME_BY_EXTENSION: Record<string, string> = {
   kml: KML_MIME,
+  kmz: KMZ_MIME,
   geojson: GEOJSON_MIME,
   gpx: GPX_MIME,
 };
 
-/** A file input's `accept` for map files: ".kml,.geojson,.gpx". */
+/** A file input's `accept` for map files: ".kml,.kmz,.geojson,.gpx". */
 export const MAP_FILE_ACCEPT = Object.keys(MIME_BY_EXTENSION).map((ext) => `.${ext}`).join(",");
 
 export function isMapFileMime(mime: unknown): boolean {

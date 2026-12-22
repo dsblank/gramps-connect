@@ -2,6 +2,7 @@
 // jsdom for DOMParser, which parseMapFile's GPX/KML branches need.
 import { describe, expect, it, vi } from "vitest";
 import type { Feature } from "geojson";
+import { strToU8, zipSync } from "fflate";
 
 vi.mock("../../auth/auth", () => ({ getToken: vi.fn().mockResolvedValue("tok") }));
 vi.mock("../apiFetch", () => ({ apiFetch: vi.fn() }));
@@ -9,18 +10,17 @@ vi.mock("../apiFetch", () => ({ apiFetch: vi.fn() }));
 import { apiFetch } from "../apiFetch";
 import { isKmlLine, isKmlRegion, mapItemToGeoJson, parseMapFile } from "@gramps-connect/story/map-edit";
 import {
-  fetchAllKmlFeatures, fetchAllKmlImageOverlays, fetchAllKmlLines, fetchAllKmlRegions, fetchOverlaySource,
+  countLeftOutImages, fetchAllKmlFeatures, fetchAllKmlImageOverlays, fetchAllKmlLines, fetchAllKmlRegions, fetchOverlaySource,
 } from "../kmlMedia";
 import {
-  GEOJSON_MIME, GPX_MIME, KML_MIME, isMapFileMime, mapFileMimeForName,
+  GEOJSON_MIME, GPX_MIME, KML_MIME, KMZ_MIME, isMapFileMime, mapFileMimeForName,
 } from "../mapFileMime";
 
 describe("mapFileMime", () => {
-  it("recognizes KML, GeoJSON and GPX but not plain JSON or KMZ", () => {
-    expect([KML_MIME, GEOJSON_MIME, GPX_MIME].every(isMapFileMime)).toBe(true);
+  it("recognizes KML, KMZ, GeoJSON and GPX but not plain JSON", () => {
+    expect([KML_MIME, KMZ_MIME, GEOJSON_MIME, GPX_MIME].every(isMapFileMime)).toBe(true);
     // Saved filters, custom rules and gramplets are stored as application/json.
     expect(isMapFileMime("application/json")).toBe(false);
-    expect(isMapFileMime("application/vnd.google-earth.kmz")).toBe(false);
     expect(isMapFileMime(undefined)).toBe(false);
   });
 
@@ -28,6 +28,7 @@ describe("mapFileMime", () => {
     expect(mapFileMimeForName("walk.GPX")).toBe(GPX_MIME);
     expect(mapFileMimeForName("parish.boundary.geojson")).toBe(GEOJSON_MIME);
     expect(mapFileMimeForName("farm.kml")).toBe(KML_MIME);
+    expect(mapFileMimeForName("OH_Counties.KMZ")).toBe(KMZ_MIME);
     expect(mapFileMimeForName("photo.jpg")).toBeNull();
     expect(mapFileMimeForName("README")).toBeNull();
   });
@@ -62,6 +63,30 @@ describe("parseMapFile", () => {
     expect(features).toHaveLength(1);
     expect(features[0].properties?.name).toBe("Road");
     expect(features[0].properties?.color).toBeUndefined();
+  });
+});
+
+describe("a KMZ", () => {
+  const kml = `<kml xmlns="http://www.opengis.net/kml/2.2"><Document>
+    <Placemark><name>Ross Co.</name><Polygon><outerBoundaryIs><LinearRing>
+      <coordinates>0,0 1,0 1,1 0,0</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>
+    <GroundOverlay><name>1850 map</name><Icon><href>files/map.png</href></Icon>
+      <LatLonBox><north>1</north><south>0</south><east>1</east><west>0</west></LatLonBox></GroundOverlay>
+  </Document></kml>`;
+  const serve = (bytes: Uint8Array) => vi.mocked(apiFetch).mockResolvedValue(new Response(bytes as BodyInit));
+
+  it("draws the shapes inside, and counts the pictures it can't", async () => {
+    serve(zipSync({ "doc.kml": strToU8(kml), "files/map.png": strToU8("png") }));
+    expect((await fetchAllKmlFeatures(["h-kmz"])).map((f) => f.properties?.name)).toEqual(["Ross Co."]);
+    expect(await fetchAllKmlImageOverlays(["h-kmz"])).toEqual([]);
+    expect(await countLeftOutImages("h-kmz")).toBe(1);
+  });
+
+  it("has nothing to draw when it holds no KML, or is damaged", async () => {
+    serve(zipSync({ "readme.txt": strToU8("hello") }));
+    expect(await fetchAllKmlFeatures(["h-kmz-empty"])).toEqual([]);
+    serve(zipSync({ "doc.kml": strToU8(kml) }).slice(0, 60));
+    expect(await fetchAllKmlFeatures(["h-kmz-broken"])).toEqual([]);
   });
 });
 

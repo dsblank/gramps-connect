@@ -1,4 +1,4 @@
-// Fetching and reading a Place's attached map file(s) -- KML, GeoJSON or
+// Fetching and reading a Place's attached map file(s) -- KML, KMZ, GeoJSON or
 // GPX (see mapFileMime.ts) -- shared between MapCanvas.tsx (which draws
 // every currently-plotted place's shape) and useVisualData.ts (which needs
 // a rough position for a place that has a map file attached but no
@@ -11,7 +11,7 @@
 // file is the part that fetches from gramps-web-api.
 import type { Feature } from "geojson";
 import {
-  cornersFromBox, isKmlLine, lineCoordsOf, MEDIA_HANDLE_PREFIX, overlaySourceOfText, parseMapFile, polygonRingsOf, type OverlayCorners,
+  cornersFromBox, isKmlLine, lineCoordsOf, mapFileText, MEDIA_HANDLE_PREFIX, overlaySourceOfText, parseMapFile, polygonRingsOf, type OverlayCorners,
 } from "@gramps-connect/story/map-edit";
 import { getToken } from "../auth/auth";
 import { API_BASE } from "../config";
@@ -49,7 +49,7 @@ function fetchKmlFeatures(handle: string): Promise<Feature[]> {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) return [];
-      const text = await res.text();
+      const text = mapFileText(new Uint8Array(await res.arrayBuffer()));
       const source = overlaySourceOfText(text);
       if (source) sourceByHandle.set(handle, source);
       return parseMapFile(text);
@@ -72,6 +72,13 @@ export async function fetchAllKmlFeatures(handles: string[]): Promise<Feature[]>
   if (handles.length === 0) return [];
   const collections = await Promise.all(handles.map(fetchKmlFeatures));
   return collections.flat().filter((f) => f.properties?.["@geometry-type"] !== "groundoverlay");
+}
+
+/** How many of a map file's image overlays can't be drawn: their picture is
+ * inside a KMZ or at a web address, not a Media object in this tree. */
+export async function countLeftOutImages(handle: string): Promise<number> {
+  return (await fetchKmlFeatures(handle)).filter((f) =>
+    f.properties?.["@geometry-type"] === "groundoverlay" && !String(f.properties.icon ?? "").startsWith(MEDIA_HANDLE_PREFIX)).length;
 }
 
 /** An image overlay drawn in MapItemEditorDialog.tsx (map-edit's
