@@ -29,3 +29,12 @@ export function previewKindForMime(mime: string | undefined): PreviewKind | null
   if (mime.startsWith("text/") || mime.includes("xml")) return "text";
   return null;
 }
+
+/** The handles of the files ImageLightbox shows, in order: what its
+ * Previous/Next go through. Every image/* except SVG, which has no
+ * zoomable thumbnail and opens with View instead (see above). */
+export function lightboxHandles(items: { handle: string; mime?: string }[]): string[] {
+  return items
+    .filter(({ mime }) => mime?.startsWith("image/") && previewKindForMime(mime) === null)
+    .map(({ handle }) => handle);
+}

@@ -17,6 +17,7 @@ import { useApiImageSrc } from "../store/apiImage";
 import { BLOG_VIEW, formatChange, formatChangeTitle } from "../store/views";
 import { MediaThumbnail } from "./related/MediaThumbnail";
 import { BlogDownloadDialog } from "./related/BlogDownloadDialog";
+import { lightboxHandles } from "./related/mediaPreviewKind";
 import { DownloadGlyph } from "./related/FullscreenDownloadButton";
 import { NoteText } from "./related/NoteText";
 import type { OnNavigate } from "./related/types";
@@ -96,6 +97,7 @@ export function BlogArticle({ author, change, media, note, onNavigate, footer }:
   footer?: ReactNode;
 }) {
   const [hero, ...rest] = media;
+  const photos = lightboxHandles(media);
   return (
     <Stack gap="md">
       <Group gap="xs" c="dimmed">
@@ -113,7 +115,7 @@ export function BlogArticle({ author, change, media, note, onNavigate, footer }:
       {rest.length > 0 && (
         <SimpleGrid cols={{ base: 2, sm: 4 }} spacing="sm">
           {rest.map((m) => (
-            <MediaThumbnail key={m.handle} handle={m.handle} mime={m.mime} rect={m.rect} size={140} zoomable />
+            <MediaThumbnail key={m.handle} handle={m.handle} mime={m.mime} rect={m.rect} size={140} zoomable gallery={photos} />
           ))}
         </SimpleGrid>
       )}

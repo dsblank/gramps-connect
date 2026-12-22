@@ -258,8 +258,8 @@ export function AsideSplit({ view, flow, draftStack }: AsideSplitProps) {
             <SelectionBulkView
               view={view}
               handles={snapshot.selectedHandles}
-              onNavigate={(type, handle, refMeta, refOwner) => {
-                setSubSelection({ kind: "object", type, handle, refMeta, refOwner });
+              onNavigate={(type, handle, refMeta, refOwner, gallery) => {
+                setSubSelection({ kind: "object", type, handle, refMeta, refOwner, gallery });
                 setDetailOpen(true);
               }}
             />
@@ -270,8 +270,8 @@ export function AsideSplit({ view, flow, draftStack }: AsideSplitProps) {
               draftStack={draftStack}
               handles={snapshot.selectedHandles as [string] | [string, string]}
               revision={snapshot.selectedRevision + linkChanges}
-              onNavigate={(type, handle, refMeta, refOwner) => {
-                setSubSelection({ kind: "object", type, handle, refMeta, refOwner });
+              onNavigate={(type, handle, refMeta, refOwner, gallery) => {
+                setSubSelection({ kind: "object", type, handle, refMeta, refOwner, gallery });
                 setDetailOpen(true);
               }}
               onViewGallery={(items, label) => {

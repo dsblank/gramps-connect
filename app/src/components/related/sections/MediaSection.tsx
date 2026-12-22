@@ -14,6 +14,7 @@ import { useOverlayTagHandle } from "../../../hooks/useOverlayTagHandle";
 import { AttachControl } from "../AttachControl";
 import { MediaRegionDialog } from "../MediaRegionDialog";
 import { MediaThumbnail } from "../MediaThumbnail";
+import { lightboxHandles } from "../mediaPreviewKind";
 import { summaryLine } from "../summary";
 import { SectionShell, RefRow } from "./shared";
 import type { SectionProps } from "../types";
@@ -58,6 +59,7 @@ export function MediaSection({ view, detail, onNavigate, onRefetch }: SectionPro
     .filter(({ target }) => view.key !== "place" || !isOverlay(target, overlayTag));
   const order = useOptimisticOrder(savedRows, detail);
   const rows = order.rows;
+  const photos = lightboxHandles(rows.map(({ ref, target }) => ({ handle: ref.ref, mime: target?.mime })));
   const canAttach = hasPermissions("EditObject");
   const [moving, setMoving] = useState(false);
   const [regionTarget, setRegionTarget] = useState<{ handle: string; rect?: number[] | null } | null>(null);
@@ -163,8 +165,8 @@ export function MediaSection({ view, detail, onNavigate, onRefetch }: SectionPro
               refMeta={ref}
               refOwner={{ type: view.key, handle: detail.handle, listField: "media_list", ref: ref.ref }}
               grip={grip}
-              thumbnail={<MediaThumbnail handle={ref.ref} mime={target?.mime} size={40} rect={ref.rect} zoomable />}
-              onNavigate={onNavigate}
+              thumbnail={<MediaThumbnail handle={ref.ref} mime={target?.mime} size={40} rect={ref.rect} zoomable gallery={photos} />}
+              onNavigate={(type, handle, refMeta, refOwner) => onNavigate(type, handle, refMeta, refOwner, photos)}
               onEditRegion={canAttach && target?.mime?.startsWith("image/")
                 ? () => setRegionTarget({ handle: ref.ref, rect: ref.rect })
                 : undefined}

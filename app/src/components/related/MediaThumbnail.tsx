@@ -23,7 +23,7 @@ export function isThumbnailable(mime: string | undefined): boolean {
  * icon) for a non-thumbnailable MIME type, a signed-out gap before the
  * token resolves, or a failed load (private/missing file, thumbnailer
  * dependency not installed server-side, ...). */
-export function MediaThumbnail({ handle, mime, size, radius = "sm", zoomable = false, rect }: {
+export function MediaThumbnail({ handle, mime, size, radius = "sm", zoomable = false, gallery, rect }: {
   handle: string;
   mime?: string;
   size: number;
@@ -48,6 +48,9 @@ export function MediaThumbnail({ handle, mime, size, radius = "sm", zoomable = f
    * video/PDF thumbnail is just a first-frame/first-page preview, so "view
    * full size" wouldn't show the whole file the way it does for a photo. */
   zoomable?: boolean;
+  /** With `zoomable`: every photo shown along with this one, in order, for
+   * the full-size view's Previous/Next (see lightboxHandles()). */
+  gallery?: string[];
 }) {
   const [token, setToken] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
@@ -87,7 +90,7 @@ export function MediaThumbnail({ handle, mime, size, radius = "sm", zoomable = f
         style={showZoom ? { cursor: "zoom-in" } : undefined}
       />
       {showZoom && (
-        <ImageLightbox opened={lightboxOpen} onClose={() => setLightboxOpen(false)} handle={handle} />
+        <ImageLightbox opened={lightboxOpen} onClose={() => setLightboxOpen(false)} handle={handle} gallery={gallery} />
       )}
     </>
   );

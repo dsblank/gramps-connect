@@ -12,7 +12,7 @@ import { t } from "../i18n/i18n";
 export type SubSelection =
   /** `refOwner`: set when the reference itself has citations and notes of
    * its own (see RefOwnSection.tsx). */
-  | { kind: "object"; type: string; handle: string; refMeta?: RefMeta; refOwner?: RefOwner }
+  | { kind: "object"; type: string; handle: string; refMeta?: RefMeta; refOwner?: RefOwner; gallery?: string[] }
   | { kind: "gallery"; items: GalleryItem[]; label: string };
 
 interface ReferenceDetailProps {
@@ -56,7 +56,7 @@ export function ReferenceDetail({ subSelection, onPromote, flow, draftStack, onR
     );
   }
 
-  const { type, handle, refMeta, refOwner } = subSelection;
+  const { type, handle, refMeta, refOwner, gallery } = subSelection;
   const view = VIEWS.find((v) => v.key === type);
   if (!view) {
     return (
@@ -74,7 +74,7 @@ export function ReferenceDetail({ subSelection, onPromote, flow, draftStack, onR
       {refOwner ? (
         <>
           <Stack gap={4} p="md" pb="sm">
-            <RefOwnSection key={`${refOwner.handle}:${refOwner.ref}`} owner={refOwner} refMeta={refMeta} onNavigate={onPromote} onChanged={onRefChanged} />
+            <RefOwnSection key={`${refOwner.handle}:${refOwner.ref}`} owner={refOwner} refMeta={refMeta} gallery={gallery} onNavigate={onPromote} onChanged={onRefChanged} />
           </Stack>
           <Divider />
         </>
@@ -95,7 +95,7 @@ export function ReferenceDetail({ subSelection, onPromote, flow, draftStack, onR
           why the bottom pane's own Media sections fall back to a plain
           count instead. */}
       <RelatedPanel
-        view={view} handle={handle} draftStack={draftStack} revision={0} onNavigate={onPromote} flow addButton={false}
+        view={view} handle={handle} draftStack={draftStack} revision={0} onNavigate={onPromote} gallery={gallery} flow addButton={false}
       />
     </Stack>
   );

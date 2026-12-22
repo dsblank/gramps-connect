@@ -16,6 +16,7 @@ import { RELATED_CONFIG } from "./related/config";
 import { DetailFields } from "./related/DetailFields";
 import { MediaMissingNotice } from "./related/MediaMissingNotice";
 import { MediaThumbnail } from "./related/MediaThumbnail";
+import { lightboxHandles } from "./related/mediaPreviewKind";
 import { PlaceMapPicture } from "./related/PlaceMapPicture";
 import { NoteText } from "./related/NoteText";
 import { SECTION_COMPONENTS } from "./related/sections";
@@ -69,6 +70,9 @@ interface RelatedPanelProps {
    * unrelated rows too). */
   revision: number;
   onNavigate: OnNavigate;
+  /** For a photo opened from another record: that record's photos (see
+   * OnNavigate), for its full-size view's Previous/Next. */
+  gallery?: string[];
   /** Omitted entirely for the bottom pane's own nested RelatedPanel (see
    * AsideSplit) -- MediaSection falls back to a plain count when this
    * isn't provided, since there's no third pane to hand a gallery off to
@@ -172,11 +176,14 @@ function TagSwatch({ color }: { color: string | undefined }) {
 /** The first *image* (not video/PDF -- those make poor static avatars)
  * among this object's own attached media, if any -- MediaSection already
  * lists every attached photo further down; this is just the first one of
- * them, pulled out for the profile-picture treatment. */
-function firstImageRef(detail: ObjectDetail): { handle: string; mime?: string; rect?: number[] } | null {
+ * them, pulled out for the profile-picture treatment. `gallery` is all of
+ * them, for the full-size view's Previous/Next. */
+function firstImageRef(detail: ObjectDetail): { handle: string; mime?: string; rect?: number[]; gallery: string[] } | null {
   const rows = zipRefs<{ mime?: string }>(detail.media_list, detail.extended?.media);
   const first = rows.find((r) => r.target?.mime?.startsWith("image/"));
-  return first ? { handle: first.ref.ref, mime: first.target?.mime, rect: first.ref.rect } : null;
+  if (!first) return null;
+  const gallery = lightboxHandles(rows.map(({ ref, target }) => ({ handle: ref.ref, mime: target?.mime })));
+  return { handle: first.ref.ref, mime: first.target?.mime, rect: first.ref.rect, gallery };
 }
 
 /** A Title that's also a real clickable element -- `component="button"`
@@ -244,7 +251,7 @@ function ClickableTitle({ onClick, children }: { onClick?: () => void; children:
  * pane with no way to actually select/promote the record it's showing
  * (every *reference* inside a section was clickable, but not the subject
  * of the section list itself). */
-function PanelHeader({ view, detail, onNavigate }: { view: ViewConfig; detail: ObjectDetail; onNavigate: OnNavigate }) {
+function PanelHeader({ view, detail, onNavigate, gallery }: { view: ViewConfig; detail: ObjectDetail; onNavigate: OnNavigate; gallery?: string[] }) {
   const currentPage = useCurrentPage();
   const isSelf = isCurrentPage(currentPage, view.key, detail.handle);
   const navigateToSelf = isSelf ? undefined : () => onNavigate(view.key, detail.handle);
@@ -252,7 +259,7 @@ function PanelHeader({ view, detail, onNavigate }: { view: ViewConfig; detail: O
   if (view.key === "media" || view.key === "generated") {
     return (
       <div>
-        <MediaThumbnail handle={detail.handle} mime={detail.mime as string | undefined} size={240} zoomable />
+        <MediaThumbnail handle={detail.handle} mime={detail.mime as string | undefined} size={240} zoomable gallery={gallery} />
         <div style={{ marginTop: "var(--mantine-spacing-xs)" }}>
           <ClickableTitle onClick={navigateToSelf}>{summaryLine(view.key, detail) || t(view.label)}</ClickableTitle>
         </div>
@@ -400,8 +407,8 @@ function PanelHeader({ view, detail, onNavigate }: { view: ViewConfig; detail: O
   const header = (
     <Group align="center" gap="md" wrap="nowrap">
       {profilePic && (
-        <UnstyledButton onClick={() => onNavigate("media", profilePic.handle)}>
-          <MediaThumbnail handle={profilePic.handle} mime={profilePic.mime} rect={profilePic.rect} size={72} radius="md" zoomable />
+        <UnstyledButton onClick={() => onNavigate("media", profilePic.handle, undefined, undefined, profilePic.gallery)}>
+          <MediaThumbnail handle={profilePic.handle} mime={profilePic.mime} rect={profilePic.rect} size={72} radius="md" zoomable gallery={profilePic.gallery} />
         </UnstyledButton>
       )}
       <div>
@@ -438,7 +445,7 @@ function PanelHeader({ view, detail, onNavigate }: { view: ViewConfig; detail: O
  * selection) -- the only difference between the two mountings is which
  * onNavigate callback AsideSplit wires in. */
 export function RelatedPanel({
-  view, handle, draftStack, revision, onNavigate, onViewGallery, updateDocumentTitle, flow, actions = true, addButton = true, belowActions,
+  view, handle, draftStack, revision, onNavigate, gallery, onViewGallery, updateDocumentTitle, flow, actions = true, addButton = true, belowActions,
 }: RelatedPanelProps) {
   // Summaries and detail fields format dates/places per the tree's display
   // settings; re-render the panel (and its sections) when those change.
@@ -688,7 +695,7 @@ export function RelatedPanel({
         </Group>
       )}
       {belowActions}
-      <PanelHeader view={view} detail={detail} onNavigate={onNavigate} />
+      <PanelHeader view={view} detail={detail} onNavigate={onNavigate} gallery={gallery} />
       {/* Directly under the title, not up in the header slot above: these
           are ways of *viewing* this record rather than actions on it --
           on their own row and at full size they read as an offer, which a
