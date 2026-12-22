@@ -37,7 +37,9 @@ Running
     python scripts/build-blog.py
 
 writes blog/index.html, one blog/<slug>.html per post, and blog/feed.xml
-(an Atom feed). blog/feed.xsl is hand-written, not generated: it makes
+(an Atom feed), plus sitemap.xml at the top of the site, which lists the home
+page, the tours page and the blog for search engines (the documentation has its
+own, docs/sitemap.xml). blog/feed.xsl is hand-written, not generated: it makes
 feed.xml readable when opened in a browser. Commit the .md and the generated files together; GitHub
 Pages serves them as they are, with no build step of its own. A post whose
 header has "draft: true" is skipped.
@@ -508,6 +510,18 @@ def build_feed(posts):
 """
 
 
+def build_sitemap(posts):
+    """The pages search engines should know about, apart from docs/. Each
+    tour's own page is left out: it only sends people on to the player."""
+    urls = [SITE, f"{SITE}tour/", BLOG_URL, *(post_url(p) for p in posts)]
+    lines = "\n".join(f"<url><loc>{html.escape(u)}</loc></url>" for u in urls)
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f"{lines}\n</urlset>\n"
+    )
+
+
 def first_committed():
     """{post file name: Unix time of the commit that added it}, from git.
     Empty when git isn't available."""
@@ -547,6 +561,7 @@ def main():
     for p in posts:
         (BLOG / f"{p['slug']}.html").write_text(build_post(p), encoding="utf-8")
     (BLOG / "feed.xml").write_text(build_feed(posts), encoding="utf-8")
+    (ROOT / "sitemap.xml").write_text(build_sitemap(posts), encoding="utf-8")
     print(f"built {len(posts)} post(s) into {BLOG.relative_to(ROOT)}/")
 
 
