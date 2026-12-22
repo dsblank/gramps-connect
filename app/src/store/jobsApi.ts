@@ -10,6 +10,7 @@ import { MEDIA_VIEW, TAG_VIEW } from "./views";
 import { apiFetch } from "./apiFetch";
 import { mapFileMimeForName } from "./mapFileMime";
 import { FOLDER_ATTRIBUTE, normalizeFolder } from "./mediaFolderPath";
+import { uploadIntoGrampsTree } from "./grampsTreeUpload";
 
 export type TaskState = "PENDING" | "STARTED" | "SUCCESS" | "FAILURE" | string;
 
@@ -172,7 +173,9 @@ async function uploadMediaAsType(token: string, file: File): Promise<UploadedMed
  * Not fatal if the desc PUT fails; the Media object itself is already
  * created either way. */
 export async function uploadMediaFile(token: string, file: File, options: UploadOptions = {}): Promise<string> {
-  return (await uploadMediaFileDetailed(token, file, options)).handle;
+  // A Gramps tree used in place keeps the file's own name and folder on disk.
+  const inPlace = await uploadIntoGrampsTree(token, file, options.folder ?? "");
+  return inPlace ?? (await uploadMediaFileDetailed(token, file, options)).handle;
 }
 
 /** A new Media object's handle and the type it was stored under. */
