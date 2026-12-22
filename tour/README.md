@@ -9,14 +9,15 @@ republishes them.
 | --- | --- |
 | `index.html` | The tours' home page: lists every tour, like the blog's front page lists posts. |
 | `play.html` | The player (camera, pointer, highlighter, read-aloud). `play.html?tour=<name>` plays `<name>/tour.js`. It holds no text of its own, apart from the `?edit` tool bar for authors, and links back to the home page above the narration. |
+| `<name>/index.html` | The address to share for one tour. Holds the title, summary and picture shown when the link is posted on social media (those sites don't run scripts, so they can't read `tour.js`), and sends people on to the player, which puts this address back in the address bar. |
 | `<name>/tour.js` | Everything one tour says and shows: titles, narration, cards, links, button labels. This is the file to edit. |
 | `<name>/img/*.jpg` | That tour's screenshots, one per frame, all the same size. |
 
 | Tour | Address | What it shows |
 | --- | --- | --- |
-| `overview/` | <https://dsblank.github.io/gramps-connect/tour/play.html?tour=overview> | What Gramps Connect can do, with the US Presidents example tree. Screenshots are 1519 × 784. |
-| `getting-started/` | <https://dsblank.github.io/gramps-connect/tour/play.html?tour=getting-started> | The first ten minutes with the desktop app, on a new computer: opening a tree kept in Gramps, and starting from nothing. Screenshots are 1456 × 820. |
-| `evidence-board/` | <https://dsblank.github.io/gramps-connect/tour/play.html?tour=evidence-board> | The Evidence Board: case files, cards and yarn, loose ends and Save, Got a lead?. Screenshots are 1500 × 950, from the blog's Evidence Board post; the yarn menu, Save dialog and Got a lead? frames are that post's close-ups pasted back onto a full screenshot. |
+| `overview/` | <https://dsblank.github.io/gramps-connect/tour/overview/> | What Gramps Connect can do, with the US Presidents example tree. Screenshots are 1519 × 784. |
+| `getting-started/` | <https://dsblank.github.io/gramps-connect/tour/getting-started/> | The first ten minutes with the desktop app, on a new computer: opening a tree kept in Gramps, and starting from nothing. Screenshots are 1456 × 820. |
+| `evidence-board/` | <https://dsblank.github.io/gramps-connect/tour/evidence-board/> | The Evidence Board: case files, cards and yarn, loose ends and Save, Got a lead?. Screenshots are 1500 × 950, from the blog's Evidence Board post; the yarn menu, Save dialog and Got a lead? frames are that post's close-ups pasted back onto a full screenshot. |
 
 Links and the `icon` and `logo` paths in a tour are relative to `tour/`,
 where the player is, not to the tour's own folder; so `./` is the tours'
@@ -32,7 +33,10 @@ on to the player.
 2. Add `<name>` to the `TOURS` list near the end of `index.html`. The home
    page reads each tour's `title`, `description`, number of scenes and first
    screenshot from its `tour.js`, so there is nothing else to write there.
-3. End the tour on a card with a **More tours** link to `./`, like the
+3. Copy another tour's `index.html` into the folder and change its title,
+   description, addresses and picture (`og:image`). Keep the title and
+   description the same as in `tour.js`.
+4. End the tour on a card with a **More tours** link to `./`, like the
    others.
 
 ## The tour.js format
