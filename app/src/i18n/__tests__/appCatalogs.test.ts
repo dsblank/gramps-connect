@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import { catalogFileText, extract, readCatalog, templateCatalog, TEMPLATE_PATH } from "../../../../scripts/i18n-extract.mjs";
 import { desktopOverrides, desktopStrings } from "../i18n";
 
-const COMPLETE_LANGUAGES = ["de", "fr", "es", "pl", "it"];
+const COMPLETE_LANGUAGES = ["de", "fr", "es", "pl", "it", "nl"];
 
 const placeholders = (s: string) => (s.match(/\{[a-zA-Z]+\}/g) ?? []).sort();
 
