@@ -93,6 +93,13 @@ export function MapOverlaysSection({ detail, onNavigate, onRefetch }: SectionPro
         message: t("The original file is kept in this place's Media."),
       });
     }
+    if (result.picturesLeftOut.length > 0) {
+      notifications.show({
+        color: "yellow",
+        title: t("Pictures left out"),
+        message: `${result.picturesLeftOut.join(", ")}: ${t("The new overlay has only the file's shapes. To show a picture on the map, add it to your media and place it in the map overlay editor.")}`,
+      });
+    }
     if (result.overlays > 0 || result.empty.length > 0) onRefetch?.();
   }
 
