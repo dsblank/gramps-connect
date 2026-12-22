@@ -24,7 +24,8 @@ import { AFTER_OWN_SAVE, draftOf, openCase, openUnsavedCase, type OpenedCase } f
 import { connectOptions, newTypesFor, snip, standIn, type ConnectOption } from "../../store/board/connect";
 import { GAP_FILLS, makeMainPhoto, setAssociationRel, newEvent, newNote, newPerson, newPlace, newRepository, newSource, removeMediaRef, setEventPlace, setEventType, setMediaRegion, setPersonName, type Region } from "../../store/board/links";
 import { makeDate, type GrampsDate } from "@gramps-connect/gramps-date";
-import { loadCitationUses } from "../../store/board/citationUses";
+import { loadCitationUses, loadPeopleById } from "../../store/board/citationUses";
+import { factsOf } from "../../store/board/facts";
 import { GRAMPS_CLASSES, loadRecords, type GrampsClass, type Records } from "../../store/board/records";
 import { saveBoard, undoSave } from "../../store/board/save";
 import { associationsOf, deriveYarn, detailsOf, isPicture, isUndatedMedia, isUnproven, leadsOf, shortDate, unprovenEventsOf, whatsMissing, subtitleOf, titleOf, connectionLabel, eventTypeOf, type Yarn } from "../../store/board/view";
@@ -1190,6 +1191,22 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
         });
     }
   }, [withKin, citedHandles]);
+
+  // The people a write-up's facts name (by Gramps ID), so it can say who.
+  // Tried once each.
+  const namedTried = useRef(new Set<string>());
+  useEffect(() => {
+    if (!writeUp) return;
+    const known = new Set(Object.values(withKin).filter((r) => r._class === "Person").map((r) => r.gramps_id));
+    const wanted = new Set(citedHandles.flatMap((h) => factsOf(withKin[h]).flatMap((f) => f.fact.people)).filter((id) => !known.has(id) && !namedTried.current.has(id)));
+    if (!wanted.size) return;
+    for (const id of wanted) namedTried.current.add(id);
+    loadPeopleById([...wanted])
+      .catch(() => ({}) as Records)
+      .then((found) => {
+        if (Object.keys(found).length) setPeek((p) => ({ ...p, ...found }));
+      });
+  }, [writeUp, withKin, citedHandles]);
 
   // Citations in a tree template: the server renders the saved citation
   // and source (store/citationTemplate.ts), one request per line per

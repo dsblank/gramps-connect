@@ -207,3 +207,40 @@ export function evidenceWord(word: string): string {
     default: return t(word); // a confidence level, or a source type of someone's own
   }
 }
+
+/** The record's source type, or for a citation without its own, its source's. */
+export function effectiveSourceType(record: GrampsRecord | undefined, records: Records): string {
+  return sourceTypeOf(record) || (record?._class === "Citation" ? sourceTypeOf(records[String(record.source_handle ?? "")]) : "");
+}
+
+/** A stored word in running text: "primary information", "low confidence". */
+export function evidencePhrase(word: string): string {
+  switch (word) {
+    case "Primary": return t("primary information");
+    case "Secondary": return t("secondary information");
+    case "Undetermined": return t("undetermined information");
+    case "Direct": return t("direct evidence");
+    case "Indirect": return t("indirect evidence");
+    case "Negative": return t("negative evidence");
+    case "Original": return t("original source");
+    case "Derivative": return t("derivative source");
+    case "Authored": return t("authored source");
+    case "Very Low": return t("very low confidence");
+    case "Low": return t("low confidence");
+    case "Normal": return t("normal confidence");
+    case "High": return t("high confidence");
+    case "Very High": return t("very high confidence");
+    default: return word; // a source type of someone's own
+  }
+}
+
+/** A fact's name and who it's about: "Parents (Ann Lee, Tom Lee)". */
+export function factTitle(fact: Fact, records: Records): string {
+  const label = factLabel(fact.name);
+  return fact.people.length ? `${label} (${peopleLabel(fact, records)})` : label;
+}
+
+/** What a fact rests on, in words: "secondary information, direct evidence". */
+export function factPhrase(fact: Fact): string {
+  return [fact.information, fact.evidence, fact.confidence].filter(Boolean).map(evidencePhrase).join(", ");
+}
