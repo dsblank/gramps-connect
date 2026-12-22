@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="de">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FAQ · Gramps Connect</title>
+<meta name="description" content="gramps-connect-desktop ist die eigenständige Version (siehe Installation). Eine einzige Datei bündelt das Frontend von `app/` und das Backend gramps-web-api…">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="FAQ · Gramps Connect">
+<meta property="og:description" content="gramps-connect-desktop ist die eigenständige Version (siehe Installation). Eine einzige Datei bündelt das Frontend von `app/` und das Backend gramps-web-api…">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/de/faq.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/de/faq.html">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/faq.html">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/faq.html">
+<link rel="alternate" hreflang="es" href="https://dsblank.github.io/gramps-connect/docs/es/faq.html">
+<link rel="alternate" hreflang="fr" href="https://dsblank.github.io/gramps-connect/docs/fr/faq.html">
+<link rel="alternate" hreflang="nl" href="https://dsblank.github.io/gramps-connect/docs/nl/faq.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/faq.html">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/faq.html">
+<link rel="icon" href="../../app/public/favicon-32.png">
+<link rel="stylesheet" href="../../app/src/design/tokens.css">
+<link rel="stylesheet" href="../docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="../docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../../"><img src="../../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../../blog/">Blog</a>
+<a href="../../tour/">Tours</a>
+<a href="./">Dokumentation</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="Suchen …" aria-label="Suche" data-lang="de" data-none="Keine Treffer">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">Menü</button>
+</div>
+<nav class="pages" id="pages" aria-label="Dokumentation">
+<p><strong><a href="./">Startseite</a></strong></p>
+<p><strong>Erste Schritte</strong></p>
+<ul>
+<li><a href="overview.html">Übersicht</a></li>
+<li><a href="installing.html">Installation</a></li>
+<li><a href="deploying.html">Bereitstellung</a></li>
+<li><a href="faq.html" aria-current="page">FAQ</a></li>
+</ul>
+<p><strong>Die App nutzen</strong></p>
+<ul>
+<li><a href="working-together.html">Gemeinsam arbeiten</a></li>
+<li><a href="messaging.html">Nachrichten</a></li>
+<li><a href="search-and-filters.html">Suche &amp; Filter</a></li>
+<li><a href="goql.html">GOQL (erweiterte Suche)</a></li>
+<li><a href="charts.html">Diagramme</a></li>
+<li><a href="maps.html">Karten</a></li>
+<li><a href="stories-and-photos.html">Geschichten &amp; Fotos</a></li>
+<li><a href="data-model-and-editing.html">Datenmodell &amp; Bearbeitung</a></li>
+<li><a href="citations.html">Fundstellen</a></li>
+<li><a href="evidence-board.html">Beweistafel</a></li>
+<li><a href="gramplets.html">Gramplets &amp; Add-on-Store</a></li>
+<li><a href="administration-and-settings.html">Verwaltung &amp; Einstellungen</a></li>
+</ul>
+<p><strong>Mitwirken &amp; Entwicklung</strong></p>
+<ul>
+<li><a href="architecture.html">Architektur</a></li>
+<li><a href="under-the-hood.html">Unter der Haube</a></li>
+<li><a href="development.html">Entwicklung</a></li>
+<li><a href="writing-gramplets.html">Gramplets schreiben</a></li>
+<li><a href="roadmap.html">Roadmap &amp; Einschränkungen</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">GitHub-Repository</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="Suchergebnisse" hidden></section>
+<article data-lang="de">
+<p>🌐 <em><a href="../faq.html">English</a> · <a href="../es/faq.html">Español</a> · <a href="../fr/faq.html">Français</a> · <a href="../nl/faq.html">Nederlands</a> · <a href="../zh-cn/faq.html">简体中文</a></em></p>
+<h1 id="faq">FAQ</h1>
+<h2 id="wie-unterscheidet-sich-gramps-connect-desktop-von-der-serverinstallation">Wie unterscheidet sich gramps-connect-desktop von der Serverinstallation? <a id="how-does-gramps-connect-desktop-differ-from-the-server-based-deployment"></a></h2>
+<p>gramps-connect-desktop ist die eigenständige Version (siehe
+<a href="installing.html">Installation</a>). Eine einzige Datei bündelt das Frontend von
+<a href="architecture.html">`app/`</a> und das Backend <code>gramps-web-api</code> mit SQLite, läuft
+vollständig auf deinem eigenen Rechner und lauscht standardmäßig nur auf
+<code>127.0.0.1</code>. Nichts davon ist über ein Netzwerk erreichbar, es sei denn,
+du startest es mit <code>--host</code> (siehe
+<a href="installing.html#choosing-the-port-or-reaching-it-from-another-computer">Installation</a>),
+und beim ersten Start legst du selbst das Administratorkonto an. Sie ist
+dafür gedacht, Gramps Connect auf dem eigenen Rechner zu nutzen, nicht um
+einen Stammbaum mit anderen zu teilen.</p>
+<p><a href="deploying.html">`deploy/`</a> ist die echte Mehrbenutzer-Form: <code>app/</code> und
+<code>gramps-web-api</code> in Containern, mit echtem Postgres dahinter und Caddy für
+TLS davor, gedacht, um wirklich irgendwo betrieben zu werden, mit echten
+Geheimnissen, einer echten Domain samt Zertifikat und mehreren Benutzern
+mit eigener Anmeldung. Nur so lässt sich auch die Live-Zusammenarbeit
+erleben: Die eigenständige Version ist bewusst für eine Person gebaut, es
+gibt also keine Änderungen anderer, die erscheinen könnten.</p>
+<h2 id="wie-verhält-sich-gramps-connect-desktop-zu-gramps-desktop">Wie verhält sich gramps-connect-desktop zu Gramps Desktop? <a id="how-does-gramps-connect-desktop-compare-to-gramps-desktop"></a></h2>
+<p>Näher, als „Serverinstallation“ oben vermuten lässt: Beide sind Apps für
+eine Person, nur lokal, auf derselben Gramps-Datenbank. Heute ist Desktop
+im Funktionsumfang weit voraus, mit Jahrzehnten an eigenen Werkzeugen,
+Gramplets und Berichten, die die REST-Schicht von <code>gramps-web-api</code> (noch)
+nicht abdeckt. Es ist also kein vollständiger Ersatz. Aber eine schnellere,
+browserbasierte Oberfläche über denselben Daten kann Desktop für die
+tägliche Arbeit durchaus einmal Konkurrenz machen.</p>
+<h2 id="werden-meine-daten-oder-irgendetwas-das-ich-in-gramps-connect-desktop-tue-irgendwohin-geschickt">Werden meine Daten oder irgendetwas, das ich in gramps-connect-desktop tue, irgendwohin geschickt? <a id="will-my-data-or-anything-i-do-in-gramps-connect-desktop-get-sent-anywhere"></a></h2>
+<p>Nein. Standardmäßig lauscht es nur auf <code>127.0.0.1</code>, Telemetrie ist
+abgeschaltet, und alles, was es speichert, liegt in
+<code>~/.gramps-connect-desktop</code> auf deinem eigenen Rechner. Die eine Ausnahme,
+die du selbst einschalten musst, ist ausgehende E-Mail (Passwort
+zurücksetzen usw.), siehe
+<a href="installing.html#configuration">Installation#configuration</a>. Sie ist aus, es
+sei denn, du richtest sie bewusst ein.</p>
+<h2 id="kann-ich-meinen-echten-stammbaum-in-gramps-connect-desktop-importieren">Kann ich meinen echten Stammbaum in gramps-connect-desktop importieren? <a id="can-i-import-my-real-family-tree-into-gramps-connect-desktop"></a></h2>
+<p>Wenn er in Gramps 6.0 vorliegt, musst du ihn nicht importieren: Gramps
+Connect Desktop kann die Dateien des Stammbaums direkt verwenden, sodass
+Gramps und Gramps Connect ihn sich teilen. Siehe
+<a href="installing.html#using-a-family-tree-from-desktop-gramps">Einen Stammbaum aus Gramps Desktop verwenden</a>.</p>
+<p>Sonst nimmt <strong>Stammbäume → Importieren …</strong> eine Gramps-XML-Datei
+(<code>.gramps</code>) oder GEDCOM-Datei (<code>.ged</code>) an, genau wie die echte
+Installation. Der Vorschauschritt zeigt, was die Datei enthält, und, falls
+der Import mit etwas davon Probleme hatte (meistens GEDCOM-Zeilen, die er
+nicht versteht), diesen Bericht, mit den Zeilennummern in der Datei und
+einer Schaltfläche <strong>Kopieren</strong>, bevor du den Import bestätigst. Meldet
+auch der eigentliche Import Probleme, zeigt der Dialog sie vor dem
+Neuladen, statt sofort neu zu laden. (Der Bericht braucht einen
+gramps-web-api-Server ab v3.23.0; ältere lassen ihn einfach weg.) Auf
+einem Server mit Aufgabenwarteschlange beendet Gramps Web API 3.24 oder
+neuer den Import, bevor es den Suchindex aktualisiert. Nach dem Neuladen
+sagt daher eine Meldung, dass der Index noch aktualisiert wird; die Suche
+kann die neuen Datensätze verpassen, bis die Meldung sagt, dass sie fertig
+ist. Pro Stammbaum kann immer nur ein Import, eine Wiederherstellung oder
+ein <strong>Prüfen und Reparieren</strong> laufen: Wer einen weiteren startet, erfährt,
+was schon läuft und wer es gestartet hat, und kann es erneut versuchen,
+wenn es fertig ist. Betrachte es nur nicht als deine einzige Kopie: Behalte
+in jedem Fall eine Sicherung, wie bei jedem Werkzeug, das noch aktiv
+entwickelt wird.</p>
+<h2 id="löscht-ein-update-von-gramps-connect-desktop-meine-daten">Löscht ein Update von gramps-connect-desktop meine Daten? <a id="does-upgrading-gramps-connect-desktop-wipe-my-data"></a></h2>
+<p>Nein. <code>~/.gramps-connect-desktop</code> ist vom Programm getrennt, eine neuere
+Version verwendet also, was schon da ist. Lösche den Ordner selbst, wenn
+du von vorn beginnen willst. Zu einer <em>älteren</em> Version zurückzukehren kann
+danach einen zusätzlichen Schritt brauchen; siehe
+<a href="installing.html#going-back-to-an-older-version">Zu einer älteren Version zurückkehren</a>.</p>
+<h2 id="was-sollte-ich-bei-gramps-connect-desktop-sichern">Was sollte ich bei gramps-connect-desktop sichern? <a id="what-should-i-back-up-with-gramps-connect-desktop"></a></h2>
+<p>Zwei Dinge, ähnlich wie Nutzer von Gramps Desktop ihre Datenbank plus
+<code>custom_filters.xml</code> und <code>.ini</code>-Dateien sichern:</p>
+<ol>
+<li><strong>Den Ordner <code>~/.gramps-connect-desktop</code></strong>, kopiert, während die App
+geschlossen ist. Er enthält deine Stammbäume, Medien, Benutzerkonten
+und die eigenen Einstellungen jedes Stammbaums (Datums- und
+Ortsformate, Fundstellenvorlagen). Deine gespeicherten Filter und
+eigenen Regeln liegen bei den Medien, sind also auch darin.</li>
+<li><strong>Deine persönlichen Einstellungen</strong>, über Einstellungen → Allgemein →
+Import &amp; Export → <strong>Einstellungen exportieren</strong>. Farbschema, Sprache,
+Spaltenaufteilung, Fensterpositionen, Suchseiten und Ähnliches hält dein
+Browser, und der gehört unter Linux nicht zu diesem Ordner, die Kopie des
+Ordners allein kann sie also verpassen. <strong>Einstellungen importieren …</strong>
+an derselben Stelle stellt sie wieder her.</li>
+</ol>
+<p>Unabhängig davon erstellt <strong>Stammbäume → Sicherung erstellen …</strong> eine
+<code>.gramps</code>-Datei des Stammbaums für <strong>Aus Sicherung wiederherstellen</strong> oder
+Gramps Desktop. Was jede davon abdeckt, steht unter
+<a href="administration-and-settings.html#backups">Sicherungen</a>.</p>
+<h2 id="kann-gramps-web-das-andere-web-frontend-von-gramps-mit-demselben-backend-laufen">Kann gramps-web (das andere Web-Frontend von Gramps) mit demselben Backend laufen? <a id="can-gramps-web-the-other-gramps-web-frontend-run-against-the-same-backend"></a></h2>
+<p>Ja, bei der Serverinstallation. Das Backend aus
+<a href="deploying.html">Bereitstellung</a> ist eine einfache, unveränderte
+<code>gramps-web-api</code>-Instanz, also kann auch <code>gramps-project/gramps-web</code>
+darauf zeigen: dieselben Daten, dieselben Stammbäume und Benutzer, nur eine
+andere Oberfläche auf einem anderen Port. Wie das eingerichtet wird, steht
+unter
+<a href="deploying.html#running-gramps-web-alongside-gramps-connect">Bereitstellung#running-gramps-web-alongside-gramps-connect</a>.</p>
+<h2 id="welche-genealogie-dateiformate-unterstützt-gramps-connect">Welche Genealogie-Dateiformate unterstützt Gramps Connect? <a id="what-genealogy-file-formats-does-gramps-connect-support"></a></h2>
+<p>Gramps XML (<code>.gramps</code>) und GEDCOM (<code>.ged</code>), dieselben Formate wie Gramps
+Desktop und gramps-web, sodass ein Stammbaum frei zwischen allen dreien
+wandern kann.</p>
+<h2 id="kann-ich-gramps-connect-in-mehreren-browser-tabs-gleichzeitig-offen-haben">Kann ich Gramps Connect in mehreren Browser-Tabs gleichzeitig offen haben? <a id="can-i-have-gramps-connect-open-in-more-than-one-browser-tab-at-once"></a></h2>
+<p>Ja. Jeder Tab ist ein eigenständiger Client desselben
+<code>gramps-web-api</code>-Backends (siehe <a href="architecture.html">Architektur</a>); Tabs
+sprechen nie miteinander und speichern deine Stammbaumdaten nicht selbst.
+In verschiedenen Tabs an verschiedenen Personen, Orten oder Ereignissen zu
+arbeiten, ist völlig sicher und erzeugt kaum Last: Die einzige
+Hintergrundaktivität jedes Tabs ist die kleine Abfrage des
+Live-Abgleichs alle paar Sekunden (siehe
+<a href="architecture.html#live-sync">Architektur#live-sync</a>).</p>
+<p>Zwei Dinge machen das sicher statt nur „meistens in Ordnung“:</p>
+<ul>
+<li><strong>Der Speicher ist so getrennt, dass Tabs sich nicht stören.</strong> Deine
+Anmeldung liegt im <code>sessionStorage</code> des jeweiligen Tabs, jeder Tab hat
+also seine eigene Sitzung (siehe
+<a href="under-the-hood.html#browser-storage-sessionstorage-vs-localstorage">Unter der Haube</a>).
+Gemeinsam haben Tabs nur kleine Einstellungen der Oberfläche im
+<code>localStorage</code> (Spaltenbreiten, zuletzt aufgeklappter Knoten im Baum, …),
+niemals genealogische Daten.</li>
+<li><strong>Das eine echte Risiko, denselben Datensatz in zwei Tabs zu
+bearbeiten, wird abgefangen, bevor es Schaden anrichtet.</strong> Eine Person,
+ein Ereignis, einen Ort usw. zu speichern, schreibt das ganze Objekt.
+Bevor das hinausgeht, lädt die App den Datensatz neu und vergleicht ihn
+mit dem Stand beim Öffnen zum Bearbeiten (<code>saveAll()</code> in
+<code>app/src/store/draftStack.ts</code>). Hat er sich zwischendurch anderswo
+geändert (in einem anderen Tab oder durch jemand anderen auf einem
+geteilten Server), wird das Speichern mit einer Fehlermeldung blockiert,
+die dich bittet, ihn neu zu öffnen, statt stillschweigend zu
+überschreiben, was zuerst gespeichert wurde.</li>
+</ul>
+<h2 id="ist-die-sqlite-datenbank-der-desktop-version-sicher-wenn-mehrere-tabs-sie-verwenden">Ist die SQLite-Datenbank der Desktop-Version sicher, wenn mehrere Tabs sie verwenden? <a id="is-the-desktop-builds-sqlite-database-safe-to-use-from-multiple-tabs"></a></h2>
+<p>Ja. Obwohl gramps-connect-desktop deinen Stammbaum in einer einzigen
+SQLite-Datei speichert, spricht jeder Browser-Tab mit derselben einen
+lokalen Kopie von <code>gramps-web-api</code>, und dieser Server ist absichtlich so
+eingestellt, dass er eine Anfrage nach der anderen bearbeitet
+(<code>threaded=False</code> in <code>standalone/launcher.py</code>) statt mehrere gleichzeitig.
+Das ist kein versehentlicher Engpass: Das SQLite-Backend von Gramps kann
+die Datenbank dauerhaft sperren, wenn zwei Anfragen gleichzeitig <code>close()</code>
+erreichen (live bestätigt: Ein echter Import von etwa 10.000 Objekten mit
+sofortigem Neuladen der Seite danach hat es ausgelöst, und der Stammbaum
+erholte sich erst, nachdem der Prozess beendet wurde). Alle Anfragen
+nacheinander durch einen Thread zu schicken, umgeht dieses Wettrennen ganz,
+sodass die Datei nie von zwei Anfragen gleichzeitig angefasst wird, egal
+wie viele Tabs offen sind.</p>
+<h2 id="wo-stelle-ich-fragen-oder-melde-ein-problem">Wo stelle ich Fragen oder melde ein Problem? <a id="where-do-i-ask-questions-or-report-a-problem"></a></h2>
+<p>Diskutiert wird im
+<a href="https://gramps.discourse.group/c/gramps-connect/35" target="_blank" rel="noreferrer noopener">Gramps-Discourse-Forum</a>;
+Issues und Pull Requests im
+<a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">gramps-connect-Repository</a> sind
+willkommen. Siehe <a href="development.html#contributing">Entwicklung</a>.</p>
+<h2 id="wie-kann-ich-gramps-connect-unterstützen">Wie kann ich Gramps Connect unterstützen? <a id="how-can-i-support-gramps-connect"></a></h2>
+<p>Gramps Connect ist frei und quelloffen und bleibt es. Wenn es dir oder
+deiner Familie nützt, kannst du auf zwei Wegen helfen, seine Entwicklung zu
+bezahlen:</p>
+<ul>
+<li><strong><a href="https://ko-fi.com/dsblank" target="_blank" rel="noreferrer noopener">Ko-fi</a></strong>: eine einmalige oder monatliche
+Spende per Karte oder PayPal. Kein Konto nötig, das ist also der
+einfache Weg für Familienmitglieder.</li>
+<li><strong><a href="https://github.com/sponsors/dsblank" target="_blank" rel="noreferrer noopener">GitHub Sponsors</a></strong>: ein
+monatlicher Betrag oder eine einmalige Spende, für alle, die schon ein
+GitHub-Konto haben.</li>
+</ul>
+<p>Davon zu erzählen, Probleme zu melden und beim Übersetzen zu helfen, hilft
+auch.</p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/FAQ.de">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>

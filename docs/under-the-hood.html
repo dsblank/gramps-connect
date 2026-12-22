@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Under the Hood · Gramps Connect</title>
+<meta name="description" content="Implementation notes that don't fit the narrative arc of Architecture — details worth knowing if you're debugging something, auditing what the app stores…">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Under the Hood · Gramps Connect">
+<meta property="og:description" content="Implementation notes that don't fit the narrative arc of Architecture — details worth knowing if you're debugging something, auditing what the app stores…">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/under-the-hood.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/under-the-hood.html">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/under-the-hood.html">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/under-the-hood.html">
+<link rel="alternate" hreflang="es" href="https://dsblank.github.io/gramps-connect/docs/es/under-the-hood.html">
+<link rel="alternate" hreflang="fr" href="https://dsblank.github.io/gramps-connect/docs/fr/under-the-hood.html">
+<link rel="alternate" hreflang="nl" href="https://dsblank.github.io/gramps-connect/docs/nl/under-the-hood.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/under-the-hood.html">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/under-the-hood.html">
+<link rel="icon" href="../app/public/favicon-32.png">
+<link rel="stylesheet" href="../app/src/design/tokens.css">
+<link rel="stylesheet" href="docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../"><img src="../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../blog/">Blog</a>
+<a href="../tour/">Tours</a>
+<a href="./">Documentation</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="Search..." aria-label="Search" data-lang="en" data-none="No matches">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">Menu</button>
+</div>
+<nav class="pages" id="pages" aria-label="Documentation">
+<p><strong><a href="./">Home</a></strong></p>
+<p><strong>Getting started</strong></p>
+<ul>
+<li><a href="overview.html">Overview</a></li>
+<li><a href="installing.html">Installing</a></li>
+<li><a href="deploying.html">Deploying</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<p><strong>Using the app</strong></p>
+<ul>
+<li><a href="working-together.html">Working Together</a></li>
+<li><a href="messaging.html">Messaging</a></li>
+<li><a href="search-and-filters.html">Search &amp; Filters</a></li>
+<li><a href="goql.html">GOQL (advanced search)</a></li>
+<li><a href="charts.html">Charts</a></li>
+<li><a href="maps.html">Maps</a></li>
+<li><a href="stories-and-photos.html">Stories &amp; Photos</a></li>
+<li><a href="data-model-and-editing.html">Data Model &amp; Editing</a></li>
+<li><a href="citations.html">Citations</a></li>
+<li><a href="evidence-board.html">Evidence Board</a></li>
+<li><a href="gramplets.html">Gramplets &amp; Add-on Store</a></li>
+<li><a href="administration-and-settings.html">Administration &amp; Settings</a></li>
+</ul>
+<p><strong>Building &amp; contributing</strong></p>
+<ul>
+<li><a href="architecture.html">Architecture</a></li>
+<li><a href="under-the-hood.html" aria-current="page">Under the Hood</a></li>
+<li><a href="development.html">Development</a></li>
+<li><a href="writing-gramplets.html">Writing Gramplets</a></li>
+<li><a href="roadmap.html">Roadmap &amp; Limitations</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">GitHub repo</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="Search results" hidden></section>
+<article data-lang="en">
+<p>🌐 <em>Also available in: <a href="de/under-the-hood.html">Deutsch</a> · <a href="es/under-the-hood.html">Español</a> · <a href="fr/under-the-hood.html">Français</a> · <a href="nl/under-the-hood.html">Nederlands</a> · <a href="zh-cn/under-the-hood.html">简体中文</a></em></p>
+<h1 id="under-the-hood">Under the Hood</h1>
+<p>Implementation notes that don't fit the narrative arc of
+<a href="architecture.html">Architecture</a> — details worth knowing if you're debugging
+something, auditing what the app stores where, or wondering why it behaves
+a certain way.</p>
+<h2 id="browser-storage-sessionstorage-vs-localstorage">Browser storage: <code>sessionStorage</code> vs <code>localStorage</code></h2>
+<p>Both are scoped to the <strong>browser profile + origin</strong>, not to whoever is
+logged in. If User A signs out and User B signs in on the same browser
+(same machine, same browser profile), User B's tab starts from whatever
+that origin's storage already held — unless the app explicitly clears or
+namespaces it. Gramps Connect splits its client-side storage across the
+two APIs along exactly that line:</p>
+<p><strong><code>sessionStorage</code></strong> (<code>app/src/auth/auth.ts</code>) holds the access token,
+refresh token, username, and how far the server's clock is from the
+browser's. <code>logout()</code> explicitly clears all four, and <code>sessionStorage</code>
+itself doesn't survive a closed tab — so a fresh login always starts
+clean, and nothing here leaks between users.</p>
+<p>Access tokens last 15 minutes. The app renews one shortly before it
+expires, judging expiry by the server's clock (measured from each new
+token) so a browser whose clock is off doesn't send expired tokens. A
+request that still goes out with an expired token — typically one
+started just before the computer went to sleep — is sent again once with
+a renewed token (<code>apiFetch()</code>), and an image that fails to load retries
+with the current token, so waking the computer doesn't leave parts of
+the page failed.</p>
+<p><strong><code>localStorage</code></strong> holds UI preferences, and — unlike the auth tokens —
+<strong>none of it is cleared on logout</strong>.</p>
+<p>Every key, in both storages, is defined in one file,
+<code>app/src/store/storageKeys.ts</code>, and follows one pattern:
+<code>gramps-connect:&lt;camelCaseName&gt;</code>, with <code>:</code>-separated parts for keys built
+at runtime (<code>gramps-connect:blogDraft:&lt;treeId&gt;:&lt;username&gt;</code>). A test fails
+if any other file spells out a key, so a new one has to be added there and
+marked as either a setting (covered by Preferences' Export / Import /
+Reset settings) or excluded (sign-in, per-tab state, Visited and Activity
+history).
+Mantine's light/dark choice is moved there too, as
+<code>gramps-connect:colorScheme</code>.</p>
+<p>Some examples:</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Scope</th>
+<th>File</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>gramps-connect:homePerson</code></td>
+<td>per-tree (keyed by <code>getTreeId()</code>)</td>
+<td><code>app/src/store/homePersonPreference.ts</code></td>
+</tr>
+<tr>
+<td><code>gramps-connect:columnWidths</code></td>
+<td>global</td>
+<td><code>app/src/store/columnWidths.ts</code></td>
+</tr>
+<tr>
+<td><code>gramps-connect:treeManualExpand</code></td>
+<td>global</td>
+<td><code>app/src/store/treeExpandPreference.ts</code></td>
+</tr>
+<tr>
+<td><code>gramps-connect:asideWidths</code></td>
+<td>global</td>
+<td><code>app/src/App.tsx</code></td>
+</tr>
+<tr>
+<td><code>gramps-connect:mapViewport</code></td>
+<td>global</td>
+<td><code>app/src/components/visuals/MapCanvas.tsx</code></td>
+</tr>
+<tr>
+<td><code>gramps-connect:browserNotifications</code></td>
+<td>global</td>
+<td><code>app/src/store/browserNotifications.ts</code></td>
+</tr>
+</tbody></table>
+<p>Older versions used mixed names (<code>gramps-connect_column_widths</code>,
+<code>gramps-connect.lang</code>, <code>mantine-color-scheme-value</code>, ...).
+<code>app/src/store/storageMigration.ts</code> moves them to the new names once, at
+startup, before anything reads them, including the sign-in keys, so
+nobody is signed out by the upgrade.</p>
+<p>None of these are namespaced by user, and only <code>homePerson</code> is namespaced
+by tree. Practical effect: on a shared machine, the next person to log in
+(even into a different tree, for the global keys) inherits the previous
+user's column widths, pane sizes, map viewport, and notification toggle —
+and, if it's the same tree, their home-person pick too. Nothing sensitive
+is exposed (no tree data or credentials live here, only display
+preferences), but it's a real behavior a user could notice and ask about.</p>
+<p>If per-user isolation is ever wanted, the fix is the same pattern
+<code>homePersonPreference.ts</code> already uses for per-tree scoping — key the
+stored object by user id (or username) instead of, or in addition to,
+tree id.</p>
+<h2 id="relateddetail-pane-instant-repaint-on-revisit">Related/detail pane: instant repaint on revisit</h2>
+<p>The upper-right (and bottom "Reference detail") pane's per-record fetch
+(<code>fetchObjectExtended</code>, <code>app/src/store/objectDetail.ts</code>) is backed by a
+small in-memory, stale-while-revalidate cache, keyed by view + handle and
+capped at 50 entries (LRU-evicted). Navigating away from a record and back
+to it repaints the last-known detail immediately instead of showing a
+loading spinner — the underlying list views (<code>DataTable</code>) already did this
+via their persistent <code>ViewStore</code>/SQLite cache (see
+<a href="architecture.html">Architecture</a>); this closes the same gap for the detail
+pane, which previously refetched from scratch on every single mount.</p>
+<p>It's not a real cache in the "skip the fetch" sense: every mount still
+calls <code>fetchObjectExtended</code> exactly as before and overwrites the cache
+entry with the fresh result. Like the <code>localStorage</code> keys above, it's a
+module-level cache — not cleared on logout or tree switch.</p>
+<p>The pane also refetches whenever <a href="architecture.html#live-sync">live sync</a>
+reports <em>any</em> tree change, not only a change to its own (view, handle).
+Live sync's normal path only bumps a <code>ViewStore</code>'s revision for a change
+matching that store's own table/handle, which is precise for list views
+but not enough here: an edit made to some <em>other</em> record embedded in this
+one's resolved refs (a Note's text, an Event's date pulled in via
+<code>extend=all</code>/backlinks) wouldn't otherwise trigger a refetch, so it would
+stay stale until the pane was remounted. Refetching on every tree change
+trades a little extra polling traffic for correctness, rather than
+re-deriving which handles are embedded — that shape varies by object type
+(see <a href="data-model-and-editing.html">Data Model and Editing</a>).</p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/Under-the-Hood">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>

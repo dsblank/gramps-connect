@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maps · Gramps Connect</title>
+<meta name="description" content="See where events took place, draw on the map, and lay old maps over the real terrain.">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Maps · Gramps Connect">
+<meta property="og:description" content="See where events took place, draw on the map, and lay old maps over the real terrain.">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/maps.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/maps.html">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/maps.html">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/maps.html">
+<link rel="alternate" hreflang="es" href="https://dsblank.github.io/gramps-connect/docs/es/maps.html">
+<link rel="alternate" hreflang="fr" href="https://dsblank.github.io/gramps-connect/docs/fr/maps.html">
+<link rel="alternate" hreflang="nl" href="https://dsblank.github.io/gramps-connect/docs/nl/maps.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/maps.html">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/maps.html">
+<link rel="icon" href="../app/public/favicon-32.png">
+<link rel="stylesheet" href="../app/src/design/tokens.css">
+<link rel="stylesheet" href="docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../"><img src="../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../blog/">Blog</a>
+<a href="../tour/">Tours</a>
+<a href="./">Documentation</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="Search..." aria-label="Search" data-lang="en" data-none="No matches">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">Menu</button>
+</div>
+<nav class="pages" id="pages" aria-label="Documentation">
+<p><strong><a href="./">Home</a></strong></p>
+<p><strong>Getting started</strong></p>
+<ul>
+<li><a href="overview.html">Overview</a></li>
+<li><a href="installing.html">Installing</a></li>
+<li><a href="deploying.html">Deploying</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<p><strong>Using the app</strong></p>
+<ul>
+<li><a href="working-together.html">Working Together</a></li>
+<li><a href="messaging.html">Messaging</a></li>
+<li><a href="search-and-filters.html">Search &amp; Filters</a></li>
+<li><a href="goql.html">GOQL (advanced search)</a></li>
+<li><a href="charts.html">Charts</a></li>
+<li><a href="maps.html" aria-current="page">Maps</a></li>
+<li><a href="stories-and-photos.html">Stories &amp; Photos</a></li>
+<li><a href="data-model-and-editing.html">Data Model &amp; Editing</a></li>
+<li><a href="citations.html">Citations</a></li>
+<li><a href="evidence-board.html">Evidence Board</a></li>
+<li><a href="gramplets.html">Gramplets &amp; Add-on Store</a></li>
+<li><a href="administration-and-settings.html">Administration &amp; Settings</a></li>
+</ul>
+<p><strong>Building &amp; contributing</strong></p>
+<ul>
+<li><a href="architecture.html">Architecture</a></li>
+<li><a href="under-the-hood.html">Under the Hood</a></li>
+<li><a href="development.html">Development</a></li>
+<li><a href="writing-gramplets.html">Writing Gramplets</a></li>
+<li><a href="roadmap.html">Roadmap &amp; Limitations</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">GitHub repo</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="Search results" hidden></section>
+<article data-lang="en">
+<p>🌐 <em>Also available in: <a href="de/maps.html">Deutsch</a> · <a href="es/maps.html">Español</a> · <a href="fr/maps.html">Français</a> · <a href="nl/maps.html">Nederlands</a> · <a href="zh-cn/maps.html">简体中文</a></em></p>
+<h1 id="maps">Maps</h1>
+<p>See where events took place, draw on the map, and lay old maps over the
+real terrain.</p>
+<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/maps.gif" alt="George VI's places on the map, then In context adding everyone else's, zoomed out to Europe, switched to Historical and dragged back from 1952 to 1553, when the borders show the Kingdom of France and the Polish Crown" width="720" height="428"></p>
+<h2 id="events-on-the-map">Events on the map</h2>
+<p>The map shows where the events in your tree took place.</p>
+<h3 id="filtered-lists-dont-hide-anything">Filtered lists don't hide anything</h3>
+<p>The map and the timeline always cover the whole tree. Searching or
+filtering the Events, Places or Media list narrows that list only: the
+map's markers and the timeline's events stay as they were, and clearing
+the filter changes nothing on them.</p>
+<p>The same holds for charts and the relationship chart. A person, family
+or ancestor left out of a filtered People or Families list still shows
+with their name and dates.</p>
+<h3 id="coordinates-in-any-gramps-format">Coordinates in any Gramps format</h3>
+<p>A place's latitude and longitude can be written in any of the forms
+Gramps desktop accepts: decimal degrees (<code>42.6986</code>), degrees, minutes and
+seconds (<code>42° 41′ 55″ N</code>, <code>N42º41'55"</code>), decimal minutes (<code>42°41.92'N</code>),
+or colon notation (<code>42:41:55</code>). Each is placed exactly where Gramps puts
+it, including the south and west signs.</p>
+<p>The direction letters can also be your interface language's own, just as
+Gramps desktop reads them in its language: <code>O</code> for west in French, <code>O</code>
+for east in German, <code>С</code>/<code>Ю</code>/<code>В</code>/<code>З</code> in Russian, <code>北纬</code>/<code>东经</code> in Chinese,
+and so on. Because the same letter can mean different things in different
+languages, these are read in the language Gramps Connect is currently set
+to. The English N, S, E and W always work, in every language.</p>
+<h2 id="historical-maps">Historical maps</h2>
+<p>Switch the map's appearance to look the way the area did during a
+historical period, rather than a modern map.</p>
+<h2 id="map-overlays">Map overlays</h2>
+<p>A map overlay is something drawn on the map: a family farm's boundary, a
+route someone traveled, or an old survey map or photo laid over its real
+location.</p>
+<h3 id="overlays-belong-to-places">Overlays belong to places</h3>
+<p>Every overlay belongs to at least one place, and is added from that
+place's own <strong>Map overlays</strong> section. One button offers both drawing a new
+overlay and attaching an existing one.</p>
+<p>An overlay can belong to several places at once (a boundary or route that
+covers more than one, say). It just can't be attached to the same place
+twice.</p>
+<h3 id="starting-from-a-map-file">Starting from a map file</h3>
+<p>You can also start from a map file, such as a GPS track of a walk to a
+family grave, or a parish boundary downloaded from a mapping site. In the
+place's Map overlays section, <strong>+ → Upload map file</strong> picks one or more
+<code>.kml</code>, <code>.kmz</code>, <code>.geojson</code> or <code>.gpx</code> files.</p>
+<p>Each file is kept exactly as you uploaded it, in the place's ordinary Media
+list, and a map overlay is made from it alongside. The overlay is what
+draws on the map and what you edit. This needs Gramps Web API 3.24 or later
+to recognize the file types.</p>
+<h4 id="map-files-already-in-your-tree">Map files already in your tree</h4>
+<p>A map file that's already in your tree (uploaded as ordinary media, or
+attached in Gramps desktop) has a <strong>Make map overlay</strong> button instead. It
+adds the new overlay to every place the file is attached to.</p>
+<h4 id="whats-kept-from-the-file">What's kept from the file</h4>
+<p>Overlays keep everything the file had: names, descriptions, a GPS track's
+times, multi-part shapes, and the file's own colours where it sets any.
+Elevations aren't kept.</p>
+<p>Pictures inside a <code>.kmz</code> file, such as a scanned map laid over the ground,
+are left out, and a message tells you so. To show one on the map, add the
+picture to your media and place it as an <a href="#image-overlays">image overlay</a>.</p>
+<p>A shape the file gave no colour stays without one when you save in the
+map overlay editor, so it's always drawn in the map's own colour (which
+changes with light and dark mode) until you pick one for it. The editor
+shows it in that colour too.</p>
+<p>A shape the editor can't change, such as a region with a hole in it or one
+whose outline crosses itself, is shown dashed and saved exactly as it was.</p>
+<h3 id="drawing-and-editing">Drawing and editing</h3>
+<p>The drawing editor places lines, shapes and images. A description is
+required before an overlay can be saved.</p>
+<h3 id="image-overlays">Image overlays</h3>
+<p>Drag an image's four corners independently (free-transform warping) to line
+it up with the real terrain. Each image overlay has its own opacity and
+stacking order, which decides which one sits on top when several overlap,
+like an old county map layered under a more detailed township survey.</p>
+<p>A newly added image starts out named after its own media description, the
+name the Overlays panel lists it under. Change or clear it in the
+overlay's name box.</p>
+<h3 id="the-overlays-panel">The Overlays panel</h3>
+<p>Once saved, a live panel on the map lists every overlay, drawn region and
+line (a route, or a GPS track) on the open place <em>and</em> on whatever it
+encloses. Opening a state shows its own overlay alongside each of its
+counties'.</p>
+<p>If the next level down has no overlays of its own (say a country whose
+regions carry no outline but whose smaller divisions do), the panel keeps
+descending until it finds a reasonable number of overlays or runs out of
+places.</p>
+<p>In the panel you can:</p>
+<ul>
+<li>hide any overlay,</li>
+<li>preview a different opacity for the rest of this session, a quick way to
+compare a modern map against an old one without touching the saved
+settings,</li>
+<li>click an overlay to fly the map to fit its full extent.</li>
+</ul>
+<p>Turning a drawn region's opacity all the way down to 0% leaves only its
+outline, which helps when several outlines overlap (a country, its states
+and their counties) and the fills would hide the map underneath.</p>
+<p>Images are listed first, then drawn regions, then lines. Regions and lines
+follow the order they're drawn on the map: the open place first, then the
+places inside it, level by level (a country, then its states, then their
+counties).</p>
+<p>Each row shows the item's own name. Uploaded map files often have no
+names on their shapes, so an unnamed item uses its overlay's media
+description instead (say "Indiana 1817"). If one file has several unnamed
+items, they are numbered: "Indiana 1817 (1)", "(2)" and so on.</p>
+<p>A child place's shape or image draws on top of its parent's, so a smaller
+overlay never disappears under a larger one that encloses it.</p>
+<h3 id="when-an-overlay-appears">When an overlay appears</h3>
+<p>An overlay's visible date range comes from the date on whichever place
+you're viewing it from. A farm outline with no date shows all the time,
+while an old map only appears when the historical mode's year falls inside
+the era its place's name applied.</p>
+<p>Overlays with different eras at the same physical spot need their own
+place records (one for the county-era name, one for the township-era one,
+say), since a place's date lives on its name, not on the overlay.</p>
+<h3 id="coordinates-filled-in-for-you">Coordinates filled in for you</h3>
+<p>Saving an overlay fills in coordinates for any of its places that don't
+have any yet, using the center of whatever was drawn. A place created just
+to hold a farm boundary or a route ends up on the map without you looking
+up its latitude and longitude.</p>
+<p>When several places share one overlay, each is spread out slightly around
+that center, so they still show as separate markers. Existing coordinates
+are never overwritten.</p>
+<h2 id="a-map-picture-in-a-places-side-panel">A map picture in a place's side panel</h2>
+<p>A place with coordinates shows a small map picture under its name in the
+side panel, with a pin on the spot, so you can see where it is without
+opening Maps. Click the
+picture to open the place in Maps.</p>
+<p>The picture is zoomed to suit the place's type, the same way as on the
+Evidence Board: a country shows the whole country, a town its streets. A
+place with no type, or a custom one, is shown at about a town's scale.
+Places without coordinates don't show a picture.</p>
+<h3 id="pictures-of-a-place-with-overlays">Pictures of a place with overlays</h3>
+<p>When the place has map overlays (an old map laid over it, or an outline
+drawn around it), the picture shows them and is framed around them, zoomed
+in or out as far as it takes to fit them, instead of using the place's type.
+The pin stays at the place's own spot, in the middle, so an overlay that
+sits well off to one side of it makes the picture zoom out a little more.</p>
+<p>This applies to the same small maps wherever they appear: the side panel,
+the Places hierarchy's tiles, Places in time, the Evidence Board, and the
+map in a blog post or article. A picture is drawn once per visit, so after
+changing an overlay, reload to see the new picture.</p>
+<h2 id="a-map-of-the-places-inside-a-place">A map of the places inside a place</h2>
+<p>A place with other places inside it shows a map of those places
+instead: a pin for each one that has coordinates, with the place's own
+spot (when it has one) as a blue ring. It's in the place's side panel,
+and above the tiles when you open the place in the Places hierarchy.
+The pins only show where the places are; click the picture to open the
+place in Maps.</p>
+<p>The map is fitted to the pins, but doesn't zoom in further than the
+broadest of the places needs: a county with only one town that has
+coordinates still shows the county's area, not one street.</p>
+<p>A line under the map tells you what's missing or odd:</p>
+<ul>
+<li>how many of the places have no coordinates, so you know what to fill
+in;</li>
+<li>any place far from all the others, which is often a coordinate typed
+with the wrong sign (a town in Indiana that lands in China);</li>
+<li>with more than 300 places, the pins are left out and the map just
+shows the area they cover.</li>
+</ul>
+<h2 id="looking-up-a-place-on-wikidata">Looking up a place on Wikidata</h2>
+<p>Adding a new place first asks how you want to add it: manually, or from
+Wikidata. Picking Wikidata opens the search right away; picking manual goes
+straight to the usual fields. Editing an <em>existing</em> place offers the
+Wikidata lookup as a button instead.</p>
+<h3 id="what-a-lookup-fills-in">What a lookup fills in</h3>
+<p>Search by name and confirm a match. Gramps Connect fills in the place's
+coordinates and creates or links its whole enclosing hierarchy at once
+(city, county, state, country), each with its own coordinates, instead of
+you creating and connecting every level by hand.</p>
+<h3 id="finding-the-right-place-in-the-results">Finding the right place in the results</h3>
+<p>The search first looks for places whose name, or one of their alternate
+names on Wikidata, <em>starts with</em> what you typed. Typing a Wikidata ID such
+as <code>Q2161311</code> finds exactly that place.</p>
+<p>When nothing that's a place starts with what you typed, as with
+"Hamilton Indiana" (the town is just "Hamilton"), the search tries again
+more broadly. It looks for places whose name <em>or description</em> mention
+your words, so "town in Indiana" counts. A note above the results says
+when this happened. This broader search only returns things Wikidata has
+coordinates for, which leaves out people and films but also any place on
+Wikidata without a location yet. It searches once you pause typing, not
+on every letter.</p>
+<p>Each search brings back up to 50 matches, most relevant first: places
+named exactly what you typed come first, then other places. Words you typed beyond the
+name that appear in a result's description move it up, too. Within each
+group the results keep Wikidata's own order.</p>
+<p>Matches that aren't places (people, surnames, films, sports teams) are
+hidden, judged by how Wikidata describes them ("town in Indiana" is a
+place, "British racing driver" isn't). The count below the list says how
+many were hidden; <strong>Show non-places</strong> brings them back, in case a place
+was described in a way that didn't look like one. This only works for
+English descriptions: searching in another language hides nothing.</p>
+<p>When Wikidata has more matches, a <strong>More results</strong> button below the list
+fetches the next 50 and ranks them in with the ones already shown.</p>
+<h3 id="disambiguation-pages">Disambiguation pages</h3>
+<p>Some Wikidata matches are disambiguation pages rather than places, such as
+"Richland Township, Indiana", which only says that thirteen Indiana
+townships share that name. These are always listed, with a
+<strong>Disambiguation</strong> badge, even while non-places are hidden.</p>
+<p>Picking one doesn't build a place from it. Instead, the list switches to
+the places that its Wikipedia page links to, each with its full article
+name ("Richland Township, Benton County, Indiana") and a short
+description, most relevant first. Pick the right one to carry on as
+usual. <strong>Open page</strong> shows the Wikipedia page itself, and <strong>Back to
+results</strong> returns to the search.</p>
+<p>The Wikipedia page used is the one in the search language when there is
+one, otherwise English. Links that point to a broader disambiguation page
+are kept so you can open them in turn. Other links, like the state or
+"U.S. state", fall to the bottom or are hidden with the other non-places.</p>
+<h3 id="names-and-titles-from-wikidata">Names and titles from Wikidata</h3>
+<p>Each place gets just its own name ("Indianapolis"), never the whole
+hierarchy, so automatic place titles show it correctly in any place format
+under <strong>Preferences</strong>. Its stored title is written in the active place
+format, so it reads the same when automatic titles are turned off.</p>
+<p>Names come in the active place format's language, or the interface
+language when that format has none. Every other language your place formats
+use is added as an alternative name, when Wikidata has a different name in
+that language, so switching to a German format shows "München" rather than
+"Munich". Search also runs in that first language. A language Wikidata has
+no name for falls back to a language-neutral or English one.</p>
+<h3 id="recognizing-places-already-in-your-tree">Recognizing places already in your tree</h3>
+<p>Before anything is created, each level of the hierarchy is checked against
+your tree. A place already linked to that Wikidata entry is marked
+<strong>Existing</strong>. Otherwise a place with the same name is offered as a
+<strong>Possible match</strong>, which you can accept or turn down with <strong>Incorrect
+match, create a new one</strong>. Accepting it links the place to Wikidata, so
+the next lookup finds it as Existing.</p>
+<p>The names compared include Wikidata's other names for a place, such as
+"KY" for Kentucky and "USA" for the United States, so a tree that uses
+abbreviations still matches instead of getting a second Kentucky.</p>
+<p>When the place you're looking up already sits inside other places, those
+enclosing places are checked first, with their alternative names too, and
+capitals and punctuation don't count: "Washington DC" matches
+"Washington, D.C.". Only after that is the rest of the tree searched, and
+there the name has to match exactly.</p>
+<h3 id="reused-places-get-the-confirmed-parent-first">Reused places get the confirmed parent first</h3>
+<p>A level marked <strong>Existing</strong> is reused as it is, but applying the lookup
+makes sure it sits inside the level above it, and puts that enclosing
+place <em>first</em> in its list. Titles follow the first undated enclosing
+place, so this fixes an existing county that was also linked to the wrong
+state ("Benton County, MO" for a town in Arkansas).</p>
+<p>Any other enclosing places it had are kept after the confirmed one, not
+removed, since they may be deliberate, such as a dated boundary change.
+Remove an unwanted one from that place's <strong>Enclosing places</strong> list.</p>
+<h3 id="replacing-a-places-name-from-wikidata">Replacing a place's name from Wikidata</h3>
+<p>Looking up a place that already has a name never changes that name on its
+own -- it may be deliberately different from Wikidata's ("Grandma's farm
+near Indianapolis"). When the existing name differs from the place you
+picked, the confirmation screen offers a <strong>Replace the name "…" with "…"</strong>
+checkbox under the place itself (off by default).</p>
+<p>Ticking it gives the place Wikidata's name and a fresh title in the active
+place format. The old name isn't lost: it's kept as an alternative name, so
+it still shows up in search and in the place's names list.</p>
+<p>The new name takes the old name's language (usually none) rather than
+Wikidata's, so titles show it instead of the old one. Wikidata's name is
+also kept as an alternative name in its own language. Places replaced
+before this worked that way can be fixed with <strong>Tools &gt; Fix Place Name
+Languages…</strong> (see
+<a href="data-model-and-editing.html#fixing-place-name-languages">Data Model and Editing</a>).</p>
+<h3 id="outlines-from-wikidata">Outlines from Wikidata</h3>
+<p>A checkbox on the confirmation screen (on by default) also fetches an
+outline from Wikidata, when one exists, for each newly created level <em>and</em>
+for the place being added. A state or country added this way shows its
+actual boundary on the map instead of just a pin, like a hand-drawn
+overlay.</p>
+<p>Each outline is filled with a color: a hue per place type (country, state,
+county, city, ...), so every county reads as the same family next to a
+state's outline, shaded by the place's Wikidata ID so neighbouring places of
+the same type still look distinct. The outline is labeled with the place's
+name, both in the overlay's media description and in the Overlays panel.</p>
+<p>Looking up a place that already has its Wikidata outline doesn't attach a
+second one; the existing overlay, and any edits made to it, stay as they are.</p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/Maps">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>

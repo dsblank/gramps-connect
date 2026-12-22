@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="de">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagramme · Gramps Connect</title>
+<meta name="description" content="Gramps Connect zeichnet drei Arten von Stammbaumdiagrammen: Vorfahren- und Nachkommendiagramme, ein kreisförmiges Fächerdiagramm und ein Generationendiagramm,…">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Diagramme · Gramps Connect">
+<meta property="og:description" content="Gramps Connect zeichnet drei Arten von Stammbaumdiagrammen: Vorfahren- und Nachkommendiagramme, ein kreisförmiges Fächerdiagramm und ein Generationendiagramm,…">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/de/charts.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/de/charts.html">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/charts.html">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/charts.html">
+<link rel="alternate" hreflang="es" href="https://dsblank.github.io/gramps-connect/docs/es/charts.html">
+<link rel="alternate" hreflang="fr" href="https://dsblank.github.io/gramps-connect/docs/fr/charts.html">
+<link rel="alternate" hreflang="nl" href="https://dsblank.github.io/gramps-connect/docs/nl/charts.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/charts.html">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/charts.html">
+<link rel="icon" href="../../app/public/favicon-32.png">
+<link rel="stylesheet" href="../../app/src/design/tokens.css">
+<link rel="stylesheet" href="../docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="../docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../../"><img src="../../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../../blog/">Blog</a>
+<a href="../../tour/">Tours</a>
+<a href="./">Dokumentation</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="Suchen …" aria-label="Suche" data-lang="de" data-none="Keine Treffer">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">Menü</button>
+</div>
+<nav class="pages" id="pages" aria-label="Dokumentation">
+<p><strong><a href="./">Startseite</a></strong></p>
+<p><strong>Erste Schritte</strong></p>
+<ul>
+<li><a href="overview.html">Übersicht</a></li>
+<li><a href="installing.html">Installation</a></li>
+<li><a href="deploying.html">Bereitstellung</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<p><strong>Die App nutzen</strong></p>
+<ul>
+<li><a href="working-together.html">Gemeinsam arbeiten</a></li>
+<li><a href="messaging.html">Nachrichten</a></li>
+<li><a href="search-and-filters.html">Suche &amp; Filter</a></li>
+<li><a href="goql.html">GOQL (erweiterte Suche)</a></li>
+<li><a href="charts.html" aria-current="page">Diagramme</a></li>
+<li><a href="maps.html">Karten</a></li>
+<li><a href="stories-and-photos.html">Geschichten &amp; Fotos</a></li>
+<li><a href="data-model-and-editing.html">Datenmodell &amp; Bearbeitung</a></li>
+<li><a href="citations.html">Fundstellen</a></li>
+<li><a href="evidence-board.html">Beweistafel</a></li>
+<li><a href="gramplets.html">Gramplets &amp; Add-on-Store</a></li>
+<li><a href="administration-and-settings.html">Verwaltung &amp; Einstellungen</a></li>
+</ul>
+<p><strong>Mitwirken &amp; Entwicklung</strong></p>
+<ul>
+<li><a href="architecture.html">Architektur</a></li>
+<li><a href="under-the-hood.html">Unter der Haube</a></li>
+<li><a href="development.html">Entwicklung</a></li>
+<li><a href="writing-gramplets.html">Gramplets schreiben</a></li>
+<li><a href="roadmap.html">Roadmap &amp; Einschränkungen</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">GitHub-Repository</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="Suchergebnisse" hidden></section>
+<article data-lang="de">
+<p>🌐 <em><a href="../charts.html">English</a> · <a href="../es/charts.html">Español</a> · <a href="../fr/charts.html">Français</a> · <a href="../nl/charts.html">Nederlands</a> · <a href="../zh-cn/charts.html">简体中文</a></em></p>
+<h1 id="diagramme">Diagramme</h1>
+<p>Gramps Connect zeichnet drei Arten von Stammbaumdiagrammen: Vorfahren- und
+Nachkommendiagramme, ein kreisförmiges Fächerdiagramm und ein
+Generationendiagramm, das ganze Reihen von Geschwistern zeigt. Ein viertes,
+das Beziehungsdiagramm, zeigt, wie eine Person mit deiner Hauptperson
+verwandt ist. Für Orte zeigt das Diagramm „Orte im Wandel der Zeit“, wozu
+ein Ort im Lauf der Jahre gehörte und was er enthielt.</p>
+<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/charts.gif" alt="Georg VI. in allen drei Diagrammen: der Stammbaum zu seinen Vorfahren verschoben, der Fächer nach Sterbealter eingefärbt und um eine Generation erweitert, und das Generationendiagramm, das mit seiner Schaltfläche + seine Eltern zeigt" width="720" height="428"></p>
+<h3 id="ein-diagramm-öffnen">Ein Diagramm öffnen <a id="opening-a-chart"></a></h3>
+<p><strong>Anzeigen &gt; Diagramme, Hauptperson</strong> öffnet die Diagramme für deine
+Hauptperson (siehe <a href="search-and-filters.html#the-home-person">Die Hauptperson</a>).
+Hast du keine festgelegt, wirst du zuerst gebeten, eine Person zu wählen.
+Die eigene Schaltfläche <strong>Diagramme</strong> einer Person oder Familie öffnet die
+Diagramme für diese Person, bzw. für den Vater der Familie (die Mutter,
+wenn sie keinen Vater hat). Die Schaltfläche <strong>Diagramme</strong> eines Ortes
+öffnet das Diagramm <a href="#places-in-time">Orte im Wandel der Zeit</a> für diesen
+Ort.</p>
+<h2 id="vorfahren--und-nachkommendiagramme">Vorfahren- und Nachkommendiagramme <a id="ancestor-and-descendant-charts"></a></h2>
+<p>Die klassische Baumdarstellung, die von einer Person aufwärts zu ihren
+Vorfahren oder abwärts zu ihren Nachkommen führt. Klicke irgendwo auf das
+Diagramm und ziehe, um es zu verschieben. Es lässt sich wie das
+Fächerdiagramm exportieren (siehe
+<a href="#exporting-a-chart">Ein Diagramm exportieren</a>).</p>
+<h3 id="zweige-auf--und-zuklappen">Zweige auf- und zuklappen <a id="expanding-and-collapsing-branches"></a></h3>
+<p>Ein Kästchen am Rand des Gezeigten, hinter dem es weitere Vorfahren oder
+Nachkommen gibt, hat an seiner Außenseite ein gefülltes „+“. Ein Klick
+darauf zeigt die nächste Generation dieses Zweigs.</p>
+<p>Ein Kästchen, das seine Eltern oder Kinder zeigt, hat an derselben Stelle
+ein umrandetes „−“. Ein Klick darauf klappt den Zweig wieder zu einem „+“
+zusammen. Dabei geht nichts verloren: Ein erneuter Klick auf das „+“
+bringt den Zweig sofort zurück, so tief wie vorher.</p>
+<p>Zuklappen betrifft nur das angeklickte Kästchen. Erscheint dieselbe Person
+zweimal im Baum (etwa durch eine Heirat unter Cousins), bleibt die andere
+Kopie, wie sie ist.</p>
+<h3 id="adoptierte-stief--und-pflegekinder">Adoptierte, Stief- und Pflegekinder <a id="adopted-step-and-foster-children"></a></h3>
+<p>Adoptierte Kinder, Stiefkinder und Pflegekinder erscheinen im Baum wie
+jedes andere Kind. Die Linie zu diesem Elternteil ist gestrichelt statt
+durchgezogen, sodass du sie auf einen Blick von leiblichen Kindern
+unterscheiden kannst. Dasselbe gilt für Vorfahren: Ist deine Verbindung zu
+einem Elternteil nicht leiblich, ist die Linie zu ihm gestrichelt.</p>
+<p>Manchmal steht dasselbe Kind in zwei Familien eines Elternteils. Zum
+Beispiel kann der Sohn einer Mutter bei seinem leiblichen Vater stehen und
+noch einmal bei dem Mann, den sie später heiratete und der ihn adoptierte.
+Er erscheint unter ihr trotzdem nur einmal, in der Familie, in der beide
+Eltern seine leiblichen sind, mit seinen eigenen Kindern und Enkeln
+darunter. Beginnt man stattdessen beim Adoptivvater, erscheint derselbe
+Sohn unter ihm, an einer gestrichelten Linie.</p>
+<h3 id="die-kästchen-einfärben">Die Kästchen einfärben <a id="coloring-the-boxes"></a></h3>
+<p>Der farbige Balken am linken Rand jedes Kästchens zeigt standardmäßig das
+Geschlecht. Das Menü <strong>Farbe</strong> in der Statusleiste kann ihn auf
+<strong>Etikett</strong>, <strong>Attribut</strong> oder <strong>Filter</strong> umstellen, die wie im
+Fächerdiagramm funktionieren (siehe
+<a href="#coloring-by-tag-or-attribute">Nach Etikett oder Attribut einfärben</a> und
+<a href="#coloring-by-a-filter">Nach einem Filter einfärben</a>): Der Balken nimmt
+die Etikettfarbe, den Attributwert oder den Filtertreffer der Person an,
+und über den Bedienelementen erscheint eine Legende. Der Rest des
+Kästchens bleibt, wie er ist, sodass Fotos und Namen so gut lesbar sind wie
+vorher.</p>
+<p>Hast du in einem Diagramm ein Attribut oder einen Filter gewählt, bleibt
+die Wahl beim Wechsel zwischen <strong>Stammbaum</strong>, <strong>Fächer</strong> und
+<strong>Generationen</strong> erhalten. Die Wahl unter <strong>Farbe</strong> jedes Diagramms merkt
+sich außerdem dieser Browser, sodass sie beim nächsten Öffnen der Diagramme
+noch da ist.</p>
+<h2 id="fächerdiagramm">Fächerdiagramm <a id="fan-chart"></a></h2>
+<p>Ein kreisförmiger „Fächer“ der Vorfahren einer Person.</p>
+<h3 id="nach-lebensdauer-einfärben">Nach Lebensdauer einfärben <a id="shading-by-lifespan"></a></h3>
+<p>Eine Option färbt das Segment jeder Person danach ein, wie lange sie
+tatsächlich gelebt hat, sodass lange und kurze Leben auf einen Blick zu
+sehen sind.</p>
+<h3 id="nach-etikett-oder-attribut-einfärben">Nach Etikett oder Attribut einfärben <a id="coloring-by-tag-or-attribute"></a></h3>
+<p>Das Menü <strong>Farbe</strong> in der Statusleiste kann jede Person auch nach etwas
+einfärben, das über sie verzeichnet ist. <strong>Etikett</strong> verwendet die
+Etikettfarbe jeder Person, sodass Personen, die du mit „ToDo“ oder „Tote
+Spur“ versehen hast, herausstechen. Hat jemand mehrere Etiketten, gewinnt
+das in der Reihenfolge der Etiketten oberste (siehe
+<a href="data-model-and-editing.html#ordering-tags">Etiketten ordnen</a>), wie in Gramps,
+und wer mit der Maus über ein Segment fährt, sieht alle. Ein Etikett ohne
+eigene Farbe (wie ToDo in Gramps) erscheint dunkelgrau, damit seine
+Personen sich trotzdem von denen ohne Etikett abheben.</p>
+<p><strong>Attribut</strong> färbt Personen nach einem ihrer Attribute ein; ein zweites
+Menü wählt den Typ, aus denen, die Personen im Fächer tatsächlich haben.
+Typen, die nur eine Kennung enthalten, also für jede Person einen anderen
+Text (etwa eine importierte _UID oder RIN), werden nicht angeboten, da es
+nichts zu vergleichen gibt. Zahlen werden von hell nach dunkel abgestuft,
+was zu einem Forschungsstand wie 1 bis 6 passt, der angibt, wie gründlich
+jeder Vorfahre erforscht ist. Andere Werte, etwa ein Beruf, bekommen je
+eine eigene Farbe: die acht häufigsten, der Rest erscheint als „Andere“.</p>
+<p>Eine Legende über den Bedienelementen zeigt jede Farbe und wie viele
+Personen im Fächer sie haben, dazu ein graues „Kein Etikett“ oder „Nicht
+erfasst“ für alle anderen. Die Namen in jedem Segment wechseln zwischen
+dunkler und heller Schrift, damit sie auf jeder Etikettfarbe lesbar
+bleiben.</p>
+<h3 id="nach-einem-filter-einfärben">Nach einem Filter einfärben <a id="coloring-by-a-filter"></a></h3>
+<p><strong>Filter</strong> im Menü <strong>Farbe</strong> hebt die Personen hervor, auf die ein Filter
+passt: Diese werden blau und alle anderen grau, mit einer Legende, die
+„Treffer“ und „Andere“ zählt. Ein zweites Menü listet die gespeicherten
+Personenfilter des Stammbaums und die eingebauten, etwa
+„Forschungslücken“ (siehe <a href="search-and-filters.html">Suche und Filter</a>). Jeder
+Filter, den du für die Personenliste gebaut hast, etwa „kein
+Geburtsdatum“ oder „in Ohio geboren“, lässt sich so auch im Diagramm
+zeigen. Ein Filter, der gerade nicht verwendet werden kann (etwa einer mit
+einer inzwischen gelöschten Regel), ist im Menü ausgegraut.</p>
+<p>Die letzte Wahl in diesem Menü, <strong>GOQL …</strong>, öffnet stattdessen ein Feld
+für eine Abfrage, etwa <code>birth.date.sortval &lt; Date('1850')</code> für alle vor
+1850 Geborenen.  vervollständigt Feldnamen wie im Suchfeld der
+Liste. Das Diagramm aktualisiert sich, wenn du Enter drückst oder das Feld
+verlässt. Enthält die Abfrage einen Fehler, sagt das Feld, was falsch ist,
+und das Diagramm behält seine letzte gültige Einfärbung.</p>
+<p>Das Diagramm fragt den Server nur nach den Personen, die es zeigt, und
+fragt erneut, wenn du mehr Generationen zeigst.</p>
+<h3 id="mehr-oder-weniger-generationen">Mehr oder weniger Generationen <a id="more-or-fewer-generations"></a></h3>
+<p>Die Statusleiste hat Schaltflächen „+“ und „−“, um die Zahl der gezeigten
+Generationen zu vergrößern oder zu verkleinern. Verkleinern lädt nie etwas
+neu, also geht das Vergrößern danach sofort.</p>
+<h3 id="namen-und-daten-in-jedem-segment">Namen und Daten in jedem Segment <a id="names-and-dates-in-each-wedge"></a></h3>
+<p>Jedes Segment zeigt den Namen der Person mit Geburts- und Sterbedatum
+darunter, so viel hineinpasst, jede Zeile entlang ihres Rings gebogen.</p>
+<ul>
+<li>Ein Name, der für eine Zeile zu lang ist, wird auf zwei aufgeteilt:
+Vornamen, dann Nachname.</li>
+<li>Passt nur eine Zeile, bleibt der Vorname, denn er unterscheidet die
+Generationen.</li>
+<li>In den schmalen Segmenten ferner Generationen läuft der Text vom
+Mittelpunkt nach außen, sodass weit mehr von jedem Namen hineinpasst.</li>
+</ul>
+<p>Mit <strong>Beschriftungen spiegeln</strong> (standardmäßig an) wird Text, der sonst
+auf dem Kopf stünde, in der unteren Hälfte des Fächers oder wohin du ihn
+gedreht hast, richtig herum gedreht.</p>
+<h3 id="den-fächer-drehen">Den Fächer drehen <a id="rotating-the-fan"></a></h3>
+<p>Strg+Ziehen (oder Cmd+Ziehen) irgendwo auf dem Fächer, in beiden
+Einfärbungsarten, dreht ihn um seinen Mittelpunkt, um einen bestimmten
+Zweig nach oben zu bringen.</p>
+<ul>
+<li>Halte zusätzlich Umschalt, um in Schritten von 15° zu drehen.</li>
+<li>Wer wenige Grad neben der Senkrechten loslässt, landet genau senkrecht.</li>
+<li>Solange der Fächer gedreht ist, zeigt ein kleiner Kompass oben rechts,
+wohin er zeigt. Ein Klick darauf dreht den Fächer sanft in seine
+ursprüngliche Lage zurück.</li>
+</ul>
+<h2 id="generationendiagramm">Generationendiagramm <a id="generations-chart"></a></h2>
+<p>Das Generationendiagramm zeigt die Eltern einer Person und ihre ganze
+Reihe von Geschwistern, einschließlich Halb-, Stief- und adoptierter
+Geschwister, für die im gewöhnlichen Vorfahrendiagramm kein Platz ist.
+Eine waagerechte Trennlinie markiert die Grenze zwischen Generationen.</p>
+<p>Neben den Bildlaufleisten kannst du, wie bei den anderen Diagrammen,
+irgendwo auf das Diagramm klicken und ziehen, um es zu verschieben.</p>
+<h3 id="aufklappen-und-zuklappen">Aufklappen und zuklappen <a id="expanding-and-folding"></a></h3>
+<p>Ein „+“ klappt immer weiter nach außen auf. Eine ganze Reihe von
+Geschwistern erscheint in jeder Generation, bis zu der du aufklappst,
+nicht nur bei der Ausgangsperson.</p>
+<p>Neben jedem „+“, dessen Zweig aufgeklappt ist, erscheint ein gedämpftes
+graues „−“, um ihn wieder zuzuklappen. Die Daten bleiben geladen, also
+geht erneutes Aufklappen sofort.</p>
+<h3 id="halb--und-stiefgeschwister">Halb- und Stiefgeschwister <a id="half-and-step-siblings"></a></h3>
+<p>Vollgeschwister sind mit einem gemeinsamen „+“ zusammengefasst, da sie
+sich immer zu denselben Eltern aufklappen. Ein Zweig mit Halb- oder
+Stiefgeschwistern bekommt eine eigene Gruppe mit eigener Beschriftung,
+jede mit eigener Linie zu ihrem eigenen Vater und ihrer eigenen Mutter,
+statt einer mehrdeutigen Linie in der Mitte.</p>
+<p>Eine Gruppe heißt nur dann „Halbgeschwister“, wenn sie leiblich einen
+Elternteil teilt. Eine Gruppe ohne gemeinsamen leiblichen Elternteil (etwa
+die eigenen Kinder einer späteren Ehepartnerin aus einer früheren Ehe)
+heißt „Stiefgeschwister“, obwohl der Familiendatensatz dieser späteren Ehe
+sonst genauso aussieht wie einer mit Halbgeschwistern.</p>
+<h3 id="ehepartner">Ehepartner <a id="spouses"></a></h3>
+<p>Wähle eine Person und dann <strong>Ehepartner zeigen</strong> auf ihrer Detailkarte, um
+ihre Ehepartner neben ihrer eigenen Karte zu zeigen, wo immer sie im
+Diagramm erscheint. Jeder Ehepartner erscheint als eigene vollständige
+Geschwistergruppe, mit eigenem „+“ zum weiteren Aufklappen.</p>
+<p>Sind die Ehepartner einer Person gezeigt, heißt dieselbe Schaltfläche
+<strong>Ehepartner ausblenden</strong>. Damit verschwinden diese Karten wieder, und du
+hast das Diagramm von vorher zurück.</p>
+<p>Ist der Ehepartner aufgeklappt, verbindet sich die Linie ihrer Kinder mit
+beiden Eltern statt nur mit der ursprünglich gezeigten Person.</p>
+<p>Ein Ehepartner, der schon eine Karte im Diagramm hat, etwa eine erste
+Ehefrau, die oben bereits als ein Elternteil gezeigt wird, erscheint nicht
+ein zweites Mal. Nur die Ehepartner, die noch nicht im Diagramm sind,
+kommen hinzu.</p>
+<h3 id="kinder-aus-mehreren-ehen">Kinder aus mehreren Ehen <a id="children-from-several-marriages"></a></h3>
+<p>Eine Person mit Kindern aus mehr als einer Ehe bekommt pro Ehe ein eigenes
+Kästchen für die Kinder, jedes mit eigener Verbindungslinie zu den beiden
+Eltern dieser Ehe.</p>
+<h3 id="kinder-die-in-mehr-als-einer-familie-stehen">Kinder, die in mehr als einer Familie stehen <a id="children-listed-in-more-than-one-family"></a></h3>
+<p>Manchmal steht dasselbe Kind in zwei Familien eines Elternteils. Ein
+häufiger Fall ist ein Witwer, der wieder heiratet und seine Kinder als
+Stiefkinder der zweiten Frau in die neue Familie einträgt. Jedes Kind
+erscheint trotzdem nur einmal, unter der Familie, in die es geboren wurde
+(beide Eltern leiblich), mit seinen eigenen Kindern und Enkeln darunter.</p>
+<p>Das Kästchen der anderen Familie nennt sie stattdessen in einem kurzen
+Hinweis, etwa „Auch hier aufgeführt (Stiefkind): John Smith“. Ein Klick auf
+den Hinweis wählt sie aus.</p>
+<h3 id="wer-der-andere-elternteil-ist">Wer der andere Elternteil ist <a id="who-the-other-parent-is"></a></h3>
+<p>Ist nur eine Karte eines Paares im Diagramm, führt die Linie von dieser
+Person hinunter zum Kästchen der Kinder. Das Kästchen nennt dann oben den
+anderen Elternteil, etwa „mit Jane Brown *1850 †1910“, sodass du mehrere
+Ehen unterscheiden kannst, ohne die Ehepartner von jemandem aufzuklappen.</p>
+<p>Sobald du <strong>Ehepartner zeigen</strong> verwendest und der andere Elternteil eine
+eigene Karte bekommt, verschwindet die Beschriftung, da nun beide Linien
+zum Kästchen führen.</p>
+<h3 id="die-detailkarte">Die Detailkarte <a id="the-details-card"></a></h3>
+<p>Ein Klick auf eine Karte öffnet die Details dieser Person unten links.
+Verschwindet die Person beim Bewegen im Diagramm aus ihm, etwa weil jemand
+anderes zur Wurzel wird oder ihr Zweig mit „−“ zugeklappt wird, schließt
+sich auch die Detailkarte, damit sie nie jemanden zeigt, der nicht mehr im
+Diagramm ist.</p>
+<h3 id="beziehungsabzeichen">Beziehungsabzeichen <a id="relationship-badges"></a></h3>
+<p>Jede Karte, deren Verbindung zu ihrem Elternteil keine einfache leibliche
+ist, ob Geschwister oder Kind, trägt ein kleines Abzeichen, das sie
+benennt: Adoptiert, Stiefkind, Pflegekind, Gefördert oder Unbekannt. Das
+sind dieselben Beziehungsbegriffe von Gramps, die überall sonst in der App
+verwendet werden.</p>
+<h3 id="kompakte-darstellung">Kompakte Darstellung <a id="compact-layout"></a></h3>
+<p>Ein Kontrollkästchen <strong>Kompakt</strong> neben den Hinweisen des Diagramms ist
+standardmäßig an:</p>
+<ul>
+<li>lässt das Foto jeder Karte weg,</li>
+<li>setzt Geburts- und Sterbedatum neben den Namen statt darunter,</li>
+<li>listet eine Gruppe von Geschwistern oder Kindern untereinander statt
+nebeneinander.</li>
+</ul>
+<p>So bleibt eine breite Reihe von Geschwistern überschaubar. Nimm das Häkchen
+weg für die größeren Karten mit Fotos.</p>
+<h3 id="die-karten-einfärben">Die Karten einfärben <a id="coloring-the-cards"></a></h3>
+<p>Karten im Generationendiagramm sind standardmäßig schlicht. Das Menü
+<strong>Farbe</strong> neben <strong>Kompakt</strong> kann jeder Karte am linken Rand einen dünnen
+farbigen Balken geben, nach <strong>Etikett</strong>, <strong>Attribut</strong> oder <strong>Filter</strong>, mit
+denselben Möglichkeiten wie im Fächerdiagramm (siehe
+<a href="#coloring-by-tag-or-attribute">Nach Etikett oder Attribut einfärben</a> und
+<a href="#coloring-by-a-filter">Nach einem Filter einfärben</a>) und einer Legende
+über den Bedienelementen. Fährt man mit der Maus über eine Karte, steht
+dort, warum sie ihre Farbe hat. Stelle es wieder auf <strong>Keine</strong> für
+schlichte Karten.</p>
+<h2 id="beziehungsdiagramm">Beziehungsdiagramm <a id="relationship-chart"></a></h2>
+<p><strong>Beziehung</strong>, die vierte Wahl neben <strong>Stammbaum</strong>, <strong>Fächer</strong> und
+<strong>Generationen</strong>, zeigt, wie zwei Personen verwandt sind: ein Satz wie
+„Mary Flora ist die angeheiratete Cousine ersten Grades fünfmal entfernt
+von Douglas Blank“ und darunter die Personen dazwischen, als Stammbaum
+gezeichnet.</p>
+<h3 id="die-beiden-personen-wählen">Die beiden Personen wählen <a id="picking-the-two-people"></a></h3>
+<p>Zwei Felder oben enthalten die verglichenen Personen. Das erste beginnt mit
+deiner <a href="search-and-filters.html#the-home-person">Hauptperson</a>, das zweite mit
+der Person, für die das Diagramm geöffnet ist. Ein Klick auf eines der
+Felder sucht jemand anderen.</p>
+<p>Der Satz beschreibt die zweite Person aus Sicht der ersten. Die
+Tauschschaltfläche zwischen den Feldern dreht ihn um, sodass du die
+Beziehung von beiden Seiten lesen kannst.</p>
+<p>Hier jemanden zu wählen ändert nur dieses Diagramm; <strong>Stammbaum</strong>,
+<strong>Fächer</strong> und <strong>Generationen</strong> bleiben bei ihrer Person. Das erste Feld
+behält seine Wahl, während du das Diagramm auf jemand Neues stellst, damit
+du eine Person mit mehreren vergleichen kannst. Das zweite Feld springt
+zur neuen Person des Diagramms zurück.</p>
+<h3 id="von-jemandem-im-diagramm-aus-vergleichen">Von jemandem im Diagramm aus vergleichen <a id="comparing-from-someone-in-the-chart"></a></h3>
+<p>Klicke im Diagramm auf eine Person für <strong>Als erste Person verwenden</strong> oder
+<strong>Als zweite Person verwenden</strong>. Das setzt sie in dieses Feld und zeichnet
+das Diagramm neu, sodass du einer Verbindung Person für Person folgen
+kannst, ohne jede einzeln zu suchen.</p>
+<h3 id="bezeichnungen-für-entfernte-angeheiratete-verwandte">Bezeichnungen für entfernte angeheiratete Verwandte <a id="names-for-distant-in-laws"></a></h3>
+<p>Wenn Gramps für jemanden kein einzelnes Wort hat, etwa für jemanden, der
+über zwei Ehen verwandt ist, benennen der Satz und die Karten ihn von der
+letzten Person aus, die Gramps benennen konnte: „Cousin dritten Grades
+zweimal entfernt des angeheirateten Großonkels“. Jede weitere Ehe fügt
+einen Schritt hinzu, sodass die Bezeichnung kurz bleibt, egal durch wie
+viele Generationen die Linie geht. (Die genauen Wörter kommen aus der
+Verwandtschaftsberechnung von Gramps in deiner Sprache.)</p>
+<h3 id="mehr-als-eine-verbindung">Mehr als eine Verbindung <a id="more-than-one-connection"></a></h3>
+<p>Sind die beiden auf mehr als eine Weise verbunden (bis zu fünf), blättern
+Schaltflächen über dem Diagramm durch sie, jede mit dem, was sie aus der
+Person des Diagramms macht. Die Suche läuft auf gramps-web-api und folgt
+Eltern, Kindern, Geschwistern und Ehen über bis zu 15 Glieder.</p>
+<h2 id="orte-im-wandel-der-zeit">Orte im Wandel der Zeit <a id="places-in-time"></a></h2>
+<p>Grenzen verschieben sich, Orte werden umbenannt, und eine Stadt kann ein
+Jahrhundert lang zu einem Kreis gehören und danach zu einem anderen. Das
+Diagramm „Orte im Wandel der Zeit“ zeigt all das für einen Ort. Öffne einen
+Ort und wähle <strong>Diagramme</strong>.</p>
+<p>Der Ausgangsort steht in der Mitte. Die Orte, in denen er lag, stehen
+darüber, ganz nach oben, und die Orte in ihm darunter. Jede Linie ist mit
+den Daten dieser Verbindung beschriftet, etwa „vor 1945“ oder „ab 1945“.
+Eine Karte zeigt den Namen des Ortes, seine anderen Namen in Klammern,
+eine kleine Karte, wenn der Ort Koordinaten hat, seinen Typ und seine
+Gramps-ID.</p>
+<h3 id="ein-jahr-sehen-oder-ein-paar">Ein Jahr sehen, oder ein paar <a id="seeing-one-year-or-a-few"></a></h3>
+<p>Der Schieberegler über dem Diagramm wählt einen Zeitraum. Ziehe ihn oder
+schalte <strong>Zeitraum wählen</strong> ein, und das Diagramm zeigt den Ort, wie er in
+diesen Jahren war: den Namen, den er damals hatte, und die Orte, in denen
+er damals lag. Ziehe die beiden Griffe auseinander für eine Spanne von
+Jahren. Schalte <strong>Zeitraum wählen</strong> aus, um wieder jede Verbindung zu
+sehen, zu jedem Datum. Die Markierungen auf dem Regler sind die Jahre, in
+denen sich im Diagramm etwas ändert, und ◀ und ▶ springen zur vorigen oder
+nächsten. Daten folgen denselben Regeln wie der Zeitraum in der
+Hierarchie der Orte (siehe
+<a href="data-model-and-editing.html#places-as-they-were-in-a-year">Orte, wie sie in einem Jahr waren</a>).</p>
+<h3 id="mehr-oder-weniger-zeigen">Mehr oder weniger zeigen <a id="showing-more-or-less"></a></h3>
+<p>Das runde <strong>+</strong> und <strong>−</strong> am oberen und unteren Rand einer Karte zeigt
+oder verbirgt die Orte darüber und darunter; das Diagramm bewegt sich und
+zoomt, wenn nötig, ein wenig heraus, damit die hinzukommenden Orte auf dem
+Bildschirm sind. Ein Ort mit sehr vielen Orten darin zeigt die ersten
+paar Dutzend; klicke auf die Karte „… weitere Orte“ für den Rest.</p>
+<p>Enthält ein Ort viele Orte, stehen sie in Reihen unter ihm, wie die
+Fächer eines Bücherregals, alle an einer Linie hängend, damit das
+Diagramm nicht weit über die Seiten des Bildschirms hinausreicht. Ein Ort
+in diesen Reihen, den du weiter öffnest oder der auch in einem anderen Ort
+im Diagramm liegt, rückt aus den Reihen heraus und steht daneben.</p>
+<p>Ein Klick auf eine Karte öffnet eine Detailkarte, in derselben Ecke wie bei
+den anderen Diagrammen. Sie listet alle Namen des Ortes, die Orte, in
+denen er lag, und die Orte, die er enthielt, jeweils mit Daten; ein Link
+dort bringt dich zu diesem Ort im Diagramm. Ein Doppelklick auf eine Karte
+oder <strong>Diesen Ort zur Wurzel machen</strong> setzt stattdessen diesen Ort in die
+Mitte. <strong>In Orten öffnen</strong> geht in der Ortsliste zu ihm.</p>
+<p>Ziehe, um dich zu bewegen, und scrolle oder spreize die Finger, um zu
+zoomen. Weit herausgezoomt schrumpfen die Karten auf ihre Namen. <strong>Bild
+exportieren</strong> speichert das Diagramm, wie bei den anderen Diagrammen (siehe
+<a href="#exporting-a-chart">Ein Diagramm exportieren</a>).</p>
+<h2 id="ein-diagramm-exportieren">Ein Diagramm exportieren <a id="exporting-a-chart"></a></h2>
+<p>Jedes Diagramm in der Ansicht <strong>Diagramme</strong> (<strong>Stammbaum</strong>, <strong>Fächer</strong>,
+<strong>Generationen</strong> und <strong>Beziehung</strong>) hat ein Exportsymbol (⭳), das das
+Diagramm als PNG, JPEG, SVG oder PDF speichert, wie der eigene
+Diagrammexport von Gramps Desktop. Der Dialog merkt sich deine letzte
+Wahl.</p>
+<h3 id="generationen--und-beziehungsdiagramme">Generationen- und Beziehungsdiagramme <a id="generations-and-relationship-charts"></a></h3>
+<p>Diese beiden Diagramme sind oft größer als der Bildschirm, daher ist der
+Export der einfachste Weg, eines ganz zu sehen oder auszudrucken. Wie bei
+den anderen Diagrammen steht das Symbol am rechten Ende der Zeile unter
+dem Diagramm.</p>
+<p>Das Bild sieht aus wie das Diagramm auf dem Bildschirm: dieselben Karten,
+Namen, Daten, Fotos und Linien, ohne die Schaltflächen „+“ und „−“. Sind
+zwei Personen auf mehr als eine Weise verbunden, zeigt der Export die
+Verbindung, die gerade auf dem Bildschirm ist.</p>
+<h3 id="was-exportiert-wird">Was exportiert wird <a id="what-gets-exported"></a></h3>
+<p>Standardmäßig wird das ganze Diagramm exportiert, egal wie weit du auf dem
+Bildschirm gezoomt oder verschoben hast. Du kannst stattdessen nur die
+aktuelle Ansicht wählen. Exporte verwenden helle, druckfreundliche Farben,
+auch im dunklen Modus.</p>
+<p>Ist ein Diagramm nach Etikett oder Attribut eingefärbt, kommt seine Legende
+mit: eine Reihe von Farben und Beschriftungen unter dem Diagramm, damit
+auch ein Ausdruck sagt, was die Farben bedeuten.</p>
+<h3 id="größe-und-papier">Größe und Papier <a id="size-and-paper"></a></h3>
+<ul>
+<li>PNG und JPEG werden in einer Pixelgröße gespeichert, die du wählst.</li>
+<li>SVG und PDF bleiben bei jeder Größe scharf.</li>
+<li>Bei PDF wählst du Papiergröße (A0–A5, B3–B5, Letter, Legal, Tabloid,
+ANSI C/D), Ausrichtung und Rand.</li>
+</ul>
+<h3 id="namen-in-anderen-schriften">Namen in anderen Schriften <a id="names-in-other-scripts"></a></h3>
+<p>Namen in lateinischer, griechischer oder kyrillischer Schrift bleiben im
+PDF echter, markierbarer Text. Ein Diagramm mit Namen in anderen Schriften
+(Chinesisch, Arabisch, Hebräisch, …) wird stattdessen als hochaufgelöstes
+Bild im PDF gespeichert.</p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/Charts.de">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>

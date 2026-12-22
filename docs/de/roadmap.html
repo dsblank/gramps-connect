@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="de">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roadmap und bekannte Einschränkungen · Gramps Connect</title>
+<meta name="description" content="Gramps Connect wird aktiv weiterentwickelt. Diese Seite sagt ehrlich, was noch fehlt, und stützt sich auf die Liste offener Punkte des Projekts. Sie hilft bei…">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Roadmap und bekannte Einschränkungen · Gramps Connect">
+<meta property="og:description" content="Gramps Connect wird aktiv weiterentwickelt. Diese Seite sagt ehrlich, was noch fehlt, und stützt sich auf die Liste offener Punkte des Projekts. Sie hilft bei…">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/de/roadmap.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/de/roadmap.html">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/roadmap.html">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/roadmap.html">
+<link rel="alternate" hreflang="es" href="https://dsblank.github.io/gramps-connect/docs/es/roadmap.html">
+<link rel="alternate" hreflang="fr" href="https://dsblank.github.io/gramps-connect/docs/fr/roadmap.html">
+<link rel="alternate" hreflang="nl" href="https://dsblank.github.io/gramps-connect/docs/nl/roadmap.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/roadmap.html">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/roadmap.html">
+<link rel="icon" href="../../app/public/favicon-32.png">
+<link rel="stylesheet" href="../../app/src/design/tokens.css">
+<link rel="stylesheet" href="../docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="../docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../../"><img src="../../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../../blog/">Blog</a>
+<a href="../../tour/">Tours</a>
+<a href="./">Dokumentation</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="Suchen …" aria-label="Suche" data-lang="de" data-none="Keine Treffer">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">Menü</button>
+</div>
+<nav class="pages" id="pages" aria-label="Dokumentation">
+<p><strong><a href="./">Startseite</a></strong></p>
+<p><strong>Erste Schritte</strong></p>
+<ul>
+<li><a href="overview.html">Übersicht</a></li>
+<li><a href="installing.html">Installation</a></li>
+<li><a href="deploying.html">Bereitstellung</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<p><strong>Die App nutzen</strong></p>
+<ul>
+<li><a href="working-together.html">Gemeinsam arbeiten</a></li>
+<li><a href="messaging.html">Nachrichten</a></li>
+<li><a href="search-and-filters.html">Suche &amp; Filter</a></li>
+<li><a href="goql.html">GOQL (erweiterte Suche)</a></li>
+<li><a href="charts.html">Diagramme</a></li>
+<li><a href="maps.html">Karten</a></li>
+<li><a href="stories-and-photos.html">Geschichten &amp; Fotos</a></li>
+<li><a href="data-model-and-editing.html">Datenmodell &amp; Bearbeitung</a></li>
+<li><a href="citations.html">Fundstellen</a></li>
+<li><a href="evidence-board.html">Beweistafel</a></li>
+<li><a href="gramplets.html">Gramplets &amp; Add-on-Store</a></li>
+<li><a href="administration-and-settings.html">Verwaltung &amp; Einstellungen</a></li>
+</ul>
+<p><strong>Mitwirken &amp; Entwicklung</strong></p>
+<ul>
+<li><a href="architecture.html">Architektur</a></li>
+<li><a href="under-the-hood.html">Unter der Haube</a></li>
+<li><a href="development.html">Entwicklung</a></li>
+<li><a href="writing-gramplets.html">Gramplets schreiben</a></li>
+<li><a href="roadmap.html" aria-current="page">Roadmap &amp; Einschränkungen</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">GitHub-Repository</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="Suchergebnisse" hidden></section>
+<article data-lang="de">
+<p>🌐 <em><a href="../roadmap.html">English</a> · <a href="../es/roadmap.html">Español</a> · <a href="../fr/roadmap.html">Français</a> · <a href="../nl/roadmap.html">Nederlands</a> · <a href="../zh-cn/roadmap.html">简体中文</a></em></p>
+<h1 id="roadmap-und-bekannte-einschränkungen">Roadmap und bekannte Einschränkungen</h1>
+<p>Gramps Connect wird aktiv weiterentwickelt. Diese Seite sagt ehrlich, was
+noch fehlt, und stützt sich auf die Liste offener Punkte des Projekts.
+Sie hilft bei der Entscheidung, ob die App schon abdeckt, was du brauchst,
+oder bei der Suche nach einer Stelle, an der du mithelfen kannst.</p>
+<h2 id="die-größten-lücken-heute">Die größten Lücken heute <a id="biggest-gaps-today"></a></h2>
+<ul>
+<li><strong>Die Bearbeitung ist noch nicht vollständig.</strong> HLT-Verordnungen an
+Personen und Familien sind weiterhin nur lesbar. Die vollständige
+Aufstellung Typ für Typ steht unter
+<a href="data-model-and-editing.html">Datenmodell und Bearbeitung</a>.</li>
+</ul>
+<p>Doppelte Datensätze zusammenführen geht für jeden Typ außer Etiketten
+(die stattdessen im Browser zusammengeführt werden), siehe
+<a href="data-model-and-editing.html#merging-duplicate-records">Datenmodell und Bearbeitung</a>.</p>
+<h2 id="architektur-und-produktrichtung">Architektur und Produktrichtung <a id="architecture-and-product-direction"></a></h2>
+<ul>
+<li><strong>Eine Anwesenheitsschicht</strong> (wer gerade was ansieht oder bearbeitet)
+ist als bewusst flüchtiger Mechanismus im Arbeitsspeicher bzw. in Redis
+geplant, getrennt vom dauerhaften Abgleich über den Änderungsverlauf, der
+unter <a href="architecture.html#live-sync">Architektur</a> beschrieben ist.</li>
+<li><strong>Zusammenführen bei Konflikten</strong>, also die Bedienung bei wirklich
+gleichzeitigen Änderungen am selben Objekt, ist eine offene
+Designfrage. Das Testszenario <code>dev-fixtures/layer3-sync/</code> (siehe
+<a href="development.html#dev-fixtures">Entwicklung</a>) gibt es genau dafür. Beim
+Speichern wird inzwischen erkannt, wenn sich ein Datensatz auf dem
+Server geändert hat, seit sein Bearbeitungsdialog geöffnet wurde, und
+das Überschreiben wird verweigert (siehe
+<a href="data-model-and-editing.html#cross-cutting-gaps">Datenmodell und Bearbeitung</a>).
+Das ist aber nur das <em>Erkennen</em> eines Konflikts, nicht seine Lösung: Es
+gibt noch keine Möglichkeit, beide Fassungen nebeneinander zu sehen oder
+zusammenzuführen.</li>
+<li><strong>Eine Filter-Lücke in <code>gramps-web-api</code></strong>: Der ältere Endpunkt
+<code>GrampsObjectsResource.get()</code> lädt weiterhin ausnahmslos jedes Objekt,
+bevor er <code>filter</code>/<code>rules</code>/<code>gql</code>/<code>oql</code> anwendet. Das ist ein bekanntes
+Leistungsproblem bei sehr großen Stammbäumen. Ein neuerer Endpunkt,
+<code>ObjectQueryResource</code> (auf dem die <code>/query/</code>-Endpunkte von Gramps
+Connect und <a href="goql.html">GOQL</a> beruhen), filtert schon über einen anderen
+Codepfad direkt in SQL. Ob er die Korrektur des älteren Endpunkts
+überflüssig macht, ist noch offen.</li>
+</ul>
+<h2 id="ideen-und-rückstand">Ideen und Rückstand <a id="feature-ideas-and-backlog"></a></h2>
+<ul>
+<li><p>Weitere Arten von Gramps-Add-ons über Gramplets hinaus unterstützen,
+etwa Werkzeuge und Berichte.</p>
+</li>
+<li><p>PDF-Formulare erzeugen (bräuchte einen PDF-Import).</p>
+</li>
+<li><p>Das Projekt in die GitHub-Organisation <code>gramps-project</code> umziehen. Unter
+anderem könnte das Übersetzungen über die vorhandene Weblate-Infrastruktur
+von Gramps ermöglichen.</p>
+</li>
+<li><p>Zuletzt besuchte Elemente.</p>
+</li>
+<li><p><strong>Löschen auch später rückgängig machen.</strong> Die meisten Änderungen lassen
+sich über die Meldung direkt danach oder über den Verlauf eines
+Datensatzes rückgängig machen (siehe
+<a href="data-model-and-editing.html#undoing-a-change-from-history">Datenmodell und Bearbeitung</a>).
+Ein gelöschter Datensatz hat aber keinen Verlauf mehr, von dem man
+ausgehen könnte. Eine Massenlöschung, oder eine Löschung, deren Meldung
+schon verschwunden ist, lässt sich daher noch nicht rückgängig machen.
+Dafür braucht es eine Liste aller Änderungen im ganzen Stammbaum.</p>
+</li>
+<li><p>Echte <code>&lt;a href&gt;</code>-Links für die Navigation in der App (der Titel eines
+Datensatzes, „In seiner Liste öffnen“ …) statt der heutigen
+Klicks im Stil von Schaltflächen. Dann funktionieren das „In neuem Tab
+öffnen“ des Browsers per Rechtsklick und der Mittelklick, praktisch zum
+Vergleichen zweier Datensätze nebeneinander.</p>
+</li>
+<li><p>Eine echte Verknüpfung auf Gramps-Ebene zwischen einer
+Kartenüberlagerung und dem Ort, an dem sie hängt. Heute bettet die KML
+der Überlagerung den Verweis auf das Ausgangsbild auf eine App-interne
+Weise ein, die Gramps selbst nicht sieht. Sie taucht daher bei keiner
+Suche nach Verweisen auf, und das Werkzeug zum Entfernen unbenutzter
+Objekte in Gramps weiß nicht, dass beide zusammengehören. Wird das Bild
+später von allem anderen gelöst, was darauf verweist, ginge die
+Überlagerung unbemerkt kaputt.</p>
+</li>
+<li><p>Alternative Namen für Orte bearbeiten (siehe
+<a href="data-model-and-editing.html#whats-partially-editable-by-type">Datenmodell und Bearbeitung</a>)
+würde es einer Kartenüberlagerung auch erlauben, ihren Zeitraum aus
+einem bestimmten alternativen Namen zu lesen, statt für jede Epoche einen
+eigenen Ort zu verlangen. Heute brauchen zwei Überlagerungen mit
+verschiedenen Zeiträumen an derselben Stelle je einen eigenen Ort, weil
+das Datum eines Ortes an seinem (Haupt-)Namen hängt.</p>
+</li>
+<li><p>Auf der <a href="evidence-board.html">Beweistafel</a>: ein Hinweisblatt, das ein Foto
+nach seinem Inhalt datiert (Art des Fotos, Kleidung, Autos); eine
+heruntergeladene Fallakte importieren; eine einzelne Karte besprechen;
+einen Scan direkt auf die Tafel ziehen; „Woher weißt du das?“ von einer
+unbelegten Karte aus; und eine Seitenleiste, die auf dem Handy
+funktioniert.</p>
+</li>
+</ul>
+<h2 id="ci-und-build-prüfungen">CI und Build-Prüfungen <a id="ci-and-build-gating"></a></h2>
+<p>Ein <code>CI</code>-Workflow läuft jetzt bei jedem Push und Pull Request: Tests,
+Typprüfung und ein Build. So fällt ein kaputter Commit automatisch auf,
+statt dass jemand das von Hand ausführen muss. <code>build-docker.yml</code> und
+<code>build-standalone.yml</code> werden weiterhin nur von Hand gestartet (sie
+brauchen einen Push in eine Registry oder plattformspezifische Runner,
+was sich nicht für jeden Commit lohnt). Es gibt im Repository noch keinen
+Linter (ESLint/Prettier); ob einer dazukommt, ist als offene Arbeit
+vermerkt. Die Test- und Typprüfungsbefehle, die CI ausführt, stehen unter
+<a href="development.html#testing">Entwicklung</a>.</p>
+<h2 id="wo-diese-liste-lebt">Wo diese Liste lebt <a id="where-this-list-lives"></a></h2>
+<p>Diese Seite ist eine Momentaufnahme. Die maßgebliche, laufend
+aktualisierte Fassung ist <code>TODO.md</code> im
+<a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">gramps-connect-Repository</a>.
+Sieh dort (und in den Issues des Repositorys) nach dem aktuellen Stand,
+bevor du annimmst, dass etwas von hier noch offen ist.</p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/Roadmap.de">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>

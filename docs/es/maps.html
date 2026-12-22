@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapas · Gramps Connect</title>
+<meta name="description" content="Vea dónde ocurrieron los eventos, dibuje en el mapa y superponga mapas antiguos al terreno real.">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Mapas · Gramps Connect">
+<meta property="og:description" content="Vea dónde ocurrieron los eventos, dibuje en el mapa y superponga mapas antiguos al terreno real.">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/es/maps.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/es/maps.html">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/maps.html">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/maps.html">
+<link rel="alternate" hreflang="es" href="https://dsblank.github.io/gramps-connect/docs/es/maps.html">
+<link rel="alternate" hreflang="fr" href="https://dsblank.github.io/gramps-connect/docs/fr/maps.html">
+<link rel="alternate" hreflang="nl" href="https://dsblank.github.io/gramps-connect/docs/nl/maps.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/maps.html">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/maps.html">
+<link rel="icon" href="../../app/public/favicon-32.png">
+<link rel="stylesheet" href="../../app/src/design/tokens.css">
+<link rel="stylesheet" href="../docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="../docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../../"><img src="../../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../../blog/">Blog</a>
+<a href="../../tour/">Tours</a>
+<a href="./">Documentación</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="Buscar..." aria-label="Buscar" data-lang="es" data-none="Sin coincidencias">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">Menú</button>
+</div>
+<nav class="pages" id="pages" aria-label="Documentación">
+<p><strong><a href="./">Inicio</a></strong></p>
+<p><strong>Primeros pasos</strong></p>
+<ul>
+<li><a href="overview.html">Descripción general</a></li>
+<li><a href="installing.html">Instalación</a></li>
+<li><a href="deploying.html">Despliegue</a></li>
+<li><a href="faq.html">Preguntas frecuentes</a></li>
+</ul>
+<p><strong>Usar la aplicación</strong></p>
+<ul>
+<li><a href="working-together.html">Trabajar en equipo</a></li>
+<li><a href="messaging.html">Mensajería</a></li>
+<li><a href="search-and-filters.html">Búsqueda y filtros</a></li>
+<li><a href="goql.html">GOQL (búsqueda avanzada)</a></li>
+<li><a href="charts.html">Diagramas</a></li>
+<li><a href="maps.html" aria-current="page">Mapas</a></li>
+<li><a href="stories-and-photos.html">Historias y fotos</a></li>
+<li><a href="data-model-and-editing.html">Modelo de datos y edición</a></li>
+<li><a href="gramplets.html">Gramplets y tienda de complementos</a></li>
+<li><a href="administration-and-settings.html">Administración y ajustes</a></li>
+</ul>
+<p><strong>Desarrollo y contribuciones</strong></p>
+<ul>
+<li><a href="architecture.html">Arquitectura</a></li>
+<li><a href="under-the-hood.html">Bajo el capó</a></li>
+<li><a href="development.html">Desarrollo</a></li>
+<li><a href="writing-gramplets.html">Escribir Gramplets</a></li>
+<li><a href="roadmap.html">Hoja de ruta y limitaciones</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">Repositorio en GitHub</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="Resultados de la búsqueda" hidden></section>
+<article data-lang="es">
+<p>🌐 <em><a href="../maps.html">English</a> · <a href="../de/maps.html">Deutsch</a> · <a href="../fr/maps.html">Français</a> · <a href="../nl/maps.html">Nederlands</a> · <a href="../zh-cn/maps.html">简体中文</a></em></p>
+<h1 id="mapas">Mapas</h1>
+<p>Vea dónde ocurrieron los eventos, dibuje en el mapa y superponga mapas
+antiguos al terreno real.</p>
+<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/maps.gif" alt="Los lugares de Jorge VI en el mapa; luego «In context» añade los de todos los demás, se aleja hasta Europa, se cambia a «Historical» y se arrastra de 1952 a 1553, cuando las fronteras muestran el Reino de Francia y la Corona polaca" width="720" height="428"></p>
+<h2 id="eventos-en-el-mapa">Eventos en el mapa <a id="events-on-the-map"></a></h2>
+<p>El mapa muestra dónde ocurrieron los eventos de su árbol.</p>
+<h3 id="coordenadas-en-cualquier-formato-de-gramps">Coordenadas en cualquier formato de Gramps <a id="coordinates-in-any-gramps-format"></a></h3>
+<p>La latitud y la longitud de un lugar pueden escribirse en cualquiera de
+las formas que acepta Gramps de escritorio: grados decimales (<code>42.6986</code>),
+grados, minutos y segundos (<code>42° 41′ 55″ N</code>, <code>N42º41'55"</code>), minutos
+decimales (<code>42°41.92'N</code>) o notación con dos puntos (<code>42:41:55</code>). Cada una
+se coloca exactamente donde la pone Gramps, signos de sur y oeste
+incluidos.</p>
+<p>Las letras de dirección también pueden ser las del idioma de su interfaz,
+igual que Gramps de escritorio las lee en su idioma: <code>O</code> para oeste en
+francés, <code>O</code> para este en alemán, <code>С</code>/<code>Ю</code>/<code>В</code>/<code>З</code> en ruso, <code>北纬</code>/<code>东经</code>
+en chino, etc. Como la misma letra puede significar cosas distintas en
+idiomas distintos, se leen en el idioma en que esté configurado Gramps
+Connect en ese momento. Las N, S, E y W inglesas funcionan siempre, en
+todos los idiomas.</p>
+<p>El editor de lugares muestra cada valor en decimal mientras escribe, para
+que pueda comprobarlo antes de guardar (véase
+<a href="data-model-and-editing.html#checking-coordinates-as-you-type">Modelo de datos y edición</a>).</p>
+<h2 id="mapas-históricos">Mapas históricos <a id="historical-maps"></a></h2>
+<p>Cambie el aspecto del mapa al que tenía la zona en un periodo histórico,
+en lugar de un mapa moderno.</p>
+<h2 id="superposiciones-del-mapa">Superposiciones del mapa <a id="map-overlays"></a></h2>
+<p>Una superposición es algo dibujado en el mapa: el límite de una granja
+familiar, una ruta que alguien recorrió, o un mapa topográfico antiguo o
+una foto colocados sobre su ubicación real.</p>
+<h3 id="las-superposiciones-pertenecen-a-lugares">Las superposiciones pertenecen a lugares <a id="overlays-belong-to-places"></a></h3>
+<p>Toda superposición pertenece al menos a un lugar, y se añade desde la
+sección <strong>Superposiciones del mapa</strong> de ese lugar. Un botón ofrece tanto
+dibujar una superposición nueva como adjuntar una existente.</p>
+<p>Una superposición puede pertenecer a varios lugares a la vez (un límite o
+una ruta que abarca más de uno, por ejemplo). Lo único que no puede es
+adjuntarse dos veces al mismo lugar.</p>
+<h3 id="empezar-desde-un-archivo-de-mapa">Empezar desde un archivo de mapa <a id="starting-from-a-map-file"></a></h3>
+<p>También puede empezar desde un archivo de mapa, como el track GPS de un
+paseo hasta una tumba familiar o el límite de una parroquia descargado de
+un sitio de mapas. En la sección Superposiciones del mapa del lugar,
+<strong>+ → Subir archivo de mapa</strong> elige uno o varios archivos <code>.kml</code>,
+<code>.geojson</code> o <code>.gpx</code>.</p>
+<p>Cada archivo se guarda exactamente como lo subió, en la lista Multimedia
+normal del lugar, y a partir de él se crea una superposición del mapa. La
+superposición es lo que se dibuja en el mapa y lo que usted edita. Esto
+requiere Gramps Web API 3.24 o posterior para reconocer los tipos de
+archivo.</p>
+<h4 id="archivos-de-mapa-que-ya-están-en-su-árbol">Archivos de mapa que ya están en su árbol <a id="map-files-already-in-your-tree"></a></h4>
+<p>Un archivo de mapa que ya está en su árbol (subido como multimedia normal
+o adjuntado en Gramps de escritorio) tiene en su lugar un botón <strong>Crear
+superposición del mapa</strong>. Añade la nueva superposición a todos los lugares
+a los que está adjunto el archivo.</p>
+<h4 id="qué-se-conserva-del-archivo">Qué se conserva del archivo <a id="whats-kept-from-the-file"></a></h4>
+<p>Las superposiciones conservan todo lo que tenía el archivo: nombres,
+descripciones, los tiempos de un track GPS, formas de varias partes y los
+colores propios del archivo cuando los define. Las altitudes no se
+conservan.</p>
+<p>Una forma a la que el archivo no dio color sigue sin él cuando guarda en
+el editor de superposiciones, así que siempre se dibuja con el color
+propio del mapa (que cambia con el modo claro y oscuro) hasta que le elija
+uno. El editor también la muestra en ese color.</p>
+<p>Una forma que el editor no puede cambiar, como una región con un agujero o
+una cuyo contorno se cruza consigo mismo, se muestra con trazo
+discontinuo y se guarda exactamente como estaba.</p>
+<h3 id="dibujar-y-editar">Dibujar y editar <a id="drawing-and-editing"></a></h3>
+<p>El editor de dibujo coloca líneas, formas e imágenes. Hace falta una
+descripción para poder guardar una superposición.</p>
+<h3 id="superposiciones-de-imagen">Superposiciones de imagen <a id="image-overlays"></a></h3>
+<p>Arrastre las cuatro esquinas de una imagen de forma independiente
+(deformación libre) para alinearla con el terreno real. Cada superposición
+de imagen tiene su propia opacidad y orden de apilamiento, que decide cuál
+queda encima cuando varias se solapan, como un mapa antiguo del condado
+bajo un levantamiento más detallado de un municipio.</p>
+<h3 id="el-panel-superposiciones">El panel Superposiciones <a id="the-overlays-panel"></a></h3>
+<p>Una vez guardado, un panel en vivo sobre el mapa muestra cada
+superposición, región dibujada y línea (una ruta o un track GPS) del lugar
+abierto <em>y</em> de todo lo que contiene. Abrir un estado muestra su propia
+superposición junto a las de cada uno de sus condados.</p>
+<p>Si el nivel inferior no tiene superposiciones propias (por ejemplo, un
+país cuyas regiones no tienen contorno pero sus divisiones más pequeñas
+sí), el panel sigue bajando hasta encontrar un número razonable de
+superposiciones o quedarse sin lugares.</p>
+<p>En el panel puede:</p>
+<ul>
+<li>ocultar cualquier superposición,</li>
+<li>probar otra opacidad durante el resto de la sesión, una forma rápida de
+comparar un mapa moderno con uno antiguo sin tocar los ajustes
+guardados,</li>
+<li>hacer clic en una superposición para llevar el mapa a su extensión
+completa.</li>
+</ul>
+<p>La forma o imagen de un lugar hijo se dibuja encima de la de su padre, de
+modo que una superposición más pequeña nunca desaparece bajo una más
+grande que la contiene.</p>
+<h3 id="cuándo-aparece-una-superposición">Cuándo aparece una superposición <a id="when-an-overlay-appears"></a></h3>
+<p>El intervalo de fechas en que se ve una superposición viene de la fecha
+del lugar desde el que la está viendo. El contorno de una granja sin fecha
+se ve siempre, mientras que un mapa antiguo solo aparece cuando el año del
+modo histórico cae dentro de la época en que estaba vigente el nombre de su
+lugar.</p>
+<p>Superposiciones de épocas distintas en el mismo sitio físico necesitan sus
+propios registros de lugar (uno para el nombre de la época del condado y
+otro para el de la época del municipio, por ejemplo), ya que la fecha de un
+lugar está en su nombre, no en la superposición.</p>
+<h3 id="coordenadas-rellenadas-automáticamente">Coordenadas rellenadas automáticamente <a id="coordinates-filled-in-for-you"></a></h3>
+<p>Guardar una superposición rellena las coordenadas de cualquiera de sus
+lugares que aún no las tenga, usando el centro de lo que se dibujó. Un
+lugar creado solo para contener el límite de una granja o una ruta acaba
+en el mapa sin que tenga que buscar su latitud y longitud.</p>
+<p>Cuando varios lugares comparten una superposición, cada uno se reparte
+ligeramente alrededor de ese centro, de modo que siguen apareciendo como
+marcadores separados. Nunca se sobrescriben las coordenadas existentes.</p>
+<h2 id="marcadores-en-el-mismo-sitio">Marcadores en el mismo sitio <a id="markers-on-the-same-spot"></a></h2>
+<p>Si aun así hay marcadores apilados en el mismo sitio (nada impide que dos
+lugares compartan coordenadas puestas a mano), hacer clic en su número
+combinado muestra los lugares que hay debajo para que pueda elegir uno.</p>
+<h2 id="llegar-desde-un-lugar">Llegar desde un lugar <a id="arriving-from-a-place"></a></h2>
+<p>Al llegar al mapa desde un lugar concreto (su propio enlace «Mapa» o una
+superposición importada de Wikidata), se abre su tarjeta de detalle con su
+superposición visible, nombrada en una etiqueta de la cabecera. Hacer clic
+en una zona vacía del mapa para mirar alrededor cierra la tarjeta; hacer
+clic en el texto de la etiqueta la vuelve a mostrar sin tener que buscar el
+marcador.</p>
+<h2 id="buscar-un-lugar-en-wikidata">Buscar un lugar en Wikidata <a id="looking-up-a-place-on-wikidata"></a></h2>
+<p>Al añadir un lugar nuevo, primero se pregunta cómo quiere añadirlo:
+manualmente o desde Wikidata. Wikidata abre la búsqueda en el acto; manual
+va directamente a los campos habituales. Al editar un lugar <em>existente</em>,
+la búsqueda en Wikidata se ofrece como un botón.</p>
+<h3 id="qué-rellena-una-búsqueda">Qué rellena una búsqueda <a id="what-a-lookup-fills-in"></a></h3>
+<p>Busque por nombre y confirme una coincidencia. Gramps Connect rellena las
+coordenadas del lugar y crea o vincula de una vez toda su jerarquía de
+lugares contenedores (ciudad, condado, estado, país), cada uno con sus
+propias coordenadas, en lugar de que usted cree y conecte cada nivel a
+mano.</p>
+<h3 id="nombres-y-títulos-de-wikidata">Nombres y títulos de Wikidata <a id="names-and-titles-from-wikidata"></a></h3>
+<p>Cada lugar recibe solo su propio nombre («Indianapolis»), nunca toda la
+jerarquía, de modo que los títulos de lugar automáticos lo muestran
+correctamente en cualquier formato de lugar de <strong>Preferencias</strong>. Su título
+guardado se escribe en el formato de lugar activo, así que se lee igual
+cuando los títulos automáticos están desactivados.</p>
+<p>Los nombres se obtienen en el idioma del formato de lugar activo, o en el
+idioma de la interfaz cuando ese formato no tiene ninguno. Cada uno de los
+demás idiomas que usan sus formatos de lugar se añade como nombre
+alternativo, cuando Wikidata tiene un nombre distinto en ese idioma, así
+que al cambiar a un formato en alemán se muestra «München» en lugar de
+«Munich». La búsqueda también se hace en ese primer idioma. Un idioma para
+el que Wikidata no tiene nombre recurre a uno neutro o en inglés.</p>
+<h3 id="sustituir-el-nombre-de-un-lugar-por-el-de-wikidata">Sustituir el nombre de un lugar por el de Wikidata <a id="replacing-a-places-name-from-wikidata"></a></h3>
+<p>Buscar un lugar que ya tiene nombre nunca cambia ese nombre por sí solo:
+puede ser deliberadamente distinto del de Wikidata («La granja de la
+abuela cerca de Indianápolis»). Cuando el nombre existente difiere del
+lugar que eligió, la pantalla de confirmación ofrece una casilla
+<strong>Sustituir el nombre «…» por «…»</strong> bajo el propio lugar (desmarcada por
+defecto).</p>
+<p>Marcarla da al lugar el nombre de Wikidata y un título nuevo en el formato
+de lugar activo. El nombre antiguo no se pierde: se guarda como nombre
+alternativo, así que sigue apareciendo en la búsqueda y en la lista de
+nombres del lugar.</p>
+<h3 id="contornos-de-wikidata">Contornos de Wikidata <a id="outlines-from-wikidata"></a></h3>
+<p>Una casilla en la pantalla de confirmación (activada por defecto) obtiene
+además un contorno de Wikidata, cuando existe, para cada nivel recién
+creado <em>y</em> para el lugar que se añade. Un estado o país añadido así muestra
+su límite real en el mapa en lugar de solo un alfiler, como una
+superposición dibujada a mano.</p>
+<p>Cada contorno se rellena con un color: un tono por tipo de lugar (país,
+estado, condado, ciudad, ...), para que cada condado se lea como de la
+misma familia junto al contorno de un estado, matizado según el ID de
+Wikidata del lugar para que los lugares vecinos del mismo tipo sigan
+distinguiéndose. El contorno lleva el nombre del lugar, tanto en la
+descripción multimedia de la superposición como en el panel
+Superposiciones.</p>
+<p>Buscar un lugar que ya tiene su contorno de Wikidata no adjunta un
+segundo; la superposición existente, y cualquier cambio que se le haya
+hecho, se quedan como están.</p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/Maps.es">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administration and Settings · Gramps Connect</title>
+<meta name="description" content="This page covers your preferences, the settings a tree's owner manages, backups, the keys that let other programs open your tree, and what's on the Help menu.">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Administration and Settings · Gramps Connect">
+<meta property="og:description" content="This page covers your preferences, the settings a tree's owner manages, backups, the keys that let other programs open your tree, and what's on the Help menu.">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/administration-and-settings.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/administration-and-settings.html">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/administration-and-settings.html">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/administration-and-settings.html">
+<link rel="alternate" hreflang="es" href="https://dsblank.github.io/gramps-connect/docs/es/administration-and-settings.html">
+<link rel="alternate" hreflang="fr" href="https://dsblank.github.io/gramps-connect/docs/fr/administration-and-settings.html">
+<link rel="alternate" hreflang="nl" href="https://dsblank.github.io/gramps-connect/docs/nl/administration-and-settings.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/administration-and-settings.html">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/administration-and-settings.html">
+<link rel="icon" href="../app/public/favicon-32.png">
+<link rel="stylesheet" href="../app/src/design/tokens.css">
+<link rel="stylesheet" href="docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../"><img src="../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../blog/">Blog</a>
+<a href="../tour/">Tours</a>
+<a href="./">Documentation</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="Search..." aria-label="Search" data-lang="en" data-none="No matches">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">Menu</button>
+</div>
+<nav class="pages" id="pages" aria-label="Documentation">
+<p><strong><a href="./">Home</a></strong></p>
+<p><strong>Getting started</strong></p>
+<ul>
+<li><a href="overview.html">Overview</a></li>
+<li><a href="installing.html">Installing</a></li>
+<li><a href="deploying.html">Deploying</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<p><strong>Using the app</strong></p>
+<ul>
+<li><a href="working-together.html">Working Together</a></li>
+<li><a href="messaging.html">Messaging</a></li>
+<li><a href="search-and-filters.html">Search &amp; Filters</a></li>
+<li><a href="goql.html">GOQL (advanced search)</a></li>
+<li><a href="charts.html">Charts</a></li>
+<li><a href="maps.html">Maps</a></li>
+<li><a href="stories-and-photos.html">Stories &amp; Photos</a></li>
+<li><a href="data-model-and-editing.html">Data Model &amp; Editing</a></li>
+<li><a href="citations.html">Citations</a></li>
+<li><a href="evidence-board.html">Evidence Board</a></li>
+<li><a href="gramplets.html">Gramplets &amp; Add-on Store</a></li>
+<li><a href="administration-and-settings.html" aria-current="page">Administration &amp; Settings</a></li>
+</ul>
+<p><strong>Building &amp; contributing</strong></p>
+<ul>
+<li><a href="architecture.html">Architecture</a></li>
+<li><a href="under-the-hood.html">Under the Hood</a></li>
+<li><a href="development.html">Development</a></li>
+<li><a href="writing-gramplets.html">Writing Gramplets</a></li>
+<li><a href="roadmap.html">Roadmap &amp; Limitations</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">GitHub repo</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="Search results" hidden></section>
+<article data-lang="en">
+<p>🌐 <em>Also available in: <a href="de/administration-and-settings.html">Deutsch</a> · <a href="es/administration-and-settings.html">Español</a> · <a href="fr/administration-and-settings.html">Français</a> · <a href="nl/administration-and-settings.html">Nederlands</a> · <a href="zh-cn/administration-and-settings.html">简体中文</a></em></p>
+<h1 id="administration-and-settings">Administration and Settings</h1>
+<p>This page covers your preferences, the settings a tree's owner manages,
+backups, the keys that let other programs open your tree, and what's on
+the Help menu.</p>
+<h2 id="administration-tree-owners">Administration (tree owners)</h2>
+<p>A tree's owner gets an <strong>Administration</strong> dialog from the user menu.</p>
+<h3 id="my-tree">My Tree</h3>
+<p>The <strong>My Tree</strong> tab shows the tree's name and its usage against any
+configured people and media quotas.</p>
+<h3 id="users">Users</h3>
+<p>The <strong>Users</strong> tab manages the accounts on that tree.</p>
+<h3 id="linking-a-user-to-a-person">Linking a user to a person</h3>
+<p><strong>Edit</strong> on a user in the <strong>Users</strong> tab has <strong>Person in the tree</strong>: choose
+the person that user is in the tree. That person becomes their
+<a href="search-and-filters.html#the-person-linked-to-your-account">home person</a> on
+every computer and browser they sign in from, so a relative who is new to
+the tree starts from themselves without having to find their own entry.
+They can still choose a different home person in their own browser.</p>
+<p><strong>Remove</strong> takes the link away. Only owners can set or change it; users
+can't link themselves. If the linked person is merged with someone in
+Gramps Connect, the link moves to the person who remains; if they're
+deleted (or merged in Gramps desktop), the link is dropped.</p>
+<p>Site administrators can link the users of the tree they're signed in to.
+Linking needs Gramps Web API server 3.27 or later; with an older server the
+field isn't shown.</p>
+<h3 id="server-wide-settings">Server-wide settings</h3>
+<p>Server-wide settings (e-mail/SMTP, <code>BASE_URL</code>, <code>FRONTEND_URL</code>) aren't
+edited in the app. Set them in the server's environment variables or
+config file (see <a href="installing.html">Installing</a> and <a href="deploying.html">Deploying</a>).</p>
+<p>gramps-web-api is phasing out settings stored in its database. If any are
+still there, Help → System Information lists them with a warning.</p>
+<h2 id="preferences">Preferences</h2>
+<p><strong>Preferences</strong> is the first item in the user menu, for everyone. It has
+two tabs. <strong>General</strong> holds your own choices, just for you in this
+browser. The second tab is named after the tree you have open and holds
+that tree's shared settings (see <a href="#tree-preferences">Tree preferences</a>).</p>
+<p>Both tabs look and work the same way. Their parts are listed down the
+left, and you see one part at a time. On <strong>General</strong> these are
+<strong>Appearance</strong>, <strong>Language</strong>, <strong>Notifications</strong> and <strong>Sidebar</strong>. Last on
+each tab, below a line, is the part for bringing settings in or out all at
+once: <strong>Import &amp; export</strong> on General, <strong>Import</strong> on the tree's tab. The
+window stays the same size whichever tab you're
+on, and a long part scrolls.</p>
+<h3 id="lightdark-mode-and-language">Light/dark mode and language</h3>
+<p>On the <strong>General</strong> tab, <strong>Appearance</strong> chooses <strong>Light</strong>, <strong>Dark</strong> or
+<strong>Auto</strong> mode, and <strong>Language</strong> picks the language Gramps Connect is shown
+in. <strong>Auto</strong>, the starting choice,
+follows your computer's own light or dark setting. Both take effect right
+away, with no Save.</p>
+<p>These are just for you, in this browser: someone else using the same tree
+keeps their own.</p>
+<h3 id="helping-with-a-translation">Helping with a translation</h3>
+<p>If a word in your language reads wrong, or is still in English, you can
+fix it from inside the app. On the <strong>General</strong> tab, under <strong>Language</strong>,
+turn on <strong>Help translate</strong> (it needs a language other than English). A
+<strong>Translate</strong> switch then appears in the status bar at the bottom of the
+window, on every screen. While a dialog is open, the same switch floats above
+it, so you can translate the dialog's own texts too.</p>
+<p>While <strong>Translate</strong> is on, clicking any text opens a panel instead of
+doing what the text normally does; the pointer turns into a crosshair as a
+reminder. Turn it off to use the app as usual, and on again for the next
+text. Clicking a button that opens a menu or a list could mean "translate
+this button" or "open it", so its panel has an <strong>Open its menu</strong> button:
+press it and the menu opens as usual, and then you can click the texts
+inside it. The panel shows the English original,
+where the current translation comes from (the app's own, Gramps', Gramps
+Web's, or none yet) and a box for your wording. <strong>Save</strong> uses it right
+away, so you can see it in place; <strong>Reset</strong> goes back to the earlier
+wording. Words that come from Gramps itself are fixed best in Gramps' own
+translations, which helps everyone; the panel links there, and you can
+still suggest a different wording for this app.</p>
+<p>Your suggestions stay in this browser, and nothing is added to your tree.
+Under <strong>Language</strong> in the settings, a table lists every suggestion with
+the English text, the translation before, your wording, the screen you
+were on when you saved it, and a <strong>Reset</strong> for each. The screen's name goes
+into the copied text too, as a hint for whoever reads it when one
+English word needs different wording in different places.
+<strong>Copy my suggestions</strong>, under <strong>Language</strong> in the settings, puts them on
+the clipboard as text to paste into an issue on GitHub or a post on the
+Gramps forum, where each one is checked before it goes in. Turning <strong>Help
+translate</strong> off hides the <strong>Translate</strong> switch and keeps your suggestions.</p>
+<p>When one English word means different things in different places, the
+panel lists each meaning separately, with a short label under the English
+saying which, so each can have its own wording. <strong>Copy my suggestions</strong>
+includes the language, the label and the screen you were on with each one.</p>
+<p>A Gramplet's name and description can be translated the same way: click
+them while <strong>Translate</strong> is on. They aren't part of the app's own text
+(they belong to the Gramplet Store entry), so your wording shows in the
+Store and on the Gramplet, and when your suggestions are checked, it goes
+into that entry, where every user gets it. A translation the entry already
+has wins over a suggestion, and a Gramplet you renamed yourself keeps your
+name.</p>
+<p>A new version of Gramps Connect looks after your list. A suggestion that
+the official translation now says exactly is removed, since it has been
+taken in. One whose official wording has changed since you saved it stays,
+with a note in the table giving the new wording, so you can decide whether
+to keep yours or press <strong>Reset</strong>. The same goes for a text that has lost its
+translation, which usually means the English was reworded.</p>
+<h3 id="how-complete-each-language-is">How complete each language is</h3>
+<p>Gramps Connect can be shown in every language Gramps has, but how much of
+it is translated differs a lot. The chart below shows, for each language,
+how much of each part is done:</p>
+<ul>
+<li><strong>App's own text</strong>: everything Gramps Connect says itself, from buttons
+to help text.</li>
+<li><strong>Gramps words</strong>: the words shared with Gramps, such as Person, Birth
+and Cancel. These come from Gramps' own translation, which is why most
+languages already have them. To fill the gaps, help translate Gramps on
+<a href="https://hosted.weblate.org/projects/gramps-project/" target="_blank" rel="noreferrer noopener">Weblate</a>: the
+words then improve in Gramps itself as well as here.</li>
+<li><strong>Dates</strong>: whether dates can be typed and shown in the language, as
+Gramps does.</li>
+<li><strong>Story editor</strong>: the words of the editor for stories.</li>
+<li><strong>Gramplet Store</strong>: each Gramplet's name and description in the Store,
+and its help page.</li>
+<li><strong>Wiki</strong>: how much of this documentation can be read in the language
+as it stands today. A translated paragraph counts once the English
+paragraph hasn't changed since it was translated; a new or reworded one
+doesn't yet, and neither does a page with no translation. Long pages
+count for more than short ones.</li>
+</ul>
+<p>Anything not yet translated is shown in English. A language with only a
+little of the app's own text done is a good place to start with <strong>Help
+translate</strong>.</p>
+<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/translation-status.svg" alt="A chart with a row for each language and a column for each part: German is complete almost everywhere; French and Spanish have everything but about two thirds of the wiki; Dutch has the story editor and about a third of the wiki; nearly every language has most Gramps words and dates; the app's own text is complete in German, French and Spanish and under 5% in every other language"></p>
+<h3 id="colors-and-text">Colors and text</h3>
+<p>Gramps Connect uses one set of colors, the same in the app, its stories,
+the blog and the project's design system, chosen so text stays readable
+in both Light and Dark mode.</p>
+<ul>
+<li>In Dark mode, buttons and the highlighted row use a brighter blue, so
+they stand out against the dark background.</li>
+<li>Secondary text such as dates, captions and hints is dark enough (light
+enough in Dark mode) to read comfortably, in stories too.</li>
+<li>Red buttons such as Delete use a deeper red, so their white text is easy
+to read. Colored buttons and badges pick black or white text to suit
+their color.</li>
+<li>Every blue in the app is the same blue, and headings use the same font
+as everything else.</li>
+</ul>
+<h3 id="desktop-notifications">Desktop notifications</h3>
+<p>On the <strong>General</strong> tab's <strong>Notifications</strong> part, <strong>Desktop notifications</strong> shows alerts as
+notifications from your computer as well as inside the page. These alerts
+include a new message, an invitation to a discussion, or a finished report,
+export or download.</p>
+<p>Turning it on asks your browser for permission first. It only works while
+Gramps Connect is open in a tab. The switch used to be in the user menu.</p>
+<p>When notifications can't work, the switch says why: the browser has
+blocked them for this site (allow them in the browser's site settings,
+then turn the switch on again), or the page isn't on a secure <code>https://</code>
+connection, where browsers don't offer them at all.</p>
+<h3 id="gramps-connect-news">Gramps Connect news</h3>
+<p><strong>Check for Gramps Connect news</strong>, under <strong>General → Notifications</strong>, is on by
+default. Once a day, Gramps Connect looks at the project's own sites and
+lets you know what's new:</p>
+<ul>
+<li>New posts on the Gramps Connect blog, shown as a dot on the <strong>Help</strong>
+menu (see <a href="#the-gramps-connect-blog-and-tours">The Gramps Connect blog and tours</a>).</li>
+<li>For Owners and Admins, who can install Gramplets: new Gramplets in the
+Store and updates to installed ones (see
+<a href="gramplets.html#hearing-about-new-gramplets">Hearing about new Gramplets</a>).</li>
+</ul>
+<p>Switching it off stops both checks and hides their dots and counts. If
+you had switched off the older <strong>Check the Gramplet Store for news</strong>, this
+switch starts off too.</p>
+<h3 id="arranging-the-sidebar">Arranging the sidebar</h3>
+<p>The list under <strong>General → Sidebar</strong> sets the order of the icons
+down the left side of the window. Drag an icon by its handle to move it,
+for example to put Stories, Articles and Case Files near the top if those are
+what you open most.</p>
+<p>Untick an icon you don't use to hide it from the sidebar. A hidden part of
+the app still works: links, menus and the Home page still take you there.
+Every view in the sidebar is also in the <strong>View</strong> menu, so one you've
+hidden is still a click away: the ordinary Gramps lists (People, Families,
+Events and the rest) are under <strong>View → Lists</strong>, and Output, Stories,
+Articles and the app's other lists follow below it.
+<strong>Reset sidebar</strong> puts every icon back, in the usual order.</p>
+<p>The choice is yours, in this browser, and it's the same for every tree you
+open. Home always stays at the top of the sidebar, and it no longer scrolls
+away when the window is too short for all the icons.</p>
+<h3 id="exporting-importing-and-resetting-your-settings">Exporting, importing and resetting your settings</h3>
+<p><strong>General → Import &amp; export</strong> has three buttons. <strong>Export settings</strong>
+saves your settings in this browser to a <code>.json</code> file. <strong>Import
+settings…</strong> reads such a file back, for example to set up a second
+computer the same way. <strong>Reset settings…</strong> puts
+everything back to how it was when you first opened Gramps Connect.</p>
+<p>The file covers light/dark mode, language, notifications, column widths
+and pane sizes, where the map and floating windows were, your External
+Search sites, chart export choices, the sidebar's order, which views show each Gramplet, your
+home person, home family and any unsent blog post draft. It doesn't include your
+sign-in, your Visited history, or the family tree's own preferences on the
+other tabs, which are kept on the server.</p>
+<p>Importing adds to what you have: a setting that isn't in the file stays
+as it is. Both Import and Reset ask before changing anything, then reload the
+page so every setting takes effect; you stay signed in.</p>
+<h2 id="tree-preferences">Tree preferences</h2>
+<p>Preferences' tab named after your tree sets how this tree's dates, names, places and
+citations are written, for everyone using it in Gramps Connect, and the
+IDs new records get. Everyone can see these settings, but only the tree's
+owner (or a site admin) can change them; for anyone else they're
+read-only, and each tab says so.</p>
+<h3 id="one-tab-per-part">One tab per part</h3>
+<p>Down the left side of the tree's tab is a tab for each part: <strong>Dates</strong>,
+<strong>Names</strong>, <strong>Places</strong>, <strong>Citations</strong>, <strong>Living People</strong> and <strong>New
+records</strong>, then <strong>Import</strong> for those who can change the settings. Naming
+the tab after the tree makes it clear which tree you're changing, and
+keeps these settings apart from your own on <strong>General</strong>, which has no
+Save button because its choices apply right away.</p>
+<p>Edits stay when you switch tabs, even to <strong>General</strong> and back. A tab with
+unsaved changes shows a dot ("Citations •"), and so does the tree's tab.
+The Save bar at the bottom of each tab lists them ("Unsaved changes:
+Dates, Citations"), and one <strong>Save</strong> keeps them all together. The window
+stays the same size whichever tab you're on: a long tab scrolls, and the
+Save bar stays in view below it.</p>
+<p>Closing Preferences with unsaved changes asks first, naming the tabs
+they're on, so you can go back and save them. These tabs used to sit in
+one row beside <strong>General</strong>, with Save showing on <strong>General</strong> too.</p>
+<h3 id="dates">Dates</h3>
+<p>Choose a date format. Dates follow it across the app: tables, details, the
+Timeline, stories, search results, and the Tree, Fan and Family charts.
+Date fields in edit dialogs show and accept the same format.</p>
+<h4 id="about-dates">"About" dates</h4>
+<p><strong>"About" dates reach</strong> is how many years either side a date written
+"about 1850" (or "estimated 1850") counts for: 50 by default, as in
+Gramps desktop's own "Date about range" preference, so 1800 to 1900. The
+Places hierarchy's <strong>Years</strong> control uses it to decide which place names
+and enclosing places were in effect (see
+<a href="data-model-and-editing.html#places-as-they-were-in-a-year">Places as they were in a year</a>).
+Imports from Gramps desktop bring it along.</p>
+<h4 id="dates-in-your-own-language">Dates in your own language</h4>
+<p>Dates are written in your interface language, the way Gramps desktop
+writes them in that language: its month names, its words for "about",
+"between … and" and the like, and its own layouts (German "12. März 1854",
+French "12 mars 1854", British English 12/3/1854). Date fields accept dates
+typed in that language too.</p>
+<p>The date format list is your language's own Gramps list, with an example of
+each, as in Gramps desktop's Preferences. Most formats exist in every
+language ("Day Month Year" and the like), and choosing one sets it for
+everyone, each in their own language.</p>
+<p>A format only your language has (German "Numerisch mit führenden Nullen",
+French "JJ/MM/AAAA") applies only to people using that language. Everyone
+else keeps the shared format, which the setting shows underneath.</p>
+<h4 id="every-language-gramps-writes-dates-in">Every language Gramps writes dates in</h4>
+<p>This covers all 43 languages Gramps writes dates in, including those whose
+month names change form with the words around them. Russian writes
+"март 1789" but "до 4 марта 1789", and Czech, Finnish, Croatian, Slovak,
+Slovenian and Ukrainian work the same way.</p>
+<p>Where Gramps desktop itself writes a date it can't read back, or fails on
+one, Gramps Connect writes it correctly instead. Only your own language is
+downloaded, when you first need it.</p>
+<h4 id="lunar-calendars">Lunar calendars</h4>
+<p>Dates in the Chinese, Korean and Vietnamese lunar calendars (new in Gramps
+6.2) are shown and read too, written the traditional way in Chinese, Korean
+and Vietnamese ("2024年正月1日", "2024년 정월 1일",
+"Năm 2024 Tháng Giêng Ngày 1", with 闰/윤 for a leap month).</p>
+<p>When the server runs Gramps 6.2 or later, a date's full editor offers those
+calendars, with a "Leap month" switch beside the month. An older server
+can't format or sort them, so there they're only offered for a date that
+already uses one.</p>
+<h3 id="names">Names</h3>
+<p>Choose a name format: the standard Gramps ones plus any custom formats
+saved in the tree. The default is "Surname, Given Suffix", as in Gramps
+desktop.</p>
+<p>Names follow the format everywhere they're listed: the People list's Name
+column, a family's father and mother, details, pickers, Home, search
+results and the Map/Timeline subject. They follow Gramps desktop's rules
+exactly, including dropping a comma or brackets next to a missing part.</p>
+<p>A few things keep their own layout:</p>
+<ul>
+<li>The Tree, Fan and Family charts and story text keep their given-name-first
+layout.</li>
+<li>A family's parents, spouses and event participants in search results and
+in Home's Change Log card (and View &gt; Change Log) use the server's own
+name format, since the server's search can't be asked for another one.
+Bookmarks and Visited follow yours. The people themselves
+still follow your format.</li>
+</ul>
+<h3 id="sorting-people-by-the-name-format">Sorting people by the name format</h3>
+<p>The People list sorts by the name format too, as Gramps desktop does. With
+"Surname, Given Suffix" it sorts by surname, then given name. With "Given"
+or "Given Surname Suffix" it sorts by given name, then surname. Clicking
+the Name column's header flips the same order. Person pickers in edit
+dialogs list people in the same order.</p>
+<p>The sort follows the name parts in the order the format writes them.
+Surname and given name decide it. Other parts (suffix, title, nickname)
+only count when a custom format starts with one, e.g. a nickname-first
+format sorts by nickname. Sorting by those other parts is slower on a
+large tree.</p>
+<p>Changing the format in Preferences re-sorts the list right away, unless
+you've clicked another column to sort by.</p>
+<h3 id="a-names-own-display-format">A name's own display format</h3>
+<p>A single name can override the tree's name format. In a person's name
+editor, open <strong>Display &amp; surname group</strong> and pick <strong>Display as</strong>. For
+example, choose "Given Surname Suffix" for one person whose name reads oddly
+surname-first. "Default" means the tree's format, and the list also offers
+the tree's custom formats. The section opens by itself when the name
+already has its own format or a surname group.</p>
+<p>As in Gramps desktop, that name then shows in its own format wherever the
+tree's format would apply: lists, pickers, details, Home and the
+Map/Timeline subject. A format that no longer exists, or a custom format
+that was switched off in Gramps desktop, falls back to the tree's format.</p>
+<p>Names the server formats ignore a name's own format: a person's parents and
+spouses in the detail panels, plus the search results and Change Log
+entries listed above.</p>
+<p>The name editor has no <strong>Sort as</strong>: here everyone sorts by the tree's name
+format. A Sort as set in Gramps desktop is kept unchanged when you save.</p>
+<h3 id="surname-groups">Surname groups</h3>
+<p>Spelling variants of one family name can be grouped together, as in Gramps
+desktop: Smyth and Smythe grouped as Smith, say. Searching the People list
+for "Smith" then also finds the Smyths and Smythes. Searching for "Smyth"
+still finds only the Smyths.</p>
+<p>To group one name, open its name editor, expand <strong>Display &amp; surname group</strong>, and
+type the group in <strong>Group as</strong>. Editors (and above) also get <strong>Group
+everyone named Smyth as Smith</strong>, which groups every Smyth in the tree at
+once. A surname that's already grouped says so under the field, with a
+button to stop grouping it.</p>
+<p>Grouping everyone, or stopping, happens when you save the person. Until
+then the name editor shows what will change, with an <strong>Undo</strong> button, and
+cancelling the edit drops it. (Gramps desktop applies it as soon as the
+name editor closes.) Once saved, it isn't in the change history, so it
+can't be undone there.</p>
+<p>A person's details show <strong>Grouped as</strong> when their name has a group other
+than its own surname.</p>
+<p>Groups someone else creates while you have the app open reach you when you
+come back to the tab or open a name editor. Groups set on a single name
+stay up to date on their own.</p>
+<p>Person pickers in edit dialogs (choosing a spouse, say) follow groups the
+same way the People list does. A search typed before the app has finished
+looking up groups updates itself once they arrive.</p>
+<h3 id="name-parts-in-a-persons-details">Name parts in a person's details</h3>
+<p>A person's details list the parts of their name that the name format
+leaves out: <strong>Title</strong>, <strong>Suffix</strong>, <strong>Call name</strong>, <strong>Nickname</strong> and
+<strong>Family nickname</strong>. With the default format ("Surname, Given Suffix"), a
+nickname or call name shows up here instead of disappearing.</p>
+<p>A part the format already shows isn't repeated. For example, a suffix only
+appears here when the name is shown in a format without one, such as
+"Given".</p>
+<p>The name's type also appears when it isn't a Birth Name (e.g. "Married
+Name"), and so does the name's date when it has one.</p>
+<h3 id="places">Places</h3>
+<p>Gramps' place formats are here too:</p>
+<ul>
+<li>automatic place titles on or off,</li>
+<li>which format to use,</li>
+<li>a list of formats you can add to. Each one chooses which levels of the
+place hierarchy to show, a language, how a house number joins its
+street, and whether to reverse the order, with an example of each on a
+place from your tree.</li>
+</ul>
+<p>Place titles follow the format in the Events table, details, the Map, the
+Timeline, stories and search results. The Places table is the exception:
+it shows each place's stored title, the text its search box matches (see
+<a href="data-model-and-editing.html#place-titles-you-can-search">Place titles you can search</a>). An event's place is
+named as it was on the event's date, using Gramps' dated place names and
+enclosing places.</p>
+<p>The Places table sorts by each place's own name, then by its stored title,
+so it lines up with automatic titles that start with the place's name, as
+the standard "Full" format does.</p>
+<p>The first time places are shown with automatic titles, Gramps Connect
+downloads the places list once more to pick up the extra information it
+needs.</p>
+<h3 id="reports-and-exports">Reports and exports</h3>
+<p>New reports start out with the same date and name formats. Exports, and a
+report's place format, keep the server's own Gramps settings.</p>
+<h3 id="gramps-ids-for-new-records">Gramps IDs for new records</h3>
+<p>Under <strong>New records</strong>, set the Gramps ID format for each kind of record,
+like Gramps' own <code>I%04d</code> (I0001, I0002, ...). <strong>Use Gramps' default IDs</strong>
+fills in all nine.</p>
+<p>Gramps Connect gives a new record the next number after the highest one
+already in use. Unlike Gramps desktop, it doesn't go back to fill gaps. If
+someone else takes the same ID at the same moment, it simply tries again.
+A type left empty gets standard Gramps IDs (I0001, F0001, ...) from the
+server.</p>
+<p>These formats apply to records created in Gramps Connect, not to imported
+files. Imports keep the IDs in the file (a GEDCOM's @I12@ becomes I0012),
+and only an ID that's already taken is renumbered.</p>
+<h3 id="living-age-limit">Living age limit</h3>
+<p>Under <strong>Living People</strong>, the <strong>Living age limit</strong> (110 by default, as in
+Gramps) is how long after their birth someone with no death recorded
+still counts as living. The Home page's anniversaries use it for <strong>Only
+living</strong>. It's the same setting as Gramps desktop's "Maximum age probably
+alive", and imports from it below.</p>
+<h3 id="citation-templates">Citation templates</h3>
+<p>The <strong>Citations</strong> tab has, in order:</p>
+<ul>
+<li><strong>Default display template</strong>: how citations are written out at the top
+of each Citation and Source, unless one asks for another: <strong>Legacy</strong>
+(Gramps' own, the default), <strong>Enhanced</strong>, one of the tree's own, or one
+that comes with Gramps Connect (Find a Grave, FamilySearch, and general
+ones for online records, archives, books, newspapers and gravestones).
+A description of the chosen one, and a few of the tree's citations
+written out in it, sit below the choice.</li>
+<li><strong>Citation elements</strong>: the names templates are written with, and that
+pasted citations are split into.</li>
+<li><strong>Templates</strong>: every template with its two lines, the default marked
+<strong>Default</strong>, and <strong>New template</strong>.</li>
+<li><strong>Recognising pasted citations</strong>: how sure a match must be before a
+pasted citation is split without asking.</li>
+</ul>
+<p>How templates, elements and pasting work is on the
+<a href="citations.html">Citations</a> page.</p>
+<h3 id="importing-settings-from-gramps-desktop">Importing settings from Gramps desktop</h3>
+<p>The <strong>Import</strong> tab of the tree's settings, through <strong>Import from Gramps
+desktop…</strong>, copies the same settings, ID formats, living age limit, "about" date
+range and citation formatter included, from Gramps on your computer:</p>
+<ol>
+<li>Choose its <code>gramps.ini</code> (Linux and macOS: <code>~/.config/gramps/gramps60/</code>;
+Windows: <code>%APPDATA%\gramps\gramps60\</code>).</li>
+<li>If you've made your own place formats, add <code>place_formats.xml</code> from the
+folder above it.</li>
+<li>Pick the language your desktop Gramps runs in, since Gramps numbers its
+date formats differently in each language.</li>
+</ol>
+<p>A preview lists each setting found, what it would become and what it is
+now. Settings you never changed on desktop are marked "Gramps default" and
+left unticked. Nothing is saved until you press Save: after the import,
+the tabs it changed are marked with a dot and the first of them opens, so
+you can check them before saving.</p>
+<h2 id="your-profile">Your profile</h2>
+<p><strong>User menu → Profile</strong> shows your name and email, and lets you change
+your password.</p>
+<h3 id="changing-your-password">Changing your password</h3>
+<p>Enter your current password once and the new one twice. On Gramps Web API
+3.25.0 or later, changing your password signs out every other place you're
+logged in (other browsers, other devices, other windows of the app), but
+this window stays signed in. On older servers your other sessions carry on.</p>
+<h2 id="api-keys">API keys</h2>
+<p><strong>User menu → API keys…</strong> lists the keys that let Gramps on your computer,
+or another program, open your family tree, with when each was created and
+last used.</p>
+<h3 id="creating-a-key">Creating a key</h3>
+<p>Create one with a name like "Gramps on my laptop", copy it once, and paste
+it where the program asks for a Gramps Web API key (<code>GRAMPS_WEB_API_KEY</code>).
+A key can read and edit the tree but not change your account.</p>
+<h3 id="removing-a-key">Removing a key</h3>
+<p>Removing a key cuts off just that program or computer, e.g. a lost laptop.
+Keys that Gramps Web Sync creates for itself show up here too.</p>
+<h3 id="older-servers">Older servers</h3>
+<p>On a server older than gramps-web-api 3.23.0, the dialog instead offers to
+copy your current session's key. That key has full access, never expires
+and can't be removed later; on those servers not even changing your
+password ends it.</p>
+<h2 id="backups">Backups</h2>
+<h3 id="make-backup">Make Backup</h3>
+<p><strong>Family Trees → Make Backup…</strong> saves the whole tree as a Gramps XML
+(<code>.gramps</code>) file, including private records and living people, whatever
+the Export dialog was last set to. It's the file <strong>Restore from Backup</strong>
+reads, and desktop Gramps can import it too. Like any export, the
+finished file appears in Output, where you can download it.</p>
+<h3 id="what-a-backup-file-leaves-out">What a backup file leaves out</h3>
+<p>A <code>.gramps</code> file holds the tree's records, but not everything around them.
+The Make Backup dialog lists what's missing, with a download button for
+each part that can be downloaded:</p>
+<ul>
+<li><strong>Media files</strong>: photos and documents, and also the contents of Saved
+Filters, Custom Rules, Gramplets and map overlays, which are kept as
+media files. <strong>Download media</strong> saves them all as one <code>.zip</code>.</li>
+<li><strong>Settings in this browser</strong>: layout, column widths, window positions,
+search sites and drafts. <strong>Export settings</strong> saves the same file as
+Preferences → General → Import &amp; export (see
+<a href="#exporting-importing-and-resetting-your-settings">Exporting, importing and resetting your settings</a>).</li>
+<li><strong>The tree's Preferences</strong> (date and place formats, citation templates)
+and <strong>user accounts</strong> are kept on the server and aren't in any download.</li>
+</ul>
+<h3 id="restore-from-backup">Restore from Backup</h3>
+<p><strong>Family Trees → Restore from Backup…</strong> resets the whole tree to match a
+<code>.gramps</code> backup file: records not in the file are deleted, and the rest
+are overwritten. It previews what would be added, overwritten and deleted
+before anything changes, and it can't be undone. Media files come back
+separately, with <strong>Family Trees → Import → Media…</strong> and the <code>.zip</code> from
+Download media.</p>
+<h3 id="backing-up-gramps-connect-desktop">Backing up Gramps Connect Desktop</h3>
+<p>On Gramps Connect Desktop, everything the app keeps on your computer is in
+the <code>~/.gramps-connect-desktop</code> folder: the trees, media, user accounts
+and each tree's Preferences. Copying that folder while the app is closed
+is the most complete backup, and copying it back restores all of it.</p>
+<p>The settings in your browser may not be in that folder (on Linux the app
+opens in your normal browser, which keeps them in its own profile), so
+also use <strong>Export settings</strong>. Together, the folder and the settings
+file cover what desktop Gramps users back up as their database,
+<code>custom_filters.xml</code> and <code>.ini</code> files.</p>
+<h2 id="updating-the-local-cache">Updating the local cache</h2>
+<p>Gramps Connect keeps a copy of your tree in the browser so lists open
+quickly, and checks it against the server each time you open a list. If a
+list still looks out of date, for example after the tree was replaced or
+moved on the server, <strong>Tools &gt; Update local cache…</strong> throws away this
+browser's copy and downloads the tree again.</p>
+<p>Nothing on the server changes, so anyone can use it, whatever their role.
+On a large tree the download takes a while, and the lists fill in as it
+arrives.</p>
+<h2 id="the-help-menu">The Help menu</h2>
+<h3 id="researcher-information">Researcher information</h3>
+<p><strong>Help → Researcher</strong> shows the tree's researcher contact info (name,
+address, phone, email), the details GEDCOM export headers conventionally
+carry. Anyone on the tree can view it; the Edit button only shows for the
+tree's owner.</p>
+<h3 id="system-information-for-bug-reports">System information for bug reports</h3>
+<p><strong>Help → System Information</strong> shows the versions of everything involved
+(Gramps, Gramps Web API, Gramps Connect, Gramps Object Query Language) and
+the server features that affect what you see, such as whether email is set
+up and which files get thumbnails. A Copy button copies it all for pasting
+into a bug report.</p>
+<p>A site admin, or the owner of a single-tree server, also sees a Warnings
+section listing any deprecated server settings and what to use instead.</p>
+<h3 id="discussion-forum">Discussion forum</h3>
+<p><strong>Help → Discussion Forum</strong> opens the gramps-connect category on the
+<a href="https://gramps.discourse.group/c/gramps-connect/35" target="_blank" rel="noreferrer noopener">Gramps Discourse forum</a>
+in a new browser tab. That's the place to ask questions, share tips, or
+talk over a problem before filing a bug report.</p>
+<h3 id="the-gramps-connect-blog-and-tours">The Gramps Connect blog and tours</h3>
+<p><strong>Help → Gramps Connect Blog &amp; Tours</strong> opens the
+<a href="https://dsblank.github.io/gramps-connect/blog/" target="_blank" rel="noreferrer noopener">Gramps Connect blog</a> in a
+new browser tab. Release news and write-ups of new features are posted
+there. This is the project's own blog, not your tree's Blog in the View
+menu.</p>
+<p>The blog's <strong>Tours</strong> link leads to the
+<a href="https://dsblank.github.io/gramps-connect/tour/" target="_blank" rel="noreferrer noopener">tours</a>: narrated
+walkthroughs that play by themselves, such as an overview of what Gramps
+Connect can do and a tour of your first ten minutes with the desktop app.
+Each tour has an <strong>All tours</strong> link back to the list.</p>
+<p>When a new post comes out, a small dot appears on the <strong>Help</strong> menu and
+<strong>Gramps Connect Blog &amp; Tours</strong> shows how many posts you haven't seen. Opening the blog from
+there clears it. Gramps Connect looks for new posts once a day. The first
+time it looks, it only notes the posts already there, so you aren't told
+about old ones. What you've seen is remembered in this browser.</p>
+<p>To stop it, switch off <strong>Check for Gramps Connect news</strong> in
+<strong>Preferences → General → Notifications</strong> (see <a href="#gramps-connect-news">Gramps Connect news</a>).</p>
+<h3 id="this-wiki-inside-the-app">This wiki, inside the app</h3>
+<p><strong>Help → Documentation</strong> opens this wiki's pages inside the app, with
+sidebar navigation, links between pages and images, rather than switching
+to a browser tab. An "Open on GitHub" link still reaches the real wiki page
+for anyone who wants to edit or comment. Help → About's "Read the overview"
+link opens this wiki directly in a new tab.</p>
+<h3 id="supporting-gramps-connect">Supporting Gramps Connect</h3>
+<p><strong>Help → About</strong> ends with a link to the ways to support Gramps Connect's
+development. It opens <a href="faq.html#how-can-i-support-gramps-connect">How can I support Gramps Connect?</a>
+in a new tab, which lists the current options, so they can change without
+a new version of the app.</p>
+<h3 id="searching-the-wiki">Searching the wiki</h3>
+<p>The search box at the top of Documentation's sidebar searches every page
+of this wiki, in the language you're reading it in. Results show the page
+and section with the matching words highlighted; click one to jump
+straight to that section, where the
+matches stay highlighted until you follow a link or go back. Search ignores case and accents, so "eintrage"
+finds "Einträge", and Chinese, Japanese and Korean phrases are matched as
+written. Press Esc to clear it.</p>
+<h3 id="translated-pages">Translated pages</h3>
+<p>If a page has a translation for the app's current language, Documentation
+shows that instead, falling back to English for any page not yet
+translated. Translations are ordinary sibling wiki pages, e.g.
+<code>Home.de.md</code>. The sidebar is translated the same way.</p>
+<p>The wiki has German, French, Spanish, Dutch and Simplified Chinese
+translations; more languages are planned.</p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/Administration-and-Settings">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>

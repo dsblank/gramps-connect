@@ -1,0 +1,76 @@
+name: Documentation website
+
+# Rebuilds docs/ on GitHub Pages from the wiki, where the documentation is
+# written (see app/scripts/build-docs.ts), and commits it to main when
+# anything changed. Runs when the wiki changes (gollum), daily in case a
+# wiki change didn't start it, when the builder itself changes, and by hand.
+on:
+  gollum:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "app/scripts/build-docs.ts"
+      - "app/src/docsSite/**"
+      - "app/src/store/wikiMarkdown.ts"
+      - "app/src/store/wikiSearch.ts"
+      - ".github/workflows/docs.yml"
+
+permissions:
+  contents: write
+  pages: write
+
+# One at a time, so two runs can't both push.
+concurrency:
+  group: docs
+
+jobs:
+  build:
+    # A fork has its own main and its own wiki.
+    if: github.repository == 'dsblank/gramps-connect'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out gramps-connect
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          # npm ci needs every workspace, packages/story (a submodule) too.
+          submodules: true
+
+      - name: Check out the wiki
+        uses: actions/checkout@v7
+        with:
+          repository: dsblank/gramps-connect.wiki
+          path: wiki
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build the pages
+        run: npm --prefix app run build:docs -- "$GITHUB_WORKSPACE/wiki"
+
+      - name: Commit and publish them
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add docs
+          if git diff --cached --quiet; then
+            echo "Already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Documentation website: update from the wiki"
+          # main may have moved on while this ran.
+          git pull --rebase origin main
+          git push origin HEAD:main
+          # A push made with this token doesn't start a Pages build by itself.
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

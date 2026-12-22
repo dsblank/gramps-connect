@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GOQL · Gramps Connect</title>
+<meta name="description" content="Gramps Connect 中的每个列表视图——成员、家庭、活动等等——都有一个搜索框。默认情况下，在其中输入内容会对该视图的几个常用字段做一次快速的纯文本匹配（成员视图：Gramps ID 和姓名；地点视图：ID、标题和地名；依此类推）——足以应付大多数日常搜索，之所以作为默认，是因为它比查询语言更简单。">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="GOQL · Gramps Connect">
+<meta property="og:description" content="Gramps Connect 中的每个列表视图——成员、家庭、活动等等——都有一个搜索框。默认情况下，在其中输入内容会对该视图的几个常用字段做一次快速的纯文本匹配（成员视图：Gramps ID 和姓名；地点视图：ID、标题和地名；依此类推）——足以应付大多数日常搜索，之所以作为默认，是因为它比查询语言更简单。">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/zh-cn/goql.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/goql.html">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/goql.html">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/goql.html">
+<link rel="alternate" hreflang="es" href="https://dsblank.github.io/gramps-connect/docs/es/goql.html">
+<link rel="alternate" hreflang="fr" href="https://dsblank.github.io/gramps-connect/docs/fr/goql.html">
+<link rel="alternate" hreflang="nl" href="https://dsblank.github.io/gramps-connect/docs/nl/goql.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/goql.html">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/goql.html">
+<link rel="icon" href="../../app/public/favicon-32.png">
+<link rel="stylesheet" href="../../app/src/design/tokens.css">
+<link rel="stylesheet" href="../docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="../docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../../"><img src="../../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../../blog/">Blog</a>
+<a href="../../tour/">Tours</a>
+<a href="./">文档</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="搜索…" aria-label="搜索" data-lang="zh_CN" data-none="没有匹配项">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">菜单</button>
+</div>
+<nav class="pages" id="pages" aria-label="文档">
+<p><strong><a href="./">首页</a></strong></p>
+<p><strong>入门</strong></p>
+<ul>
+<li><a href="overview.html">概览</a></li>
+<li><a href="installing.html">安装</a></li>
+<li><a href="deploying.html">部署</a></li>
+<li><a href="faq.html">常见问题</a></li>
+</ul>
+<p><strong>使用应用</strong></p>
+<ul>
+<li><a href="working-together.html">协作</a></li>
+<li><a href="messaging.html">消息</a></li>
+<li><a href="search-and-filters.html">搜索与筛选</a></li>
+<li><a href="goql.html" aria-current="page">GOQL（高级搜索）</a></li>
+<li><a href="charts.html">图表</a></li>
+<li><a href="maps.html">地图</a></li>
+<li><a href="stories-and-photos.html">故事与照片</a></li>
+<li><a href="data-model-and-editing.html">数据模型与编辑</a></li>
+<li><a href="gramplets.html">Gramplet 与插件商店</a></li>
+<li><a href="administration-and-settings.html">管理与设置</a></li>
+</ul>
+<p><strong>开发与贡献</strong></p>
+<ul>
+<li><a href="architecture.html">架构</a></li>
+<li><a href="under-the-hood.html">底层细节</a></li>
+<li><a href="development.html">开发</a></li>
+<li><a href="writing-gramplets.html">编写 Gramplet</a></li>
+<li><a href="roadmap.html">路线图与限制</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">GitHub 仓库</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="搜索结果" hidden></section>
+<article data-lang="zh_CN">
+<p>🌐 <em><a href="../goql.html">English</a> · <a href="../de/goql.html">Deutsch</a> · <a href="../es/goql.html">Español</a> · <a href="../fr/goql.html">Français</a> · <a href="../nl/goql.html">Nederlands</a></em></p>
+<h1 id="goql">GOQL</h1>
+<p>Gramps Connect 中的每个列表视图——成员、家庭、活动等等——都有一个搜索框。默认情况下，在其中输入内容会对该视图的几个常用字段做一次快速的纯文本匹配（成员视图：Gramps ID 和姓名；地点视图：ID、标题和地名；依此类推）——足以应付大多数日常搜索，之所以作为默认，是因为它比查询语言更简单。</p>
+<p>搜索框旁边有一个复选框：<strong>“Use Gramps Object Query Language”（使用 Gramps 对象查询语言）。</strong> 勾选它后，同一个搜索框就改为接受一个完整的 GOQL（gramps-object-query-language）条件——这是一种专门为查询 Gramps 记录而构建的小型语言，能做到纯文本匹配完全无法企及的事情：跨越关系进行查询（用数据库术语说就是连接——“父母同姓的所有家庭”），甚至可以反向跨越关系（“不再被任何东西指向的所有摘录”）。本页写给任何想要编写这类条件的人——不需要编程经验。</p>
+<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/goql.gif" alt="在人物列表的搜索框中开启 GOQL，输入 'London' in birth.place.title，从每个人跨到其出生事件的地点：列表缩小为在伦敦出生的 18 人" width="720" height="428"></p>
+<p>GOQL 也是 <a href="gramplets.html">Gramplet</a> 中 <code>filter()</code>/<code>db.get_number_of()</code> 调用以及 <code>people()</code>/<code>families()</code> 等函数的 <code>where=</code> 参数背后的机制——勾选复选框后在搜索框中输入的语法，同样可以在插件的 Python 代码中使用。（<code>db.get_number_of()</code> 和较旧的单独 <code>count()</code> 是 Gramplet API 中用于统计匹配记录数量的函数，而不是下文介绍的 GOQL 自己的 <code>any</code>/<code>len</code>——名字相近，用途不同。）</p>
+<p>完全不想手写？每个列表标题旁的**“筛选器”按钮**以普通复选框的形式提供了几十条常用规则——可以用 AND/OR 组合、嵌套和取反——并在底层生成完全相同的 GOQL，以只读方式显示出来，让您看到它写了什么。详见概览页的功能列表。其中的“+ 新建自定义规则…”是该对话框中唯一仍需手写原始 GOQL 条件的地方，语法与本页完全相同——一旦保存并命名，此后就作为一个普通复选框重复使用，再也不用重新输入。</p>
+<h2 id="基本思路">基本思路 <a id="the-basic-idea"></a></h2>
+<p>查询总是在某个视图（成员、家庭、事件等）的上下文中编写，并且只是一个条件：</p>
+<pre><code class="language-python">surname == 'Smith'
+</code></pre>
+<p>它的含义是：<em>在成员视图中，查找姓氏等于 'Smith' 的记录</em>。您所搜索的视图决定了条件作用于哪种记录。</p>
+<p>有几个符号会反复出现：</p>
+<table>
+<thead>
+<tr>
+<th>符号</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>==</code>、<code>!=</code></td>
+<td>等于 / 不等于</td>
+</tr>
+<tr>
+<td><code>&lt;</code>、<code>&lt;=</code>、<code>&gt;</code>、<code>&gt;=</code></td>
+<td>小于、至多、大于、至少（更早/更晚、更小/更大）</td>
+</tr>
+<tr>
+<td><code>and</code>、<code>or</code>、<code>not</code></td>
+<td>组合多个条件，或对一个条件取反</td>
+</tr>
+<tr>
+<td><code>in [ ... ]</code></td>
+<td>与列表中的任意一个值匹配</td>
+</tr>
+<tr>
+<td><code>'text' in field</code></td>
+<td>只要 <code>field</code> 中任何位置包含 <code>'text'</code> 就匹配</td>
+</tr>
+<tr>
+<td><code>like(field, 'pattern')</code></td>
+<td>匹配一个文本模式，其中 <code>%</code> 代表“任意内容”</td>
+</tr>
+<tr>
+<td><code>regex(field, 'pattern')</code></td>
+<td>匹配一个正则表达式，适合已经熟悉它的人</td>
+</tr>
+</tbody></table>
+<p>文本值放在单引号中（<code>'Smith'</code>）；数字则不用（<code>1968</code>）。</p>
+<h2 id="组合条件">组合条件 <a id="combining-conditions"></a></h2>
+<p><code>and</code> 要求两边都为真；<code>or</code> 只需其中一边为真。两者读起来都很自然：<code>gender == Person.MALE and surname == 'Smith'</code> 找出所有姓 Smith 的男性，而 <code>given_name == 'John' or surname == 'Doyle'</code> 找出所有名叫 John 的人，<em>或者</em>任何姓 Doyle 的人。两者混用时与普通算术一样，乘法先于加法——<code>and</code> 先于 <code>or</code> 计算——但无论如何，括号都能让意图一目了然：<code>(gender == Person.MALE and surname == 'Smith') or given_name == 'Mary'</code> 找出所有姓 Smith 的男性，外加任何名叫 Mary 的人，不论性别。</p>
+<p><code>not</code> 对一个条件取反，只要括号里的内容<em>不</em>成立就匹配：<code>not (surname == 'Smith')</code> 是所有姓氏不是 Smith 的人。比较也可以像真正的 Python 那样连写——<code>Date('Jan 1, 1900') &lt; birth.date.sortval &lt; Date('Jan 1, 1950')</code> 找出所有严格出生在这两个日期之间的人，一行搞定，而不必写成用 <code>and</code> 连接的两个条件。</p>
+<h2 id="匹配文本">匹配文本 <a id="matching-text"></a></h2>
+<p>除了普通的 <code>==</code>，还有几种更宽松的文本匹配方式，足以覆盖大多数日常搜索。<code>given_name in ['John', 'Jane']</code> 匹配列表中的任意一个名字——想加多少都可以。<code>'an' in given_name</code> 匹配名字中任何位置（Jane、Alexander、Susan……），不需要通配符。<code>like(field, 'J%')</code> 匹配一个模式，其中 <code>%</code> 代表“任意内容”，所以 <code>like(given_name, 'J%')</code> 会匹配 John、Jane、James 等。对于已经熟悉正则表达式的人，<code>regex(field, 'pattern')</code> 更加强大——<code>regex(surname, '^[SD]')</code> 一次就能找出所有的 Smith 和 Doyle，而 <code>like(...)</code> 必须为每个首字母单独写一个条件才能表达。</p>
+<h2 id="访问相关记录">访问相关记录 <a id="reaching-related-records"></a></h2>
+<p>字段不必直接位于您正在搜索的记录上。<code>birth</code> 和 <code>death</code> 从一个人指向其出生或死亡事件，所以 <code>birth.date.sortval</code> 就是该事件的日期，而 <code>birth.place.title</code> 再往前一步，到达该事件的地点。同样的思路也适用于其他记录类型：<code>father</code> 和 <code>mother</code> 从一个家庭指向每位父母自己的成员记录（<code>father.surname == 'Smith'</code>），<code>source</code> 从一条引用指向它所引用的来源，<code>enclosed_by</code> 从一个地点指向包含它的地点（比如一座城市所在的县——而且它可以自我连写，所以 <code>enclosed_by.enclosed_by.title</code> 会向上两级）。</p>
+<p>比较的两边都可以是这样的路径，而不只是一个固定值，正是这一点让“父母同姓的家庭”这样的查询成为可能：<code>father.surname == mother.surname</code>。连写和比较可以自由组合——<code>father.birth.date.sortval &lt; Date('Jan 1, 1850')</code> 从一个家庭出发前进两步（到父亲，再到<em>他的</em>出生事件），无需事先知道他们是谁，就能找出更早的世代。</p>
+<p>一条路径能跨越多少跳没有限制，而且每一跳都可以落在完全不同类型的记录上。从家庭视图开始，<code>father.birth.place.title == 'Chicago, Cook, Illinois, USA'</code> 从家庭到达父亲自己的成员记录，从那里到他的出生事件，再从那里到该事件的地点——跨越三种不同类型的记录跳了三次，最终落在地点的名称上，全部写在一行里。同样的连写可以在任何视图中使用，只要符合上述关系所允许的组合即可。</p>
+<h2 id="集合any-和-len">集合：<code>any</code> 和 <code>len</code> <a id="collections-any-and-len"></a></h2>
+<p>一个人只有一个出生事件，但可以有任意数量的子女、摘录、引用或附加的媒体——这些需要另一种检查方式。<code>any(c.given_name == 'Steve' for c in children)</code> 只要<em>任意一个</em>子女满足条件，就匹配该家庭；省略条件（<code>any(n for n in notes)</code>）则只是询问是否附加了任何东西，这就是 <code>not any(n for n in notes)</code> 找出没有记录任何摘录的人的方式。<code>len(...)</code> 问的是“有多少个”而不是“至少一个”——<code>len([c for c in children]) &gt; 2</code> 找出有两个以上子女的家庭，而 <code>len([c for c in children if c.gender == Person.MALE]) &gt; 1</code> 则把范围缩小到只数儿子。</p>
+<p>两个计数可以相互比较：<code>len([c for c in child_ref_list if c.frel == "Birth" and c.mrel == "Birth"]) == len(children)</code> 会找出每个子女都是父母双方亲生子女的家庭。</p>
+<p>列表也可以收集每个条目的某个字段，再用 <code>distinct(...)</code> 包住，每个不同的值只计一次：<code>len(distinct([f.father for f in parent_families])) &gt; 1</code> 会找出在其各个父母家庭中有不止一位父亲的人（同一个人在其中两个家庭里都是父亲，只计一次），<code>len(distinct([e.place for e in events])) &gt; 1</code> 则找出事件发生在不止一个地点的人。字段为空的条目会被略去，所以 <code>len([f.father for f in parent_families])</code> 统计的是有父亲的家庭数。目前 <code>distinct</code> 只能用于计数，并且需要服务器上的 GOQL 为 0.5.19 或更新版本。</p>
+<p>要沿着集合中的某一个条目继续，给出它的位置即可：<code>parent_families[0]</code> 是一个人的第一个父母家庭，Gramps 将其视为此人的主要父母，路径可以像在 <code>father</code> 或 <code>birth</code> 之后那样继续。<code>parent_families[0].father.primary_name</code> 就是一个人的父亲；在家庭视图中，<code>father.parent_families[0].father.birth.place.title == father.birth.place.title</code> 会找出父亲与其本人父亲出生在同一地点的家庭。<code>families[0]</code>、<code>children[0]</code>、<code>citations[0]</code> 以及记录的其他集合同样适用。没有父母家庭的人在这里就没有值。</p>
+<p>若要按条件而不是按位置挑选，就取列表推导式中的一个条目：<code>[a.value for a in attribute_list if a.type == 'Occupation'][0] == 'Farmer'</code> 会找出第一个“职业”属性为 Farmer 的人，<code>[f for f in parent_families if f.father.surname == 'Smith'][0].mother.primary_name</code> 则以同样的方式进入所选的家庭。</p>
+<p>属性有一种简写：<code>attribute_list['Occupation'].value == 'Farmer'</code> 与上面的推导式含义相同。它适用于 Gramps 自带的属性类型，也适用于您自己创建的类型（“Film”、“发色”），可以用在记录本身，也可以隔一个链接使用（在引用中用 <code>source.attribute_list['Film'].value</code>）。</p>
+<h2 id="反向引用backlinks">反向引用：<code>backlinks</code> <a id="reverse-references-backlinks"></a></h2>
+<p>上面的每个集合都是<em>向外</em>延伸的——一个家庭自己的子女，一个人自己的摘录。<code>backlinks</code> 是唯一一个反向延伸的集合：家谱中是否有其他东西指向<em>这条</em>记录？它在全部十种记录类型中都可用，即使是那些自身没有向外集合的类型（标签没有自己的子女或摘录，但很多记录都可以被打上标签，所以 <code>Tag</code> 自己的 <code>backlinks</code> 条件可以找出没有被任何东西使用的标签）：</p>
+<pre><code class="language-python">not any(bl for bl in backlinks)                                    # 没有任何东西引用这条记录
+any(bl._class == 'Person' for bl in backlinks)                     # 至少有一个成员引用它
+any(bl for bl in backlinks) and len([bl for bl in backlinks]) &gt; 1  # 被不止一个对象引用
+</code></pre>
+<p>正是这一点让“不再被任何人引用的所有来源”或“没有在此记录任何事件的所有地点”这类查询成为可能——在来源或地点视图中运行 <code>not any(bl for bl in backlinks)</code> 即可。</p>
+<p><code>_class</code> 是 <code>backlinks</code> 条件唯一可以检查的字段——引用者自身的记录类型（<code>'Person'</code>、<code>'Family'</code>……）。由于反向链接的引用者可以同时是十种记录类型中的任何一种，<code>_class</code> 无法像普通关系那样继续深入——不存在 <code>_class.primary_name</code>——但它确实支持对列表使用 <code>in</code>/<code>not in</code>：</p>
+<pre><code class="language-python">any(bl._class in ['Person', 'Family'] for bl in backlinks)
+any(bl._class != 'Media' for bl in backlinks)
+</code></pre>
+<p><code>len([bl for bl in backlinks])</code> 的用法与上面的 <code>len(...)</code> 完全相同。</p>
+<h2 id="算术">算术 <a id="arithmetic"></a></h2>
+<p>数字可以相加、相减、相乘和相除：<code>+</code>、<code>-</code>、<code>*</code>、<code>/</code>，以及向下取整的 <code>//</code>。<code>death.date.dateval[2] - birth.date.dateval[2] &gt; 90</code> 会找出在出生年份之后 90 多年才去世的人；<code>(death.date.sortval - birth.date.sortval) // 365</code> 则计算两个确切日期之间的整年数（<code>sortval</code> 以天计）。在家庭视图中，<code>mother.birth.date.dateval[2] &gt; father.birth.date.dateval[2] + 10</code> 会找出比父亲年轻十岁以上的母亲。</p>
+<p>日期本身不是数字，所以要用它的 <code>.sortval</code> 或 <code>.dateval[2]</code>（年份）。当某个值缺失时，例如没有记录死亡，或出生事件没有填写日期，结果为空，而不会是错误的数值。</p>
+<h2 id="日期">日期 <a id="dates"></a></h2>
+<p><code>Date('...')</code> 能理解普通的日期文本，所以 <code>birth.date.sortval &gt;= Date('Jan 1, 1968')</code> 会找出所有在那一天或之后出生的人。有一点值得了解：<code>sortval</code> 始终是单一的时间点，不附带任何“大约”“之前”或“估计”之类的限定——输入为“1968 年之前”的出生日期与普通的“Jan 1, 1968”具有<em>相同</em>的 <code>sortval</code>，所以 <code>&gt;=</code> 比较会把这个人算作在截止日期当天或之后出生，尽管“之前”的意思恰恰相反。当这种区别很重要时，请改为将 <code>birth.date.modifier</code> 与一个命名常量（例如 <code>Date.MOD_ABOUT</code>）进行比较。</p>
+<h2 id="命名常量">命名常量 <a id="named-constants"></a></h2>
+<p>有些字段，比如一个人的性别或一条引用的可信度，是与命名常量而不是原始数字进行比较——<code>gender == Person.MALE</code> 或 <code>confidence &gt;= Citation.CONF_HIGH</code>——这些常量直接取自 Gramps 本身，因此永远不会与 Gramps 实际存储的内容脱节。</p>
+<h2 id="将值显示为一列">将值显示为一列 <a id="showing-a-value-as-a-column"></a></h2>
+<p>用来筛选的路径同样可以显示出来：列表的“列”对话框（标题旁的齿轮）可以为任意表达式添加一列，例如 <code>birth.place.title</code> 或 <code>len(citations)</code>。参见<a href="search-and-filters.html#a-lists-columns">列表的列</a>。</p>
+<h2 id="goql-做不到的事">GOQL 做不到的事 <a id="things-goql-cant-do"></a></h2>
+<p>GOQL 是一小套固定的构建块，而不是一门完整的编程语言——任何超出上述模式的内容都会被报错拒绝，而不是去猜测其含义。</p>
+<h2 id="了解更多">了解更多 <a id="learning-more"></a></h2>
+<p>本页介绍的是日常用法；每个视图搜索框旁边的“i”按钮会列出<em>该</em>视图中可用的确切字段和关系。完整的语法参考——每个运算符、关系、集合和边界情况，以及各自背后的设计考虑——请参阅 <a href="https://github.com/dsblank/gramps-object-query-language" target="_blank" rel="noreferrer noopener">gramps-object-query-language</a> 仓库（GOQL 所基于的项目）中的 <a href="https://github.com/dsblank/gramps-object-query-language/blob/main/docs/where_expr.md" target="_blank" rel="noreferrer noopener">`where_expr.md`</a>。</p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/GOQL.zh_CN">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>

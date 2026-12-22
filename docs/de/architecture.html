@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="de">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architektur · Gramps Connect</title>
+<meta name="description" content="Gramps Connect ist ein React-Frontend (app/), das über dessen REST-API mit einem gramps-web-api-Backend spricht. Es ist kein Fork und kein Ersatz für…">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Architektur · Gramps Connect">
+<meta property="og:description" content="Gramps Connect ist ein React-Frontend (app/), das über dessen REST-API mit einem gramps-web-api-Backend spricht. Es ist kein Fork und kein Ersatz für…">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/de/architecture.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/de/architecture.html">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/architecture.html">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/architecture.html">
+<link rel="alternate" hreflang="es" href="https://dsblank.github.io/gramps-connect/docs/es/architecture.html">
+<link rel="alternate" hreflang="fr" href="https://dsblank.github.io/gramps-connect/docs/fr/architecture.html">
+<link rel="alternate" hreflang="nl" href="https://dsblank.github.io/gramps-connect/docs/nl/architecture.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/architecture.html">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/architecture.html">
+<link rel="icon" href="../../app/public/favicon-32.png">
+<link rel="stylesheet" href="../../app/src/design/tokens.css">
+<link rel="stylesheet" href="../docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="../docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../../"><img src="../../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../../blog/">Blog</a>
+<a href="../../tour/">Tours</a>
+<a href="./">Dokumentation</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="Suchen …" aria-label="Suche" data-lang="de" data-none="Keine Treffer">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">Menü</button>
+</div>
+<nav class="pages" id="pages" aria-label="Dokumentation">
+<p><strong><a href="./">Startseite</a></strong></p>
+<p><strong>Erste Schritte</strong></p>
+<ul>
+<li><a href="overview.html">Übersicht</a></li>
+<li><a href="installing.html">Installation</a></li>
+<li><a href="deploying.html">Bereitstellung</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<p><strong>Die App nutzen</strong></p>
+<ul>
+<li><a href="working-together.html">Gemeinsam arbeiten</a></li>
+<li><a href="messaging.html">Nachrichten</a></li>
+<li><a href="search-and-filters.html">Suche &amp; Filter</a></li>
+<li><a href="goql.html">GOQL (erweiterte Suche)</a></li>
+<li><a href="charts.html">Diagramme</a></li>
+<li><a href="maps.html">Karten</a></li>
+<li><a href="stories-and-photos.html">Geschichten &amp; Fotos</a></li>
+<li><a href="data-model-and-editing.html">Datenmodell &amp; Bearbeitung</a></li>
+<li><a href="citations.html">Fundstellen</a></li>
+<li><a href="evidence-board.html">Beweistafel</a></li>
+<li><a href="gramplets.html">Gramplets &amp; Add-on-Store</a></li>
+<li><a href="administration-and-settings.html">Verwaltung &amp; Einstellungen</a></li>
+</ul>
+<p><strong>Mitwirken &amp; Entwicklung</strong></p>
+<ul>
+<li><a href="architecture.html" aria-current="page">Architektur</a></li>
+<li><a href="under-the-hood.html">Unter der Haube</a></li>
+<li><a href="development.html">Entwicklung</a></li>
+<li><a href="writing-gramplets.html">Gramplets schreiben</a></li>
+<li><a href="roadmap.html">Roadmap &amp; Einschränkungen</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">GitHub-Repository</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="Suchergebnisse" hidden></section>
+<article data-lang="de">
+<p>🌐 <em><a href="../architecture.html">English</a> · <a href="../es/architecture.html">Español</a> · <a href="../fr/architecture.html">Français</a> · <a href="../nl/architecture.html">Nederlands</a> · <a href="../zh-cn/architecture.html">简体中文</a></em></p>
+<h1 id="architektur">Architektur</h1>
+<p>Gramps Connect ist ein React-Frontend (<code>app/</code>), das über dessen REST-API
+mit einem <code>gramps-web-api</code>-Backend spricht. Es ist kein Fork und kein
+Ersatz für <code>gramps-web-api</code>, sondern ein anderer Client für denselben
+Server. Zwei Mechanismen sorgen dafür, dass sich dieses Frontend zugleich
+schnell und gemeinschaftlich anfühlt: ein lokaler Zwischenspeicher und
+eine leichte Live-Abfrage, die auf einem Endpunkt aufsetzt, den
+<code>gramps-web-api</code> ohnehin mitbringt.</p>
+<h2 id="lokaler-zwischenspeicher">Lokaler Zwischenspeicher <a id="local-first-cache"></a></h2>
+<p>Eine WASM-Version von SQLite läuft im Browser, spiegelt Serverdaten in
+lokale Tabellen und speichert sie dauerhaft in
+<a href="https://developer.mozilla.org/en-US/docs/Web/API/File_System_API/Origin_private_file_system" target="_blank" rel="noreferrer noopener">OPFS</a>
+(dem eigenen privaten Dateisystem des Browsers), sodass ein erneuter Besuch
+ganz ohne Netzwerk auskommen kann. Die Daten kommen über die schnellen
+Endpunkte <code>/api/&lt;type&gt;/query/</code> von <code>gramps-web-api</code>, die direkt in SQL
+filtern (dieselben Endpunkte, in die <a href="goql.html">GOQL</a>-Bedingungen und die
+<code>where=</code>-Klauseln von <a href="gramplets.html">Gramplets</a> übersetzt werden), statt
+seitenweise vollständige REST-Antworten pro Objekt abzurufen.</p>
+<p>Der Gewinn ist das, was die <a href="overview.html#speed">Übersicht</a> beschreibt: Sobald
+du einen Teil deines Stammbaums angesehen hast, fühlen sich Blättern,
+Sortieren und Suchen in diesem Teil sofort an, selbst bei Stammbäumen mit
+Zehntausenden Personen, wo eine solche Suche gegen ein einfaches REST-Backend
+ohne Index sonst weit über eine Minute dauern kann.</p>
+<p>Deshalb können die Desktop-Version und eine echte Serverinstallation auch
+genau denselben Frontend-Code ohne Sonderfälle verwenden: Dem
+Zwischenspeicher ist nur wichtig, dass er mit einer <code>/api/</code> in der Form von
+<code>gramps-web-api</code> spricht, nicht, wer sie betreibt.</p>
+<p><strong>Wie der Zwischenspeicher erkennt, dass er veraltet ist</strong>: Bevor der
+Client die zwischengespeicherten Zeilen einer Ansicht verwendet, prüft er
+sie gegen den Server (<code>cacheMeta.ts</code>): die Backend-URL, den Stammbaum, den
+Benutzer und die Spaltenaufteilung, mit denen sie erstellt wurden; Name
+und ID der Datenbank; die Anzahl der Zeilen im Vergleich zu den Zählungen
+von <code>/api/metadata/</code>; und den neuesten Eintrag im Änderungsverlauf des
+Stammbaums, sodass eine Änderung an dieser Tabelle seit dem Schreiben des
+Zwischenspeichers ein Neuladen erzwingt. Jede Abweichung verwirft die
+zwischengespeicherte Kopie und lädt sie neu.</p>
+<p>Was er nicht sieht, ist eine Änderung, die all das gleich lässt: etwa
+Stammbaumdaten, die auf dem Server an der API vorbei durch dieselbe Anzahl
+Zeilen ersetzt wurden. Dafür verwirft <strong>Werkzeuge &gt; Lokalen
+Zwischenspeicher aktualisieren …</strong> die Kopie jeder Liste in diesem Browser
+und lädt sie neu (siehe
+<a href="administration-and-settings.html#updating-the-local-cache">Verwaltung und Einstellungen</a>).</p>
+<h2 id="live-abgleich">Live-Abgleich <a id="live-sync"></a></h2>
+<p>Der Client fragt in kurzen Abständen den vorhandenen Endpunkt
+<code>GET /api/transactions/history/</code> von <code>gramps-web-api</code> ab (das Änderungs-
+und Rückgängig-Protokoll, das es ohnehin mitbringt, nichts dafür
+Hinzugefügtes). Für jedes Objekt, das dieser Endpunkt als geändert meldet,
+lädt Gramps Connect genau diese eine Zeile neu und ersetzt sie im lokalen
+Zwischenspeicher.</p>
+<p>Das ist absichtlich einfach gehalten: keine dauerhafte Verbindung im Stil
+von WebSockets und keine Postgres-spezifische Änderungserfassung, nur ein
+gewöhnliches, angemeldetes <code>GET</code> nach Zeitplan. Deshalb funktioniert es mit
+<em>jedem</em> <code>gramps-web-api</code>-Backend, nicht nur mit einem auf Postgres. So
+funktioniert tatsächlich „jemand anderes korrigiert ein Datum und dein
+Bildschirm aktualisiert sich von selbst“ (siehe
+<a href="working-together.html#changes-appear-as-they-happen">Gemeinsam arbeiten</a>), und
+deshalb können die <a href="development.html#dev-fixtures">Entwicklungs-Fixtures</a> den
+Abgleich ohne echte Postgres-Instanz üben. Sogar die mit reinem SQLite
+unterstützen ihn, da es nur eine Abfrage ist.</p>
+<p>Was der Live-Abgleich <em>noch nicht</em> kann: Es gibt keine Anwesenheitsschicht
+(wer gerade was ansieht oder bearbeitet) und keinen Verlaufsbrowser für
+Benutzer, siehe <a href="roadmap.html">Roadmap und bekannte Einschränkungen</a>.</p>
+<h2 id="aufbau-des-repositorys">Aufbau des Repositorys <a id="repo-layout"></a></h2>
+<ul>
+<li><strong><code>app/</code></strong>: der React-Client für den Einsatz. Alle zehn Ansichten der
+Objekttypen (Person, Familie, Ereignis, Ort, Aufbewahrungsort, Quelle,
+Fundstelle, Medium, Notiz, Etikett, siehe
+<a href="data-model-and-editing.html">Datenmodell und Bearbeitung</a>), Filtern mit
+<code>where_expr</code>/GOQL, ein in OPFS gespeicherter WASM-SQLite-Zwischenspeicher
+und der Live-Abgleich, hinter einer Store-Schicht auf Basis von
+<code>useSyncExternalStore</code> (<code>app/src/store/</code>) mit <code>@tanstack/react-virtual</code>
+zum Scrollen.</li>
+<li><strong><code>dev-fixtures/</code></strong>: echte <code>gramps-web-api</code>-Backends, gegen die <code>app/</code>
+lokal läuft. Nicht Teil des ausgelieferten Produkts, sondern das, was
+lokale Entwicklung ohne handkonfigurierten Server möglich macht. Die drei
+Varianten (<code>layer2-local-cache/api-fixture</code>, <code>api-fixture-example</code> und
+<code>layer3-sync/api-fixture</code>) und ihr Zweck stehen unter
+<a href="development.html#dev-fixtures">Entwicklung</a>.</li>
+<li><strong><code>packages/gramps-date/</code></strong>: eine TypeScript-Portierung des
+<code>Date</code>-Modells von Gramps, der Kalenderumrechnung und der
+sprachabhängigen Datumsanzeige. <code>app/</code> verwendet sie, um ein
+Gramps-<code>Date</code> anzuzeigen, zu lesen oder zu bauen, ohne für jede
+Tabellenzeile einen langsamen Umweg über die Python-Datumsanzeige von
+Gramps zu nehmen. Sie deckt alle zehn Gramps-Kalender ab (mit den
+chinesischen, koreanischen und vietnamesischen Mondkalendern aus Gramps
+6.2), die strukturierte Datumseingabe und -prüfung sowie Anzeige und
+Erkennung von Daten in allen 43 Datumssprachen von Gramps (Englisch
+eingebaut, die übrigen bei Bedarf nachgeladen). Ihre Texte werden von
+<code>scripts/generate_gramps_locales.py</code> aus einem laufenden Gramps erzeugt.
+Sie ist eine Übersetzung von <code>gramps/gen/lib/date.py</code>/<code>gcalendar.py</code>/
+<code>_datedisplay.py</code>/<code>_dateparser.py</code> aus dem Gramps-Kern von Python nach
+TypeScript, in ihrer Testsuite gegen die Ausgabe und die Datumstests von
+Gramps selbst geprüft. Fehler von Gramps, die sie behebt statt sie zu
+übernehmen, stehen in ihrer <code>GRAMPS_BUGS.md</code>. Herkunft und Lizenz stehen
+in ihrer eigenen README (es ist GPL-2.0-or-later-Code in diesem
+AGPL-3.0-or-later-Projekt, so wie es auch die <code>gcalendar.js</code>-Portierung
+von gramps-web hält).</li>
+<li><strong><code>packages/story/</code></strong>: ein Git-Submodul von
+<a href="https://github.com/dsblank/gramps-connect-stories" target="_blank" rel="noreferrer noopener">gramps-connect-stories</a>,
+das portable Format <code>.story.zip</code> für Geschichten (Spezifikation,
+JSON-Schema, Beispiele) und das Paket <code>@gramps-connect/story</code>, das es
+liest, schreibt und prüft. Änderungen daran werden in jenem Repository
+committet und hier durch Committen des neuen Submodul-Zeigers
+übernommen. Siehe <a href="stories-and-photos.html">Geschichten und Fotos</a>.</li>
+<li><strong><code>standalone/</code></strong>: der auf PyInstaller beruhende Build von
+gramps-connect-desktop. Ein Python-Starter (<code>launcher.py</code>) bündelt das
+gebaute Frontend aus <code>app/</code> mit <code>gramps-web-api</code> und SQLite zu einer
+einzigen App in einem eigenen Fenster (oder ersatzweise im Browser).
+Siehe <a href="installing.html">Installation</a>.</li>
+<li><strong><code>deploy/</code></strong>: die Container-Installationen. Der Mehrbenutzer-Stack
+(<code>app/</code> + <code>gramps-web-api</code> + Postgres + Caddy + Redis/Celery) und
+tiny-host, alles in einem Container mit SQLite. Siehe
+<a href="deploying.html">Bereitstellung</a>.</li>
+<li><strong><code>gramplet_examples/</code></strong> und <strong><code>gramplet-store/</code></strong>: Beispiel-Gramplets
+und die Quelle für den Katalog des Gramplet-Stores in der App. Siehe
+<a href="gramplets.html">Gramplets</a>.</li>
+</ul>
+<p>Ein npm-Workspace auf oberster Ebene (<code>packages/*</code>, <code>app</code>) verbindet
+<code>app/</code>, <code>packages/gramps-date</code> und <code>packages/story</code> als echte
+Workspace-Abhängigkeiten. Die schnellen <code>/query/</code>-Endpunkte, auf die <code>app/</code>
+angewiesen ist, liegen in <code>gramps-web-api</code> selbst (einem eigenen
+Repository, direkt dort erweitert und abwärtskompatibel), über
+<a href="https://github.com/dsblank/gramps-object-query-language" target="_blank" rel="noreferrer noopener">gramps-object-query-language</a>,
+die eigentliche Umsetzung von GOQL, und nicht in diesem Repository.</p>
+<h2 id="add-ons-führen-python-im-browser-aus">Add-ons führen Python im Browser aus <a id="add-ons-run-python-in-the-browser"></a></h2>
+<p><a href="gramplets.html">Gramplets</a>, die Add-ons der App, laufen unter
+<a href="https://pyodide.org/" target="_blank" rel="noreferrer noopener">Pyodide</a> (zu WebAssembly kompiliertes CPython)
+direkt im Browser-Tab, mit lokal gebauten Wheels von <code>gramps.gen.lib</code>
+(dem Datenmodell von Gramps selbst, sodass der Python-Code eines Gramplets
+echte <code>Person</code>-/<code>Family</code>-/…-Objekte sieht, keinen Nachbau). Nichts läuft
+auf dem Server und nichts wird auf deinem Rechner installiert. Wie diese
+Wheels gebaut werden, steht unter
+<a href="development.html#building-gramplet-wheels">Entwicklung</a>, und wie die
+abgeschottete Schnittstelle (<code>people()</code>, <code>filter()</code>, <code>db</code>, <code>row()</code>,
+<code>html()</code>, …) aufgebaut ist, unter <a href="gramplets.html">Gramplets</a>.</p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/Architecture.de">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>

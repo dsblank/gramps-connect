@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cartes · Gramps Connect</title>
+<meta name="description" content="Voyez où les événements ont eu lieu, dessinez sur la carte, et posez d'anciennes cartes sur le terrain réel.">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Cartes · Gramps Connect">
+<meta property="og:description" content="Voyez où les événements ont eu lieu, dessinez sur la carte, et posez d'anciennes cartes sur le terrain réel.">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/fr/maps.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/fr/maps.html">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/maps.html">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/maps.html">
+<link rel="alternate" hreflang="es" href="https://dsblank.github.io/gramps-connect/docs/es/maps.html">
+<link rel="alternate" hreflang="fr" href="https://dsblank.github.io/gramps-connect/docs/fr/maps.html">
+<link rel="alternate" hreflang="nl" href="https://dsblank.github.io/gramps-connect/docs/nl/maps.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/maps.html">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/maps.html">
+<link rel="icon" href="../../app/public/favicon-32.png">
+<link rel="stylesheet" href="../../app/src/design/tokens.css">
+<link rel="stylesheet" href="../docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="../docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../../"><img src="../../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../../blog/">Blog</a>
+<a href="../../tour/">Tours</a>
+<a href="./">Documentation</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="Rechercher..." aria-label="Recherche" data-lang="fr" data-none="Aucune correspondance">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">Menu</button>
+</div>
+<nav class="pages" id="pages" aria-label="Documentation">
+<p><strong><a href="./">Accueil</a></strong></p>
+<p><strong>Pour commencer</strong></p>
+<ul>
+<li><a href="overview.html">Aperçu</a></li>
+<li><a href="installing.html">Installation</a></li>
+<li><a href="deploying.html">Déploiement</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<p><strong>Utiliser l'application</strong></p>
+<ul>
+<li><a href="working-together.html">Travailler ensemble</a></li>
+<li><a href="messaging.html">Messagerie</a></li>
+<li><a href="search-and-filters.html">Recherche et filtres</a></li>
+<li><a href="goql.html">GOQL (recherche avancée)</a></li>
+<li><a href="charts.html">Diagrammes</a></li>
+<li><a href="maps.html" aria-current="page">Cartes</a></li>
+<li><a href="stories-and-photos.html">Récits et photos</a></li>
+<li><a href="data-model-and-editing.html">Modèle de données et édition</a></li>
+<li><a href="gramplets.html">Gramplets et boutique d'extensions</a></li>
+<li><a href="administration-and-settings.html">Administration et paramètres</a></li>
+</ul>
+<p><strong>Construire et contribuer</strong></p>
+<ul>
+<li><a href="architecture.html">Architecture</a></li>
+<li><a href="under-the-hood.html">Sous le capot</a></li>
+<li><a href="development.html">Développement</a></li>
+<li><a href="writing-gramplets.html">Écrire des Gramplets</a></li>
+<li><a href="roadmap.html">Feuille de route et limitations</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">Dépôt GitHub</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="Résultats de la recherche" hidden></section>
+<article data-lang="fr">
+<p>🌐 <em><a href="../maps.html">English</a> · <a href="../de/maps.html">Deutsch</a> · <a href="../es/maps.html">Español</a> · <a href="../nl/maps.html">Nederlands</a> · <a href="../zh-cn/maps.html">简体中文</a></em></p>
+<h1 id="cartes">Cartes</h1>
+<p>Voyez où les événements ont eu lieu, dessinez sur la carte, et posez
+d'anciennes cartes sur le terrain réel.</p>
+<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/maps.gif" alt="Les lieux de George VI sur la carte, puis « In context » ajoute ceux de tous les autres, zoom arrière sur l’Europe, passage à « Historical » et glissement de 1952 à 1553, où les frontières montrent le royaume de France et la Couronne de Pologne" width="720" height="428"></p>
+<h2 id="les-événements-sur-la-carte">Les événements sur la carte <a id="events-on-the-map"></a></h2>
+<p>La carte montre où ont eu lieu les événements de votre arbre.</p>
+<h3 id="des-coordonnées-dans-nimporte-quel-format-gramps">Des coordonnées dans n'importe quel format Gramps <a id="coordinates-in-any-gramps-format"></a></h3>
+<p>La latitude et la longitude d'un lieu peuvent s'écrire sous toutes les
+formes qu'accepte Gramps de bureau : degrés décimaux (<code>42.6986</code>), degrés,
+minutes et secondes (<code>42° 41′ 55″ N</code>, <code>N42º41'55"</code>), minutes décimales
+(<code>42°41.92'N</code>) ou notation à deux-points (<code>42:41:55</code>). Chacune est placée
+exactement là où Gramps la met, signes sud et ouest compris.</p>
+<p>Les lettres de direction peuvent aussi être celles de la langue de votre
+interface, comme Gramps de bureau les lit dans sa langue : <code>O</code> pour ouest
+en français, <code>O</code> pour est en allemand, <code>С</code>/<code>Ю</code>/<code>В</code>/<code>З</code> en russe,
+<code>北纬</code>/<code>东经</code> en chinois, etc. Comme une même lettre peut signifier des
+choses différentes selon la langue, elles sont lues dans la langue
+actuellement choisie dans Gramps Connect. Les N, S, E et W anglais
+fonctionnent toujours, dans toutes les langues.</p>
+<p>L'éditeur de lieu affiche chaque valeur en décimal pendant la saisie,
+pour que vous puissiez la vérifier avant d'enregistrer (voir
+<a href="data-model-and-editing.html#checking-coordinates-as-you-type">Modèle de données et édition</a>).</p>
+<h2 id="cartes-historiques">Cartes historiques <a id="historical-maps"></a></h2>
+<p>Changez l'apparence de la carte pour qu'elle ressemble à la région à une
+période historique, plutôt qu'à une carte moderne.</p>
+<h2 id="superpositions-de-carte">Superpositions de carte <a id="map-overlays"></a></h2>
+<p>Une superposition est quelque chose de dessiné sur la carte : la limite
+d'une ferme familiale, un itinéraire parcouru par quelqu'un, ou un ancien
+plan cadastral ou une photo posés sur leur emplacement réel.</p>
+<h3 id="les-superpositions-appartiennent-à-des-lieux">Les superpositions appartiennent à des lieux <a id="overlays-belong-to-places"></a></h3>
+<p>Chaque superposition appartient à au moins un lieu, et s'ajoute depuis la
+section <strong>Superpositions de carte</strong> de ce lieu. Un même bouton propose de
+dessiner une nouvelle superposition ou d'en rattacher une existante.</p>
+<p>Une superposition peut appartenir à plusieurs lieux à la fois (une limite
+ou un itinéraire qui en couvre plusieurs, par exemple). Elle ne peut
+simplement pas être rattachée deux fois au même lieu.</p>
+<h3 id="partir-dun-fichier-de-carte">Partir d'un fichier de carte <a id="starting-from-a-map-file"></a></h3>
+<p>Vous pouvez aussi partir d'un fichier de carte, comme la trace GPS d'une
+marche jusqu'à une tombe familiale, ou la limite d'une paroisse
+téléchargée sur un site de cartographie. Dans la section Superpositions de
+carte du lieu, <strong>+ → Téléverser un fichier de carte</strong> choisit un ou
+plusieurs fichiers <code>.kml</code>, <code>.geojson</code> ou <code>.gpx</code>.</p>
+<p>Chaque fichier est conservé exactement tel que vous l'avez téléversé, dans
+la liste Médias ordinaire du lieu, et une superposition de carte en est
+tirée à côté. C'est la superposition qui est dessinée sur la carte et que
+vous modifiez. Cela nécessite Gramps Web API 3.24 ou ultérieur pour
+reconnaître les types de fichiers.</p>
+<h4 id="fichiers-de-carte-déjà-dans-votre-arbre">Fichiers de carte déjà dans votre arbre <a id="map-files-already-in-your-tree"></a></h4>
+<p>Un fichier de carte déjà présent dans votre arbre (téléversé comme média
+ordinaire, ou rattaché dans Gramps de bureau) a plutôt un bouton <strong>Créer
+une superposition de carte</strong>. Il ajoute la nouvelle superposition à chaque
+lieu auquel le fichier est rattaché.</p>
+<h4 id="ce-qui-est-conservé-du-fichier">Ce qui est conservé du fichier <a id="whats-kept-from-the-file"></a></h4>
+<p>Les superpositions gardent tout ce que contenait le fichier : noms,
+descriptions, horodatages d'une trace GPS, formes en plusieurs parties, et
+les couleurs propres au fichier quand il en définit. Les altitudes ne sont
+pas conservées.</p>
+<p>Une forme à laquelle le fichier n'a pas donné de couleur reste sans
+couleur quand vous enregistrez dans l'éditeur de superpositions, donc elle
+est toujours dessinée dans la couleur propre de la carte (qui change avec
+les modes clair et sombre) jusqu'à ce que vous lui en choisissiez une.
+L'éditeur l'affiche aussi dans cette couleur.</p>
+<p>Une forme que l'éditeur ne peut pas modifier, comme une région trouée ou
+dont le contour se croise lui-même, est affichée en pointillés et
+enregistrée exactement telle quelle.</p>
+<h3 id="dessiner-et-modifier">Dessiner et modifier <a id="drawing-and-editing"></a></h3>
+<p>L'éditeur de dessin place des lignes, des formes et des images. Une
+description est obligatoire avant de pouvoir enregistrer une
+superposition.</p>
+<h3 id="superpositions-dimage">Superpositions d'image <a id="image-overlays"></a></h3>
+<p>Faites glisser les quatre coins d'une image indépendamment (déformation
+libre) pour l'aligner sur le terrain réel. Chaque superposition d'image a
+sa propre opacité et son propre ordre d'empilement, qui décide laquelle
+passe dessus quand plusieurs se chevauchent, comme une ancienne carte du
+comté sous un relevé plus détaillé d'une commune.</p>
+<h3 id="le-panneau-superpositions">Le panneau Superpositions <a id="the-overlays-panel"></a></h3>
+<p>Une fois enregistrée, un panneau en direct sur la carte liste chaque
+superposition, région dessinée et ligne (un itinéraire ou une trace GPS)
+du lieu ouvert <em>et</em> de tout ce qu'il englobe. Ouvrir un État affiche sa
+propre superposition à côté de celles de chacun de ses comtés.</p>
+<p>Si le niveau inférieur n'a pas de superposition propre (par exemple un
+pays dont les régions n'ont pas de contour mais dont les divisions plus
+petites en ont), le panneau continue de descendre jusqu'à trouver un
+nombre raisonnable de superpositions ou à manquer de lieux.</p>
+<p>Dans le panneau, vous pouvez :</p>
+<ul>
+<li>masquer n'importe quelle superposition,</li>
+<li>essayer une autre opacité pour le reste de la session, un moyen rapide
+de comparer une carte moderne à une ancienne sans toucher aux réglages
+enregistrés,</li>
+<li>cliquer sur une superposition pour amener la carte à son étendue
+complète.</li>
+</ul>
+<p>La forme ou l'image d'un lieu enfant se dessine au-dessus de celle de son
+parent, si bien qu'une petite superposition ne disparaît jamais sous une
+plus grande qui l'englobe.</p>
+<h3 id="quand-une-superposition-apparaît">Quand une superposition apparaît <a id="when-an-overlay-appears"></a></h3>
+<p>La période de visibilité d'une superposition vient de la date du lieu
+depuis lequel vous la regardez. Le contour d'une ferme sans date est
+toujours visible, tandis qu'une ancienne carte n'apparaît que lorsque
+l'année du mode historique tombe dans l'époque où le nom de son lieu
+était en usage.</p>
+<p>Des superpositions d'époques différentes au même endroit physique ont
+besoin de leurs propres fiches de lieu (une pour le nom de l'époque du
+comté, une pour celui de l'époque de la commune, par exemple), car la date
+d'un lieu est portée par son nom, pas par la superposition.</p>
+<h3 id="coordonnées-remplies-pour-vous">Coordonnées remplies pour vous <a id="coordinates-filled-in-for-you"></a></h3>
+<p>Enregistrer une superposition remplit les coordonnées de ceux de ses lieux
+qui n'en ont pas encore, en utilisant le centre de ce qui a été dessiné.
+Un lieu créé uniquement pour porter la limite d'une ferme ou un itinéraire
+se retrouve ainsi sur la carte sans que vous ayez à chercher sa latitude
+et sa longitude.</p>
+<p>Quand plusieurs lieux partagent une superposition, chacun est légèrement
+décalé autour de ce centre, pour qu'ils restent des marqueurs distincts.
+Les coordonnées existantes ne sont jamais écrasées.</p>
+<h2 id="marqueurs-au-même-endroit">Marqueurs au même endroit <a id="markers-on-the-same-spot"></a></h2>
+<p>Si des marqueurs se retrouvent quand même empilés au même endroit (rien
+n'empêche deux lieux d'avoir les mêmes coordonnées saisies à la main),
+cliquer sur leur nombre combiné liste les lieux en dessous pour que vous
+puissiez en choisir un.</p>
+<h2 id="arriver-depuis-un-lieu">Arriver depuis un lieu <a id="arriving-from-a-place"></a></h2>
+<p>Arriver sur la carte depuis un lieu précis (son propre lien « Carte », ou
+une superposition importée de Wikidata) ouvre sa fiche de détail avec sa
+superposition affichée, nommée sur une puce dans l'en-tête. Cliquer sur
+une zone vide de la carte pour regarder autour ferme la fiche ; cliquer
+sur le libellé de la puce la rouvre sans avoir à retrouver le marqueur.</p>
+<h2 id="rechercher-un-lieu-sur-wikidata">Rechercher un lieu sur Wikidata <a id="looking-up-a-place-on-wikidata"></a></h2>
+<p>Ajouter un nouveau lieu demande d'abord comment vous voulez l'ajouter :
+manuellement ou depuis Wikidata. Wikidata ouvre tout de suite la
+recherche ; manuellement mène directement aux champs habituels. Modifier
+un lieu <em>existant</em> propose plutôt la recherche Wikidata sous forme de
+bouton.</p>
+<h3 id="ce-que-remplit-une-recherche">Ce que remplit une recherche <a id="what-a-lookup-fills-in"></a></h3>
+<p>Cherchez par nom et confirmez une correspondance. Gramps Connect remplit
+les coordonnées du lieu et crée ou relie d'un coup toute sa hiérarchie de
+lieux englobants (ville, comté, État, pays), chacun avec ses propres
+coordonnées, au lieu que vous créiez et reliiez chaque niveau à la main.</p>
+<h3 id="noms-et-titres-depuis-wikidata">Noms et titres depuis Wikidata <a id="names-and-titles-from-wikidata"></a></h3>
+<p>Chaque lieu reçoit seulement son propre nom (« Indianapolis »), jamais
+toute la hiérarchie, pour que les titres de lieu automatiques l'affichent
+correctement dans n'importe quel format de lieu des <strong>Préférences</strong>. Son
+titre enregistré est écrit dans le format de lieu actif, il se lit donc de
+la même façon quand les titres automatiques sont désactivés.</p>
+<p>Les noms sont pris dans la langue du format de lieu actif, ou dans la
+langue de l'interface quand ce format n'en a pas. Chaque autre langue
+utilisée par vos formats de lieu est ajoutée comme nom alternatif, quand
+Wikidata a un nom différent dans cette langue, si bien que passer à un
+format allemand affiche « München » plutôt que « Munich ». La recherche se
+fait aussi dans cette première langue. Une langue pour laquelle Wikidata
+n'a pas de nom se rabat sur un nom neutre ou anglais.</p>
+<h3 id="remplacer-le-nom-dun-lieu-par-celui-de-wikidata">Remplacer le nom d'un lieu par celui de Wikidata <a id="replacing-a-places-name-from-wikidata"></a></h3>
+<p>Rechercher un lieu qui a déjà un nom ne change jamais ce nom tout seul :
+il peut être volontairement différent de celui de Wikidata (« La ferme de
+mamie près d'Indianapolis »). Quand le nom existant diffère du lieu
+choisi, l'écran de confirmation propose une case <strong>Remplacer le nom « … »
+par « … »</strong> sous le lieu lui-même (décochée par défaut).</p>
+<p>La cocher donne au lieu le nom de Wikidata et un nouveau titre dans le
+format de lieu actif. L'ancien nom n'est pas perdu : il est conservé comme
+nom alternatif, donc il apparaît toujours dans la recherche et dans la
+liste des noms du lieu.</p>
+<h3 id="contours-depuis-wikidata">Contours depuis Wikidata <a id="outlines-from-wikidata"></a></h3>
+<p>Une case à cocher sur l'écran de confirmation (activée par défaut) va
+aussi chercher un contour sur Wikidata, quand il en existe un, pour chaque
+niveau nouvellement créé <em>et</em> pour le lieu ajouté. Un État ou un pays
+ajouté ainsi montre sa vraie frontière sur la carte au lieu d'une simple
+épingle, comme une superposition dessinée à la main.</p>
+<p>Chaque contour est rempli d'une couleur : une teinte par type de lieu
+(pays, État, comté, ville, ...), pour que chaque comté se lise comme de la
+même famille à côté du contour d'un État, nuancée selon l'ID Wikidata du
+lieu pour que des lieux voisins du même type restent distincts. Le contour
+porte le nom du lieu, à la fois dans la description média de la
+superposition et dans le panneau Superpositions.</p>
+<p>Rechercher un lieu qui a déjà son contour Wikidata n'en attache pas un
+second ; la superposition existante, et toutes les modifications qui y ont
+été faites, restent telles quelles.</p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/Maps.fr">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>

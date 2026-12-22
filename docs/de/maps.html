@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="de">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karten · Gramps Connect</title>
+<meta name="description" content="Sieh, wo Ereignisse stattfanden, zeichne auf der Karte und lege alte Karten über das echte Gelände.">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Karten · Gramps Connect">
+<meta property="og:description" content="Sieh, wo Ereignisse stattfanden, zeichne auf der Karte und lege alte Karten über das echte Gelände.">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/de/maps.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/de/maps.html">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/maps.html">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/maps.html">
+<link rel="alternate" hreflang="es" href="https://dsblank.github.io/gramps-connect/docs/es/maps.html">
+<link rel="alternate" hreflang="fr" href="https://dsblank.github.io/gramps-connect/docs/fr/maps.html">
+<link rel="alternate" hreflang="nl" href="https://dsblank.github.io/gramps-connect/docs/nl/maps.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/maps.html">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/maps.html">
+<link rel="icon" href="../../app/public/favicon-32.png">
+<link rel="stylesheet" href="../../app/src/design/tokens.css">
+<link rel="stylesheet" href="../docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="../docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../../"><img src="../../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../../blog/">Blog</a>
+<a href="../../tour/">Tours</a>
+<a href="./">Dokumentation</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="Suchen …" aria-label="Suche" data-lang="de" data-none="Keine Treffer">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">Menü</button>
+</div>
+<nav class="pages" id="pages" aria-label="Dokumentation">
+<p><strong><a href="./">Startseite</a></strong></p>
+<p><strong>Erste Schritte</strong></p>
+<ul>
+<li><a href="overview.html">Übersicht</a></li>
+<li><a href="installing.html">Installation</a></li>
+<li><a href="deploying.html">Bereitstellung</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<p><strong>Die App nutzen</strong></p>
+<ul>
+<li><a href="working-together.html">Gemeinsam arbeiten</a></li>
+<li><a href="messaging.html">Nachrichten</a></li>
+<li><a href="search-and-filters.html">Suche &amp; Filter</a></li>
+<li><a href="goql.html">GOQL (erweiterte Suche)</a></li>
+<li><a href="charts.html">Diagramme</a></li>
+<li><a href="maps.html" aria-current="page">Karten</a></li>
+<li><a href="stories-and-photos.html">Geschichten &amp; Fotos</a></li>
+<li><a href="data-model-and-editing.html">Datenmodell &amp; Bearbeitung</a></li>
+<li><a href="citations.html">Fundstellen</a></li>
+<li><a href="evidence-board.html">Beweistafel</a></li>
+<li><a href="gramplets.html">Gramplets &amp; Add-on-Store</a></li>
+<li><a href="administration-and-settings.html">Verwaltung &amp; Einstellungen</a></li>
+</ul>
+<p><strong>Mitwirken &amp; Entwicklung</strong></p>
+<ul>
+<li><a href="architecture.html">Architektur</a></li>
+<li><a href="under-the-hood.html">Unter der Haube</a></li>
+<li><a href="development.html">Entwicklung</a></li>
+<li><a href="writing-gramplets.html">Gramplets schreiben</a></li>
+<li><a href="roadmap.html">Roadmap &amp; Einschränkungen</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">GitHub-Repository</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="Suchergebnisse" hidden></section>
+<article data-lang="de">
+<p>🌐 <em><a href="../maps.html">English</a> · <a href="../es/maps.html">Español</a> · <a href="../fr/maps.html">Français</a> · <a href="../nl/maps.html">Nederlands</a> · <a href="../zh-cn/maps.html">简体中文</a></em></p>
+<h1 id="karten">Karten</h1>
+<p>Sieh, wo Ereignisse stattfanden, zeichne auf der Karte und lege alte Karten
+über das echte Gelände.</p>
+<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/maps.gif" alt="Die Orte von Georg VI. auf der Karte, dann kommen mit „Im Zusammenhang“ die aller anderen hinzu, herausgezoomt auf Europa, auf „Historisch“ umgeschaltet und von 1952 zurück auf 1553 gezogen, als die Grenzen das Königreich Frankreich und die Polnische Krone zeigen" width="720" height="428"></p>
+<h2 id="ereignisse-auf-der-karte">Ereignisse auf der Karte <a id="events-on-the-map"></a></h2>
+<p>Die Karte zeigt, wo die Ereignisse in deinem Stammbaum stattfanden.</p>
+<h3 id="gefilterte-listen-blenden-nichts-aus">Gefilterte Listen blenden nichts aus <a id="filtered-lists-dont-hide-anything"></a></h3>
+<p>Karte und Zeitleiste umfassen immer den ganzen Stammbaum. Eine Suche oder
+ein Filter in der Liste der Ereignisse, Orte oder Medien verkleinert nur
+diese Liste: Die Markierungen auf der Karte und die Ereignisse auf der
+Zeitleiste bleiben, wie sie waren, und das Aufheben des Filters ändert
+nichts daran.</p>
+<p>Dasselbe gilt für Diagramme und das Beziehungsdiagramm. Eine Person,
+Familie oder ein Vorfahre, die in einer gefilterten Personen- oder
+Familienliste fehlen, erscheinen dort weiterhin mit Namen und Daten.</p>
+<h3 id="koordinaten-in-jedem-gramps-format">Koordinaten in jedem Gramps-Format <a id="coordinates-in-any-gramps-format"></a></h3>
+<p>Breite und Länge eines Ortes lassen sich in jeder Form schreiben, die
+Gramps Desktop annimmt: Dezimalgrad (<code>42.6986</code>), Grad, Minuten und Sekunden
+(<code>42° 41′ 55″ N</code>, <code>N42º41'55"</code>), Dezimalminuten (<code>42°41.92'N</code>) oder mit
+Doppelpunkten (<code>42:41:55</code>). Jede wird genau dort platziert, wo Gramps sie
+hinsetzt, einschließlich der Vorzeichen für Süden und Westen.</p>
+<p>Die Richtungsbuchstaben dürfen auch die deiner Oberflächensprache sein, so
+wie Gramps Desktop sie in seiner Sprache liest: <code>O</code> für Westen auf
+Französisch, <code>O</code> für Osten auf Deutsch, <code>С</code>/<code>Ю</code>/<code>В</code>/<code>З</code> auf Russisch,
+<code>北纬</code>/<code>东经</code> auf Chinesisch und so weiter. Weil derselbe Buchstabe in
+verschiedenen Sprachen Verschiedenes bedeuten kann, werden sie in der
+Sprache gelesen, auf die Gramps Connect gerade eingestellt ist. Die
+englischen N, S, E und W funktionieren immer, in jeder Sprache.</p>
+<h2 id="historische-karten">Historische Karten <a id="historical-maps"></a></h2>
+<p>Stelle das Aussehen der Karte so um, dass die Gegend aussieht wie in einer
+historischen Epoche, statt wie auf einer modernen Karte.</p>
+<h2 id="kartenüberlagerungen">Kartenüberlagerungen <a id="map-overlays"></a></h2>
+<p>Eine Kartenüberlagerung ist etwas, das auf die Karte gezeichnet ist: die
+Grenze eines Familienhofs, ein Weg, den jemand gegangen ist, oder eine
+alte Vermessungskarte oder ein Foto, über seine wirkliche Lage gelegt.</p>
+<h3 id="überlagerungen-gehören-zu-orten">Überlagerungen gehören zu Orten <a id="overlays-belong-to-places"></a></h3>
+<p>Jede Überlagerung gehört zu mindestens einem Ort und wird im eigenen
+Abschnitt <strong>Kartenüberlagerungen</strong> dieses Ortes hinzugefügt. Eine
+Schaltfläche bietet beides an: eine neue Überlagerung zeichnen oder eine
+vorhandene anhängen.</p>
+<p>Eine Überlagerung kann zu mehreren Orten gleichzeitig gehören (etwa eine
+Grenze oder ein Weg, der mehr als einen umfasst). Sie kann nur nicht
+zweimal an denselben Ort gehängt werden.</p>
+<h3 id="mit-einer-kartendatei-beginnen">Mit einer Kartendatei beginnen <a id="starting-from-a-map-file"></a></h3>
+<p>Du kannst auch mit einer Kartendatei beginnen, etwa einem GPS-Track eines
+Spaziergangs zu einem Familiengrab oder einer Pfarreigrenze, die von einer
+Kartenseite heruntergeladen wurde. Im Abschnitt <strong>Kartenüberlagerungen</strong>
+des Ortes wählt <strong>+ → Kartendatei hochladen</strong> eine oder mehrere Dateien
+vom Typ <code>.kml</code>, <code>.geojson</code> oder <code>.gpx</code>.</p>
+<p>Jede Datei wird genau so aufbewahrt, wie du sie hochgeladen hast, in der
+gewöhnlichen Medienliste des Ortes, und daneben wird eine
+Kartenüberlagerung daraus erstellt. Die Überlagerung ist das, was auf der
+Karte zeichnet und was du bearbeitest. Damit die Dateitypen erkannt
+werden, braucht es Gramps Web API 3.24 oder neuer.</p>
+<h4 id="kartendateien-die-schon-im-stammbaum-sind">Kartendateien, die schon im Stammbaum sind <a id="map-files-already-in-your-tree"></a></h4>
+<p>Eine Kartendatei, die schon in deinem Stammbaum ist (als gewöhnliches
+Medium hochgeladen oder in Gramps Desktop angehängt), hat stattdessen eine
+Schaltfläche <strong>Kartenüberlagerung erstellen</strong>. Sie fügt die neue
+Überlagerung jedem Ort hinzu, an dem die Datei hängt.</p>
+<h4 id="was-aus-der-datei-übernommen-wird">Was aus der Datei übernommen wird <a id="whats-kept-from-the-file"></a></h4>
+<p>Überlagerungen behalten alles, was die Datei hatte: Namen, Beschreibungen,
+die Zeiten eines GPS-Tracks, mehrteilige Formen und die eigenen Farben der
+Datei, wo sie welche festlegt. Höhenangaben werden nicht übernommen.</p>
+<p>Eine Form, der die Datei keine Farbe gab, bleibt beim Speichern im Editor
+für Kartenüberlagerungen ohne Farbe. Sie wird also immer in der eigenen
+Farbe der Karte gezeichnet (die sich mit hellem und dunklem Modus ändert),
+bis du ihr eine gibst. Auch der Editor zeigt sie in dieser Farbe.</p>
+<p>Eine Form, die der Editor nicht ändern kann, etwa eine Fläche mit Loch oder
+eine, deren Umriss sich selbst kreuzt, wird gestrichelt angezeigt und genau
+so gespeichert, wie sie war.</p>
+<h3 id="zeichnen-und-bearbeiten">Zeichnen und bearbeiten <a id="drawing-and-editing"></a></h3>
+<p>Der Zeichen-Editor setzt Linien, Formen und Bilder. Bevor eine
+Überlagerung gespeichert werden kann, braucht sie eine Beschreibung.</p>
+<h3 id="bild-überlagerungen">Bild-Überlagerungen <a id="image-overlays"></a></h3>
+<p>Ziehe die vier Ecken eines Bildes unabhängig voneinander (freies
+Verzerren), um es am echten Gelände auszurichten. Jede Bild-Überlagerung
+hat ihre eigene Deckkraft und Stapelreihenfolge, die entscheidet, welche
+oben liegt, wenn sich mehrere überlappen, etwa eine alte Kreiskarte unter
+einer genaueren Vermessung einer Gemeinde.</p>
+<p>Ein neu hinzugefügtes Bild heißt zunächst wie seine eigene
+Medienbeschreibung; unter diesem Namen führt es der Bereich
+<strong>Überlagerungen</strong>. Ändere oder lösche ihn im Namensfeld der Überlagerung.</p>
+<h3 id="der-bereich-überlagerungen">Der Bereich „Überlagerungen“ <a id="the-overlays-panel"></a></h3>
+<p>Nach dem Speichern listet ein Bereich auf der Karte jede Überlagerung,
+jede gezeichnete Fläche und jede Linie (einen Weg oder einen GPS-Track)
+des geöffneten Ortes <em>und</em> von allem, was er umschließt, und hält sich
+dabei aktuell. Wer ein Bundesland öffnet, sieht dessen eigene Überlagerung
+neben denen jedes seiner Kreise.</p>
+<p>Hat die nächste Ebene darunter keine eigenen Überlagerungen (etwa ein
+Land, dessen Regionen keinen Umriss haben, dessen kleinere Einheiten aber
+schon), steigt der Bereich weiter hinab, bis er eine sinnvolle Zahl von
+Überlagerungen findet oder keine Orte mehr übrig sind.</p>
+<p>Im Bereich kannst du:</p>
+<ul>
+<li>jede Überlagerung ausblenden,</li>
+<li>für den Rest dieser Sitzung eine andere Deckkraft ausprobieren, ein
+schneller Weg, eine moderne Karte mit einer alten zu vergleichen, ohne
+die gespeicherten Einstellungen anzufassen,</li>
+<li>eine Überlagerung anklicken, damit die Karte zu ihrer vollen Ausdehnung
+fliegt.</li>
+</ul>
+<p>Wird die Deckkraft einer gezeichneten Fläche ganz auf 0 % gesenkt, bleibt
+nur ihr Umriss. Das hilft, wenn sich mehrere Umrisse überlappen (ein Land,
+seine Bundesländer und deren Kreise) und die Füllungen die Karte darunter
+verdecken würden.</p>
+<p>Zuerst stehen Bilder, dann gezeichnete Flächen, dann Linien. Flächen und
+Linien folgen der Reihenfolge, in der sie auf der Karte gezeichnet werden:
+zuerst der geöffnete Ort, dann die Orte darin, Ebene für Ebene (ein Land,
+dann seine Bundesländer, dann deren Kreise).</p>
+<p>Jede Zeile zeigt den eigenen Namen des Elements. Hochgeladene
+Kartendateien haben oft keine Namen an ihren Formen, deshalb verwendet ein
+unbenanntes Element stattdessen die Medienbeschreibung seiner
+Überlagerung (etwa „Indiana 1817“). Hat eine Datei mehrere unbenannte
+Elemente, werden sie nummeriert: „Indiana 1817 (1)“, „(2)“ und so weiter.</p>
+<p>Die Form oder das Bild eines untergeordneten Ortes wird über der seines
+übergeordneten gezeichnet, sodass eine kleinere Überlagerung nie unter
+einer größeren verschwindet, die sie umschließt.</p>
+<h3 id="wann-eine-überlagerung-erscheint">Wann eine Überlagerung erscheint <a id="when-an-overlay-appears"></a></h3>
+<p>Der Zeitraum, in dem eine Überlagerung sichtbar ist, kommt aus dem Datum
+des Ortes, von dem aus du sie ansiehst. Ein Hofumriss ohne Datum ist immer
+zu sehen, während eine alte Karte nur erscheint, wenn das Jahr des
+historischen Modus in die Zeit fällt, in der der Name ihres Ortes galt.</p>
+<p>Überlagerungen aus verschiedenen Epochen an derselben Stelle brauchen
+eigene Ortsdatensätze (einen für den Namen aus der Zeit des Kreises, einen
+für den aus der Zeit der Gemeinde etwa), denn das Datum eines Ortes hängt
+an seinem Namen, nicht an der Überlagerung.</p>
+<h3 id="koordinaten-werden-für-dich-ausgefüllt">Koordinaten werden für dich ausgefüllt <a id="coordinates-filled-in-for-you"></a></h3>
+<p>Beim Speichern einer Überlagerung bekommen alle ihre Orte, die noch keine
+Koordinaten haben, welche, nämlich die Mitte dessen, was gezeichnet wurde.
+Ein Ort, der nur angelegt wurde, um eine Hofgrenze oder einen Weg zu
+halten, landet so auf der Karte, ohne dass du Breite und Länge nachschlagen
+musst.</p>
+<p>Teilen sich mehrere Orte eine Überlagerung, wird jeder ein wenig um diese
+Mitte herum verteilt, damit sie weiter als getrennte Markierungen
+erscheinen. Vorhandene Koordinaten werden nie überschrieben.</p>
+<h2 id="ein-kartenbild-in-der-seitenleiste-eines-ortes">Ein Kartenbild in der Seitenleiste eines Ortes <a id="a-map-picture-in-a-places-side-panel"></a></h2>
+<p>Ein Ort mit Koordinaten zeigt in der Seitenleiste unter seinem Namen ein
+kleines Kartenbild mit einer Nadel an der Stelle, sodass du siehst, wo er
+liegt, ohne die Karten zu öffnen. Ein Klick auf das Bild öffnet den Ort in
+den Karten.</p>
+<p>Das Bild ist dem Typ des Ortes entsprechend vergrößert, genau wie auf der
+Beweistafel: Ein Land zeigt das ganze Land, eine Stadt ihre Straßen. Ein
+Ort ohne Typ oder mit eigenem Typ wird etwa im Maßstab einer Stadt
+gezeigt. Orte ohne Koordinaten zeigen kein Bild.</p>
+<h2 id="eine-karte-der-orte-in-einem-ort">Eine Karte der Orte in einem Ort <a id="a-map-of-the-places-inside-a-place"></a></h2>
+<p>Ein Ort, in dem andere Orte liegen, zeigt stattdessen eine Karte dieser
+Orte: eine Nadel für jeden mit Koordinaten und die eigene Stelle des Ortes
+(wenn er eine hat) als blauen Ring. Sie steht in der Seitenleiste des
+Ortes und über den Kacheln, wenn du den Ort in der Hierarchie der Orte
+öffnest. Die Nadeln zeigen nur, wo die Orte liegen; ein Klick auf das Bild
+öffnet den Ort in den Karten.</p>
+<p>Die Karte wird an die Nadeln angepasst, zoomt aber nicht weiter hinein,
+als der größte der Orte braucht: Ein Kreis mit nur einer Stadt mit
+Koordinaten zeigt trotzdem die Fläche des Kreises, nicht eine einzelne
+Straße.</p>
+<p>Eine Zeile unter der Karte sagt dir, was fehlt oder seltsam ist:</p>
+<ul>
+<li>wie viele der Orte keine Koordinaten haben, damit du weißt, was
+auszufüllen ist;</li>
+<li>jeden Ort weit weg von allen anderen; oft eine Koordinate mit falschem
+Vorzeichen (eine Stadt in Indiana, die in China landet);</li>
+<li>bei mehr als 300 Orten werden die Nadeln weggelassen, und die Karte
+zeigt nur die Fläche, die sie abdecken.</li>
+</ul>
+<h2 id="einen-ort-in-wikidata-nachschlagen">Einen Ort in Wikidata nachschlagen <a id="looking-up-a-place-on-wikidata"></a></h2>
+<p>Wer einen neuen Ort hinzufügt, wird zuerst gefragt, wie: von Hand oder aus
+Wikidata. Wikidata öffnet sofort die Suche; von Hand führt direkt zu den
+üblichen Feldern. Beim Bearbeiten eines <em>vorhandenen</em> Ortes gibt es das
+Nachschlagen in Wikidata stattdessen als Schaltfläche.</p>
+<h3 id="was-ein-nachschlagen-ausfüllt">Was ein Nachschlagen ausfüllt <a id="what-a-lookup-fills-in"></a></h3>
+<p>Suche nach dem Namen und bestätige einen Treffer. Gramps Connect füllt die
+Koordinaten des Ortes aus und legt seine ganze Hierarchie übergeordneter
+Orte auf einmal an oder verknüpft sie (Stadt, Kreis, Bundesland, Land),
+jeden mit eigenen Koordinaten, statt dass du jede Ebene von Hand anlegst
+und verbindest.</p>
+<h3 id="den-richtigen-ort-in-den-ergebnissen-finden">Den richtigen Ort in den Ergebnissen finden <a id="finding-the-right-place-in-the-results"></a></h3>
+<p>Die Suche sucht zuerst nach Orten, deren Name, oder einer ihrer
+alternativen Namen in Wikidata, mit dem Eingegebenen <em>beginnt</em>. Eine
+Wikidata-ID wie <code>Q2161311</code> findet genau diesen Ort.</p>
+<p>Wenn kein Ort mit dem Eingegebenen beginnt, wie bei „Hamilton Indiana“
+(die Stadt heißt einfach „Hamilton“), sucht die Suche noch einmal breiter.
+Sie sucht nach Orten, deren Name <em>oder Beschreibung</em> deine Wörter erwähnt,
+also zählt auch „town in Indiana“. Ein Hinweis über den Ergebnissen sagt,
+wenn das geschehen ist. Diese breitere Suche liefert nur Dinge, für die
+Wikidata Koordinaten hat. Das lässt Personen und Filme weg, aber auch jeden
+Ort in Wikidata, der noch keine Lage hat. Sie sucht, sobald du beim Tippen
+innehältst, nicht bei jedem Buchstaben.</p>
+<p>Jede Suche bringt bis zu 50 Treffer, die passendsten zuerst: Orte, die
+genau so heißen wie das Eingegebene, kommen zuerst, dann andere Orte.
+Weitere eingegebene Wörter außer dem Namen, die in der Beschreibung eines
+Ergebnisses vorkommen, schieben es ebenfalls nach oben. Innerhalb jeder
+Gruppe behalten die Ergebnisse die Reihenfolge von Wikidata.</p>
+<p>Treffer, die keine Orte sind (Personen, Nachnamen, Filme, Sportvereine),
+werden ausgeblendet, beurteilt danach, wie Wikidata sie beschreibt („town
+in Indiana“ ist ein Ort, „British racing driver“ nicht). Die Zahl unter der
+Liste sagt, wie viele ausgeblendet wurden; <strong>… Nicht-Orte zeigen</strong> holt sie
+zurück, falls ein Ort so beschrieben war, dass er nicht wie einer aussah.
+Das funktioniert nur bei englischen Beschreibungen: Eine Suche in einer
+anderen Sprache blendet nichts aus.</p>
+<p>Hat Wikidata mehr Treffer, holt eine Schaltfläche <strong>Weitere Ergebnisse</strong>
+unter der Liste die nächsten 50 und sortiert sie zwischen die schon
+gezeigten ein.</p>
+<h3 id="begriffsklärungsseiten">Begriffsklärungsseiten <a id="disambiguation-pages"></a></h3>
+<p>Manche Treffer in Wikidata sind Begriffsklärungsseiten statt Orte, etwa
+„Richland Township, Indiana“, die nur sagt, dass dreizehn Gemeinden in
+Indiana diesen Namen tragen. Solche Seiten stehen immer mit dem Abzeichen
+<strong>Begriffsklärung</strong> aufgeführt, auch wenn Nicht-Orte ausgeblendet sind.</p>
+<p>Eine davon zu wählen baut daraus keinen Ort. Stattdessen wechselt die
+Liste zu den Orten, auf die ihre Wikipedia-Seite verlinkt, jeder mit dem
+vollen Artikelnamen („Richland Township, Benton County, Indiana“) und einer
+kurzen Beschreibung, die passendsten zuerst. Wähle den richtigen, um wie
+gewohnt weiterzumachen. <strong>Seite öffnen</strong> zeigt die Wikipedia-Seite selbst,
+und <strong>Zurück zu den Ergebnissen</strong> kehrt zur Suche zurück.</p>
+<p>Verwendet wird die Wikipedia-Seite in der Suchsprache, wenn es eine gibt,
+sonst die englische. Links auf eine allgemeinere Begriffsklärungsseite
+bleiben erhalten, damit du sie der Reihe nach öffnen kannst. Andere Links,
+etwa auf das Bundesland oder „U.S. state“, rutschen nach unten oder werden
+mit den übrigen Nicht-Orten ausgeblendet.</p>
+<h3 id="namen-und-titel-aus-wikidata">Namen und Titel aus Wikidata <a id="names-and-titles-from-wikidata"></a></h3>
+<p>Jeder Ort bekommt nur seinen eigenen Namen („Indianapolis“), nie die ganze
+Hierarchie, damit automatische Ortstitel ihn in jedem Ortsformat unter
+<strong>Einstellungen</strong> richtig zeigen. Sein gespeicherter Titel wird im aktiven
+Ortsformat geschrieben, damit er gleich lautet, wenn automatische Titel
+abgeschaltet sind.</p>
+<p>Namen kommen in der Sprache des aktiven Ortsformats, oder in der
+Oberflächensprache, wenn dieses Format keine hat. Jede andere Sprache, die
+deine Ortsformate verwenden, kommt als alternativer Name hinzu, wenn
+Wikidata in dieser Sprache einen anderen Namen hat, sodass ein deutsches
+Format „München“ statt „Munich“ zeigt. Auch die Suche läuft in dieser
+ersten Sprache. Für eine Sprache, in der Wikidata keinen Namen hat, wird
+ein sprachneutraler oder englischer genommen.</p>
+<h3 id="orte-erkennen-die-schon-im-stammbaum-sind">Orte erkennen, die schon im Stammbaum sind <a id="recognizing-places-already-in-your-tree"></a></h3>
+<p>Bevor etwas angelegt wird, wird jede Ebene der Hierarchie mit deinem
+Stammbaum abgeglichen. Ein Ort, der schon mit diesem Wikidata-Eintrag
+verknüpft ist, wird als <strong>Vorhanden</strong> markiert. Sonst wird ein Ort mit
+demselben Namen als <strong>Möglicher Treffer</strong> angeboten, den du annehmen oder
+mit <strong>Falscher Treffer, einen neuen erstellen</strong> ablehnen kannst. Wer ihn
+annimmt, verknüpft den Ort mit Wikidata, sodass ihn das nächste
+Nachschlagen als <strong>Vorhanden</strong> findet.</p>
+<p>Verglichen werden auch die anderen Namen, die Wikidata für einen Ort hat,
+etwa „KY“ für Kentucky und „USA“ für die Vereinigten Staaten. Ein
+Stammbaum mit Abkürzungen passt also trotzdem, statt ein zweites Kentucky
+zu bekommen.</p>
+<p>Liegt der nachgeschlagene Ort schon in anderen Orten, werden zuerst diese
+übergeordneten Orte geprüft, auch mit ihren alternativen Namen, und
+Großschreibung und Satzzeichen zählen nicht: „Washington DC“ passt zu
+„Washington, D.C.“. Erst danach wird der Rest des Stammbaums durchsucht,
+und dort muss der Name genau passen.</p>
+<h3 id="wiederverwendete-orte-bekommen-zuerst-den-bestätigten-übergeordneten-ort">Wiederverwendete Orte bekommen zuerst den bestätigten übergeordneten Ort <a id="reused-places-get-the-confirmed-parent-first"></a></h3>
+<p>Eine als <strong>Vorhanden</strong> markierte Ebene wird so wiederverwendet, wie sie
+ist, aber beim Übernehmen wird sichergestellt, dass sie in der Ebene
+darüber liegt, und dieser übergeordnete Ort kommt <em>zuerst</em> in ihre Liste.
+Titel folgen dem ersten undatierten übergeordneten Ort, also korrigiert
+das einen vorhandenen Kreis, der auch mit dem falschen Bundesstaat
+verknüpft war („Benton County, MO“ für eine Stadt in Arkansas).</p>
+<p>Alle anderen übergeordneten Orte, die er hatte, bleiben hinter dem
+bestätigten erhalten und werden nicht entfernt, da sie Absicht sein können,
+etwa eine datierte Grenzänderung. Entferne einen unerwünschten aus der
+Liste <strong>Übergeordnete Orte</strong> dieses Ortes.</p>
+<h3 id="den-namen-eines-ortes-aus-wikidata-ersetzen">Den Namen eines Ortes aus Wikidata ersetzen <a id="replacing-a-places-name-from-wikidata"></a></h3>
+<p>Einen Ort nachzuschlagen, der schon einen Namen hat, ändert diesen Namen
+nie von selbst; er kann absichtlich von Wikidata abweichen („Omas Hof bei
+Indianapolis“). Unterscheidet sich der vorhandene Name vom gewählten Ort,
+bietet der Bestätigungsbildschirm unter dem Ort selbst ein
+Kontrollkästchen <strong>Den Namen „…“ durch „…“ ersetzen</strong> an (standardmäßig
+aus).</p>
+<p>Wer es ankreuzt, gibt dem Ort den Namen aus Wikidata und einen neuen Titel
+im aktiven Ortsformat. Der alte Name geht nicht verloren: Er bleibt als
+alternativer Name erhalten und taucht so weiter in der Suche und in der
+Namensliste des Ortes auf.</p>
+<p>Der neue Name übernimmt die Sprache des alten (meist keine) statt der von
+Wikidata, damit Titel ihn statt des alten zeigen. Der Name aus Wikidata
+bleibt außerdem als alternativer Name in seiner eigenen Sprache erhalten.
+Orte, die ersetzt wurden, bevor das so funktionierte, lassen sich mit
+<strong>Werkzeuge &gt; Sprachen der Ortsnamen korrigieren …</strong> richten (siehe
+<a href="data-model-and-editing.html#fixing-place-name-languages">Datenmodell und Bearbeitung</a>).</p>
+<h3 id="umrisse-aus-wikidata">Umrisse aus Wikidata <a id="outlines-from-wikidata"></a></h3>
+<p>Ein Kontrollkästchen auf dem Bestätigungsbildschirm (standardmäßig an)
+holt außerdem einen Umriss aus Wikidata, wenn es einen gibt, für jede neu
+angelegte Ebene <em>und</em> für den hinzugefügten Ort. Ein so hinzugefügtes
+Bundesland oder Land zeigt auf der Karte seine tatsächliche Grenze statt
+nur einer Nadel, wie eine von Hand gezeichnete Überlagerung.</p>
+<p>Jeder Umriss wird mit einer Farbe gefüllt: ein Farbton pro Ortstyp (Land,
+Bundesland, Kreis, Stadt, …), sodass alle Kreise neben dem Umriss eines
+Bundeslandes als eine Familie erkennbar sind, abgestuft nach der
+Wikidata-ID des Ortes, damit benachbarte Orte desselben Typs trotzdem
+unterscheidbar bleiben. Der Umriss trägt den Namen des Ortes, sowohl in
+der Medienbeschreibung der Überlagerung als auch im Bereich
+<strong>Überlagerungen</strong>.</p>
+<p>Wird ein Ort nachgeschlagen, der seinen Wikidata-Umriss schon hat, wird
+kein zweiter angehängt; die vorhandene Überlagerung, samt aller Änderungen
+daran, bleibt, wie sie ist.</p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/Maps.de">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>

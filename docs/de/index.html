@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="de">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gramps Connect · Dokumentation</title>
+<meta name="description" content="Gramps Connect ist ein schnelleres, in Echtzeit kollaboratives Web-Frontend für Gramps, die freie Ahnenforschungs-Software, aufgebaut auf dem…">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Gramps Connect · Dokumentation">
+<meta property="og:description" content="Gramps Connect ist ein schnelleres, in Echtzeit kollaboratives Web-Frontend für Gramps, die freie Ahnenforschungs-Software, aufgebaut auf dem…">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/de/">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/de/">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/">
+<link rel="alternate" hreflang="es" href="https://dsblank.github.io/gramps-connect/docs/es/">
+<link rel="alternate" hreflang="fr" href="https://dsblank.github.io/gramps-connect/docs/fr/">
+<link rel="alternate" hreflang="nl" href="https://dsblank.github.io/gramps-connect/docs/nl/">
+<link rel="alternate" hreflang="zh-Hans" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/">
+<link rel="icon" href="../../app/public/favicon-32.png">
+<link rel="stylesheet" href="../../app/src/design/tokens.css">
+<link rel="stylesheet" href="../docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="../docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../../"><img src="../../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../../blog/">Blog</a>
+<a href="../../tour/">Tours</a>
+<a href="./">Dokumentation</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="Suchen …" aria-label="Suche" data-lang="de" data-none="Keine Treffer">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">Menü</button>
+</div>
+<nav class="pages" id="pages" aria-label="Dokumentation">
+<p><strong><a href="./" aria-current="page">Startseite</a></strong></p>
+<p><strong>Erste Schritte</strong></p>
+<ul>
+<li><a href="overview.html">Übersicht</a></li>
+<li><a href="installing.html">Installation</a></li>
+<li><a href="deploying.html">Bereitstellung</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<p><strong>Die App nutzen</strong></p>
+<ul>
+<li><a href="working-together.html">Gemeinsam arbeiten</a></li>
+<li><a href="messaging.html">Nachrichten</a></li>
+<li><a href="search-and-filters.html">Suche &amp; Filter</a></li>
+<li><a href="goql.html">GOQL (erweiterte Suche)</a></li>
+<li><a href="charts.html">Diagramme</a></li>
+<li><a href="maps.html">Karten</a></li>
+<li><a href="stories-and-photos.html">Geschichten &amp; Fotos</a></li>
+<li><a href="data-model-and-editing.html">Datenmodell &amp; Bearbeitung</a></li>
+<li><a href="citations.html">Fundstellen</a></li>
+<li><a href="evidence-board.html">Beweistafel</a></li>
+<li><a href="gramplets.html">Gramplets &amp; Add-on-Store</a></li>
+<li><a href="administration-and-settings.html">Verwaltung &amp; Einstellungen</a></li>
+</ul>
+<p><strong>Mitwirken &amp; Entwicklung</strong></p>
+<ul>
+<li><a href="architecture.html">Architektur</a></li>
+<li><a href="under-the-hood.html">Unter der Haube</a></li>
+<li><a href="development.html">Entwicklung</a></li>
+<li><a href="writing-gramplets.html">Gramplets schreiben</a></li>
+<li><a href="roadmap.html">Roadmap &amp; Einschränkungen</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">GitHub-Repository</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="Suchergebnisse" hidden></section>
+<article data-lang="de">
+<p>🌐 <em><a href="../">English</a> · <a href="../es/">Español</a> · <a href="../fr/">Français</a> · <a href="../nl/">Nederlands</a> · <a href="../zh-cn/">简体中文</a></em></p>
+<h1 id="gramps-connect">Gramps Connect</h1>
+<p>Gramps Connect ist ein schnelleres, in Echtzeit kollaboratives
+Web-Frontend für <a href="https://gramps-project.org/" target="_blank" rel="noreferrer noopener">Gramps</a>, die freie
+Ahnenforschungs-Software, aufgebaut auf dem
+<a href="https://github.com/gramps-project/gramps-web-api" target="_blank" rel="noreferrer noopener">gramps-web-api</a>-Server.
+Es folgt demselben Layout und Vokabular wie Gramps selbst, bleibt auch bei
+sehr großen Stammbäumen schnell und ist darauf ausgelegt, dass mehrere
+Personen gleichzeitig am selben Stammbaum arbeiten können.</p>
+<p>Es gibt zwei Varianten: einen eigenständigen Desktop-Build, den man noch
+heute auf dem eigenen Rechner ausführen kann (<strong>gramps-connect-desktop</strong>),
+und ein containerisiertes Mehrbenutzer-Deployment zum Hosten eines
+Stammbaums, in den sich eine ganze Familie einloggt und ihn gemeinsam
+nutzt. Die Oberfläche ist in beiden Fällen identisch — der einzige
+Unterschied ist, ob noch jemand anderes gleichzeitig im Stammbaum ist.</p>
+<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/home-tour.gif" alt="Eine kurze Tour durch Gramps Connect: von der Startseite zu den Angaben einer Person, ihrem Stammbaum und Fächerdiagramm, einer Karte ihrer Lebensorte und dem Abspielen ihrer Lebensgeschichte" width="720" height="428"></p>
+<p>Dieses Wiki beschreibt, was die App tut, wie sie aufgebaut ist, und wie
+man sie betreibt oder weiterentwickelt.</p>
+<h2 id="die-app-nutzen">Die App nutzen <a id="using-the-app"></a></h2>
+<ul>
+<li><strong><a href="overview.html">Übersicht</a></strong> — ein kurzer Rundgang durch das, was Gramps
+Connect bietet, mit Links zu den Seiten unten.</li>
+<li><strong><a href="working-together.html">Gemeinsam arbeiten</a></strong> — Live-Änderungen,
+Bearbeitungsverlauf, Diskussionen sowie geteilte Berichte und Exporte.</li>
+<li><strong><a href="search-and-filters.html">Suche und Filter</a></strong> — Datensätze finden, den
+ganzen Stammbaum durchsuchen und Filter ohne Abfragesprache erstellen.</li>
+<li><strong><a href="charts.html">Diagramme</a></strong> — Vorfahren-, Nachkommen-, Fächer- und
+Generationen-Diagramme und ihr Export.</li>
+<li><strong><a href="maps.html">Karten</a></strong> — Ereignisse auf der Karte, historische Karten,
+Überlagerungen und die Ortssuche bei Wikidata.</li>
+<li><strong><a href="stories-and-photos.html">Geschichten und Fotos</a></strong> — Lebensgeschichten, das
+Familienblog, Fotovergleiche und Foto-Verschlagwortung.</li>
+<li><strong><a href="administration-and-settings.html">Verwaltung und Einstellungen</a></strong> —
+Stammbaumeinstellungen für Daten, Namen, Orte und IDs, API-Schlüssel und
+das Hilfe-Menü.</li>
+<li><strong><a href="installing.html">Installation (gramps-connect-desktop)</a></strong> — den
+Einzelbenutzer-Desktop-Build unter Windows, macOS oder Linux
+herunterladen und ausführen.</li>
+<li><strong><a href="deploying.html">Bereitstellung</a></strong> — die echte, server-gehostete
+Mehrbenutzer-Version für eine gemeinsam genutzte Familie betreiben.</li>
+<li><strong><a href="messaging.html">Nachrichten</a></strong> — Diskussionen: Themenstränge mit einem
+Titel, optional mit beliebig vielen Datensätzen verknüpft, für alles
+vom kurzen Kommentar zu einem Datensatz bis zum vollständigen
+Forschungsziel mit gesammelten Quellen und Zitaten.</li>
+<li><strong><a href="goql.html">GOQL: die Such-Abfragesprache</a></strong> — der optionale,
+leistungsfähigere Modus (ein Kontrollkästchen entfernt) für die
+Suchleiste jeder Listenansicht, um den Stammbaum mit Verknüpfungen und
+Rückverweisen zu filtern, die eine reine Textsuche nicht ausdrücken
+kann.</li>
+<li><strong><a href="gramplets.html">Gramplets und der Add-on-Store</a></strong> — kleine, editierbare
+Python-Programme, die im Browser laufen und die App erweitern.</li>
+<li><strong><a href="data-model-and-editing.html">Datenmodell und Bearbeitung</a></strong> — die zehn
+Datensatztypen, mit denen Gramps Connect arbeitet, und eine ehrliche
+Übersicht, was heute vollständig editierbar ist und was noch nicht.</li>
+<li><strong><a href="faq.html">FAQ</a></strong> — häufige Fragen zum Desktop-Build, zur Datensicherheit
+und zum Vergleich mit Gramps Desktop.</li>
+</ul>
+<h2 id="mitwirken-und-entwicklung">Mitwirken und Entwicklung <a id="building-and-contributing"></a></h2>
+<ul>
+<li><strong><a href="architecture.html">Architektur</a></strong> — wie der lokale Cache und die
+Live-Synchronisierung tatsächlich funktionieren und wie das Repository
+aufgebaut ist.</li>
+<li><strong><a href="under-the-hood.html">Unter der Haube</a></strong> — kleinere Implementierungsdetails
+und Fallstricke, etwa was im Browser gespeichert wird und wie es
+abgegrenzt ist.</li>
+<li><strong><a href="development.html">Entwicklung</a></strong> — eine Entwicklungsumgebung einrichten,
+testen und Übersetzungen.</li>
+<li><strong><a href="writing-gramplets.html">Gramplets schreiben</a></strong> — die Gramplet-API und
+das Veröffentlichen im Store.</li>
+<li><strong><a href="roadmap.html">Roadmap und bekannte Einschränkungen</a></strong> — was noch fehlt und
+woran aktiv gearbeitet wird.</li>
+</ul>
+<h2 id="teil-der-gramps-familie">Teil der Gramps-Familie <a id="part-of-the-gramps-family"></a></h2>
+<p>Gramps Connect liest und schreibt dieselben Dateiformate wie Gramps
+Desktop und gramps-web (GEDCOM und Gramps XML), sodass ein Stammbaum
+frei zwischen allen dreien wechseln kann.</p>
+<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/gramps-repo-map.svg" alt="Das Gramps-Ökosystem" loading="lazy"></p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/Home.de">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>

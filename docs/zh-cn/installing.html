@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>安装（gramps-connect-desktop） · Gramps Connect</title>
+<meta name="description" content="gramps-connect-desktop 是 Gramps Connect 的独立版本：一个可下载的应用，把 `app/` 前端和 gramps-web-api 后端连同 SQLite 打包在一起，完全在您自己的电脑上运行。它是如今试用 Gramps Connect…">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="安装（gramps-connect-desktop） · Gramps Connect">
+<meta property="og:description" content="gramps-connect-desktop 是 Gramps Connect 的独立版本：一个可下载的应用，把 `app/` 前端和 gramps-web-api 后端连同 SQLite 打包在一起，完全在您自己的电脑上运行。它是如今试用 Gramps Connect…">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/zh-cn/installing.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/installing.html">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/installing.html">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/installing.html">
+<link rel="alternate" hreflang="es" href="https://dsblank.github.io/gramps-connect/docs/es/installing.html">
+<link rel="alternate" hreflang="fr" href="https://dsblank.github.io/gramps-connect/docs/fr/installing.html">
+<link rel="alternate" hreflang="nl" href="https://dsblank.github.io/gramps-connect/docs/nl/installing.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/installing.html">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/installing.html">
+<link rel="icon" href="../../app/public/favicon-32.png">
+<link rel="stylesheet" href="../../app/src/design/tokens.css">
+<link rel="stylesheet" href="../docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="../docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../../"><img src="../../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../../blog/">Blog</a>
+<a href="../../tour/">Tours</a>
+<a href="./">文档</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="搜索…" aria-label="搜索" data-lang="zh_CN" data-none="没有匹配项">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">菜单</button>
+</div>
+<nav class="pages" id="pages" aria-label="文档">
+<p><strong><a href="./">首页</a></strong></p>
+<p><strong>入门</strong></p>
+<ul>
+<li><a href="overview.html">概览</a></li>
+<li><a href="installing.html" aria-current="page">安装</a></li>
+<li><a href="deploying.html">部署</a></li>
+<li><a href="faq.html">常见问题</a></li>
+</ul>
+<p><strong>使用应用</strong></p>
+<ul>
+<li><a href="working-together.html">协作</a></li>
+<li><a href="messaging.html">消息</a></li>
+<li><a href="search-and-filters.html">搜索与筛选</a></li>
+<li><a href="goql.html">GOQL（高级搜索）</a></li>
+<li><a href="charts.html">图表</a></li>
+<li><a href="maps.html">地图</a></li>
+<li><a href="stories-and-photos.html">故事与照片</a></li>
+<li><a href="data-model-and-editing.html">数据模型与编辑</a></li>
+<li><a href="gramplets.html">Gramplet 与插件商店</a></li>
+<li><a href="administration-and-settings.html">管理与设置</a></li>
+</ul>
+<p><strong>开发与贡献</strong></p>
+<ul>
+<li><a href="architecture.html">架构</a></li>
+<li><a href="under-the-hood.html">底层细节</a></li>
+<li><a href="development.html">开发</a></li>
+<li><a href="writing-gramplets.html">编写 Gramplet</a></li>
+<li><a href="roadmap.html">路线图与限制</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">GitHub 仓库</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="搜索结果" hidden></section>
+<article data-lang="zh_CN">
+<p>🌐 <em><a href="../installing.html">English</a> · <a href="../de/installing.html">Deutsch</a> · <a href="../es/installing.html">Español</a> · <a href="../fr/installing.html">Français</a> · <a href="../nl/installing.html">Nederlands</a></em></p>
+<h1 id="安装gramps-connect-desktop">安装（gramps-connect-desktop）</h1>
+<p><strong>gramps-connect-desktop</strong> 是 Gramps Connect 的独立版本：一个可下载的应用，把 <a href="architecture.html">`app/`</a> 前端和 <code>gramps-web-api</code> 后端连同 SQLite 打包在一起，完全在您自己的电脑上运行。它是如今试用 Gramps Connect 最简单的方式，也是在自己的家谱上进行日常工作时 Gramps 桌面版的真正替代品——而不是其他什么东西的受限预览版。</p>
+<p>它在设计上就是单用户的：默认情况下它只监听 <code>127.0.0.1</code>，因此它的任何部分都无法通过网络访问（如需更改，请参阅<a href="#choosing-the-port-or-reaching-it-from-another-computer">配置</a>）。首次启动时，它会请您创建自己的账号（见<a href="#your-account">您的账号</a>）。如果您希望全家人登录同一棵共享家谱，或者想亲眼看到实时协作功能，请改看<a href="deploying.html">部署</a>——独立版看不到别人的编辑出现。</p>
+<p>当前所有下载都在**<a href="https://github.com/dsblank/gramps-connect/releases/latest" target="_blank" rel="noreferrer noopener">最新发布版</a>**中。它们都从一棵空家谱开始——运行后，通过应用自己的 家谱 → 导入... 界面导入您自己的 Gramps XML（<code>.gramps</code>）或 GEDCOM（<code>.ged</code>）文件。</p>
+<p>首次运行会在您的主目录中创建一个保存该家谱的小数据目录（<code>.gramps-connect-desktop</code>）；之后的运行会复用它。删除该文件夹即可恢复为空白状态。这些都是未签名、仅支持 x86_64 的构建，因此会出现下文所述的操作系统警告——这并不表示出了什么问题。</p>
+<h2 id="windows">Windows</h2>
+<ol>
+<li>从<a href="https://github.com/dsblank/gramps-connect/releases/latest" target="_blank" rel="noreferrer noopener">最新发布版</a>下载 <code>gramps-connect-desktop-windows.zip</code> 并解压（右键 → 全部解压缩）。</li>
+<li>打开解压后的文件夹，双击 <code>gramps-connect-desktop.exe</code>。</li>
+<li>由于这不是已签名的可执行文件，Windows 很可能会显示 <strong>SmartScreen</strong> 警告（“Windows 已保护你的电脑”）。点击<strong>更多信息</strong>，然后点击<strong>仍要运行</strong>。</li>
+<li>一个运行该应用的窗口会自动打开。第一次请创建您的账号，之后用它登录。</li>
+</ol>
+<h2 id="macosapple-芯片">macOS（Apple 芯片） <a id="macos-apple-silicon"></a></h2>
+<p>适用于 M1/M2/M3/M4 Mac。</p>
+<ol>
+<li>从<a href="https://github.com/dsblank/gramps-connect/releases/latest" target="_blank" rel="noreferrer noopener">最新发布版</a>下载 <code>gramps-connect-desktop-macos-arm64.zip</code> 并解压（双击，或右键 → 打开，取决于您的 Mac 设置），得到 <code>gramps-connect-desktop.app</code>。</li>
+<li>双击 <code>gramps-connect-desktop.app</code>。此构建已使用 Developer ID 签名并经过 Apple 公证，因此应当可以正常打开，完全不会出现 Gatekeeper 警告。如果仍然出现，请参阅下文的故障排除。</li>
+<li>一个运行该应用的窗口会自动打开。第一次请创建您的账号，之后用它登录。</li>
+</ol>
+<h2 id="macosintel">macOS（Intel） <a id="macos-intel"></a></h2>
+<p>适用于较旧的 Intel 处理器 Mac（Apple 芯片之前）。步骤与上面的 Apple 芯片相同，只是改为下载 <code>gramps-connect-desktop-macos-intel.zip</code>。</p>
+<h2 id="linuxdebdebianubuntu-及其衍生版">Linux（.deb——Debian、Ubuntu 及其衍生版） <a id="linux-deb--debian-ubuntu-and-derivatives"></a></h2>
+<ol>
+<li>从<a href="https://github.com/dsblank/gramps-connect/releases/latest" target="_blank" rel="noreferrer noopener">最新发布版</a>下载 <code>.deb</code> 文件（<code>gramps-connect-desktop_*_amd64.deb</code>）。</li>
+<li>安装：<code>sudo apt install ./gramps-connect-desktop_*_amd64.deb</code>（由于是从本地文件而不是软件源安装，apt 很可能会警告该软件包未签名——这是预期的，见故障排除）。</li>
+<li>在终端中运行 <code>gramps-connect-desktop</code>，或在应用程序菜单中找到“Gramps Connect Desktop”。</li>
+<li>它会在自己的<strong>原生窗口</strong>中打开，使用系统中已有的 GTK3 + WebKit2（在 Linux 桌面上很常见——许多应用本来就依赖它们；本软件包不包含这两者）。如果您的系统没有它们，则会改为在<strong>浏览器标签页</strong>中打开（见故障排除）。第一次请创建您的账号，之后用它登录。</li>
+<li>卸载：<code>sudo apt remove gramps-connect-desktop</code>。</li>
+</ol>
+<h2 id="linuxrpmfedorarhelalmalinux-及其衍生版">Linux（.rpm——Fedora、RHEL、AlmaLinux 及其衍生版） <a id="linux-rpm--fedora-rhel-almalinux-and-derivatives"></a></h2>
+<ol>
+<li>从<a href="https://github.com/dsblank/gramps-connect/releases/latest" target="_blank" rel="noreferrer noopener">最新发布版</a>下载 <code>.rpm</code> 文件（<code>gramps-connect-desktop-*.x86_64.rpm</code>）。</li>
+<li>安装：<code>sudo dnf install ./gramps-connect-desktop-*.x86_64.rpm</code>（在没有 <code>dnf</code> 的系统上，<code>sudo rpm -i gramps-connect-desktop-*.x86_64.rpm</code> 也可以，只是不会自动解析依赖）。与上面的 <code>.deb</code> 一样，从本地文件安装意味着 dnf/rpm 很可能会警告该软件包未签名——这是预期的。</li>
+<li>在终端中运行 <code>gramps-connect-desktop</code>，或在应用程序菜单中找到“Gramps Connect Desktop”。</li>
+<li>它会在自己的<strong>原生窗口</strong>中打开（或回退到浏览器标签页）——与上面的 <code>.deb</code> 相同。第一次请创建您的账号，之后用它登录。</li>
+<li>卸载：<code>sudo dnf remove gramps-connect-desktop</code>。</li>
+</ol>
+<h2 id="您的账号">您的账号 <a id="your-account"></a></h2>
+<p>没有内置的登录账号。应用第一次启动时，会请您<strong>创建管理员账号</strong>：选择用户名和密码，并填写您的姓名和电子邮件（电子邮件用于在您忘记密码时重置密码）。该账号就是桌面版家谱的站点管理员，创建后您会立即登录。之后，应用会显示普通的登录表单。</p>
+<p>如果您用 <code>--host</code> 启动应用，让其他电脑也能访问它，请在别人打开它之前创建您的账号：在任何账号存在之前，谁先打开应用，谁就会创建它。</p>
+<p>此前的版本会创建一个固定的 <code>admin</code> 账号，密码为 <code>admin</code>。已有该账号的安装会保留它；只要它的密码仍是 <code>admin</code>，应用启动时终端就会提示这一点。请通过用户菜单 → <strong>个人资料</strong> 修改密码，尤其是当其他电脑可以访问该应用时。</p>
+<h2 id="多棵家谱">多棵家谱 <a id="more-than-one-tree"></a></h2>
+<p>桌面应用可以容纳多棵家谱，而不只是启动时的那一棵。您的账号就是站点管理员，因此可以通过 <strong>家谱 → 管理家谱…</strong> 创建更多家谱、重命名它们，以及启用或停用它们。每棵家谱都把自己的照片和其他媒体保存在单独的文件夹中（<code>.gramps-connect-desktop</code> 里的 <code>media/&lt;家谱 ID&gt;/</code>），所以各家谱永远看不到彼此的文件。</p>
+<h3 id="从早期版本升级">从早期版本升级 <a id="upgrading-from-an-earlier-version"></a></h3>
+<p>早期版本只运行一棵家谱，设置方式也不同。较新版本首次启动时，会自动转换您的数据文件夹，您无需做任何事。这些版本的 <code>admin</code> 登录账号会成为您现有家谱的站点管理员，您添加的其他账号会以相同的角色留在该家谱中，您的媒体文件会移入该家谱自己的文件夹。终端会打印一行，说明转换了什么。此操作只进行一次。如果中途被打断，会在您下次启动应用时完成。</p>
+<h3 id="使用-gramps-桌面版中的家谱">使用 Gramps 桌面版中的家谱 <a id="using-a-family-tree-from-desktop-gramps"></a></h3>
+<p>如果您已经在 Gramps 6.0 中维护家谱，Gramps Connect Desktop 可以直接按原样使用它：同一个数据库、同一个媒体文件夹，无需导出、导入或复制任何内容。您在任一程序中所做的更改，在另一个程序中也会看到。</p>
+<p>以站点管理员身份登录，打开 <strong>家谱 → 管理家谱…</strong>，然后点击 <strong>从 Gramps…</strong>。列表中显示 Gramps 在其常用位置保存的家谱。对于保存在别处的家谱，点击 <strong>家谱文件夹</strong> 旁边的 <strong>选择…</strong>，选取 Gramps 保存它的文件夹（包含 <code>sqlite.db</code> 的那个），或输入它的路径。媒体文件夹一开始是该家谱在 Gramps 中自己的“相对媒体路径的基本路径”，用它旁边的 <strong>选择…</strong> 按钮可以更改。<strong>选择…</strong> 会打开您电脑自己的文件夹对话框，因此只会出现在运行 Gramps Connect Desktop 的那台电脑上。在 Linux 上它需要 <code>zenity</code> 或 <code>kdialog</code>，大多数桌面环境已经自带；没有它们时，请输入路径。在执行任何操作之前，对话框会告诉您该家谱有多少媒体文件可以显示。如果找不到媒体文件夹，或家谱没有设置媒体文件夹，您仍然可以使用这棵家谱；它的照片和文档只是显示为缺失。点击 <strong>使用这棵家谱</strong>，然后像选择其他家谱一样选择它。在列表中，以这种方式使用的家谱带有 <strong>Gramps</strong> 标签。</p>
+<p>同一时间只能有一个程序修改家谱。Gramps 打开家谱时会将其锁定，Gramps Connect 会在顶部显示 <strong>只读：已被 Gramps 锁定</strong>，此时在这里无法修改任何内容。在 Gramps 中关闭这棵家谱（或退出 Gramps），即可在 Gramps Connect 中重新进行修改。</p>
+<p>有时锁会残留下来：当 Gramps 或某个脚本在没有关闭家谱的情况下停止运行时。Gramps Connect 无法把这种情况与 Gramps 确实打开着家谱区分开来，因此这样的家谱在 <strong>从 Gramps…</strong> 列表中会一直显示为 <strong>已锁定</strong>，使用时也是只读的。在 Gramps 中打开再关闭这棵家谱即可解除锁定。站点管理员也可以点击 <strong>解锁…</strong>（在列表中，或点击顶部的只读标签），它会说明是谁、在什么时候锁定了这棵家谱，并先询问确认，就像 Gramps 自己的“解除锁定”一样。只解锁 Gramps 没有在使用的家谱：否则两个程序可能同时修改它。</p>
+<p>当您在 Gramps 中修改家谱时，Gramps Connect 会在 Gramps 关闭它后察觉到，更新自己的搜索，并提示重新加载，以便您看到这些更改。在 Gramps 中所做的更改不会出现在 Gramps Connect 的 <strong>历史</strong> 中，也无法在那里撤销；请使用 Gramps 自己的撤销功能。</p>
+<p>家谱必须以 SQLite（Gramps 6 的默认格式）存储，并且由 Gramps Connect 所使用的同一版本 Gramps（6.0）创建。Gramps Connect 从不升级您的家谱。如果 Gramps 之后升级了它，例如在您安装了更新版本的 Gramps 之后，Gramps Connect 会显示 <strong>无法打开这棵家谱</strong> 并说明原因，而您仍可以在 Gramps 中继续使用它。</p>
+<p>当照片和其他文件在 Gramps 中的路径是相对于媒体文件夹的路径时（例如 <code>photos\grandma.jpg</code>），它们就会显示出来。以完整路径保存的文件（<code>D:\media\grandma.jpg</code>）以及位于媒体文件夹之外的文件会显示为缺失。Gramps Connect 不会更改您的路径。如果您希望这些文件显示出来，Gramps 的 <strong>工具 → 实用程序 → 媒体管理器 → 从绝对路径转换到相对路径</strong> 会改写媒体文件夹内的完整路径；它只更改家谱中保存的路径，不会移动任何文件。</p>
+<p>Gramps Connect 会添加一些自己的文件：家谱文件夹中的 <code>undo.db</code>（它的历史），以及您在 Gramps Connect 中添加的照片（放在媒体文件夹中）。Gramps 会忽略这两者。同一对话框中的 <strong>停止使用…</strong> 会把这棵家谱从 Gramps Connect 中移除，并让每个文件保持原样。如果家谱文件夹位于未连接的驱动器上，应用仍会启动，该家谱会显示为不可用，直到驱动器重新连接。</p>
+<h3 id="把家谱的媒体放在别处">把家谱的媒体放在别处 <a id="keeping-a-trees-media-somewhere-else"></a></h3>
+<p>就像 Gramps 桌面版的“相对路径的基础路径”一样，每棵家谱都可以使用电脑上任意位置的自己的媒体文件夹，例如 Gramps 桌面版已经为该家谱使用的文件夹。把 <code>.gramps-connect-desktop/media/</code> 中该家谱的文件夹替换为指向您想要的文件夹的链接：</p>
+<ol>
+<li>关闭应用。</li>
+<li>在 <code>.gramps-connect-desktop/media/</code> 中找到该家谱的文件夹。那里的每个文件夹都以一棵家谱的 ID 命名（在浏览器中，ID 也会显示在地址里 <code>#/t/</code> 之后）。把其中的内容移到您的另一个文件夹，然后删除这个空文件夹。</li>
+<li>创建一个同名的链接。在 Linux 或 macOS 上：<code>ln -s /path/to/your/media ~/.gramps-connect-desktop/media/&lt;家谱 ID&gt;</code>。在 Windows 上，在命令提示符中：<code>mklink /J "%USERPROFILE%\.gramps-connect-desktop\media\&lt;家谱 ID&gt;" "D:\Your\Media"</code>。</li>
+<li>重新启动应用。</li>
+</ol>
+<p>链接必须是家谱文件夹本身。指向家谱文件夹<em>内部</em>其他位置的链接不起作用：出于安全考虑，服务器会拒绝打开实际位于家谱文件夹之外的文件。家谱中的媒体路径必须相对于所链接的文件夹，就像 Gramps 桌面版的基础路径指向那里时一样。如果您的路径是绝对路径，请先在 Gramps 桌面版中用 <strong>工具 → 实用程序 → 媒体管理器 → 从绝对路径转换到相对路径</strong> 进行转换。</p>
+<p>您在 Gramps Connect 中添加的任何内容（照片、已保存的过滤器、Gramplet、报告）也会保存到所链接的文件夹中，文件名是很长的校验和。如果该文件夹所在的驱动器未连接，应用仍会启动。它会打印一条警告，在驱动器重新连接之前，该家谱的媒体会显示为缺失。</p>
+<h2 id="配置">配置 <a id="configuration"></a></h2>
+<p>gramps-connect-desktop 无需任何配置即可工作。唯一可选的设置是外发电子邮件：默认情况下，任何会发送邮件的操作（密码重置、邮箱确认、新用户通知——虽然在单用户版本上并没有要通知的人）都会直接失败并提示“Connection was refused”，因为您的电脑上没有可供它连接的邮件服务器。要真正发送这些邮件，请在启动应用前设置以下环境变量：</p>
+<table>
+<thead>
+<tr>
+<th>变量</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GRAMPSWEB_EMAIL_HOST</code></td>
+<td>SMTP 服务器主机名</td>
+</tr>
+<tr>
+<td><code>GRAMPSWEB_EMAIL_PORT</code></td>
+<td>SMTP 服务器端口（默认 <code>465</code>）</td>
+</tr>
+<tr>
+<td><code>GRAMPSWEB_EMAIL_HOST_USER</code></td>
+<td>SMTP 登录用户名</td>
+</tr>
+<tr>
+<td><code>GRAMPSWEB_EMAIL_HOST_PASSWORD</code></td>
+<td>SMTP 登录密码</td>
+</tr>
+<tr>
+<td><code>GRAMPSWEB_DEFAULT_FROM_EMAIL</code></td>
+<td>所发邮件的“发件人”地址</td>
+</tr>
+<tr>
+<td><code>GRAMPSWEB_EMAIL_USE_SSL</code></td>
+<td><code>true</code>/<code>false</code>——隐式 TLS/SSL 连接</td>
+</tr>
+<tr>
+<td><code>GRAMPSWEB_EMAIL_USE_STARTTLS</code></td>
+<td><code>true</code>/<code>false</code>——通过 STARTTLS 升级的普通连接</td>
+</tr>
+<tr>
+<td><code>GRAMPSWEB_EMAIL_USE_TLS</code></td>
+<td><code>true</code>/<code>false</code>——较旧的别名；建议使用上面两个（默认 <code>true</code>，即隐式 TLS）</td>
+</tr>
+</tbody></table>
+<p>只有您设置的变量才会生效；未设置的项会回退到 gramps-web-api 对该选项的默认值。例如，要通过 Gmail 使用<a href="https://support.google.com/accounts/answer/185833" target="_blank" rel="noreferrer noopener">应用专用密码</a>发送：</p>
+<pre><code class="language-bash">GRAMPSWEB_EMAIL_HOST=smtp.gmail.com \
+GRAMPSWEB_EMAIL_PORT=587 \
+GRAMPSWEB_EMAIL_HOST_USER=you@gmail.com \
+GRAMPSWEB_EMAIL_HOST_PASSWORD=your-app-password \
+GRAMPSWEB_EMAIL_USE_STARTTLS=true \
+GRAMPSWEB_DEFAULT_FROM_EMAIL=you@gmail.com \
+./gramps-connect-desktop
+</code></pre>
+<p>从终端运行时，<code>--browser</code> 会在 macOS/Windows 上跳过原生窗口，始终改在您的默认浏览器中打开——与 Linux 总是使用的回退方式相同（见<a href="architecture.html#repo-layout">架构</a>），只是由您主动选择而不是自动发生。如果您更想使用自己浏览器的开发者工具/扩展，或者在出现异常时想排除原生 webview 的问题，这会很方便：</p>
+<pre><code class="language-bash">./gramps-connect-desktop --browser
+</code></pre>
+<h3 id="把应用的数据放在别处">把应用的数据放在别处 <a id="keeping-the-apps-data-somewhere-else"></a></h3>
+<p>gramps-connect-desktop 保存的所有内容都位于您主文件夹中的 <code>.gramps-connect-desktop</code>。若要把它放在别处，例如在不碰自己数据的情况下试用新版本，请在启动应用之前把 <code>GRAMPS_CONNECT_DESKTOP_DIR</code> 设为另一个文件夹：<code>GRAMPS_CONNECT_DESKTOP_DIR=~/gc-test gramps-connect-desktop</code>。文件夹对话框以及对 Gramps 桌面版家谱的查找仍然使用您的主文件夹。</p>
+<h3 id="选择端口或从另一台电脑访问">选择端口，或从另一台电脑访问 <a id="choosing-the-port-or-reaching-it-from-another-computer"></a></h3>
+<p>默认情况下，应用监听 <code>127.0.0.1:5050</code>，因此只有运行它的那台电脑能打开它。<code>--port</code> 可选择其他端口，例如当 5050 已被其他程序占用时：</p>
+<pre><code class="language-bash">./gramps-connect-desktop --port 8080
+</code></pre>
+<p><code>--host 0.0.0.0</code> 还会接受来自您网络中其他设备的连接，例如在主电脑上运行它，再从另一个房间的笔记本电脑上使用。终端随后会打印在另一台设备上要打开的地址，例如 <code>http://192.168.1.20:5050</code>。您的防火墙可能需要放行该端口。</p>
+<p>这样做之前，请先创建您的账号：在任何账号存在之前，谁先打开应用，谁就会创建它。如果您还保留着早期版本的 <code>admin</code> 账号且密码仍是 <code>admin</code>，请先修改该密码（用户菜单 → <strong>个人资料</strong>）。只在您信任的网络上这样做。连接使用的是未加密的 HTTP，而连接公共 Wi-Fi 的笔记本电脑并不是安全的使用场所。要正式共享家谱，请参阅<a href="deploying.html">部署</a>。</p>
+<h2 id="故障排除">故障排除 <a id="troubleshooting"></a></h2>
+<ul>
+<li><strong>Windows SmartScreen（“Windows 已保护你的电脑”）</strong>——这是预期的，因为此构建未经代码签名。点击<strong>更多信息</strong> → <strong>仍要运行</strong>。</li>
+<li><strong>macOS Gatekeeper（“无法打开，因为 Apple 无法检查其是否包含恶意软件”）</strong>——此构建已使用 Developer ID 签名并经过 Apple 公证，所以不应发生这种情况。如果发生了，请先尝试一次性清除整个 <code>.app</code> 的隔离标记：<code>xattr -cr gramps-connect-desktop.app</code>（在终端中、在您解压它的文件夹里运行）。也请报告这个问题——这很可能意味着公证凭证在下载/解压后没有如预期那样保留下来，或者构建没有被正确公证。</li>
+<li><strong>apt/dnf 警告 <code>.deb</code>/<code>.rpm</code> 未签名，或跳过了 OpenPGP 检查</strong>——这是预期的。这些软件包由本仓库自己的 CI 构建，并未发布到已签名的发行版软件源中，因此从本地文件安装时总会这样；这并不表示有什么问题。</li>
+<li><strong><code>dnf: command not found</code> / <code>rpm: command not found</code></strong>——您的发行版基于 Debian/Ubuntu（或者出于其他原因没有提供 <code>rpm</code>），因此 <code>.rpm</code> 软件包不是合适的下载。请改为获取 <code>.deb</code> 文件，并用 <code>sudo apt install ./gramps-connect-desktop_*_amd64.deb</code> 安装（见上文的 <code>.deb</code> 部分）。</li>
+<li><strong>在任何平台上都没有出现窗口或浏览器标签页</strong>——一旦服务器启动，应用总会尝试自动打开一个；如果因故失败，请自己打开 <code>http://127.0.0.1:5050</code>（或您用 <code>--port</code> 指定的端口）。如果那里也没有任何服务在监听，说明在此之前就有东西崩溃了——请查看终端输出中的错误（Windows：在 <code>cmd</code>/PowerShell 窗口中运行 <code>gramps-connect-desktop.exe</code>，而不是双击，这样才能看到输出），并考虑附上该输出提交一个 issue。</li>
+<li><strong>应用无法启动 / 端口已被占用</strong>——每个端口只能运行一个实例（除非指定了 <code>--port</code>，否则为 <code>5050</code>）。关闭其他正在运行的副本，或任何占用该端口的程序，然后重试，或者用 <code>--port</code> 在另一个端口上启动这个实例。</li>
+<li><strong>打开的是浏览器标签页而不是原生窗口</strong>——应用总是先尝试原生窗口，如果做不到就会自动回退：在 Windows 上无法使用 WebView2（Windows 10/11 默认自带），或在 macOS 上无法使用 WKWebView（始终存在），或者在 Linux 上系统中没有安装 GTK3 + WebKit2（安装 <code>python3-gi</code>、<code>gir1.2-gtk-3.0</code> 和 <code>gir1.2-webkit2-4.1</code>，或您发行版中的等价软件包，然后重新启动即可获得原生窗口）。无论哪种情况，应用在浏览器标签页中都能完整工作——这只影响它的呈现方式，而不影响它能做什么。</li>
+<li><strong>从一棵空白家谱重新开始</strong>——删除主目录中的 <code>.gramps-connect-desktop</code> 文件夹，然后重新启动。</li>
+<li><strong>想要真正的多用户部署，而不是这个单用户本地版本？</strong> 请参阅<a href="deploying.html">部署</a>。</li>
+</ul>
+<p>关于数据安全，以及 gramps-connect-desktop 与 Gramps 桌面版和服务器部署的比较，另请参阅<a href="faq.html">常见问题</a>。</p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/Installing.zh_CN">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>

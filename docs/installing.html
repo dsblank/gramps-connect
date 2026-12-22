@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installing (gramps-connect-desktop) · Gramps Connect</title>
+<meta name="description" content="gramps-connect-desktop is the standalone build of Gramps Connect: one downloadable app that bundles the `app/` frontend and gramps-web-api's backend together…">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Installing (gramps-connect-desktop) · Gramps Connect">
+<meta property="og:description" content="gramps-connect-desktop is the standalone build of Gramps Connect: one downloadable app that bundles the `app/` frontend and gramps-web-api's backend together…">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/installing.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/installing.html">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/installing.html">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/installing.html">
+<link rel="alternate" hreflang="es" href="https://dsblank.github.io/gramps-connect/docs/es/installing.html">
+<link rel="alternate" hreflang="fr" href="https://dsblank.github.io/gramps-connect/docs/fr/installing.html">
+<link rel="alternate" hreflang="nl" href="https://dsblank.github.io/gramps-connect/docs/nl/installing.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/installing.html">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/installing.html">
+<link rel="icon" href="../app/public/favicon-32.png">
+<link rel="stylesheet" href="../app/src/design/tokens.css">
+<link rel="stylesheet" href="docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../"><img src="../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../blog/">Blog</a>
+<a href="../tour/">Tours</a>
+<a href="./">Documentation</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="Search..." aria-label="Search" data-lang="en" data-none="No matches">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">Menu</button>
+</div>
+<nav class="pages" id="pages" aria-label="Documentation">
+<p><strong><a href="./">Home</a></strong></p>
+<p><strong>Getting started</strong></p>
+<ul>
+<li><a href="overview.html">Overview</a></li>
+<li><a href="installing.html" aria-current="page">Installing</a></li>
+<li><a href="deploying.html">Deploying</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<p><strong>Using the app</strong></p>
+<ul>
+<li><a href="working-together.html">Working Together</a></li>
+<li><a href="messaging.html">Messaging</a></li>
+<li><a href="search-and-filters.html">Search &amp; Filters</a></li>
+<li><a href="goql.html">GOQL (advanced search)</a></li>
+<li><a href="charts.html">Charts</a></li>
+<li><a href="maps.html">Maps</a></li>
+<li><a href="stories-and-photos.html">Stories &amp; Photos</a></li>
+<li><a href="data-model-and-editing.html">Data Model &amp; Editing</a></li>
+<li><a href="citations.html">Citations</a></li>
+<li><a href="evidence-board.html">Evidence Board</a></li>
+<li><a href="gramplets.html">Gramplets &amp; Add-on Store</a></li>
+<li><a href="administration-and-settings.html">Administration &amp; Settings</a></li>
+</ul>
+<p><strong>Building &amp; contributing</strong></p>
+<ul>
+<li><a href="architecture.html">Architecture</a></li>
+<li><a href="under-the-hood.html">Under the Hood</a></li>
+<li><a href="development.html">Development</a></li>
+<li><a href="writing-gramplets.html">Writing Gramplets</a></li>
+<li><a href="roadmap.html">Roadmap &amp; Limitations</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">GitHub repo</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="Search results" hidden></section>
+<article data-lang="en">
+<p>🌐 <em>Also available in: <a href="de/installing.html">Deutsch</a> · <a href="es/installing.html">Español</a> · <a href="fr/installing.html">Français</a> · <a href="nl/installing.html">Nederlands</a> · <a href="zh-cn/installing.html">简体中文</a></em></p>
+<h1 id="installing-gramps-connect-desktop">Installing (gramps-connect-desktop)</h1>
+<p><strong>gramps-connect-desktop</strong> is the standalone build of Gramps Connect: one
+downloadable app that bundles the <a href="architecture.html">`app/`</a> frontend and
+<code>gramps-web-api</code>'s backend together with SQLite, and runs entirely on your
+own machine. It's the easiest way to try Gramps Connect today, and a real
+alternative to Gramps Desktop for day-to-day work on your own tree — not a
+limited preview of anything else.</p>
+<p>It's single-user by design: by default it only listens on <code>127.0.0.1</code>, so
+nothing about it is reachable over a network (see
+<a href="#choosing-the-port-or-reaching-it-from-another-computer">Configuration</a>
+to change that). The first time it starts, it asks you to create your
+own account (see <a href="#your-account">Your account</a>). If you want a whole family logged into
+one shared tree, or to see the live-collaboration features in action, see
+<a href="deploying.html">Deploying</a> instead — the standalone build has no one else's
+edits to watch appear.</p>
+<p>If someone else hosts your family's tree, you don't need to install
+anything; you can still
+<a href="#installing-a-family-tree-site-as-an-app">install the site as an app</a>
+from your browser.</p>
+<p>Every current download lives on the
+<strong><a href="https://github.com/dsblank/gramps-connect/releases/latest" target="_blank" rel="noreferrer noopener">latest release</a></strong>.
+All of them start with an empty tree called "Family Tree" (see
+<a href="#getting-started">Getting started</a> below for the ways to fill it).</p>
+<p>First run creates a small data directory in your home folder
+(<code>.gramps-connect-desktop</code>) holding that tree; later runs reuse it. Delete
+that folder to reset back to a blank slate. These are unsigned, x86_64-only
+builds, hence the OS warnings described below — not a sign anything is
+wrong.</p>
+<h2 id="windows">Windows</h2>
+<ol>
+<li>Download <code>gramps-connect-desktop-windows.zip</code> from the
+<a href="https://github.com/dsblank/gramps-connect/releases/latest" target="_blank" rel="noreferrer noopener">latest release</a>
+and unzip it (right-click → Extract All).</li>
+<li>Open the extracted folder and double-click <code>gramps-connect-desktop.exe</code>.</li>
+<li>Windows will likely show a <strong>SmartScreen</strong> warning ("Windows protected
+your PC") because this isn't a signed executable. Click <strong>More info</strong>,
+then <strong>Run anyway</strong>.</li>
+<li>A window opens automatically, running the app. The first time, create
+your account; after that, sign in with it.</li>
+</ol>
+<h2 id="macos-apple-silicon">macOS (Apple Silicon)</h2>
+<p>For M1/M2/M3/M4 Macs.</p>
+<ol>
+<li>Download <code>gramps-connect-desktop-macos-arm64.zip</code> from the
+<a href="https://github.com/dsblank/gramps-connect/releases/latest" target="_blank" rel="noreferrer noopener">latest release</a>
+and unzip it (double-click, or right-click → Open, depending on your
+Mac's settings) to get <code>gramps-connect-desktop.app</code>.</li>
+<li>Double-click <code>gramps-connect-desktop.app</code>. This build is signed with a
+Developer ID and notarized by Apple, so it should open normally with no
+Gatekeeper warning at all. If you see one anyway, see Troubleshooting
+below.</li>
+<li>A window opens automatically, running the app. The first time, create
+your account; after that, sign in with it.</li>
+</ol>
+<h2 id="macos-intel">macOS (Intel)</h2>
+<p>For older Intel-based Macs (pre-Apple Silicon). Same steps as Apple Silicon
+above, but download <code>gramps-connect-desktop-macos-intel.zip</code> instead.</p>
+<h2 id="linux-deb--debian-ubuntu-and-derivatives">Linux (.deb — Debian, Ubuntu, and derivatives)</h2>
+<p>Needs a Linux release from about 2019 or later: Ubuntu 20.04, Debian 10,
+Linux Mint 20, or newer (more exactly, glibc 2.28 or newer, which you can
+check with <code>ldd --version</code>). Older releases such as Ubuntu 18.04 can't run
+it. apt will refuse to install it there (see Troubleshooting).</p>
+<ol>
+<li>Download the <code>.deb</code> file (<code>gramps-connect-desktop_*_amd64.deb</code>) from the
+<a href="https://github.com/dsblank/gramps-connect/releases/latest" target="_blank" rel="noreferrer noopener">latest release</a>.</li>
+<li>Install it: <code>sudo apt install ./gramps-connect-desktop_*_amd64.deb</code>
+(installing from a local file rather than a repo, so apt will likely
+warn that the package isn't signed — expected, see Troubleshooting).</li>
+<li>Run <code>gramps-connect-desktop</code> from a terminal, or find "Gramps Connect
+Desktop" in your applications menu.</li>
+<li>It opens in a tab of your <strong>default web browser</strong>. On Linux it always
+does: there's no separate app window, because the window Linux could
+offer has fallen behind current browsers and broke parts of the app.
+The first time, create your account; after that, sign in with it.</li>
+<li>To uninstall: <code>sudo apt remove gramps-connect-desktop</code>.</li>
+</ol>
+<h2 id="linux-rpm--fedora-rhel-almalinux-and-derivatives">Linux (.rpm — Fedora, RHEL, AlmaLinux, and derivatives)</h2>
+<p>Needs Fedora 29, RHEL/AlmaLinux/Rocky 8, or newer
+(glibc 2.28 or newer; check with <code>ldd --version</code>).</p>
+<ol>
+<li>Download the <code>.rpm</code> file (<code>gramps-connect-desktop-*.x86_64.rpm</code>) from the
+<a href="https://github.com/dsblank/gramps-connect/releases/latest" target="_blank" rel="noreferrer noopener">latest release</a>.</li>
+<li>Install it: <code>sudo dnf install ./gramps-connect-desktop-*.x86_64.rpm</code> (on a
+system without <code>dnf</code>, <code>sudo rpm -i gramps-connect-desktop-*.x86_64.rpm</code>
+works too, just without automatic dependency resolution). As with the
+<code>.deb</code> above, installing from a local file means dnf/rpm will likely
+warn that the package isn't signed — expected.</li>
+<li>Run <code>gramps-connect-desktop</code> from a terminal, or find "Gramps Connect
+Desktop" in your applications menu.</li>
+<li>It opens in a tab of your <strong>default web browser</strong>, the same as the
+<code>.deb</code> above. The first time, create your account.</li>
+<li>To uninstall: <code>sudo dnf remove gramps-connect-desktop</code>.</li>
+</ol>
+<h2 id="installing-a-family-tree-site-as-an-app">Installing a family tree site as an app</h2>
+<p>You don't need any download to use a tree someone else hosts: it's a web
+site. But in Chrome or Edge you can install it as an app on your computer
+or phone, with its own icon and its own window, so it feels like a
+program instead of one more browser tab.</p>
+<h3 id="in-chrome-or-edge">In Chrome or Edge</h3>
+<p>Open the site and look at the right-hand end of the address bar for the
+install icon (a small screen with a down arrow). Click it, check the
+name and address in the box that appears, and choose <strong>Install</strong>. If
+the icon isn't there yet, click around the site for half a minute
+first, or use the browser's menu: <strong>Cast, save, and share → Install
+page as app</strong> in Chrome, <strong>Apps → Install this site as an app</strong> in Edge.</p>
+<p>The app opens on the site's front page, signed in as you were in the
+browser. To remove it, open its window's menu and choose <strong>Uninstall</strong>.</p>
+<h3 id="on-iphone-ipad-and-mac-safari">On iPhone, iPad, and Mac Safari</h3>
+<p>Use the Share button and choose <strong>Add to Home Screen</strong> (iPhone and
+iPad) or <strong>Add to Dock</strong> (Mac).</p>
+<h3 id="when-theres-no-install-option">When there's no install option</h3>
+<p>The site has to be reached over <code>https://</code> (or be on your own computer
+at <code>localhost</code>). A tree served over plain <code>http://</code> on a home network
+can still be used in a tab, but browsers won't offer to install it.
+Firefox on a computer doesn't install sites as apps.</p>
+<h2 id="your-account">Your account</h2>
+<p>There's no built-in login. The first time the app starts, it asks you
+to make up a username and password, and optionally your name. It doesn't
+ask for an email address: nothing on your own computer sends mail. That
+account is the site administrator of the desktop's tree, and you're
+signed in straight away. After that, the app shows the normal sign-in
+form.</p>
+<h2 id="getting-started">Getting started</h2>
+<p>While a tree has no people in it, the Home page starts with a
+<strong>Get started</strong> card offering the ways to begin:</p>
+<ul>
+<li><strong>Use my family tree from Gramps…</strong> opens a tree you already keep in
+Gramps on this computer, as it is (see
+<a href="#using-a-family-tree-from-desktop-gramps">Using a family tree from desktop Gramps</a>).</li>
+<li><strong>Import a file…</strong> brings in a GEDCOM file from another program or
+website, or a Gramps backup (<code>.gramps</code>), the same as <strong>Family Trees →
+Import… → Family Tree…</strong>.</li>
+<li><strong>Add the first person…</strong> starts from scratch, and opens that person
+once saved. They also become the Home Person, the one the Home Person
+card and the People list's house button go to, unless you've already
+chosen one.</li>
+</ul>
+<p>Until then it's the only thing on the Home page, since the other cards
+would all be empty. Each choice only shows for someone allowed to do it
+(someone who can do none of them sees the usual cards), and the card goes
+away once the tree has a person. It shows on a hosted server's empty
+trees too, without the Gramps choice, which is for the desktop app only.</p>
+<p>The <a href="https://dsblank.github.io/gramps-connect/tour/?tour=getting-started" target="_blank" rel="noreferrer noopener">Getting started tour</a>
+plays through both paths, a tree from Gramps and a new one from nothing,
+with the words read aloud.</p>
+<p>If you started the app with <code>--host</code> so other computers can reach it,
+create your account before anyone else opens it: until an account exists,
+whoever opens the app first creates it.</p>
+<p>Versions before this one created a fixed <code>admin</code> account with the
+password <code>admin</code>. Installs that already have it keep it; while it still
+has that password, the terminal says so when the app starts. Change it
+from your user menu → <strong>Profile</strong>, especially if other computers can
+reach the app.</p>
+<h2 id="more-than-one-tree">More than one tree</h2>
+<p>The desktop app can hold several family trees, not just the one it
+starts with. Your account is the site administrator, so
+<strong>Family Trees → Manage Family Trees…</strong> can create more trees, rename
+them, and turn them on or off. Each tree keeps its photos and other media
+in its own folder (<code>media/&lt;tree ID&gt;/</code> inside <code>.gramps-connect-desktop</code>),
+so trees never see each other's files.</p>
+<h3 id="upgrading-from-an-earlier-version">Upgrading from an earlier version</h3>
+<p>Earlier versions ran with exactly one tree, set up differently. The first
+time a newer version starts, it converts your data folder automatically,
+with nothing for you to do. The <code>admin</code> login of those versions becomes
+a site administrator of your existing tree, any other accounts you added stay on
+that tree with the same roles, and your media files move into the tree's
+own folder. The terminal prints one line saying what was converted. It
+only does this once. If it gets interrupted, it finishes the next time
+you start the app.</p>
+<h3 id="using-a-family-tree-from-desktop-gramps">Using a family tree from desktop Gramps</h3>
+<p>If you already keep your family tree in Gramps 6.0, Gramps Connect Desktop
+can use it as it is: the same database and the same media folder, with
+nothing exported, imported or copied. Changes you make in either program
+are in the other one too.</p>
+<p>Sign in as the site administrator and click <strong>Use my family tree from
+Gramps…</strong> on the Home page's <a href="#getting-started">Get started</a> card, or open
+<strong>Family Trees → Manage Family Trees…</strong> and click <strong>From Gramps…</strong>. The list shows the trees Gramps keeps in its usual place.
+For a tree kept somewhere else, click <strong>Choose…</strong> beside <strong>Family tree
+folder</strong> and pick the folder Gramps keeps it in (the one holding
+<code>sqlite.db</code>), or type its path. The media folder starts as the tree's own "Base path
+for relative media paths" from Gramps, and its own <strong>Choose…</strong> button
+changes it. <strong>Choose…</strong> opens your computer's folder dialog, so it only
+appears on the computer Gramps Connect Desktop runs on. On Linux it needs
+<code>zenity</code> or <code>kdialog</code>, which most desktops already have; without them, type
+the path. Before anything is done, the dialog says how many of the tree's
+media files can be shown. If the media folder can't be found, or the tree
+has none, you can still use the tree; its photos and documents just show as
+missing. Click <strong>Use this tree</strong> and Gramps Connect switches to it. In
+<strong>Manage Family Trees</strong>, a <strong>Gramps</strong> label marks the trees used this way,
+and the People column shows how many people each has.</p>
+<p>If you set a Home Person in Gramps (<strong>Edit → Set Home Person</strong>), it's your
+<a href="search-and-filters.html#the-home-person">home person</a> here too, until you
+pick another.</p>
+<p><strong>Use this tree</strong> also builds the tree's search index, which search and the
+Evidence Board's <strong>Add…</strong> need to find anything. On a large tree this takes
+a minute or two. It works even while Gramps has the tree open. A tree you
+started using in an earlier version has no index yet: search and <strong>Add…</strong>
+say so, with a <strong>Build search index</strong> button.</p>
+<p>Only one program can change the tree at a time. While Gramps has the tree
+open, it locks it, and Gramps Connect shows <strong>Read-only: locked by Gramps</strong>
+at the top; nothing can be changed there. Close the tree in Gramps (or quit
+Gramps) to make changes in Gramps Connect again.</p>
+<p>Sometimes a lock is left behind: when Gramps, or a script, stopped without
+closing the tree. Gramps Connect can't tell that apart from Gramps really
+having it open, so such a tree stays <strong>Locked</strong> in the <strong>From Gramps…</strong> list
+and read-only in use. Opening and closing the tree in Gramps clears the
+lock. The site administrator can also click <strong>Unlock…</strong> (in the list, or
+on the read-only label at the top), which says who locked the tree and
+when, and asks first, like Gramps' own "break lock". Only unlock a tree
+Gramps isn't using: otherwise both programs could change it at once.</p>
+<p>When you change the tree in
+Gramps, Gramps Connect notices once Gramps closes it, brings its search
+up to date, and offers to reload so you see the changes. Changes made in
+Gramps don't appear in Gramps Connect's <strong>History</strong>, and can't be undone
+there; use Gramps' own Undo for those.</p>
+<p>The tree has to be stored in SQLite, the Gramps 6 default, and made by the
+same version of Gramps that Gramps Connect uses (6.0). Gramps Connect never
+upgrades your tree. If Gramps later upgrades it, for example after you
+install a newer Gramps, Gramps Connect shows <strong>Can't open this tree</strong> and
+says why, and you can keep using it in Gramps.</p>
+<p>Photos and other files appear when their path in Gramps is relative to the
+media folder, such as <code>photos\grandma.jpg</code>. Files stored with a full path
+(<code>D:\media\grandma.jpg</code>), and files outside the media folder, show as
+missing. Gramps Connect doesn't change your paths. If you want those files
+to appear, Gramps' <strong>Tools → Utilities → Media Manager → Convert paths from
+absolute to relative</strong> rewrites full paths inside the media folder; it
+changes only the paths stored in the tree, and moves no files.</p>
+<p>Gramps Connect adds a few files of its own: <code>undo.db</code> in the tree's folder
+(its History), and any photos you add in Gramps Connect, in the media
+folder. Gramps ignores both. <strong>Stop using…</strong> in the same dialog removes
+the tree from Gramps Connect and leaves every file exactly as it is. If
+the tree's folder is on a drive that isn't connected, the app still
+starts and the tree shows as unavailable until the drive is back.</p>
+<h3 id="keeping-a-trees-media-somewhere-else">Keeping a tree's media somewhere else</h3>
+<p>Like desktop Gramps' "Base path for relative media paths", each tree can
+use its own media folder anywhere on your computer, for example the
+folder desktop Gramps already uses for that tree. Replace the tree's
+folder inside <code>.gramps-connect-desktop/media/</code> with a link to the folder
+you want:</p>
+<ol>
+<li>Close the app.</li>
+<li>In <code>.gramps-connect-desktop/media/</code>, find the tree's folder. Each
+folder there is named after a tree's ID (in a browser, the ID also
+shows in the address after <code>#/t/</code>). Move anything in it into your
+other folder, then delete the empty folder.</li>
+<li>Make a link with the same name. On Linux or macOS:
+<code>ln -s /path/to/your/media ~/.gramps-connect-desktop/media/&lt;tree ID&gt;</code>.
+On Windows, in a Command Prompt:
+<code>mklink /J "%USERPROFILE%\.gramps-connect-desktop\media\&lt;tree ID&gt;" "D:\Your\Media"</code>.</li>
+<li>Start the app again.</li>
+</ol>
+<p>The link has to be the tree's folder itself. Links to other places
+<em>inside</em> the tree's folder don't work: for safety, the server refuses to
+open files that turn out to be outside the tree's folder. Media paths
+in the tree must be relative to the linked folder, as they are when desktop
+Gramps' base path points there. If yours are absolute paths, change them
+first in desktop Gramps with <strong>Tools → Utilities → Media Manager →
+Convert paths from absolute to relative</strong>.</p>
+<p>Anything you add in Gramps Connect (photos, saved filters, gramplets,
+reports) is saved in the linked folder too, as files with long
+checksum names. If the folder is on a drive that isn't connected, the
+app still starts. It prints a warning, and the tree's media shows as
+missing until the drive is back.</p>
+<h2 id="configuration">Configuration</h2>
+<p>gramps-connect-desktop works with no configuration at all. The one optional
+knob is outbound e-mail: by default, anything that would send mail
+(password reset, e-mail confirmation, new-user notification — not that
+there's anyone to notify on a single-user build) just fails with
+"Connection was refused," since there's no mail server on your machine for
+it to talk to. To actually send those e-mails, set these environment
+variables before launching the app:</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GRAMPSWEB_EMAIL_HOST</code></td>
+<td>SMTP server hostname</td>
+</tr>
+<tr>
+<td><code>GRAMPSWEB_EMAIL_PORT</code></td>
+<td>SMTP server port (default <code>465</code>)</td>
+</tr>
+<tr>
+<td><code>GRAMPSWEB_EMAIL_HOST_USER</code></td>
+<td>SMTP login username</td>
+</tr>
+<tr>
+<td><code>GRAMPSWEB_EMAIL_HOST_PASSWORD</code></td>
+<td>SMTP login password</td>
+</tr>
+<tr>
+<td><code>GRAMPSWEB_DEFAULT_FROM_EMAIL</code></td>
+<td>"From" address on sent e-mails</td>
+</tr>
+<tr>
+<td><code>GRAMPSWEB_EMAIL_USE_SSL</code></td>
+<td><code>true</code>/<code>false</code> — implicit TLS/SSL connection</td>
+</tr>
+<tr>
+<td><code>GRAMPSWEB_EMAIL_USE_STARTTLS</code></td>
+<td><code>true</code>/<code>false</code> — plain connection upgraded via STARTTLS</td>
+</tr>
+<tr>
+<td><code>GRAMPSWEB_EMAIL_USE_TLS</code></td>
+<td><code>true</code>/<code>false</code> — older alias; prefer the two above (default <code>true</code>, i.e. implicit TLS)</td>
+</tr>
+</tbody></table>
+<p>Only the variables you set take effect; anything left unset falls back to
+gramps-web-api's own default for that option. For example, to send through
+Gmail with an <a href="https://support.google.com/accounts/answer/185833" target="_blank" rel="noreferrer noopener">app password</a>:</p>
+<pre><code class="language-bash">GRAMPSWEB_EMAIL_HOST=smtp.gmail.com \
+GRAMPSWEB_EMAIL_PORT=587 \
+GRAMPSWEB_EMAIL_HOST_USER=you@gmail.com \
+GRAMPSWEB_EMAIL_HOST_PASSWORD=your-app-password \
+GRAMPSWEB_EMAIL_USE_STARTTLS=true \
+GRAMPSWEB_DEFAULT_FROM_EMAIL=you@gmail.com \
+./gramps-connect-desktop
+</code></pre>
+<p>Run from a terminal, <code>--browser</code> skips the native window on macOS/Windows
+and always opens in your default browser instead — the way Linux always
+opens it, just chosen rather than automatic. Handy if you'd rather use your own
+browser's devtools/extensions (a password manager such as KeePassXC, say),
+or want to rule out the native webview when
+something looks wrong:</p>
+<pre><code class="language-bash">./gramps-connect-desktop --browser
+</code></pre>
+<h3 id="keeping-the-apps-data-somewhere-else">Keeping the app's data somewhere else</h3>
+<p>Everything gramps-connect-desktop stores lives in
+<code>.gramps-connect-desktop</code> in your home folder. To keep it somewhere else,
+for example to try a new version without touching your own data, set
+<code>GRAMPS_CONNECT_DESKTOP_DIR</code> to another folder before starting the app:
+<code>GRAMPS_CONNECT_DESKTOP_DIR=~/gc-test gramps-connect-desktop</code>. Folder
+dialogs and the search for desktop Gramps' trees still use your home
+folder.</p>
+<h3 id="choosing-the-port-or-reaching-it-from-another-computer">Choosing the port, or reaching it from another computer</h3>
+<p>By default the app listens on <code>127.0.0.1:5050</code>, so only the computer it's
+running on can open it. <code>--port</code> picks a different port, for example
+when something else already uses 5050:</p>
+<pre><code class="language-bash">./gramps-connect-desktop --port 8080
+</code></pre>
+<p><code>--host 0.0.0.0</code> also accepts connections from other machines on your
+network, for example to run it on your main PC and use it from a laptop in
+another room. The terminal then prints the address to open on the other
+machine, such as <code>http://192.168.1.20:5050</code>. Your firewall may need to
+allow that port. Nothing needs to be installed on the other machine: it
+only needs a web browser, so a tablet or phone works too.</p>
+<p>The other machine can use that IP address or this computer's own name
+(such as <code>http://mypc.local:5050</code>). Any other name is refused, so a web
+page can't trick a browser into reaching Gramps Connect under a name of
+its own. If your router gives this computer another name, add it with
+<code>--allow-host</code>, for example
+<code>./gramps-connect-desktop --host 0.0.0.0 --allow-host genealogy.home</code>.</p>
+<p>Create your account before you do this: until an account exists, whoever
+opens the app first creates it. If you still have the <code>admin</code> account of
+earlier versions with its password <code>admin</code>, change that password first
+(user menu → <strong>Profile</strong>). Only do this on a network you
+trust. The connection is plain HTTP, and a laptop on public Wi-Fi isn't a
+safe place for it. To share a tree properly, see <a href="deploying.html">Deploying</a>.</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<ul>
+<li><strong>Windows SmartScreen ("Windows protected your PC")</strong> — expected, since
+this build isn't code-signed. Click <strong>More info</strong> → <strong>Run anyway</strong>.</li>
+<li><strong>macOS Gatekeeper ("cannot be opened because Apple cannot check it for
+malicious software")</strong> — this build is signed with a Developer ID and
+notarized by Apple, so this shouldn't happen. If it does, first try
+clearing the quarantine flag from the whole <code>.app</code> at once:
+<code>xattr -cr gramps-connect-desktop.app</code> (run from Terminal, in the folder
+you unzipped it into). Please also report it — it likely means the
+notarization ticket didn't survive being downloaded/unzipped as expected,
+or the build wasn't notarized correctly.</li>
+<li><strong>apt/dnf warns the <code>.deb</code>/<code>.rpm</code> isn't signed, or skips an OpenPGP
+check</strong> — expected. These packages are built by this repo's own CI, not
+published to a signed distro repository, so installing them from a local
+file always looks this way; it doesn't mean anything is wrong.</li>
+<li><strong>apt/dnf says the package needs a newer <code>libc6</code> or <code>glibc</code>, or the app
+stops at launch with <code>GLIBC_2.28' not found</code></strong> — your Linux release
+is older than the app supports (glibc 2.28, from about 2019: Ubuntu
+20.04, Debian 10, Fedora 29, RHEL 8). The fix is to upgrade to a newer
+release of your distribution. Until then, Gramps Connect can still run
+on a server or in Docker (see <a href="deploying.html">Deploying</a>) and be used from
+a browser on this computer. Packages from version 1.17.0 and earlier
+install anyway and only fail when started.</li>
+<li><strong><code>dnf: command not found</code> / <code>rpm: command not found</code></strong> — your distro is
+Debian/Ubuntu-based (or otherwise doesn't ship <code>rpm</code>), so the <code>.rpm</code>
+package is the wrong download. Grab the <code>.deb</code> file instead and install
+it with <code>sudo apt install ./gramps-connect-desktop_*_amd64.deb</code> (see the
+<code>.deb</code> section above).</li>
+<li><strong>No window or browser tab appears on any platform</strong> — the app always
+tries to open one automatically once its server is up; if that somehow
+fails, open <code>http://127.0.0.1:5050</code> yourself (or the port you passed with <code>--port</code>). If nothing is listening
+there either, something crashed before reaching that point — check the
+terminal output (Windows: run <code>gramps-connect-desktop.exe</code> from a <code>cmd</code>/
+PowerShell window instead of double-clicking, so you can see it) for an
+error, and consider opening an issue with that output.</li>
+<li><strong>The app won't start / port already in use</strong> — the app says so and
+stops (a message box on Windows and macOS). Only one instance can run
+per port (<code>5050</code> unless you passed <code>--port</code>). Close any other running
+copy, or anything else using that port, and try again, or start this one
+on another port with <code>--port</code>.</li>
+<li><strong>A browser tab opens instead of a native window</strong> — on Linux that's
+how the app always opens. On Windows and macOS it tries its own window
+first and falls back to the browser if it can't open one: WebView2 on
+Windows (present by default on Windows 10/11) or WKWebView on macOS
+(always present) couldn't be reached. On Windows a message box then says
+why (see <a href="#when-windows-cant-open-the-apps-own-window">below</a>). The app
+works fully in the browser tab either way; this only affects how it's
+presented, not what it can do.</li>
+<li><strong>Start over from a blank tree</strong> — delete the <code>.gramps-connect-desktop</code>
+folder in your home directory, then relaunch.</li>
+<li><strong>Looking for a real multi-user deployment instead of this single-user
+local build?</strong> See <a href="deploying.html">Deploying</a>.</li>
+</ul>
+<h3 id="going-back-to-an-older-version">Going back to an older version</h3>
+<p>A newer version sometimes updates <code>users.sqlite</code>, the file in the
+<code>.gramps-connect-desktop</code> folder that holds your account and password.
+It copies the file to <code>users.sqlite.bak-&lt;date and time&gt;</code> first. Your
+family trees aren't changed by this.</p>
+<p>An older version can't read the updated file. If you go back to one, it
+stops at start-up with a message saying so (a message box on Windows and
+macOS) instead of opening. It changes nothing. To fix it, either install
+the newer version again, or, to keep the older one, replace <code>users.sqlite</code>
+with the newest <code>users.sqlite.bak-…</code> copy and start again. The message
+names that copy and the folder it's in. Account or password changes made
+since the copy was taken are lost.</p>
+<h3 id="when-windows-cant-open-the-apps-own-window">When Windows can't open the app's own window</h3>
+<p>On Windows the app's window needs Microsoft .NET Framework 4.7.2 or newer
+and the Microsoft Edge WebView2 Runtime, which most Windows 10 and 11
+computers already have. If one is missing, the app opens in your web
+browser instead and a message box says which one, offering to open
+Microsoft's download page. Install it and start the app again to get its
+own window. The message box appears once for each problem, not on every
+start.</p>
+<p>The window also can't open when the app is run from a network drive. The
+message box then asks you to copy the <code>gramps-connect-desktop</code> folder to
+this computer, for example into Documents, and run it from there.</p>
+<p>Files unzipped with <strong>Extract All</strong> are marked as downloaded from the
+internet, which used to stop the window from opening. The app now clears
+that mark from its own files when it starts, so there's nothing to do.</p>
+<h3 id="the-log-file">The log file</h3>
+<p>Everything the app prints while it runs is also saved in
+<code>gramps-connect-desktop.log</code>, in the <code>.gramps-connect-desktop</code> folder in
+your home folder (on Windows, <code>C:\Users\&lt;your name&gt;\.gramps-connect-desktop</code>).
+The log from the time before is kept beside it as
+<code>gramps-connect-desktop.previous.log</code>. If something goes wrong, including
+the app's own window not opening, attach that file when you report it: it
+has the details of what happened.</p>
+<p>See also <a href="faq.html">FAQ</a> for questions about data safety and how
+gramps-connect-desktop compares to Gramps Desktop and the server
+deployment.</p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/Installing">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>搜索与筛选 · Gramps Connect</title>
+<meta name="description" content="如何在家谱中找到内容：浏览相关记录、搜索，以及无需学习查询语言就能构建筛选器。">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="搜索与筛选 · Gramps Connect">
+<meta property="og:description" content="如何在家谱中找到内容：浏览相关记录、搜索，以及无需学习查询语言就能构建筛选器。">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/zh-cn/search-and-filters.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/search-and-filters.html">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/search-and-filters.html">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/search-and-filters.html">
+<link rel="alternate" hreflang="es" href="https://dsblank.github.io/gramps-connect/docs/es/search-and-filters.html">
+<link rel="alternate" hreflang="fr" href="https://dsblank.github.io/gramps-connect/docs/fr/search-and-filters.html">
+<link rel="alternate" hreflang="nl" href="https://dsblank.github.io/gramps-connect/docs/nl/search-and-filters.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/search-and-filters.html">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/search-and-filters.html">
+<link rel="icon" href="../../app/public/favicon-32.png">
+<link rel="stylesheet" href="../../app/src/design/tokens.css">
+<link rel="stylesheet" href="../docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="../docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../../"><img src="../../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../../blog/">Blog</a>
+<a href="../../tour/">Tours</a>
+<a href="./">文档</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="搜索…" aria-label="搜索" data-lang="zh_CN" data-none="没有匹配项">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">菜单</button>
+</div>
+<nav class="pages" id="pages" aria-label="文档">
+<p><strong><a href="./">首页</a></strong></p>
+<p><strong>入门</strong></p>
+<ul>
+<li><a href="overview.html">概览</a></li>
+<li><a href="installing.html">安装</a></li>
+<li><a href="deploying.html">部署</a></li>
+<li><a href="faq.html">常见问题</a></li>
+</ul>
+<p><strong>使用应用</strong></p>
+<ul>
+<li><a href="working-together.html">协作</a></li>
+<li><a href="messaging.html">消息</a></li>
+<li><a href="search-and-filters.html" aria-current="page">搜索与筛选</a></li>
+<li><a href="goql.html">GOQL（高级搜索）</a></li>
+<li><a href="charts.html">图表</a></li>
+<li><a href="maps.html">地图</a></li>
+<li><a href="stories-and-photos.html">故事与照片</a></li>
+<li><a href="data-model-and-editing.html">数据模型与编辑</a></li>
+<li><a href="gramplets.html">Gramplet 与插件商店</a></li>
+<li><a href="administration-and-settings.html">管理与设置</a></li>
+</ul>
+<p><strong>开发与贡献</strong></p>
+<ul>
+<li><a href="architecture.html">架构</a></li>
+<li><a href="under-the-hood.html">底层细节</a></li>
+<li><a href="development.html">开发</a></li>
+<li><a href="writing-gramplets.html">编写 Gramplet</a></li>
+<li><a href="roadmap.html">路线图与限制</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">GitHub 仓库</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="搜索结果" hidden></section>
+<article data-lang="zh_CN">
+<p>🌐 <em><a href="../search-and-filters.html">English</a> · <a href="../de/search-and-filters.html">Deutsch</a> · <a href="../es/search-and-filters.html">Español</a> · <a href="../fr/search-and-filters.html">Français</a> · <a href="../nl/search-and-filters.html">Nederlands</a></em></p>
+<h1 id="搜索与筛选">搜索与筛选</h1>
+<p>如何在家谱中找到内容：浏览相关记录、搜索，以及无需学习查询语言就能构建筛选器。</p>
+<h2 id="深入查看而不迷失位置">深入查看而不迷失位置 <a id="drilling-down-without-losing-your-place"></a></h2>
+<p>从列表中选择一个人（或家庭、地点、事件……），与之相关的一切都会显示在旁边：其事件、家庭、照片、笔记和来源。点击其中任意一项，它自己的详情会在下方打开，而列表和您最初的选择始终停留在原处，无论您深入多少层。</p>
+<h3 id="后退与前进">后退与前进 <a id="back-and-forward"></a></h3>
+<p>每个页面顶部 Gramps Connect 名称旁的两个箭头会在您去过的地方之间后退和前进：您选过的每条记录、切换到的每个列表，以及打开过的每个地图、时间线、图表或搜索页面。无处可去时它们会变灰。</p>
+<p>它们与浏览器自身的“后退”和“前进”按钮共用同一份历史，所以两者都能用。区别在于应用的后退箭头会停在您在 Gramps Connect 中打开的第一个页面，而不会带您离开网站。在没有浏览器工具栏的桌面应用中，这两个箭头就是后退的方式。</p>
+<h2 id="搜索整棵家谱">搜索整棵家谱 <a id="searching-the-whole-tree"></a></h2>
+<p>一个搜索框可同时搜索所有类型的记录（人物、家庭、事件、地点、来源）。结果像搜索引擎一样排列，按匹配程度排序，并附有上下文片段。</p>
+<h3 id="视图菜单">“视图”菜单 <a id="the-view-menu"></a></h3>
+<p><strong>视图 → 搜索全部</strong> 是“视图”菜单的第一项。它下面是回到您已知记录的途径：<strong>书签</strong>、<strong>已访问</strong> 和 <strong>变更日志</strong>。</p>
+<p>分隔线之后是整棵家谱的全景视图。<strong>全部地图</strong> 和 <strong>全部时间线</strong> 显示每一条记录，不同于单条记录上的“地图”和“时间线”按钮只显示那一条。<strong>图表（主人翁）</strong> 会以您的<a href="#the-home-person">主人翁</a>为中心打开家谱图表；如果您还没有设置主人翁，则会请您选择一个人。</p>
+<p>再一条分隔线之后的最后一组打开应用自己的列表：<strong>输出</strong>、<strong>讨论</strong>、<strong>故事</strong> 和 <strong>博客</strong>，与侧边栏中的列表相同。</p>
+<h3 id="最佳匹配优先">最佳匹配优先 <a id="best-matches-first"></a></h3>
+<p>最接近的匹配总在最上面。Gramps Web API 3.25.0 改变了搜索结果的评分方式，而应用能读取两种评分，因此无论您的服务器运行哪个版本，顺序都相同。</p>
+<h3 id="用您的语言搜索">用您的语言搜索 <a id="searching-in-your-language"></a></h3>
+<p>搜索使用您为应用选择的语言。每个结果下方的细节（日期、事件类型）都以该语言书写。在 Gramps Web API 3.25.0 或更高版本上，您还可以用标准类型在您语言中的名称来搜索：例如应用设为德语时，“Taufe”会找到洗礼。</p>
+<h3 id="搜索索引尚未构建时">搜索索引尚未构建时 <a id="when-the-search-index-isnt-built-yet"></a></h3>
+<p>搜索整棵家谱需要服务器的搜索索引，它与家谱本身分开构建。带有后台任务队列的服务器会自行构建它。没有任务队列时，它会一直为空，直到有人构建它，例如在升级到 Gramps Web API 3.25.0 之后，因为该版本用新索引替换了旧索引。</p>
+<p>索引为空时，搜索页面会说明这一点，而不是只是什么也找不到。家谱所有者和管理员会在那里直接看到 <strong>构建搜索索引</strong> 按钮；构建完成后，您输入的搜索会重新运行。其他人会被告知去请家谱所有者构建，所有者也可以通过 <strong>工具 → 重建搜索索引</strong> 来构建。服务器自行构建索引期间，页面也会说明，并请您几分钟后再试。</p>
+<h3 id="最近更改的记录">最近更改的记录 <a id="recently-changed-records"></a></h3>
+<p><strong>视图 → 变更日志</strong> 列出家谱中的每一条记录，最近更改的排在最前（无论是谁更改的），按“今天”“昨天”“最近 7 天”“最近 30 天”和“更早”分组。每一条都像搜索结果一样，带有缩略图和一行细节，点击即可打开该记录。顶部的标签页可把列表限定为一种记录，例如只看人物或只看地点。</p>
+<p>每条记录右侧的三列进一步说明其最近一次更改：</p>
+<ul>
+<li><strong>何时：</strong> 日期和时间，以及距今多久。</li>
+<li><strong>何人：</strong> 做出更改的人。</li>
+<li><strong>何事：</strong> 记录是新增还是更新、哪些字段有变化，以及它总共有过多少次更改。</li>
+</ul>
+<p>“何人”和“何事”两列来自记录的变更历史，也就是其 <strong>历史</strong> 按钮所显示的那份。在服务器开始保存历史之前最后一次更改的记录，或只在 Gramps 桌面版中更改过的记录，在那里会显示“未记录”。窗口较窄时，这些列会移到每条记录的下方。</p>
+<p>页面每次显示二十条；底部的 <strong>加载更多</strong> 会再加载二十条。讨论、故事和聊天消息不在其中，因为它们有各自的页面。它是首页 <strong>变更日志</strong> 卡片的完整版，卡片上的 <strong>查看全部更改</strong> 链接会打开它。</p>
+<p>它读取的是与整棵家谱搜索相同的搜索索引，因此在索引尚未构建时会显示同样的提示和 <strong>构建搜索索引</strong> 按钮。</p>
+<h3 id="您访问过的记录">您访问过的记录 <a id="records-youve-visited"></a></h3>
+<p><strong>视图 → 已访问</strong> 列出您打开过的记录，最近的排在最前，按“今天”“昨天”“最近 7 天”“最近 30 天”和“更早”分组。每一条都像搜索结果一样，并显示您上次打开它的时间和它上次更改的时间。再次打开某条记录会把它移回顶部，而不会列出两次。顶部的标签页可把列表限定为一种记录。</p>
+<p>当您在列表中选中一条记录并停留一秒时，它才算被访问，这样用方向键快速浏览列表就不会把页面塞满。点击指向记录的链接、搜索结果，或使用后退和前进也算。列表打开时自动选中的第一条记录不算。</p>
+<p>该列表保存在您的浏览器中，而不在服务器上，所以只属于您，也只在那台电脑上：桌面应用和网页浏览器各有各的列表。它保存您最近的 200 条记录，每棵家谱、每个登录的人各有一份列表。您打开之后被删除的记录会从列表中消失。顶部的 <strong>清除历史</strong> 会清空它。</p>
+<p>首页的 <strong>最近访问</strong> 卡片显示您最近的八条，点击 <strong>查看全部访问</strong> 打开此页面。</p>
+<h3 id="书签">书签 <a id="bookmarks"></a></h3>
+<p>记录详情中其名称旁的星标会把它标为书签；再点一次即可移除书签。<strong>视图 → 书签</strong> 列出全部书签，每种记录（人物、家庭、地点等）各占一节，按添加的顺序排列，并显示每条记录上次更改的时间。顶部的标签页只显示一种。</p>
+<p>这些是 Gramps 自己的书签，保存在家谱本身中，因此在这棵家谱上工作的每个人看到的都是同一份列表，Gramps 桌面版打开同一个数据库时也一样。添加或移除书签需要编辑家谱的权限。其他人只会在已经加了书签的记录上看到星标，且无法更改它。标签不能加书签，因为 Gramps 没有针对标签的书签。</p>
+<p>每次打开页面都会重新加载列表，以便获取别人在此期间新增的书签。记录已被删除的书签不会显示，但仍留在共享列表中；页面底部的一行会统计这类书签的数量。</p>
+<p>首页的 <strong>书签</strong> 卡片显示前八个，点击 <strong>查看全部书签</strong> 打开此页面。</p>
+<h3 id="纪念日">纪念日 <a id="anniversaries"></a></h3>
+<p>首页的 <strong>纪念日</strong> 卡片显示日期和月份落在接下来 7 天内的出生、婚姻和死亡，最近的排在最前，卡片角落标出所涵盖的日期（“11月4日 – 10日”）。每一行显示事件及其所属的人、原始日期、它是多少周年，以及还有多久：“今天”“明天”“5 天后”。点击一行即可打开那个人，婚姻则打开那对夫妇。</p>
+<h3 id="繁忙的一周里近期事件优先">繁忙的一周里近期事件优先 <a id="recent-events-win-a-busy-week"></a></h3>
+<p>卡片显示八条。当这一周的事件更多时，最近的事件优先入选，因此姐妹的第 14 个结婚纪念日会胜过高祖父 1890 年的去世，没有年份的日期排在最后。这八条仍按远近排列（同一天内最近的排在前），下方一行说明这一周还有多少条。</p>
+<h3 id="更早和更晚的纪念日">更早和更晚的纪念日 <a id="earlier-and-later-anniversaries"></a></h3>
+<p><strong>‹</strong> 和 <strong>›</strong> 箭头让卡片每次后退或前进一周。从起点按 <strong>‹</strong> 会显示您刚错过的那一周，带有“昨天”或“5 天前”，以及当时每个事件的周年数。箭头最多向前或向后一年。</p>
+<p>已经看过的时间段会立即显示。新的时间段在数据到达前，会把当前列表淡化显示，并在箭头旁显示一个小的加载指示器。</p>
+<h3 id="仅在世者">仅在世者 <a id="only-living"></a></h3>
+<p>勾选卡片标题下方的 <strong>仅在世者</strong>，即可略去所有已去世的人。死亡事件会消失，出生只在此人在世时显示，婚姻只在双方都在世时显示。没有关联任何人的事件也会被略去。</p>
+<p>如果某人有死亡记录（埋葬或火化也算），或者其出生距今已超过家谱的 <strong>在世年龄上限</strong>（默认 110 年，可在<a href="administration-and-settings.html#living-age-limit">首选项</a>中修改），就算作已去世。缺少出生时，洗礼可替代出生。既没有死亡记录也没有出生年份的人算作在世。</p>
+<p>同一上限也适用于事件本身：距今超过在世年龄上限的婚姻会被略去，即使双方的出生和死亡都没有记录，因为他们不可能都还在世。</p>
+<p>该复选框会记在这个浏览器中。勾选后，卡片可能显示“……也许还有更多”而不是确切数字，因为它一旦找到八条就停止检查。</p>
+<h3 id="哪些日期算数">哪些日期算数 <a id="which-dates-count"></a></h3>
+<p>只有精确的日期才算。标为“约”“之前”“之后”或“估计”的日期、范围或时段、缺少日或月的日期，以及公历以外历法的日期都会被略去。有日和月但没有年份的日期会被包括，只是不显示周年数。</p>
+<p>卡片涵盖家谱中的所有人，无论在世与否。私密事件只对有权查看私密记录的人显示。</p>
+<p>卡片与首页其余部分分开加载，在列表到达前显示“正在查找纪念日…”，这样其他卡片不必等它。在非常大的家谱上，以访客身份登录的人可能需要等待几秒钟。</p>
+<h2 id="搜索单个列表">搜索单个列表 <a id="searching-one-list"></a></h2>
+<p>每个列表还有自己的搜索框。</p>
+<h3 id="纯文本搜索">纯文本搜索 <a id="plain-text-search"></a></h3>
+<p>默认情况下，搜索框会对该记录类型的常用字段进行快速的纯文本匹配。</p>
+<h3 id="goql-搜索">GOQL 搜索 <a id="goql-search"></a></h3>
+<p>搜索框旁的复选框可将其切换为 <a href="goql.html">GOQL</a>，一种用于提出更具体问题的小型查询语言：例如所有某个姓氏、在某年之前出生于某地的人，或所有母亲先于父亲去世的家庭。</p>
+<h3 id="您的选择保持不变">您的选择保持不变 <a id="your-selection-stays-put"></a></h3>
+<p>输入新的搜索、清除搜索、应用筛选器或点击列标题排序，都会保留您选中的记录，只要它仍在结果中。如果不在，选择会移到当前显示结果的第一行。</p>
+<h2 id="筛选器">筛选器 <a id="filters"></a></h2>
+<p>每个主列表（人物、家庭、事件、地点、存储库、来源、引用、媒体、笔记；除标签外的所有列表）标题旁的 <strong>筛选器</strong> 按钮会打开一个对话框，用于选择已保存的筛选器或构建自己的筛选器。</p>
+<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/filters.gif" alt="在人物列表上用两条规则（“Females”和“People with media”）构建筛选器：应用后列表缩小到 34 人，标题处显示该筛选器；清除后完整列表恢复" width="720" height="428"></p>
+<h3 id="选择已保存的筛选器">选择已保存的筛选器 <a id="picking-a-saved-filter"></a></h3>
+<p><strong>加载已保存的筛选器…</strong> 会重新加载您之前保存的具名筛选器。其空白的第一项表示从头开始。</p>
+<p>对话框的其余部分收在折叠的 <strong>▸ 编辑选项</strong> 开关后面，因此选择一个已保存的筛选器并点击“应用”只需两次点击，完整的编辑器也只在一次点击之外。</p>
+<h3 id="构建筛选器">构建筛选器 <a id="building-a-filter"></a></h3>
+<p>打开 <strong>编辑选项</strong> 后，会出现 <strong>自定义规则</strong> 按钮，以及小标题“筛选器构建器”下的规则编辑器。</p>
+<h4 id="内置规则">内置规则 <a id="built-in-rules"></a></h4>
+<p><strong>+ 添加规则</strong> 会打开一份可搜索、按类别分组的常用规则列表，点击某条规则即可添加。筛选器为空时列表已经展开，因此只应用一条规则无需多点一次。例如：</p>
+<ul>
+<li>女性 / 男性</li>
+<li>没有记录出生日期</li>
+<li>缺少父母</li>
+<li>有媒体</li>
+<li>带有您输入的某个标签（家谱中的任何标签）</li>
+<li>在您输入的两个日期之间出生或去世（Gramps 能识别的任何日期，而不仅仅是年份）</li>
+</ul>
+<p>还有几十条，与桌面应用的自定义筛选器规则相对应。目前内置列表涵盖人物和家庭，与桌面应用自己的规则集一致。其他列表仍有完整的对话框，可以创建自己的规则、保存和加载筛选器，只是内置列表一开始是空的。</p>
+<h4 id="组合规则andor-和-not">组合规则：AND、OR 和 NOT <a id="combining-rules-and-or-and-not"></a></h4>
+<p>用 AND 或 OR 组合多条规则，并把一个规则组嵌套在另一个规则组中以混合使用。用各自的复选框对任何单条规则或整个规则组取反。与桌面应用不同，无需另建一个“非”筛选器。</p>
+<p>在底层，对话框构建的 GOQL 与搜索框 GOQL 模式所用的相同，并以只读方式显示在下方，同样位于“编辑选项”中。</p>
+<h3 id="修改已保存的筛选器">修改已保存的筛选器 <a id="changing-a-saved-filter"></a></h3>
+<p>要修改已保存的筛选器，先加载它，然后在“编辑选项”中编辑其规则。此时下拉框旁会出现“有未保存的更改”提示。</p>
+<p>在该提示显示时切换到另一个已保存的筛选器（或切回空白），会先要求确认，因此进行中的编辑绝不会因为在下拉框中选了别的项而丢失。</p>
+<h3 id="保存筛选器">保存筛选器 <a id="saving-a-filter"></a></h3>
+<ul>
+<li><strong>保存</strong>（一旦有改动就可用）把您的改动保存回已加载的筛选器。</li>
+<li><strong>复制…</strong> 保持原筛选器不变，另建一个筛选器，初始名称为“该筛选器的名称（副本）”。</li>
+<li><strong>保存…</strong>（未加载任何筛选器时）首次为新筛选器命名。</li>
+</ul>
+<p>“复制”和“保存”会直接在命名对话框中拒绝同一列表中另一个已保存筛选器已用的名称，因此第二个筛选器无法遮盖第一个。</p>
+<h3 id="删除筛选器">删除筛选器 <a id="deleting-a-filter"></a></h3>
+<p><strong>删除</strong> 移除已加载的已保存筛选器，并清空筛选器构建器。它位于底部按钮行，与“清除”“保存”“应用”并列，未加载任何筛选器（“新筛选器”）时禁用。</p>
+<h3 id="不保存而关闭">不保存而关闭 <a id="closing-without-saving"></a></h3>
+<p>没有“取消”按钮。在您点击“应用”“保存”或“复制”之前，对话框不会写入任何内容，所以用其他方式关闭它（× 或点击外部）本身就等于取消。</p>
+<h3 id="自定义规则">自定义规则 <a id="custom-rules"></a></h3>
+<p>需要内置列表中没有的规则？“编辑选项”中的 <strong>自定义规则</strong> 会打开一个小管理器，您可以在其中命名并保存一段原始 GOQL。这是筛选器中唯一接受原始查询文本的地方。旁边带圆圈的“i”会打开搜索框所用的同一份 GOQL 语法参考。</p>
+<p>您输入时，这段 GOQL 会在后台针对您的家谱运行，因此只有在它有效时 <strong>创建</strong> 和 <strong>保存</strong> 才会启用。拼写错误会当场被发现，而不是等到下次使用该规则时。</p>
+<p>您创建的任何规则都可以编辑或删除。此后每条规则都会作为普通、可复用的规则出现在 <strong>+ 添加规则</strong> 中。</p>
+<h4 id="带参数的规则">带参数的规则 <a id="rules-with-parameters"></a></h4>
+<p>自定义规则可以有自己的具名、带类型的参数，就像内置的标签和日期规则一样。添加一个或多个参数（字符串或整数），并在 GOQL 中以 <code>{name}</code> 引用每个参数。保存后，该规则会在 <strong>+ 添加规则</strong> 中显示一个填写值的字段。</p>
+<h3 id="查看当前筛选器">查看当前筛选器 <a id="seeing-the-active-filter"></a></h3>
+<p>只要有筛选器生效，列表标题就会在“筛选器”按钮及其清除按钮（×）旁显示一段通俗的摘要，例如“女性 AND NOT（丧偶 OR 离婚）”，让您无需打开对话框就知道应用了什么。</p>
+<h3 id="对筛选器找到的全部内容进行操作">对筛选器找到的全部内容进行操作 <a id="acting-on-everything-a-filter-finds"></a></h3>
+<p>要删除筛选器或搜索找到的每一条记录或为其加标签，请在列表中按 Ctrl/Cmd+A 全部选中，然后使用“删除”或“标签”。见<a href="data-model-and-editing.html#selecting-everything-a-list-shows">选中列表显示的全部内容</a>。</p>
+<h2 id="主人翁">主人翁 <a id="the-home-person"></a></h2>
+<p>将某个人设为您在家谱中的参照点。首页和一些社区插件以此为基础。</p>
+<p>在一次会话中首次打开人物列表时，会选中主人翁而不是第一行，除非您是带着已选定的某个人进入的。</p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/Search-and-Filters.zh_CN">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>

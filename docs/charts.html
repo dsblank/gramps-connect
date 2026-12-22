@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Charts · Gramps Connect</title>
+<meta name="description" content="Gramps Connect draws three kinds of family tree chart: ancestor and descendant charts, a circular fan chart, and a Generations chart that shows whole sibling…">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Charts · Gramps Connect">
+<meta property="og:description" content="Gramps Connect draws three kinds of family tree chart: ancestor and descendant charts, a circular fan chart, and a Generations chart that shows whole sibling…">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/charts.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/charts.html">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/charts.html">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/charts.html">
+<link rel="alternate" hreflang="es" href="https://dsblank.github.io/gramps-connect/docs/es/charts.html">
+<link rel="alternate" hreflang="fr" href="https://dsblank.github.io/gramps-connect/docs/fr/charts.html">
+<link rel="alternate" hreflang="nl" href="https://dsblank.github.io/gramps-connect/docs/nl/charts.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/charts.html">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/charts.html">
+<link rel="icon" href="../app/public/favicon-32.png">
+<link rel="stylesheet" href="../app/src/design/tokens.css">
+<link rel="stylesheet" href="docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../"><img src="../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../blog/">Blog</a>
+<a href="../tour/">Tours</a>
+<a href="./">Documentation</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="Search..." aria-label="Search" data-lang="en" data-none="No matches">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">Menu</button>
+</div>
+<nav class="pages" id="pages" aria-label="Documentation">
+<p><strong><a href="./">Home</a></strong></p>
+<p><strong>Getting started</strong></p>
+<ul>
+<li><a href="overview.html">Overview</a></li>
+<li><a href="installing.html">Installing</a></li>
+<li><a href="deploying.html">Deploying</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<p><strong>Using the app</strong></p>
+<ul>
+<li><a href="working-together.html">Working Together</a></li>
+<li><a href="messaging.html">Messaging</a></li>
+<li><a href="search-and-filters.html">Search &amp; Filters</a></li>
+<li><a href="goql.html">GOQL (advanced search)</a></li>
+<li><a href="charts.html" aria-current="page">Charts</a></li>
+<li><a href="maps.html">Maps</a></li>
+<li><a href="stories-and-photos.html">Stories &amp; Photos</a></li>
+<li><a href="data-model-and-editing.html">Data Model &amp; Editing</a></li>
+<li><a href="citations.html">Citations</a></li>
+<li><a href="evidence-board.html">Evidence Board</a></li>
+<li><a href="gramplets.html">Gramplets &amp; Add-on Store</a></li>
+<li><a href="administration-and-settings.html">Administration &amp; Settings</a></li>
+</ul>
+<p><strong>Building &amp; contributing</strong></p>
+<ul>
+<li><a href="architecture.html">Architecture</a></li>
+<li><a href="under-the-hood.html">Under the Hood</a></li>
+<li><a href="development.html">Development</a></li>
+<li><a href="writing-gramplets.html">Writing Gramplets</a></li>
+<li><a href="roadmap.html">Roadmap &amp; Limitations</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">GitHub repo</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="Search results" hidden></section>
+<article data-lang="en">
+<p>🌐 <em>Also available in: <a href="de/charts.html">Deutsch</a> · <a href="es/charts.html">Español</a> · <a href="fr/charts.html">Français</a> · <a href="nl/charts.html">Nederlands</a> · <a href="zh-cn/charts.html">简体中文</a></em></p>
+<h1 id="charts">Charts</h1>
+<p>Gramps Connect draws three kinds of family tree chart: ancestor and
+descendant charts, a circular fan chart, and a Generations chart that shows
+whole sibling rows. A fourth, the Relationship chart, shows how a person is
+related to your home person. For places, the Places in time chart shows
+what a place was part of, and what it contained, over the years.</p>
+<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/charts.gif" alt="George VI in all three charts: the tree dragged along to his ancestors, the fan shaded by age at death and widened by a generation, and the Generations chart revealing his parents with its + button" width="720" height="428"></p>
+<h3 id="opening-a-chart">Opening a chart</h3>
+<p><strong>View &gt; Graphs, home person</strong> opens the charts on your home person (see
+<a href="search-and-filters.html#the-home-person">The home person</a>). If you haven't set
+one, it asks you to pick a person first. A person's or family's own Graphs
+button opens the charts on that person, or on the family's father (its
+mother if it has no father). A place's Graphs button opens the
+<a href="#places-in-time">Places in time</a> chart on that place.</p>
+<h2 id="ancestor-and-descendant-charts">Ancestor and descendant charts</h2>
+<p>The classic tree layout, going up through a person's ancestors or down
+through their descendants. Click and drag anywhere on the chart to pan
+around. It can be exported like the fan chart (see
+<a href="#exporting-a-chart">Exporting a chart</a>).</p>
+<h3 id="expanding-and-collapsing-branches">Expanding and collapsing branches</h3>
+<p>A box at the edge of what's shown, with more ancestors or descendants
+beyond it, has a filled "+" on its outer side. Click it to show the next
+generation of that branch.</p>
+<p>A box that is showing its parents or children has an outlined "−" in the
+same place. Click it to fold that branch back to a "+". Nothing is thrown
+away: clicking the "+" again brings the branch back straight away, as
+deep as it was before.</p>
+<p>Collapsing only folds the box you clicked. If the same person shows up
+twice in the tree (for example through a cousin marriage), the other copy
+stays as it is.</p>
+<h3 id="adopted-step-and-foster-children">Adopted, step and foster children</h3>
+<p>Children who are adopted, stepchildren, or foster children are shown in
+the tree like any other child. The line joining them to that parent is
+dashed instead of solid, so you can tell them apart from birth children
+at a glance. The same goes for an ancestor: if your link to a parent
+isn't by birth, the line up to them is dashed.</p>
+<p>Sometimes the same child is listed in two of a parent's families. For
+example, a mother's son may be listed with his birth father and again
+with the man she later married, who adopted him. He is still shown only
+once under her, in the family where both parents are his birth parents,
+with his own children and grandchildren below him. Starting from the
+adoptive father instead shows the same son under him, on a dashed line.</p>
+<h3 id="coloring-the-boxes">Coloring the boxes</h3>
+<p>The colored bar on the left edge of each box shows gender by default. The
+<strong>Color</strong> menu in the status bar can switch it to <strong>Tag</strong>, <strong>Attribute</strong> or
+<strong>Filter</strong>, which work as they do in the fan chart (see
+<a href="#coloring-by-tag-or-attribute">Coloring by tag or attribute</a> and
+<a href="#coloring-by-a-filter">Coloring by a filter</a>): the bar takes the
+person's tag color, attribute value or filter match, and a legend appears
+above the controls. The rest of the box stays as it is, so photos and
+names are as easy to read as before.</p>
+<p>If you've picked an attribute or filter in one chart, switching between
+Tree, Fan and Generations keeps it. Each chart's Color choice is also
+remembered in this browser, so it's still there the next time you open
+Graphs.</p>
+<h2 id="fan-chart">Fan chart</h2>
+<p>A circular "fan" of a person's ancestors.</p>
+<h3 id="shading-by-lifespan">Shading by lifespan</h3>
+<p>An option shades each person's slice by how long they actually lived, so
+long and short lives are visible at a glance.</p>
+<h3 id="coloring-by-tag-or-attribute">Coloring by tag or attribute</h3>
+<p>The <strong>Color</strong> menu in the status bar can also color each person by
+something recorded about them. <strong>Tag</strong> uses each person's tag color, so
+people you've tagged "ToDo" or "Brick wall" stand out. If someone has
+several tags, the one highest in the tag order wins (see
+<a href="data-model-and-editing.html#ordering-tags">Ordering tags</a>), as in Gramps,
+and hovering a wedge lists all of them. A tag with no color of its own
+(such as Gramps' ToDo) shows as dark grey, so its people still stand out
+from the untagged ones.</p>
+<p><strong>Attribute</strong> colors people by one of their attributes; a second menu
+picks which type, from the ones people in the fan actually have. Types
+that only hold an ID, a different text value for every person (like an
+imported _UID or RIN), aren't offered, since there's nothing to compare.
+Numbers shade from light to dark, which suits a research level such as 1 to 6 for
+how fully each ancestor has been researched. Other values, such as an
+occupation, each get their own color: the eight most common ones, with the
+rest shown as "Other".</p>
+<p>A legend above the controls shows each color and how many people in the
+fan have it, plus a grey "No tag" or "Not recorded" for everyone else. The
+names in each wedge switch between dark and light text to stay readable on
+whatever color a tag uses.</p>
+<h3 id="coloring-by-a-filter">Coloring by a filter</h3>
+<p><strong>Filter</strong> in the <strong>Color</strong> menu highlights the people a filter matches:
+they turn blue and everyone else grey, with a legend counting
+"Matches" and "Others". A second menu lists the tree's saved Person
+filters and the built-in ones, such as "Research gaps" (see <a href="search-and-filters.html">Search and
+Filters</a>), so any filter you've built for the People
+list, such as "no birth date" or "born in Ohio", can be shown on the chart
+as well. A filter that can't be used
+right now (for example, one using a rule that has since been deleted) is
+greyed out in the menu.</p>
+<p>The last choice in that menu, <strong>GOQL…</strong>, opens a box for typing a query
+instead, such as <code>birth.date.sortval &lt; Date('1850')</code> for everyone born
+before 1850.  completes field names as in the list search box. The
+chart updates when you press Enter or leave the box. If the query has a
+mistake, the box says what's wrong and the chart keeps its last good
+coloring.</p>
+<p>The chart only asks the server about the people it's showing, and asks
+again when you show more generations.</p>
+<h3 id="more-or-fewer-generations">More or fewer generations</h3>
+<p>The status bar has "+" and "−" buttons to grow or shrink how many
+generations are shown. Shrinking never re-fetches anything, so growing back
+out is instant.</p>
+<h3 id="names-and-dates-in-each-wedge">Names and dates in each wedge</h3>
+<p>Each wedge shows the person's name with their birth and death dates
+underneath, as much as fits, each line curved along its ring.</p>
+<ul>
+<li>A name too long for one line splits onto two: given names, then surname.</li>
+<li>Where only one line fits, the given name is kept, since that's what tells
+generations apart.</li>
+<li>In the narrow wedges of distant generations, the text turns to run
+outward from the center, fitting far more of each name.</li>
+</ul>
+<p>With <strong>Flip labels</strong> on (the default), text that would otherwise read
+upside down, in the lower half of the fan or wherever you've rotated it to,
+is turned to read the right way up.</p>
+<h3 id="rotating-the-fan">Rotating the fan</h3>
+<p>Ctrl+drag (or Cmd+drag) anywhere on the fan, in either shading mode, spins
+it around its own center, to bring a particular branch to the top.</p>
+<ul>
+<li>Hold Shift as well to turn it in 15° steps.</li>
+<li>A drag released within a few degrees of upright lands exactly upright.</li>
+<li>While the fan is turned, a small compass button in its top-right corner
+shows which way it's pointing. Click it to spin the fan smoothly back to
+its original orientation.</li>
+</ul>
+<h2 id="generations-chart">Generations chart</h2>
+<p>The Generations chart shows a person's parents and their full sibling row,
+including half, step and adopted siblings, which the ordinary ancestor
+chart has no room to show. A horizontal divider marks the boundary between
+generations.</p>
+<p>Besides the scrollbars, you can click and drag anywhere on the diagram to
+pan it, as on the other charts.</p>
+<h3 id="expanding-and-folding">Expanding and folding</h3>
+<p>A "+" keeps expanding outward. A full sibling row appears at every
+generation you expand to, not just the person you started from.</p>
+<p>A muted gray "−" appears next to any "+" whose branch has been revealed, to
+fold it back down. The data stays loaded, so expanding it again is
+instant.</p>
+<h3 id="half-and-step-siblings">Half and step siblings</h3>
+<p>Full siblings are grouped together with one shared "+", since they always
+expand into the same parents. A half- or step-sibling branch gets its own
+group and label, each with its own line drawn up to its own father and
+mother, rather than one ambiguous line in the middle.</p>
+<p>A group is labeled "half" only when it shares one parent by birth. A group
+that shares no parent by birth (e.g. a later spouse's own children from an
+earlier marriage) is labeled "step", even though that later marriage's
+family record otherwise looks just like a half-sibling one.</p>
+<h3 id="spouses">Spouses</h3>
+<p>Select a person and choose <strong>Show spouses</strong> from their detail card to
+show their spouse(s) beside their own card, wherever it appears in the
+graph. Each spouse is shown as their own full sibling group, with their own
+"+" to keep expanding.</p>
+<p>Once a person's spouses are shown, the same button reads <strong>Hide spouses</strong>.
+Choose it to take those spouse cards away again and get back to the chart
+you had before.</p>
+<p>Once the spouse is expanded, their children's line connects to both
+parents, rather than just the person originally shown.</p>
+<p>A spouse who already has a card on the chart, for example a first wife
+who is already shown as one of the parents above, isn't shown a second
+time. Only the spouses not yet on the chart are added.</p>
+<h3 id="children-from-several-marriages">Children from several marriages</h3>
+<p>A person with children from more than one marriage gets a separate
+children box per marriage, each with its own connector line drawn up to
+that marriage's two parents.</p>
+<h3 id="children-listed-in-more-than-one-family">Children listed in more than one family</h3>
+<p>Sometimes the same child is listed in two of a parent's families. A common
+case is a widower who remarries and adds his children to the new family as
+his second wife's stepchildren. Each child is still shown only once, under
+the family where they were born (both parents by birth), with their own
+children and grandchildren below them.</p>
+<p>The other family's box names them in a short note instead, for example
+"Also listed here (Stepchild): John Smith". Click the note to select them.</p>
+<h3 id="who-the-other-parent-is">Who the other parent is</h3>
+<p>When only one of a couple's cards is on the chart, the line runs from that
+person down to the children's box. The box then says who the other parent
+is across its top, for example "with Jane Brown *1850 †1910", so you can
+tell several marriages apart without expanding anyone's spouses.</p>
+<p>Once you use <strong>Show spouses</strong> and the other parent gets a card of their
+own, the caption goes away, since both lines now lead to the box.</p>
+<h3 id="the-details-card">The details card</h3>
+<p>Clicking a card opens that person's details in the lower left. When moving
+around the chart takes that person off it, for example by making someone
+else the root or folding their branch with "−", the details card closes
+too, so it never shows someone who's no longer on the chart.</p>
+<h3 id="relationship-badges">Relationship badges</h3>
+<p>Any card whose tie to its parent isn't a plain birth relationship, sibling
+or child alike, carries a small badge naming it: Adopted, Stepchild,
+Foster, Sponsored or Unknown. These are the same Gramps relationship terms
+used everywhere else in the app.</p>
+<h3 id="compact-layout">Compact layout</h3>
+<p>A <strong>Compact</strong> checkbox, next to the chart's instructions, is on by
+default:</p>
+<ul>
+<li>drops each card's photo,</li>
+<li>puts birth and death dates beside the name instead of below it,</li>
+<li>lists a sibling or children group as a vertical stack instead of side by
+side.</li>
+</ul>
+<p>This keeps a wide sibling row manageable. Uncheck it for the larger
+cards with photos.</p>
+<h3 id="coloring-the-cards">Coloring the cards</h3>
+<p>Generations cards are plain by default. The <strong>Color</strong> menu next to
+<strong>Compact</strong> can add a thin colored bar to the left edge of every card,
+by <strong>Tag</strong>, <strong>Attribute</strong> or <strong>Filter</strong>, the same choices as the fan chart
+(see <a href="#coloring-by-tag-or-attribute">Coloring by tag or attribute</a> and
+<a href="#coloring-by-a-filter">Coloring by a filter</a>), with a legend above the
+controls. Hovering a card says why it has its color. Set it back to
+<strong>None</strong> for plain cards.</p>
+<h2 id="relationship-chart">Relationship chart</h2>
+<p><strong>Relationship</strong>, the fourth choice beside Tree, Fan and Generations, shows
+how two people are related: a sentence such as "Mary Flora is Douglas
+Blank's first cousin-in-law five times removed", and below it the people in
+between, drawn as a family tree.</p>
+<h3 id="picking-the-two-people">Picking the two people</h3>
+<p>Two boxes across the top hold the people being compared. The first starts
+on your <a href="search-and-filters.html#the-home-person">home person</a>, the second on
+the person the chart is on. Click either box to search for someone else.</p>
+<p>The sentence describes the second person in terms of the first. The swap
+button between the boxes turns it around, so you can read the relationship
+from either side.</p>
+<p>Picking someone here only changes this chart; the Tree, Fan and
+Generations charts stay on their person. The first box keeps its choice
+while you move the chart to someone new, so you can check one person
+against several. The second box goes back to the chart's new person.</p>
+<h3 id="comparing-from-someone-in-the-chart">Comparing from someone in the chart</h3>
+<p>Click a person in the chart for <strong>Use as first person</strong> or <strong>Use as second
+person</strong>. This puts them in that box and redraws the chart, so you can
+follow a connection one person at a time without searching for each.</p>
+<h3 id="names-for-distant-in-laws">Names for distant in-laws</h3>
+<p>When Gramps has no single word for someone, for example someone related
+through two marriages, the sentence and the cards name them from the
+last person Gramps could name: "granduncle-in-law's third cousin twice
+removed". Each marriage after that adds one step, so the name stays
+short however many generations the line goes through.</p>
+<h3 id="more-than-one-connection">More than one connection</h3>
+<p>When the two are connected more than one way (up to five), page buttons
+above the chart step through them, each with what it makes the chart's
+person. The search runs on gramps-web-api and follows parents, children,
+siblings and marriages up to 15 links.</p>
+<h2 id="places-in-time">Places in time</h2>
+<p>Borders move, places are renamed, and a town can belong to one county for a
+century and another one after that. The Places in time chart shows all
+of that for one place. Open a place and choose <strong>Graphs</strong>.</p>
+<p>The place you started from sits in the middle. The places it was inside
+are above it, all the way up, and the places inside it are below. Each
+line is labeled with the dates of that link, such as "before 1945" or
+"from 1945". A card shows the place's name, its other names in brackets,
+a small map when the place has coordinates, its type and its Gramps ID.</p>
+<h3 id="seeing-one-year-or-a-few">Seeing one year, or a few</h3>
+<p>The slider above the chart picks a time span. Drag it, or turn on
+<strong>Select time span</strong>, and the chart shows the place as it was in those
+years: the name it had then and the places it was inside then. Drag the
+two handles apart for a range of years. Turn <strong>Select time span</strong> off to
+see every link again, at any date. The marks on the
+slider are the years something on the chart changes, and ◀ and ▶ jump to
+the previous or next one. Dates follow the same rules as the time span in
+the Places hierarchy (see
+<a href="data-model-and-editing.html#places-as-they-were-in-a-year">Places as they were in a year</a>).</p>
+<h3 id="showing-more-or-less">Showing more or less</h3>
+<p>The round <strong>+</strong> and <strong>−</strong> on a card's top and bottom edges show or hide the
+places above and below it; the chart moves, zooming out a little if it
+needs to, so the places it brings in are on screen. A place with very many
+places inside shows the
+first few dozen; click the "more places" card for the rest.</p>
+<p>When a place contains many places, they're arranged in rows under it, like
+the shelves of a bookcase, all hanging from one line, so the chart doesn't
+stretch far off the sides of the screen. A place in those rows that you open
+further, or that's also inside another place on the chart, moves out of the
+rows to sit beside them.</p>
+<p>Click a card for a details card, in the same corner as the other charts'.
+It lists all the place's names, the places it was inside and the places it
+contained, each with its dates; a link there takes you to that place on
+the chart. Double-click a card, or choose <strong>Make this place the root</strong>, to
+put that place in the middle instead. <strong>Open in Places</strong> goes to it in
+Places.</p>
+<p>Drag to move around, and scroll or pinch to zoom. Zoomed far out, the
+cards shrink to just their names. <strong>Export image</strong> saves the chart, as for
+the other charts (see <a href="#exporting-a-chart">Exporting a chart</a>).</p>
+<h2 id="exporting-a-chart">Exporting a chart</h2>
+<p>Every chart in the Graphs view (Tree, Fan, Generations and Relationship)
+has an export icon (⭳) that saves the chart as PNG, JPEG, SVG or PDF,
+like Gramps desktop's own chart export. The dialog remembers your last
+choices.</p>
+<h3 id="generations-and-relationship-charts">Generations and Relationship charts</h3>
+<p>These two charts are often bigger than the screen, so exporting is the
+easiest way to see one all at once or print it. As on the other charts,
+the icon is at the right end of the row under the chart.</p>
+<p>The image looks like the chart on screen: the same cards, names, dates,
+photos and lines, without the "+" and "−" buttons. When two people are
+connected more than one way, the export shows the connection currently
+on screen.</p>
+<h3 id="what-gets-exported">What gets exported</h3>
+<p>By default it exports the whole chart, however far you've zoomed or panned
+on screen. You can choose just the current view instead. Exports use light,
+print-friendly colors, even in dark mode.</p>
+<p>When a chart is colored by tag or attribute, its legend goes along: a row
+of colors and labels under the chart, so a printed copy still says what
+the colors mean.</p>
+<h3 id="size-and-paper">Size and paper</h3>
+<ul>
+<li>PNG and JPEG are saved at a pixel size you choose.</li>
+<li>SVG and PDF stay sharp at any size.</li>
+<li>PDF lets you pick the paper size (A0–A5, B3–B5, Letter, Legal, Tabloid,
+ANSI C/D), orientation and margin.</li>
+</ul>
+<h3 id="names-in-other-scripts">Names in other scripts</h3>
+<p>Names in Latin, Greek or Cyrillic script stay real, selectable text in the
+PDF. A chart with names in other scripts (Chinese, Arabic, Hebrew, …) is
+saved as a high-resolution picture inside the PDF instead.</p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/Charts">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>

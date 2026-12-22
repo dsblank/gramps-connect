@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gramplets et la boutique d'extensions · Gramps Connect</title>
+<meta name="description" content="Les Gramplets sont les extensions de Gramps Connect : de petits programmes Python qui interrogent l'arbre et affichent un résultat, comme un tableau, un…">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Gramplets et la boutique d'extensions · Gramps Connect">
+<meta property="og:description" content="Les Gramplets sont les extensions de Gramps Connect : de petits programmes Python qui interrogent l'arbre et affichent un résultat, comme un tableau, un…">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/fr/gramplets.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/fr/gramplets.html">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/gramplets.html">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/gramplets.html">
+<link rel="alternate" hreflang="es" href="https://dsblank.github.io/gramps-connect/docs/es/gramplets.html">
+<link rel="alternate" hreflang="fr" href="https://dsblank.github.io/gramps-connect/docs/fr/gramplets.html">
+<link rel="alternate" hreflang="nl" href="https://dsblank.github.io/gramps-connect/docs/nl/gramplets.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/gramplets.html">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/gramplets.html">
+<link rel="icon" href="../../app/public/favicon-32.png">
+<link rel="stylesheet" href="../../app/src/design/tokens.css">
+<link rel="stylesheet" href="../docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="../docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../../"><img src="../../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../../blog/">Blog</a>
+<a href="../../tour/">Tours</a>
+<a href="./">Documentation</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="Rechercher..." aria-label="Recherche" data-lang="fr" data-none="Aucune correspondance">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">Menu</button>
+</div>
+<nav class="pages" id="pages" aria-label="Documentation">
+<p><strong><a href="./">Accueil</a></strong></p>
+<p><strong>Pour commencer</strong></p>
+<ul>
+<li><a href="overview.html">Aperçu</a></li>
+<li><a href="installing.html">Installation</a></li>
+<li><a href="deploying.html">Déploiement</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<p><strong>Utiliser l'application</strong></p>
+<ul>
+<li><a href="working-together.html">Travailler ensemble</a></li>
+<li><a href="messaging.html">Messagerie</a></li>
+<li><a href="search-and-filters.html">Recherche et filtres</a></li>
+<li><a href="goql.html">GOQL (recherche avancée)</a></li>
+<li><a href="charts.html">Diagrammes</a></li>
+<li><a href="maps.html">Cartes</a></li>
+<li><a href="stories-and-photos.html">Récits et photos</a></li>
+<li><a href="data-model-and-editing.html">Modèle de données et édition</a></li>
+<li><a href="gramplets.html" aria-current="page">Gramplets et boutique d'extensions</a></li>
+<li><a href="administration-and-settings.html">Administration et paramètres</a></li>
+</ul>
+<p><strong>Construire et contribuer</strong></p>
+<ul>
+<li><a href="architecture.html">Architecture</a></li>
+<li><a href="under-the-hood.html">Sous le capot</a></li>
+<li><a href="development.html">Développement</a></li>
+<li><a href="writing-gramplets.html">Écrire des Gramplets</a></li>
+<li><a href="roadmap.html">Feuille de route et limitations</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">Dépôt GitHub</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="Résultats de la recherche" hidden></section>
+<article data-lang="fr">
+<p>🌐 <em><a href="../gramplets.html">English</a> · <a href="../de/gramplets.html">Deutsch</a> · <a href="../es/gramplets.html">Español</a> · <a href="../nl/gramplets.html">Nederlands</a> · <a href="../zh-cn/gramplets.html">简体中文</a></em></p>
+<h1 id="gramplets-et-la-boutique-dextensions">Gramplets et la boutique d'extensions</h1>
+<p>Les Gramplets sont les extensions de Gramps Connect : de petits programmes
+Python qui interrogent l'arbre et affichent un résultat, comme un tableau,
+un diagramme, du texte brut ou du HTML. Pour écrire les vôtres, voir
+<a href="writing-gramplets.html">Écrire des Gramplets</a>.</p>
+<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/gramplets.gif" alt="Installer le Gramplet « Age at Death by Decade » depuis le « Gramplet Store », puis le lancer depuis le menu « Gramplets » : il s’ouvre dans sa propre fenêtre et dessine son graphique" width="720" height="428"></p>
+<h2 id="deux-sortes-de-gramplets">Deux sortes de Gramplets <a id="two-kinds-of-gramplet"></a></h2>
+<ul>
+<li>Les <strong>Gramplets</strong> s'exécutent depuis le menu <strong>Gramplets</strong>, dans leur
+propre fenêtre.</li>
+<li>Les <strong>Gramplets de vue</strong> se trouvent dans un panneau sous une liste
+(Personnes, Familles ou tout autre type d'enregistrement) et suivent ce
+que vous y sélectionnez.</li>
+</ul>
+<h2 id="du-vrai-python-dans-votre-navigateur">Du vrai Python, dans votre navigateur <a id="real-python-in-your-browser"></a></h2>
+<p>Chaque Gramplet est du vrai Python, exécuté directement dans l'onglet de
+votre navigateur avec <a href="https://pyodide.org/" target="_blank" rel="noreferrer noopener">Pyodide</a> (CPython compilé en
+WebAssembly), sur des wheels compilés localement du propre modèle de
+données de Gramps, <code>gramps.gen.lib</code>. Rien n'est installé sur votre machine
+et rien ne s'exécute sur un serveur. Voir
+<a href="architecture.html#add-ons-run-python-in-the-browser">Architecture</a>.</p>
+<p>Cela veut aussi dire que chaque Gramplet est modifiable. Ouvrez-en un dans
+l'éditeur de Gramplets de l'application et vous voyez son vrai code
+source, que vous pouvez changer : l'aspect d'un diagramme, ce que cherche
+une recherche, ou un nouveau Gramplet de zéro, le tout sans quitter
+l'application.</p>
+<h2 id="qui-peut-utiliser-les-gramplets">Qui peut utiliser les Gramplets <a id="who-can-use-gramplets"></a></h2>
+<p>Toute personne connectée à l'arbre peut <strong>exécuter</strong> ses Gramplets. Seul
+le <strong>propriétaire</strong> de l'arbre ou un <strong>administrateur</strong> du site peut les
+<strong>écrire</strong> : en créer un, modifier son code, ou en installer, mettre à
+jour ou supprimer un via la boutique. Pour les autres, la boutique,
+<strong>Nouveau Gramplet…</strong> et les crayons de modification n'apparaissent pas.</p>
+<table>
+<thead>
+<tr>
+<th>Rôle</th>
+<th>Exécuter des Gramplets</th>
+<th>Écrire / installer des Gramplets</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Invité</td>
+<td>✓ (sauf les privés)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Membre</td>
+<td>✓</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Contributeur</td>
+<td>✓</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Éditeur</td>
+<td>✓</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Propriétaire</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>Admin</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+</tbody></table>
+<h3 id="pourquoi-écrire-demande-des-droits-de-propriétaire">Pourquoi écrire demande des droits de propriétaire <a id="why-writing-needs-owner-rights"></a></h3>
+<p>Le code d'un Gramplet s'exécute dans le navigateur de tous ceux qui
+l'utilisent, donc le modifier affecte l'arbre de tout le monde, pas
+seulement vos propres modifications. Cela demande plus que les droits
+habituels d'un éditeur.</p>
+<h3 id="gramplets-privés">Gramplets privés <a id="private-gramplets"></a></h3>
+<p>Un Gramplet est stocké comme un objet média ordinaire étiqueté
+<em>Gramplet</em>, les règles de confidentialité habituelles s'appliquent donc :
+s'il est marqué privé, les invités ne le voient pas.</p>
+<h3 id="gramplets-qui-modifient-des-données">Gramplets qui modifient des données <a id="gramplets-that-change-data"></a></h3>
+<p>Seul un propriétaire ou un administrateur peut activer <strong>Autoriser les
+modifications de données</strong> pour un Gramplet (voir
+<a href="#changing-data">Modifier des données</a>). Tout le monde peut faire un
+<strong>essai à blanc</strong> d'un tel Gramplet, qui n'enregistre rien.
+<strong>Enregistrer</strong> ses modifications demande des droits d'<strong>éditeur</strong> ou
+plus (les propres droits d'ajout, de modification et de suppression du
+serveur) ; pour les invités, membres et contributeurs, le bouton
+<strong>Exécuter</strong> est donc désactivé.</p>
+<h2 id="la-boutique-de-gramplets">La boutique de Gramplets <a id="the-gramplet-store"></a></h2>
+<p>La boutique est un catalogue dans l'application : ouvrez-la depuis
+<strong>Gramplets → Boutique de Gramplets…</strong>. Elle a deux onglets, <strong>Gramplets</strong>
+et <strong>Gramplets de vue</strong>. Installez, mettez à jour ou supprimez n'importe
+quelle entrée en un clic.</p>
+<h3 id="après-linstallation">Après l'installation <a id="after-installing"></a></h3>
+<ul>
+<li>Un Gramplet installé apparaît aussitôt dans le menu Gramplets, regroupé
+par catégorie.</li>
+<li>Un Gramplet de vue installé s'ajoute à une liste avec le <strong>+</strong> du
+panneau Gramplets de vue de cette liste.</li>
+</ul>
+<h3 id="de-nouveaux-gramplets-sans-mise-à-jour">De nouveaux Gramplets sans mise à jour <a id="new-gramplets-without-upgrading"></a></h3>
+<p>La boutique est publiée indépendamment des versions de Gramps Connect. Le
+catalogue est un contenu statique
+(<a href="https://github.com/dsblank/gramps-connect/tree/main/gramplet-store" target="_blank" rel="noreferrer noopener">`gramplet-store/`</a>
+dans le dépôt) que l'application télécharge pendant qu'elle tourne, et non
+une partie de sa compilation ; de nouveaux Gramplets peuvent donc
+apparaître sans que personne ne mette Gramps Connect à jour.</p>
+<h3 id="gramplets-de-la-boutique">Gramplets de la boutique <a id="gramplets-in-the-store"></a></h3>
+<p>Ceux-ci s'exécutent depuis le menu Gramplets :</p>
+<table>
+<thead>
+<tr>
+<th>Gramplet</th>
+<th>Ce qu'il fait</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Age at Death by Decade</td>
+<td>Diagramme de l'âge médian au décès pour chaque décennie de naissance ou de décès</td>
+</tr>
+<tr>
+<td>Mark Unsourced People Private</td>
+<td>Marque comme privées toutes les personnes sans aucune source — modifie des données, donc l'ouvrir fait un essai à blanc qui liste qui changerait, et <strong>Exécuter</strong> l'enregistre (voir <a href="#changing-data">Modifier des données</a>)</td>
+</tr>
+<tr>
+<td>People Without Sources</td>
+<td>Toutes les personnes sans citation sur elles-mêmes ni sur aucun de leurs événements (un parcours de tout l'arbre avec barre de progression)</td>
+</tr>
+<tr>
+<td>Possible Duplicate People</td>
+<td>Personnes de même nom nées à quelques années d'écart, à vérifier et fusionner</td>
+</tr>
+<tr>
+<td>Tag People</td>
+<td>Ajoute une étiquette choisie dans une liste à toutes les personnes du filtre Personnes actuel — modifie des données, donc c'est un essai à blanc jusqu'à ce que vous cliquiez sur <strong>Exécuter</strong></td>
+</tr>
+</tbody></table>
+<h3 id="gramplets-de-vue-de-la-boutique">Gramplets de vue de la boutique <a id="view-gramplets-in-the-store"></a></h3>
+<p>Ceux-ci se placent sous une liste :</p>
+<table>
+<thead>
+<tr>
+<th>Gramplet de vue</th>
+<th>Ce qu'il fait</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Age-at-Death Histogram</td>
+<td>Histogramme plotly interactif de l'âge au décès sur tout l'arbre (ou la liste actuellement filtrée)</td>
+</tr>
+<tr>
+<td>All Relationships to Home Person</td>
+<td>Toutes les façons dont la personne sélectionnée est apparentée à votre personne de référence, avec les ancêtres communs par lesquels passe chacune</td>
+</tr>
+<tr>
+<td>Attributes / Backlinks / Children / Citations / Coordinates / Events / Gallery / Notes</td>
+<td>Panneaux de détail dans le style des Gramplets de bureau pour la fiche sélectionnée</td>
+</tr>
+<tr>
+<td>Born In</td>
+<td>Recherche par lieu de naissance</td>
+</tr>
+<tr>
+<td>Crossing Relationships</td>
+<td>Des requêtes qui croisent les enregistrements : personnes nées et décédées au même endroit, personnes bien sourcées sans notes, familles de plus de 4 enfants</td>
+</tr>
+<tr>
+<td>GOQL Query</td>
+<td>Taper une clause where GOQL brute, et choisir des expressions de champs comme colonnes</td>
+</tr>
+<tr>
+<td>Hello Table</td>
+<td>L'exemple de départ minimal</td>
+</tr>
+<tr>
+<td>People Search</td>
+<td>Une recherche d'Individus en direct, au fil de la frappe, par nom, sexe et date de décès</td>
+</tr>
+<tr>
+<td>Phonebook Surname Sort</td>
+<td>Tri des noms de famille insensible aux accents (par ex. « Müller » se trie à côté de « Muller »)</td>
+</tr>
+<tr>
+<td>Relationship to Home Person</td>
+<td>Comment la personne sélectionnée est apparentée à votre personne de référence, avec un diagramme des personnes entre les deux (voir plus bas)</td>
+</tr>
+<tr>
+<td>Selected Record</td>
+<td>Réagit à la fiche actuellement ouverte</td>
+</tr>
+<tr>
+<td>To-Do / Todo Tracker</td>
+<td>Suit les tâches de recherche à faire sur tout l'arbre</td>
+</tr>
+<tr>
+<td>Tree Statistics</td>
+<td>Un tableau de bord des comptes de fiches et pourcentages dérivés</td>
+</tr>
+</tbody></table>
+<h3 id="le-diagramme-de-parenté">Le diagramme de parenté <a id="the-relationship-chart"></a></h3>
+<p><strong>Relationship to Home Person</strong> indique comment la personne sélectionnée
+est apparentée à votre personne de référence, avec les mêmes mots que la
+barre d'état de Gramps de bureau (« cousin issu de germains »). En
+dessous, il dessine les personnes par lesquelles passe la parenté.</p>
+<p>Le diagramme est le « V renversé » habituel en généalogie. L'ancêtre
+commun est en haut, ou le couple d'ancêtres côte à côte. La lignée de
+votre personne de référence descend à gauche et celle de la personne
+sélectionnée à droite, une ligne par génération. Dans une parenté à
+générations décalées, un côté a simplement une ligne de plus. Chaque carte
+montre le nom de la personne (dans le format de nom de votre arbre), ses
+années et sa parenté avec votre personne de référence ; survolez une carte
+pour voir ses dates complètes. Cliquez sur une carte pour les mêmes choix
+qu'avec une personne dans un tableau de Gramplet : l'ouvrir dans
+Personnes, ou la montrer sur la Carte, la Chronologie ou l'Arbre.</p>
+<p>Un conjoint apparaît sous forme de deux cartes jointes côte à côte, et un
+ancêtre ou descendant direct forme une seule colonne.</p>
+<h3 id="belle-famille">Belle-famille <a id="in-laws"></a></h3>
+<p>Le calculateur de parenté de Gramps, auquel gramps-connect demande la
+formulation, ne donne que les parents par le sang (y compris les
+demi-parentés et les parentés par remariage) et les conjoints, si bien que
+la barre d'état de Gramps de bureau n'affiche rien pour le père de votre
+épouse. Gramps de bureau ne trouve la belle-famille que dans sa vue rapide
+<strong>Toutes les relations</strong>.</p>
+<p>Le diagramme la trouve de la même façon : quand il n'y a pas de parenté
+par le sang, il cherche à travers un mariage à une extrémité ou aux deux.
+Cela couvre les parents de votre conjoint (« père de l'épouse »), les
+conjoints de vos parents (« épouse du frère ») et les conjoints des parents
+de votre conjoint (« épouse du frère de l'épouse »). Chaque personne entrée
+par mariage est placée à côté de son conjoint, reliée par des anneaux, et
+les cartes au-delà d'un mariage disent comment elles sont apparentées par
+ce mariage.</p>
+<h3 id="des-diagrammes-de-parenté-dans-vos-propres-gramplets">Des diagrammes de parenté dans vos propres Gramplets <a id="relationship-charts-in-your-own-gramplets"></a></h3>
+<p>Le diagramme fait partie de l'application, il n'est pas dessiné par le
+Gramplet, donc n'importe quel Gramplet peut en afficher un.
+<code>db.get_relationship_paths()</code> trouve les personnes entre deux personnes,
+chacune étiquetée avec sa parenté avec la première, et
+<code>relationship_chart(path)</code> dessine l'un de ces chemins. Un chemin est une
+simple donnée, donc un Gramplet peut d'abord changer l'étiquette de
+n'importe quelle carte, ou construire son propre chemin. Voir l'aide
+<strong>Writing a Gramplet</strong> de l'éditeur.</p>
+<h2 id="le-panneau-gramplets-de-vue">Le panneau Gramplets de vue <a id="the-view-gramplets-panel"></a></h2>
+<p>Sur chaque liste (Personnes, Familles, Événements, …), les Gramplets de
+vue que vous avez ajoutés apparaissent comme onglets dans un panneau
+repliable <strong>Gramplets de vue</strong> sous le tableau.</p>
+<p>Le panneau est replié au départ, et un Gramplet de vue ne s'exécute que
+lorsque le panneau est ouvert : le déplier exécute l'onglet sélectionné.
+Garder le panneau replié ne coûte rien, car aucun Python n'est chargé
+avant que vous l'ouvriez.</p>
+<p>La première exécution d'une session charge aussi l'environnement Python
+du navigateur, elle peut donc prendre quelques secondes. Les suivantes
+sont rapides.</p>
+<h2 id="gramplets-dans-leur-propre-fenêtre">Gramplets dans leur propre fenêtre <a id="gramplets-in-their-own-window"></a></h2>
+<p>Un Gramplet (par opposition à un Gramplet de vue) n'est lié à aucune
+liste. Choisissez-en un dans le menu <strong>Gramplets</strong>, regroupé en
+sous-menus par catégorie dès qu'il y en a plusieurs, et il s'ouvre dans
+une fenêtre flottante.</p>
+<h3 id="exécution">Exécution <a id="running"></a></h3>
+<p>Un Gramplet s'exécute dès que sa fenêtre s'ouvre. Celui qui a d'abord
+besoin d'une saisie, comme un nom de famille ou un nombre de générations,
+dessine ses propres champs et un bouton <strong>Exécuter</strong>, les mêmes widgets
+que ceux des Gramplets de vue.</p>
+<p>Les Gramplets qui modifient des données (marqués ✎ dans le menu) font un
+essai à blanc à l'ouverture, et ont des boutons <strong>Essai à blanc</strong> /
+<strong>Exécuter</strong> et <strong>Annuler</strong>. Voir <a href="#changing-data">Modifier des données</a>.</p>
+<h3 id="la-liste-derrière-lui">La liste derrière lui <a id="the-list-behind-it"></a></h3>
+<p>Si une liste est ouverte dans la vue principale, le Gramplet voit son
+enregistrement sélectionné et son filtre actuel, tels qu'ils étaient au
+début de l'exécution. Naviguer ailleurs ensuite ne change pas une
+exécution en cours.</p>
+<h3 id="progression-et-arrêter">Progression et Arrêter <a id="progress-and-cancel"></a></h3>
+<p>Un Gramplet plus long affiche une barre de progression pendant qu'il
+travaille. <strong>Arrêter</strong> l'interrompt aussitôt et garde ce qu'il avait
+produit jusque-là.</p>
+<h3 id="travailler-pendant-quil-sexécute">Travailler pendant qu'il s'exécute <a id="working-while-it-runs"></a></h3>
+<p>Réduisez une fenêtre (▾) et elle devient une petite puce en bas de
+l'écran indiquant son avancement ; l'exécution continue. Quand un
+Gramplet réduit a fini, vous recevez une notification avec un bouton
+<strong>Afficher</strong>.</p>
+<p>Plusieurs Gramplets peuvent s'exécuter en même temps (jusqu'à cinq
+fenêtres), chacun indépendamment, et ils restent ouverts pendant que vous
+passez d'une vue à l'autre.</p>
+<h3 id="déplacer-et-redimensionner">Déplacer et redimensionner <a id="moving-and-resizing"></a></h3>
+<p>Faites glisser une fenêtre par sa barre de titre, redimensionnez-la par
+son coin, ou agrandissez-la (⤢, ou double-clic sur le titre). Chaque
+Gramplet se souvient de la taille et de la position de sa fenêtre dans
+votre navigateur.</p>
+<h3 id="modifier-son-code">Modifier son code <a id="editing-its-code"></a></h3>
+<p>Pour le propriétaire de l'arbre ou un administrateur du site, la barre de
+titre de la fenêtre a un crayon (✎) qui ouvre l'éditeur de Gramplets.
+Enregistrer redémarre la fenêtre avec vos modifications.</p>
+<h3 id="fermeture">Fermeture <a id="closing"></a></h3>
+<p>Pour réexécuter un Gramplet depuis le début, fermez sa fenêtre et
+choisissez-le à nouveau dans le menu. Fermer une fenêtre encore en cours
+d'exécution demande confirmation, tout comme quitter ou recharger la page.
+Fermer l'onglet du navigateur arrête toutes les exécutions.</p>
+<p>Les résultats ne s'affichent que dans la fenêtre ; ils ne sont encore
+enregistrés nulle part.</p>
+<h2 id="modifier-des-données">Modifier des données <a id="changing-data"></a></h2>
+<p>Un Gramplet (jamais un Gramplet de vue) peut modifier et supprimer des
+enregistrements une fois <strong>Autoriser les modifications de données</strong>
+activé pour lui. Ces Gramplets sont marqués ✎ dans le menu, et rien de ce
+qu'ils font n'est enregistré avant que vous le demandiez.</p>
+<h3 id="dabord-un-essai-à-blanc">D'abord un essai à blanc <a id="dry-run-first"></a></h3>
+<p>Ouvrir la fenêtre fait un essai à blanc. Rien n'est enregistré ; sous la
+sortie, un encadré jaune <strong>Essai à blanc</strong> liste chaque enregistrement qui
+changerait, avec l'ancienne et la nouvelle valeur de chaque champ modifié,
+et chaque enregistrement qui serait supprimé, avec le nombre d'autres
+enregistrements qui y font encore référence.</p>
+<h3 id="ensuite-exécuter">Ensuite, Exécuter <a id="then-run"></a></h3>
+<p><strong>Exécuter</strong> enregistre les modifications, chaque groupe comme une
+transaction, qui apparaît donc comme une seule entrée dans l'historique de
+l'arbre. Tant que le résultat d'une vraie exécution est affiché, la barre
+de titre indique <strong>Enregistrement des modifications</strong>, et l'encadré sous
+la sortie devient vert et marque chaque groupe comme <em>enregistré</em>.</p>
+<p>Si le serveur refuse un groupe, le plus souvent parce que quelqu'un
+d'autre a modifié l'un de ses enregistrements après que le Gramplet l'a
+lu, rien de ce groupe n'est enregistré, l'exécution s'arrête avec une
+erreur, et les groupes enregistrés avant restent enregistrés.</p>
+<h3 id="annuler">Annuler <a id="undo"></a></h3>
+<p>Après une vraie exécution, la fenêtre indique combien de groupes ont été
+enregistrés et affiche un bouton <strong>Annuler</strong>, qui les défait, en
+commençant par le dernier. Annuler refuse un groupe dont les
+enregistrements ont été modifiés depuis par quelqu'un, plutôt que
+d'écraser ces modifications. Il n'est proposé que pour le résultat actuel
+de la fenêtre : réexécuter le Gramplet, ou fermer sa fenêtre, y met fin.</p>
+<p>Pour écrire un Gramplet qui modifie des données, voir
+<a href="writing-gramplets.html#changing-data-from-code">Écrire des Gramplets</a>.</p>
+<h2 id="ce-que-les-gramplets-ne-savent-pas-encore-faire">Ce que les Gramplets ne savent pas encore faire <a id="what-gramplets-cant-do-yet"></a></h2>
+<p>Les Gramplets peuvent modifier et supprimer des enregistrements, mais pas
+encore en créer. Il n'existe pas non plus encore d'équivalent pour les
+autres types d'extensions Gramps (outils, rapports). Voir
+<a href="roadmap.html">Feuille de route et limitations connues</a> pour l'état actuel.</p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/Gramplets.fr">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>

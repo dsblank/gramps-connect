@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="de">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unter der Haube · Gramps Connect</title>
+<meta name="description" content="Notizen zur Umsetzung, die nicht in den Erzählbogen der Architektur passen: Einzelheiten, die nützlich sind, wenn du einen Fehler suchst, prüfst, was die App…">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Unter der Haube · Gramps Connect">
+<meta property="og:description" content="Notizen zur Umsetzung, die nicht in den Erzählbogen der Architektur passen: Einzelheiten, die nützlich sind, wenn du einen Fehler suchst, prüfst, was die App…">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/de/under-the-hood.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/de/under-the-hood.html">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/under-the-hood.html">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/under-the-hood.html">
+<link rel="alternate" hreflang="es" href="https://dsblank.github.io/gramps-connect/docs/es/under-the-hood.html">
+<link rel="alternate" hreflang="fr" href="https://dsblank.github.io/gramps-connect/docs/fr/under-the-hood.html">
+<link rel="alternate" hreflang="nl" href="https://dsblank.github.io/gramps-connect/docs/nl/under-the-hood.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/under-the-hood.html">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/under-the-hood.html">
+<link rel="icon" href="../../app/public/favicon-32.png">
+<link rel="stylesheet" href="../../app/src/design/tokens.css">
+<link rel="stylesheet" href="../docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="../docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../../"><img src="../../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../../blog/">Blog</a>
+<a href="../../tour/">Tours</a>
+<a href="./">Dokumentation</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="Suchen …" aria-label="Suche" data-lang="de" data-none="Keine Treffer">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">Menü</button>
+</div>
+<nav class="pages" id="pages" aria-label="Dokumentation">
+<p><strong><a href="./">Startseite</a></strong></p>
+<p><strong>Erste Schritte</strong></p>
+<ul>
+<li><a href="overview.html">Übersicht</a></li>
+<li><a href="installing.html">Installation</a></li>
+<li><a href="deploying.html">Bereitstellung</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<p><strong>Die App nutzen</strong></p>
+<ul>
+<li><a href="working-together.html">Gemeinsam arbeiten</a></li>
+<li><a href="messaging.html">Nachrichten</a></li>
+<li><a href="search-and-filters.html">Suche &amp; Filter</a></li>
+<li><a href="goql.html">GOQL (erweiterte Suche)</a></li>
+<li><a href="charts.html">Diagramme</a></li>
+<li><a href="maps.html">Karten</a></li>
+<li><a href="stories-and-photos.html">Geschichten &amp; Fotos</a></li>
+<li><a href="data-model-and-editing.html">Datenmodell &amp; Bearbeitung</a></li>
+<li><a href="citations.html">Fundstellen</a></li>
+<li><a href="evidence-board.html">Beweistafel</a></li>
+<li><a href="gramplets.html">Gramplets &amp; Add-on-Store</a></li>
+<li><a href="administration-and-settings.html">Verwaltung &amp; Einstellungen</a></li>
+</ul>
+<p><strong>Mitwirken &amp; Entwicklung</strong></p>
+<ul>
+<li><a href="architecture.html">Architektur</a></li>
+<li><a href="under-the-hood.html" aria-current="page">Unter der Haube</a></li>
+<li><a href="development.html">Entwicklung</a></li>
+<li><a href="writing-gramplets.html">Gramplets schreiben</a></li>
+<li><a href="roadmap.html">Roadmap &amp; Einschränkungen</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">GitHub-Repository</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="Suchergebnisse" hidden></section>
+<article data-lang="de">
+<p>🌐 <em><a href="../under-the-hood.html">English</a> · <a href="../es/under-the-hood.html">Español</a> · <a href="../fr/under-the-hood.html">Français</a> · <a href="../nl/under-the-hood.html">Nederlands</a> · <a href="../zh-cn/under-the-hood.html">简体中文</a></em></p>
+<h1 id="unter-der-haube">Unter der Haube</h1>
+<p>Notizen zur Umsetzung, die nicht in den Erzählbogen der
+<a href="architecture.html">Architektur</a> passen: Einzelheiten, die nützlich sind, wenn
+du einen Fehler suchst, prüfst, was die App wo speichert, oder dich
+fragst, warum sie sich auf eine bestimmte Weise verhält.</p>
+<h2 id="browser-speicher-sessionstorage-und-localstorage">Browser-Speicher: <code>sessionStorage</code> und <code>localStorage</code> <a id="browser-storage-sessionstorage-vs-localstorage"></a></h2>
+<p>Beide gelten für das <strong>Browserprofil und die Herkunft (Origin)</strong>, nicht für
+die gerade angemeldete Person. Meldet sich Benutzer A ab und Benutzer B im
+selben Browser an (gleicher Rechner, gleiches Browserprofil), beginnt der
+Tab von B mit allem, was dieser Speicher bereits enthielt, es sei denn,
+die App leert ihn ausdrücklich oder trennt ihn nach Namensräumen. Gramps
+Connect teilt seinen Speicher im Browser genau entlang dieser Linie auf die
+beiden Schnittstellen auf:</p>
+<p><strong><code>sessionStorage</code></strong> (<code>app/src/auth/auth.ts</code>) enthält das Zugriffstoken,
+das Aktualisierungstoken, den Benutzernamen und die Abweichung der
+Serveruhr von der Browseruhr. <code>logout()</code> löscht alle vier ausdrücklich, und
+<code>sessionStorage</code> selbst überlebt das Schließen eines Tabs nicht. Eine neue
+Anmeldung beginnt also immer sauber, und hier gelangt nichts von einer
+Person zur nächsten.</p>
+<p>Zugriffstoken gelten 15 Minuten. Die App erneuert eines kurz bevor es
+abläuft und beurteilt den Ablauf nach der Serveruhr (gemessen an jedem
+neuen Token), damit ein Browser mit falsch gehender Uhr keine abgelaufenen
+Token schickt. Eine Anfrage, die trotzdem mit einem abgelaufenen Token
+hinausgeht (typischerweise eine, die kurz vor dem Ruhezustand des Rechners
+gestartet wurde), wird einmal mit einem erneuerten Token wiederholt
+(<code>apiFetch()</code>), und ein Bild, das nicht lädt, versucht es mit dem aktuellen
+Token erneut. So bleiben nach dem Aufwecken des Rechners keine Teile der
+Seite fehlerhaft.</p>
+<p><strong><code>localStorage</code></strong> enthält Einstellungen der Oberfläche, und anders als die
+Anmeldetoken wird <strong>davon beim Abmelden nichts gelöscht</strong>.</p>
+<p>Jeder Schlüssel in beiden Speichern ist in einer einzigen Datei definiert,
+<code>app/src/store/storageKeys.ts</code>, und folgt einem Muster:
+<code>gramps-connect:&lt;camelCaseName&gt;</code>, mit durch <code>:</code> getrennten Teilen für
+Schlüssel, die zur Laufzeit gebildet werden
+(<code>gramps-connect:blogDraft:&lt;treeId&gt;:&lt;username&gt;</code>). Ein Test schlägt fehl,
+wenn eine andere Datei einen Schlüssel ausschreibt. Ein neuer Schlüssel
+muss also dort eingetragen und entweder als Einstellung markiert werden
+(dann gilt für ihn <strong>Einstellungen exportieren</strong>, <strong>Einstellungen
+importieren</strong> und <strong>Einstellungen zurücksetzen</strong> in den Einstellungen) oder
+als ausgenommen (Anmeldung, Zustand pro Tab, Verlauf von <strong>Besucht</strong> und
+<strong>Aktivität</strong>).
+Auch Mantines Wahl zwischen hell und dunkel liegt dort, als
+<code>gramps-connect:colorScheme</code>.</p>
+<p>Einige Beispiele:</p>
+<table>
+<thead>
+<tr>
+<th>Schlüssel</th>
+<th>Geltung</th>
+<th>Datei</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>gramps-connect:homePerson</code></td>
+<td>pro Stammbaum (nach <code>getTreeId()</code>)</td>
+<td><code>app/src/store/homePersonPreference.ts</code></td>
+</tr>
+<tr>
+<td><code>gramps-connect:columnWidths</code></td>
+<td>global</td>
+<td><code>app/src/store/columnWidths.ts</code></td>
+</tr>
+<tr>
+<td><code>gramps-connect:treeManualExpand</code></td>
+<td>global</td>
+<td><code>app/src/store/treeExpandPreference.ts</code></td>
+</tr>
+<tr>
+<td><code>gramps-connect:asideWidths</code></td>
+<td>global</td>
+<td><code>app/src/App.tsx</code></td>
+</tr>
+<tr>
+<td><code>gramps-connect:mapViewport</code></td>
+<td>global</td>
+<td><code>app/src/components/visuals/MapCanvas.tsx</code></td>
+</tr>
+<tr>
+<td><code>gramps-connect:browserNotifications</code></td>
+<td>global</td>
+<td><code>app/src/store/browserNotifications.ts</code></td>
+</tr>
+</tbody></table>
+<p>Ältere Versionen verwendeten gemischte Namen
+(<code>gramps-connect_column_widths</code>, <code>gramps-connect.lang</code>,
+<code>mantine-color-scheme-value</code>, …). <code>app/src/store/storageMigration.ts</code>
+benennt sie einmalig beim Start um, bevor irgendetwas sie liest, auch die
+Anmeldeschlüssel, damit niemand durch das Update abgemeldet wird.</p>
+<p>Keiner dieser Schlüssel ist nach Benutzer getrennt, und nur <code>homePerson</code>
+nach Stammbaum. Praktische Folge: Auf einem gemeinsam genutzten Rechner
+übernimmt die nächste angemeldete Person (bei den globalen Schlüsseln
+sogar in einem anderen Stammbaum) die Spaltenbreiten, Bereichsgrößen, den
+Kartenausschnitt und die Benachrichtigungseinstellung der vorherigen, und
+im selben Stammbaum auch deren Wahl der Hauptperson. Dabei wird nichts
+Vertrauliches preisgegeben (hier liegen keine Stammbaumdaten oder
+Zugangsdaten, nur Anzeigeeinstellungen), aber es ist ein echtes Verhalten,
+das jemandem auffallen und zu Fragen führen kann.</p>
+<p>Falls je eine Trennung pro Benutzer gewünscht ist, folgt die Lösung dem
+Muster, das <code>homePersonPreference.ts</code> schon für die Trennung pro Stammbaum
+verwendet: das gespeicherte Objekt nach Benutzer-ID (oder Benutzername)
+schlüsseln, statt oder zusätzlich zur Stammbaum-ID.</p>
+<h2 id="detailbereich-sofort-wieder-da-beim-erneuten-besuch">Detailbereich: sofort wieder da beim erneuten Besuch <a id="relateddetail-pane-instant-repaint-on-revisit"></a></h2>
+<p>Das Laden pro Datensatz für den Bereich oben rechts (und den unteren
+Bereich <strong>Details zum Verweis</strong>) (<code>fetchObjectExtended</code>,
+<code>app/src/store/objectDetail.ts</code>) wird von einem kleinen
+Zwischenspeicher im Arbeitsspeicher gestützt, der veraltete Daten zeigt,
+während er neu lädt. Er ist nach Ansicht und Handle geschlüsselt und auf
+50 Einträge begrenzt (der am längsten unbenutzte fliegt zuerst). Wer einen
+Datensatz verlässt und zu ihm zurückkehrt, sieht sofort die zuletzt
+bekannten Details statt eines Ladekreisels. Die Listenansichten darunter
+(<code>DataTable</code>) taten das schon über ihren dauerhaften
+<code>ViewStore</code>/SQLite-Zwischenspeicher (siehe <a href="architecture.html">Architektur</a>);
+dies schließt dieselbe Lücke für den Detailbereich, der vorher bei jedem
+Einblenden alles neu geladen hat.</p>
+<p>Es ist kein echter Zwischenspeicher im Sinne von „das Laden auslassen“:
+Jedes Einblenden ruft <code>fetchObjectExtended</code> genau wie vorher auf und
+überschreibt den Eintrag mit dem frischen Ergebnis. Wie die
+<code>localStorage</code>-Schlüssel oben ist er auf Modulebene angelegt und wird beim
+Abmelden oder beim Wechsel des Stammbaums nicht geleert.</p>
+<p>Der Bereich lädt außerdem neu, sobald der
+<a href="architecture.html#live-sync">Live-Abgleich</a> <em>irgendeine</em> Änderung im
+Stammbaum meldet, nicht nur eine an seiner eigenen Ansicht und seinem
+Handle. Der normale Weg des Live-Abgleichs erhöht die Revision eines
+<code>ViewStore</code> nur bei einer Änderung, die zu dessen eigener Tabelle bzw.
+Handle passt. Für Listenansichten ist das genau, hier aber nicht genug:
+Eine Änderung an einem <em>anderen</em> Datensatz, der in die aufgelösten
+Verweise dieses Datensatzes eingebettet ist (der Text einer Notiz, das
+Datum eines Ereignisses, das über <code>extend=all</code>/Rückverweise hereinkommt),
+würde sonst kein Neuladen auslösen und bliebe veraltet, bis der Bereich
+neu eingeblendet wird. Das Neuladen bei jeder Änderung tauscht etwas mehr
+Abfrageverkehr gegen Korrektheit, statt herzuleiten, welche Handles
+eingebettet sind; diese Form ist je nach Objekttyp verschieden (siehe
+<a href="data-model-and-editing.html">Datenmodell und Bearbeitung</a>).</p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/Under-the-Hood.de">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>

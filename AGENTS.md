@@ -22,6 +22,10 @@
   control behaving like the same control elsewhere). Ask "would a reader
   of the wiki learn something they need?"; if not, leave the wiki alone.
   Do update the wiki when a fix makes what it says wrong.
+- The documentation website, `docs/*.html` and its language folders, is
+  generated from the wiki by `npm --prefix app run build:docs`; don't edit
+  it by hand. `.github/workflows/docs.yml` rebuilds and commits it when the
+  wiki changes, so a wiki change needs nothing further here.
 - Gramplet Store entries (`gramplet-store/source/<id>/`) are the
   exception: the Store describes them in its own listing, so a new or
   changed Gramplet gets an accurate `description` in its `manifest.json`,

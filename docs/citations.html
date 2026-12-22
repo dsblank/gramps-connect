@@ -1,0 +1,836 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Citations · Gramps Connect</title>
+<meta name="description" content="How Gramps Connect writes a citation out as text, how a citation copied from a website becomes a Source and a Citation, and how to make your own templates.…">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Citations · Gramps Connect">
+<meta property="og:description" content="How Gramps Connect writes a citation out as text, how a citation copied from a website becomes a Source and a Citation, and how to make your own templates.…">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/citations.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/citations.html">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/citations.html">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/citations.html">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/citations.html">
+<link rel="icon" href="../app/public/favicon-32.png">
+<link rel="stylesheet" href="../app/src/design/tokens.css">
+<link rel="stylesheet" href="docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../"><img src="../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../blog/">Blog</a>
+<a href="../tour/">Tours</a>
+<a href="./">Documentation</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="Search..." aria-label="Search" data-lang="en" data-none="No matches">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">Menu</button>
+</div>
+<nav class="pages" id="pages" aria-label="Documentation">
+<p><strong><a href="./">Home</a></strong></p>
+<p><strong>Getting started</strong></p>
+<ul>
+<li><a href="overview.html">Overview</a></li>
+<li><a href="installing.html">Installing</a></li>
+<li><a href="deploying.html">Deploying</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<p><strong>Using the app</strong></p>
+<ul>
+<li><a href="working-together.html">Working Together</a></li>
+<li><a href="messaging.html">Messaging</a></li>
+<li><a href="search-and-filters.html">Search &amp; Filters</a></li>
+<li><a href="goql.html">GOQL (advanced search)</a></li>
+<li><a href="charts.html">Charts</a></li>
+<li><a href="maps.html">Maps</a></li>
+<li><a href="stories-and-photos.html">Stories &amp; Photos</a></li>
+<li><a href="data-model-and-editing.html">Data Model &amp; Editing</a></li>
+<li><a href="citations.html" aria-current="page">Citations</a></li>
+<li><a href="evidence-board.html">Evidence Board</a></li>
+<li><a href="gramplets.html">Gramplets &amp; Add-on Store</a></li>
+<li><a href="administration-and-settings.html">Administration &amp; Settings</a></li>
+</ul>
+<p><strong>Building &amp; contributing</strong></p>
+<ul>
+<li><a href="architecture.html">Architecture</a></li>
+<li><a href="under-the-hood.html">Under the Hood</a></li>
+<li><a href="development.html">Development</a></li>
+<li><a href="writing-gramplets.html">Writing Gramplets</a></li>
+<li><a href="roadmap.html">Roadmap &amp; Limitations</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">GitHub repo</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="Search results" hidden></section>
+<article data-lang="en">
+<p>🌐 <em>Also available in: <a href="de/citations.html">Deutsch</a></em></p>
+<h1 id="citations">Citations</h1>
+<p>How Gramps Connect writes a citation out as text, how a citation copied
+from a website becomes a Source and a Citation, and how to make your own
+templates. The circled (i) next to a Citation's or Source's <strong>Formatted
+citation</strong> opens this page.</p>
+<p>A <strong>citation template</strong> does two jobs. It <em>writes</em> a citation from the
+Source's and Citation's fields, and it <em>reads</em> a citation pasted from a
+website back into those fields. One template per website does both, so
+adding one teaches Gramps Connect to show and to recognise that site's
+citations.</p>
+<h2 id="what-you-see">What you see</h2>
+<h3 id="formatted-citation">Formatted citation</h3>
+<p>A selected Citation starts with <strong>Formatted citation</strong>: its source
+written out as a reference, with the page, date and confidence on the
+line below, the way Gramps prints a report's endnotes:</p>
+<pre><code>Smith, John, "Parish Registers", London, 1890, (PR)
+    p. 12 - 1 May 1890 [High]
+</code></pre>
+<p>A Source shows the same first line as <strong>Formatted source</strong>. <strong>Copy</strong> puts
+the text on the clipboard, ready to paste into a story, a note or an
+email. It copies formatted text and plain text together: a word processor
+or email keeps any italics and bold, and anywhere else gets the plain
+words. Dates follow the tree's date format (Preferences &gt; <strong>Dates</strong>).</p>
+<h3 id="written-with-a-template-or-as-pasted">Written with a template, or as pasted</h3>
+<p>A citation's text comes about in one of two ways:</p>
+<ul>
+<li><strong>With a template</strong>: written from the source's and citation's fields.
+It follows any later edit to those fields.</li>
+<li><strong>As pasted</strong>: the text the citation was pasted from, shown exactly as
+it was (see <a href="#as-pasted">As pasted</a>).</li>
+</ul>
+<p>The first of these that applies decides which:</p>
+<ol>
+<li>A choice made for <strong>only this citation</strong> (a template, or As pasted).</li>
+<li>A template chosen for <strong>this source</strong>, and so for all its citations.</li>
+<li>A citation that has pasted text and nothing chosen is shown <strong>as
+pasted</strong>.</li>
+<li>The template set for the source's <strong>kind</strong>, its repository's media
+type, in Preferences (see
+<a href="#a-template-for-each-kind-of-source">A template for each kind of source</a>).</li>
+<li>The tree's <strong>Default display template</strong>, in Preferences.</li>
+</ol>
+<p>A short grey line under the text always says which it is:</p>
+<table>
+<thead>
+<tr>
+<th>The line says</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>As pasted: shown exactly as entered, for this citation only.</td>
+<td>the citation is shown as its pasted text</td>
+</tr>
+<tr>
+<td>Written with the tree's template (Legacy).</td>
+<td>nothing was chosen for it or its source</td>
+</tr>
+<tr>
+<td>Written with the Find a Grave template, set for this source.</td>
+<td>its source chose a template</td>
+</tr>
+<tr>
+<td>Written with the Newspaper template, set for Newspaper sources.</td>
+<td>nothing was chosen, and the tree sets a template for its source's kind</td>
+</tr>
+<tr>
+<td>Written with the Find a Grave template, set for this citation only.</td>
+<td>this citation chose its own</td>
+</tr>
+<tr>
+<td>Set to "…" for this source, which this tree doesn't have, …</td>
+<td>the template named there was renamed or deleted, so the one for its kind, or else the tree's, is used</td>
+</tr>
+</tbody></table>
+<h3 id="citation-dates-in-lists">Citation dates in lists</h3>
+<p>The Citations list has a <strong>Date</strong> column, the date recorded on each
+citation (for example the date of the entry in a register), shown in the
+tree's date format. Click its header to sort by it.</p>
+<p>A Source's <strong>Referenced by</strong> lists its citations with their page and
+date, so several citations of the same source are easy to tell apart. The
+source's own title is left off those rows, since it's the record you are
+looking at. Citations listed under <strong>Referenced by</strong> elsewhere (on a Note
+or a Media item) show their date after the source title and page.</p>
+<h3 id="confidence">Confidence</h3>
+<p>When editing a citation, <strong>Confidence</strong> is a list of Gramps' five levels:
+Very Low, Low, Normal, High and Very High. A new citation starts at
+Normal, as in Gramps desktop. Normal is left out of the formatted text,
+and any other level is shown in brackets after the page and date.</p>
+<h3 id="who-can-change-it">Who can change it</h3>
+<p>Everyone who can see a citation sees its formatted text, <strong>Copy</strong> and
+this (i). <strong>Template</strong>, <strong>Paste its text</strong> and pasting a new citation
+change records, so they only appear for people who may edit them
+(Editors, Owners and Admins). The default display template, the tree's
+own templates, the citation elements and how pasted citations are
+recognised, and the templates for kinds of source, are tree settings,
+on the <strong>Citations</strong> tab of Preferences:
+everyone can see them, and a tree Owner or Admin can change them.</p>
+<h2 id="pasting-a-citation-from-a-website">Pasting a citation from a website</h2>
+<h3 id="paste-a-citation">Paste a citation</h3>
+<p>Websites such as FamilySearch and Find a Grave hand you a ready-made
+citation ("Copy Citation"). To turn one into a Source and a Citation:</p>
+<ul>
+<li>In a new citation's editor, click <strong>Paste a citation…</strong> at the top
+("Copied one from a website? Paste it to fill this in."). The editor
+opens from <strong>Add a Citation</strong> on the Citations list, from the Add menu,
+or from a record's Citations <strong>+</strong> &gt; <strong>Create citation</strong>.</li>
+<li>Or, in a record's Citations <strong>+</strong>, choose <strong>Paste a citation…</strong> next to
+<strong>Create citation</strong>.</li>
+</ul>
+<p>Paste the citation into the box. Nothing is marked yet; the line under
+the box says what it looks like (see below).</p>
+<h3 id="marking-its-elements">Marking its elements</h3>
+<p>The pasted text works like a highlighter: you mark each piece with the
+<a href="#citation-elements">citation element</a> it is, such as <strong>Title</strong>, <strong>Web
+address</strong> or <strong>What the record is</strong>. Marks on the Source are blue, and
+marks on the Citation orange, each with its element's name above it.</p>
+<ul>
+<li><strong>Mark a piece</strong>: select it, then click its element in the toolbar.
+Spaces and commas at either end of the selection are left out.</li>
+<li><strong>Change a mark</strong>: click inside it, then choose another element or
+<strong>Remove mark</strong>. Each element holds one piece, so marking it again
+moves it.</li>
+<li><strong>Edit the text</strong> right in the box. Marks follow: typing inside a mark
+grows it, typing before one moves it, and an edit across a mark's edge
+removes that mark.</li>
+<li><strong>Clear marks</strong> starts over.</li>
+</ul>
+<h3 id="looks-like-and-split-into-elements">Looks like, and Split into elements</h3>
+<p>As you paste or type, the line under the box says which template the text
+looks like, for example <strong>Looks like Find a Grave 23%</strong>. The percentage is
+how much of the text that template's own words match. Nothing is marked
+until you click <strong>Split into elements</strong>, which marks the text the way that
+template reads it. Clicking it again after editing marks it afresh.</p>
+<p>The list has up to three groups:</p>
+<ul>
+<li><strong>From your earlier citations</strong>: <strong>Like</strong> an earlier citation of yours,
+when there is one that fits (see below). It's chosen first, before any
+template.</li>
+<li><strong>Recognised</strong>: the template it was recognised as (at most one), and
+<strong>Plain Text</strong>. Plain text is chosen when no template is recognised: you
+mark the pieces by hand. Choosing it and clicking Split into elements
+removes a template's marks.</li>
+<li><strong>Also fits</strong>: every other template the text fits, to choose by hand
+when the guess is wrong or missing. The tree's own default display
+template comes first here; for text copied from a Gramps report, that's
+usually Legacy.</li>
+</ul>
+<p>When the text has a line break, as text copied from a report often does,
+it's taken as where the source ends and the citation begins.</p>
+<h3 id="marked-like-an-earlier-citation">Marked like an earlier citation</h3>
+<p>Text copied from one archive's website is laid out the same way every
+time, but its pieces often have commas of their own ("Drents Archief,
+Assen, access number 1100.18, inventory number 1862, ..."), so no
+template can tell where one ends and the next begins. Once you've marked
+one such citation by hand and saved it, the next one doesn't need it.</p>
+<p>When the pasted text starts the same way as an earlier pasted citation
+(up to its first comma), and both split into the same number of pieces
+at their commas and semicolons, <strong>Looks like</strong> offers <strong>Like Drents
+Archief, Assen</strong> (named after the earlier citation's archive, or its
+source). <strong>Split into elements</strong> then marks each element over as many
+pieces as it covered last time. The newest such citation is used; if its
+marks started or ended part-way into a piece, it can't be followed and
+the usual templates are offered instead.</p>
+<h3 id="how-a-template-is-recognised">How a template is recognised</h3>
+<p>Almost any text fits some template loosely, because commas, quotes and
+brackets count as a template's own words. A template is recognised, and
+chosen without asking, only when all three hold:</p>
+<ol>
+<li>its own words are at least <strong>5%</strong> of the text (<strong>Fixed words needed</strong>);</li>
+<li>that's at least <strong>3 times</strong> the share of the next template that splits
+the text differently (<strong>Ahead of the next template</strong>): a template
+written for a citation stands far above the rest, while one that only
+fits loosely has close rivals;</li>
+<li>it splits the text only one way.</li>
+</ol>
+<p>Both numbers are on the Citations tab of Preferences. Templates that fit
+but aren't recognised are still offered under <strong>Also fits</strong>.</p>
+<h3 id="saving-it">Saving it</h3>
+<p>Below the text, two boxes show where things go: the <strong>Source</strong> and the
+<strong>Citation</strong>. If the tree already has a source with the marked title
+(ignoring capitals), it says <strong>Already in your tree</strong> with its ID, and the
+new citation is added to it; nothing on that source changes. <strong>Make a new
+source instead</strong> keeps them apart. Paste ten Find a Grave citations and
+you get one "Find a Grave" source with ten citations.</p>
+<p>The same goes for the marked <strong>Website or archive</strong>: when the tree has a
+repository of that name, the source box says <strong>already in your tree</strong>
+with its ID, and a new source is linked to it rather than to a second
+repository of the same name.</p>
+<p><strong>Continue</strong> fills in the citation editor: the source (an existing one,
+or a new one shown as its new source), the page, date and attributes.
+The pasted text is kept on the citation as its <strong>Citation text</strong>. Saving
+the editor creates the citation, and any new source and repository, in
+one change that History can undo. A citation started from a record's
+<strong>+</strong> is linked to that record too.</p>
+<h3 id="fixing-a-pasted-citation-later">Fixing a pasted citation later</h3>
+<p>On a citation with pasted text, <strong>Edit pasted text</strong> opens the same
+dialog with its saved elements marked again (only the text is kept; the
+marks are found again from the saved fields). A field edited since, and
+so no longer in the text, simply isn't marked. <strong>Paste its text</strong> does the
+same on a citation without any.</p>
+<p><strong>Save</strong> writes the changes as one step, with an Undo notice:</p>
+<ul>
+<li>An element you unmark is cleared; a field the text never had (edited
+since, or added by hand) is left alone.</li>
+<li>Marking a different source title moves the citation to that source, or
+to a new one. The old source never changes, since other citations may
+use it.</li>
+<li>Emptying the text removes it, and the citation goes back to its
+source's template.</li>
+</ul>
+<h3 id="when-a-template-writes-it-exactly">When a template writes it exactly</h3>
+<p>Under a citation shown as pasted, when a template writes the very same
+text from the citation's fields, a line says so: "<strong>Find a Grave</strong> writes
+this citation exactly as pasted." <strong>Use it for all citations of …</strong> sets
+that template for the source and makes this citation follow it, as one
+change with an Undo; <strong>only this citation</strong> sets it for this one. The
+pasted text stays on the citation either way.</p>
+<h2 id="choosing-a-template">Choosing a template</h2>
+<h3 id="the-default-display-template">The default display template</h3>
+<p>Preferences &gt; <strong>Citations</strong> &gt; <strong>Default display template</strong> sets the
+template every citation uses unless it or its source chose another. It
+only decides how citations are shown: reading a pasted citation tries
+every template. It matches Gramps desktop's own Citation formatter
+preference, which Gramps uses for report endnotes, and <strong>Import from
+Gramps desktop…</strong> reads it from your <code>gramps.ini</code>.</p>
+<p>The choices are grouped: <strong>Gramps' own</strong> (Legacy, Enhanced), <strong>This
+tree's</strong> templates, <strong>Websites</strong> and <strong>General</strong>. The description below
+the choice says what the chosen one is, and a few of the tree's own
+citations are written out in it, so you can see the difference before
+pressing <strong>Save</strong>.</p>
+<h3 id="legacy-and-enhanced">Legacy and Enhanced</h3>
+<p><strong>Legacy</strong>, the default, is the template Gramps ships with:</p>
+<pre><code>Author, "Title", Publication info, (Abbreviation)
+    Page - Date [Confidence]
+</code></pre>
+<p>Empty fields are left out with their commas, and the confidence only
+appears when it isn't Normal.</p>
+<p><strong>Enhanced</strong>, from Gramps' CiteEnhanced addon, is the same but starts with
+the source's first repository and its call number:</p>
+<pre><code>Repository [Call number], Author, "Title", Publication info, (Abbreviation)
+</code></pre>
+<p>Both are written from the record already on screen, so they appear at
+once, and they use Gramps' own translations of their punctuation (French
+quotation marks in French, for example).</p>
+<h3 id="templates-that-come-with-gramps-connect">Templates that come with Gramps Connect</h3>
+<p>Besides Legacy and Enhanced, Gramps Connect comes with templates for
+websites and for common kinds of record. They're always available, in the
+Default display template, the <strong>Template</strong> dialog and when reading pasted
+citations, with nothing to add to the tree first:</p>
+<ul>
+<li><strong>Websites</strong>: <strong>Find a Grave</strong> and <strong>FamilySearch</strong>, each written from
+real citations copied from that site, so they write citations the way
+the site does and recognise them when pasted.</li>
+<li><strong>General</strong>: the <a href="#starter-templates">starter templates</a>, for records
+seen online, in an archive, in a book, in a newspaper or on a
+gravestone.</li>
+</ul>
+<p>They can improve with new versions of Gramps Connect, and citations using
+them change too. To change one for this tree, make a <strong>New template</strong> that
+starts from it, with the same name: the tree's own template takes its
+place, and deleting it brings the built-in one back.</p>
+<h3 id="a-template-for-one-sources-citations">A template for one source's citations</h3>
+<p>A census, a parish register and a book are usually cited differently.
+<strong>Template</strong> on a Citation's or Source's Formatted citation opens a list
+of every template: the tree's default, <strong>As pasted</strong>, the tree's own,
+Legacy, Enhanced, and the website and general ones. Each is shown with
+the record you're on already written out in it. Click one to select it,
+then <strong>Apply</strong>; <strong>Cancel</strong> changes nothing.</p>
+<p>On a Citation, the top of the list chooses between <strong>All citations of
+this source</strong> and <strong>Only this citation</strong>, for the rare citation that
+needs its own; <strong>Same as its source</strong> takes that back. <strong>As pasted</strong> is
+only offered for one citation, since the text belongs to it.</p>
+<p>New templates aren't made here: they're the tree's, so they're made in
+Preferences by a tree Owner or Admin (see
+<a href="#making-a-template">Making a template</a>). For them, the bottom of the
+list has <strong>Make one in Preferences</strong>, which opens Preferences at
+Citations; everyone else sees a note that a tree owner can add more.</p>
+<p>The choice is kept as a <strong>Citation template</strong> attribute on the Source (or
+the Citation) holding the template's name, so Gramps desktop keeps it and
+you can see it among the record's attributes. Names match whatever their
+capitals. If the tree has no template by that name any more, the tree's
+default is used and the grey line says which name it couldn't find.</p>
+<p>To choose a template for many sources at once, select them in the
+Sources list and use <strong>Template</strong> in the pane beside it (see
+<a href="data-model-and-editing.html#choosing-a-template-for-many-sources">Choosing a template for many sources</a>).</p>
+<h3 id="a-template-for-each-kind-of-source">A template for each kind of source</h3>
+<p>Most of a tree's newspapers are cited the same way, and so are its books
+and its gravestones. Rather than choosing a template for each source,
+Preferences &gt; <strong>Citations</strong> &gt; <strong>Templates for kinds of source</strong> sets one
+for each kind, and every source of that kind uses it unless it, or one of
+its citations, chose another.</p>
+<p>A source's kind is its <strong>media type</strong>: Book, Newspaper, Tombstone,
+Electronic, Film, Manuscript and so on, the list Gramps desktop offers,
+or a name of your own, such as "Probate file". It's set on the source's
+repository: in the source's <strong>Repositories</strong> list, open the repository's
+reference and choose or type a <strong>Media type</strong>. Gramps desktop shows the
+same field, so a tree that already records it needs no other change. When a source has more than one repository, the first one
+counts, the same one a formatted citation names. A source with no
+repository has no media type, and uses the tree's default.</p>
+<p>In <strong>Add a media type</strong>, choose a kind or type its name, press <strong>Add</strong>,
+then choose its template. The list offers Gramps' own media types and
+the ones your tree already uses, and a name typed in other capitals
+takes the existing spelling. A kind
+that suits one of the <a href="#starter-templates">starter templates</a> starts with
+it (a Newspaper with Newspaper, a Tombstone with Gravestone, a Book with
+Book, Electronic with Online record, Film and Manuscript with Archive
+record), and you can change it right away. <strong>✕</strong> takes a kind out of the
+list, and deleting a template takes out the kinds that used it, so
+their sources go back to the tree's default.</p>
+<p>In a source's <strong>Template</strong> list, the first choice then names the
+template for its kind, for example <strong>The template for Newspaper sources
+(Newspaper)</strong>, instead of the tree's template.</p>
+<h3 id="as-pasted">As pasted</h3>
+<p>A citation's pasted text is kept as its <strong>Citation text</strong> attribute, so
+Gramps desktop keeps it too. Choosing <strong>As pasted</strong> shows it exactly as
+entered, instead of writing it from the fields: it doesn't change when
+the source or citation is edited. A citation that has pasted text and
+nothing chosen is shown as pasted, as citations with manual text were
+before.</p>
+<p>Choosing <strong>Same as its source</strong> or another template keeps the text on the
+citation, so it can be split again or shown as pasted later.</p>
+<h3 id="undoing-a-change">Undoing a change</h3>
+<p>Pasting a citation, editing its pasted text and choosing a template each
+change records in a single step, so each shows up in <strong>History</strong> and can
+be undone there like any other edit, and so does choosing a template for
+many sources at once. Templates, citation elements, the templates for
+kinds of source and the default display template are Preferences: they change when you press
+<strong>Save</strong>, and <strong>Revert</strong> before that drops your changes, but saved
+Preferences have no history of their own.</p>
+<h2 id="your-own-templates">Your own templates</h2>
+<h3 id="making-a-template">Making a template</h3>
+<p>Preferences &gt; <strong>Citations</strong> &gt; <strong>New template</strong> opens the template editor.
+A template has a <strong>name</strong> and two lines, in a bordered box:</p>
+<ul>
+<li>the <strong>source line</strong>, written for the Source, and</li>
+<li>the <strong>citation line</strong>, written for the Citation.</li>
+</ul>
+<p><strong>Start from</strong> fills both lines with Legacy, Enhanced, a starter or a
+website template; a starter or website template also gives its name if
+the template has none yet. At the top of the box, " completes inside
+backticks." has an (i) that opens a short list of how a template is
+written. While you type, it writes a few of the tree's own citations with
+the template, and names any part the server can't read. <strong>OK</strong> waits until
+both lines read cleanly. A new template becomes the tree's default
+display template; <strong>Edit</strong> and <strong>Delete</strong> sit next to each of the tree's
+templates. Deleting the default goes back to Legacy. Templates are kept
+when you press <strong>Save</strong>.</p>
+<h3 id="trying-it-on-a-pasted-citation">Trying it on a pasted citation</h3>
+<p>Below the examples, <strong>Try it on a pasted citation</strong> takes a citation
+copied from a website and shows how the template reads it: the text with
+its elements marked, and whether the template writes the text back
+exactly. If it doesn't fit, it says why: its own words aren't all in the
+text, or it fits only by putting nearly all of the text in one element.
+A template whose blank calculates something (a function, for example)
+still writes citations, but can't read pasted ones, and it says which
+blank. Writing a template for a website is easiest from three or four of
+that site's real citations, adjusting the template until each splits the
+way you want.</p>
+<h3 id="how-a-template-is-written">How a template is written</h3>
+<p>A template is ordinary text, with a citation element to fill in between
+backticks. The Online record starter's citation line, for example, is:</p>
+<pre><code>[`What the record is`][ (`Web address`[ : accessed `Date looked at`])][; citing `Where the original is`][, `Page or number`]
+</code></pre>
+<ul>
+<li><strong><code>`Element name`</code></strong> is replaced by that element's value: any name
+listed under <a href="#citation-elements">Citation elements</a>. Tab completes the
+names, each shown with where it's kept.</li>
+<li><strong>Anything else</strong> between backticks is a <a href="goql.html">GOQL</a> expression, the
+same as in a <a href="search-and-filters.html#adding-a-column-of-your-own">list column</a>,
+so it can follow links to other records: an attribute with no element
+name, such as <code>`attribute_list['Film'].value`</code>, or a function such
+as <code>`len(notes)`</code> (see <a href="#fields-you-can-use">Fields you can use</a>).</li>
+<li><strong>Templates are stored with field paths</strong>, not element names, so older
+versions of Gramps Connect and the server read them unchanged, and
+renaming an element never breaks a template.</li>
+<li><strong><code>[ ... ]</code></strong> is an optional part: it's left out when any field inside
+it is empty, so a missing author or page never leaves a stray comma or
+dash. Optional parts can sit inside each other; an inner part being
+empty doesn't remove the outer one.</li>
+<li><strong>Separators at the start of a part</strong> (spaces, <code>,</code> <code>;</code> <code>:</code> <code>.</code> and
+dashes) are also left out when nothing comes before the part on its
+line. So <code>`author`[, "`title`"]</code> gives <code>"Title"</code>, not <code>, "Title"</code>,
+when there's no author. A <code>(</code> or a quotation mark is kept.</li>
+<li><strong>Leftover punctuation is tidied</strong> once the line is written, so an empty
+field outside <code>[ ]</code> doesn't leave stray marks either: a comma, semicolon
+or colon right after another one, at the very end of the line (even just
+inside a closing quote), or next to a bracket is left out; empty <code>()</code>,
+<code>[]</code> and <code>""</code> go; and double spaces become one. So <code>"Title,"</code> with
+nothing after it becomes <code>"Title"</code>, and <code>"Local News," , p. 3</code> becomes
+<code>"Local News," p. 3</code>. Only punctuation the template wrote is tidied,
+never anything in a field's own value.</li>
+<li><strong><code>*italic*</code> and <code>**bold**</code></strong> work as in Markdown: <code>*`title`*</code>
+writes the title in italics. Only the template's own text is read for
+these marks, never a field's value, and a mark opened inside a <code>[ ]</code>
+part must be closed in that same part.</li>
+<li><strong>A backslash</strong> makes the next character plain text: <code>\[</code> and <code>\]</code> for
+square brackets, <code>\`</code> for a backtick, <code>\*</code> for an asterisk, <code>\\</code>
+for a backslash.</li>
+</ul>
+<h3 id="citation-elements">Citation elements</h3>
+<p>The pieces a citation is made of, as Evidence Explained calls them:
+templates are written with their names, and pasted citations are split
+into them. Preferences &gt; <strong>Citations</strong> &gt; <strong>Citation elements</strong> lists each
+with where it's kept. Blue elements are on the Source, shared by all its
+citations; orange ones on the Citation.</p>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Kept in</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Title</td>
+<td>the Source's title</td>
+</tr>
+<tr>
+<td>Author</td>
+<td>the Source's author</td>
+</tr>
+<tr>
+<td>Publisher, year</td>
+<td>the Source's pub. info</td>
+</tr>
+<tr>
+<td>Short title</td>
+<td>the Source's abbreviation</td>
+</tr>
+<tr>
+<td>Kind of record</td>
+<td>the Source's <strong>Medium</strong> attribute</td>
+</tr>
+<tr>
+<td>Website or archive</td>
+<td>the name of the Source's first Repository</td>
+</tr>
+<tr>
+<td>Call number</td>
+<td>its call number there</td>
+</tr>
+<tr>
+<td>Where the original is</td>
+<td>the Source's <strong>Original</strong> attribute</td>
+</tr>
+<tr>
+<td>What the record is</td>
+<td>the Citation's <strong>Item</strong> attribute</td>
+</tr>
+<tr>
+<td>Page or number</td>
+<td>the Citation's Volume/Page</td>
+</tr>
+<tr>
+<td>Web address</td>
+<td>the Citation's <strong>URL</strong> attribute</td>
+</tr>
+<tr>
+<td>Date looked at</td>
+<td>the Citation's <strong>Accessed</strong> attribute</td>
+</tr>
+<tr>
+<td>Date of the record</td>
+<td>the Citation's date</td>
+</tr>
+<tr>
+<td>Original record</td>
+<td>the Citation's <strong>Original</strong> attribute</td>
+</tr>
+<tr>
+<td>Contributor</td>
+<td>the Citation's <strong>Contributor</strong> attribute</td>
+</tr>
+<tr>
+<td>Confidence</td>
+<td>the Citation's confidence</td>
+</tr>
+</tbody></table>
+<p>Rename them, change their order (the marking toolbar follows it), remove
+them, or <strong>Add an element</strong> for another attribute, such as "Cemetery".
+<strong>Reset to the defaults</strong> puts the list back. An attribute without a name
+here is shown by its own name.</p>
+<h3 id="fields-you-can-use">Fields you can use</h3>
+<p>Besides element names, a template can use any field by its path. On the
+<strong>source line</strong>, fields belong to the Source:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>`title`</code>, <code>`author`</code></td>
+<td>the source's title and author</td>
+</tr>
+<tr>
+<td><code>`pubinfo`</code></td>
+<td>its publication info</td>
+</tr>
+<tr>
+<td><code>`abbrev`</code></td>
+<td>its abbreviation</td>
+</tr>
+<tr>
+<td><code>`gramps_id`</code></td>
+<td>its Gramps ID, e.g. S0012</td>
+</tr>
+<tr>
+<td><code>`repositories[0].name`</code></td>
+<td>the name of the first repository holding it</td>
+</tr>
+<tr>
+<td><code>`reporef_list[0].call_number`</code></td>
+<td>its call number there</td>
+</tr>
+<tr>
+<td><code>`reporef_list[0].media_type`</code></td>
+<td>its media type there (Book, Film, Electronic, ...)</td>
+</tr>
+<tr>
+<td><code>`attribute_list['Film'].value`</code></td>
+<td>the value of its "Film" attribute</td>
+</tr>
+</tbody></table>
+<p>On the <strong>citation line</strong>, fields belong to the Citation:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>`page`</code></td>
+<td>the citation's Volume/Page</td>
+</tr>
+<tr>
+<td><code>`date`</code></td>
+<td>its date, in the tree's date format</td>
+</tr>
+<tr>
+<td><code>`confidence`</code></td>
+<td>its confidence, by name (Very Low ... Very High); Normal shows nothing</td>
+</tr>
+<tr>
+<td><code>`gramps_id`</code></td>
+<td>its Gramps ID</td>
+</tr>
+<tr>
+<td><code>`attribute_list['URL'].value`</code></td>
+<td>the value of one of its attributes</td>
+</tr>
+<tr>
+<td><code>`source.title`</code></td>
+<td>a field of its source: <code>source.</code> then any source field</td>
+</tr>
+</tbody></table>
+<p><code>[1]</code> instead of <code>[0]</code> reaches the second repository, and so on. An
+attribute's type is spelled as Gramps shows it, either a type of your own
+("Film") or one of Gramps' built-in types; see
+<a href="search-and-filters.html#an-attribute-by-its-type">An attribute by its type</a>.</p>
+<h3 id="starter-templates">Starter templates</h3>
+<p>Gramps Connect comes with five templates for common kinds of record,
+written in the layered style genealogists use for source citations (the
+style described in Elizabeth Shown Mills' books). Choose one with
+<strong>Template</strong> for the sources it suits, or start a template of your own
+from it with <strong>Start from</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Starter</th>
+<th>For</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Online record</strong></td>
+<td>a record seen on a website: FamilySearch, Ancestry, FindMyPast, FreeBMD, Find a Grave, an online index</td>
+<td>"England and Wales Census, 1881," database with images, <em>FamilySearch</em><br>John Smith household, Leeds, Yorkshire (https://… : accessed 22 November 2026); citing The National Archives, Kew, RG11/4321, folio 56, page 7</td>
+</tr>
+<tr>
+<td><strong>Archive record</strong></td>
+<td>a census, parish register or civil register seen in an archive or on microfilm</td>
+<td>St Peter's Parish, Baptisms 1810-1840, Leeds, Yorkshire; West Yorkshire Archive Service, RDP68/3/1<br>John Smith baptism, p. 12, no. 96 (3 May 1820); microfilm 1,234,567</td>
+</tr>
+<tr>
+<td><strong>Book</strong></td>
+<td>a printed book</td>
+<td>Jane Doe, <em>A History of Leeds</em> (London: Smith &amp; Co., 1890)<br>p. 45</td>
+</tr>
+<tr>
+<td><strong>Newspaper</strong></td>
+<td>an article, in print or in an online archive</td>
+<td><em>Leeds Mercury</em> (Leeds, Yorkshire)<br>"Local News," 4 May 1890, p. 3, col. 2</td>
+</tr>
+<tr>
+<td><strong>Gravestone</strong></td>
+<td>a gravestone or memorial</td>
+<td>Beckett Street Cemetery, Leeds, Yorkshire<br>John Smith gravestone, section B, grave 412, photographed 12 June 2019</td>
+</tr>
+</tbody></table>
+<p>Any part with nothing recorded is left out, so a source without a
+repository or a citation without a URL still reads properly.</p>
+<h3 id="where-each-part-goes">Where each part goes</h3>
+<p>The starters use Gramps' own fields wherever there is one:</p>
+<table>
+<thead>
+<tr>
+<th>Part of the citation</th>
+<th>Where it's kept</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Database, register, book or newspaper title</td>
+<td>the Source's <strong>Title</strong></td>
+</tr>
+<tr>
+<td>Author</td>
+<td>the Source's <strong>Author</strong></td>
+</tr>
+<tr>
+<td>Publisher, place and year ("London: Smith &amp; Co., 1890")</td>
+<td>the Source's <strong>Pub. info</strong></td>
+</tr>
+<tr>
+<td>Website or archive</td>
+<td>a <strong>Repository</strong> (its name)</td>
+</tr>
+<tr>
+<td>Archive reference or film for the whole source</td>
+<td>the repository reference's <strong>Call number</strong></td>
+</tr>
+<tr>
+<td>Volume, page, folio, entry, enumeration district</td>
+<td>the Citation's <strong>Volume/Page</strong></td>
+</tr>
+<tr>
+<td>Date of the record (for a gravestone, when photographed)</td>
+<td>the Citation's <strong>Date</strong></td>
+</tr>
+<tr>
+<td>A transcription</td>
+<td>a <strong>Note</strong> on the Citation</td>
+</tr>
+</tbody></table>
+<p>For what Gramps has no field for, they read these attributes, which you
+add in the Source's or Citation's own Attributes:</p>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>On</th>
+<th>What it holds</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Place</strong></td>
+<td>Source</td>
+<td>the place the collection covers, or where a newspaper or cemetery is</td>
+<td>Leeds, Yorkshire</td>
+</tr>
+<tr>
+<td><strong>Medium</strong></td>
+<td>Source</td>
+<td>the form it takes</td>
+<td>database with images</td>
+</tr>
+<tr>
+<td><strong>Original</strong></td>
+<td>Source</td>
+<td>the original records an online database was made from</td>
+<td>The National Archives, Kew</td>
+</tr>
+<tr>
+<td><strong>Item</strong></td>
+<td>Citation</td>
+<td>which record it is</td>
+<td>John Smith household</td>
+</tr>
+<tr>
+<td><strong>URL</strong></td>
+<td>Citation</td>
+<td>the record's own web address</td>
+<td><a href="https://www.familysearch.org/ark:/…" target="_blank" rel="noreferrer noopener">https://www.familysearch.org/ark:/…</a></td>
+</tr>
+<tr>
+<td><strong>Accessed</strong></td>
+<td>Citation</td>
+<td>when you viewed it online, as you'd write it</td>
+<td>22 November 2026</td>
+</tr>
+<tr>
+<td><strong>Film</strong></td>
+<td>Citation</td>
+<td>a film number, when it differs from record to record</td>
+<td>1,234,567</td>
+</tr>
+</tbody></table>
+<p>Attributes are kept as written, and Gramps desktop keeps them too. Your
+own templates can use any attribute names you like; these are simply the
+ones the starters read.</p>
+<h3 id="private-data">Private data</h3>
+<p>A template can't show someone more than they may see. For a person who
+can't see private records (a Guest), a private attribute, a private
+repository or a private source is simply empty, so its part of the
+template is left out.</p>
+<h3 id="speed">Speed</h3>
+<p>Templates are filled in by the server, so a citation's formatted text
+appears a moment after the rest of its page; Legacy and Enhanced appear
+at once.</p>
+<p>Some places fill templates in themselves, in the browser, so they show
+at once:</p>
+<ul>
+<li>The <strong>Template</strong> dialog writes this record out in every template as
+soon as it opens.</li>
+<li>The template editor's <strong>Examples from this tree</strong> change as you type.
+The server still checks the template when you stop typing, and names
+any part it can't read.</li>
+<li>The Evidence Board and <strong>Got a lead?</strong> fill templates in from the
+records on the board, so citations that aren't saved yet show in the
+tree's own template too.</li>
+</ul>
+<p>These read the same fields, <code>[0]</code> positions, <code>['Name']</code> attributes,
+<code>source.</code> and <code>repositories[0].</code> that the server does. A template that
+uses anything more (a GOQL function such as <code>len()</code>) is still filled in
+by the server. For a Guest on a very large tree this can take about a second.
+Going back to a citation you've just seen shows its text right away while
+it's checked again.</p>
+<h2 id="a-bibliography-of-a-records-sources">A bibliography of a record's sources</h2>
+<p>The <strong>Bibliography</strong> View Gramplet (from the Gramplet Store, for People,
+Families, Events, Places, Media, Sources and Citations) lists every source
+behind the selected record as a numbered bibliography: each source once,
+with its citations lettered below, each written in its own format, and a
+<strong>Copy</strong> for the whole list. Click a number to open its source, or a
+letter to open that citation. For a person it gathers their own citations
+and those on their names, events and families. Gramplet authors can draw
+the same list with <code>bibliography()</code>; see
+<a href="gramplets.html#bibliographies-in-your-own-gramplets">Gramplets</a>.</p>
+<h2 id="gramps-desktop">Gramps desktop</h2>
+<p>Everything here is stored in ways Gramps desktop keeps:</p>
+<ul>
+<li>Pasted text is the citation's <strong>Citation text</strong> attribute.</li>
+<li>A chosen template, or As pasted, is a <strong>Citation template</strong> attribute
+on the Source or Citation.</li>
+<li>The tree's default display template, templates and citation elements
+are part of the tree's Preferences.</li>
+</ul>
+<p>Gramps desktop doesn't use them to write its reports, though: its
+reports follow desktop's own Citation formatter preference. The
+attributes simply stay on the records, visible in desktop's editors, and
+come back to Gramps Connect unchanged.</p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/Citations">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="de">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Übersicht · Gramps Connect</title>
+<meta name="description" content="Gramps Connect ist eine HTML-basierte Möglichkeit, an einem Stammbaum zu arbeiten, der mit Gramps, der freien Genealogie-Software, erstellt wurde. Es folgt…">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Übersicht · Gramps Connect">
+<meta property="og:description" content="Gramps Connect ist eine HTML-basierte Möglichkeit, an einem Stammbaum zu arbeiten, der mit Gramps, der freien Genealogie-Software, erstellt wurde. Es folgt…">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/de/overview.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/de/overview.html">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/overview.html">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/overview.html">
+<link rel="alternate" hreflang="es" href="https://dsblank.github.io/gramps-connect/docs/es/overview.html">
+<link rel="alternate" hreflang="fr" href="https://dsblank.github.io/gramps-connect/docs/fr/overview.html">
+<link rel="alternate" hreflang="nl" href="https://dsblank.github.io/gramps-connect/docs/nl/overview.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/overview.html">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/overview.html">
+<link rel="icon" href="../../app/public/favicon-32.png">
+<link rel="stylesheet" href="../../app/src/design/tokens.css">
+<link rel="stylesheet" href="../docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="../docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../../"><img src="../../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../../blog/">Blog</a>
+<a href="../../tour/">Tours</a>
+<a href="./">Dokumentation</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="Suchen …" aria-label="Suche" data-lang="de" data-none="Keine Treffer">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">Menü</button>
+</div>
+<nav class="pages" id="pages" aria-label="Dokumentation">
+<p><strong><a href="./">Startseite</a></strong></p>
+<p><strong>Erste Schritte</strong></p>
+<ul>
+<li><a href="overview.html" aria-current="page">Übersicht</a></li>
+<li><a href="installing.html">Installation</a></li>
+<li><a href="deploying.html">Bereitstellung</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<p><strong>Die App nutzen</strong></p>
+<ul>
+<li><a href="working-together.html">Gemeinsam arbeiten</a></li>
+<li><a href="messaging.html">Nachrichten</a></li>
+<li><a href="search-and-filters.html">Suche &amp; Filter</a></li>
+<li><a href="goql.html">GOQL (erweiterte Suche)</a></li>
+<li><a href="charts.html">Diagramme</a></li>
+<li><a href="maps.html">Karten</a></li>
+<li><a href="stories-and-photos.html">Geschichten &amp; Fotos</a></li>
+<li><a href="data-model-and-editing.html">Datenmodell &amp; Bearbeitung</a></li>
+<li><a href="citations.html">Fundstellen</a></li>
+<li><a href="evidence-board.html">Beweistafel</a></li>
+<li><a href="gramplets.html">Gramplets &amp; Add-on-Store</a></li>
+<li><a href="administration-and-settings.html">Verwaltung &amp; Einstellungen</a></li>
+</ul>
+<p><strong>Mitwirken &amp; Entwicklung</strong></p>
+<ul>
+<li><a href="architecture.html">Architektur</a></li>
+<li><a href="under-the-hood.html">Unter der Haube</a></li>
+<li><a href="development.html">Entwicklung</a></li>
+<li><a href="writing-gramplets.html">Gramplets schreiben</a></li>
+<li><a href="roadmap.html">Roadmap &amp; Einschränkungen</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">GitHub-Repository</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="Suchergebnisse" hidden></section>
+<article data-lang="de">
+<p>🌐 <em><a href="../overview.html">English</a> · <a href="../es/overview.html">Español</a> · <a href="../fr/overview.html">Français</a> · <a href="../nl/overview.html">Nederlands</a> · <a href="../zh-cn/overview.html">简体中文</a></em></p>
+<h1 id="übersicht">Übersicht</h1>
+<p>Gramps Connect ist eine HTML-basierte Möglichkeit, an einem Stammbaum zu
+arbeiten, der mit <a href="https://gramps-project.org/" target="_blank" rel="noreferrer noopener">Gramps</a>, der freien
+Genealogie-Software, erstellt wurde. Es folgt demselben Aufbau und
+denselben Begriffen wie Gramps selbst. Wer Gramps schon benutzt hat, sollte
+sich also gleich zurechtfinden, statt ein anderes Programm neu lernen zu
+müssen. Zwei Dinge zeichnen es aus: Es bleibt auch bei sehr großen
+Stammbäumen schnell, und es ist dafür gebaut, dass mehrere Personen
+gleichzeitig am selben Stammbaum arbeiten.</p>
+<p>Es gibt zwei Formen. Eine eigenständige Version läuft vollständig auf
+deinem eigenen Rechner. Sie ist eine echte Alternative zu Gramps Desktop
+für die tägliche Arbeit am eigenen Stammbaum, keine eingeschränkte
+Vorschau, und nichts, was du darin tust, wird irgendwohin geschickt (siehe
+<a href="installing.html">Installation</a>). Eine geteilte, gehostete Version lässt eine
+ganze Familie sich anmelden und gemeinsam an einem Stammbaum arbeiten; dort
+kommen die unten beschriebenen Funktionen für die Zusammenarbeit voll zur
+Geltung (siehe <a href="deploying.html">Bereitstellung</a>). Die Oberfläche ist in beiden
+Fällen dieselbe. Der einzige Unterschied ist, ob noch jemand mit dir im
+Stammbaum ist.</p>
+<h2 id="gemeinsam-arbeiten">Gemeinsam arbeiten <a id="working-together"></a></h2>
+<p>Mehrere Personen können gleichzeitig an einem Stammbaum arbeiten. Ihr seht
+die Änderungen der anderen, während sie passieren, jeder Datensatz führt
+einen Verlauf darüber, wer was geändert hat, und Diskussionen lassen sich
+an die Datensätze hängen, um die es geht.</p>
+<p>Siehe <a href="working-together.html">Gemeinsam arbeiten</a> und <a href="messaging.html">Nachrichten</a>.</p>
+<h2 id="die-geschichte-erzählen">Die Geschichte erzählen <a id="telling-the-story"></a></h2>
+<p>Erstelle eine bearbeitbare Lebensgeschichte für jede Person oder Familie,
+führe einen Familienblog, vergleiche zwei Fotos und markiere die Personen
+auf einem Foto, sodass ein Klick dich zu ihnen bringt.</p>
+<p>Siehe <a href="stories-and-photos.html">Geschichten und Fotos</a>.</p>
+<h2 id="an-einer-forschungsfrage-arbeiten">An einer Forschungsfrage arbeiten <a id="working-on-a-research-question"></a></h2>
+<p>Die Beweistafel ist eine Pinnwand wie bei Detektiven, für eine einzige
+Frage, etwa „Wer waren die Eltern von Ruth Carter?“. Hefte die beteiligten
+Personen und Datensätze an, verbinde sie mit Fäden, mache aus einem Foto
+oder Dokument Datensätze, die es als Beleg anführen, und speichere, wenn
+der Fall hält. Bis dahin kommt nichts in den Stammbaum.</p>
+<p>Siehe <a href="evidence-board.html">Beweistafel</a>.</p>
+<h2 id="den-stammbaum-erkunden">Den Stammbaum erkunden <a id="exploring-your-tree"></a></h2>
+<ul>
+<li><strong>Blättern und suchen.</strong> Gehe von einer Liste aus zu allem, was mit
+einem Datensatz zusammenhängt, ohne deine Stelle zu verlieren, durchsuche
+den ganzen Stammbaum auf einmal und baue Filter, indem du Regeln aus einer
+Liste wählst, statt Abfragen zu schreiben. Siehe
+<a href="search-and-filters.html">Suche und Filter</a> und <a href="goql.html">GOQL</a> für die
+Abfragesprache dahinter.</li>
+<li><strong>Diagramme.</strong> Vorfahren- und Nachkommendiagramme, ein Fächerdiagramm,
+das du nach Lebensdauer einfärben und drehen kannst, und ein
+Generationendiagramm, das ganze Reihen von Geschwistern zeigt. Jedes
+lässt sich als PNG, JPEG, SVG oder PDF exportieren. Siehe
+<a href="charts.html">Diagramme</a>.</li>
+<li><strong>Karten.</strong> Sieh, wo Ereignisse stattfanden, wechsle zu einer
+historischen Karte, zeichne Grenzen und Wege, lege alte Karten über das
+Gelände und schlage Orte in Wikidata nach. Siehe <a href="maps.html">Karten</a>.</li>
+</ul>
+<h2 id="einstellungen-und-verwaltung">Einstellungen und Verwaltung <a id="settings-and-administration"></a></h2>
+<p>Wer einen Stammbaum besitzt, legt für alle fest, wie Daten, Namen und Orte
+geschrieben werden, verwaltet die Benutzer und wählt die Formate der
+Gramps-IDs; Einstellungen lassen sich aus Gramps Desktop übernehmen. Du
+kannst auch API-Schlüssel für andere Programme anlegen, und das Menü
+<strong>Hilfe</strong> enthält Systeminformationen für Fehlerberichte und dieses Wiki.</p>
+<p>Siehe <a href="administration-and-settings.html">Verwaltung und Einstellungen</a>.</p>
+<h2 id="bearbeiten">Bearbeiten <a id="editing"></a></h2>
+<h3 id="vollständige-bearbeitungsdialoge">Vollständige Bearbeitungsdialoge <a id="full-editing-forms"></a></h3>
+<p>Ein Klick auf die Schaltfläche zum Bearbeiten öffnet bei jedem Datensatz
+seinen vollständigen Bearbeitungsdialog: für eine Person, eine Familie, ein
+Ereignis und so weiter. Damit änderst du die eigenen Angaben des
+Datensatzes (einen Namen, ein Datum, eine Beschreibung) oder seine
+Verbindungen zu anderen Datensätzen, etwa wie genau ein Kind zu seinen
+Eltern steht.</p>
+<h3 id="neue-datensätze-anlegen">Neue Datensätze anlegen <a id="creating-new-records"></a></h3>
+<p>Die Schaltfläche zum Anlegen eines neuen Datensatzes des Typs, den du
+gerade durchsiehst (eine neue Person, ein neuer Ort usw.), sitzt direkt
+neben den Schaltflächen <strong>Bearbeiten</strong>/<strong>Löschen</strong> des Datensatzes. Einen
+hinzuzufügen und mit dem angezeigten zu arbeiten, geschieht also an
+derselben Stelle.</p>
+<h3 id="medien-hinzufügen">Medien hinzufügen <a id="adding-media"></a></h3>
+<p>Ein neues Medium beginnt immer mit einer Datei. Die Schaltfläche <strong>Medien
+hinzufügen</strong> in der Medienliste, oder <strong>Hinzufügen → Medien hinzufügen …</strong>
+von überall, öffnet die Dateiauswahl deines Rechners, und jede gewählte
+Datei (du kannst mehrere wählen) wird zu einem eigenen Medium.</p>
+<p>Du kannst Dateien auch an beliebiger Stelle auf die App ziehen. Die Dateien
+werden an den geöffneten oder ausgewählten Datensatz gehängt oder landen in der
+Medienliste, wenn keiner da ist.</p>
+<h3 id="schnelle-verknüpfungen-mit--und-">Schnelle Verknüpfungen mit „+“ und „−“ <a id="quick-links-with--and-"></a></h3>
+<p>Für kleinere, alltägliche Änderungen hängen die Schaltflächen „+“ und „−“
+eine Fundstelle, ein Foto oder eine Person an, ohne einen ganzen Dialog zu
+öffnen, oder entfernen eine schon verknüpfte. „+“ kann einen vorhandenen
+Datensatz anhängen oder einen neuen anlegen. In beiden Fällen ändert es
+nicht die eigenen Angaben des Datensatzes, nur, womit er verbunden ist.</p>
+<p>Das „+“ jedes Abschnitts sitzt neben seiner Überschrift (fahre mit der Maus
+darüber, um zu sehen, was es hinzufügt, z. B. „Ein Kind hinzufügen“). So
+bleibt ein Datensatz mit überwiegend leeren Abschnitten kompakt. Auch
+Etiketten stehen auf der Zeile ihrer Überschrift, neben ihrem eigenen „+“.</p>
+<h3 id="doppelte-zusammenführen">Doppelte zusammenführen <a id="merging-duplicates"></a></h3>
+<p>Wähle zwei Datensätze desselben Typs und dann <strong>Zusammenführen</strong>. Wie
+Widersprüche behandelt werden, steht unter
+<a href="data-model-and-editing.html#merging-duplicate-records">Datenmodell und Bearbeitung</a>.</p>
+<p>Noch ist nicht jedes Feld jedes Datensatztyps bearbeitbar. Was heute genau
+abgedeckt ist, steht unter
+<a href="data-model-and-editing.html">Datenmodell und Bearbeitung</a>.</p>
+<h2 id="add-ons-aus-der-gemeinschaft-in-python-geschrieben-und-änderbar">Add-ons aus der Gemeinschaft, in Python geschrieben und änderbar <a id="community-add-ons-written-and-editable-in-python"></a></h2>
+<p>Neben den eingebauten Funktionen gibt es einen Katalog kleiner Werkzeuge,
+die andere geschrieben und geteilt haben: Verwandtschaftsrechner,
+Statistiken, eigene Nachschlagewerkzeuge und mehr. Du durchsuchst ihn in
+der App und installierst, aktualisierst oder entfernst jedes davon mit
+einem Klick.</p>
+<p>Jedes Add-on ist ein echtes Python-Programm, das direkt in deinem Browser
+läuft, ohne Installation und ohne Server. Du kannst den Code jedes Add-ons
+in der App öffnen und ändern oder ein neues von Grund auf schreiben.</p>
+<p>Manche sitzen in einem Bereich unter einer Liste und folgen dem, was du
+dort auswählst; andere starten über das Menü <strong>Gramplets</strong> in einem eigenen
+Fenster und können minimiert weiterlaufen, während du arbeitest. Siehe
+<a href="gramplets.html">Gramplets</a> und <a href="writing-gramplets.html">Gramplets schreiben</a>, um
+eigene zu erstellen.</p>
+<h2 id="geschwindigkeit">Geschwindigkeit <a id="speed"></a></h2>
+<p>Sobald du einen Teil deines Stammbaums angesehen hast, merkt sich die App
+ihn. Blättern, Sortieren und Suchen fühlen sich danach sofort an, auch bei
+Stammbäumen mit Zehntausenden Personen. Wie der lokale Zwischenspeicher
+das möglich macht, steht unter
+<a href="architecture.html#local-first-cache">Architektur</a>.</p>
+<h2 id="wächst-noch">Wächst noch <a id="still-growing"></a></h2>
+<p>Gramps Connect wird aktiv weiterentwickelt, und manches fehlt noch. Das
+vollständigere Bild steht unter
+<a href="roadmap.html">Roadmap und bekannte Einschränkungen</a>.</p>
+<h2 id="teil-der-gramps-familie">Teil der Gramps-Familie <a id="part-of-the-gramps-family"></a></h2>
+<p>Gramps Connect liest und schreibt dieselben Dateiformate wie Gramps Desktop
+und gramps-web (GEDCOM und Gramps XML), sodass ein Stammbaum frei zwischen
+ihnen allen wandern kann.</p>
+<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/gramps-repo-map.svg" alt="Das Gramps-Ökosystem"></p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/Overview.de">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>

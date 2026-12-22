@@ -353,7 +353,7 @@ def page(title, description, body, social):
   <a class="home" href="../"><img src="../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
   <a href="./">Blog</a>
   <a href="../tour/">Tours</a>
-  <a href="https://github.com/dsblank/gramps-connect/wiki">Documentation</a>
+  <a href="../docs/">Documentation</a>
   <a href="feed.xml">Feed</a>
 </nav>
 {body}

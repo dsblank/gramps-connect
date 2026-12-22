@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Samenwerken · Gramps Connect</title>
+<meta name="description" content="Gramps Connect is gemaakt om met meerdere mensen tegelijk aan dezelfde stamboom te werken. Het meeste op deze pagina geldt voor een gedeelde, gehoste…">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Samenwerken · Gramps Connect">
+<meta property="og:description" content="Gramps Connect is gemaakt om met meerdere mensen tegelijk aan dezelfde stamboom te werken. Het meeste op deze pagina geldt voor een gedeelde, gehoste…">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/nl/working-together.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/nl/working-together.html">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/working-together.html">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/working-together.html">
+<link rel="alternate" hreflang="es" href="https://dsblank.github.io/gramps-connect/docs/es/working-together.html">
+<link rel="alternate" hreflang="fr" href="https://dsblank.github.io/gramps-connect/docs/fr/working-together.html">
+<link rel="alternate" hreflang="nl" href="https://dsblank.github.io/gramps-connect/docs/nl/working-together.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://dsblank.github.io/gramps-connect/docs/zh-cn/working-together.html">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/working-together.html">
+<link rel="icon" href="../../app/public/favicon-32.png">
+<link rel="stylesheet" href="../../app/src/design/tokens.css">
+<link rel="stylesheet" href="../docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="../docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../../"><img src="../../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../../blog/">Blog</a>
+<a href="../../tour/">Tours</a>
+<a href="./">Documentatie</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="Zoeken..." aria-label="Zoeken" data-lang="nl" data-none="Geen resultaten">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">Menu</button>
+</div>
+<nav class="pages" id="pages" aria-label="Documentatie">
+<p><strong><a href="./">Startpagina</a></strong></p>
+<p><strong>Aan de slag</strong></p>
+<ul>
+<li><a href="overview.html">Overzicht</a></li>
+<li><a href="installing.html">Installeren</a></li>
+<li><a href="deploying.html">Implementeren</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<p><strong>De app gebruiken</strong></p>
+<ul>
+<li><a href="working-together.html" aria-current="page">Samenwerken</a></li>
+<li><a href="messaging.html">Berichten</a></li>
+<li><a href="search-and-filters.html">Zoeken &amp; filters</a></li>
+<li><a href="goql.html">GOQL (geavanceerd zoeken)</a></li>
+<li><a href="charts.html">Grafieken</a></li>
+<li><a href="maps.html">Kaarten</a></li>
+<li><a href="stories-and-photos.html">Verhalen &amp; foto's</a></li>
+<li><a href="data-model-and-editing.html">Datamodel &amp; bewerken</a></li>
+<li><a href="gramplets.html">Gramplets &amp; add-onwinkel</a></li>
+<li><a href="administration-and-settings.html">Beheer &amp; instellingen</a></li>
+</ul>
+<p><strong>Bouwen &amp; bijdragen</strong></p>
+<ul>
+<li><a href="architecture.html">Architectuur</a></li>
+<li><a href="under-the-hood.html">Onder de motorkap</a></li>
+<li><a href="development.html">Ontwikkeling</a></li>
+<li><a href="writing-gramplets.html">Gramplets schrijven</a></li>
+<li><a href="roadmap.html">Roadmap &amp; beperkingen</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">GitHub-repository</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="Zoekresultaten" hidden></section>
+<article data-lang="nl">
+<p>🌐 <em><a href="../working-together.html">English</a> · <a href="../de/working-together.html">Deutsch</a> · <a href="../es/working-together.html">Español</a> · <a href="../fr/working-together.html">Français</a> · <a href="../zh-cn/working-together.html">简体中文</a></em></p>
+<h1 id="samenwerken">Samenwerken</h1>
+<p>Gramps Connect is gemaakt om met meerdere mensen tegelijk aan dezelfde
+stamboom te werken. Het meeste op deze pagina geldt voor een gedeelde,
+gehoste installatie (zie <a href="deploying.html">Implementeren</a>), waarop een hele
+familie bij één stamboom inlogt. Bewerkingsgeschiedenis en gedeelde
+resultaten zijn ook in de losse versie nuttig.</p>
+<h2 id="elkaars-wijzigingen-zien">Elkaars wijzigingen zien <a id="seeing-each-others-changes"></a></h2>
+<h3 id="wijzigingen-verschijnen-terwijl-ze-gebeuren">Wijzigingen verschijnen terwijl ze gebeuren <a id="changes-appear-as-they-happen"></a></h3>
+<p>Als iemand anders een datum verbetert of een persoon toevoegt, werkt uw
+scherm zichzelf bij. Niet herladen, en geen risico dat u werkt met een kopie
+van de stamboom die al verouderd is. Zie
+<a href="architecture.html#live-sync">Architectuur</a> voor hoe dit onder de motorkap
+werkt.</p>
+<h3 id="wie-er-nu-aan-het-werk-is">Wie er nu aan het werk is <a id="whos-working-right-now"></a></h3>
+<p>Wie de afgelopen minuten iets heeft gewijzigd, verschijnt als avatar naast
+het gebruikersmenu, zodat u ziet wie er nog meer actief in de stamboom
+werkt.</p>
+<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/working-together.gif" alt="Iemand anders geeft George VI een label terwijl u naar hem kijkt: het label verschijnt zonder herladen op uw scherm, en de avatar van die persoon verschijnt naast het gebruikersmenu" width="720" height="428"></p>
+<h2 id="terugkijken-bewerkingsgeschiedenis">Terugkijken: bewerkingsgeschiedenis <a id="looking-back-edit-history"></a></h2>
+<p>Elk record heeft een knop Geschiedenis. Open die voor een logboek van de
+bewerkingen van dat record (wie, wanneer, toegevoegd/bijgewerkt/
+verwijderd), nieuwste eerst. Klik op een item voor een vergelijking
+vóór/na per veld.</p>
+<p>Live wijzigingen tonen bewerkingen terwijl ze gebeuren; Geschiedenis laat
+u later terugkijken. Zie
+<a href="data-model-and-editing.html#viewing-edit-history">Datamodel en bewerken</a>
+voor meer.</p>
+<h2 id="discussies-en-berichten">Discussies en berichten <a id="discussions-and-messages"></a></h2>
+<p>Bespreek een bepaald record met één klik en blijf chatten in een zwevend
+venster terwijl u verder bladert. Het neemt nooit de pagina over waarop u
+was.</p>
+<p>U kunt ook de weergave Discussies openen en een discussie vanaf nul
+beginnen, gekoppeld aan de Personen, Bronnen, Citaten en Bewaarplaatsen
+waar een onderzoeksvraag om draait. Zo kan een discussie uitgroeien tot
+een echt verzamelpunt voor één onderzoekslijn, niet alleen een
+reactiedraad.</p>
+<p>Persoonlijke berichten werken net zo, alleen niet gekoppeld aan iets. Zie
+<a href="messaging.html">Berichten</a> voor details.</p>
+<h2 id="gedeelde-rapporten-en-exports">Gedeelde rapporten en exports <a id="shared-reports-and-exports"></a></h2>
+<p>Als iemand een rapport maakt of de stamboom exporteert, verschijnt het
+resultaat waar iedereen het kan vinden en downloaden, niet alleen in de
+map van die persoon.</p>
+<h3 id="een-bestand-downloaden">Een bestand downloaden <a id="downloading-a-file"></a></h3>
+<p>Klikken op Downloaden wordt bevestigd met een melding in de app zodra het
+opslaan is overgedragen aan de browser of het besturingssysteem. Dat helpt
+op de desktop, waar het systeemvenster voor opslaan dat opent makkelijk
+over het hoofd wordt gezien.</p>
+<h3 id="het-bestand-in-de-stamboom-bewaren">Het bestand in de stamboom bewaren <a id="keeping-the-file-in-the-tree"></a></h3>
+<p>Na een download vraagt Gramps Connect of het gemaakte bestand als
+mediaobject in de stamboom bewaard moet worden (groen <strong>Opslaan</strong>) of niet
+(gewoon <strong>Niet opslaan</strong>). Opslaan, of het venster gewoon sluiten, is de
+veilige standaardkeuze. Het bestand is hoe dan ook zo opnieuw gemaakt, dus
+de keuze maakt niet veel uit.</p>
+<h3 id="bekijken-in-plaats-van-downloaden">Bekijken in plaats van downloaden <a id="viewing-instead-of-downloading"></a></h3>
+<p>De meeste gemaakte bestanden kunnen, net als elk ander mediaobject, met
+een knop Bekijken in de browser worden bekeken. Zie
+<a href="data-model-and-editing.html#whats-partially-editable-by-type">Datamodel en bewerken</a>
+voor welke formaten.</p>
+<h3 id="gasten-en-leden-krijgen-het-bestand-direct">Gasten en leden krijgen het bestand direct <a id="guests-and-members-get-the-file-directly"></a></h3>
+<p>Een voltooid bestand in de stamboom opslaan betekent een record
+toevoegen, en dat kunnen gasten en leden niet. Wanneer een van hen een
+rapport of export uitvoert, gaat het bestand in plaats daarvan direct naar
+hun downloads, en het dialoogvenster zegt dat voordat ze beginnen. Het
+rapport van een gast laat privérecords weg, zoals de server doet voor
+iedereen die ze niet mag zien.</p>
+<p>Net als een opgeslagen bestand overleeft de download het wisselen naar een
+andere pagina of het sluiten van het tabblad. Als het tabblad sluit voordat
+het bestand klaar is, wordt het gedownload de volgende keer dat die persoon
+Gramps Connect opent, binnen een dag.</p>
+<h3 id="exports-die-iets-moesten-weglaten">Exports die iets moesten weglaten <a id="exports-that-had-to-leave-something-out"></a></h3>
+<p>Sommige exports kunnen niet alles uit de stamboom bevatten. De
+GEDCOM 7-export meldt bijvoorbeeld gegevens waar GEDCOM 7 geen plaats voor
+heeft. Dan zegt een gele melding "Export gereed" dat, en de volledige
+lijst wordt als notitie aan het geëxporteerde bestand gekoppeld, zodat
+iedereen die het in de weergave Uitvoer opent ziet wat er ontbreekt. Niet
+opslaan verwijdert die notitie samen met het bestand. Dit vereist
+gramps-web-api v3.23.0 of later. Bij een bestand dat direct naar de
+downloads gaat (zie hierboven), somt de melding in plaats daarvan op wat
+er is weggelaten.</p>
+<h2 id="weten-waar-u-bent">Weten waar u bent <a id="knowing-where-you-are"></a></h2>
+<h3 id="in-welke-stamboom-u-zit">In welke stamboom u zit <a id="which-tree-youre-in"></a></h3>
+<p>De kopregel noemt de actieve stamboom naast het Gramps Connect-logo. Als u
+bij meer dan één stamboom bent ingelogd, of een gehoste installatie deelt
+met andere familiestambomen, is altijd duidelijk welke u bekijkt.</p>
+<h3 id="wanneer-de-app-is-bijgewerkt">Wanneer de app is bijgewerkt <a id="when-the-app-has-been-updated"></a></h3>
+<p>Op een gehoste installatie kan een tabblad dat al een tijd open staat een
+oudere versie draaien dan de server nu aanbiedt. Gramps Connect merkt dat
+en toont een wegklikbare melding "Update beschikbaar" met een knop
+Herladen. Het herlaadt de pagina nooit zelf, omdat u misschien nog
+niet-opgeslagen bewerkingen open hebt.</p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/Working-Together.nl">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>

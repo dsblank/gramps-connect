@@ -92,6 +92,22 @@ export function plainText(markdown: string): string {
     .trim();
 }
 
+/** What a section is made from, without the parts computed for matching:
+ * the form the documentation website's search files hold
+ * (app/scripts/build-docs.ts). */
+export type WikiSectionSource = Pick<WikiSection, "page" | "pageTitle" | "heading" | "anchor" | "lang" | "text">;
+
+export function makeWikiSection(source: WikiSectionSource): WikiSection {
+  const { heading, lang, text } = source;
+  return {
+    ...source,
+    headingWords: wordsOf(heading ?? "", lang).map(fold),
+    words: wordsOf(text, lang).map(fold),
+    foldedHeading: fold(heading ?? ""),
+    foldedText: fold(text),
+  };
+}
+
 const EXPLICIT_ANCHOR_RE = /<a id="([^"]+)"><\/a>/;
 
 /** One page's sections, split at its `##`-and-deeper headings. Headings
@@ -106,19 +122,9 @@ export function splitWikiSections(markdown: string, page: string, lang: string):
   const flush = () => {
     const text = plainText(current.parts.join("\n"));
     if (!text && current.heading === null) return;
-    const heading = current.heading;
-    sections.push({
-      page,
-      pageTitle,
-      heading,
-      anchor: current.anchor,
-      lang,
-      text,
-      headingWords: wordsOf(heading ?? "", lang).map(fold),
-      words: wordsOf(text, lang).map(fold),
-      foldedHeading: fold(heading ?? ""),
-      foldedText: fold(text),
-    });
+    sections.push(
+      makeWikiSection({ page, pageTitle, heading: current.heading, anchor: current.anchor, lang, text }),
+    );
   };
 
   for (const token of tokens) {
