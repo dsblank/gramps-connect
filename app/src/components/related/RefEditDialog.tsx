@@ -377,7 +377,7 @@ export function RefEditDialog({
                       itemLabel="a citation"
                       createType="citation"
                       attach={(handle) => add("citation_list", handle)}
-                      extraCreateAction={canCreate ? { label: t("Paste a citation…"), glyph: "❝", onClick: () => setPasting(true) } : undefined}
+                      extraCreateActions={canCreate ? [{ label: t("Paste a citation…"), glyph: "❝", onClick: () => setPasting(true) }] : undefined}
                     />
                     {canCreate && (
                       <CitationPasteDialog

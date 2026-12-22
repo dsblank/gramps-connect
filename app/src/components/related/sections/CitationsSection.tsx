@@ -316,7 +316,7 @@ export function CitationsSection({ view, detail, onNavigate, onRefetch }: Sectio
             listField="citation_list"
             itemLabel="a citation"
             createType="citation"
-            extraCreateAction={canCreate ? { label: t("Paste a citation…"), glyph: "❝", onClick: () => setPasting(true) } : undefined}
+            extraCreateActions={canCreate ? [{ label: t("Paste a citation…"), glyph: "❝", onClick: () => setPasting(true) }] : undefined}
             onAttached={attached}
           />
           {canCreate && (

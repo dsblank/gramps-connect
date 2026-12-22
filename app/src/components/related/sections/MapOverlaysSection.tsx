@@ -25,6 +25,9 @@ import { t } from "../../../i18n/i18n";
 const MapItemEditorDialog = lazy(() =>
   import("../../MapItemEditorDialog").then((m) => ({ default: m.MapItemEditorDialog })));
 
+const CountyOutlineDialog = lazy(() =>
+  import("../../CountyOutlineDialog").then((m) => ({ default: m.CountyOutlineDialog })));
+
 // Same convention as MapItemEditorDialog.tsx's own imageOnlyExpr -- an
 // always-on mime filter ANDed into whatever the user types, so the "Add map
 // overlay" picker's default browse-all list is already narrowed to
@@ -52,6 +55,7 @@ export function MapOverlaysSection({ detail, onNavigate, onRefetch }: SectionPro
   const canAttach = hasPermissions("EditObject");
   const canCreate = hasPermissions("AddObject");
   const [adding, setAdding] = useState(false);
+  const [addingCounty, setAddingCounty] = useState(false);
   if (rows.length === 0 && !canAttach) return null;
 
   // lat/long ride along so a brand-new overlay's editor opens centered on
@@ -131,11 +135,15 @@ export function MapOverlaysSection({ detail, onNavigate, onRefetch }: SectionPro
           onPick={handlePickExisting}
           onCreateNew={canCreate ? () => setAdding(true) : undefined}
           createLabel="map overlay"
-          extraCreateAction={canCreate ? {
+          extraCreateActions={canCreate ? [{
             label: t("Upload map file"),
             glyph: "↑",
             onClick: () => openFilePicker((files) => void uploadMapFiles(files), MAP_FILE_ACCEPT),
-          } : undefined}
+          }, {
+            label: t("US county outline over time"),
+            glyph: "◔",
+            onClick: () => setAddingCounty(true),
+          }] : undefined}
         />
       )}
     >
@@ -161,6 +169,16 @@ export function MapOverlaysSection({ detail, onNavigate, onRefetch }: SectionPro
           <MapItemEditorDialog
             target={{ kind: "new", place }}
             onClose={() => { setAdding(false); onRefetch?.(); }}
+          />
+        </Suspense>
+      )}
+      {addingCounty && (
+        <Suspense fallback={null}>
+          <CountyOutlineDialog
+            place={detail}
+            overlays={rows.map(({ ref }) => ref.ref)}
+            onClose={() => setAddingCounty(false)}
+            onChanged={() => onRefetch?.()}
           />
         </Suspense>
       )}

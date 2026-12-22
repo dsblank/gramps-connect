@@ -125,6 +125,31 @@ function nameFromFileDesc(rows: OverlayRow[], descs: Map<string, string>): Overl
   });
 }
 
+/** Rows that are successive versions of one boundary -- same file, same
+ * name, their own dates, never two at once -- as one group each; every other
+ * row is a group of its own. A county from the historical atlas has up to
+ * a few dozen versions, of which the map shows one. */
+function groupVersions(rows: OverlayRow[], shapes: Map<string, Feature[]>): OverlayRow[][] {
+  const groups = new Map<string, OverlayRow[]>();
+  for (const row of rows) {
+    const shape = row.kind === "image" ? undefined : shapes.get(row.kmlHandle)?.[row.indexInFile];
+    const dated = shape && shapeTimespan(shape) && row.name;
+    const key = dated ? `${row.kind}:${row.kmlHandle}:${row.name}` : `one:${rowKey(row.kind, row.kmlHandle, row.indexInFile)}`;
+    groups.set(key, [...(groups.get(key) ?? []), row]);
+  }
+  const span = (row: OverlayRow) => shapeTimespan(shapes.get(row.kmlHandle)![row.indexInFile])!;
+  return [...groups.values()].flatMap((group) => {
+    if (group.length === 1) return [group];
+    const inOrder = [...group].sort((a, b) => (span(a).begin ?? "").localeCompare(span(b).begin ?? ""));
+    const successive = inOrder.every((row, i) => {
+      const end = span(row).end;
+      const next = inOrder[i + 1];
+      return !next || (!!end && end <= (span(next).begin ?? ""));
+    });
+    return successive ? [inOrder] : group.map((row) => [row]);
+  });
+}
+
 interface OverlayLayersPanelProps {
   /** Same set MapView passes to MapCanvas -- the panel only ever lists
    * items actually visible (or hidden-by-date) on the map right now. */
@@ -202,6 +227,8 @@ export function OverlayLayersPanel({
   }
 
   const inYear = new Map([...shapes].map(([handle, features]) => [handle, shapesInYear(features, ohmYear)]));
+  const isInYear = (row: OverlayRow) => inYear.get(row.kmlHandle)?.[row.indexInFile] ?? true;
+  const groups = groupVersions(rows, shapes);
 
   if (rows.length === 0) return null;
 
@@ -210,7 +237,7 @@ export function OverlayLayersPanel({
       <UnstyledButton onClick={() => setOpened((o) => !o)} style={{ display: "block", width: "100%" }}>
         <Group justify="space-between" wrap="nowrap">
           <Text size="xs" fw={600} c="dimmed">
-            {t("Overlays")} {rows.length > 1 ? `(${rows.length})` : ""}
+            {t("Overlays")} {groups.length > 1 ? `(${groups.length})` : ""}
           </Text>
           <Text size="xs" c="dimmed">{opened ? "▾" : "▸"}</Text>
         </Group>
@@ -218,8 +245,11 @@ export function OverlayLayersPanel({
       <Collapse in={opened}>
         <ScrollArea.Autosize mah={320} mt={8}>
           <Stack gap={10}>
-            {rows.map((row) => {
+            {groups.map((group) => {
+              // The version on the map now, or else the last one.
+              const row = group.find(isInYear) ?? group[group.length - 1];
               const key = rowKey(row.kind, row.kmlHandle, row.indexInFile);
+              const keys = group.map((r) => rowKey(r.kind, r.kmlHandle, r.indexInFile));
               // An image goes by its place's date, a shape by its own.
               const nameDate = row.kind === "image" ? nameDateOf(row) : undefined;
               const shape = row.kind === "image" ? undefined : shapes.get(row.kmlHandle)?.[row.indexInFile];
@@ -227,7 +257,9 @@ export function OverlayLayersPanel({
               const dates = nameDate ? formatDisplayDate(nameDate) : span ? displayTimespan(span) : "";
               const visibleNow = row.kind === "image"
                 ? overlayDateVisible(nameDate, ohmYear)
-                : inYear.get(row.kmlHandle)?.[row.indexInFile] ?? true;
+                : isInYear(row);
+              const nameThen = shape?.properties?.nameThen;
+              const formerName = typeof nameThen === "string" && nameThen !== "" && !row.name?.startsWith(`${nameThen},`) ? nameThen : "";
               const shown = !hiddenKeys.has(key);
               // The override if one's been set this session, otherwise the
               // item's own saved value -- see this component's own doc
@@ -236,13 +268,13 @@ export function OverlayLayersPanel({
               // the same number the row already started at.
               const opacity = opacityOverrides.get(key) ?? row.opacity;
               return (
-                <Stack key={key} gap={4}>
+                <Stack key={keys[0]} gap={4}>
                   <Group gap={6} wrap="nowrap" align="flex-start">
                     <Checkbox
                       size="xs"
                       mt={2}
                       checked={shown}
-                      onChange={() => onToggleHidden(key)}
+                      onChange={() => keys.forEach(onToggleHidden)}
                       aria-label={t("Show on map")}
                     />
                     <UnstyledButton
@@ -256,6 +288,7 @@ export function OverlayLayersPanel({
                       </Text>
                       <Text size="xs" c="dimmed" truncate>
                         {row.placeTitle}
+                        {formerName ? ` · ${t("called {name}").replace("{name}", formerName)}` : ""}
                         {dates ? ` · ${dates}` : ""}
                         {!visibleNow ? ` (${t("hidden now")})` : ""}
                       </Text>
@@ -271,7 +304,7 @@ export function OverlayLayersPanel({
                     step={0.05}
                     value={opacity}
                     label={(v) => `${Math.round(v * 100)}%`}
-                    onChange={(v) => onOverrideOpacity(key, v)}
+                    onChange={(v) => keys.forEach((k) => onOverrideOpacity(k, v))}
                     disabled={!shown}
                   />
                 </Stack>

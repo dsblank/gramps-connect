@@ -170,9 +170,9 @@ interface AttachControlProps {
   /** Paired with `onCreateNew` -- e.g. "map overlay". Ignored (and may be
    * omitted) without `onCreateNew`. */
   createLabel?: string;
-  /** RecordPicker.tsx's own `extraCreateAction` -- closes this dialog first,
-   * like `onCreateNew`. */
-  extraCreateAction?: ExtraCreateAction;
+  /** RecordPicker.tsx's own `extraCreateActions` -- each closes this dialog
+   * first, like `onCreateNew`. */
+  extraCreateActions?: ExtraCreateAction[];
   /** Offers "Create <type>" in the picker: a New <type> dialog whose save
    * also appends the new record to `listField` here (built with
    * `buildEntry`, same as a pick). Shown only to someone who may add
@@ -220,7 +220,7 @@ interface AttachControlProps {
  * SetFieldControl below for the singular-ref-field counterpart. */
 export function AttachControl({
   targetView, targetHandle, pickerView, listField, buildEntry, itemLabel, onAttached,
-  buildExpr, onPick, onCreateNew, createLabel, extraCreateAction, createType, createData, createButtonLabel, attach,
+  buildExpr, onPick, onCreateNew, createLabel, extraCreateActions, createType, createData, createButtonLabel, attach,
 }: AttachControlProps) {
   const [opened, setOpened] = useState(false);
   const draftStack = useDraftStackContext();
@@ -275,10 +275,10 @@ export function AttachControl({
           createLabel={createLabel ?? typeLabel(createType)}
           createButtonLabel={createButtonLabel}
           onCreateNew={createNew ? (query) => { setOpened(false); createNew(query); } : undefined}
-          extraCreateAction={extraCreateAction && {
-            ...extraCreateAction,
-            onClick: () => { setOpened(false); extraCreateAction.onClick(); },
-          }}
+          extraCreateActions={extraCreateActions?.map((action) => ({
+            ...action,
+            onClick: () => { setOpened(false); action.onClick(); },
+          }))}
         />
       </Modal>
     </>
