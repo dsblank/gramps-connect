@@ -85,6 +85,7 @@ Gramps Connect's own terms:
 | Home (page) | Accueil (`desktopOverrides`) |
 | Evidence Board | tableau des preuves |
 | case file | dossier |
+| folder | répertoire (not "dossier", which is a case file) |
 | loose ends | points en suspens |
 | lead ("Got a lead?") | piste ("Une piste ?") |
 | yarn | fil |
