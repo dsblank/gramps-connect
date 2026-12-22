@@ -8,7 +8,7 @@ import { t } from "../../i18n/i18n";
  * it resolved to (there's nothing to drag when the year comes from
  * context), "Historical" shows the slider the user drags themselves. */
 export function MapModeControl({
-  mode, onModeChange, autoYear, year, onYearChange, yearBounds, words,
+  mode, onModeChange, autoYear, year, onYearChange, yearBounds, yearLabel, words,
 }: {
   mode: MapMode;
   onModeChange: (mode: MapMode) => void;
@@ -21,6 +21,9 @@ export function MapModeControl({
   year: number;
   onYearChange: (year: number) => void;
   yearBounds: [number, number];
+  /** Written before the Historical slider, where another slider (the main
+   * Map's filter on events) could be mistaken for it. */
+  yearLabel?: string;
   /** The story player's words for these, where a story brings its own
    * (StoryView.tsx); else the app's t(). */
   words?: Partial<PlayerStrings>;
@@ -52,6 +55,7 @@ export function MapModeControl({
       )}
       {mode === "historical" && (
         <Group gap={6} wrap="nowrap" style={{ minWidth: 234 }}>
+          {yearLabel && <Text size="xs" style={{ whiteSpace: "nowrap" }}>{yearLabel}</Text>}
           <Slider
             size="xs"
             style={{ width: 150 }}

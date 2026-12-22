@@ -7,6 +7,7 @@ import { useVisualScope } from "../../hooks/useVisualScope";
 import { formatHash, type VisualSubject } from "../../hash";
 import type { EventRecord, MapPlace, VisualData } from "../../store/visualData";
 import { MapModeControl } from "./MapModeControl";
+import { overlayYearBounds, widenYears, type YearBounds } from "./overlayYears";
 import type { MapMode } from "./mapStyles";
 import { NoMatches } from "./NoMatches";
 import { OverlayLayersPanel } from "./OverlayLayersPanel";
@@ -285,6 +286,25 @@ export function MapView({ subject }: { subject: VisualSubject | null }) {
 
   const overlayPlaces = useMemo(() => overlayPlacesFor(selected, data), [selected, data.childPlaces, data.places]);
 
+  // The map's year can also be any the opened place's overlays have a date
+  // for, however far the events go back. Only ever widened: closing that
+  // place mustn't move the year the map is showing.
+  const [overlayYears, setOverlayYears] = useState<YearBounds | null>(null);
+  const overlayYearsKey = overlayPlaces.map((place) => place.kmlMedia.join(",")).filter(Boolean).join(",");
+  useEffect(() => {
+    if (overlayYearsKey === "") return;
+    let cancelled = false;
+    overlayYearBounds(overlayPlaces).then((years) => {
+      if (!cancelled) setOverlayYears((known) => widenYears(known, years));
+    });
+    return () => {
+      cancelled = true;
+    };
+    // Only when the overlays themselves change, as in OverlayLayersPanel.tsx.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [overlayYearsKey]);
+  const mapYearBounds = useMemo(() => widenYears(yearBounds, overlayYears)!, [yearBounds, overlayYears]);
+
   // Arriving with a scope frames it, in either mode -- that's the whole
   // point of following a Map button, and in context mode the scoped markers
   // would otherwise be invisible needles in the whole-tree haystack.
@@ -433,12 +453,12 @@ export function MapView({ subject }: { subject: VisualSubject | null }) {
             rightSection={search ? <CloseButton size="sm" onClick={() => setSearch("")} /> : null}
             aria-label={t("Find a place")}
           />
-          <Group gap="sm" wrap="nowrap" style={{ minWidth: 320, flex: 1, maxWidth: 520 }}>
+          <Group gap="sm" wrap="nowrap" style={{ minWidth: 420, flex: 1, maxWidth: 620 }}>
             <Switch
               size="xs"
               checked={timeOn}
               onChange={(e) => setTimeOn(e.currentTarget.checked)}
-              label={t("Years")}
+              label={t("Places with events in")}
               styles={{ label: { whiteSpace: "nowrap" } }}
             />
             <RangeSlider
@@ -467,7 +487,8 @@ export function MapView({ subject }: { subject: VisualSubject | null }) {
             autoYear={autoYear}
             year={historicalYear}
             onYearChange={setHistoricalYear}
-            yearBounds={yearBounds}
+            yearBounds={mapYearBounds}
+            yearLabel={t("Map year")}
           />
         </Group>
       }
