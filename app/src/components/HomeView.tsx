@@ -6,13 +6,14 @@ import type { QueryItem } from "../store/api";
 import { formatHash } from "../hash";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import {
-  fetchHomeCounts, fetchRecentTopics, fetchLatestStories, fetchLatestBlogPosts, fetchRecentlyChanged, fetchHomePerson, STAT_VIEWS, timeAgo,
+  fetchHomeCounts, fetchRecentTopics, fetchLatestStories, fetchLatestBlogPosts, fetchRecentlyChanged, fetchHomePerson, fetchHomeFamily, STAT_VIEWS, timeAgo,
   fetchRecentlyVisited, fetchHomeBookmarks, fetchThumbs, thumbOf,
   type RecentItem, type Thumb, type StoryItem, type TopicItem, type BlogPostItem,
 } from "../store/homeStats";
 import {
   clearHomePersonHandle, getHomePersonHandle, homePersonOverridesLinked, loadLinkedPerson, resetHomePersonToLinked, setHomePersonHandle,
 } from "../store/homePersonPreference";
+import { resolveHomeFamily, setHomeFamilyHandle } from "../store/homeFamilyPreference";
 import { EVENT_VIEW, FAMILY_VIEW, PERSON_VIEW } from "../store/views";
 import { mediaThumbnailUrl } from "../store/mediaCrop";
 import { useApiImageSrc } from "../store/apiImage";
@@ -24,7 +25,8 @@ import {
 import { BlogPostView } from "./BlogPostView";
 import { CircleGlyphButton } from "./CircleGlyphButton";
 import { RecordPicker } from "./RecordPicker";
-import { personLabel } from "./RefPickerField";
+import { personLabel, pickerResultLabel } from "./RefPickerField";
+import { summaryLine } from "./related/summary";
 import iconChat from "../assets/icons/chat-message.svg";
 import iconStory from "../assets/icons/story-book.svg";
 import iconBlog from "../assets/icons/blog-post.svg";
@@ -247,11 +249,14 @@ function TreeHome() {
       {stage === "ready" && !startOnly && (
         <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="lg">
           <Stack gap="lg">
-            <Panel title={t("Home Person")}>
-              <HomePersonContent
-                homePerson={homePerson}
-                onChange={(person) => setHomePerson(person)}
-              />
+            <Panel title={t("Home Person & Family")}>
+              <Stack gap="sm">
+                <HomePersonContent
+                  homePerson={homePerson}
+                  onChange={(person) => setHomePerson(person)}
+                />
+                <HomeFamilyContent homePersonHandle={homePerson?.handle ?? null} />
+              </Stack>
             </Panel>
 
             <Panel title={t("Statistics")}>
@@ -738,6 +743,91 @@ function HomePersonContent({
             </Button>
           )}
         </Group>
+      </Modal>
+    </>
+  );
+}
+
+/** The home family (homeFamilyPreference.ts), under the home person and
+ * changed the same way. Loads on its own, and again when the home person
+ * changes, for a tree whose first home person was only just set. */
+function HomeFamilyContent({ homePersonHandle }: { homePersonHandle: string | null }) {
+  // undefined: not known yet, so nothing is shown.
+  const [family, setFamily] = useState<QueryItem | null | undefined>(undefined);
+  const [opened, setOpened] = useState(false);
+  // Bumped after a pick, to load the new one.
+  const [picked, setPicked] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const token = await getToken();
+      const handle = await resolveHomeFamily(token);
+      const found = handle ? await fetchHomeFamily(token, handle) : null;
+      if (!cancelled) setFamily(found);
+    })().catch((err) => {
+      console.error("home family load failed", err);
+      // Still offers to set one.
+      if (!cancelled) setFamily(null);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [homePersonHandle, picked]);
+
+  function choose(handle: string | null) {
+    setOpened(false);
+    setHomeFamilyHandle(handle);
+    setPicked((n) => n + 1);
+  }
+
+  if (family === undefined) return null;
+  return (
+    <>
+      {family ? (
+        <Group gap="xs" wrap="nowrap">
+          <Anchor
+            component="a"
+            href={formatHash({ viewKey: "family", handle: family.handle })}
+            underline="never"
+            c="inherit"
+            style={{ minWidth: 0 }}
+          >
+            <Group gap="sm" wrap="nowrap">
+              <RecordIcon icon={FAMILY_VIEW.icon} thumb={thumbOf("family", family.handle, family)} size={48} />
+              <Text fw={600} truncate>{summaryLine("family", family)}</Text>
+            </Group>
+          </Anchor>
+          <CircleGlyphButton
+            glyph="✎"
+            label={t("Change home family")}
+            onClick={() => setOpened(true)}
+            size={16}
+          />
+        </Group>
+      ) : (
+        <CircleGlyphButton
+          glyph="+"
+          label={t("Set home family")}
+          textLabel={t("Set home family")}
+          onClick={() => setOpened(true)}
+        />
+      )}
+      <Modal opened={opened} onClose={() => setOpened(false)} title={t("Setting the home family")} size="sm">
+        <RecordPicker
+          view={FAMILY_VIEW}
+          searchField="gramps_id"
+          placeholder={FAMILY_VIEW.simpleSearch?.placeholder ?? "Search…"}
+          buildExpr={FAMILY_VIEW.simpleSearch?.buildExpr}
+          renderLabel={(item) => pickerResultLabel("family", item)}
+          onPick={(item) => choose(item.handle)}
+          confirmWithButton
+        />
+        {homePersonHandle && (
+          <Button variant="subtle" size="xs" mt="sm" onClick={() => choose(null)}>
+            {t("Use the home person's family")}
+          </Button>
+        )}
       </Modal>
     </>
   );

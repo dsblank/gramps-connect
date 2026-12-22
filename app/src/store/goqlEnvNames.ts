@@ -26,9 +26,10 @@ export const BOOKMARK_ENV_NAMES: Record<string, string> = Object.fromEntries(
 );
 
 export const HOME_PERSON_ENV_NAME = "HOME_PERSON";
+export const HOME_FAMILY_ENV_NAME = "HOME_FAMILY";
 
 /** Every name a list, filter or list column can use. */
-export const LIST_ENV_NAMES: readonly string[] = [HOME_PERSON_ENV_NAME, ...Object.keys(BOOKMARK_ENV_NAMES)];
+export const LIST_ENV_NAMES: readonly string[] = [HOME_PERSON_ENV_NAME, HOME_FAMILY_ENV_NAME, ...Object.keys(BOOKMARK_ENV_NAMES)];
 
 /** Only in Gramplets: the selected record, and the ticked ones. In a
  * list's own filter they would filter the very list being selected from,
@@ -40,6 +41,7 @@ export const GRAMPLET_ENV_NAMES: readonly string[] = [...LIST_ENV_NAMES, SELECTE
 /** What each name holds, for Tab completion. */
 export const ENV_NAME_DESCRIPTIONS: Record<string, string> = {
   [HOME_PERSON_ENV_NAME]: "The home person",
+  [HOME_FAMILY_ENV_NAME]: "The home family",
   ...Object.fromEntries(
     Object.values(BOOKMARK_NAMESPACES).map((namespace) => [`BOOKMARKED_${namespace.toUpperCase()}`, `Bookmarked ${namespace}`]),
   ),

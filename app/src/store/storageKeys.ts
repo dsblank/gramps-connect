@@ -51,6 +51,7 @@ const DEFS = {
   externalSearch: { key: `${P}externalSearch`, tag: "setting" },
   anniversariesOnlyLiving: { key: `${P}anniversariesOnlyLiving`, tag: "setting" },
   homePerson: { key: `${P}homePerson`, tag: "setting" },
+  homeFamily: { key: `${P}homeFamily`, tag: "setting" },
   rowHint: { key: `${P}rowHint`, tag: "setting" },
   blogDraft: { key: `${P}blogDraft:`, prefix: true, tag: "setting" },
   // Superseded by newsCheck; still read so an old "off" carries over.

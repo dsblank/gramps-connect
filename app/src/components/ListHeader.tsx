@@ -1,5 +1,6 @@
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { ActionIcon, Button, CloseButton, Group, SegmentedControl, Text, Title, Tooltip, VisuallyHidden } from "@mantine/core";
+import { notifications } from "@mantine/notifications";
 import { namespaceForViewKey, type GqlFilterPreset } from "../data/gqlFilterPresets";
 import { builtinRules } from "../data/builtinRules";
 import { customRuleAsPreset, getCachedCustomRules } from "../store/customRuleMedia";
@@ -13,8 +14,9 @@ import { usePersonLabels } from "../store/personLabels";
 import { subscribeFilterRuleRequests, takeFilterRuleRequest, type FilterRuleRequest } from "../store/filterPickerRequests";
 import { getViewStore } from "../store/registry";
 import { getHomePersonHandle, setHomePersonHandle } from "../store/homePersonPreference";
+import { resolveHomeFamily, setHomeFamilyHandle } from "../store/homeFamilyPreference";
 import { formatHash } from "../hash";
-import { PERSON_VIEW, type ViewConfig } from "../store/views";
+import { FAMILY_VIEW, PERSON_VIEW, type ViewConfig } from "../store/views";
 import { t } from "../i18n/i18n";
 import { FilterPickerDialog } from "./FilterPickerDialog";
 import { ColumnSettingsDialog } from "./ColumnSettingsDialog";
@@ -26,8 +28,9 @@ import { setPlaceListMode, usePlaceListMode, type PlaceListMode } from "../store
  * mounts this inside the same Box as FilterBar/DataTable, not the aside) --
  * the view's plural label (e.g. "People", "Places"), plus a "Filters"
  * trigger right after it for any view whose GOQL namespace has presets
- * (see gqlFilterPresets.ts's namespaceForViewKey). People also gets a
- * "Go to home person" button at the far right (HomePersonButton below),
+ * (see gqlFilterPresets.ts's namespaceForViewKey). People and
+ * Families also get a "Go to home person/family" button at the far right
+ * (HomePersonButton, HomeFamilyButton below),
  * and every list a gear after it for its Columns dialog.
  * The per-type "Add a new person"/"Start a discussion" action used to live
  * here too; it now lives beside RelatedPanel's own Edit/Delete/etc row
@@ -120,6 +123,7 @@ export function ListHeader({ view }: { view: ViewConfig }) {
       </Group>
       <Group gap={4} wrap="nowrap" style={{ flexShrink: 0 }}>
         {view.key === "person" && <HomePersonButton />}
+        {view.key === "family" && <HomeFamilyButton />}
         {view.key === "media" && <MediaModeSwitch />}
         {view.key === "place" && <PlaceModeSwitch />}
         {/* Columns are the table's; the folders and tree modes have none. */}
@@ -238,18 +242,70 @@ function HomePersonButton() {
       ? t("Make the selected person the home person")
       : t("No home person set (select someone to make them the home person)");
   return (
+    <HouseButton
+      label={label}
+      disabled={!handle && !selected}
+      onClick={() => {
+        if (handle) window.location.hash = formatHash({ viewKey: "person", handle });
+        else if (selected) {
+          setHomePersonHandle(selected);
+          setTick((n) => n + 1);
+        }
+      }}
+    />
+  );
+}
+
+/** The same for the home family (homeFamilyPreference.ts). Its first
+ * value comes from the server, so the handle is looked up here, and again
+ * on the click in case that failed. */
+function HomeFamilyButton() {
+  // undefined: still being looked up, or couldn't be.
+  const [handle, setHandle] = useState<string | null | undefined>(undefined);
+  const store = getViewStore(FAMILY_VIEW.key);
+  const selected = useSyncExternalStore(store.subscribe, () => store.getSnapshot().selectedHandle);
+  useEffect(() => {
+    let cancelled = false;
+    resolveHomeFamily().then((h) => {
+      if (!cancelled) setHandle(h);
+    }).catch((err) => console.error("home family lookup failed", err));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  async function goOrSet() {
+    try {
+      let family = await resolveHomeFamily();
+      if (family) window.location.hash = formatHash({ viewKey: "family", handle: family });
+      else if (selected) setHomeFamilyHandle(family = selected);
+      setHandle(family);
+    } catch (err) {
+      notifications.show({ color: "red", message: err instanceof Error ? err.message : String(err) });
+    }
+  }
+
+  return (
+    <HouseButton
+      label={handle !== null
+        ? t("Go to home family")
+        : selected
+          ? t("Make the selected family the home family")
+          : t("No home family set (select a family to make it the home family)")}
+      disabled={handle === null && !selected}
+      onClick={() => void goOrSet()}
+    />
+  );
+}
+
+function HouseButton({ label, disabled, onClick }: { label: string; disabled: boolean; onClick: () => void }) {
+  return (
     <Tooltip label={label} openDelay={400}>
       <ActionIcon
         variant="subtle"
         color="gray"
-        data-disabled={(!handle && !selected) || undefined}
-        onClick={() => {
-          if (handle) window.location.hash = formatHash({ viewKey: "person", handle });
-          else if (selected) {
-            setHomePersonHandle(selected);
-            setTick((n) => n + 1);
-          }
-        }}
+        data-disabled={disabled || undefined}
+        onClick={onClick}
         aria-label={label}
         style={{ flexShrink: 0 }}
       >

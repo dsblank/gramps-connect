@@ -329,6 +329,18 @@ export async function fetchHomePerson(token: string, handle: string): Promise<Qu
   return { handle: person.handle, gramps_id: person.gramps_id ?? "", primary_name: person.primary_name, media_list: person.media_list ?? [] };
 }
 
+/** The Home card's family, with its parents resolved for summaryLine().
+ * A direct GET for the same reason as fetchHomePerson(); null on 404. */
+export async function fetchHomeFamily(token: string, handle: string): Promise<QueryItem | null> {
+  const res = await apiFetch(
+    `${API_BASE}/api/families/${encodeURIComponent(handle)}?extend=father_handle,mother_handle&keys=handle,gramps_id,media_list,extended`,
+    { headers: { Authorization: `Bearer ${token}` } }
+  );
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(await parseErrorMessage(res));
+  return res.json();
+}
+
 /** Per-type row counts, keyed by STAT_VIEWS' own `key`s. Fetched fresh on
  * every call, not taken from cacheMeta's per-page-load memo: that snapshot
  * is from when the page loaded, so Statistics would go on showing counts
