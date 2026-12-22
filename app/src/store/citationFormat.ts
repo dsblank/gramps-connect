@@ -47,7 +47,7 @@ export interface RepositoryFields {
 
 const CONF_NORMAL = 2;
 // gramps.gen.utils.string.conf_strings, indexed by Citation.CONF_*.
-const CONFIDENCE_LABELS = ["Very Low", "Low", "Normal", "High", "Very High"];
+export const CONFIDENCE_LABELS = ["Very Low", "Low", "Normal", "High", "Very High"];
 
 export function formatSourceText(
   formatter: CitationFormatter,
