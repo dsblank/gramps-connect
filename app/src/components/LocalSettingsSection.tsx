@@ -57,7 +57,7 @@ export function LocalSettingsSection() {
   return (
     <Stack gap="xs" align="flex-start">
       <Text size="sm">
-        {t("Export these settings to a file, import them in another browser, or go back to the defaults. Your layout, window positions, search sites, home person and drafts are included; your sign-in, Visited history and the family tree's own preferences are not.")}
+        {t("Export these settings to a file, import them in another browser, or go back to the defaults. Your layout, window positions, search sites, home person, home family and drafts are included; your sign-in, Visited history and the family tree's own preferences are not.")}
       </Text>
       <Group gap="xs">
         <Button variant="default" onClick={downloadLocalSettings}>
@@ -96,7 +96,7 @@ export function LocalSettingsSection() {
               </>
             ) : (
               <Text size="sm">
-                {t("Reset all settings in this browser to their defaults? This also forgets your home person and any unsent blog post drafts, for every tree. Your Visited history and sign-in are kept. The page will reload.")}
+                {t("Reset all settings in this browser to their defaults? This also forgets your home person, home family and any unsent blog post drafts, for every tree. Your Visited history and sign-in are kept. The page will reload.")}
               </Text>
             )}
             <Group gap="xs">
