@@ -6,6 +6,14 @@
     "de": {
       "name": "Angaben zum ausgewählten Datensatz",
       "description": "Zusätzliche Angaben zu dem gerade ausgewählten Datensatz, egal welcher Art (Person, Familie und alles andere)."
+    },
+    "es": {
+      "name": "Detalles del registro seleccionado",
+      "description": "Más detalles sobre el registro seleccionado en cada momento. Funciona con todos los tipos de registro (personas, familias y todos los demás)."
+    },
+    "fr": {
+      "name": "Détails de l'enregistrement sélectionné",
+      "description": "Plus de détails sur l'enregistrement sélectionné. Fonctionne avec tous les types d'enregistrement (individus, familles et tous les autres)."
     }
   },
   "version": "1.1.1",

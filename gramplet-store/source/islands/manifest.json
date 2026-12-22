@@ -6,6 +6,14 @@
     "de": {
       "name": "Inseln",
       "description": "Findet die Gruppen von Personen im Stammbaum, die durch keine Familie und keine Beziehung miteinander verbunden sind, die größte zuerst. Wähle eine aus, um zu sehen, wer dazugehört und wann jede Person zuletzt geändert wurde, oder versieh alle mit einem vorhandenen oder einem neuen Etikett."
+    },
+    "es": {
+      "name": "Islas",
+      "description": "Encuentra los grupos de personas del árbol que no están conectados entre sí por ninguna familia ni asociación, del mayor al menor. Elija uno para ver quiénes lo forman y cuándo se modificó cada persona por última vez, o póngales a todas una etiqueta, existente o nueva."
+    },
+    "fr": {
+      "name": "Îlots",
+      "description": "Trouve les groupes d'individus de l'arbre qui ne sont reliés entre eux par aucune famille ni association, du plus grand au plus petit. Choisissez-en un pour voir qui en fait partie et quand chacun a été modifié pour la dernière fois, ou donnez à tous une étiquette, existante ou nouvelle."
     }
   },
   "version": "1.1.3",

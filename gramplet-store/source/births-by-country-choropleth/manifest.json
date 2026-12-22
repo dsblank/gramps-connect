@@ -6,6 +6,14 @@
     "de": {
       "name": "Geburten nach Land (Choroplethenkarte)",
       "description": "Eine interaktive Plotly-Choroplethenkarte, eingefärbt danach, wie viele Personen (im ganzen Stammbaum oder in der aktuell gefilterten Liste) in jedem Land geboren wurden. Keine ISO-Codes nötig, nur das für jeden Geburtsort verzeichnete übergeordnete Land."
+    },
+    "es": {
+      "name": "Nacimientos por país (mapa de coropletas)",
+      "description": "Un mapa de coropletas interactivo (plotly) coloreado según cuántas personas (de todo el árbol o de la lista filtrada actual) nacieron en cada país. No hacen falta códigos ISO: basta con el país contenedor registrado en cada lugar de nacimiento."
+    },
+    "fr": {
+      "name": "Naissances par pays (carte choroplèthe)",
+      "description": "Une carte choroplèthe interactive (plotly) colorée selon le nombre d'individus (de tout l'arbre ou de la liste filtrée actuelle) nés dans chaque pays. Aucun code ISO n'est nécessaire : le pays englobant enregistré pour chaque lieu de naissance suffit."
     }
   },
   "version": "1.3.2",

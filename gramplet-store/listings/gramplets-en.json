@@ -13,6 +13,14 @@
         "name": "Sterbealter nach Jahrzehnt",
         "description": "Ein Diagramm des typischen Sterbealters (Median) für jedes Jahrzehnt der Geburt oder des Todes, mit der Zahl der Personen, auf der jeder Balken beruht. Verwendet den aktuellen Personenfilter, falls es einen gibt."
       },
+      "es": {
+        "name": "Edad al fallecer por década",
+        "description": "Un diagrama de la edad típica (mediana) al fallecer en cada década de nacimiento o defunción, con el número de personas en que se basa cada barra. Usa el filtro de personas actual, si lo hay."
+      },
+      "fr": {
+        "name": "Âge au décès par décennie",
+        "description": "Un graphique de l'âge typique (médian) au décès pour chaque décennie de naissance ou de décès, avec le nombre d'individus sur lequel repose chaque barre. Utilise le filtre d'individus actuel, s'il y en a un."
+      },
       "en": {
         "name": "Age at Death by Decade",
         "description": "A chart of the typical (median) age at death for each decade of birth or death, with how many people each bar is based on. Uses the current People filter, if there is one."
@@ -20,7 +28,8 @@
     },
     "iconUrl": "../icons/age-at-death-by-decade.svg",
     "url": "../download/age-at-death-by-decade-1.0.2.zip",
-    "sha256": "bb9ca238fc265cdba0dbb7dc0738c553fffd8b10e3b269169147b69082b752a0"
+    "sha256": "bb9ca238fc265cdba0dbb7dc0738c553fffd8b10e3b269169147b69082b752a0",
+    "readmeUrl": "readme/age-at-death-by-decade.json"
   },
   {
     "id": "age-at-death-histogram",
@@ -39,6 +48,14 @@
         "name": "Histogramm des Sterbealters",
         "description": "Ein interaktives Plotly-Histogramm des Sterbealters aller Personen im Stammbaum (oder in der aktuell gefilterten Liste), bei denen Geburts- und Sterbedatum verzeichnet sind."
       },
+      "es": {
+        "name": "Histograma de la edad al fallecer",
+        "description": "Un histograma interactivo (plotly) de la edad al fallecer de todas las personas del árbol (o de la lista filtrada actual) que tienen registradas las fechas de nacimiento y de defunción."
+      },
+      "fr": {
+        "name": "Histogramme de l'âge au décès",
+        "description": "Un histogramme interactif (plotly) de l'âge au décès de tous les individus de l'arbre (ou de la liste filtrée actuelle) dont les dates de naissance et de décès sont enregistrées."
+      },
       "pl": {
         "name": "Histogram długości życia"
       },
@@ -49,7 +66,8 @@
     },
     "iconUrl": "../icons/age-at-death-histogram.svg",
     "url": "../download/age-at-death-histogram-1.3.3.zip",
-    "sha256": "48336182adb61149a378955e57c7463999e46f4dbf1476c76ad7d1fdcba87bbb"
+    "sha256": "48336182adb61149a378955e57c7463999e46f4dbf1476c76ad7d1fdcba87bbb",
+    "readmeUrl": "readme/age-at-death-histogram.json"
   },
   {
     "id": "all-relationships",
@@ -68,6 +86,14 @@
         "name": "Alle Beziehungen zur Hauptperson",
         "description": "Jede Art, wie die ausgewählte Person mit deiner Hauptperson verwandt ist, mit dem oder den gemeinsamen Vorfahren, über die jeder Weg führt."
       },
+      "es": {
+        "name": "Todos los parentescos con la persona inicial",
+        "description": "Todas las formas en que la persona seleccionada está emparentada con su persona inicial, con los ascendientes comunes por los que pasa cada una."
+      },
+      "fr": {
+        "name": "Toutes les relations avec l'individu par défaut",
+        "description": "Toutes les façons dont l'individu sélectionné est apparenté à votre individu par défaut, avec le ou les ancêtres communs par lesquels passe chacune."
+      },
       "en": {
         "name": "All Relationships to Home Person",
         "description": "Every way the selected person is related to your Home person, with the common ancestor(s) each path goes through."
@@ -75,7 +101,8 @@
     },
     "iconUrl": "../icons/all-relationships.svg",
     "url": "../download/all-relationships-1.1.2.zip",
-    "sha256": "ea40b0c8106be4dab18cf68ddb71026a3b556a71804fe81fa33152cbac9f7103"
+    "sha256": "ea40b0c8106be4dab18cf68ddb71026a3b556a71804fe81fa33152cbac9f7103",
+    "readmeUrl": "readme/all-relationships.json"
   },
   {
     "id": "attribute-usage",
@@ -91,6 +118,14 @@
         "name": "Verwendung der Attribute",
         "description": "Jeder im Stammbaum verwendete Attributtyp als Tabelle: wie viele Personen, Familien, Ereignisse, Medien, Quellen und Fundstellen ihn haben und wie viele Verknüpfungen (die Rolle einer Person bei einem Ereignis, eine Verknüpfung zu einem Foto). Klicke auf eine Zahl, um diese Datensätze mit ihren Werten zu sehen."
       },
+      "es": {
+        "name": "Uso de los atributos",
+        "description": "Todos los tipos de atributo que se usan en el árbol, en una tabla: cuántas personas, familias, eventos, objetos, fuentes y citas tienen cada uno, y cuántos vínculos (la participación de una persona en un evento, el vínculo a una foto). Haga clic en un número para ver esos registros con sus valores."
+      },
+      "fr": {
+        "name": "Utilisation des attributs",
+        "description": "Tous les types d'attribut utilisés dans l'arbre, dans un tableau : combien d'individus, de familles, d'évènements, de médias, de sources et de citations ont chacun d'eux, et combien de liens (la participation d'un individu à un évènement, le lien vers une photo). Cliquez sur un nombre pour voir ces enregistrements avec leurs valeurs."
+      },
       "en": {
         "name": "Attribute Usage",
         "description": "Every attribute type in use in the tree, as a table: how many people, families, events, media, sources and citations have each, and how many links (a person's part in an event, a link to a photo). Click a count to see those records with their values."
@@ -98,7 +133,8 @@
     },
     "iconUrl": "../icons/attribute-usage.svg",
     "url": "../download/attribute-usage-1.4.2.zip",
-    "sha256": "9ac6d7f12105990bebf6d420a70b523ca854dcee38310e50d64adb7c5565b8ac"
+    "sha256": "9ac6d7f12105990bebf6d420a70b523ca854dcee38310e50d64adb7c5565b8ac",
+    "readmeUrl": "readme/attribute-usage.json"
   },
   {
     "id": "attributes",
@@ -116,6 +152,14 @@
       "de": {
         "name": "Attribute",
         "description": "Jedes bei der ausgewählten Person verzeichnete Attribut."
+      },
+      "es": {
+        "name": "Atributos",
+        "description": "Todos los atributos registrados de la persona seleccionada."
+      },
+      "fr": {
+        "name": "Attributs",
+        "description": "Tous les attributs enregistrés pour l'individu sélectionné."
       },
       "en": {
         "name": "Attributes",
@@ -142,6 +186,14 @@
       "de": {
         "name": "Rückverweise",
         "description": "Jeder andere Datensatz im Stammbaum, der auf die ausgewählte Person verweist."
+      },
+      "es": {
+        "name": "Referencias a la persona",
+        "description": "Todos los demás registros del árbol que hacen referencia a la persona seleccionada."
+      },
+      "fr": {
+        "name": "Références à l'individu",
+        "description": "Tous les autres enregistrements de l'arbre qui font référence à l'individu sélectionné."
       },
       "en": {
         "name": "Backlinks",
@@ -175,6 +227,14 @@
         "name": "Bibliografie",
         "description": "Jede Quelle hinter dem ausgewählten Datensatz (seine eigenen Fundstellen und die seiner Namen, Ereignisse und Familien sowie der Verknüpfung einer Person mit ihren Eltern) als nummerierte Bibliografie in den Fundstellenformaten des Stammbaums, bereit zum Kopieren."
       },
+      "es": {
+        "name": "Bibliografía",
+        "description": "Todas las fuentes en que se apoya el registro seleccionado (sus propias citas y las de sus nombres, eventos y familias, y las del vínculo de una persona con sus padres), como bibliografía numerada con los formatos de cita del árbol, lista para copiar."
+      },
+      "fr": {
+        "name": "Bibliographie",
+        "description": "Toutes les sources sur lesquelles s'appuie l'enregistrement sélectionné (ses propres citations et celles de ses noms, évènements et familles, et celles du lien d'un individu avec ses parents), sous forme de bibliographie numérotée dans les formats de citation de l'arbre, prête à copier."
+      },
       "en": {
         "name": "Bibliography",
         "description": "Every source behind the selected record -- its own citations and those of its names, events and families, and of a person's link to their parents -- as a numbered bibliography in the tree's citation formats, ready to copy."
@@ -182,7 +242,8 @@
     },
     "iconUrl": "../icons/bibliography.svg",
     "url": "../download/bibliography-1.1.2.zip",
-    "sha256": "e8ced5283d66fbe33350ee3f820ba52bd0c2f7def85f717bc97f2bb3b5640c53"
+    "sha256": "e8ced5283d66fbe33350ee3f820ba52bd0c2f7def85f717bc97f2bb3b5640c53",
+    "readmeUrl": "readme/bibliography.json"
   },
   {
     "id": "births-by-country-choropleth",
@@ -201,6 +262,14 @@
         "name": "Geburten nach Land (Choroplethenkarte)",
         "description": "Eine interaktive Plotly-Choroplethenkarte, eingefärbt danach, wie viele Personen (im ganzen Stammbaum oder in der aktuell gefilterten Liste) in jedem Land geboren wurden. Keine ISO-Codes nötig, nur das für jeden Geburtsort verzeichnete übergeordnete Land."
       },
+      "es": {
+        "name": "Nacimientos por país (mapa de coropletas)",
+        "description": "Un mapa de coropletas interactivo (plotly) coloreado según cuántas personas (de todo el árbol o de la lista filtrada actual) nacieron en cada país. No hacen falta códigos ISO: basta con el país contenedor registrado en cada lugar de nacimiento."
+      },
+      "fr": {
+        "name": "Naissances par pays (carte choroplèthe)",
+        "description": "Une carte choroplèthe interactive (plotly) colorée selon le nombre d'individus (de tout l'arbre ou de la liste filtrée actuelle) nés dans chaque pays. Aucun code ISO n'est nécessaire : le pays englobant enregistré pour chaque lieu de naissance suffit."
+      },
       "en": {
         "name": "Births by Country (Choropleth)",
         "description": "An interactive plotly choropleth map colored by how many people (across the tree, or the current filtered list) were born in each country -- no ISO codes needed, just each birthplace's own recorded enclosing country."
@@ -208,7 +277,8 @@
     },
     "iconUrl": "../icons/births-by-country-choropleth.svg",
     "url": "../download/births-by-country-choropleth-1.3.2.zip",
-    "sha256": "1ac3a665a43f49ef0629c59fc3d97115cc8947435a896031d1102496be9bee04"
+    "sha256": "1ac3a665a43f49ef0629c59fc3d97115cc8947435a896031d1102496be9bee04",
+    "readmeUrl": "readme/births-by-country-choropleth.json"
   },
   {
     "id": "children",
@@ -226,6 +296,14 @@
       "de": {
         "name": "Kinder",
         "description": "Die Kinder der ausgewählten Person, mit Geburts- und Sterbedaten und dem anderen Elternteil."
+      },
+      "es": {
+        "name": "Hijos",
+        "description": "Los hijos de la persona seleccionada, con sus fechas de nacimiento y defunción y el otro progenitor."
+      },
+      "fr": {
+        "name": "Enfants",
+        "description": "Les enfants de l'individu sélectionné, avec leurs dates de naissance et de décès et leur autre parent."
       },
       "en": {
         "name": "Children",
@@ -252,6 +330,14 @@
       "de": {
         "name": "Fundstellen",
         "description": "Die der ausgewählten Person beigefügten Fundstellen, mit Quelle, Seite und Glaubwürdigkeit."
+      },
+      "es": {
+        "name": "Citas",
+        "description": "Las citas asociadas a la persona seleccionada, con la fuente, la página y la confianza."
+      },
+      "fr": {
+        "name": "Citations",
+        "description": "Les citations rattachées à l'individu sélectionné, avec la source, la page et le niveau de confiance."
       },
       "en": {
         "name": "Citations",
@@ -283,6 +369,14 @@
         "name": "Stammbäume im Zusammenhang",
         "description": "Die Familie der ausgewählten Person im Zusammenhang gezeichnet: Eltern, Partner und Kinder, mit den eigenen Familien jedes Paares um sie herum. Klicke auf eine Person, um ihre Angaben zu sehen; ein Doppelklick wechselt zu ihr."
       },
+      "es": {
+        "name": "Árboles genealógicos en contexto",
+        "description": "La familia de la persona seleccionada dibujada en su contexto: padres, parejas e hijos, con las familias de cada pareja alrededor. Haga clic en una persona para ver sus detalles; haga doble clic para pasar a ella."
+      },
+      "fr": {
+        "name": "Arbres familiaux en contexte",
+        "description": "La famille de l'individu sélectionné dessinée dans son contexte : parents, conjoints et enfants, avec les familles de chaque couple autour. Cliquez sur un individu pour voir ses détails ; double-cliquez pour passer à lui."
+      },
       "en": {
         "name": "Contextual Family Trees",
         "description": "The selected person's family drawn in context: parents, partners and children, with each couple's own families around them. Click a person to see their details; double-click to move to them."
@@ -294,7 +388,8 @@
     },
     "iconUrl": "../icons/contextual-family-trees.svg",
     "url": "../download/contextual-family-trees-1.1.2.zip",
-    "sha256": "483313195dfb5d81de80a96d5aee17c195224ddefa4c32803a806978549a2c09"
+    "sha256": "483313195dfb5d81de80a96d5aee17c195224ddefa4c32803a806978549a2c09",
+    "readmeUrl": "readme/contextual-family-trees.json"
   },
   {
     "id": "coordinates",
@@ -312,6 +407,14 @@
       "de": {
         "name": "Koordinaten",
         "description": "Breiten- und Längengrad jedes Ortes, an dem die ausgewählte Person (und ihre Familien) ein Ereignis haben."
+      },
+      "es": {
+        "name": "Coordenadas",
+        "description": "Latitud y longitud de cada lugar en el que la persona seleccionada (y sus familias) tiene un evento."
+      },
+      "fr": {
+        "name": "Coordonnées",
+        "description": "Latitude et longitude de chaque lieu où l'individu sélectionné (et ses familles) a un évènement."
       },
       "en": {
         "name": "Coordinates",
@@ -344,6 +447,14 @@
         "name": "Zeitleiste der Nachkommen",
         "description": "Die Nachkommen der ausgewählten Person und ihre Partner als Lebensbalken auf einer Zeitleiste, Generation für Generation, mit Ehen, Scheidungen und Wiederverheiratungen, und Daten, die aus den anderen Ereignissen erschlossen werden, wenn sie nicht verzeichnet sind. Klicke auf eine Person, um ihre Angaben zu sehen."
       },
+      "es": {
+        "name": "Cronograma de descendientes",
+        "description": "Los descendientes de la persona seleccionada y sus parejas como barras de vida en una sola línea de tiempo, generación a generación, con matrimonios, divorcios y nuevos matrimonios, y con fechas deducidas de los demás eventos cuando no están registradas. Haga clic en una persona para ver sus detalles."
+      },
+      "fr": {
+        "name": "Frise chronologique des descendants",
+        "description": "Les descendants de l'individu sélectionné et leurs conjoints sous forme de barres de vie sur une même ligne du temps, génération par génération, avec mariages, divorces et remariages, et des dates déduites des autres évènements quand elles ne sont pas enregistrées. Cliquez sur un individu pour voir ses détails."
+      },
       "en": {
         "name": "Descendants Timeline",
         "description": "The selected person's descendants and their partners as life bars on one time line, generation by generation, with marriages, divorces and remarriages, and dates worked out from the other events when they aren't recorded. Click a person to see their details."
@@ -351,7 +462,8 @@
     },
     "iconUrl": "../icons/descendants-timeline.svg",
     "url": "../download/descendants-timeline-1.0.2.zip",
-    "sha256": "05f87a45d5b97b9e8e61d90c7a5c79f965a83fd691375cd1255604e775e9b4ff"
+    "sha256": "05f87a45d5b97b9e8e61d90c7a5c79f965a83fd691375cd1255604e775e9b4ff",
+    "readmeUrl": "readme/descendants-timeline.json"
   },
   {
     "id": "events",
@@ -369,6 +481,14 @@
       "de": {
         "name": "Ereignisse",
         "description": "Jedes Ereignis, an dem die ausgewählte Person teilnimmt, mit Rolle, Datum und Ort."
+      },
+      "es": {
+        "name": "Eventos",
+        "description": "Todos los eventos en los que participa la persona seleccionada, con el papel, la fecha y el lugar."
+      },
+      "fr": {
+        "name": "Évènements",
+        "description": "Tous les évènements auxquels participe l'individu sélectionné, avec le rôle, la date et le lieu."
       },
       "en": {
         "name": "Events",
@@ -400,6 +520,14 @@
         "name": "Familien-Zeitleiste",
         "description": "Ein Paar und seine Kinder als Balken auf einer Zeitleiste, von der Geburt bis zum Tod: die Wohnorte der Familie, die Hochzeit, das Alter aller bei jedem Familienereignis und die eigenen Ehen, Scheidungen, Todesfälle von Partnern und Kinder jedes Kindes. Klicke auf eine Person, um ihre Angaben zu sehen."
       },
+      "es": {
+        "name": "Cronograma familiar",
+        "description": "Una pareja y sus hijos como barras en una sola línea de tiempo, del nacimiento a la defunción: los domicilios de la familia, el matrimonio, la edad de cada uno en cada evento familiar y los matrimonios, divorcios, fallecimientos de la pareja e hijos de cada hijo. Haga clic en una persona para ver sus detalles."
+      },
+      "fr": {
+        "name": "Frise chronologique familiale",
+        "description": "Un couple et ses enfants sous forme de barres sur une même ligne du temps, de la naissance au décès : les domiciles de la famille, le mariage, l'âge de chacun à chaque évènement familial, et les mariages, divorces, décès du conjoint et enfants de chaque enfant. Cliquez sur un individu pour voir ses détails."
+      },
       "en": {
         "name": "Family Timeline",
         "description": "A couple and their children as bars on one time line, from birth to death: the family's homes, the marriage, everyone's age at each family event, and each child's own marriages, divorces, partners' deaths and children. Click a person to see their details."
@@ -407,7 +535,8 @@
     },
     "iconUrl": "../icons/family-timeline.svg",
     "url": "../download/family-timeline-1.1.4.zip",
-    "sha256": "045c3ce3a685b5776489fa1bc74b87fb244020523b011038023f463ea38f34bc"
+    "sha256": "045c3ce3a685b5776489fa1bc74b87fb244020523b011038023f463ea38f34bc",
+    "readmeUrl": "readme/family-timeline.json"
   },
   {
     "id": "gallery",
@@ -425,6 +554,14 @@
       "de": {
         "name": "Galerie",
         "description": "Die der ausgewählten Person beigefügten Medien."
+      },
+      "es": {
+        "name": "Galería",
+        "description": "Los objetos audiovisuales asociados a la persona seleccionada."
+      },
+      "fr": {
+        "name": "Galerie",
+        "description": "Les médias rattachés à l'individu sélectionné."
       },
       "en": {
         "name": "Gallery",
@@ -451,6 +588,14 @@
         "name": "Inseln",
         "description": "Findet die Gruppen von Personen im Stammbaum, die durch keine Familie und keine Beziehung miteinander verbunden sind, die größte zuerst. Wähle eine aus, um zu sehen, wer dazugehört und wann jede Person zuletzt geändert wurde, oder versieh alle mit einem vorhandenen oder einem neuen Etikett."
       },
+      "es": {
+        "name": "Islas",
+        "description": "Encuentra los grupos de personas del árbol que no están conectados entre sí por ninguna familia ni asociación, del mayor al menor. Elija uno para ver quiénes lo forman y cuándo se modificó cada persona por última vez, o póngales a todas una etiqueta, existente o nueva."
+      },
+      "fr": {
+        "name": "Îlots",
+        "description": "Trouve les groupes d'individus de l'arbre qui ne sont reliés entre eux par aucune famille ni association, du plus grand au plus petit. Choisissez-en un pour voir qui en fait partie et quand chacun a été modifié pour la dernière fois, ou donnez à tous une étiquette, existante ou nouvelle."
+      },
       "en": {
         "name": "Islands",
         "description": "Finds the groups of people in the tree that aren't connected to each other by any family or association, largest first. Pick one to see who's in it and when each was last changed, or tag them all, with an existing tag or a new one."
@@ -458,7 +603,8 @@
     },
     "iconUrl": "../icons/islands.svg",
     "url": "../download/islands-1.1.3.zip",
-    "sha256": "1d2b25d4f85072192120c36dcd334fb814dd9be9eac89ad3e0b705bc89ffa18c"
+    "sha256": "1d2b25d4f85072192120c36dcd334fb814dd9be9eac89ad3e0b705bc89ffa18c",
+    "readmeUrl": "readme/islands.json"
   },
   {
     "id": "mark-unsourced-private",
@@ -475,6 +621,14 @@
         "name": "Personen ohne Quellen vertraulich machen",
         "description": "Markiert alle ohne jede Quelle als vertraulich: ohne Fundstelle bei der Person oder bei etwas, das bei ihr verzeichnet ist (Namen, Attribute, Adressen, Beziehungen, Fotos), bei ihren Ereignissen oder ihrer Rolle darin, oder bei ihrer Verknüpfung mit der Familie ihrer Eltern. Beim Öffnen siehst du, wer sich ändern würde; „Diese Änderungen speichern“ speichert es. Verwendet den aktuellen Personenfilter, falls es einen gibt."
       },
+      "es": {
+        "name": "Marcar como privadas las personas sin fuentes",
+        "description": "Marca como privadas todas las personas sin ninguna fuente: sin citas en la persona ni en nada de lo registrado en ella (nombres, atributos, direcciones, asociaciones, fotos), en sus eventos o su participación en ellos, ni en el vínculo con la familia de sus padres. Al abrirlo se muestra a quién afectaría; Guardar estos cambios lo guarda. Usa el filtro de personas actual, si lo hay."
+      },
+      "fr": {
+        "name": "Marquer privés les individus sans source",
+        "description": "Marque comme privés tous les individus sans aucune source : aucune citation sur l'individu ni sur ce qui est enregistré pour lui (noms, attributs, adresses, associations, photos), sur ses évènements ou sa participation à ceux-ci, ni sur le lien avec la famille de ses parents. À l'ouverture, il montre qui serait modifié ; Enregistrer ces modifications les enregistre. Utilise le filtre d'individus actuel, s'il y en a un."
+      },
       "en": {
         "name": "Mark Unsourced People Private",
         "description": "Marks everyone with no source at all -- no citation on the person or anything recorded on them (names, attributes, addresses, associations, photos), on their events or their part in them, or on their link to their parents' family -- as private. Opening it shows who would change; Save these changes saves it. Uses the current People filter, if there is one."
@@ -482,7 +636,8 @@
     },
     "iconUrl": "../icons/mark-unsourced-private.svg",
     "url": "../download/mark-unsourced-private-1.2.2.zip",
-    "sha256": "908c19bb1416b00530927b8c5822f068109cd3aa621303d7a53bfa60b18ae291"
+    "sha256": "908c19bb1416b00530927b8c5822f068109cd3aa621303d7a53bfa60b18ae291",
+    "readmeUrl": "readme/mark-unsourced-private.json"
   },
   {
     "id": "notes",
@@ -500,6 +655,14 @@
       "de": {
         "name": "Notizen",
         "description": "Die der ausgewählten Person beigefügten Notizen."
+      },
+      "es": {
+        "name": "Notas",
+        "description": "Las notas asociadas a la persona seleccionada."
+      },
+      "fr": {
+        "name": "Notes",
+        "description": "Les notes rattachées à l'individu sélectionné."
       },
       "en": {
         "name": "Notes",
@@ -524,6 +687,14 @@
         "name": "Personen ohne Quellen",
         "description": "Alle ohne jede Quelle: ohne Fundstelle bei der Person oder bei etwas, das bei ihr verzeichnet ist (Namen, Attribute, Adressen, Beziehungen, Fotos), bei ihren Ereignissen oder ihrer Rolle darin, oder bei ihrer Verknüpfung mit der Familie ihrer Eltern. Verwendet den aktuellen Personenfilter, falls es einen gibt."
       },
+      "es": {
+        "name": "Personas sin fuentes",
+        "description": "Todas las personas sin ninguna fuente: sin citas en la persona ni en nada de lo registrado en ella (nombres, atributos, direcciones, asociaciones, fotos), en sus eventos o su participación en ellos, ni en el vínculo con la familia de sus padres. Usa el filtro de personas actual, si lo hay."
+      },
+      "fr": {
+        "name": "Individus sans source",
+        "description": "Tous les individus sans aucune source : aucune citation sur l'individu ni sur ce qui est enregistré pour lui (noms, attributs, adresses, associations, photos), sur ses évènements ou sa participation à ceux-ci, ni sur le lien avec la famille de ses parents. Utilise le filtre d'individus actuel, s'il y en a un."
+      },
       "en": {
         "name": "People Without Sources",
         "description": "Everyone with no source at all -- no citation on the person or anything recorded on them (names, attributes, addresses, associations, photos), on their events or their part in them, or on their link to their parents' family. Uses the current People filter, if there is one."
@@ -531,7 +702,8 @@
     },
     "iconUrl": "../icons/people-without-sources.svg",
     "url": "../download/people-without-sources-1.2.2.zip",
-    "sha256": "170f4792856a72195686b3a5967a9e3f1ef487a644dc08a05772ba01fe2e59cc"
+    "sha256": "170f4792856a72195686b3a5967a9e3f1ef487a644dc08a05772ba01fe2e59cc",
+    "readmeUrl": "readme/people-without-sources.json"
   },
   {
     "id": "person-details",
@@ -549,6 +721,14 @@
       "de": {
         "name": "Personenangaben",
         "description": "Eine Übersicht über die ausgewählte Person: IDs, Geschlecht, weitere Namen, Eltern, Lebensereignisse und wichtige Attribute."
+      },
+      "es": {
+        "name": "Detalles de la persona",
+        "description": "Un resumen de la persona seleccionada: identificadores, sexo, nombres alternativos, padres, eventos de su vida y atributos principales."
+      },
+      "fr": {
+        "name": "Détails de l'individu",
+        "description": "Un résumé de l'individu sélectionné : identifiants, sexe, autres noms, parents, évènements de sa vie et attributs principaux."
       },
       "en": {
         "name": "Person Details",
@@ -573,6 +753,14 @@
         "name": "Mögliche doppelte Personen",
         "description": "Paare von Personen mit demselben Namen (ohne Rücksicht auf Akzente und Groß- und Kleinschreibung), die im Abstand weniger Jahre geboren wurden: Kandidaten zum Prüfen und Zusammenführen."
       },
+      "es": {
+        "name": "Posibles personas duplicadas",
+        "description": "Pares de personas con el mismo nombre (sin tener en cuenta acentos ni mayúsculas) nacidas con pocos años de diferencia: candidatas a revisar y fusionar."
+      },
+      "fr": {
+        "name": "Doublons possibles d'individus",
+        "description": "Paires d'individus portant le même nom (sans tenir compte des accents ni des majuscules) et nés à quelques années d'intervalle : des candidats à vérifier et à fusionner."
+      },
       "en": {
         "name": "Possible Duplicate People",
         "description": "Pairs of people with the same name (ignoring accents and case) born within a few years of each other -- candidates to check and merge."
@@ -580,7 +768,8 @@
     },
     "iconUrl": "../icons/possible-duplicate-people.svg",
     "url": "../download/possible-duplicate-people-1.1.2.zip",
-    "sha256": "30f2667035ebcbdffdea0a3d1d9ed4f916b32e217ef74d8b389f2bf09f3ff000"
+    "sha256": "30f2667035ebcbdffdea0a3d1d9ed4f916b32e217ef74d8b389f2bf09f3ff000",
+    "readmeUrl": "readme/possible-duplicate-people.json"
   },
   {
     "id": "pygal-charts",
@@ -598,6 +787,14 @@
       "de": {
         "name": "Pygal-Diagramme",
         "description": "Die 10 häufigsten Nachnamen als Balkendiagramm und die Verteilung der Geschlechter als Tortendiagramm, gezeichnet mit der Offline-Bibliothek pygal, innerhalb des aktuellen Filters, falls einer angewandt ist."
+      },
+      "es": {
+        "name": "Diagramas Pygal",
+        "description": "Los 10 apellidos más frecuentes en un diagrama de barras y la distribución por sexo en un diagrama circular, dibujados con la biblioteca pygal, que funciona sin conexión, dentro del filtro actual si hay uno aplicado."
+      },
+      "fr": {
+        "name": "Graphiques Pygal",
+        "description": "Les 10 noms de famille les plus fréquents dans un graphique à barres et la répartition par sexe dans un graphique circulaire, dessinés avec la bibliothèque pygal, qui fonctionne hors ligne, dans les limites du filtre actuel s'il y en a un."
       },
       "en": {
         "name": "Pygal Charts",
@@ -625,6 +822,14 @@
         "name": "Beziehung zur Hauptperson",
         "description": "Wie die ausgewählte Person mit deiner Hauptperson verwandt ist, in denselben Worten wie Gramps Desktop, einschließlich angeheirateter Verwandter und Verbindungen über Ehen, mit einem Diagramm der Personen, über die die Beziehung führt."
       },
+      "es": {
+        "name": "Parentesco con la persona inicial",
+        "description": "Qué parentesco tiene la persona seleccionada con su persona inicial, con las mismas palabras que usa Gramps de escritorio, incluidos los parientes políticos y las conexiones por matrimonio, y con un diagrama de las personas por las que pasa el parentesco."
+      },
+      "fr": {
+        "name": "Relation avec l'individu par défaut",
+        "description": "La relation entre l'individu sélectionné et votre individu par défaut, avec les mêmes mots que Gramps sur ordinateur, y compris la belle-famille et les liens par mariage, et un graphique des individus par lesquels passe la relation."
+      },
       "en": {
         "name": "Relationship to Home Person",
         "description": "How the selected person is related to your Home person -- the same wording Gramps Desktop uses, in-laws and connections through marriages included -- with a chart of the people the relationship goes through."
@@ -632,7 +837,8 @@
     },
     "iconUrl": "../icons/relationship.svg",
     "url": "../download/relationship-2.0.2.zip",
-    "sha256": "badf7a7dceeb8200704a214c5c722e5c72bf37bfc973130ed8d0c26c01e3cb06"
+    "sha256": "badf7a7dceeb8200704a214c5c722e5c72bf37bfc973130ed8d0c26c01e3cb06",
+    "readmeUrl": "readme/relationship.json"
   },
   {
     "id": "todo-tracker",
@@ -650,6 +856,14 @@
       "de": {
         "name": "Offene Forschungsaufgaben",
         "description": "Forschungsnotizen im ganzen Stammbaum, mit einem Schalter, der nur die zeigt, die TODO erwähnen."
+      },
+      "es": {
+        "name": "Tareas de investigación pendientes",
+        "description": "Las notas de investigación de todo el árbol, con una opción para mostrar solo las que mencionan TODO."
+      },
+      "fr": {
+        "name": "Suivi des recherches à faire",
+        "description": "Les notes de recherche de tout l'arbre, avec une option pour n'afficher que celles qui mentionnent TODO."
       },
       "en": {
         "name": "Research To-Do Tracker",
@@ -673,6 +887,14 @@
       "de": {
         "name": "Angaben zum ausgewählten Datensatz",
         "description": "Zusätzliche Angaben zu dem gerade ausgewählten Datensatz, egal welcher Art (Person, Familie und alles andere)."
+      },
+      "es": {
+        "name": "Detalles del registro seleccionado",
+        "description": "Más detalles sobre el registro seleccionado en cada momento. Funciona con todos los tipos de registro (personas, familias y todos los demás)."
+      },
+      "fr": {
+        "name": "Détails de l'enregistrement sélectionné",
+        "description": "Plus de détails sur l'enregistrement sélectionné. Fonctionne avec tous les types d'enregistrement (individus, familles et tous les autres)."
       },
       "en": {
         "name": "Selected Record Detail",
@@ -698,6 +920,14 @@
         "name": "Personen mit Etikett versehen",
         "description": "Versieht alle im aktuellen Personenfilter mit einem Etikett deiner Wahl. Beim Öffnen siehst du, wer sich ändern würde; „Diese Änderungen speichern“ speichert es."
       },
+      "es": {
+        "name": "Etiquetar personas",
+        "description": "Agrega la etiqueta que elija a todas las personas del filtro de personas actual. Al abrirlo se muestra a quién afectaría; Guardar estos cambios lo guarda."
+      },
+      "fr": {
+        "name": "Étiqueter des individus",
+        "description": "Ajoute l'étiquette de votre choix à tous les individus du filtre d'individus actuel. À l'ouverture, il montre qui serait modifié ; Enregistrer ces modifications les enregistre."
+      },
       "en": {
         "name": "Tag People",
         "description": "Adds a tag you choose to everyone in the current People filter. Opening it shows who would change; Save these changes saves it."
@@ -705,7 +935,8 @@
     },
     "iconUrl": "../icons/tag-people.svg",
     "url": "../download/tag-people-1.1.3.zip",
-    "sha256": "79b7916555482997da35c3b4cbb5e5df62fba5bda350b76eee4b0211a2bb67c9"
+    "sha256": "79b7916555482997da35c3b4cbb5e5df62fba5bda350b76eee4b0211a2bb67c9",
+    "readmeUrl": "readme/tag-people.json"
   },
   {
     "id": "to-do",
@@ -723,6 +954,14 @@
       "de": {
         "name": "Zu erledigen",
         "description": "Die der ausgewählten Person beigefügten Notizen vom Typ „Zu erledigen“."
+      },
+      "es": {
+        "name": "Pendiente",
+        "description": "Las notas de tipo Pendiente asociadas a la persona seleccionada."
+      },
+      "fr": {
+        "name": "À faire",
+        "description": "Les notes de type À faire rattachées à l'individu sélectionné."
       },
       "en": {
         "name": "To Do",
@@ -745,6 +984,14 @@
       "de": {
         "name": "Stammbaum-Statistik",
         "description": "Eine kurze Übersicht, wie groß dieser Stammbaum ist: Zahl der Personen, Familien, Ereignisse und mehr, dazu eine Aufschlüsselung nach Geschlecht und fehlendem Geburtsdatum."
+      },
+      "es": {
+        "name": "Estadísticas del árbol",
+        "description": "Un resumen rápido del tamaño del árbol: número de personas, familias, eventos y más, con un desglose por sexo y por fechas de nacimiento que faltan."
+      },
+      "fr": {
+        "name": "Statistiques de l'arbre",
+        "description": "Un résumé rapide de la taille de l'arbre : nombre d'individus, de familles, d'évènements et plus encore, avec une répartition par sexe et par dates de naissance manquantes."
       },
       "en": {
         "name": "Tree Statistics",

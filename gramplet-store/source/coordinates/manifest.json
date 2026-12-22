@@ -6,6 +6,14 @@
     "de": {
       "name": "Koordinaten",
       "description": "Breiten- und Längengrad jedes Ortes, an dem die ausgewählte Person (und ihre Familien) ein Ereignis haben."
+    },
+    "es": {
+      "name": "Coordenadas",
+      "description": "Latitud y longitud de cada lugar en el que la persona seleccionada (y sus familias) tiene un evento."
+    },
+    "fr": {
+      "name": "Coordonnées",
+      "description": "Latitude et longitude de chaque lieu où l'individu sélectionné (et ses familles) a un évènement."
     }
   },
   "version": "1.1.1",

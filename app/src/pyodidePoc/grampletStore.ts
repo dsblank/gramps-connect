@@ -32,7 +32,7 @@ import { newId } from "../newId";
 import { sha256Hex } from "../sha256";
 
 import { t } from "../i18n/i18n";
-import { entryName } from "./grampletText";
+import { entryName, rememberStoreEntries } from "./grampletText";
 // Provisional -- points at GitHub Pages serving this repo's own
 // gramplet-store/ directory once Pages is enabled for it (see
 // gramplet-store/README.md). Until then, fetchCatalog() below fails with a
@@ -77,6 +77,7 @@ export async function fetchCatalog(catalogUrl: string = DEFAULT_CATALOG_URL): Pr
   if (!Array.isArray(parsed)) {
     throw new Error(t("The Gramplet Store's list can't be read: {error}").replace("{error}", "not a list of entries"));
   }
+  rememberStoreEntries(parsed as CatalogEntry[]);
   return parsed as CatalogEntry[];
 }
 
@@ -182,8 +183,37 @@ export async function fetchCatalogEntryContent(entry: CatalogEntry, catalogUrl: 
   return { code, ...(onlyCode ? {} : { zip: bytes }), ...readmeFromSettings(entries["gramplet.json"]) };
 }
 
-/** `readme` and `readmeTranslations` from a download's gramplet.json,
- * keeping only the usable ones. */
+/** An entry's help, in English and other languages. */
+export interface StoreReadme {
+  readme: string;
+  readmeTranslations?: Record<string, string>;
+}
+
+/** An entry's current help, from its `readmeUrl`; null when it can't be
+ * had. Newer than the copy in the download, which stays as it was when its
+ * version was published. */
+export async function fetchStoreReadme(readmeUrl: string, catalogUrl: string = DEFAULT_CATALOG_URL): Promise<StoreReadme | null> {
+  try {
+    const res = await fetch(resolveCatalogAssetUrl(catalogUrl, readmeUrl), { cache: "no-cache" });
+    if (!res.ok) return null;
+    const { readme, readmeTranslations } = readmeFromSettings(new Uint8Array(await res.arrayBuffer()));
+    return readme ? { readme, readmeTranslations } : null;
+  } catch {
+    return null;
+  }
+}
+
+/** What to install for `entry`: its download, with the Store's current help. */
+async function fetchEntryToInstall(entry: CatalogEntry): Promise<CatalogEntryContent> {
+  const [content, help] = await Promise.all([
+    fetchCatalogEntryContent(entry),
+    entry.readmeUrl ? fetchStoreReadme(entry.readmeUrl) : null,
+  ]);
+  return { ...content, ...help };
+}
+
+/** `readme` and `readmeTranslations` from a download's gramplet.json (or
+ * an entry's help file), keeping only the usable ones. */
 function readmeFromSettings(bytes: Uint8Array | undefined): Pick<CatalogEntryContent, "readme" | "readmeTranslations"> {
   if (!bytes) return {};
   let settings: { readme?: unknown; readmeTranslations?: unknown };
@@ -241,7 +271,7 @@ export function buildGrampletFromCatalogEntry(entry: CatalogEntry, content: Cata
  * sourceId" would need tracking removal history to not just re-block a
  * reinstall after someone deletes their only copy. */
 export async function installFromCatalog(entry: CatalogEntry, defaultViewKey?: string): Promise<Gramplet> {
-  const built = buildGrampletFromCatalogEntry(entry, await fetchCatalogEntryContent(entry), defaultViewKey);
+  const built = buildGrampletFromCatalogEntry(entry, await fetchEntryToInstall(entry), defaultViewKey);
   const handle = await uploadGramplet(built);
   return { ...built, handle };
 }
@@ -263,7 +293,7 @@ export async function updateFromCatalog(installed: Gramplet, entry: CatalogEntry
   if (!installed.handle) {
     throw new Error(t("Cannot update a Gramplet that hasn't been uploaded yet"));
   }
-  const content = await fetchCatalogEntryContent(entry);
+  const content = await fetchEntryToInstall(entry);
   const updated: Gramplet = {
     ...installed,
     // A name nobody changed follows the Store's, so it stays translatable

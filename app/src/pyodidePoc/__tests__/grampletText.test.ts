@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { setLanguage, setSuggestion } from "../../i18n/i18n";
-import { entryDescription, entryName, grampletDescription, grampletName } from "../grampletText";
+import { entryDescription, entryName, grampletDescription, grampletName, rememberStoreEntries } from "../grampletText";
 
 vi.mock("../../store/translationsApi", () => ({ fetchTranslations: async () => ({}) }));
 
@@ -49,5 +49,27 @@ describe("a person's own suggestion for a Gramplet's name", () => {
     expect(grampletName({ label: "My islands", translations }, "pl")).toBe("My islands");
     // The Store's own translation, once it has one, wins.
     expect(entryName({ ...entry, translations: { ...translations, pl: { name: "Wyspy (Store)" } } }, "pl")).toBe("Wyspy (Store)");
+  });
+});
+
+describe("an installed Gramplet's text, once the Store's listing is known", () => {
+  afterEach(() => rememberStoreEntries([]));
+  const entry = { id: "islands", version: "1.0.0", author: "a", category: "c", name: "Islands", description: "People with no connection",
+    translations: { ...translations, fr: { name: "Îlots", description: "Individus sans lien" } } };
+  const installed = { sourceId: "islands", label: "Islands", description: "People with no connection", translations };
+
+  it("uses a translation the Store has added since it was installed", () => {
+    expect(grampletName(installed, "fr")).toBe("Islands");
+    rememberStoreEntries([entry]);
+    expect(grampletName(installed, "fr")).toBe("Îlots");
+    expect(grampletDescription(installed, "fr")).toBe("Individus sans lien");
+    expect(grampletName(installed, "de")).toBe("Inseln");
+  });
+
+  it("leaves a renamed or edited one, and one not from the Store, alone", () => {
+    rememberStoreEntries([entry]);
+    expect(grampletName({ ...installed, label: "My islands" }, "fr")).toBe("My islands");
+    expect(grampletDescription({ ...installed, description: "Edited" }, "fr")).toBe("Edited");
+    expect(grampletName({ label: "Islands" }, "fr")).toBe("Islands");
   });
 });

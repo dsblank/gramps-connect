@@ -6,6 +6,14 @@
     "de": {
       "name": "Galerie",
       "description": "Die der ausgewählten Person beigefügten Medien."
+    },
+    "es": {
+      "name": "Galería",
+      "description": "Los objetos audiovisuales asociados a la persona seleccionada."
+    },
+    "fr": {
+      "name": "Galerie",
+      "description": "Les médias rattachés à l'individu sélectionné."
     }
   },
   "version": "1.1.1",

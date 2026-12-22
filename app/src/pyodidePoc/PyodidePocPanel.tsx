@@ -35,6 +35,7 @@ import { grampletGrampsSettings } from "./grampletSettings";
 import classes from "./PyodidePocPanel.module.css";
 import { t } from "../i18n/i18n";
 import { grampletName } from "./grampletText";
+import { useStoreText } from "./useStoreText";
 import { STORAGE_KEYS, viewGrampletPanelCollapsedKey, viewGrampletWindowGeometryKey } from "../store/storageKeys";
 import { newId } from "../newId";
 
@@ -113,6 +114,7 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
   // (the JWT it reads doesn't change mid-render).
   const canAuthor = canAuthorGramplets();
   const [gramplets, setGramplets] = useState<Gramplet[]>([]);
+  useStoreText(gramplets);
   const [listStatus, setListStatus] = useState<ListStatus>("loading");
   const [activeId, setActiveId] = useState<string | null>(null);
   // Each shown Gramplet's latest result, by Gramplet id -- the active tab's

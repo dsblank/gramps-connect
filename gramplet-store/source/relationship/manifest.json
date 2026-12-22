@@ -6,6 +6,14 @@
     "de": {
       "name": "Beziehung zur Hauptperson",
       "description": "Wie die ausgewählte Person mit deiner Hauptperson verwandt ist, in denselben Worten wie Gramps Desktop, einschließlich angeheirateter Verwandter und Verbindungen über Ehen, mit einem Diagramm der Personen, über die die Beziehung führt."
+    },
+    "es": {
+      "name": "Parentesco con la persona inicial",
+      "description": "Qué parentesco tiene la persona seleccionada con su persona inicial, con las mismas palabras que usa Gramps de escritorio, incluidos los parientes políticos y las conexiones por matrimonio, y con un diagrama de las personas por las que pasa el parentesco."
+    },
+    "fr": {
+      "name": "Relation avec l'individu par défaut",
+      "description": "La relation entre l'individu sélectionné et votre individu par défaut, avec les mêmes mots que Gramps sur ordinateur, y compris la belle-famille et les liens par mariage, et un graphique des individus par lesquels passe la relation."
     }
   },
   "version": "2.0.2",

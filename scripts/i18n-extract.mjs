@@ -371,9 +371,8 @@ export function storeTexts(lang) {
   return found;
 }
 
-/** Writes accepted Store-entry suggestions into their manifests, bumping each
- * touched entry's patch version (a changed manifest is a new release of it).
- * Returns the ids written. */
+/** Writes accepted Store-entry suggestions into their manifests. Their versions
+ * stay: a translation isn't a new version of the Gramplet. Returns the ids written. */
 export function writeStoreTranslations(accepted, lang) {
   const byId = new Map();
   for (const { text, store = [] } of accepted) {
@@ -386,8 +385,6 @@ export function writeStoreTranslations(accepted, lang) {
     const path = join(ROOT, "gramplet-store", "source", id, "manifest.json");
     const manifest = JSON.parse(readFileSync(path, "utf8"));
     manifest.translations = { ...(manifest.translations ?? {}), [lang]: { ...(manifest.translations?.[lang] ?? {}), ...fields } };
-    const [major, minor, patch] = manifest.version.split(".").map(Number);
-    manifest.version = `${major}.${minor}.${patch + 1}`;
     writeFileSync(path, JSON.stringify(manifest, null, 2) + "\n");
   }
   return [...byId.keys()];

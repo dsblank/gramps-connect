@@ -6,6 +6,14 @@
     "de": {
       "name": "Alle Beziehungen zur Hauptperson",
       "description": "Jede Art, wie die ausgewählte Person mit deiner Hauptperson verwandt ist, mit dem oder den gemeinsamen Vorfahren, über die jeder Weg führt."
+    },
+    "es": {
+      "name": "Todos los parentescos con la persona inicial",
+      "description": "Todas las formas en que la persona seleccionada está emparentada con su persona inicial, con los ascendientes comunes por los que pasa cada una."
+    },
+    "fr": {
+      "name": "Toutes les relations avec l'individu par défaut",
+      "description": "Toutes les façons dont l'individu sélectionné est apparenté à votre individu par défaut, avec le ou les ancêtres communs par lesquels passe chacune."
     }
   },
   "version": "1.1.2",

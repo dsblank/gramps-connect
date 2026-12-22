@@ -6,6 +6,14 @@
     "de": {
       "name": "Stammbäume im Zusammenhang",
       "description": "Die Familie der ausgewählten Person im Zusammenhang gezeichnet: Eltern, Partner und Kinder, mit den eigenen Familien jedes Paares um sie herum. Klicke auf eine Person, um ihre Angaben zu sehen; ein Doppelklick wechselt zu ihr."
+    },
+    "es": {
+      "name": "Árboles genealógicos en contexto",
+      "description": "La familia de la persona seleccionada dibujada en su contexto: padres, parejas e hijos, con las familias de cada pareja alrededor. Haga clic en una persona para ver sus detalles; haga doble clic para pasar a ella."
+    },
+    "fr": {
+      "name": "Arbres familiaux en contexte",
+      "description": "La famille de l'individu sélectionné dessinée dans son contexte : parents, conjoints et enfants, avec les familles de chaque couple autour. Cliquez sur un individu pour voir ses détails ; double-cliquez pour passer à lui."
     }
   },
   "version": "1.1.2",

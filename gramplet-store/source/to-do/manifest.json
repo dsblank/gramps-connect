@@ -6,6 +6,14 @@
     "de": {
       "name": "Zu erledigen",
       "description": "Die der ausgewählten Person beigefügten Notizen vom Typ „Zu erledigen“."
+    },
+    "es": {
+      "name": "Pendiente",
+      "description": "Las notas de tipo Pendiente asociadas a la persona seleccionada."
+    },
+    "fr": {
+      "name": "À faire",
+      "description": "Les notes de type À faire rattachées à l'individu sélectionné."
     }
   },
   "version": "1.1.1",

@@ -6,6 +6,14 @@
     "de": {
       "name": "Bibliografie",
       "description": "Jede Quelle hinter dem ausgewählten Datensatz (seine eigenen Fundstellen und die seiner Namen, Ereignisse und Familien sowie der Verknüpfung einer Person mit ihren Eltern) als nummerierte Bibliografie in den Fundstellenformaten des Stammbaums, bereit zum Kopieren."
+    },
+    "es": {
+      "name": "Bibliografía",
+      "description": "Todas las fuentes en que se apoya el registro seleccionado (sus propias citas y las de sus nombres, eventos y familias, y las del vínculo de una persona con sus padres), como bibliografía numerada con los formatos de cita del árbol, lista para copiar."
+    },
+    "fr": {
+      "name": "Bibliographie",
+      "description": "Toutes les sources sur lesquelles s'appuie l'enregistrement sélectionné (ses propres citations et celles de ses noms, évènements et familles, et celles du lien d'un individu avec ses parents), sous forme de bibliographie numérotée dans les formats de citation de l'arbre, prête à copier."
     }
   },
   "version": "1.1.2",

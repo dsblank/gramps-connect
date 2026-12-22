@@ -6,6 +6,14 @@
     "de": {
       "name": "Kinder",
       "description": "Die Kinder der ausgewählten Person, mit Geburts- und Sterbedaten und dem anderen Elternteil."
+    },
+    "es": {
+      "name": "Hijos",
+      "description": "Los hijos de la persona seleccionada, con sus fechas de nacimiento y defunción y el otro progenitor."
+    },
+    "fr": {
+      "name": "Enfants",
+      "description": "Les enfants de l'individu sélectionné, avec leurs dates de naissance et de décès et leur autre parent."
     }
   },
   "version": "1.1.1",

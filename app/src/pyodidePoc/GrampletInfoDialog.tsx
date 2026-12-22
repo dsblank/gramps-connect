@@ -10,6 +10,7 @@ import { renderGrampletReadme } from "./grampletReadme";
 import classes from "./GrampletInfoDialog.module.css";
 import type { Gramplet } from "./types";
 import { grampletDescription, grampletName } from "./grampletText";
+import { useStoreHelp } from "./useStoreText";
 
 /** The README to show for `lang`: that locale's, its base language's
  * ("de_AT" -> "de"), else the English `readme`. */
@@ -18,8 +19,9 @@ export function readmeFor(gramplet: Pick<Gramplet, "readme" | "readmeTranslation
   return translations[lang] ?? translations[lang.split("_")[0]] ?? gramplet.readme;
 }
 
-export function GrampletInfoDialog({ gramplet, opened, onClose }: { gramplet: Gramplet; opened: boolean; onClose: () => void }) {
+export function GrampletInfoDialog({ gramplet: installed, opened, onClose }: { gramplet: Gramplet; opened: boolean; onClose: () => void }) {
   const { lang } = useSyncExternalStore(subscribeI18n, getI18nSnapshot);
+  const gramplet = useStoreHelp(installed, opened);
   const readme = readmeFor(gramplet, lang)?.trim();
   const description = grampletDescription(gramplet, lang);
   const html = useMemo(() => (opened && readme ? renderGrampletReadme(readme) : ""), [opened, readme]);

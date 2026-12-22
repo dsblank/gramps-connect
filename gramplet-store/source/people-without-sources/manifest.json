@@ -6,6 +6,14 @@
     "de": {
       "name": "Personen ohne Quellen",
       "description": "Alle ohne jede Quelle: ohne Fundstelle bei der Person oder bei etwas, das bei ihr verzeichnet ist (Namen, Attribute, Adressen, Beziehungen, Fotos), bei ihren Ereignissen oder ihrer Rolle darin, oder bei ihrer Verknüpfung mit der Familie ihrer Eltern. Verwendet den aktuellen Personenfilter, falls es einen gibt."
+    },
+    "es": {
+      "name": "Personas sin fuentes",
+      "description": "Todas las personas sin ninguna fuente: sin citas en la persona ni en nada de lo registrado en ella (nombres, atributos, direcciones, asociaciones, fotos), en sus eventos o su participación en ellos, ni en el vínculo con la familia de sus padres. Usa el filtro de personas actual, si lo hay."
+    },
+    "fr": {
+      "name": "Individus sans source",
+      "description": "Tous les individus sans aucune source : aucune citation sur l'individu ni sur ce qui est enregistré pour lui (noms, attributs, adresses, associations, photos), sur ses évènements ou sa participation à ceux-ci, ni sur le lien avec la famille de ses parents. Utilise le filtre d'individus actuel, s'il y en a un."
     }
   },
   "version": "1.2.2",

@@ -293,6 +293,9 @@ export interface CatalogEntry {
   /** The entry's zip, relative to the listing, and its SHA-256 (hex). */
   url?: string;
   sha256?: string;
+  /** Its help (README.md and README.<lang>.md) as they are now, relative to
+   * the listing; the zip's copy is from when its version was published. */
+  readmeUrl?: string;
   /** Where its other files come from, when they're kept in another
    * repository (pinned to a commit). */
   source?: GrampletSource;

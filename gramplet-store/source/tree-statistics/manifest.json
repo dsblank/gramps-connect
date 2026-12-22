@@ -6,6 +6,14 @@
     "de": {
       "name": "Stammbaum-Statistik",
       "description": "Eine kurze Übersicht, wie groß dieser Stammbaum ist: Zahl der Personen, Familien, Ereignisse und mehr, dazu eine Aufschlüsselung nach Geschlecht und fehlendem Geburtsdatum."
+    },
+    "es": {
+      "name": "Estadísticas del árbol",
+      "description": "Un resumen rápido del tamaño del árbol: número de personas, familias, eventos y más, con un desglose por sexo y por fechas de nacimiento que faltan."
+    },
+    "fr": {
+      "name": "Statistiques de l'arbre",
+      "description": "Un résumé rapide de la taille de l'arbre : nombre d'individus, de familles, d'évènements et plus encore, avec une répartition par sexe et par dates de naissance manquantes."
     }
   },
   "version": "1.1.1",

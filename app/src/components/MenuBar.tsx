@@ -40,6 +40,7 @@ import { MAX_GRAMPLET_WINDOWS, openGrampletWindow } from "../store/grampletWindo
 import { logActivity } from "../store/activityLog";
 import type { Gramplet } from "../pyodidePoc/types";
 import { grampletName } from "../pyodidePoc/grampletText";
+import { useStoreText } from "../pyodidePoc/useStoreText";
 import { notifications } from "@mantine/notifications";
 import { clearAllOpfs } from "../store/opfs";
 import { confirmDialog } from "../store/confirmDialog";
@@ -301,6 +302,8 @@ function viewGroups(): { gramps: ViewConfig[]; appViews: ViewConfig[] } {
   return { gramps: available.slice(0, at), appViews: available.slice(at) };
 }
 
+const NO_GRAMPLETS: Gramplet[] = [];
+
 export function MenuBar({ draftStack, onTreeRenamed }: MenuBarProps) {
   const { gramps, appViews } = viewGroups();
   const [importOpened, setImportOpened] = useState(false);
@@ -312,6 +315,7 @@ export function MenuBar({ draftStack, onTreeRenamed }: MenuBarProps) {
   // null until the first load finishes, so the menu says "Loading…" rather
   // than briefly claiming nothing is installed.
   const [treeGramplets, setTreeGramplets] = useState<Gramplet[] | null>(null);
+  useStoreText(treeGramplets ?? NO_GRAMPLETS);
   const [reportId, setReportId] = useState<string | null>(null);
   const [systemInfoOpened, setSystemInfoOpened] = useState(false);
   const [researcherOpened, setResearcherOpened] = useState(false);

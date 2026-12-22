@@ -21,11 +21,11 @@
 // mistake immediately is more useful than silently publishing a broken
 // catalog entry.
 import esbuild from "esbuild";
-import { copyFile, mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { createHash } from "node:crypto";
-import { strToU8, unzipSync, zipSync } from "fflate";
+import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 
 const appDir = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const repoRoot = path.dirname(appDir);
@@ -35,6 +35,8 @@ const iconsDir = path.join(storeDir, "icons");
 // (MULTIFILE_GRAMPLETS_PLAN.md). A published zip is never replaced.
 const listingsDir = path.join(storeDir, "listings");
 const downloadDir = path.join(storeDir, "download");
+// Each entry's help, all languages: <id>.json.
+const readmeDir = path.join(listingsDir, "readme");
 // The entries themselves, one folder each.
 const sourceDir = path.join(storeDir, "source");
 
@@ -292,10 +294,23 @@ function entryZip(entry) {
   return zipSync(sorted, { level: 9 });
 }
 
-/** True when two zips hold the same files with the same content. */
-function sameZipContent(a, b) {
-  const x = unzipSync(a);
-  const y = unzipSync(b);
+/** The settings that are only text about a Gramplet. They're published
+ * outside the zip too (the listing, and readmeDir), where the app reads
+ * them, so changing or translating them needs no new version. */
+const TEXT_SETTINGS = ["label", "description", "translations", "readme", "readmeTranslations"];
+
+function withoutText(zip) {
+  const files = unzipSync(zip);
+  const settings = JSON.parse(strFromU8(files["gramplet.json"]));
+  for (const key of TEXT_SETTINGS) delete settings[key];
+  return { ...files, "gramplet.json": strToU8(JSON.stringify(settings)) };
+}
+
+/** True when two zips are the same Gramplet: the same code, other files and
+ * settings, whatever the text about it says. */
+function sameGramplet(a, b) {
+  const x = withoutText(a);
+  const y = withoutText(b);
   const names = Object.keys(x).sort();
   if (names.join("\n") !== Object.keys(y).sort().join("\n")) return false;
   return names.every((n) => Buffer.from(x[n]).equals(Buffer.from(y[n])));
@@ -326,10 +341,13 @@ for (const slug of slugs) {
 entries.sort((a, b) => a.name.localeCompare(b.name));
 
 // The listing, and a zip for each entry version not published yet. An
-// existing zip with different content means the entry changed without a
-// version bump.
+// existing zip of a different Gramplet (sameGramplet()) means the entry
+// changed without a version bump. One whose text alone differs is kept: its
+// text is what it was when that version was published.
 await mkdir(listingsDir, { recursive: true });
 await mkdir(downloadDir, { recursive: true });
+await rm(readmeDir, { recursive: true, force: true });
+await mkdir(readmeDir);
 const listing = [];
 for (const entry of entries) {
   const zipName = `${entry.id}-${entry.version}.zip`;
@@ -337,20 +355,24 @@ for (const entry of entries) {
   let bytes = entryZip(entry);
   if (await fileExists(zipPath)) {
     const published = new Uint8Array(await readFile(zipPath));
-    if (!sameZipContent(published, bytes)) {
+    if (!sameGramplet(published, bytes)) {
       throw new Error(`gramplet-store/source/${entry.id} changed but its version is still ${entry.version}: bump "version" in manifest.json`);
     }
     bytes = published;
   } else {
     await writeFile(zipPath, bytes);
   }
-  // The README comes with the download (gramplet.json), not the listing.
+  if (entry.readme) {
+    const help = { readme: entry.readme, readmeTranslations: entry.readmeTranslations };
+    await writeFile(path.join(readmeDir, `${entry.id}.json`), JSON.stringify(help, null, 2) + "\n");
+  }
   const { code: _code, files: _files, readme: _readme, readmeTranslations: _readmeTranslations, iconUrl, ...meta } = entry;
   listing.push({
     ...meta,
     ...(iconUrl ? { iconUrl: `../${iconUrl}` } : {}),
     url: `../download/${zipName}`,
     sha256: createHash("sha256").update(bytes).digest("hex"),
+    ...(entry.readme ? { readmeUrl: `readme/${entry.id}.json` } : {}),
   });
 }
 const listingPath = path.join(listingsDir, "gramplets-en.json");

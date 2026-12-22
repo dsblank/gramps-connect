@@ -28,6 +28,7 @@ import { CircleGlyphButton } from "../components/CircleGlyphButton";
 import { FloatingWindow } from "../components/FloatingWindow";
 import { t } from "../i18n/i18n";
 import { grampletName } from "./grampletText";
+import { useStoreText } from "./useStoreText";
 import { confirmDialog } from "../store/confirmDialog";
 import { getHomePersonHandle } from "../store/homePersonPreference";
 import { readMainViewContext } from "./grampletContext";
@@ -92,6 +93,7 @@ export function GrampletWindow({
   });
   const allowChanges = grampletKind(gramplet) === "window" && gramplet.allowChanges === true;
 
+  useStoreText([gramplet]);
   const workerRef = useRef<Worker | null>(null);
   const activeRunIdRef = useRef("");
   const lastRequestRef = useRef<RunGrampletRequest | null>(null);

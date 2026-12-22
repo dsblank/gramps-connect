@@ -6,6 +6,14 @@
     "de": {
       "name": "Attribute",
       "description": "Jedes bei der ausgewählten Person verzeichnete Attribut."
+    },
+    "es": {
+      "name": "Atributos",
+      "description": "Todos los atributos registrados de la persona seleccionada."
+    },
+    "fr": {
+      "name": "Attributs",
+      "description": "Tous les attributs enregistrés pour l'individu sélectionné."
     }
   },
   "version": "1.1.1",
