@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title></title>
+<!-- What sites show when someone shares this page's own address. They don't run scripts, so it can't
+     depend on ?tour=; each tour's own preview is in <name>/index.html. -->
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Gramps Connect tours">
+<meta property="og:description" content="Narrated, self-playing tours of Gramps Connect.">
+<meta property="og:image" content="https://dsblank.github.io/gramps-connect/tour/overview/img/lincoln.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <script>
 // play.html?tour=<name> plays tour/<name>/tour.js (e.g. ?tour=getting-started); with no name, the overview.
 (function () {
@@ -613,6 +621,12 @@ new ResizeObserver(() => applyCam(false)).observe(viewport);
 // Click a screenshot to pick a point (in screenshot pixels), apply it to the current step, preview it,
 // then "Copy tour.js" and paste the whole file over tour/<name>/tour.js. Nothing is saved by the page itself.
 var EDIT = new URLSearchParams(location.search).has("edit");
+// Show the tour's own address (<name>/), so a link copied from the address bar gets that tour's preview.
+// The <base> keeps relative links and images pointing at this folder. Not when opened from disk, where it isn't allowed.
+if (!EDIT && /^https?:$/.test(location.protocol)) {
+  const base = document.createElement("base"); base.href = new URL("./", location.href).href; document.head.prepend(base);
+  history.replaceState(null, "", base.href + TOUR_NAME + "/");
+}
 let picked = null;
 const round2 = (n) => Math.round(n * 100) / 100;
 function renderEdit() {
