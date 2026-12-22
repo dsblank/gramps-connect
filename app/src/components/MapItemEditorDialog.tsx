@@ -29,6 +29,7 @@ import { parseCoords } from "../store/visualData";
 import { MEDIA_VIEW, PLACE_VIEW } from "../store/views";
 import { readVisualColors } from "./visuals/cssVar";
 import { seriesColor } from "./visuals/eventCategories";
+import { SHAPE_DATE_TEXT } from "./visuals/shapeDateText";
 import { CircleGlyphButton } from "./CircleGlyphButton";
 import { InfoButton } from "./InfoButton";
 import { RecordPicker } from "./RecordPicker";
@@ -513,6 +514,7 @@ export function MapItemEditorDialog({ target, onClose, onSaved }: MapItemEditorD
           labelColors={readVisualColors()}
           // Below this dialog's own two bars (56 + 48) and a margin.
           toolbarTop={116}
+          shapeDates={SHAPE_DATE_TEXT}
           strings={strings}
         />
 

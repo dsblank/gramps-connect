@@ -7,7 +7,7 @@ import type { GrampsDate } from "@gramps-connect/gramps-date";
 import { Alert, Box, useComputedColorScheme } from "@mantine/core";
 import type { MapPlace } from "../../store/visualData";
 import { fetchAllKmlFeatures, fetchAllKmlImageOverlays } from "../../store/kmlMedia";
-import { isKmlLine, isKmlRegion, kmlBounds, kmlOverlayBounds, unionBounds } from "@gramps-connect/story/map-edit";
+import { isKmlLine, isKmlRegion, kmlBounds, kmlOverlayBounds, shapesInYear, unionBounds } from "@gramps-connect/story/map-edit";
 import { getToken } from "../../auth/auth";
 import { fetchAuthedBlobUrl } from "../../store/authedFetch";
 import { readVisualColors } from "./cssVar";
@@ -636,7 +636,10 @@ export function MapCanvas({
       const features: Feature[] = [];
       collections.forEach((handleFeatures, hIdx) => {
         const kmlHandle = handles[hIdx];
+        // A shape with dates of its own is only on the map in those years.
+        const inYear = shapesInYear(handleFeatures, ohmYear);
         handleFeatures.forEach((feature, indexInFile) => {
+          if (!inYear[indexInFile]) return;
           // kmlMedia.ts's own isKmlRegion -- shared rather than duplicated
           // here, so a disjoint (GeometryCollection) outline like a
           // country's is recognized identically to how fetchAllKmlRegions
@@ -685,7 +688,7 @@ export function MapCanvas({
     return () => {
       cancelled = true;
     };
-  }, [kmlKey, ready, hiddenOverlayKeys, opacityOverrides]);
+  }, [kmlKey, ready, ohmYear, hiddenOverlayKeys, opacityOverrides]);
 
   // Like the shapes above, image overlays are gated on selection: with the
   // whole tree (or a whole scope) on screen there could be dozens of them

@@ -11,7 +11,7 @@
 // file is the part that fetches from gramps-web-api.
 import type { Feature } from "geojson";
 import {
-  cornersFromBox, isKmlLine, lineCoordsOf, mapFileText, MEDIA_HANDLE_PREFIX, overlaySourceOfText, parseMapFile, polygonRingsOf, type OverlayCorners,
+  cornersFromBox, isKmlLine, lineCoordsOf, mapFileText, MEDIA_HANDLE_PREFIX, overlaySourceOfText, parseMapFile, polygonRingsOf, shapesInYear, type OverlayCorners,
 } from "@gramps-connect/story/map-edit";
 import { getToken } from "../auth/auth";
 import { API_BASE } from "../config";
@@ -72,6 +72,17 @@ export async function fetchAllKmlFeatures(handles: string[]): Promise<Feature[]>
   if (handles.length === 0) return [];
   const collections = await Promise.all(handles.map(fetchKmlFeatures));
   return collections.flat().filter((f) => f.properties?.["@geometry-type"] !== "groundoverlay");
+}
+
+/** fetchAllKmlFeatures, less the shapes whose own dates leave them off a map
+ * of `year` (null: of no particular year). Worked out file by file, since
+ * the versions of one outline are kept in one file. */
+export async function fetchShapesInYear(handles: string[], year: number | null): Promise<Feature[]> {
+  const files = await Promise.all(handles.map((handle) => fetchAllKmlFeatures([handle])));
+  return files.flatMap((features) => {
+    const shown = shapesInYear(features, year);
+    return features.filter((_, i) => shown[i]);
+  });
 }
 
 /** How many of a map file's image overlays can't be drawn: their picture is
