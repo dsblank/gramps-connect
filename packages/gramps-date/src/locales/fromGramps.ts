@@ -60,6 +60,7 @@ export function fromGramps(
     display?: DateLocale["display"];
     lunarStyle?: DateLocale["lunarStyle"];
     compoundQualityModifiers?: DateLocale["compoundQualityModifiers"];
+    typedForms?: DateLocale["typedForms"];
     numericLstrip?: boolean;
     layoutsForAllCalendars?: boolean;
   } | null,
@@ -98,6 +99,7 @@ export function fromGramps(
     display: layout?.display,
     lunarStyle: layout?.lunarStyle,
     compoundQualityModifiers: layout?.compoundQualityModifiers,
+    typedForms: layout?.typedForms,
     numericLstrip: layout?.numericLstrip,
     layoutsForAllCalendars: layout?.layoutsForAllCalendars,
     altLongMonths: strings.altLongMonths,

@@ -30,6 +30,8 @@ interface LocaleLayout {
   lunarStyle?: DateLocale["lunarStyle"];
   /** See DateLocale.compoundQualityModifiers. */
   compoundQualityModifiers?: DateLocale["compoundQualityModifiers"];
+  /** See DateLocale.typedForms. */
+  typedForms?: DateLocale["typedForms"];
 }
 
 /** A language's own month-name layout (`%d. %s %s` and the like in its
@@ -80,6 +82,22 @@ const CUSTOM_LAYOUTS: Readonly<Record<string, LocaleLayout>> = {
   // their own lunar calendar written their own way (see lunar.ts).
   ko: { lunarStyle: KO_LUNAR_STYLE },
   vi: { lunarStyle: VI_LUNAR_STYLE },
+  // Spanish shows dates in Gramps' base layouts ("12 enero 1850"), but its
+  // usual written form is "12 de enero de 1850", with an article after a
+  // preposition ("antes del 12 de enero...", "entre el ... y el ...",
+  // "del ... al ..."), and BCE is "a. C.". Gramps' parser reads none of
+  // these (a Gramps bug, fixed).
+  es: {
+    typedForms: {
+      datePatterns: [
+        String.raw`^\s*(?:el\s+)?(?:(?<day>\d+)(?:\.?[º°])?\s+de\s+)?(?<month>{months})\.?\s+(?:del?\s+)?(?<year>\d+)(?<slash>/\d+)?\s*$`,
+      ],
+      modifierWords: { "antes del": Modifier.BEFORE, "después del": Modifier.AFTER },
+      // With and without the spaces, which may be no-break ones.
+      bceWords: ["a.C.", "a.C", "a. C.", "a.\u00a0C.", "a.\u202fC.", "aC", "AC", "A.C.", "a. de C.", "a.\u00a0de\u00a0C.", "antes de Cristo"],
+      spanTemplates: ["{quality}del {start} al {stop}{calendar}"],
+    },
+  },
   // DateDisplayRU (_date_ru.py): day-first dates always take the genitive
   // ("4 марта 1789"), whatever precedes them; for every calendar.
   ru: {
