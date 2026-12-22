@@ -116,4 +116,76 @@ describe("caseWriteUp", () => {
     expect(html).toContain('<ol>\n<li value="1">Cited c1</li>\n</ol>');
     expect(html).toContain("<p><i>Who were Ruth Carter&#39;s parents?</i></p>".replace("&#39;", "'"));
   });
+
+  it("sets two raised endnote numbers apart", () => {
+    const { file, records } = board();
+    expect(writeUpHtml(caseWriteUp({ file, records, citationLines: lines, allCitations: true }))).toContain("Springfield.<sup>1</sup><sup>,2</sup>");
+  });
+
+  describe("with what the citations say", () => {
+    const attr = (type: string, value: string) => ({ ...blank("SrcAttribute"), type: { _class: "SrcAttributeType", value: 0, string: type }, value });
+    function told() {
+      const { file, records } = board();
+      records.s1 = rec("Source", "s1", { title: "Death certificate", attribute_list: [attr("Source type", "Original")] });
+      records.c1 = rec("Citation", "c1", { page: "p. 14", source_handle: "s1", attribute_list: [attr("Fact", "Death date; Primary; Direct"), attr("Fact", "Birth date (ruth1); Secondary; Direct; Low")] });
+      records.c2 = rec("Citation", "c2", { page: "folio 3", attribute_list: [attr("Fact", "Birth date (ruth1)")] });
+      records.ruth.gramps_id = "ruth1";
+      records.n = rec("Note", "n", { text: { ...blank("StyledText"), string: "A transcription" } });
+      return { records, file: { ...file, cards: [...file.cards, card("c2", "Citation"), card("n", "Note")] } };
+    }
+    const write = () => caseWriteUp({ ...told(), citationLines: lines, allCitations: false });
+
+    it("groups the evidence by source type and lists each record's facts", () => {
+      expect(writeUpText(write())).toContain(
+        [
+          "Evidence",
+          "",
+          "Original",
+          "",
+          "- Death certificate, p. 14[1]",
+          "  - Death date: primary information, direct evidence",
+          "  - Birth date (Ruth Carter): secondary information, direct evidence, low confidence",
+          "",
+          "Not specified",
+          "",
+          "- folio 3[2]",
+          "  - Birth date (Ruth Carter)",
+          "",
+          "Photos, documents and notes",
+          "",
+          "- A transcription",
+        ].join("\n"),
+      );
+    });
+
+    it("puts everything behind one fact together, as a list in plain text", () => {
+      expect(writeUpText(write())).toContain(
+        [
+          "Facts and their evidence",
+          "",
+          "Birth date (Ruth Carter)",
+          "- Death certificate, p. 14[1]: original source, secondary information, direct evidence, low confidence",
+          "- folio 3[2]",
+          "",
+          "Death date",
+          "- Death certificate, p. 14[1]: original source, primary information, direct evidence",
+        ].join("\n"),
+      );
+    });
+
+    it("is a table in a rich copy, without columns nothing fills", () => {
+      expect(writeUpHtml(write())).toContain("<tr><td>Death date</td><td>Death certificate, p. 14<sup>1</sup></td><td>Original</td><td>Primary</td><td>Direct</td><td></td></tr>");
+      const { file, records } = told();
+      records.c1.attribute_list = [attr("Fact", "Age; Primary")];
+      records.s1.attribute_list = [];
+      const table = caseWriteUp({ file, records, citationLines: lines, allCitations: false }).find((b) => b.kind === "table");
+      expect(table).toMatchObject({ head: ["Fact", "Source", "Information"] });
+    });
+
+    it("says it in the endnotes too", () => {
+      expect(writeUpText(write())).toContain(
+        "1. Cited c1\n   Original source. Death date: primary information, direct evidence. Birth date (Ruth Carter): secondary information, direct evidence, low confidence.",
+      );
+    });
+  });
 });

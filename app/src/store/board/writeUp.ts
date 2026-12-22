@@ -10,12 +10,19 @@
 // text isn't at hand (not loaded yet, or private) is left out rather than
 // shown half-written.
 //
+// What the citations say (facts.ts, #82) shows in three places, each only
+// when there's something to show: under each record in Evidence, which is
+// then grouped by source type; in the endnotes; and in a table with a row
+// per fact, so everything behind one birth date stands together. A Gramps
+// note can't hold a table, so as plain text it's a list under each fact.
+//
 // The result is a list of blocks, so it can be shown in the app, copied as
 // formatted text (HTML, for a word processor or e-mail) or plain text, and
 // saved as a note.
 import { t, N_ } from "../../i18n/i18n";
 import { escapeHtml, type TemplateRun } from "../citationTemplateSyntax";
 import type { CaseFile } from "./caseFile";
+import { effectiveSourceType, evidencePhrase, evidenceWord, factPhrase, factsOf as citationFacts, factTitle, SOURCE_TYPES, type Fact } from "./facts";
 import type { GrampsRecord, Records } from "./records";
 import { shortDate, subtitleOf, titleOf, typeName } from "./view";
 
@@ -29,8 +36,12 @@ export type WriteUpRun = TemplateRun & { note?: number };
 export type WriteUpBlock =
   | { kind: "title"; text: string }
   | { kind: "heading"; text: string }
+  | { kind: "subheading"; text: string }
   | { kind: "para"; runs: WriteUpRun[] }
-  | { kind: "item"; runs: WriteUpRun[] }
+  /** `sub`: a short list under it. */
+  | { kind: "item"; runs: WriteUpRun[]; sub?: WriteUpRun[][] }
+  /** `groups`: the same rows as a list under each first column, for plain text. */
+  | { kind: "table"; head: string[]; rows: WriteUpRun[][][]; groups: { title: string; items: WriteUpRun[][] }[] }
   | { kind: "endnote"; n: number; lines: TemplateRun[][] };
 
 export interface WriteUpInput {
@@ -80,6 +91,59 @@ export function writeUpCitations(file: CaseFile, records: Records): string[] {
 const paragraphs = (text: string): WriteUpBlock[] =>
   text.split(/\n+/).map((l) => l.trim()).filter(Boolean).map((l) => ({ kind: "para", runs: [{ text: l }] }));
 
+const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+/** "Birth date: secondary information, direct evidence" */
+function factLine(fact: Fact, records: Records): string {
+  const phrase = factPhrase(fact);
+  return phrase ? `${factTitle(fact, records)}: ${phrase}` : factTitle(fact, records);
+}
+
+/** What an endnote adds to its citation: the source type, then each fact. */
+function evidenceLine(citation: GrampsRecord, records: Records): string {
+  const type = effectiveSourceType(citation, records);
+  const parts = [...(type ? [capital(evidencePhrase(type))] : []), ...citationFacts(citation).map(({ fact }) => factLine(fact, records))];
+  return parts.map((p) => `${p}.`).join(" ");
+}
+
+/** A citation named by its source and where in it: a page alone says
+ * little in a table of facts from several sources. */
+function citedAs(citation: GrampsRecord, records: Records): string {
+  const source = records[String(citation.source_handle ?? "")];
+  const page = typeof citation.page === "string" ? citation.page.trim() : "";
+  return source && page ? `${titleOf(source.handle, records)}, ${page}` : source ? titleOf(source.handle, records) : titleOf(citation.handle, records);
+}
+
+/** A row per fact and citation, the same fact's rows together. A column
+ * nothing fills is left out. */
+function factsTable(citations: GrampsRecord[], records: Records, cite: (runs: WriteUpRun[], citations: string[]) => WriteUpRun[]): WriteUpBlock | null {
+  const rows = citations
+    .flatMap((c) => citationFacts(c).map(({ fact }) => ({ c, fact, title: factTitle(fact, records), type: effectiveSourceType(c, records) })))
+    .sort((a, b) => a.title.localeCompare(b.title));
+  if (!rows.length) return null;
+  const word = (w: string) => (w ? evidenceWord(w) : "");
+  type Row = (typeof rows)[number];
+  const all: { head: string; cell: (r: Row) => string }[] = [
+    { head: t("Source type"), cell: (r) => word(r.type) },
+    { head: t("Information"), cell: (r) => word(r.fact.information) },
+    { head: t("Evidence"), cell: (r) => word(r.fact.evidence) },
+    { head: t("Confidence"), cell: (r) => word(r.fact.confidence) },
+  ];
+  const columns = all.filter((col) => rows.some((r) => col.cell(r)));
+  const source = (r: Row) => cite([{ text: citedAs(r.c, records) }], [r.c.handle]);
+  const groups = new Map<string, WriteUpRun[][]>();
+  for (const r of rows) {
+    const says = [r.type && evidencePhrase(r.type), factPhrase(r.fact)].filter(Boolean).join(", ");
+    groups.set(r.title, [...(groups.get(r.title) ?? []), [...source(r), ...(says ? [{ text: `: ${says}` }] : [])]]);
+  }
+  return {
+    kind: "table",
+    head: [t("Fact"), t("Source"), ...columns.map((c) => c.head)],
+    rows: rows.map((r) => [[{ text: r.title }], source(r), ...columns.map((c) => [{ text: c.cell(r) }])]),
+    groups: [...groups].map(([title, items]) => ({ title, items })),
+  };
+}
+
 export function caseWriteUp({ file, records, citationLines, allCitations, dateText = shortDate }: WriteUpInput): WriteUpBlock[] {
   const onBoard = new Set(file.cards.map((c) => c.handle));
   const { pinned, people, families, events } = factsOf(file, records);
@@ -95,7 +159,8 @@ export function caseWriteUp({ file, records, citationLines, allCitations, dateTe
     if (!lines?.length) return null;
     const n = numbers.size + 1;
     numbers.set(citation, n);
-    endnotes.push({ kind: "endnote", n, lines });
+    const says = evidenceLine(records[citation], records);
+    endnotes.push({ kind: "endnote", n, lines: says ? [...lines, [{ text: says }]] : lines });
     return n;
   };
   const cite = (runs: WriteUpRun[], citations: string[]): WriteUpRun[] => {
@@ -133,12 +198,31 @@ export function caseWriteUp({ file, records, citationLines, allCitations, dateTe
   const evidence = pinned.filter((r) => r._class === "Source" || r._class === "Citation" || r._class === "Media" || (r._class === "Note" && !isWriteUp(r)));
   if (evidence.length) {
     out.push({ kind: "heading", text: t("Evidence") });
-    for (const r of evidence) {
+    const item = (r: GrampsRecord): WriteUpBlock => {
       const sub = r._class === "Citation" ? "" : subtitleOf(r.handle, records);
-      const text = `${titleOf(r.handle, records)}${sub ? `, ${sub}` : ""}`;
-      out.push({ kind: "item", runs: cite([{ text }], r._class === "Citation" ? [r.handle] : citationsOf(r)) });
-    }
+      // By its source as well when it's only a page or an entry.
+      const text = r._class === "Citation" && r.page ? citedAs(r, records) : `${titleOf(r.handle, records)}${sub ? `, ${sub}` : ""}`;
+      const facts = r._class === "Citation" ? citationFacts(r).map(({ fact }) => [{ text: factLine(fact, records) }]) : [];
+      return { kind: "item", runs: cite([{ text }], r._class === "Citation" ? [r.handle] : citationsOf(r)), ...(facts.length ? { sub: facts } : {}) };
+    };
+    // Grouped by source type once any has one. Photos and notes have none.
+    const typed = evidence.filter((r) => r._class === "Source" || r._class === "Citation").map((r) => ({ r, type: effectiveSourceType(r, records) }));
+    if (typed.some((x) => x.type)) {
+      const own = [...new Set(typed.map((x) => x.type))].filter((x) => x && !SOURCE_TYPES.some((s) => s === x));
+      for (const type of [...SOURCE_TYPES, ...own, ""]) {
+        const group = typed.filter((x) => x.type === type);
+        if (group.length) out.push({ kind: "subheading", text: type ? evidenceWord(type) : t("Not specified") }, ...group.map((x) => item(x.r)));
+      }
+      const rest = evidence.filter((r) => r._class === "Media" || r._class === "Note");
+      if (rest.length) out.push({ kind: "subheading", text: t("Photos, documents and notes") }, ...rest.map(item));
+    } else out.push(...evidence.map(item));
   }
+
+  const told = [...new Set([...onBoard, ...(allCitations ? writeUpCitations(file, records) : [])])]
+    .map((h) => records[h])
+    .filter((r): r is GrampsRecord => r?._class === "Citation");
+  const table = factsTable(told, records, cite);
+  if (table) out.push({ kind: "heading", text: t("Facts and their evidence") }, table);
 
   const notes = file.stickies.filter((s) => s.text.trim());
   if (notes.length) {
@@ -155,24 +239,31 @@ export function caseWriteUp({ file, records, citationLines, allCitations, dateTe
 
 const runsText = (runs: TemplateRun[]) => runs.map((r) => r.text).join("");
 
+/** The number to raise at `i`, set off from one right before it: "1,2",
+ * which would otherwise read as twelve. */
+export function raisedNote(runs: WriteUpRun[], i: number): string {
+  return `${runs[i - 1]?.note ? "," : ""}${runs[i].note}`;
+}
+
 /** Plain text: endnote numbers in brackets, list items with a dash. */
 export function writeUpText(blocks: WriteUpBlock[]): string {
   const out: string[] = [];
   const text = (runs: WriteUpRun[]) => runs.map((r) => (r.note ? `[${r.note}]` : r.text)).join("");
   for (const b of blocks) {
     if (b.kind === "title") out.push(b.text, "");
-    else if (b.kind === "heading") out.push("", b.text, "");
+    else if (b.kind === "heading" || b.kind === "subheading") out.push("", b.text, "");
     else if (b.kind === "para") out.push(text(b.runs), "");
-    else if (b.kind === "item") out.push(`- ${text(b.runs)}`);
+    else if (b.kind === "item") out.push(`- ${text(b.runs)}`, ...(b.sub ?? []).map((s) => `  - ${text(s)}`));
+    else if (b.kind === "table") for (const g of b.groups) out.push(g.title, ...g.items.map((i) => `- ${text(i)}`), "");
     else out.push(`${b.n}. ${b.lines.map(runsText).join("\n   ")}`);
   }
   return out.join("\n").replace(/\n{3,}/g, "\n\n").trim() + "\n";
 }
 
-/** HTML for a rich copy: headings, lists, raised endnote numbers. */
+/** HTML for a rich copy: headings, lists, the table, raised endnote numbers. */
 export function writeUpHtml(blocks: WriteUpBlock[]): string {
-  const run = (r: WriteUpRun) => {
-    if (r.note) return `<sup>${r.note}</sup>`;
+  const run = (r: WriteUpRun, i: number, runs: WriteUpRun[]) => {
+    if (r.note) return `<sup>${raisedNote(runs, i)}</sup>`;
     let html = escapeHtml(r.text);
     if (r.italic) html = `<i>${html}</i>`;
     if (r.bold) html = `<b>${html}</b>`;
@@ -189,7 +280,8 @@ export function writeUpHtml(blocks: WriteUpBlock[]): string {
   for (const b of blocks) {
     if (b.kind === "item") {
       to("ul");
-      out.push(`<li>${b.runs.map(run).join("")}</li>`);
+      const sub = b.sub?.length ? `<ul>${b.sub.map((s) => `<li>${s.map(run).join("")}</li>`).join("")}</ul>` : "";
+      out.push(`<li>${b.runs.map(run).join("")}${sub}</li>`);
     } else if (b.kind === "endnote") {
       to("ol");
       out.push(`<li value="${b.n}">${b.lines.map((l) => l.map(run).join("")).join("<br>")}</li>`);
@@ -197,6 +289,11 @@ export function writeUpHtml(blocks: WriteUpBlock[]): string {
       to(null);
       if (b.kind === "title") out.push(`<h1>${escapeHtml(b.text)}</h1>`);
       else if (b.kind === "heading") out.push(`<h2>${escapeHtml(b.text)}</h2>`);
+      else if (b.kind === "subheading") out.push(`<h3>${escapeHtml(b.text)}</h3>`);
+      else if (b.kind === "table") {
+        const row = (cells: string[], tag: "th" | "td") => `<tr>${cells.map((c) => `<${tag}>${c}</${tag}>`).join("")}</tr>`;
+        out.push(`<table border="1" cellspacing="0" cellpadding="4" style="border-collapse: collapse"><thead>${row(b.head.map(escapeHtml), "th")}</thead><tbody>${b.rows.map((r) => row(r.map((c) => c.map(run).join("")), "td")).join("")}</tbody></table>`);
+      }
       else out.push(`<p>${b.runs.map(run).join("")}</p>`);
     }
   }

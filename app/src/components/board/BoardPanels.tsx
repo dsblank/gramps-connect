@@ -2,7 +2,7 @@
 // dropped, the card and yarn panels on the right, Case notes, the Save
 // dialog and the Add menu. All of them only report what the user chose;
 // BoardView stages it as a loose end.
-import { ActionIcon, Anchor, Badge, Box, Menu, Tooltip, UnstyledButton, Button, Checkbox, CloseButton, Divider, Group, Loader, Modal, MultiSelect, Paper, ScrollArea, SegmentedControl, Select, Stack, Text, Textarea, TextInput, Title } from "@mantine/core";
+import { ActionIcon, Anchor, Badge, Box, Menu, Tooltip, UnstyledButton, Button, Checkbox, CloseButton, Divider, Group, Loader, Modal, MultiSelect, Paper, ScrollArea, SegmentedControl, Select, Stack, Table, Text, Textarea, TextInput, Title } from "@mantine/core";
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { parseCoords } from "../../store/visualData";
 import { formatHash } from "../../hash";
@@ -37,7 +37,7 @@ import type { PathStep } from "../../store/relationshipPath";
 import { RelationshipBetween } from "../related/RelationshipBetween";
 import { CitationLinesView, CopyCitationButton } from "../related/CitationLines";
 import type { TemplateRun } from "../../store/citationTemplateSyntax";
-import { writeUpHtml, writeUpText, type WriteUpBlock, type WriteUpRun } from "../../store/board/writeUp";
+import { raisedNote, writeUpHtml, writeUpText, type WriteUpBlock, type WriteUpRun } from "../../store/board/writeUp";
 import { placeZoom } from "../../store/placeZoom";
 import { copyRichText } from "../../clipboard";
 
@@ -1156,7 +1156,7 @@ function WriteUpRuns({ runs }: { runs: WriteUpRun[] }) {
     <>
       {runs.map((r, i) =>
         r.note ? (
-          <sup key={i}>{r.note}</sup>
+          <sup key={i}>{raisedNote(runs, i)}</sup>
         ) : (
           <Text key={i} component="span" inherit fs={r.italic ? "italic" : undefined} fw={r.bold ? 700 : undefined}>{r.text}</Text>
         ),
@@ -1196,10 +1196,28 @@ export function WriteUpDialog({ opened, blocks, all, onAll, standIn, canSave, on
                   return <Title key={i} order={3}>{b.text}</Title>;
                 case "heading":
                   return <Title key={i} order={5} mt="xs">{b.text}</Title>;
+                case "subheading":
+                  return <Text key={i} size="sm" fw={600} mt={4}>{b.text}</Text>;
+                case "table":
+                  return (
+                    <Table.ScrollContainer key={i} minWidth={500}>
+                      <Table withTableBorder withColumnBorders fz="sm" verticalSpacing={4}>
+                        <Table.Thead><Table.Tr>{b.head.map((h) => <Table.Th key={h}>{h}</Table.Th>)}</Table.Tr></Table.Thead>
+                        <Table.Tbody>
+                          {b.rows.map((row, j) => <Table.Tr key={j}>{row.map((cell, k) => <Table.Td key={k}><WriteUpRuns runs={cell} /></Table.Td>)}</Table.Tr>)}
+                        </Table.Tbody>
+                      </Table>
+                    </Table.ScrollContainer>
+                  );
                 case "para":
                   return <Text key={i} size="sm"><WriteUpRuns runs={b.runs} /></Text>;
                 case "item":
-                  return <Text key={i} size="sm" pl="md" style={{ textIndent: "-0.8em" }}>• <WriteUpRuns runs={b.runs} /></Text>;
+                  return (
+                    <Box key={i}>
+                      <Text size="sm" pl="md" style={{ textIndent: "-0.8em" }}>• <WriteUpRuns runs={b.runs} /></Text>
+                      {b.sub?.map((s, j) => <Text key={j} size="sm" pl={36} style={{ textIndent: "-0.8em" }}>– <WriteUpRuns runs={s} /></Text>)}
+                    </Box>
+                  );
                 case "endnote":
                   return (
                     <Group key={i} gap={6} wrap="nowrap" align="flex-start">

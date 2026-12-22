@@ -36,6 +36,12 @@ async function peopleById(ids: string[]): Promise<string[]> {
   return ((await res.json()) as { items: { handle: string }[] }).items.map((i) => i.handle);
 }
 
+/** The people with these Gramps IDs: whom the write-up's facts name. */
+export async function loadPeopleById(ids: string[]): Promise<Records> {
+  const handles = await peopleById(ids);
+  return handles.length ? loadRecords("Person", handles) : {};
+}
+
 /** The events and people behind `citation`, leaving out what's in `known`:
  * those citing it, the people and couples whose events cite it, and the
  * people its facts name. */
