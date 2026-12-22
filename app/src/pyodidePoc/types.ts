@@ -285,6 +285,9 @@ export interface CatalogEntry {
    * `catalogUrl` by whichever component renders it. Undefined when the
    * entry has no icon. */
   iconUrl?: string;
+  /** A picture of it at work, relative to the listing: small for its Store
+   * card, full for the view a click opens. */
+  screenshot?: { small: string; full: string };
   /** The Gramplet's Python source -- becomes an installed Gramplet's own
    * `code` verbatim. */
   /** Only in the old catalog.json (with the code inside), which older

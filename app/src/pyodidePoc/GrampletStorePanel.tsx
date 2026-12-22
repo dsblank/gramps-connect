@@ -19,14 +19,12 @@ import { canAuthorGramplets, fetchGramplets } from "./grampletMedia";
 import { grampletKind } from "./grampletManifest";
 import { confirmDialog } from "../store/confirmDialog";
 import {
-  DEFAULT_CATALOG_URL,
   fetchCatalog,
   findInstalledEntry,
   hasCatalogUpdate,
   needsNewerApp,
   installFromCatalog,
   removeGramplet,
-  resolveCatalogAssetUrl,
   updateFromCatalog,
   wasEditedSinceInstall,
 } from "./grampletStore";
@@ -36,6 +34,7 @@ import { N_, t } from "../i18n/i18n";
 import type { CatalogEntry, Gramplet, GrampletKind } from "./types";
 import { entryDescription, entryName, grampletName } from "./grampletText";
 import { displayCategory } from "./grampletMenu";
+import { StoreScreenshot, StoreScreenshotViewer } from "./StoreScreenshot";
 
 type LoadStatus = "loading" | "ready" | "error";
 
@@ -70,6 +69,8 @@ export function GrampletStorePanel({ onClose }: { onClose: () => void }) {
   const [installed, setInstalled] = useState<Gramplet[]>([]);
   const [query, setQuery] = useState("");
   const [tab, setTab] = useState<GrampletKind>("window");
+  /** The entry whose picture is open full size. */
+  const [viewing, setViewing] = useState<CatalogEntry | null>(null);
   // Which entry's Install/Update/Remove button is mid-request -- disables
   // just that one row's buttons rather than the whole dialog, so browsing
   // (or acting on a different entry) isn't blocked by one in-flight call.
@@ -243,7 +244,8 @@ export function GrampletStorePanel({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <Modal opened onClose={onClose} title={t("Gramplet Store")} size="90%">
+    <Modal opened onClose={onClose} title={t("Gramplet Store")} size="90%" closeOnEscape={!viewing}>
+      {viewing && <StoreScreenshotViewer entry={viewing} onClose={() => setViewing(null)} />}
       {status === "loading" && <Loader size="sm" />}
       {status === "error" && (
         <Alert color="red" title={t("Couldn't load the Gramplet Store")}>
@@ -335,122 +337,107 @@ export function GrampletStorePanel({ onClose }: { onClose: () => void }) {
                   : t("No View Gramplets in the Store yet.")}
             </Text>
           )}
-          <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm">
+          <SimpleGrid type="container" cols={{ base: 1, "560px": 2, "900px": 3, "1800px": 4 }} spacing="sm">
             {visible.map((entry) => {
               const gramplet = findInstalledEntry(installed, entry.id);
               const updateAvailable = gramplet ? hasCatalogUpdate(gramplet, entry) : false;
               const busy = busyId === entry.id;
               return (
                 <Card key={entry.id} withBorder padding="sm">
-                  <Group justify="space-between" wrap="nowrap" align="flex-start">
-                    <Group
-                      gap="sm"
-                      wrap="nowrap"
-                      align="flex-start"
-                      style={{ flex: 1, minWidth: 0 }}
-                    >
-                      {entry.iconUrl && (
-                        <img
-                          src={resolveCatalogAssetUrl(DEFAULT_CATALOG_URL, entry.iconUrl)}
-                          alt=""
-                          width={32}
-                          height={32}
-                          style={{ borderRadius: 4, flexShrink: 0 }}
-                        />
+                  <Card.Section withBorder mb="sm">
+                    <StoreScreenshot entry={entry} onOpen={() => setViewing(entry)} />
+                  </Card.Section>
+                  <Stack gap={2} style={{ minWidth: 0 }}>
+                    <Group gap="xs" wrap="wrap">
+                      <Text fw={600}>{entryName(entry)}</Text>
+                      <Badge size="xs" variant="light">
+                        {displayCategory(entry.category)}
+                      </Badge>
+                      {tab === "view" && (
+                        <Badge size="xs" variant="outline" color="gray">
+                          {viewsLabel(entry.views)}
+                        </Badge>
                       )}
-                      <Stack gap={2} style={{ minWidth: 0 }}>
-                        <Group gap="xs" wrap="wrap">
-                          <Text fw={600}>{entryName(entry)}</Text>
-                          <Badge size="xs" variant="light">
-                            {displayCategory(entry.category)}
-                          </Badge>
-                          {tab === "view" && (
-                            <Badge size="xs" variant="outline" color="gray">
-                              {viewsLabel(entry.views)}
-                            </Badge>
-                          )}
-                          {entry.allowChanges && (
-                            <Badge size="xs" color="red" variant="light">
-                              {t("Changes your data")}
-                            </Badge>
-                          )}
-                          {gramplet && !updateAvailable && (
-                            <Badge size="xs" color="green" variant="light">
-                              {t("Installed")}
-                            </Badge>
-                          )}
-                          {updateAvailable && (
-                            <Badge size="xs" color="orange" variant="light">
-                              {t("Update available")}
-                            </Badge>
-                          )}
-                        </Group>
-                        <Text size="sm" c="dimmed">
-                          {entryDescription(entry)}
-                        </Text>
-                        <Text size="xs" c="dimmed">
-                          {entry.author} · v{entry.version}
-                          {entry.license && <> · {entry.license}</>}
-                          {entry.help && (
-                            <>
-                              {" · "}
-                              <Anchor href={entry.help} target="_blank" rel="noopener noreferrer" size="xs">
-                                {t("Help")}
-                              </Anchor>
-                            </>
-                          )}
-                          {entry.homepage && (
-                            <>
-                              {" · "}
-                              <Anchor href={entry.homepage} target="_blank" rel="noopener noreferrer" size="xs">
-                                {t("Homepage")}
-                              </Anchor>
-                            </>
-                          )}
-                        </Text>
-                        {entry.source && (
-                          <Text size="xs" c="dimmed">
-                            {t("Includes code from {0}, at commit {1}")
-                              .replace("{0}", entry.source.from.replace(/^https:\/\/github\.com\//, ""))
-                              .replace("{1}", entry.source.commit.slice(0, 7))}
-                          </Text>
-                        )}
-                        {needsNewerApp(entry) && (
-                          <Text size="xs" c="orange">
-                            {t("Needs Gramps Connect {0} or newer.").replace("{0}", entry.requires ?? "")}
-                          </Text>
-                        )}
-                        {gramplet && tab === "window" && (
-                          <Text size="xs" c="green">
-                            {t("Open it from the Gramplets menu.")}
-                          </Text>
-                        )}
-                      </Stack>
-                    </Group>
-                    <Group gap="xs" wrap="nowrap">
-                      {!gramplet && (
-                        <Button size="xs" onClick={() => handleInstall(entry)} loading={busy} disabled={!canAuthor || needsNewerApp(entry)}>
-                          {t("Install")}
-                        </Button>
+                      {entry.allowChanges && (
+                        <Badge size="xs" color="red" variant="light">
+                          {t("Changes your data")}
+                        </Badge>
                       )}
-                      {gramplet && updateAvailable && (
-                        <Button size="xs" onClick={() => handleUpdate(entry, gramplet)} loading={busy} disabled={!canAuthor || needsNewerApp(entry)}>
-                          {t("Update")}
-                        </Button>
+                      {gramplet && !updateAvailable && (
+                        <Badge size="xs" color="green" variant="light">
+                          {t("Installed")}
+                        </Badge>
                       )}
-                      {gramplet && (
-                        <Button
-                          size="xs"
-                          variant="default"
-                          color="red"
-                          onClick={() => handleRemove(entry, gramplet)}
-                          loading={busy}
-                          disabled={!canAuthor}
-                        >
-                          {t("Remove")}
-                        </Button>
+                      {updateAvailable && (
+                        <Badge size="xs" color="orange" variant="light">
+                          {t("Update available")}
+                        </Badge>
                       )}
                     </Group>
+                    <Text size="sm" c="dimmed">
+                      {entryDescription(entry)}
+                    </Text>
+                    <Text size="xs" c="dimmed">
+                      {entry.author} · v{entry.version}
+                      {entry.license && <> · {entry.license}</>}
+                      {entry.help && (
+                        <>
+                          {" · "}
+                          <Anchor href={entry.help} target="_blank" rel="noopener noreferrer" size="xs">
+                            {t("Help")}
+                          </Anchor>
+                        </>
+                      )}
+                      {entry.homepage && (
+                        <>
+                          {" · "}
+                          <Anchor href={entry.homepage} target="_blank" rel="noopener noreferrer" size="xs">
+                            {t("Homepage")}
+                          </Anchor>
+                        </>
+                      )}
+                    </Text>
+                    {entry.source && (
+                      <Text size="xs" c="dimmed">
+                        {t("Includes code from {0}, at commit {1}")
+                          .replace("{0}", entry.source.from.replace(/^https:\/\/github\.com\//, ""))
+                          .replace("{1}", entry.source.commit.slice(0, 7))}
+                      </Text>
+                    )}
+                    {needsNewerApp(entry) && (
+                      <Text size="xs" c="orange">
+                        {t("Needs Gramps Connect {0} or newer.").replace("{0}", entry.requires ?? "")}
+                      </Text>
+                    )}
+                    {gramplet && tab === "window" && (
+                      <Text size="xs" c="green">
+                        {t("Open it from the Gramplets menu.")}
+                      </Text>
+                    )}
+                  </Stack>
+                  <Group gap="xs" wrap="nowrap" mt="auto" pt="sm">
+                    {!gramplet && (
+                      <Button size="xs" onClick={() => handleInstall(entry)} loading={busy} disabled={!canAuthor || needsNewerApp(entry)}>
+                        {t("Install")}
+                      </Button>
+                    )}
+                    {gramplet && updateAvailable && (
+                      <Button size="xs" onClick={() => handleUpdate(entry, gramplet)} loading={busy} disabled={!canAuthor || needsNewerApp(entry)}>
+                        {t("Update")}
+                      </Button>
+                    )}
+                    {gramplet && (
+                      <Button
+                        size="xs"
+                        variant="default"
+                        color="red"
+                        onClick={() => handleRemove(entry, gramplet)}
+                        loading={busy}
+                        disabled={!canAuthor}
+                      >
+                        {t("Remove")}
+                      </Button>
+                    )}
                   </Group>
                   {actionError?.id === entry.id && (
                     <Alert color="red" mt="xs">

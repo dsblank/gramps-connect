@@ -16,7 +16,7 @@ gramplet-store/source/
   <slug>/
     manifest.json   # required
     gramplet.py         # required -- the Gramplet's Python source
-    icon.png        # optional (png/jpg/jpeg/svg/webp)
+    screenshot.png      # a picture of it at work, shown on its Store card
     README.md       # optional -- how to use it, shown by its (?) button
     README.de.md    # optional -- the same in another language
 ```
@@ -37,6 +37,32 @@ English `README.md` beside it. None of these become files in the
 Gramplet: the build puts them into its `gramplet.json` (`readme`,
 `readmeTranslations`), so a Gramplet that is only code stays a single
 file. Changing or translating a README doesn't need a new `version`.
+
+### The picture
+
+`screenshot.png` shows people what a Gramplet does before they install it.
+A good one:
+
+- is 16:10, like 1600 × 1000 pixels: the card has that shape, and cuts off
+  the bottom of a taller picture;
+- shows only the Gramplet itself, not the rest of the app, in light mode;
+- is taken at double resolution, so names and dates can be read when it's
+  opened full size;
+- shows a family from a tree that's fine to publish, never living people.
+
+After adding or changing one, make the two versions the Store shows (small
+for the card, full size after a click), then rebuild the catalog:
+
+```
+python3 scripts/store-screenshots.py <id>
+npm --prefix app run build:gramplet-catalog
+```
+
+The picture isn't part of the installed Gramplet, so a new one doesn't need
+a new `version`. Entries without a picture yet still show an `icon.svg`;
+don't add one to a new entry.
+
+### manifest.json
 
 `manifest.json` fields:
 
@@ -94,6 +120,8 @@ It writes:
 - `listings/gramplets-en.json`: what the Store shows -- each entry's details,
   the address of its zip and the zip's SHA-256. No code. The app downloads
   a zip only on Install or Update, and refuses one that doesn't match.
+- `screenshots/`: each entry's picture, made by `scripts/store-screenshots.py`.
+  The build checks they match `screenshot.png` and removes old ones.
 - `listings/readme/<id>.json`: each entry's help in every language. The app
   uses the listing's names and descriptions, and this help, for Gramplets
   already installed too, so a new translation reaches them without an
