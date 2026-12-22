@@ -16,7 +16,7 @@
       "description": "Tous les types d'attribut utilisés dans l'arbre, dans un tableau : combien d'individus, de familles, d'évènements, de médias, de sources et de citations ont chacun d'eux, et combien de liens (la participation d'un individu à un évènement, le lien vers une photo). Cliquez sur un nombre pour voir ces enregistrements avec leurs valeurs."
     }
   },
-  "version": "1.4.3",
+  "version": "1.4.2",
   "added": "2026-11-22",
   "author": "Gramps Connect",
   "category": "utility",

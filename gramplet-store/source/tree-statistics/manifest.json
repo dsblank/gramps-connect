@@ -16,7 +16,7 @@
       "description": "Un résumé rapide de la taille de l'arbre : nombre d'individus, de familles, d'évènements et plus encore, avec une répartition par sexe et par dates de naissance manquantes."
     }
   },
-  "version": "1.1.2",
+  "version": "1.1.1",
   "added": "2026-09-01",
   "author": "Gramps Connect",
   "category": "utility"

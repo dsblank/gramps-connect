@@ -16,7 +16,7 @@
       "description": "Tous les individus sans aucune source : aucune citation sur l'individu ni sur ce qui est enregistré pour lui (noms, attributs, adresses, associations, photos), sur ses évènements ou sa participation à ceux-ci, ni sur le lien avec la famille de ses parents. Utilise le filtre d'individus actuel, s'il y en a un."
     }
   },
-  "version": "1.2.3",
+  "version": "1.2.2",
   "added": "2026-10-09",
   "author": "Gramps Connect",
   "category": "data quality",

@@ -16,7 +16,7 @@
       "description": "Plus de détails sur l'enregistrement sélectionné. Fonctionne avec tous les types d'enregistrement (individus, familles et tous les autres)."
     }
   },
-  "version": "1.1.2",
+  "version": "1.1.1",
   "added": "2026-09-01",
   "author": "Gramps Connect",
   "category": "utility",

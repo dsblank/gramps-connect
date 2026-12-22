@@ -16,7 +16,7 @@
       "description": "Les descendants de l'individu sélectionné et leurs conjoints sous forme de barres de vie sur une même ligne du temps, génération par génération, avec mariages, divorces et remariages, et des dates déduites des autres évènements quand elles ne sont pas enregistrées. Cliquez sur un individu pour voir ses détails."
     }
   },
-  "version": "1.0.3",
+  "version": "1.0.2",
   "added": "2026-12-16",
   "author": "Philippe Pouliquen, Brian McCullough",
   "category": "chart",

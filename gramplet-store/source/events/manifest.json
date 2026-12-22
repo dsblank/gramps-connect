@@ -16,7 +16,7 @@
       "description": "Tous les évènements auxquels participe l'individu sélectionné, avec le rôle, la date et le lieu."
     }
   },
-  "version": "1.1.2",
+  "version": "1.1.1",
   "added": "2026-09-01",
   "author": "Gramps Connect",
   "category": "detail",

@@ -16,7 +16,7 @@
       "description": "Un graphique de l'âge typique (médian) au décès pour chaque décennie de naissance ou de décès, avec le nombre d'individus sur lequel repose chaque barre. Utilise le filtre d'individus actuel, s'il y en a un."
     }
   },
-  "version": "1.0.3",
+  "version": "1.0.2",
   "added": "2026-10-09",
   "author": "Gramps Connect",
   "category": "chart",

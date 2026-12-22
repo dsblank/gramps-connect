@@ -16,7 +16,7 @@
       "description": "La relation entre l'individu sélectionné et votre individu par défaut, avec les mêmes mots que Gramps sur ordinateur, y compris la belle-famille et les liens par mariage, et un graphique des individus par lesquels passe la relation."
     }
   },
-  "version": "2.0.3",
+  "version": "2.0.2",
   "added": "2026-09-01",
   "author": "Gramps Connect",
   "category": "detail",

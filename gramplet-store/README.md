@@ -36,7 +36,7 @@ the one in its own language, else `README.md`. A translation needs an
 English `README.md` beside it. None of these become files in the
 Gramplet: the build puts them into its `gramplet.json` (`readme`,
 `readmeTranslations`), so a Gramplet that is only code stays a single
-file. Changing a README changes the download, so bump `version`.
+file. Changing or translating a README doesn't need a new `version`.
 
 `manifest.json` fields:
 
@@ -45,7 +45,7 @@ file. Changing a README changes the download, so bump `version`.
 | `id` | yes | Must match the folder name. |
 | `name` | yes | Shown as the entry's title in the Store. |
 | `description` | yes | Shown under the name in the Store. |
-| `version` | yes | Plain semver, e.g. `"1.0.0"` -- bump it whenever `gramplet.py` or the manifest changes, so installed copies can detect an update is available. |
+| `version` | yes | Plain semver, e.g. `"1.0.0"` -- bump it whenever the Gramplet itself changes (`gramplet.py`, its other files, or a setting such as `views`), so installed copies can detect an update is available. Don't bump it for text alone: `name`, `description`, `translations` and the README files. |
 | `added` | yes | The date it was first added to the Store, `"YYYY-MM-DD"`. Never changes after that. Someone whose first Store check is on a new computer is still told about Gramplets added in the last 30 days. |
 | `category` | yes | A short tag (`"example"`, `"detail"`, `"utility"`, `"chart"`, ...) used to group/filter entries. |
 | `views` | no | Which object-type views (`"person"`, `"family"`, ...) this Gramplet can be added to -- see `app/src/pyodidePoc/objectEndpoints.ts`'s `OBJECT_TYPES`. Omit for "every type". |
@@ -59,7 +59,7 @@ file. Changing a README changes the download, so bump `version`.
 | `license` | no | e.g. `"GPL-2.0-or-later"`. Shown in the Store. |
 | `requires` | no | The oldest Gramps Connect version it works with, e.g. `"1.16"`. A too-old app won't install or update it. |
 | `files` | no | Files kept in another GitHub repository, pinned to a commit: `{"from": "https://github.com/<owner>/<repo>", "commit": "<full 40-character id>", "path": "<folder>", "names": ["a.py", ...]}`. Downloaded into the zip when the Store is built. |
-| `translations` | no | `{"de": {"name": "...", "description": "..."}}`: the name and description in other languages, named like the wiki's translated pages. Either field may be left out. The app shows the one in its own language, else the English. A person's suggestion from **Help translate** for the entry's name or description goes in here: `node scripts/i18n-extract.mjs --merge FILE --write` writes it and bumps the patch version, then rebuild the catalog. |
+| `translations` | no | `{"de": {"name": "...", "description": "..."}}`: the name and description in other languages, named like the wiki's translated pages. Either field may be left out. The app shows the one in its own language, else the English. A person's suggestion from **Help translate** for the entry's name or description goes in here: `node scripts/i18n-extract.mjs --merge FILE --write` writes it, then rebuild the catalog. |
 
 A Gramplet (`"kind": "window"`) runs as soon as its window opens; to ask
 for input first, draw it with the `st.*` widgets and do the real work
@@ -88,11 +88,17 @@ It writes:
   `gramplet.json` (made from `manifest.json`), `gramplet.py`,
   and every other file in the entry's folder (modules, packages, data), so
   a Gramplet can have several files. A published zip is never replaced: if
-  an entry changes but its `version` doesn't, the build stops and asks for
-  a version bump.
+  the Gramplet changes but its `version` doesn't, the build stops and asks
+  for a version bump. If only its text changes, the zip stays as it is and
+  the new text goes into the two files below.
 - `listings/gramplets-en.json`: what the Store shows -- each entry's details,
   the address of its zip and the zip's SHA-256. No code. The app downloads
   a zip only on Install or Update, and refuses one that doesn't match.
+- `listings/readme/<id>.json`: each entry's help in every language. The app
+  uses the listing's names and descriptions, and this help, for Gramplets
+  already installed too, so a new translation reaches them without an
+  update. It does so only while their English text is still the Store's; a
+  changed English text reaches them with the next version.
 - `catalog.json`: the old format, with the code inside, read by older
   Gramps Connect versions. Single-file entries only.
 

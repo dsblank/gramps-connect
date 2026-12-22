@@ -16,7 +16,7 @@
       "description": "Les citations rattachées à l'individu sélectionné, avec la source, la page et le niveau de confiance."
     }
   },
-  "version": "1.1.2",
+  "version": "1.1.1",
   "added": "2026-09-01",
   "author": "Gramps Connect",
   "category": "detail",
