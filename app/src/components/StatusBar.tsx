@@ -2,7 +2,7 @@ import { Group, Text, Badge } from "@mantine/core";
 import { useViewStore } from "../hooks/useViewStore";
 import { getViewStore } from "../store/registry";
 import type { ViewSnapshot } from "../store/viewStore";
-import { t } from "../i18n/i18n";
+import { t, N_ } from "../i18n/i18n";
 import { HelpTranslateToggle } from "./HelpTranslate";
 import { VIEWS, type ViewConfig } from "../store/views";
 import type { LiveSyncStatus } from "../hooks/useLiveSync";
@@ -19,6 +19,14 @@ const LIVE_SYNC_COLOR: Record<LiveSyncStatus, string> = {
   connected: "green",
   connecting: "yellow",
   disconnected: "red",
+};
+
+/** Whole texts, not "live sync:" plus a word, so each language can order
+ * and inflect them its own way. */
+const LIVE_SYNC_TEXT: Record<LiveSyncStatus, string> = {
+  connected: N_("live sync: connected"),
+  connecting: N_("live sync: connecting"),
+  disconnected: N_("live sync: disconnected"),
 };
 
 /** "loaded x / y" while rows are still arriving; once the whole list is
@@ -69,7 +77,7 @@ export function StatusBar({ view, liveSyncStatus }: StatusBarProps) {
             fix that a reload doesn't already do. */}
         <HelpTranslateToggle />
         <Badge size="sm" variant="dot" color={LIVE_SYNC_COLOR[liveSyncStatus]}>
-          live sync: {liveSyncStatus}
+          {t(LIVE_SYNC_TEXT[liveSyncStatus])}
         </Badge>
       </Group>
     </Group>
