@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Anchor, Badge, Button, Group, Modal, Paper, Portal, Stack, Switch, Table, Text, Textarea } from "@mantine/core";
 import { copyText } from "../clipboard";
 import {
-  contextKey, contextsFor, englishFor, getI18nSnapshot, officialTranslation, setSuggestion, splitKey,
+  contextKey, contextsFor, englishFor, getI18nSnapshot, officialTranslation, resetAllSuggestions,
+  setSuggestion, splitKey,
   subscribe as subscribeI18n, suggestionBefore, suggestionPlaces, suggestionStatus, suggestions, t, tx,
   translationSource, type TranslationSource,
 } from "../i18n/i18n";
@@ -92,6 +93,8 @@ export function HelpTranslateSwitch() {
   const count = Object.keys(suggestions(lang)).length;
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState("");
+  // What "Reset all my suggestions" just removed, while it can be put back.
+  const [removed, setRemoved] = useState<{ lang: string; count: number; undo: () => void } | null>(null);
   return (
     <Stack gap={4}>
       <Switch
@@ -119,7 +122,24 @@ export function HelpTranslateSwitch() {
           }}>
             {copied ? t("Copied") : `${t("Copy my suggestions")} (${count})`}
           </Button>
+          {count > 0 && (
+            <Button size="xs" variant="default" onClick={() => setRemoved({ lang, count, undo: resetAllSuggestions() })}>
+              {t("Reset all my suggestions")}
+            </Button>
+          )}
           {copyError && <Text size="xs" c="red">{copyError}</Text>}
+        </Group>
+      )}
+      {removed?.lang === lang && (
+        <Group gap="xs">
+          <Text size="xs" role="status">
+            {removed.count === 1
+              ? t("1 suggestion removed.")
+              : t("{count} suggestions removed.").replace("{count}", String(removed.count))}
+          </Text>
+          <Button size="compact-xs" variant="default" onClick={() => { removed.undo(); setRemoved(null); }}>
+            {t("Undo")}
+          </Button>
         </Group>
       )}
       {lang !== "en" && count > 0 && (
