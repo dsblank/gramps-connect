@@ -22,6 +22,7 @@ import { snippetFor } from "../visuals/searchSnippet";
 import { checkIndex, IndexNotice, indexNotReady, type IndexState } from "../visuals/ObjectResultList";
 import { ReindexDialog } from "../ReindexDialog";
 import { TreeMark } from "./TreeMark";
+import { FactsSection, SourceTypeField } from "./FactsSection";
 import { useListSearch } from "../../store/listSearch";
 import { PLACE_VIEW } from "../../store/views";
 import { pickerResultLabel } from "../RefPickerField";
@@ -369,6 +370,9 @@ export function CardPanel(props: {
   const unproven = unprovenEventsOf(r, all);
   const missing = whatsMissing(r, all);
   const name = r.primary_name as { first_name?: string; surname_list?: { surname?: string }[] } | undefined;
+  // One loose end for a record's facts and source type together: each edit
+  // sets the whole attribute list, so they can't be unticked separately.
+  const onAttributes = (list: unknown[]) => onEdit({ kind: "field", field: "attribute_list", value: list, label: r._class === "Source" ? N_("source type") : N_("what it says") });
   let fields: ReactNode = null;
   switch (r._class) {
     case "Person":
@@ -445,6 +449,7 @@ export function CardPanel(props: {
         <>
           <CommitField readOnly={readOnly} label={t("Title")} value={String(r.title ?? "")} onCommit={(v) => onEdit({ kind: "field", field: "title", value: v, label: N_("title") })} />
           <CommitField readOnly={readOnly} label={t("Author")} value={String(r.author ?? "")} onCommit={(v) => onEdit({ kind: "field", field: "author", value: v, label: N_("author") })} />
+          <SourceTypeField record={r} records={all} readOnly={readOnly} onAttributes={onAttributes} />
         </>
       );
       break;
@@ -464,6 +469,8 @@ export function CardPanel(props: {
             </Box>
           )}
           <CommitField readOnly={readOnly} label={t("Where in the source (page, entry)")} value={String(r.page ?? "")} onCommit={(v) => onEdit({ kind: "field", field: "page", value: v, label: N_("page") })} />
+          <SourceTypeField record={r} records={all} readOnly={readOnly} onAttributes={onAttributes} />
+          <FactsSection record={r} records={all} readOnly={readOnly} onAttributes={onAttributes} />
         </>
       );
       break;

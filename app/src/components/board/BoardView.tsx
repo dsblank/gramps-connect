@@ -24,6 +24,7 @@ import { AFTER_OWN_SAVE, draftOf, openCase, openUnsavedCase, type OpenedCase } f
 import { connectOptions, newTypesFor, snip, standIn, type ConnectOption } from "../../store/board/connect";
 import { GAP_FILLS, makeMainPhoto, setAssociationRel, newEvent, newNote, newPerson, newPlace, newRepository, newSource, removeMediaRef, setEventPlace, setEventType, setMediaRegion, setPersonName, type Region } from "../../store/board/links";
 import { makeDate, type GrampsDate } from "@gramps-connect/gramps-date";
+import { loadCitationUses } from "../../store/board/citationUses";
 import { GRAMPS_CLASSES, loadRecords, type GrampsClass, type Records } from "../../store/board/records";
 import { saveBoard, undoSave } from "../../store/board/save";
 import { associationsOf, deriveYarn, detailsOf, isPicture, isUndatedMedia, isUnproven, leadsOf, shortDate, unprovenEventsOf, whatsMissing, subtitleOf, titleOf, connectionLabel, eventTypeOf, type Yarn } from "../../store/board/view";
@@ -41,7 +42,7 @@ import { subjectsFromBacklinks, subjectsOnBoard, type PhotoSubject } from "../..
 import { buildFace, faceWhoLabel, type FaceWho } from "../../store/markFace";
 import { hasPermissions } from "../../auth/auth";
 import { BoardCanvas, type BoardCanvasHandle, type Point } from "./BoardCanvas";
-import { afterClick, selectedKeys, selectionOf, stickyKey, type BoardSelection } from "./selection";
+import { afterClick, inMenuOrDialog, selectedKeys, selectionOf, stickyKey, type BoardSelection } from "./selection";
 import { showUndoAction } from "../undoNotice";
 import { createHandle } from "../../store/objectsApi";
 import { folderLabel } from "../MoveToFolder";
@@ -1106,6 +1107,22 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
     };
   }, [selection, working, peek]);
 
+  // What the selected citation supports, pinned or not, for "What it says":
+  // the events whose facts it offers and the people a fact can be about.
+  // Tried once each. A citation not saved yet has nothing citing it there.
+  const usesTried = useRef(new Set<string>());
+  useEffect(() => {
+    if (selection?.kind !== "card" || !opened?.base[selection.id]) return;
+    const citation = working[selection.id];
+    if (citation?._class !== "Citation" || usesTried.current.has(citation.handle)) return;
+    usesTried.current.add(citation.handle);
+    loadCitationUses(citation, withKin)
+      .catch(() => ({}) as Records)
+      .then((found) => {
+        if (Object.keys(found).length) setPeek((p) => ({ ...p, ...found }));
+      });
+  }, [selection, opened, working, withKin]);
+
   // People's and families' events not pinned up: loaded so their cards can
   // count the ones with no evidence. Tried once each, like family members below.
   const eventsTried = useRef(new Set<string>());
@@ -1313,7 +1330,8 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
     window.location.hash = formatHash({ viewKey: CASE_FILE_VIEW.key, handle: opened?.note?.handle });
   }
 
-  // Ctrl/Cmd+Z takes back the last loose end; Escape closes menus.
+  // Ctrl/Cmd+Z takes back the last loose end; Escape closes the board's own
+  // menus and deselects, one step at a time when a sidebar menu is open.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (/INPUT|TEXTAREA|SELECT/.test((document.activeElement as HTMLElement | null)?.tagName ?? "")) return;
@@ -1323,7 +1341,7 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
         takeBackChange(last.id);
         notifications.show({ message: `${t("Took back")}: ${last.label}` });
       }
-      if (e.key === "Escape") {
+      if (e.key === "Escape" && !inMenuOrDialog(e.target)) {
         setMenu(null);
         setSelection(null);
       }

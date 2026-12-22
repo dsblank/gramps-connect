@@ -52,3 +52,9 @@ export function afterClick(current: BoardSelection, clicked: BoardSelection, add
   const keys = selectedKeys(current);
   return selectionOf(keys.includes(key) ? keys.filter((k) => k !== key) : [...keys, key], isPerson);
 }
+
+/** Whether a key press belongs to an open menu or dialog, which closes
+ * itself on Escape: what's selected on the board then stays selected. */
+export function inMenuOrDialog(target: EventTarget | null): boolean {
+  return target instanceof Element && !!target.closest('[role="menu"], [role="dialog"]');
+}
