@@ -394,7 +394,6 @@ export function setSuggestion(english: string, text: string, seenOn = ""): void 
   // The wording being replaced: kept from the first save, not the latest.
   if (text.trim() && before[english] === undefined) before[english] = officialTranslation(english);
   else if (!text.trim()) delete before[english];
-  const own = { ...parts.frontend, ...parts.app, ...parts.desktop };
   if (text.trim()) all[english] = text.trim();
   else delete all[english];
   try {
@@ -406,10 +405,44 @@ export function setSuggestion(english: string, text: string, seenOn = ""): void 
   }
   const strings = { ...snapshot.strings };
   if (text.trim()) strings[english] = text.trim();
-  else if (own[english]) strings[english] = own[english];
-  else delete strings[english];
+  else putOfficial(strings, english);
   snapshot = { lang, strings };
   emit();
+}
+
+function putOfficial(strings: Record<string, string>, english: string): void {
+  const official = officialTranslation(english);
+  if (official) strings[english] = official;
+  else delete strings[english];
+}
+
+/** Forget every suggestion in the current language. Returns a function that
+ * puts them back; one made again in the meantime keeps its newer wording. */
+export function resetAllSuggestions(): () => void {
+  const lang = snapshot.lang;
+  const removed: [string, Record<string, string>][] = [SUGGESTIONS_KEY, PLACES_KEY, BEFORE_KEY]
+    .map((key) => [key + lang, readMap(key + lang)]);
+  const own = suggestions(lang);
+  try {
+    for (const [key] of removed) localStorage.removeItem(key);
+  } catch {
+    // localStorage unavailable: there was nothing saved to forget.
+  }
+  const strings = { ...snapshot.strings };
+  for (const english of Object.keys(own)) putOfficial(strings, english);
+  snapshot = { lang, strings };
+  emit();
+  return () => {
+    try {
+      for (const [key, map] of removed) localStorage.setItem(key, JSON.stringify({ ...map, ...readMap(key) }));
+    } catch {
+      // localStorage unavailable: they last until the page reloads.
+    }
+    if (snapshot.lang === lang) {
+      snapshot = { lang, strings: { ...snapshot.strings, ...own, ...suggestions(lang) } };
+    }
+    emit();
+  };
 }
 
 export async function setLanguage(newLang: string): Promise<void> {
