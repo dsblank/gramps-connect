@@ -25,10 +25,10 @@ import { connectOptions, newTypesFor, snip, standIn, type ConnectOption } from "
 import { GAP_FILLS, makeMainPhoto, setAssociationRel, newEvent, newNote, newPerson, newPlace, newRepository, newSource, removeMediaRef, setEventPlace, setEventType, setMediaRegion, setPersonName, type Region } from "../../store/board/links";
 import { makeDate, type GrampsDate } from "@gramps-connect/gramps-date";
 import { loadCitationUses, loadPeopleById } from "../../store/board/citationUses";
-import { factsOf } from "../../store/board/facts";
+import { factsOf, whatsNext } from "../../store/board/facts";
 import { GRAMPS_CLASSES, loadRecords, type GrampsClass, type Records } from "../../store/board/records";
 import { saveBoard, undoSave } from "../../store/board/save";
-import { associationsOf, deriveYarn, detailsOf, isPicture, isUndatedMedia, isUnproven, leadsOf, shortDate, unprovenEventsOf, whatsMissing, subtitleOf, titleOf, connectionLabel, eventTypeOf, type Yarn } from "../../store/board/view";
+import { associationsOf, deriveYarn, detailsOf, isPicture, isUndatedMedia, isUnproven, leadsOf, shortDate, unprovenEventsOf, subtitleOf, titleOf, connectionLabel, eventTypeOf, type Yarn } from "../../store/board/view";
 import { mediaThumbnailUrl } from "../../store/mediaCrop";
 import { TransactionConflictError } from "../../store/transactionsApi";
 import { CASE_FILE_VIEW, CITATION_VIEW, MEDIA_VIEW, SOURCE_VIEW } from "../../store/views";
@@ -292,11 +292,11 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
   );
   const dossierOf = useCallback(
     (h: string) => {
-      const missing = whatsMissing(working[h], withKin);
+      const missing = whatsNext(working[h], withKin);
       const details = detailsOf(h, working[h]._class === "Family" ? withKin : working);
       const cited = working[h]._class === "Citation" ? citationLinesText(citationLinesOf(h)?.lines ?? []) : [];
       const all = [...cited, ...details];
-      return missing.length ? [...all, `What's next? ${missing.join(", ")}`] : all;
+      return missing.length ? [...all, `${t("What's Next?")} ${missing.map((m) => t(m)).join(", ")}`] : all;
     },
     [working, withKin, citationLinesOf],
   );
@@ -386,7 +386,7 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
     }
     for (const h of noEvidence) out.push({ group: N_("No evidence yet"), handle: h, ...(onBoard.has(h) ? {} : { pin: "Event" as const }) });
     for (const h of onBoard) {
-      const missing = whatsMissing(working[h], withKin);
+      const missing = whatsNext(working[h], withKin);
       if (missing.length) out.push({ group: N_("What's Next?"), handle: h, what: missing });
     }
     for (const h of onBoard) {
@@ -1140,6 +1140,26 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
     if (!wanted.size) return;
     for (const h of wanted) eventsTried.current.add(h);
     loadRecords("Event", [...wanted])
+      .catch(() => ({}) as Records)
+      .then((found) => {
+        if (Object.keys(found).length) setPeek((p) => ({ ...p, ...found }));
+      });
+  }, [working, onBoard]);
+
+  // The citations of pinned events, pinned or not: whether an event's date
+  // rests only on secondary information depends on all of them. Tried once
+  // each.
+  const eventCitesTried = useRef(new Set<string>());
+  useEffect(() => {
+    const wanted = new Set<string>();
+    for (const h of onBoard) {
+      const r = working[h];
+      if (r._class !== "Event" || !Array.isArray(r.citation_list)) continue;
+      for (const c of r.citation_list as string[]) if (!working[c] && !eventCitesTried.current.has(c)) wanted.add(c);
+    }
+    if (!wanted.size) return;
+    for (const h of wanted) eventCitesTried.current.add(h);
+    loadRecords("Citation", [...wanted])
       .catch(() => ({}) as Records)
       .then((found) => {
         if (Object.keys(found).length) setPeek((p) => ({ ...p, ...found }));

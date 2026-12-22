@@ -11,7 +11,8 @@ import { t, N_ } from "../../i18n/i18n";
 import type { Change } from "../../store/board/changes";
 import { CASE_FILE_NOTE_TYPE, type CardSize, type CaseFile, type CaseStatus } from "../../store/board/caseFile";
 import { GENDER, type GrampsClass, type GrampsRecord, type Records } from "../../store/board/records";
-import { associationsOf, evidenceOf, leadsOf, shortDate, titleOf, typeName, unprovenEventsOf, whatsMissing, connectionLabel, type Yarn } from "../../store/board/view";
+import { associationsOf, evidenceOf, leadsOf, shortDate, titleOf, typeName, unprovenEventsOf, connectionLabel, type Yarn } from "../../store/board/view";
+import { whatsNext } from "../../store/board/facts";
 import type { GrampsDate } from "@gramps-connect/gramps-date";
 import { DateInput } from "../DateInput";
 import shapes from "../../data/grampsRecordShapes.json";
@@ -368,7 +369,7 @@ export function CardPanel(props: {
   const leads = leadsOf(r);
   const associations = associationsOf(r);
   const unproven = unprovenEventsOf(r, all);
-  const missing = whatsMissing(r, all);
+  const missing = whatsNext(r, all);
   const name = r.primary_name as { first_name?: string; surname_list?: { surname?: string }[] } | undefined;
   // One loose end for a record's facts and source type together: each edit
   // sets the whole attribute list, so they can't be unticked separately.
@@ -1102,7 +1103,8 @@ export function CaseNotesPanel({ file, changes, questions, records, onCaseField,
         <Box key={g}>
           <Text size="sm" fw={600}>{t(g)}</Text>
           {questions.filter((q) => q.group === g).map((q) => (
-            <Group key={q.handle} gap="xs" wrap="nowrap">
+            // Hints longer than a word or two go under the name, not squeeze it.
+            <Group key={q.handle} gap="xs" wrap={q.what ? "wrap" : "nowrap"}>
               {q.pin ? (
                 <>
                   <Text size="sm" px={10} style={{ minWidth: 0 }} truncate>{titleOf(q.handle, records)}</Text>

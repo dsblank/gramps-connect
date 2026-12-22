@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { factLabel, factName, factsOf, factSuggestions, formatFact, parseFact, peopleLabel, sourceTypeOf, withFact, withSourceType } from "../board/facts";
+import { factLabel, factName, factsOf, factSuggestions, formatFact, parseFact, peopleLabel, sourceTypeOf, weakEvidence, withFact, withSourceType } from "../board/facts";
 import { blank, grampsType, type GrampsRecord, type Records } from "../board/records";
 
 const attr = (name: string, value: string, extra = {}) => ({ ...blank("SrcAttribute"), type: { _class: "SrcAttributeType", value: 0, string: name }, value, ...extra });
@@ -78,5 +78,44 @@ describe("fact names", () => {
   it("names people it knows and shows the ID of one it doesn't", () => {
     const records: Records = { P1: blank<GrampsRecord>("Person", { handle: "P1", gramps_id: "I1", primary_name: { first_name: "Ann", surname_list: [{ surname: "Lee", primary: true }] } }) };
     expect(peopleLabel(parseFact("Parents (I1, I2)"), records)).toBe("Ann Lee, I2");
+  });
+});
+
+describe("better evidence to look for", () => {
+  function born(...citations: string[][]) {
+    const records: Records = {
+      E1: blank<GrampsRecord>("Event", { handle: "E1", type: grampsType("EventType", "BIRTH"), citation_list: citations.map((_, i) => `C${i}`) }),
+      P1: blank<GrampsRecord>("Person", { handle: "P1", gramps_id: "I1", event_ref_list: [{ ref: "E1" }] }),
+    };
+    citations.forEach((facts, i) => {
+      records[`C${i}`] = blank<GrampsRecord>("Citation", { handle: `C${i}`, attribute_list: facts.map((f) => attr("Fact", f)) });
+    });
+    return records;
+  }
+  const gaps = (...citations: string[][]) => {
+    const records = born(...citations);
+    return weakEvidence(records.E1, records);
+  };
+
+  it("asks when everything on a date or place is secondary, or none of it direct", () => {
+    expect(gaps(["Birth date; Secondary; Direct"])).toEqual(["first-hand information on the date"]);
+    expect(gaps(["Birth place; Primary; Indirect"], ["Birth place; Negative"])).toEqual(["direct evidence for the place"]);
+  });
+
+  it("doesn't once one citation is better, or leaves it open", () => {
+    expect(gaps(["Birth date; Secondary; Direct"], ["Birth date; Primary; Direct"])).toEqual([]);
+    expect(gaps(["Birth date; Secondary; Direct"], ["Birth date"])).toEqual([]);
+    expect(gaps(["Death date; Secondary"])).toEqual([]);
+    expect(gaps([])).toEqual([]);
+  });
+
+  it("leaves out facts about someone else", () => {
+    expect(gaps(["Birth date (I2); Primary", "Birth date (I1); Secondary"])).toEqual(["first-hand information on the date"]);
+    expect(gaps(["Birth date (I2); Secondary"])).toEqual([]);
+  });
+
+  it("says nothing while one of the event's citations isn't loaded", () => {
+    const { C1: _notLoaded, ...records } = born(["Birth date; Secondary"], []);
+    expect(weakEvidence(records.E1, records)).toEqual([]);
   });
 });
