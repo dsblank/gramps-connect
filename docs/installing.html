@@ -306,12 +306,35 @@ missing. Gramps Connect doesn't change your paths. If you want those files
 to appear, Gramps' <strong>Tools → Utilities → Media Manager → Convert paths from
 absolute to relative</strong> rewrites full paths inside the media folder; it
 changes only the paths stored in the tree, and moves no files.</p>
-<p>Gramps Connect adds a few files of its own: <code>undo.db</code> in the tree's folder
-(its History), and any photos you add in Gramps Connect, in the media
-folder. Gramps ignores both. <strong>Stop using…</strong> in the same dialog removes
+<p>Gramps Connect adds one file of its own, <code>undo.db</code> in the tree's folder
+(its History), which Gramps ignores. <strong>Stop using…</strong> in the same dialog removes
 the tree from Gramps Connect and leaves every file exactly as it is. If
 the tree's folder is on a drive that isn't connected, the app still
 starts and the tree shows as unavailable until the drive is back.</p>
+<h3 id="adding-photos-to-a-tree-from-gramps">Adding photos to a tree from Gramps</h3>
+<p>A photo or document you add in Gramps Connect is copied into the tree's
+media folder under its own name, and Gramps finds it there. To choose where
+it goes, open a folder in the Media list first (see
+<a href="stories-and-photos.html#adding-files-to-a-folder">Adding files to a folder</a>):
+adding <code>cutting.jpg</code> while <em>newspapers / some paper</em> is open stores it as
+<code>newspapers/some paper/cutting.jpg</code>, and makes those folders on your
+computer if they aren't there yet. Files added anywhere else, such as on a
+person's page, go at the top of the media folder.</p>
+<p>Gramps links to a file wherever it already is. Gramps Connect can't,
+because a browser never says where on your computer a file came from. But
+if the file is already in the media folder, open the same folder in the
+Media list and add it from there: Gramps Connect sees it's the same file
+and uses it, without making a copy. (If it offers to make a large photo
+smaller, keep the original size, or it's no longer the same file.) A
+different file with the same name is never replaced; the new one is stored
+as <code>cutting (2).jpg</code>.</p>
+<p>Moving a file to another folder in Gramps Connect, or renaming a folder,
+changes only where it shows in Gramps Connect. The file on your computer
+stays where it is, so Gramps still finds it. To move the file itself, move
+it on your computer and then change its path in Gramps.</p>
+<p>Adding files this way needs Editor rights or above. For someone who may
+only add, the file goes at the top of the media folder under a name made
+of letters and numbers; Gramps finds it there too.</p>
 <h3 id="keeping-a-trees-media-somewhere-else">Keeping a tree's media somewhere else</h3>
 <p>Like desktop Gramps' "Base path for relative media paths", each tree can
 use its own media folder anywhere on your computer, for example the
