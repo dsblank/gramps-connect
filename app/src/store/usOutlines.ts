@@ -9,10 +9,9 @@ import type { Timespan } from "@gramps-connect/story/map-edit";
 import { getToken } from "../auth/auth";
 import { deleteMedia } from "./jobsApi";
 import { fetchOverlaySource } from "./kmlMedia";
-import { attachOverlay, createOverlay, boundsOfOverlay, spotInOverlay, type PlaceCoords } from "./mapOverlays";
-import { fetchPlainObject, updateObject } from "./objectsApi";
+import { attachOverlay, createOverlay, boundsOfOverlay, spotInOverlay, type AddedOverlay, type PlaceCoords } from "./mapOverlays";
 import { getViewStore } from "./registry";
-import { PLACE_VIEW } from "./views";
+import { parseCoords } from "./visualData";
 import { geoshapeColorFor } from "./wikidataApi";
 
 import { t } from "../i18n/i18n";
@@ -145,14 +144,12 @@ export function placeClues(place: Record<string, unknown>, above: Record<string,
   const own = namesOf(place);
   if (own.length === 0 && typeof place.title === "string") own.push(place.title);
   const rest = own.flatMap((n) => n.split(",").slice(1));
-  const lat = parseFloat(String(place.lat ?? ""));
-  const long = parseFloat(String(place.long ?? ""));
   const raw = place.place_type as { string?: string } | string | undefined;
   const type = (typeof raw === "string" ? raw : raw?.string) ?? "";
   return {
     names: own.map((n) => n.split(",")[0].trim()).filter(Boolean),
     within: [...rest, ...above.flatMap(namesOf).flatMap((n) => n.split(","))].map((n) => n.trim()).filter(Boolean),
-    coords: Number.isFinite(lat) && Number.isFinite(long) ? [lat, long] : null,
+    coords: parseCoords(String(place.lat ?? ""), String(place.long ?? "")),
     type: type === "" || type === "Unknown" ? undefined : type === "City" ? "city"
       : /state|territory|colony|province|republic/i.test(type) ? "state" : "other",
   };
@@ -249,6 +246,15 @@ export function searchAreas(areas: Area[], text: string, clues: PlaceClues): Are
 
 // ---- adding one
 
+/** The state a place is in or is, as its two-letter code. */
+export function stateCodeOf(clues: PlaceClues): string | undefined {
+  for (const name of [...clues.within, ...clues.names]) {
+    const code = codeOfState.get(stateKey(name));
+    if (code) return code.toUpperCase();
+  }
+  return undefined;
+}
+
 /** Its colour on the map. */
 export function areaColor(area: Area): string {
   return geoshapeColorFor(area.state ? "County" : "State", area.id);
@@ -265,16 +271,10 @@ function requery(): void {
   getViewStore("place").requeryDebounced();
 }
 
-export interface AddedOutline {
-  overlay: string;
-  /** The coordinates the place was given, if it had none. */
-  coords: PlaceCoords | null;
-}
-
 /** Adds an outline to a place as a map overlay, and puts a place without
  * coordinates in the middle of it. All or nothing: if it can't be put on the place, the overlay
  * already uploaded is deleted again. */
-export async function addOutline(placeHandle: string, area: Area): Promise<AddedOutline> {
+export async function addOutline(placeHandle: string, area: Area): Promise<AddedOverlay> {
   const outline = await fetchOutline(area);
   const color = areaColor(area);
   const features = outline.features.map((f) => ({ ...f, properties: { ...f.properties, color } }));
@@ -290,22 +290,4 @@ export async function addOutline(placeHandle: string, area: Area): Promise<Added
   }
   requery();
   return { overlay: handle, coords };
-}
-
-/** Takes it back: off the place, with the coordinates it was given (unless
- * they've been changed since), then the overlay itself. */
-export async function removeOutline(placeHandle: string, { overlay, coords }: AddedOutline): Promise<void> {
-  const token = await getToken();
-  if (coords) {
-    const place = await fetchPlainObject(token, PLACE_VIEW, placeHandle);
-    if (place.lat === coords.lat && place.long === coords.long) {
-      const media = (place.media_list as { ref?: string }[] | undefined) ?? [];
-      await updateObject(token, PLACE_VIEW, placeHandle, {
-        ...place, lat: "", long: "", media_list: media.filter((m) => m.ref !== overlay),
-      });
-    }
-  }
-  // The server also takes it off any place that still has it.
-  await deleteMedia(token, overlay);
-  requery();
 }

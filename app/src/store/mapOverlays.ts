@@ -159,6 +159,32 @@ export async function attachOverlay(
   return coords;
 }
 
+/** An overlay made for a place, as its Undo needs it. */
+export interface AddedOverlay {
+  overlay: string;
+  /** The coordinates the place was given, if it had none. */
+  coords: PlaceCoords | null;
+}
+
+/** Takes it back: off the place, with the coordinates it was given (unless
+ * they've been changed since), then the overlay itself. */
+export async function removeAddedOverlay(placeHandle: string, { overlay, coords }: AddedOverlay): Promise<void> {
+  const token = await getToken();
+  if (coords) {
+    const place = await fetchPlainObject(token, PLACE_VIEW, placeHandle);
+    if (place.lat === coords.lat && place.long === coords.long) {
+      const media = (place.media_list as { ref?: string }[] | undefined) ?? [];
+      await updateObject(token, PLACE_VIEW, placeHandle, {
+        ...place, lat: "", long: "", media_list: media.filter((m) => m.ref !== overlay),
+      });
+    }
+  }
+  // The server also takes it off any place that still has it.
+  await deleteMedia(token, overlay);
+  getViewStore("media").requeryDebounced();
+  getViewStore("place").requeryDebounced();
+}
+
 /** Puts an overlay that's already in the tree on one more place. Returns
  * whether the place was given coordinates, or null if it already had the
  * overlay and nothing was done. */

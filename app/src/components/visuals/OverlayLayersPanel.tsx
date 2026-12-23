@@ -243,7 +243,9 @@ export function OverlayLayersPanel({
         </Group>
       </UnstyledButton>
       <Collapse in={opened}>
-        <ScrollArea.Autosize mah={320} mt={8}>
+        {/* As wide as the panel, not as its longest name, so names shorten
+            and the lines under them wrap. */}
+        <ScrollArea.Autosize mah={320} mt={8} styles={{ content: { display: "block", width: "100%", minWidth: 0 } }}>
           <Stack gap={10}>
             {groups.map((group) => {
               // The version on the map now, or else the last one.
@@ -292,6 +294,10 @@ export function OverlayLayersPanel({
                         {dates ? ` · ${dates}` : ""}
                         {!visibleNow ? ` (${t("hidden now")})` : ""}
                       </Text>
+                      {shape?.properties?.approximate === true && <Text size="xs" c="dimmed">{t("Approximate")}</Text>}
+                      {typeof shape?.properties?.landDescription === "string" && (
+                        <Text size="xs" c="dimmed" lineClamp={3}>“{shape.properties.landDescription}”</Text>
+                      )}
                     </UnstyledButton>
                   </Group>
                   <Slider
