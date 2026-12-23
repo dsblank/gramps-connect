@@ -7,17 +7,17 @@
 // Mantine's Accordion (not used anywhere else in this codebase) -- Card +
 // an inline Collapse-on-click detail, the same "> Options" disclosure
 // pattern ExportDialog.tsx already uses, kept consistent rather than
-// introducing a new component family for one dialog. Two tabs, one per
-// kind (types.ts's GrampletKind): Gramplets (run from the Gramplets menu)
-// first, View Gramplets (the panel under each list) second -- the search
-// box and the Install/Update/Remove all buttons apply to the open tab.
+// introducing a new component family for one dialog. Two filters that work
+// together (storeFilters.ts): by status, starting with what's new or needs
+// an update, and by what a Gramplet is for. The Install/Update/Remove these
+// buttons apply to what the filters and the search box leave.
 import { useEffect, useState } from "react";
 import {
-  Alert, Anchor, Badge, Button, Card, Group, Loader, Modal, SimpleGrid, Stack, Tabs, Text, TextInput,
+  Alert, Anchor, Badge, Button, Card, Chip, Group, Loader, Modal, SegmentedControl, SimpleGrid, Stack, Text, TextInput,
 } from "@mantine/core";
 import { canAuthorGramplets, fetchGramplets } from "./grampletMedia";
 import { grampletKind } from "./grampletManifest";
-import { confirmDialog } from "../store/confirmDialog";
+import { confirmDialog, confirmShowing } from "../store/confirmDialog";
 import {
   fetchCatalog,
   findInstalledEntry,
@@ -29,9 +29,13 @@ import {
   wasEditedSinceInstall,
 } from "./grampletStore";
 import { acknowledgeGrampletStoreNews } from "./grampletStoreNews";
-import { OBJECT_TYPES, OBJECT_TYPE_LABELS } from "./objectEndpoints";
+import { OBJECT_TYPE_LABELS } from "./objectEndpoints";
+import { VIEWS } from "../store/views";
+import {
+  isForEveryView, matchesScope, matchesStatus, needsUpdate, scopeTypes, type StoreScope, type StoreStatus,
+} from "./storeFilters";
 import { N_, t } from "../i18n/i18n";
-import type { CatalogEntry, Gramplet, GrampletKind } from "./types";
+import type { CatalogEntry, Gramplet } from "./types";
 import { entryDescription, entryName, grampletName } from "./grampletText";
 import { displayCategory } from "./grampletMenu";
 import { StoreScreenshot, StoreScreenshotViewer } from "./StoreScreenshot";
@@ -58,8 +62,21 @@ function matches(entry: CatalogEntry, query: string): boolean {
 /** The views an entry can be added to, by name ("Person, Family"), or
  * All when it names every type or none. */
 export function viewsLabel(views: string[] | undefined): string {
-  if (!views || views.length === 0 || OBJECT_TYPES.every((type) => views.includes(type))) return t("All");
+  if (!views || isForEveryView(views)) return t("All");
   return views.map((view) => t(OBJECT_TYPE_LABELS[view] ?? view)).join(", ");
+}
+
+const STATUS_LABELS: Record<StoreStatus, string> = {
+  todo: N_("New or needs update"),
+  installed: N_("Installed"),
+  all: N_("All"),
+};
+
+/** A list's own name in the sidebar ("People"). */
+function scopeLabel(scope: StoreScope): string {
+  if (scope === "all") return t("All");
+  if (scope === "general") return t("General");
+  return t(VIEWS.find((view) => view.key === scope)?.label ?? scope);
 }
 
 export function GrampletStorePanel({ onClose }: { onClose: () => void }) {
@@ -68,7 +85,15 @@ export function GrampletStorePanel({ onClose }: { onClose: () => void }) {
   const [catalog, setCatalog] = useState<CatalogEntry[]>([]);
   const [installed, setInstalled] = useState<Gramplet[]>([]);
   const [query, setQuery] = useState("");
-  const [tab, setTab] = useState<GrampletKind>("window");
+  const [storeStatus, setStoreStatus] = useState<StoreStatus>("todo");
+  const [scope, setScope] = useState<StoreScope>("all");
+  // Entries installed, updated or removed since a filter was last chosen,
+  // and whether each was an update. They stay where they are, showing the
+  // result, instead of vanishing under the pointer once they no longer
+  // match the status.
+  const [acted, setActed] = useState<ReadonlyMap<string, boolean>>(new Map());
+  const markActed = (entry: CatalogEntry, updated = false) =>
+    setActed((prev) => new Map(prev).set(entry.id, updated || !!prev.get(entry.id)));
   /** The entry whose picture is open full size. */
   const [viewing, setViewing] = useState<CatalogEntry | null>(null);
   // Which entry's Install/Update/Remove button is mid-request -- disables
@@ -76,7 +101,7 @@ export function GrampletStorePanel({ onClose }: { onClose: () => void }) {
   // (or acting on a different entry) isn't blocked by one in-flight call.
   const [busyId, setBusyId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<{ id: string; message: string } | null>(null);
-  // "Install all" runs across the currently-filtered list rather than the
+  // "Install these" runs across the currently-filtered list rather than the
   // whole catalog, so narrowing with the search box first scopes it -- a
   // separate busy/error pair from the per-row ones above since it isn't
   // tied to any single entry.
@@ -112,6 +137,7 @@ export function GrampletStorePanel({ onClose }: { onClose: () => void }) {
     setActionError(null);
     try {
       const built = await installFromCatalog(entry);
+      markActed(entry);
       setInstalled((prev) => [...prev, built]);
     } catch (err) {
       setActionError({ id: entry.id, message: err instanceof Error ? err.message : String(err) });
@@ -135,6 +161,7 @@ export function GrampletStorePanel({ onClose }: { onClose: () => void }) {
     setActionError(null);
     try {
       const updated = await updateFromCatalog(gramplet, entry);
+      markActed(entry, true);
       setInstalled((prev) => prev.map((g) => (g.handle === updated.handle ? updated : g)));
     } catch (err) {
       setActionError({ id: entry.id, message: err instanceof Error ? err.message : String(err) });
@@ -150,6 +177,7 @@ export function GrampletStorePanel({ onClose }: { onClose: () => void }) {
     setActionError(null);
     try {
       await removeGramplet(gramplet.handle);
+      markActed(entry);
       setInstalled((prev) => prev.filter((g) => g.handle !== gramplet.handle));
     } catch (err) {
       setActionError({ id: entry.id, message: err instanceof Error ? err.message : String(err) });
@@ -159,12 +187,19 @@ export function GrampletStorePanel({ onClose }: { onClose: () => void }) {
   }
 
   const matching = catalog.filter((entry) => matches(entry, query.trim()));
-  const countOf = (kind: GrampletKind) => matching.filter((entry) => grampletKind(entry) === kind).length;
-  const visible = matching.filter((entry) => grampletKind(entry) === tab);
+  // Each filter's counts are of what choosing it would show, given the
+  // search and the other filter.
+  const inScope = matching.filter((entry) => matchesScope(entry, scope));
+  const statusCount = (value: StoreStatus) => inScope.filter((entry) => matchesStatus(entry, installed, value)).length;
+  const scopeCount = (value: StoreScope) =>
+    matching.filter((entry) => matchesScope(entry, value) && matchesStatus(entry, installed, storeStatus)).length;
+  const updatesFirst = (entry: CatalogEntry) => (acted.get(entry.id) || needsUpdate(entry, installed) ? 0 : 1);
+  const visible = inScope.filter((entry) => acted.has(entry.id) || matchesStatus(entry, installed, storeStatus));
+  if (storeStatus === "todo") visible.sort((a, b) => updatesFirst(a) - updatesFirst(b));
   const canAuthor = canAuthorGramplets();
   const pending = visible.filter((entry) => !findInstalledEntry(installed, entry.id) && !needsNewerApp(entry));
-  // Same "scoped to the filtered list" behavior as Install all above --
-  // narrowing with the search box first scopes Update all/Remove all too.
+  // Same "scoped to the filtered list" behavior as Install these above --
+  // narrowing with the search box first scopes the other two too.
   const installedVisible = visible
     .map((entry) => ({ entry, gramplet: findInstalledEntry(installed, entry.id) }))
     .filter((x): x is { entry: CatalogEntry; gramplet: Gramplet } => !!x.gramplet);
@@ -172,12 +207,17 @@ export function GrampletStorePanel({ onClose }: { onClose: () => void }) {
 
   async function handleInstallAll() {
     if (!canAuthorGramplets() || pending.length === 0) return;
+    const question = pending.length === 1
+      ? t('Install "{name}"? You can undo it from History.').replace("{name}", entryName(pending[0]))
+      : t("Install these {count} Gramplets? Each one can be undone from History.").replace("{count}", String(pending.length));
+    if (!(await confirmDialog(question, N_("Install"), { confirmVariant: "filled" }))) return;
     setInstallingAll(true);
     setInstallAllError(null);
     const failures: string[] = [];
     for (const entry of pending) {
       try {
         const built = await installFromCatalog(entry);
+        markActed(entry);
         setInstalled((prev) => [...prev, built]);
       } catch (err) {
         failures.push(`${entryName(entry)}: ${err instanceof Error ? err.message : String(err)}`);
@@ -189,26 +229,22 @@ export function GrampletStorePanel({ onClose }: { onClose: () => void }) {
 
   async function handleUpdateAll() {
     if (!canAuthorGramplets() || updatableVisible.length === 0) return;
-    const editedCount = updatableVisible.filter(({ gramplet }) => wasEditedSinceInstall(gramplet)).length;
-    if (
-      editedCount > 0 &&
-      !(await confirmDialog(
-        `Update all ${updatableVisible.length} Gramplet(s)? ${editedCount} of them ${
-          editedCount === 1 ? "has" : "have"
-        } been customized since installing -- updating will overwrite ${
-          editedCount === 1 ? "its" : "their"
-        } changes with the Store's current version. Each update can be undone from History, one at a time.`,
-        "Update"
-      ))
-    ) {
-      return;
+    const edited = updatableVisible.filter(({ gramplet }) => wasEditedSinceInstall(gramplet)).map(({ gramplet }) => grampletName(gramplet));
+    let question = updatableVisible.length === 1
+      ? t('Update "{name}"? You can undo it from History.').replace("{name}", grampletName(updatableVisible[0].gramplet))
+      : t("Update these {count} Gramplets? Each one can be undone from History.").replace("{count}", String(updatableVisible.length));
+    if (edited.length > 0) {
+      question += " " + t("Updating will overwrite the changes you've made to the code of: {names}.").replace("{names}", edited.join(", "));
     }
+    // Red only when someone's own changes would be overwritten.
+    if (!(await confirmDialog(question, N_("Update"), edited.length > 0 ? undefined : { confirmVariant: "filled" }))) return;
     setUpdatingAll(true);
     setUpdateAllError(null);
     const failures: string[] = [];
     for (const { entry, gramplet } of updatableVisible) {
       try {
         const updated = await updateFromCatalog(gramplet, entry);
+        markActed(entry, true);
         setInstalled((prev) => prev.map((g) => (g.handle === updated.handle ? updated : g)));
       } catch (err) {
         failures.push(`${entryName(entry)}: ${err instanceof Error ? err.message : String(err)}`);
@@ -220,13 +256,11 @@ export function GrampletStorePanel({ onClose }: { onClose: () => void }) {
 
   async function handleRemoveAll() {
     if (!canAuthorGramplets() || installedVisible.length === 0) return;
-    if (
-      !(await confirmDialog(
-        `Remove all ${installedVisible.length} installed Gramplet(s)? This removes them from the tree entirely, including any you've customized since installing. Each one can be undone from History, one at a time.`
-      ))
-    ) {
-      return;
-    }
+    const question = installedVisible.length === 1
+      ? t('Delete "{name}"? This removes it from the tree. You can undo it from History.').replace("{name}", grampletName(installedVisible[0].gramplet))
+      : t("Remove these {count} Gramplets? This deletes them from the tree, with any changes you've made to them. Each one can be undone from History.")
+        .replace("{count}", String(installedVisible.length));
+    if (!(await confirmDialog(question, N_("Remove")))) return;
     setRemovingAll(true);
     setRemoveAllError(null);
     const failures: string[] = [];
@@ -234,6 +268,7 @@ export function GrampletStorePanel({ onClose }: { onClose: () => void }) {
       if (!gramplet.handle) continue;
       try {
         await removeGramplet(gramplet.handle);
+        markActed(entry);
         setInstalled((prev) => prev.filter((g) => g.handle !== gramplet.handle));
       } catch (err) {
         failures.push(`${entryName(entry)}: ${err instanceof Error ? err.message : String(err)}`);
@@ -244,7 +279,8 @@ export function GrampletStorePanel({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <Modal opened onClose={onClose} title={t("Gramplet Store")} size="90%" closeOnEscape={!viewing}>
+    // The Escape that answers a confirmation reaches this dialog too.
+    <Modal opened onClose={() => { if (!confirmShowing()) onClose(); }} title={t("Gramplet Store")} size="90%" closeOnEscape={!viewing}>
       {viewing && <StoreScreenshotViewer entry={viewing} onClose={() => setViewing(null)} />}
       {status === "loading" && <Loader size="sm" />}
       {status === "error" && (
@@ -276,7 +312,7 @@ export function GrampletStorePanel({ onClose }: { onClose: () => void }) {
               loading={installingAll}
               disabled={!canAuthor || pending.length === 0}
             >
-              {t("Install all")}
+              {t("Install these")}{pending.length > 0 && ` (${pending.length})`}
             </Button>
             <Button
               size="sm"
@@ -285,7 +321,7 @@ export function GrampletStorePanel({ onClose }: { onClose: () => void }) {
               loading={updatingAll}
               disabled={!canAuthor || updatableVisible.length === 0}
             >
-              {t("Update all")}
+              {t("Update these")}{updatableVisible.length > 0 && ` (${updatableVisible.length})`}
             </Button>
             <Button
               size="sm"
@@ -295,7 +331,7 @@ export function GrampletStorePanel({ onClose }: { onClose: () => void }) {
               loading={removingAll}
               disabled={!canAuthor || installedVisible.length === 0}
             >
-              {t("Remove all")}
+              {t("Remove these")}{installedVisible.length > 0 && ` (${installedVisible.length})`}
             </Button>
           </Group>
           {installAllError && (
@@ -313,29 +349,54 @@ export function GrampletStorePanel({ onClose }: { onClose: () => void }) {
               {removeAllError}
             </Alert>
           )}
-          <Tabs value={tab} onChange={(value) => value && setTab(value as GrampletKind)}>
-            <Tabs.List>
-              <Tabs.Tab value="window">
-                {t("Gramplets")} ({countOf("window")})
-              </Tabs.Tab>
-              <Tabs.Tab value="view">
-                {t("View Gramplets")} ({countOf("view")})
-              </Tabs.Tab>
-            </Tabs.List>
-          </Tabs>
-          <Text size="sm" c="dimmed">
-            {tab === "window"
-              ? t("Gramplets open in their own window from the Gramplets menu, when you run them.")
-              : t("View Gramplets show below a list and follow what you select there -- add one to a list with the + in its View Gramplets panel.")}
-          </Text>
-          {visible.length === 0 && (
+          <SegmentedControl
+            size="xs"
+            value={storeStatus}
+            onChange={(value) => {
+              setStoreStatus(value as StoreStatus);
+              setActed(new Map());
+            }}
+            data={(Object.keys(STATUS_LABELS) as StoreStatus[]).map((value) => ({
+              value,
+              label: `${t(STATUS_LABELS[value])} (${statusCount(value)})`,
+            }))}
+            style={{ alignSelf: "flex-start" }}
+          />
+          <Chip.Group
+            value={scope}
+            onChange={(value) => {
+              setScope(value as StoreScope);
+              setActed(new Map());
+            }}
+          >
+            <Group gap="xs">
+              {["all", "general", ...scopeTypes(catalog)].map((value) => (
+                <Chip key={value} value={value} size="xs">
+                  {scopeLabel(value)} ({scopeCount(value)})
+                </Chip>
+              ))}
+            </Group>
+          </Chip.Group>
+          {scope !== "all" && (
             <Text size="sm" c="dimmed">
-              {query.trim()
-                ? t("No matches")
-                : tab === "window"
-                  ? t("No Gramplets in the Store yet.")
-                  : t("No View Gramplets in the Store yet.")}
+              {scope === "general"
+                ? t("Gramplets open in their own window from the Gramplets menu, when you run them.")
+                : t("View Gramplets show below a list and follow what you select there -- add one to a list with the + in its View Gramplets panel.")}
             </Text>
+          )}
+          {visible.length === 0 && (
+            <Group gap="sm">
+              <Text size="sm" c="dimmed">
+                {storeStatus === "todo" && inScope.length > 0
+                  ? t("Nothing new here: these are all installed and up to date.")
+                  : t("No matches")}
+              </Text>
+              {storeStatus !== "all" && inScope.length > 0 && (
+                <Button size="compact-sm" variant="light" onClick={() => setStoreStatus("all")}>
+                  {t("Show all")} ({inScope.length})
+                </Button>
+              )}
+            </Group>
           )}
           <SimpleGrid type="container" cols={{ base: 1, "560px": 2, "900px": 3, "1800px": 4 }} spacing="sm">
             {visible.map((entry) => {
@@ -344,23 +405,25 @@ export function GrampletStorePanel({ onClose }: { onClose: () => void }) {
               const busy = busyId === entry.id;
               return (
                 <Card key={entry.id} withBorder padding="sm">
-                  <Card.Section withBorder mb="sm">
-                    <StoreScreenshot entry={entry} onOpen={() => setViewing(entry)} />
-                  </Card.Section>
-                  <Stack gap={2} style={{ minWidth: 0 }}>
+                  <Stack gap={4} mb="sm" style={{ minWidth: 0 }}>
+                    <Text fw={600}>{entryName(entry)}</Text>
                     <Group gap="xs" wrap="wrap">
-                      <Text fw={600}>{entryName(entry)}</Text>
                       <Badge size="xs" variant="light">
                         {displayCategory(entry.category)}
                       </Badge>
-                      {tab === "view" && (
-                        <Badge size="xs" variant="outline" color="gray">
-                          {viewsLabel(entry.views)}
-                        </Badge>
-                      )}
+                      <Badge size="xs" variant="outline" color="gray">
+                        {grampletKind(entry) === "window" ? t("General") : viewsLabel(entry.views)}
+                      </Badge>
                       {entry.allowChanges && (
                         <Badge size="xs" color="red" variant="light">
                           {t("Changes your data")}
+                        </Badge>
+                      )}
+                    </Group>
+                    <Group gap="xs" wrap="wrap">
+                      {!gramplet && (
+                        <Badge size="xs" color="blue" variant="filled">
+                          {t("New")}
                         </Badge>
                       )}
                       {gramplet && !updateAvailable && (
@@ -372,6 +435,16 @@ export function GrampletStorePanel({ onClose }: { onClose: () => void }) {
                         <Badge size="xs" color="orange" variant="light">
                           {t("Update available")}
                         </Badge>
+                      )}
+                      {needsNewerApp(entry) && (
+                        <Text size="xs" c="orange">
+                          {t("Needs Gramps Connect {0} or newer.").replace("{0}", entry.requires ?? "")}
+                        </Text>
+                      )}
+                      {gramplet && grampletKind(entry) === "window" && (
+                        <Text size="xs" c="green">
+                          {t("Open it from the Gramplets menu.")}
+                        </Text>
                       )}
                     </Group>
                     <Text size="sm" c="dimmed">
@@ -404,18 +477,12 @@ export function GrampletStorePanel({ onClose }: { onClose: () => void }) {
                           .replace("{1}", entry.source.commit.slice(0, 7))}
                       </Text>
                     )}
-                    {needsNewerApp(entry) && (
-                      <Text size="xs" c="orange">
-                        {t("Needs Gramps Connect {0} or newer.").replace("{0}", entry.requires ?? "")}
-                      </Text>
-                    )}
-                    {gramplet && tab === "window" && (
-                      <Text size="xs" c="green">
-                        {t("Open it from the Gramplets menu.")}
-                      </Text>
-                    )}
                   </Stack>
-                  <Group gap="xs" wrap="nowrap" mt="auto" pt="sm">
+                  {/* At the bottom, so pictures line up across a row. */}
+                  <Card.Section withBorder mt="auto">
+                    <StoreScreenshot entry={entry} onOpen={() => setViewing(entry)} />
+                  </Card.Section>
+                  <Group gap="xs" wrap="nowrap" pt="sm">
                     {!gramplet && (
                       <Button size="xs" onClick={() => handleInstall(entry)} loading={busy} disabled={!canAuthor || needsNewerApp(entry)}>
                         {t("Install")}
