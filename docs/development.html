@@ -298,7 +298,10 @@ separately, with its context under the English, and its copied file has one
 entry per text with an optional <code>context</code>.</p>
 <h3 id="checking-a-language-is-complete">Checking a language is complete</h3>
 <p><code>node scripts/i18n-extract.mjs</code> lists every string the app shows, found
-by parsing <code>app/src</code> (<code>t("...")</code>, <code>N_("...")</code>, <code>tNodes("...")</code>);
+by parsing <code>app/src</code> (<code>t("...")</code>, <code>N_("...")</code>, <code>tNodes("...")</code>) and the
+story editor's word lists in <code>packages/story</code>. The story package brings its
+own German, Spanish, French and Dutch, so a catalog doesn't have to have
+the story editor's words, but in any other language they are used from it;
 <code>--missing de</code> lists those with no German (Gramps' own words are left
 out, since the server translates them), and <code>--calls</code> lists the
 <code>t(variable)</code> calls whose text must be marked with <code>N_()</code>.
@@ -313,8 +316,9 @@ the English, so a new string needs its German before it can be merged.</p>
 language's catalog may hold (the app's own text, plus the Gramps words in
 <code>desktopOverrides</code>), each with the English it shows. Translation tools
 such as Weblate translate from it (as a "monolingual base language file",
-with the catalogs as <code>app/public/lang/app/*.json</code>). The app never loads
-it. <code>node scripts/i18n-extract.mjs --template</code> rewrites it, and the
+with the catalogs as <code>app/public/lang/app/*.json</code>). The app loads
+it only while <strong>Help translate</strong> is in use, to recognise text that has no
+translation yet. <code>node scripts/i18n-extract.mjs --template</code> rewrites it, and the
 catalog test fails when it no longer matches the app, so a change that
 adds or removes text includes the rewritten template.</p>
 <p>Suggestions from the app's <strong>Help translate</strong> panel (see "Helping with a
