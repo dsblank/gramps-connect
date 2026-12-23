@@ -57,12 +57,12 @@ export async function searchWikidataOutlines(term: string, language: string, sig
 
 const shapes = new Map<string, Promise<Feature[]>>();
 
-export function wikidataOutlineColor(item: WikidataOutline): string {
+export function wikidataOutlineColor(item: Pick<WikidataOutline, "placeType" | "qid">): string {
   return geoshapeColorFor(item.placeType, item.qid);
 }
 
 /** Its outline, fetched once a session; a failure can be tried again. */
-export function fetchWikidataOutline(item: WikidataOutline): Promise<Feature[]> {
+export function fetchWikidataOutline(item: Pick<WikidataOutline, "shape">): Promise<Feature[]> {
   let promise = shapes.get(item.shape);
   if (!promise) {
     promise = fetchWikidataGeoshape(item.shape).then((features) => {
@@ -75,9 +75,15 @@ export function fetchWikidataOutline(item: WikidataOutline): Promise<Feature[]> 
   return promise;
 }
 
-export async function addWikidataOutline(placeHandle: string, item: WikidataOutline): Promise<AddedOverlay> {
+/** Its outline as the map shows it: named after it (Wikidata's own shapes
+ * have no name), in its color. */
+export function wikidataOutlineFeatures(item: Pick<WikidataOutline, "label" | "placeType" | "qid">, outline: Feature[]): Feature[] {
   const color = wikidataOutlineColor(item);
-  const features = (await fetchWikidataOutline(item)).map((f) => ({ ...f, properties: { ...f.properties, name: item.label, color } }));
+  return outline.map((f) => ({ ...f, properties: { ...f.properties, name: item.label, color } }));
+}
+
+export async function addWikidataOutline(placeHandle: string, item: WikidataOutline): Promise<AddedOverlay> {
+  const features = wikidataOutlineFeatures(item, await fetchWikidataOutline(item));
   return addOverlayToPlace(placeHandle, features, item.label, wikidataItemUrl(item.qid));
 }
 

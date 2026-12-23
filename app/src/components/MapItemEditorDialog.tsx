@@ -35,6 +35,7 @@ import { InfoButton } from "./InfoButton";
 import { RecordPicker } from "./RecordPicker";
 import { pickerResultLabel } from "./RefPickerField";
 import { WikidataPlaceLookupButton } from "./WikidataPlaceLookupDialog";
+import { PendingOutlineNote } from "./PendingOutlineNote";
 import type { QueryItem } from "../store/api";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { t } from "../i18n/i18n";
@@ -664,6 +665,7 @@ export function MapItemEditorDialog({ target, onClose, onSaved }: MapItemEditorD
               if (typeof rest.title === "string") setNewPlaceTitle(rest.title);
             }}
           />
+          <PendingOutlineNote data={wikidataExtra} onChange={(patch) => setWikidataExtra((prev) => ({ ...prev, ...patch }))} />
           <TextInput
             label={t("Place Title")}
             placeholder={t("e.g. Smith family farm")}

@@ -93,7 +93,11 @@ export function EventPlaceField({ label, id, value, onChange }: EventPlaceFieldP
   async function saveExistingEdit() {
     if (!existingData) return;
     const token = await getToken();
-    await updateObject(token, PLACE_VIEW, existingData.handle as string, existingData);
+    const handle = existingData.handle as string;
+    await updateObject(token, PLACE_VIEW, handle, existingData);
+    // Saving can add to it (an outline, pendingOutline.ts), which editing it
+    // again must keep.
+    setExistingData(await fetchPlainObject(token, PLACE_VIEW, handle));
     const name = (existingData.name ?? {}) as Record<string, unknown>;
     setExistingLabel((name.value as string | undefined) ?? (existingData.title as string | undefined) ?? t("(unnamed)"));
     setDialogOpen(false);
