@@ -21,7 +21,8 @@ import { STORAGE_KEYS } from "../store/storageKeys";
 // In its own module, with no imports, so modules this one imports (api.ts,
 // through translationsApi.ts) can use it while loading.
 export { N_, contextKey, splitKey, CONTEXT_SEPARATOR } from "./marker";
-import { contextKey, fromCatalogFile } from "./marker";
+import { contextKey, fromCatalogFile, splitKey } from "./marker";
+import { findEnglish, type ShownText } from "./findEnglish";
 
 const STORAGE_KEY = STORAGE_KEYS.language;
 
@@ -292,15 +293,31 @@ export function officialTranslation(english: string): string {
   return desktop[english] || app[english] || frontend[english] || "";
 }
 
-/** The English texts whose current translation reads exactly `shown`. */
+// Every text the app has, from the English template: a text with no
+// translation yet is in no other catalog, but "Help translate" must still
+// know it. Loaded only once someone turns that on.
+let templateKeys: string[] = [];
+let templateLoad: Promise<void> | null = null;
+
+export function loadEnglishTemplate(): Promise<void> {
+  templateLoad ??= fetchStatic("/lang/app/en.json").then((file) => {
+    templateKeys = Object.keys(fromCatalogFile(file));
+    // Failed (offline, say): try again next time.
+    if (templateKeys.length === 0) templateLoad = null;
+  });
+  return templateLoad;
+}
+
+/** The English texts that read as `shown` on screen now: see findEnglish(). */
 export function englishFor(shown: string): string[] {
-  const out: string[] = [];
-  for (const [english, translated] of Object.entries(snapshot.strings)) {
-    if (translated && (mnemonicStrings.has(english) ? translated.replace("_", "") : translated) === shown) {
-      out.push(english);
-    }
+  const texts: ShownText[] = Object.entries(snapshot.strings)
+    .filter(([, translated]) => translated)
+    .map(([key, translated]) => ({ key, shown: mnemonicStrings.has(key) ? translated.replace("_", "") : translated }));
+  // A text with a context and no wording is left to contextsFor().
+  for (const key of templateKeys) {
+    if (!snapshot.strings[key] && !splitKey(key).context) texts.push({ key, shown: key });
   }
-  return out;
+  return findEnglish(shown, texts);
 }
 
 // The person's own better wordings, kept in this browser per language until
