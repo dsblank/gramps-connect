@@ -22,6 +22,12 @@ GRAMPS_PKG_DIR = os.path.dirname(gramps.__file__)
 GRAMPS_ROOT = os.path.dirname(GRAMPS_PKG_DIR)
 HERE = os.path.abspath(os.path.dirname(os.path.abspath(SPEC)))
 
+# Without these PyInstaller uses its own icon, a snake on a floppy disk.
+# Drawn by scripts/build-desktop-icons.py. Linux executables have no icon;
+# the .deb/.rpm install one next to their .desktop file.
+MAC_ICON = os.path.join(HERE, "icons", "gramps-connect-desktop.icns")
+WINDOWS_ICON = os.path.join(HERE, "icons", "gramps-connect-desktop.ico")
+
 datas = [
     (os.path.join(HERE, "frontend"), "frontend"),
     # Whole plugins tree as real files -- see module docstring.
@@ -362,6 +368,7 @@ exe = EXE(
     console=not sys.platform == "darwin",
     disable_windowed_traceback=False,
     argv_emulation=False,
+    icon=WINDOWS_ICON if sys.platform == "win32" else None,
 )
 coll = COLLECT(
     exe,
@@ -386,6 +393,6 @@ if sys.platform == "darwin":
     app = BUNDLE(
         coll,
         name="gramps-connect-desktop.app",
-        icon=None,
+        icon=MAC_ICON,
         bundle_identifier="io.github.dsblank.gramps-connect-desktop",
     )
