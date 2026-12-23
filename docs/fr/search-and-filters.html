@@ -58,8 +58,10 @@
 <li><a href="maps.html">Cartes</a></li>
 <li><a href="stories-and-photos.html">Récits et photos</a></li>
 <li><a href="data-model-and-editing.html">Modèle de données et édition</a></li>
-<li><a href="gramplets.html">Gramplets et boutique d'extensions</a></li>
-<li><a href="administration-and-settings.html">Administration et paramètres</a></li>
+<li><a href="citations.html">Citations</a></li>
+<li><a href="evidence-board.html">Tableau des preuves</a></li>
+<li><a href="gramplets.html">Gramplets et Gramplet Store</a></li>
+<li><a href="administration-and-settings.html">Administration et réglages</a></li>
 </ul>
 <p><strong>Construire et contribuer</strong></p>
 <ul>
@@ -78,21 +80,23 @@
 <article data-lang="fr">
 <p>🌐 <em><a href="../search-and-filters.html">English</a> · <a href="../de/search-and-filters.html">Deutsch</a> · <a href="../es/search-and-filters.html">Español</a> · <a href="../nl/search-and-filters.html">Nederlands</a> · <a href="../zh-cn/search-and-filters.html">简体中文</a></em></p>
 <h1 id="recherche-et-filtres">Recherche et filtres</h1>
-<p>Comment trouver des choses dans votre arbre : parcourir les
+<p>Comment trouver des choses dans votre arbre&nbsp;: parcourir les
 enregistrements liés, chercher, et créer des filtres sans apprendre de
 langage de requête.</p>
 <h2 id="aller-dans-le-détail-sans-perdre-sa-place">Aller dans le détail sans perdre sa place <a id="drilling-down-without-losing-your-place"></a></h2>
-<p>Choisissez une personne (ou une famille, un lieu, un événement...) dans
-une liste, et tout ce qui s'y rapporte apparaît à côté : ses événements,
+<p>Choisissez une personne (ou une famille, un lieu, un évènement...) dans
+une liste, et tout ce qui s'y rapporte apparaît à côté&nbsp;: ses évènements,
 sa famille, ses photos, ses notes et ses sources. Cliquez sur l'un d'eux et
 ses propres détails s'ouvrent en dessous, tandis que la liste et votre
 sélection d'origine restent exactement où elles étaient, aussi loin que
 vous alliez.</p>
+<h3 id="ce-que-propose-le-panneau-du-bas">Ce que propose le panneau du bas <a id="what-the-lower-pane-offers"></a></h3>
+<p>Le panneau du bas montre un enregistrement que vous avez atteint en suivant un lien, donc il n'a pas de bouton <strong>Ajouter</strong>. Pour ajouter un nouvel individu, une famille, un évènement ou autre chose, utilisez le bouton d'ajout du panneau du haut ou le menu <strong>Ajouter</strong>. <strong>Éditer</strong>, <strong>Supprimer</strong> et les autres boutons de l'enregistrement sont toujours là.</p>
 <h3 id="précédent-et-suivant">Précédent et Suivant <a id="back-and-forward"></a></h3>
 <p>Les deux flèches à côté du nom Gramps Connect en haut de chaque page
-reviennent en arrière et avancent parmi les endroits où vous êtes passé :
+reviennent en arrière et avancent parmi les endroits où vous êtes passé&nbsp;:
 chaque enregistrement choisi, chaque liste vers laquelle vous êtes passé,
-et chaque carte, chronologie, diagramme ou page de recherche ouverts.
+et chaque carte, graphique temporel, diagramme ou page de recherche ouverts.
 Elles sont grisées quand il n'y a nulle part où aller.</p>
 <p>Elles suivent le même historique que les boutons Précédent et Suivant du
 navigateur, donc l'un ou l'autre fonctionne. La différence, c'est que la
@@ -100,37 +104,35 @@ flèche Précédent de l'application s'arrête à la première page ouverte
 dans Gramps Connect au lieu de vous faire quitter le site. Dans
 l'application de bureau, qui n'a pas de barre d'outils de navigateur, ces
 flèches sont le moyen de revenir en arrière.</p>
+<h3 id="les-liens-nomment-leur-arbre">Les liens nomment leur arbre <a id="links-name-their-tree"></a></h3>
+<p>L'adresse de chaque page comprend l'arbre auquel elle appartient, sous la forme <code>#/t/&lt;tree ID&gt;/</code> avant le reste de l'adresse. Un lien que vous copiez et envoyez à quelqu'un pointe vers cet arbre, et non vers celui auquel la personne qui le lit se trouve être connectée. Les liens plus anciens sans arbre fonctionnent toujours&nbsp;: ils s'ouvrent dans votre arbre actuel, et l'arbre est ajouté à l'adresse.</p>
+<p>Si vous ouvrez un lien fait dans un autre arbre, Gramps Connect ne le suit pas, car ses enregistrements n'existent pas dans l'arbre auquel vous êtes connecté. À la place, un message dit que le lien est pour un autre arbre. Un administrateur du site voit aussi le nom de celui-ci. <strong>Rester ici</strong> ferme le message. <strong>Se connecter à cet arbre</strong> vous déconnecte et garde le lien, pour qu'il s'ouvre une fois que vous vous connectez avec un compte de cet arbre.</p>
 <h2 id="rechercher-dans-tout-larbre">Rechercher dans tout l'arbre <a id="searching-the-whole-tree"></a></h2>
 <p>Un seul champ de recherche parcourt tous les types d'enregistrement
-(personnes, familles, événements, lieux, sources) à la fois. Les résultats
+(personnes, familles, évènements, lieux, sources) à la fois. Les résultats
 sont présentés comme ceux d'un moteur de recherche, classés selon leur
 pertinence, avec un extrait de contexte.</p>
-<h3 id="le-menu-affichage">Le menu Affichage <a id="the-view-menu"></a></h3>
-<p><strong>Affichage → Tout rechercher</strong> est le premier élément du menu
-Affichage. En dessous se trouvent les moyens de revenir à des
-enregistrements que vous connaissez déjà : <strong>Signets</strong>, <strong>Visités</strong> et
+<h3 id="le-champ-de-recherche-en-haut">Le champ de recherche en haut <a id="the-search-box-at-the-top"></a></h3>
+<p>Un champ <strong>Tout rechercher</strong> se trouve en haut à droite de chaque page. Saisissez ce que vous cherchez et appuyez sur Entrée pour voir ce qui correspond dans tout l'arbre. C'est la même recherche qu'<strong>Afficher &gt; Tout rechercher</strong>, et le champ est masqué sur cette page, qui a le sien.</p>
+<p>Dans une fenêtre étroite, le champ n'est pas affiché&nbsp;; utilisez-y <strong>Afficher &gt; Tout rechercher</strong>.</p>
+<h3 id="le-menu-afficher">Le menu Afficher <a id="the-view-menu"></a></h3>
+<p><strong>Afficher → Tout rechercher</strong> est le premier élément du menu Afficher. En dessous se trouvent les moyens de revenir à des
+enregistrements que vous connaissez déjà&nbsp;: <strong>Signets</strong>, <strong>Consultés</strong> et
 <strong>Journal des modifications</strong>.</p>
-<p>Après un séparateur viennent les vues de l'arbre entier. <strong>Tout sur la
-carte</strong> et <strong>Tout sur la chronologie</strong> montrent tous les
-enregistrements, contrairement aux boutons Carte et Chronologie d'un
-enregistrement, qui ne montrent que celui-là. <strong>Diagrammes, personne de
-référence</strong> ouvre les diagrammes de l'arbre sur votre
-<a href="#the-home-person">personne de référence</a>, ou vous demande de choisir
+<p>Après un séparateur viennent les vues de l'arbre entier. <strong>Tout cartographier</strong> et <strong>Tout mettre sur la chronologie</strong> montrent tous les
+enregistrements, contrairement aux boutons Plan et Graphique temporel d'un
+enregistrement, qui ne montrent que celui-là. <strong>Graphiques, individu par défaut</strong> ouvre les diagrammes de l'arbre sur votre
+<a href="#the-home-person">individu par défaut</a>, ou vous demande de choisir
 quelqu'un si vous n'en avez pas défini.</p>
 <p>Un dernier groupe, après un autre séparateur, ouvre les listes propres à
-l'application : <strong>Sortie</strong>, <strong>Discussions</strong>, <strong>Récits</strong> et <strong>Blog</strong>, les
+l'application&nbsp;: <strong>Sortie</strong>, <strong>Discussions</strong>, <strong>Récits</strong> et <strong>Blog</strong>, les
 mêmes listes que dans la barre latérale.</p>
-<h3 id="les-meilleures-correspondances-dabord">Les meilleures correspondances d'abord <a id="best-matches-first"></a></h3>
-<p>La correspondance la plus proche est toujours en haut. Gramps Web API
-3.25.0 a changé la façon dont il note les résultats de recherche, et
-l'application lit les deux types de note, donc l'ordre est le même quelle
-que soit la version de votre serveur.</p>
 <h3 id="rechercher-dans-votre-langue">Rechercher dans votre langue <a id="searching-in-your-language"></a></h3>
 <p>La recherche utilise la langue que vous avez choisie pour l'application.
-Les détails sous chaque résultat (dates, types d'événement) sont écrits
+Les détails sous chaque résultat (dates, types d'évènement) sont écrits
 dans cette langue. Avec Gramps Web API 3.25.0 ou ultérieur, vous pouvez
-aussi rechercher les types standard par leur nom dans votre langue : avec
-l'application en français, « Baptême » trouve les baptêmes.</p>
+aussi rechercher les types standard par leur nom dans votre langue&nbsp;: avec
+l'application en français, «&nbsp;Baptême&nbsp;» trouve les baptêmes.</p>
 <h3 id="quand-lindex-de-recherche-nest-pas-encore-construit">Quand l'index de recherche n'est pas encore construit <a id="when-the-search-index-isnt-built-yet"></a></h3>
 <p>La recherche dans tout l'arbre a besoin de l'index de recherche du
 serveur, construit séparément de l'arbre lui-même. Un serveur doté d'une
@@ -139,14 +141,17 @@ jusqu'à ce que quelqu'un le construise, par exemple après la mise à jour
 vers Gramps Web API 3.25.0, qui a remplacé l'ancien index par un nouveau.</p>
 <p>Quand l'index est vide, la page de recherche le dit au lieu de simplement
 ne rien trouver. Les propriétaires de l'arbre et les administrateurs ont
-un bouton <strong>Construire l'index de recherche</strong> juste là ; une fois terminé,
+un bouton <strong>Construire l'index de recherche</strong> juste là&nbsp;; une fois terminé,
 la recherche que vous avez tapée est relancée. Les autres sont invités à
 demander au propriétaire de l'arbre, qui peut aussi le construire depuis
 <strong>Outils → Reconstruire l'index de recherche</strong>. Pendant que le serveur
 construit l'index tout seul, la page le dit aussi et vous demande de
 réessayer dans quelques minutes.</p>
+<h3 id="quand-la-plupart-des-enregistrements-manquent-dans-lindex">Quand la plupart des enregistrements manquent dans l'index <a id="when-the-search-index-is-missing-most-records"></a></h3>
+<p>Un index peut aussi n'être rempli qu'en partie. Chaque enregistrement que vous enregistrez dans Gramps Connect est ajouté à l'index, même quand celui-ci n'a jamais été construit. Un arbre dont l'index n'est pas construit peut donc quand même contenir quelques enregistrements, comme un dossier enregistré sur le tableau des preuves. Les recherches trouvent alors ces quelques enregistrements et manquent tout le reste.</p>
+<p>Quand l'index contient moins de la moitié des enregistrements de l'arbre, la page de recherche affiche un avis qui le dit. Les propriétaires et administrateurs de l'arbre y ont directement un bouton <strong>Reconstruire l'index de recherche</strong>&nbsp;; les autres sont invités à demander au propriétaire de l'arbre. Le champ <strong>Ajouter au tableau</strong> du tableau des preuves et <strong>Afficher &gt; Journal des modifications</strong> montrent le même avis.</p>
 <h3 id="enregistrements-modifiés-récemment">Enregistrements modifiés récemment <a id="recently-changed-records"></a></h3>
-<p><strong>Affichage → Journal des modifications</strong> liste tous les enregistrements
+<p><strong>Afficher → Journal des modifications</strong> liste tous les enregistrements
 de l'arbre, le plus récemment modifié en premier, quel que soit l'auteur
 de la modification, regroupés sous Aujourd'hui, Hier, 7 derniers jours,
 30 derniers jours et Plus ancien. Chacun ressemble à un résultat de
@@ -154,20 +159,20 @@ recherche, avec une vignette et une ligne de détail, et un clic l'ouvre.
 Les onglets en haut limitent la liste à un type d'enregistrement, par
 exemple seulement les personnes ou seulement les lieux.</p>
 <p>Trois colonnes à droite de chaque enregistrement en disent plus sur sa
-dernière modification :</p>
+dernière modification&nbsp;:</p>
 <ul>
-<li><strong>Quand :</strong> la date et l'heure, et il y a combien de temps.</li>
-<li><strong>Qui :</strong> la personne qui l'a faite.</li>
-<li><strong>Quoi :</strong> si l'enregistrement a été ajouté ou mis à jour, quels champs
+<li><strong>Quand&nbsp;:</strong> la date et l'heure, et il y a combien de temps.</li>
+<li><strong>Qui&nbsp;:</strong> la personne qui l'a faite.</li>
+<li><strong>Quoi&nbsp;:</strong> si l'enregistrement a été ajouté ou mis à jour, quels champs
 ont changé, et combien de modifications il a eues en tout.</li>
 </ul>
 <p>Les colonnes Qui et Quoi viennent de l'historique des modifications de
 l'enregistrement, le même que montre son bouton <strong>Historique</strong>. Un
 enregistrement modifié pour la dernière fois avant que le serveur ne
-tienne un historique, ou seulement depuis Gramps de bureau, affiche
-« Non enregistré » à cet endroit. Dans une fenêtre étroite, les colonnes
+tienne un historique, ou seulement depuis Gramps sur ordinateur, affiche
+«&nbsp;Non enregistré&nbsp;» à cet endroit. Dans une fenêtre étroite, les colonnes
 passent sous chaque enregistrement.</p>
-<p>La page en montre vingt à la fois ; <strong>Charger plus</strong> en bas apporte les
+<p>La page en montre vingt à la fois&nbsp;; <strong>Charger plus</strong> en bas apporte les
 vingt suivants. Les discussions, récits et messages de chat sont laissés
 de côté, puisqu'ils ont leurs propres pages. C'est la version complète de
 la carte <strong>Journal des modifications</strong> de la page d'accueil, dont le lien
@@ -175,8 +180,8 @@ la carte <strong>Journal des modifications</strong> de la page d'accueil, dont l
 <p>Elle lit le même index de recherche que la recherche dans tout l'arbre,
 donc elle affiche le même avis et le même bouton <strong>Construire l'index de
 recherche</strong> quand l'index n'a pas été construit.</p>
-<h3 id="enregistrements-que-vous-avez-visités">Enregistrements que vous avez visités <a id="records-youve-visited"></a></h3>
-<p><strong>Affichage → Visités</strong> liste les enregistrements que vous avez ouverts,
+<h3 id="enregistrements-que-vous-avez-consultés">Enregistrements que vous avez consultés <a id="records-youve-visited"></a></h3>
+<p><strong>Afficher → Consultés</strong> liste les enregistrements que vous avez ouverts,
 le plus récent en premier, regroupés sous Aujourd'hui, Hier, 7 derniers
 jours, 30 derniers jours et Plus ancien. Chacun ressemble à un résultat
 de recherche et indique quand vous l'avez ouvert pour la dernière fois et
@@ -189,24 +194,32 @@ flèches du clavier ne remplisse pas la page. Suivre un lien vers un
 enregistrement, un résultat de recherche, ou Précédent et Suivant compte
 aussi. Le premier enregistrement qu'une liste sélectionne d'elle-même à
 l'ouverture ne compte pas.</p>
-<p>La liste est conservée dans votre navigateur, pas sur le serveur : elle
+<p>La liste est conservée dans votre navigateur, pas sur le serveur&nbsp;: elle
 n'appartient qu'à vous et seulement sur cet ordinateur. L'application de
 bureau et un navigateur web gardent chacun la leur. Elle contient vos 200
 derniers enregistrements, avec une liste séparée pour chaque arbre et
 chaque personne connectée. Les enregistrements supprimés depuis votre
 visite disparaissent de la liste. <strong>Effacer l'historique</strong> en haut la
 vide.</p>
-<p>La carte <strong>Visités récemment</strong> de la page d'accueil montre vos huit
-derniers, avec <strong>Voir tous les visités</strong> pour ouvrir cette page.</p>
+<p>La carte <strong>Consultés récemment</strong> de la page d'accueil montre vos huit
+derniers, avec <strong>Voir tous les consultés</strong> pour ouvrir cette page.</p>
+<p>La liste ci-dessus est l'onglet <strong>Enregistrements</strong>. L'onglet <strong>Activité</strong>, à côté en haut de la page, montre plutôt vos recherches étape par étape.</p>
+<h3 id="votre-activité-de-recherche">Votre activité de recherche <a id="your-research-activity"></a></h3>
+<p><strong>Afficher &gt; Consultés &gt; Activité</strong> liste chaque étape de vos recherches dans l'ordre où vous l'avez faite, la plus récente d'abord. Cela comprend les enregistrements que vous ouvrez, les listes, cartes, graphiques temporels et diagrammes que vous regardez, les recherches dans une liste ou dans Tout rechercher, les filtres que vous appliquez, les sites que vous ouvrez depuis Recherche externe, la fenêtre Relation, les rapports, les Gramplets et vos propres modifications. Contrairement à l'onglet Enregistrements, un enregistrement ouvert trois fois apparaît trois fois.</p>
+<p>Les étapes sont groupées en séances. Une pause d'une demi-heure ou plus en commence une nouvelle. Le titre de chaque séance montre son jour, son heure de début et de fin, sa durée et son nombre d'étapes. Chaque étape montre l'heure où vous l'avez faite et, à droite, le temps que vous y avez passé à peu près&nbsp;: le temps jusqu'à l'étape suivante. Le temps où l'onglet de l'application était en arrière-plan n'est pas compté.</p>
+<p>Cliquez sur une étape pour y revenir. Un enregistrement ou un diagramme se rouvre, une recherche se relance avec les mêmes mots, un filtre est appliqué de nouveau, et un site externe se rouvre avec la même recherche. Les rapports et les Gramplets sont listés mais ne peuvent pas être relancés d'ici. Un enregistrement supprimé depuis apparaît avec «&nbsp;(supprimé)&nbsp;».</p>
+<p>Plusieurs enregistrements du même genre ouverts à la suite se replient en une seule ligne, comme l'ouverture de 5 individus, de même que plusieurs modifications d'un même enregistrement, avec leur nombre. Cliquez sur la ligne pour voir chaque étape.</p>
+<p>Vos étapes ne sont gardées que dans ce navigateur, comme l'onglet Enregistrements, avec une liste séparée par arbre et par personne connectée. Il garde vos 3000 dernières étapes. Vos modifications sont différentes&nbsp;: elles viennent de l'historique des changements de l'arbre lui-même, donc celles faites sur un autre ordinateur apparaissent ici aussi. Quelqu'un qui a le rôle Invité ne voit aucune modification. <strong>Effacer l'activité</strong> vide la liste des étapes mais laisse vos modifications dans l'historique de l'arbre.</p>
+<p>La carte <strong>Activité récente</strong> de la page Accueil montre vos huit dernières étapes, chacune avec le temps écoulé depuis. Elle omet les enregistrements que vous avez ouverts, puisque la carte <strong>Consultés récemment</strong> les montre déjà. Cliquez sur l'une d'elles pour y revenir, comme sur cette page. <strong>Voir toute l'activité</strong> ouvre l'onglet Activité.</p>
 <h3 id="signets">Signets <a id="bookmarks"></a></h3>
 <p>L'étoile à côté du nom d'un enregistrement dans ses détails le marque
-comme signet ; cliquez à nouveau pour retirer le signet. <strong>Affichage →
+comme signet&nbsp;; cliquez à nouveau pour retirer le signet. <strong>Afficher →
 Signets</strong> les liste tous, avec une section par type d'enregistrement
 (personnes, familles, lieux, etc.) dans l'ordre où ils ont été ajoutés, et
 la date de dernière modification de chaque enregistrement. Les onglets en
 haut n'en montrent qu'un type.</p>
 <p>Ce sont les signets de Gramps lui-même, conservés dans l'arbre, donc tous
-ceux qui travaillent sur l'arbre voient la même liste, et Gramps de bureau
+ceux qui travaillent sur l'arbre voient la même liste, et Gramps sur ordinateur
 aussi s'il ouvre la même base de données. En ajouter ou en retirer
 nécessite la permission de modifier l'arbre. Les autres ne voient
 l'étoile que sur les enregistrements déjà en signet, et ne peuvent pas la
@@ -215,30 +228,22 @@ Gramps n'a pas de signets pour elles.</p>
 <p>La page recharge la liste chaque fois que vous l'ouvrez, pour prendre en
 compte les signets ajoutés entre-temps par d'autres. Un signet dont
 l'enregistrement a été supprimé n'est pas affiché, mais reste dans la
-liste partagée ; la ligne en bas de la page en donne le nombre.</p>
+liste partagée&nbsp;; la ligne en bas de la page en donne le nombre.</p>
 <p>La carte <strong>Signets</strong> de la page d'accueil montre les huit premiers, avec
 <strong>Voir tous les signets</strong> pour ouvrir cette page.</p>
 <h3 id="anniversaires">Anniversaires <a id="anniversaries"></a></h3>
 <p>La carte <strong>Anniversaires</strong> de la page d'accueil montre les naissances,
 mariages et décès dont le jour et le mois tombent dans les 7 prochains
-jours, les plus proches d'abord, avec la période couverte (« 4 – 10
-nov. ») dans le coin de la carte. Chaque ligne montre l'événement et à
+jours, les plus proches d'abord, avec la période couverte («&nbsp;4 – 10
+nov.&nbsp;») dans le coin de la carte. Chaque ligne montre l'évènement et à
 qui il appartient, la date d'origine, le nombre d'années qu'il marque, et
-dans combien de temps : « aujourd'hui », « demain », « dans 5 jours ».
+dans combien de temps&nbsp;: «&nbsp;aujourd'hui&nbsp;», «&nbsp;demain&nbsp;», «&nbsp;dans 5 jours&nbsp;».
 Cliquez sur une ligne pour ouvrir cette personne, ou le couple pour un
 mariage.</p>
-<h3 id="les-événements-récents-lemportent-dans-une-semaine-chargée">Les événements récents l'emportent dans une semaine chargée <a id="recent-events-win-a-busy-week"></a></h3>
-<p>La carte en montre huit. Quand la semaine en compte davantage, les
-événements les plus récents prennent les places : le 14e anniversaire de
-mariage d'une sœur l'emporte sur le décès d'un arrière-arrière-grand-père
-en 1890, et une date sans année passe en dernier. Ces huit restent
-classés du plus proche au plus lointain (le même jour, le plus récent
-d'abord), et une ligne en dessous indique combien d'autres la semaine
-contient.</p>
 <h3 id="anniversaires-précédents-et-suivants">Anniversaires précédents et suivants <a id="earlier-and-later-anniversaries"></a></h3>
 <p>Les flèches <strong>‹</strong> et <strong>›</strong> font reculer ou avancer la carte d'une semaine
 à la fois. <strong>‹</strong> depuis le début montre la semaine que vous venez de
-manquer, avec « hier » ou « il y a 5 jours » et les années que chacun
+manquer, avec «&nbsp;hier&nbsp;» ou «&nbsp;il y a 5 jours&nbsp;» et les années que chacun
 marquait alors. Les flèches vont jusqu'à un an dans chaque sens.</p>
 <p>Les périodes déjà vues reviennent tout de suite. Une nouvelle montre la
 liste actuelle estompée, avec une petite roue de chargement près des
@@ -247,7 +252,7 @@ flèches, jusqu'à son arrivée.</p>
 <p>Cochez <strong>Vivants seulement</strong> sous le titre de la carte pour laisser de
 côté toute personne décédée. Les décès disparaissent, une naissance ne
 s'affiche que si la personne est vivante, et un mariage que si les deux
-conjoints le sont. Un événement rattaché à personne est aussi laissé de
+conjoints le sont. Un évènement rattaché à personne est aussi laissé de
 côté.</p>
 <p>Une personne compte comme décédée quand un décès est enregistré pour elle
 (une inhumation ou une crémation compte aussi), ou quand elle est née il
@@ -256,12 +261,12 @@ sauf modification dans les
 <a href="administration-and-settings.html#living-age-limit">Préférences</a>. Un baptême
 tient lieu de naissance manquante. Une personne sans décès ni année de
 naissance enregistrés compte comme vivante.</p>
-<p>La même limite s'applique à l'événement lui-même : un mariage plus ancien
+<p>La même limite s'applique à l'évènement lui-même&nbsp;: un mariage plus ancien
 que l'âge limite des vivants est laissé de côté même si ni la naissance
 ni le décès des conjoints ne sont enregistrés, puisqu'ils ne peuvent pas
 être tous deux encore en vie.</p>
 <p>La case est mémorisée dans ce navigateur. Quand elle est cochée, la carte
-peut indiquer « …et peut-être plus » au lieu d'un nombre exact, puisqu'elle
+peut indiquer «&nbsp;…et peut-être plus&nbsp;» au lieu d'un nombre exact, puisqu'elle
 arrête de vérifier dès qu'elle en a huit.</p>
 <h3 id="quelles-dates-comptent">Quelles dates comptent <a id="which-dates-count"></a></h3>
 <p>Seules les dates exactes comptent. Une date marquée vers, avant, après ou
@@ -269,11 +274,11 @@ estimée, un intervalle ou une période, une date sans jour ou sans mois,
 ou une date dans un autre calendrier que le grégorien est laissée de
 côté. Une date avec un jour et un mois mais sans année est incluse, simplement
 sans le nombre d'années.</p>
-<p>La carte couvre tout le monde dans l'arbre, vivant ou non. Les événements
+<p>La carte couvre tout le monde dans l'arbre, vivant ou non. Les évènements
 privés ne s'affichent que pour les personnes autorisées à voir les
 enregistrements privés.</p>
 <p>La carte se charge séparément du reste de la page d'accueil et affiche
-« Recherche des anniversaires… » jusqu'à l'arrivée de sa liste, pour que
+«&nbsp;Recherche des anniversaires…&nbsp;» jusqu'à l'arrivée de sa liste, pour que
 les autres cartes ne l'attendent pas. Sur un très grand arbre, cela peut
 prendre plusieurs secondes pour une personne connectée en tant
 qu'invité.</p>
@@ -282,39 +287,174 @@ qu'invité.</p>
 <h3 id="recherche-en-texte-simple">Recherche en texte simple <a id="plain-text-search"></a></h3>
 <p>Par défaut, le champ fait une recherche rapide en texte simple dans les
 champs courants de ce type d'enregistrement.</p>
+<p>Dans la liste des individus, un mot correspond aussi au groupe d'un nom de famille, donc chercher «&nbsp;Smith&nbsp;» trouve un Smyth groupé sous Smith. Voir <a href="administration-and-settings.html#surname-groups">Groupes de noms de famille</a>.</p>
+<p>Dans la liste des évènements, un mot correspond au lieu de l'évènement par son titre ou par son propre nom. Les arbres qui utilisent le format automatique des lieux de Gramps laissent les titres de lieux vides, donc c'est le nom qui les trouve, comme dans la recherche de la liste des lieux. Seul le nom propre du lieu est comparé&nbsp;: chercher un état ne trouve pas les évènements des villes de cet état.</p>
+<h3 id="chercher-par-type">Chercher par type <a id="searching-by-type"></a></h3>
+<p>Dans les listes dont les enregistrements ont un type, le champ compare aussi ce type par son nom&nbsp;: Évènements (Recensement, Naissance), Lieux (Ville, Comté), Familles (Mariés, Union civile), Dépôts (Bibliothèque, Archives), Notes (Recherche, Transcription) et Médias (Image, Document, Gramplet, fichier de carte). Saisir «&nbsp;recensement&nbsp;» dans la liste des évènements trouve tous les recensements, ainsi que tout évènement dont la description ou le lieu contient ce mot.</p>
+<p>Le type doit être nommé en mots entiers, en anglais ou dans la langue qu'affiche l'application&nbsp;: «&nbsp;mariage&nbsp;» trouve Mariage et les autres types qui contiennent ce mot, et «&nbsp;service&nbsp;» trouve le service militaire, mais «&nbsp;mar&nbsp;» ne correspond à aucun type. Ainsi, chercher un nom comme Margaret n'amène pas aussi toutes les familles dont le type commence par ces lettres.</p>
+<p>Un type à vous (saisi dans Gramps au lieu d'être choisi dans sa liste, comme «&nbsp;Tax list&nbsp;») est trouvé quand vous saisissez son nom entier, quelles que soient les majuscules.</p>
+<p>Dans la liste des médias, les types sont ceux que montre sa colonne Type, donc «&nbsp;image&nbsp;» trouve les images et «&nbsp;gramplet&nbsp;» trouve les Gramplets.</p>
 <h3 id="recherche-goql">Recherche GOQL <a id="goql-search"></a></h3>
 <p>Une case à cocher à côté du champ le fait passer en <a href="goql.html">GOQL</a>, un petit
-langage de requête pour des questions beaucoup plus précises : toutes les
+langage de requête pour des questions beaucoup plus précises&nbsp;: toutes les
 personnes portant un nom donné nées à un certain endroit avant une
 certaine année, par exemple, ou toutes les familles où la mère est morte
 avant le père.</p>
-<h3 id="votre-sélection-ne-bouge-pas">Votre sélection ne bouge pas <a id="your-selection-stays-put"></a></h3>
-<p>Saisir une nouvelle recherche, l'effacer, appliquer un filtre ou cliquer
-sur un en-tête de colonne pour trier conservent tous l'enregistrement que
-vous aviez sélectionné, tant qu'il figure encore dans les résultats. Sinon,
-la sélection passe à la première ligne de ce qui est maintenant affiché.</p>
+<h3 id="utiliser-le-nom-dune-colonne-dans-goql">Utiliser le nom d'une colonne dans GOQL <a id="using-a-columns-name-in-goql"></a></h3>
+<p>Au lieu d'écrire le GOQL d'une colonne, vous pouvez nommer la colonne entre accents graves. Dans Familles, <code>"Fred" in `Father`</code> trouve toutes les familles où le nom du père contient «&nbsp;Fred&nbsp;». Dans Individus, avec une colonne intitulée «&nbsp;Grandchildren&nbsp;», <code>`Grandchildren` &gt; 5</code> trouve les individus qui en ont plus de cinq. Les noms ne tiennent pas compte des majuscules.</p>
+<p>N'importe quelle colonne de la liste convient&nbsp;: celles qui sont intégrées (<code>Father</code>, <code>Birth</code>, <code>Gramps ID</code>), les colonnes partagées de l'arbre même si votre liste ne les montre pas, et celles gardées dans ce navigateur. Juste avant que la recherche ne se lance, chaque nom est remplacé par le GOQL de cette colonne, donc une recherche utilise toujours la colonne telle qu'elle est maintenant. Quand la colonne est un simple chemin, vous pouvez continuer à lire à partir d'elle&nbsp;: <code>`Birth`.sortval</code> équivaut à <code>birth.date.sortval</code>.</p>
+<p>Un nom qui ne correspond à aucune colonne arrête la recherche et dit lequel. La complétion par Tab propose les noms de colonnes de la liste partout où un champ pourrait aller, et après un accent grave elle ne propose que des noms de colonnes.</p>
+<h3 id="lindividu-par-défaut-la-famille-par-défaut-et-les-signets-dans-goql">L'individu par défaut, la famille par défaut et les signets dans GOQL <a id="the-home-person-home-family-and-bookmarks-in-goql"></a></h3>
+<p>Une recherche peut nommer l'individu par défaut, la <a href="#the-home-family">famille par défaut</a> et vos signets au lieu d'énumérer des handles&nbsp;: <code>handle == Env.HOME_PERSON</code> trouve l'individu par défaut, dans Familles <code>handle == Env.HOME_FAMILY</code> trouve la famille par défaut, et <code>handle in Env.BOOKMARKED_PEOPLE</code> trouve les individus que vous avez mis en signet. Il y a un nom pour chaque genre de signet&nbsp;: <code>Env.BOOKMARKED_FAMILIES</code>, <code>Env.BOOKMARKED_EVENTS</code>, <code>Env.BOOKMARKED_PLACES</code>, <code>Env.BOOKMARKED_SOURCES</code>, <code>Env.BOOKMARKED_CITATIONS</code>, <code>Env.BOOKMARKED_REPOSITORIES</code>, <code>Env.BOOKMARKED_MEDIA</code> et <code>Env.BOOKMARKED_NOTES</code>.</p>
+<p>Ils sont remplis chaque fois que la recherche se lance, donc un filtre enregistré ou une colonne de liste qui les utilise suit vos signets quand ils changent. Ils fonctionnent aussi dans les fonctions de parenté&nbsp;: <code>handle in ancestors(handle=Env.BOOKMARKED_PEOPLE)</code> trouve les ascendants de tous ceux que vous avez mis en signet. Sans individu par défaut, une recherche qui utilise <code>Env.HOME_PERSON</code> s'arrête et le dit, et de même pour <code>Env.HOME_FAMILY</code> sans famille par défaut.</p>
+<p>La complétion par Tab propose ces noms après <code>Env.</code>, et propose <code>Env</code> après <code>handle in</code> et partout où une valeur devrait être un enregistrement.</p>
+<h3 id="complétion-par-tab-dans-la-recherche-goql">Complétion par Tab dans la recherche GOQL <a id="tab-completion-in-goql-search"></a></h3>
+<p>En mode GOQL, l'indication du champ vide se termine par «&nbsp; complète&nbsp;» en guise de rappel. Appuyez sur Tab pour finir le mot que vous saisissez. Si un seul mot convient, il est complété. Si plusieurs conviennent, le champ complète la partie commune et les liste. Continuez à saisir pour réduire la liste, déplacez-vous avec les flèches, et appuyez sur Tab ou Entrée pour en choisir un. Échap ferme la liste.</p>
+<p>Les suggestions conviennent à l'endroit de l'expression où vous êtes. Au début, ou après <code>and</code>, <code>or</code>, <code>not</code> ou <code>(</code>, vous obtenez des champs et des fonctions. Après un champ, ce qui peut le suivre&nbsp;: <code>==</code>, <code>&lt;</code>, <code>in</code>, <code>and</code> et ainsi de suite. Après <code>==</code> ou une autre comparaison, des valeurs&nbsp;: des champs, <code>None</code>, <code>True</code>, <code>Date(...)</code> et des valeurs nommées comme <code>Person.MALE</code>. Un <code>&lt;</code> à moitié saisi propose <code>&lt;</code> et <code>&lt;=</code>.</p>
+<p>Dans une fonction, vous n'obtenez que ce que cet argument peut être. <code>Date(</code> ne propose que <code>"</code>, puisqu'une date s'écrit toujours entre guillemets. <code>like(</code> et <code>regex(</code> proposent des champs, puis <code>"</code> pour le motif après la virgule. <code>len(</code> propose <code>[</code> pour commencer une compréhension de liste, ainsi que les listes que possède un enregistrement. Après <code>for e in</code>, vous obtenez ce qui peut se parcourir élément par élément, comme <code>events</code>, <code>children</code> ou <code>alternate_names</code>. Après <code>gender in</code>, vous obtenez <code>[</code> pour commencer une liste de valeurs. Après un champ de liste suivi de <code>[</code>, comme <code>address_list[</code>, vous obtenez <code>0</code> pour le premier élément&nbsp;; ce qui n'est pas une liste n'y propose rien.</p>
+<p>Si le mot que vous avez saisi est déjà complet mais que quelque chose le suit toujours, Tab l'ajoute pour vous et liste ce qui peut venir ensuite&nbsp;:</p>
+<ul>
+<li>un <code>.</code> après un enregistrement, un objet ou un groupe de valeurs nommées&nbsp;:
+<code>primary_name.date</code> + Tab devient <code>primary_name.date.</code>, avec les champs de
+la date listés.</li>
+<li>un <code>[</code> après une liste&nbsp;: <code>address_list</code> + Tab devient <code>address_list[</code>.</li>
+<li>un <code>(</code> après une fonction&nbsp;: <code>any</code> + Tab devient <code>any(</code>.</li>
+<li>une espace après <code>and</code>, <code>or</code>, <code>not</code>, <code>in</code>, <code>is</code> ou une comparaison comme
+<code>==</code>.</li>
+</ul>
+<p><code>Date</code> après <code>==</code> peut être <code>Date(</code> (une date que vous écrivez) ou <code>Date.</code> (une valeur nommée comme <code>Date.MOD_ABOUT</code>), donc les deux sont listés.</p>
+<h3 id="des-valeurs-adaptées-au-champ">Des valeurs adaptées au champ <a id="values-that-fit-the-field"></a></h3>
+<p>Certains champs stockent un code plutôt que du texte&nbsp;: le sexe d'un individu, le niveau de confiance d'une citation, le modificateur ou la qualité d'une date. Après <code>==</code> (ou dans <code>in [...]</code>) sur l'un d'eux, Tab ne propose que le groupe de valeurs nommées correspondant. <code>gender == </code> + Tab devient <code>gender == Person.</code> et liste les sexes (<code>MALE</code>, <code>FEMALE</code>, ...). <code>birth.date.modifier == </code> + Tab devient <code>Date.</code> avec seulement les modificateurs listés (<code>MOD_ABOUT</code>, <code>MOD_BEFORE</code>, ...), pas les autres valeurs nommées de la date.</p>
+<p>Les champs de texte et les champs oui/non fonctionnent de même. Après <code>surname == </code> (ou tout autre champ de texte), Tab ajoute le <code>"</code> ouvrant, puisqu'un texte est presque toujours comparé à quelque chose entre guillemets. Saisissez d'abord une lettre si vous voulez plutôt comparer avec un autre champ (<code>father.surname == mother.su</code>). Après <code>private == </code>, Tab propose <code>True</code> et <code>False</code>.</p>
+<p>Un type peut aussi se comparer à son nom (voir <a href="goql.html#comparing-a-type-with-its-name">Comparer un type à son nom</a>). Après <code>type == </code> ou <code>type in [</code>, Tab propose le <code>"</code> ouvrant, et entre les guillemets il liste les noms de ce type, en comparant ce que vous avez saisi quelles que soient les majuscules&nbsp;: <code>type == "cen</code> + Tab devient <code>type == "Census"</code>. Le guillemet fermant est ajouté s'il n'y est pas déjà. Cela marche pour tous les champs qui contiennent un type&nbsp;: <code>birth.type</code>, <code>primary_name.type</code>, ou <code>c.frel</code> dans <code>any(... for c in child_ref_list)</code>.</p>
+<p>Dans <code>any(...)</code>, le type de la variable n'est connu qu'une fois la partie <code>for e in events</code> saisie.</p>
+<p>La complétion sait ce qui vient après un point. Après <code>birth.</code>, elle propose les champs de l'évènement, après <code>primary_name.surname_list[0].</code> ceux d'un nom de famille, et après <code>Person.</code> ou <code>EventType.</code> les valeurs nommées (<code>MALE</code>, <code>BIRTH</code>, ...). Dans <code>any(e.date.sortval &gt; 0 for e in events)</code>, <code>e.</code> propose les champs d'un évènement une fois la partie <code>for e in events</code> saisie. Chaque suggestion dit ce qu'elle est&nbsp;: le type d'un champ, où mène une relation (<code>→ Event</code>), ou ce que contient une liste (<code>[Event]</code>).</p>
+<p>À part les noms d'un type, rien n'est suggéré à l'intérieur d'un texte entre guillemets. En mode GOQL, Tab reste toujours dans le champ, même quand il n'y a rien à compléter&nbsp;; utilisez Maj+Tab pour en sortir. La recherche en texte simple n'utilise pas la complétion, donc Tab y fonctionne normalement.</p>
+<h3 id="compléter-ancestors-et-descendants">Compléter ancestors() et descendants() <a id="completing-ancestors-and-descendants"></a></h3>
+<p><code>ancestors(...)</code> et <code>descendants(...)</code> trouvent toute la lignée d'un individu dans une recherche&nbsp;: <code>handle in ancestors(gramps_id='I0001')</code> dans la liste des individus montre tous ceux au-dessus de lui, et dans la liste des familles <code>father in descendants(gramps_id='I0001')</code> montre les familles dont un descendant est le père. La complétion par Tab les connaît. Après <code>in</code>, Tab les propose à côté de <code>[</code> partout où le mot avant <code>in</code> désigne un individu&nbsp;: <code>handle</code> dans la liste des individus, ou <code>father</code>, <code>mother</code> ou <code>parent_families[0].father</code>.</p>
+<p>Entre les parenthèses, Tab propose d'abord les deux façons de nommer l'individu de départ, <code>gramps_id=</code> et <code>handle=</code>, puis les réglages que vous n'avez pas encore donnés&nbsp;: <code>generations=</code> (jusqu'où aller&nbsp;; toutes les générations s'il est omis), <code>min_generations=</code> (la génération la plus proche à garder, donc <code>min_generations=2</code> commence aux grands-parents) et <code>blood_only=</code> (ne suivre que les liens de naissance, pas l'adoption, les beaux-parents ni l'accueil). <code>descendants(...)</code> accepte aussi <code>with_spouses=</code>, qui ajoute les conjoints et partenaires de tous ceux trouvés. Après <code>blood_only=</code> ou <code>with_spouses=</code>, Tab propose <code>True</code> et <code>False</code>.</p>
+<p>Deux autres fonctions font un seul pas&nbsp;: <code>spouses_of(...)</code>, tous ceux qui forment une famille avec l'individu, et <code>siblings_of(...)</code>, les autres enfants des familles de l'individu. <code>siblings_of(..., half=True)</code> ajoute les enfants qui n'ont qu'un parent en commun&nbsp;; après <code>half=</code>, Tab propose aussi <code>True</code> et <code>False</code>. Leurs noms se terminent par <code>_of</code> parce que <code>siblings</code> tout seul est déjà la liste des frères et sœurs de chaque individu, comme dans <code>len(siblings) &gt; 3</code>.</p>
+<p>Les quatre peuvent partir de plusieurs individus à la fois. Mettez leurs ID entre crochets&nbsp;: <code>handle in descendants(gramps_id=['I0001', 'I0002'])</code> montre tous ceux qui descendent de l'un ou de l'autre. Après <code>gramps_id=</code>, Tab propose <code>[</code> ainsi que <code>'</code>. Une recherche peut partir de 1000 individus au plus. C'est plus rapide que de joindre une recherche par individu avec <code>or</code>, car la famille qu'ils ont en commun n'est cherchée qu'une fois.</p>
+<p>Un lien comme <code>father</code> ou <code>birth</code> peut aussi s'utiliser seul, comme handle de cet enregistrement, donc <code>father</code> + Tab liste à la fois <code>father</code> et <code>father.</code>.</p>
+<h3 id="compléter-enclosed_by-et-encloses">Compléter enclosed_by() et encloses() <a id="completing-enclosed_by-and-encloses"></a></h3>
+<p><code>enclosed_by(...)</code> et <code>encloses(...)</code> font de même pour les lieux. <code>enclosed_by(gramps_id='P0042')</code> est tous les lieux contenus dans P0042, à toute profondeur (les villes d'un comté, et les villages de ces villes), et <code>encloses(...)</code> est tous les lieux qui en contiennent un (son comté, son état et son pays). Dans la liste des évènements, <code>place in enclosed_by(gramps_id='P0042')</code> trouve tous les évènements qui se sont passés n'importe où dans ce comté, et dans la liste des individus <code>birth.place in enclosed_by(gramps_id='P0042')</code> trouve tous ceux qui y sont nés.</p>
+<p>Après <code>in</code>, Tab les propose à côté de <code>[</code> partout où le mot avant <code>in</code> désigne un lieu&nbsp;: <code>handle</code> dans la liste des lieux, <code>place</code> dans la liste des évènements, ou <code>birth.place</code> dans la liste des individus. Entre les parenthèses, Tab propose <code>gramps_id=</code> et <code>handle=</code>&nbsp;; il n'y a pas d'autres réglages.</p>
+<p>Un lieu a aussi un champ <code>enclosed_by</code>&nbsp;: le seul lieu directement au-dessus de lui, comme dans <code>enclosed_by.title == 'Cook County'</code>. Saisi seul, Tab complète toujours ce champ. Avec les parenthèses, c'est la recherche de tous les lieux contenus. Si vous omettez les parenthèses après <code>in</code> (<code>handle in enclosed_by</code>), la recherche vous dit de les ajouter.</p>
+<h3 id="complétion-des-boucles-dans-les-boucles">Complétion des boucles dans les boucles <a id="completion-for-loops-inside-loops"></a></h3>
+<p>Après <code>for x in</code>, Tab suit aussi un chemin jusqu'à une liste, pas seulement les listes propres à un enregistrement. Dans la liste des familles, <code>for s in father.</code> propose ce qui mène du père à une liste, et <code>father.primary_name.</code> propose ensuite <code>surname_list</code>. <code>[</code> est proposé aussi, puisqu'une boucle peut parcourir une compréhension de liste&nbsp;: <code>any(s.given_name == "Ann" for s in [c for c in children if ...])</code>.</p>
+<p>Quand une boucle en suit une autre, la seconde parcourt quelque chose qui appartient à la première. Dans <code>any(... for f in parent_families for c in f.</code>, Tab ne propose que les listes de <code>f</code>, comme <code>children</code>, et ensuite <code>c.</code> propose les champs d'un individu.</p>
+<p>Tab ne suggère que la variable de boucle utilisable à cet endroit. Dans la partie avant <code>for</code>, c'est la variable de la dernière boucle. Dans un <code>if</code>, c'est celle du <code>for</code> juste avant. En dehors de toute boucle, aucune variable de boucle n'est suggérée.</p>
+<p><code>backlinks[</code> propose <code>"</code>, et entre les guillemets il liste les genres d'enregistrement&nbsp;: <code>backlinks["Pe</code> + Tab devient <code>backlinks["Person"]</code>.</p>
+<h3 id="complétion-pour-les-personnes-dun-évènement-et-la-famille-dun-enfant">Complétion pour les personnes d'un évènement et la famille d'un enfant <a id="completion-for-an-events-people-and-a-childs-family"></a></h3>
+<p>Dans la liste des évènements, <code>event_refs</code> est l'ensemble des individus et familles auxquels un évènement appartient, chacun avec un rôle. Après <code>for r in event_refs</code>, <code>r.</code> propose le rôle et les autres champs du lien, plus <code>referrer</code>, l'individu ou la famille elle-même. Après <code>r.referrer.</code>, Tab liste ce que possède un individu ou une famille (<code>primary_name</code>, <code>birth</code>, <code>father</code>, <code>children[</code>, ...), et le point suivant suit celui des deux auquel le nom appartient&nbsp;: <code>r.referrer.primary_name.</code> propose les champs d'un nom.</p>
+<p>Les valeurs conviennent ici aussi. <code>r.role == "</code> liste les rôles (<code>Primary</code>, <code>Witness</code>, <code>Family</code>, ...), et <code>r.referrer.gender == </code> propose <code>Person.</code>. Dans la liste des individus, <code>child_refs</code> fonctionne de même, et son <code>c.referrer.</code> est la famille dont l'individu est un enfant.</p>
+<p>Une boucle sur un seul type d'entrée se complète aussi&nbsp;: après <code>for a in attribute_list['Occupation']</code>, <code>a.</code> propose les champs d'un attribut, et <code>for r in event_refs['Primary']</code> propose la même chose que <code>event_refs</code>.</p>
+<p><code>backlinks['Person']</code> est l'ensemble des individus qui pointent vers un enregistrement (une note, une source, un évènement...), et tout autre genre d'enregistrement fonctionne de même entre les crochets. Après <code>for p in backlinks['Person']</code>, <code>p.</code> propose les champs d'un individu, de même que <code>backlinks['Person'].</code>, qui lit l'un d'eux.</p>
+<h2 id="les-colonnes-dune-liste">Les colonnes d'une liste <a id="a-lists-columns"></a></h2>
+<p>La roue dentée tout à droite de la rangée du titre d'une liste ouvre sa boîte de dialogue Colonnes. Les colonnes que montre une liste, leur ordre et celles qui sont masquées sont enregistrés dans ce navigateur, séparément pour chaque arbre et chaque liste, donc les listes des autres restent comme elles étaient. Les colonnes que vous ajoutez sont partagées avec l'arbre (voir <a href="#columns-shared-with-the-tree">Les colonnes partagées avec l'arbre</a>).</p>
+<h3 id="réordonner-et-masquer-des-colonnes">Réordonner et masquer des colonnes <a id="reordering-and-hiding-columns"></a></h3>
+<p>La boîte de dialogue liste toutes les colonnes de la liste, intégrées ou à vous, dans l'ordre où la liste les montre. Chaque ligne montre le nom de la colonne et comment un clic sur son en-tête trie la liste («&nbsp;Trie par Naissance, puis Nom&nbsp;»).</p>
+<p>Faites glisser la poignée d'une colonne pour la déplacer, et décochez-la pour la masquer. Au moins une colonne doit rester visible. Masquer la colonne selon laquelle la liste est triée conserve cet ordre&nbsp;; vous ne pouvez simplement plus cliquer sur son en-tête avant de l'afficher à nouveau.</p>
+<p>Réordonner et masquer prennent effet dès que vous enregistrez, sans rien recharger.</p>
+<h3 id="les-détails-dune-colonne">Les détails d'une colonne <a id="a-columns-details"></a></h3>
+<p>Cliquez sur la ligne d'une colonne pour ouvrir ses détails en dessous&nbsp;; cliquez encore pour les fermer. Plusieurs peuvent être ouverts à la fois.</p>
+<p>Les détails montrent le <strong>Titre</strong> de la colonne, sa <strong>Valeur</strong> (le <a href="goql.html">GOQL</a> qu'elle lit) et son <strong>Puis trier par</strong> (voir <a href="#sorting-by-two-things-at-once">Trier selon deux choses à la fois</a>). En dessous se trouvent <strong>Dupliquer comme nouvelle colonne</strong> et, pour vos propres colonnes, un bouton pour retirer la colonne de la liste.</p>
+<p>Le titre et la valeur d'une colonne intégrée ne peuvent pas être changés. Pour en obtenir une qui lit quelque chose d'un peu différent, utilisez <strong>Dupliquer comme nouvelle colonne</strong>&nbsp;: la copie apparaît juste en dessous avec la même valeur, prête à modifier, et l'originale est masquée. Son «&nbsp;Puis trier par&nbsp;» se change directement.</p>
+<p>Si l'enregistrement trouve un problème dans une colonne, comme une faute de frappe dans sa valeur, sa ligne dit «&nbsp;À corriger&nbsp;» et ses détails s'ouvrent sur l'erreur.</p>
+<h3 id="les-colonnes-masquées-au-départ">Les colonnes masquées au départ <a id="columns-that-start-hidden"></a></h3>
+<p><strong>ID Gramps</strong> et <strong>Dernier changement</strong> sont masqués au départ dans les listes d'individus, de familles, d'évènements, de lieux, de sources, de citations, de dépôts, de médias, de notes et d'étiquettes. Cela laisse plus de place aux noms, aux dates et aux lieux. L'ID Gramps d'un enregistrement reste affiché dans le panneau de droite quand vous le sélectionnez.</p>
+<p>Pour afficher l'une ou l'autre, cochez-la dans la boîte de dialogue Colonnes. <strong>Rétablir les valeurs par défaut</strong> les masque de nouveau. Les listes où la date est l'essentiel, comme Articles, Discussions, Récits, Dossiers et Sortie, montrent toujours <strong>Dernier changement</strong>.</p>
+<h3 id="ajouter-une-colonne-à-vous">Ajouter une colonne à vous <a id="adding-a-column-of-your-own"></a></h3>
+<p><strong>Ajouter une colonne</strong> ajoute une ligne à la fin avec ses détails ouverts&nbsp;: un <strong>Titre</strong>, une <strong>Valeur</strong> (une expression <a href="goql.html">GOQL</a>) et un <strong>Puis trier par</strong> (voir <a href="#sorting-by-two-things-at-once">Trier selon deux choses à la fois</a>). La valeur peut être tout ce que cette liste sait montrer pour un enregistrement, comme <code>birth.place.title</code>, <code>primary_name.nick</code> ou <code>len(citations)</code> (combien de citations sont sur l'individu lui-même). Tab complète les noms de champs, comme dans le champ de recherche. Sans titre, l'en-tête de la colonne est l'expression elle-même. Une ligne laissée sans valeur est abandonnée quand vous enregistrez.</p>
+<p>Comme le nom d'une colonne peut s'utiliser dans GOQL (voir <a href="#using-a-columns-name-in-goql">Utiliser le nom d'une colonne dans GOQL</a>), deux colonnes d'une liste ne peuvent pas avoir le même nom, et un titre ou une expression ne peut pas contenir d'accent grave (<code>`</code>). L'enregistrement dit quel nom est déjà pris.</p>
+<p>L'enregistrement vérifie d'abord auprès du serveur chaque expression nouvelle ou changée, donc une faute de frappe montre son erreur dans les détails de cette colonne au lieu de casser la liste. La liste se recharge ensuite depuis le serveur pour récupérer la nouvelle colonne&nbsp;; sur un grand arbre, cela prend autant de temps que le premier chargement de la liste.</p>
+<p>Une colonne montre une valeur par ligne&nbsp;: du texte, un nombre ou un oui/non. Les dates (<code>birth.date</code>) et les noms (<code>primary_name</code>) s'affichent dans le format de l'arbre, et les types, comme celui d'un évènement, montrent leur nom. Un chemin qui se termine par <code>.change</code> (<code>birth.place.change</code>) s'affiche comme la colonne Dernier changement&nbsp;: depuis combien de temps, avec l'heure exacte au survol.</p>
+<p>Une expression qui atteint un enregistrement entier (<code>birth</code>), une liste (<code>tag_list</code>) ou un autre groupe de valeurs (<code>address_list[0]</code>) n'est pas acceptée, puisqu'elle ne pourrait s'afficher que comme des données brutes. La boîte de dialogue dit pourquoi et suggère plutôt une valeur unique&nbsp;: l'un de ses champs, un élément d'une liste (<code>tag_list[0]</code>), ou un nombre (<code>len(tag_list)</code>).</p>
+<h3 id="les-colonnes-partagées-avec-larbre">Les colonnes partagées avec l'arbre <a id="columns-shared-with-the-tree"></a></h3>
+<p>Une colonne que vous ajoutez est enregistrée dans l'arbre, pour tous ceux qui l'utilisent, si vous pouvez modifier l'arbre. Les autres ne la voient pas tout de suite dans leurs listes&nbsp;: elle apparaît sous «&nbsp;Ajouter une colonne&nbsp;» dans leur boîte de dialogue Colonnes, sous «&nbsp;Nouvelle colonne…&nbsp;», et ils la choisissent s'ils la veulent. Votre propre liste garde exactement les colonnes que vous avez choisies.</p>
+<p>Changer la valeur, le titre ou le «&nbsp;Puis trier par&nbsp;» d'une colonne partagée la change pour tous ceux qui l'affichent&nbsp;; ses détails le disent dès que vous la modifiez. Leurs listes reprennent le changement d'elles-mêmes, quelques secondes plus tard. Pour ne la changer que pour vous, dupliquez-la plutôt et modifiez la copie. <strong>Retirer de cette liste (il reste dans l'arbre)</strong> ne la retire que de votre liste&nbsp;; elle reste dans l'arbre pour les autres.</p>
+<p>Chaque colonne partagée est un média étiqueté «&nbsp;List Column&nbsp;», donc elle apparaît dans la liste des médias, avec colonne de liste comme type. L'y supprimer la retire de l'arbre et des listes de tout le monde, et comme tout autre changement, cela peut s'annuler depuis l'Historique.</p>
+<p>Si vous ne pouvez pas modifier l'arbre, les colonnes que vous ajoutez ne sont gardées que dans ce navigateur, comme le dit le haut de la boîte de dialogue, et celles de l'arbre sont affichées mais ne peuvent pas être changées (dupliquez-en une pour avoir votre propre copie). Les colonnes créées dans un navigateur avant que les colonnes ne soient partagées sont ajoutées à l'arbre la prochaine fois que quelqu'un qui peut le modifier enregistre la boîte de dialogue Colonnes de cette liste dans ce navigateur.</p>
+<h3 id="des-colonnes-tirées-denregistrements-liés">Des colonnes tirées d'enregistrements liés <a id="columns-from-linked-records"></a></h3>
+<p>Une colonne peut montrer une valeur d'un autre enregistrement en suivant un lien&nbsp;: <code>birth.place.title</code> depuis la naissance d'un individu, <code>father.primary_name</code> depuis le père d'une famille. Une entrée d'une liste de liens fonctionne de même quand vous donnez sa position&nbsp;: <code>parent_families[0]</code> est les parents principaux d'un individu (la première famille parentale de Gramps), donc <code>parent_families[0].father.primary_name</code> et <code>parent_families[0].mother.primary_name</code> ajoutent son père et sa mère à la liste des individus. <code>families[0].children[0].primary_name</code> est le premier enfant de sa première famille, et <code>citations[0].source.title</code> est la source de la première citation d'un enregistrement. Tab propose ces listes après un <code>.</code>, et <code>0</code> après leur <code>[</code>.</p>
+<p>Pour choisir une entrée d'après ce qu'elle contient plutôt que d'après sa position, écrivez une compréhension de liste et prenez-en une entrée&nbsp;: <code>[a.value for a in attribute_list if a.type == "Occupation"][0]</code> montre le premier attribut Profession d'un individu, et <code>[f for f in parent_families if f.father.surname == "Smith"][0].mother.primary_name</code> la mère de sa première famille parentale dont le père est un Smith. Quand rien ne correspond, la cellule est vide. Tab propose les champs de l'entrée après <code>][0].</code>.</p>
+<p>Une colonne peut aussi calculer&nbsp;: <code>death.date.dateval[2] - birth.date.dateval[2]</code> montre l'âge au décès de chaque individu d'après les années, et <code>(death.date.sortval - birth.date.sortval) // 365</code> les années entières entre les dates exactes. Elle est vide pour ceux qui n'ont pas de naissance et de décès datés et, comme toute colonne de nombres, elle peut être triée. Voir <a href="goql.html#arithmetic">Arithmétique</a>.</p>
+<p>Un décompte peut avoir une condition, écrite comme une compréhension. Dans la liste des familles, <code>len([c for c in child_ref_list if c.frel == "Birth" and c.mrel == "Birth"])</code> compte les enfants qui sont nés des deux parents, sans les enfants adoptés ni ceux d'un conjoint.</p>
+<h3 id="compter-les-valeurs-différentes">Compter les valeurs différentes <a id="counting-different-values"></a></h3>
+<p><code>distinct(...)</code> compte chaque valeur différente une seule fois. Dans la liste des individus, <code>len(distinct([f.father for f in parent_families]))</code> est le nombre de pères différents qu'a un individu dans toutes ses familles parentales. Un homme enregistré comme père dans deux d'entre elles compte une fois, et une famille sans père enregistré ne compte pas du tout. Retirez un, <code>len(distinct([f.father for f in parent_families])) - 1</code>, pour les «&nbsp;autres pères&nbsp;» au-delà du premier&nbsp;; cela montre -1 pour quelqu'un sans père enregistré.</p>
+<p>Cela vaut pour n'importe quel champ&nbsp;: <code>len(distinct([e.place for e in events]))</code> est le nombre de lieux différents où se sont passés les évènements d'un individu. Sans <code>distinct</code>, <code>len([f.father for f in parent_families])</code> compte les familles qui ont un père, donc la différence des deux, <code>len([f.father for f in parent_families]) - len(distinct([f.father for f in parent_families]))</code>, trouve un père enregistré dans plusieurs familles parentales de quelqu'un, ce qui est souvent une famille en double. Les deux fonctionnent aussi dans une recherche, par ex. <code>len(distinct([f.father for f in parent_families])) &gt; 1</code>.</p>
+<p><code>distinct</code> a besoin d'un champ à comparer (<code>f.father</code>, pas seulement <code>f</code>), et pour l'instant il ne peut servir qu'à compter, dans <code>len(...)</code>. Tab propose <code>distinct</code> après <code>len(</code>. Il faut un serveur avec GOQL 0.5.19 ou plus récent&nbsp;; un plus ancien affiche une erreur pour la colonne.</p>
+<h3 id="les-personnes-dun-évènement">Les personnes d'un évènement <a id="an-events-people"></a></h3>
+<p>Un évènement ne stocke pas à qui il appartient&nbsp;: c'est chaque individu ou famille qui liste l'évènement, avec un rôle (Primary, Witness, Family...). Dans la liste des évènements, <code>event_refs</code> inverse cela, et <code>referrer</code> est l'individu ou la famille de chaque lien. <code>event_refs['Primary'].referrer.primary_name</code> est la personne principale de l'évènement, celle que Gramps montre comme acteur principal.</p>
+<p>On en fait une colonne pour l'âge de la personne au moment de l'évènement&nbsp;: <code>(date.sortval - event_refs['Primary'].referrer.birth.date.sortval) // 365</code>. Cherchez <code>type == 'Death'</code> pour y voir l'âge au décès, ou ajoutez <code>and (date.sortval - event_refs['Primary'].referrer.birth.date.sortval) // 365 &gt; 90</code> pour trouver tous ceux qui sont morts à plus de 90 ans. L'âge compte des années de 365 jours, donc près d'un anniversaire il peut être trop élevé d'un an&nbsp;; diviser par <code>365.25</code> est plus juste. La cellule est vide quand la personne n'a pas de naissance datée, ou quand l'évènement appartient à une famille.</p>
+<p>Quand il y a plusieurs personnes au rôle Primary, la colonne en choisit une, toujours la même. Utilisez pour cela <code>event_refs</code>, pas <code>backlinks['Person']</code>&nbsp;: <code>backlinks</code> comprend les témoins et tous les autres liés à l'évènement, sans les distinguer. Il faut un serveur avec GOQL 0.5.21 ou plus récent&nbsp;; un plus ancien affiche une erreur pour la colonne.</p>
+<h3 id="un-attribut-daprès-son-type">Un attribut d'après son type <a id="an-attribute-by-its-type"></a></h3>
+<p>Les attributs ont un raccourci&nbsp;: mettez le nom du type entre crochets. <code>attribute_list['Occupation'].value</code> montre la première profession d'un individu, et dans la liste des citations <code>source.attribute_list['Film'].value</code> montre l'attribut «&nbsp;Film&nbsp;» de la source citée. Les types propres à Gramps (Occupation, Age, Nickname...) et ceux que vous avez inventés fonctionnent, écrits comme Gramps les montre en anglais. Cela vaut aussi dans une recherche, par ex. <code>attribute_list['Occupation'].value == 'Farmer'</code>. Tab propose les champs de l'attribut après <code>['Occupation'].</code>.</p>
+<h3 id="trier-une-liste">Trier une liste <a id="sorting-a-list"></a></h3>
+<p>Cliquez sur l'en-tête de n'importe quelle colonne pour trier la liste selon elle, et encore pour inverser l'ordre. Cela vaut aussi pour vos propres colonnes.</p>
+<p>Les dates se trient par date. Les évènements sans date, et les individus sans naissance ou sans décès, viennent en premier dans l'ordre croissant. Les noms se trient comme dans la colonne Nom de la liste des individus&nbsp;: par nom de famille puis prénom, ou l'inverse, selon le format de noms de l'arbre. Cela comprend les colonnes Père et Mère de la liste des familles et toute colonne de noms à vous. Le lieu d'un évènement se trie comme la liste des lieux, par le nom propre du lieu puis par son titre.</p>
+<p>Quelques colonnes ne peuvent pas être triées, et cliquer sur leur en-tête ne fait rien. Les types, comme celui d'un évènement, en font partie. Gramps stocke un type comme un nombre, et ces nombres ne suivent pas l'ordre alphabétique (Mariage vient avant Naissance pour lui), donc trier selon eux aurait l'air faux. Il en va de même pour la colonne Type de la liste des médias et pour les titres des discussions et des récits. Dans la boîte de dialogue Colonnes, une colonne qui montre un type dit «&nbsp;Ne peut pas être trié&nbsp;».</p>
+<h3 id="trier-selon-deux-choses-à-la-fois">Trier selon deux choses à la fois <a id="sorting-by-two-things-at-once"></a></h3>
+<p>Chaque colonne qui peut être triée a un <strong>Puis trier par</strong> dans ses détails, dans la boîte de dialogue Colonnes. Cliquer sur l'en-tête de la colonne trie d'abord selon la colonne, et les lignes de même valeur selon ce que vous y choisissez. C'est ainsi qu'on groupe les enregistrements selon une chose et qu'on ordonne chaque groupe selon une autre. Dans la liste des individus, une colonne <code>birth.place.title</code> avec <strong>Naissance</strong> comme «&nbsp;Puis trier par&nbsp;» liste ensemble tous ceux qui sont nés au même endroit, le plus ancien d'abord. Une colonne «&nbsp;Âge au décès&nbsp;» avec <strong>Nom</strong> liste les individus par âge, et par ordre alphabétique pour chaque âge.</p>
+<p>Choisissez une autre des colonnes de la liste, ou <strong>Expression personnalisée…</strong> pour saisir votre propre expression GOQL, comme <code>len(citations)</code>&nbsp;; Tab complète les noms de champs, comme dans le champ de la valeur. <strong>Rien de plus</strong> ne laisse que l'ordre habituel de la liste. En dessous, <strong>Ordre complet</strong> énonce tout le tri, en finissant par l'ordre habituel de la liste («&nbsp;Lieu de naissance, puis Naissance, puis Nom&nbsp;»), qui départage ce qui est encore à égalité.</p>
+<p>Les dates se trient par date et les noms suivent le format de noms de l'arbre, comme dans une colonne. Le second tri va dans le même sens que la colonne&nbsp;: inverser la colonne l'inverse aussi.</p>
+<p>Pour vos propres colonnes, «&nbsp;Puis trier par&nbsp;» fait partie de la colonne, donc celui d'une colonne partagée est partagé aussi. Pour une colonne intégrée, il est gardé dans ce navigateur, comme l'ordre de la liste, et <strong>Rétablir les valeurs par défaut</strong> le remet. Certaines colonnes intégrées en ont déjà un&nbsp;: la colonne Date de la liste des évènements trie ceux de la même date par leur description, et la colonne Source de la liste des citations par page.</p>
+<p>Les types ne peuvent pas servir, pour la même raison qu'ils ne peuvent pas être triés, pas plus qu'un enregistrement entier ou une liste&nbsp;; le champ dit pourquoi quand vous enregistrez. Si l'expression lit quelque chose qu'aucune colonne ne montre encore, comme <code>birth.place.title</code>, l'enregistrement recharge la liste pour le récupérer.</p>
+<h3 id="trier-de-grandes-listes">Trier de grandes listes <a id="sorting-big-lists"></a></h3>
+<p>Trier selon une valeur intérieure à chaque enregistrement oblige le serveur à lire tous ceux de la liste pour chaque page qu'il envoie, ce qui sur un grand arbre prend des minutes et ralentit le serveur pour tous les autres. Des colonnes comme les dates, les parents, le lieu d'un évènement, la source d'une citation, le texte d'une note et la plupart de vos propres colonnes ne se trient donc que tant que la liste a au plus 5000 lignes. Sur une liste plus longue, l'en-tête ne réagit pas, et le survoler dit pourquoi&nbsp;; réduisez d'abord la liste par une recherche ou un filtre. Si une liste triée dépasse cette taille, par exemple quand vous effacez la recherche, elle revient à son ordre habituel et le dit.</p>
+<p>Les colonnes stockées comme un champ à part sur chaque enregistrement, comme ID Gramps, Description, Page ou Dernier changement, se trient à toute taille, de même que la colonne qui donne l'ordre normal d'une liste (le Nom des individus, le Titre des lieux).</p>
+<h3 id="garder-vos-colonnes-à-jour">Garder vos colonnes à jour <a id="keeping-your-columns-up-to-date"></a></h3>
+<p>Une colonne qui lit un autre enregistrement, comme <code>birth.place.title</code>, se met à jour quand celui-ci est modifié, de la même façon que la colonne intégrée Naissance suit une naissance modifiée, et <code>parent_families[0].father.primary_name</code> suit une modification du père. Il en va de même pour un décompte des propres évènements, citations, enfants, etc. d'un enregistrement&nbsp;: <code>len([e for e in events if e.type == "Burial"])</code> change quand l'un des évènements de l'individu est modifié.</p>
+<p>Si la liste est triée selon une telle valeur (Naissance, Père, ou une colonne à vous), modifier l'enregistrement lié déplace aussi la ligne à sa nouvelle place dans la liste.</p>
+<p>Quelques expressions lisent des enregistrements que la liste ne peut pas surveiller&nbsp;: les références venues d'autres enregistrements (<code>backlinks</code>), et un lien dans la condition d'un décompte, comme <code>len([e for e in events if e.place.title == "Chicago"])</code> (les évènements sont surveillés, leurs lieux non). Compter <code>f.father</code> dans les familles parentales est surveillé (c'est stocké dans les familles), mais <code>len(distinct([f.father.primary_name.first_name for f in parent_families]))</code> lit les propres enregistrements des pères, qui ne le sont pas. La boîte de dialogue les signale. Après la modification de ces enregistrements, la colonne peut rester périmée, même après avoir rechargé la page, jusqu'à ce que la liste soit de nouveau demandée au serveur&nbsp;: quand vous cherchez, triez ou enregistrez la boîte de dialogue Colonnes, ou quand le propre enregistrement de cette ligne change.</p>
 <h2 id="filtres">Filtres <a id="filters"></a></h2>
-<p>Un bouton <strong>Filtres</strong> à côté du titre de chaque liste principale
-(Personnes, Familles, Événements, Lieux, Dépôts, Sources, Citations,
-Médias, Notes ; toutes les listes sauf Étiquettes) ouvre une boîte de
-dialogue pour choisir un filtre enregistré ou créer le vôtre.</p>
-<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/filters.gif" alt="Construire un filtre sur la liste des Personnes à partir de deux règles, « Females » et « People with media » : appliqué, il réduit la liste à 34 personnes et l’en-tête nomme le filtre ; une fois retiré, la liste complète revient" width="720" height="428"></p>
-<h3 id="choisir-un-filtre-enregistré">Choisir un filtre enregistré <a id="picking-a-saved-filter"></a></h3>
-<p><strong>Charger un filtre enregistré…</strong> recharge un filtre nommé que vous avez
-enregistré auparavant. Sa première entrée, vide, repart de zéro.</p>
-<p>Le reste de la boîte de dialogue est caché derrière un interrupteur replié
-<strong>▸ Modifier les options</strong>, de sorte que choisir un filtre enregistré et
-appuyer sur Appliquer prend deux clics, avec l'éditeur complet à un clic.</p>
-<h3 id="créer-un-filtre">Créer un filtre <a id="building-a-filter"></a></h3>
-<p>Ouvrir <strong>Modifier les options</strong> fait apparaître le bouton <strong>Règles
-personnalisées</strong> et, sous un petit titre « Constructeur de filtre », un
-éditeur de règles.</p>
-<h4 id="règles-intégrées">Règles intégrées <a id="built-in-rules"></a></h4>
-<p><strong>+ Ajouter une règle</strong> ouvre une liste de règles courantes, avec
-recherche, regroupées par catégorie ; cliquez sur une règle pour
-l'ajouter. Quand le filtre est vide, la liste
-est déjà ouverte, si bien qu'appliquer une seule règle ne demande aucun
-clic de plus. Exemples :</p>
+<p>Un bouton <strong>Filtres</strong> à côté du titre de chaque liste principale (Individus, Familles, Évènements, Lieux, Dépôts, Sources, Citations, Médias, Notes&nbsp;; toutes les listes sauf Étiquettes) ouvre une boîte de dialogue pour réduire la liste.</p>
+<p>Un filtre est fait de <strong>règles</strong>, comme «&nbsp;Femmes&nbsp;», «&nbsp;Individus avec médias&nbsp;» ou «&nbsp;Date de naissance entre&nbsp;». Chaque règle fonctionne comme un filtre à elle seule&nbsp;: choisissez-la et appuyez sur Appliquer. Quand une règle ne suffit pas, un filtre peut en combiner plusieurs avec ET, OU et NON, et vous pouvez enregistrer cette combinaison sous un nom pour la réutiliser.</p>
+<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/filters.gif" alt="Construire un filtre sur la liste des individus à partir de deux règles, «&nbsp;Females&nbsp;» et «&nbsp;People with media&nbsp;»&nbsp;: appliqué, il réduit la liste à 34 personnes et l’en-tête nomme le filtre&nbsp;; une fois retiré, la liste complète revient" width="720" height="428"></p>
+<h3 id="choisir-un-filtre">Choisir un filtre <a id="picking-a-filter"></a></h3>
+<p><strong>Choisir un filtre…</strong>, en haut de la boîte de dialogue, liste tout ce que vous pouvez appliquer à la liste où vous êtes&nbsp;:</p>
+<ul>
+<li><strong>Filtres enregistrés</strong>&nbsp;: les combinaisons enregistrées dans cet arbre</li>
+<li><strong>Filtres intégrés</strong>&nbsp;: des combinaisons toutes faites fournies avec Gramps
+Connect</li>
+<li>chaque <strong>règle</strong> pour cette liste, groupée par catégorie (Relations pour les
+individus, puis Dates, Propriétés, Associations, Étiquettes, Vie privée)</li>
+<li><strong>Règles personnalisées</strong>&nbsp;: les règles écrites pour cet arbre</li>
+</ul>
+<p>Saisissez quelques lettres dans le champ pour en trouver un, choisissez-le et appuyez sur Appliquer. Rien ne change dans la liste avant cela. La première entrée, «&nbsp;Nouveau filtre&nbsp;», repart de zéro.</p>
+<p>Une règle qui attend quelque chose de vous, comme «&nbsp;Date de naissance entre&nbsp;» ou «&nbsp;Étiqueté&nbsp;», montre ses champs juste sous la liste, prêts pour la saisie. Remplissez-les, puis appuyez sur Appliquer.</p>
+<p>Le reste de la boîte de dialogue est rangé derrière un interrupteur replié <strong>▸ Modifier les options</strong>, donc choisir quelque chose et appuyer sur Appliquer suffit à la plupart des gens. L'éditeur complet pour combiner des règles est à un clic.</p>
+<h3 id="filtrer-par-parenté">Filtrer par parenté <a id="filtering-by-relatives"></a></h3>
+<p>Pour voir la famille de quelqu'un dans la liste des individus, sélectionnez cette personne et utilisez <strong>Filtrer par parents ▾</strong> dans le panneau du bas. Il est là pour une personne ou pour une sélection de plusieurs, jusqu'à 1000. Le menu propose <strong>Ascendants</strong>, <strong>Descendants</strong>, <strong>Parents</strong>, <strong>Enfants</strong>, <strong>Conjoints et partenaires</strong> et <strong>Frères et sœurs</strong>.</p>
+<p>En choisir un ouvre la boîte de dialogue Filtres avec cette règle remplie pour les personnes sélectionnées, mise en évidence un instant pour que vous voyiez ce qui a été ajouté. Appuyez sur Appliquer pour les voir. Rien ne change dans la liste avant cela.</p>
+<p>La nouvelle règle s'ajoute au filtre que vous avez déjà, jointe par ET. Si la liste ne montre que les femmes et que vous choisissez Descendants, vous obtenez les femmes parmi ces descendants. Pour obtenir plutôt tous ceux que les deux règles trouvent à elles deux, passez le groupe à OU dans le Constructeur de filtres. Pour ne garder que la parenté, retirez les autres règles.</p>
+<p>La règle nomme les personnes que vous avez sélectionnées, pas les parents trouvés, donc le filtre reste à jour&nbsp;: appliquez-le de nouveau après avoir ajouté un enfant à l'arbre, et l'enfant y figure. Il peut être enregistré comme tout autre filtre. Les règles et leurs options sont décrites sous <a href="#relationship-rules">Les règles de parenté</a>.</p>
+<p>Le titre du menu nomme les personnes de départ&nbsp;: «&nbsp;Parents de Thomas Hale&nbsp;:&nbsp;», ou le même avec le nombre des autres pour une sélection. Un nom long est coupé&nbsp;; laissez le pointeur dessus pour le lire en entier.</p>
+<h3 id="les-parents-des-personnes-que-montre-une-liste">Les parents des personnes que montre une liste <a id="relatives-of-the-people-a-list-shows"></a></h3>
+<p>Quand la liste des individus est filtrée par une seule règle qui dit qui elle montre, <strong>Filtrer par parents ▾</strong> a une seconde section qui part de ces personnes au lieu de celles qui sont sélectionnées. Cette règle peut être <strong>Avec signet</strong>, <strong>Individu par défaut</strong> ou l'une des règles de parenté. Avec la liste filtrée par Avec signet, la section est celle des parents des personnes avec signet&nbsp;; filtrée par les ascendants de l'individu par défaut, celle des parents de ces ascendants.</p>
+<p>Choisir dans cette section remplace la règle de la liste au lieu de s'y ajouter, et la nouvelle règle garde l'ancienne à l'intérieur. Sa pastille se lit par exemple «&nbsp;personnes avec signet&nbsp;», et elle est recalculée chaque fois que le filtre tourne&nbsp;: mettez quelqu'un d'autre en signet, et ses parents sont trouvés la fois suivante.</p>
+<p>Pas à pas, cela parcourt l'arbre aussi loin que vous voulez. Filtrez par vos signets, choisissez Ascendants avec À partir de la génération 2 pour obtenir les grands-parents, puis Enfants dans la seconde section pour obtenir leurs enfants&nbsp;: les oncles et tantes, et vos parents. Une chaîne peut aller jusqu'à quatre règles.</p>
+<p>Une règle gardée à l'intérieur d'une autre ne peut pas avoir <strong>Inclure ces personnes</strong> coché, et elle doit partir d'une seule chose&nbsp;: des personnes choisies une à une, un groupe, ou une autre règle. Quand la règle de la liste ne convient pas, ou que le filtre a plus d'une règle, la seconde section n'apparaît pas. Pour changer les options de la règle intérieure, retirez sa pastille et reconstruisez la chaîne.</p>
+<h3 id="les-filtres-intégrés">Les filtres intégrés <a id="built-in-filters"></a></h3>
+<p>Chaque arbre commence avec quelques filtres tout faits, sous «&nbsp;Filtres intégrés&nbsp;» dans <strong>Choisir un filtre…</strong>&nbsp;:</p>
+<ul>
+<li><strong>Lacunes de recherche</strong>&nbsp;: les individus sans date de naissance, à qui il
+manque un parent, ou sans sources</li>
+<li><strong>Individus sans sources</strong></li>
+<li><strong>Individus incomplets</strong>&nbsp;: les individus au nom incomplet, sans date de
+naissance, ou avec un évènement à qui il manque sa date ou son lieu</li>
+<li><strong>Familles sans sources</strong> et <strong>Évènements sans sources</strong>, dans ces listes</li>
+</ul>
+<p>Ils viennent avec l'application et ne sont pas stockés dans votre arbre, donc tout le monde les voit, invités compris, et ils peuvent s'améliorer dans les versions suivantes.</p>
+<h3 id="modifier-un-filtre-intégré">Modifier un filtre intégré <a id="changing-a-built-in-filter"></a></h3>
+<p>Choisissez un filtre intégré, changez ses règles sous <strong>Modifier les options</strong>, et appuyez sur <strong>Enregistrer</strong>. Votre version est alors enregistrée dans l'arbre, où elle prend la place du filtre intégré pour tout le monde. Une mention après son nom dit qu'il a été modifié. Tout ce qui l'utilise, comme une règle qui reprend un filtre enregistré, utilise dès lors votre version.</p>
+<p><strong>Restaurer l'original</strong>, en bas de la boîte de dialogue, supprime votre version et ramène celle fournie avec l'application. Un avis propose aussitôt <strong>Annuler</strong>, au cas où vous changeriez d'avis.</p>
+<p>Si une version ultérieure de Gramps Connect change un filtre intégré que vous avez modifié, le choisir affiche une note qui le dit. <strong>Garder la mienne</strong> conserve votre version et la note disparaît&nbsp;; <strong>Utiliser la nouvelle version</strong> restaure l'original.</p>
+<p>Pour partir d'un filtre intégré et en faire un filtre distinct, utilisez plutôt <strong>Copier…</strong>.</p>
+<h3 id="masquer-un-filtre-intégré">Masquer un filtre intégré <a id="hiding-a-built-in-filter"></a></h3>
+<p>Un filtre intégré ne peut pas être supprimé, mais <strong>Masquer</strong> (là où se trouve d'habitude Supprimer) le retire de la liste. Cela ne vaut que pour vous, dans ce navigateur, et ne change pas l'arbre. <strong>Afficher les filtres intégrés masqués</strong>, à côté de la liste, les ramène tous. Un filtre qui en utilise un masqué continue de fonctionner.</p>
+<h3 id="les-règles-intégrées">Les règles intégrées <a id="the-built-in-rules"></a></h3>
+<p>Il existe des dizaines de règles intégrées, qui correspondent à celles des filtres personnalisés de Gramps sur ordinateur. Des exemples pour les individus&nbsp;:</p>
 <ul>
 <li>Femmes / Hommes</li>
 <li>pas de date de naissance enregistrée</li>
@@ -325,85 +465,223 @@ l'arbre)</li>
 <li>né ou décédé entre deux dates que vous saisissez (toute date que Gramps
 comprend, pas seulement une année)</li>
 </ul>
-<p>Il y en a des dizaines d'autres, correspondant aux règles de filtres
-personnalisés de l'application de bureau. La liste intégrée couvre pour
-l'instant Personnes et Familles, comme le propre jeu de règles de
-l'application de bureau. Les autres listes ont tout de même la boîte de
-dialogue complète, avec vos propres règles et l'enregistrement et le
-chargement de filtres, simplement avec une liste intégrée vide au départ.</p>
-<h4 id="combiner-les-règles--et-ou-et-pas">Combiner les règles : ET, OU et PAS <a id="combining-rules-and-or-and-not"></a></h4>
-<p>Combinez plusieurs règles avec ET ou OU, et imbriquez un groupe de règles
-dans un autre pour mélanger les deux. Inversez n'importe quelle règle ou
-tout un groupe avec sa propre case à cocher. Pas besoin de créer un filtre
-« pas » séparé, contrairement à l'application de bureau.</p>
-<p>En coulisse, la boîte de dialogue construit le même GOQL que le mode GOQL
-du champ de recherche, affiché en lecture seule en dessous, dans Modifier
-les options.</p>
+<h4 id="les-règles-de-parenté">Les règles de parenté <a id="relationship-rules"></a></h4>
+<p>Dans la liste des individus, les règles <strong>Relations</strong> trouvent des personnes d'après leur lien avec celles que vous choisissez&nbsp;: <strong>Ascendants de</strong>, <strong>Descendants de</strong>, <strong>Parents de</strong>, <strong>Enfants de</strong>, <strong>Conjoints et partenaires de</strong> et <strong>Frères et sœurs de</strong>. <strong>Ajouter un individu…</strong> cherche quelqu'un à ajouter. Chaque personne apparaît comme une pastille avec son nom et son ID Gramps, et une règle peut partir de 1000 personnes au plus. Une personne supprimée depuis est signalée comme introuvable.</p>
+<p>Au-dessus de la recherche, <strong>L'individu par défaut</strong> et les personnes avec signet ajoutent un groupe au lieu d'une personne. Un groupe est recalculé chaque fois que le filtre tourne, donc la règle suit un changement d'individu par défaut ou de signets. Les groupes ne comptent pas dans les 1000.</p>
+<p>Chaque règle a quelques options&nbsp;:</p>
+<ul>
+<li><strong>Générations</strong> (Ascendants et Descendants)&nbsp;: jusqu'où aller. Laissé à
+«&nbsp;Tous&nbsp;», toutes les générations.</li>
+<li><strong>À partir de la génération</strong> (Ascendants et Descendants)&nbsp;: la génération la
+plus proche à garder. 1, les parents ou les enfants, sauf si vous changez&nbsp;;
+2 commence aux grands-parents ou aux petits-enfants. Quelqu'un lié de deux
+façons compte par la plus proche.</li>
+<li><strong>Parents biologiques seulement</strong> (Ascendants et Parents)&nbsp;: laisse de côté
+les parents adoptifs, les beaux-parents et les parents d'accueil.</li>
+<li><strong>Avec leurs conjoints</strong> (Descendants et Enfants)&nbsp;: ajoute les conjoints et
+partenaires de tous ceux trouvés.</li>
+<li><strong>Inclure les demi-frères et sœurs</strong> (Frères et sœurs)&nbsp;: désactivé, trouve
+les enfants des mêmes parents, comme dans Gramps&nbsp;; activé, ajoute ceux qui
+n'ont qu'un parent en commun.</li>
+<li><strong>Inclure ces personnes</strong>&nbsp;: ajoute au résultat celles que vous avez choisies.
+Sans cela elles sont laissées de côté, sauf si l'une est parente d'une autre
+dans la même règle, comme un frère et une sœur choisis ensemble dans Frères
+et sœurs.</li>
+</ul>
+<p>Un filtre peut trouver au plus 10 000 personnes par ces règles. Au-delà, la boîte de dialogue le dit et suggère moins de générations ou moins de personnes.</p>
+<p>Un invité ne voit que les individus qui ne sont pas privés, donc pour lui ces règles s'arrêtent à une personne privée&nbsp;: aucun ascendant n'est trouvé à travers un parent privé.</p>
+<h4 id="les-règles-intégrées-de-toutes-les-listes">Les règles intégrées de toutes les listes <a id="built-in-rules-on-every-list"></a></h4>
+<p>Chaque liste qui a un bouton Filtres (toutes sauf Étiquettes) a un ensemble de base de règles intégrées. Chacune reçoit celles qui ont un sens pour son type&nbsp;:</p>
+<ul>
+<li><strong>Étiqueté</strong> (avec un nom d'étiquette que vous saisissez), <strong>Privé</strong> et
+<strong>Non privé</strong>, dans toutes les listes</li>
+<li><strong>avec notes</strong>, dans toutes sauf Notes</li>
+<li><strong>avec médias</strong>, dans Familles, Évènements, Lieux, Sources et Citations</li>
+<li><strong>avec sources</strong>, dans Familles, Évènements, Lieux et Médias</li>
+<li><strong>avec attributs</strong>, dans Individus, Familles, Évènements, Sources,
+Citations et Médias</li>
+<li><strong>Individus inutilisés</strong>, <strong>Familles inutilisées</strong>, <strong>Évènements
+inutilisés</strong> et ainsi de suite, une par liste (voir
+<a href="#finding-unused-records">Trouver les enregistrements inutilisés</a>)</li>
+</ul>
+<h4 id="les-règles-propres-à-chaque-type">Les règles propres à chaque type <a id="rules-for-each-type"></a></h4>
+<p>Chaque liste sauf Individus a aussi la plupart des règles de Gramps sur ordinateur pour son type, avec une valeur à remplir&nbsp;:</p>
+<ul>
+<li><strong>Familles&nbsp;:</strong> le prénom contient, le nom contient et l'identifiant Gramps
+correspond à une expression régulière, chacun pour le père, la mère ou un
+enfant&nbsp;;
+Le type de relation est&nbsp;; Nombre d'enfants&nbsp;; A un évènement familial de type
+(éventuellement entre deux dates)&nbsp;; A un évènement familial dont le nom de
+lieu ou la description contient&nbsp;; A l'attribut&nbsp;; Cite la source
+d'identifiant Gramps&nbsp;; A une citation dont Volume/Page contient&nbsp;; Nombre
+d'ordonnances SDJ</li>
+<li><strong>Évènements&nbsp;:</strong> Le type d'évènement est, Date de l'évènement entre, La
+description contient, A l'attribut (un type d'attribut et une partie de sa
+valeur)</li>
+<li><strong>Lieux&nbsp;:</strong> Le type de lieu est, Le nom contient (le nom propre du lieu ou un
+autre nom), Le code contient, Lieux sans coordonnées</li>
+<li><strong>Sources&nbsp;:</strong> Le titre, L'auteur, L'abréviation ou Les informations de
+publication contiennent, Nombre de dépôts, La cote dans le dépôt contient,
+A l'attribut</li>
+<li><strong>Citations&nbsp;:</strong> Volume/Page contient, Niveau de confiance au moins, Date
+entre, L'identifiant Gramps de la source est ou correspond à une expression
+régulière, Le titre ou L'auteur de la source contient, A l'attribut</li>
+<li><strong>Médias&nbsp;:</strong> Le titre, Le type de média ou Le chemin contient, Date entre, A
+l'attribut, Cite la source d'identifiant Gramps, A une citation dont
+Volume/Page contient</li>
+<li><strong>Dépôts&nbsp;:</strong> Le nom contient, Le type de dépôt est, L'adresse contient,
+L'adresse web contient</li>
+<li><strong>Notes&nbsp;:</strong> Le texte contient, Le texte correspond à une expression
+régulière, Le type de note est</li>
+</ul>
+<h4 id="les-règles-communes-à-ces-listes">Les règles communes à ces listes <a id="rules-shared-by-those-lists"></a></h4>
+<p>Ces huit listes ont aussi ces règles en commun&nbsp;:</p>
+<ul>
+<li><strong>L'identifiant Gramps est</strong>, <strong>L'identifiant Gramps correspond à une
+expression régulière</strong>, <strong>Modifié depuis</strong> et <strong>Nombre de références</strong> (plus
+de, moins de ou exactement un nombre), dans les huit</li>
+<li><strong>Les notes contiennent le texte</strong>, <strong>Les notes correspondent à une
+expression régulière</strong> et <strong>A une note de type</strong>, dans toutes sauf Notes</li>
+<li><strong>A une citation de niveau de confiance au moins</strong>, dans Familles,
+Évènements, Lieux et Médias</li>
+</ul>
+<h4 id="remplir-les-valeurs">Remplir les valeurs <a id="filling-in-values"></a></h4>
+<p>Une valeur de type (d'évènement, de lieu, de note, de dépôt, de relation ou d'attribut) propose les types standard de Gramps pendant la saisie, et accepte aussi le nom d'un type personnalisé. Les attributs de sources et de citations sont toujours personnalisés dans Gramps, donc saisissez simplement le nom. Les comparaisons de texte et d'expressions régulières ne tiennent pas compte des majuscules, comme dans Gramps sur ordinateur. <strong>Modifié depuis</strong> accepte une date comme 2024-05-01, avec une heure facultative comme 2024-05-01 14:30, dans votre propre fuseau horaire.</p>
+<h4 id="différences-avec-gramps-sur-ordinateur">Différences avec Gramps sur ordinateur <a id="differences-from-the-desktop-app"></a></h4>
+<p>Quelques règles de Gramps sur ordinateur fonctionnent autrement ici&nbsp;:</p>
+<ul>
+<li>Les règles de <strong>date entre</strong> utilisent un simple intervalle de dates. Celle
+de Gramps compte aussi les dates «&nbsp;vers&nbsp;» et «&nbsp;avant&nbsp;» comme se recouvrant.</li>
+<li><strong>Le nom contient</strong> pour les lieux, et le <strong>nom de lieu</strong> des évènements
+familiaux, ne cherchent pas dans le titre complet construit d'après les lieux
+englobants.</li>
+<li>Les règles sur les noms des membres d'une famille regardent le premier nom de
+famille de chaque nom. C'est son nom principal, sauf si une personne qui en a
+plusieurs en a marqué un autre comme principal.</li>
+<li><strong>L'adresse contient</strong> pour les dépôts cherche dans chaque partie d'une
+adresse (rue, ville, pays...) séparément, donc un texte à cheval sur deux
+parties, comme «&nbsp;Main St, Springfield&nbsp;», ne correspond pas.</li>
+<li><strong>L'identifiant Gramps de la source est</strong> pour les citations trouve ce qu'elle
+dit. La même règle dans Gramps sur ordinateur (6.0) ne trouve jamais rien.</li>
+<li>Les règles <strong>Relations</strong> partent de personnes que vous choisissez, jusqu'à
+1000 dans une règle. Les règles d'ascendants et de descendants de Gramps
+partent d'une seule personne. Ses règles de parents, enfants, conjoints et
+frères et sœurs ne partent que des personnes que trouve un autre filtre, donc
+y chercher les frères et sœurs d'une personne oblige à créer d'abord un
+filtre pour elle.</li>
+<li><strong>Frères et sœurs de</strong> regarde toutes les familles dont une personne est
+l'enfant, et peut inclure les demi-frères et sœurs. La règle de Gramps ne
+regarde que la première famille parentale.</li>
+<li><strong>À partir de la génération</strong> compte chaque personne par son lien le plus
+proche. Les règles de Gramps «&nbsp;à au moins N générations&nbsp;» comptent toutes
+les façons d'être parent, donc après un mariage entre cousins, quelqu'un qui
+est à la fois grand-parent et arrière-grand-parent correspond là-bas «&nbsp;à
+partir de la génération 3&nbsp;», mais pas ici.</li>
+</ul>
+<p>Les individus ont leurs propres règles, décrites plus haut. Leurs autres règles de Gramps sur ordinateur ne sont pas encore ici&nbsp;; d'ici là, vous pouvez écrire les vôtres comme Règles personnalisées.</p>
+<h4 id="signets-individu-par-défaut-et-filtres-enregistrés">Signets, individu par défaut et filtres enregistrés <a id="bookmarks-home-person-and-saved-filters"></a></h4>
+<p>Trois règles utilisent ce qui est déjà réglé dans l'application au lieu d'une valeur que vous saisissez&nbsp;:</p>
+<ul>
+<li><strong>Avec signet</strong>, dans toutes les listes, trouve les enregistrements marqués
+d'une étoile comme <a href="#bookmarks">signets</a>. Ce sont les signets partagés de
+l'arbre, donc elle trouve les mêmes enregistrements pour tout le monde.</li>
+<li><strong>Individu par défaut</strong>, dans Individus, trouve votre
+<a href="#the-home-person">individu par défaut</a>. Elle est grisée tant que vous n'en
+avez pas défini. La version de Gramps utilise plutôt l'individu par défaut de
+la base de données, qui peut être quelqu'un d'autre.</li>
+<li>Une règle qui reprend un filtre enregistré apparaît dans <strong>+ Ajouter une
+règle</strong> sous <strong>Filtres enregistrés</strong>, une fois pour chaque filtre enregistré
+du même genre. Elle trouve ce que ce filtre trouve, donc vous pouvez partir
+d'un filtre déjà enregistré, ou utiliser NON pour trouver tous ceux qu'il
+laisse de côté. Un filtre enregistré peut en utiliser un autre. Celui que
+vous modifiez est grisé dans la liste, puisqu'un filtre ne peut pas
+s'utiliser lui-même.</li>
+</ul>
+<p>Ces règles utilisent les signets, l'individu par défaut et les filtres enregistrés tels qu'ils sont quand vous cliquez sur <strong>Appliquer</strong>. Si un signet ou un filtre enregistré change ensuite, appliquez de nouveau le filtre pour en tenir compte.</p>
+<h3 id="combiner-des-règles-dans-un-filtre">Combiner des règles dans un filtre <a id="combining-rules-into-a-filter"></a></h3>
+<p>Ouvrez <strong>Modifier les options</strong> pour voir le <strong>Constructeur de filtres</strong>. Ce que vous avez pris dans <strong>Choisir un filtre…</strong> y est déjà, donc vous pouvez partir d'une règle et en ajouter.</p>
+<p><strong>+ Ajouter une règle</strong> ouvre une liste des mêmes règles, groupées de la même façon, où vous pouvez chercher&nbsp;; cliquez sur l'une d'elles pour l'ajouter. Quand le filtre est vide, la liste est déjà ouverte.</p>
+<p>Combinez plusieurs règles avec ET ou OU, et imbriquez un groupe de règles dans un autre pour mélanger les deux. Inversez n'importe quelle règle ou tout un groupe avec sa propre case <strong>NON</strong>. Il n'y a pas de filtre «&nbsp;non&nbsp;» à créer à part, contrairement à Gramps sur ordinateur.</p>
+<p>En coulisse, la boîte de dialogue construit le même GOQL que le mode GOQL du champ de recherche, affiché en lecture seule sous le Constructeur de filtres.</p>
+<h4 id="quand-il-ny-a-pas-de-règles-à-ajouter">Quand il n'y a pas de règles à ajouter <a id="when-there-are-no-rules-to-add"></a></h4>
+<p>Si une liste n'a rien à proposer, ni règles intégrées ni règles personnalisées, <strong>+ Ajouter une règle</strong> ne montre pas un champ de recherche vide. Il dit qu'il n'y a pas encore de règles pour cette liste et vous renvoie au bouton <strong>Règles personnalisées</strong>, juste au-dessus du Constructeur de filtres. Une fois que vous y avez enregistré une règle, elle apparaît dans <strong>+ Ajouter une règle</strong> avec le champ de recherche habituel.</p>
 <h3 id="modifier-un-filtre-enregistré">Modifier un filtre enregistré <a id="changing-a-saved-filter"></a></h3>
-<p>Pour modifier un filtre enregistré, chargez-le et modifiez ses règles dans
-Modifier les options. Une note « Modifications non enregistrées »
-apparaît alors à côté de la liste déroulante.</p>
-<p>Passer à un autre filtre enregistré (ou revenir au vide) pendant que cette
-note est affichée demande d'abord confirmation, de sorte qu'une
-modification en cours n'est jamais perdue en choisissant autre chose dans
-la liste.</p>
+<p>Pour changer un filtre enregistré, choisissez-le et modifiez ses règles dans Modifier les options. Une note «&nbsp;Modifications non enregistrées&nbsp;» apparaît alors à côté de la liste déroulante.</p>
+<p>Choisir autre chose dans <strong>Choisir un filtre…</strong> pendant que cette note est affichée vous demande d'abord confirmation, pour qu'une modification en cours ne soit jamais perdue. Passer d'une règle seule à une autre ne demande rien, puisqu'un clic suffit pour la reprendre.</p>
 <h3 id="enregistrer-un-filtre">Enregistrer un filtre <a id="saving-a-filter"></a></h3>
 <ul>
-<li><strong>Enregistrer</strong> (actif dès que vous avez changé quelque chose)
-enregistre vos modifications dans le filtre chargé.</li>
-<li><strong>Copier…</strong> laisse l'original intact et crée un filtre distinct, nommé
-au départ « nom de ce filtre (copie) ».</li>
-<li><strong>Enregistrer…</strong> (quand rien n'est chargé) nomme un nouveau filtre pour
-la première fois.</li>
+<li><strong>Enregistrer</strong> (actif dès que vous avez changé quelque chose) enregistre
+vos modifications dans le filtre chargé.</li>
+<li><strong>Copier…</strong> laisse l'original intact et crée un filtre distinct, nommé au
+départ d'après lui avec la mention «&nbsp;(copie)&nbsp;».</li>
+<li><strong>Enregistrer…</strong> (quand aucun filtre enregistré n'est choisi) nomme un
+nouveau filtre pour la première fois, donc une règle seule avec ses valeurs
+remplies peut aussi être enregistrée.</li>
 </ul>
 <p>Copier et Enregistrer refusent un nom déjà utilisé par un autre filtre
 enregistré de la même liste, directement dans la boîte de dialogue de
 nommage, pour qu'un second filtre ne puisse pas masquer le premier.</p>
 <h3 id="supprimer-un-filtre">Supprimer un filtre <a id="deleting-a-filter"></a></h3>
-<p><strong>Supprimer</strong> retire le filtre enregistré chargé et vide le Constructeur
-de filtre. Il se trouve dans la rangée de boutons du bas, à côté
-d'Effacer, Enregistrer et Appliquer, et il est désactivé quand rien n'est
-chargé (« Nouveau filtre »).</p>
-<h3 id="fermer-sans-enregistrer">Fermer sans enregistrer <a id="closing-without-saving"></a></h3>
-<p>Il n'y a pas de bouton Annuler. La boîte de dialogue n'écrit rien tant que
-vous ne cliquez pas sur Appliquer, Enregistrer ou Copier ; la fermer de
-toute autre façon (le × ou un clic à côté) annule donc déjà.</p>
+<p><strong>Supprimer</strong> retire le filtre enregistré choisi et vide le Constructeur de filtres. Il se trouve dans la rangée de boutons du bas, à côté d'Effacer, Enregistrer et Appliquer, et il est désactivé sauf si un filtre enregistré est choisi. Les règles intégrées et les règles personnalisées ne peuvent pas être supprimées d'ici. Pour un filtre intégré, le bouton est plutôt <strong>Masquer</strong>, ou <strong>Restaurer l'original</strong> s'il a été modifié (voir <a href="#built-in-filters">Les filtres intégrés</a>).</p>
 <h3 id="règles-personnalisées">Règles personnalisées <a id="custom-rules"></a></h3>
-<p>Besoin d'une règle absente de la liste intégrée ? <strong>Règles
+<p>Besoin d'une règle absente de la liste intégrée&nbsp;? <strong>Règles
 personnalisées</strong>, dans Modifier les options, ouvre un petit gestionnaire
 où vous nommez et enregistrez un extrait GOQL brut. C'est le seul endroit
-des Filtres qui accepte du texte de requête brut. Un « i » cerclé à côté
+des Filtres qui accepte du texte de requête brut. Un «&nbsp;i&nbsp;» cerclé à côté
 ouvre la même référence de syntaxe GOQL que le champ de recherche.</p>
 <p>L'extrait est exécuté sur votre arbre en arrière-plan pendant la saisie,
 si bien que <strong>Créer</strong> et <strong>Enregistrer</strong> ne s'activent qu'une fois qu'il
 est valide. Une faute de frappe est repérée tout de suite, pas à la
 prochaine utilisation de la règle.</p>
-<p>Modifiez ou supprimez toute règle que vous avez créée. Chacune apparaît
-ensuite comme une règle ordinaire et réutilisable dans <strong>+ Ajouter une
-règle</strong>.</p>
+<p>Le champ du fragment a la même complétion par Tab que le champ de recherche GOQL (voir <a href="#tab-completion-in-goql-search">Complétion par Tab dans la recherche GOQL</a>). Un paramètre comme <code>{minAge}</code> compte comme une valeur, donc <code>birth.date.sortval &lt; {minAge} </code> + Tab propose quand même <code>and</code> et <code>or</code>.</p>
+<p>Modifiez ou supprimez toute règle que vous avez créée. Dès lors, elle est dans <strong>Choisir un filtre…</strong>, sous Règles personnalisées, pour l'utiliser seule, et dans <strong>+ Ajouter une règle</strong> pour la combiner avec d'autres.</p>
+<h4 id="les-noms-de-colonnes-dans-les-règles">Les noms de colonnes dans les règles <a id="column-names-in-rules"></a></h4>
+<p>Une règle peut nommer une colonne entre accents graves, comme dans le champ de recherche (voir <a href="#using-a-columns-name-in-goql">Utiliser le nom d'une colonne dans GOQL</a>). La règle reste liée à la colonne&nbsp;: changez l'expression de la colonne, et toutes les règles qui la nomment, ainsi que les filtres enregistrés qui les utilisent, suivent à leur prochaine exécution. Renommer la colonne ne casse pas la règle&nbsp;; modifier la règle montre le nouveau nom.</p>
+<p>Les règles sont partagées avec tous ceux qui utilisent l'arbre, donc une règle ne peut nommer que des colonnes intégrées et des colonnes partagées avec l'arbre, pas celles gardées seulement dans votre navigateur. Si une colonne que nomme une règle est supprimée de l'arbre, utiliser la règle dit quelle règle et quelle colonne.</p>
 <h4 id="règles-avec-paramètres">Règles avec paramètres <a id="rules-with-parameters"></a></h4>
-<p>Une règle personnalisée peut avoir ses propres paramètres nommés et typés,
-comme les règles intégrées d'étiquette et de date. Ajoutez un ou plusieurs
-paramètres (Texte ou Entier) et référencez chacun par <code>{name}</code> dans le
-GOQL. Une fois enregistrée, la règle affiche un champ à remplir dans
-<strong>+ Ajouter une règle</strong>.</p>
-<h3 id="voir-le-filtre-actif">Voir le filtre actif <a id="seeing-the-active-filter"></a></h3>
-<p>Quand un filtre est actif, l'en-tête de la liste affiche un résumé en
-langage clair à côté du bouton Filtres et de son bouton d'effacement (×),
-par exemple « Femmes ET PAS (Veuve OU Divorcée) », pour que vous sachiez ce
-qui est appliqué sans ouvrir la boîte de dialogue.</p>
+<p>Une règle personnalisée peut avoir ses propres paramètres nommés et typés, comme les règles intégrées d'étiquette et de date. Ajoutez un ou plusieurs paramètres (Texte ou Entier) et citez chacun par <code>{name}</code> dans le GOQL. Une fois enregistrée, choisir la règle affiche un champ pour chaque valeur, comme pour une règle intégrée qui en demande une.</p>
+<h3 id="où-les-filtres-et-les-règles-sont-gardés">Où les filtres et les règles sont gardés <a id="where-filters-and-rules-are-kept"></a></h3>
+<p>Les filtres enregistrés et les règles personnalisées sont gardés dans l'arbre, donc tous ceux qui l'utilisent peuvent s'en servir. Chacun est un média, étiqueté «&nbsp;Saved Filter&nbsp;» ou «&nbsp;Custom Rule&nbsp;», et c'est ainsi qu'il apparaît dans la liste des médias. Sa colonne Type dit «&nbsp;Filtre enregistré&nbsp;» ou «&nbsp;Règle personnalisée&nbsp;» et non «&nbsp;Document&nbsp;», pour qu'on les distingue facilement des vrais documents.</p>
+<p>Changez-les dans Filtres, comme décrit plus haut, pas depuis la liste des médias. En supprimer un dans la liste des médias le retire pour tout le monde, et comme tout autre changement, cela peut s'annuler depuis l'Historique.</p>
+<h3 id="trouver-les-enregistrements-inutilisés">Trouver les enregistrements inutilisés <a id="finding-unused-records"></a></h3>
+<p>Chaque liste a une règle intégrée qui trouve les enregistrements que rien d'autre dans l'arbre n'utilise&nbsp;: <strong>Individus inutilisés</strong>, <strong>Familles inutilisées</strong>, <strong>Évènements inutilisés</strong>, <strong>Lieux inutilisés</strong>, <strong>Dépôts inutilisés</strong>, <strong>Sources inutilisées</strong>, <strong>Citations inutilisées</strong>, <strong>Médias inutilisés</strong> et <strong>Notes inutilisées</strong>. Elles sont sous <strong>Associations</strong> dans <strong>+ Ajouter une règle</strong>. Ensemble, elles font le travail de l'outil de Gramps sur ordinateur qui retire les objets inutilisés, et qui les montre tous dans une seule fenêtre.</p>
+<p>Un enregistrement compte comme inutilisé quand rien ne pointe vers lui&nbsp;: un évènement qui n'appartient à personne, une note rattachée à rien, une source sans citations, un lieu sans évènements ni lieux à l'intérieur. Une famille inutilisée n'a personne. Un individu inutilisé n'appartient à aucune famille et n'a pas d'associations, ni vers quelqu'un ni venant de quelqu'un. Une note qui contient un lien vers un enregistrement, comme une image placée dans son texte, compte comme l'utilisant.</p>
+<p>Certains enregistrements sont faits pour rester seuls, donc ces règles les laissent de côté&nbsp;: les notes de type À faire et Lien (comme l'outil de Gramps), les discussions, les messages, les récits, les dossiers et comptes rendus du tableau des preuves, les articles, et les médias propres à l'application&nbsp;: Gramplets, filtres enregistrés, règles personnalisées, colonnes de liste, surcouches de carte, et rapports et exports générés.</p>
+<p>Une photo ou un évènement utilisé dans un récit, et un enregistrement épinglé sur un tableau des preuves, comptent comme utilisés (voir <a href="data-model-and-editing.html#stories-and-case-files-in-referenced-by">Les récits et dossiers dans Référencé par</a>). Un récit ou un dossier enregistré avant cet ajout ne compte qu'une fois modifié et enregistré de nouveau. D'ici là, ce qu'il montre peut figurer comme inutilisé.</p>
+<p>Supprimer des enregistrements inutilisés peut en rendre d'autres inutilisés. Une fois les citations inutilisées supprimées, leurs sources n'en ont peut-être plus, donc relancez ensuite <strong>Sources inutilisées</strong>. L'outil de Gramps fonctionne de même.</p>
+<p>Pour supprimer ce que trouve une règle, voir <a href="#acting-on-everything-a-filter-finds">Agir sur tout ce que trouve un filtre</a>. Une suppression peut s'annuler&nbsp;: voir <a href="data-model-and-editing.html#undoing-a-delete">Annuler une suppression</a>.</p>
 <h3 id="agir-sur-tout-ce-que-trouve-un-filtre">Agir sur tout ce que trouve un filtre <a id="acting-on-everything-a-filter-finds"></a></h3>
 <p>Pour supprimer ou étiqueter tous les enregistrements que trouve un filtre
 ou une recherche, appuyez sur Ctrl/Cmd+A dans la liste pour les
 sélectionner tous, puis utilisez Supprimer ou Étiquette. Voir
 <a href="data-model-and-editing.html#selecting-everything-a-list-shows">Sélectionner tout ce qu'affiche une liste</a>.</p>
-<h2 id="la-personne-de-référence">La personne de référence <a id="the-home-person"></a></h2>
+<h2 id="lindividu-par-défaut">L'individu par défaut <a id="the-home-person"></a></h2>
 <p>Définissez une personne comme votre propre point de référence dans
 l'arbre. La page d'Accueil et certaines extensions de la communauté s'en
 servent.</p>
-<p>Lorsque vous ouvrez la liste des Personnes pour la première fois dans une
-session, la personne de référence est sélectionnée au lieu de la première
-ligne, sauf si vous arrivez avec une personne précise déjà choisie.</p>
+<p>Lorsque vous ouvrez la liste des individus pour la première fois dans une
+session, l'individu par défaut est sélectionné au lieu de la première ligne, sauf si vous arrivez avec une personne précise déjà choisie.</p>
+<h3 id="changer-ou-retirer-lindividu-par-défaut">Changer ou retirer l'individu par défaut <a id="changing-or-clearing-the-home-person"></a></h3>
+<p>Dans la carte <strong>Individu et famille par défaut</strong> de la page Accueil, le crayon à côté du nom de votre individu par défaut en choisit un autre. La même boîte de dialogue a un choix pour ne pas en avoir, qui le retire et laisse la page Accueil, les diagrammes et la liste des individus tels qu'ils sont pour quelqu'un qui n'en a jamais défini.</p>
+<p>Votre choix est gardé dans ce navigateur, donc un autre ordinateur ou navigateur commence sans lui, sauf si le propriétaire de l'arbre a lié votre compte à un individu (voir plus bas).</p>
+<h3 id="lindividu-lié-à-votre-compte">L'individu lié à votre compte <a id="the-person-linked-to-your-account"></a></h3>
+<p>Le propriétaire de l'arbre peut lier votre compte à l'individu que vous êtes dans l'arbre (voir <a href="administration-and-settings.html#linking-a-user-to-a-person">Lier un utilisateur à un individu</a>). Cet individu est alors votre individu par défaut sur tous les ordinateurs et navigateurs où vous vous connectez, sans que vous ayez rien à régler.</p>
+<p>Vous pouvez quand même en choisir un autre, ou aucun&nbsp;; ce choix ne vaut que dans ce navigateur. Quand il diffère de l'individu lié à votre compte, la même boîte de dialogue a <strong>Revenir à moi</strong>, qui revient à celui-ci.</p>
+<p>Seul le propriétaire peut définir ou changer le lien, donc s'il est faux, demandez-lui. Il faut un serveur Gramps Web API 3.27 ou plus récent.</p>
+<h3 id="lindividu-par-défaut-propre-à-larbre">L'individu par défaut propre à l'arbre <a id="the-trees-own-home-person"></a></h3>
+<p>Un arbre peut aussi avoir son propre individu par défaut&nbsp;: celui défini dans Gramps avec <strong>Édition → Définir l'individu par défaut</strong>, qui vient avec l'arbre quand vous ouvrez un arbre de Gramps ou importez une sauvegarde de Gramps. Quand vous n'avez choisi personne dans ce navigateur et que votre compte n'est lié à aucun individu, c'est lui votre individu par défaut. En choisir un autre ne change pas celui de l'arbre, que Gramps montre toujours.</p>
+<h3 id="aller-à-lindividu-par-défaut">Aller à l'individu par défaut <a id="going-to-the-home-person"></a></h3>
+<p>Le bouton maison, tout à droite de l'en-tête de la liste des individus, en face de <strong>Filtres</strong>, va directement à votre individu par défaut&nbsp;: il le sélectionne dans la liste et montre ses détails, où que vous soyez dans la liste.</p>
+<p>Si vous n'avez pas encore défini d'individu par défaut, le bouton fait plutôt de l'individu sélectionné votre individu par défaut, comme <strong>Édition → Définir l'individu par défaut</strong> dans Gramps. Quand personne n'est sélectionné, il est grisé.</p>
+<h3 id="la-famille-par-défaut">La famille par défaut <a id="the-home-family"></a></h3>
+<p>Une famille par défaut est un signet avec un nom&nbsp;: une famille à laquelle vous revenez souvent, comme le couple dont descendent tous les cousins d'un projet. Elle est sur la page Accueil, dans la carte <strong>Individu et famille par défaut</strong>.</p>
+<p>C'est au départ la propre famille de votre individu par défaut (la première, s'il en a plusieurs), ou celle de ses parents s'il n'en a pas. Ensuite elle reste telle quelle, même si vous changez d'individu par défaut.</p>
+<p>Le crayon à côté en choisit une autre, ou prenez <strong>Utiliser la famille de l'individu par défaut</strong> dans la même boîte de dialogue pour la définir d'après votre individu par défaut du moment. Comme l'individu par défaut, elle est gardée dans ce navigateur, séparément pour chaque arbre, et personne d'autre ne voit de différence.</p>
+<p>Le bouton maison tout à droite de l'en-tête de la liste des familles y va directement, comme celui d'Individus pour l'individu par défaut. S'il n'y a pas de famille par défaut, le bouton fait de la famille sélectionnée la famille par défaut.</p>
+<p>Les recherches, filtres et Gramplets peuvent l'utiliser par son nom (voir <a href="#the-home-person-home-family-and-bookmarks-in-goql">L'individu par défaut, la famille par défaut et les signets dans GOQL</a>).</p>
+<h3 id="votre-lien-de-parenté-avec-lindividu-par-défaut">Votre lien de parenté avec l'individu par défaut <a id="relationship-to-your-home-person"></a></h3>
+<p>Quand vous sélectionnez une personne dans Individus, une ligne juste sous les boutons en haut du panneau de droite dit quel est son lien avec votre individu par défaut, par exemple cousine au second degré ou beau-père. <strong>Graphe</strong> montre les personnes intermédiaires dans la <a href="data-model-and-editing.html#the-relationship-window">fenêtre Relation</a>. Avec deux personnes sélectionnées, la même phrase les relie plutôt l'une à l'autre (voir <a href="data-model-and-editing.html#how-two-selected-people-are-related">Le lien de parenté entre deux individus sélectionnés</a>).</p>
+<p>La recherche suit parents, enfants, frères et sœurs et mariages jusqu'à 15 liens&nbsp;; au-delà, la ligne dit qu'ils ne sont pas apparentés. Pour l'individu par défaut lui-même, elle le dit. Elle attend un moment après votre sélection, donc parcourir rapidement la liste ne lance pas une recherche pour chaque ligne au passage.</p>
 </article>
 <footer><a href="https://github.com/dsblank/gramps-connect/wiki/Search-and-Filters.fr">GitHub Wiki</a></footer>
 </main>

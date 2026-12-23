@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tableau des preuves · Gramps Connect</title>
+<meta name="description" content="Le tableau des preuves est le tableau de liège d'un détective, pour travailler sur une seule question de recherche. Vous y épinglez les personnes et les…">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Tableau des preuves · Gramps Connect">
+<meta property="og:description" content="Le tableau des preuves est le tableau de liège d'un détective, pour travailler sur une seule question de recherche. Vous y épinglez les personnes et les…">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/fr/evidence-board.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/fr/evidence-board.html">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/evidence-board.html">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/evidence-board.html">
+<link rel="alternate" hreflang="es" href="https://dsblank.github.io/gramps-connect/docs/es/evidence-board.html">
+<link rel="alternate" hreflang="fr" href="https://dsblank.github.io/gramps-connect/docs/fr/evidence-board.html">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/evidence-board.html">
+<link rel="icon" href="../../app/public/favicon-32.png">
+<link rel="stylesheet" href="../../app/src/design/tokens.css">
+<link rel="stylesheet" href="../docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="../docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../../"><img src="../../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../../blog/">Blog</a>
+<a href="../../tour/">Tours</a>
+<a href="./">Documentation</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="Rechercher..." aria-label="Recherche" data-lang="fr" data-none="Aucune correspondance">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">Menu</button>
+</div>
+<nav class="pages" id="pages" aria-label="Documentation">
+<p><strong><a href="./">Accueil</a></strong></p>
+<p><strong>Pour commencer</strong></p>
+<ul>
+<li><a href="overview.html">Aperçu</a></li>
+<li><a href="installing.html">Installation</a></li>
+<li><a href="deploying.html">Déploiement</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<p><strong>Utiliser l'application</strong></p>
+<ul>
+<li><a href="working-together.html">Travailler ensemble</a></li>
+<li><a href="messaging.html">Messagerie</a></li>
+<li><a href="search-and-filters.html">Recherche et filtres</a></li>
+<li><a href="goql.html">GOQL (recherche avancée)</a></li>
+<li><a href="charts.html">Diagrammes</a></li>
+<li><a href="maps.html">Cartes</a></li>
+<li><a href="stories-and-photos.html">Récits et photos</a></li>
+<li><a href="data-model-and-editing.html">Modèle de données et édition</a></li>
+<li><a href="citations.html">Citations</a></li>
+<li><a href="evidence-board.html" aria-current="page">Tableau des preuves</a></li>
+<li><a href="gramplets.html">Gramplets et Gramplet Store</a></li>
+<li><a href="administration-and-settings.html">Administration et réglages</a></li>
+</ul>
+<p><strong>Construire et contribuer</strong></p>
+<ul>
+<li><a href="architecture.html">Architecture</a></li>
+<li><a href="under-the-hood.html">Sous le capot</a></li>
+<li><a href="development.html">Développement</a></li>
+<li><a href="writing-gramplets.html">Écrire des Gramplets</a></li>
+<li><a href="roadmap.html">Feuille de route et limitations</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">Dépôt GitHub</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="Résultats de la recherche" hidden></section>
+<article data-lang="fr">
+<p>🌐 <em><a href="../evidence-board.html">English</a> · <a href="../de/evidence-board.html">Deutsch</a> · <a href="../es/evidence-board.html">Español</a></em></p>
+<h1 id="tableau-des-preuves">Tableau des preuves</h1>
+<p>Le tableau des preuves est le tableau de liège d'un détective, pour travailler sur une seule question de recherche. Vous y épinglez les personnes et les enregistrements concernés, vous les reliez avec du fil, et vous enregistrez quand le dossier tient debout. Il ne montre que les principaux détails de chaque enregistrement et les liens entre eux, avec les preuves au premier plan. L'édition complète reste dans les éditeurs et les listes habituels.</p>
+<p>Rien de ce que vous faites sur le tableau n'entre dans l'arbre avant que vous n'enregistriez. D'ici là, chaque changement attend comme un <em>point en suspens</em>, et vous pouvez regarder toute la liste, en retirer des éléments ou tout abandonner.</p>
+<h2 id="les-dossiers">Les dossiers <a id="case-files"></a></h2>
+<h3 id="commencer-un-dossier">Commencer un dossier <a id="starting-a-case"></a></h3>
+<p>Chaque tableau appartient à un <em>dossier</em>. Ouvrez <strong>Dossiers</strong> dans la barre de navigation et cliquez sur <strong>Nouveau dossier</strong>. Donnez un nom au dossier et, si vous le voulez, la question à laquelle il cherche à répondre («&nbsp;Qui étaient les parents de Ruth Carter&nbsp;?&nbsp;»). Les deux s'affichent en haut du tableau, après <strong>Tableau des preuves</strong>. Cliquez sur l'un ou l'autre pour le changer.</p>
+<p>Un nouveau tableau montre une carte avec deux façons de débuter&nbsp;: <strong>Trouver quelqu'un dans l'arbre</strong>, qui épingle des enregistrements existants, et <strong>Une piste&nbsp;?</strong>, qui part d'une photo ou d'un document (voir <a href="#got-a-lead">Une piste&nbsp;?</a> plus bas).</p>
+<h3 id="ouvrir-un-dossier">Ouvrir un dossier <a id="opening-a-case"></a></h3>
+<p>Sélectionnez un dossier dans la liste Dossiers et cliquez sur <strong>Ouvrir le tableau des preuves</strong> dans ses détails. La liste montre le nom de chaque dossier, sa question, son état, son nombre de cartes, qui l'a commencé et quand il a changé pour la dernière fois.</p>
+<h3 id="où-en-est-un-dossier">Où en est un dossier <a id="where-a-case-stands"></a></h3>
+<p>Chaque dossier a un état&nbsp;: <strong>Ouvert</strong> tant que vous y travaillez, <strong>Affaire non résolue</strong> quand il est bloqué pour l'instant et attend de nouvelles preuves, ou <strong>Clos</strong> une fois la réponse trouvée. Réglez-le dans les <strong>Notes du dossier</strong>, sur le tableau. Un nouveau dossier est ouvert au départ, et un dossier non résolu ou clos peut être remis à Ouvert à tout moment pour le reprendre.</p>
+<p>Les <strong>Notes du dossier</strong> ont aussi un champ <strong>Conclusion</strong>, séparé des <strong>Notes sur le dossier</strong>&nbsp;: les notes servent à démêler les choses, et la conclusion est ce que montrent les preuves, et pourquoi. Comme le reste du dossier, les deux sont conservées quand vous enregistrez.</p>
+<p>L'état est une colonne de la liste Dossiers, et les détails du dossier sélectionné montrent son état, ses notes et sa conclusion.</p>
+<p>Changer l'état ne ferme pas le tableau. <strong>Fermer</strong>, à droite de la barre d'outils, vous ramène seulement à la liste (voir <a href="#closing-the-board">Fermer le tableau</a> plus bas).</p>
+<h3 id="ce-que-contient-un-dossier">Ce que contient un dossier <a id="whats-in-a-case"></a></h3>
+<p>Vous n'avez pas besoin d'ouvrir le tableau pour voir ce que contient un dossier. Sélectionnez-le dans la liste Dossiers, et ses détails listent sous <strong>Sur le tableau</strong> les enregistrements épinglés, groupés par type, ainsi que ses <strong>Notes adhésives</strong>.</p>
+<p>Cliquez sur un enregistrement pour voir ses détails dans le panneau en dessous, comme pour un enregistrement lié depuis n'importe où ailleurs. Les noms sont ceux que portent les enregistrements maintenant, pas ceux du moment où le dossier a été enregistré. Un enregistrement que quelqu'un a changé depuis est marqué <strong>Modifié depuis l'enregistrement du dossier</strong>. Un enregistrement supprimé figure, barré, sous <strong>N'est plus dans l'arbre</strong>. Si vous ne pouvez pas voir les enregistrements privés, ceux que vous ne voyez pas sont seulement comptés.</p>
+<p>Vous voyez ainsi le dossier tel qu'il a été enregistré pour la dernière fois. Le travail non enregistré que vous avez gardé dans ce navigateur n'apparaît que quand vous ouvrez le tableau.</p>
+<h3 id="fermer-le-tableau">Fermer le tableau <a id="closing-the-board"></a></h3>
+<p><strong>Fermer</strong>, à droite de la barre d'outils, vous ramène à Dossiers. S'il y a du travail non enregistré, il demande d'abord&nbsp;:</p>
+<ul>
+<li><strong>Enregistrer…</strong> ouvre la boîte de dialogue d'enregistrement.</li>
+<li><strong>Garder pour plus tard</strong> ferme le tableau et garde votre travail non enregistré dans ce navigateur, donc tout est là quand vous y rouvrez le dossier. Personne d'autre ne le voit, et il n'est pas sur vos autres ordinateurs.</li>
+<li><strong>Abandonner les modifications</strong> jette le travail non enregistré.</li>
+</ul>
+<p>Le tableau garde aussi votre travail non enregistré dans le navigateur au fur et à mesure, donc un onglet fermé ou un plantage ne le perd pas.</p>
+<h2 id="sur-le-tableau">Sur le tableau <a id="on-the-board"></a></h2>
+<h3 id="épingler-des-enregistrements">Épingler des enregistrements <a id="pinning-records"></a></h3>
+<p><strong>Ajouter…</strong> cherche dans tout l'arbre. Choisissez un individu, un évènement, un lieu, une source ou tout autre enregistrement pour épingler sa carte sur le tableau. La même boîte de dialogue peut créer un nouvel enregistrement (<strong>Nouvel individu</strong>, <strong>Nouvel évènement</strong>…), qui va sur le tableau comme brouillon jusqu'à ce que vous enregistriez.</p>
+<p><strong>Ajouter…</strong> utilise l'index de recherche de l'arbre. Si l'index n'a pas encore été construit, la boîte de dialogue le dit au lieu de ne rien trouver. Les propriétaires et administrateurs y ont directement un bouton <strong>Construire l'index de recherche</strong>&nbsp;; la recherche se relance quand il est prêt.</p>
+<p>Quand une carte est sélectionnée, son panneau latéral liste les enregistrements où elle mène (la famille des parents d'un individu, les personnes d'une photo, le lieu d'un évènement). <strong>Épingler</strong> en met un sur le tableau à côté d'elle. <strong>Désépingler</strong>, en haut du panneau, retire une carte du tableau. Désépingler ne change jamais l'arbre, et <strong>Annuler</strong>, dans l'avis qui suit, remet la carte où elle était.</p>
+<h3 id="le-lien-des-enfants-dune-famille">Le lien des enfants d'une famille <a id="how-a-familys-children-are-related"></a></h3>
+<p>Quand la carte d'une famille est sélectionnée, ses pistes listent chaque enfant avec le mot <strong>enfant</strong> à côté quand il est né des deux parents, ce qui est le cas habituel.</p>
+<p>Sinon, c'est la relation avec chaque parent qui s'affiche, le père d'abord et la mère ensuite&nbsp;: naissance et enfant du conjoint pour le beau-fils ou la belle-fille de quelqu'un, ou deux fois adoption pour un enfant adopté par les deux. Passez la souris dessus pour voir quel parent est lequel. Cela vient de la relation de l'enfant avec chaque parent dans l'enregistrement de la famille.</p>
+<h3 id="les-associations-dun-individu">Les associations d'un individu <a id="a-persons-associations"></a></h3>
+<p>Le panneau latéral d'un individu liste aussi ses <strong>Associations</strong>&nbsp;: ceux qui lui sont liés dans l'arbre autrement que par la famille, comme un parrain, un témoin, un voisin ou un associé, avec cette relation à côté de chaque nom. Ce sont souvent les meilleures pistes quand la famille elle-même ne donne plus rien.</p>
+<p><strong>Épingler</strong> met cette personne sur le tableau à côté de lui, et <strong>Afficher</strong> en trouve une qui y est déjà. Quand plusieurs n'y sont pas encore, <strong>Les épingler tous</strong> les épingle tous. Épingler ne change jamais l'arbre.</p>
+<h3 id="les-associations-sous-forme-de-fil">Les associations sous forme de fil <a id="associations-as-yarn"></a></h3>
+<p>Quand les deux personnes sont sur le tableau, leur association est un fil violet, qui porte ce qu'elle est («&nbsp;Parrain&nbsp;», «&nbsp;correspondance ADN&nbsp;»), ou «&nbsp;associé&nbsp;» quand ce n'est pas indiqué. C'est utile pour les liens que vous ne savez pas encore où placer, comme des petits-enfants nommés dans un avis de décès dont on ne connaît pas encore les parents.</p>
+<p>Pour en ajouter une, faites glisser de l'épingle d'une personne à celle de l'autre et choisissez qu'elles <strong>sont associés</strong>. Cliquez sur le fil pour dire ce que la seconde personne est pour la première, dans le champ <strong>Ce que … est pour …</strong>. <strong>Retirer le lien</strong> enlève l'association quand vous enregistrez, comme pour tout autre fil.</p>
+<h3 id="les-cartes-et-leurs-tailles">Les cartes et leurs tailles <a id="cards-and-their-sizes"></a></h3>
+<p>Chaque genre d'enregistrement est un papier différent&nbsp;: une fiche cartonnée pour un individu, une carte géographique pour un lieu, un tirage pour une photo, une feuille dactylographiée pour une source. Chaque carte a trois tailles, <strong>Icône</strong>, <strong>Fiche</strong> et <strong>Dossier</strong>, choisies en haut de son panneau latéral. Double-cliquer sur une carte passe à la taille suivante. La taille Dossier montre plus de détails, et celle d'un lieu a une petite carte quand le lieu a des coordonnées. Celle d'une famille est une fiche de groupe familial&nbsp;: elle liste le père, la mère et tous les enfants, épinglés ou non sur le tableau.</p>
+<p>Le panneau latéral d'une carte montre les faits principaux de l'enregistrement. Une photo, ou un individu qui a une photo, montre aussi l'image. Pour un individu, c'est seulement la partie de la photo identifiée comme étant lui. Cliquez dessus, ou sur <strong>Voir en taille réelle et identifier des personnes</strong>, pour voir toute la photo.</p>
+<h3 id="ce-que-signifient-les-marques-dune-carte">Ce que signifient les marques d'une carte <a id="what-the-marks-on-a-card-mean"></a></h3>
+<ul>
+<li>Un tampon rouge <strong>NON PROUVÉ</strong>&nbsp;: un évènement que rien n'appuie encore dans l'arbre. Reliez-y une citation ou une source.</li>
+<li><strong>modifié</strong>, au crayon en haut&nbsp;: l'enregistrement a changé dans l'arbre depuis le dernier enregistrement de ce dossier.</li>
+<li><strong>date&nbsp;?</strong>, au crayon en bas&nbsp;: une photo ou un document sans date. Voir <a href="#undated-photos-and-documents">Photos et documents sans date</a>.</li>
+<li>Un trombone au lieu d'une épingle, et un contour en tirets&nbsp;: un enregistrement créé sur le tableau et pas encore enregistré.</li>
+<li>Un nombre rouge entouré en haut à droite d'un individu ou d'une famille&nbsp;: combien de ses évènements rien n'appuie encore. Voir plus bas.</li>
+</ul>
+<h3 id="les-évènements-sans-preuve">Les évènements sans preuve <a id="events-with-no-evidence"></a></h3>
+<p>La carte d'un individu ou d'une famille montre un nombre rouge entouré quand certains de ses évènements (une naissance, un mariage, un recensement) n'ont pas de citation. C'est un moyen rapide de voir où un dossier demande encore des recherches. Passez la souris dessus pour lire ce qu'il compte.</p>
+<p>Sélectionnez la carte pour voir ces évènements dans son panneau latéral, sous <strong>Évènements sans preuve</strong>, avec la date de chacun. <strong>Épingler</strong> met un évènement sur le tableau, avec le tampon NON PROUVÉ, pour que vous puissiez y relier une source ou une citation. Une fois que chaque évènement a une preuve, le nombre disparaît.</p>
+<p>Seuls les évènements que l'arbre vous laisse voir sont comptés.</p>
+<h3 id="les-preuves-dune-carte">Les preuves d'une carte <a id="a-cards-evidence"></a></h3>
+<p>Le panneau latéral d'une carte a une section <strong>Preuves</strong> qui compte les citations derrière l'enregistrement. Pour un individu ou une famille, les citations de ses propres évènements comptent aussi&nbsp;: une famille dont le mariage est cité est appuyée, même si rien n'est cité sur la famille elle-même. Le décompte dit combien d'entre elles sont sur ses évènements.</p>
+<p>Les citations des relations d'un enregistrement comptent aussi&nbsp;: celles du lien d'un enfant avec la famille de ses parents, d'une association, de la part d'un individu dans un évènement ou du lien d'une photo (voir <a href="data-model-and-editing.html#citing-a-parent-and-child-relationship">Citer une relation entre parent et enfant</a>). Elles sont indiquées par «&nbsp;sur ses relations&nbsp;». Le lien d'un individu avec ses parents n'est compté que quand le tableau a les détails de cette famille, par exemple quand elle est épinglée.</p>
+<p>Quand rien n'est cité sur l'enregistrement, la section dit <strong>Non prouvé</strong>. Si certains de ses évènements sont de ceux que vous ne pouvez pas voir, elle dit seulement que rien de ce que vous voyez n'est cité, puisqu'il peut y avoir des preuves pour le reste.</p>
+<h3 id="comment-une-citation-est-écrite">Comment une citation est écrite <a id="how-a-citation-is-written"></a></h3>
+<p>La carte d'une citation, à la taille Dossier, et son panneau latéral montrent la citation écrite dans le format de citation de l'arbre, le même texte que <strong>Citation mise en forme</strong> dans la page de la citation&nbsp;: la source sur la première ligne, puis l'endroit et la date. Si une source ou une citation a son propre format, ou son propre texte manuel, c'est lui qui sert. <strong>Copier</strong>, dans le panneau latéral, la copie avec ses italiques, pour la coller dans un document.</p>
+<p>Les modifications faites sur le tableau apparaissent tout de suite, dans les formats standard comme dans les modèles de citation propres à l'arbre, donc une citation que vous n'avez pas encore enregistrée a déjà l'aspect qu'elle aura. Un modèle qui fait plus que lire des champs (une fonction GOQL comme <code>len()</code>) est rempli par le serveur&nbsp;: jusqu'à ce que vous enregistriez, une citation qui en utilise un est montrée dans le format standard.</p>
+<h3 id="ce-que-dit-une-citation">Ce que dit une citation <a id="what-a-citation-says"></a></h3>
+<p>Un même document peut dire plusieurs choses, et certaines sont de meilleures preuves que d'autres&nbsp;: un acte de décès connaît le décès de première main, mais la naissance seulement par les souvenirs de la famille. Le panneau latéral d'une citation a une section <strong>Ce qu'elle dit</strong> pour en garder la trace, fait par fait.</p>
+<p><strong>Ajouter un fait</strong> propose les dates et lieux des évènements auxquels la citation est reliée, puis d'autres faits courants comme «&nbsp;Nom&nbsp;» ou «&nbsp;Parents&nbsp;». Vous pouvez saisir n'importe quoi d'autre. Pour chaque fait, vous pouvez ensuite cliquer sur&nbsp;:</p>
+<ul>
+<li><strong>primaire</strong>, <strong>secondaire</strong> ou <strong>indéterminée</strong>&nbsp;: si l'information vient de quelqu'un qui était là, de quelqu'un qui n'y était pas, ou si on ne peut pas le savoir&nbsp;;</li>
+<li><strong>directe</strong>, <strong>indirecte</strong> ou <strong>négative</strong>&nbsp;: si le document le dit clairement, le suggère seulement, ou dit quelque chose en ne le mentionnant pas.</li>
+</ul>
+<p>Les deux sont facultatifs, et cliquer une seconde fois sur l'un d'eux l'efface. Le menu <strong>⋯</strong> à côté d'un fait a un <strong>Niveau de confiance</strong> pour ce seul fait (par exemple bas, quand une bonne source semble avoir une faute de frappe), et <strong>De qui s'agit-il&nbsp;?</strong> pour quand ce n'est pas clair&nbsp;: choisissez une personne, ou deux pour une relation.</p>
+<p>Chaque fait est gardé dans un attribut de la citation nommé «&nbsp;Fact&nbsp;», comme «&nbsp;Birth date; Secondary; Direct&nbsp;». Il apparaît dans les attributs de la citation ici et dans Gramps, et peut y être modifié. Les mots sont toujours gardés en anglais, et une personne par son ID Gramps («&nbsp;Parents (I0012, I0013)&nbsp;»), donc si vous changez l'ID de quelqu'un, changez-le aussi dans le fait.</p>
+<h3 id="type-de-source">Type de source <a id="source-type"></a></h3>
+<p>Le panneau latéral d'une source a un <strong>Type de source</strong>&nbsp;: original (le document lui-même), dérivé (une copie, une transcription ou un index) ou rédigé (le récit propre à quelqu'un, comme une histoire familiale). Ses citations utilisent le même type. Si une citation diffère du reste de sa source, réglez <strong>Type de source</strong> sur cette citation. Il est gardé dans un attribut nommé «&nbsp;Source type&nbsp;».</p>
+<h3 id="et-maintenant">Et maintenant&nbsp;? <a id="whats-next"></a></h3>
+<p>Comme le Gramplet du même nom dans Gramps, le tableau signale ce qui manque, mais seulement pour les enregistrements de ce dossier. Le panneau latéral d'une carte montre <strong>Et maintenant&nbsp;?</strong> quand il manque quelque chose, et une carte à la taille Dossier liste la même chose en bas&nbsp;:</p>
+<ul>
+<li>pour un individu&nbsp;: un prénom, un nom, une naissance (ou un baptême), des parents, et un décès pour quelqu'un né il y a plus de 110 ans&nbsp;;</li>
+<li>pour une famille&nbsp;: l'autre partenaire, et un mariage (sauf si la famille est marquée comme non mariée)&nbsp;;</li>
+<li>pour un évènement&nbsp;: une date et un lieu&nbsp;;</li>
+<li>pour un évènement dont les citations <a href="#what-a-citation-says">disent ce qu'elles montrent</a>&nbsp;: une information de première main, quand tout ce qui porte sur sa date ou son lieu est secondaire&nbsp;; et une preuve directe, quand tout est indirect ou négatif. Une seule citation meilleure suffit, et un fait où ce point est laissé ouvert n'est jamais retenu contre lui.</li>
+</ul>
+<p>Il tient compte des changements non enregistrés du tableau, donc relier quelqu'un à ses parents sur le tableau enlève aussitôt «&nbsp;parents&nbsp;».</p>
+<h3 id="agir-sur-ce-qui-manque">Agir sur ce qui manque <a id="acting-on-whats-next"></a></h3>
+<p>Les manques sont des boutons, sur le panneau latéral d'une carte comme sous <strong>Et maintenant&nbsp;?</strong> dans les Notes du dossier. Cliquer sur l'un d'eux ajoute ce qui manque, déjà relié à la carte, et le sélectionne pour que vous puissiez le remplir&nbsp;:</p>
+<ul>
+<li><strong>+ naissance</strong>, <strong>+ décès</strong> ou <strong>+ mariage</strong> ajoute cet évènement&nbsp;;</li>
+<li><strong>+ parents</strong> ajoute la famille des parents, avec l'individu comme enfant, au-dessus de sa carte&nbsp;;</li>
+<li><strong>+ autre partenaire</strong> ajoute un nouvel individu comme autre partenaire de la famille.</li>
+</ul>
+<p>Comme tout le reste sur le tableau, chacun est un point en suspens jusqu'à ce que vous enregistriez, et <strong>Enlever</strong> le reprend. Un manque qui se remplit sur la carte elle-même (un nom, ou la date ou le lieu d'un évènement) est montré dans les propres champs de la carte&nbsp;; dans les Notes du dossier, cliquer dessus sélectionne cette carte. Les boutons n'apparaissent que pour quelqu'un qui peut enregistrer le tableau.</p>
+<h3 id="le-fil">Le fil <a id="yarn"></a></h3>
+<p>Le fil montre comment les enregistrements sont reliés dans l'arbre, et sa couleur dit de quelle façon&nbsp;:</p>
+<ul>
+<li><strong>Rouge</strong>&nbsp;: la famille (parents, enfants, partenaires).</li>
+<li><strong>Bleu</strong>&nbsp;: quand et où (les évènements d'un individu ou d'une famille, le lieu d'un évènement).</li>
+<li><strong>Vert</strong>&nbsp;: les preuves. Seuls les citations, les sources et les dépôts sont verts.</li>
+<li><strong>Violet</strong>&nbsp;: une association (un parrain, une correspondance ADN…).</li>
+<li><strong>Gris</strong>&nbsp;: une photo ou une note.</li>
+</ul>
+<p>Pour relier deux enregistrements, faites glisser de l'épingle d'une carte à une autre carte, et choisissez quel est le lien (qu'Anna est une enfant de John et Ruth, que c'est une preuve du mariage…). Lâchez plutôt le fil sur une partie vide du tableau pour créer un nouvel enregistrement déjà relié au premier.</p>
+<p>Cliquez sur un fil pour voir ce qu'il dit. <strong>Retirer le lien</strong> l'enlève quand vous enregistrez. Les deux enregistrements restent dans l'arbre, et <strong>Le remettre</strong> revient en arrière avant l'enregistrement.</p>
+<h3 id="se-déplacer">Se déplacer <a id="moving-around"></a></h3>
+<p>Faites glisser le tableau vide pour vous déplacer, et utilisez la molette ou deux doigts pour zoomer. <strong>Ajuster</strong> montre toutes les cartes et notes adhésives à la fois. <strong>Ranger</strong> redresse les cartes et les notes adhésives et les rapproche. <strong>Annuler</strong>, dans l'avis qui suit, les remet où elles étaient.</p>
+<p>Le panneau latéral à droite s'élargit ou se rétrécit en faisant glisser son bord gauche. Double-cliquez sur le bord pour le remettre en place.</p>
+<h3 id="sélectionner-plusieurs-cartes">Sélectionner plusieurs cartes <a id="selecting-several-cards"></a></h3>
+<p>Pour travailler sur plusieurs cartes à la fois, maintenez <strong>Ctrl</strong> (<strong>⌘</strong> sur un Mac) ou <strong>Maj</strong> et cliquez sur chacune. Cliquer ainsi de nouveau sur une carte sélectionnée la retire. Ou bien maintenez <strong>Maj</strong> et faites glisser sur le tableau vide pour dessiner un cadre&nbsp;: tout ce qu'il touche est sélectionné. Les notes adhésives se sélectionnent de la même façon.</p>
+<p>Faites glisser l'une des cartes sélectionnées et elles se déplacent toutes ensemble, en gardant leurs places les unes par rapport aux autres.</p>
+<p>Le panneau latéral liste ce qui est sélectionné. Vous pouvez y mettre toutes les cartes à <strong>Icône</strong>, <strong>Fiche</strong> ou <strong>Dossier</strong> d'un coup, <strong>Disposer</strong> seulement ces cartes (voir plus bas), ou <strong>Tout désépingler</strong> pour les retirer ensemble du tableau. Désépingler laisse sur le tableau les notes adhésives sélectionnées. Comme pour une seule carte, désépingler ne change jamais l'arbre, et <strong>Annuler</strong>, dans l'avis, les remet toutes.</p>
+<p>Sélectionnez exactement deux individus et le panneau latéral montre plutôt quel est leur lien de parenté (voir <a href="#how-two-people-are-related">Le lien de parenté entre deux individus</a>). Vous pouvez quand même les faire glisser ensemble.</p>
+<h3 id="disposer-le-tableau">Disposer le tableau <a id="arranging-the-board"></a></h3>
+<p><strong>Disposer</strong>, dans la barre d'outils, arrange le tableau pour vous, de l'une de ces deux façons&nbsp;: <strong>En arbre familial</strong> ou <strong>En cercles</strong>.</p>
+<p><strong>En arbre familial</strong>&nbsp;: les individus vont en rangées, une génération par rangée, chaque famille ayant sa propre rangée entre les parents et leurs enfants. Quelqu'un entré dans la famille par mariage va sur la rangée de son partenaire.</p>
+<p>Les autres cartes vont en colonne à côté de l'individu ou de la famille auxquels elles sont reliées&nbsp;: un évènement à côté de son individu, et le lieu et les citations de cet évènement à côté de l'individu aussi. Une note adhésive va en bas de la colonne de la carte dont elle parle (la première, si ses traits vont vers plusieurs). Les cartes et notes adhésives reliées à rien vont en rangées en dessous. Dans chaque rangée, les cartes gardent leur ordre de gauche à droite quand l'arbre le permet.</p>
+<p><strong>En cercles</strong>&nbsp;: la carte qui a le plus de liens va au milieu. Celles qui lui sont reliées vont en anneau autour, celles reliées à ces dernières dans l'anneau suivant, et ainsi de suite. Tous les liens comptent&nbsp;: le fil, les parents et enfants d'une famille, et les traits d'une note adhésive vers les cartes dont elle parle. Chaque carte se place du côté de son anneau le plus proche de la carte intérieure à laquelle elle est reliée, donc une citation se retrouve juste à l'extérieur de l'évènement qu'elle appuie. Les groupes de cartes sans lien entre eux ont leurs propres cercles, côte à côte, et les cartes reliées à rien vont en rangées en dessous.</p>
+<p>Le bouton de la barre d'outils arrange toujours tout le tableau. Pour n'arranger que certaines cartes, sélectionnez-les (voir <a href="#selecting-several-cards">Sélectionner plusieurs cartes</a>) et utilisez plutôt <strong>Disposer</strong> dans le panneau latéral&nbsp;: ces cartes, et les notes adhésives sélectionnées avec elles, sont arrangées là où elles sont, et le reste du tableau ne bouge pas. <strong>Annuler</strong>, dans l'avis qui suit, remet tout en place.</p>
+<h3 id="les-notes-adhésives">Les notes adhésives <a id="sticky-notes"></a></h3>
+<p>Une note adhésive est une intuition que vous voulez garder sous les yeux, comme «&nbsp;La Mary du recensement de 1880 serait-elle la mère de Ruth&nbsp;?&nbsp;». Ajoutez-en une depuis <strong>Ajouter…</strong>, sous <strong>Sur ce tableau seulement</strong>, et écrivez dans le panneau latéral. Faites glisser les notes comme des cartes. <strong>La jeter</strong> en retire une.</p>
+<p>Les notes adhésives sont enregistrées avec le dossier, donc tous ceux qui l'ouvrent les voient. Elles n'entrent jamais dans l'arbre, et on ne peut pas y attacher de fil.</p>
+<h3 id="de-quoi-parle-une-note-adhésive">De quoi parle une note adhésive <a id="what-a-sticky-note-is-about"></a></h3>
+<p>Une note peut désigner les cartes dont elle parle, comme «&nbsp;Les signatures ne semblent pas correspondre&nbsp;?&nbsp;» à côté de deux documents signés. Faites glisser du ruban adhésif en haut de la note jusqu'à une carte, et un trait en tirets au crayon les joint. Recommencez pour chaque carte. Ou choisissez les cartes dans la liste <strong>Au sujet de ces cartes</strong> de la note, dans le panneau latéral, qui sert aussi à en retirer une.</p>
+<p>Les traits ne sont que des marques sur le tableau, pas des liens dans l'arbre, donc ils ne ressemblent en rien au fil. Sélectionner la note, ou l'une de ses cartes, fonce ses traits. Désépingler une carte enlève aussi ses traits. Dans la liste Dossiers, chaque note montre sous son texte de quoi elle parle.</p>
+<h2 id="travailler-sur-les-enregistrements">Travailler sur les enregistrements <a id="working-on-the-records"></a></h2>
+<h3 id="modifier-sur-une-carte">Modifier sur une carte <a id="editing-on-a-card"></a></h3>
+<p>Le panneau latéral d'une carte peut changer les faits principaux d'un enregistrement&nbsp;: le nom et le sexe d'un individu, le type, la date, le lieu et la description d'un évènement, le nom d'un lieu, le titre, l'auteur et le <a href="#source-type">type</a> d'une source, <a href="#what-a-citation-says">ce que dit une citation</a>, le texte d'une note. Chaque modification devient un point en suspens. Tout le reste se change toujours dans les éditeurs, ailleurs dans l'application.</p>
+<h3 id="ouvrir-un-enregistrement-dans-sa-liste">Ouvrir un enregistrement dans sa liste <a id="opening-a-record-in-its-list"></a></h3>
+<p>Le panneau latéral d'une carte a un lien vers la liste propre à l'enregistrement, comme <strong>Ouvrir dans Individus</strong> ou <strong>Ouvrir dans Lieux</strong>, avec l'enregistrement déjà sélectionné. Vous y trouverez son éditeur complet, tout ce qui y fait référence, et son historique. Le tableau reste tel que vous l'avez laissé, donc <strong>Retour</strong>, dans l'en-tête, vous y ramène directement. Ctrl+clic (⌘+clic sur un Mac) ouvre plutôt la liste dans un nouvel onglet.</p>
+<p>La liste montre l'enregistrement tel qu'il est dans l'arbre. Si vous l'avez changé sur le tableau sans encore enregistrer, une note sous le lien dit que vos changements n'y apparaîtront pas encore. Un nouvel enregistrement qui n'a pas été enregistré n'a pas de lien, car il n'est pas encore dans l'arbre.</p>
+<h3 id="chercher-sur-dautres-sites-web">Chercher sur d'autres sites web <a id="searching-other-websites"></a></h3>
+<p>Le panneau latéral d'un individu a un bouton <strong>Recherche externe</strong>. Il ouvre la même fenêtre flottante que <strong>Recherche externe</strong> dans la page d'un individu (voir <a href="data-model-and-editing.html#searching-other-genealogy-websites">Chercher sur d'autres sites de généalogie</a>), avec des liens vers cette personne sur FamilySearch, Ancestry, WikiTree et d'autres sites. La fenêtre reste ouverte pendant que vous travaillez sur le tableau, pour que vous puissiez continuer à vérifier des pistes en épinglant et reliant des enregistrements.</p>
+<p>La recherche utilise l'individu tel qu'il est sur le tableau, y compris les changements pas encore enregistrés&nbsp;: un nom corrigé, ou une naissance que vous venez d'ajouter avec sa date et son lieu. Sélectionner un autre individu et cliquer de nouveau sur <strong>Recherche externe</strong> fait passer la fenêtre à celui-ci.</p>
+<h3 id="ce-qui-change-larbre">Ce qui change l'arbre <a id="what-changes-the-tree"></a></h3>
+<p>Une petite marque en forme d'arbre apparaît sur chaque bouton qui changera l'arbre quand vous enregistrerez&nbsp;: ajouter un lien, en retirer un, un nouvel enregistrement, une modification, un visage identifié sur une photo. Les boutons qui ne l'ont pas, comme <strong>Épingler</strong>, <strong>Désépingler</strong>, ou le déplacement d'une carte ou d'une note adhésive, ne changent que le tableau.</p>
+<p>Chaque fois que quelque chose s'ajoute à vos points en suspens, un court avis le dit, et leur décompte dans la barre d'outils clignote.</p>
+<h3 id="les-photos-et-ceux-qui-y-figurent">Les photos et ceux qui y figurent <a id="photos-and-the-people-in-them"></a></h3>
+<p>Le panneau latéral d'une photo liste <strong>Sur cette photo</strong> tous ceux que l'arbre y place, avec un recadrage de chaque visage, plus ceux que vous avez ajoutés sur le tableau et pas encore enregistrés. Un <strong>?</strong> en tirets veut dire que la personne est sur la photo mais que l'endroit n'est pas encore marqué. Le <strong>⋯</strong> à côté d'une personne a <strong>Identifier sur la photo…</strong> (ou <strong>Changer leur emplacement…</strong>) et <strong>Pas sur cette photo</strong>.</p>
+<p>Le panneau latéral d'un individu a une section <strong>Photo</strong>&nbsp;: celle de sa carte, avec les mêmes choix. S'il est aussi sur d'autres photos, <strong>Utiliser sur la carte</strong> fait de l'une d'elles celle que montre sa carte.</p>
+<p>Pour ajouter quelqu'un à une photo, ouvrez-la avec <strong>Voir en taille réelle et identifier des personnes</strong> et dessinez un cadre autour de son visage (voir <a href="stories-and-photos.html#identifying-people-in-a-photo">Identifier les personnes d'une photo</a>). Sur le tableau, cela devient un point en suspens comme tout le reste.</p>
+<h3 id="le-lien-de-parenté-entre-deux-individus">Le lien de parenté entre deux individus <a id="how-two-people-are-related"></a></h3>
+<p>Sélectionnez un individu, puis faites <strong>Ctrl+clic</strong> (<strong>⌘+clic</strong> sur un Mac) sur un autre. Les deux cartes sont entourées d'un cercle rouge, et le panneau latéral dit quel est leur lien de parenté, avec un diagramme du chemin qui les relie. Vous pouvez aussi choisir <strong>Quel est le lien de parenté de … avec…</strong> dans le panneau latéral d'un individu et prendre quelqu'un d'autre sur le tableau.</p>
+<p>Le bouton qui épingle les individus intermédiaires met sur le tableau tous ceux qui sont sur ce chemin, avec les familles qui les joignent, disposés entre les deux cartes pour que le fil montre toute la chaîne. <strong>Graphe</strong> ouvre le même diagramme dans sa propre fenêtre.</p>
+<p>La recherche utilise l'arbre enregistré. Tant qu'il y a des points en suspens, le panneau latéral le dit&nbsp;: enregistrez pour y inclure les liens que vous venez de faire sur le tableau.</p>
+<h2 id="une-piste">Une piste&nbsp;? <a id="got-a-lead"></a></h2>
+<p><strong>Une piste&nbsp;?</strong>, dans la barre d'outils, transforme un document ou une photo en enregistrements qui le citent, en posant quelques questions simples dans le panneau latéral. Vous pouvez vous arrêter à tout moment et finir à la main sur le tableau, car chaque réponse y est ajoutée au fur et à mesure.</p>
+<ol>
+<li><p><strong>Commencez par la preuve elle-même.</strong> Choisissez une numérisation ou une photo, faites glisser le fichier de votre ordinateur sur le cadre en tirets, trouvez-en un déjà dans les médias de l'arbre en saisissant une partie de son titre ou de son chemin, ou cliquez sur <strong>Je n'en ai pas de copie</strong>. Un nouveau fichier va dans les médias de l'arbre dès que vous le choisissez ou le déposez. Tout le reste attend Enregistrer. <strong>Le mettre dans le répertoire</strong> le range dans l'un des répertoires de la liste des médias (voir <a href="stories-and-photos.html#folders-for-photos-and-documents">Répertoires</a>), ou dans un nouveau que vous saisissez, comme <code>Census/1900</code>. Le guide se souvient du répertoire pour la fois suivante.</p>
+</li>
+<li><p><strong>Qu'est-ce que c'est&nbsp;?</strong> Prenez un genre (une photo, un acte de naissance, une page de recensement…) et donnez-lui un titre court. Cela devient la source, et une citation de celle-ci, que citeront tous les faits du document. Si vous avez choisi un fichier, <strong>Joindre le fichier à</strong> dit sur quels enregistrements il va (voir <a href="#where-the-file-goes">Où va le fichier</a> plus bas). <strong>Plus de détails pour la citation</strong> vous permet de remplir tout de suite le reste de la citation (voir <a href="#more-details-for-the-citation">plus bas</a>).</p>
+<p>Si c'est une partie d'une source déjà dans l'arbre, comme une autre page du même recensement, choisissez plutôt cette source sous <strong>Ou partie d'une source déjà dans l'arbre</strong>&nbsp;: les sources déjà sur le tableau et celles que vous avez consultées récemment sont proposées, ou cherchez-en une. Dites ensuite <strong>Où dedans&nbsp;?</strong> (une page, une entrée). Seule une nouvelle citation de cette source est ajoutée, et la question suivante est sautée puisque la source dit déjà où elle est conservée. Le fichier ne va jamais sur cette source, qui représente tout le recensement ou tout le registre, pas cette page.</p>
+</li>
+<li><p><strong>Où l'avez-vous obtenu&nbsp;?</strong> Des archives, une bibliothèque, ou un nouvel endroit comme «&nbsp;La collection de tante Martha&nbsp;». Cette question peut être sautée.</p>
+</li>
+<li><p><strong>Qui y figure, ou y est nommé&nbsp;?</strong> Votre famille proche est proposée d'abord, déterminée d'après votre individu par défaut (le guide demande qui vous êtes si vous n'en avez pas défini). Une fois que quelqu'un de l'arbre est nommé, sa propre famille proche (parents, frères et sœurs, partenaires, enfants) est proposée aussi, sous <strong>Leurs familles</strong>. Vous pouvez également chercher dans l'arbre ou ajouter quelqu'un de nouveau. Pour quelqu'un de nouveau, <strong>Quel est leur lien de parenté&nbsp;?</strong> le relie&nbsp;: choisissez ce qu'il est (<strong>Un enfant de</strong>, <strong>Un parent de</strong>, <strong>Un frère ou une sœur de</strong>, <strong>Un partenaire de</strong>) et de qui, parmi les autres personnes du document, vous ou vos parents, puis <strong>Relier</strong>. L'enfant de quelqu'un qui a un partenaire va dans la famille de ce couple. <strong>Pas encore sûr</strong> laisse cela pour plus tard.</p>
+</li>
+<li><p><strong>Quelle est l'occasion&nbsp;?</strong> Un mariage, une naissance, un baptême, une remise de diplôme, un décès, un enterrement, un recensement, une réunion ou autre chose. Le genre de document pris à l'étape 2 en choisit une pour commencer (une page de recensement part sur Recensement, un acte de décès sur Décès), que vous pouvez changer. Si l'arbre l'a déjà, le guide demande <strong>Est-ce le même&nbsp;?</strong>. Si oui, le document en devient une preuve. Sinon, donnez la date (une année suffit) et le lieu. Pour autre chose, <strong>Qu'était-ce&nbsp;?</strong> la nomme si vous le savez&nbsp;; laissé vide, c'est enregistré comme un évènement de type inconnu.</p>
+</li>
+<li><p><strong>Quel rôle ont joué les autres&nbsp;?</strong> Témoin, demoiselle d'honneur, garçon d'honneur, invité, officiant, membre de la famille, ou autre chose.</p>
+</li>
+</ol>
+<p>À la fin, choisissez <strong>Enregistrer…</strong>, commencez <strong>Un autre document</strong>, ou <strong>Fermer</strong>.</p>
+<h3 id="où-va-le-fichier">Où va le fichier <a id="where-the-file-goes"></a></h3>
+<p>Le genre de document que vous prenez décide à quels enregistrements le fichier est rattaché. Une photo va sur la source, la citation, l'occasion et tous ceux qui y figurent, donc elle apparaît dans leurs galeries et peut leur servir d'image. Une page de recensement, un acte ou une coupure de journal va seulement sur sa citation, pour qu'une page de recensement ne devienne pas la photo de tout le monde. Une lettre va sur la source, la citation et les personnes concernées.</p>
+<p>Pour changer cela, cochez ou décochez <strong>La source</strong>, <strong>Cette citation</strong>, <strong>L'occasion</strong> et <strong>Les personnes qui y figurent</strong> sous <strong>Joindre le fichier à</strong>, dans <strong>Qu'est-ce que c'est&nbsp;?</strong>. Votre choix vaut pour le reste de ce document.</p>
+<h3 id="plus-de-détails-pour-la-citation">Plus de détails pour la citation <a id="more-details-for-the-citation"></a></h3>
+<p>Sous <strong>Qu'est-ce que c'est&nbsp;?</strong>, <strong>Plus de détails pour la citation</strong> ouvre les champs qu'écrit votre format de citation, pour que vous les remplissiez au passage au lieu de les ajouter plus tard un à un à la source et à la citation. Il reste fermé tant que vous ne l'ouvrez pas, et une fois ouvert il le reste la fois suivante.</p>
+<p>Les champs viennent du format lui-même. Avec le format standard de Gramps, ce sont l'auteur, les informations de publication et l'abréviation de la source, et la page et la date de la citation. Avec l'un des modèles propres à l'arbre (voir <a href="citations.html">Citations</a>), c'est ce que ce modèle utilise, comme <strong>Place</strong> sur la source et <strong>Item</strong> et <strong>Film</strong> sur la citation d'un document d'archives. Remplissez ce que vous savez et laissez le reste vide.</p>
+<p>Sous les champs, le guide montre la citation telle qu'elle sera écrite, mise à jour pendant la saisie. Pour une nouvelle source, quand l'arbre a ses propres modèles, <strong>Modèle de citation</strong> montre la citation écrite avec chacun d'eux côte à côte, pour que vous choisissiez d'après l'aspect. En prendre un demande ce que ce format écrit. En prendre un autre que celui de l'arbre l'enregistre sur la source, donc toutes ses citations l'utilisent. Pour une page d'une source déjà dans l'arbre, le guide utilise le format de cette source et n'interroge que sur cette citation&nbsp;; la source elle-même n'est pas changée.</p>
+<h3 id="partir-dun-fichier-déjà-dans-larbre">Partir d'un fichier déjà dans l'arbre <a id="starting-from-a-file-already-in-the-tree"></a></h3>
+<p>Si la photo ou le document est déjà dans les médias de l'arbre, vous pouvez partir du fichier plutôt que du tableau. Sélectionnez-le dans la liste des médias (en liste ou par répertoires) et cliquez sur <strong>Une piste&nbsp;?</strong> au-dessus de ses détails.</p>
+<p>Cela ouvre un nouveau tableau des preuves, pas encore enregistré, avec le fichier déjà épinglé et le guide sur <strong>Qu'est-ce que c'est&nbsp;?</strong>, donc vous n'avez pas à le rechercher. Ensuite tout fonctionne comme ci-dessus, et rien n'est enregistré avant que vous ne choisissiez <strong>Enregistrer…</strong> sur le tableau. Le bouton n'est là que pour ceux qui peuvent modifier l'arbre.</p>
+<h3 id="revenir-en-arrière-et-reprendre-plus-tard">Revenir en arrière, et reprendre plus tard <a id="going-back-and-picking-up-later"></a></h3>
+<p><strong>← Retour</strong>, à côté de la barre de progression, va à l'étape précédente. Vous pouvez aussi cliquer sur n'importe quelle partie déjà parcourue de la barre de progression pour y aller directement, et cliquer de nouveau pour revenir.</p>
+<p>À une étape déjà répondue (le fichier, ce que c'est, où vous l'avez obtenu, l'occasion), le guide montre <strong>Votre réponse</strong>. <strong>Continuer</strong> poursuit sans rien changer. <strong>Répondre à nouveau</strong> reprend ce que cette réponse avait ajouté, pour que vous répondiez autrement. Il dit d'abord combien de points en suspens il va reprendre, en comptant tout ce qui s'y est ajouté depuis&nbsp;: répondre à nouveau à <strong>Qu'est-ce que c'est&nbsp;?</strong> reprend aussi les personnes qui le citent. Les étapes sur ceux qui y figurent et le rôle qu'ils ont joué permettent simplement d'en ajouter ou de changer un rôle.</p>
+<p>Si vous quittez le tableau en cours de route, le guide est gardé avec le travail non enregistré du dossier dans votre navigateur. Rouvrez le dossier et il est là où vous l'avez laissé. Reprendre un point en suspens depuis les Notes du dossier ou avec Ctrl+Z (⌘+Z) retire aussi sa réponse du guide. Une fois enregistrée, une réponse est dans l'arbre, donc le guide la montre mais ne propose pas d'y répondre à nouveau&nbsp;; changez-la plutôt dans l'arbre.</p>
+<p>Si vous abandonnez le dossier avant d'enregistrer, la boîte de dialogue de fermeture propose de supprimer aussi les fichiers que vous avez téléversés pour lui.</p>
+<h2 id="enregistrer">Enregistrer <a id="saving"></a></h2>
+<h3 id="les-points-en-suspens">Les points en suspens <a id="loose-ends"></a></h3>
+<p>Les <strong>Notes du dossier</strong>, affichées dans le panneau latéral quand rien n'est sélectionné, listent vos points en suspens&nbsp;: chaque changement qui attend d'être enregistré, dans l'ordre. <strong>Afficher</strong> le trouve sur le tableau. <strong>Enlever</strong> le retire, avec tout ce qui en dépend. Ctrl+Z (⌘+Z) retire le dernier.</p>
+<p>Les Notes du dossier ont aussi le nom du dossier, sa question et ses notes, et les <strong>Questions ouvertes</strong>&nbsp;: les cartes reliées à rien, les évènements encore sans preuve, ce qui reste à faire, et les photos et documents sans date. <strong>Pas encore de preuve</strong> liste chaque évènement une fois, qu'il soit lui-même épinglé ou qu'il appartienne à un individu ou à une famille du tableau. <strong>Épingler</strong> met sur le tableau celui qui n'y est pas, pour que vous puissiez y relier une source.</p>
+<h3 id="photos-et-documents-sans-date">Photos et documents sans date <a id="undated-photos-and-documents"></a></h3>
+<p>Une photo, une numérisation ou un autre fichier épinglé qui n'a pas de date à lui figure sous <strong>Quand a-t-elle été prise&nbsp;?</strong> si c'est une image, et sous <strong>De quand date-t-il&nbsp;?</strong> pour tout le reste, comme un livre, une lettre ou un enregistrement sonore.</p>
+<p>Un fichier rattaché à un évènement ou une citation datés n'y figure pas&nbsp;: sa date vient de là. Seuls comptent les évènements et citations que le tableau a chargés, donc un fichier rattaché à un évènement ailleurs dans l'arbre peut quand même y figurer jusqu'à ce que cet évènement soit sur le tableau ou appartienne à un individu ou à une famille qui y est.</p>
+<h3 id="enregistrer-le-tableau">Enregistrer le tableau <a id="saving-the-board"></a></h3>
+<p><strong>Enregistrer</strong> montre chaque point en suspens avec une case. Décochez ceux dont vous n'êtes pas encore sûr&nbsp;; ils restent sur le tableau pour plus tard. <strong>Enregistrer</strong> met tous ceux qui sont cochés dans l'arbre ensemble, en un seul changement dans l'Historique de l'arbre, donc un seul <strong>Annuler</strong> reprend le tout. L'avis après l'enregistrement a aussi cet Annuler. Le dossier lui-même (son nom, ses notes, ses cartes et ses notes adhésives) est enregistré avec.</p>
+<p>Si quelqu'un d'autre a changé l'un de ces enregistrements depuis que vous avez ouvert le tableau, rien n'est enregistré et le tableau le dit, plutôt que d'écraser son changement. Rouvrez le tableau pour le voir.</p>
+<p>Enregistrer demande des droits d'éditeur. Tous ceux qui peuvent voir l'arbre peuvent ouvrir un dossier, épingler des enregistrements et arranger le tableau. Leur disposition est gardée dans leur propre navigateur.</p>
+<h3 id="quand-larbre-change-sous-un-dossier">Quand l'arbre change sous un dossier <a id="when-the-tree-changes-under-a-case"></a></h3>
+<p>Quand vous ouvrez un dossier, une barre jaune dit si certaines de ses cartes ont changé dans l'arbre depuis son dernier enregistrement, ou ont été supprimées (<strong>Les désépingler</strong> les enlève), ou si un changement non enregistré demande un second regard parce que son enregistrement a changé depuis.</p>
+<h2 id="partager-un-dossier">Partager un dossier <a id="sharing-a-case"></a></h2>
+<h3 id="discuter-dun-dossier">Discuter d'un dossier <a id="discussing-a-case"></a></h3>
+<p><strong>Discuter de ce dossier</strong>, dans les Notes du dossier, lance une discussion à son sujet dans la <a href="messaging.html">Messagerie</a>. Une fois qu'elle existe, le bouton dit <strong>Discuter du tableau des preuves</strong>, et la discussion a un lien de retour vers le tableau. Un dossier doit être enregistré avant qu'on puisse en discuter.</p>
+<h3 id="rédiger-le-dossier">Rédiger le dossier <a id="writing-up-the-case"></a></h3>
+<p><strong>Rédiger le dossier</strong>, dans les Notes du dossier, transforme le tableau en un court document que vous pouvez continuer à modifier ailleurs. Il commence par le nom du dossier, sa question, son état et sa conclusion, et vos notes sur le dossier. Viennent ensuite <strong>Qui est concerné</strong> (les individus et familles épinglés), <strong>Ce qui s'est passé</strong> (leurs évènements par ordre de date, avec dates et lieux), <strong>Preuves</strong> (les sources, citations, photos et notes épinglées) et vos notes adhésives.</p>
+<p>Chaque fait est suivi d'un petit numéro pour chaque citation qui l'appuie, et les notes de fin numérotées écrivent ces citations dans le format de citation de l'arbre. Seules les citations épinglées sur le tableau ont une note de fin, sauf si vous cochez <strong>Notes de fin pour chaque citation de ces enregistrements</strong>.</p>
+<p>Dès qu'une citation ou une source épinglée a des faits ou un type de source (voir <a href="#what-a-citation-says">Ce que dit une citation</a>), le document les donne aussi. Voir <a href="#weighing-the-evidence">Peser les preuves</a> plus bas.</p>
+<p>Le document montre le tableau tel qu'il est maintenant, points en suspens compris. <strong>Copier</strong> le met dans le presse-papiers avec ses titres et ses italiques, prêt à coller dans un traitement de texte ou un e-mail. <strong>Enregistrer comme note</strong> l'ajoute à l'arbre comme une note épinglée sur le tableau&nbsp;; comme tout point en suspens, elle entre dans l'arbre quand vous enregistrez, et vous pouvez la reprendre d'ici là.</p>
+<h3 id="peser-les-preuves">Peser les preuves <a id="weighing-the-evidence"></a></h3>
+<p>Quand les citations d'un dossier disent ce qu'elles montrent, son document s'en sert à trois endroits&nbsp;:</p>
+<ul>
+<li><strong>Preuves</strong> est groupé en sources originales, dérivées et rédigées, avec les faits de chaque citation listés en dessous. Les photos, documents et notes viennent en dernier, dans un groupe à part.</li>
+<li><strong>Les faits et leurs preuves</strong> est un tableau avec une ligne pour chaque fait et citation. Les lignes d'un même fait sont ensemble, pour que vous voyiez d'un coup d'œil qu'une date de naissance, par exemple, ne repose que sur des informations secondaires.</li>
+<li>Chaque note de fin numérotée ajoute ce que montre sa citation, par exemple source originale et, pour la date de décès, information primaire et preuve directe.</li>
+</ul>
+<p>Le tableau couvre les mêmes citations que les notes de fin. Une note ne peut pas contenir de tableau, donc avec <strong>Enregistrer comme note</strong> il devient une liste sous chaque fait. Coller dans un traitement de texte garde le tableau. Un dossier où rien n'a été rempli est rédigé sans tout cela.</p>
+<h3 id="télécharger-un-dossier">Télécharger un dossier <a id="downloading-a-case"></a></h3>
+<p><strong>Télécharger ce dossier</strong>, dans les Notes du dossier, enregistre le dossier dans un fichier&nbsp;: le tableau, ses notes, et une copie de chaque enregistrement épinglé, à garder ou à partager. Les points en suspens pas encore enregistrés sont seulement listés.</p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/Evidence-Board.fr">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>

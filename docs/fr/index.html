@@ -58,8 +58,10 @@
 <li><a href="maps.html">Cartes</a></li>
 <li><a href="stories-and-photos.html">Récits et photos</a></li>
 <li><a href="data-model-and-editing.html">Modèle de données et édition</a></li>
-<li><a href="gramplets.html">Gramplets et boutique d'extensions</a></li>
-<li><a href="administration-and-settings.html">Administration et paramètres</a></li>
+<li><a href="citations.html">Citations</a></li>
+<li><a href="evidence-board.html">Tableau des preuves</a></li>
+<li><a href="gramplets.html">Gramplets et Gramplet Store</a></li>
+<li><a href="administration-and-settings.html">Administration et réglages</a></li>
 </ul>
 <p><strong>Construire et contribuer</strong></p>
 <ul>
@@ -83,73 +85,72 @@ réel pour <a href="https://gramps-project.org/" target="_blank" rel="noreferrer
 généalogie, construit sur le serveur
 <a href="https://github.com/gramps-project/gramps-web-api" target="_blank" rel="noreferrer noopener">gramps-web-api</a>. Il
 suit la même disposition et le même vocabulaire que Gramps lui-même,
-reste rapide même sur de très grands arbres généalogiques, et est conçu
+reste rapide même sur de très grands arbres familiaux, et est conçu
 pour que plusieurs personnes puissent travailler en même temps sur le
 même arbre.</p>
-<p>Il existe sous deux formes : une version autonome pour ordinateur que
+<p>Il existe sous deux formes&nbsp;: une version autonome pour ordinateur que
 l'on peut exécuter dès aujourd'hui sur sa propre machine
 (<strong>gramps-connect-desktop</strong>), et un déploiement conteneurisé
 multi-utilisateur pour héberger un arbre auquel toute une famille se
 connecte et qu'elle partage. L'interface est identique dans les deux
-cas — la seule différence est de savoir si quelqu'un d'autre se trouve
+cas&nbsp;: la seule différence est de savoir si quelqu'un d'autre se trouve
 en même temps dans l'arbre.</p>
-<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/home-tour.gif" alt="Une courte visite de Gramps Connect : de la page d'accueil à la fiche d'une personne, son arbre familial et son diagramme en éventail, une carte des lieux de sa vie, puis la lecture de son histoire" width="720" height="428"></p>
+<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/home-tour.gif" alt="Une courte visite de Gramps Connect&nbsp;: de la page d'accueil à l'enregistrement d'une personne, son arbre familial et son diagramme en éventail, une carte des lieux de sa vie, puis la lecture de son histoire" width="720" height="428"></p>
 <p>Ce wiki couvre ce que fait l'application, comment elle est construite,
 et comment l'exécuter ou la développer.</p>
 <h2 id="utiliser-lapplication">Utiliser l'application <a id="using-the-app"></a></h2>
 <ul>
-<li><strong><a href="overview.html">Aperçu</a></strong> — un tour rapide de ce que fait Gramps Connect,
+<li><strong><a href="overview.html">Aperçu</a></strong>&nbsp;: un tour rapide de ce que fait Gramps Connect,
 avec des liens vers les pages ci-dessous.</li>
-<li><strong><a href="working-together.html">Travailler ensemble</a></strong> — changements en direct,
+<li><strong><a href="working-together.html">Travailler ensemble</a></strong>&nbsp;: changements en direct,
 historique des modifications, discussions, rapports et exports partagés.</li>
-<li><strong><a href="search-and-filters.html">Recherche et filtres</a></strong> — trouver des
+<li><strong><a href="search-and-filters.html">Recherche et filtres</a></strong>&nbsp;: trouver des
 enregistrements, chercher dans tout l'arbre et créer des filtres sans
 langage de requête.</li>
-<li><strong><a href="charts.html">Diagrammes</a></strong> — diagrammes d'ascendants, de descendants, en
+<li><strong><a href="charts.html">Diagrammes</a></strong>&nbsp;: diagrammes d'ascendants, de descendants, en
 éventail et Générations, et leur export.</li>
-<li><strong><a href="maps.html">Cartes</a></strong> — événements sur la carte, cartes historiques,
-superpositions et recherche de lieux sur Wikidata.</li>
-<li><strong><a href="stories-and-photos.html">Récits et photos</a></strong> — récits de vie, blog
+<li><strong><a href="maps.html">Cartes</a></strong>&nbsp;: évènements sur la carte, cartes historiques,
+surcouches et recherche de lieux sur Wikidata.</li>
+<li><strong><a href="stories-and-photos.html">Récits et photos</a></strong>&nbsp;: récits de vie, blog
 familial, comparaison et étiquetage de photos.</li>
-<li><strong><a href="administration-and-settings.html">Administration et paramètres</a></strong> —
-préférences de l'arbre pour les dates, noms, lieux et ID, clés d'API et
+<li><strong><a href="administration-and-settings.html">Administration et réglages</a></strong>&nbsp;:   préférences de l'arbre pour les dates, noms, lieux et ID, clés d'API et
 menu Aide.</li>
-<li><strong><a href="installing.html">Installation (gramps-connect-desktop)</a></strong> — télécharger
+<li><strong><a href="installing.html">Installation (gramps-connect-desktop)</a></strong>&nbsp;: télécharger
 et exécuter la version autonome mono-utilisateur sous Windows, macOS
 ou Linux.</li>
-<li><strong><a href="deploying.html">Déploiement</a></strong> — exécuter la véritable version
+<li><strong><a href="deploying.html">Déploiement</a></strong>&nbsp;: exécuter la véritable version
 multi-utilisateur hébergée sur serveur, à partager en famille.</li>
-<li><strong><a href="messaging.html">Messagerie</a></strong> — Discussions : des fils avec un titre,
-optionnellement liés à n'importe quel nombre de fiches, pour tout,
-d'un simple commentaire sur une fiche à un objectif de recherche
+<li><strong><a href="messaging.html">Messagerie</a></strong>&nbsp;: Discussions&nbsp;: des fils avec un titre,
+optionnellement liés à n'importe quel nombre d'enregistrements, pour tout,
+d'un simple commentaire sur un enregistrement à un objectif de recherche
 complet rassemblant ses sources et citations.</li>
-<li><strong><a href="goql.html">GOQL : le langage de requête de recherche</a></strong> — le mode
+<li><strong><a href="goql.html">GOQL&nbsp;: le langage de requête de recherche</a></strong>&nbsp;: le mode
 optionnel et plus puissant (à une case à cocher près) pour le champ de
 recherche de chaque liste, pour filtrer l'arbre avec des jointures et
 des rétro-liens qu'une recherche en texte simple ne peut pas exprimer.</li>
-<li><strong><a href="gramplets.html">Gramplets et la boutique d'extensions</a></strong> — de petits
+<li><strong><a href="gramplets.html">Gramplets et le Gramplet Store</a></strong>&nbsp;: de petits
 programmes Python modifiables qui s'exécutent dans le navigateur et
 étendent l'application.</li>
-<li><strong><a href="data-model-and-editing.html">Modèle de données et édition</a></strong> — les dix
-types de fiches avec lesquels Gramps Connect travaille, et un état des
+<li><strong><a href="data-model-and-editing.html">Modèle de données et édition</a></strong>&nbsp;: les dix
+types d'enregistrements avec lesquels Gramps Connect travaille, et un état des
 lieux honnête de ce qui est entièrement modifiable aujourd'hui et de
 ce qui ne l'est pas encore.</li>
-<li><strong><a href="faq.html">FAQ</a></strong> — questions courantes sur la version pour ordinateur,
-la sécurité des données, et sa comparaison avec Gramps Desktop.</li>
+<li><strong><a href="faq.html">FAQ</a></strong>&nbsp;: questions courantes sur la version pour ordinateur,
+la sécurité des données, et sa comparaison avec Gramps sur ordinateur.</li>
 </ul>
 <h2 id="construire-et-contribuer">Construire et contribuer <a id="building-and-contributing"></a></h2>
 <ul>
-<li><strong><a href="architecture.html">Architecture</a></strong> — comment le cache local et la
+<li><strong><a href="architecture.html">Architecture</a></strong>&nbsp;: comment le cache local et la
 synchronisation en direct fonctionnent réellement, et comment le
 dépôt est organisé.</li>
-<li><strong><a href="under-the-hood.html">Sous le capot</a></strong> — des notes d'implémentation plus
+<li><strong><a href="under-the-hood.html">Sous le capot</a></strong>&nbsp;: des notes d'implémentation plus
 petites et des pièges, comme ce qui est stocké dans le navigateur et
 comment c'est délimité.</li>
-<li><strong><a href="development.html">Développement</a></strong> — mettre en place un environnement
+<li><strong><a href="development.html">Développement</a></strong>&nbsp;: mettre en place un environnement
 de développement, les tests, et les traductions.</li>
-<li><strong><a href="writing-gramplets.html">Écrire des Gramplets</a></strong> — l'API des Gramplets et
-la publication dans la boutique.</li>
-<li><strong><a href="roadmap.html">Feuille de route et limitations connues</a></strong> — ce qui manque
+<li><strong><a href="writing-gramplets.html">Écrire des Gramplets</a></strong>&nbsp;: l'API des Gramplets et
+la publication dans le Gramplet Store.</li>
+<li><strong><a href="roadmap.html">Feuille de route et limitations connues</a></strong>&nbsp;: ce qui manque
 encore et ce sur quoi on travaille activement.</li>
 </ul>
 <h2 id="partie-de-la-famille-gramps">Partie de la famille Gramps <a id="part-of-the-gramps-family"></a></h2>

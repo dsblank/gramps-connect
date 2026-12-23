@@ -5,11 +5,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GOQL · Gramps Connect</title>
-<meta name="description" content="Chaque vue de liste dans Gramps Connect — Individus, Familles, Événements, et ainsi de suite — a un champ de recherche. Par défaut, y taper effectue une…">
+<meta name="description" content="Chaque vue de liste dans Gramps Connect (Individus, Familles, Évènements, et ainsi de suite) a un champ de recherche. Par défaut, y saisir effectue une…">
 <meta property="og:site_name" content="Gramps Connect">
 <meta property="og:type" content="article">
 <meta property="og:title" content="GOQL · Gramps Connect">
-<meta property="og:description" content="Chaque vue de liste dans Gramps Connect — Individus, Familles, Événements, et ainsi de suite — a un champ de recherche. Par défaut, y taper effectue une…">
+<meta property="og:description" content="Chaque vue de liste dans Gramps Connect (Individus, Familles, Évènements, et ainsi de suite) a un champ de recherche. Par défaut, y saisir effectue une…">
 <meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/fr/goql.html">
 <meta name="twitter:card" content="summary">
 <link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/fr/goql.html">
@@ -58,8 +58,10 @@
 <li><a href="maps.html">Cartes</a></li>
 <li><a href="stories-and-photos.html">Récits et photos</a></li>
 <li><a href="data-model-and-editing.html">Modèle de données et édition</a></li>
-<li><a href="gramplets.html">Gramplets et boutique d'extensions</a></li>
-<li><a href="administration-and-settings.html">Administration et paramètres</a></li>
+<li><a href="citations.html">Citations</a></li>
+<li><a href="evidence-board.html">Tableau des preuves</a></li>
+<li><a href="gramplets.html">Gramplets et Gramplet Store</a></li>
+<li><a href="administration-and-settings.html">Administration et réglages</a></li>
 </ul>
 <p><strong>Construire et contribuer</strong></p>
 <ul>
@@ -78,55 +80,52 @@
 <article data-lang="fr">
 <p>🌐 <em><a href="../goql.html">English</a> · <a href="../de/goql.html">Deutsch</a> · <a href="../es/goql.html">Español</a> · <a href="../nl/goql.html">Nederlands</a> · <a href="../zh-cn/goql.html">简体中文</a></em></p>
 <h1 id="goql">GOQL</h1>
-<p>Chaque vue de liste dans Gramps Connect — Individus, Familles,
-Événements, et ainsi de suite — a un champ de recherche. Par défaut, y
-taper effectue une correspondance rapide en texte simple sur la
-poignée de champs courants de cette vue (pour Individus : ID Gramps et
-nom ; pour Lieu : ID, titre et nom du lieu ; et ainsi de suite) —
-suffisant pour la plupart des recherches quotidiennes, et le
+<p>Chaque vue de liste dans Gramps Connect (Individus, Familles, Évènements, et ainsi de suite) a un champ de recherche. Par défaut, y
+saisir effectue une correspondance rapide en texte simple sur la
+poignée de champs courants de cette vue (pour Individus&nbsp;: ID Gramps et
+nom&nbsp;; pour Lieu&nbsp;: ID, titre et nom du lieu&nbsp;; et ainsi de suite)&nbsp;: suffisant pour la plupart des recherches quotidiennes, et le
 comportement par défaut parce que c'est plus simple qu'un langage de
 requête.</p>
-<p>À côté du champ se trouve une case à cocher : <strong>« Utiliser le Gramps
-Object Query Language ».</strong> L'activer, et ce même champ accepte à la
-place une condition GOQL complète (gramps-object-query-language) — un
-petit langage construit spécifiquement pour interroger les fiches de
+<p>À côté du champ se trouve une case à cocher&nbsp;: <strong>«&nbsp;Utiliser le Gramps
+Object Query Language&nbsp;».</strong> L'activer, et ce même champ accepte à la
+place une condition GOQL complète (gramps-object-query-language), un
+petit langage construit spécifiquement pour interroger les enregistrements de
 Gramps, capable de choses qu'une correspondance en texte simple ne peut
-absolument pas toucher : atteindre à travers des relations (une
-jointure, en termes de base de données — « chaque famille dont la mère
-et le père partagent un nom de famille »), et même remonter à travers
-elles en sens inverse (« chaque note vers laquelle plus rien ne
-pointe »). Cette page s'adresse à quiconque veut écrire une de ces
-conditions — aucune expérience de programmation nécessaire.</p>
-<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/goql.gif" alt="Activer GOQL dans la zone de recherche de la liste des Personnes et saisir 'London' in birth.place.title, qui va de chaque personne au lieu de son événement de naissance : la liste se réduit aux 18 personnes nées à Londres" width="720" height="428"></p>
+absolument pas toucher&nbsp;: atteindre à travers des relations (une
+jointure, en termes de base de données, «&nbsp;chaque famille dont la mère
+et le père partagent un nom de famille&nbsp;»), et même remonter à travers
+elles en sens inverse («&nbsp;chaque note vers laquelle plus rien ne
+pointe&nbsp;»). Cette page s'adresse à quiconque veut écrire une de ces
+conditions&nbsp;: aucune expérience de programmation nécessaire.</p>
+<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/goql.gif" alt="Activer GOQL dans la zone de recherche de la liste des individus et saisir 'London' in birth.place.title, qui va de chaque personne au lieu de son évènement de naissance&nbsp;: la liste se réduit aux 18 personnes nées à Londres" width="720" height="428"></p>
 <p>GOQL est aussi ce qui fait fonctionner les appels
 <code>filter()</code>/<code>db.get_number_of()</code> des <a href="gramplets.html">Gramplets</a> et
-l'argument <code>where=</code> de <code>people()</code>/<code>families()</code>/etc. — la même syntaxe
+l'argument <code>where=</code> de <code>people()</code>/<code>families()</code>/etc.&nbsp;: la même syntaxe
 que l'on taperait dans le champ de recherche avec la case cochée
 fonctionne aussi depuis le code Python d'une extension. (<code>db. get_number_of()</code>/l'ancien <code>count()</code> tout court sont des fonctions de
-l'API Gramplet pour compter les fiches correspondantes, pas le
-<code>any</code>/<code>len</code> propre à GOQL couvert plus bas — une chose différente, le
+l'API Gramplet pour compter les enregistrements correspondants, pas le
+<code>any</code>/<code>len</code> propre à GOQL couvert plus bas&nbsp;: une chose différente, le
 même nom.)</p>
-<p>Vous ne voulez pas du tout l'écrire à la main ? Le bouton
-<strong>« Filtres »</strong> à côté du titre de chaque liste propose des dizaines de
-règles courantes sous forme de simples cases à cocher — combinables
-avec ET/OU, imbricables, et niables — et construit dessous exactement
+<p>Vous ne voulez pas du tout l'écrire à la main&nbsp;? Le bouton
+<strong>«&nbsp;Filtres&nbsp;»</strong> à côté du titre de chaque liste propose des dizaines de
+règles courantes sous forme de simples cases à cocher, combinables
+avec ET/OU, imbricables, et niables, et construit dessous exactement
 le même GOQL, affiché en lecture seule pour voir ce qu'il a écrit. Voir
 la liste des fonctionnalités de la page Aperçu à ce sujet. Son
-« + Nouvelle règle personnalisée… » est le seul endroit dans cette
+«&nbsp;+ Nouvelle règle personnalisée…&nbsp;» est le seul endroit dans cette
 boîte de dialogue qui accepte encore une condition GOQL brute à la
-main, même syntaxe que toute cette page — une fois enregistrée et
+main, même syntaxe que toute cette page&nbsp;: une fois enregistrée et
 nommée, elle est réutilisée comme une case à cocher ordinaire à partir
 de là, jamais retapée.</p>
 <h2 id="lidée-de-base">L'idée de base <a id="the-basic-idea"></a></h2>
-<p>Une requête s'écrit toujours dans le contexte d'une vue — Individu,
-Famille, Événement, et ainsi de suite — et n'est qu'une seule
-condition :</p>
+<p>Une requête s'écrit toujours dans le contexte d'une vue (Individu, Famille, Évènement, et ainsi de suite), et n'est qu'une seule
+condition&nbsp;:</p>
 <pre><code class="language-python">surname == 'Smith'
 </code></pre>
-<p>Cela se lit comme : <em>dans la vue Individu, trouver les fiches où le nom
+<p>Cela se lit comme&nbsp;: <em>dans la vue Individu, trouver les enregistrements où le nom
 de famille est égal à 'Smith'</em>. La vue dans laquelle on cherche fixe le
-type de fiche auquel la condition s'applique.</p>
-<p>Quelques symboles reviennent sans cesse :</p>
+type d'enregistrement auquel la condition s'applique.</p>
+<p>Quelques symboles reviennent sans cesse&nbsp;:</p>
 <table>
 <thead>
 <tr>
@@ -156,138 +155,98 @@ type de fiche auquel la condition s'applique.</p>
 </tr>
 <tr>
 <td><code>like(field, 'motif')</code></td>
-<td>correspond à un motif de texte, où <code>%</code> signifie « n'importe quoi »</td>
+<td>correspond à un motif de texte, où <code>%</code> signifie «&nbsp;n'importe quoi&nbsp;»</td>
 </tr>
 <tr>
 <td><code>regex(field, 'motif')</code></td>
 <td>correspond à une expression régulière, pour ceux qui les connaissent déjà</td>
 </tr>
 </tbody></table>
-<p>Les valeurs textuelles vont entre apostrophes simples (<code>'Smith'</code>) ; pas
+<p>Les valeurs textuelles vont entre apostrophes simples (<code>'Smith'</code>)&nbsp;; pas
 les nombres (<code>1968</code>).</p>
 <h2 id="combiner-des-conditions">Combiner des conditions <a id="combining-conditions"></a></h2>
-<p><code>and</code> exige que les deux côtés soient vrais ; <code>or</code> n'en a besoin que
-d'un. Les deux se lisent naturellement : <code>gender == Person.MALE and surname == 'Smith'</code> trouve chaque homme nommé Smith, tandis que
+<p><code>and</code> exige que les deux côtés soient vrais&nbsp;; <code>or</code> n'en a besoin que
+d'un. Les deux se lisent naturellement&nbsp;: <code>gender == Person.MALE and surname == 'Smith'</code> trouve chaque homme nommé Smith, tandis que
 <code>given_name == 'John' or surname == 'Doyle'</code> trouve tous ceux nommés
-John <em>ou</em> n'importe qui nommé Doyle. Mélanger les deux fonctionne comme
-l'arithmétique ordinaire, où la multiplication passe avant
-l'addition — <code>and</code> est vérifié avant <code>or</code> — mais les parenthèses
-rendent l'intention claire dans tous les cas : <code>(gender == Person.MALE and surname == 'Smith') or given_name == 'Mary'</code> trouve chaque Smith
+John <em>ou</em> n'importe qui nommé Doyle. Mélanger les deux fonctionne comme l'arithmétique ordinaire, où la multiplication passe avant l'addition&nbsp;: <code>and</code> est vérifié avant <code>or</code>, mais les parenthèses
+rendent l'intention claire dans tous les cas&nbsp;: <code>(gender == Person.MALE and surname == 'Smith') or given_name == 'Mary'</code> trouve chaque Smith
 masculin, plus quiconque nommé Mary de n'importe quel genre.</p>
 <p><code>not</code> inverse une condition, correspondant chaque fois que ce qu'elle
-contient <em>n'est pas</em> vrai : <code>not (surname == 'Smith')</code> désigne tous
+contient <em>n'est pas</em> vrai&nbsp;: <code>not (surname == 'Smith')</code> désigne tous
 ceux dont le nom de famille n'est pas Smith. Les comparaisons peuvent
-aussi être enchaînées, comme le permet le vrai Python — <code>Date('Jan 1, 1900') &lt; birth.date.sortval &lt; Date('Jan 1, 1950')</code> trouve tous ceux nés
+aussi être enchaînées, comme le permet le vrai Python&nbsp;: <code>Date('Jan 1, 1900') &lt; birth.date.sortval &lt; Date('Jan 1, 1950')</code> trouve tous ceux nés
 strictement entre ces deux dates, en une ligne au lieu de deux jointes
 par <code>and</code>.</p>
 <h2 id="correspondance-de-texte">Correspondance de texte <a id="matching-text"></a></h2>
 <p>Au-delà d'un simple <code>==</code>, quelques façons plus souples de faire
 correspondre du texte couvrent la plupart des recherches quotidiennes.
 <code>given_name in ['John', 'Jane']</code> correspond à n'importe quel nom de la
-liste — en ajouter autant que voulu. <code>'an' in given_name</code> correspond
+liste&nbsp;: en ajouter autant que voulu. <code>'an' in given_name</code> correspond
 n'importe où dans le nom (Jane, Alexander, Susan, …) sans avoir besoin
 de caractères génériques. <code>like(field, 'J%')</code> correspond à un motif où
-<code>%</code> signifie « n'importe quoi », <code>like(given_name, 'J%')</code> correspond
+<code>%</code> signifie «&nbsp;n'importe quoi&nbsp;», <code>like(given_name, 'J%')</code> correspond
 donc à John, Jane, James, et ainsi de suite. Pour ceux déjà à l'aise
 avec les expressions régulières, <code>regex(field, 'motif')</code> est encore
-plus puissant — <code>regex(surname, '^[SD]')</code> trouve chaque Smith et Doyle
+plus puissant&nbsp;: <code>regex(surname, '^[SD]')</code> trouve chaque Smith et Doyle
 d'un coup, quelque chose que <code>like(...)</code> ne peut pas exprimer sans
 écrire une condition séparée pour chaque lettre de départ.</p>
-<h2 id="atteindre-des-fiches-liées">Atteindre des fiches liées <a id="reaching-related-records"></a></h2>
-<p>Un champ n'a pas besoin de résider directement sur la fiche recherchée.
-<code>birth</code> et <code>death</code> mènent d'une personne à son événement de naissance
-ou de décès, <code>birth.date.sortval</code> est donc la date de cet événement, et
+<h2 id="atteindre-des-enregistrements-liés">Atteindre des enregistrements liés <a id="reaching-related-records"></a></h2>
+<p>Un champ n'a pas besoin de résider directement sur l'enregistrement recherché.
+<code>birth</code> et <code>death</code> mènent d'une personne à son évènement de naissance
+ou de décès, <code>birth.date.sortval</code> est donc la date de cet évènement, et
 <code>birth.place.title</code> va un pas plus loin, jusqu'au lieu de cet
-événement. La même idée fonctionne sur d'autres types de fiches :
-<code>father</code> et <code>mother</code> mènent d'une famille au propre fiche Individu de
+évènement. La même idée fonctionne sur d'autres types d'enregistrements&nbsp;:
+<code>father</code> et <code>mother</code> mènent d'une famille au propre enregistrement Individu de
 chaque parent (<code>father.surname == 'Smith'</code>), <code>source</code> mène d'une
 citation à ce qu'elle cite, et <code>enclosed_by</code> mène d'un lieu au lieu qui
-l'englobe (le comté d'une ville, par exemple — et cela s'enchaîne avec
+l'englobe (le comté d'une ville, par exemple&nbsp;: et cela s'enchaîne avec
 lui-même, <code>enclosed_by.enclosed_by.title</code> remonte donc de deux
 niveaux).</p>
 <p>Les deux côtés d'une comparaison peuvent être l'un de ces chemins, pas
 seulement une valeur fixe, ce qui rend possible une requête comme
-« familles où la mère et le père partagent un nom de famille » :
+«&nbsp;familles où la mère et le père partagent un nom de famille&nbsp;»&nbsp;:
 <code>father.surname == mother.surname</code>. Enchaînement et comparaison se
-combinent librement — <code>father.birth.date.sortval &lt; Date('Jan 1, 1850')</code> fait deux pas depuis une famille (vers le père, puis vers <em>son</em>
-événement de naissance) pour trouver des générations plus anciennes
+combinent librement&nbsp;: <code>father.birth.date.sortval &lt; Date('Jan 1, 1850')</code> fait deux pas depuis une famille (vers le père, puis vers <em>son</em>
+évènement de naissance) pour trouver des générations plus anciennes
 sans savoir à l'avance qui elles sont.</p>
 <p>Il n'y a pas de limite au nombre de ces sauts qu'un chemin peut
-traverser, et chaque saut peut atterrir sur un type de fiche
+traverser, et chaque saut peut atterrir sur un type d'enregistrement
 entièrement différent. En partant de la vue Famille,
 <code>father.birth.place.title == 'Chicago, Cook, Illinois, USA'</code> mène de la
-famille au propre Individu du père, de là à son Événement de naissance,
-et de là au Lieu de cet événement — trois sauts à travers trois types
-de fiches différents, se terminant au nom du lieu, tout en une seule
+famille au propre Individu du père, de là à son Évènement de naissance,
+et de là au Lieu de cet évènement&nbsp;: trois sauts à travers trois types
+d'enregistrements différents, se terminant au nom du lieu, tout en une seule
 ligne. Le même enchaînement fonctionne depuis n'importe quelle vue,
 dans toute combinaison que les relations ci-dessus permettent.</p>
-<h2 id="collections--any-et-len">Collections : <code>any</code> et <code>len</code> <a id="collections-any-and-len"></a></h2>
-<p>Une personne a exactement un événement de naissance, mais un nombre
-quelconque d'enfants, de notes, de citations, ou de médias attachés —
-ceux-là ont besoin d'un autre type de vérification.
-<code>any(c.given_name == 'Steve' for c in children)</code> correspond à une
-famille si <em>un</em> enfant quelconque satisfait la condition ; omettre la
-condition (<code>any(n for n in notes)</code>) demande simplement si quelque
-chose du tout est attaché, ce qui est comment <code>not any(n for n in notes)</code> trouve les personnes sans note enregistrée. <code>len(...)</code> demande
-« combien » plutôt que « au moins un » — <code>len([c for c in children]) &gt; 2</code> trouve les familles avec plus de deux enfants, et <code>len([c for c in children if c.gender == Person.MALE]) &gt; 1</code> restreint cela au compte
-des fils seulement.</p>
-<p>Deux comptages peuvent être comparés entre eux : <code>len([c for c in child_ref_list if c.frel == "Birth" and c.mrel == "Birth"]) == len(children)</code> trouve les familles dont chaque
-enfant est un enfant biologique des deux parents.</p>
-<p>La liste peut aussi recueillir un champ de chaque entrée, et
-<code>distinct(...)</code> autour d'elle compte chaque valeur différente une seule
-fois : <code>len(distinct([f.father for f in parent_families])) &gt; 1</code> trouve
-les personnes qui ont plus d'un père parmi leurs familles parentales (un
-homme qui est père dans deux d'entre elles compte une fois), et
-<code>len(distinct([e.place for e in events])) &gt; 1</code> les personnes dont les
-événements ont eu lieu en plus d'un endroit. Les entrées dont le champ
-est vide sont ignorées, donc <code>len([f.father for f in parent_families])</code>
-compte les familles qui ont un père. Pour l'instant, <code>distinct</code> ne peut
-qu'être compté, et nécessite GOQL 0.5.19 ou plus récent sur le serveur.</p>
-<p>Pour suivre une seule entrée d'une collection, indiquez sa position :
-<code>parent_families[0]</code> est la première famille parentale d'une personne,
-que Gramps traite comme ses parents principaux, et le chemin continue à
-partir de là comme après <code>father</code> ou <code>birth</code>.
-<code>parent_families[0].father.primary_name</code> est le père d'une personne, et
-depuis la vue Familles,
-<code>father.parent_families[0].father.birth.place.title == father.birth.place.title</code> trouve les familles dont le père est né là où
-est né son propre père. Il en va de même pour <code>families[0]</code>,
-<code>children[0]</code>, <code>citations[0]</code> et les autres collections de la fiche. Une
-personne sans famille parentale n'a simplement pas de valeur à cet
-endroit.</p>
-<p>Pour choisir selon une condition plutôt qu'une position, prenez une
-entrée d'une compréhension de liste : <code>[a.value for a in attribute_list if a.type == 'Occupation'][0] == 'Farmer'</code> trouve les
-personnes dont le premier attribut Profession est Farmer, et <code>[f for f in parent_families if f.father.surname == 'Smith'][0].mother.primary_name</code> continue de la même façon dans la
-famille choisie.</p>
-<p>Pour les attributs, il existe un raccourci :
-<code>attribute_list['Occupation'].value == 'Farmer'</code> signifie la même chose
-que la compréhension ci-dessus. Il fonctionne pour les types d'attributs
-propres à Gramps et pour ceux que vous avez créés (« Film », « Couleur
-des cheveux »), sur la fiche elle-même ou à un lien de distance
-(<code>source.attribute_list['Film'].value</code> depuis une citation).</p>
-<h2 id="références-inverses--backlinks">Références inverses : <code>backlinks</code> <a id="reverse-references-backlinks"></a></h2>
-<p>Chaque collection ci-dessus mène <em>vers l'extérieur</em> — les propres
+<h2 id="collections-any-et-len">Collections&nbsp;: <code>any</code> et <code>len</code> <a id="collections-any-and-len"></a></h2>
+<p>Un individu a exactement un évènement de naissance, mais un nombre quelconque d'enfants, de notes, de citations ou de médias rattachés&nbsp;: il faut pour cela une autre sorte de vérification. <code>any(c.given_name == 'Steve' for c in children)</code> correspond à une famille si <em>n'importe lequel</em> des enfants remplit la condition&nbsp;; sans condition (<code>any(n for n in notes)</code>), on demande simplement si quelque chose est rattaché, et c'est ainsi que <code>not any(n for n in notes)</code> trouve les individus sans aucune note. <code>len(...)</code> demande «&nbsp;combien&nbsp;» au lieu d'«&nbsp;au moins un&nbsp;»&nbsp;: <code>len([c for c in children]) &gt; 2</code> trouve les familles de plus de deux enfants, et <code>len([c for c in children if c.gender == Person.MALE]) &gt; 1</code> restreint cela aux seuls fils. On peut comparer deux comptes entre eux&nbsp;: <code>len([c for c in child_ref_list if c.frel == "Birth" and c.mrel == "Birth"]) == len(children)</code> trouve les familles où tous les enfants le sont par naissance des deux parents.</p>
+<p>La liste peut aussi recueillir un champ de chaque entrée, et <code>distinct(...)</code> autour compte chaque valeur différente une seule fois&nbsp;: <code>len(distinct([f.father for f in parent_families])) &gt; 1</code> trouve les individus qui ont plus d'un père dans l'ensemble de leurs familles parentales (un homme qui est père dans deux d'entre elles compte une fois), et <code>len(distinct([e.place for e in events])) &gt; 1</code> ceux dont les évènements ont eu lieu à plus d'un endroit. Les entrées où le champ est vide sont omises, donc <code>len([f.father for f in parent_families])</code> compte les familles qui ont un père. Pour l'instant, <code>distinct</code> ne peut qu'être compté, et demande GOQL 0.5.19 ou plus récent sur le serveur.</p>
+<p>Pour suivre une entrée d'une collection, indexez-la&nbsp;: <code>parent_families[0]</code> est la première famille parentale d'un individu, que Gramps traite comme ses parents principaux, et le chemin continue à partir de là comme après <code>father</code> ou <code>birth</code>. <code>parent_families[0].father.primary_name</code> est le père d'un individu et, depuis la vue Familles, <code>father.parent_families[0].father.birth.place.title == father.birth.place.title</code> trouve les familles dont le père est né au même endroit que son propre père. Il en va de même pour <code>families[0]</code>, <code>children[0]</code>, <code>citations[0]</code> et les autres collections de l'enregistrement. Un individu sans famille parentale n'a simplement pas de valeur à cet endroit.</p>
+<p>Une fois qu'on a suivi un lien ainsi, une collection de l'autre côté peut elle aussi seulement être indexée&nbsp;: <code>parent_families[0].children[0].gender</code> fonctionne, mais pas <code>len(parent_families[0].children)</code>, et la complétion par Tab la propose donc sous la forme <code>children[</code>. Pour compter, utilisez la liste d'enfants propre à la famille&nbsp;: <code>len(parent_families[0].child_ref_list) - 1</code> est le nombre de frères et sœurs d'un individu dans sa famille parentale principale. Faire un calcul sur un tel compte, après un lien, demande GOQL 0.5.21 ou plus récent sur le serveur.</p>
+<p>Pour choisir selon une condition plutôt que selon une position, prenez une entrée d'une liste en compréhension&nbsp;: <code>[a.value for a in attribute_list if a.type == 'Occupation'][0] == 'Farmer'</code> trouve les individus dont le premier attribut Occupation est Farmer, et <code>[f for f in parent_families if f.father.surname == 'Smith'][0].mother.primary_name</code> continue de la même façon dans la famille choisie.</p>
+<p>Pour les attributs, il existe un raccourci&nbsp;: <code>attribute_list['Occupation'].value == 'Farmer'</code> signifie la même chose que la compréhension ci-dessus. Il fonctionne pour les types d'attribut de Gramps et pour ceux que vous avez inventés («&nbsp;Film&nbsp;», «&nbsp;Hair color&nbsp;»), sur l'enregistrement lui-même ou à un lien de distance (<code>source.attribute_list['Film'].value</code> depuis une citation).</p>
+<h2 id="références-inverses-backlinks">Références inverses&nbsp;: <code>backlinks</code> <a id="reverse-references-backlinks"></a></h2>
+<p>Chaque collection ci-dessus mène <em>vers l'extérieur</em>&nbsp;: les propres
 enfants d'une famille, les propres notes d'une personne. <code>backlinks</code>
-est la seule collection qui mène dans l'autre sens : quelque chose
-d'autre dans l'arbre pointe-t-il <em>vers</em> cette fiche ? Elle est
-disponible depuis chacun des dix types de fiches, même ceux sans
+est la seule collection qui mène dans l'autre sens&nbsp;: quelque chose
+d'autre dans l'arbre pointe-t-il <em>vers</em> cet enregistrement&nbsp;? Elle est
+disponible depuis chacun des dix types d'enregistrements, même ceux sans
 propres collections vers l'extérieur (une Étiquette n'a pas d'enfants
-ni de notes propres, mais beaucoup de fiches peuvent être étiquetées,
+ni de notes propres, mais beaucoup d'enregistrements peuvent être étiquetés,
 la propre condition <code>backlinks</code> de <code>Tag</code> trouve donc les étiquettes que
-rien n'utilise) :</p>
+rien n'utilise)&nbsp;:</p>
 <pre><code class="language-python">not any(bl for bl in backlinks)                                    # rien ne référence cette fiche du tout
 any(bl._class == 'Person' for bl in backlinks)                     # au moins un Individu la référence
 any(bl for bl in backlinks) and len([bl for bl in backlinks]) &gt; 1  # référencée par plus d'une chose
 </code></pre>
-<p>C'est ce qui rend possible une requête comme « chaque source que plus
-personne ne cite » ou « chaque lieu sans événement enregistré à cet
-endroit » — <code>not any(bl for bl in backlinks)</code>, exécutée dans la vue
+<p>C'est ce qui rend possible une requête comme «&nbsp;chaque source que plus
+personne ne cite&nbsp;» ou «&nbsp;chaque lieu sans évènement enregistré à cet
+endroit&nbsp;»&nbsp;: <code>not any(bl for bl in backlinks)</code>, exécutée dans la vue
 Source ou Lieu.</p>
-<p><code>_class</code> est le seul champ qu'une condition <code>backlinks</code> peut tester —
-le propre type de fiche du référent (<code>'Person'</code>, <code>'Family'</code>, …). Puisque
-le référent d'un rétro-lien peut être n'importe lequel des dix types de
-fiches à la fois, <code>_class</code> ne peut pas être suivi plus profondément
-comme le permettrait une relation normale — il n'y a pas de
-<code>_class.primary_name</code> — mais il accepte <code>in</code>/<code>not in</code> contre une liste :</p>
+<p><code>_class</code> est le seul champ qu'une condition <code>backlinks</code> peut tester&nbsp;: le propre type d'enregistrement du référent (<code>'Person'</code>, <code>'Family'</code>, …). Puisque
+le référent d'un rétro-lien peut être n'importe lequel des dix types
+d'enregistrements à la fois, <code>_class</code> ne peut pas être suivi plus profondément
+comme le permettrait une relation normale (il n'y a pas de <code>_class.primary_name</code>), mais il accepte <code>in</code>/<code>not in</code> contre une liste&nbsp;:</p>
 <pre><code class="language-python">any(bl._class in ['Person', 'Family'] for bl in backlinks)
 any(bl._class != 'Media' for bl in backlinks)
 </code></pre>
@@ -297,42 +256,50 @@ ci-dessus.</p>
 <p>Les nombres peuvent être additionnés, soustraits, multipliés et divisés
 : <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, et <code>//</code> pour arrondir à l'entier inférieur.
 <code>death.date.dateval[2] - birth.date.dateval[2] &gt; 90</code> trouve les
-personnes décédées plus de 90 ans après leur année de naissance ;
+personnes décédées plus de 90 ans après leur année de naissance&nbsp;;
 <code>(death.date.sortval - birth.date.sortval) // 365</code> compte plutôt les
 années entières entre les dates exactes (<code>sortval</code> compte des jours).
 Depuis la vue Familles, <code>mother.birth.date.dateval[2] &gt; father.birth.date.dateval[2] + 10</code> trouve les mères de plus de dix ans
 plus jeunes que le père.</p>
-<p>Une date n'est pas un nombre en soi : utilisez donc son <code>.sortval</code> ou
+<p>Une date n'est pas un nombre en soi&nbsp;: utilisez donc son <code>.sortval</code> ou
 son <code>.dateval[2]</code> (l'année). Lorsqu'une valeur manque, comme un décès
-non enregistré ou un événement de naissance saisi sans date, le résultat
+non enregistré ou un évènement de naissance saisi sans date, le résultat
 est vide plutôt que faux.</p>
+<h3 id="assembler-du-texte">Assembler du texte <a id="joining-text"></a></h3>
+<p><code>+</code> assemble aussi du texte&nbsp;: <code>primary_name.first_name + ' ' + primary_name.surname_list[0].surname</code> donne «&nbsp;John Smith&nbsp;», ce qui fait une colonne utile (voir plus bas). On ne peut pas assembler un texte et un nombre, et s'il manque une partie, le résultat est vide.</p>
+<h3 id="prendre-la-première-valeur-non-vide">Prendre la première valeur non vide <a id="picking-the-first-value-that-isnt-empty"></a></h3>
+<p><code>or</code> entre deux valeurs donne la première qui n'est pas vide&nbsp;: <code>primary_name.call or primary_name.first_name</code> est donc le prénom usuel d'un individu, ou son prénom s'il n'en a pas. Cela marche aussi avec des nombres&nbsp;: <code>birth.date.dateval[2] or death.date.dateval[2]</code> est l'année de naissance, ou celle du décès quand la naissance n'a pas de date. Mettez-le entre parenthèses pour le combiner avec autre chose&nbsp;: <code>(primary_name.call or primary_name.first_name) + ' ' + primary_name.surname_list[0].surname</code>. Dans un filtre, comparez-le à quelque chose, comme <code>(primary_name.call or primary_name.first_name) == 'Will'</code>&nbsp;; <code>or</code> entre des conditions fonctionne comme avant.</p>
+<p>Assembler du texte et choisir une valeur avec <code>or</code> demandent GOQL 0.5.28 ou plus récent sur le serveur.</p>
 <h2 id="dates">Dates</h2>
 <p><code>Date('...')</code> comprend le texte de date ordinaire, `birth.date.sortval</p>
 <blockquote>
-<p>= Date('Jan 1, 1968')<code>trouve donc tous ceux nés à cette date ou après. Une chose à savoir :</code>sortval<code>est toujours un point unique dans le temps, sans qualificatif « vers », « avant » ou « estimé » attaché — une date de naissance saisie comme « avant 1968 » a le *même*</code>sortval<code>que le simple « Jan 1, 1968 », une comparaison</code>&gt;=<code>compterait donc cette personne comme née à cette date ou après, même si « avant » signifie le contraire. Quand cette distinction compte, comparer plutôt</code>birth.date.modifier<code>à une constante nommée, comme</code>Date.MOD_ABOUT`.</p>
+<p>= Date('Jan 1, 1968')<code>trouve donc tous ceux nés à cette date ou après. Une chose à savoir&nbsp;:</code>sortval<code>est toujours un point unique dans le temps, sans qualificatif «&nbsp;vers&nbsp;», «&nbsp;avant&nbsp;» ou «&nbsp;estimé&nbsp;» attaché&nbsp;: une date de naissance saisie comme «&nbsp;avant 1968&nbsp;» a le *même*</code>sortval<code>que le simple «&nbsp;Jan 1, 1968&nbsp;», une comparaison</code>&gt;=<code>compterait donc cette personne comme née à cette date ou après, même si «&nbsp;avant&nbsp;» signifie le contraire. Quand cette distinction compte, comparer plutôt</code>birth.date.modifier<code>à une constante nommée, comme</code>Date.MOD_ABOUT`.</p>
 </blockquote>
 <h2 id="constantes-nommées">Constantes nommées <a id="named-constants"></a></h2>
 <p>Certains champs, comme le genre d'une personne ou la confiance d'une
 citation, se comparent à une constante nommée plutôt qu'à un nombre
-brut — <code>gender == Person.MALE</code> ou <code>confidence &gt;= Citation.CONF_HIGH</code> —
-tirées directement de Gramps lui-même pour qu'elles ne dérivent jamais
+brut, <code>gender == Person.MALE</code> ou <code>confidence &gt;= Citation.CONF_HIGH</code>, tirées directement de Gramps lui-même pour qu'elles ne dérivent jamais
 de ce que Gramps stocke réellement.</p>
+<h3 id="comparer-un-type-à-son-nom">Comparer un type à son nom <a id="comparing-a-type-with-its-name"></a></h3>
+<p>Un type, comme celui d'un évènement, celui de la relation d'une famille ou celui du lien d'un enfant avec un parent, peut être comparé à son nom&nbsp;: <code>type == 'Census'</code> dans les évènements, <code>type in ['Birth', 'Baptism']</code>, <code>birth.type == 'Baptism'</code> dans les individus, ou <code>any(c.frel == 'Adopted' for c in child_ref_list)</code> dans les familles. Les majuscules ne comptent pas. Le nom peut être celui de Gramps en anglais ou celui de la langue dans laquelle Gramps tourne sur le serveur.</p>
+<p>Un nom que Gramps n'a pas parmi les siens est pris comme un type personnalisé que vous avez inventé, donc <code>type == 'Tax list'</code> trouve les évènements dont le type a été saisi «&nbsp;Tax list&nbsp;». C'est la seule façon de demander un type personnalisé précis&nbsp;; les constantes nommées ci-dessus ne couvrent que ceux de Gramps.</p>
+<p>Comparer un type à son nom demande GOQL 0.5.20 ou plus récent sur le serveur.</p>
 <h2 id="afficher-une-valeur-dans-une-colonne">Afficher une valeur dans une colonne <a id="showing-a-value-as-a-column"></a></h2>
-<p>Les mêmes chemins qui filtrent peuvent aussi être affichés : la boîte de
+<p>Les mêmes chemins qui filtrent peuvent aussi être affichés&nbsp;: la boîte de
 dialogue Colonnes d'une liste (l'engrenage à côté de son titre) ajoute
 une colonne pour n'importe quelle expression, comme <code>birth.place.title</code>
 ou <code>len(citations)</code>. Voir <a href="search-and-filters.html#a-lists-columns">Les colonnes d'une
 liste</a>.</p>
 <h2 id="ce-que-goql-ne-peut-pas-faire">Ce que GOQL ne peut pas faire <a id="things-goql-cant-do"></a></h2>
 <p>GOQL est un petit ensemble fixe de briques de base, pas un langage de
-programmation complet — tout ce qui sort des motifs ci-dessus est
+programmation complet&nbsp;: tout ce qui sort des motifs ci-dessus est
 rejeté avec une erreur plutôt que deviné.</p>
 <h2 id="en-savoir-plus">En savoir plus <a id="learning-more"></a></h2>
-<p>Cette page couvre les motifs quotidiens ; le propre bouton « i » du
+<p>Cette page couvre les motifs quotidiens&nbsp;; le propre bouton «&nbsp;i&nbsp;» du
 champ de recherche, à côté du champ de recherche de chaque vue, liste
 les champs et relations exacts disponibles pour <em>cette</em> vue. Pour la
-référence de syntaxe complète — chaque opérateur, relation, collection
-et cas particulier, avec le raisonnement derrière chacun — voir
+référence de syntaxe complète, chaque opérateur, relation, collection
+et cas particulier, avec le raisonnement derrière chacun, voir
 <a href="https://github.com/dsblank/gramps-object-query-language/blob/main/docs/where_expr.md" target="_blank" rel="noreferrer noopener">`where_expr.md`</a>
 dans le dépôt
 <a href="https://github.com/dsblank/gramps-object-query-language" target="_blank" rel="noreferrer noopener">gramps-object-query-language</a>,

@@ -58,8 +58,10 @@
 <li><a href="maps.html">Cartes</a></li>
 <li><a href="stories-and-photos.html">Récits et photos</a></li>
 <li><a href="data-model-and-editing.html">Modèle de données et édition</a></li>
-<li><a href="gramplets.html">Gramplets et boutique d'extensions</a></li>
-<li><a href="administration-and-settings.html">Administration et paramètres</a></li>
+<li><a href="citations.html">Citations</a></li>
+<li><a href="evidence-board.html">Tableau des preuves</a></li>
+<li><a href="gramplets.html">Gramplets et Gramplet Store</a></li>
+<li><a href="administration-and-settings.html">Administration et réglages</a></li>
 </ul>
 <p><strong>Construire et contribuer</strong></p>
 <ul>
@@ -84,13 +86,13 @@ administrateur du site peut créer ou modifier des Gramplets (voir
 <a href="gramplets.html#who-can-use-gramplets">Qui peut utiliser les Gramplets</a>).</p>
 <h2 id="pour-commencer">Pour commencer <a id="getting-started"></a></h2>
 <p>Le code d'un Gramplet s'exécute dans un bac à sable où un ensemble de
-fonctions et d'objets est déjà disponible ; aucun import n'est nécessaire
+fonctions et d'objets est déjà disponible&nbsp;; aucun import n'est nécessaire
 pour accéder à l'arbre.</p>
 <p>Le répertoire
 <a href="https://github.com/dsblank/gramps-connect/tree/main/gramplet_examples" target="_blank" rel="noreferrer noopener">`gramplet_examples/`</a>
 du dépôt est une visite numérotée de l'API, du plus simple au plus avancé.
 La même référence est disponible dans l'application, via le bouton d'aide
-(i) « Writing a Gramplet » de l'éditeur de Gramplets.</p>
+(i) «&nbsp;Writing a Gramplet&nbsp;» de l'éditeur de Gramplets.</p>
 <h2 id="le-plus-petit-gramplet-utile">Le plus petit Gramplet utile <a id="the-smallest-useful-gramplet"></a></h2>
 <pre><code class="language-python">matches = people(
     "gender == Person.MALE and birth.date.sortval &gt;= Date('Jan 1, 1900')",
@@ -116,13 +118,21 @@ recherche de n'importe quelle liste. Il peut traverser les relations
 pas l'un de ceux que vous affichez.</p>
 <p>Pas besoin d'<code>await</code>, même s'il s'agit en coulisse d'un vrai appel
 réseau. Il est inséré automatiquement.</p>
+<h3 id="trier-les-résultats">Trier les résultats <a id="sorting-results"></a></h3>
+<p><code>order=</code> est une liste de colonnes, la plus importante d'abord. Un <code>-</code> devant trie cette colonne du plus grand au plus petit&nbsp;:</p>
+<pre><code class="language-python">recent = people(order=["-change"], limit=10)
+by_name = people(order=["surname", "given_name"])
+oldest_first = people("birth.date.sortval &gt; 0", order=["birth.date.sortval"])
+</code></pre>
+<p>Une colonne peut être tout ce qu'accepte <code>what=</code>, y compris un chemin à travers une relation comme <code>birth.date.sortval</code>. Trier selon un champ intérieur à un enregistrement est plus lent dans un grand arbre que trier par nom ou par ID, donc réduisez d'abord les résultats avec <code>where=</code>.</p>
+<p>Les Gramplets écrits avec l'ancienne forme <code>{"column": ..., "direction": ...}</code> fonctionnent toujours.</p>
 <h3 id="où-placer-les-requêtes">Où placer les requêtes <a id="where-lookups-can-go"></a></h3>
 <p>Les requêtes (<code>people()</code>, <code>get_object()</code>, <code>count()</code>, <code>db.…</code> et les
 autres) fonctionnent au niveau principal de votre code, dans les listes
 en compréhension et dans les fonctions que vous définissez avec <code>def</code> et
 appelez par leur nom. Une expression génératrice fonctionne aussi quand
 elle est passée directement à <code>any()</code>, <code>all()</code>, <code>sum()</code>, <code>min()</code>, <code>max()</code>,
-<code>sorted()</code>, <code>list()</code>, <code>set()</code>, <code>tuple()</code>, <code>dict()</code> ou à un <code>", ".join()</code> :</p>
+<code>sorted()</code>, <code>list()</code>, <code>set()</code>, <code>tuple()</code>, <code>dict()</code> ou à un <code>", ".join()</code>&nbsp;:</p>
 <pre><code class="language-python">if any(get_object("Person", h).gender == 0 for h in handles):
     print("At least one woman")
 </code></pre>
@@ -132,7 +142,7 @@ fonction transmise comme valeur (par exemple <code>key=my_func</code>). Si vous
 essayez, l'erreur indique la requête et la ligne, précise laquelle de ces
 raisons s'applique et suggère quoi écrire à la place. En général, cela
 veut dire récupérer d'abord les données dans une liste en compréhension,
-puis utiliser les résultats :</p>
+puis utiliser les résultats&nbsp;:</p>
 <pre><code class="language-python">found = [get_object("Person", h) for h in handles]
 found.sort(key=lambda p: p.gramps_id)
 </code></pre>
@@ -142,22 +152,17 @@ tard, s'arrête avec une note indiquant d'utiliser plutôt une liste en
 compréhension.</p>
 <h3 id="afficher-les-résultats">Afficher les résultats <a id="showing-results"></a></h3>
 <ul>
-<li><strong><code>row(*values)</code></strong> ajoute une ligne au tableau. Passer un objet
-Person/Event/Place/... entier, plutôt que l'un de ses champs, l'affiche
-comme un lien cliquable avec son nom ou titre complet et son ID Gramps.
-Un clic ouvre une fenêtre pour voir cet enregistrement en Liste, Carte,
-Graphe ou Chronologie.</li>
-<li><strong><code>name_of(person)</code></strong> est le nom d'une personne en texte, prénom puis
-noms de famille (« Root Ancestor »), comme les étiquette <code>row()</code>, pour un
-titre ou une phrase. Il accepte aussi l'un de ses noms, par exemple
-<code>name_of(person.alternate_names[0])</code>.</li>
-<li><code>row()</code>, <code>html()</code> et <code>print()</code> peuvent chacun être appelés autant de
-fois que vous voulez, dans n'importe quel ordre. Tout apparaît dans
-l'ordre où vous l'avez ajouté.</li>
+<li><strong><code>row(*values)</code></strong> ajoute une ligne au tableau. Passer un objet Person/Event/Place/... entier, plutôt que l'un de ses champs, l'affiche comme un lien cliquable avec son nom ou titre complet et son ID Gramps. Un clic ouvre une petite fenêtre pour voir cet enregistrement en Liste, Plan, Diagramme ou Graphique temporel.</li>
+<li><strong><code>set_column_titles(*names)</code></strong> nomme les colonnes du tableau, par exemple <code>set_column_titles("Person", "Born")</code>. Sans cela, une colonne qui contient des enregistrements d'un même genre prend le nom de ce genre («&nbsp;Person&nbsp;», «&nbsp;Family&nbsp;»), une colonne de dates «&nbsp;Date&nbsp;», et toute autre colonne «&nbsp;Column 1&nbsp;», «&nbsp;Column 2&nbsp;» et ainsi de suite.</li>
+<li><strong><code>name_of(person)</code></strong> est le nom d'une personne en texte, prénom puis noms de famille («&nbsp;Root Ancestor&nbsp;»), comme le libelle <code>row()</code>, pour un titre ou une phrase. Il accepte aussi l'un de ses noms, par exemple <code>name_of(person.alternate_names[0])</code>.</li>
+<li><code>row()</code>, <code>html()</code> et <code>print()</code> peuvent chacun être appelés autant de fois que vous voulez, dans n'importe quel ordre. Tout apparaît dans l'ordre où vous l'avez ajouté.</li>
 </ul>
+<p>Le texte qu'écrit votre code, titres de colonnes compris, apparaît exactement comme vous l'avez écrit. Seuls les titres que Gramps Connect invente pour vous («&nbsp;Person&nbsp;», «&nbsp;Date&nbsp;», «&nbsp;Column 1&nbsp;») sont affichés dans la langue du lecteur.</p>
+<h3 id="trier-un-tableau">Trier un tableau <a id="sorting-a-table"></a></h3>
+<p>On peut trier un tableau <code>row()</code> en cliquant sur le titre d'une colonne. Les nombres se trient comme des nombres. Les dates se trient par date, que ce soit une date de Gramps (<code>person.birth.date</code>) ou un <code>datetime</code> Python, comme l'heure du dernier changement d'un enregistrement&nbsp;: <code>row(person, datetime.fromtimestamp(person.change))</code>, après <code>from datetime import datetime</code>.</p>
 <h3 id="travailler-avec-les-enregistrements">Travailler avec les enregistrements <a id="working-with-records"></a></h3>
 <p>Chaque enregistrement renvoyé par <code>people()</code>, <code>families()</code> et les autres
-est un « DataDict » Gramps : un simple dict des champs de
+est un «&nbsp;DataDict&nbsp;» Gramps&nbsp;: un simple dict des champs de
 l'enregistrement, avec l'accès par point en plus.
 <code>person.primary_name.first_name</code> est la même valeur que
 <code>person["primary_name"]["first_name"]</code>. Utilisez-le quand vous voulez
@@ -166,7 +171,7 @@ n'affiche pas.</p>
 <h3 id="afficher-un-enregistrement">Afficher un enregistrement <a id="printing-a-record"></a></h3>
 <p>Afficher un enregistrement n'échoue jamais. <code>print(person)</code> ou
 <code>f"{person}"</code> montre un enregistrement entier comme l'étiquette <code>row()</code>
-(« Root Ancestor [I0001] »), une date comme une date, et tout le reste (un
+(«&nbsp;Root Ancestor [I0001]&nbsp;»), une date comme une date, et tout le reste (un
 résultat de <code>filter()</code>, <code>person.primary_name</code>) sous forme de ses champs
 simples.</p>
 <h2 id="compter-sans-télécharger-larbre">Compter sans télécharger l'arbre <a id="counting-without-downloading-the-tree"></a></h2>
@@ -180,9 +185,9 @@ téléchargé. <code>db.get_number_of(object_type, where=...)</code> fait la mê
 avec un filtre.</p>
 <h2 id="traverser-les-relations">Traverser les relations <a id="reaching-across-relationships"></a></h2>
 <h3 id="dans-une-requête">Dans une requête <a id="in-a-query"></a></h3>
-<p>Une condition <code>where=</code> peut traverser une relation pour filtrer dessus :
-l'événement de naissance d'une personne, le père d'une famille, le lieu
-d'un événement.</p>
+<p>Une condition <code>where=</code> peut traverser une relation pour filtrer dessus&nbsp;:
+l'évènement de naissance d'une personne, le père d'une famille, le lieu
+d'un évènement.</p>
 <pre><code class="language-python">born_and_died_same_place = people(
     "birth.place.title == death.place.title and birth.place.title is not None",
     order=["surname"],
@@ -201,7 +206,7 @@ propre modèle de données de Gramps.</p>
 si l'un des enfants remplit une condition, et
 <code>len([c for c in children if c.gender == Person.MALE]) &gt; 1</code> ne compte que
 les fils. Voir <a href="goql.html#collections-any-and-len">GOQL</a> pour plus de détails,
-y compris la limite actuelle : un saut dans une collection, sans chaîner
+y compris la limite actuelle&nbsp;: un saut dans une collection, sans chaîner
 au-delà de ce qu'elle contient.</p>
 <h2 id="réagir-à-lenregistrement-sélectionné">Réagir à l'enregistrement sélectionné <a id="reacting-to-the-selected-record"></a></h2>
 <pre><code class="language-python">record = get_selected()
@@ -215,29 +220,46 @@ d'une exécution depuis l'aperçu de l'éditeur, qui n'a pas de vue. Il fait
 une requête réseau à son premier appel dans une exécution, puis garde le
 résultat pour le reste de celle-ci.</p>
 <p><code>isinstance(record, Person)</code> (etc.) vous dit quel type d'enregistrement
-vous avez reçu, ce qui compte pour un Gramplet rattaché à « Toutes » les
+vous avez reçu, ce qui compte pour un Gramplet rattaché à «&nbsp;Toutes&nbsp;» les
 vues.</p>
+<h3 id="plusieurs-enregistrements-sélectionnés">Plusieurs enregistrements sélectionnés <a id="several-selected-records"></a></h3>
+<p><code>get_selection()</code> renvoie tous les enregistrements sélectionnés dans la liste (avec Ctrl+clic, Maj+clic ou Ctrl+A), dans l'ordre où ils l'ont été&nbsp;:</p>
+<pre><code class="language-python">for person in get_selection(limit=30):
+    row(person)
+</code></pre>
+<p>Elle comprend toujours l'enregistrement que renvoie <code>get_selected()</code>, donc avec une seule ligne sélectionnée vous obtenez une liste de ce seul enregistrement. C'est une liste vide quand rien n'est sélectionné, ou dans l'aperçu de l'éditeur.</p>
+<p>Une sélection peut compter des milliers d'enregistrements, et <code>get_selection()</code> les récupère tous. Donnez <code>limit</code> pour ne récupérer que les premiers. Pour savoir combien sont sélectionnés sans les récupérer, comptez-les avec une requête&nbsp;: <code>count("person", where="handle in Env.SELECTION")</code>.</p>
+<h3 id="la-sélection-lindividu-par-défaut-et-les-signets-dans-une-requête">La sélection, l'individu par défaut et les signets dans une requête <a id="the-selection-the-home-person-and-bookmarks-in-a-query"></a></h3>
+<p>Une requête peut nommer l'enregistrement sélectionné, les enregistrements cochés, l'individu par défaut et vos signets avec <code>Env</code>&nbsp;:</p>
+<pre><code class="language-python">people("handle in Env.BOOKMARKED_PEOPLE")
+people("handle in ancestors(handle=Env.HOME_PERSON)")
+people("handle in descendants(handle=Env.SELECTED, generations=1)")
+</code></pre>
+<ul>
+<li><code>Env.SELECTED</code>&nbsp;: l'enregistrement ouvert dans le panneau de détail, celui que renvoie <code>get_selected()</code>. Une requête qui l'utilise s'arrête avec une erreur quand rien n'est sélectionné.</li>
+<li><code>Env.SELECTION</code>&nbsp;: les enregistrements cochés dans la liste, sous forme de liste de handles.</li>
+<li><code>Env.HOME_PERSON</code>&nbsp;: l'individu par défaut. Une requête qui l'utilise s'arrête avec une erreur quand il n'y en a pas.</li>
+<li><code>Env.HOME_FAMILY</code>&nbsp;: la <a href="search-and-filters.html#the-home-family">famille par défaut</a>. Elle s'arrête aussi avec une erreur quand il n'y en a pas.</li>
+<li><code>Env.BOOKMARKED_PEOPLE</code>, <code>Env.BOOKMARKED_FAMILIES</code> et ainsi de suite, un par genre de signet&nbsp;: des listes de handles.</li>
+</ul>
+<p>Chacun est rempli au moment où la requête s'exécute. <code>Env.SELECTED</code> et <code>Env.SELECTION</code> ne sont que pour les Gramplets&nbsp;; les recherches et filtres des listes ne les ont pas, car un filtre qui changerait à chaque clic dans sa propre liste la filtrerait sans cesse à nouveau. La complétion par Tab de l'éditeur de code les propose tous après <code>Env.</code>.</p>
 <h3 id="se-mettre-à-jour-quand-la-sélection-change">Se mettre à jour quand la sélection change <a id="updating-as-the-selection-changes"></a></h3>
-<p>Pour que le Gramplet se mette à jour en direct pendant que vous parcourez
-la liste, activez « Re-run automatically when the selected record
-changes » dans son éditeur. Si c'est désactivé (par défaut),
-<code>get_selected()</code> fonctionne quand même, mais ne reflète que ce qui était
-sélectionné lors de la dernière exécution du Gramplet.</p>
+<p>Pour que le Gramplet se mette à jour en direct pendant que vous parcourez la liste, activez «&nbsp;Relancer automatiquement quand l'enregistrement sélectionné change&nbsp;» dans son éditeur. Il se relance alors aussi quand vous ajoutez des lignes à la sélection ou en retirez, si bien que <code>get_selection()</code> reste à jour elle aussi. Si c'est désactivé (par défaut), <code>get_selected()</code> et <code>get_selection()</code> fonctionnent quand même, mais ne reflètent que ce qui était sélectionné lors de la dernière exécution du Gramplet.</p>
 <h2 id="réagir-au-filtre-actif">Réagir au filtre actif <a id="reacting-to-the-active-filter"></a></h2>
 <p>Un Gramplet peut superposer sa propre requête au filtre appliqué à la
 vue, qu'il soit saisi dans le champ de recherche ou choisi dans Filtres
 (un filtre enregistré ou une règle personnalisée). Filtrer la liste sur
 une branche de l'arbre restreint alors la sortie du Gramplet de la même
-façon :</p>
+façon&nbsp;:</p>
 <pre><code class="language-python">rows = filter(
     "person",
     where=and_filters(get_filter(), "birth.date.sortval is not None and death.date.sortval is not None"),
 )
 </code></pre>
-<p>Cela demande deux réglages dans le manifeste :</p>
+<p>Cela demande deux réglages dans le manifeste&nbsp;:</p>
 <ul>
 <li><code>views: [...]</code>, car <code>get_filter()</code> ne renvoie qu'un <code>where_expr</code>
-correspondant au propre type d'enregistrement de la vue ;</li>
+correspondant au propre type d'enregistrement de la vue&nbsp;;</li>
 <li><code>listensToFilter: true</code>, pour que le Gramplet se réexécute quand le
 filtre change.</li>
 </ul>
@@ -259,7 +281,7 @@ with col1:
 with col2:
     row("Narrower column")
 </code></pre>
-<p><code>st.columns(spec)</code> dispose des zones côte à côte : un entier pour autant
+<p><code>st.columns(spec)</code> dispose des zones côte à côte&nbsp;: un entier pour autant
 de colonnes de même largeur, ou une liste de poids (<code>st.columns([2, 1])</code>)
 pour des largeurs proportionnelles. Il renvoie une zone par colonne.</p>
 <p>Tout ce qui est écrit dans <code>with col:</code> (<code>row()</code>, <code>html()</code>, <code>print()</code> ou un
@@ -267,8 +289,7 @@ autre appel <code>st.*</code>, y compris un <code>st.columns()</code> imbriqué)
 colonne. <code>col.write(x)</code> fait la même chose sans bloc <code>with</code>.</p>
 <h2 id="un-gramplet-dans-sa-propre-fenêtre">Un Gramplet dans sa propre fenêtre <a id="a-gramplet-in-its-own-window"></a></h2>
 <p><strong>Gramplets → Nouveau Gramplet…</strong> ouvre l'éditeur de Gramplets prêt pour
-cette sorte. Dans un Gramplet existant, réglez <strong>Sorte</strong> sur <em>Gramplet —
-opens in a window from the Gramplets menu</em>.</p>
+cette sorte. Dans un Gramplet existant, réglez <strong>Sorte</strong> sur <em>Gramplet&nbsp;: opens in a window from the Gramplets menu</em>.</p>
 <p>À la place des réglages de Gramplet de vue, il y a un champ <strong>Catégorie</strong>,
 qui le regroupe avec d'autres dans le menu Gramplets (par exemple
 <code>chart</code>). Laissé vide, il va sous <em>Other</em>.</p>
@@ -277,7 +298,7 @@ qui le regroupe avec d'autres dans le menu Gramplets (par exemple
 saisie, dessinez-la avec les widgets <code>st.*</code> et faites le vrai travail
 derrière un <code>st.button</code>. Ils suivent les noms et arguments de
 <a href="https://docs.streamlit.io/develop/api-reference" target="_blank" rel="noreferrer noopener">Streamlit</a>, et
-fonctionnent de la même façon dans les Gramplets de vue :</p>
+fonctionnent de la même façon dans les Gramplets de vue&nbsp;:</p>
 <ul>
 <li><code>st.button</code>, <code>st.text_input</code>, <code>st.number_input</code>, <code>st.checkbox</code>,
 <code>st.selectbox</code>, <code>st.radio</code></li>
@@ -293,7 +314,7 @@ fonctionnent de la même façon dans les Gramplets de vue :</p>
 sur place et <code>.empty()</code> la retire, assez bon marché pour être appelé une
 fois par ligne.</p>
 <p><code>people(..., limit=None)</code> (et les autres fonctions de liste) renvoient
-toutes les correspondances au lieu des 50 premières :</p>
+toutes les correspondances au lieu des 50 premières&nbsp;:</p>
 <pre><code class="language-python">surname = st.text_input("Surname", "Smith")
 if st.button("Run"):
     everyone = people(f"primary_name.surname_list[0].surname == '{surname}'", limit=None)
@@ -316,7 +337,7 @@ from unidecode import unidecode
 </code></pre>
 <p><code>%pip install</code> est une syntaxe à la Jupyter, réécrite en un vrai appel
 <code>await micropip.install([...])</code> avant l'exécution de votre code. Il doit
-être sur sa propre ligne, en haut, comme dans un notebook ; à l'intérieur
+être sur sa propre ligne, en haut, comme dans un notebook&nbsp;; à l'intérieur
 d'un <code>if</code>, par exemple, il ne fonctionne pas.</p>
 <p>Cela ne fonctionne que pour les paquets en <strong>Python pur</strong>, sans code
 compilé ni extension C. La plupart des petits utilitaires en Python pur de
@@ -325,34 +346,33 @@ PyPI s'installent sans problème ainsi.</p>
 <p>Un Gramplet (pas un Gramplet de vue, qui ne modifie jamais de données)
 peut modifier et supprimer des enregistrements une fois <strong>Autoriser les
 modifications de données</strong> activé dans l'éditeur de Gramplets. L'API est
-celle qu'utilise Gram.py Script dans Gramps de bureau : modifiez un
+celle qu'utilise Gram.py Script dans Gramps sur ordinateur&nbsp;: modifiez un
 enregistrement comme n'importe quel objet Python.</p>
 <pre><code class="language-python">for person in people("len(citation_list) == 0", limit=None):
     person.private = True
 </code></pre>
-<h3 id="exemples-dans-la-boutique">Exemples dans la boutique <a id="examples-in-the-store"></a></h3>
+<h3 id="exemples-dans-le-gramplet-store">Exemples dans le Gramplet Store <a id="examples-in-the-store"></a></h3>
 <ul>
-<li><strong>Mark Unsourced People Private</strong> trouve d'abord les personnes à moindre
-coût avec <code>filter()</code>, puis ne récupère et ne modifie que celles qui en
-ont besoin, dans un groupe <code>begin_changes()</code> nommé.</li>
-<li><strong>Tag People</strong> ajoute à une liste (<code>person.tag_list.append(tag.handle)</code> ;
-les enregistrements stockent les étiquettes sous forme de handles, pas
-de noms) et utilise un <code>st.selectbox()</code> dans lequel il faut choisir avant
-que quoi que ce soit change.</li>
+<li><strong>Mark Unsourced People Private</strong> trouve d'abord les individus à moindre coût avec <code>filter()</code>, puis ne récupère et ne modifie que ceux qui en ont besoin, dans un groupe <code>begin_changes()</code> nommé.</li>
+<li><strong>Tag People</strong> ajoute à une liste (<code>person.tag_list.append(tag.handle)</code>&nbsp;; les enregistrements stockent les étiquettes sous forme de handles, pas de noms) et utilise un <code>st.selectbox()</code> dans lequel il faut choisir avant que quoi que ce soit change.</li>
+<li><strong>Islands</strong> peut créer une nouvelle étiquette avec <code>new("Tag", ...)</code> et la mettre sur des individus dans le même groupe.</li>
 </ul>
 <h3 id="modifier-supprimer-et-regrouper">Modifier, supprimer et regrouper <a id="changing-deleting-and-grouping"></a></h3>
 <ul>
-<li><code>record.field = value</code> modifie un champ, y compris imbriqué
-(<code>person.primary_name.first_name = "Chris"</code>). De même pour les
-modifications de listes (<code>.append()</code>, <code>.pop()</code>, ...) et toute méthode
-<code>set_*()</code>, par exemple <code>person.set_privacy(True)</code>.</li>
-<li><code>delete(record)</code> supprime un enregistrement. Il ne retire pas les
-références à celui-ci dans les autres enregistrements.</li>
-<li><code>begin_changes("message")</code> / <code>end_changes()</code> regroupent les
-modifications faites entre les deux sous ce message. Ils sont
-facultatifs : sans eux, toute l'exécution forme un seul groupe, nommé
-d'après le Gramplet.</li>
+<li><code>record.field = value</code> modifie un champ, y compris imbriqué (<code>person.primary_name.first_name = "Chris"</code>). De même pour les modifications de listes (<code>.append()</code>, <code>.pop()</code>, ...) et toute méthode <code>set_*()</code>, par exemple <code>person.set_privacy(True)</code>.</li>
+<li><code>delete(record)</code> supprime un enregistrement. Il ne retire pas les références à celui-ci dans les autres enregistrements.</li>
+<li><code>new("Tag", name="Strays")</code> crée un nouvel enregistrement (voir plus bas).</li>
+<li><code>begin_changes("message")</code> / <code>end_changes()</code> regroupent les modifications faites entre les deux sous ce message. Ils sont facultatifs&nbsp;: sans eux, toute l'exécution forme un seul groupe, nommé d'après le Gramplet.</li>
 </ul>
+<h3 id="créer-de-nouveaux-enregistrements">Créer de nouveaux enregistrements <a id="making-new-records"></a></h3>
+<p><code>new(type, field=value, ...)</code> crée un nouvel enregistrement de n'importe quel type&nbsp;: <code>"Person"</code>, <code>"Family"</code>, <code>"Event"</code>, <code>"Place"</code>, <code>"Source"</code>, <code>"Citation"</code>, <code>"Repository"</code>, <code>"Media"</code>, <code>"Note"</code> ou <code>"Tag"</code>. Il est vide au départ, à part les champs que vous donnez, et vous le modifiez comme tout autre enregistrement&nbsp;:</p>
+<pre><code class="language-python">tag = new("Tag", name="Strays")
+for person in people("len(family_list) == 0", limit=None):
+    person.tag_list.append(tag.handle)
+</code></pre>
+<p>Il est enregistré avec le groupe où il a été créé, avant les autres modifications de ce groupe, pour qu'elles puissent y faire référence. Il reçoit son ID Gramps à l'enregistrement, d'après les formats d'ID de l'arbre, donc un essai à blanc le montre sans ID. Annuler le retire comme toute autre modification.</p>
+<p>Tant qu'il n'est pas enregistré, les recherches (<code>filter()</code>, <code>count()</code>, <code>where=</code>) ne le trouvent pas et <code>get_object()</code> ne peut pas le lire&nbsp;; utilisez l'enregistrement que <code>new()</code> a renvoyé. En créer un puis le supprimer avant l'enregistrement revient à ne jamais l'enregistrer.</p>
+<p>Un enregistrement est vérifié d'après son schéma Gramps comme toute modification, donc celui qui a besoin d'un autre enregistrement le dit&nbsp;: une nouvelle <code>"Citation"</code> a besoin de son <code>source_handle</code>.</p>
 <h3 id="quels-enregistrements-peuvent-être-modifiés">Quels enregistrements peuvent être modifiés <a id="which-records-can-be-changed"></a></h3>
 <p>Les enregistrements issus de <code>people()</code> et des autres fonctions au
 pluriel, de <code>get_raw_object()</code>, <code>get_object()</code>, <code>get_selected()</code> et
@@ -363,107 +383,106 @@ même objet, avec vos modifications dedans.</p>
 <h3 id="essais-à-blanc-pendant-le-développement">Essais à blanc pendant le développement <a id="dry-runs-while-you-develop"></a></h3>
 <p>Dans l'éditeur de Gramplets, chaque exécution est un essai à blanc.
 Chaque enregistrement modifié est d'abord vérifié par rapport à son
-schéma Gramps, la même vérification que fait le serveur ; une valeur
+schéma Gramps, la même vérification que fait le serveur&nbsp;; une valeur
 invalide arrête l'exécution et nomme le champ.</p>
-<p>Un essai à blanc peut différer de la vraie exécution sur un point : les
+<p>Un essai à blanc peut différer de la vraie exécution sur un point&nbsp;: les
 recherches (<code>filter()</code>, <code>count()</code>, <code>where=</code>) s'exécutent sur le serveur,
 elles voient donc encore l'arbre tel qu'il était avant les modifications
 de l'exécution.</p>
 <h3 id="quand-les-modifications-sont-enregistrées">Quand les modifications sont enregistrées <a id="when-changes-are-saved"></a></h3>
-<p>Dans une vraie exécution, <strong>Exécuter</strong> enregistre chaque groupe au moment
-où le code le ferme, à <code>end_changes()</code> ou à la fin de l'exécution. Voir
-<a href="gramplets.html#changing-data">Modifier des données</a> pour ce que voit
-l'utilisateur, y compris Annuler.</p>
-<p>Les widgets de la sortie (<code>st.button("Apply")</code>, etc.) réexécutent le code
-dans le mode d'où provient le résultat actuel. Un Gramplet peut ainsi
-montrer dans un essai à blanc ce qu'il changerait, et l'appliquer après
-Exécuter.</p>
-<h2 id="publier-dans-la-boutique">Publier dans la boutique <a id="publishing-to-the-store"></a></h2>
-<h3 id="organisation-des-dossiers">Organisation des dossiers <a id="folder-layout"></a></h3>
-<p>Un dossier par Gramplet dans
-<a href="https://github.com/dsblank/gramps-connect/tree/main/gramplet-store" target="_blank" rel="noreferrer noopener">`gramplet-store/`</a>,
-nommé d'après son <code>id</code>. Le nom du dossier et le propre champ <code>id</code> du
-manifeste doivent correspondre.</p>
-<pre><code>gramplet-store/
+<p>Dans une vraie exécution, lancée par <strong>Enregistrer ces modifications</strong>, chaque groupe est enregistré au moment où le code le ferme, à <code>end_changes()</code> ou à la fin de l'exécution. Voir <a href="gramplets.html#changing-data">Modifier des données</a> pour ce que voit l'utilisateur, y compris Annuler.</p>
+<p>Les commandes dans la sortie (<code>st.button("Apply")</code> et autres) relancent toujours le code comme un essai à blanc. <strong>Enregistrer ces modifications</strong> répète l'exécution affichée à l'écran, y compris le clic qui l'a produite, donc le travail fait derrière un <code>st.button</code> est enregistré aussi.</p>
+<h2 id="publier-dans-le-gramplet-store">Publier dans le Gramplet Store <a id="publishing-to-the-store"></a></h2>
+<h3 id="organisation-des-répertoires">Organisation des répertoires <a id="folder-layout"></a></h3>
+<p>Un répertoire par Gramplet dans <a href="https://github.com/dsblank/gramps-connect/tree/main/gramplet-store/source" target="_blank" rel="noreferrer noopener">`gramplet-store/source/`</a>, nommé d'après son <code>id</code>. Le nom du répertoire et le champ <code>id</code> du manifeste doivent correspondre.</p>
+<pre><code>gramplet-store/source/
   &lt;slug&gt;/
-    manifest.json   # required
-    code.py         # required -- the Gramplet's Python source
-    icon.png        # optional (png/jpg/jpeg/svg/webp)
+    manifest.json   # obligatoire
+    gramplet.py     # obligatoire -- le code source Python du Gramplet
+    icon.png        # facultatif (png/jpg/jpeg/svg/webp)
+    README.md       # facultatif -- son aide, affichée par son bouton ?
+    README.de.md    # facultatif -- la même dans une autre langue
 </code></pre>
+<h3 id="readmemd">README.md</h3>
+<p><code>README.md</code> est l'aide du Gramplet, en Markdown&nbsp;: comment l'utiliser et comment lire ce qu'il affiche. Le bouton <strong>?</strong> de chaque Gramplet installé la montre sous la description (voir <a href="gramplets.html#help-for-a-gramplet">L'aide d'un Gramplet</a>). Écrivez-la pour quelqu'un qui n'a jamais vu le Gramplet&nbsp;: ce que signifient les couleurs et les marques, et que faire quand il n'affiche rien. Les liens web s'ouvrent dans un nouvel onglet&nbsp;; les liens et images relatifs ne fonctionnent pas, car l'aide n'est pas affichée à côté des autres fichiers du répertoire.</p>
+<p>Pour d'autres langues, ajoutez à côté <code>README.&lt;lang&gt;.md</code>, nommé comme les pages traduites du wiki&nbsp;: <code>README.de.md</code>, <code>README.fr.md</code>, <code>README.zh_CN.md</code>. Gramps Connect montre celui de sa propre langue, et à défaut <code>README.md</code>.</p>
+<p>Les fichiers README deviennent une partie des réglages du Gramplet, et non des fichiers à part, donc un Gramplet qui n'est que du code reste un seul fichier. En changer un change ce qui est téléchargé, donc augmentez aussi <code>version</code>.</p>
 <h3 id="manifestjson">manifest.json</h3>
 <table>
 <thead>
 <tr>
 <th>Champ</th>
-<th>Requis</th>
+<th>Obligatoire</th>
 <th>Signification</th>
 </tr>
 </thead>
 <tbody><tr>
 <td><code>id</code></td>
 <td>oui</td>
-<td>Doit correspondre au nom du dossier.</td>
+<td>Doit correspondre au nom du répertoire.</td>
 </tr>
 <tr>
 <td><code>name</code></td>
 <td>oui</td>
-<td>Affiché comme titre de l'entrée dans la boutique.</td>
+<td>Affiché comme titre de l'entrée dans le Store.</td>
 </tr>
 <tr>
 <td><code>description</code></td>
 <td>oui</td>
-<td>Affichée sous le nom dans la boutique.</td>
+<td>Affichée sous le nom dans le Store.</td>
+</tr>
+<tr>
+<td><code>translations</code></td>
+<td>non</td>
+<td>Le nom et la description dans d'autres langues, par code de langue&nbsp;: <code>{"de": {"name": "Inseln", "description": "..."}}</code>. Affichés dans le Store, les menus et l'onglet, la barre de titre et l'aide du Gramplet, dans la langue de l'application. Une copie que quelqu'un a renommée après l'installation garde son nom.</td>
 </tr>
 <tr>
 <td><code>version</code></td>
 <td>oui</td>
-<td>Semver simple, par ex. <code>"1.0.0"</code> — l'incrémenter à chaque changement de <code>code.py</code> ou du manifeste, pour que les copies installées puissent détecter qu'une mise à jour est disponible.</td>
+<td>Semver simple, par ex. <code>"1.0.0"</code>&nbsp;: augmentez-la à chaque changement de <code>gramplet.py</code>, d'un README ou du manifeste, pour que les copies installées puissent détecter qu'une mise à jour est disponible.</td>
 </tr>
 <tr>
 <td><code>author</code></td>
 <td>oui</td>
-<td>Affiché dans la boutique.</td>
+<td>Affiché dans le Store.</td>
 </tr>
 <tr>
 <td><code>category</code></td>
 <td>oui</td>
-<td>Une courte étiquette (<code>"example"</code>, <code>"detail"</code>, <code>"utility"</code>, <code>"chart"</code>, …) utilisée pour grouper/filtrer les entrées.</td>
+<td>Une courte étiquette (<code>"example"</code>, <code>"detail"</code>, <code>"utility"</code>, <code>"chart"</code>, ...) utilisée pour grouper et filtrer les entrées.</td>
 </tr>
 <tr>
 <td><code>views</code></td>
 <td>non</td>
-<td>À quelles vues de type d'objet (<code>"person"</code>, <code>"family"</code>, …) ce Gramplet peut être ajouté. Omettre pour « tous les types ».</td>
+<td>À quelles vues de type d'objet (<code>"person"</code>, <code>"family"</code>, ...) ce Gramplet peut être ajouté. À omettre pour «&nbsp;tous les types&nbsp;».</td>
 </tr>
 <tr>
 <td><code>listensToSelection</code></td>
 <td>non</td>
-<td>Si ce Gramplet doit se réexécuter quand la fiche sélectionnée change.</td>
+<td>Si ce Gramplet doit se relancer quand l'enregistrement sélectionné change.</td>
 </tr>
 <tr>
 <td><code>listensToFilter</code></td>
 <td>non</td>
-<td>Si ce Gramplet doit se réexécuter quand le filtre actif change (champ de recherche ou sélecteur Filtres).</td>
+<td>Si ce Gramplet doit se relancer quand le filtre actif change (champ de recherche ou sélecteur Filtres).</td>
 </tr>
 <tr>
 <td><code>kind</code></td>
 <td>non</td>
-<td><code>"view"</code> (par défaut) pour un Gramplet de vue ; <code>"window"</code> pour un Gramplet lancé depuis le menu Gramplets. <code>views</code>/<code>listensTo*</code> ne s'appliquent qu'aux Gramplets de vue.</td>
+<td><code>"view"</code> (par défaut) pour un Gramplet de vue&nbsp;; <code>"window"</code> pour un Gramplet lancé depuis le menu Gramplets. <code>views</code>/<code>listensTo*</code> ne concernent que les Gramplets de vue.</td>
 </tr>
 <tr>
 <td><code>allowChanges</code></td>
 <td>non</td>
-<td><code>true</code> pour l'installer avec <strong>Autoriser les modifications de données</strong> activé (la boutique affiche un badge <em>Modifie vos données</em>). Autorisé seulement avec <code>"kind": "window"</code>.</td>
+<td><code>true</code> pour l'installer avec <strong>Autoriser les modifications des données</strong> activé (le Store affiche une pastille <em>Modifie vos données</em>). Permis seulement avec <code>"kind": "window"</code>.</td>
 </tr>
 </tbody></table>
 <h3 id="régénérer-le-catalogue">Régénérer le catalogue <a id="rebuilding-the-catalog"></a></h3>
 <p>Après avoir ajouté ou modifié une entrée, régénérez <code>catalog.json</code>, le
-seul fichier que télécharge l'application :</p>
+seul fichier que télécharge l'application&nbsp;:</p>
 <pre><code class="language-sh">npm --prefix app run build:gramplet-catalog
 </code></pre>
-<p>Cela vérifie chaque entrée (champs obligatoires présents, <code>id</code>
-correspondant à son dossier, <code>version</code> ressemblant à du semver, <code>code.py</code>
-non vide, <code>kind</code> valide) et échoue clairement au premier problème plutôt
-que de publier un catalogue cassé.</p>
+<p>Cela vérifie chaque entrée (champs obligatoires présents, <code>id</code> identique au nom du répertoire, <code>version</code> de la forme semver, <code>gramplet.py</code> non vide, <code>kind</code> valide) et échoue clairement au premier problème plutôt que de publier un catalogue cassé.</p>
 </article>
 <footer><a href="https://github.com/dsblank/gramps-connect/wiki/Writing-Gramplets.fr">GitHub Wiki</a></footer>
 </main>

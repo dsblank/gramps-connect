@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Citations · Gramps Connect</title>
+<meta name="description" content="Comment Gramps Connect écrit une citation sous forme de texte, comment une citation copiée d'un site web devient une source et une citation, et comment créer…">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Citations · Gramps Connect">
+<meta property="og:description" content="Comment Gramps Connect écrit une citation sous forme de texte, comment une citation copiée d'un site web devient une source et une citation, et comment créer…">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/fr/citations.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/fr/citations.html">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/citations.html">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/citations.html">
+<link rel="alternate" hreflang="es" href="https://dsblank.github.io/gramps-connect/docs/es/citations.html">
+<link rel="alternate" hreflang="fr" href="https://dsblank.github.io/gramps-connect/docs/fr/citations.html">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/citations.html">
+<link rel="icon" href="../../app/public/favicon-32.png">
+<link rel="stylesheet" href="../../app/src/design/tokens.css">
+<link rel="stylesheet" href="../docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="../docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../../"><img src="../../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../../blog/">Blog</a>
+<a href="../../tour/">Tours</a>
+<a href="./">Documentation</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="Rechercher..." aria-label="Recherche" data-lang="fr" data-none="Aucune correspondance">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">Menu</button>
+</div>
+<nav class="pages" id="pages" aria-label="Documentation">
+<p><strong><a href="./">Accueil</a></strong></p>
+<p><strong>Pour commencer</strong></p>
+<ul>
+<li><a href="overview.html">Aperçu</a></li>
+<li><a href="installing.html">Installation</a></li>
+<li><a href="deploying.html">Déploiement</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<p><strong>Utiliser l'application</strong></p>
+<ul>
+<li><a href="working-together.html">Travailler ensemble</a></li>
+<li><a href="messaging.html">Messagerie</a></li>
+<li><a href="search-and-filters.html">Recherche et filtres</a></li>
+<li><a href="goql.html">GOQL (recherche avancée)</a></li>
+<li><a href="charts.html">Diagrammes</a></li>
+<li><a href="maps.html">Cartes</a></li>
+<li><a href="stories-and-photos.html">Récits et photos</a></li>
+<li><a href="data-model-and-editing.html">Modèle de données et édition</a></li>
+<li><a href="citations.html" aria-current="page">Citations</a></li>
+<li><a href="evidence-board.html">Tableau des preuves</a></li>
+<li><a href="gramplets.html">Gramplets et Gramplet Store</a></li>
+<li><a href="administration-and-settings.html">Administration et réglages</a></li>
+</ul>
+<p><strong>Construire et contribuer</strong></p>
+<ul>
+<li><a href="architecture.html">Architecture</a></li>
+<li><a href="under-the-hood.html">Sous le capot</a></li>
+<li><a href="development.html">Développement</a></li>
+<li><a href="writing-gramplets.html">Écrire des Gramplets</a></li>
+<li><a href="roadmap.html">Feuille de route et limitations</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">Dépôt GitHub</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="Résultats de la recherche" hidden></section>
+<article data-lang="fr">
+<p>🌐 <em><a href="../citations.html">English</a> · <a href="../de/citations.html">Deutsch</a> · <a href="../es/citations.html">Español</a></em></p>
+<h1 id="citations">Citations</h1>
+<p>Comment Gramps Connect écrit une citation sous forme de texte, comment une citation copiée d'un site web devient une source et une citation, et comment créer vos propres modèles. Le (i) entouré à côté de <strong>Citation mise en forme</strong>, sur une citation ou une source, ouvre cette page.</p>
+<p>Un <strong>modèle de citation</strong> fait deux choses. Il <em>écrit</em> une citation à partir des champs de la source et de la citation, et il <em>lit</em> une citation collée d'un site web pour la répartir dans ces champs. Un seul modèle par site web fait les deux, donc en ajouter un apprend à Gramps Connect à afficher et à reconnaître les citations de ce site.</p>
+<h2 id="ce-que-vous-voyez">Ce que vous voyez <a id="what-you-see"></a></h2>
+<h3 id="citation-mise-en-forme">Citation mise en forme <a id="formatted-citation"></a></h3>
+<p>Une citation sélectionnée commence par <strong>Citation mise en forme</strong>&nbsp;: sa source écrite comme une référence, avec la page, la date et le niveau de confiance sur la ligne en dessous, comme Gramps imprime les notes de fin d'un rapport&nbsp;:</p>
+<pre><code>Smith, John, "Parish Registers", London, 1890, (PR)
+    p. 12 - 1 May 1890 [High]
+</code></pre>
+<p>Une source montre la même première ligne sous <strong>Source mise en forme</strong>. <strong>Copier</strong> met le texte dans le presse-papiers, prêt à coller dans un récit, une note ou un e-mail. Il copie ensemble le texte mis en forme et le texte brut&nbsp;: un traitement de texte ou un e-mail garde les italiques et le gras, et partout ailleurs on obtient les mots seuls. Les dates suivent le format de date de l'arbre (Préférences &gt; <strong>Dates</strong>).</p>
+<h3 id="écrite-avec-un-modèle-ou-telle-que-collée">Écrite avec un modèle, ou telle que collée <a id="written-with-a-template-or-as-pasted"></a></h3>
+<p>Le texte d'une citation vient de l'une de ces deux façons&nbsp;:</p>
+<ul>
+<li><strong>Avec un modèle</strong>&nbsp;: écrit à partir des champs de la source et de la citation. Il suit toute modification ultérieure de ces champs.</li>
+<li><strong>Tel que collé</strong>&nbsp;: le texte d'où la citation a été collée, affiché exactement comme il était (voir <a href="#as-pasted">Tel que collé</a>).</li>
+</ul>
+<p>La première de ces règles qui s'applique décide&nbsp;:</p>
+<ol>
+<li>Un choix fait <strong>seulement pour cette citation</strong> (un modèle, ou Tel que collé).</li>
+<li>Un modèle choisi pour <strong>cette source</strong>, et donc pour toutes ses citations.</li>
+<li>Une citation qui a un texte collé et pour laquelle rien n'est choisi s'affiche <strong>telle que collée</strong>.</li>
+<li>Le modèle réglé pour le <strong>genre</strong> de la source, c'est-à-dire le type de média de son dépôt, dans les Préférences (voir <a href="#a-template-for-each-kind-of-source">Un modèle pour chaque genre de source</a>).</li>
+<li>Le <strong>Modèle d'affichage par défaut</strong> de l'arbre, dans les Préférences.</li>
+</ol>
+<p>Une courte ligne grise sous le texte dit toujours lequel c'est&nbsp;:</p>
+<table>
+<thead>
+<tr>
+<th>La ligne dit</th>
+<th>Signification</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Tel que collé&nbsp;: affiché exactement comme saisi, pour cette citation seulement.</td>
+<td>la citation s'affiche avec son texte collé</td>
+</tr>
+<tr>
+<td>Écrit avec le modèle de l'arbre (Ancien).</td>
+<td>rien n'a été choisi pour elle ni pour sa source</td>
+</tr>
+<tr>
+<td>Écrit avec le modèle Find a Grave, défini pour cette source.</td>
+<td>sa source a choisi un modèle</td>
+</tr>
+<tr>
+<td>Écrit avec le modèle Journal, défini pour les sources de type Journal.</td>
+<td>rien n'a été choisi, et l'arbre règle un modèle pour le genre de sa source</td>
+</tr>
+<tr>
+<td>Écrit avec le modèle Find a Grave, défini pour cette seule citation.</td>
+<td>cette citation a choisi le sien</td>
+</tr>
+<tr>
+<td>Réglé sur «&nbsp;…&nbsp;» pour cette source, que cet arbre n'a pas&nbsp;; …</td>
+<td>le modèle nommé là a été renommé ou supprimé, donc c'est celui de son genre, ou à défaut celui de l'arbre, qui sert</td>
+</tr>
+</tbody></table>
+<h3 id="les-dates-des-citations-dans-les-listes">Les dates des citations dans les listes <a id="citation-dates-in-lists"></a></h3>
+<p>La liste des citations a une colonne <strong>Date</strong>, la date enregistrée sur chaque citation (par exemple celle de l'acte dans un registre), affichée dans le format de date de l'arbre. Cliquez sur son en-tête pour trier selon elle.</p>
+<p>Le <strong>Référencé par</strong> d'une source liste ses citations avec leur page et leur date, donc plusieurs citations de la même source se distinguent facilement. Le titre de la source n'est pas repris sur ces lignes, puisque c'est l'enregistrement que vous regardez. Les citations listées ailleurs sous <strong>Référencé par</strong> (sur une note ou un média) montrent leur date après le titre de la source et la page.</p>
+<h3 id="le-niveau-de-confiance">Le niveau de confiance <a id="confidence"></a></h3>
+<p>Quand vous modifiez une citation, <strong>Niveau de confiance</strong> est une liste des cinq niveaux de Gramps&nbsp;: très bas, bas, normal, élevé et très élevé. Une nouvelle citation commence à Normal, comme dans Gramps sur ordinateur. Normal est omis du texte mis en forme, et tout autre niveau s'affiche entre crochets après la page et la date.</p>
+<h3 id="qui-peut-la-changer">Qui peut la changer <a id="who-can-change-it"></a></h3>
+<p>Tous ceux qui peuvent voir une citation voient son texte mis en forme, <strong>Copier</strong> et ce (i). <strong>Modèle</strong>, <strong>Coller son texte</strong> et le collage d'une nouvelle citation modifient des enregistrements, donc ils n'apparaissent que pour ceux qui en ont le droit (éditeurs, propriétaires et administrateurs). Le modèle d'affichage par défaut, les modèles propres à l'arbre, les éléments de citation, la façon dont les citations collées sont reconnues et les modèles par genre de source sont des réglages de l'arbre, dans l'onglet <strong>Citations</strong> des Préférences&nbsp;: tout le monde peut les voir, et un propriétaire ou un administrateur de l'arbre peut les changer.</p>
+<h2 id="coller-une-citation-dun-site-web">Coller une citation d'un site web <a id="pasting-a-citation-from-a-website"></a></h2>
+<h3 id="coller-une-citation">Coller une citation <a id="paste-a-citation"></a></h3>
+<p>Des sites comme FamilySearch et Find a Grave vous donnent une citation toute faite («&nbsp;Copy Citation&nbsp;»). Pour en faire une source et une citation&nbsp;:</p>
+<ul>
+<li>Dans l'éditeur d'une nouvelle citation, cliquez sur <strong>Coller une citation…</strong> en haut («&nbsp;Copiée depuis un site web&nbsp;? Collez-la pour remplir ceci.&nbsp;»). L'éditeur s'ouvre depuis <strong>Ajouter une citation</strong> dans la liste des citations, depuis le menu Ajouter, ou depuis le <strong>+</strong> des Citations d'un enregistrement &gt; <strong>Créer une citation</strong>.</li>
+<li>Ou bien, dans le <strong>+</strong> des Citations d'un enregistrement, choisissez <strong>Coller une citation…</strong> à côté de <strong>Créer une citation</strong>.</li>
+</ul>
+<p>Collez la citation dans le champ. Rien n'est encore marqué&nbsp;; la ligne sous le champ dit à quoi elle ressemble (voir plus bas).</p>
+<h3 id="marquer-ses-éléments">Marquer ses éléments <a id="marking-its-elements"></a></h3>
+<p>Le texte collé fonctionne comme un surligneur&nbsp;: vous marquez chaque morceau avec l'<a href="#citation-elements">élément de citation</a> qu'il est, comme <strong>Titre</strong>, <strong>Adresse web</strong> ou <strong>Ce qu'est l'enregistrement</strong>. Les marques de la source sont bleues et celles de la citation orange, chacune avec le nom de son élément au-dessus.</p>
+<ul>
+<li><strong>Marquer un morceau</strong>&nbsp;: sélectionnez-le, puis cliquez sur son élément dans la barre d'outils. Les espaces et virgules aux deux bouts de la sélection sont laissés de côté.</li>
+<li><strong>Changer une marque</strong>&nbsp;: cliquez à l'intérieur, puis choisissez un autre élément ou <strong>Retirer la marque</strong>. Chaque élément ne contient qu'un morceau, donc le marquer à nouveau le déplace.</li>
+<li><strong>Modifier le texte</strong> directement dans le champ. Les marques suivent&nbsp;: saisir du texte dans une marque l'agrandit, en saisir avant la déplace, et une modification à cheval sur son bord la retire.</li>
+<li><strong>Effacer les marques</strong> repart de zéro.</li>
+</ul>
+<h3 id="ressemble-à-et-découper-en-éléments">Ressemble à, et Découper en éléments <a id="looks-like-and-split-into-elements"></a></h3>
+<p>Quand vous collez ou saisissez, la ligne sous le champ dit à quel modèle le texte ressemble, par exemple <strong>Ressemble à Find a Grave 23 %</strong>. Le pourcentage est la part du texte que couvrent les mots propres à ce modèle. Rien n'est marqué avant que vous cliquiez sur <strong>Découper en éléments</strong>, qui marque le texte comme ce modèle le lit. Cliquer à nouveau après une modification refait le marquage.</p>
+<p>La liste a jusqu'à trois groupes&nbsp;:</p>
+<ul>
+<li><strong>De vos citations précédentes</strong>&nbsp;: <strong>Comme</strong> une de vos citations précédentes, quand l'une convient (voir plus bas). Elle est choisie en premier, avant tout modèle.</li>
+<li><strong>Reconnue</strong>&nbsp;: le modèle sous lequel elle a été reconnue (un au plus), et <strong>Texte brut</strong>. Texte brut est choisi quand aucun modèle n'est reconnu&nbsp;: vous marquez les morceaux à la main. Le choisir et cliquer sur Découper en éléments retire les marques d'un modèle.</li>
+<li><strong>Convient aussi</strong>&nbsp;: tous les autres modèles qui conviennent au texte, à choisir à la main quand la supposition est fausse ou absente. Le modèle d'affichage par défaut de l'arbre vient ici en premier&nbsp;; pour un texte copié d'un rapport de Gramps, c'est en général Ancien.</li>
+</ul>
+<p>Quand le texte a un retour à la ligne, comme souvent un texte copié d'un rapport, il est pris comme l'endroit où finit la source et où commence la citation.</p>
+<h3 id="marquée-comme-une-citation-précédente">Marquée comme une citation précédente <a id="marked-like-an-earlier-citation"></a></h3>
+<p>Un texte copié du site d'un même service d'archives est présenté chaque fois de la même façon, mais ses morceaux contiennent souvent leurs propres virgules («&nbsp;Drents Archief, Assen, access number 1100.18, inventory number 1862, ...&nbsp;»), donc aucun modèle ne peut savoir où l'un finit et où commence le suivant. Une fois que vous en avez marqué une à la main et l'avez enregistrée, la suivante n'en a plus besoin.</p>
+<p>Quand le texte collé commence comme une citation collée plus tôt (jusqu'à sa première virgule), et que les deux se découpent en autant de morceaux à leurs virgules et points-virgules, <strong>Ressemble à</strong> propose <strong>Comme Drents Archief, Assen</strong> (d'après le service d'archives de la citation précédente, ou sa source). <strong>Découper en éléments</strong> marque alors chaque élément sur autant de morceaux que la dernière fois. C'est la plus récente de ces citations qui sert&nbsp;; si ses marques commençaient ou finissaient au milieu d'un morceau, elle ne peut pas être suivie et les modèles habituels sont proposés à la place.</p>
+<h3 id="comment-un-modèle-est-reconnu">Comment un modèle est reconnu <a id="how-a-template-is-recognised"></a></h3>
+<p>Presque n'importe quel texte convient vaguement à un modèle, car les virgules, guillemets et crochets comptent comme ses propres mots. Un modèle n'est reconnu, et choisi sans rien demander, que si ces trois conditions sont remplies&nbsp;:</p>
+<ol>
+<li>ses propres mots forment au moins <strong>5 %</strong> du texte (<strong>Mots fixes nécessaires</strong>)&nbsp;;</li>
+<li>c'est au moins <strong>3 fois</strong> la part du modèle suivant qui découpe le texte autrement (<strong>Avance sur le modèle suivant</strong>)&nbsp;: un modèle écrit pour une citation dépasse nettement les autres, alors qu'un modèle qui ne convient que vaguement a des rivaux proches&nbsp;;</li>
+<li>il ne découpe le texte que d'une seule façon.</li>
+</ol>
+<p>Les deux nombres sont dans l'onglet Citations des Préférences. Les modèles qui conviennent sans être reconnus sont quand même proposés sous <strong>Convient aussi</strong>.</p>
+<h3 id="lenregistrer">L'enregistrer <a id="saving-it"></a></h3>
+<p>Sous le texte, deux cadres montrent où va chaque chose&nbsp;: la <strong>Source</strong> et la <strong>Citation</strong>. Si l'arbre a déjà une source avec le titre marqué (sans tenir compte des majuscules), le cadre dit <strong>Déjà dans votre arbre</strong> avec son ID, et la nouvelle citation y est ajoutée&nbsp;; rien ne change sur cette source. <strong>Créer plutôt une nouvelle source</strong> les garde séparées. Collez dix citations de Find a Grave et vous obtenez une seule source «&nbsp;Find a Grave&nbsp;» avec dix citations.</p>
+<p>Il en va de même pour le <strong>Site web ou centre d'archives</strong> marqué&nbsp;: quand l'arbre a un dépôt de ce nom, le cadre de la source dit <strong>déjà dans votre arbre</strong> avec son ID, et une nouvelle source est liée à ce dépôt plutôt qu'à un second du même nom.</p>
+<p><strong>Continuer</strong> remplit l'éditeur de citation&nbsp;: la source (existante, ou nouvelle et montrée comme telle), la page, la date et les attributs. Le texte collé est gardé sur la citation, dans son attribut <strong>Citation text</strong>. Enregistrer l'éditeur crée la citation, et s'il le faut la nouvelle source et le nouveau dépôt, en un seul changement que l'Historique peut annuler. Une citation commencée depuis le <strong>+</strong> d'un enregistrement est aussi liée à celui-ci.</p>
+<h3 id="corriger-plus-tard-une-citation-collée">Corriger plus tard une citation collée <a id="fixing-a-pasted-citation-later"></a></h3>
+<p>Sur une citation qui a un texte collé, <strong>Modifier le texte collé</strong> ouvre la même boîte de dialogue avec ses éléments enregistrés de nouveau marqués (seul le texte est gardé&nbsp;; les marques sont retrouvées d'après les champs enregistrés). Un champ modifié depuis, et qui n'est donc plus dans le texte, n'est simplement pas marqué. <strong>Coller son texte</strong> fait la même chose sur une citation qui n'en a pas.</p>
+<p><strong>Enregistrer</strong> écrit les changements en une seule étape, avec un avis qui a un Annuler&nbsp;:</p>
+<ul>
+<li>Un élément que vous démarquez est vidé&nbsp;; un champ que le texte n'a jamais eu (modifié depuis, ou ajouté à la main) est laissé tranquille.</li>
+<li>Marquer un autre titre de source déplace la citation vers cette source, ou vers une nouvelle. L'ancienne source ne change jamais, puisque d'autres citations peuvent l'utiliser.</li>
+<li>Vider le texte le retire, et la citation revient au modèle de sa source.</li>
+</ul>
+<h3 id="quand-un-modèle-lécrit-exactement">Quand un modèle l'écrit exactement <a id="when-a-template-writes-it-exactly"></a></h3>
+<p>Sous une citation affichée telle que collée, quand un modèle écrit le même texte à partir des champs de la citation, une ligne le dit&nbsp;: «&nbsp;<strong>Find a Grave</strong> écrit cette citation exactement telle que collée.&nbsp;» <strong>L'utiliser pour toutes les citations de …</strong> règle ce modèle pour la source et fait que cette citation le suive, en un seul changement avec un Annuler&nbsp;; <strong>seulement cette citation</strong> le règle pour celle-ci. Le texte collé reste sur la citation dans les deux cas.</p>
+<h2 id="choisir-un-modèle">Choisir un modèle <a id="choosing-a-template"></a></h2>
+<h3 id="le-modèle-daffichage-par-défaut">Le modèle d'affichage par défaut <a id="the-default-display-template"></a></h3>
+<p>Préférences &gt; <strong>Citations</strong> &gt; <strong>Modèle d'affichage par défaut</strong> règle le modèle qu'utilisent toutes les citations, sauf si elles ou leur source en ont choisi un autre. Il ne décide que de la façon dont les citations s'affichent&nbsp;: la lecture d'une citation collée essaie tous les modèles. Il correspond à la préférence de Gramps sur ordinateur pour la mise en forme des citations, que Gramps utilise pour les notes de fin des rapports, et <strong>Importer depuis Gramps sur ordinateur…</strong> la lit dans votre <code>gramps.ini</code>.</p>
+<p>Les choix sont groupés&nbsp;: ceux qui sont <strong>propres à Gramps</strong> (Ancien, Amélioré), ceux <strong>de cet arbre</strong>, les <strong>Sites web</strong> et <strong>Général</strong>. La description sous le choix dit ce qu'est le modèle choisi, et quelques citations de l'arbre lui-même y sont écrites, pour que vous voyiez la différence avant d'appuyer sur <strong>Enregistrer</strong>.</p>
+<h3 id="ancien-et-amélioré">Ancien et Amélioré <a id="legacy-and-enhanced"></a></h3>
+<p><strong>Ancien</strong>, le modèle par défaut, est celui que fournit Gramps&nbsp;:</p>
+<pre><code>Author, "Title", Publication info, (Abbreviation)
+    Page - Date [Confidence]
+</code></pre>
+<p>Les champs vides sont omis avec leurs virgules, et le niveau de confiance n'apparaît que s'il n'est pas Normal.</p>
+<p><strong>Amélioré</strong>, de l'addon CiteEnhanced de Gramps, est identique mais commence par le premier dépôt de la source et sa cote&nbsp;:</p>
+<pre><code>Repository [Call number], Author, "Title", Publication info, (Abbreviation)
+</code></pre>
+<p>Les deux sont écrits à partir de l'enregistrement déjà à l'écran, donc ils apparaissent tout de suite, et ils utilisent les propres traductions de Gramps pour leur ponctuation (les guillemets français en français, par exemple).</p>
+<h3 id="les-modèles-fournis-avec-gramps-connect">Les modèles fournis avec Gramps Connect <a id="templates-that-come-with-gramps-connect"></a></h3>
+<p>En plus d'Ancien et d'Amélioré, Gramps Connect est fourni avec des modèles pour des sites web et pour des genres de documents courants. Ils sont toujours disponibles, dans le modèle d'affichage par défaut, dans la boîte de dialogue <strong>Modèle</strong> et pour lire les citations collées, sans rien ajouter d'abord à l'arbre&nbsp;:</p>
+<ul>
+<li><strong>Sites web</strong>&nbsp;: <strong>Find a Grave</strong> et <strong>FamilySearch</strong>, écrits à partir de vraies citations copiées de chaque site, donc ils écrivent les citations comme le site et les reconnaissent quand on les colle.</li>
+<li><strong>Général</strong>&nbsp;: les <a href="#starter-templates">modèles de départ</a>, pour ce qui a été vu en ligne, dans des archives, dans un livre, dans un journal ou sur une pierre tombale.</li>
+</ul>
+<p>Ils peuvent s'améliorer avec les nouvelles versions de Gramps Connect, et les citations qui les utilisent changent alors aussi. Pour en changer un pour cet arbre, créez un <strong>Nouveau modèle</strong> qui part de lui, avec le même nom&nbsp;: le modèle propre à l'arbre prend sa place, et le supprimer ramène celui fourni.</p>
+<h3 id="un-modèle-pour-les-citations-dune-source">Un modèle pour les citations d'une source <a id="a-template-for-one-sources-citations"></a></h3>
+<p>Un recensement, un registre paroissial et un livre se citent en général différemment. <strong>Modèle</strong>, dans la Citation mise en forme d'une citation ou d'une source, ouvre une liste de tous les modèles&nbsp;: celui par défaut de l'arbre, <strong>Tel que collé</strong>, ceux de l'arbre, Ancien, Amélioré, et ceux des sites web et généraux. Chacun est montré avec l'enregistrement où vous êtes déjà écrit dedans. Cliquez sur l'un d'eux pour le sélectionner, puis sur <strong>Appliquer</strong>&nbsp;; <strong>Annuler</strong> ne change rien.</p>
+<p>Sur une citation, le haut de la liste permet de choisir entre <strong>Toutes les citations de cette source</strong> et <strong>Seulement cette citation</strong>, pour les rares citations qui ont besoin du leur&nbsp;; <strong>Comme sa source</strong> revient en arrière. <strong>Tel que collé</strong> n'est proposé que pour une seule citation, puisque le texte lui appartient.</p>
+<p>Les nouveaux modèles ne se créent pas ici&nbsp;: ils appartiennent à l'arbre, donc c'est un propriétaire ou un administrateur de l'arbre qui les crée dans les Préférences (voir <a href="#making-a-template">Créer un modèle</a>). Pour eux, le bas de la liste a <strong>En créer un dans les Préférences</strong>, qui ouvre les Préférences à Citations&nbsp;; les autres voient une note disant qu'un propriétaire de l'arbre peut en ajouter.</p>
+<p>Le choix est gardé dans un attribut <strong>Citation template</strong> de la source (ou de la citation) qui contient le nom du modèle, donc Gramps sur ordinateur le conserve et vous pouvez le voir parmi les attributs de l'enregistrement. Les noms correspondent quelles que soient les majuscules. Si l'arbre n'a plus de modèle de ce nom, celui par défaut est utilisé et la ligne grise dit quel nom n'a pas été trouvé.</p>
+<p>Pour choisir un modèle pour beaucoup de sources à la fois, sélectionnez-les dans la liste des sources et utilisez <strong>Modèle</strong> dans le panneau à côté (voir <a href="data-model-and-editing.html#choosing-a-template-for-many-sources">Choisir un modèle pour beaucoup de sources</a>).</p>
+<h3 id="un-modèle-pour-chaque-genre-de-source">Un modèle pour chaque genre de source <a id="a-template-for-each-kind-of-source"></a></h3>
+<p>La plupart des journaux d'un arbre se citent de la même façon, de même que ses livres et ses pierres tombales. Plutôt que de choisir un modèle pour chaque source, Préférences &gt; <strong>Citations</strong> &gt; <strong>Modèles par genre de source</strong> en règle un pour chaque genre, et toutes les sources de ce genre l'utilisent sauf si elles, ou l'une de leurs citations, en ont choisi un autre.</p>
+<p>Le genre d'une source est son <strong>type de média</strong>&nbsp;: livre, journal, pierre tombale, électronique, film, manuscrit et ainsi de suite, la liste que propose Gramps sur ordinateur, ou un nom à vous, comme «&nbsp;Dossier de succession&nbsp;». Il se règle sur le dépôt de la source&nbsp;: dans la liste <strong>Dépôts</strong> de la source, ouvrez la référence du dépôt et choisissez ou saisissez un <strong>Type de média</strong>. Gramps sur ordinateur montre le même champ, donc un arbre qui l'indique déjà n'a besoin d'aucun autre changement. Quand une source a plusieurs dépôts, c'est le premier qui compte, celui que nomme aussi une citation mise en forme. Une source sans dépôt n'a pas de type de média, et utilise le modèle par défaut de l'arbre.</p>
+<p>Dans <strong>Ajouter un type de média</strong>, choisissez un genre ou saisissez son nom, appuyez sur <strong>Ajouter</strong>, puis choisissez son modèle. La liste propose les types de média de Gramps et ceux que votre arbre utilise déjà, et un nom saisi avec d'autres majuscules prend l'orthographe existante. Un genre auquel convient l'un des <a href="#starter-templates">modèles de départ</a> commence avec lui (un journal avec Journal, une pierre tombale avec Pierre tombale, un livre avec Livre, l'électronique avec Enregistrement en ligne, les films et manuscrits avec Document d'archives), et vous pouvez le changer aussitôt. <strong>✕</strong> retire un genre de la liste, et supprimer un modèle retire les genres qui l'utilisaient, donc leurs sources reviennent au modèle par défaut de l'arbre.</p>
+<p>Dans la liste <strong>Modèle</strong> d'une source, le premier choix nomme alors le modèle de son genre, par exemple <strong>Le modèle pour les sources de type Journal (Journal)</strong>, au lieu de celui de l'arbre.</p>
+<h3 id="tel-que-collé">Tel que collé <a id="as-pasted"></a></h3>
+<p>Le texte collé d'une citation est gardé dans son attribut <strong>Citation text</strong>, donc Gramps sur ordinateur le conserve aussi. Choisir <strong>Tel que collé</strong> l'affiche exactement comme il a été saisi, au lieu de l'écrire à partir des champs&nbsp;: il ne change pas quand la source ou la citation est modifiée. Une citation qui a un texte collé et pour laquelle rien n'est choisi s'affiche telle que collée, comme auparavant les citations avec un texte manuel.</p>
+<p>Choisir <strong>Comme sa source</strong> ou un autre modèle garde le texte sur la citation, donc il peut être découpé de nouveau ou affiché tel que collé plus tard.</p>
+<h3 id="annuler-un-changement">Annuler un changement <a id="undoing-a-change"></a></h3>
+<p>Coller une citation, modifier son texte collé et choisir un modèle modifient chacun des enregistrements en une seule étape&nbsp;; chaque action apparaît donc dans l'<strong>Historique</strong> et peut y être annulée comme toute autre modification, de même que le choix d'un modèle pour beaucoup de sources à la fois. Les modèles, les éléments de citation, les modèles par genre de source et le modèle d'affichage par défaut sont des Préférences&nbsp;: ils changent quand vous appuyez sur <strong>Enregistrer</strong>, et <strong>Rétablir</strong> avant cela abandonne vos changements, mais les Préférences enregistrées n'ont pas d'historique propre.</p>
+<h2 id="vos-propres-modèles">Vos propres modèles <a id="your-own-templates"></a></h2>
+<h3 id="créer-un-modèle">Créer un modèle <a id="making-a-template"></a></h3>
+<p>Préférences &gt; <strong>Citations</strong> &gt; <strong>Nouveau modèle</strong> ouvre l'éditeur de modèles. Un modèle a un <strong>nom</strong> et deux lignes, dans un cadre&nbsp;:</p>
+<ul>
+<li>la <strong>ligne de la source</strong>, écrite pour la source, et</li>
+<li>la <strong>ligne de la citation</strong>, écrite pour la citation.</li>
+</ul>
+<p><strong>Partir de</strong> remplit les deux lignes avec Ancien, Amélioré, un modèle de départ ou celui d'un site web&nbsp;; ces deux derniers donnent aussi leur nom si le modèle n'en a pas encore. En haut du cadre, «&nbsp; complète entre accents graves.&nbsp;» a un (i) qui ouvre une courte liste de la façon dont s'écrit un modèle. Pendant que vous saisissez, il écrit quelques citations de l'arbre lui-même avec le modèle, et nomme toute partie que le serveur ne sait pas lire. <strong>OK</strong> attend que les deux lignes se lisent sans problème. Un nouveau modèle devient le modèle d'affichage par défaut de l'arbre&nbsp;; <strong>Éditer</strong> et <strong>Supprimer</strong> se trouvent à côté de chacun des modèles de l'arbre. Supprimer celui par défaut revient à Ancien. Les modèles sont conservés quand vous appuyez sur <strong>Enregistrer</strong>.</p>
+<h3 id="lessayer-sur-une-citation-collée">L'essayer sur une citation collée <a id="trying-it-on-a-pasted-citation"></a></h3>
+<p>Sous les exemples, <strong>L'essayer sur une citation collée</strong> prend une citation copiée d'un site web et montre comment le modèle la lit&nbsp;: le texte avec ses éléments marqués, et si le modèle réécrit exactement ce texte. S'il ne convient pas, il dit pourquoi&nbsp;: ses propres mots ne sont pas tous dans le texte, ou il ne convient qu'en mettant presque tout le texte dans un seul élément. Un modèle dont un champ calcule quelque chose (une fonction, par exemple) écrit quand même des citations, mais ne peut pas lire celles qu'on colle, et il dit quel champ est en cause. Le plus simple pour écrire le modèle d'un site web est de partir de trois ou quatre vraies citations de ce site, en ajustant le modèle jusqu'à ce que chacune se découpe comme vous le voulez.</p>
+<h3 id="comment-sécrit-un-modèle">Comment s'écrit un modèle <a id="how-a-template-is-written"></a></h3>
+<p>Un modèle est du texte ordinaire, avec entre accents graves les éléments de citation à remplir. La ligne de la citation du modèle de départ Enregistrement en ligne, par exemple, est&nbsp;:</p>
+<pre><code>[`What the record is`][ (`Web address`[ : accessed `Date looked at`])][; citing `Where the original is`][, `Page or number`]
+</code></pre>
+<ul>
+<li><strong><code>`Element name`</code></strong> est remplacé par la valeur de cet élément&nbsp;: n'importe quel nom listé sous <a href="#citation-elements">Éléments de citation</a>. Tab complète les noms, chacun montré avec l'endroit où il est gardé.</li>
+<li><strong>Tout le reste</strong> entre accents graves est une expression <a href="goql.html">GOQL</a>, comme dans une <a href="search-and-filters.html#adding-a-column-of-your-own">colonne de liste</a>, donc elle peut suivre des liens vers d'autres enregistrements&nbsp;: un attribut sans nom d'élément, comme <code>`attribute_list['Film'].value`</code>, ou une fonction comme <code>`len(notes)`</code> (voir <a href="#fields-you-can-use">Les champs utilisables</a>).</li>
+<li><strong>Les modèles sont stockés avec les chemins des champs</strong>, pas avec les noms des éléments, donc les versions plus anciennes de Gramps Connect et le serveur les lisent sans changement, et renommer un élément ne casse jamais un modèle.</li>
+<li><strong><code>[ ... ]</code></strong> est une partie facultative&nbsp;: elle est omise quand l'un des champs qu'elle contient est vide, donc un auteur ou une page qui manque ne laisse jamais de virgule ou de tiret isolé. Les parties facultatives peuvent s'emboîter&nbsp;; une partie intérieure vide n'enlève pas celle qui l'entoure.</li>
+<li><strong>Les séparateurs au début d'une partie</strong> (espaces, <code>,</code> <code>;</code> <code>:</code> <code>.</code> et tirets) sont aussi omis quand rien ne précède la partie sur sa ligne. Ainsi <code>`author`[, "`title`"]</code> donne <code>"Title"</code>, et non <code>, "Title"</code>, quand il n'y a pas d'auteur. Un <code>(</code> ou un guillemet est conservé.</li>
+<li><strong>La ponctuation en trop est nettoyée</strong> une fois la ligne écrite, donc un champ vide hors de <code>[ ]</code> ne laisse pas non plus de signes isolés&nbsp;: une virgule, un point-virgule ou un deux-points juste après un autre, tout à la fin de la ligne (même juste avant un guillemet fermant) ou à côté d'un crochet est omis&nbsp;; les <code>()</code>, <code>[]</code> et <code>""</code> vides disparaissent&nbsp;; et les espaces doubles deviennent simples. Ainsi <code>"Title,"</code> sans rien derrière devient <code>"Title"</code>, et <code>"Local News," , p. 3</code> devient <code>"Local News," p. 3</code>. Seule la ponctuation écrite par le modèle est nettoyée, jamais ce que contient la valeur d'un champ.</li>
+<li><strong><code>*italic*</code> et <code>**bold**</code></strong> fonctionnent comme en Markdown&nbsp;: <code>*`title`*</code> écrit le titre en italique. Seul le texte propre au modèle est lu pour ces marques, jamais la valeur d'un champ, et une marque ouverte dans une partie <code>[ ]</code> doit être fermée dans la même partie.</li>
+<li><strong>Une barre oblique inverse</strong> fait du caractère suivant du texte simple&nbsp;: <code>\[</code> et <code>\]</code> pour des crochets, <code>\`</code> pour un accent grave, <code>\*</code> pour un astérisque, <code>\\</code> pour une barre oblique inverse.</li>
+</ul>
+<h3 id="éléments-de-citation">Éléments de citation <a id="citation-elements"></a></h3>
+<p>Ce sont les morceaux dont est faite une citation, comme les appelle Evidence Explained&nbsp;: les modèles s'écrivent avec leurs noms, et les citations collées sont découpées selon eux. Préférences &gt; <strong>Citations</strong> &gt; <strong>Éléments de citation</strong> liste chacun avec l'endroit où il est gardé. Les éléments bleus sont sur la source, partagés par toutes ses citations&nbsp;; les orange sur la citation.</p>
+<table>
+<thead>
+<tr>
+<th>Élément</th>
+<th>Gardé dans</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Titre</td>
+<td>le titre de la source</td>
+</tr>
+<tr>
+<td>Auteur</td>
+<td>l'auteur de la source</td>
+</tr>
+<tr>
+<td>Éditeur, année</td>
+<td>les informations de publication de la source</td>
+</tr>
+<tr>
+<td>Titre court</td>
+<td>l'abréviation de la source</td>
+</tr>
+<tr>
+<td>Genre d'enregistrement</td>
+<td>l'attribut <strong>Medium</strong> de la source</td>
+</tr>
+<tr>
+<td>Site web ou centre d'archives</td>
+<td>le nom du premier dépôt de la source</td>
+</tr>
+<tr>
+<td>Numéro d'identifiant</td>
+<td>sa cote dans ce dépôt</td>
+</tr>
+<tr>
+<td>Où se trouve l'original</td>
+<td>l'attribut <strong>Original</strong> de la source</td>
+</tr>
+<tr>
+<td>Ce qu'est l'enregistrement</td>
+<td>l'attribut <strong>Item</strong> de la citation</td>
+</tr>
+<tr>
+<td>Page ou numéro</td>
+<td>le Volume/Page de la citation</td>
+</tr>
+<tr>
+<td>Adresse web</td>
+<td>l'attribut <strong>URL</strong> de la citation</td>
+</tr>
+<tr>
+<td>Date de consultation</td>
+<td>l'attribut <strong>Accessed</strong> de la citation</td>
+</tr>
+<tr>
+<td>Date de l'enregistrement</td>
+<td>la date de la citation</td>
+</tr>
+<tr>
+<td>Enregistrement original</td>
+<td>l'attribut <strong>Original</strong> de la citation</td>
+</tr>
+<tr>
+<td>Contributeur</td>
+<td>l'attribut <strong>Contributor</strong> de la citation</td>
+</tr>
+<tr>
+<td>Niveau de confiance</td>
+<td>le niveau de confiance de la citation</td>
+</tr>
+</tbody></table>
+<p>Renommez-les, changez leur ordre (la barre d'outils de marquage le suit), retirez-les, ou utilisez <strong>Ajouter un élément</strong> pour un autre attribut, comme «&nbsp;Cimetière&nbsp;». <strong>Rétablir les valeurs par défaut</strong> remet la liste d'origine. Un attribut qui n'a pas de nom ici est montré par son propre nom.</p>
+<h3 id="les-champs-utilisables">Les champs utilisables <a id="fields-you-can-use"></a></h3>
+<p>En plus des noms d'éléments, un modèle peut utiliser n'importe quel champ par son chemin. Sur la <strong>ligne de la source</strong>, les champs appartiennent à la source&nbsp;:</p>
+<table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Ce que c'est</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>`title`</code>, <code>`author`</code></td>
+<td>le titre et l'auteur de la source</td>
+</tr>
+<tr>
+<td><code>`pubinfo`</code></td>
+<td>ses informations de publication</td>
+</tr>
+<tr>
+<td><code>`abbrev`</code></td>
+<td>son abréviation</td>
+</tr>
+<tr>
+<td><code>`gramps_id`</code></td>
+<td>son ID Gramps, par ex. S0012</td>
+</tr>
+<tr>
+<td><code>`repositories[0].name`</code></td>
+<td>le nom du premier dépôt qui la détient</td>
+</tr>
+<tr>
+<td><code>`reporef_list[0].call_number`</code></td>
+<td>sa cote dans celui-ci</td>
+</tr>
+<tr>
+<td><code>`reporef_list[0].media_type`</code></td>
+<td>son type de média dans celui-ci (Book, Film, Electronic, ...)</td>
+</tr>
+<tr>
+<td><code>`attribute_list['Film'].value`</code></td>
+<td>la valeur de son attribut «&nbsp;Film&nbsp;»</td>
+</tr>
+</tbody></table>
+<p>Sur la <strong>ligne de la citation</strong>, les champs appartiennent à la citation&nbsp;:</p>
+<table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Ce que c'est</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>`page`</code></td>
+<td>le Volume/Page de la citation</td>
+</tr>
+<tr>
+<td><code>`date`</code></td>
+<td>sa date, dans le format de date de l'arbre</td>
+</tr>
+<tr>
+<td><code>`confidence`</code></td>
+<td>son niveau de confiance, par son nom (Very Low ... Very High)&nbsp;; Normal ne montre rien</td>
+</tr>
+<tr>
+<td><code>`gramps_id`</code></td>
+<td>son ID Gramps</td>
+</tr>
+<tr>
+<td><code>`attribute_list['URL'].value`</code></td>
+<td>la valeur de l'un de ses attributs</td>
+</tr>
+<tr>
+<td><code>`source.title`</code></td>
+<td>un champ de sa source&nbsp;: <code>source.</code> puis n'importe quel champ de source</td>
+</tr>
+</tbody></table>
+<p><code>[1]</code> au lieu de <code>[0]</code> atteint le deuxième dépôt, et ainsi de suite. Le type d'un attribut s'écrit comme Gramps le montre en anglais, que ce soit un type à vous («&nbsp;Film&nbsp;») ou l'un des types intégrés de Gramps&nbsp;; voir <a href="search-and-filters.html#an-attribute-by-its-type">Un attribut d'après son type</a>.</p>
+<h3 id="les-modèles-de-départ">Les modèles de départ <a id="starter-templates"></a></h3>
+<p>Gramps Connect est fourni avec cinq modèles pour des genres de documents courants, écrits dans le style en couches que les généalogistes utilisent pour citer leurs sources (celui que décrivent les livres d'Elizabeth Shown Mills). Choisissez-en un avec <strong>Modèle</strong> pour les sources auxquelles il convient, ou faites-en le départ d'un modèle à vous avec <strong>Partir de</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Modèle de départ</th>
+<th>Pour</th>
+<th>Exemple</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Enregistrement en ligne</strong></td>
+<td>un document vu sur un site web&nbsp;: FamilySearch, Ancestry, FindMyPast, FreeBMD, Find a Grave, un index en ligne</td>
+<td>"England and Wales Census, 1881," database with images, <em>FamilySearch</em><br>John Smith household, Leeds, Yorkshire (https://…&nbsp;: accessed 22 November 2026); citing The National Archives, Kew, RG11/4321, folio 56, page 7</td>
+</tr>
+<tr>
+<td><strong>Document d'archives</strong></td>
+<td>un recensement, un registre paroissial ou d'état civil vu dans des archives ou sur microfilm</td>
+<td>St Peter's Parish, Baptisms 1810-1840, Leeds, Yorkshire; West Yorkshire Archive Service, RDP68/3/1<br>John Smith baptism, p. 12, no. 96 (3 May 1820); microfilm 1,234,567</td>
+</tr>
+<tr>
+<td><strong>Livre</strong></td>
+<td>un livre imprimé</td>
+<td>Jane Doe, <em>A History of Leeds</em> (London: Smith &amp; Co., 1890)<br>p. 45</td>
+</tr>
+<tr>
+<td><strong>Journal</strong></td>
+<td>un article, imprimé ou dans des archives en ligne</td>
+<td><em>Leeds Mercury</em> (Leeds, Yorkshire)<br>"Local News," 4 May 1890, p. 3, col. 2</td>
+</tr>
+<tr>
+<td><strong>Pierre tombale</strong></td>
+<td>une pierre tombale ou un monument</td>
+<td>Beckett Street Cemetery, Leeds, Yorkshire<br>John Smith gravestone, section B, grave 412, photographed 12 June 2019</td>
+</tr>
+</tbody></table>
+<p>Toute partie pour laquelle rien n'est enregistré est omise, donc une source sans dépôt ou une citation sans URL se lit quand même correctement.</p>
+<h3 id="où-va-chaque-partie">Où va chaque partie <a id="where-each-part-goes"></a></h3>
+<p>Les modèles de départ utilisent les propres champs de Gramps partout où il y en a un&nbsp;:</p>
+<table>
+<thead>
+<tr>
+<th>Partie de la citation</th>
+<th>Où elle est gardée</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Titre de la base de données, du registre, du livre ou du journal</td>
+<td>le <strong>Titre</strong> de la source</td>
+</tr>
+<tr>
+<td>Auteur</td>
+<td>l'<strong>Auteur</strong> de la source</td>
+</tr>
+<tr>
+<td>Éditeur, lieu et année («&nbsp;London: Smith &amp; Co., 1890&nbsp;»)</td>
+<td>les <strong>informations de publication</strong> de la source</td>
+</tr>
+<tr>
+<td>Site web ou centre d'archives</td>
+<td>un <strong>Dépôt</strong> (son nom)</td>
+</tr>
+<tr>
+<td>Cote d'archives ou film pour toute la source</td>
+<td>le <strong>Numéro d'identifiant</strong> de la référence du dépôt</td>
+</tr>
+<tr>
+<td>Volume, page, folio, entrée, district de recensement</td>
+<td>le <strong>Volume/Page</strong> de la citation</td>
+</tr>
+<tr>
+<td>Date de l'acte (pour une pierre tombale, celle de la photo)</td>
+<td>la <strong>Date</strong> de la citation</td>
+</tr>
+<tr>
+<td>Une transcription</td>
+<td>une <strong>Note</strong> sur la citation</td>
+</tr>
+</tbody></table>
+<p>Pour ce que Gramps n'a pas de champ, ils lisent ces attributs, que vous ajoutez dans les attributs de la source ou de la citation&nbsp;:</p>
+<table>
+<thead>
+<tr>
+<th>Attribut</th>
+<th>Sur</th>
+<th>Ce qu'il contient</th>
+<th>Exemple</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Place</strong></td>
+<td>Source</td>
+<td>le lieu que couvre la collection, ou celui d'un journal ou d'un cimetière</td>
+<td>Leeds, Yorkshire</td>
+</tr>
+<tr>
+<td><strong>Medium</strong></td>
+<td>Source</td>
+<td>la forme qu'elle prend</td>
+<td>database with images</td>
+</tr>
+<tr>
+<td><strong>Original</strong></td>
+<td>Source</td>
+<td>les documents originaux dont est tirée une base de données en ligne</td>
+<td>The National Archives, Kew</td>
+</tr>
+<tr>
+<td><strong>Item</strong></td>
+<td>Citation</td>
+<td>de quel document il s'agit</td>
+<td>John Smith household</td>
+</tr>
+<tr>
+<td><strong>URL</strong></td>
+<td>Citation</td>
+<td>l'adresse web propre au document</td>
+<td><a href="https://www.familysearch.org/ark:/…" target="_blank" rel="noreferrer noopener">https://www.familysearch.org/ark:/…</a></td>
+</tr>
+<tr>
+<td><strong>Accessed</strong></td>
+<td>Citation</td>
+<td>quand vous l'avez consulté en ligne, comme vous l'écririez</td>
+<td>22 November 2026</td>
+</tr>
+<tr>
+<td><strong>Film</strong></td>
+<td>Citation</td>
+<td>un numéro de film, quand il change d'un document à l'autre</td>
+<td>1,234,567</td>
+</tr>
+</tbody></table>
+<p>Les attributs sont gardés tels qu'ils sont écrits, et Gramps sur ordinateur les conserve aussi. Vos propres modèles peuvent utiliser les noms d'attributs que vous voulez&nbsp;; ceux-ci sont simplement ceux que lisent les modèles de départ.</p>
+<h3 id="données-privées">Données privées <a id="private-data"></a></h3>
+<p>Un modèle ne peut pas montrer à quelqu'un plus qu'il n'a le droit de voir. Pour quelqu'un qui ne voit pas les enregistrements privés (un invité), un attribut, un dépôt ou une source privés sont simplement vides, donc leur partie du modèle est omise.</p>
+<h3 id="rapidité">Rapidité <a id="speed"></a></h3>
+<p>C'est le serveur qui remplit les modèles, donc le texte mis en forme d'une citation apparaît un moment après le reste de sa page&nbsp;; Ancien et Amélioré apparaissent tout de suite.</p>
+<p>À certains endroits, les modèles sont remplis directement dans le navigateur, donc ils s'affichent aussitôt&nbsp;:</p>
+<ul>
+<li>La boîte de dialogue <strong>Modèle</strong> écrit cet enregistrement avec chaque modèle dès qu'elle s'ouvre.</li>
+<li>Les <strong>Exemples tirés de cet arbre</strong> de l'éditeur de modèles changent pendant que vous saisissez. Le serveur vérifie quand même le modèle quand vous vous arrêtez, et nomme toute partie qu'il ne sait pas lire.</li>
+<li>Le tableau des preuves et <strong>Une piste&nbsp;?</strong> remplissent les modèles d'après les enregistrements du tableau, donc les citations qui ne sont pas encore enregistrées s'affichent elles aussi avec le modèle de l'arbre.</li>
+</ul>
+<p>Ils lisent les mêmes champs, positions <code>[0]</code>, attributs <code>['Name']</code>, <code>source.</code> et <code>repositories[0].</code> que le serveur. Un modèle qui utilise autre chose (une fonction GOQL comme <code>len()</code>) est toujours rempli par le serveur. Pour un invité dans un très grand arbre, cela peut prendre environ une seconde. Revenir à une citation que vous venez de voir montre son texte tout de suite, pendant qu'il est vérifié à nouveau.</p>
+<h2 id="une-bibliographie-des-sources-dun-enregistrement">Une bibliographie des sources d'un enregistrement <a id="a-bibliography-of-a-records-sources"></a></h2>
+<p>Le Gramplet de vue <strong>Bibliographie</strong> (du Gramplet Store, pour les individus, familles, évènements, lieux, médias, sources et citations) liste toutes les sources de l'enregistrement sélectionné en une bibliographie numérotée&nbsp;: chaque source une fois, avec en dessous ses citations marquées de lettres, chacune écrite dans son propre format, et un bouton <strong>Copier</strong> pour toute la liste. Cliquez sur un numéro pour ouvrir sa source, ou sur une lettre pour ouvrir cette citation. Pour un individu, elle réunit ses propres citations et celles de ses noms, évènements et familles. Les auteurs de Gramplets peuvent dessiner la même liste avec <code>bibliography()</code>&nbsp;; voir <a href="gramplets.html#bibliographies-in-your-own-gramplets">Gramplets</a>.</p>
+<h2 id="gramps-sur-ordinateur">Gramps sur ordinateur <a id="gramps-desktop"></a></h2>
+<p>Tout ce qui est décrit ici est stocké d'une façon que Gramps sur ordinateur conserve&nbsp;:</p>
+<ul>
+<li>Le texte collé est l'attribut <strong>Citation text</strong> de la citation.</li>
+<li>Un modèle choisi, ou Tel que collé, est un attribut <strong>Citation template</strong> de la source ou de la citation.</li>
+<li>Le modèle d'affichage par défaut de l'arbre, ses modèles et ses éléments de citation font partie des Préférences de l'arbre.</li>
+</ul>
+<p>Gramps sur ordinateur ne s'en sert pourtant pas pour écrire ses rapports&nbsp;: ceux-ci suivent sa propre préférence de mise en forme des citations. Les attributs restent simplement sur les enregistrements, visibles dans ses éditeurs, et reviennent dans Gramps Connect sans changement.</p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/Citations.fr">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>

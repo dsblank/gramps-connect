@@ -5,11 +5,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Modèle de données et édition · Gramps Connect</title>
-<meta name="description" content="Gramps Connect fonctionne avec le même modèle d'objets que Gramps lui-même. Il y a dix types de fiches, chacun avec sa propre vue de liste, son propre champ…">
+<meta name="description" content="Gramps Connect fonctionne avec le même modèle d'objets que Gramps lui-même. Il y a dix types d'enregistrements, chacun avec sa propre vue de liste, son propre…">
 <meta property="og:site_name" content="Gramps Connect">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Modèle de données et édition · Gramps Connect">
-<meta property="og:description" content="Gramps Connect fonctionne avec le même modèle d'objets que Gramps lui-même. Il y a dix types de fiches, chacun avec sa propre vue de liste, son propre champ…">
+<meta property="og:description" content="Gramps Connect fonctionne avec le même modèle d'objets que Gramps lui-même. Il y a dix types d'enregistrements, chacun avec sa propre vue de liste, son propre…">
 <meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/fr/data-model-and-editing.html">
 <meta name="twitter:card" content="summary">
 <link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/fr/data-model-and-editing.html">
@@ -58,8 +58,10 @@
 <li><a href="maps.html">Cartes</a></li>
 <li><a href="stories-and-photos.html">Récits et photos</a></li>
 <li><a href="data-model-and-editing.html" aria-current="page">Modèle de données et édition</a></li>
-<li><a href="gramplets.html">Gramplets et boutique d'extensions</a></li>
-<li><a href="administration-and-settings.html">Administration et paramètres</a></li>
+<li><a href="citations.html">Citations</a></li>
+<li><a href="evidence-board.html">Tableau des preuves</a></li>
+<li><a href="gramplets.html">Gramplets et Gramplet Store</a></li>
+<li><a href="administration-and-settings.html">Administration et réglages</a></li>
 </ul>
 <p><strong>Construire et contribuer</strong></p>
 <ul>
@@ -79,10 +81,10 @@
 <p>🌐 <em><a href="../data-model-and-editing.html">English</a> · <a href="../de/data-model-and-editing.html">Deutsch</a> · <a href="../es/data-model-and-editing.html">Español</a> · <a href="../nl/data-model-and-editing.html">Nederlands</a> · <a href="../zh-cn/data-model-and-editing.html">简体中文</a></em></p>
 <h1 id="modèle-de-données-et-édition">Modèle de données et édition</h1>
 <p>Gramps Connect fonctionne avec le même modèle d'objets que Gramps
-lui-même. Il y a dix types de fiches, chacun avec sa propre vue de
+lui-même. Il y a dix types d'enregistrements, chacun avec sa propre vue de
 liste, son propre champ de recherche consultable (texte simple par
 défaut, ou <a href="goql.html">GOQL</a> via une case à cocher), et son propre endpoint
-REST sur <code>gramps-web-api</code> :</p>
+REST sur <code>gramps-web-api</code>&nbsp;:</p>
 <table>
 <thead>
 <tr>
@@ -103,7 +105,7 @@ REST sur <code>gramps-web-api</code> :</p>
 </tr>
 <tr>
 <td>Event</td>
-<td>Événements</td>
+<td>Évènements</td>
 <td><code>/api/events/query/</code></td>
 </tr>
 <tr>
@@ -142,131 +144,280 @@ REST sur <code>gramps-web-api</code> :</p>
 <td><code>/api/tags/query/</code></td>
 </tr>
 </tbody></table>
-<p>Puisqu'un arbre peut circuler librement entre Gramps Desktop,
+<p>Puisqu'un arbre peut circuler librement entre Gramps sur ordinateur,
 gramps-web, et Gramps Connect (voir
 <a href="overview.html#part-of-the-gramps-family">Aperçu</a>), ce sont exactement les
-types de fiches et les champs que Gramps XML et GEDCOM portent déjà —
-Gramps Connect n'en ajoute ni n'en retire aucun.</p>
+types d'enregistrements et les champs que Gramps XML et GEDCOM portent déjà&nbsp;: Gramps Connect n'en ajoute ni n'en retire aucun.</p>
 <h2 id="parcourir">Parcourir <a id="browsing"></a></h2>
-<p>Choisir une fiche dans une liste, et tout ce qui s'y rapporte —
-événements, famille, photos, notes, sources — apparaît à côté. Cliquer
+<p>Choisir un enregistrement dans une liste, et tout ce qui s'y rapporte (évènements, famille, photos, notes, sources) apparaît à côté. Cliquer
 sur l'un d'eux ouvre ses propres détails en dessous, tandis que la
 liste et la sélection d'origine restent où elles étaient, quelle que
 soit la profondeur atteinte (voir
 <a href="search-and-filters.html#drilling-down-without-losing-your-place">Recherche et filtres</a>).</p>
 <h3 id="mettre-un-signet-sur-un-enregistrement">Mettre un signet sur un enregistrement <a id="bookmarking-a-record"></a></h3>
 <p>L'étoile à côté du nom d'un enregistrement le met en signet, dans les
-signets Gramps partagés de l'arbre, que liste <strong>Affichage → Signets</strong>. La
+signets Gramps partagés de l'arbre, que liste <strong>Afficher → Signets</strong>. La
 modifier nécessite la permission de modifier l'arbre (voir
 <a href="search-and-filters.html#bookmarks">Recherche et filtres</a>).</p>
+<h3 id="les-citations-mises-en-forme">Les citations mises en forme <a id="formatted-citations"></a></h3>
+<p>Une citation sélectionnée commence par <strong>Citation mise en forme</strong>&nbsp;: sa source écrite comme une référence, avec la page, la date et le niveau de confiance sur la ligne en dessous, comme Gramps imprime les notes de fin d'un rapport. Une source montre la première ligne sous <strong>Source mise en forme</strong>, et <strong>Copier</strong> met le texte dans le presse-papiers.</p>
+<p>Les éditeurs peuvent choisir un autre modèle pour les citations d'une source avec <strong>Modèle</strong>. Une citation copiée d'un site web peut se coller avec <strong>Coller une citation…</strong> et être répartie dans les champs de la source et de la citation. Tout ce qui concerne la façon dont les citations sont écrites, y compris les modèles propres à l'arbre, se trouve sur la page <a href="citations.html">Citations</a>, que le (i) à côté de Citation mise en forme ouvre.</p>
+<h3 id="les-citations-dun-enregistrement">Les citations d'un enregistrement <a id="citations-on-a-record"></a></h3>
+<p><strong>Citations</strong>, dans le panneau à côté d'un enregistrement, liste ses propres citations et celles des choses qui lui appartiennent. Pour un individu, ce sont ses noms, évènements, adresses, attributs, associations, ordonnances SDJ et photos. Pour une famille, ce sont ses évènements et ses enfants. C'est le même ensemble que montre le Gramplet Citations de Gramps sur ordinateur.</p>
+<p>Les citations sont groupées sous leur source, pour que vous voyiez quels documents appuient ce que vous savez. Les sources sont triées par dépôt, puis par titre, celles qui n'ont pas de dépôt venant après les autres. Sous chaque source, les citations sont triées par date, puis par page, celles sans date en dernier. La bibliographie d'un Gramplet suit le même ordre.</p>
+<p>Chaque citation montre sa page, sa date et son niveau de confiance, sauf s'il est Normal. Une citation qui n'est pas sur l'enregistrement lui-même dit où elle est, par exemple «&nbsp;sur Naissance&nbsp;: 1850&nbsp;», et ce lien ouvre l'évènement. Le <strong>−</strong> qui retire une citation n'est présent que sur les citations propres à l'enregistrement. Pour en retirer une d'un évènement, ouvrez cet évènement.</p>
+<p>La section est fermée au départ et ne montre que le nombre de citations. L'ouvrir les charge. Elle reste ouverte ou fermée pour tous les enregistrements que vous voyez ensuite, dans ce navigateur, jusqu'à ce que vous changiez.</p>
+<h3 id="les-citations-groupées-par-dépôt">Les citations groupées par dépôt <a id="citations-grouped-by-repository"></a></h3>
+<p>Quand l'une des sources d'un enregistrement a un dépôt, <strong>Citations</strong> montre chaque dépôt comme un titre, avec ses sources et leurs citations en dessous. On voit ainsi plus facilement où chaque preuve est conservée, et pourquoi les sources viennent dans cet ordre. Cliquez sur le nom d'un dépôt pour l'ouvrir.</p>
+<p>Une source ne figure que sous son premier dépôt, celui dont dépend l'ordre. Les sources sans dépôt viennent en dernier, sous <strong>(aucun dépôt)</strong>. Si aucune des sources de l'enregistrement n'a de dépôt, la liste montre seulement les sources et les citations, sans titres de dépôts.</p>
+<h3 id="les-autres-dépôts-dune-source">Les autres dépôts d'une source <a id="other-repositories-for-a-source"></a></h3>
+<p>Quand une source est conservée dans plusieurs dépôts, une courte ligne <strong>Aussi à&nbsp;:</strong> sous son nom liste les autres. Par exemple, un livre que vous avez lu autrefois dans une bibliothèque et dont vous possédez maintenant un exemplaire peut figurer sous votre propre dépôt, avec la bibliothèque nommée après <strong>Aussi à&nbsp;:</strong>. Cliquez sur un nom pour ouvrir ce dépôt.</p>
+<p>Pour choisir sous quel dépôt une source figure, ouvrez-la et faites glisser ce dépôt en haut de sa liste <strong>Dépôts</strong>. Le premier est aussi celui que nomme une citation mise en forme, donc une bonne habitude est de mettre d'abord les archives qui détiennent l'original, puis l'éditeur éventuel (un service en ligne qui l'a copié).</p>
+<p>Chaque évènement sous <strong>Évènements</strong> montre un décompte comme «&nbsp;2 citations, 1 note&nbsp;» pour ce qui est sur l'évènement lui-même. Les citations et notes portées par le lien de l'individu ou de la famille avec lui sont comptées à part, après un 🔗&nbsp;: «&nbsp;🔗 1 citation · 2 citations, 1 note&nbsp;». D'autres lignes, comme les enfants et les associations, montrent de la même façon des décomptes 🔗 pour leurs liens.</p>
+<h3 id="qui-un-évènement-concerne-dans-référencé-par">Qui un évènement concerne, dans Référencé par <a id="who-an-event-is-about-in-referenced-by"></a></h3>
+<p><strong>Référencé par</strong>, en bas du panneau à côté d'un enregistrement, liste les enregistrements qui pointent vers lui. Les évènements de cette liste nomment les personnes concernées après leur type et leur date, par exemple «&nbsp;Naissance&nbsp;: 1850 · Smith, John&nbsp;». Un évènement familial nomme le couple, chacun par son propre nom. Les témoins et autres personnes au rôle mineur ne sont pas listés&nbsp;; ouvrez l'évènement pour voir tous ceux qui y figurent.</p>
+<p>Les noms mettent un moment à apparaître&nbsp;: ils sont cherchés pour tous les évènements de la liste à la fois, une fois le reste du panneau chargé.</p>
+<h3 id="les-associations-dans-référencé-par">Les associations dans Référencé par <a id="associations-in-referenced-by"></a></h3>
+<p>Quand quelqu'un a une association avec la personne que vous regardez, il figure sous <strong>Référencé par</strong> avec la nature de l'association entre parenthèses, par exemple «&nbsp;Doe, Jane (Marraine)&nbsp;». Une association sans description ne montre que le nom.</p>
+<h3 id="les-récits-et-dossiers-dans-référencé-par">Les récits et dossiers dans Référencé par <a id="stories-and-case-files-in-referenced-by"></a></h3>
+<p>Un <a href="stories-and-photos.html#life-stories">récit</a> compte comme utilisant les évènements et photos de ses diapositives, et un dossier du <a href="evidence-board.html">tableau des preuves</a> comme utilisant tous les enregistrements qui y sont épinglés. Ces enregistrements listent le récit ou le dossier sous <strong>Référencé par</strong>, par son titre. Cliquez dessus pour ouvrir le récit, ou le dossier.</p>
+<p>Cela évite aussi qu'ils soient considérés comme <a href="search-and-filters.html#finding-unused-records">inutilisés</a>, et cela survit à une fusion. Si un enregistrement d'un tableau ou d'un récit est fusionné dans un autre, le tableau ou le récit montre celui qui a été conservé.</p>
+<p>Un récit ou un dossier fait avant cet ajout commence à compter la prochaine fois qu'il est modifié et enregistré.</p>
 <h3 id="rechercher-sur-dautres-sites-de-généalogie">Rechercher sur d'autres sites de généalogie <a id="searching-other-genealogy-websites"></a></h3>
-<p>La page d'une personne a un bouton <strong>Recherche externe</strong> à côté de
-Carte, Chronologie et Diagrammes. Il ouvre une liste de sites web, chacun
-étant un lien qui ouvre dans un nouvel onglet les résultats de recherche
-de ce site pour cette personne :</p>
+<p>La page d'un individu a un bouton <strong>Recherche externe</strong> à côté de Plan, Graphique temporel et Diagrammes, de même que le panneau latéral d'un individu sur le <a href="evidence-board.html#searching-other-websites">tableau des preuves</a>. Il ouvre une liste de sites web, chacun étant un lien qui ouvre dans un nouvel onglet les résultats de recherche de ce site pour cette personne&nbsp;:</p>
 <ul>
-<li>collections d'archives : FamilySearch, Ancestry, MyHeritage et
+<li>collections d'archives&nbsp;: FamilySearch, Ancestry, MyHeritage et
 Findmypast</li>
-<li>arbres partagés : WikiTree, Geni et Geneanet</li>
-<li>sépultures : Find A Grave et BillionGraves</li>
-<li>livres et le reste du web : recherches en texte intégral dans les
+<li>arbres partagés&nbsp;: WikiTree, Geni et Geneanet</li>
+<li>sépultures&nbsp;: Find A Grave et BillionGraves</li>
+<li>livres et le reste du web&nbsp;: recherches en texte intégral dans les
 livres numérisés d'Internet Archive et de HathiTrust (annuaires,
 histoires locales et familiales), et Google</li>
 </ul>
 <p>Chaque site indique si ses archives sont ouvertes à tous, nécessitent un
 compte gratuit ou un abonnement.</p>
-<p>Le haut de la boîte de dialogue montre ce qui sera recherché : le prénom
-et le nom de la personne, ses années de naissance et de décès, et son lieu
-de naissance (ou de décès s'il n'y a pas de lieu de naissance). Cliquez
-sur <strong>Modifier</strong> pour changer l'un d'eux pour cette recherche seulement,
-par exemple pour essayer une autre orthographe ou retirer un lieu erroné.
-L'enregistrement de la personne n'est pas modifié. La recherche envoie
-ces informations au site sur lequel vous cliquez, dans le lien.</p>
+<p>Le haut de la fenêtre montre ce qui sera recherché&nbsp;: le prénom et le nom de la personne, ses années de naissance et de décès, et son lieu de naissance (ou de décès s'il n'y a pas de lieu de naissance). Cliquez sur <strong>Éditer</strong> pour changer l'un d'eux pour cette recherche seulement, par exemple pour essayer une autre orthographe ou retirer un lieu erroné. L'enregistrement de la personne n'est pas modifié. La recherche envoie ces informations au site sur lequel vous cliquez, dans le lien.</p>
 <p><strong>Personnaliser…</strong> vous permet de désactiver les sites que vous
 n'utilisez pas et d'ajouter les vôtres. Un moteur de recherche
 personnalisé, c'est un nom plus une URL de recherche avec des
 paramètres comme <code>{{name_surname}}</code> ou <code>{{birth_year}}</code>. Cliquez sur un
-paramètre pour l'insérer, et utilisez <strong>Essayer avec cette personne</strong>
+paramètre pour l'insérer, et utilisez <strong>L'essayer avec cet individu</strong>
 pour vérifier le lien avant de l'ajouter. Les paramètres sont les mêmes
 que ceux de Gramps Web, donc une URL personnalisée venue de là fonctionne
 ici telle quelle. Ces choix sont enregistrés dans votre navigateur
 uniquement, sans être partagés avec d'autres utilisateurs ou d'autres
 appareils.</p>
+<h3 id="chercher-sous-un-nom-dépouse-ou-un-autre-nom">Chercher sous un nom d'épouse ou un autre nom <a id="searching-by-a-married-name-or-other-name"></a></h3>
+<p>Les documents nomment les gens comme ils s'appelaient à l'époque, donc ceux d'une femme après son mariage sont en général à son nom d'épouse. Quand une personne a plusieurs noms enregistrés (un nom de naissance et un nom d'épouse, par exemple, ou un alias), la fenêtre Recherche externe montre chacun comme une pastille au-dessus de ce qui sera recherché, avec le type du nom. Cliquez sur une pastille pour chercher sous ce nom&nbsp;; tous les liens changent pour l'utiliser, et les années et le lieu restent les mêmes.</p>
+<p>Seuls les noms enregistrés sur la personne sont proposés. Pour chercher sous un nom d'épouse, ajoutez-le à la personne comme autre nom, avec le type Nom marital. Sans cela, <strong>Éditer</strong> vous permet toujours de saisir n'importe quel nom pour une seule recherche.</p>
+<h3 id="la-fenêtre-recherche-externe">La fenêtre Recherche externe <a id="the-external-search-window"></a></h3>
+<p>Recherche externe s'ouvre dans une fenêtre flottante, comme les discussions et les Gramplets, et non dans une boîte de dialogue qui bloque la page. Elle reste ouverte pendant que vous vous déplacez dans l'application, pour que vous puissiez garder sous les yeux les évènements et sources de la personne, ou en consulter une autre, tout en parcourant les sites. Déplacez-la par sa barre de titre, redimensionnez-la par n'importe quel bord ou coin, et double-cliquez sur le titre pour l'agrandir au maximum. Sa position et sa taille sont mémorisées.</p>
+<p>Il n'y a qu'une fenêtre Recherche externe. Cliquer sur <strong>Recherche externe</strong> dans la page d'une autre personne la fait passer à celle-ci, en repartant de ses propres informations. Le bouton <strong>▾</strong> la réduit en une pastille en bas de l'écran, à côté des Gramplets et discussions réduits. Cliquez sur la pastille pour ramener la fenêtre.</p>
 <h3 id="sites-régionaux-suggérés">Sites régionaux suggérés <a id="suggested-regional-sites"></a></h3>
 <p>La liste principale ne contient que des sites couvrant le monde entier.
 <strong>Personnaliser…</strong> propose aussi quelques sites régionaux sous <strong>Sites
-suggérés</strong> : CompGen (Allemagne), Open Archives (Pays-Bas et Belgique) et
+suggérés</strong>&nbsp;: CompGen (Allemagne), Open Archives (Pays-Bas et Belgique) et
 les avis de famille de Trove (Australie). <strong>Ajouter</strong> en place un dans la
 liste à côté de vos moteurs personnalisés, et le retirer de là le rend de
 nouveau disponible à l'ajout.</p>
 <h2 id="éditer">Éditer <a id="editing"></a></h2>
-<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/editing.gif" alt="Modifier George VI dans son formulaire complet : ouvrir « Details », ajouter un lien web vers Wikipédia et enregistrer, puis ouvrir « History », où l’entrée la plus récente montre le lien ajouté" width="720" height="428"></p>
+<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/editing.gif" alt="Modifier George VI dans son formulaire complet&nbsp;: ouvrir «&nbsp;Details&nbsp;», ajouter un lien web vers Wikipédia et enregistrer, puis ouvrir «&nbsp;History&nbsp;», où l’entrée la plus récente montre le lien ajouté" width="720" height="428"></p>
 <h3 id="formulaires-dédition-complets">Formulaires d'édition complets <a id="full-editing-forms"></a></h3>
 <p>Cliquer sur le bouton d'édition d'un enregistrement ouvre son formulaire
 d'édition complet, pour les informations propres de l'enregistrement (un
 nom, une date, une description) ou ses liens avec d'autres
-enregistrements : par exemple la relation exacte d'un enfant avec ses
+enregistrements&nbsp;: par exemple la relation exacte d'un enfant avec ses
 parents.</p>
-<h3 id="liens-rapides-avec----et---">Liens rapides avec « + » et « − » <a id="quick-links-with--and-"></a></h3>
-<p>Pour les petits changements du quotidien, les boutons « + » et « − » sont
-un raccourci : rattacher une citation, une photo ou une personne
-existante sans ouvrir de formulaire complet, ou en retirer une déjà liée.
-Ils ne changent que ce à quoi un enregistrement est relié, pas ses propres
-informations.</p>
-<p>Le « + » de chaque section se trouve juste à côté de son titre
-(survolez-le pour voir ce qu'il ajoute, par exemple « Ajouter un
-enfant »), si bien qu'un enregistrement aux sections presque vides reste
+<h3 id="liens-rapides-avec--et-">Liens rapides avec «&nbsp;+&nbsp;» et «&nbsp;−&nbsp;» <a id="quick-links-with--and-"></a></h3>
+<p>Pour les petits changements de tous les jours, les boutons «&nbsp;+&nbsp;» et «&nbsp;−&nbsp;» sont un raccourci&nbsp;: rattachez une citation, une photo ou une personne sans ouvrir de formulaire complet, ou retirez-en une déjà liée. Ils ne changent que ce à quoi un enregistrement est relié, pas ses propres informations.</p>
+<p>Le «&nbsp;+&nbsp;» de chaque section se trouve juste à côté de son titre
+(survolez-le pour voir ce qu'il ajoute, par exemple «&nbsp;Ajouter un
+enfant&nbsp;»), si bien qu'un enregistrement aux sections presque vides reste
 compact. Les étiquettes sont aussi affichées sur la ligne de leur titre, à
-côté de leur propre « + ».</p>
-<h3 id="types-de-lien-web">Types de lien web <a id="web-link-types"></a></h3>
-<p>La case Type d'un lien web propose les types de lien intégrés de Gramps :
-« E-mail », « Web Home », « Web Search » et « FTP ». Cliquez dans la case
-vide pour les voir tous, ou commencez à taper pour les filtrer.</p>
-<p>Vous pouvez toujours saisir votre propre libellé, enregistré comme type
-personnalisé. Si la case reste vide, le lien est enregistré comme
-« Unknown », la valeur par défaut de Gramps lui-même.</p>
+côté de leur propre «&nbsp;+&nbsp;».</p>
+<h3 id="créer-un-nouvel-enregistrement-depuis-">Créer un nouvel enregistrement depuis «&nbsp;+&nbsp;» <a id="creating-a-new-record-from-"></a></h3>
+<p>Quand ce que vous voulez ajouter n'est pas encore dans l'arbre, le bouton <strong>Créer</strong> de la boîte de dialogue «&nbsp;+&nbsp;» le crée. Dans les Notes d'un individu, cliquez sur «&nbsp;+&nbsp;», puis sur <strong>Créer une note</strong>&nbsp;: une boîte de dialogue s'ouvre pour la nouvelle note, et quand vous l'enregistrez, la note est ajoutée à celles de cet individu, le tout en une étape. Il en va de même pour les citations, évènements, individus (associations, enfants, parents et participants à un évènement), familles, lieux (y compris les lieux englobants), sources, dépôts et étiquettes. Pour les étiquettes, ce que vous avez saisi dans le champ de recherche devient le nom de la nouvelle étiquette.</p>
+<p>Sous Media, le bouton est <strong>Téléverser des fichiers</strong>. Les fichiers choisis sont téléversés et ajoutés ensemble à l'enregistrement.</p>
+<p>Créer demande le droit d'ajouter des enregistrements, en plus de celui de modifier celui où vous êtes. Sans lui, «&nbsp;+&nbsp;» ne propose que des enregistrements déjà existants.</p>
+<p>Le nouvel enregistrement est d'abord enregistré, puis lié, en deux changements distincts&nbsp;; chacun apparaît donc séparément dans l'Historique et peut être annulé séparément. Si le lien échoue, le nouvel enregistrement est conservé et un message le dit&nbsp;; retrouvez-le dans sa liste et ajoutez-le avec «&nbsp;+&nbsp;».</p>
+<h3 id="dupliquer-une-source-ou-une-citation">Dupliquer une source ou une citation <a id="duplicating-a-source-or-citation"></a></h3>
+<p>Quand plusieurs sources ne diffèrent que par un détail ou deux, comme des registres des mêmes archives qui couvrent des années différentes, ouvrez-en une et cliquez sur <strong>Dupliquer</strong> à côté d'<strong>Éditer</strong>. Un formulaire de nouvelle source s'ouvre avec tout déjà rempli&nbsp;: le titre, l'auteur, les dépôts avec leurs cotes, les notes, les médias et les étiquettes. Changez ce qui diffère (par exemple les dates du titre et la cote) et enregistrez. Vous arrivez alors directement sur la nouvelle source.</p>
+<p>Les citations fonctionnent de même&nbsp;: une citation dupliquée garde sa source, sa page, sa date, son niveau de confiance, ses attributs et ses étiquettes. Ses notes et médias sont vides au départ, car la note d'une citation est en général la transcription de cette page et son média l'image de celle-ci, ce qui ne conviendra pas à la nouvelle page. Ajoutez la transcription et l'image de la nouvelle page, ou prenez une note existante dans <strong>Récent</strong> si vous voulez vraiment en partager une.</p>
+<p>La copie reçoit son propre ID Gramps quand vous l'enregistrez. Les notes et médias d'une source sont liés à la copie, pas copiés eux-mêmes, donc les deux enregistrements partagent la même note. Rien n'est enregistré tant que vous n'avez pas cliqué sur <strong>Enregistrer</strong>, et le nouvel enregistrement peut être annulé depuis l'Historique comme tout autre changement. Dupliquer demande le droit d'ajouter des enregistrements.</p>
+<h3 id="choisir-un-type">Choisir un type <a id="choosing-a-type"></a></h3>
+<p>Le champ <strong>Type</strong> d'un lieu, d'un évènement, d'une note, d'un dépôt ou d'un attribut permet de choisir ou de saisir, et porte la même flèche haut-bas que les autres listes déroulantes. Un clic liste les types intégrés de Gramps (Pays, État, Comté, Ville… pour un lieu), puis les types personnalisés déjà utilisés dans cet arbre sous <strong>Utilisé dans cet arbre</strong>. Saisir du texte réduit la liste, et tout ce qui n'y figure pas est enregistré comme nouveau type personnalisé.</p>
+<p>Quand vous quittez le champ, une orthographe qui ne diffère que par les majuscules ou les espaces est ramenée à celle qui existe, si bien que «&nbsp;comté&nbsp;» devient «&nbsp;Comté&nbsp;» au lieu d'un second type personnalisé presque identique. Les champs Type de l'écran de confirmation de la recherche Wikidata fonctionnent de la même façon.</p>
+<p>Le type d'un attribut fonctionne ainsi lui aussi. Individus, familles, évènements et médias partagent les types d'attribut intégrés de Gramps (Âge, Cause, Surnom, Profession…), et <strong>Utilisé dans cet arbre</strong> ne liste que les types personnalisés déjà utilisés sur ce genre d'enregistrement. Les sources et les citations ont leurs propres types d'attribut.</p>
+<h3 id="ajouter-des-évènements-à-un-individu-ou-à-une-famille">Ajouter des évènements à un individu ou à une famille <a id="adding-events-to-a-person-or-family"></a></h3>
+<p>Dans la boîte de dialogue <strong>Éditer</strong> d'un individu ou d'une famille, ouvrez <strong>Détails</strong> et faites défiler jusqu'à <strong>Évènements</strong>. Cliquez sur <strong>+ Nouvel évènement</strong> pour en créer un, comme un diplôme ou une profession, ou cherchez dans le champ pour lier un évènement déjà dans l'arbre, comme un recensement partagé avec d'autres personnes.</p>
+<p>Chaque évènement de la liste a une liste déroulante <strong>Rôle</strong> qui montre comment cet individu ou cette famille y a pris part. Un nouvel évènement commence par <strong>Principal</strong> pour un individu (c'est son propre évènement) et <strong>Famille</strong> pour une famille, ce qui est ce que vous voulez presque toujours. Changez-le sur cette ligne, par exemple en <strong>Témoin</strong> ou <strong>Déclarant</strong> quand vous liez quelqu'un à l'évènement d'une autre personne. Le rôle des évènements ajoutés plus tôt se change de la même façon.</p>
+<h3 id="saisir-une-date">Saisir une date <a id="typing-a-date"></a></h3>
+<p>Chaque champ de date a une zone de texte où vous pouvez saisir la date comme vous l'écririez. Cliquez sur le <strong>(i)</strong> à côté pour un court rappel de ce qu'elle comprend.</p>
+<ul>
+<li><strong>Un jour, un mois ou une année&nbsp;:</strong> <code>1850</code>, <code>jan 1850</code>, <code>12 jan 1850</code>,
+<code>12 janvier 1850</code>. La forme <code>1850-01-12</code> fonctionne toujours.</li>
+<li><strong>Des nombres seuls,</strong> comme <code>12/1/1850</code>, sont lus dans le format de date
+de votre arbre (réglé dans les Préférences), donc vérifiez que le jour et
+le mois sont bien ceux que vous vouliez.</li>
+<li><strong>Incertaine&nbsp;:</strong> <code>vers 1850</code>, <code>estimé 1850</code>, <code>calculé 1850</code>.</li>
+<li><strong>Un seul côté&nbsp;:</strong> <code>avant 1850</code>, <code>après 1850</code>.</li>
+<li><strong>Une période&nbsp;:</strong> <code>entre 1840 et 1850</code> veut dire à un moment de cet
+intervalle&nbsp;; <code>de 1840 à 1850</code> veut dire tout le temps, comme pour une
+résidence.</li>
+<li><strong>Une date double&nbsp;:</strong> <code>1745/6</code> est pour une date comptée en 1745 à
+l'époque et en 1746 aujourd'hui.</li>
+<li><strong>Un autre calendrier&nbsp;:</strong> ajoutez-le entre parenthèses, comme dans
+<code>12 jan 1850 (julien)</code>. Les dates hébraïques, républicaines, musulmanes et
+persanes fonctionnent de la même façon.</li>
+<li><strong>Avant l'an 1&nbsp;:</strong> <code>44 avant J.-C.</code>.</li>
+</ul>
+<p>Les mots sont ceux de la langue dans laquelle vous utilisez l'application&nbsp;; avec l'application en allemand, vous écririez <code>um 1850</code> pour «&nbsp;vers 1850&nbsp;». Un texte qui ne se lit pas comme une date, comme <code>printemps 1850</code> ou <code>1850 ou 1851</code>, n'est pas refusé&nbsp;: il est conservé exactement comme vous l'avez saisi, comme date en texte seul. Le bouton <strong>»</strong> à côté du champ ouvre tous les détails de la date, dont le calendrier, la qualité et un texte à part.</p>
+<h3 id="les-évènements-listés-par-date">Les évènements listés par date <a id="events-listed-by-date"></a></h3>
+<p>Sous <strong>Évènements</strong>, dans le panneau à côté d'un individu ou d'une famille, les évènements sont listés par date, le plus ancien d'abord, quel que soit l'ordre où ils ont été ajoutés. Un baptême ajouté après un décès s'affiche quand même avant lui.</p>
+<p>Un évènement sans date reste à sa place dans la liste, entre les évènements datés qui l'entourent. À dates égales, l'ordre d'ajout est conservé. Cela ne change que l'affichage de la liste&nbsp;: l'ordre enregistré dans l'arbre, que Gramps montre dans son propre onglet Évènements, n'est pas modifié.</p>
+<p>Sous chaque évènement se trouvent sa description et son lieu, s'il en a, pour que vous distinguiez plusieurs recensements ou emplois sans les ouvrir un à un. Le lieu est écrit dans le <a href="administration-and-settings.html">format de lieux</a> qu'utilise l'arbre, avec le nom qu'il portait au moment de l'évènement.</p>
+<p>Cliquez sur le titre <strong>Évènements</strong> pour fermer la liste, et encore pour la rouvrir. Le nombre à côté du titre est celui des évènements. L'application retient si vous l'avez laissée ouverte ou fermée, pour tous les individus et toutes les familles.</p>
+<h3 id="ajouter-des-associations">Ajouter des associations <a id="adding-associations"></a></h3>
+<p>Les <strong>Associations</strong> relient un individu à quelqu'un qui n'est pas de la famille mais qui a compté pour lui, comme un parrain, un professeur ou un associé. Elles sont dans la même section <strong>Détails</strong> de la boîte de dialogue <strong>Éditer</strong> d'un individu, sous les liens web. Cherchez l'autre personne, ou cliquez sur <strong>+ Nouvel individu</strong> si elle n'est pas encore dans l'arbre.</p>
+<p>Chaque association a ensuite son propre champ <strong>Relation</strong> sur sa ligne. Saisissez comment les deux sont liés, par exemple «&nbsp;Parrain&nbsp;». C'est du texte libre, que vous pouvez changer plus tard de la même façon.</p>
+<h3 id="ajouter-parents-partenaires-et-enfants-depuis-un-individu">Ajouter parents, partenaires et enfants depuis un individu <a id="adding-parents-partners-and-children-from-a-person"></a></h3>
+<p>La page d'un individu vous permet d'ajouter directement sa famille, sans construire d'abord un enregistrement de famille.</p>
+<p>Sous <strong>Parents</strong>, quelqu'un qui n'a pas encore de parents montre <strong>Ajouter un père</strong> et <strong>Ajouter une mère</strong>. Chacun vous permet de choisir quelqu'un déjà dans l'arbre ou de créer un nouvel individu (un nouveau père est masculin au départ, une nouvelle mère féminine). La famille qui les unit est créée pour vous, avec cet individu comme enfant. Quand un parent est déjà là, l'emplacement de l'autre apparaît à côté et complète cette même famille. Le <strong>−</strong> à côté d'un parent retire cet individu des enfants de cette famille&nbsp;; la famille et les parents restent dans l'arbre. Un individu qui est enfant dans plusieurs familles (adoption, beaux-parents, accueil) montre les parents de chaque famille, avec les mêmes choix pour chacune.</p>
+<p>Le <strong>+</strong> à côté de <strong>Familles</strong> propose&nbsp;:</p>
+<ul>
+<li><strong>Ajouter un partenaire…</strong>&nbsp;: quelqu'un de l'arbre ou un nouvel individu.
+Ils forment ensemble une nouvelle famille, comme père et mère selon leur
+sexe&nbsp;; la boîte de dialogue <strong>Éditer</strong> de la famille permet de les
+échanger.</li>
+<li><strong>Ajouter un enfant…</strong>&nbsp;: quelqu'un de l'arbre ou un nouvel individu.
+<strong>Avec</strong> choisit la famille de quel partenaire l'enfant rejoint, ou
+<strong>Personne d'autre pour l'instant</strong> pour une nouvelle famille dont cet
+individu est pour le moment le seul parent.</li>
+<li><strong>Ajouter à une famille existante…</strong>&nbsp;: choisit un enregistrement de famille
+déjà dans l'arbre, ou en crée un dans l'éditeur de famille complet, à la
+manière de Gramps.</li>
+</ul>
+<p>Les enfants de chaque famille sont listés en dessous d'elle.</p>
+<p>Chacune de ces actions est un seul changement, que vous pouvez annuler depuis l'<strong>Historique</strong> de l'enregistrement. Créer un nouvel individu l'enregistre d'abord, puis l'ajoute, ce qui fait deux changements.</p>
+<h3 id="ajouter-des-enfants-à-une-famille">Ajouter des enfants à une famille <a id="adding-children-to-a-family"></a></h3>
+<p>Dans la boîte de dialogue <strong>Éditer</strong> d'une famille, la liste <strong>Enfants</strong> se trouve sous le père et la mère. Cherchez un enfant déjà dans l'arbre, ou cliquez sur <strong>+ Nouvel individu</strong> pour en ajouter un nouveau.</p>
+<p>Un enfant est ajouté comme enfant de <strong>Naissance</strong> des deux parents. Sous le nom de chaque enfant se trouvent des listes déroulantes <strong>Père</strong> et <strong>Mère</strong>. Changez l'une ou l'autre pour un enfant adopté, d'un conjoint, accueilli ou parrainé, par exemple <strong>Naissance</strong> pour la mère et <strong>Enfant du conjoint</strong> pour le père.</p>
+<h3 id="citer-une-relation-entre-parent-et-enfant">Citer une relation entre parent et enfant <a id="citing-a-parent-and-child-relationship"></a></h3>
+<p>Une citation peut dire comment vous savez qu'un individu est l'enfant d'une famille, et si c'est par naissance, par adoption ou autrement. Dans Gramps, cette preuve appartient à la relation, pas à l'enfant ni à la famille.</p>
+<p>Cliquez sur un enfant sous <strong>Enfants</strong> dans la page d'une famille, ou sur une famille sous <strong>Parents</strong> dans la page d'un individu. Le panneau du bas commence alors par la relation elle-même, par exemple «&nbsp;<strong>Mary Smith</strong>, enfant de <strong>John Smith et Anne Jones</strong>&nbsp;», son type (Naissance, Adoption…) et <strong>Éditer la relation</strong>. Les citations et notes que la relation a déjà sont listées en dessous&nbsp;; une relation qui n'en a pas tient sur une seule ligne.</p>
+<p><strong>Éditer la relation</strong>, ou le bouton 🔗 de la ligne, ouvre la boîte de dialogue décrite dans <a href="#editing-a-relationship">Modifier une relation</a>, où vous réglez le type et ajoutez ou retirez ses citations et notes. L'enregistrement modifie la famille, donc il peut s'annuler depuis l'Historique de celle-ci.</p>
+<h3 id="modifier-une-relation">Modifier une relation <a id="editing-a-relationship"></a></h3>
+<p>Une relation (un enfant dans une famille, la part d'un individu dans un évènement, une association, une personne sur une photo) se modifie dans une seule boîte de dialogue&nbsp;: ouvrez-la avec <strong>Éditer la relation</strong> dans le panneau du bas ou avec le bouton 🔗 de la ligne.</p>
+<p>En haut se trouvent les champs propres à la relation&nbsp;: Naissance ou Adoption pour chaque parent, le rôle dans un évènement, la description d'une association ou la zone d'une photo. En dessous se trouvent <strong>Citations de cette relation</strong> et <strong>Notes sur cette relation</strong> et, pour les évènements et les photos, les <strong>Attributs</strong> de la relation. Utilisez <strong>+</strong> pour ajouter une citation ou une note existante, en créer une nouvelle ou coller une citation, et <strong>−</strong> pour en retirer une.</p>
+<p>Rien n'est enregistré tant que vous n'avez pas cliqué sur <strong>Enregistrer</strong>&nbsp;; tout ce que vous avez changé est alors enregistré ensemble, en un seul changement qui peut s'annuler depuis l'Historique de l'enregistrement. Une citation ou une note que vous créez depuis la boîte de dialogue est enregistrée comme un enregistrement à part quand vous l'enregistrez&nbsp;; seul son ajout à la relation attend <strong>Enregistrer</strong>. <strong>Annuler</strong> demande confirmation avant de jeter des changements.</p>
+<h3 id="citer-une-association">Citer une association <a id="citing-an-association"></a></h3>
+<p>Les associations fonctionnent de la même façon. Cliquez sur une personne sous <strong>Associations</strong> ou, dans la page de l'autre personne, sur la personne sous <strong>Référencé par</strong>. Le panneau du bas commence par l'association de <strong>Jane Doe</strong> avec <strong>John Doe</strong>, sa description, et les citations et notes qu'elle a. <strong>Éditer la relation</strong> change la description ainsi que ses citations et notes (voir <a href="#editing-a-relationship">Modifier une relation</a>). Les changements sont enregistrés dans l'individu qui porte l'association, et peuvent s'annuler depuis son Historique.</p>
+<h3 id="la-part-dun-individu-dans-un-évènement">La part d'un individu dans un évènement <a id="a-persons-part-in-an-event"></a></h3>
+<p>Chaque individu ou famille d'un évènement a un rôle, comme <strong>Témoin</strong> ou <strong>Parrain</strong>, et peut avoir ses propres citations, notes et attributs. Par exemple, un acte de baptême peut être cité comme preuve que quelqu'un y était parrain ou marraine. Un attribut courant est l'<strong>Âge</strong> de la personne au moment de l'évènement, que les imports GEDCOM apportent souvent. Tout cela appartient à la part de cette personne dans l'évènement, pas à la personne ni à l'évènement.</p>
+<p>Cliquez sur un évènement sous <strong>Évènements</strong> dans la page d'un individu ou d'une famille, ou sur un individu ou une famille sous <strong>Acteurs principaux</strong> dans la page d'un évènement. Le panneau du bas commence par la part de <strong>Mary Smith</strong> dans <strong>Baptême&nbsp;: 1890</strong> et le rôle. Les citations, notes et attributs de cette part sont listés en dessous&nbsp;; la plupart n'en ont pas, et l'évènement lui-même suit donc aussitôt.</p>
+<p><strong>Éditer la relation</strong>, ou le bouton 🔗 de la ligne, ouvre le rôle avec ses citations, notes et attributs (voir <a href="#editing-a-relationship">Modifier une relation</a>).</p>
+<p>Les changements sont enregistrés dans l'individu ou la famille, et peuvent s'annuler depuis son Historique.</p>
+<h3 id="mettre-les-enfants-dans-lordre">Mettre les enfants dans l'ordre <a id="putting-children-in-order"></a></h3>
+<p>Les enfants d'une famille sont conservés dans l'ordre où ils sont listés, en général l'aîné d'abord. Les nouveaux enfants s'ajoutent à la fin, donc un enfant ajouté plus tard peut avoir besoin d'être déplacé. Dans la page d'une famille, sous <strong>Enfants</strong> dans le panneau à côté, faites glisser un enfant par la poignée (⋮⋮) à gauche de sa ligne et déposez-le à sa place. Chaque déplacement est enregistré tout de suite et peut s'annuler depuis l'Historique de la famille.</p>
+<p>La boîte de dialogue <strong>Éditer</strong> de la famille a les mêmes poignées dans sa liste <strong>Enfants</strong>&nbsp;; là, le nouvel ordre est conservé quand vous choisissez <strong>Enregistrer</strong>. Un enfant garde ses relations <strong>Père</strong> et <strong>Mère</strong> quand on le déplace.</p>
+<h3 id="faire-glisser-pour-réordonner">Faire glisser pour réordonner <a id="dragging-to-reorder"></a></h3>
+<p>Les listes dont l'ordre compte (les photos et notes d'un enregistrement, les enfants d'une famille, les lieux englobants d'un lieu, les dépôts d'une source, les mêmes listes dans les boîtes de dialogue d'édition, les notes et citations d'un enregistrement dans la sienne, et les diapositives d'un récit avec les photos de chacune) montrent une poignée (⋮⋮) à gauche de chaque ligne quand vous pouvez modifier et qu'il y a plus d'une ligne. Faites glisser la poignée vers le haut ou le bas et déposez la ligne à sa place&nbsp;; le reste de la ligne fonctionne comme avant, donc cliquer sur un nom l'ouvre toujours.</p>
+<p>Cela marche aussi avec un doigt sur un téléphone ou une tablette. Au clavier, allez à une poignée avec Tab, appuyez sur Espace pour prendre la ligne, déplacez-la avec les flèches, et appuyez de nouveau sur Espace pour la déposer (Échap la remet en place).</p>
+<p>Dans le panneau à côté d'un enregistrement, le nouvel ordre est enregistré dès que vous déposez, en un seul changement que vous pouvez annuler depuis l'Historique de l'enregistrement. Si quelqu'un d'autre a changé la liste entre-temps, la ligne revient à sa place et il vous est demandé de recharger.</p>
+<h3 id="ordonner-les-notes-et-les-citations">Ordonner les notes et les citations <a id="ordering-notes-and-citations"></a></h3>
+<p>Les <strong>Notes</strong> et <strong>Citations</strong> d'un enregistrement sont conservées dans l'ordre où elles sont listées, celui où les rapports et exports de Gramps les impriment. Dans n'importe quelle boîte de dialogue d'édition (un individu, une famille, un évènement, un lieu, etc.), faites glisser une note ou une citation par sa poignée (⋮⋮) pour la déplacer. Le nouvel ordre est conservé quand vous choisissez <strong>Enregistrer</strong>.</p>
+<p>Les notes peuvent aussi être réordonnées dans le panneau à côté d'un enregistrement, sous <strong>Notes</strong>, <strong>Discussions</strong> et <strong>Récits</strong>. Chaque liste se réordonne à part, et chaque déplacement est enregistré dès que vous déposez, comme Enfants et Media au même endroit. Les citations ne peuvent pas être réordonnées dans le panneau, car il les groupe par source et montre aussi celles des évènements et des noms de l'enregistrement, donc la liste n'y est pas dans l'ordre enregistré.</p>
+<p>Un champ <strong>Étiquettes</strong> n'a pas de poignées&nbsp;: les étiquettes d'un enregistrement sont toujours listées dans l'ordre des étiquettes (voir plus bas).</p>
+<h3 id="ordonner-les-étiquettes">Ordonner les étiquettes <a id="ordering-tags"></a></h3>
+<p>Quand un enregistrement a plusieurs étiquettes, c'est celle qui est la plus haute dans la liste des étiquettes qui l'emporte, par exemple pour la couleur de l'enregistrement dans les diagrammes. Dans la boîte de dialogue <strong>Éditer</strong> d'une étiquette, sous <strong>Détails</strong>, <strong>Ordre de priorité</strong> liste toutes les étiquettes dans cet ordre, celle que vous modifiez étant mise en évidence. Faites-la glisser par sa poignée (⋮⋮) jusqu'à sa place, puis choisissez <strong>Enregistrer</strong>.</p>
+<p>Chaque ligne montre le numéro de l'étiquette (la «&nbsp;priorité&nbsp;» de Gramps&nbsp;; 0 est en haut). Plusieurs étiquettes peuvent partager un numéro. Elles sont alors listées par nom. Dès que vous en déplacez une, toutes sont renumérotées 0, 1, 2… dans le nouvel ordre, et une ligne dont le numéro change montre l'ancien et le nouveau, par exemple «&nbsp;5 → 1&nbsp;». C'est ainsi que la boîte de dialogue de Gramps pour organiser les étiquettes les renumérote.</p>
+<p>L'étiquette et toutes celles renumérotées sont enregistrées ensemble en un seul changement, «&nbsp;Reorder tags&nbsp;», qui peut s'annuler en une étape depuis l'Historique. Si quelqu'un d'autre a changé l'une de ces étiquettes entre-temps, rien n'est enregistré et il vous est demandé de réessayer. Changer seulement le nom ou la couleur d'une étiquette, sans la déplacer, laisse les autres tranquilles. Une nouvelle étiquette va en bas de la liste sauf si vous la déplacez. Seuls les éditeurs peuvent changer l'ordre.</p>
 <h2 id="ce-qui-est-entièrement-modifiable-aujourdhui">Ce qui est entièrement modifiable aujourd'hui <a id="whats-fully-editable-today"></a></h2>
-<p>Les enregistrements <strong>Personne</strong> et <strong>Famille</strong> sont les plus complets,
-avec une exception notable : les ordonnances SDJ sont entièrement en
+<p>Les enregistrements <strong>Individu</strong> et <strong>Famille</strong> sont les plus complets,
+avec une exception notable&nbsp;: les ordonnances SDJ sont entièrement en
 lecture seule, sans modification, ajout ni détachement.</p>
-<h2 id="ce-qui-est-partiellement-modifiable-par-type">Ce qui est partiellement modifiable, par type <a id="whats-partially-editable-by-type"></a></h2>
 <h3 id="lieu">Lieu <a id="place"></a></h3>
+<p>Tous les champs d'un lieu sont modifiables, dans l'éditeur de lieux complet comme dans le plus petit qui s'ouvre depuis le champ Lieu d'un évènement.</p>
 <h4 id="lieux-englobants-depuis-wikidata">Lieux englobants depuis Wikidata <a id="enclosing-places-from-wikidata"></a></h4>
-<p>La hiérarchie des lieux englobants d'un lieu peut être remplie par une
-recherche sur Wikidata : cherchez par nom, confirmez une correspondance,
-et la chaîne ville/comté/État/pays est créée ou reliée, chaque niveau avec
-ses propres coordonnées. Il n'existe toujours aucun moyen d'ajouter, de
-retirer ou de réordonner à la main un lieu englobant, indépendamment de
-Wikidata.</p>
+<p>La hiérarchie des lieux englobants d'un lieu peut être remplie par une recherche sur Wikidata&nbsp;: cherchez par nom, confirmez une correspondance, et la chaîne ville/comté/état/pays est créée ou reliée, chaque niveau avec ses propres coordonnées. Pour une histoire datée (un lieu passé d'un district à un autre), voir la section suivante. Vous pouvez aussi modifier la hiérarchie à la main.</p>
+<h4 id="une-histoire-datée-depuis-gov">Une histoire datée depuis GOV <a id="dated-history-from-gov"></a></h4>
+<p>Pour les lieux d'Europe centrale, <strong>Rechercher dans GOV…</strong> (à côté de <strong>Rechercher sur Wikidata…</strong> dans l'éditeur d'un lieu enregistré) apporte l'histoire du lieu depuis GOV, le Geschichtliches Orts-Verzeichnis du Verein für Computergenealogie&nbsp;: comment il s'appelait et quand, et dans quels districts, provinces et pays il se trouvait, avec les dates. Ohlau, par exemple, était dans le Kreis Ohlau jusqu'au 30 septembre 1932, dans le Kreis Brieg pendant un an, puis de nouveau dans le Kreis Ohlau.</p>
+<p>Cherchez par nom, ou collez un lien ou un identifiant GOV. Si le lieu a déjà un lien vers GOV ou Wikidata, sa fiche GOV est listée en premier. Les villes et districts viennent avant les fiches d'églises et de tribunaux, et les lieux proches de celui que vous modifiez viennent en premier, avec la distance de chacun. En choisir un lit son histoire dans GOV (quelques secondes pour un lieu ordinaire).</p>
+<p>Vous voyez alors tous les lieux que GOV place au-dessus de celui-ci, du plus haut au plus bas, avec les autres noms de chacun et les années où il a fait partie de chacun des autres. Les lieux déjà dans votre arbre sont marqués&nbsp;; un lieu reconnu seulement par son nom est une <strong>Correspondance possible</strong>, que vous pouvez refuser. <strong>Omettre</strong> écarte un lieu que vous ne gardez pas, et relie directement ceux qui l'entourent pour les années où les deux liens étaient valables. Les villes, villages, et les districts, provinces et pays où ils se trouvaient sont toujours inclus&nbsp;; les lieux d'église, ressorts judiciaires et bureaux d'état civil peuvent être ajoutés avec les cases à cocher. Les traductions des noms de grands lieux (l'Allemagne en danois ou en russe) sont omises, mais les noms dans les langues de vos formats de lieux ou dans celles de la région, et tout nom avec des dates, sont conservés.</p>
+<p><strong>Ajouter à l'arbre</strong> ajoute les nouveaux lieux, avec leurs liens datés, autres noms, coordonnées et un lien vers leur page GOV, en un seul changement. Les lieux déjà dans votre arbre ne reçoivent que ce qui leur manque&nbsp;: rien de ce qu'ils ont n'est changé ni retiré, et un lien non daté vers le même lieu reçoit les dates de GOV. Le lieu que vous modifiez reçoit ses ajouts dans l'éditeur, à enregistrer ou à annuler comme d'habitude. Un avis avec <strong>Annuler</strong> reprend tout le changement, de même que son entrée dans l'<strong>Historique</strong>.</p>
+<p>GOV partage ses données sous la <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer noopener">licence CC BY-SA 4.0</a>. Chaque lieu auquel il ajoute quelque chose reçoit une citation d'une source «&nbsp;GOV – Geschichtliches Orts-Verzeichnis&nbsp;», dont la note donne la licence. Si vous transmettez ces données, créditez GOV et gardez-leur cette licence.</p>
+<h4 id="modifier-les-lieux-englobants-à-la-main">Modifier les lieux englobants à la main <a id="editing-enclosing-places-by-hand"></a></h4>
+<p>La liste <strong>Lieux englobants</strong> d'un lieu, dans le panneau latéral, se modifie directement. Cliquez sur <strong>+</strong> et choisissez un lieu. Si le lieu a déjà un lieu englobant, vous choisissez où va le nouveau&nbsp;: <strong>entre</strong> ce lieu et un lieu existant, ce qui ajoute un niveau (une ville dans un état devient une ville dans un comté dans cet état, le comté étant placé dans l'état pour vous), ou <strong>comme autre lieu englobant</strong> à côté des actuels.</p>
+<p>Chaque ligne a son propre <strong>−</strong> pour la retirer, ce qui ne supprime pas le lieu englobant lui-même. Un lieu qui n'a plus de lieu englobant devient un lieu de premier niveau. Le bouton <strong>📅</strong> indique quand ce lieu était dans celui-là («&nbsp;de 1820 à 1850&nbsp;»), pour les lieux dont les limites ont changé au fil du temps. Quand il y en a plusieurs, faites-les glisser par leurs poignées (⋮⋮) pour les réordonner. Les titres utilisent le premier dont la date convient, et un lieu non daté convient toujours.</p>
+<p>Un lieu ne peut pas être mis dans lui-même ni dans un lieu qu'il contient déjà. Si le titre d'un lieu suivait encore son nom et sa hiérarchie, il est reconstruit pour la nouvelle hiérarchie. Un titre que vous avez saisi vous-même est conservé. Les lieux plus bas dont les titres étaient construits d'après la hiérarchie sont mis à jour aussi (voir <a href="#titles-inside-a-renamed-place">Les titres dans un lieu renommé</a>).</p>
+<h4 id="la-hiérarchie-dun-lieu">La hiérarchie d'un lieu <a id="place-hierarchy"></a></h4>
+<p>Quand un lieu est à plus d'un niveau de profondeur, le panneau latéral montre un arbre <strong>Hiérarchie des lieux</strong> au-dessus de la liste <strong>Lieux englobants</strong>. Il va du lieu de premier niveau jusqu'à celui-ci, décalé d'un cran par niveau, avec le type de chacun à côté de son nom, pour que vous puissiez vérifier d'un coup d'œil toute une chaîne comme pays, état, comté, ville.</p>
+<p>Cliquez sur n'importe quel niveau pour ouvrir ce lieu, et remontez ainsi la hiérarchie clic par clic. L'arbre suit le premier lieu englobant à chaque niveau. Un lieu qui en a plusieurs ne montre ici que cette première branche, et la liste complète reste dans <strong>Lieux englobants</strong> en dessous.</p>
+<h4 id="les-lieux-sous-forme-de-hiérarchie">Les lieux sous forme de hiérarchie <a id="places-as-a-hierarchy"></a></h4>
+<p>La liste des lieux peut aussi s'afficher sous forme de hiérarchie, comme des répertoires dans un gestionnaire de fichiers. Changez avec les boutons en haut à droite de la liste&nbsp;: <strong>Afficher en hiérarchie</strong> ou <strong>Afficher en liste</strong>. La liste reste le choix par défaut, et le vôtre est mémorisé dans ce navigateur.</p>
+<p>Un lieu qui en contient d'autres s'affiche comme un répertoire. L'arborescence à gauche part des lieux de premier niveau (les pays, par exemple, puis les états et les comtés) et liste tous les lieux&nbsp;: d'abord les lieux simples, chacun avec une épingle, puis les répertoires. Les tuiles sont dans le même ordre. Cliquez sur un répertoire pour l'ouvrir, ou sur un lieu simple pour le voir parmi ses voisins. Un niveau qui a énormément de lieux simples liste les 200 premiers et une ligne «&nbsp;lieux de plus&nbsp;» qui ouvre le répertoire. Faites glisser le trait entre l'arborescence et les tuiles pour élargir ou rétrécir l'arborescence, et double-cliquez dessus pour le remettre en place. À l'intérieur vient d'abord le lieu lui-même, marqué «&nbsp;Ce lieu&nbsp;», suivi des lieux qu'il contient. Ceux qui en contiennent d'autres sont à leur tour des répertoires, et le reste sont des tuiles avec une petite carte de l'endroit de chacun (quand il a des coordonnées). Le chemin au-dessus permet de remonter.</p>
+<p>Cliquer sur la tuile d'un lieu le montre dans le panneau latéral, comme cliquer sur une ligne dans la liste. Ouvrir un répertoire y montre aussi ce lieu.</p>
+<p>Pour prendre plusieurs lieux, par exemple deux à fusionner, maintenez Ctrl (Cmd sur un Mac) et cliquez sur chacun. Cela marche aussi sur les répertoires, dans les tuiles comme dans l'arborescence&nbsp;: avec Ctrl maintenu, un répertoire est ajouté à la sélection au lieu de s'ouvrir. Maj+clic prend une suite de tuiles, comme dans la liste.</p>
+<p>Un lieu qui est dans plusieurs lieux (une ville dans un comté jusqu'en 1850 et dans un autre ensuite) figure sous chacun, avec les dates de ce lien sous son nom.</p>
+<p>Une recherche conserve la hiérarchie&nbsp;: les lieux qui correspondent sont montrés dans ceux où ils se trouvent, et l'arborescence s'ouvre jusqu'à eux. Les lieux englobants qui ne correspondent pas sont estompés, puisqu'ils ne sont là que pour montrer où sont les correspondances. Effacez la recherche pour revoir tous les lieux.</p>
+<p>Si un lieu est enregistré dans un lieu qui est lui-même dans le premier (une boucle), il figure au premier niveau, marqué «&nbsp;Dans une boucle&nbsp;», pour que vous puissiez le trouver et corriger ses lieux englobants. Si la plupart de vos lieux ne sont encore dans aucun autre, l'arborescence le dit. Ajouter des lieux englobants à la main, ou avec la recherche Wikidata, la construit peu à peu.</p>
+<p>Quand le lieu ouvert contient des lieux qui ont des coordonnées, une carte au-dessus des tuiles montre une épingle pour chacun (voir <a href="maps.html#a-map-of-the-places-inside-a-place">Cartes</a>).</p>
+<h4 id="les-lieux-tels-quils-étaient-une-année-donnée">Les lieux tels qu'ils étaient une année donnée <a id="places-as-they-were-in-a-year"></a></h4>
+<p>Les lieux changent de nom et passent dans d'autres comtés et pays. Le curseur au-dessus des tuiles montre la hiérarchie telle qu'elle était&nbsp;: faites-le glisser, ou activez <strong>Choisir une période</strong> à côté. Avec les deux extrémités ensemble, il montre une seule année («&nbsp;1900&nbsp;»)&nbsp;; écartez-les pour une période («&nbsp;1900–1950&nbsp;»). La hiérarchie change quand vous relâchez le curseur, ou au fur et à mesure quand vous le déplacez avec les flèches. Désactivez <strong>Choisir une période</strong> pour revoir tous les lieux à toutes les dates.</p>
+<p>Chaque lieu ne figure alors que dans les lieux où il se trouvait ces années-là, et porte le nom qu'il avait. La ville d'Ohlau, en Prusse jusqu'en 1945, et Oława, en Pologne depuis 1945, figure sous la Prusse en 1900, sous la Pologne en 1960, et sous les deux pour 1900–1950. Sur une période, un lieu montre le nom qu'il avait à la fin, avec ses autres noms de ces années en gris derrière&nbsp;: «&nbsp;Oława (Ohlau)&nbsp;». Quand un lieu avait des noms en plusieurs langues, c'est la langue du format de lieux choisi dans les Préférences qui est utilisée, comme pour les titres de lieux. Indiquez la langue de chaque nom dans l'éditeur de lieux pour que cela fonctionne.</p>
+<p>Les noms et lieux englobants sans date comptent toujours. «&nbsp;Avant 1945&nbsp;» et «&nbsp;à partir de 1945&nbsp;» remontent ou avancent sans limite&nbsp;; une année seule («&nbsp;1945&nbsp;») couvre toute cette année. Un nom daté «&nbsp;vers 1850&nbsp;» (ou estimé) compte pour les années de part et d'autre réglées sous <strong>Portée des dates «&nbsp;vers&nbsp;»</strong> dans les Préférences&nbsp;: 50 par défaut, comme dans Gramps, donc de 1800 à 1900. Réduisez cette valeur si vos dates «&nbsp;vers&nbsp;» sont plus précises que cela.</p>
+<p>Les lieux qui ont un trou dans ces années sont aussi réunis dans un répertoire en haut, <strong>Il manque un nom ou un lieu englobant en 1900</strong>&nbsp;: un lieu sans nom pour ces années (Gramps écrirait «&nbsp;?&nbsp;» dans son titre), ou un lieu qui est dans d'autres, mais dans aucun à ce moment-là. Chaque tuile dit lequel des deux. C'est un moyen rapide de trouver une date qui manque ou qui est mal saisie.</p>
+<p>Certaines personnes datent exprès un lieu englobant du «&nbsp;1er janvier 1&nbsp;», pour qu'il ne convienne jamais à une vraie date et reste hors du titre du lieu, comme dans Gramps&nbsp;: Harvard gardée sous Cambridge mais intitulée seulement «&nbsp;Harvard&nbsp;», ou les océans réunis sous un lieu «&nbsp;Océans&nbsp;». Toute date de ce genre, en l'an 1 ou avant, compte ici comme toujours valable&nbsp;: le lieu reste dans ce lieu pour toutes les années, n'est pas compté comme un trou, et n'étire pas le curseur jusqu'à l'an 1. Son titre omet toujours ce lieu. Pour regrouper des lieux (plutôt que pour cacher un lieu dans un titre), un <a href="#tag-folders">répertoire d'étiquette</a> fait le même travail sans lieu ni date inventés.</p>
+<p>Tant que <strong>Choisir une période</strong> est activé, déplacer un lieu enregistre un changement de limites à partir d'une date (voir <a href="#recording-a-boundary-change">Enregistrer un changement de limites</a>). <strong>Nouveau lieu ici</strong> est alors désactivé. Les années du curseur sont mémorisées, comme le répertoire ouvert.</p>
+<h4 id="déplacer-des-lieux-dans-la-hiérarchie">Déplacer des lieux dans la hiérarchie <a id="moving-places-in-the-hierarchy"></a></h4>
+<p>Faites glisser les lieux pour les déplacer&nbsp;: sélectionnez une ou plusieurs tuiles (Ctrl/Cmd+clic), puis faites-les glisser sur la tuile d'un autre lieu (un répertoire, ou un lieu simple, qui devient alors un répertoire), sur un lieu de l'arborescence à gauche, ou sur un lieu du chemin au-dessus des tuiles. Déposez-les sur <strong>Lieux</strong> pour en faire des lieux de premier niveau. Restez un moment au-dessus d'un lieu fermé dans l'arborescence et il s'ouvre, pour que vous puissiez déposer plus bas.</p>
+<p>Un déplacement change le lieu englobant de chaque lieu&nbsp;: celui où il était montré est remplacé par celui sur lequel vous l'avez déposé, en gardant les dates de ce lien. Les autres lieux où il se trouve aussi restent tels quels. Maintenez Ctrl (Cmd sur un Mac) en déposant pour le garder où il est et ajouter plutôt le nouveau lieu comme autre lieu englobant.</p>
+<p><strong>Déplacer vers un lieu…</strong>, au-dessus des tuiles, fait la même chose sans glisser&nbsp;: prenez le lieu dans une recherche, ou choisissez le premier niveau. <strong>Nouveau lieu ici</strong> ouvre l'éditeur d'un nouveau lieu déjà placé dans le lieu ouvert.</p>
+<p>Un déplacement est un seul changement, quel que soit le nombre de lieux, avec un <strong>Annuler</strong> juste après. Un lieu ne peut pas être déplacé dans lui-même, ni dans un lieu qu'il contient.</p>
+<p>Les titres suivent le déplacement. Un lieu déplacé dont le titre était construit d'après la hiérarchie, vide, ou réduit à son nom reçoit un titre construit d'après son nouveau lieu, sauf si son nom énumère déjà ses lieux, comme c'est souvent le cas des noms importés («&nbsp;17 Bruton St., London, England&nbsp;»)&nbsp;; celui-là est laissé tel quel pour ne pas se répéter. Sous les lieux déplacés, les titres construits d'après la hiérarchie sont reconstruits aussi (déplacez un comté, et les titres de ses villes nomment le nouvel état)&nbsp;; un titre que vous avez saisi vous-même, un titre vide ou réduit au nom y est laissé tranquille. L'avis dit combien de titres en dessous ont été mis à jour, et Annuler les remet aussi. Déplacer demande des droits d'éditeur ou plus. Vous pouvez aussi changer la place d'un lieu dans la liste <strong>Lieux englobants</strong> de son panneau latéral.</p>
+<h4 id="les-répertoires-détiquette">Les répertoires d'étiquette <a id="tag-folders"></a></h4>
+<p>Certains groupes de lieux ne sont pas géographiques&nbsp;: les océans, les lieux qui n'existent plus, ceux d'une étude sur un seul patronyme, ceux qui restent à vérifier. Pour les garder ensemble sans inventer un lieu «&nbsp;Océans&nbsp;» où les mettre, utilisez une étiquette dont le nom commence par <strong>Places:</strong> («&nbsp;Places: Océans&nbsp;»). Chacune de ces étiquettes est un répertoire en haut de la hiérarchie, nommé d'après le reste de l'étiquette («&nbsp;Océans&nbsp;»), qui contient tous les lieux qui la portent. Créez l'étiquette dans le panneau latéral d'un lieu (<strong>Étiquettes</strong>, puis <strong>+</strong>) ou dans la liste des étiquettes.</p>
+<p>Faites glisser des lieux sur un répertoire d'étiquette pour leur donner son étiquette. Cela ne les retire pas des lieux où ils sont&nbsp;: un lieu qui est dans un comté et dans le répertoire «&nbsp;À vérifier&nbsp;» figure dans les deux. Faites glisser un lieu hors d'un répertoire d'étiquette (sur un lieu, ou sur <strong>Lieux</strong>) pour lui retirer l'étiquette&nbsp;; <strong>Nouveau lieu ici</strong>, dans un répertoire d'étiquette, crée un lieu qui la porte. Chaque action est un seul changement, avec un <strong>Annuler</strong>.</p>
+<p>Un répertoire d'étiquette vaut à toutes les dates, donc il reste là quand <strong>Choisir une période</strong> est activé, mais y figurer ne compte pas comme être dans un lieu&nbsp;: un lieu d'un répertoire d'étiquette qui n'est dans aucun lieu ces années-là est quand même signalé comme en manquant un. Les étiquettes ne changent jamais le titre d'un lieu. Dans Gramps sur ordinateur, les mêmes étiquettes sont là pour filtrer la vue Lieux.</p>
+<h4 id="enregistrer-un-changement-de-limites">Enregistrer un changement de limites <a id="recording-a-boundary-change"></a></h4>
+<p>Les frontières bougent&nbsp;: la Hollande s'est divisée en Hollande-Septentrionale et Hollande-Méridionale en 1840, un comté éclate en plusieurs, le Grand Londres a absorbé en 1965 des parties du Middlesex, du Kent, du Surrey et de l'Essex. Le lieu englobant de chaque ville change à une date, et avant, modifier les villes une à une était le seul moyen de l'enregistrer.</p>
+<p>Un déplacement avec une date le fait pour beaucoup de lieux à la fois. Activez <strong>Choisir une période</strong>, ouvrez l'ancien lieu, sélectionnez les villes concernées (Ctrl/Cmd+clic, ou Ctrl/Cmd+A pour toutes) et faites-les glisser sur leur nouveau lieu. <strong>À partir de quand&nbsp;?</strong> demande la date, en partant de la première année du curseur&nbsp;; saisissez un mois ou un jour si vous le connaissez («&nbsp;1 avril 1840&nbsp;»). À partir de cette date, les villes sont dans le nouveau lieu, et leur lien avec l'ancien se termine la veille. <strong>Déplacer vers un lieu…</strong> a le même champ de date de début, et quand la période est désactivée, il est facultatif.</p>
+<p>La façon dont l'ancien lien se termine dépend de sa date. Un lien non daté devient «&nbsp;jusqu'au 31 mars 1840&nbsp;», et «&nbsp;à partir de 1600&nbsp;» devient «&nbsp;de 1600 au 31 mars 1840&nbsp;». Un lien dont la date est «&nbsp;vers&nbsp;», «&nbsp;avant&nbsp;», une date unique ou un intervalle ne peut pas être coupé proprement, donc ce lieu n'est pas changé du tout&nbsp;: l'avis dit combien ont été laissés ainsi, et ils restent sélectionnés pour que vous puissiez ouvrir chacun. Un lien daté du «&nbsp;1er janvier 1&nbsp;» n'est jamais terminé.</p>
+<p>Quand les lieux viennent d'un <a href="#tag-folders">répertoire d'étiquette</a> ou du répertoire <strong>Il manque un nom ou un lieu englobant…</strong> et non de leur ancien lieu, le lien qui se termine est celui vers un lieu du même type que le nouveau&nbsp;: comté pour comté, province pour province. Les hiérarchies d'un autre type, ecclésiastiques, judiciaires ou autres, ne sont pas touchées. Une ville qui n'était alors dans aucun lieu de ce type est simplement ajoutée, et l'avis les compte aussi.</p>
+<p>Les répertoires d'étiquette sont donc le bon moyen de réunir les lieux d'un changement qui traverse des frontières. Étiquetez les villes «&nbsp;Places: Vers le Grand Londres&nbsp;» au fur et à mesure que vous les trouvez&nbsp;; quand vous êtes prêt, ouvrez ce répertoire, sélectionnez-les toutes, et faites-les glisser sur le Grand Londres avec la date. Elles quittent le répertoire, puisque sortir d'un répertoire d'étiquette retire son étiquette.</p>
+<p>Maintenir Ctrl (Cmd sur un Mac) en déposant ajoute le nouveau lieu à partir de cette date et ne termine rien. Déposer sur <strong>Lieux</strong> termine le lien avec l'ancien lieu sans en ajouter. Chaque changement de limites est un seul changement, avec un <strong>Annuler</strong>, et les titres qui suivent la hiérarchie sont mis à jour comme pour tout déplacement.</p>
 <h4 id="types-de-lieu">Types de lieu <a id="place-types"></a></h4>
-<p>Le champ Type de chaque niveau est aussi déduit de Wikidata, d'après une
-table d'environ 2700 classes de divisions administratives et d'habitats
-couvrant la plupart des pays (pas seulement le schéma américain
-ville/comté/État/pays). Une classe non reconnue laisse le Type vide sur
-l'écran de confirmation, à remplir à la main.</p>
+<p>Le champ Type de chaque niveau est aussi déduit de Wikidata, d'après une table d'environ 2700 classes de divisions administratives et d'habitats couvrant la plupart des pays (pas seulement le schéma américain ville/comté/état/pays). Une classe non reconnue laisse le Type vide sur l'écran de confirmation, à choisir ou à saisir vous-même.</p>
 <h4 id="titres-des-lieux-recherchés">Titres des lieux recherchés <a id="titles-for-looked-up-places"></a></h4>
 <p>Chaque niveau créé par la recherche reçoit son propre nom et un titre
 écrit dans le format de lieu actif de l'arbre. Voir
 <a href="maps.html#names-and-titles-from-wikidata">Cartes</a> pour la façon dont les noms,
 les titres et leurs langues sont choisis.</p>
 <h4 id="des-titres-de-lieu-où-lon-peut-chercher">Des titres de lieu où l'on peut chercher <a id="place-titles-you-can-search"></a></h4>
-<p>Un lieu a à la fois un <strong>Nom</strong> (« Indianapolis ») et un <strong>Titre</strong>
-enregistré (« Indianapolis, Marion County, Indiana, United States »).
+<p>Un lieu a à la fois un <strong>Nom</strong> («&nbsp;Indianapolis&nbsp;») et un <strong>Titre</strong>
+enregistré («&nbsp;Indianapolis, Marion County, Indiana, United States&nbsp;»).
 L'éditeur de lieu montre les deux. Le tableau des Lieux montre le titre
 enregistré, et sa zone de recherche porte sur lui, si bien qu'une
-recherche de « Marion » trouve tous les lieux dont le titre mentionne
+recherche de «&nbsp;Marion&nbsp;» trouve tous les lieux dont le titre mentionne
 Marion County, et la liste montre pourquoi chacun correspond.</p>
-<p>Le bouton <strong>Reconstruire</strong> du champ Titre réécrit le titre dans le format
-de lieu actif (voir <strong>Préférences</strong>) à partir du nom et de ses lieux
-englobants. Utilisez-le après avoir déplacé un lieu dans un autre lieu
-englobant, ou pour un titre antérieur à la hiérarchie du lieu. Il est
-grisé tant que la liste des lieux est en cours de chargement, et quand le
-titre est déjà à jour.</p>
-<p>Taper un nouveau nom reconstruit le titre pour vous, tant que le titre
-suivait encore le nom : vide, le nom seul, ou un titre reconstruit. Un
+<p>Quand le titre diffère de celui que le format de lieux actif (voir <strong>Préférences</strong>) construirait d'après le nom et les lieux englobants, deux choix apparaissent sous le champ Titre&nbsp;: <strong>Votre titre</strong> et <strong>À partir du nom et des lieux englobants</strong>, chacun avec son texte complet. Prenez l'un ou l'autre, et revenez en arrière si vous changez d'avis avant d'enregistrer. Cela se présente après qu'une recherche Wikidata a ajouté des lieux englobants à un lieu qui avait déjà un titre, après le déplacement d'un lieu dans un autre lieu englobant, pour un titre plus ancien que la hiérarchie du lieu, ou pour un lieu enregistré sans aucun titre (<strong>Votre titre</strong> le dit alors, et la liste des lieux montre seulement son nom). Le choix apparaît une fois les lieux englobants chargés, et pas du tout quand les deux titres sont déjà identiques.</p>
+<p>Saisir un nouveau nom reconstruit le titre pour vous, tant que le titre
+suivait encore le nom&nbsp;: vide, le nom seul, ou un titre reconstruit. Un
 titre que vous avez tapé vous-même n'est pas touché. Le nom lui-même reste
 seulement le nom propre du lieu, pour que les titres automatiques ailleurs
 ne répètent pas les lieux englobants.</p>
+<p>Pour donner d'un coup à beaucoup de lieux leur titre construit, sélectionnez-les dans la liste des lieux et utilisez <strong>Titres</strong> (voir <a href="#rebuilding-many-place-titles">Reconstruire beaucoup de titres de lieux</a>).</p>
+<h4 id="les-titres-dans-un-lieu-renommé">Les titres dans un lieu renommé <a id="titles-inside-a-renamed-place"></a></h4>
+<p>Renommer un lieu change les titres de ceux qu'il contient&nbsp;: renommez «&nbsp;Illinois Territory&nbsp;» en «&nbsp;Illinois&nbsp;», et «&nbsp;Springfield, Sangamon County, Illinois Territory&nbsp;» n'est plus à jour. Quand vous enregistrez le changement de nom, les lieux qu'il contient et dont le titre était construit d'après le nom et la hiérarchie reçoivent le nouveau titre construit. Changer le type d'un lieu, ses autres noms ou ses lieux englobants fait de même.</p>
+<p>Les titres que vous avez saisis vous-même, les titres vides et ceux qui ne sont que le nom du lieu sont laissés tranquilles. Un avis dit combien de titres ont été mis à jour, avec un <strong>Annuler</strong> qui ne remet que ces titres&nbsp;; le changement de nom lui-même reste, et peut s'annuler depuis l'<strong>Historique</strong> du lieu. Cela demande des droits d'éditeur ou plus. Si les lieux sont encore en cours de chargement quand vous enregistrez, les titres intérieurs restent tels qu'ils étaient.</p>
+<h4 id="autres-noms">Autres noms <a id="alternate-names"></a></h4>
+<p>Les <strong>Détails</strong> d'un lieu listent ses <strong>Autres noms</strong>, que vous pouvez ajouter, modifier et retirer. Chacun a un nom, une langue (comme <code>en</code>, <code>fr</code> ou <code>la</code>, ou rien) et une date facultative pour l'époque où le nom s'appliquait, par exemple un nom plus ancien et la période où il était en usage. Chaque nom est dans son propre cadre avec sa langue et sa date, pour qu'on sache clairement quelle date va avec quel nom. Le panneau de détail les liste sous <strong>Alias</strong>, et ils servent aussi à la recherche.</p>
+<p>Fusionner des lieux et l'option <strong>Remplacer le nom</strong> de Wikidata ajoutent des autres noms pour vous&nbsp;: une fusion garde les noms du lieu qui disparaît, et un nom remplacé reste comme autre nom. Cela peut laisser des quasi-doublons, comme «&nbsp;Indianapolis&nbsp;» en deux langues ou d'anciens noms en forme de titre complet comme «&nbsp;Indianapolis, Marion Co., IN&nbsp;», que vous pouvez maintenant retirer ici.</p>
+<p>Un titre utilise d'abord le nom principal, puis ceux-ci dans l'ordre&nbsp;: le premier valable à la date, dans la langue du format de lieux. Voir plus bas dans quels cas un autre nom se retrouve dans les titres à la place du principal.</p>
+<h4 id="corriger-les-langues-des-noms-de-lieux">Corriger les langues des noms de lieux <a id="fixing-place-name-languages"></a></h4>
+<p>Un titre utilise le premier nom de chaque lieu dans la langue du format de lieux, comme Gramps sur ordinateur, en commençant par le nom principal. Un lieu dont le nom principal a une autre langue que l'un de ses autres noms montre ce dernier dans les titres. Les versions antérieures de <strong>Remplacer le nom</strong> de Wikidata laissaient des lieux ainsi&nbsp;: le nouveau nom recevait la langue de Wikidata («&nbsp;en&nbsp;»), et l'ancien, gardé sans langue, continuait de l'emporter.</p>
+<p><strong>Outils &gt; Corriger les langues des noms de lieux…</strong> trouve ces lieux et liste ce qu'il changerait avant de changer quoi que ce soit. Il donne à chaque nom principal la langue du format de lieux. Il reconstruit aussi les titres enregistrés qui suivaient les anciens noms, y compris ceux de lieux plus bas qui contiennent le nom d'un lieu corrigé. Un titre que vous avez écrit vous-même est laissé tranquille.</p>
+<p>Chaque lieu est enregistré séparément, donc chacun peut s'annuler depuis son <strong>Historique</strong>. Les lieux que quelqu'un d'autre a changés après l'affichage de la liste gardent ces changements.</p>
 <h4 id="ajouter-un-nouveau-lieu">Ajouter un nouveau lieu <a id="adding-a-new-place"></a></h4>
 <p>L'éditeur d'un tout nouveau lieu demande d'abord s'il faut l'ajouter
 manuellement ou depuis Wikidata, au lieu d'afficher la recherche comme un
@@ -285,54 +436,55 @@ type du lieu et son ID Wikidata, pour que les lieux n'aient pas tous le
 même remplissage. Les niveaux de la hiérarchie qui existaient déjà, ou qui
 ont été réutilisés, n'en reçoivent pas.</p>
 <p>Rechercher à nouveau le même lieu n'ajoute pas une seconde copie de son
-contour : si le lieu a déjà le contour de cet élément Wikidata, il est
+contour&nbsp;: si le lieu a déjà le contour de cet élément Wikidata, il est
 gardé tel quel (y compris vos modifications) et aucun nouveau n'est
 récupéré.</p>
 <h4 id="noms-de-lieu-datés">Noms de lieu datés <a id="dated-place-names"></a></h4>
 <p>Le nom propre (principal) d'un lieu peut porter une date et une langue,
-avec le même éditeur de date que les événements et les citations. C'est
-ce que lit la visibilité par date des superpositions de carte (voir
+avec le même éditeur de date que les évènements et les citations. C'est
+ce que lit la visibilité par date des surcouches de carte (voir
 <a href="maps.html#when-an-overlay-appears">Cartes</a>).</p>
-<h4 id="vérifier-les-coordonnées-pendant-la-saisie">Vérifier les coordonnées pendant la saisie <a id="checking-coordinates-as-you-type"></a></h4>
-<p>Les champs Latitude et Longitude sont vérifiés pendant la saisie, de la
-même façon que la carte les lit (voir
-<a href="maps.html#coordinates-in-any-gramps-format">Cartes</a>). Sous une valeur
-lisible, une petite ligne l'affiche en décimal, par exemple
-<code>= 42.698611° N</code>. La lettre y est toujours l'anglaise, donc une lettre de
-direction tapée dans la mauvaise langue se voit tout de suite : par ex.
-un <code>O</code> allemand (est) s'affiche en aperçu comme <code>E</code>.</p>
-<p>Une valeur illisible est marquée en rouge avec quelques exemples de
-formats, et ne remplir qu'un des deux champs signale que le lieu a besoin
-des deux pour apparaître sur la carte. Comme dans Gramps de bureau, une
-valeur en rouge peut quand même être enregistrée, pour que corriger un
-autre champ d'un lieu aux coordonnées importées défectueuses ne soit pas
-bloqué.</p>
 <h4 id="coller-des-coordonnées-depuis-un-site-de-cartes">Coller des coordonnées depuis un site de cartes <a id="pasting-coordinates-from-a-map-site"></a></h4>
-<p>Coller une paire « latitude, longitude », telle que Google Maps ou
+<p>Coller une paire «&nbsp;latitude, longitude&nbsp;», telle que Google Maps ou
 OpenStreetMap la copient (<code>42.69861, 2.89556</code>), dans l'un des deux champs
 remplit les deux. Tout ce qui n'est pas une paire se colle normalement.
 Une valeur seule avec une virgule décimale comme <code>42,5</code> est laissée telle
 quelle au lieu d'être coupée en latitude 42 et longitude 5.</p>
-<h4 id="ce-qui-manque-encore">Ce qui manque encore <a id="still-missing"></a></h4>
-<ul>
-<li>Noms alternatifs : la liste <code>alt_names</code> d'un lieu est affichée en
-lecture seule, sans moyen d'ajouter, de modifier ou de retirer des
-entrées. Chaque entrée est un nom avec sa propre date et sa propre
-langue, par exemple pour consigner un ancien nom et l'époque où il
-s'appliquait.</li>
-<li>Emplacements historiques.</li>
-<li>Code.</li>
-</ul>
+<h4 id="le-code-dun-lieu">Le code d'un lieu <a id="place-code"></a></h4>
+<p>Le champ Code contient un code court pour le lieu, comme un code de pays (<code>GB</code>) ou un code postal, le même champ que Code dans l'éditeur de lieux de Gramps sur ordinateur.</p>
+<h4 id="autres-emplacements">Autres emplacements <a id="alternate-locations"></a></h4>
+<p>Les autres emplacements (Alternate Locations) listent pour un lieu des adresses à l'ancienne&nbsp;: rue, localité, ville, paroisse, comté, état, code postal, pays et téléphone. Gramps les utilisait avant que les lieux ne deviennent une hiérarchie, et les garde pour noter à quoi un lieu appartenait à d'autres époques, comme une paroisse ou un comté antérieurs. Les arbres importés de GEDCOM ou de vieilles versions de Gramps en ont souvent.</p>
+<p>Ajoutez-en un avec le bouton «&nbsp;+&nbsp;» de cette liste, remplissez ceux de ses champs que vous voulez, et retirez-le avec «&nbsp;−&nbsp;». C'est la même liste que l'onglet correspondant de Gramps sur ordinateur, donc les changements y apparaissent aussi.</p>
 <h3 id="note">Note</h3>
-<p>Manquent : la mise en forme du texte et les liens (les notes sont du texte
-brut uniquement), et l'indicateur de format (Fluide/Formaté).</p>
+<p>Tous les champs d'une note sont modifiables&nbsp;: son texte et sa mise en forme, son type, sa confidentialité, ses étiquettes, et si elle est préformatée.</p>
+<h3 id="les-notes-préformatées">Les notes préformatées <a id="preformatted-notes"></a></h3>
+<p>L'interrupteur Préformaté de l'éditeur de notes est le même réglage que la case du même nom dans Gramps sur ordinateur. Activez-le pour une note disposée avec des espaces et des tabulations, comme la transcription d'un recensement en tableau. Gramps garde alors cet espacement dans les rapports au lieu de recomposer le texte.</p>
+<p>Quand il est activé, l'éditeur utilise une police à chasse fixe et ne coupe pas les longues lignes, pour que les colonnes s'alignent pendant la saisie, telles que la note s'affiche sur son enregistrement. La touche Tab insère une tabulation au lieu de passer au champ suivant&nbsp;; Maj+Tab sort toujours de l'éditeur.</p>
+<h3 id="mettre-en-forme-une-note">Mettre en forme une note <a id="formatting-a-note"></a></h3>
+<p>Le texte d'une note se modifie avec un éditeur de texte enrichi. La barre d'outils a gras, italique, souligné, barré, exposant, indice, surlignage et couleur du texte, plus un bouton qui efface la mise en forme, et annuler/rétablir. Ctrl/Cmd+B, I et U fonctionnent comme d'habitude, Ctrl/Cmd+Maj+H surligne, et quelques raccourcis s'appliquent pendant la saisie&nbsp;: <code>**bold**</code>, <code>_italic_</code>, <code>~~struck~~</code> et <code>==highlighted==</code>. Un <code>*</code> seul est laissé tel quel, donc les marques de naissance comme <code>*1850</code> restent comme vous les avez saisies.</p>
+<p>La mise en forme est stockée à la manière de Gramps (le texte stylé propre à la note), et non en HTML ou en Markdown. Une note mise en forme ici a le même aspect dans Gramps sur ordinateur et dans Gramps Web, et inversement. Les mises en forme que ces applications prennent en charge mais que cette barre d'outils ne propose pas, comme la police et sa taille, sont affichées et conservées quand vous modifiez le texte autour.</p>
+<p>Les notes sont disposées ligne par ligne, comme dans Gramps&nbsp;: Entrée commence une nouvelle ligne, et une ligne blanche est simplement une ligne vide. Il n'y a ni titres ni listes, car une note Gramps n'a aucun moyen de les stocker.</p>
+<h3 id="les-liens-dans-une-note">Les liens dans une note <a id="links-in-a-note"></a></h3>
+<p>Le bouton de lien transforme le texte sélectionné en lien vers une page web. Le bouton à côté, avec une personne et une flèche, fait plutôt un lien vers un enregistrement de l'arbre&nbsp;: choisissez le type d'enregistrement (Individu, Famille, Évènement, Lieu, Source, Citation, Dépôt, Media ou Note) et cherchez-le. Si du texte est sélectionné, il devient le lien&nbsp;; sinon, c'est le nom de l'enregistrement qui est inséré comme lien. Ce sont les mêmes liens d'enregistrement que ceux de l'éditeur de notes de Gramps sur ordinateur.</p>
+<p>Cliquer sur un lien d'enregistrement dans une note ouvre cet enregistrement. Les liens web s'ouvrent dans un nouvel onglet.</p>
+<h3 id="les-images-dans-une-note">Les images dans une note <a id="pictures-in-a-note"></a></h3>
+<p>Le bouton d'image place une image dans le texte&nbsp;: prenez un média existant ou téléversez une nouvelle image. L'image se met dans la ligne où était le curseur, peut être déplacée en la faisant glisser, et s'efface comme n'importe quel caractère.</p>
+<p>L'image est stockée à la manière de Gramps Web&nbsp;: comme un lien vers le média, donc Gramps sur ordinateur la montre comme un lien. Cliquer sur une image dans une note ouvre son enregistrement de média.</p>
+<h2 id="ce-qui-est-partiellement-modifiable-par-type">Ce qui est partiellement modifiable, par type <a id="whats-partially-editable-by-type"></a></h2>
 <h3 id="média">Média <a id="media"></a></h3>
 <h4 id="ce-qui-est-modifiable">Ce qui est modifiable <a id="what-you-can-edit"></a></h4>
-<p>La description, la date et la confidentialité se modifient avec un bouton
-Modifier. Le fichier lui-même, son type et sa somme de contrôle restent
-tels que le serveur les a tirés du téléversement. Les attributs,
-citations, notes et étiquettes se modifient avec les mêmes sections
-d'enregistrements liés que tous les autres types d'enregistrement.</p>
+<p>Le bouton <strong>Éditer</strong> ouvre la boîte de dialogue d'édition du média, avec son chemin, sa description, sa date, sa confidentialité et ses attributs. Le type et la somme de contrôle du fichier restent ceux que le serveur a déterminés au téléversement. Les citations, notes et étiquettes se modifient par les mêmes sections d'enregistrements liés que pour tous les autres types.</p>
+<h4 id="le-chemin-dun-média">Le chemin d'un média <a id="media-path"></a></h4>
+<p>Le chemin dit où le fichier est stocké, relativement au répertoire de médias de l'arbre, comme dans Gramps sur ordinateur. Le changer fait pointer l'élément vers un autre fichier&nbsp;; cela ne déplace ni ne renomme le fichier lui-même. Utilisez-le pour corriger un élément dont le fichier a été déplacé ou renommé sur le serveur. Si rien n'est stocké au nouveau chemin, l'élément ne montre pas d'image.</p>
+<h4 id="les-attributs-dun-média">Les attributs d'un média <a id="media-attributes"></a></h4>
+<p>Les attributs sont des informations supplémentaires sur le fichier, sous forme de paires type/valeur, comme un photographe, un copyright ou une cote d'archives. Ajoutez, changez ou retirez-les dans la boîte de dialogue d'édition du média avec <strong>+ Ajouter un attribut</strong>. Les attributs enregistrés apparaissent dans la section Attributs du panneau latéral de l'élément.</p>
+<h4 id="réduire-les-grandes-images">Réduire les grandes images <a id="shrinking-large-images"></a></h4>
+<p>Quand vous ajoutez une image volumineuse, de plus de 5 Mo ou de plus de 5000 pixels sur son plus grand côté, gramps-connect demande avant de la téléverser. Vous pouvez garder l'original, ou téléverser une copie réduite de 4000, 2500 ou 1600 pixels sur son plus grand côté. La boîte de dialogue montre la taille que donne chaque choix. Cela vaut quelle que soit la façon d'ajouter l'image&nbsp;: en la déposant sur l'application, avec le sélecteur de fichiers, dans la liste de médias d'un enregistrement, avec <strong>Insérer une image</strong> dans une note ou parmi les photos d'un récit.</p>
+<p>Une copie réduite suffit largement pour tout ce qui se regarde à l'écran, comme une surcouche de carte, une photo sur la diapositive d'un récit ou une image dans une note, et elle se charge bien plus vite partout où elle s'affiche. Gardez l'original quand les détails fins comptent, comme de petits caractères sur un document numérisé.</p>
+<p>Le redimensionnement se fait dans votre navigateur avant tout envoi. La copie garde le format de l'image (un PNG garde sa transparence), et un JPEG garde ses informations de photo, comme la date de prise de vue, l'appareil et l'emplacement. Si vous ajoutez plusieurs grandes images à la fois, une seule question vaut pour toutes. La boîte de dialogue retient votre dernier choix, et <strong>Annuler</strong> ne téléverse rien. Les photos de téléphone ordinaires sont assez petites pour que la question ne se pose pas.</p>
+<h4 id="la-date-dun-média">La date d'un média <a id="the-media-date"></a></h4>
+<p>La date d'un média est celle où la photo a été prise (ou le document écrit), comme dans Gramps sur ordinateur. La boîte de dialogue d'édition du média le dit sous le champ Date.</p>
+<p>Pour une numérisation, utilisez la date de l'original, pas le jour où il a été numérisé. Quand une photo montre quelque chose qui s'est passé à un autre moment, comme une image plus tardive d'un mariage antérieur, gardez ici la date propre de la photo et liez plutôt la photo à cet évènement. L'évènement a sa propre date.</p>
 <h4 id="afficher-les-fichiers-dans-le-navigateur">Afficher les fichiers dans le navigateur <a id="viewing-files-in-the-browser"></a></h4>
 <p>Les photos s'ouvrent en taille réelle au clic. Un élément Médias (ou
 Sortie) dont le fichier est un PDF, une vidéo, un son, un SVG ou un format
@@ -342,20 +494,25 @@ d'obliger à le télécharger.</p>
 <p>Les aperçus HTML sont affichés de façon isolée (sans scripts), pour que la
 mise en forme d'un rapport généré s'affiche sans jamais rien y exécuter.
 Les ressources liées par un chemin relatif ne se chargent toutefois pas,
-puisque seul ce fichier est disponible, pas un dossier de fichiers voisins.</p>
+puisque seul ce fichier est disponible, pas un répertoire de fichiers voisins.</p>
+<h4 id="zoomer-dans-une-photo">Zoomer dans une photo <a id="zooming-a-photo"></a></h4>
+<p>La visionneuse de photos en plein écran a des boutons pour réduire (−) et agrandir (+) dans le coin supérieur droit, à côté de Télécharger. Chaque clic agrandit de moitié, vers le milieu de l'écran, jusqu'à 8 fois la taille ajustée.</p>
+<p>Vous pouvez aussi zoomer avec la molette ou en écartant deux doigts, vers l'endroit que vous pointez, ou double-cliquer pour agrandir et encore pour revenir. Les touches + et − zooment aussi, et 0 ajuste de nouveau la photo à l'écran.</p>
+<p>Une fois la photo agrandie, faites-la glisser (ou utilisez les flèches) pour vous y déplacer. Elle s'arrête à ses bords, donc vous ne pouvez pas la perdre hors de l'écran.</p>
+<p>Cliquez sur la zone sombre autour de la photo ou sur le bouton de fermeture, ou appuyez sur Échap, pour fermer la visionneuse. Cliquer sur la photo elle-même ne la ferme pas.</p>
+<h4 id="parcourir-les-photos-dun-enregistrement">Parcourir les photos d'un enregistrement <a id="going-through-a-records-photos"></a></h4>
+<p>Quand vous ouvrez une photo depuis un individu, une citation ou tout autre enregistrement qui en a plusieurs, la visionneuse en plein écran a des boutons fléchés à gauche et à droite pour la photo précédente et la suivante. Les touches fléchées gauche et droite font de même. Après la dernière photo revient la première, et le coin supérieur gauche montre où vous en êtes, par exemple «&nbsp;2 / 5&nbsp;».</p>
+<p>Seules les photos sont comprises. Les PDF, vidéos et autres fichiers s'ouvrent toujours avec leur propre bouton Afficher. Les images d'un article de blog fonctionnent de la même façon.</p>
+<p>Quand la photo est agrandie, les touches fléchées vous y déplacent&nbsp;; appuyez sur 0 pour l'ajuster de nouveau à l'écran, ou utilisez les boutons. Les boutons sont masqués pendant que vous identifiez quelqu'un sur une photo.</p>
 <h4 id="télécharger-un-fichier">Télécharger un fichier <a id="downloading-a-file"></a></h4>
-<p>Chaque objet média a un bouton Télécharger à côté de Voir, y compris les
-fichiers que le navigateur ne peut pas du tout afficher, comme un zip,
-pour lesquels c'est le seul moyen d'obtenir le fichier. Les éléments de
-Sortie gardent leur propre bouton Télécharger en haut du volet, qui
-demande alors s'il faut garder le fichier généré.</p>
+<p>Chaque média a un bouton Télécharger, sur la même rangée qu'Afficher (et que Plan, pour une surcouche de carte). Les fichiers que le navigateur ne peut pas du tout montrer, comme un zip, l'ont aussi, puisque c'est le seul moyen d'obtenir le fichier. Les éléments de Sortie ont Télécharger au même endroit, à côté d'Afficher&nbsp;; après le téléchargement, il vous est demandé si vous voulez garder le fichier généré. Les récits et les articles de blog mettent aussi leur Télécharger sur cette rangée, donc il est toujours sous le titre de l'enregistrement, à côté du bouton qui le montre.</p>
 <p>La visionneuse de photos en plein écran et la visionneuse de fichiers ont
 aussi un bouton Télécharger dans le coin supérieur droit, à côté du bouton
 de fermeture. Il enregistre le fichier déjà affiché, donc rien n'est
 récupéré deux fois.</p>
-<p>Le fichier est enregistré sous son nom d'origine : le nom donné à un
+<p>Le fichier est enregistré sous son nom d'origine&nbsp;: le nom donné à un
 rapport ou un export généré, sinon le nom propre du fichier d'après son
-chemin enregistré (sans dossiers), sinon le handle de l'enregistrement.</p>
+chemin enregistré (sans répertoires), sinon le handle de l'enregistrement.</p>
 <h2 id="travailler-avec-de-nombreux-enregistrements">Travailler avec de nombreux enregistrements <a id="working-with-many-records"></a></h2>
 <h3 id="sélectionner-plusieurs-enregistrements">Sélectionner plusieurs enregistrements <a id="selecting-several-records"></a></h3>
 <p>Cliquez sur une ligne pour la sélectionner. Ctrl/Cmd+clic ajoute ou
@@ -363,21 +520,26 @@ retire une ligne de plus, et Maj+clic sélectionne toutes les lignes entre
 la dernière sur laquelle vous avez cliqué et celle-ci, aussi éloignées
 soient-elles. Survoler la liste un instant affiche un rappel de ces
 raccourcis.</p>
-<p>Avec deux lignes sélectionnées, le volet de droite les montre côte à côte,
-avec Fusionner, Supprimer et Étiquette au-dessus. Avec trois ou plus, il
-liste la sélection (les 100 premières, puis combien d'autres) avec
-Supprimer et Étiquette. Chacune est nommée comme dans son propre en-tête :
-une personne par son nom, un événement par son type et sa date (par ex.
-« Naissance : 1990 »).</p>
+<p>Avec deux lignes sélectionnées, le panneau de droite les montre côte à côte, avec Fusionner, Supprimer, Étiquette et Vie privée au-dessus. Avec trois ou plus, il liste la sélection (les 100 premières, puis combien d'autres) avec Supprimer, Étiquette et Vie privée. Chacune est nommée comme dans son propre en-tête&nbsp;: un individu par son nom, un évènement par son type et sa date (par ex. «&nbsp;Naissance&nbsp;: 1990&nbsp;»).</p>
+<h3 id="le-lien-de-parenté-entre-deux-individus-sélectionnés">Le lien de parenté entre deux individus sélectionnés <a id="how-two-selected-people-are-related"></a></h3>
+<p>Dans Individus, juste sous les boutons en haut du panneau de droite, une phrase d'une ligne dit quel est le lien de parenté, avec les mêmes mots que Gramps. Avec un seul individu sélectionné, elle le relie à votre <a href="search-and-filters.html#relationship-to-your-home-person">individu par défaut</a>. Prenez-en un second (Ctrl/Cmd+clic) et la même ligne, sous Fusionner, Supprimer et Étiquette, dit quel est le lien du second avec le premier, par exemple que Xena Cousin est une cousine éloignée de Hal Home. <strong>Graphe</strong> ouvre la fenêtre Relation sur les deux (voir plus bas).</p>
+<p>La ligne a toujours la même hauteur, donc les boutons au-dessus et les détails en dessous ne bougent pas quand vous parcourez la liste. Une phrase trop longue pour le panneau est coupée&nbsp;; passez la souris dessus pour la lire en entier.</p>
+<p>La recherche se fait sur gramps-web-api et suit parents, enfants, frères et sœurs et mariages jusqu'à 15 liens, donc la belle-famille et les liens par mariage comptent aussi. Quand il n'y a rien dans cette limite, la ligne dit qu'ils ne sont pas apparentés.</p>
+<h3 id="la-fenêtre-relation">La fenêtre Relation <a id="the-relationship-window"></a></h3>
+<p>Le diagramme du lien de parenté entre deux individus s'ouvre dans une fenêtre flottante, comme Recherche externe&nbsp;: la phrase, et en dessous les personnes intermédiaires, le même diagramme que le <a href="charts.html#relationship-chart">diagramme Relation</a>, avec des boutons de page quand ils sont liés de plus d'une façon. Cliquez sur n'importe qui dans le diagramme pour l'ouvrir, ou pour le voir sur le Plan, le Graphique temporel ou l'Arbre.</p>
+<p>La fenêtre reste sur les deux individus pour lesquels elle a été ouverte pendant que vous vous déplacez dans l'application, pour que vous gardiez le lien sous les yeux en vous renseignant sur ceux qui s'y trouvent. Il n'y a qu'une fenêtre Relation&nbsp;: l'ouvrir pour une autre paire la fait passer à celle-ci. Déplacez-la par sa barre de titre, redimensionnez-la par n'importe quel bord ou coin, double-cliquez sur le titre pour l'agrandir au maximum, ou réduisez-la en une pastille en bas de l'écran. Sa position et sa taille sont mémorisées.</p>
 <h3 id="sélectionner-tout-ce-quaffiche-une-liste">Sélectionner tout ce qu'affiche une liste <a id="selecting-everything-a-list-shows"></a></h3>
-<p>Ctrl/Cmd+A (quand vous n'êtes pas en train de taper dans un champ)
-sélectionne toutes les lignes de la liste : tout ce qu'affiche votre
+<p>Ctrl/Cmd+A (quand vous n'êtes pas en train de saisir dans un champ)
+sélectionne toutes les lignes de la liste&nbsp;: tout ce qu'affiche votre
 recherche ou filtre actuel, ou la liste entière s'il n'y en a pas. Sur une
-grande liste encore en chargement, le volet affiche « Sélection… 12 000
-sur 48 000 » et la sélection se complète une fois toutes les lignes
+grande liste encore en chargement, le panneau affiche «&nbsp;Sélection… 12 000
+sur 48 000&nbsp;» et la sélection se complète une fois toutes les lignes
 arrivées.</p>
-<p>C'est ainsi qu'on supprime ou étiquette tout ce que trouve un filtre :
-filtrez, appuyez sur Ctrl/Cmd+A, puis Supprimer ou Étiquette.</p>
+<p>C'est ainsi qu'on supprime, étiquette ou rend privé tout ce que trouve un filtre&nbsp;: filtrez, appuyez sur Ctrl/Cmd+A, puis sur Supprimer, Étiquette ou Vie privée.</p>
+<h3 id="annuler-une-suppression">Annuler une suppression <a id="undoing-a-delete"></a></h3>
+<p>Quand vous avez supprimé un enregistrement avec son bouton <strong>Supprimer</strong>, un avis en bas de l'écran dit ce qui a été supprimé, avec un lien <strong>Annuler</strong>. Il reste environ 12 secondes. Annuler ramène l'enregistrement avec tous les liens vers lui que la suppression avait nettoyés, et tout enregistrement supprimé avec lui (comme les citations d'une source supprimée), le tout en une étape.</p>
+<p>Annuler la suppression d'un lieu remet aussi en place les lieux qu'il contenait, que la suppression avait remontés dans son lieu englobant. Si quelqu'un a changé l'un de ces enregistrements entre-temps, l'annulation ne se fait pas et l'avis le dit.</p>
+<p>Les discussions et les sorties ne proposent pas Annuler&nbsp;: leurs messages et notes de rapport sont supprimés séparément. Leur boîte de dialogue de suppression le dit.</p>
 <h3 id="supprimer-de-nombreux-enregistrements">Supprimer de nombreux enregistrements <a id="deleting-many-records"></a></h3>
 <p>La boîte de dialogue indique combien d'enregistrements elle va supprimer.
 Au-delà de 500, elle demande d'abord votre mot de passe (sauf si vous vous
@@ -387,19 +549,28 @@ Ctrl/Cmd+A avec le mauvais filtre.</p>
 <p>Une grosse suppression affiche sa progression et ne peut pas être fermée
 avant la fin. Avec Gramps Web API 3.25.0 ou ultérieur, elle s'exécute sur
 le serveur en une seule modification. Sur les serveurs plus anciens, elle
-procède par lots de 500 : si quelque chose échoue en cours de route, la
+procède par lots de 500&nbsp;: si quelque chose échoue en cours de route, la
 boîte de dialogue indique combien ont déjà été supprimés et la liste
 montre ce qui reste.</p>
 <p>Supprimer des lieux rattache tout lieu qu'ils englobaient au lieu le plus
 proche qui existe encore, quel que soit le nombre supprimé d'un coup.</p>
-<p>Comme toute suppression, elle
-<a href="#no-undo-yet">ne peut pas être annulée depuis Gramps Connect</a>.</p>
+<p>Contrairement à la suppression d'un seul enregistrement, une suppression groupée <a href="#what-cant-be-undone-yet">ne peut pas encore être annulée depuis Gramps Connect</a>.</p>
 <h3 id="étiqueter-de-nombreux-enregistrements">Étiqueter de nombreux enregistrements <a id="tagging-many-records"></a></h3>
-<p>L'étiquetage ajoute l'étiquette à chaque enregistrement sélectionné, un
-par un. Au-delà de 50, la boîte de dialogue montre combien sont faits et
-propose un bouton Annuler ; ce qui est déjà étiqueté le reste.</p>
+<p><strong>Étiquette</strong> ajoute une étiquette à tous les enregistrements sélectionnés ou, avec <strong>Retirer l'étiquette</strong>, leur en enlève une. L'ajout accepte aussi un nouveau nom, ce qui crée l'étiquette. Toute la sélection est modifiée en un seul changement sur le serveur&nbsp;: soit tout se fait, soit rien, et cela apparaît comme une seule entrée dans l'historique de l'arbre. À la fin, un message dit combien d'enregistrements ont changé et combien avaient déjà (ou n'avaient pas) l'étiquette.</p>
+<p>Au-delà de 500 enregistrements, cela tourne en arrière-plan sur le serveur, et la boîte de dialogue montre l'avancement. On ne peut pas l'interrompre en cours de route, puisque c'est un seul changement.</p>
+<h3 id="rendre-beaucoup-denregistrements-privés-ou-publics">Rendre beaucoup d'enregistrements privés ou publics <a id="making-many-records-private-or-public"></a></h3>
+<p><strong>Vie privée</strong>, à côté d'Étiquette, rend tous les enregistrements sélectionnés privés, ou publics, en un seul changement là aussi. Les enregistrements privés sont cachés aux utilisateurs qui ont le rôle Invité. Seul chaque enregistrement lui-même change, pas les références et autres détails qu'il contient, comme avec l'interrupteur Privé de l'éditeur d'un enregistrement.</p>
+<p>Étiquette et Vie privée demandent Gramps Web API 3.26 ou plus récent, et ne sont pas proposés dans la liste des étiquettes, puisqu'une étiquette ne peut être ni étiquetée ni privée.</p>
+<h3 id="reconstruire-beaucoup-de-titres-de-lieux">Reconstruire beaucoup de titres de lieux <a id="rebuilding-many-place-titles"></a></h3>
+<p><strong>Titres</strong>, à côté de Vie privée dans la liste des lieux, donne à chaque lieu sélectionné le titre construit d'après son nom et les lieux où il se trouve, dans le format de lieux choisi dans les <strong>Préférences</strong>. C'est le choix <strong>À partir du nom et des lieux englobants</strong> de l'éditeur, pour des centaines de lieux à la fois&nbsp;: utile quand les titres ont été saisis à la main au fil des ans, importés dans des styles mélangés, ou écrits avant que les lieux n'aient une hiérarchie.</p>
+<p>Pour corriger un groupe, filtrez la liste des lieux (par exemple sur un pays, ou avec une recherche), appuyez sur Ctrl/Cmd+A pour tous les sélectionner, puis sur <strong>Titres</strong>. Une liste montre le titre actuel de chaque lieu et le nouveau avant tout enregistrement. Les lieux qui ont déjà le titre construit, et ceux sans nom, sont omis. Les titres que vous avez saisis vous-même sont remplacés aussi, donc parcourez d'abord la liste.</p>
+<p>Tous les titres sont enregistrés en un seul changement, avec un <strong>Annuler</strong> juste après, et Annuler depuis l'<strong>Historique</strong> de n'importe lequel de ces lieux les remet tous. Si quelqu'un d'autre change l'un des lieux pendant que vous regardez la liste, rien n'est enregistré et vous pouvez réessayer. Titres demande des droits d'éditeur ou plus.</p>
+<h3 id="choisir-un-modèle-pour-beaucoup-de-sources">Choisir un modèle pour beaucoup de sources <a id="choosing-a-template-for-many-sources"></a></h3>
+<p><strong>Modèle</strong>, à côté de Vie privée dans la liste des sources, choisit le modèle de citation de toutes les sources sélectionnées, pour que toutes leurs citations soient écrites de la même façon. C'est le <strong>Modèle</strong> de la Citation mise en forme d'une source, pour beaucoup de sources à la fois&nbsp;: filtrez ou cherchez dans la liste des sources (par exemple «&nbsp;Gazette&nbsp;»), appuyez sur Ctrl/Cmd+A pour toutes les sélectionner, puis sur <strong>Modèle</strong>.</p>
+<p>Choisissez un modèle et appuyez sur <strong>Appliquer</strong>. Il remplace tout modèle que ces sources avaient choisi auparavant&nbsp;; une citation qui a choisi le sien le garde. <strong>Aucun modèle propre</strong> retire leur choix, donc elles utilisent le modèle de leur genre de source, ou à défaut celui par défaut de l'arbre (voir <a href="citations.html#a-template-for-each-kind-of-source">Un modèle pour chaque genre de source</a>).</p>
+<p>Toutes les sources sont modifiées en un seul changement, avec un <strong>Annuler</strong> juste après, et Annuler depuis l'<strong>Historique</strong> de n'importe laquelle de ces sources remet tous les modèles. Les sources qui ont déjà le modèle sont laissées tranquilles. Si quelqu'un d'autre change l'une des sources entre-temps, rien n'est enregistré et vous pouvez réessayer. Modèle demande des droits d'éditeur ou plus.</p>
 <h2 id="fusionner-les-enregistrements-en-double">Fusionner les enregistrements en double <a id="merging-duplicate-records"></a></h2>
-<p>Tous les types d'enregistrement sauf Étiquette peuvent être fusionnés :
+<p>Tous les types d'enregistrement sauf Étiquette peuvent être fusionnés&nbsp;:
 sélectionnez deux enregistrements du même type (ctrl/cmd+clic dans une
 liste), puis Fusionner.</p>
 <h3 id="quel-enregistrement-est-conservé">Quel enregistrement est conservé <a id="which-record-survives"></a></h3>
@@ -407,6 +578,15 @@ liste), puis Fusionner.</p>
 titre, date, etc., selon le type) sont gardés et ceux de l'autre écartés,
 tandis que ce qui a la forme d'une liste, comme les notes, citations,
 médias et attributs, est combiné à partir des deux.</p>
+<p>Après la fusion, l'enregistrement conservé est sélectionné, donc son panneau latéral montre le résultat.</p>
+<h3 id="annuler-une-fusion">Annuler une fusion <a id="undoing-a-merge"></a></h3>
+<p>Un avis après la fusion dit ce qui a été fusionné dans quoi, avec un lien <strong>Annuler</strong>. Annuler remet les deux enregistrements comme ils étaient, tout ce qui pointait vers celui qui a disparu pointant de nouveau vers lui, en une seule étape. Quand la fusion a aussi retiré le nom de l'autre lieu des autres noms, cela est annulé avec elle.</p>
+<p>Si l'un des enregistrements a été changé après la fusion (par vous ou quelqu'un d'autre), Annuler s'arrête et le dit au lieu d'écraser ce changement.</p>
+<h3 id="distinguer-deux-lieux">Distinguer deux lieux <a id="telling-two-places-apart"></a></h3>
+<p>Lors d'une fusion de lieux, chaque choix montre le titre enregistré du lieu exactement tel qu'il est, et non le titre construit d'après ses lieux englobants. Deux doublons construisent en général le même titre d'après leur hiérarchie, donc c'est le titre enregistré (avec l'ID) qui permet de les distinguer.</p>
+<h3 id="le-nom-de-lautre-lieu">Le nom de l'autre lieu <a id="the-other-places-name"></a></h3>
+<p>Gramps garde le nom du lieu qui disparaît comme autre nom de celui qui reste. C'est juste quand c'est vraiment un autre nom du lieu, mais pas quand c'est une faute d'orthographe («&nbsp;Kentuky&nbsp;») ou le même nom écrit autrement («&nbsp;indiana&nbsp;», «&nbsp;, , Indiana&nbsp;»), qui resterait alors pour de bon.</p>
+<p>Quand les noms diffèrent, la boîte de dialogue de fusion demande donc s'il faut garder ce nom comme autre nom. La case est décochée au départ quand les deux noms sont les mêmes aux majuscules, espaces et ponctuation près, et cochée sinon. Décochez-la et le nom est retiré des autres noms juste après la fusion. C'est un second changement, donc l'Historique le liste à part de la fusion.</p>
 <h3 id="références-à-lenregistrement-fusionné">Références à l'enregistrement fusionné <a id="references-to-the-merged-record"></a></h3>
 <p>Toutes les autres références à l'enregistrement qui n'est pas conservé
 sont redirigées vers celui qui l'est, avant sa suppression.</p>
@@ -415,51 +595,47 @@ sont redirigées vers celui qui l'est, avant sa suppression.</p>
 sur un parent. Dans ce cas, on vous demande, par rôle (père/mère), quel
 côté garder.</p>
 <h3 id="fusionner-des-étiquettes">Fusionner des étiquettes <a id="merging-tags"></a></h3>
-<p>Gramps ne sait pas fusionner des étiquettes, l'application s'en charge
-donc elle-même : tout ce qui porte l'étiquette écartée reçoit celle qui
-est conservée, puis l'étiquette écartée est supprimée.</p>
+<p>Gramps ne sait pas fusionner des étiquettes, donc l'application s'en charge elle-même&nbsp;: tout ce qui porte l'étiquette écartée reçoit celle qui est conservée, puis l'étiquette écartée est supprimée. C'est quand même un seul changement, fait d'un coup ou pas du tout, avec le même <strong>Annuler</strong> que les autres fusions.</p>
 <h2 id="voir-lhistorique-des-modifications">Voir l'historique des modifications <a id="viewing-edit-history"></a></h2>
 <p>Chaque enregistrement a un bouton Historique à côté de ses liens
-Carte/Chronologie/Graphe. Il ouvre le journal des modifications de cet
+Plan/Graphique temporel/Graphe. Il ouvre le journal des modifications de cet
 enregistrement (qui a fait chacune, quand, et s'il s'agissait d'un ajout,
 d'une modification ou d'une suppression), du plus récent au plus ancien,
 page par page.</p>
-<p>Cliquez sur une entrée pour voir exactement ce qui a changé : une
+<p>Cliquez sur une entrée pour voir exactement ce qui a changé&nbsp;: une
 comparaison avant/après champ par champ, pas seulement le fait que
 quelque chose a changé.</p>
 <p>C'est le complément a posteriori de la synchronisation en direct (voir
 <a href="architecture.html#live-sync">Architecture</a>), qui ne montre les modifications
 qu'à leur arrivée. Les deux lisent le même journal de transactions de
 <code>gramps-web-api</code>.</p>
+<h3 id="annuler-un-changement-depuis-lhistorique">Annuler un changement depuis l'Historique <a id="undoing-a-change-from-history"></a></h3>
+<p>Les éditeurs et au-dessus voient un bouton <strong>Annuler</strong> sur chaque entrée de l'Historique d'un enregistrement. Il reprend tout le changement dont l'entrée faisait partie, pas seulement la part de cet enregistrement&nbsp;: annuler le déplacement de 15 lieux dans Londres depuis l'un d'eux les remet tous les 15. Avant que quoi que ce soit ne se passe, une courte boîte de dialogue dit quel était le changement, qui l'a fait et quand, et combien d'enregistrements il couvrait.</p>
+<p>Un changement ne peut être annulé que tant que ses enregistrements contiennent encore ce qu'il y a laissé. Dans l'Historique d'un enregistrement, cela veut en général dire l'entrée la plus récente&nbsp;: toutes celles d'en dessous ont changé le même enregistrement, et un changement plus récent est venu après. Annulez d'abord les plus récentes, dans l'ordre, et chacune en dessous devient annulable à son tour. Quand un changement ne peut pas encore être annulé, la boîte de dialogue nomme les enregistrements qui ont changé depuis et le bouton Annuler reste désactivé.</p>
+<p>Annuler un changement qui a ajouté un enregistrement supprime de nouveau celui-ci, donc c'est refusé quand d'autres enregistrements pointent désormais vers lui, par exemple une famille qui a ajouté le nouvel individu comme enfant. La boîte de dialogue les nomme.</p>
+<p>L'annulation est elle-même un changement dans l'Historique, et l'avis qui la suit a son propre Annuler, qui rétablit le changement.</p>
+<h3 id="les-changements-davant-gramps-connect">Les changements d'avant Gramps Connect <a id="changes-from-before-gramps-connect"></a></h3>
+<p>Les enregistrements arrivés par un import, comme une sauvegarde de Gramps ou un fichier GEDCOM, n'ont pas d'entrée dans l'Historique pour l'import lui-même. À la place, la dernière ligne de l'Historique montre quand l'enregistrement a été changé pour la dernière fois avant que Gramps Connect ne commence à en garder la trace&nbsp;: «&nbsp;Modifié pour la dernière fois avant le début de l'historique de Gramps Connect&nbsp;», avec la date.</p>
+<p>Pour une sauvegarde de Gramps, c'est la date de dernier changement propre à l'enregistrement, prise dans le fichier. Si le fichier n'en avait pas, c'est le moment de l'import. La ligne reste la même après des modifications ultérieures, donc vous pouvez toujours voir la date que l'enregistrement avait à son arrivée, sans devoir afficher la colonne Dernier changement.</p>
+<p>La ligne n'apparaît pas pour les enregistrements ajoutés dans Gramps Connect, car leur historique commence déjà par «&nbsp;Ajouté(e)&nbsp;».</p>
 <h3 id="éléments-ajoutés-et-supprimés">Éléments ajoutés et supprimés <a id="added-and-removed-items"></a></h3>
 <p>Quand une modification ajoute un élément entier à une liste ou en supprime
-un (un lien web, un attribut, une adresse, une référence d'événement), la
+un (un lien web, un attribut, une adresse, une référence d'évènement), la
 comparaison montre cet élément sur une seule ligne avec ses champs remplis,
 par exemple <code>path: https://en.wikipedia.org/wiki/George_VI, desc: Wikipedia</code>.</p>
 <p>Les champs vides sont omis, les types et les dates sont affichés par leur
 nom, et un élément privé est marqué comme privé.</p>
-<h3 id="pas-encore-dannulation">Pas encore d'annulation <a id="no-undo-yet"></a></h3>
-<p>Revenir sur un changement veut dire remodifier l'enregistrement à la main.
-Un enregistrement supprimé ne peut pas non plus être récupéré depuis
-Gramps Connect. Le serveur garde quand même chaque modification,
-suppressions comprises, dans l'historique de l'arbre ; c'est pourquoi les
-boîtes de dialogue de suppression disent « Cela ne peut pas être annulé
-d'ici. » Voir <a href="roadmap.html">Feuille de route et limitations connues</a> pour
-l'état d'avancement.</p>
+<h3 id="ce-qui-ne-peut-pas-encore-être-annulé">Ce qui ne peut pas encore être annulé <a id="what-cant-be-undone-yet"></a></h3>
+<p>La plupart des changements peuvent s'annuler juste après avoir été faits, depuis l'avis qui les suit, ou plus tard depuis l'Historique d'un enregistrement (voir <a href="#undoing-a-change-from-history">Annuler un changement depuis l'Historique</a>). Un enregistrement supprimé n'a pas de bouton Historique d'où partir, donc une suppression groupée ne peut pas encore être reprise depuis Gramps Connect, ni une suppression simple une fois son avis disparu. Le serveur garde quand même tous les changements, suppressions comprises, dans l'historique de l'arbre. Voir <a href="roadmap.html">Feuille de route et limitations connues</a> pour l'état actuel.</p>
 <h2 id="lacunes-transversales">Lacunes transversales <a id="cross-cutting-gaps"></a></h2>
-<h3 id="les-champs-grampstype-sont-surtout-du-texte-libre">Les champs GrampsType sont surtout du texte libre <a id="grampstype-fields-are-mostly-free-text"></a></h3>
-<p>Le type de relation d'une famille ainsi que le type et l'origine d'un
-nom ont une liste déroulante des valeurs intégrées de Gramps, et le type
-d'un lien web propose ses types intégrés tout en acceptant votre propre
-libellé (voir <a href="#web-link-types">Types de lien web</a>). Les autres champs
-GrampsType, dont le type d'un attribut, sont du texte brut, encore sans
-suggestions ni validation.</p>
+<h3 id="certaines-listes-de-types-nacceptent-pas-de-valeurs-personnalisées">Certaines listes de types n'acceptent pas de valeurs personnalisées <a id="some-type-dropdowns-dont-take-custom-values"></a></h3>
+<p>Les types de lieu, d'évènement, de note, de dépôt et d'attribut suggèrent les types intégrés et ceux déjà utilisés, et acceptent les vôtres (voir <a href="#choosing-a-type">Choisir un type</a>), de même que le type d'un lien web. Le type de relation d'une famille, le type et l'origine d'un nom, la relation d'un enfant avec chaque parent, le rôle d'une référence d'évènement et le type de support d'une référence de dépôt sont des listes déroulantes des seules valeurs intégrées de Gramps, donc une valeur personnalisée ne peut pas encore y être saisie.</p>
 <h3 id="les-modifications-simultanées-sont-détectées-pas-fusionnées">Les modifications simultanées sont détectées, pas fusionnées <a id="concurrent-edits-are-caught-not-merged"></a></h3>
 <p>Si un enregistrement a changé sur le serveur après que vous avez ouvert
 son formulaire (par quelqu'un d'autre, ou dans un autre de vos onglets),
 l'enregistrement est refusé avec une erreur au lieu d'écraser en silence
 l'autre modification. Il n'existe toujours aucun moyen de voir ce qui a
-changé ou de fusionner les deux modifications ; il faut rouvrir le
+changé ou de fusionner les deux modifications&nbsp;; il faut rouvrir le
 formulaire et refaire la vôtre.</p>
 <p>Voir <a href="roadmap.html">Feuille de route et limitations connues</a> pour l'état
 d'avancement de ces points.</p>

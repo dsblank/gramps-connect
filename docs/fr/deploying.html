@@ -58,8 +58,10 @@
 <li><a href="maps.html">Cartes</a></li>
 <li><a href="stories-and-photos.html">Récits et photos</a></li>
 <li><a href="data-model-and-editing.html">Modèle de données et édition</a></li>
-<li><a href="gramplets.html">Gramplets et boutique d'extensions</a></li>
-<li><a href="administration-and-settings.html">Administration et paramètres</a></li>
+<li><a href="citations.html">Citations</a></li>
+<li><a href="evidence-board.html">Tableau des preuves</a></li>
+<li><a href="gramplets.html">Gramplets et Gramplet Store</a></li>
+<li><a href="administration-and-settings.html">Administration et réglages</a></li>
 </ul>
 <p><strong>Construire et contribuer</strong></p>
 <ul>
@@ -78,28 +80,27 @@
 <article data-lang="fr">
 <p>🌐 <em><a href="../deploying.html">English</a> · <a href="../de/deploying.html">Deutsch</a> · <a href="../es/deploying.html">Español</a> · <a href="../nl/deploying.html">Nederlands</a> · <a href="../zh-cn/deploying.html">简体中文</a></em></p>
 <h1 id="déploiement">Déploiement</h1>
-<p><code>deploy/</code> est la véritable forme multi-utilisateur de Gramps Connect :
+<p><code>deploy/</code> est la véritable forme multi-utilisateur de Gramps Connect&nbsp;:
 un frontend <a href="architecture.html">`app/`</a> conteneurisé + backend
 <code>gramps-web-api</code>, adossé à un véritable Postgres (via l'extension
 <code>SharedPostgreSQL</code>), devant lequel se trouve Caddy pour le TLS, destiné
-à être réellement hébergé quelque part — de vrais secrets, un vrai
+à être réellement hébergé quelque part&nbsp;: de vrais secrets, un vrai
 domaine/certificat, et plusieurs utilisateurs ayant chacun leur propre
 identifiant. C'est aussi le seul moyen de voir la collaboration en
-direct en action ; la <a href="installing.html">version autonome pour ordinateur</a>
+direct en action&nbsp;; la <a href="installing.html">version autonome pour ordinateur</a>
 est conçue pour un seul utilisateur, il n'y a donc personne d'autre
 dont regarder apparaître les modifications.</p>
-<p>Le backend est l'image officielle et non modifiée <code>dmstraub/gramps-webapi</code>
-— la même que la propre CI de <code>gramps-project/gramps-web-api</code> publie à
+<p>Le backend est l'image officielle et non modifiée <code>dmstraub/gramps-webapi</code>, la même que la propre CI de <code>gramps-project/gramps-web-api</code> publie à
 chaque version, et sur laquelle <code>gramps-project/gramps-web</code> lui-même
-s'appuie — pas un build depuis les sources que ce dépôt maintiendrait.
+s'appuie, pas un build depuis les sources que ce dépôt maintiendrait.
 Cela garde ce déploiement comme une instance <code>gramps-web-api</code> standard
 et ordinaire, à laquelle tout client compatible peut parler, pas
 seulement le propre frontend de Gramps Connect. Les extensions
 <code>SharedPostgreSQL</code>/PostgreSQL/FilterRules/JSON, le support
 multi-arbres, et les traductions compilées viennent tous déjà de cette
-image ; la seule chose que <code>deploy/Dockerfile</code> ajoute est le frontend
+image&nbsp;; la seule chose que <code>deploy/Dockerfile</code> ajoute est le frontend
 de <code>app/</code>, superposé par-dessus comme des fichiers statiques. Le
-compromis : cette image en amont pèse environ 1,9 Go (opencv, clients de
+compromis&nbsp;: cette image en amont pèse environ 1,9 Go (opencv, clients de
 discussion IA, reconnaissance de texte (OCR) et ses paquets de langue,
 ffmpeg), avec ces extras installés sans condition, puisqu'il n'existe pas
 de variante allégée officielle à récupérer à la place. Pour quelque chose
@@ -108,11 +109,11 @@ de bien plus petit, voir
 <p>Frontend et backend partagent un seul conteneur/origine par défaut
 (<code>gramps_webapi</code> sert la SPA construite via <code>STATIC_PATH</code> et traite
 <code>/api/*</code> dans le même processus), Gramps Connect lui-même n'a donc
-besoin d'aucune configuration CORS — cela n'est pertinent que pour un
+besoin d'aucune configuration CORS&nbsp;: cela n'est pertinent que pour un
 frontend <em>différent</em>, hébergé séparément, qui appelle depuis
 l'extérieur (dans ce cas, définir <code>GRAMPSWEB_CORS_ORIGINS</code> dans
 <code>deploy/.env</code>).</p>
-<p><strong>Services</strong> : <code>caddy</code> (terminaison TLS, le seul point d'entrée
+<p><strong>Services</strong>&nbsp;: <code>caddy</code> (terminaison TLS, le seul point d'entrée
 publié), <code>app</code> (gunicorn, sert le frontend + <code>/api/*</code>), <code>worker</code>
 (Celery, exécute les tâches d'import/média/réindexation de recherche),
 <code>postgres</code> (données d'arbre via SharedPostgreSQL), <code>redis</code> (broker
@@ -122,12 +123,12 @@ Celery).</p>
 docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --build
 </code></pre>
 <p>Puis visiter <code>https://localhost</code> (Caddy s'émet automatiquement un
-certificat local auto-signé — accepter l'avertissement du navigateur).</p>
+certificat local auto-signé&nbsp;: accepter l'avertissement du navigateur).</p>
 <h2 id="lexécuter-sur-un-vrai-hôte">L'exécuter sur un vrai hôte <a id="running-it-on-a-real-host"></a></h2>
 <p>Construire une fois sur les runners de GitHub plutôt que sur l'hôte
 (<code>gh workflow run build-docker.yml</code>, ou le déclencher depuis l'onglet
 Actions), ce qui pousse <code>ghcr.io/&lt;owner&gt;/gramps-connect:latest</code>, puis
-sur l'hôte :</p>
+sur l'hôte&nbsp;:</p>
 <pre><code class="language-sh">cp deploy/.env.example deploy/.env    # cette fois avec de vrais secrets/domaine
 docker compose -f deploy/docker-compose.yml --env-file deploy/.env pull
 docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d
@@ -137,7 +138,7 @@ docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d
 de l'auto-signé.</p>
 <h2 id="un-seul-conteneur-pour-un-petit-serveur-tiny-host">Un seul conteneur pour un petit serveur (tiny-host) <a id="one-container-for-a-small-server-tiny-host"></a></h2>
 <p><code>deploy/Dockerfile.tiny-host</code> regroupe tout Gramps Connect dans un seul
-conteneur avec un seul volume : ni Postgres, ni Redis, ni Caddy. Il est
+conteneur avec un seul volume&nbsp;: ni Postgres, ni Redis, ni Caddy. Il est
 fait pour un petit serveur, un NAS ou la boutique d'applications d'un
 serveur domestique, pour les arbres d'une famille. Les arbres sont
 stockés dans des fichiers SQLite, comme dans l'application pour
@@ -149,24 +150,29 @@ l'ensemble complet à cinq services décrit plus haut reste le meilleur
 choix.</p>
 <h3 id="ce-quil-lui-faut">Ce qu'il lui faut <a id="what-it-needs"></a></h3>
 <ul>
-<li><strong>Mémoire :</strong> 768 Mo au minimum, 1 Go recommandé. Avec deux arbres de
+<li><strong>Mémoire&nbsp;:</strong> 768 Mo au minimum, 1 Go recommandé. Avec deux arbres de
 7 000 personnes, il utilise environ 400 Mo au repos et jusqu'à environ
 700 Mo pendant un import. Avec 512 Mo, l'import d'un fichier GEDCOM de
 7 000 personnes échoue.</li>
-<li><strong>Processeur :</strong> un cœur suffit. Les tâches n'ont été que 5 à 10 % plus
+<li><strong>Processeur&nbsp;:</strong> un cœur suffit. Les tâches n'ont été que 5 à 10 % plus
 lentes sur un cœur que sur deux.</li>
-<li><strong>Disque :</strong> environ 650 Mo pour l'image, plus vos données. Deux arbres
+<li><strong>Disque&nbsp;:</strong> environ 650 Mo pour l'image, plus vos données. Deux arbres
 de 7 000 personnes avec leur index de recherche occupaient 320 Mo, sans
 aucune photo.</li>
 </ul>
 <h3 id="le-démarrer">Le démarrer <a id="starting-it"></a></h3>
 <pre><code class="language-sh">cd deploy
-docker compose -f docker-compose.tiny-host.yml up -d --build
+docker compose -f docker-compose.tiny-host.yml up -d
 </code></pre>
-<p>Ouvrez ensuite tout de suite <code>http://&lt;serveur&gt;:5000</code> : la première visite
+<p>Cela télécharge l'image toute prête, <code>ghcr.io/dsblank/gramps-connect:tiny-host</code>, qui fonctionne sur les PC et serveurs ordinaires (x86_64) et sur ARM 64 bits, comme un Raspberry Pi 4 ou 5 avec un système 64 bits. Sans Compose, l'équivalent est&nbsp;:</p>
+<pre><code class="language-sh">docker run -d --name gramps-connect --restart unless-stopped \
+  -p 5000:5000 -v gramps-connect-data:/data \
+  ghcr.io/dsblank/gramps-connect:tiny-host
+</code></pre>
+<p>Ouvrez ensuite tout de suite <code>http://&lt;serveur&gt;:5000</code>&nbsp;: la première visite
 vous demande de créer le compte administrateur (voir
 <a href="#the-first-account">Le premier compte</a>), puis la page d'accueil propose
-de créer votre premier arbre. Le conteneur sert du HTTP non chiffré :
+de créer votre premier arbre. Le conteneur sert du HTTP non chiffré&nbsp;:
 avant de l'ouvrir à Internet, placez un proxy HTTPS devant (les
 boutiques d'applications et les NAS en fournissent généralement un).
 <code>PUBLIC_URL</code>, <code>PUID</code>/<code>PGID</code> et les réglages e-mail sont listés dans
@@ -179,54 +185,77 @@ file des tâches d'arrière-plan) se trouve dans le volume monté sur
 (NFS ou SMB), SQLite ne peut pas verrouiller ses fichiers de façon
 fiable, ce qui peut abîmer un arbre.</p>
 <h3 id="sortir-un-arbre">Sortir un arbre <a id="moving-a-tree-out"></a></h3>
-<p>Chaque arbre est un dossier sous <code>/data/trees</code>. Les arbres utilisent le
+<p>Chaque arbre est un répertoire sous <code>/data/trees</code>. Les arbres utilisent le
 mode WAL de SQLite, pour que les pages continuent de se charger pendant
 qu'un import écrit. Tant que le conteneur tourne, les modifications
 récentes peuvent se trouver dans un fichier à part, <code>sqlite.db-wal</code>, à
-côté de l'arbre ; arrêtez donc le conteneur avant de copier le dossier
+côté de l'arbre&nbsp;; arrêtez donc le conteneur avant de copier le répertoire
 d'un arbre, par exemple pour l'ouvrir dans Gramps sur votre propre
 ordinateur. Gramps ouvre normalement les arbres en WAL. Ne gardez pas un
-tel arbre dans un dossier synchronisé avec le cloud ; repassez-le d'abord
+tel arbre dans un répertoire synchronisé avec le cloud&nbsp;; repassez-le d'abord
 en mode normal avec <code>PRAGMA journal_mode=DELETE</code>, ou exportez-le plutôt
 dans un fichier <code>.gramps</code>.</p>
 <h3 id="mettre-à-jour">Mettre à jour <a id="updating"></a></h3>
-<p>Reconstruisez ou récupérez la nouvelle image, puis redémarrez le
-conteneur. La base des utilisateurs est mise à jour automatiquement au
-démarrage. Les tâches qui attendaient dans la file sont conservées et
-s'exécutent une fois qu'il est reparti.</p>
+<p>Téléchargez la nouvelle image et redémarrez le conteneur&nbsp;:</p>
+<pre><code class="language-sh">docker compose -f docker-compose.tiny-host.yml pull
+docker compose -f docker-compose.tiny-host.yml up -d
+</code></pre>
+<p><code>tiny-host</code> est toujours le dernier build. Pour rester sur une version, utilisez son propre tag, par exemple <code>tiny-host-1.17.0</code>. La base des utilisateurs est mise à jour automatiquement au démarrage. Les tâches qui attendaient dans la file sont conservées et s'exécutent dès qu'elle est de retour.</p>
 <h3 id="limites">Limites <a id="limits"></a></h3>
-<p>Les tâches d'arrière-plan s'exécutent une par une : un long rapport fait
+<p>Les tâches d'arrière-plan s'exécutent une par une&nbsp;: un long rapport fait
 donc attendre l'import suivant. <code>CELERY_CONCURRENCY=2</code> en fait tourner
 deux à la fois, pour environ 250 Mo de mémoire en plus.</p>
 <p>Si une tâche manque de mémoire, elle apparaît en cours pendant environ
 cinq minutes, puis en échec. L'arbre reste tel qu'il était avant la
 tâche.</p>
-<p>Cette image utilise Gramps 6.0.8 avec une petite modification : les
+<p>Cette image utilise Gramps 6.0.8 avec une petite modification&nbsp;: les
 réglages SQLite proposés pour Gramps 6.1 dans
 <a href="https://github.com/gramps-project/gramps/pull/2613" target="_blank" rel="noreferrer noopener">gramps-project/gramps#2613</a>,
 qui lui permettent d'activer WAL pour chaque arbre. Sans ces réglages, il
 se comporte comme Gramps non modifié.</p>
-<h2 id="exemple--hébergement-sur-un-droplet-digitalocean">Exemple : hébergement sur un droplet DigitalOcean <a id="example-hosting-on-a-digitalocean-droplet"></a></h2>
+<h3 id="sur-umbrel">Sur Umbrel <a id="on-umbrel"></a></h3>
+<p><a href="https://umbrel.com" target="_blank" rel="noreferrer noopener">Umbrel</a> est un système de serveur domestique avec un magasin d'applications, qui tourne sur un PC inutilisé, un Raspberry Pi 4 ou 5, ou le matériel d'Umbrel. Gramps Connect n'est pas encore dans l'App Store d'Umbrel, mais vous pouvez l'installer depuis son propre petit magasin, qui fait tourner l'image tiny-host ci-dessus&nbsp;:</p>
+<ol>
+<li>Dans umbrelOS, ouvrez l'<strong>App Store</strong>, puis son menu <strong>⋯</strong>, et choisissez <strong>Community App Stores</strong>.</li>
+<li>Collez <code>https://github.com/dsblank/gramps-connect-umbrel</code> et cliquez sur <strong>Add</strong>.</li>
+<li>Ouvrez <strong>Gramps Connect</strong> depuis le nouveau magasin et cliquez sur <strong>Install</strong>.</li>
+</ol>
+<p>À la première ouverture, créez le compte administrateur, puis votre premier arbre, comme décrit dans <a href="#the-first-account">Le premier compte</a>. Quand une nouvelle version sort, Umbrel propose un bouton <strong>Update</strong>.</p>
+<p>Par défaut, Umbrel demande son propre mot de passe avant d'afficher une application, donc seuls ceux qui peuvent se connecter à votre Umbrel peuvent atteindre Gramps Connect. Pour laisser entrer des proches avec leur seul compte Gramps Connect, désactivez <strong>Require Umbrel login</strong> dans les réglages de l'application dans umbrelOS. Ils doivent aussi pouvoir joindre votre Umbrel&nbsp;: il est sur votre réseau domestique, sauf si vous mettez en place un accès à distance, par exemple avec Tailscale.</p>
+<p>Umbrel ouvre les applications en simple <code>http://</code>, alors que certaines fonctions des navigateurs exigent normalement HTTPS. Gramps Connect contourne cela, donc tout y fonctionne, y compris copier du texte et installer des Gramplets depuis le Gramplet Store.</p>
+<h3 id="sur-yunohost">Sur YunoHost <a id="on-yunohost"></a></h3>
+<p><a href="https://yunohost.org" target="_blank" rel="noreferrer noopener">YunoHost</a> est un système basé sur Debian pour faire tourner votre propre serveur, avec une page d'administration web, des comptes utilisateurs, des certificats HTTPS et des sauvegardes intégrées. Gramps Connect n'est pas encore dans le catalogue d'applications de YunoHost, mais vous pouvez l'installer depuis son paquet sur GitHub, qui fait tourner dans Docker l'image tiny-host ci-dessus&nbsp;:</p>
+<ol>
+<li>Donnez-lui un domaine ou un sous-domaine à lui, comme <code>family.example.com</code>. Gramps Connect ne peut pas être installé sous un chemin comme <code>example.com/gramps</code>. Dans la page d'administration, ouvrez <strong>Domaines</strong> et ajoutez-le s'il n'y est pas encore.</li>
+<li>Ouvrez <strong>Applications → Installer</strong>, descendez tout en bas, collez <code>https://github.com/dsblank/gramps_connect_ynh</code> dans le champ prévu pour installer une application personnalisée, et confirmez l'avertissement disant qu'elle ne vient pas du catalogue.</li>
+<li>Choisissez le domaine, et laissez l'application ouverte aux <strong>Visiteurs</strong> pour que vos proches puissent y accéder. Ils se connectent avec leur propre compte Gramps Connect, pas un compte YunoHost.</li>
+</ol>
+<p>Depuis un terminal, la même installation se fait avec <code>sudo yunohost app install https://github.com/dsblank/gramps_connect_ynh</code>.</p>
+<p>Ouvrez tout de suite l'adresse de l'application et créez le compte administrateur, puis votre premier arbre, comme décrit dans <a href="#the-first-account">Le premier compte</a>. Tant que ce n'est pas fait, quiconque ouvre la page en premier peut prendre ce rôle.</p>
+<p>Le serveur a besoin d'environ 1 Go de mémoire libre. Si Docker n'est pas installé, le paquet l'installe, et retirer l'application le retire&nbsp;; un Docker que vous aviez déjà est utilisé et laissé tel quel.</p>
+<p>Les sauvegardes de YunoHost incluent tous les arbres, comptes et photos de Gramps Connect, et en restaurer une les remet comme ils étaient. Pour passer à un paquet plus récent, lancez <code>sudo yunohost app upgrade gramps_connect -u https://github.com/dsblank/gramps_connect_ynh</code>.</p>
+<p>Les réinitialisations de mot de passe et les invitations par e-mail partent du serveur de messagerie de YunoHost, d'une adresse comme <code>gramps_connect@family.example.com</code>, sans rien à configurer.</p>
+<h2 id="exemple-hébergement-sur-un-droplet-digitalocean">Exemple&nbsp;: hébergement sur un droplet DigitalOcean <a id="example-hosting-on-a-digitalocean-droplet"></a></h2>
 <p>Un pas-à-pas depuis un compte vide jusqu'à un site en ligne sur un petit
-serveur cloud (DigitalOcean les appelle des « droplets »). N'importe quel
+serveur cloud (DigitalOcean les appelle des «&nbsp;droplets&nbsp;»). N'importe quel
 fournisseur de VPS fonctionne de la même façon dès que vous avez un
 serveur Linux avec Docker.</p>
 <h3 id="1-créer-le-droplet">1. Créer le droplet <a id="1-create-the-droplet"></a></h3>
-<p>Dans la console DigitalOcean, <strong>Create → Droplets</strong> :</p>
+<p>Dans la console DigitalOcean, <strong>Create → Droplets</strong>&nbsp;:</p>
 <ul>
-<li><strong>Image</strong> : <em>Marketplace</em> → <strong>Docker on Ubuntu</strong> (Docker préinstallé).</li>
-<li><strong>Size</strong> : Basic, <strong>1 vCPU / 2 Go de RAM</strong> (<code>s-1vcpu-2gb</code>) est le plus
+<li><strong>Image</strong>&nbsp;: <em>Marketplace</em> → <strong>Docker on Ubuntu</strong> (Docker préinstallé).</li>
+<li><strong>Size</strong>&nbsp;: Basic, <strong>1 vCPU / 2 Go de RAM</strong> (<code>s-1vcpu-2gb</code>) est le plus
 petit qui fonctionne bien. L'image du backend est volumineuse (~4 Go,
 voir plus haut), donc ne descendez pas plus bas.</li>
-<li><strong>Region</strong> : la plus proche de vos utilisateurs.</li>
-<li><strong>Authentication</strong> : une clé SSH (plus sûre qu'un mot de passe).</li>
+<li><strong>Region</strong>&nbsp;: la plus proche de vos utilisateurs.</li>
+<li><strong>Authentication</strong>&nbsp;: une clé SSH (plus sûre qu'un mot de passe).</li>
 </ul>
-<p>Ensuite, <strong>Networking → Firewalls → Create Firewall</strong> : n'autorisez en
+<p>Ensuite, <strong>Networking → Firewalls → Create Firewall</strong>&nbsp;: n'autorisez en
 entrée que les ports <strong>22, 80 et 443</strong>, et appliquez-le au droplet.</p>
 <h3 id="2-ajouter-du-swap">2. Ajouter du swap <a id="2-add-swap"></a></h3>
 <p>2 Go de RAM, c'est juste pendant les imports et le démarrage, donc
 ajoutez un fichier de swap de 2 Go (connectez-vous en SSH en tant que
-<code>root</code>) :</p>
+<code>root</code>)&nbsp;:</p>
 <pre><code class="language-sh">fallocate -l 2G /swapfile &amp;&amp; chmod 600 /swapfile &amp;&amp; mkswap /swapfile &amp;&amp; swapon /swapfile
 echo '/swapfile none swap sw 0 0' &gt;&gt; /etc/fstab
 </code></pre>
@@ -249,7 +278,7 @@ docker compose up -d
 <code>ghcr.io/dsblank/gramps-connect:latest</code>, donc rien n'est compilé sur le
 droplet lui-même.</p>
 <h3 id="5-activer-https">5. Activer HTTPS <a id="5-turn-on-https"></a></h3>
-<p>Modifiez <code>deploy/Caddyfile</code> comme décrit dans <a href="#tls">TLS</a> : remplacez le
+<p>Modifiez <code>deploy/Caddyfile</code> comme décrit dans <a href="#tls">TLS</a>&nbsp;: remplacez le
 bloc <code>:443 { tls internal ... }</code> par un bloc <code>votre.domaine { ... }</code>
 contenant <code>import ratelimit.caddy</code> et <code>reverse_proxy app:5000</code> (un par
 ligne) et supprimez le bloc <code>:80</code>, puis relancez <code>docker compose up -d</code>. Caddy
@@ -258,7 +287,7 @@ demande et renouvelle tout seul un certificat Let's Encrypt.</p>
 <p>Ouvrir <code>https://votre.domaine</code> et créer le compte administrateur (voir
 <a href="#the-first-account">Le premier compte</a>), puis créer un arbre depuis la
 page d'accueil (voir <a href="#first-time-setup">Configuration initiale</a>). À
-faire tout de suite : tant que le compte n'existe pas, la première
+faire tout de suite&nbsp;: tant que le compte n'existe pas, la première
 personne à ouvrir le site peut le créer.</p>
 <h3 id="e-mail-réinitialisation-de-mot-de-passe-invitations">E-mail (réinitialisation de mot de passe, invitations) <a id="email-password-resets-invitations"></a></h3>
 <ul>
@@ -308,17 +337,17 @@ docker compose restart caddy             # seulement si deploy/ratelimit.caddy a
 image a changé). <code>postgres</code> et <code>redis</code> continuent de tourner, et toutes
 les données restent dans des volumes Docker.</p>
 <p><code>app</code> migre la base de données utilisateurs au démarrage, et <code>worker</code>
-attend que <code>app</code> soit lancé et réponde (« healthy ») avant de démarrer.
+attend que <code>app</code> soit lancé et réponde («&nbsp;healthy&nbsp;») avant de démarrer.
 Ainsi, aucune tâche de fond ne tourne contre l'ancienne structure de la
 base pendant qu'une mise à jour la migre. <code>up -d</code> peut rester une minute
-environ sur « Waiting » pendant ce temps. Caddy ne remarque pas tout seul
+environ sur «&nbsp;Waiting&nbsp;» pendant ce temps. Caddy ne remarque pas tout seul
 les modifications de ses fichiers de configuration, d'où le redémarrage.
 N'ajoutez jamais <code>-v</code> à <code>docker compose down</code> sauf si vous voulez tout
 supprimer (voir <a href="#notes">Remarques</a>).</p>
-<p><strong>Si <code>git pull</code> refuse</strong> à cause de modifications locales : un hôte avec
+<p><strong>Si <code>git pull</code> refuse</strong> à cause de modifications locales&nbsp;: un hôte avec
 un vrai domaine a un <code>deploy/Caddyfile</code> modifié (voir <a href="#tls">TLS</a>) qui
 n'est jamais commité, donc une mise à jour qui change la copie du dépôt
-entre en conflit avec lui. Conservez vos modifications avec :</p>
+entre en conflit avec lui. Conservez vos modifications avec&nbsp;:</p>
 <pre><code class="language-sh">git stash &amp;&amp; git pull &amp;&amp; git stash pop    # puis résoudre tout conflit dans deploy/Caddyfile
 </code></pre>
 <p><code>deploy/.env</code> est dans le gitignore, il n'est donc jamais affecté.</p>
@@ -332,13 +361,13 @@ puis relancez <code>docker compose up -d</code> si vous avez changé quelque cho
 docker compose logs --tail 50 app  # lignes gunicorn "Booting worker", pas de tracebacks
 </code></pre>
 <p>Chargez ensuite le site et connectez-vous. Une ligne <code>Gtk-CRITICAL ... gtk_icon_theme_get_for_screen</code> par worker gunicorn est normale et sans
-danger : le serveur a GTK installé mais pas d'affichage.</p>
+danger&nbsp;: le serveur a GTK installé mais pas d'affichage.</p>
 <h3 id="revenir-en-arrière">Revenir en arrière <a id="rolling-back"></a></h3>
 <p>Chaque image est aussi étiquetée avec le commit à partir duquel elle a
 été construite, <code>ghcr.io/dsblank/gramps-connect:&lt;commit-sha&gt;</code> (voir la
 page <strong>Packages</strong> du dépôt pour la liste). Pour revenir en arrière,
 remplacez la ligne <code>image:</code> sous <code>x-app-image</code>, en haut de
-<code>deploy/docker-compose.yml</code>, par cette étiquette, puis :</p>
+<code>deploy/docker-compose.yml</code>, par cette étiquette, puis&nbsp;:</p>
 <pre><code class="language-sh">docker compose up -d
 </code></pre>
 <p>Si la version plus récente a migré la base de données, restaurez aussi
@@ -352,7 +381,7 @@ demande plus de disque et de mémoire que le droplet de 2 Go ci-dessus,
 puisque l'image de base seule fait environ 4 Go.</p>
 <h2 id="commandes-docker">Commandes Docker <a id="docker-commands"></a></h2>
 <p>Toutes les commandes ci-dessous supposent d'être à la racine du dépôt.
-<code>docker compose</code> est la forme plugin ; si votre installation Docker n'a
+<code>docker compose</code> est la forme plugin&nbsp;; si votre installation Docker n'a
 que le binaire autonome, utiliser <code>docker-compose</code> à la place (mêmes
 options dans les deux cas).</p>
 <pre><code class="language-sh"># État des cinq services
@@ -380,7 +409,7 @@ docker compose -f deploy/docker-compose.yml exec app sh
 <h3 id="le-premier-compte">Le premier compte <a id="the-first-account"></a></h3>
 <p>Il n'y a pas d'identifiant intégré. Sur un nouveau serveur, la première
 personne qui ouvre le site voit, à la place du formulaire de connexion,
-l'invitation à <strong>créer le compte administrateur</strong> : nom d'utilisateur,
+l'invitation à <strong>créer le compte administrateur</strong>&nbsp;: nom d'utilisateur,
 nom, e-mail et mot de passe. Ce compte devient administrateur du site et
 est connecté aussitôt. Dès qu'un compte existe, la page ne propose plus
 que la connexion.</p>
@@ -392,26 +421,25 @@ démarrage (installations automatisées), définissez à la fois
 avant le premier démarrage.</p>
 <h2 id="configuration-initiale">Configuration initiale <a id="first-time-setup"></a></h2>
 <p>Au premier démarrage (la première fois que les volumes
-<code>app-users</code>/<code>app-db</code> sont vides), l'entrypoint :</p>
+<code>app-users</code>/<code>app-db</code> sont vides), l'entrypoint&nbsp;:</p>
 <ul>
 <li>génère et conserve une clé secrète Flask si <code>GRAMPSWEB_SECRET_KEY</code> a
 été laissée vide</li>
 <li>exécute les migrations de la base des utilisateurs (à chaque
-démarrage, pas seulement au premier : c'est ainsi que s'appliquent
+démarrage, pas seulement au premier&nbsp;: c'est ainsi que s'appliquent
 celles d'une mise à jour)</li>
 <li>crée un <strong>administrateur du site</strong> (rôle 5, sans arbre) seulement si
 <code>GRAMPSWEB_ADMIN_USER</code> et <code>GRAMPSWEB_ADMIN_PASSWORD</code> sont tous deux
-définis ; sinon, c'est le premier visiteur qui le crée, comme décrit
+définis&nbsp;; sinon, c'est le premier visiteur qui le crée, comme décrit
 ci-dessus</li>
 </ul>
 <p>Un administrateur du site commence sans arbre. Sa page d'accueil le
-signale, avec un bouton <strong>Créer un arbre généalogique…</strong> qui ouvre
-<strong>Arbres généalogiques → Gérer les arbres généalogiques…</strong> : cliquez sur
-<strong>Nouveau…</strong>, nommez l'arbre, <strong>Créer</strong>, puis <strong>Sélectionner l'arbre
-généalogique</strong> pour l'ouvrir. De là, <strong>Arbres généalogiques → Importer…</strong>
+signale, avec un bouton <strong>Créer un arbre familial…</strong> qui ouvre
+<strong>Arbres familiaux → Gérer les arbres familiaux…</strong>&nbsp;: cliquez sur
+<strong>Nouveau…</strong>, nommez l'arbre, <strong>Créer</strong>, puis <strong>Sélectionner l'arbre familial</strong> pour l'ouvrir. De là, <strong>Arbres familiaux → Importer…</strong>
 charge un fichier GEDCOM ou Gramps, et <strong>Administration</strong> permet
 d'inviter d'autres personnes.</p>
-<p>Valeurs de <code>role</code>, pour qui pilote l'API par script (<code>gramps_webapi.auth.const</code>) :</p>
+<p>Valeurs de <code>role</code>, pour qui pilote l'API par script (<code>gramps_webapi.auth.const</code>)&nbsp;:</p>
 <table>
 <thead>
 <tr>
@@ -423,7 +451,7 @@ d'inviter d'autres personnes.</p>
 <tbody><tr>
 <td>ADMIN</td>
 <td>5</td>
-<td>Administrateur du site ; seul rôle pouvant être sans arbre</td>
+<td>Administrateur du site&nbsp;; seul rôle pouvant être sans arbre</td>
 </tr>
 <tr>
 <td>OWNER</td>
@@ -483,40 +511,39 @@ curl -sk -X POST https://localhost/api/media/archive/upload/zip \
 curl -sk https://localhost/api/metadata/ -H "Authorization: Bearer $TOKEN" \
   | python3 -m json.tool
 </code></pre>
-<p><strong>Piège connu</strong> : avec <code>GRAMPSWEB_MEDIA_PREFIX_TREE=True</code> (défini par
+<p><strong>Piège connu</strong>&nbsp;: avec <code>GRAMPSWEB_MEDIA_PREFIX_TREE=True</code> (défini par
 défaut dans ce fichier compose), les médias sont stockés sous
 <code>MEDIA_BASE_DIR/&lt;tree_id&gt;/</code>, mais rien ne crée automatiquement ce
-sous-répertoire par arbre — ni <code>POST /api/trees/</code>, ni la tâche
+sous-répertoire par arbre&nbsp;: ni <code>POST /api/trees/</code>, ni la tâche
 d'envoi d'archive média. Envoyer des médias pour un arbre échoue avec
 <code>Directory /app/media/&lt;tree_id&gt; does not exist</code> tant qu'il n'a pas été
-créé une fois :</p>
+créé une fois&nbsp;:</p>
 <pre><code class="language-sh">docker compose -f deploy/docker-compose.yml exec app mkdir -p /app/media/&lt;tree_id&gt;
 </code></pre>
-<p><strong>Envois de médias volumineux qui expirent</strong> : les endpoints d'envoi
+<p><strong>Envois de médias volumineux qui expirent</strong>&nbsp;: les endpoints d'envoi
 aussi bien du fichier unique (<code>POST /api/media/</code>) que de l'archive ZIP
 (<code>POST /api/media/archive/upload/zip</code>) lisent le corps de la requête
 de façon synchrone à l'intérieur du worker gunicorn de <code>app</code> avant de
 transmettre à Celery, donc un fichier volumineux ou une connexion lente
-peut dépasser le délai d'expiration par requête de gunicorn — le
+peut dépasser le délai d'expiration par requête de gunicorn&nbsp;: le
 navigateur voit alors une simple <code>Internal Server Error</code> sans corps
 JSON (venant de gunicorn/Caddy, pas de Gramps). <code>deploy/docker-compose.yml</code>
-fixe <code>GUNICORN_TIMEOUT</code> à 600s par défaut ; l'augmenter encore via
+fixe <code>GUNICORN_TIMEOUT</code> à 600s par défaut&nbsp;; l'augmenter encore via
 <code>GUNICORN_TIMEOUT</code> dans <code>deploy/.env</code> (voir les commentaires de ce
 fichier) si les envois échouent toujours.</p>
 <h2 id="tls">TLS</h2>
 <p><code>caddy</code> est le seul service avec des ports publiés (80/443) et
 termine le TLS devant <code>app</code>. Sans domaine configuré, il génère et
 conserve sa propre AC locale et en émet automatiquement un certificat
-auto-signé (<code>tls internal</code> de <code>deploy/Caddyfile</code>) — les navigateurs
-afficheront un avertissement de confiance la première fois ; l'accepter
+auto-signé (<code>tls internal</code> de <code>deploy/Caddyfile</code>)&nbsp;: les navigateurs
+afficheront un avertissement de confiance la première fois&nbsp;; l'accepter
 pour continuer (ou ajouter l'AC générée au magasin de confiance du
 système/navigateur si vous voulez que l'avertissement disparaisse sans
 vrai domaine). Le port 80 redirige vers le 443.</p>
 <p><strong>Une fois qu'un vrai domaine pointe vers ce serveur</strong>, modifier
-<code>deploy/Caddyfile</code> : remplacer le bloc <code>:443 { tls internal ... }</code> par
+<code>deploy/Caddyfile</code>&nbsp;: remplacer le bloc <code>:443 { tls internal ... }</code> par
 un bloc <code>example.com { ... }</code> de deux lignes, <code>import ratelimit.caddy</code> et
-<code>reverse_proxy app:5000</code>, et supprimer le bloc <code>:80</code> —
-Caddy gère l'émission ACME, le renouvellement et la redirection du
+<code>reverse_proxy app:5000</code>, et supprimer le bloc <code>:80</code>&nbsp;: Caddy gère l'émission ACME, le renouvellement et la redirection du
 port 80 automatiquement pour un vrai domaine, aucune directive <code>tls</code>
 nécessaire. Mettre aussi à jour <code>PUBLIC_URL</code> dans <code>deploy/.env</code> avec le
 vrai domaine <code>https://</code>, puis
@@ -527,7 +554,7 @@ compte les deux changements.</p>
 faire (<code>deploy/ratelimit.caddy</code>), pour qu'un seul onglet, script ou
 utilisateur qui se comporte mal ne puisse pas saturer le serveur et
 ralentir tout le monde. Les requêtes au-delà de la limite reçoivent
-<code>429 Too Many Requests</code> avec un en-tête <code>Retry-After</code> ; les fichiers
+<code>429 Too Many Requests</code> avec un en-tête <code>Retry-After</code>&nbsp;; les fichiers
 statiques du frontend ne sont jamais limités. Gramps Connect lui-même
 attend et réessaie automatiquement après un 429 (et garde au plus 6
 requêtes API en cours à la fois), si bien qu'un utilisateur qui atteint
@@ -560,9 +587,9 @@ partageraient une même limite et que le site serait bridé presque
 aussitôt. Dites à Caddy de faire confiance à ce proxy en ajoutant
 <code>servers { trusted_proxies static &lt;ses plages d'adresses&gt; }</code> au bloc
 d'options globales en haut de <code>deploy/Caddyfile</code> (un exemple commenté s'y
-trouve) ; les limites s'appliquent alors par vrai client, lu depuis
+trouve)&nbsp;; les limites s'appliquent alors par vrai client, lu depuis
 <code>X-Forwarded-For</code>. Ne le définissez pas quand Caddy est directement
-exposé à Internet : les clients pourraient alors falsifier cet en-tête
+exposé à Internet&nbsp;: les clients pourraient alors falsifier cet en-tête
 pour contourner les limites.</p>
 <p>L'image Caddy standard n'inclut pas la limitation de débit, donc <code>caddy</code>
 exécute <code>ghcr.io/&lt;owner&gt;/gramps-connect-caddy</code>, construite à partir de
@@ -573,21 +600,20 @@ vôtre (un vrai domaine, voir <a href="#tls">TLS</a>), gardez la ligne
 cessent de s'appliquer sans prévenir.</p>
 <h2 id="exécuter-gramps-web-à-côté-de-gramps-connect">Exécuter gramps-web à côté de Gramps Connect <a id="running-gramps-web-alongside-gramps-connect"></a></h2>
 <p>Non branché par défaut (pas de service <code>grampsweb</code> dans
-<code>docker-compose.yml</code>), mais utile à savoir : puisque le backend est une
+<code>docker-compose.yml</code>), mais utile à savoir&nbsp;: puisque le backend est une
 instance <code>gramps-web-api</code> ordinaire et non modifiée,
 <code>gramps-project/gramps-web</code> (l'autre frontend officiel de Gramps) peut
-aussi tourner contre ce même backend — mêmes données, mêmes
+aussi tourner contre ce même backend&nbsp;: mêmes données, mêmes
 arbres/utilisateurs, juste une interface différente sur un port
 différent.</p>
 <p><code>gramps-web</code> publie <code>ghcr.io/gramps-project/grampsjs:latest</code> exactement
-pour cela : nginx servant uniquement son propre build statique, aucun
+pour cela&nbsp;: nginx servant uniquement son propre build statique, aucun
 backend intégré. Sa configuration nginx redirige <code>/api</code> en
 reverse-proxy vers une variable d'environnement <code>API_HOST</code> au démarrage
-du conteneur, donc du point de vue du navigateur c'est same-origin —
-pas besoin de <code>GRAMPSWEB_CORS_ORIGINS</code> pour ce cas précis (ce réglage
+du conteneur, donc du point de vue du navigateur c'est same-origin&nbsp;: pas besoin de <code>GRAMPSWEB_CORS_ORIGINS</code> pour ce cas précis (ce réglage
 est pour une instance gramps-web hébergée ailleurs complètement, qui
 appelle en cross-origin plutôt qu'à travers ce proxy).</p>
-<p>Pour l'ajouter, un service <code>docker-compose.yml</code> dans ce genre :</p>
+<p>Pour l'ajouter, un service <code>docker-compose.yml</code> dans ce genre&nbsp;:</p>
 <pre><code class="language-yaml">grampsweb:
   image: ghcr.io/gramps-project/grampsjs:latest
   environment:
@@ -608,18 +634,18 @@ pour un TLS assorti au service <code>app</code>).</p>
 <li>Les données persistent dans des volumes Docker nommés (<code>app-db</code>,
 <code>app-media</code>, <code>app-indexdir</code>, <code>app-users</code>, <code>app-secret</code>, <code>app-cache</code>,
 <code>app-tmp</code>, <code>postgres-data</code>, <code>caddy-data</code>, <code>caddy-config</code>).
-<code>docker compose down</code> (sans <code>-v</code>) les conserve ; <code>docker compose down -v</code> supprime tout (y compris l'AC générée — c'est un nouvel
+<code>docker compose down</code> (sans <code>-v</code>) les conserve&nbsp;; <code>docker compose down -v</code> supprime tout (y compris l'AC générée&nbsp;: c'est un nouvel
 avertissement de confiance du navigateur au prochain démarrage, pas
 seulement une perte de données).</li>
 <li><code>redis</code> (broker/backend de résultats Celery) est requis pour les
 tâches en arrière-plan (indexation de recherche, gros travaux
-d'import/export) — pas optionnel. Il en va de même pour le service
-<code>worker</code> : import, envoi d'archive média et réindexation de
+d'import/export)&nbsp;: pas optionnel. Il en va de même pour le service
+<code>worker</code>&nbsp;: import, envoi d'archive média et réindexation de
 recherche passent tous par Celery une fois
 <code>GRAMPSWEB_CELERY_CONFIG__*</code> défini, et restent pour toujours comme
 une tâche non satisfaite sans quelque chose qui consomme la file
 d'attente. <code>app-cache</code> (<code>/app/cache</code>) doit être un volume partagé
-entre <code>app</code> et <code>worker</code> pour la même raison : le gestionnaire de
+entre <code>app</code> et <code>worker</code> pour la même raison&nbsp;: le gestionnaire de
 requêtes du conteneur app y écrit le fichier envoyé, puis la tâche
 Celery du conteneur worker le relit.</li>
 <li>Le service <code>worker</code> tourne avec <code>--pool=solo</code> (pas de forking), par
@@ -631,14 +657,13 @@ vaut la peine d'être reconsidéré si le débit du worker devient un
 jour un goulot d'étranglement.</li>
 <li>Le cache local côté navigateur de <code>app/</code> (sql.js, OPFS) est
 indexé par un nom de fichier fixe par vue, pas par URL de backend ou
-ID d'arbre — voir <a href="architecture.html#local-first-cache">Architecture</a> pour
+ID d'arbre&nbsp;: voir <a href="architecture.html#local-first-cache">Architecture</a> pour
 le piège que cela cause et comment le résoudre.</li>
-<li><code>.github/workflows/build-docker.yml</code> (déclenchement manuel —
-<code>gh workflow run build-docker.yml</code>, ou l'onglet Actions) construit
+<li><code>.github/workflows/build-docker.yml</code> (déclenchement manuel&nbsp;:   <code>gh workflow run build-docker.yml</code>, ou l'onglet Actions) construit
 <code>deploy/Dockerfile</code> et pousse
 <code>ghcr.io/&lt;owner&gt;/gramps-connect:latest</code>.
 <code>docker compose -f deploy/docker-compose.yml --env-file deploy/.env pull</code>
-récupère cela au lieu de construire localement ; <code>up -d --build</code>
+récupère cela au lieu de construire localement&nbsp;; <code>up -d --build</code>
 reste utile pour l'itération locale sur le Dockerfile lui-même.</li>
 </ul>
 </article>

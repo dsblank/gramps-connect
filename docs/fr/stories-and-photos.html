@@ -58,8 +58,10 @@
 <li><a href="maps.html">Cartes</a></li>
 <li><a href="stories-and-photos.html" aria-current="page">Récits et photos</a></li>
 <li><a href="data-model-and-editing.html">Modèle de données et édition</a></li>
-<li><a href="gramplets.html">Gramplets et boutique d'extensions</a></li>
-<li><a href="administration-and-settings.html">Administration et paramètres</a></li>
+<li><a href="citations.html">Citations</a></li>
+<li><a href="evidence-board.html">Tableau des preuves</a></li>
+<li><a href="gramplets.html">Gramplets et Gramplet Store</a></li>
+<li><a href="administration-and-settings.html">Administration et réglages</a></li>
 </ul>
 <p><strong>Construire et contribuer</strong></p>
 <ul>
@@ -78,93 +80,70 @@
 <article data-lang="fr">
 <p>🌐 <em><a href="../stories-and-photos.html">English</a> · <a href="../de/stories-and-photos.html">Deutsch</a> · <a href="../es/stories-and-photos.html">Español</a> · <a href="../nl/stories-and-photos.html">Nederlands</a> · <a href="../zh-cn/stories-and-photos.html">简体中文</a></em></p>
 <h1 id="récits-et-photos">Récits et photos</h1>
-<p>Des façons de raconter l'histoire de votre famille : récits de vie
+<p>Des façons de raconter l'histoire de votre famille&nbsp;: récits de vie
 générés, blog familial, et photos que vous pouvez comparer et étiqueter.</p>
 <h2 id="récits-de-vie">Récits de vie <a id="life-stories"></a></h2>
 <p>Pour toute personne ou famille, l'application compose un diaporama
-narratif de leur vie : leurs événements, les lieux où ils se sont
+narratif de leur vie&nbsp;: leurs évènements, les lieux où ils se sont
 produits, et les photos associées, avec une courte description écrite pour
 chaque moment. Ces récits sont modifiables, pas figés.</p>
-<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/stories.gif" alt="Modifier l’histoire de George VI : choisir la diapositive de sa naissance, ajouter une phrase à son texte, puis la lire en plein écran avec « Present », où la nouvelle phrase apparaît sous la photo de York Cottage" width="720" height="428"></p>
-<h3 id="options-à-la-génération-dun-récit">Options à la génération d'un récit <a id="options-when-generating-a-story"></a></h3>
-<p>Générer un récit propose d'abord quelques options :</p>
+<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/stories.gif" alt="Modifier l’histoire de George VI&nbsp;: choisir la diapositive de sa naissance, ajouter une phrase à son texte, puis la lire en plein écran avec «&nbsp;Present&nbsp;», où la nouvelle phrase apparaît sous la photo de York Cottage" width="720" height="428"></p>
+<h3 id="commencer-un-nouveau-récit">Commencer un nouveau récit <a id="starting-a-new-story"></a></h3>
+<p>Il y a deux façons d'en commencer un&nbsp;:</p>
 <ul>
-<li><strong>Pour une personne :</strong> inclure aussi ses familles (conjoint, enfants,
-parents, frères et sœurs), pas seulement ses propres événements.</li>
-<li><strong>Pour une famille :</strong> quelles naissances et quels décès de ses membres
+<li><strong>Depuis la page Récits&nbsp;:</strong> cliquez sur <strong>Nouveau récit</strong>, choisissez <strong>Un individu</strong> ou <strong>Une famille</strong>, et cherchez par nom ou par ID Gramps.</li>
+<li><strong>Depuis l'individu ou la famille&nbsp;:</strong> utilisez le <strong>+</strong> de la section Récits de ses détails.</li>
+</ul>
+<p>Dans les deux cas, le récit est fait à partir de ses évènements et ajouté à ses Récits&nbsp;; il figure donc à la fois sur la page Récits et chez lui. <strong>Nouveau récit</strong> est proposé à tous ceux qui peuvent ajouter et modifier dans l'arbre.</p>
+<h3 id="options-à-la-génération-dun-récit">Options à la génération d'un récit <a id="options-when-generating-a-story"></a></h3>
+<p>Générer un récit propose d'abord quelques options&nbsp;:</p>
+<ul>
+<li><strong>Pour une personne&nbsp;:</strong> inclure aussi ses familles (conjoint, enfants,
+parents, frères et sœurs), pas seulement ses propres évènements.</li>
+<li><strong>Pour une famille&nbsp;:</strong> quelles naissances et quels décès de ses membres
 inclure.</li>
 </ul>
 <h3 id="ce-que-dit-un-récit-généré">Ce que dit un récit généré <a id="what-a-generated-story-says"></a></h3>
-<p>Chaque diapositive commence par une phrase, que vous pouvez ensuite
-réécrire. Les personnes sont nommées comme on les dirait, prénoms d'abord
-(« George V Windsor »), sans ID. Un suffixe comme « Jr » ou « III » est
-conservé, mais un titre qu'un import GEDCOM a rangé comme suffixe (« King
-of England ») est laissé de côté.</p>
-<p>Quand un moment appartient à un parent, la phrase dit de qui il s'agit :
-« Son père, George V Windsor, est né… », « Ses parents, …, se sont
-mariés… », « Leur fille, …, est morte… ». La diapositive d'ouverture
-compte les moments et donne les années de la personne, par exemple « 13
-moments de la vie de George VI Windsor (1895–1952). »</p>
-<p>Les lieux dans les phrases omettent les parties vides du nom du lieu, les
-codes comme les codes postaux, et une partie qui ne fait que répéter la
-précédente, si bien que « , Florence, , Florence, Italy » se lit
-« Florence, Italy ». La description propre d'un événement est ajoutée
-après la phrase, sans les appels de note (« [124] ») que porte un texte
-copié de Wikipédia, et réduite à sa première phrase quand elle est
-longue.</p>
+<p>Chaque diapositive commence par une phrase, que vous pouvez ensuite réécrire. Les phrases sont écrites en anglais, quelle que soit la langue de l'application, donc réécrivez-les avec vos propres mots si vous écrivez dans une autre. Les personnes sont nommées comme on les dirait, prénoms d'abord («&nbsp;George V Windsor&nbsp;»), sans ID. Un suffixe comme «&nbsp;Jr&nbsp;» ou «&nbsp;III&nbsp;» est conservé, mais un titre qu'un import GEDCOM a rangé comme suffixe («&nbsp;King of England&nbsp;») est laissé de côté.</p>
+<p>Quand un moment appartient à un parent, la phrase dit de qui il s'agit&nbsp;:
+«&nbsp;Son père, George V Windsor, est né…&nbsp;», «&nbsp;Ses parents, …, se sont
+mariés…&nbsp;», «&nbsp;Leur fille, …, est morte…&nbsp;». La diapositive d'ouverture
+compte les moments et donne les années de la personne, par exemple «&nbsp;13
+moments de la vie de George VI Windsor (1895–1952).&nbsp;»</p>
+<p>Les lieux dans les phrases omettent les parties vides du nom du lieu, les codes comme les codes postaux, et une partie qui ne fait que répéter la précédente, si bien que «&nbsp;, Florence, , Florence, Italy&nbsp;» se lit «&nbsp;Florence, Italy&nbsp;». La description propre d'un évènement est ajoutée après la phrase, sans les appels de note («&nbsp;[124]&nbsp;») que porte un texte copié de Wikipédia, et réduite à sa première phrase quand elle est longue. Elle commence par une majuscule même quand la description n'en a pas.</p>
+<h3 id="les-évènements-sans-phrase-toute-faite">Les évènements sans phrase toute faite <a id="events-without-a-ready-made-sentence"></a></h3>
+<p>Les évènements courants ont leur propre phrase («&nbsp;was born&nbsp;», «&nbsp;were married&nbsp;», «&nbsp;retired&nbsp;»). Tout autre évènement est nommé, suivi de la personne concernée&nbsp;: «&nbsp;Cause of death of Abraham Lincoln on 14 Apr 1865 in Ford's Theater, Washington DC, USA.&nbsp;» Les types d'évènement de Gramps y sont écrits avec les majuscules d'une phrase ordinaire («&nbsp;Cause of death&nbsp;», et non «&nbsp;Cause Of Death&nbsp;»). Un type d'évènement personnalisé garde les majuscules que vous lui avez données, car il peut contenir un nom ou une abréviation.</p>
 <p>Les données de gestion qu'un import GEDCOM laisse sous forme
-d'événements, comme « _UPD » (date de dernière modification de
-l'enregistrement), un numéro d'ancêtre ou un « Reference Number » sans
+d'évènements, comme «&nbsp;_UPD&nbsp;» (date de dernière modification de
+l'enregistrement), un numéro d'ancêtre ou un «&nbsp;Reference Number&nbsp;» sans
 date ni lieu, n'ont pas de diapositive.</p>
 <h3 id="les-photos-dun-récit-généré">Les photos d'un récit généré <a id="photos-on-a-generated-story"></a></h3>
-<p>Une diapositive montre la photo propre de l'événement s'il en a une.
+<p>Une diapositive montre la photo propre de l'évènement s'il en a une.
 Sinon, elle montre le portrait de la personne concernée par le moment et,
-pour un événement de couple comme un mariage, les portraits des deux
-conjoints. À défaut, elle montre une photo du lieu. Les événements propres
-de la personne ne répètent pas son portrait sur chaque diapositive :
+pour un évènement de couple comme un mariage, les portraits des deux
+conjoints. À défaut, elle montre une photo du lieu. Les évènements propres
+de la personne ne répètent pas son portrait sur chaque diapositive&nbsp;:
 comme toute diapositive sans photo, ils montrent la photo de la
 diapositive d'ouverture.</p>
 <h3 id="modifier-un-récit">Modifier un récit <a id="editing-a-story"></a></h3>
 <p>La modification d'un récit est organisée comme l'éditeur de récits
 téléchargés (voir
-<a href="#changing-a-downloaded-story">Modifier un récit téléchargé</a>) : les
+<a href="#changing-a-downloaded-story">Modifier un récit téléchargé</a>)&nbsp;: les
 diapositives en liste à gauche, les champs de la diapositive choisie au
 milieu, et le récit lui-même qui se joue à droite. Sur un écran étroit,
 les trois sont empilés.</p>
-<p>Chaque ligne de la liste montre la première photo de la diapositive et
-son titre, ou son événement si elle n'a pas de titre propre. Cliquez sur
-une diapositive pour la modifier, et faites-la glisser vers le haut ou le
-bas de la liste pour la déplacer. <strong>Récit</strong>, en haut de la liste, contient
-les réglages du récit lui-même (voir plus bas).</p>
-<p>Une diapositive a un titre, un événement, son texte et ses photos.
-L'événement fixe la date et le lieu de la diapositive, qui viennent de
-l'arbre à chaque affichage du récit. À côté de l'en-tête de la
-diapositive, ↑ et ↓ la déplacent, <strong>Dupliquer</strong> en fait une copie juste
-après, et <strong>Supprimer</strong> la retire. <strong>Ajouter une diapositive</strong>, sous la
-liste, place une nouvelle diapositive vide juste après celle que vous
-modifiez.</p>
-<h3 id="léditeur-de-récits-dans-votre-langue">L'éditeur de récits dans votre langue <a id="the-story-editor-in-your-language"></a></h3>
-<p>L'éditeur de récits, les commandes de Présenter et les outils de dessin
-et l'aide de l'éditeur de superpositions de carte sont dans la langue de
-Gramps Connect quand c'est l'allemand, l'espagnol, le français ou le
-néerlandais, les langues dont dispose le lecteur de récits. Les autres
-boutons de l'éditeur de superpositions suivent le reste de l'application.
-Dans toute autre langue, tout cela utilise les traductions du reste de
-l'application, peu nombreuses pour l'instant.</p>
-<p>Il ne s'agit que de la langue des boutons et des libellés. Le texte d'un
-récit reste tel qu'il a été écrit, et son réglage <strong>Langue</strong> (ci-dessous)
-est distinct : c'est la langue dans laquelle le récit est écrit, pas celle
-dans laquelle vous le modifiez.</p>
+<p>Chaque ligne de la liste montre la première photo de la diapositive et son titre, ou son évènement si elle n'a pas de titre propre. Cliquez sur une diapositive pour la modifier, et faites glisser la poignée (⋮⋮) à sa gauche vers le haut ou le bas de la liste pour la déplacer (voir <a href="data-model-and-editing.html#dragging-to-reorder">Faire glisser pour réordonner</a> pour l'écran tactile et le clavier). <strong>Récit</strong>, en haut de la liste, contient les réglages du récit lui-même (voir plus bas).</p>
+<p>Une diapositive a un titre, un évènement, son texte et ses photos. L'évènement fixe la date et le lieu de la diapositive, qui viennent de l'arbre à chaque affichage du récit. À côté de l'en-tête de la diapositive, <strong>Dupliquer</strong> en fait une copie juste après, et <strong>Supprimer</strong> la retire. <strong>Ajouter une diapositive</strong>, sous la liste, place une nouvelle diapositive vide juste après celle que vous modifiez.</p>
 <h3 id="réglages-du-récit">Réglages du récit <a id="story-settings"></a></h3>
 <p><strong>Récit</strong>, en haut de la liste des diapositives, contient le titre du
-récit et deux réglages :</p>
+récit et deux réglages&nbsp;:</p>
 <ul>
-<li><strong>Langue</strong> : la langue dans laquelle le récit est écrit, sous forme de
+<li><strong>Langue</strong>&nbsp;: la langue dans laquelle le récit est écrit, sous forme de
 code court comme <code>en</code>, <code>de</code> ou <code>fr-CA</code>. Un récit téléchargé l'enregistre,
 si bien que les boutons du lecteur sont dans cette langue quand il l'a.
 Laissée vide, un téléchargement utilise la langue réglée dans Gramps
 Connect.</li>
-<li><strong>Carte</strong> : comment la carte démarre quand le récit se joue. <strong>Au choix
+<li><strong>Carte</strong>&nbsp;: comment la carte démarre quand le récit se joue. <strong>Au choix
 du spectateur</strong> (par défaut) et <strong>Carte actuelle</strong> démarrent sur la carte
 d'aujourd'hui, <strong>Cartes historiques pour l'année de chaque diapositive</strong>
 démarre sur la carte de l'époque de chaque diapositive, et <strong>Pas de
@@ -174,70 +153,35 @@ entre la carte actuelle et les cartes historiques pendant la lecture.</li>
 <p>Les deux s'appliquent à Présenter, à l'aperçu à côté de l'éditeur et aux
 téléchargements.</p>
 <h3 id="plusieurs-photos-sur-une-diapositive">Plusieurs photos sur une diapositive <a id="several-photos-on-a-slide"></a></h3>
-<p>Une diapositive peut montrer plusieurs photos. <strong>Choisir un existant…</strong> en
-prend une parmi les médias de votre arbre, et <strong>Téléverser une photo</strong> en
-ajoute de nouvelles depuis votre ordinateur (elles deviennent tout de
-suite des médias de votre arbre, même si vous annulez ensuite le récit).
-↑ et ↓ les ordonnent et <strong>Retirer</strong> en enlève une de la diapositive en la
-laissant dans votre arbre.</p>
+<p>Une diapositive peut montrer plusieurs photos. <strong>Choisir un existant…</strong> en prend une parmi les médias de votre arbre, et <strong>Téléverser une photo</strong> en ajoute de nouvelles depuis votre ordinateur (elles deviennent tout de suite des médias de votre arbre, même si vous abandonnez ensuite le récit). Faites glisser une photo par sa poignée (⋮⋮) pour les ordonner, et <strong>Retirer</strong> en enlève une de la diapositive en la laissant dans votre arbre.</p>
 <p>Pendant la lecture, la diapositive montre sa première photo, avec une
-petite vignette de chaque photo en dessous : cliquez sur l'une pour
+petite vignette de chaque photo en dessous&nbsp;: cliquez sur l'une pour
 l'afficher à la place. Les récits téléchargés gardent toutes les photos,
 sauf celles que les options de confidentialité laissent de côté, vérifiées
-photo par photo. Seules les images apparaissent sur une diapositive : un
+photo par photo. Seules les images apparaissent sur une diapositive&nbsp;: un
 PDF ou un autre fichier peut être ajouté mais n'est pas affiché. Une
 diapositive sans photo propre montre la première photo de la diapositive
 d'ouverture, comme avant.</p>
-<h3 id="voir-un-récit-pendant-quon-le-modifie">Voir un récit pendant qu'on le modifie <a id="seeing-a-story-as-you-edit-it"></a></h3>
-<p>Le côté droit de l'éditeur joue le récit à la diapositive que vous
-modifiez, et se met à jour un instant après chaque changement : nouveau
-texte, autre événement ou autres photos, ou diapositives ajoutées et
-déplacées. Ses flèches parcourent les diapositives, et l'éditeur suit.
-<strong>Présenter</strong>, en haut, joue le récit en plein écran à partir de la
-diapositive que vous modifiez.</p>
-<h3 id="annuler-et-rétablir-pendant-la-modification-dun-récit">Annuler et rétablir pendant la modification d'un récit <a id="undo-and-redo-while-editing-a-story"></a></h3>
-<p><strong>Défaire</strong> (↶) et <strong>Refaire</strong> (↷), en haut de l'éditeur, reculent et
-avancent dans les changements faits depuis que vous avez ouvert le récit
-pour le modifier, y compris les diapositives ajoutées, retirées et
-déplacées. Ctrl+Z et Ctrl+Maj+Z (ou Ctrl+Y) font de même, sauf pendant la
-saisie dans un champ, où ils annulent votre frappe comme d'habitude. Une
-saisie dans un champ compte pour une seule étape. <strong>Annuler</strong> jette toujours tout ce que vous avez changé.</p>
 <h3 id="présenter-un-récit">Présenter un récit <a id="presenting-a-story"></a></h3>
-<p><strong>Présenter</strong> joue un récit en plein écran, une diapositive à la fois.
-Utilisez les flèches du clavier ou balayez pour passer d'une diapositive à
-l'autre. Quand le récit a des lieux, une carte remplit l'arrière-plan et
-se déplace vers le lieu de chaque diapositive. Un lieu qui n'est qu'un
-point est montré avec sa région autour (Le Havre avec Paris et Londres en
-vue), pour qu'on voie où il se trouve. Un lieu avec une forme ou une
-superposition de carte historique est cadré autour de celle-ci, mais
-jamais plus près que la ville où il se trouve. Les formes gardent la
-couleur et l'opacité de remplissage reçues dans l'éditeur de
-superpositions, comme dans la vue Carte.</p>
-<p>La diapositive d'ouverture montre où se déroule tout le récit : la carte
+<p><strong>Présenter</strong>, sous le titre du récit, le joue en plein écran, une diapositive à la fois. Utilisez les flèches du clavier ou balayez pour passer de l'une à l'autre. Quand le récit a des lieux, une carte remplit l'arrière-plan et se déplace vers le lieu de chaque diapositive. Un lieu qui n'est qu'un point est montré avec sa région autour (Le Havre avec Paris et Londres en vue), pour qu'on voie où il se trouve. Un lieu avec une forme ou une surcouche de carte historique est cadré autour de celle-ci, mais jamais plus près que la ville où il se trouve. Les formes gardent la couleur et l'opacité de remplissage reçues dans l'éditeur de surcouches, comme dans la vue Carte.</p>
+<p>La diapositive d'ouverture montre où se déroule tout le récit&nbsp;: la carte
 englobe tous ses lieux à la fois, avec un point sur chacun. À partir du
 premier moment, une épingle marque le lieu de la diapositive actuelle, et
 une diapositive sans lieu laisse la carte où elle était, l'épingle
 estompée.</p>
-<h3 id="le-sélecteur-de-carte-sur-un-petit-écran">Le sélecteur de carte sur un petit écran <a id="the-map-switch-on-a-small-screen"></a></h3>
-<p>Pendant la lecture d'un récit, le sélecteur de carte <strong>Auto</strong>,
-<strong>Standard</strong> et <strong>Historique</strong> se trouve au milieu de la barre du haut.
-Quand la fenêtre est trop étroite pour qu'il tienne entre le titre du
-récit et les boutons de droite, comme sur un téléphone, il passe sur une
-ligne à lui juste sous la barre, et la diapositive descend pour lui faire
-de la place, si bien que rien ne se chevauche.</p>
 <h3 id="mettre-en-forme-le-texte-dune-diapositive">Mettre en forme le texte d'une diapositive <a id="formatting-a-slides-text"></a></h3>
 <p>Le texte d'une diapositive peut utiliser le <strong>gras</strong> et l'<em>italique</em> (les
 boutons au-dessus du champ de texte, ou <code>**gras**</code> et <code>*italique*</code> tapés
-directement). Les retours à la ligne que vous tapez sont conservés en
+directement). Les retours à la ligne que vous saisissez sont conservés en
 présentation, et une ligne vide commence un nouveau paragraphe. Rien
 d'autre n'est traité comme mise en forme, donc le texte a le même aspect
 dans un récit téléchargé qu'ici.</p>
 <h3 id="télécharger-un-récit">Télécharger un récit <a id="downloading-a-story"></a></h3>
 <p><strong>Télécharger</strong>, à côté de <strong>Présenter</strong> sur un récit, l'enregistre sous
-la forme d'un seul fichier <code>.story.zip</code> : le texte, les dates et les lieux
+la forme d'un seul fichier <code>.story.zip</code>&nbsp;: le texte, les dates et les lieux
 de chaque diapositive, ses photos, et les formes de carte et
-superpositions de cartes historiques. Le fichier n'a besoin de rien
-d'autre pour s'ouvrir : ni Gramps Connect, ni serveur, ni compte. C'est un
+surcouches de cartes historiques. Le fichier n'a besoin de rien
+d'autre pour s'ouvrir&nbsp;: ni Gramps Connect, ni serveur, ni compte. C'est un
 instantané, donc les modifications ultérieures de votre arbre ne changent
 pas un récit déjà téléchargé.</p>
 <p>Les photos sont redimensionnées pour l'affichage à l'écran et
@@ -250,20 +194,20 @@ trouvent dans le projet
 <a href="https://github.com/dsblank/gramps-connect-stories" target="_blank" rel="noreferrer noopener">gramps-connect-stories</a>.</p>
 <h3 id="options-de-confidentialité-au-téléchargement">Options de confidentialité au téléchargement <a id="privacy-options-when-downloading"></a></h3>
 <p>Un fichier téléchargé laisse derrière lui les contrôles d'accès de votre
-arbre, donc la boîte de dialogue de téléchargement demande quoi inclure :</p>
+arbre, donc la boîte de dialogue de téléchargement demande quoi inclure&nbsp;:</p>
 <ul>
 <li><strong>Inclure les données marquées privées</strong> (désactivé par défaut).
-Désactivé, il laisse de côté les diapositives sur des événements ou des
-personnes privés, les photos et superpositions de carte privées, et le
+Désactivé, il laisse de côté les diapositives sur des évènements ou des
+personnes privés, les photos et surcouches de carte privées, et le
 lieu de toute diapositive dont le lieu est privé. Affiché seulement si
-vous pouvez voir les enregistrements privés ; sinon, ils ne vous ont
+vous pouvez voir les enregistrements privés&nbsp;; sinon, ils ne vous ont
 jamais été envoyés.</li>
 <li><strong>Inclure les personnes vivantes</strong> (désactivé par défaut). Désactivé, il
 laisse de côté les diapositives sur toute personne peut-être encore en
 vie, et toute photo où elle apparaît, selon la même règle que les
 exports de Gramps lui-même.</li>
-<li><strong>Inclure les ID d'enregistrement</strong> (désactivé par défaut). Ajoute les
-ID Gramps des événements et des photos du récit, pour que quelqu'un qui
+<li><strong>Inclure les identifiants des enregistrements</strong> (désactivé par défaut). Ajoute les
+ID Gramps des évènements et des photos du récit, pour que quelqu'un qui
 a accès à votre arbre puisse retrouver les enregistrements.</li>
 </ul>
 <p>Quand vous changez les interrupteurs, la boîte de dialogue montre combien
@@ -277,9 +221,9 @@ téléchargé tant que vous n'activez pas l'interrupteur correspondant.</p>
 par e-mail, mettre sur une clé USB ou partager par n'importe quel service
 de partage de fichiers. Qui le reçoit peut l'ouvrir dans le
 <a href="https://dsblank.github.io/gramps-connect-stories/" target="_blank" rel="noreferrer noopener">Gramps Connect Story Viewer</a>,
-une page web gratuite qui le joue exactement comme <strong>Présenter</strong> :
+une page web gratuite qui le joue exactement comme <strong>Présenter</strong>&nbsp;:
 choisissez ou déposez le fichier, puis utilisez les flèches du clavier ou
-balayez entre les diapositives. Le récit n'est jamais téléversé ; il reste
+balayez entre les diapositives. Le récit n'est jamais téléversé&nbsp;; il reste
 sur son ordinateur.</p>
 <p>Pour montrer un récit sur un blog ou un site familial, la page du Story
 Viewer propose un court extrait de code à coller.</p>
@@ -288,7 +232,7 @@ Viewer propose un court extrait de code à coller.</p>
 de là. Collez l'adresse du fichier dans le champ prévu pour un lien vers
 un .story.zip, sous <strong>Ouvrir un récit…</strong>, et choisissez <strong>Ouvrir le
 lien</strong>. Le récit s'ouvre, et l'adresse de la page elle-même devient un
-lien direct vers lui : l'adresse du lecteur suivie de <code>?src=</code> et de
+lien direct vers lui&nbsp;: l'adresse du lecteur suivie de <code>?src=</code> et de
 l'adresse du fichier.</p>
 <p>Pendant la lecture d'un récit ouvert de cette façon, <strong>Copier le lien</strong>
 dans la barre du haut copie ce lien, y compris la diapositive où vous
@@ -296,7 +240,7 @@ dans la barre du haut copie ce lien, y compris la diapositive où vous
 un fichier de votre ordinateur n'a pas de lien à partager, donc le bouton
 n'est pas affiché.</p>
 <p>Le site qui héberge le fichier doit permettre aux autres sites de le
-récupérer. GitHub et GitHub Pages le permettent ; les liens de partage de
+récupérer. GitHub et GitHub Pages le permettent&nbsp;; les liens de partage de
 Dropbox, Google Drive et OneDrive généralement pas, car ils mènent à une
 page d'aperçu plutôt qu'au fichier. S'il ne peut pas être récupéré, le
 lecteur le dit.</p>
@@ -313,10 +257,10 @@ montre chaque diapositive telle que les lecteurs la verront.</p>
 l'allemand, l'espagnol, le français ou le néerlandais, et en anglais
 sinon.</p>
 <p><strong>Enregistrer</strong> écrit les modifications dans le fichier ouvert, sous
-Chrome et Edge ; les autres navigateurs téléchargent une nouvelle copie.
+Chrome et Edge&nbsp;; les autres navigateurs téléchargent une nouvelle copie.
 Le travail non enregistré est gardé dans le navigateur, donc fermer
 l'onglet ne le perd pas. Comme le lecteur, l'éditeur fonctionne
-entièrement dans votre navigateur : le récit n'est jamais téléversé. La
+entièrement dans votre navigateur&nbsp;: le récit n'est jamais téléversé. La
 seule exception est <strong>Chercher sur Wikidata</strong>, qui envoie le nom d'un lieu
 à Wikidata quand vous cliquez dessus.</p>
 <p>Les modifications faites là-bas restent dans ce fichier et ne reviennent
@@ -326,44 +270,138 @@ fichier à partir de votre arbre tel qu'il est alors, sans elles.</p>
 <p>Pendant la lecture d'un récit, la légende et le crédit de chaque photo
 apparaissent en dessous, reliés par un point, et le crédit est affiché
 exactement tel qu'il est écrit. Les versions précédentes mettaient un
-« © » devant chaque crédit, ce qui était faux pour les photos du domaine
+«&nbsp;©&nbsp;» devant chaque crédit, ce qui était faux pour les photos du domaine
 public ou sous licence libre.</p>
 <p>Dans Gramps Connect, les deux viennent de l'enregistrement Média de la
-photo, à chaque affichage ou téléchargement du récit :</p>
+photo, à chaque affichage ou téléchargement du récit&nbsp;:</p>
 <ul>
-<li><strong>Légende :</strong> la description du média. Une description qui est en fait
-un nom de fichier, comme <code>York_Cottage.jpg</code>, est nettoyée en « York
-Cottage » ; un nom de fichier d'appareil photo, comme <code>IMG_2041</code>, ne
+<li><strong>Légende&nbsp;:</strong> la description du média. Une description qui est en fait
+un nom de fichier, comme <code>York_Cottage.jpg</code>, est nettoyée en «&nbsp;York
+Cottage&nbsp;»&nbsp;; un nom de fichier d'appareil photo, comme <code>IMG_2041</code>, ne
 donne pas de légende.</li>
-<li><strong>Crédit :</strong> Gramps n'a pas de champ pour cela, donc il est lu dans les
+<li><strong>Crédit&nbsp;:</strong> Gramps n'a pas de champ pour cela, donc il est lu dans les
 attributs du média, par leur nom. Un attribut <strong>Credit</strong> est utilisé
 tel qu'il est écrit. Sinon, le crédit est construit à partir de
 <strong>Author</strong>, <strong>Photographer</strong>, <strong>Creator</strong>, <strong>Artist</strong> ou <strong>Copyright</strong>,
-puis <strong>License</strong>, puis <strong>Source</strong>, par exemple « John Fielding · CC BY
-2.0 · Wikimedia Commons ».</li>
+puis <strong>License</strong>, puis <strong>Source</strong>, par exemple «&nbsp;John Fielding · CC BY
+2.0 · Wikimedia Commons&nbsp;».</li>
 </ul>
-<p>Dans le Story Editor, vous pouvez taper vous-même la légende et le crédit
+<p>Dans le Story Editor, vous pouvez saisir vous-même la légende et le crédit
 de chaque photo. Écrivez le crédit comme le demande la licence de la
-photo : par exemple « Jane Smith · CC BY-SA 4.0 · Wikimedia Commons » pour
-une photo sous licence libre, ou « © Jane Smith » pour une photo que vous
+photo&nbsp;: par exemple «&nbsp;Jane Smith · CC BY-SA 4.0 · Wikimedia Commons&nbsp;» pour
+une photo sous licence libre, ou «&nbsp;© Jane Smith&nbsp;» pour une photo que vous
 avez la permission d'utiliser.</p>
-<h2 id="un-blog-familial">Un blog familial <a id="a-family-blog"></a></h2>
-<p>Écrivez vos propres billets, avec un titre, un auteur, un texte libre et
-des photos.</p>
-<p>La vue <strong>Blog</strong> de la barre latérale liste chaque billet dans un fil
-façon magazine que l'on peut parcourir. Cliquez sur Afficher pour en voir
-un en plein écran. Le billet le plus récent apparaît aussi sur l'Accueil.</p>
-<p>En coulisse, un billet est une Source ordinaire étiquetée « Blog », avec
-son texte en Note jointe, il est donc consultable par la recherche et
-modifiable comme tout autre enregistrement.</p>
+<h2 id="les-articles-et-le-blog-familial">Les articles et le blog familial <a id="articles-and-the-family-blog"></a></h2>
+<p>Écrivez vos propres articles, avec un titre, un auteur, un texte mis en forme et des photos, et téléchargez-les en PDF. Un article que vous voulez montrer à la famille peut aussi être affiché dans le blog.</p>
+<p>La vue <strong>Articles</strong> de la barre latérale liste tous les articles, le plus récent d'abord. Cliquez sur Afficher pour en voir un en plein écran. Une coche dans la colonne <strong>Dans le blog</strong> marque ceux qui sont affichés dans le blog, et eux seuls apparaissent dans la section Blog de l'Accueil.</p>
+<p>Techniquement, un article est une source ordinaire étiquetée «&nbsp;Article&nbsp;» avec son texte dans une note rattachée, donc on peut le chercher et le modifier comme tout autre enregistrement. Un article affiché dans le blog est aussi étiqueté «&nbsp;Blog&nbsp;». Ceux qui ont été écrits avant que les articles n'existent n'ont que cette étiquette, et apparaissent dans la même liste, comme ceux qui ont été étiquetés «&nbsp;Report&nbsp;» quand les articles s'appelaient des rapports.</p>
+<h3 id="afficher-un-article-dans-le-blog">Afficher un article dans le blog <a id="showing-an-article-in-the-blog"></a></h3>
+<p>En haut de la page d'écriture se trouve une case <strong>Afficher dans le blog</strong>. Cochez-la pour faire de l'article un article de blog, et décochez-la pour le retirer du blog sans rien supprimer. La même case est là quand vous modifiez l'article.</p>
+<h3 id="les-articles-dans-la-liste-des-sources">Les articles dans la liste des sources <a id="articles-in-the-sources-list"></a></h3>
+<p>Une source étiquetée «&nbsp;Article&nbsp;» ou «&nbsp;Blog&nbsp;» est un article partout où vous la rencontrez, pas seulement dans la liste Articles. Dans la liste des sources, ou après avoir suivi un lien vers elle, ses détails ont les mêmes boutons <strong>Afficher</strong>, <strong>Télécharger</strong> et <strong>Éditer</strong>, et <strong>Éditer</strong> ouvre l'éditeur d'articles.</p>
+<p>L'éditeur de sources ordinaire est toujours là en haut, sous <strong>Modifier comme source</strong>, pour les champs qu'un article n'utilise pas, comme les informations de publication et les dépôts. Articles l'a aussi.</p>
+<h3 id="les-détails-dun-article">Les détails d'un article <a id="a-posts-details"></a></h3>
+<p>Sélectionner un article montre son texte, écrit en entier, avec l'ID Gramps de la note, son type et la date de son dernier changement, au-dessus de ses étiquettes, photos et notes. Cliquez sur l'ID de la note pour l'ouvrir dans la liste des notes.</p>
+<h3 id="écrire-un-article">Écrire un article <a id="writing-a-post"></a></h3>
+<p><strong>Nouvel article</strong>, dans la vue Articles, ouvre une page en plein écran faite pour écrire toute une histoire&nbsp;: un grand titre, l'auteur, les photos de l'article et une large zone d'écriture. Le texte s'écrit avec le même éditeur que n'importe quelle note, il peut donc contenir du gras, de l'italique, du surlignage, du texte coloré, des liens vers des individus et d'autres enregistrements, et des images placées dans le texte (voir <a href="data-model-and-editing.html#formatting-a-note">Mettre en forme une note</a>).</p>
+<p>La première photo sous <strong>Media</strong> est montrée en grand en haut de l'article, et les autres en rangée de vignettes sous le texte&nbsp;; faites glisser une photo par la poignée (⋮⋮) à sa gauche pour changer l'ordre. Pour une image au milieu de l'histoire, utilisez plutôt le bouton d'image de l'éditeur.</p>
+<h3 id="montrer-une-partie-dune-image">Montrer une partie d'une image <a id="showing-part-of-a-picture"></a></h3>
+<p>Une image placée dans le texte n'a pas à être la photo entière. Pour n'en montrer qu'un détail, comme une ligne d'une page de recensement ou un visage dans un groupe, cliquez sur l'image dans l'éditeur et choisissez <strong>Recadrer</strong>. La liste montre les cadres déjà dessinés sur cette photo, sur les individus, citations et autres enregistrements qui l'utilisent, chacun avec un petit aperçu. Choisissez-en un, et le texte montre cette partie, agrandie, dans l'article et dans son PDF.</p>
+<p>La note ne garde pas de copie du cadre, seulement l'enregistrement dont il vient. Changez le cadre là où il est dessiné, dans la section Media de cet enregistrement, et chaque article qui l'utilise montre la nouvelle partie. Si ce cadre ou cet enregistrement est retiré plus tard, c'est l'image entière qui s'affiche. Pour faire un nouveau cadre, dessinez-le dans la section Media de l'enregistrement auquel il appartient, puis choisissez-le ici. <strong>Afficher toute l'image</strong>, dans la même liste, annule le recadrage.</p>
+<p>La photo elle-même n'est jamais modifiée.</p>
+<h3 id="mettre-une-carte-dans-un-article">Mettre une carte dans un article <a id="putting-a-map-in-a-post"></a></h3>
+<p>Pour montrer où quelque chose s'est passé, cliquez sur <strong>Plan</strong> dans la barre d'outils de l'éditeur et choisissez un lieu&nbsp;; seuls ceux qui ont des coordonnées sont listés. Une image de la carte autour de ce lieu, avec son épingle et son nom, est ajoutée au texte. Elle s'affiche dans l'article, où cliquer dessus ouvre le lieu sur la carte, et dans le PDF.</p>
+<p>L'article ne retient que le lieu dont il s'agit, donc si ses coordonnées sont corrigées, tous les articles qui ont cette carte suivent. Le zoom convient au genre de lieu, plus près pour une maison que pour un pays. Un lieu supprimé, ou dont les coordonnées ont été retirées plus tard, ne montre pas de carte. Dans le PDF, un lieu marqué privé est omis sauf si vous choisissez d'inclure les données privées.</p>
+<p>Si le lieu a des surcouches de carte, elles sont dessinées sur la carte, qui se cadre pour les faire tenir (voir <a href="maps.html#pictures-of-a-place-with-overlays">Cartes</a>).</p>
+<h3 id="choisir-où-vont-les-sources">Choisir où vont les sources <a id="choosing-where-the-sources-go"></a></h3>
+<p>Quand un article contient des liens vers des citations ou des sources, son PDF les numérote dans le texte (1a, 2b…) et les liste à la fin sous un titre <strong>Sources</strong>. Pour mettre cette liste ailleurs, par exemple avant un paragraphe de conclusion ou avant les photos, cliquez sur le bouton <strong>Bibliographie</strong> de la barre d'outils de l'éditeur. Il ajoute une ligne <code>{{bibliography}}</code>, et la liste est écrite là au lieu de la fin. Déplacez ou supprimez cette ligne comme n'importe quelle autre.</p>
+<p>À la lecture de l'article à l'écran, cette ligne apparaît comme une note disant que les sources sont listées dans le PDF. Un article sans cette ligne garde sa liste à la fin.</p>
+<h3 id="écrire-avec-un-aperçu-en-direct">Écrire avec un aperçu en direct <a id="writing-with-a-live-preview"></a></h3>
+<p>Dans une fenêtre large, la page d'écriture est divisée en deux&nbsp;: le texte à gauche, et à droite l'article tel qu'il se lira, mis à jour pendant que vous écrivez. On y voit la photo principale, les images et leurs recadrages, la carte, et l'endroit où iront les sources. Dans une fenêtre plus étroite, le choix <strong>Écrire</strong> ou <strong>Aperçu</strong> en haut montre l'un ou l'autre.</p>
+<h3 id="modifier-un-article">Modifier un article <a id="editing-a-post"></a></h3>
+<p>Sélectionnez un article dans la vue Articles et cliquez sur <strong>Éditer</strong>, à côté d'<strong>Afficher</strong>. L'article s'ouvre dans la même page en plein écran que pour l'écriture, avec son titre, son auteur, ses photos et son texte actuels. <strong>Enregistrer</strong> remet vos changements dans le même article&nbsp;; une photo que vous gardez reste telle qu'elle était, recadrage compris.</p>
+<p>Une modification n'est pas gardée comme brouillon à la façon d'un nouvel article. <strong>Fermer</strong> avec des changements non enregistrés demande avant de les jeter. <strong>Éditer</strong> n'est proposé qu'à ceux qui ont le droit de modifier l'arbre.</p>
+<h3 id="les-brouillons-dun-article">Les brouillons d'un article <a id="drafts-of-a-post"></a></h3>
+<p>Ce que vous écrivez est gardé au fur et à mesure dans votre navigateur, donc <strong>Fermer</strong>, un rechargement ou un onglet fermé ne le perdent pas&nbsp;: le prochain <strong>Nouvel article</strong> reprend là où vous en étiez. Le brouillon est effacé quand vous choisissez <strong>Enregistrer</strong> ou <strong>Abandonner</strong>. Il est gardé séparément pour chaque arbre et chaque utilisateur, et seulement dans ce navigateur.</p>
+<p>Échap ne ferme pas cette page, pour qu'un Échap destiné à un menu de la barre d'outils ne puisse pas fermer l'article par accident.</p>
+<h3 id="télécharger-un-article-en-pdf">Télécharger un article en PDF <a id="downloading-a-post-as-a-pdf"></a></h3>
+<p>Sélectionnez un article dans la vue Articles et cliquez sur <strong>Télécharger</strong>, à côté d'<strong>Afficher</strong>, pour l'enregistrer en PDF, à garder, imprimer ou envoyer à des proches qui n'utilisent pas Gramps Connect. Quand vous lisez un article en plein écran, la flèche de téléchargement en haut à droite, à côté du bouton de fermeture, fait la même chose. Le PDF contient le titre, l'auteur et la date, la photo principale, le texte avec sa mise en forme et ses images, et les autres photos deux par rangée avec leurs descriptions.</p>
+<p>Choisissez le papier <strong>A4</strong> ou <strong>Letter</strong>&nbsp;; le choix de départ est celui qui est courant là où vous êtes. Le PDF est fait dans votre navigateur (ou l'application de bureau), donc rien n'est envoyé où que ce soit.</p>
+<h3 id="les-sources-dans-un-article-téléchargé">Les sources dans un article téléchargé <a id="sources-in-a-downloaded-post"></a></h3>
+<p>On ne peut pas cliquer sur un lien imprimé, donc le PDF écrit les sources en toutes lettres. Chaque lien du texte vers une citation ou une source est suivi d'un petit numéro, et <strong>Sources</strong>, à la fin, les liste dans l'ordre où l'article les mentionne pour la première fois, comme les rapports de Gramps impriment les notes de fin&nbsp;: chaque source une fois, avec en dessous ses citations marquées de lettres (un appel se lit donc «&nbsp;1a&nbsp;»). Chacune est écrite dans le format qu'utilise son propre panneau Citation. Pour que la source d'un fait soit écrite, liez les mots à la citation en écrivant l'article.</p>
+<p>Un lien vers une page web reste cliquable, avec son adresse imprimée derrière. Un lien vers un individu, un lieu ou un autre enregistrement n'est plus que son texte.</p>
+<h3 id="confidentialité-au-téléchargement-dun-article">Confidentialité au téléchargement d'un article <a id="privacy-when-downloading-a-post"></a></h3>
+<p>Si vous pouvez voir les données privées, <strong>Inclure les données privées</strong> est proposé, et désactivé au départ. Désactivé, il laisse de côté les photos et les citations marquées privées ainsi que les citations d'une source privée, et la boîte de dialogue dit combien. Un article lui-même marqué privé ne peut être téléchargé qu'avec l'interrupteur activé, puisque son texte ne peut pas être omis. Le texte écrit dans l'article n'est pas changé, donc vérifiez qu'il ne mentionne rien que vous préféreriez ne pas partager.</p>
+<h2 id="les-photos-dun-enregistrement">Les photos d'un enregistrement <a id="photos-on-a-record"></a></h2>
+<h3 id="choisir-la-photo-qui-vient-en-premier">Choisir la photo qui vient en premier <a id="choosing-which-photo-comes-first"></a></h3>
+<p>Un individu, une famille, un lieu ou un autre enregistrement peut avoir plusieurs photos, et la première est l'image utilisée pour lui&nbsp;: c'est la photo d'une personne dans les cases des diagrammes et sur la page Accueil, celle qu'utilise un récit généré, et l'image que Gramps lui-même montre.</p>
+<p>Pour changer celle qui vient en premier, ouvrez l'enregistrement et, sous <strong>Media</strong> dans le panneau à côté, faites glisser une photo par la poignée (⋮⋮) à sa gauche et déposez-la en haut. Les poignées apparaissent quand vous pouvez modifier et que l'enregistrement a plus d'un élément sous <strong>Media</strong> (voir <a href="data-model-and-editing.html#dragging-to-reorder">Faire glisser pour réordonner</a>).</p>
+<p>Le formulaire d'édition de l'enregistrement a les mêmes poignées dans sa liste <strong>Media</strong>&nbsp;; là, le nouvel ordre est conservé quand vous choisissez <strong>Enregistrer</strong>. Déplacer une photo conserve sa zone sélectionnée (le recadrage utilisé pour un visage), et chaque déplacement peut s'annuler depuis l'Historique de l'enregistrement comme tout autre changement.</p>
+<h3 id="les-citations-et-notes-du-lien-dune-photo">Les citations et notes du lien d'une photo <a id="citations-and-notes-on-a-photos-link"></a></h3>
+<p>Le lien entre un enregistrement et une photo ou un document peut porter ses propres citations, notes et attributs. Par exemple, une note peut dire qui a identifié la personne dans une photo de groupe, ou une citation peut dire d'où vient la copie d'un acte. Dans Gramps, ils appartiennent au lien, pas à l'enregistrement ni à la photo.</p>
+<p>Cliquez sur une photo sous <strong>Media</strong> dans la page d'un enregistrement, ou sur un enregistrement sous <strong>Référencé par</strong> dans la page d'une photo. Le panneau du bas commence par le lien lui-même, par exemple <strong>Mary Smith</strong> dans <strong>Photo de mariage 1920</strong>, une petite image de la zone sélectionnée et <strong>Éditer la relation</strong>, puis les citations, notes et attributs éventuels du lien.</p>
+<p><strong>Éditer la relation</strong> ouvre une seule boîte de dialogue pour le lien&nbsp;: <strong>Modifier la zone</strong> choisit une autre partie de l'image (comme le bouton ✂ de la ligne), et en dessous se trouvent les citations, notes et attributs du lien, chacun avec <strong>+</strong> pour en ajouter. <strong>Enregistrer</strong> garde tout à la fois (voir <a href="data-model-and-editing.html#editing-a-relationship">Modifier une relation</a>).</p>
+<p>Les changements sont enregistrés dans l'enregistrement qui contient la photo, et peuvent s'annuler depuis son Historique.</p>
+<h3 id="les-photos-sur-la-page-accueil">Les photos sur la page Accueil <a id="photos-on-the-home-page"></a></h3>
+<p>La page Accueil montre la première photo de chaque enregistrement à côté de lui&nbsp;: votre individu par défaut, et les individus, familles, lieux et autres enregistrements listés sous Consultés récemment, Journal des modifications, Signets, Anniversaires et Blog. Une photo utilise la même zone (le recadrage choisi pour un visage) que dans les diagrammes. Un enregistrement sans photo montre son icône habituelle, comme les discussions et les récits.</p>
+<p>Cliquer sur la photo ouvre l'enregistrement, comme cliquer sur son nom. De là, vous pouvez continuer vers ses diagrammes, sa carte, etc.</p>
 <h2 id="comparaisons-de-photos">Comparaisons de photos <a id="photo-comparisons"></a></h2>
-<p>Superposez deux photos. C'est utile pour des paires « avant/après », ou
+<p>Superposez deux photos. C'est utile pour des paires «&nbsp;avant/après&nbsp;», ou
 pour comparer des photos de la même personne à différents âges.</p>
+<h3 id="ajouter-une-photo-à-comparer">Ajouter une photo à comparer <a id="adding-a-photo-to-compare"></a></h3>
+<p>Sur la page d'une photo, cliquez sur «&nbsp;+&nbsp;» à côté de <strong>Comparaisons</strong>. Cherchez une autre photo déjà dans l'arbre, ou cliquez sur <strong>Téléverser une image</strong> pour en ajouter une depuis votre ordinateur, comme un meilleur scan, une copie restaurée ou la même maison aujourd'hui.</p>
+<p>L'image téléversée devient un nouvel élément de la liste des médias, lié à cette photo comme comparaison et prêt pour le curseur. Elle n'est pas ajoutée aux individus ni aux lieux auxquels la photo d'origine est rattachée&nbsp;; utilisez «&nbsp;+&nbsp;» dans leurs pages si elle y a aussi sa place.</p>
 <h2 id="étiqueter-des-photos">Étiqueter des photos <a id="tagging-photos"></a></h2>
 <p>Dessinez une zone sur une photo pour indiquer qui ou quoi s'y trouve.
 Ouvrez la photo en plein écran et cliquez sur un visage ou un objet
 étiqueté pour aller directement à la page de cette personne ou de cet
 enregistrement.</p>
+<h3 id="identifier-les-personnes-dune-photo">Identifier les personnes d'une photo <a id="identifying-people-in-a-photo"></a></h3>
+<p>Dans la vue en taille réelle d'une photo, le bouton rond à côté des boutons de zoom, <strong>Identifier quelqu'un sur cette photo</strong>, vous permet d'indiquer qui y figure. Il est là pour tous ceux qui peuvent modifier l'arbre.</p>
+<p>Quand il est activé, le bouton devient jaune et faire glisser dessine un cadre au lieu de déplacer la photo. Vous pouvez quand même d'abord zoomer pour atteindre un petit visage. Dessinez un cadre autour du visage de quelqu'un, et <strong>Qui est-ce&nbsp;?</strong> s'ouvre en dessous. Saisissez un nom pour trouver la personne dans l'arbre, ou choisissez <strong>Nouvel individu</strong> pour ajouter quelqu'un qui n'y est pas encore&nbsp;; son prénom et son nom sont remplis d'après ce que vous avez saisi, et vous pouvez les changer avant de l'ajouter.</p>
+<p>Il reste activé, pour que vous puissiez encadrer plusieurs personnes à la suite. Échap abandonne le cadre en cours, puis désactive le bouton, puis ferme la photo.</p>
+<p>Chaque personne est enregistrée dès que vous la nommez, avec un avis qui a un <strong>Annuler</strong>. Sur le <a href="evidence-board.html#photos-and-the-people-in-them">tableau des preuves</a>, elle attend comme point en suspens jusqu'à l'enregistrement du tableau.</p>
+<h2 id="des-répertoires-pour-les-photos-et-les-documents">Des répertoires pour les photos et les documents <a id="folders-for-photos-and-documents"></a></h2>
+<p>La liste des médias montre vos photos et documents dans des répertoires, comme le gestionnaire de fichiers de votre ordinateur. Les répertoires sont gardés dans l'arbre familial, donc tous ceux qui y travaillent voient les mêmes.</p>
+<h3 id="afficher-les-médias-par-répertoires">Afficher les médias par répertoires <a id="showing-media-as-folders"></a></h3>
+<p>L'arborescence des répertoires est à gauche, avec <strong>Media</strong> en haut, qui contient tous les autres. Les répertoires et fichiers du répertoire ouvert sont au milieu, sous forme d'images.</p>
+<p>Ouvrir un répertoire montre ses détails dans le panneau de droite&nbsp;: combien de fichiers il contient, combien de répertoires et combien de fichiers en tout, et de quelles sortes de fichiers il s'agit. <strong>Ajouter des médias ici</strong> y ajoute des fichiers, et un autre bouton sélectionne tous ses fichiers, prêts à être déplacés ensemble. Cliquez sur un fichier pour le voir dans le panneau à la place.</p>
+<p>Le choix en haut à droite de la liste des médias passe des répertoires à une liste avec des colonnes, comme les autres listes&nbsp;; <strong>Colonnes</strong> est là quand c'est la liste qui s'affiche. L'application se souvient de votre choix, et des répertoires que vous aviez ouverts.</p>
+<p>Aller à un fichier depuis ailleurs, comme les photos d'un individu ou l'Historique, ouvre le répertoire où il se trouve et le montre.</p>
+<p>Cliquez sur un répertoire pour l'ouvrir&nbsp;; la flèche à côté le déplie ou le replie sans quitter celui où vous êtes. Quand l'arborescence est active, les flèches du clavier s'y déplacent et Entrée ouvre un répertoire.</p>
+<p>Faites glisser le trait entre l'arborescence et les fichiers pour l'élargir ou la rétrécir. Double-cliquez sur le trait pour le remettre en place. La largeur est mémorisée dans ce navigateur, séparément de celle de l'arborescence des lieux.</p>
+<p>Un fichier est dans un répertoire parce que quelqu'un l'y a mis. Ceux qui viennent de Gramps sur un ordinateur avec ses propres répertoires apparaissent dans ceux-ci, et les nouveaux téléversements commencent dans <strong>Media</strong>, en haut.</p>
+<p>Chercher ou filtrer dans la liste montre les correspondances du répertoire ouvert et de ceux qu'il contient. Ouvrez <strong>Media</strong> pour chercher partout.</p>
+<h3 id="le-répertoire-système">Le répertoire Système <a id="the-system-folder"></a></h3>
+<p>Certains enregistrements de médias ne sont pas des photos ou des documents de famille&nbsp;: ce sont des choses que l'application garde pour vous, comme les Gramplets, les filtres enregistrés, les règles personnalisées, les colonnes de liste, les surcouches de carte, et les rapports et exports. Ils vont dans <strong>Système</strong>, dans un répertoire par genre, chacun avec sa petite image, pour ne pas encombrer les fichiers de la famille. Chaque genre s'utilise toujours depuis son endroit habituel (le menu Gramplets, la boîte de dialogue Filtres, la liste Sortie, etc.).</p>
+<p>Les fichiers de Système ne peuvent pas être déplacés, et rien ne peut y être déplacé. Dans la vue en liste, ils s'affichent comme avant.</p>
+<h3 id="déplacer-des-fichiers-dans-des-répertoires">Déplacer des fichiers dans des répertoires <a id="moving-files-into-folders"></a></h3>
+<p>Faites glisser un fichier sur un répertoire&nbsp;: dans l'arborescence, dans le chemin au-dessus des fichiers, ou parmi les fichiers. Faire glisser l'un de plusieurs fichiers sélectionnés les déplace tous. Pendant ce temps, un répertoire fermé s'ouvre si vous maintenez un moment les fichiers au-dessus.</p>
+<p>Vous pouvez aussi sélectionner des fichiers et utiliser <strong>Déplacer vers un répertoire…</strong>, qui fonctionne sans souris et sur un téléphone ou une tablette. Cliquez sur un fichier, puis Ctrl+clic (Cmd sur un Mac) pour en ajouter, Maj+clic pour prendre tous ceux qui sont entre les deux, ou Ctrl+A (Cmd+A) pour prendre tous les fichiers du répertoire.</p>
+<p>Le panneau de droite montre le <strong>Répertoire</strong> d'un fichier sous sa date, dans la liste comme dans les répertoires. <strong>Déplacer…</strong>, à côté, ne déplace que ce fichier, sans passer aux répertoires.</p>
+<p>Un déplacement est enregistré comme un seul changement, avec un avis qui a un <strong>Annuler</strong>, quel que soit le nombre de fichiers. Déplacer demande des droits d'éditeur ou plus.</p>
+<h3 id="ajouter-des-fichiers-à-un-répertoire">Ajouter des fichiers à un répertoire <a id="adding-files-to-a-folder"></a></h3>
+<p>Quand la liste des médias montre les répertoires, les nouveaux fichiers vont dans celui qui est ouvert&nbsp;: <strong>Ajouter des médias</strong> dans le panneau de droite, <strong>Ajouter → Médias…</strong> et les fichiers glissés sur la fenêtre depuis votre ordinateur y arrivent tous, et l'avis dit dans quel répertoire ils sont allés. Les fichiers ajoutés pendant que <strong>Système</strong> est ouvert vont en haut, dans <strong>Media</strong>.</p>
+<p>Sur le tableau des preuves, <strong>Une piste&nbsp;?</strong> demande dans quel répertoire mettre un nouveau scan ou une nouvelle photo, sous <strong>Le mettre dans le répertoire</strong>, et s'en souvient pour le suivant.
+Un fichier déjà présent peut aussi servir de point de départ&nbsp;: sélectionnez-le et cliquez sur <strong>Une piste&nbsp;?</strong> au-dessus de ses détails (voir <a href="evidence-board.html#starting-from-a-file-already-in-the-tree">Partir d'un fichier déjà dans l'arbre</a>).</p>
+<p>Chaque fichier que vous ajoutez garde son propre nom, comme <em>grandma 1923.jpg</em>, dans son titre et dans un attribut appelé <strong>Nom du fichier</strong>, même si le serveur le stocke sous un nom à lui. Télécharger le fichier plus tard lui rend ce nom d'origine. Un fichier ajouté avant que les noms ne soient gardés se télécharge sous son titre, comme <em>Grandma 1923.jpg</em>, plutôt que sous la suite de lettres et de chiffres du serveur.</p>
+<p>Dans un arbre familial <a href="installing.html#adding-photos-to-a-tree-from-gramps">utilisé directement depuis Gramps sur ordinateur</a>, le fichier garde aussi son nom sur votre ordinateur, dans un répertoire correspondant.</p>
+<h3 id="nouveaux-répertoires">Nouveaux répertoires <a id="new-folders"></a></h3>
+<p><strong>Nouveau répertoire</strong> en crée un dans celui qui est ouvert. <strong>Déplacer vers un répertoire…</strong> peut aussi en créer un&nbsp;: choisissez un répertoire, puis saisissez le nom du nouveau à y mettre. Un nouveau répertoire n'est conservé qu'une fois que vous y déplacez des fichiers.</p>
+<h3 id="renommer-et-retirer-des-répertoires">Renommer et retirer des répertoires <a id="renaming-and-removing-folders"></a></h3>
+<p>Quand un répertoire est ouvert, le panneau de droite a <strong>Renommer le répertoire…</strong> et <strong>Retirer le répertoire…</strong> pour tous ceux qui peuvent modifier l'arbre.</p>
+<p>Renommer garde tout ce que contient le répertoire à sa place, répertoires intérieurs compris. S'il en existe déjà un avec le nouveau nom, les fichiers sont réunis avec les siens.</p>
+<p>Retirer un répertoire ne supprime aucun fichier&nbsp;: ce qu'il contenait monte dans celui du dessus, de même que ses répertoires. Dans les deux cas, c'est enregistré comme un seul changement, avec un avis qui a un <strong>Annuler</strong>.</p>
+<h3 id="ce-que-change-un-répertoire">Ce que change un répertoire <a id="what-a-folder-changes"></a></h3>
+<p>Mettre un fichier dans un répertoire ne déplace pas le fichier sur le serveur ni sur l'ordinateur de qui que ce soit, et il reste rattaché aux mêmes individus, lieux et évènements. Gramps garde le répertoire dans un attribut de l'enregistrement de média appelé <strong>Folder</strong>, donc il apparaît aussi dans les attributs de l'éditeur de médias, dans Gramps Connect et dans Gramps.</p>
+<h3 id="vérifier-les-fichiers-médias">Vérifier les fichiers médias <a id="checking-media-files"></a></h3>
+<p><strong>Outils → Vérifier les fichiers médias…</strong> examine tous les enregistrements de médias, comme l'outil équivalent de Gramps, et liste ce qui demande votre attention, chaque fois avec un moyen de le corriger. Il est pour tous ceux qui peuvent modifier l'arbre, et ne vérifie que quand vous l'ouvrez, car trouver les fichiers manquants oblige à chercher chaque fichier.</p>
+<ul>
+<li><strong>Fichiers introuvables</strong>&nbsp;: l'enregistrement est là, mais le serveur n'a pas de fichier pour lui. <strong>Téléverser le fichier</strong> remet le même fichier là où l'enregistrement l'attend&nbsp;; un fichier différent est refusé. <strong>En restaurer plusieurs depuis un ZIP…</strong> en remet beaucoup d'un coup.</li>
+<li><strong>Fichiers enregistrés avec un emplacement complet sur un ordinateur</strong>, comme <em>C:\Users\…</em>, que le serveur ne peut pas atteindre. Si les fichiers ont été copiés dans le répertoire de médias de l'arbre, ou si un répertoire de fichiers a été déplacé, donnez le début de leurs emplacements et ce qu'il doit devenir&nbsp;: le bouton de modification les change tous en un seul changement, vérifie à nouveau et dit combien de fichiers sont maintenant trouvés, avec un <strong>Annuler</strong>. Les fichiers qui n'ont pas de répertoire à eux apparaissent alors dans celui que nomme leur nouvel emplacement.</li>
+<li><strong>Le même fichier ajouté deux fois</strong>&nbsp;: des enregistrements qui contiennent exactement le même fichier. <strong>Comparer et fusionner</strong> garde un enregistrement et y déplace tout ce qui était rattaché à l'autre.</li>
+</ul>
+<p>Cliquez sur le titre d'un enregistrement pour y aller dans la liste des médias. Un fichier introuvable le dit aussi dans le panneau de droite, avec un lien vers cette vérification.</p>
 </article>
 <footer><a href="https://github.com/dsblank/gramps-connect/wiki/Stories-and-Photos.fr">GitHub Wiki</a></footer>
 </main>
