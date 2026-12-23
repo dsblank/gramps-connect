@@ -289,7 +289,7 @@ function EventCard({ event, onOpen, onClose }: EventCardProps) {
       style={{ position: "absolute", left: 12, bottom: 42, width: 280, zIndex: 3 }}
     >
       <Group justify="space-between" wrap="nowrap" gap="xs" mb={4}>
-        <Text size="sm" fw={600} lineClamp={2}>{event.type || "Event"}</Text>
+        <Text size="sm" fw={600} lineClamp={2}>{t(event.type || "Event")}</Text>
         <CloseButton size="sm" onClick={onClose} aria-label={t("Close event details")} />
       </Group>
       <Group gap="xs" mb="xs">
@@ -307,7 +307,8 @@ function EventCard({ event, onOpen, onClose }: EventCardProps) {
 
 function matches(event: TimelineEvent, needle: string): boolean {
   return (
-    event.type.toLowerCase().includes(needle) ||
+    // As shown, and in English, which Gramps itself stores.
+    [t(event.type), event.type].some((type) => type.toLowerCase().includes(needle)) ||
     event.placeTitle.toLowerCase().includes(needle) ||
     event.description.toLowerCase().includes(needle) ||
     event.grampsId.toLowerCase().includes(needle)

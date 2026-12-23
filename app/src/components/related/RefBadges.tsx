@@ -20,24 +20,26 @@ function PrivateBadge({ refMeta }: { refMeta?: RefMeta }) {
 }
 
 /** ChildRef's frel/mrel, EventRef's role, PersonRef's rel, RepoRef's
- * call_number/media_type -- whichever one this ref type carries. */
+ * call_number/media_type -- whichever one this ref type carries. Gramps'
+ * own values ("Birth", "Family") in the app's language; an association's
+ * `rel` is the person's own words, so it shows as written. */
 function RelationBadge({ refMeta }: { refMeta?: RefMeta }) {
   if (!refMeta) return null;
   const parts: string[] = [];
   if (refMeta.frel || refMeta.mrel) {
     if (refMeta.frel && refMeta.frel === refMeta.mrel) {
-      parts.push(refMeta.frel);
+      parts.push(t(refMeta.frel));
     } else {
-      if (refMeta.frel) parts.push(`father: ${refMeta.frel}`);
-      if (refMeta.mrel) parts.push(`mother: ${refMeta.mrel}`);
+      if (refMeta.frel) parts.push(`${t("Father")}: ${t(refMeta.frel)}`);
+      if (refMeta.mrel) parts.push(`${t("Mother")}: ${t(refMeta.mrel)}`);
     }
   }
   // "Primary" is the common case (the person the event is actually
   // about) -- noisy to badge on every single row, so only unusual roles
   // (Witness, Clergy, ...) are called out.
-  if (refMeta.role && refMeta.role !== "Primary") parts.push(refMeta.role);
+  if (refMeta.role && refMeta.role !== "Primary") parts.push(t(refMeta.role));
   if (refMeta.rel) parts.push(refMeta.rel);
-  if (refMeta.call_number) parts.push(`call #${refMeta.call_number}`);
+  if (refMeta.call_number) parts.push(`${t("Call number")}: ${refMeta.call_number}`);
   if (refMeta.date && !isEmptyDate(refMeta.date as GrampsDate)) {
     const text = displayDate(refMeta.date);
     if (text) parts.push(text);

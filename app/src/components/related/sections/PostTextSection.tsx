@@ -30,7 +30,7 @@ export function PostTextSection({ detail, onNavigate }: SectionProps) {
         <Anchor component="button" type="button" size="sm" onClick={() => onNavigate("note", handle)}>
           {[note.gramps_id ? `[${note.gramps_id}]` : "", t("Note")].filter(Boolean).join(" ")}
         </Anchor>
-        {note.type && <Text size="sm">{note.type}</Text>}
+        {note.type && <Text size="sm">{t(note.type)}</Text>}
         {typeof note.change === "number" && (
           <Text size="sm" title={formatChangeTitle(note.change)}>{formatChange(note.change)}</Text>
         )}

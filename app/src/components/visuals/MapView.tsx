@@ -631,12 +631,12 @@ function PlaceCard({ place, events, contributor, onOpen, onClose }: PlaceCardPro
           {events.map((event) => (
             <div key={event.handle}>
               <Text size="xs" fw={500}>
-                {event.type}
+                {t(event.type)}
                 {/* Said out loud rather than left blank -- an undated event
                     is still why this marker is here, and a bare type would
                     read as a rendering gap. */}
                 <Text span size="xs" c="dimmed" fw={400}>
-                  {" · "}{event.dateText || "no date"}
+                  {" · "}{event.dateText || t("no date")}
                 </Text>
               </Text>
               {contributor?.get(event.handle) && (
