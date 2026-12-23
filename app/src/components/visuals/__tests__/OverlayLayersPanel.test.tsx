@@ -86,3 +86,24 @@ it("keeps shapes with one name that show at the same time as rows of their own",
   );
   expect(await screen.findAllByText("Field")).toHaveLength(2);
 });
+
+it("says what a state was called only when that was another name", async () => {
+  vi.mocked(apiFetch).mockImplementation(async () => new Response(JSON.stringify({
+    type: "FeatureCollection",
+    features: [region("Iowa", { begin: "1838", end: "1846" }), region("Iowa", { begin: "1846" })]
+      .map((f, i) => ({ ...f, properties: { ...f.properties, nameThen: i ? "Iowa" : "Iowa Territory" } })),
+  })));
+  const panel = (year: number) => (
+    <MantineProvider>
+      <OverlayLayersPanel
+        places={[{ handle: "p4", title: "Midwest", kmlMedia: ["m4"] } as unknown as MapPlace]}
+        ohmYear={year} onFlyTo={() => {}} hiddenKeys={new Set()} onToggleHidden={() => {}}
+        opacityOverrides={new Map()} onOverrideOpacity={() => {}}
+      />
+    </MantineProvider>
+  );
+  const { rerender } = render(panel(1840));
+  expect((await screen.findByText(/^Midwest ·/)).textContent).toBe("Midwest · called Iowa Territory · from 1838 to 1846");
+  rerender(panel(1900));
+  expect(screen.getByText(/^Midwest ·/).textContent).toBe("Midwest · from 1846");
+});

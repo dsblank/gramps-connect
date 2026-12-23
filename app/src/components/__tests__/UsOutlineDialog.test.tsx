@@ -17,12 +17,20 @@ import { treeAncestors } from "../../store/govImport";
 import { fetchOverlaySource } from "../../store/kmlMedia";
 import { createOverlay } from "../../store/mapOverlays";
 import { attachRefListEntry } from "../../store/refListApi";
-import { CountyOutlineDialog } from "../CountyOutlineDialog";
+import { UsOutlineDialog } from "../UsOutlineDialog";
 
 const square = (n: number) => ({ type: "MultiPolygon", coordinates: [[[[0, 0], [n, 0], [n, n], [0, n], [0, 0]]]] });
 const INDEX = { counties: [
   { id: "gas_bartow", name: "Bartow", state: "Georgia", begin: "1832-12-03", versions: 2, bbox: [0, 0, 2, 2], otherNames: ["Cass"] },
   { id: "mos_cass", name: "Cass", state: "Missouri", begin: "1835-03-03", versions: 2, bbox: [0, 0, 2, 2] },
+] };
+const STATES = { states: [
+  { id: "ga", name: "Georgia", begin: "1783-09-03", versions: 1, bbox: [0, 0, 2, 2] },
+  { id: "ia", name: "Iowa", begin: "1838-07-03", versions: 2, bbox: [0, 0, 2, 2], otherNames: ["Iowa Territory"] },
+] };
+const IOWA = { type: "FeatureCollection", features: [
+  { type: "Feature", properties: { name: "Iowa", timespan: { begin: "1838-07-03", end: "1846-12-27" }, nameThen: "Iowa Territory", change: "Created Iowa Territory." }, geometry: square(2) },
+  { type: "Feature", properties: { name: "Iowa", timespan: { begin: "1846-12-28" }, nameThen: "Iowa", change: "The state of Iowa was created." }, geometry: square(1) },
 ] };
 const OUTLINE = { type: "FeatureCollection", features: [
   { type: "Feature", properties: { name: "Bartow, Georgia", timespan: { begin: "1832-12-03", end: "1861-12-05" }, nameThen: "Cass", stateThen: "Georgia", change: "CASS created from CHEROKEE." }, geometry: square(2) },
@@ -36,7 +44,8 @@ beforeAll(() => {
   globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
 });
 beforeEach(() => {
-  vi.stubGlobal("fetch", vi.fn(async (url: string) => new Response(JSON.stringify(url.endsWith("index.json") ? INDEX : OUTLINE))));
+  vi.stubGlobal("fetch", vi.fn(async (url: string) => new Response(JSON.stringify(
+    url.endsWith("states.json") ? STATES : url.endsWith("index.json") ? INDEX : url.endsWith("/states/ia.geojson") ? IOWA : OUTLINE))));
   vi.mocked(treeAncestors).mockReset().mockResolvedValue([{ handle: "s", _class: "Place", name: { value: "Georgia" } }] as never);
   vi.mocked(fetchOverlaySource).mockReset().mockResolvedValue(undefined);
   vi.mocked(createOverlay).mockReset().mockResolvedValue("overlay1");
@@ -51,7 +60,7 @@ function open(overlays: string[] = []) {
   render(
     <MantineProvider>
       <Notifications />
-      <CountyOutlineDialog place={{ handle: "p1", name: { value: "Cass County" } }} overlays={overlays} onClose={onClose} onChanged={onChanged} />
+      <UsOutlineDialog place={{ handle: "p1", name: { value: "Cass County" } }} overlays={overlays} onClose={onClose} onChanged={onChanged} />
     </MantineProvider>,
   );
   return { onClose, onChanged };
@@ -74,6 +83,20 @@ it("suggests the county, steps through its versions, adds it, and takes it back"
   await waitFor(() => expect(onChanged).toHaveBeenCalledTimes(2));
 });
 
+it("finds a state, shows the territory it was, and adds it", async () => {
+  open();
+  await screen.findByText("CASS renamed BARTOW.");
+  fireEvent.change(screen.getByLabelText("Find a county or state"), { target: { value: "iowa terr" } });
+  fireEvent.click(await screen.findByText("Iowa"));
+  await screen.findByText("The state of Iowa was created.");
+  fireEvent.keyDown(screen.getByRole("slider"), { key: "ArrowLeft" });
+  await screen.findByText("Created Iowa Territory.");
+  expect(screen.getByText(/· called Iowa Territory$/)).toBeTruthy();
+  fireEvent.click(addButton());
+  await waitFor(() => expect(createOverlay).toHaveBeenCalled());
+  expect(vi.mocked(createOverlay).mock.calls[0].slice(3)).toEqual(["Iowa", "https://dsblank.github.io/historical-county-outlines/states/ia.geojson"]);
+});
+
 it("won't add an outline the place already has", async () => {
   vi.mocked(fetchOverlaySource).mockResolvedValue("https://dsblank.github.io/historical-county-outlines/counties/gas_bartow.geojson");
   open(["m1"]);
@@ -84,7 +107,7 @@ it("won't add an outline the place already has", async () => {
 it("finds another county by typing, and stays open when adding fails", async () => {
   const { onClose } = open();
   await screen.findByText("CASS renamed BARTOW.");
-  fireEvent.change(screen.getByLabelText("Find a county"), { target: { value: "cass mo" } });
+  fireEvent.change(screen.getByLabelText("Find a county or state"), { target: { value: "cass mo" } });
   fireEvent.click(await screen.findByText("Cass, Missouri"));
   vi.mocked(attachRefListEntry).mockRejectedValue(new Error("No permission"));
   await screen.findByRole("img", { name: "Outline of Cass, Missouri" });
