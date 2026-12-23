@@ -297,6 +297,21 @@ die mehr als zehn Jahre jünger sind als der Vater.</p>
 <p>Ein Datum selbst ist keine Zahl, verwende also sein <code>.sortval</code> oder
 <code>.dateval[2]</code> (das Jahr). Fehlt ein Wert, etwa ein nicht verzeichneter Tod
 oder ein Geburtsereignis ohne Datum, ist das Ergebnis leer statt falsch.</p>
+<h3 id="text-verbinden">Text verbinden <a id="joining-text"></a></h3>
+<p><code>+</code> verbindet auch Text: <code>primary_name.first_name + ' ' + primary_name.surname_list[0].surname</code> ergibt „John Smith“, was eine
+nützliche Spalte ist (siehe unten). Text und eine Zahl lassen sich nicht
+verbinden, und fehlt ein Teil, ist das Ergebnis leer.</p>
+<h3 id="den-ersten-wert-wählen-der-nicht-leer-ist">Den ersten Wert wählen, der nicht leer ist <a id="picking-the-first-value-that-isnt-empty"></a></h3>
+<p><code>or</code> zwischen zwei Werten ergibt den ersten, der nicht leer ist:
+<code>primary_name.call or primary_name.first_name</code> ist also der Rufname einer
+Person oder ihr Vorname, wenn sie keinen Rufnamen hat. Das geht auch mit
+Zahlen: <code>birth.date.dateval[2] or death.date.dateval[2]</code> ist das
+Geburtsjahr oder das Todesjahr, wenn die Geburt kein Datum hat. Setze es in
+Klammern, um es mit etwas anderem zu verbinden: <code>(primary_name.call or primary_name.first_name) + ' ' + primary_name.surname_list[0].surname</code>.
+In einem Filter vergleichst du es mit etwas, etwa <code>(primary_name.call or primary_name.first_name) == 'Will'</code>; <code>or</code> zwischen Bedingungen
+funktioniert wie bisher.</p>
+<p>Text zu verbinden und einen Wert mit <code>or</code> zu wählen braucht GOQL 0.5.28
+oder neuer auf dem Server.</p>
 <h2 id="daten">Daten <a id="dates"></a></h2>
 <p><code>Date('...')</code> versteht gewöhnlichen Datumstext, also findet
 <code>birth.date.sortval &gt;= Date('Jan 1, 1968')</code> alle, die an diesem Tag oder

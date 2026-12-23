@@ -146,7 +146,8 @@ dasteht, kannst du es direkt in der App verbessern. Schalte auf dem Tab
 <strong>Allgemein</strong> unter <strong>Sprache</strong> die Option <strong>Beim Übersetzen helfen</strong> ein
 (dafür ist eine andere Sprache als Englisch nötig). Danach erscheint auf
 jeder Seite in der Statusleiste unten im Fenster ein Schalter
-<strong>Übersetzen</strong>.</p>
+<strong>Übersetzen</strong>. Ist ein Dialog geöffnet, schwebt derselbe Schalter
+darüber, sodass du auch die Texte des Dialogs übersetzen kannst.</p>
 <p>Solange <strong>Übersetzen</strong> eingeschaltet ist, öffnet ein Klick auf einen
 beliebigen Text ein Fenster, statt das zu tun, was der Text sonst tut; der
 Zeiger wird zur Erinnerung ein Fadenkreuz. Schalte es aus, um die App wie
@@ -162,6 +163,11 @@ stellt die frühere Formulierung wieder her. Wörter, die aus Gramps selbst
 stammen, verbesserst du am besten in den Übersetzungen von Gramps, was
 allen hilft; das Fenster verlinkt dorthin, und du kannst trotzdem eine
 andere Formulierung für diese App vorschlagen.</p>
+<p>Manche Texte haben eine Lücke, die die App füllt, etwa mit einem Namen
+oder einer Zahl. Das Feld zeigt sie mit der Lücke in geschweiften
+Klammern: „Mit der Vorlage des Stammbaums geschrieben ({name}).“ Behalte
+<code>{name}</code> in deiner Formulierung, wo immer es im Satz hingehört, dann passt
+sie für jeden Namen. <strong>Speichern</strong> wartet, bis es da ist.</p>
 <p>Deine Vorschläge bleiben in diesem Browser, und in deinem Stammbaum wird
 nichts geändert. Unter <strong>Sprache</strong> in den Einstellungen listet eine Tabelle
 jeden Vorschlag mit dem englischen Text, der bisherigen Übersetzung, deiner
@@ -175,6 +181,24 @@ GitHub-Issue oder einen Beitrag im Gramps-Forum einfügst; dort wird jeder
 Vorschlag geprüft, bevor er übernommen wird. Wenn du <strong>Beim Übersetzen
 helfen</strong> ausschaltest, verschwindet der Schalter <strong>Übersetzen</strong>, deine
 Vorschläge bleiben erhalten.</p>
+<p>Deine Vorschläge werden anstelle des Wortlauts der App gezeigt, bis du sie
+zurücksetzt. <strong>Alle meine Vorschläge zurücksetzen</strong> neben der Schaltfläche
+zum Kopieren entfernt alle in der aktuellen Sprache auf einmal, etwa
+nachdem eine neue Version eine vollständige Übersetzung gebracht hat. Wenn
+du es dir anders überlegst, holt <strong>Rückgängig machen</strong> neben der Meldung
+sie zurück; es ist da, bis du die Einstellungen schließt.</p>
+<p>Bedeutet ein englisches Wort an verschiedenen Stellen Verschiedenes, zeigt
+das Feld jede Bedeutung einzeln, mit einem kurzen Hinweis unter dem
+Englischen, welche gemeint ist, sodass jede ihren eigenen Wortlaut haben
+kann. <strong>Meine Vorschläge kopieren</strong> nimmt zu jedem die Sprache, diesen
+Hinweis und die Seite mit, auf der du warst.</p>
+<p>Name und Beschreibung eines Gramplets lassen sich genauso übersetzen:
+Klicke darauf, während <strong>Übersetzen</strong> eingeschaltet ist. Diese Texte sind
+nicht Teil der App (sie gehören zum Eintrag im Gramplet-Store). Dein
+Wortlaut erscheint daher im Store und am Gramplet und kommt nach der
+Prüfung deiner Vorschläge in diesen Eintrag, wo ihn alle bekommen. Eine
+Übersetzung, die der Eintrag schon hat, geht einem Vorschlag vor, und ein
+Gramplet, das du selbst umbenannt hast, behält deinen Namen.</p>
 <p>Eine neue Version von Gramps Connect kümmert sich um deine Liste. Ein
 Vorschlag, den die offizielle Übersetzung jetzt genau so sagt, wird
 entfernt, da er übernommen wurde. Einer, dessen offizielle Formulierung
@@ -183,6 +207,36 @@ Tabelle stehen, der die neue Formulierung nennt, sodass du entscheiden
 kannst, ob du deine behältst oder <strong>Zurücksetzen</strong> drückst. Dasselbe gilt
 für einen Text, der seine Übersetzung verloren hat, was meist bedeutet,
 dass der englische Text umformuliert wurde.</p>
+<h3 id="wie-vollständig-jede-sprache-ist">Wie vollständig jede Sprache ist <a id="how-complete-each-language-is"></a></h3>
+<p>Gramps Connect lässt sich in jeder Sprache anzeigen, die Gramps hat, aber
+wie viel davon übersetzt ist, unterscheidet sich stark. Das Diagramm unten
+zeigt für jede Sprache, wie viel von jedem Teil fertig ist:</p>
+<ul>
+<li><strong>App's own text</strong> (eigener Text der App): alles, was Gramps Connect
+selbst sagt, von Schaltflächen bis zu Hilfetexten.</li>
+<li><strong>Gramps words</strong> (Wörter von Gramps): die mit Gramps gemeinsamen Wörter,
+etwa Person, Geburt und Abbrechen. Diese kommen aus der Übersetzung von
+Gramps selbst, daher haben die meisten Sprachen sie schon. Um die Lücken
+zu füllen, hilf mit, Gramps auf
+<a href="https://hosted.weblate.org/projects/gramps-project/" target="_blank" rel="noreferrer noopener">Weblate</a> zu
+übersetzen: Dann werden die Wörter in Gramps selbst ebenso besser wie
+hier.</li>
+<li><strong>Dates</strong> (Daten): ob sich Daten in der Sprache eintippen und anzeigen
+lassen, wie in Gramps.</li>
+<li><strong>Story editor</strong> (Geschichten-Editor): die Wörter des Editors für
+Geschichten.</li>
+<li><strong>Gramplet Store</strong>: Name und Beschreibung jedes Gramplets im Store und
+seine Hilfeseite.</li>
+<li><strong>Wiki</strong>: wie viel dieser Dokumentation sich in der Sprache auf dem
+heutigen Stand lesen lässt. Ein übersetzter Absatz zählt, solange sich
+der englische seit der Übersetzung nicht geändert hat; ein neuer oder
+umformulierter zählt noch nicht, eine Seite ohne Übersetzung ebenso
+wenig. Lange Seiten zählen mehr als kurze.</li>
+</ul>
+<p>Was noch nicht übersetzt ist, erscheint auf Englisch. Eine Sprache, in der
+erst wenig vom eigenen Text der App fertig ist, ist ein guter Anfang für
+<strong>Beim Übersetzen helfen</strong>.</p>
+<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/translation-status.svg" alt="Ein Diagramm mit einer Zeile für jede Sprache und einer Spalte für jeden Teil: Deutsch ist fast überall vollständig; Französisch und Spanisch haben alles außer etwa zwei Dritteln des Wikis; Niederländisch hat den Geschichten-Editor und etwa ein Drittel des Wikis; fast jede Sprache hat die meisten Wörter von Gramps und die Daten; der eigene Text der App ist auf Deutsch, Französisch, Spanisch, Polnisch, Italienisch, Niederländisch und brasilianischem Portugiesisch vollständig und in jeder anderen Sprache unter 5 %"></p>
 <h3 id="farben-und-text">Farben und Text <a id="colors-and-text"></a></h3>
 <p>Gramps Connect verwendet einen einzigen Satz Farben, gleich in der App,
 ihren Geschichten, dem Blog und dem Designsystem des Projekts, so
@@ -220,7 +274,7 @@ Gramps Connect auf den eigenen Seiten des Projekts nach und sagt dir, was
 neu ist:</p>
 <ul>
 <li>Neue Beiträge im Blog von Gramps Connect, als Punkt am Menü <strong>Hilfe</strong>
-(siehe <a href="#the-gramps-connect-blog">Der Blog von Gramps Connect</a>).</li>
+(siehe <a href="#the-gramps-connect-blog-and-tours">Der Blog von Gramps Connect und die Touren</a>).</li>
 <li>Für Eigentümer und Administratoren, die Gramplets installieren können:
 neue Gramplets im Store und Updates für installierte (siehe
 <a href="gramplets.html#hearing-about-new-gramplets">Von neuen Gramplets erfahren</a>).</li>
@@ -231,11 +285,16 @@ ausgeschaltet, ist auch dieser Schalter anfangs aus.</p>
 <h3 id="die-seitenleiste-anordnen">Die Seitenleiste anordnen <a id="arranging-the-sidebar"></a></h3>
 <p>Die Liste unter <strong>Allgemein → Seitenleiste</strong> legt die Reihenfolge der
 Symbole am linken Fensterrand fest. Zieh ein Symbol an seinem Griff, um
-es zu verschieben, etwa um Geschichten, Blog und Fallakten nach oben zu
+es zu verschieben, etwa um Geschichten, Artikel und Fallakten nach oben zu
 holen, wenn du sie am häufigsten öffnest.</p>
 <p>Entferne den Haken bei einem Symbol, das du nicht brauchst, um es aus der
 Seitenleiste auszublenden. Ein ausgeblendeter Teil der App funktioniert
 weiter: Links, Menüs und die Startseite führen weiterhin dorthin.
+Jede Ansicht der Seitenleiste steht auch im Menü <strong>Ansicht</strong>, eine
+ausgeblendete ist also nur einen Klick entfernt: Die gewohnten Listen von
+Gramps (Personen, Familien, Ereignisse und die übrigen) stehen unter
+<strong>Ansicht → Listen</strong>, und darunter folgen Ausgabe, Geschichten, Artikel
+und die anderen Listen der App.
 <strong>Seitenleiste zurücksetzen</strong> holt jedes Symbol zurück, in der üblichen
 Reihenfolge.</p>
 <p>Die Wahl gilt für dich, in diesem Browser, und ist für jeden geöffneten
@@ -253,10 +312,10 @@ her, wie es beim ersten Öffnen von Gramps Connect war.</p>
 Spaltenbreiten und Bereichsgrößen, wo die Karte und schwebende Fenster
 waren, deine Seiten für die Externe Suche, Einstellungen für den Export
 von Diagrammen, die Reihenfolge der Seitenleiste, welche Ansichten welches
-Gramplet zeigen, deine Hauptperson und einen nicht abgeschickten Entwurf
-für einen Blogbeitrag. Nicht enthalten sind deine Anmeldung, dein Verlauf
-unter Besucht und die Einstellungen des Stammbaums auf den anderen
-Reitern, die auf dem Server liegen.</p>
+Gramplet zeigen, deine Hauptperson, deine Hauptfamilie und einen nicht
+abgeschickten Entwurf für einen Blogbeitrag. Nicht enthalten sind deine
+Anmeldung, dein Verlauf unter Besucht und die Einstellungen des Stammbaums
+auf den anderen Reitern, die auf dem Server liegen.</p>
 <p>Importieren ergänzt, was du hast: Eine Einstellung, die nicht in der
 Datei steht, bleibt, wie sie ist. Importieren und Zurücksetzen fragen
 beide, bevor sie etwas ändern, und laden dann die Seite neu, damit jede
@@ -479,7 +538,8 @@ nummeriert.</p>
 (standardmäßig 110, wie in Gramps) an, wie lange nach ihrer Geburt jemand
 ohne verzeichneten Tod noch als lebend gilt. Die Jahrestage auf der
 Startseite verwenden sie für <strong>Nur Lebende</strong>. Es ist dieselbe
-Einstellung wie „Höchstalter wahrscheinlich lebend“ in Gramps Desktop und wird von dort mit importiert (siehe unten).</p>
+Einstellung wie „Höchstalter wahrscheinlich lebend“ in Gramps Desktop und
+wird von dort mit importiert (siehe unten).</p>
 <h3 id="fundstellenvorlagen">Fundstellenvorlagen <a id="citation-templates"></a></h3>
 <p>Der Reiter <strong>Fundstellen</strong> enthält der Reihe nach:</p>
 <ul>
@@ -628,18 +688,24 @@ Servereinstellungen und was stattdessen zu verwenden ist.</p>
 <a href="https://gramps.discourse.group/c/gramps-connect/35" target="_blank" rel="noreferrer noopener">Gramps-Forum auf Discourse</a>
 in einem neuen Browser-Tab. Dort kannst du Fragen stellen, Tipps teilen
 oder ein Problem besprechen, bevor du einen Fehlerbericht schreibst.</p>
-<h3 id="der-blog-von-gramps-connect">Der Blog von Gramps Connect <a id="the-gramps-connect-blog"></a></h3>
-<p><strong>Hilfe → Gramps Connect-Blog</strong> öffnet den
+<h3 id="der-blog-von-gramps-connect-und-die-touren">Der Blog von Gramps Connect und die Touren <a id="the-gramps-connect-blog-and-tours"></a></h3>
+<p><strong>Hilfe → Gramps Connect-Blog &amp; Touren</strong> öffnet den
 <a href="https://dsblank.github.io/gramps-connect/blog/" target="_blank" rel="noreferrer noopener">Blog von Gramps Connect</a>
 in einem neuen Browser-Tab. Dort erscheinen Neuigkeiten zu Releases und
 Beschreibungen neuer Funktionen. Das ist der eigene Blog des Projekts,
 nicht der Blog deines Stammbaums im Menü Ansicht.</p>
+<p>Der Link <strong>Tours</strong> im Blog führt zu den
+<a href="https://dsblank.github.io/gramps-connect/tour/" target="_blank" rel="noreferrer noopener">Touren</a>: gesprochene
+Rundgänge (auf Englisch), die von selbst ablaufen, etwa ein Überblick
+darüber, was Gramps Connect kann, und eine Tour durch deine ersten zehn
+Minuten mit der Desktop-App. Jede Tour hat einen Link <strong>All tours</strong> zurück
+zur Liste.</p>
 <p>Erscheint ein neuer Beitrag, zeigt sich ein kleiner Punkt am Menü
-<strong>Hilfe</strong>, und <strong>Gramps Connect-Blog</strong> zeigt, wie viele Beiträge du noch
-nicht gesehen hast. Den Blog von dort zu öffnen lässt das verschwinden.
-Gramps Connect sucht einmal am Tag nach neuen Beiträgen. Beim ersten Mal
-merkt es sich nur die schon vorhandenen Beiträge, damit du nicht von
-alten erfährst. Was du gesehen hast, merkt sich dieser Browser.</p>
+<strong>Hilfe</strong>, und <strong>Gramps Connect-Blog &amp; Touren</strong> zeigt, wie viele Beiträge
+du noch nicht gesehen hast. Den Blog von dort zu öffnen lässt das
+verschwinden. Gramps Connect sucht einmal am Tag nach neuen Beiträgen.
+Beim ersten Mal merkt es sich nur die schon vorhandenen Beiträge, damit du
+nicht von alten erfährst. Was du gesehen hast, merkt sich dieser Browser.</p>
 <p>Um es abzuschalten, schalte <strong>Nach Neuigkeiten zu Gramps Connect suchen</strong>
 unter <strong>Einstellungen → Allgemein → Benachrichtigungen</strong> aus (siehe
 <a href="#gramps-connect-news">Neuigkeiten zu Gramps Connect</a>).</p>

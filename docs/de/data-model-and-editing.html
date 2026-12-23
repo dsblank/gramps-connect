@@ -210,8 +210,12 @@ Zeile <strong>Auch in:</strong> unter ihrem Namen die anderen. Ein Buch etwa, da
 einmal in einer Bibliothek gelesen hast und jetzt selbst besitzt, kann
 unter deinem eigenen Aufbewahrungsort stehen, mit <strong>Auch in:</strong> und der
 Bibliothek. Klicke auf einen Namen, um diesen Aufbewahrungsort zu öffnen.</p>
-<p>Um zu wählen, unter welchem Aufbewahrungsort eine Quelle steht, setz ihn
-in der Liste der Aufbewahrungsorte der Quelle an die erste Stelle.</p>
+<p>Um zu wählen, unter welchem Aufbewahrungsort eine Quelle geführt wird,
+öffne die Quelle und zieh diesen Aufbewahrungsort in ihrer Liste
+<strong>Aufbewahrungsorte</strong> ganz nach oben. Der erste ist auch der, den eine
+formatierte Fundstelle nennt. Es empfiehlt sich also, das Archiv mit dem
+Original an die erste Stelle zu setzen und einen Herausgeber (etwa einen
+Online-Dienst, der es kopiert hat) danach.</p>
 <p>Jedes Ereignis unter <strong>Ereignisse</strong> zeigt eine Anzahl wie „2 Fundstellen,
 1 Notiz“ für das, was am Ereignis selbst hängt. Fundstellen und Notizen
 an der Verknüpfung der Person oder Familie damit werden getrennt gezählt,
@@ -279,6 +283,18 @@ Platzhalter sind dieselben wie bei Gramps Web, sodass eine eigene URL von
 dort hier unverändert funktioniert. Diese Einstellungen werden nur in
 deinem Browser gespeichert, nicht mit anderen Benutzern oder Geräten
 geteilt.</p>
+<h3 id="unter-einem-ehenamen-oder-anderen-namen-suchen">Unter einem Ehenamen oder anderen Namen suchen <a id="searching-by-a-married-name-or-other-name"></a></h3>
+<p>Dokumente führen Personen unter dem Namen, den sie damals trugen; die
+Unterlagen einer Frau aus der Zeit nach ihrer Heirat stehen daher meist
+unter ihrem Ehenamen. Hat eine Person mehrere eingetragene Namen (etwa einen
+Geburtsnamen und einen Ehenamen oder einen Alias), zeigt das Fenster Externe
+Suche jeden als kleines Feld über dem, wonach gesucht wird, beschriftet mit
+der Art des Namens. Klicke auf eines, um unter diesem Namen zu suchen; jeder
+Link verwendet dann ihn, und Jahre und Ort bleiben gleich.</p>
+<p>Angeboten werden nur Namen, die bei der Person eingetragen sind. Um unter
+einem Ehenamen zu suchen, füge ihn der Person als weiteren Namen der Art
+Ehename hinzu. Ohne das kannst du mit <strong>Bearbeiten</strong> trotzdem für eine
+einzelne Suche einen beliebigen Nachnamen tippen.</p>
 <h3 id="das-fenster-externe-suche">Das Fenster Externe Suche <a id="the-external-search-window"></a></h3>
 <p>Die Externe Suche öffnet sich in einem schwebenden Fenster, wie
 Unterhaltungen und Gramplets, statt in einem Dialog, der die Seite
@@ -389,6 +405,34 @@ Familie als <strong>Familie</strong>, was du fast immer willst. Ändere es in di
 Zeile, etwa auf <strong>Zeuge</strong> oder <strong>Informant</strong>, wenn du jemanden mit dem
 Ereignis einer anderen Person verknüpfst. Die Rolle lässt sich bei früher
 hinzugefügten Ereignissen genauso ändern.</p>
+<h3 id="ein-datum-eintippen">Ein Datum eintippen <a id="typing-a-date"></a></h3>
+<p>Jedes Datumsfeld hat ein Textfeld, in das du das Datum so tippen kannst, wie
+du es schreiben würdest. Klicke auf das <strong>(i)</strong> daneben für eine kurze
+Erinnerung, was es versteht.</p>
+<ul>
+<li><strong>Ein Tag, Monat oder Jahr:</strong> <code>1850</code>, <code>Jan 1850</code>, <code>12 Jan 1850</code>,
+<code>12. Januar 1850</code>. Die Form <code>1850-01-12</code> geht immer.</li>
+<li><strong>Nur Zahlen,</strong> wie <code>12/1/1850</code>, werden im Datumsformat deines Stammbaums
+gelesen (festgelegt in den Einstellungen); prüfe also, ob Tag und Monat so
+herauskamen, wie du es gemeint hast.</li>
+<li><strong>Unsicher:</strong> <code>um 1850</code>, <code>geschätzt 1850</code>, <code>berechnet 1850</code>.</li>
+<li><strong>Nur eine Seite:</strong> <code>vor 1850</code>, <code>nach 1850</code>.</li>
+<li><strong>Ein Zeitraum:</strong> <code>zwischen 1840 und 1850</code> heißt irgendwann in dieser
+Zeit; <code>von 1840 bis 1850</code> heißt die ganze Zeit, etwa bei einem Wohnsitz.</li>
+<li><strong>Ein doppeltes Datum:</strong> <code>1745/6</code> ist für ein Datum, das damals als 1745
+gezählt wurde und heute als 1746.</li>
+<li><strong>Ein anderer Kalender:</strong> füge ihn in Klammern an, wie in
+<code>12 Jan 1850 (julianisch)</code>. Hebräische, französische republikanische,
+islamische und persische Daten funktionieren genauso.</li>
+<li><strong>Vor dem Jahr 1:</strong> <code>44 v. Chr.</code></li>
+</ul>
+<p>Die Wörter sind die der Sprache, in der du die App verwendest; auf Deutsch
+tippst du also <code>um 1850</code>, auf Englisch <code>about 1850</code>. Text, der sich nicht als
+Datum lesen lässt, etwa <code>Spring 1850</code> oder <code>1850 or 1851</code>, wird nicht
+abgelehnt: Er bleibt genau so, wie du ihn getippt hast, als reines
+Textdatum.
+Die Schaltfläche <strong>»</strong> neben dem Feld öffnet alle Einzelheiten des Datums,
+darunter Kalender, Qualität und einen eigenen Text.</p>
 <h3 id="ereignisse-nach-datum-aufgelistet">Ereignisse nach Datum aufgelistet <a id="events-listed-by-date"></a></h3>
 <p>Unter <strong>Ereignisse</strong> im Bereich neben einer Person oder Familie stehen
 die Ereignisse nach Datum, das früheste zuerst, egal in welcher
@@ -399,6 +443,15 @@ datierten Ereignissen um es herum. Gleiche Daten behalten die Reihenfolge
 des Hinzufügens. Das ändert nur die Anzeige der Liste: Die im Stammbaum
 gespeicherte Reihenfolge, die Gramps in seinem eigenen Reiter Ereignisse
 zeigt, ändert sich nicht.</p>
+<p>Unter jedem Ereignis stehen seine Beschreibung und sein Ort, wenn es sie
+hat, sodass du mehrere Volkszählungen oder Berufe unterscheiden kannst, ohne
+jedes Ereignis zu öffnen. Der Ort ist im
+<a href="administration-and-settings.html">Ortsformat</a> des Stammbaums geschrieben, mit dem
+Namen, den er zur Zeit des Ereignisses hatte.</p>
+<p>Klicke auf die Überschrift <strong>Ereignisse</strong>, um die Liste zu schließen, und
+noch einmal, um sie zu öffnen. Die Zahl neben der Überschrift sagt, wie viele
+Ereignisse es sind. Die App merkt sich für alle Personen und Familien, ob du
+die Liste offen oder geschlossen gelassen hast.</p>
 <h3 id="verbindungen-hinzufügen">Verbindungen hinzufügen <a id="adding-associations"></a></h3>
 <p><strong>Verbindungen</strong> verknüpfen eine Person mit jemandem, der nicht zur
 Familie gehört, ihr aber wichtig war, etwa einem Paten, einem Lehrer oder
@@ -409,6 +462,39 @@ Stammbaum ist.</p>
 <p>Jede Verbindung hat dann ihr eigenes Feld <strong>Beziehung</strong> in ihrer Zeile.
 Tipp ein, wie die beiden verbunden sind, etwa „Taufpate“. Es ist freier
 Text, und du kannst ihn später genauso ändern.</p>
+<h3 id="eltern-partner-und-kinder-von-einer-person-aus-hinzufügen">Eltern, Partner und Kinder von einer Person aus hinzufügen <a id="adding-parents-partners-and-children-from-a-person"></a></h3>
+<p>Auf der Seite einer Person kannst du ihre Familie direkt hinzufügen, ohne
+zuerst einen Familiendatensatz anzulegen.</p>
+<p>Unter <strong>Eltern</strong> steht bei jemandem, der noch keine Eltern hat, <strong>Einen
+Vater hinzufügen</strong> und <strong>Eine Mutter hinzufügen</strong>. Beides lässt dich jemanden
+wählen, der schon im Stammbaum ist, oder eine neue Person anlegen (ein neuer
+Vater beginnt als männlich, eine neue Mutter als weiblich). Die Familie, die
+sie verbindet, wird für dich angelegt, mit dieser Person als Kind. Ist ein
+Elternteil schon da, steht der Platz für den anderen daneben und ergänzt
+dieselbe Familie. Das <strong>−</strong> neben einem Elternteil nimmt diese Person aus den
+Kindern dieser Familie heraus; die Familie und die Eltern bleiben im
+Stammbaum. Eine Person, die in mehreren Familien Kind ist (adoptiert, Stief-
+oder Pflegekind), zeigt die Eltern jeder Familie, jeweils mit denselben
+Möglichkeiten.</p>
+<p>Das <strong>+</strong> neben <strong>Familien</strong> bietet:</p>
+<ul>
+<li><strong>Einen Partner hinzufügen…</strong>: jemand aus dem Stammbaum oder eine neue
+Person. Beide werden zusammen eine neue Familie, als Vater und Mutter nach
+ihrem Geschlecht; der Dialog <strong>Bearbeiten</strong> der Familie kann sie
+vertauschen.</li>
+<li><strong>Ein Kind hinzufügen…</strong>: jemand aus dem Stammbaum oder eine neue Person.
+<strong>Mit</strong> wählt, zu welchem Partner und damit zu welcher Familie das Kind
+kommt, oder <strong>Noch niemand sonst</strong> für eine neue Familie mit dieser Person
+als bisher einzigem Elternteil.</li>
+<li><strong>Zu einer vorhandenen Familie hinzufügen…</strong>: wählt einen
+Familiendatensatz, der schon im Stammbaum ist, oder legt einen im
+vollständigen Familieneditor an, so wie Gramps es tut.</li>
+</ul>
+<p>Die Kinder jeder Familie stehen darunter.</p>
+<p>Jedes davon ist eine einzige Änderung, die du über den <strong>Verlauf</strong> des
+Datensatzes rückgängig machen kannst. Legst du zuerst eine neue Person an,
+wird diese erst gespeichert und dann hinzugefügt, das sind also zwei
+Änderungen.</p>
 <h3 id="kinder-zu-einer-familie-hinzufügen">Kinder zu einer Familie hinzufügen <a id="adding-children-to-a-family"></a></h3>
 <p>Im Dialog <strong>Bearbeiten</strong> einer Familie steht die Liste <strong>Kinder</strong> unter
 Vater und Mutter. Suche ein Kind, das schon im Stammbaum ist, oder klicke
@@ -424,22 +510,43 @@ dieser Beleg zur Beziehung, nicht zum Kind oder zur Familie.</p>
 <p>Klicke auf ein Kind unter <strong>Kinder</strong> auf der Seite einer Familie oder auf
 eine Familie unter <strong>Eltern</strong> auf der Seite einer Person. Der untere
 Bereich beginnt dann mit der Beziehung selbst, etwa „<strong>Mary Smith</strong> als
-Kind von <strong>John Smith &amp; Anne Jones</strong>“, und darunter <strong>Fundstellen für
-diese Beziehung</strong> und <strong>Notizen zu dieser Beziehung</strong>. Mit <strong>+</strong> fügst du
-eine vorhandene Fundstelle oder Notiz hinzu, legst eine neue an oder fügst
-eine Fundstelle ein, und mit <strong>−</strong> nimmst du eine weg. <strong>Ändern</strong> neben
-der Art der Beziehung setzt sie auf Geburt, Adoptiert und so weiter, wie
-die 🔗-Schaltfläche in der Zeile.</p>
-<p>Jede Änderung wird sofort als Änderung an der Familie gespeichert, sodass
-sie sich über den Verlauf der Familie rückgängig machen lässt.</p>
+Kind von <strong>John Smith &amp; Anne Jones</strong>“, ihrer Art (Geburt, Adoptiert, …) und
+<strong>Beziehung bearbeiten</strong>. Fundstellen und Notizen, die die Beziehung schon
+hat, stehen darunter; eine Beziehung ohne solche braucht nur eine Zeile.</p>
+<p><strong>Beziehung bearbeiten</strong> oder die 🔗-Schaltfläche in der Zeile öffnet den
+Dialog, der unter <a href="#editing-a-relationship">Eine Beziehung bearbeiten</a>
+beschrieben ist. Dort legst du die Art fest und fügst Fundstellen und
+Notizen hinzu oder entfernst sie. Das Speichern ändert die Familie, lässt
+sich also über deren Verlauf rückgängig machen.</p>
+<h3 id="eine-beziehung-bearbeiten">Eine Beziehung bearbeiten <a id="editing-a-relationship"></a></h3>
+<p>Eine Beziehung (ein Kind in einer Familie, die Rolle einer Person bei einem
+Ereignis, eine Verbindung, eine Person auf einem Foto) wird in einem
+einzigen Dialog bearbeitet: Öffne ihn mit <strong>Beziehung bearbeiten</strong> im unteren
+Bereich oder mit der 🔗-Schaltfläche in der Zeile.</p>
+<p>Oben stehen die eigenen Felder der Beziehung: Geburt oder Adoptiert für jeden
+Elternteil, die Rolle bei einem Ereignis, die Beschreibung einer Verbindung
+oder der Bereich eines Fotos. Darunter folgen <strong>Fundstellen für diese
+Beziehung</strong> und <strong>Notizen zu dieser Beziehung</strong> und bei Ereignissen und Fotos
+die <strong>Attribute</strong> der Beziehung. Mit <strong>+</strong> fügst du eine vorhandene
+Fundstelle oder Notiz hinzu, legst eine neue an oder fügst eine Fundstelle
+ein, und mit <strong>−</strong> nimmst du eine weg.</p>
+<p>Nichts wird gespeichert, bis du auf <strong>Speichern</strong> klickst; dann wird alles
+Geänderte zusammen gespeichert, als eine einzige Änderung, die sich über den
+Verlauf des Datensatzes rückgängig machen lässt. Eine Fundstelle oder Notiz,
+die du aus dem Dialog heraus anlegst, ist ein eigener Datensatz und wird
+gespeichert, sobald du sie speicherst; nur das Hinzufügen zur Beziehung
+wartet auf <strong>Speichern</strong>. <strong>Abbrechen</strong> fragt nach, bevor Änderungen
+verworfen werden.</p>
 <h3 id="eine-verbindung-belegen">Eine Verbindung belegen <a id="citing-an-association"></a></h3>
 <p>Verbindungen funktionieren genauso. Klicke auf eine Person unter
 <strong>Verbindungen</strong> oder, auf der Seite der anderen Person, auf die Person
 unter <strong>Verwiesen von</strong>. Der untere Bereich beginnt mit „Verbindung von
-<strong>Jane Doe</strong> mit <strong>John Doe</strong>“, der Beschreibung der Verbindung und ihren
-eigenen Fundstellen und Notizen. <strong>Ändern</strong> bearbeitet die Beschreibung.
-Änderungen werden bei der Person gespeichert, die die Verbindung hat, und
-lassen sich über ihren Verlauf rückgängig machen.</p>
+<strong>Jane Doe</strong> mit <strong>John Doe</strong>“, der Beschreibung der Verbindung und den
+Fundstellen und Notizen, die sie hat. <strong>Beziehung bearbeiten</strong> ändert die
+Beschreibung und ihre Fundstellen und Notizen (siehe
+<a href="#editing-a-relationship">Eine Beziehung bearbeiten</a>). Änderungen werden bei
+der Person gespeichert, die die Verbindung hat, und lassen sich über ihren
+Verlauf rückgängig machen.</p>
 <h3 id="die-rolle-einer-person-bei-einem-ereignis">Die Rolle einer Person bei einem Ereignis <a id="a-persons-part-in-an-event"></a></h3>
 <p>Jede Person oder Familie in einem Ereignis hat eine Rolle, etwa <strong>Zeuge</strong>
 oder <strong>Taufpate</strong>, und kann eigene Fundstellen, Notizen und Attribute
@@ -450,12 +557,12 @@ dieser Person beim Ereignis, nicht zur Person oder zum Ereignis.</p>
 <p>Klicke auf ein Ereignis unter <strong>Ereignisse</strong> auf der Seite einer Person
 oder Familie oder auf eine Person oder Familie unter <strong>Beteiligte</strong> auf
 der Seite eines Ereignisses. Der untere Bereich beginnt mit „Rolle von
-<strong>Mary Smith</strong> bei <strong>Taufe: 1890</strong>“, dann <strong>Fundstellen für diese
-Beziehung</strong>, <strong>Notizen zu dieser Beziehung</strong> und <strong>Attribute dieser
-Beziehung</strong>. Mit <strong>+</strong> oder <strong>✎</strong> neben den Attributen fügst du sie hinzu
-oder änderst sie, und <strong>Speichern</strong> behält sie alle auf einmal. <strong>Ändern</strong>
-setzt die Rolle, wie die 🔗-Schaltfläche in der Zeile; die
-🔗-Schaltfläche gibt es jetzt auch in den Zeilen unter <strong>Ereignisse</strong>.</p>
+<strong>Mary Smith</strong> bei <strong>Taufe: 1890</strong>“ und der Rolle selbst. Fundstellen,
+Notizen und Attribute dieser Rolle stehen darunter; die meisten haben keine,
+dann folgt gleich das Ereignis selbst.</p>
+<p><strong>Beziehung bearbeiten</strong> oder die 🔗-Schaltfläche in der Zeile öffnet die
+Rolle zusammen mit ihren Fundstellen, Notizen und Attributen (siehe
+<a href="#editing-a-relationship">Eine Beziehung bearbeiten</a>).</p>
 <p>Änderungen werden bei der Person oder Familie gespeichert und lassen sich
 über ihren Verlauf rückgängig machen.</p>
 <h3 id="kinder-ordnen">Kinder ordnen <a id="putting-children-in-order"></a></h3>
@@ -472,7 +579,8 @@ behalten. Ein Kind behält beim Verschieben seine Beziehungen zu <strong>Vater</
 und <strong>Mutter</strong>.</p>
 <h3 id="durch-ziehen-umordnen">Durch Ziehen umordnen <a id="dragging-to-reorder"></a></h3>
 <p>Listen, deren Reihenfolge zählt (Fotos und Notizen eines Datensatzes, die
-Kinder einer Familie, die übergeordneten Orte eines Ortes, dieselben Listen in
+Kinder einer Familie, die übergeordneten Orte eines Ortes, die
+Aufbewahrungsorte einer Quelle, dieselben Listen in
 den Bearbeitungsdialogen, Notizen und Fundstellen eines Datensatzes in
 seinem Bearbeitungsdialog sowie die Folien einer Geschichte und die Fotos
 jeder Folie), zeigen links in jeder Zeile einen Griff (⋮⋮), wenn du
@@ -1058,6 +1166,19 @@ aus dem Bildschirm verlieren kannst.</p>
 <p>Klicke auf die dunkle Fläche um das Foto oder auf die
 Schließen-Schaltfläche oder drück Escape, um den Betrachter zu schließen.
 Ein Klick auf das Foto selbst schließt ihn nicht.</p>
+<h4 id="durch-die-fotos-eines-datensatzes-blättern">Durch die Fotos eines Datensatzes blättern <a id="going-through-a-records-photos"></a></h4>
+<p>Öffnest du ein Foto von einer Person, einer Fundstelle oder einem anderen
+Datensatz mit mehreren Fotos, hat die Vollbildansicht links und rechts
+Pfeile für das vorige und nächste Foto. Die Pfeiltasten nach links und
+rechts tun dasselbe. Nach dem letzten Foto kommt wieder das erste, und oben
+links steht, wo du bist, etwa „2 / 5“.</p>
+<p>Dabei sind nur Fotos. PDFs, Videos und andere Dateien öffnest du weiterhin
+mit ihrer eigenen Schaltfläche Anzeigen. Bei den Bildern eines Blogbeitrags
+geht es genauso.</p>
+<p>Während du hineingezoomt bist, bewegen die Pfeiltasten stattdessen den
+Ausschnitt des Fotos; drücke 0, um es wieder in den Bildschirm einzupassen,
+oder verwende die Schaltflächen. Während du jemanden auf einem Foto
+kennzeichnest, sind die Schaltflächen ausgeblendet.</p>
 <h4 id="eine-datei-herunterladen">Eine Datei herunterladen <a id="downloading-a-file"></a></h4>
 <p>Jeder Medieneintrag hat eine Schaltfläche Herunterladen, in derselben
 Zeile wie Anzeigen (und Landkarte bei einer Kartenüberlagerung). Dateien,
@@ -1199,6 +1320,24 @@ machen</strong> gleich danach, und Rückgängig machen im <strong>Verlauf</stron
 Orte stellt sie alle zurück. Ändert jemand anderes einen der Orte,
 während du die Liste ansiehst, wird nichts gespeichert, und du kannst es
 erneut versuchen. Titel braucht die Rechte eines Bearbeiters oder höher.</p>
+<h3 id="eine-vorlage-für-viele-quellen-wählen">Eine Vorlage für viele Quellen wählen <a id="choosing-a-template-for-many-sources"></a></h3>
+<p><strong>Vorlage</strong> neben Vertraulichkeit in der Quellenliste wählt die
+Fundstellenvorlage für jede ausgewählte Quelle, sodass alle ihre Fundstellen
+gleich geschrieben werden. Es ist die <strong>Vorlage</strong> aus der formatierten
+Fundstelle einer Quelle, für viele Quellen auf einmal: Filtere oder
+durchsuche die Quellenliste (etwa nach „Gazette“), drücke Strg/Cmd+A, um
+alle auszuwählen, und dann <strong>Vorlage</strong>.</p>
+<p>Wähle eine Vorlage und drücke <strong>Anwenden</strong>. Sie ersetzt jede Vorlage, die für
+diese Quellen vorher gewählt war; eine Fundstelle mit eigener Vorlage behält
+sie. <strong>Keine eigene Vorlage</strong> nimmt ihnen ihre Wahl, sodass sie die Vorlage
+für ihre Art von Quelle verwenden oder sonst den Standard des Stammbaums
+(siehe <a href="citations.html#a-template-for-each-kind-of-source">Eine Vorlage für jede Art von Quelle</a>).</p>
+<p>Alle Quellen werden in einer einzigen Änderung geändert, mit <strong>Rückgängig
+machen</strong> gleich danach, und Rückgängig machen im <strong>Verlauf</strong> einer dieser
+Quellen holt jede Vorlage zurück. Quellen, die die Vorlage schon haben,
+bleiben unberührt. Ändert inzwischen jemand anderes eine der Quellen, wird
+nichts gespeichert, und du kannst es noch einmal versuchen. Vorlage braucht
+mindestens die Rechte eines Bearbeiters.</p>
 <h2 id="doppelte-datensätze-zusammenführen">Doppelte Datensätze zusammenführen <a id="merging-duplicate-records"></a></h2>
 <p>Jeder Datensatztyp außer Etikett lässt sich zusammenführen: Wähle zwei
 Datensätze desselben Typs (Strg/Cmd+Klick in einer Liste), dann

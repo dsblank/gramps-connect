@@ -267,10 +267,46 @@ gespeicherte Fundstelle schon so aussieht, wie sie aussehen wird. Eine
 Vorlage, die mehr tut, als Felder zu lesen (eine GOQL-Funktion wie
 <code>len()</code>), wird stattdessen vom Server ausgefüllt: Bis zum Speichern
 erscheint eine Fundstelle, die eine solche verwendet, im üblichen Format.</p>
+<h3 id="was-in-einer-fundstelle-steht">Was in einer Fundstelle steht <a id="what-a-citation-says"></a></h3>
+<p>Ein Dokument kann mehreres sagen, und manches davon ist ein besserer Beleg
+als anderes: Eine Sterbeurkunde kennt den Tod aus erster Hand, die Geburt
+aber nur aus der Erinnerung der Familie. Die Seitenleiste einer Fundstelle
+hat einen Abschnitt <strong>Was darin steht</strong>, um das Angabe für Angabe
+festzuhalten.</p>
+<p><strong>Angabe hinzufügen</strong> bietet die Daten und Orte der Ereignisse an, mit denen
+die Fundstelle verbunden ist, dann andere übliche Angaben wie „Name“ oder
+„Eltern“. Du kannst auch etwas anderes tippen. Bei jeder Angabe kannst du
+dann anklicken:</p>
+<ul>
+<li><strong>Primär</strong>, <strong>Sekundär</strong> oder <strong>Unbestimmt</strong>: ob die Information von
+jemandem stammt, der dabei war, von jemandem, der es nicht war, oder ob
+sich das nicht sagen lässt;</li>
+<li><strong>Direkt</strong>, <strong>Indirekt</strong> oder <strong>Negativ</strong>: ob das Dokument es
+ausdrücklich sagt, nur nahelegt oder etwas dadurch sagt, dass es fehlt.</li>
+</ul>
+<p>Beides ist freiwillig, und ein weiterer Klick entfernt es wieder. Das Menü
+<strong>⋯</strong> neben einer Angabe hat eine <strong>Vertrauenswürdigkeit</strong> nur für diese
+Angabe (etwa Niedrig, wenn eine gute Quelle einen Tippfehler zu haben
+scheint) und <strong>Um wen geht es?</strong> für den Fall, dass das nicht klar ist:
+Wähle eine Person, oder zwei bei einer Beziehung.</p>
+<p>Jede Angabe wird als Attribut der Fundstelle mit dem Namen „Fact“
+gespeichert, etwa „Birth date; Secondary; Direct“. Es erscheint hier und in
+Gramps bei den Attributen der Fundstelle und lässt sich dort bearbeiten. Die
+Wörter werden immer auf Englisch gespeichert und eine Person mit ihrer
+Gramps-ID („Parents (I0012, I0013)“); änderst du die ID von jemandem, ändere
+sie also auch in der Angabe.</p>
+<h3 id="quellenart">Quellenart <a id="source-type"></a></h3>
+<p>Die Seitenleiste einer Quelle hat eine <strong>Quellenart</strong>: <strong>Original</strong> (das
+Dokument selbst), <strong>Abgeleitet</strong> (eine Kopie, eine Abschrift oder ein
+Verzeichnis) oder <strong>Verfasst</strong> (die eigene Darstellung von jemandem, etwa
+eine Familiengeschichte). Ihre Fundstellen verwenden dieselbe Art.
+Unterscheidet sich eine Fundstelle vom Rest ihrer Quelle, lege die
+<strong>Quellenart</strong> bei dieser Fundstelle fest. Gespeichert wird sie als Attribut
+mit dem Namen „Source type“.</p>
 <h3 id="wie-geht-es-weiter">Wie geht es weiter? <a id="whats-next"></a></h3>
 <p>Wie das Gramplet „Was nun?“ von Gramps weist die Tafel auf Lücken hin,
 aber nur für die Datensätze dieses Falls. Die Seitenleiste einer Karte
-zeigt <strong>Wie geht es weiter?</strong>, wenn etwas fehlt, und eine Karte in der
+zeigt <strong>Was als Nächstes?</strong>, wenn etwas fehlt, und eine Karte in der
 Größe Dossier listet dasselbe unten auf:</p>
 <ul>
 <li>für eine Person: ein Vorname, ein Nachname, eine Geburt (oder Taufe),
@@ -278,14 +314,20 @@ Eltern und ein Tod bei jemandem, der vor mehr als 110 Jahren geboren
 wurde;</li>
 <li>für eine Familie: der andere Partner und eine Hochzeit (außer die
 Familie ist als unverheiratet markiert);</li>
-<li>für ein Ereignis: ein Datum und ein Ort.</li>
+<li>für ein Ereignis: ein Datum und ein Ort;</li>
+<li>für ein Ereignis, bei dessen Fundstellen
+<a href="#what-a-citation-says">festgehalten ist, was darin steht</a>: Information
+aus erster Hand, wenn alles zu seinem Datum oder Ort sekundär ist, und ein
+direkter Beleg, wenn alles indirekt oder negativ ist. Eine bessere
+Fundstelle genügt, und eine Angabe, bei der das offen gelassen ist, zählt
+nie dagegen.</li>
 </ul>
 <p>Es zählt die ungespeicherten Änderungen der Tafel mit, sodass jemanden
 auf der Tafel mit seinen Eltern zu verbinden „Eltern“ sofort von der
 Liste nimmt.</p>
 <h3 id="lücken-schließen">Lücken schließen <a id="acting-on-whats-next"></a></h3>
 <p>Die Lücken sind Schaltflächen, in der Seitenleiste einer Karte wie unter
-<strong>Wie geht es weiter?</strong> in den Fallnotizen. Ein Klick fügt das Fehlende
+<strong>Was als Nächstes?</strong> in den Fallnotizen. Ein Klick fügt das Fehlende
 hinzu, schon mit der Karte verbunden, und wählt es aus, damit du es
 ausfüllen kannst:</p>
 <ul>
@@ -404,8 +446,10 @@ Notiz unter ihrem Text, worum es geht.</p>
 <h3 id="auf-einer-karte-bearbeiten">Auf einer Karte bearbeiten <a id="editing-on-a-card"></a></h3>
 <p>Die Seitenleiste einer Karte kann die wichtigsten Fakten eines
 Datensatzes ändern: Name und Geschlecht einer Person, Typ, Datum, Ort und
-Beschreibung eines Ereignisses, den Namen eines Ortes, Titel und Autor
-einer Quelle, den Text einer Notiz. Jede Änderung wird ein offenes Ende.
+Beschreibung eines Ereignisses, den Namen eines Ortes, Titel, Autor und
+<a href="#source-type">Quellenart</a> einer Quelle,
+<a href="#what-a-citation-says">was in einer Fundstelle steht</a>, den Text einer
+Notiz. Jede Änderung wird ein offenes Ende.
 Alles andere wird weiterhin in den Editoren an anderer Stelle der App
 geändert.</p>
 <h3 id="einen-datensatz-in-seiner-liste-öffnen">Einen Datensatz in seiner Liste öffnen <a id="opening-a-record-in-its-list"></a></h3>
@@ -577,6 +621,16 @@ vermerkt, sodass alle ihre Fundstellen sie verwenden. Für eine Seite einer
 Quelle, die schon im Stammbaum ist, verwendet die Anleitung das Format
 dieser Quelle und fragt nur nach dieser Fundstelle; die Quelle selbst
 bleibt unverändert.</p>
+<h3 id="mit-einer-datei-beginnen-die-schon-im-stammbaum-ist">Mit einer Datei beginnen, die schon im Stammbaum ist <a id="starting-from-a-file-already-in-the-tree"></a></h3>
+<p>Ist das Foto oder Dokument schon bei den Medien des Stammbaums, kannst du von
+der Datei statt von der Tafel ausgehen. Wähle sie in der Medienliste aus (in
+der Listen- oder der Ordneransicht) und klicke über ihren Angaben auf <strong>Eine
+Spur?</strong>.</p>
+<p>Das öffnet eine neue, ungespeicherte Beweistafel, an die die Datei schon
+geheftet ist und deren Anleitung bei <strong>Was ist es?</strong> steht, sodass du sie
+nicht noch einmal suchen musst. Von da an geht alles wie oben, und nichts
+wird gespeichert, bis du die Tafel mit <strong>Speichern …</strong> sicherst. Die
+Schaltfläche gibt es nur für Personen, die den Stammbaum ändern dürfen.</p>
 <h3 id="zurückgehen-und-später-weitermachen">Zurückgehen und später weitermachen <a id="going-back-and-picking-up-later"></a></h3>
 <p><strong>← Zurück</strong> neben dem Fortschrittsbalken geht zum vorigen Schritt. Du
 kannst auch auf jeden schon durchlaufenen Teil des Fortschrittsbalkens
@@ -665,6 +719,10 @@ stützt, und die nummerierten Endnoten am Ende schreiben diese Fundstellen
 im Fundstellenformat des Stammbaums aus. Nur an der Tafel angeheftete
 Fundstellen bekommen Endnoten, außer du hakst <strong>Endnoten für jede
 Fundstelle dieser Datensätze, nicht nur für die angehefteten</strong> an.</p>
+<p>Hat eine angeheftete Fundstelle oder Quelle Angaben oder eine Quellenart
+(siehe <a href="#what-a-citation-says">Was in einer Fundstelle steht</a>), nennt der
+Bericht auch diese. Siehe <a href="#weighing-the-evidence">Die Belege abwägen</a>
+unten.</p>
 <p>Die Niederschrift zeigt die Tafel, wie sie jetzt ist, einschließlich noch
 nicht gespeicherter offener Enden. <strong>Kopieren</strong> legt sie mit
 Überschriften und Kursivschrift in die Zwischenablage, bereit zum
@@ -672,6 +730,26 @@ Einfügen in eine Textverarbeitung oder eine E-Mail. <strong>Als Notiz
 speichern</strong> fügt sie dem Stammbaum als an die Tafel geheftete Notiz
 hinzu; wie jedes offene Ende kommt sie beim Speichern in den Stammbaum,
 und bis dahin kannst du sie zurücknehmen.</p>
+<h3 id="die-belege-abwägen">Die Belege abwägen <a id="weighing-the-evidence"></a></h3>
+<p>Ist bei den Fundstellen eines Falls festgehalten, was darin steht, verwendet
+sein Bericht das an drei Stellen:</p>
+<ul>
+<li><strong>Belege</strong> sind nach originalen, abgeleiteten und verfassten Quellen
+gruppiert, und die Angaben jeder Fundstelle stehen darunter. Fotos,
+Dokumente und Notizen kommen zuletzt, in einer eigenen Gruppe.</li>
+<li><strong>Angaben und ihre Belege</strong> ist eine Tabelle mit einer Zeile für jede
+Angabe und Fundstelle. Die Zeilen zu einer Angabe stehen zusammen, sodass
+du auf einen Blick siehst, dass etwa ein Geburtsdatum nur auf sekundärer
+Information beruht.</li>
+<li>Jede nummerierte Endnote ergänzt, was ihre Fundstelle zeigt, etwa dass sie
+eine Originalquelle ist und das Sterbedatum darin primäre Information und
+ein direkter Beleg.</li>
+</ul>
+<p>Die Tabelle umfasst dieselben Fundstellen wie die Endnoten. Notizen können
+keine Tabelle enthalten; mit <strong>Als Notiz speichern</strong> wird daraus eine Liste
+unter jeder Angabe. Beim Einfügen in eine Textverarbeitung bleibt die Tabelle
+erhalten. Ein Fall, in dem nichts davon ausgefüllt ist, wird ohne all das
+geschrieben.</p>
 <h3 id="einen-fall-herunterladen">Einen Fall herunterladen <a id="downloading-a-case"></a></h3>
 <p><strong>Diese Fallakte herunterladen</strong> in den Fallnotizen speichert den Fall in
 einer Datei: die Tafel, ihre Notizen und eine Kopie jedes angehefteten

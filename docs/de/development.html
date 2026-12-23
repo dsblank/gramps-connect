@@ -318,7 +318,11 @@ optionalen <code>context</code>.</p>
 <h3 id="prüfen-ob-eine-sprache-vollständig-ist">Prüfen, ob eine Sprache vollständig ist <a id="checking-a-language-is-complete"></a></h3>
 <p><code>node scripts/i18n-extract.mjs</code> listet jeden Text, den die App zeigt,
 gefunden durch Parsen von <code>app/src</code> (<code>t("...")</code>, <code>N_("...")</code>,
-<code>tNodes("...")</code>). <code>--missing de</code> listet die ohne Deutsch (die eigenen
+<code>tNodes("...")</code>) und der Wortlisten des Geschichten-Editors in
+<code>packages/story</code>. Das Story-Paket bringt sein eigenes Deutsch, Spanisch,
+Französisch und Niederländisch mit, sodass ein Katalog die Wörter des
+Geschichten-Editors nicht haben muss; in jeder anderen Sprache kommen sie
+aber aus dem Katalog. <code>--missing de</code> listet die ohne Deutsch (die eigenen
 Wörter von Gramps fehlen dort, da der Server sie übersetzt), und
 <code>--calls</code> die Aufrufe <code>t(variable)</code>, deren Text mit <code>N_()</code> markiert sein
 muss. <code>--where de "Clear" "Code"</code> sagt, aus welcher Quelle das Deutsch
@@ -330,6 +334,17 @@ jede Sprache in <code>COMPLETE_LANGUAGES</code> schlägt
 verwendet, oder wenn die <code>{Platzhalter}</code> einer Übersetzung nicht zum
 Englischen passen. Ein neuer Text braucht also sein Deutsch, bevor er
 gemergt werden kann.</p>
+<p><code>app/public/lang/app/en.json</code> ist die englische Vorlage: jeder Schlüssel, den
+der Katalog einer Sprache enthalten kann (der eigene Text der App und die
+Gramps-Wörter in <code>desktopOverrides</code>), jeweils mit dem Englisch, das er
+zeigt. Übersetzungswerkzeuge wie Weblate übersetzen daraus (als
+„monolingual base language file“, mit den Katalogen als
+<code>app/public/lang/app/*.json</code>). Die App lädt sie nur, während <strong>Beim
+Übersetzen helfen</strong> verwendet wird, um Text ohne Übersetzung zu erkennen.
+<code>node scripts/i18n-extract.mjs --template</code> schreibt sie neu, und der
+Katalogtest schlägt fehl, wenn sie nicht mehr zur App passt; zu einer
+Änderung, die Text hinzufügt oder entfernt, gehört also die neu geschriebene
+Vorlage.</p>
 <p>Vorschläge aus dem Bereich <strong>Beim Übersetzen helfen</strong> der App (siehe „Bei
 einer Übersetzung helfen“ in Verwaltung und Einstellungen) kommen als eingefügter Text (speichere ihn als
 <code>.json</code>-Datei) mit englischem Text und besserer Formulierung. <code>node scripts/i18n-extract.mjs --merge DATEI... de</code> (eine oder mehrere Dateien) zeigt jede Änderung neben der Formulierung, die sie
@@ -345,6 +360,22 @@ Deutsch in Ruhe lässt. <code>--lowercased</code> listet die Stellen, die es tun
 <code>app/src/i18n/__tests__/lowercased.test.ts</code> schlägt bei jeder fehl; nur
 zum Vergleichen oder als Schlüssel einer Map oder eines Sets
 kleinzuschreiben ist in Ordnung.</p>
+<h3 id="diagramm-zum-stand-der-übersetzungen">Diagramm zum Stand der Übersetzungen <a id="translation-status-chart"></a></h3>
+<p><code>python3 scripts/translation-status.py</code> zählt, wie viel von jedem Teil jede
+Sprache abdeckt (den eigenen Text der App, die Wörter von Gramps, Daten, den
+Geschichten-Editor, den Gramplet-Store und das Wiki), und schreibt das
+Diagramm auf der Seite Verwaltung und Einstellungen,
+<code>images/translation-status.svg</code> im Wiki; dieselben Zahlen gibt es als Tabelle
+aus. Die Zahlen der App kommen aus <code>node scripts/i18n-extract.mjs --status</code>;
+die Wörter von Gramps werden aus seinem neuesten Katalog und den po-Dateien
+eines danebenliegenden Checkouts <code>../gramps</code> gezählt, da der Katalog Wörter
+auslässt, die eine Sprache wie das Englische schreibt. Die Zahl für das Wiki
+zählt Wörter, nicht Seiten: <code>translated-from-sha</code> jeder Übersetzung nennt die
+englische Fassung, aus der sie entstand; das Skript findet sie in der
+Git-Geschichte des Wikis, und die Absätze der heutigen englischen Seite, die
+seitdem unverändert sind, zählen als übersetzt. Führe es nach einer neuen
+Übersetzung noch einmal aus, mit <code>--wiki DIR</code> für einen anderen
+Wiki-Checkout als <code>../gramps-connect.wiki</code>.</p>
 <h3 id="deutscher-stil-und-glossar">Deutscher Stil und Glossar <a id="german-style-and-glossary"></a></h3>
 <p><a href="https://github.com/dsblank/gramps-connect/blob/main/docs/Translating-German.md" target="_blank" rel="noreferrer noopener">`docs/Translating-German.md`</a>
 enthält die Regeln, denen das Deutsch folgt (es sagt „du“ und verwendet

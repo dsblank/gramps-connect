@@ -118,6 +118,9 @@ eingefügt).</li>
 ihre Fundstellen.</li>
 <li>Eine Fundstelle mit eingefügtem Text, für die nichts gewählt ist, wird
 <strong>wie eingefügt</strong> gezeigt.</li>
+<li>Die Vorlage, die in den Einstellungen für die <strong>Art</strong> der Quelle, die
+Medienart ihres Aufbewahrungsorts, festgelegt ist (siehe
+<a href="#a-template-for-each-kind-of-source">Eine Vorlage für jede Art von Quelle</a>).</li>
 <li>Die <strong>Standard-Anzeigevorlage</strong> des Stammbaums in den Einstellungen.</li>
 </ol>
 <p>Eine kurze graue Zeile unter dem Text sagt immer, was gilt:</p>
@@ -141,12 +144,16 @@ ihre Fundstellen.</li>
 <td>ihre Quelle hat eine Vorlage gewählt</td>
 </tr>
 <tr>
+<td>Mit der Vorlage Zeitung geschrieben, festgelegt für Quellen der Medienart Zeitung.</td>
+<td>nichts wurde gewählt, und der Stammbaum legt für die Art ihrer Quelle eine Vorlage fest</td>
+</tr>
+<tr>
 <td>Mit der Vorlage Find a Grave geschrieben, festgelegt nur für diese Fundstelle.</td>
 <td>diese Fundstelle hat eine eigene gewählt</td>
 </tr>
 <tr>
 <td>Für diese Quelle auf „…“ gesetzt, die es in diesem Stammbaum nicht gibt, …</td>
-<td>die dort genannte Vorlage wurde umbenannt oder gelöscht, also gilt die des Stammbaums</td>
+<td>die dort genannte Vorlage wurde umbenannt oder gelöscht, also gilt die für die Art der Quelle oder sonst die des Stammbaums</td>
 </tr>
 </tbody></table>
 <h3 id="daten-von-fundstellen-in-listen">Daten von Fundstellen in Listen <a id="citation-dates-in-lists"></a></h3>
@@ -171,10 +178,11 @@ Seite und Datum.</p>
 einfügen</strong> und das Einfügen einer neuen Fundstelle ändern Datensätze,
 erscheinen also nur für Personen, die sie bearbeiten dürfen (Bearbeiter,
 Eigentümer und Administratoren). Die Standard-Anzeigevorlage, die eigenen
-Vorlagen des Stammbaums, die Fundstellen-Elemente und wie eingefügte
-Fundstellen erkannt werden, sind Einstellungen des Stammbaums auf dem
-Reiter <strong>Fundstellen</strong> der Einstellungen: Alle können sie sehen, und ein
-Eigentümer oder Administrator des Stammbaums kann sie ändern.</p>
+Vorlagen des Stammbaums, die Fundstellen-Elemente, wie eingefügte
+Fundstellen erkannt werden, und die Vorlagen nach Art der Quelle sind
+Einstellungen des Stammbaums auf dem Reiter <strong>Fundstellen</strong> der
+Einstellungen: Alle können sie sehen, und ein Eigentümer oder Administrator
+des Stammbaums kann sie ändern.</p>
 <h2 id="eine-fundstelle-von-einer-website-einfügen">Eine Fundstelle von einer Website einfügen <a id="pasting-a-citation-from-a-website"></a></h2>
 <h3 id="eine-fundstelle-einfügen">Eine Fundstelle einfügen <a id="paste-a-citation"></a></h3>
 <p>Websites wie FamilySearch und Find a Grave geben dir eine fertige
@@ -223,7 +231,7 @@ liest. Ein erneuter Klick nach einer Änderung markiert ihn neu.</p>
 Fundstellen, wenn eine passt (siehe unten). Sie wird zuerst gewählt,
 vor jeder Vorlage.</li>
 <li><strong>Erkannt</strong>: die Vorlage, als die er erkannt wurde (höchstens eine),
-und <strong>Reiner Text</strong>. Reiner Text wird gewählt, wenn keine Vorlage
+und <strong>Einfacher Text</strong>. Einfacher Text wird gewählt, wenn keine Vorlage
 erkannt wird: Du markierst die Stücke von Hand. Wer ihn wählt und auf
 In Elemente aufteilen klickt, entfernt die Markierungen einer Vorlage.</li>
 <li><strong>Passt auch</strong>: jede andere Vorlage, zu der der Text passt, zum Wählen
@@ -388,6 +396,40 @@ sie behält und du sie unter den Attributen des Datensatzes siehst. Namen
 passen unabhängig von Groß- und Kleinschreibung. Hat der Stammbaum keine
 Vorlage dieses Namens mehr, gilt die Vorlage des Stammbaums, und die
 graue Zeile sagt, welchen Namen sie nicht gefunden hat.</p>
+<p>Um für viele Quellen auf einmal eine Vorlage zu wählen, wähle sie in der
+Quellenliste aus und verwende <strong>Vorlage</strong> im Bereich daneben (siehe
+<a href="data-model-and-editing.html#choosing-a-template-for-many-sources">Eine Vorlage für viele Quellen wählen</a>).</p>
+<h3 id="eine-vorlage-für-jede-art-von-quelle">Eine Vorlage für jede Art von Quelle <a id="a-template-for-each-kind-of-source"></a></h3>
+<p>Die meisten Zeitungen eines Stammbaums werden gleich zitiert, ebenso seine
+Bücher und seine Grabsteine. Statt für jede Quelle eine Vorlage zu wählen,
+legst du unter Einstellungen &gt; <strong>Fundstellen</strong> &gt; <strong>Vorlagen nach Art der
+Quelle</strong> eine für jede Art fest, und jede Quelle dieser Art verwendet sie,
+außer für sie oder eine ihrer Fundstellen ist eine andere gewählt.</p>
+<p>Die Art einer Quelle ist ihre <strong>Medienart</strong>: Buch, Zeitung, Grabstein,
+Elektronisch, Film, Manuskript und so weiter, also die Liste von Gramps
+Desktop, oder ein eigener Name wie „Nachlassakte“. Festgelegt wird sie beim
+Aufbewahrungsort der Quelle: Öffne in der Liste <strong>Aufbewahrungsorte</strong> der
+Quelle die Verknüpfung zum Aufbewahrungsort und wähle oder tippe eine
+<strong>Medienart</strong>. Gramps Desktop zeigt dasselbe Feld; ein Stammbaum, der es
+schon ausgefüllt hat, braucht also keine weitere Änderung. Hat eine Quelle
+mehrere Aufbewahrungsorte, zählt der erste, derselbe, den eine formatierte
+Fundstelle nennt. Eine Quelle ohne Aufbewahrungsort hat keine Medienart und
+verwendet den Standard des Stammbaums.</p>
+<p>Wähle unter <strong>Medienart hinzufügen</strong> eine Art oder tippe ihren Namen,
+drücke <strong>Hinzufügen</strong> und wähle dann ihre Vorlage. Die Liste bietet die
+Medienarten von Gramps und die, die dein Stammbaum schon verwendet; ein
+Name, der sich nur in der Groß- und Kleinschreibung unterscheidet, übernimmt
+die vorhandene Schreibweise. Eine Art, zu der eine der
+<a href="#starter-templates">Startvorlagen</a> passt, beginnt mit dieser (eine Zeitung
+mit der für Zeitungen, ein Grabstein mit der für Grabsteine, ein Buch mit
+der für Bücher, Elektronisch mit der für Online-Datensätze, Film und
+Manuskript mit der für Archivalien), und du kannst sie sofort ändern. <strong>✕</strong>
+nimmt eine Art aus der Liste, und eine Vorlage zu löschen nimmt die Arten
+heraus, die sie verwendet haben, sodass deren Quellen wieder den Standard
+des Stammbaums verwenden.</p>
+<p>In der Liste <strong>Vorlage</strong> einer Quelle nennt der erste Eintrag dann die
+Vorlage für ihre Art, zum Beispiel <strong>Die Vorlage für Quellen der Medienart
+Zeitung (Zeitung)</strong>, statt der Vorlage des Stammbaums.</p>
 <h3 id="wie-eingefügt">Wie eingefügt <a id="as-pasted"></a></h3>
 <p>Der eingefügte Text einer Fundstelle wird als ihr Attribut <strong>Citation
 text</strong> gespeichert, sodass auch Gramps Desktop ihn behält. <strong>Wie
@@ -402,11 +444,12 @@ gezeigt werden kann.</p>
 <p>Eine Fundstelle einzufügen, ihren eingefügten Text zu bearbeiten und eine
 Vorlage zu wählen ändert Datensätze jeweils in einem einzigen Schritt,
 sodass jeder im <strong>Verlauf</strong> erscheint und sich dort wie jede andere
-Änderung rückgängig machen lässt. Vorlagen, Fundstellen-Elemente und die
-Standard-Anzeigevorlage sind Einstellungen: Diese ändern sich, wenn du
-<strong>Speichern</strong> drückst, und <strong>Zurücksetzen</strong> verwirft davor deine
-Änderungen, aber gespeicherte Einstellungen haben keinen eigenen
-Verlauf.</p>
+Änderung rückgängig machen lässt; das gilt auch, wenn du für viele Quellen
+auf einmal eine Vorlage wählst. Vorlagen, Fundstellen-Elemente, die Vorlagen
+nach Art der Quelle und die Standard-Anzeigevorlage sind Einstellungen:
+Diese ändern sich, wenn du <strong>Speichern</strong> drückst, und <strong>Zurücksetzen</strong>
+verwirft davor deine Änderungen, aber gespeicherte Einstellungen haben
+keinen eigenen Verlauf.</p>
 <h2 id="eigene-vorlagen">Eigene Vorlagen <a id="your-own-templates"></a></h2>
 <h3 id="eine-vorlage-anlegen">Eine Vorlage anlegen <a id="making-a-template"></a></h3>
 <p>Einstellungen &gt; <strong>Fundstellen</strong> &gt; <strong>Neue Vorlage</strong> öffnet den

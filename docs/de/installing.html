@@ -102,9 +102,8 @@ installieren; du kannst die Seite trotzdem
 aus deinem Browser.</p>
 <p>Alle aktuellen Downloads liegen beim
 <strong><a href="https://github.com/dsblank/gramps-connect/releases/latest" target="_blank" rel="noreferrer noopener">neuesten Release</a></strong>.
-Alle beginnen mit einem leeren Stammbaum; importiere deine eigene
-Gramps-XML-Datei (<code>.gramps</code>) oder GEDCOM-Datei (<code>.ged</code>) über <strong>Stammbäume →
-Importieren …</strong> in der App, sobald sie läuft.</p>
+Alle beginnen mit einem leeren Stammbaum namens „Family Tree“ (wie du ihn
+füllst, steht unten unter <a href="#getting-started">Erste Schritte</a>).</p>
 <p>Der erste Start legt in deinem Benutzerordner einen kleinen Datenordner an
 (<code>.gramps-connect-desktop</code>), der diesen Stammbaum enthält; spätere Starts
 verwenden ihn wieder. Lösche diesen Ordner, um wieder ganz von vorn zu
@@ -214,14 +213,36 @@ einfaches <code>http://</code> bereitgestellt wird, lässt sich weiter in einem 
 nutzen, aber Browser bieten nicht an, ihn zu installieren. Firefox auf dem
 Computer installiert keine Websites als Apps.</p>
 <h2 id="dein-konto">Dein Konto <a id="your-account"></a></h2>
-<p>Es gibt keine eingebaute Anmeldung. Beim ersten Start zeigt die App ein
-Formular zum Anlegen des Administratorkontos („Willkommen! Hier hat noch
-niemand ein Konto. Erstelle das Administratorkonto …“): Wähle Benutzername
-und Passwort und gib deinen Namen und deine E-Mail-Adresse an (die
-E-Mail-Adresse dient zum Zurücksetzen eines vergessenen Passworts). Dieses
-Konto ist der Administrator der Seite für den Stammbaum der
-Desktop-Version, und du bist sofort angemeldet. Danach zeigt die App das
-normale Anmeldeformular.</p>
+<p>Eine eingebaute Anmeldung gibt es nicht. Beim ersten Start bittet dich die
+App, dir einen Benutzernamen und ein Passwort auszudenken und, wenn du
+magst, deinen Namen anzugeben. Nach einer E-Mail-Adresse fragt sie nicht:
+Auf deinem eigenen Rechner verschickt nichts E-Mails. Dieses Konto ist der
+Administrator der Seite für den Stammbaum der Desktop-App, und du bist
+sofort angemeldet. Danach zeigt die App das normale Anmeldeformular.</p>
+<h2 id="erste-schritte">Erste Schritte <a id="getting-started"></a></h2>
+<p>Solange ein Stammbaum keine Personen enthält, beginnt die Startseite mit
+einer Karte <strong>Los geht’s</strong>, die die Möglichkeiten für den Anfang bietet:</p>
+<ul>
+<li><strong>Meinen Stammbaum aus Gramps verwenden …</strong> öffnet einen Stammbaum, den du
+schon in Gramps auf diesem Rechner führst, so wie er ist (siehe
+<a href="#using-a-family-tree-from-desktop-gramps">Einen Stammbaum aus Gramps Desktop verwenden</a>).</li>
+<li><strong>Eine Datei importieren …</strong> holt eine GEDCOM-Datei aus einem anderen
+Programm oder von einer Website herein oder eine Gramps-Sicherung
+(<code>.gramps</code>), genau wie <strong>Stammbäume → Importieren … → Stammbaum …</strong>.</li>
+<li><strong>Die erste Person hinzufügen …</strong> fängt ganz von vorn an und öffnet diese
+Person, sobald sie gespeichert ist. Außerdem wird sie zur Hauptperson, zu
+der die Karte Hauptperson und die Haus-Schaltfläche der Personenliste
+führen, außer du hast schon eine gewählt.</li>
+</ul>
+<p>Bis dahin ist die Karte das Einzige auf der Startseite, da die anderen alle
+leer wären. Jede Möglichkeit erscheint nur für Personen, die sie nutzen
+dürfen (wer keine davon nutzen darf, sieht die üblichen Karten), und die
+Karte verschwindet, sobald der Stammbaum eine Person hat. Auch in den
+leeren Stammbäumen eines gehosteten Servers erscheint sie, dort ohne die
+Möglichkeit mit Gramps, die es nur in der Desktop-App gibt.</p>
+<p>Die <a href="https://dsblank.github.io/gramps-connect/tour/?tour=getting-started" target="_blank" rel="noreferrer noopener">Tour „Getting started“</a>
+(auf Englisch) spielt beide Wege durch, einen Stammbaum aus Gramps und einen
+neuen von Grund auf, mit vorgelesenem Text.</p>
 <p>Hast du die App mit <code>--host</code> gestartet, damit andere Rechner sie erreichen,
 lege dein Konto an, bevor jemand anderes sie öffnet: Solange es kein Konto
 gibt, legt es an, wer die App zuerst öffnet.</p>
@@ -253,8 +274,10 @@ nächsten Start der App zu Ende gebracht.</p>
 Desktop ihn so verwenden, wie er ist: dieselbe Datenbank und derselbe
 Medienordner, ohne Export, Import oder Kopie. Änderungen, die du in einem
 der beiden Programme machst, sind auch im anderen.</p>
-<p>Melde dich als Administrator der Seite an, öffne <strong>Stammbäume →
-Stammbäume verwalten …</strong> und klicke auf <strong>Aus Gramps …</strong>. Die Liste zeigt
+<p>Melde dich als Administrator der Seite an und klicke auf der Startseite in
+der Karte <a href="#getting-started">Los geht’s</a> auf <strong>Meinen Stammbaum aus Gramps
+verwenden …</strong>, oder öffne <strong>Stammbäume → Stammbäume verwalten …</strong> und klicke
+auf <strong>Aus Gramps …</strong>. Die Liste zeigt
 die Stammbäume, die Gramps an seinem üblichen Ort hält. Für einen
 Stammbaum an einem anderen Ort klicke auf <strong>Wählen …</strong> neben
 <strong>Stammbaumordner</strong> und wähle den Ordner, in dem Gramps ihn hält (den mit
@@ -268,9 +291,14 @@ ein. Bevor etwas geschieht, sagt der Dialog, wie viele Mediendateien des
 Stammbaums sich zeigen lassen. Wird der Medienordner nicht gefunden oder
 hat der Stammbaum keinen, kannst du den Stammbaum trotzdem verwenden;
 seine Fotos und Dokumente erscheinen dann nur als fehlend. Klicke auf
-<strong>Diesen Stammbaum verwenden</strong> und wähle ihn dann wie jeden anderen
-Stammbaum aus. In der Liste markiert ein Kennzeichen <strong>Gramps</strong> die so
-verwendeten Stammbäume.</p>
+<strong>Diesen Stammbaum verwenden</strong>, und Gramps Connect wechselt zu ihm. In
+<strong>Stammbäume verwalten</strong> markiert ein Kennzeichen <strong>Gramps</strong> die so
+verwendeten Stammbäume, und die Spalte Personen zeigt, wie viele Personen
+jeder hat.</p>
+<p>Hast du in Gramps eine Hauptperson festgelegt (<strong>Bearbeiten → Hauptperson
+festlegen</strong>), ist sie auch hier deine
+<a href="search-and-filters.html#the-home-person">Hauptperson</a>, bis du eine andere
+wählst.</p>
 <p><strong>Diesen Stammbaum verwenden</strong> baut außerdem den Suchindex des
 Stammbaums auf, den die Suche und <strong>Hinzufügen …</strong> auf der Beweistafel
 brauchen, um etwas zu finden. Bei einem großen Stammbaum dauert das ein
@@ -315,14 +343,41 @@ erscheinen, schreibt <strong>Werkzeuge → Hilfsprogramme → Medienverwaltung �
 Pfade von absolut nach relativ konvertieren</strong> in Gramps volle Pfade im
 Medienordner um; es ändert nur die im Stammbaum gespeicherten Pfade und
 verschiebt keine Dateien.</p>
-<p>Gramps Connect fügt ein paar eigene Dateien hinzu: <code>undo.db</code> im Ordner des
-Stammbaums (sein Verlauf) und alle Fotos, die du in Gramps Connect
-hinzufügst, im Medienordner. Gramps ignoriert beides. <strong>Nicht mehr
+<p>Gramps Connect fügt eine eigene Datei hinzu, <code>undo.db</code> im Ordner des
+Stammbaums (sein Verlauf), die Gramps ignoriert. <strong>Nicht mehr
 verwenden …</strong> im selben Dialog entfernt den Stammbaum aus Gramps Connect
 und lässt jede Datei genau so, wie sie ist. Liegt der Ordner des
 Stammbaums auf einem Laufwerk, das nicht angeschlossen ist, startet die
 App trotzdem, und der Stammbaum erscheint als nicht verfügbar, bis das
 Laufwerk wieder da ist.</p>
+<h3 id="fotos-zu-einem-stammbaum-aus-gramps-hinzufügen">Fotos zu einem Stammbaum aus Gramps hinzufügen <a id="adding-photos-to-a-tree-from-gramps"></a></h3>
+<p>Ein Foto oder Dokument, das du in Gramps Connect hinzufügst, wird unter
+seinem eigenen Namen in den Medienordner des Stammbaums kopiert, und Gramps
+findet es dort. Um zu wählen, wohin es kommt, öffne zuerst einen Ordner in
+der Medienliste (siehe
+<a href="stories-and-photos.html#adding-files-to-a-folder">Dateien zu einem Ordner hinzufügen</a>):
+Fügst du <code>cutting.jpg</code> hinzu, während <em>newspapers / some paper</em> geöffnet
+ist, wird die Datei als <code>newspapers/some paper/cutting.jpg</code> gespeichert, und
+diese Ordner werden auf deinem Rechner angelegt, wenn es sie noch nicht
+gibt. Anderswo hinzugefügte Dateien, etwa auf der Seite einer Person,
+kommen auf die oberste Ebene des Medienordners.</p>
+<p>Gramps verweist auf eine Datei dort, wo sie schon liegt. Gramps Connect kann
+das nicht, weil ein Browser nie verrät, woher auf deinem Rechner eine Datei
+kommt. Liegt die Datei aber schon im Medienordner, öffne denselben Ordner in
+der Medienliste und füge sie von dort hinzu: Gramps Connect erkennt, dass
+es dieselbe Datei ist, und verwendet sie, ohne eine Kopie zu machen. (Bietet
+es an, ein großes Foto zu verkleinern, behalte die Originalgröße, sonst ist
+es nicht mehr dieselbe Datei.) Eine andere Datei mit demselben Namen wird
+nie ersetzt; die neue wird als <code>cutting (2).jpg</code> gespeichert.</p>
+<p>Eine Datei in Gramps Connect in einen anderen Ordner zu verschieben oder
+einen Ordner umzubenennen ändert nur, wo sie in Gramps Connect erscheint.
+Die Datei auf deinem Rechner bleibt, wo sie ist, sodass Gramps sie
+weiterhin findet. Um die Datei selbst zu verschieben, verschiebe sie auf
+deinem Rechner und ändere dann ihren Pfad in Gramps.</p>
+<p>Dateien so hinzuzufügen braucht mindestens die Rechte eines Bearbeiters.
+Bei jemandem, der nur hinzufügen darf, kommt die Datei auf die oberste
+Ebene des Medienordners, unter einem Namen aus Buchstaben und Zahlen; auch
+dort findet Gramps sie.</p>
 <h3 id="die-medien-eines-stammbaums-anderswo-halten">Die Medien eines Stammbaums anderswo halten <a id="keeping-a-trees-media-somewhere-else"></a></h3>
 <p>Wie der „Basispfad für relative Medienpfade“ in Gramps Desktop kann jeder
 Stammbaum einen eigenen Medienordner irgendwo auf deinem Rechner
