@@ -56,9 +56,11 @@
 <li><a href="goql.html">GOQL (búsqueda avanzada)</a></li>
 <li><a href="charts.html">Diagramas</a></li>
 <li><a href="maps.html">Mapas</a></li>
-<li><a href="stories-and-photos.html">Historias y fotos</a></li>
+<li><a href="stories-and-photos.html">Relatos y fotos</a></li>
 <li><a href="data-model-and-editing.html">Modelo de datos y edición</a></li>
-<li><a href="gramplets.html">Gramplets y tienda de complementos</a></li>
+<li><a href="citations.html">Citas</a></li>
+<li><a href="evidence-board.html">Tablero de pruebas</a></li>
+<li><a href="gramplets.html">Grampletes y Tienda de Grampletes</a></li>
 <li><a href="administration-and-settings.html">Administración y ajustes</a></li>
 </ul>
 <p><strong>Desarrollo y contribuciones</strong></p>
@@ -66,7 +68,7 @@
 <li><a href="architecture.html">Arquitectura</a></li>
 <li><a href="under-the-hood.html">Bajo el capó</a></li>
 <li><a href="development.html">Desarrollo</a></li>
-<li><a href="writing-gramplets.html">Escribir Gramplets</a></li>
+<li><a href="writing-gramplets.html">Escribir grampletes</a></li>
 <li><a href="roadmap.html">Hoja de ruta y limitaciones</a></li>
 </ul>
 <hr>
@@ -85,7 +87,7 @@ familia inicia sesión en un mismo árbol. El historial de ediciones y los
 resultados compartidos también son útiles en la versión independiente.</p>
 <h2 id="ver-los-cambios-de-los-demás">Ver los cambios de los demás <a id="seeing-each-others-changes"></a></h2>
 <h3 id="los-cambios-aparecen-en-cuanto-ocurren">Los cambios aparecen en cuanto ocurren <a id="changes-appear-as-they-happen"></a></h3>
-<p>Cuando otra persona corrige una fecha o añade a alguien, su pantalla se
+<p>Cuando otra persona corrige una fecha o agrega a alguien, su pantalla se
 actualiza sola. No hay que recargar, y no hay riesgo de trabajar con una
 copia del árbol que ya ha quedado desfasada. Vea
 <a href="architecture.html#live-sync">Arquitectura</a> para saber cómo funciona por dentro.</p>
@@ -96,19 +98,19 @@ activamente en el árbol.</p>
 <p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/working-together.gif" alt="Otra persona pone una etiqueta a Jorge VI mientras usted lo está viendo: la etiqueta aparece en su pantalla sin recargar, y su avatar aparece junto al menú de usuario" width="720" height="428"></p>
 <h2 id="mirar-atrás-historial-de-ediciones">Mirar atrás: historial de ediciones <a id="looking-back-edit-history"></a></h2>
 <p>Cada registro tiene un botón Historial. Ábralo para ver un registro de las
-ediciones de ese registro (quién, cuándo, añadido/actualizado/eliminado),
+ediciones de ese registro (quién, cuándo, agregado/actualizado/eliminado),
 de la más reciente a la más antigua. Haga clic en cualquier entrada para
 ver una comparación antes/después campo por campo.</p>
 <p>Los cambios en vivo le muestran las ediciones mientras ocurren; el
 Historial le permite mirar atrás más tarde. Vea
 <a href="data-model-and-editing.html#viewing-edit-history">Modelo de datos y edición</a>
 para más detalles.</p>
-<h2 id="discusiones-y-mensajes">Discusiones y mensajes <a id="discussions-and-messages"></a></h2>
+<h2 id="conversaciones-y-mensajes">Conversaciones y mensajes <a id="discussions-and-messages"></a></h2>
 <p>Discuta un registro concreto con un clic y siga conversando en una ventana
 flotante mientras navega. Nunca ocupa la página en la que estaba.</p>
-<p>También puede abrir la vista Discusiones y empezar una discusión desde
+<p>También puede abrir la vista Conversaciones y empezar una conversación desde
 cero, vinculando las Personas, Fuentes, Citas y Repositorios de los que
-depende una pregunta de investigación. Una discusión puede convertirse en
+depende una pregunta de investigación. Una conversación puede convertirse en
 un verdadero punto de encuentro para una línea de investigación, no solo en
 un hilo de comentarios.</p>
 <p>Los mensajes privados funcionan igual, solo que sin vínculo con nada. Vea
@@ -124,17 +126,23 @@ el escritorio, donde el diálogo nativo de guardado que se abre puede pasar
 desapercibido.</p>
 <h3 id="conservar-el-archivo-en-el-árbol">Conservar el archivo en el árbol <a id="keeping-the-file-in-the-tree"></a></h3>
 <p>Tras una descarga, Gramps Connect pregunta si conservar el archivo generado
-como objeto multimedia en el árbol (<strong>Guardar</strong>, en verde) o no (<strong>No
+como objeto en el árbol (<strong>Guardar</strong>, en verde) o no (<strong>No
 guardar</strong>, sin color). Guardar, o simplemente cerrar el diálogo, es la
-opción segura por defecto. En cualquier caso, el archivo se puede volver a
+opción segura de forma predeterminada. En cualquier caso, el archivo se puede volver a
 generar en un momento, así que la elección no tiene mucha importancia.</p>
+<h3 id="eliminar-más-tarde-un-elemento-de-salida">Eliminar más tarde un elemento de Salida <a id="deleting-an-output-item-later"></a></h3>
+<p>Cualquier elemento de Salida se puede eliminar en cualquier momento con el
+botón <strong>Eliminar</strong> de la parte superior de su panel, el mismo que tienen
+todas las demás vistas. Primero pide confirmación, y la nota de «omitidos»
+de una exportación (véase más abajo) se elimina con él. Como con No guardar,
+esto no se puede deshacer, pero el archivo siempre se puede volver a generar
+a partir del árbol.</p>
 <h3 id="ver-en-lugar-de-descargar">Ver en lugar de descargar <a id="viewing-instead-of-downloading"></a></h3>
-<p>La mayoría de los archivos generados, como cualquier otro objeto
-multimedia, pueden verse en el navegador con un botón Ver. Vea
+<p>La mayoría de los archivos generados, como cualquier otro objeto, pueden verse en el navegador con un botón Ver. Vea
 <a href="data-model-and-editing.html#whats-partially-editable-by-type">Modelo de datos y edición</a>
 para saber qué formatos.</p>
 <h3 id="los-invitados-y-los-miembros-reciben-el-archivo-directamente">Los invitados y los miembros reciben el archivo directamente <a id="guests-and-members-get-the-file-directly"></a></h3>
-<p>Guardar un archivo terminado en el árbol significa añadir un registro, y
+<p>Guardar un archivo terminado en el árbol significa agregar un registro, y
 eso no pueden hacerlo los invitados ni los miembros. Cuando uno de ellos
 ejecuta un informe o una exportación, el archivo va directamente a sus
 descargas, y el diálogo lo indica antes de empezar. El informe de un
@@ -150,20 +158,41 @@ exportación GEDCOM 7, por ejemplo, informa de los datos para los que GEDCOM
 7 no tiene sitio. Cuando ocurre, un aviso amarillo «Exportación lista» lo
 indica, y la lista completa se adjunta al archivo exportado como nota, de
 modo que quien lo abra en la vista Salida vea lo que falta. Elegir No
-guardar elimina esa nota junto con el archivo. Esto requiere gramps-web-api
-v3.23.0 o posterior. Para un archivo que va directamente a las descargas
-(véase arriba), es el aviso el que enumera lo que se omitió.</p>
+guardar, o eliminar el elemento más tarde, elimina esa nota junto con el
+archivo. Esto requiere gramps-web-api v3.23.0 o posterior. Para un archivo
+que va directamente a las descargas (véase arriba), es el aviso el que
+enumera lo que se omitió.</p>
+<h3 id="exportar-una-parte-del-árbol">Exportar una parte del árbol <a id="exporting-part-of-the-tree"></a></h3>
+<p><strong>Árboles genealógicos → Exportar…</strong> exporta a todas las personas del árbol,
+salvo que elija otra cosa en <strong>Miembros</strong>:</p>
+<ul>
+<li><strong>Descendientes</strong>: una persona y todos los que descienden de ella.</li>
+<li><strong>Descendientes y sus cónyuges</strong>: lo mismo, más los cónyuges de cada
+descendiente.</li>
+<li><strong>Ascendientes</strong>: una persona y todos sus ascendientes.</li>
+<li><strong>Personas que comparten un antepasado</strong>: todos los emparentados con una
+persona por medio de un antepasado común.</li>
+</ul>
+<p>Cada opción parte de una persona, que aparece en <strong>A partir de</strong>, y la
+incluye. Al principio es su persona inicial; <strong>Cambiar…</strong> elige a otra. Son
+las mismas opciones que ofrece la exportación de Gramps de escritorio para
+la persona activa.</p>
+<p>Elegir una de ellas activa también <strong>Excluir los registros a los que nada
+enlaza</strong> en <strong>Opciones</strong>, de modo que el archivo contiene a las personas
+elegidas con sus familias y solo los eventos, lugares, fuentes, notas y
+objetos a los que enlazan. Sin ello, se exportarían igualmente todos los del
+árbol. Desactívelo en Opciones si los quiere todos.</p>
 <h2 id="saber-dónde-está">Saber dónde está <a id="knowing-where-you-are"></a></h2>
-<h3 id="en-qué-árbol-está">En qué árbol está <a id="which-tree-youre-in"></a></h3>
-<p>La cabecera muestra el nombre del árbol activo junto al logotipo de Gramps
-Connect. Si ha iniciado sesión en más de un árbol, o comparte una instancia
-alojada con otros árboles familiares, siempre está claro cuál está viendo.</p>
-<h3 id="cuándo-se-ha-actualizado-la-aplicación">Cuándo se ha actualizado la aplicación <a id="when-the-app-has-been-updated"></a></h3>
-<p>En una instancia alojada, una pestaña abierta desde hace tiempo puede
-acabar ejecutando una versión más antigua que la que sirve ahora el
-servidor. Gramps Connect lo detecta y muestra una notificación descartable
-«Actualización disponible» con un botón Recargar. Nunca recarga la página
-por usted, ya que podría tener ediciones sin guardar abiertas.</p>
+<h3 id="enlaces-hechos-para-gramps-web">Enlaces hechos para Gramps Web <a id="links-made-for-gramps-web"></a></h3>
+<p>Los enlaces escritos para Gramps Web, como <code>https://su-sitio/media/O0123</code> o
+<code>/person/I0044</code>, también funcionan aquí. Gramps Connect abre el registro con
+ese ID de Gramps, después de que inicie sesión si hace falta. Esto incluye
+los enlaces que guardó desde Gramps Web y los que escriben otras
+herramientas, como la «Gramps URL» que Bifrost pone en los documentos de
+Paperless.</p>
+<p>Funciona con personas, familias, eventos, lugares, fuentes, citas,
+repositorios, notas y objetos. Si el árbol no tiene ningún registro con ese
+ID, un breve aviso lo indica y usted se queda en Inicio.</p>
 </article>
 <footer><a href="https://github.com/dsblank/gramps-connect/wiki/Working-Together.es">GitHub Wiki</a></footer>
 </main>

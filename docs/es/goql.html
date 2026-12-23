@@ -56,9 +56,11 @@
 <li><a href="goql.html" aria-current="page">GOQL (búsqueda avanzada)</a></li>
 <li><a href="charts.html">Diagramas</a></li>
 <li><a href="maps.html">Mapas</a></li>
-<li><a href="stories-and-photos.html">Historias y fotos</a></li>
+<li><a href="stories-and-photos.html">Relatos y fotos</a></li>
 <li><a href="data-model-and-editing.html">Modelo de datos y edición</a></li>
-<li><a href="gramplets.html">Gramplets y tienda de complementos</a></li>
+<li><a href="citations.html">Citas</a></li>
+<li><a href="evidence-board.html">Tablero de pruebas</a></li>
+<li><a href="gramplets.html">Grampletes y Tienda de Grampletes</a></li>
 <li><a href="administration-and-settings.html">Administración y ajustes</a></li>
 </ul>
 <p><strong>Desarrollo y contribuciones</strong></p>
@@ -66,7 +68,7 @@
 <li><a href="architecture.html">Arquitectura</a></li>
 <li><a href="under-the-hood.html">Bajo el capó</a></li>
 <li><a href="development.html">Desarrollo</a></li>
-<li><a href="writing-gramplets.html">Escribir Gramplets</a></li>
+<li><a href="writing-gramplets.html">Escribir grampletes</a></li>
 <li><a href="roadmap.html">Hoja de ruta y limitaciones</a></li>
 </ul>
 <hr>
@@ -83,7 +85,7 @@ etc.) tiene un cuadro de búsqueda. Por defecto, escribir en él hace una
 coincidencia rápida de texto simple sobre unos pocos campos comunes de
 esa vista (para Personas: ID de Gramps y nombre; para Lugar: ID, título
 y nombre del lugar; etc.), suficiente para la mayoría de las búsquedas
-cotidianas, y es el comportamiento por defecto porque es más sencillo que
+cotidianas, y es el comportamiento de forma predeterminada porque es más sencillo que
 un lenguaje de consulta.</p>
 <p>Junto al cuadro hay una casilla: <strong>«Usar Gramps Object Query
 Language».</strong> Actívela y ese mismo cuadro acepta en cambio una condición
@@ -95,17 +97,17 @@ que la madre y el padre comparten apellido») e incluso recorrerlas hacia
 atrás («todas las notas a las que ya nada apunta»). Esta página es para
 cualquiera que quiera escribir una de esas condiciones; no hace falta
 experiencia en programación.</p>
-<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/goql.gif" alt="Activar GOQL en el cuadro de búsqueda de la lista de Personas y escribir 'London' in birth.place.title, que llega desde cada persona al lugar de su evento de nacimiento: la lista se reduce a las 18 personas nacidas en Londres" width="720" height="428"></p>
+<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/goql.gif" alt="Activar GOQL en el cuadro de búsqueda de la lista de personas y escribir 'London' in birth.place.title, que llega desde cada persona al lugar de su evento de nacimiento: la lista se reduce a las 18 personas nacidas en Londres" width="720" height="428"></p>
 <p>GOQL es también lo que hay detrás de las llamadas <code>filter()</code>/<code>db. get_number_of()</code> de los <a href="gramplets.html">Gramplets</a> y del argumento <code>where=</code> de
 <code>people()</code>/<code>families()</code>/etc.: la misma sintaxis que escribiría en el
 cuadro de búsqueda con la casilla activada también funciona desde el
 código Python de un complemento. (<code>db.get_number_of()</code> y el antiguo
-<code>count()</code> a secas son funciones de la API de Gramplets para contar
+<code>count()</code> a secas son funciones de la API de grampletes para contar
 registros coincidentes, no el <code>any</code>/<code>len</code> propio de GOQL que se explica
 más abajo: cosas distintas con el mismo nombre.)</p>
 <p>¿No quiere escribirlo a mano en absoluto? El <strong>botón «Filtros»</strong> junto
 al título de cada lista ofrece decenas de reglas comunes como simples
-casillas (combinables con AND/OR, anidables y negables) y construye
+casillas (combinables con Y/O, anidables y negables) y construye
 exactamente el mismo GOQL por debajo, mostrado en solo lectura para que
 vea lo que ha escrito. Consulte la lista de funciones de la página
 Descripción general para más detalles. Su «+ Nueva regla
@@ -176,7 +178,7 @@ permite el Python real: <code>Date('Jan 1, 1900') &lt; birth.date.sortval &lt; D
 entre esas dos fechas, en una línea en lugar de dos unidas con <code>and</code>.</p>
 <h2 id="coincidencias-de-texto">Coincidencias de texto <a id="matching-text"></a></h2>
 <p>Además del <code>==</code> simple, unas cuantas formas más flexibles de comparar
-texto cubren la mayoría de las búsquedas cotidianas. <code>given_name in ['John', 'Jane']</code> coincide con cualquier nombre de la lista; añada tantos
+texto cubren la mayoría de las búsquedas cotidianas. <code>given_name in ['John', 'Jane']</code> coincide con cualquier nombre de la lista; agregue tantos
 como quiera. <code>'an' in given_name</code> coincide en cualquier parte del nombre
 (Jane, Alexander, Susan, ...) sin necesidad de comodines. <code>like(field, 'J%')</code> coincide con un patrón en el que <code>%</code> significa «cualquier cosa»,
 así que <code>like(given_name, 'J%')</code> coincide con John, Jane, James, etc.
@@ -208,14 +210,14 @@ línea. El mismo encadenamiento funciona desde cualquier vista, en
 cualquier combinación que permitan las relaciones anteriores.</p>
 <h2 id="colecciones-any-y-len">Colecciones: <code>any</code> y <code>len</code> <a id="collections-any-and-len"></a></h2>
 <p>Una persona tiene exactamente un evento de nacimiento, pero cualquier
-número de hijos, notas, citas u objetos multimedia asociados: eso
+número de hijos, notas, citas u objetos asociados: eso
 necesita otro tipo de comprobación. <code>any(c.given_name == 'Steve' for c in children)</code> coincide con una familia si <em>alguno</em> de los hijos cumple la
 condición; omitir la condición (<code>any(n for n in notes)</code>) solo pregunta si
 hay algo asociado, que es como <code>not any(n for n in notes)</code> encuentra a
 las personas sin ninguna nota registrada. <code>len(...)</code> pregunta «cuántos»
 en lugar de «al menos uno»: <code>len([c for c in children]) &gt; 2</code> encuentra
-familias con más de dos hijos, y <code>len([c for c in children if c.gender == Person.MALE]) &gt; 1</code> lo restringe a contar solo los hijos varones.</p>
-<p>Dos recuentos se pueden comparar entre sí: <code>len([c for c in child_ref_list if c.frel == "Birth" and c.mrel == "Birth"]) == len(children)</code> encuentra las familias en las que
+familias con más de dos hijos, y <code>len([c for c in children if c.gender == Person.MALE]) &gt; 1</code> lo restringe a contar solo los hijos varones.
+Dos recuentos se pueden comparar entre sí: <code>len([c for c in child_ref_list if c.frel == "Birth" and c.mrel == "Birth"]) == len(children)</code> encuentra las familias en las que
 cada hijo es hijo biológico de ambos padres.</p>
 <p>La lista también puede recoger un campo de cada entrada, y
 <code>distinct(...)</code> a su alrededor cuenta cada valor distinto una sola vez:
@@ -236,6 +238,14 @@ desde la vista de Familias,
 nació su propio padre. Lo mismo funciona con <code>families[0]</code>,
 <code>children[0]</code>, <code>citations[0]</code> y las demás colecciones del registro. Una
 persona sin familia de origen simplemente no tiene valor ahí.</p>
+<p>Una vez que ha seguido un enlace así, una colección del otro lado solo se
+puede indexar también: <code>parent_families[0].children[0].gender</code> funciona, pero
+<code>len(parent_families[0].children)</code> no, así que el autocompletado con Tab la
+ofrece como <code>children[</code>. Para contar, use en su lugar la lista de hijos
+propia de la familia: <code>len(parent_families[0].child_ref_list) - 1</code> es el
+número de hermanos de una persona en su familia de origen principal. La
+aritmética con un recuento así, después de un enlace, necesita GOQL 0.5.21 o
+posterior en el servidor.</p>
 <p>Para elegir por una condición en lugar de por posición, tome una entrada
 de una comprensión de lista: <code>[a.value for a in attribute_list if a.type == 'Occupation'][0] == 'Farmer'</code> encuentra a
 las personas cuyo primer atributo de Ocupación es Farmer, y <code>[f for f in parent_families if f.father.surname == 'Smith'][0].mother.primary_name</code>
@@ -286,6 +296,21 @@ encuentra a las madres más de diez años menores que el padre.</p>
 <code>.dateval[2]</code> (el año). Cuando falta un valor, como una defunción no
 registrada o un evento de nacimiento introducido sin fecha, el resultado
 queda vacío en lugar de ser erróneo.</p>
+<h3 id="unir-texto">Unir texto <a id="joining-text"></a></h3>
+<p><code>+</code> también une texto: <code>primary_name.first_name + ' ' + primary_name.surname_list[0].surname</code> da «John Smith», que es una columna
+útil (véase más abajo). No se puede unir un texto con un número, y si falta
+alguna parte el resultado queda vacío.</p>
+<h3 id="elegir-el-primer-valor-que-no-esté-vacío">Elegir el primer valor que no esté vacío <a id="picking-the-first-value-that-isnt-empty"></a></h3>
+<p><code>or</code> entre dos valores da el primero que no está vacío, así que
+<code>primary_name.call or primary_name.first_name</code> es el nombre corto de una
+persona, o su nombre de pila si no tiene nombre corto. También funciona con
+números: <code>birth.date.dateval[2] or death.date.dateval[2]</code> es el año de
+nacimiento, o el de defunción cuando el nacimiento no tiene fecha. Póngalo
+entre paréntesis para combinarlo con otra cosa: <code>(primary_name.call or primary_name.first_name) + ' ' + primary_name.surname_list[0].surname</code>.
+En un filtro, compárelo con algo, como <code>(primary_name.call or primary_name.first_name) == 'Will'</code>; <code>or</code> entre condiciones funciona como
+antes.</p>
+<p>Unir texto y elegir un valor con <code>or</code> necesitan GOQL 0.5.28 o posterior en
+el servidor.</p>
 <h2 id="fechas">Fechas <a id="dates"></a></h2>
 <p><code>Date('...')</code> entiende texto de fecha corriente, así que
 <code>birth.date.sortval &gt;= Date('Jan 1, 1968')</code> encuentra a todas las
@@ -303,9 +328,22 @@ se comparan con una constante con nombre en lugar de con un número en
 bruto (<code>gender == Person.MALE</code> o <code>confidence &gt;= Citation.CONF_HIGH</code>),
 tomada directamente del propio Gramps para que nunca se desincronice de
 lo que Gramps realmente guarda.</p>
+<h3 id="comparar-un-tipo-con-su-nombre">Comparar un tipo con su nombre <a id="comparing-a-type-with-its-name"></a></h3>
+<p>Un tipo, como el tipo de un evento, el tipo de relación de una familia o el
+parentesco de un hijo con uno de sus padres, se puede comparar con su nombre:
+<code>type == 'Census'</code> en Eventos, <code>type in ['Birth', 'Baptism']</code>, <code>birth.type == 'Baptism'</code> en Miembros, o <code>any(c.frel == 'Adopted' for c in child_ref_list)</code> en Familias. Las mayúsculas no importan. El nombre puede
+ser el inglés de Gramps o el del idioma en que Gramps se ejecuta en el
+servidor.</p>
+<p>Un nombre que Gramps no trae incorporado se toma como un tipo personalizado
+creado por usted, así que <code>type == 'Tax list'</code> encuentra los eventos cuyo
+tipo se escribió como «Tax list». Es la única forma de pedir un tipo
+personalizado concreto; las constantes con nombre de arriba solo abarcan los
+propios de Gramps.</p>
+<p>Comparar un tipo con su nombre necesita GOQL 0.5.20 o posterior en el
+servidor.</p>
 <h2 id="mostrar-un-valor-como-columna">Mostrar un valor como columna <a id="showing-a-value-as-a-column"></a></h2>
 <p>Las mismas rutas que filtran también se pueden mostrar: el diálogo de
-Columnas de una lista (el engranaje junto a su título) añade una columna
+Columnas de una lista (el engranaje junto a su título) agrega una columna
 para cualquier expresión, como <code>birth.place.title</code> o <code>len(citations)</code>.
 Vea <a href="search-and-filters.html#a-lists-columns">Las columnas de una lista</a>.</p>
 <h2 id="lo-que-goql-no-puede-hacer">Lo que GOQL no puede hacer <a id="things-goql-cant-do"></a></h2>

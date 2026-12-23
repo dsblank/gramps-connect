@@ -56,9 +56,11 @@
 <li><a href="goql.html">GOQL (búsqueda avanzada)</a></li>
 <li><a href="charts.html">Diagramas</a></li>
 <li><a href="maps.html">Mapas</a></li>
-<li><a href="stories-and-photos.html">Historias y fotos</a></li>
+<li><a href="stories-and-photos.html">Relatos y fotos</a></li>
 <li><a href="data-model-and-editing.html">Modelo de datos y edición</a></li>
-<li><a href="gramplets.html">Gramplets y tienda de complementos</a></li>
+<li><a href="citations.html">Citas</a></li>
+<li><a href="evidence-board.html">Tablero de pruebas</a></li>
+<li><a href="gramplets.html">Grampletes y Tienda de Grampletes</a></li>
 <li><a href="administration-and-settings.html">Administración y ajustes</a></li>
 </ul>
 <p><strong>Desarrollo y contribuciones</strong></p>
@@ -66,7 +68,7 @@
 <li><a href="architecture.html">Arquitectura</a></li>
 <li><a href="under-the-hood.html">Bajo el capó</a></li>
 <li><a href="development.html">Desarrollo</a></li>
-<li><a href="writing-gramplets.html">Escribir Gramplets</a></li>
+<li><a href="writing-gramplets.html">Escribir grampletes</a></li>
 <li><a href="roadmap.html">Hoja de ruta y limitaciones</a></li>
 </ul>
 <hr>
@@ -92,11 +94,13 @@ cosa.</p>
 familia trabaje en un árbol compartido, o ver en acción las funciones de
 colaboración en vivo, consulte en cambio <a href="deploying.html">Despliegue</a>: en la
 versión independiente no hay ediciones de nadie más que ver aparecer.</p>
+<p>Si otra persona aloja el árbol de su familia, no necesita instalar nada; aun así
+puede <a href="#installing-a-family-tree-site-as-an-app">instalar el sitio como aplicación</a>
+desde su navegador.</p>
 <p>Todas las descargas actuales están en la
 <strong><a href="https://github.com/dsblank/gramps-connect/releases/latest" target="_blank" rel="noreferrer noopener">última versión publicada</a></strong>.
-Todas empiezan con un árbol vacío: importe su propio archivo Gramps XML
-(<code>.gramps</code>) o GEDCOM (<code>.ged</code>) desde la pantalla Árboles genealógicos →
-Importar... de la propia aplicación una vez que esté en marcha.</p>
+Todas empiezan con un árbol vacío llamado «Family Tree» (véase
+<a href="#getting-started">Empezar</a> más abajo para las formas de llenarlo).</p>
 <p>La primera ejecución crea un pequeño directorio de datos en su carpeta
 personal (<code>.gramps-connect-desktop</code>) que contiene ese árbol; las
 ejecuciones posteriores lo reutilizan. Borre esa carpeta para volver a
@@ -135,6 +139,10 @@ cree su cuenta; después, inicie sesión con ella.</li>
 Los mismos pasos que para Apple Silicon, pero descargue
 <code>gramps-connect-desktop-macos-intel.zip</code>.</p>
 <h2 id="linux-deb-debian-ubuntu-y-derivadas">Linux (.deb: Debian, Ubuntu y derivadas) <a id="linux-deb--debian-ubuntu-and-derivatives"></a></h2>
+<p>Necesita una versión de Linux de hacia 2019 o posterior: Ubuntu 20.04, Debian 10,
+Linux Mint 20 o más nueva (más exactamente, glibc 2.28 o posterior, lo que puede
+comprobar con <code>ldd --version</code>). Las más antiguas, como Ubuntu 18.04, no pueden
+ejecutarla. En ellas, apt se niega a instalarla (véase Solución de problemas).</p>
 <ol>
 <li>Descargue el archivo <code>.deb</code> (<code>gramps-connect-desktop_*_amd64.deb</code>) de
 la <a href="https://github.com/dsblank/gramps-connect/releases/latest" target="_blank" rel="noreferrer noopener">última versión publicada</a>.</li>
@@ -144,15 +152,15 @@ probable que apt avise de que el paquete no está firmado; es lo
 esperado, véase Solución de problemas).</li>
 <li>Ejecute <code>gramps-connect-desktop</code> desde una terminal, o busque «Gramps
 Connect Desktop» en el menú de aplicaciones.</li>
-<li>Se abre en su propia <strong>ventana nativa</strong>, usando GTK3 + WebKit2 ya
-presentes en su sistema (habituales en los escritorios Linux: muchas
-aplicaciones ya dependen de ellos; este paquete no incluye ninguno de
-los dos). Si su sistema no los tiene, se abre en cambio en una
-<strong>pestaña del navegador</strong> (véase Solución de problemas). La primera vez,
-cree su cuenta; después, inicie sesión con ella.</li>
+<li>Se abre en una pestaña de su <strong>navegador web predeterminado</strong>. En Linux
+siempre es así: no hay una ventana aparte, porque la que Linux podría ofrecer
+se ha quedado atrás respecto a los navegadores actuales y estropeaba partes de
+la aplicación. La primera vez, cree su cuenta; después, inicie sesión con ella.</li>
 <li>Para desinstalar: <code>sudo apt remove gramps-connect-desktop</code>.</li>
 </ol>
 <h2 id="linux-rpm-fedora-rhel-almalinux-y-derivadas">Linux (.rpm: Fedora, RHEL, AlmaLinux y derivadas) <a id="linux-rpm--fedora-rhel-almalinux-and-derivatives"></a></h2>
+<p>Necesita Fedora 29, RHEL/AlmaLinux/Rocky 8 o más nuevo (glibc 2.28 o posterior;
+compruébelo con <code>ldd --version</code>).</p>
 <ol>
 <li>Descargue el archivo <code>.rpm</code> (<code>gramps-connect-desktop-*.x86_64.rpm</code>) de
 la <a href="https://github.com/dsblank/gramps-connect/releases/latest" target="_blank" rel="noreferrer noopener">última versión publicada</a>.</li>
@@ -164,19 +172,61 @@ anterior, instalar desde un archivo local hace que dnf/rpm
 probablemente avise de que el paquete no está firmado; es lo esperado.</li>
 <li>Ejecute <code>gramps-connect-desktop</code> desde una terminal, o busque «Gramps
 Connect Desktop» en el menú de aplicaciones.</li>
-<li>Se abre en su propia <strong>ventana nativa</strong> (o recurre a una pestaña del
-navegador), igual que el <code>.deb</code> anterior. La primera vez, cree
-su cuenta; después, inicie sesión con ella.</li>
+<li>Se abre en una pestaña de su <strong>navegador web predeterminado</strong>, igual que el
+<code>.deb</code> anterior. La primera vez, cree su cuenta.</li>
 <li>Para desinstalar: <code>sudo dnf remove gramps-connect-desktop</code>.</li>
 </ol>
+<h2 id="instalar-el-sitio-de-un-árbol-genealógico-como-aplicación">Instalar el sitio de un árbol genealógico como aplicación <a id="installing-a-family-tree-site-as-an-app"></a></h2>
+<p>No necesita ninguna descarga para usar un árbol que aloja otra persona: es un sitio
+web. Pero en Chrome o Edge puede instalarlo como aplicación en su equipo o teléfono,
+con su propio icono y su propia ventana, para que parezca un programa y no una pestaña
+más del navegador.</p>
+<h3 id="en-chrome-o-edge">En Chrome o Edge <a id="in-chrome-or-edge"></a></h3>
+<p>Abra el sitio y busque en el extremo derecho de la barra de direcciones el icono de
+instalación (una pequeña pantalla con una flecha hacia abajo). Haga clic en él, revise
+el nombre y la dirección en el cuadro que aparece y elija <strong>Instalar</strong>. Si el icono
+aún no está, recorra antes el sitio medio minuto, o use el menú del navegador:
+<strong>Enviar, guardar y compartir → Instalar página como aplicación</strong> en Chrome,
+<strong>Aplicaciones → Instalar este sitio como una aplicación</strong> en Edge.</p>
+<p>La aplicación se abre en la portada del sitio, con la sesión iniciada como en el
+navegador. Para quitarla, abra el menú de su ventana y elija <strong>Desinstalar</strong>.</p>
+<h3 id="en-iphone-ipad-y-safari-de-mac">En iPhone, iPad y Safari de Mac <a id="on-iphone-ipad-and-mac-safari"></a></h3>
+<p>Use el botón Compartir y elija <strong>Añadir a pantalla de inicio</strong> (iPhone y iPad) o
+<strong>Añadir al Dock</strong> (Mac).</p>
+<h3 id="cuando-no-aparece-la-opción-de-instalar">Cuando no aparece la opción de instalar <a id="when-theres-no-install-option"></a></h3>
+<p>Al sitio se tiene que llegar por <code>https://</code> (o estar en su propio equipo, en
+<code>localhost</code>). Un árbol servido por <code>http://</code> sin más en una red doméstica se puede usar
+igualmente en una pestaña, pero los navegadores no ofrecen instalarlo. Firefox en un
+equipo de escritorio no instala sitios como aplicaciones.</p>
 <h2 id="su-cuenta">Su cuenta <a id="your-account"></a></h2>
-<p>No hay ningún inicio de sesión predefinido. La primera vez que se inicia
-la aplicación, le invita a <strong>crear la cuenta de administrador</strong>: elija un
-nombre de usuario y una contraseña, e indique su nombre y su correo (el
-correo sirve para restablecer una contraseña olvidada). Esa cuenta es la
-de administrador del sitio para el árbol de la aplicación de escritorio,
-y queda con la sesión iniciada al momento. Después, la aplicación muestra
-el formulario normal de inicio de sesión.</p>
+<p>No hay ningún inicio de sesión predefinido. La primera vez que se inicia la
+aplicación, le pide que elija un nombre de usuario y una contraseña y, si quiere, su
+nombre. No pide una dirección de correo: nada en su propio equipo envía correos. Esa
+cuenta es la de administrador del sitio para el árbol de la aplicación de escritorio, y
+queda con la sesión iniciada al momento. Después, la aplicación muestra el formulario
+normal de inicio de sesión.</p>
+<h2 id="empezar">Empezar <a id="getting-started"></a></h2>
+<p>Mientras un árbol no tiene personas, la página Inicio empieza con una tarjeta
+<strong>Empezar</strong> que ofrece las formas de comenzar:</p>
+<ul>
+<li><strong>Usar mi árbol genealógico de Gramps…</strong> abre un árbol que ya lleva en Gramps en este
+equipo, tal como está (véase
+<a href="#using-a-family-tree-from-desktop-gramps">Usar un árbol genealógico de Gramps de escritorio</a>).</li>
+<li><strong>Importar un archivo…</strong> trae un archivo GEDCOM de otro programa o sitio web, o una
+copia de seguridad de Gramps (<code>.gramps</code>), igual que la importación de un árbol
+genealógico del menú <strong>Árboles genealógicos</strong>.</li>
+<li><strong>Agregar la primera persona…</strong> empieza de cero, y abre a esa persona una vez guardada.
+Pasa a ser también la persona inicial, a la que van la tarjeta de la persona inicial y
+el botón de la casa de la lista de personas, salvo que ya haya elegido una.</li>
+</ul>
+<p>Hasta entonces es lo único que hay en la página Inicio, porque las demás tarjetas
+estarían vacías. Cada opción solo aparece para quien puede hacerla (quien no puede hacer
+ninguna ve las tarjetas habituales), y la tarjeta desaparece en cuanto el árbol tiene una
+persona. También aparece en los árboles vacíos de un servidor, sin la opción de Gramps,
+que es solo para la aplicación de escritorio.</p>
+<p>La <a href="https://dsblank.github.io/gramps-connect/tour/?tour=getting-started" target="_blank" rel="noreferrer noopener">visita guiada Getting started</a>
+(en inglés) recorre los dos caminos, un árbol de Gramps y uno nuevo desde cero, con el
+texto leído en voz alta.</p>
 <p>Si inició la aplicación con <code>--host</code> para que otros equipos puedan
 acceder, cree su cuenta antes de que nadie más la abra: mientras no
 exista ninguna cuenta, la crea quien abra primero la aplicación.</p>
@@ -191,7 +241,7 @@ no solo aquel con el que empieza. Su cuenta es la de
 administrador del sitio, así que en <strong>Árboles genealógicos →
 Administrar árboles genealógicos…</strong> puede crear más árboles, cambiarles
 el nombre y activarlos o desactivarlos. Cada árbol guarda sus fotos y
-demás medios en su propia carpeta (<code>media/&lt;ID del árbol&gt;/</code> dentro de
+demás objetos en su propia carpeta (<code>media/&lt;ID del árbol&gt;/</code> dentro de
 <code>.gramps-connect-desktop</code>), así que los árboles nunca ven los archivos
 de los demás.</p>
 <h3 id="actualizar-desde-una-versión-anterior">Actualizar desde una versión anterior <a id="upgrading-from-an-earlier-version"></a></h3>
@@ -200,32 +250,38 @@ configurado de otra manera. La primera vez que se inicia una versión más
 reciente, convierte su carpeta de datos automáticamente, sin que usted
 tenga que hacer nada. El inicio de sesión <code>admin</code> de esas versiones pasa a ser
 administrador del sitio de su árbol existente, las demás cuentas que haya
-creado se quedan en ese árbol con los mismos roles, y sus archivos de
-medios se mueven a la carpeta propia del árbol. La terminal muestra una
+creado se quedan en ese árbol con los mismos papeles, y sus archivos de
+objetos se mueven a la carpeta propia del árbol. La terminal muestra una
 línea que dice qué se convirtió. Solo lo hace una vez. Si se interrumpe,
 termina la próxima vez que inicie la aplicación.</p>
 <h3 id="usar-un-árbol-genealógico-de-gramps-de-escritorio">Usar un árbol genealógico de Gramps de escritorio <a id="using-a-family-tree-from-desktop-gramps"></a></h3>
 <p>Si ya lleva su árbol genealógico en Gramps 6.0, Gramps Connect Desktop
 puede usarlo tal cual: la misma base de datos y la misma carpeta de
-medios, sin exportar, importar ni copiar nada. Los cambios que haga en
+objetos, sin exportar, importar ni copiar nada. Los cambios que haga en
 cualquiera de los dos programas aparecen también en el otro.</p>
-<p>Inicie sesión como administrador del sitio, abra <strong>Árboles genealógicos → Administrar
-árboles genealógicos…</strong> y pulse <strong>Desde Gramps…</strong>. La lista muestra los
-árboles que Gramps guarda en su lugar habitual. Para un árbol guardado en
-otro sitio, pulse <strong>Elegir…</strong> junto a <strong>Carpeta del árbol genealógico</strong> y
-escoja la carpeta donde Gramps lo guarda (la que contiene <code>sqlite.db</code>), o
-escriba su ruta. La carpeta de medios empieza siendo la propia «ruta base
-para rutas de medios relativas» del árbol en Gramps, y su propio botón
-<strong>Elegir…</strong> la cambia. <strong>Elegir…</strong> abre el diálogo de carpetas de su
-equipo, así que solo aparece en el equipo donde se ejecuta Gramps Connect
-Desktop. En Linux necesita <code>zenity</code> o <code>kdialog</code>, que la mayoría de los
-escritorios ya traen; sin ellos, escriba la ruta. Antes de hacer nada, el
-diálogo indica cuántos archivos de medios del árbol se pueden mostrar. Si
-la carpeta de medios no se encuentra, o el árbol no tiene ninguna, puede
-usar el árbol igualmente; sus fotos y documentos simplemente aparecen
-como que faltan. Pulse <strong>Usar este árbol</strong> y luego selecciónelo como
-cualquier otro árbol. En la lista, una etiqueta <strong>Gramps</strong> marca los
-árboles usados de esta forma.</p>
+<p>Inicie sesión como administrador del sitio y haga clic en <strong>Usar mi árbol genealógico de
+Gramps…</strong> en la tarjeta <a href="#getting-started">Empezar</a> de la página Inicio, o abra <strong>Árboles
+genealógicos → Administrar árboles genealógicos…</strong> y haga clic en <strong>De Gramps…</strong>. La lista
+muestra los árboles que Gramps guarda en su lugar habitual. Para un árbol guardado en otro
+sitio, haga clic en <strong>Elegir…</strong> junto a <strong>Carpeta del árbol genealógico</strong> y escoja la carpeta
+donde Gramps lo guarda (la que contiene <code>sqlite.db</code>), o escriba su ruta. La carpeta de objetos
+empieza siendo la propia ruta base del árbol en Gramps para las rutas relativas a objetos, y su
+propio botón <strong>Elegir…</strong> la cambia. <strong>Elegir…</strong> abre el diálogo de carpetas de su equipo, así
+que solo aparece en el equipo donde se ejecuta Gramps Connect Desktop. En Linux necesita
+<code>zenity</code> o <code>kdialog</code>, que la mayoría de los escritorios ya traen; sin ellos, escriba la ruta.
+Antes de hacer nada, el diálogo indica cuántos archivos de objetos del árbol se pueden mostrar.
+Si la carpeta de objetos no se encuentra, o el árbol no tiene ninguna, puede usar el árbol
+igualmente; sus fotos y documentos simplemente aparecen como que faltan. Haga clic en <strong>Usar
+este árbol</strong> y Gramps Connect cambia a él. En <strong>Administrar árboles genealógicos</strong>, un rótulo
+<strong>Gramps</strong> marca los árboles usados de esta forma, y una columna muestra cuántas personas tiene
+cada uno.</p>
+<p>Si estableció una persona inicial en Gramps (<strong>Editar → Establecer la persona inicial</strong>), es
+aquí también su <a href="search-and-filters.html#the-home-person">persona inicial</a>, hasta que elija otra.</p>
+<p><strong>Usar este árbol</strong> crea además el índice de búsqueda del árbol, que la búsqueda y el botón
+<strong>Agregar…</strong> del tablero de pruebas necesitan para encontrar algo. En un árbol grande tarda uno o
+dos minutos. Funciona incluso mientras Gramps tiene el árbol abierto. Un árbol que empezó a usar en
+una versión anterior no tiene índice todavía: la búsqueda y <strong>Agregar…</strong> lo indican, con un botón
+<strong>Crear el índice de búsqueda</strong>.</p>
 <p>Solo un programa puede cambiar el árbol a la vez. Mientras Gramps tiene
 el árbol abierto, lo bloquea, y Gramps Connect muestra <strong>Solo lectura:
 bloqueado por Gramps</strong> arriba; ahí no se puede cambiar nada. Cierre el
@@ -234,7 +290,7 @@ Connect.</p>
 <p>A veces queda un bloqueo olvidado: cuando Gramps, o un script, se detuvo
 sin cerrar el árbol. Gramps Connect no puede distinguirlo de que Gramps
 lo tenga abierto de verdad, así que ese árbol sigue <strong>Bloqueado</strong> en la
-lista <strong>Desde Gramps…</strong> y en solo lectura al usarlo. Abrir y cerrar el
+lista <strong>De Gramps…</strong> y en solo lectura al usarlo. Abrir y cerrar el
 árbol en Gramps quita el bloqueo. El administrador del sitio también
 puede pulsar <strong>Desbloquear…</strong> (en la lista, o en la etiqueta de solo
 lectura de arriba), que indica quién bloqueó el árbol y cuándo, y
@@ -243,7 +299,7 @@ solo un árbol que Gramps no esté usando: si no, los dos programas podrían
 cambiarlo a la vez.</p>
 <p>Cuando cambia el árbol en Gramps, Gramps Connect lo nota en cuanto Gramps
 lo cierra, pone al día su búsqueda y ofrece recargar para que vea los
-cambios. Los cambios hechos en Gramps no aparecen en la <strong>Historia</strong> de
+cambios. Los cambios hechos en Gramps no aparecen en el <strong>Historial</strong> de
 Gramps Connect y no se pueden deshacer allí; para eso use el propio
 Deshacer de Gramps.</p>
 <p>El árbol tiene que estar guardado en SQLite, el formato predeterminado de
@@ -253,24 +309,41 @@ más adelante, por ejemplo después de instalar un Gramps más reciente,
 Gramps Connect muestra <strong>No se puede abrir este árbol</strong> y explica por
 qué, y usted puede seguir usándolo en Gramps.</p>
 <p>Las fotos y otros archivos aparecen cuando su ruta en Gramps es relativa
-a la carpeta de medios, como <code>photos\grandma.jpg</code>. Los archivos guardados
+a la carpeta de objetos, como <code>photos\grandma.jpg</code>. Los archivos guardados
 con una ruta completa (<code>D:\media\grandma.jpg</code>) y los archivos fuera de la
-carpeta de medios aparecen como que faltan. Gramps Connect no cambia sus
+carpeta de objetos aparecen como que faltan. Gramps Connect no cambia sus
 rutas. Si quiere que esos archivos aparezcan, <strong>Herramientas →
 Utilidades → Gestor de objetos audiovisuales → Convertir rutas de
 absolutas a relativas</strong> de Gramps reescribe las rutas completas dentro de
-la carpeta de medios; solo cambia las rutas guardadas en el árbol y no
+la carpeta de objetos; solo cambia las rutas guardadas en el árbol y no
 mueve ningún archivo.</p>
-<p>Gramps Connect añade algunos archivos propios: <code>undo.db</code> en la carpeta
-del árbol (su Historia) y las fotos que añada en Gramps Connect, en la
-carpeta de medios. Gramps ignora ambos. <strong>Dejar de usar…</strong> en el mismo
-diálogo quita el árbol de Gramps Connect y deja todos los archivos
-exactamente como están. Si la carpeta del árbol está en una unidad que no
-está conectada, la aplicación arranca igualmente y el árbol aparece como
-no disponible hasta que la unidad vuelva.</p>
-<h3 id="guardar-los-medios-de-un-árbol-en-otro-lugar">Guardar los medios de un árbol en otro lugar <a id="keeping-a-trees-media-somewhere-else"></a></h3>
+<p>Gramps Connect agrega un solo archivo propio, <code>undo.db</code>, en la carpeta del árbol (su Historial),
+que Gramps ignora. <strong>Dejar de usar…</strong> en el mismo diálogo quita el árbol de Gramps Connect y deja
+todos los archivos exactamente como están. Si la carpeta del árbol está en una unidad que no está
+conectada, la aplicación arranca igualmente y el árbol aparece como no disponible hasta que la unidad
+vuelva.</p>
+<h3 id="agregar-fotos-a-un-árbol-de-gramps">Agregar fotos a un árbol de Gramps <a id="adding-photos-to-a-tree-from-gramps"></a></h3>
+<p>Una foto o un documento que agrega en Gramps Connect se copia a la carpeta de objetos del árbol con su
+propio nombre, y Gramps lo encuentra ahí. Para elegir adónde va, abra antes una carpeta en la lista de
+objetos (véase <a href="stories-and-photos.html#adding-files-to-a-folder">Agregar archivos a una carpeta</a>): agregar
+<code>cutting.jpg</code> mientras está abierta <em>newspapers / some paper</em> lo guarda como
+<code>newspapers/some paper/cutting.jpg</code>, y crea esas carpetas en su equipo si aún no están. Los archivos
+agregados en cualquier otro sitio, como la página de una persona, van a lo alto de la carpeta de
+objetos.</p>
+<p>Gramps enlaza con un archivo dondequiera que ya esté. Gramps Connect no puede, porque un navegador nunca
+dice de qué parte de su equipo viene un archivo. Pero si el archivo ya está en la carpeta de objetos, abra
+la misma carpeta en la lista de objetos y agréguelo desde ahí: Gramps Connect ve que es el mismo archivo y
+lo usa, sin hacer una copia. (Si le ofrece reducir una foto grande, conserve el tamaño original, o ya no
+será el mismo archivo.) Un archivo distinto con el mismo nombre nunca se reemplaza; el nuevo se guarda como
+<code>cutting (2).jpg</code>.</p>
+<p>Mover un archivo a otra carpeta en Gramps Connect, o renombrar una carpeta, solo cambia dónde aparece en
+Gramps Connect. El archivo de su equipo se queda donde está, así que Gramps lo sigue encontrando. Para mover
+el archivo mismo, muévalo en su equipo y luego cambie su ruta en Gramps.</p>
+<p>Agregar archivos así necesita derechos de editor o superiores. Si alguien solo puede agregar, el archivo va a
+lo alto de la carpeta de objetos con un nombre hecho de letras y números; Gramps también lo encuentra ahí.</p>
+<h3 id="guardar-los-objetos-de-un-árbol-en-otro-lugar">Guardar los objetos de un árbol en otro lugar <a id="keeping-a-trees-media-somewhere-else"></a></h3>
 <p>Como la «Ruta base para las rutas relativas a objetos» de Gramps de
-escritorio, cada árbol puede usar su propia carpeta de medios en
+escritorio, cada árbol puede usar su propia carpeta de objetos en
 cualquier lugar de su equipo, por ejemplo la carpeta que Gramps de
 escritorio ya usa para ese árbol. Sustituya la carpeta del árbol dentro
 de <code>.gramps-connect-desktop/media/</code> por un enlace a la carpeta que
@@ -290,20 +363,20 @@ En Windows, en un Símbolo del sistema:
 <p>El enlace tiene que ser la carpeta del árbol en sí. Los enlaces a otros
 lugares <em>dentro</em> de la carpeta del árbol no funcionan: por seguridad, el
 servidor se niega a abrir archivos que resultan estar fuera de la carpeta
-del árbol. Las rutas de los medios del árbol deben ser relativas a la
+del árbol. Las rutas de los objetos del árbol deben ser relativas a la
 carpeta enlazada, como lo son cuando la ruta base de Gramps de escritorio
 apunta allí. Si las suyas son rutas absolutas, cámbielas primero en
 Gramps de escritorio con <strong>Herramientas → Utilidades → Gestor de objetos
 audiovisuales → Convertir rutas de absolutas a relativas</strong>.</p>
-<p>Todo lo que añada en Gramps Connect (fotos, filtros guardados,
-gramplets, informes) también se guarda en la carpeta enlazada, como
+<p>Todo lo que agregue en Gramps Connect (fotos, filtros guardados,
+grampletes, informes) también se guarda en la carpeta enlazada, como
 archivos con nombres largos de suma de comprobación. Si la carpeta está
 en una unidad que no está conectada, la aplicación arranca igualmente.
-Muestra un aviso, y los medios del árbol aparecen como ausentes hasta que
+Muestra un aviso, y los objetos del árbol aparecen como ausentes hasta que
 la unidad vuelva a estar disponible.</p>
 <h2 id="configuración">Configuración <a id="configuration"></a></h2>
 <p>gramps-connect-desktop funciona sin ninguna configuración. El único ajuste
-opcional es el correo electrónico saliente: por defecto, todo lo que
+opcional es el correo electrónico saliente: de forma predeterminada, todo lo que
 enviaría correo (restablecimiento de contraseña, confirmación de correo,
 notificación de nuevo usuario, aunque en una versión de un solo usuario
 no hay a quién notificar) simplemente falla con «Connection was refused»,
@@ -323,7 +396,7 @@ antes de iniciar la aplicación:</p>
 </tr>
 <tr>
 <td><code>GRAMPSWEB_EMAIL_PORT</code></td>
-<td>Puerto del servidor SMTP (por defecto <code>465</code>)</td>
+<td>Puerto del servidor SMTP (de forma predeterminada <code>465</code>)</td>
 </tr>
 <tr>
 <td><code>GRAMPSWEB_EMAIL_HOST_USER</code></td>
@@ -347,11 +420,11 @@ antes de iniciar la aplicación:</p>
 </tr>
 <tr>
 <td><code>GRAMPSWEB_EMAIL_USE_TLS</code></td>
-<td><code>true</code>/<code>false</code>: alias antiguo; mejor use los dos anteriores (por defecto <code>true</code>, es decir, TLS implícito)</td>
+<td><code>true</code>/<code>false</code>: alias antiguo; mejor use los dos anteriores (de forma predeterminada <code>true</code>, es decir, TLS implícito)</td>
 </tr>
 </tbody></table>
 <p>Solo tienen efecto las variables que defina; cualquiera que quede sin
-definir recurre al valor por defecto de gramps-web-api para esa opción.
+definir recurre al valor predeterminado de gramps-web-api para esa opción.
 Por ejemplo, para enviar a través de Gmail con una
 <a href="https://support.google.com/accounts/answer/185833" target="_blank" rel="noreferrer noopener">contraseña de aplicación</a>:</p>
 <pre><code class="language-bash">GRAMPSWEB_EMAIL_HOST=smtp.gmail.com \
@@ -362,13 +435,10 @@ GRAMPSWEB_EMAIL_USE_STARTTLS=true \
 GRAMPSWEB_DEFAULT_FROM_EMAIL=you@gmail.com \
 ./gramps-connect-desktop
 </code></pre>
-<p>Al ejecutarlo desde una terminal, <code>--browser</code> omite la ventana nativa en
-macOS/Windows y abre siempre la aplicación en su navegador
-predeterminado: la misma alternativa que Linux usa siempre (véase
-<a href="architecture.html#repo-layout">Arquitectura</a>), solo que elegida en lugar de
-automática. Es útil si prefiere usar las herramientas de desarrollo o las
-extensiones de su propio navegador, o si quiere descartar la vista web
-nativa cuando algo parece ir mal:</p>
+<p>Al ejecutarla desde una terminal, <code>--browser</code> omite la ventana nativa en macOS/Windows y abre siempre la
+aplicación en su navegador predeterminado, como la abre siempre Linux, solo que elegido en lugar de automático.
+Es útil si prefiere usar las herramientas de desarrollo o las extensiones de su propio navegador (un gestor de
+contraseñas como KeePassXC, por ejemplo), o si quiere descartar la vista web nativa cuando algo parece ir mal:</p>
 <pre><code class="language-bash">./gramps-connect-desktop --browser
 </code></pre>
 <h3 id="guardar-los-datos-de-la-aplicación-en-otro-lugar">Guardar los datos de la aplicación en otro lugar <a id="keeping-the-apps-data-somewhere-else"></a></h3>
@@ -386,11 +456,15 @@ que solo el equipo en el que se ejecuta puede abrirla. <code>--port</code> elige
 otro puerto, por ejemplo cuando otra cosa ya usa el 5050:</p>
 <pre><code class="language-bash">./gramps-connect-desktop --port 8080
 </code></pre>
-<p><code>--host 0.0.0.0</code> acepta también conexiones de otros equipos de su red,
-por ejemplo para ejecutarla en su PC principal y usarla desde un portátil
-en otra habitación. La terminal muestra entonces la dirección que hay que
-abrir en el otro equipo, como <code>http://192.168.1.20:5050</code>. Puede que su
-cortafuegos tenga que permitir ese puerto.</p>
+<p><code>--host 0.0.0.0</code> acepta también conexiones de otros equipos de su red, por ejemplo para ejecutarla en su PC
+principal y usarla desde un portátil en otra habitación. La terminal muestra entonces la dirección que hay que
+abrir en el otro equipo, como <code>http://192.168.1.20:5050</code>. Puede que su cortafuegos tenga que permitir ese puerto.
+No hay que instalar nada en el otro equipo: solo necesita un navegador web, así que también sirve una tableta o un
+teléfono.</p>
+<p>El otro equipo puede usar esa dirección IP o el nombre propio de este equipo (como <code>http://mypc.local:5050</code>).
+Cualquier otro nombre se rechaza, para que una página web no pueda engañar a un navegador y llegar a Gramps Connect
+con un nombre suyo. Si su router da a este equipo otro nombre, agréguelo con <code>--allow-host</code>, por ejemplo
+<code>./gramps-connect-desktop --host 0.0.0.0 --allow-host genealogy.home</code>.</p>
 <p>Cree su cuenta antes de hacer esto: mientras no exista ninguna cuenta,
 la crea quien abra primero la aplicación. Si todavía tiene la cuenta
 <code>admin</code> de versiones anteriores con la contraseña <code>admin</code>, cambie primero
@@ -417,6 +491,14 @@ comprobación OpenPGP</strong>: es lo esperado. Estos paquetes los compila la
 propia CI de este repositorio y no se publican en un repositorio firmado
 de una distribución, así que instalarlos desde un archivo local siempre
 se ve así; no significa que algo vaya mal.</li>
+<li><strong>apt/dnf dice que el paquete necesita un <code>libc6</code> o <code>glibc</code> más nuevo, o la
+aplicación se detiene al iniciarse con <code>GLIBC_2.28' not found</code></strong>: su versión
+de Linux es más antigua de lo que admite la aplicación (glibc 2.28, de hacia
+2019: Ubuntu 20.04, Debian 10, Fedora 29, RHEL 8). La solución es actualizar a una
+versión más reciente de su distribución. Mientras tanto, Gramps Connect puede
+ejecutarse en un servidor o en Docker (véase <a href="deploying.html">Despliegue</a>) y usarse desde
+un navegador en este equipo. Los paquetes de la versión 1.17.0 y anteriores se
+instalan igualmente y solo fallan al iniciarse.</li>
 <li><strong><code>dnf: command not found</code> / <code>rpm: command not found</code></strong>: su
 distribución está basada en Debian/Ubuntu (o por algún otro motivo no
 incluye <code>rpm</code>), así que el paquete <code>.rpm</code> no es la descarga adecuada.
@@ -432,27 +514,48 @@ antes de llegar a ese punto: revise la salida de la terminal (en
 Windows, ejecute <code>gramps-connect-desktop.exe</code> desde una ventana de
 <code>cmd</code>/PowerShell en lugar de hacer doble clic, para poder verla) en
 busca de un error, y considere abrir una incidencia con esa salida.</li>
-<li><strong>La aplicación no arranca / el puerto ya está en uso</strong>: solo puede
-haber una instancia en ejecución por puerto (<code>5050</code> salvo que haya
-indicado <code>--port</code>). Cierre cualquier otra copia en ejecución, o
-cualquier otra cosa que use ese puerto, y vuelva a intentarlo, o inicie
-esta en otro puerto con <code>--port</code>.</li>
-<li><strong>Se abre una pestaña del navegador en lugar de una ventana nativa</strong>:
-la aplicación siempre intenta primero una ventana nativa y, si no
-puede, recurre automáticamente al navegador: no se pudo acceder a
-WebView2 en Windows (presente por defecto en Windows 10/11) o a
-WKWebView en macOS (siempre presente), o, en Linux, GTK3 + WebKit2 no
-están instalados en el sistema (instale <code>python3-gi</code>, <code>gir1.2-gtk-3.0</code>
-y <code>gir1.2-webkit2-4.1</code>, o los equivalentes de su distribución, y vuelva
-a iniciarla para obtener una ventana nativa). La aplicación funciona
-igualmente por completo en la pestaña del navegador: esto solo afecta a
-cómo se presenta, no a lo que puede hacer.</li>
+<li><strong>La aplicación no arranca / el puerto ya está en uso</strong>: la aplicación lo dice y se
+detiene (con un cuadro de mensaje en Windows y macOS). Solo puede haber una instancia en
+ejecución por puerto (<code>5050</code> salvo que haya indicado <code>--port</code>). Cierre cualquier otra
+copia en ejecución, o cualquier otra cosa que use ese puerto, y vuelva a intentarlo, o
+inicie esta en otro puerto con <code>--port</code>.</li>
+<li><strong>Se abre una pestaña del navegador en lugar de una ventana nativa</strong>: en Linux la
+aplicación se abre siempre así. En Windows y macOS intenta primero su propia ventana y
+recurre al navegador si no puede abrirla: no se pudo acceder a WebView2 en Windows
+(presente de forma predeterminada en Windows 10/11) o a WKWebView en macOS (siempre
+presente). En Windows, un cuadro de mensaje dice entonces por qué (véase
+<a href="#when-windows-cant-open-the-apps-own-window">más abajo</a>). La aplicación funciona por
+completo en la pestaña del navegador en cualquier caso; esto solo afecta a cómo se
+presenta, no a lo que puede hacer.</li>
 <li><strong>Empezar de nuevo con un árbol vacío</strong>: borre la carpeta
 <code>.gramps-connect-desktop</code> de su directorio personal y vuelva a iniciar
 la aplicación.</li>
 <li><strong>¿Busca un despliegue multiusuario real en lugar de esta versión
 local de un solo usuario?</strong> Consulte <a href="deploying.html">Despliegue</a>.</li>
 </ul>
+<h3 id="volver-a-una-versión-anterior">Volver a una versión anterior <a id="going-back-to-an-older-version"></a></h3>
+<p>A veces una versión nueva actualiza <code>users.sqlite</code>, el archivo de la carpeta <code>.gramps-connect-desktop</code> que contiene su
+cuenta y su contraseña. Antes lo copia como <code>users.sqlite.bak-&lt;date and time&gt;</code>. Esto no cambia sus árboles
+genealógicos.</p>
+<p>Una versión anterior no puede leer el archivo actualizado. Si vuelve a una, se detiene al iniciarse con un mensaje que
+lo dice (un cuadro de mensaje en Windows y macOS) en lugar de abrirse. No cambia nada. Para arreglarlo, instale de nuevo
+la versión más nueva o, para quedarse con la anterior, reemplace <code>users.sqlite</code> por la copia <code>users.sqlite.bak-…</code> más
+reciente y vuelva a iniciarla. El mensaje nombra esa copia y la carpeta donde está. Los cambios de cuenta o de contraseña
+hechos después de la copia se pierden.</p>
+<h3 id="cuando-windows-no-puede-abrir-la-ventana-propia-de-la-aplicación">Cuando Windows no puede abrir la ventana propia de la aplicación <a id="when-windows-cant-open-the-apps-own-window"></a></h3>
+<p>En Windows, la ventana de la aplicación necesita Microsoft .NET Framework 4.7.2 o posterior y Microsoft Edge WebView2
+Runtime, que la mayoría de los equipos con Windows 10 y 11 ya tienen. Si falta uno, la aplicación se abre en su navegador
+web y un cuadro de mensaje dice cuál, y ofrece abrir la página de descarga de Microsoft. Instálelo e inicie la aplicación de
+nuevo para tener su propia ventana. El cuadro aparece una vez por cada problema, no en cada inicio.</p>
+<p>La ventana tampoco se puede abrir cuando la aplicación se ejecuta desde una unidad de red. El cuadro de mensaje le pide
+entonces que copie la carpeta <code>gramps-connect-desktop</code> a este equipo, por ejemplo a Documentos, y la ejecute desde ahí.</p>
+<p>Los archivos descomprimidos con <strong>Extraer todo</strong> quedan marcados como descargados de Internet, lo que antes impedía que se
+abriera la ventana. Ahora la aplicación quita esa marca de sus propios archivos al iniciarse, así que no hay que hacer nada.</p>
+<h3 id="el-archivo-de-registro">El archivo de registro <a id="the-log-file"></a></h3>
+<p>Todo lo que la aplicación escribe mientras se ejecuta se guarda también en <code>gramps-connect-desktop.log</code>, en la carpeta
+<code>.gramps-connect-desktop</code> de su carpeta personal (en Windows, <code>C:\Users\&lt;your name&gt;\.gramps-connect-desktop</code>). El registro
+de la vez anterior se conserva a su lado como <code>gramps-connect-desktop.previous.log</code>. Si algo va mal, incluido que no se abra la
+ventana propia de la aplicación, adjunte ese archivo cuando lo comunique: contiene los detalles de lo ocurrido.</p>
 <p>Consulte también las <a href="faq.html">Preguntas frecuentes</a> para dudas sobre la
 seguridad de los datos y cómo se compara gramps-connect-desktop con Gramps
 Desktop y con el despliegue en servidor.</p>

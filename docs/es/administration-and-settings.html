@@ -5,11 +5,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Administración y ajustes · Gramps Connect</title>
-<meta name="description" content="Esta página trata de los ajustes que gestiona el propietario de un árbol, de las claves que permiten a otros programas abrir su árbol y del menú Ayuda.">
+<meta name="description" content="Esta página trata de sus preferencias, de los ajustes que gestiona el propietario de un árbol, de las copias de seguridad, de las claves que permiten a otros…">
 <meta property="og:site_name" content="Gramps Connect">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Administración y ajustes · Gramps Connect">
-<meta property="og:description" content="Esta página trata de los ajustes que gestiona el propietario de un árbol, de las claves que permiten a otros programas abrir su árbol y del menú Ayuda.">
+<meta property="og:description" content="Esta página trata de sus preferencias, de los ajustes que gestiona el propietario de un árbol, de las copias de seguridad, de las claves que permiten a otros…">
 <meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/es/administration-and-settings.html">
 <meta name="twitter:card" content="summary">
 <link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/es/administration-and-settings.html">
@@ -56,9 +56,11 @@
 <li><a href="goql.html">GOQL (búsqueda avanzada)</a></li>
 <li><a href="charts.html">Diagramas</a></li>
 <li><a href="maps.html">Mapas</a></li>
-<li><a href="stories-and-photos.html">Historias y fotos</a></li>
+<li><a href="stories-and-photos.html">Relatos y fotos</a></li>
 <li><a href="data-model-and-editing.html">Modelo de datos y edición</a></li>
-<li><a href="gramplets.html">Gramplets y tienda de complementos</a></li>
+<li><a href="citations.html">Citas</a></li>
+<li><a href="evidence-board.html">Tablero de pruebas</a></li>
+<li><a href="gramplets.html">Grampletes y Tienda de Grampletes</a></li>
 <li><a href="administration-and-settings.html" aria-current="page">Administración y ajustes</a></li>
 </ul>
 <p><strong>Desarrollo y contribuciones</strong></p>
@@ -66,7 +68,7 @@
 <li><a href="architecture.html">Arquitectura</a></li>
 <li><a href="under-the-hood.html">Bajo el capó</a></li>
 <li><a href="development.html">Desarrollo</a></li>
-<li><a href="writing-gramplets.html">Escribir Gramplets</a></li>
+<li><a href="writing-gramplets.html">Escribir grampletes</a></li>
 <li><a href="roadmap.html">Hoja de ruta y limitaciones</a></li>
 </ul>
 <hr>
@@ -78,17 +80,32 @@
 <article data-lang="es">
 <p>🌐 <em><a href="../administration-and-settings.html">English</a> · <a href="../de/administration-and-settings.html">Deutsch</a> · <a href="../fr/administration-and-settings.html">Français</a> · <a href="../nl/administration-and-settings.html">Nederlands</a> · <a href="../zh-cn/administration-and-settings.html">简体中文</a></em></p>
 <h1 id="administración-y-ajustes">Administración y ajustes</h1>
-<p>Esta página trata de los ajustes que gestiona el propietario de un árbol,
-de las claves que permiten a otros programas abrir su árbol y del menú
-Ayuda.</p>
+<p>Esta página trata de sus preferencias, de los ajustes que gestiona el
+propietario de un árbol, de las copias de seguridad, de las claves que
+permiten a otros programas abrir su árbol y del menú Ayuda.</p>
 <h2 id="administración-propietarios-del-árbol">Administración (propietarios del árbol) <a id="administration-tree-owners"></a></h2>
 <p>El propietario de un árbol tiene un diálogo <strong>Administración</strong> en el menú
 de usuario.</p>
 <h3 id="mi-árbol">Mi árbol <a id="my-tree"></a></h3>
 <p>La pestaña <strong>Mi árbol</strong> muestra el nombre del árbol y su uso frente a las
-cuotas de personas y multimedia configuradas.</p>
+cuotas de personas y objetos configuradas.</p>
 <h3 id="usuarios">Usuarios <a id="users"></a></h3>
 <p>La pestaña <strong>Usuarios</strong> gestiona las cuentas de ese árbol.</p>
+<h3 id="vincular-un-usuario-a-una-persona">Vincular un usuario a una persona <a id="linking-a-user-to-a-person"></a></h3>
+<p><strong>Editar</strong>, en un usuario de la pestaña <strong>Usuarios</strong>, tiene <strong>Persona del
+árbol</strong>: elija la persona que ese usuario es en el árbol. Esa persona pasa a
+ser su <a href="search-and-filters.html#the-person-linked-to-your-account">persona inicial</a>
+en todos los equipos y navegadores donde inicie sesión, así que un familiar
+que es nuevo en el árbol empieza por sí mismo sin tener que buscar su propia
+entrada. Aun así puede elegir otra persona inicial en su propio navegador.</p>
+<p><strong>Quitar</strong> elimina el vínculo. Solo los propietarios pueden establecerlo o
+cambiarlo; los usuarios no pueden vincularse a sí mismos. Si la persona
+vinculada se fusiona con otra en Gramps Connect, el vínculo pasa a la persona
+que queda; si se elimina (o se fusiona en Gramps de escritorio), el vínculo
+desaparece.</p>
+<p>Los administradores del sitio pueden vincular a los usuarios del árbol en el
+que tienen la sesión iniciada. Vincular necesita un servidor Gramps Web API
+3.27 o posterior; con uno más antiguo, el campo no se muestra.</p>
 <h3 id="ajustes-de-todo-el-servidor">Ajustes de todo el servidor <a id="server-wide-settings"></a></h3>
 <p>Los ajustes de todo el servidor (correo/SMTP, <code>BASE_URL</code>, <code>FRONTEND_URL</code>)
 no se editan en la aplicación. Se definen en las variables de entorno o en
@@ -97,17 +114,226 @@ el archivo de configuración del servidor (vea <a href="installing.html">Instala
 <p>gramps-web-api está retirando los ajustes guardados en su base de datos. Si
 todavía queda alguno, Ayuda → Información del sistema los muestra con una
 advertencia.</p>
+<h2 id="preferencias">Preferencias <a id="preferences"></a></h2>
+<p><strong>Preferencias</strong> es la primera opción del menú de usuario, para todos. Tiene
+dos pestañas. <strong>General</strong> contiene sus propias elecciones, solo para usted en
+este navegador. La segunda lleva el nombre del árbol que tiene abierto y
+contiene los ajustes compartidos de ese árbol (véase
+<a href="#tree-preferences">Preferencias del árbol</a>).</p>
+<p>Las dos pestañas se ven y funcionan igual. Sus partes se enumeran a la
+izquierda, y se ve una cada vez. En <strong>General</strong> son <strong>Apariencia</strong>,
+<strong>Idioma</strong>, <strong>Notificaciones</strong> y <strong>Barra lateral</strong>. La última de cada pestaña,
+bajo una línea, sirve para traer o llevar todos los ajustes de una vez:
+<strong>Importar y exportar</strong> en General, <strong>Importar</strong> en la del árbol. La ventana
+conserva su tamaño en todas las pestañas, y una parte larga se desplaza.</p>
+<h3 id="modo-claro-u-oscuro-e-idioma">Modo claro u oscuro e idioma <a id="lightdark-mode-and-language"></a></h3>
+<p>En la pestaña <strong>General</strong>, <strong>Apariencia</strong> elige el modo <strong>Claro</strong>, <strong>Oscuro</strong>
+o <strong>Automático</strong>, e <strong>Idioma</strong> el idioma en que se muestra Gramps Connect.
+<strong>Automático</strong>, la elección de partida, sigue el ajuste claro u oscuro de su
+propio equipo. Ambos se aplican enseguida, sin Guardar.</p>
+<p>Son solo para usted, en este navegador: otra persona que use el mismo árbol
+conserva los suyos.</p>
+<h3 id="ayudar-con-una-traducción">Ayudar con una traducción <a id="helping-with-a-translation"></a></h3>
+<p>Si una palabra de su idioma suena mal, o sigue en inglés, puede corregirla
+desde la propia aplicación. En la pestaña <strong>General</strong>, en <strong>Idioma</strong>, active
+<strong>Ayudar a traducir</strong> (hace falta un idioma distinto del inglés). Aparece
+entonces un interruptor <strong>Traducir</strong> en la barra de estado, en la parte
+inferior de la ventana, en todas las pantallas. Mientras hay un diálogo
+abierto, el mismo interruptor flota encima, así que también puede traducir los
+textos del diálogo.</p>
+<p>Mientras <strong>Traducir</strong> está activado, al hacer clic en cualquier texto se abre
+un panel en lugar de ocurrir lo que ese texto hace normalmente; el puntero se
+convierte en una cruz como recordatorio. Desactívelo para usar la aplicación
+como siempre, y vuelva a activarlo para el siguiente texto. Hacer clic en un
+botón que abre un menú o una lista podría significar «traducir este botón» o
+«abrirlo», así que su panel tiene un botón <strong>Abrir su menú</strong>: púlselo, el menú
+se abre como siempre y entonces puede hacer clic en los textos que contiene. El
+panel muestra el original en inglés, de dónde viene la traducción actual (de la
+propia aplicación, de Gramps, de Gramps Web o de ninguna parte todavía) y un
+cuadro para su redacción. <strong>Guardar</strong> la usa enseguida, para que la vea en su
+sitio; <strong>Restablecer</strong> vuelve a la anterior. Las palabras que vienen del propio
+Gramps se corrigen mejor en las traducciones de Gramps, lo que ayuda a todos;
+el panel enlaza con ellas, y aun así puede sugerir otra redacción para esta
+aplicación.</p>
+<p>Algunos textos tienen un hueco que rellena la aplicación, como un nombre o un
+número. El panel los muestra con el hueco entre llaves, como en «Escrita con la
+plantilla del árbol ({name}).» Conserve <code>{name}</code> en su redacción, en el lugar
+de la frase que le corresponda, y servirá para cualquier nombre. <strong>Guardar</strong>
+espera hasta que esté.</p>
+<p>Sus sugerencias se quedan en este navegador, y no se agrega nada a su árbol. En
+los ajustes, en <strong>Idioma</strong>, una tabla enumera cada una con el texto en inglés,
+la traducción anterior, su redacción, la pantalla en la que estaba al guardarla
+y un <strong>Restablecer</strong> para cada una. El nombre de la pantalla va también en el
+texto copiado, como pista para quien lo lea cuando una palabra inglesa necesita
+redacciones distintas en sitios distintos. <strong>Copiar mis sugerencias</strong>, en
+<strong>Idioma</strong> en los ajustes, las pone en el portapapeles como texto para pegarlo
+en una incidencia de GitHub o en un mensaje del foro de Gramps, donde se revisa
+cada una antes de incorporarla. Desactivar <strong>Ayudar a traducir</strong> oculta el
+interruptor <strong>Traducir</strong> y conserva sus sugerencias.</p>
+<p>Sus sugerencias se muestran en lugar del texto de la aplicación hasta que las
+restablezca. <strong>Restablecer todas mis sugerencias</strong>, junto al botón de copiar,
+borra de una vez todas las del idioma actual, por ejemplo después de que una
+versión nueva traiga una traducción completa. Si cambia de idea, <strong>Deshacer</strong>,
+junto al mensaje, las devuelve; está ahí hasta que cierre los ajustes.</p>
+<p>Cuando una palabra inglesa significa cosas distintas en sitios distintos, el
+panel enumera cada significado por separado, con un breve rótulo bajo el inglés
+que dice cuál es, para que cada uno pueda tener su redacción. <strong>Copiar mis
+sugerencias</strong> incluye el idioma, el rótulo y la pantalla en la que estaba en
+cada caso.</p>
+<p>El nombre y la descripción de un gramplete se pueden traducir igual: haga clic
+en ellos mientras <strong>Traducir</strong> está activado. No forman parte del texto propio
+de la aplicación (pertenecen a la entrada de la Tienda de Grampletes), así que
+su redacción se muestra en la Tienda y en el gramplete y, cuando se revisan sus
+sugerencias, pasa a esa entrada, donde la reciben todos los usuarios. Una
+traducción que la entrada ya tiene prevalece sobre una sugerencia, y un
+gramplete que usted haya renombrado conserva su nombre.</p>
+<p>Una versión nueva de Gramps Connect cuida de su lista. Una sugerencia que la
+traducción oficial ya dice exactamente se quita, porque se ha incorporado. Si el
+texto oficial cambió desde que usted la guardó, se queda, con una nota en la
+tabla que da la nueva redacción, para que decida si conserva la suya o pulsa
+<strong>Restablecer</strong>. Lo mismo vale para un texto que ha perdido su traducción, lo
+que suele significar que cambió el inglés.</p>
+<h3 id="lo-completo-que-está-cada-idioma">Lo completo que está cada idioma <a id="how-complete-each-language-is"></a></h3>
+<p>Gramps Connect se puede mostrar en todos los idiomas que tiene Gramps, pero lo
+que está traducido varía mucho. El gráfico siguiente muestra, para cada idioma,
+cuánto hay hecho de cada parte:</p>
+<ul>
+<li><strong>App's own text</strong> (texto propio de la aplicación): todo lo que dice el propio
+Gramps Connect, desde los botones hasta los textos de ayuda.</li>
+<li><strong>Gramps words</strong> (palabras de Gramps): las compartidas con Gramps, como
+Miembro, Nacimiento y Cancelar. Vienen de la traducción del propio Gramps, y
+por eso la mayoría de los idiomas ya las tienen. Para llenar los huecos, ayude
+a traducir Gramps en
+<a href="https://hosted.weblate.org/projects/gramps-project/" target="_blank" rel="noreferrer noopener">Weblate</a>: así mejoran
+tanto en Gramps como aquí.</li>
+<li><strong>Dates</strong> (fechas): si se pueden escribir y mostrar fechas en ese idioma, como
+hace Gramps.</li>
+<li><strong>Story editor</strong> (editor de relatos): las palabras del editor de relatos.</li>
+<li><strong>Gramplet Store</strong> (Tienda de Grampletes): el nombre y la descripción de cada
+gramplete en la Tienda, y su página de ayuda.</li>
+<li><strong>Wiki</strong>: cuánto de esta documentación se puede leer en ese idioma tal como
+está hoy. Un párrafo traducido cuenta si el inglés no ha cambiado desde que se
+tradujo; uno nuevo o reescrito todavía no cuenta, ni tampoco una página sin
+traducción. Las páginas largas cuentan más que las cortas.</li>
+</ul>
+<p>Lo que aún no está traducido se muestra en inglés. Un idioma con poco del texto
+propio de la aplicación hecho es un buen sitio para empezar con <strong>Ayudar a
+traducir</strong>.</p>
+<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/translation-status.svg" alt="Un gráfico con una fila por idioma y una columna por parte: el alemán está completo casi en todo; el francés y el español lo tienen todo menos unos dos tercios del wiki; el neerlandés tiene el editor de relatos y alrededor de un tercio del wiki; casi todos los idiomas tienen la mayoría de las palabras de Gramps y las fechas; el texto propio de la aplicación está completo en alemán, francés, español, polaco, italiano, neerlandés y portugués de Brasil, y por debajo del 5 % en todos los demás"></p>
+<h3 id="colores-y-texto">Colores y texto <a id="colors-and-text"></a></h3>
+<p>Gramps Connect usa un solo conjunto de colores, el mismo en la aplicación, sus
+relatos, el blog y el sistema de diseño del proyecto, elegido para que el texto
+se lea bien tanto en modo Claro como en Oscuro.</p>
+<ul>
+<li>En modo Oscuro, los botones y la fila resaltada usan un azul más vivo, para
+que destaquen sobre el fondo oscuro.</li>
+<li>El texto secundario, como fechas, pies y pistas, es lo bastante oscuro (lo
+bastante claro en modo Oscuro) para leerse con comodidad, también en los
+relatos.</li>
+<li>Los botones rojos, como Eliminar, usan un rojo más intenso, para que su texto
+blanco se lea bien. Los botones e insignias de color eligen texto negro o
+blanco según su color.</li>
+<li>Todos los azules de la aplicación son el mismo azul, y los títulos usan el
+mismo tipo de letra que todo lo demás.</li>
+</ul>
+<h3 id="notificaciones-de-escritorio">Notificaciones de escritorio <a id="desktop-notifications"></a></h3>
+<p>En la parte <strong>Notificaciones</strong> de la pestaña <strong>General</strong>, <strong>Notificaciones de
+escritorio</strong> muestra los avisos como notificaciones de su equipo, además de
+dentro de la página. Entre ellos están un mensaje nuevo, una invitación a una
+conversación o un informe, una exportación o una descarga que han terminado.</p>
+<p>Al activarlo, primero se pide permiso a su navegador. Solo funciona mientras
+Gramps Connect está abierto en una pestaña. El interruptor estaba antes en el
+menú de usuario.</p>
+<p>Cuando las notificaciones no pueden funcionar, el interruptor dice por qué: el
+navegador las ha bloqueado para este sitio (permítalas en los ajustes del sitio
+en el navegador y vuelva a activar el interruptor), o la página no está en una
+conexión segura <code>https://</code>, donde los navegadores no las ofrecen.</p>
+<h3 id="novedades-de-gramps-connect">Novedades de Gramps Connect <a id="gramps-connect-news"></a></h3>
+<p><strong>Buscar novedades de Gramps Connect</strong>, en <strong>General → Notificaciones</strong>, está
+activado de forma predeterminada. Una vez al día, Gramps Connect mira los sitios
+del propio proyecto y le hace saber qué hay de nuevo:</p>
+<ul>
+<li>Los artículos nuevos del blog de Gramps Connect, como un punto en el menú
+<strong>Ayuda</strong> (véase
+<a href="#the-gramps-connect-blog-and-tours">El blog y las visitas guiadas de Gramps Connect</a>).</li>
+<li>Para propietarios y administradores, que pueden instalar grampletes: los
+grampletes nuevos de la Tienda y las actualizaciones de los instalados (véase
+<a href="gramplets.html#hearing-about-new-gramplets">Enterarse de los grampletes nuevos</a>).</li>
+</ul>
+<p>Desactivarlo detiene las dos comprobaciones y oculta sus puntos y recuentos. Si
+había desactivado la antigua comprobación de novedades de la Tienda de
+Grampletes, este interruptor también empieza desactivado.</p>
+<h3 id="ordenar-la-barra-lateral">Ordenar la barra lateral <a id="arranging-the-sidebar"></a></h3>
+<p>La lista de <strong>General → Barra lateral</strong> establece el orden de los iconos del
+lado izquierdo de la ventana. Arrastre un icono por su tirador para moverlo, por
+ejemplo para poner arriba Relatos, Artículos y Expedientes si son los que más
+abre.</p>
+<p>Desmarque un icono que no use para ocultarlo de la barra lateral. Una parte
+oculta de la aplicación sigue funcionando: los enlaces, los menús y la página
+Inicio lo llevan a ella igualmente. Todas las vistas de la barra lateral están
+además en el menú <strong>Ver</strong>, así que una que haya ocultado sigue a un clic: las
+listas habituales de Gramps (Miembros, Familias, Eventos y las demás) están en
+<strong>Ver → Listas</strong>, y debajo siguen Salida, Relatos, Artículos y las demás listas
+de la aplicación.
+<strong>Restablecer la barra lateral</strong> devuelve todos los iconos, en el orden
+habitual.</p>
+<p>La elección es suya, en este navegador, y es la misma para todos los árboles que
+abra. Inicio se queda siempre en lo alto de la barra lateral, y ya no desaparece
+al desplazarse cuando la ventana es demasiado baja para todos los iconos.</p>
+<h3 id="exportar-importar-y-restablecer-sus-ajustes">Exportar, importar y restablecer sus ajustes <a id="exporting-importing-and-resetting-your-settings"></a></h3>
+<p><strong>General → Importar y exportar</strong> tiene tres botones. <strong>Exportar los ajustes</strong>
+guarda sus ajustes de este navegador en un archivo <code>.json</code>. <strong>Importar
+ajustes…</strong> vuelve a leer un archivo así, por ejemplo para preparar un segundo
+equipo de la misma manera. <strong>Restablecer los ajustes…</strong> lo deja todo como estaba
+cuando abrió Gramps Connect por primera vez.</p>
+<p>El archivo abarca el modo claro u oscuro, el idioma, las notificaciones, los
+anchos de columna y los tamaños de los paneles, dónde estaban el mapa y las
+ventanas flotantes, sus sitios de Búsqueda externa, las opciones de exportación
+de diagramas, el orden de la barra lateral, qué vistas muestran cada gramplete,
+su persona inicial, su familia inicial y cualquier borrador de artículo del blog
+sin enviar. No incluye su inicio de sesión, su historial de Visitados ni las
+preferencias propias del árbol en las otras pestañas, que se guardan en el
+servidor.</p>
+<p>Importar se suma a lo que ya tiene: un ajuste que no está en el archivo se queda
+como está. Tanto Importar como Restablecer preguntan antes de cambiar nada y
+luego recargan la página para que todos los ajustes surtan efecto; la sesión
+sigue iniciada.</p>
 <h2 id="preferencias-del-árbol">Preferencias del árbol <a id="tree-preferences"></a></h2>
-<p><strong>Administración → Preferencias</strong> define cómo se escriben las fechas, los
-nombres y los lugares de este árbol, para todos los que lo usan en Gramps
-Connect. Solo el propietario del árbol (o un administrador del sitio)
-puede cambiarlas.</p>
-<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/preferences.gif" alt="Abrir «Administration» en el menú de usuario y, en «Preferences», elegir fechas escritas y nombres con el nombre de pila primero, y guardar: la página de Jorge VI muestra ahora «George VI Windsor», nacido el «December 14, 1895»" width="720" height="428"></p>
+<p>La pestaña de Preferencias que lleva el nombre de su árbol establece cómo se
+escriben las fechas, los nombres, los lugares y las citas de este árbol, para
+todos los que lo usan en Gramps Connect, y los ID que reciben los registros
+nuevos. Todos pueden ver estos ajustes, pero solo el propietario del árbol (o un
+administrador del sitio) puede cambiarlos; para los demás son de solo lectura, y
+cada pestaña lo indica.</p>
+<h3 id="una-pestaña-por-parte">Una pestaña por parte <a id="one-tab-per-part"></a></h3>
+<p>A la izquierda de la pestaña del árbol hay una pestaña para cada parte:
+<strong>Fechas</strong>, <strong>Nombres</strong>, <strong>Lugares</strong>, <strong>Citas</strong>, <strong>Personas vivas</strong> y
+<strong>Registros nuevos</strong>, y luego <strong>Importar</strong> para quienes pueden cambiar los
+ajustes. Que la pestaña lleve el nombre del árbol deja claro qué árbol está
+cambiando, y separa estos ajustes de los suyos de <strong>General</strong>, que no tiene
+botón Guardar porque sus elecciones se aplican enseguida.</p>
+<p>Los cambios se conservan al pasar de una pestaña a otra, incluso a <strong>General</strong> y
+de vuelta. Una pestaña con cambios sin guardar muestra un punto («Citas •»), y
+también la del árbol. La barra Guardar de la parte inferior de cada pestaña los
+enumera («Cambios sin guardar: Fechas, Citas»), y un solo <strong>Guardar</strong> los guarda
+todos juntos. La ventana conserva su tamaño en todas las pestañas: una larga se
+desplaza, y la barra Guardar sigue a la vista debajo.</p>
+<p>Cerrar Preferencias con cambios sin guardar pregunta primero y nombra las
+pestañas donde están, para que pueda volver y guardarlos. Antes estas pestañas
+estaban en una fila junto a <strong>General</strong>, donde también se mostraba Guardar.</p>
 <h3 id="fechas">Fechas <a id="dates"></a></h3>
 <p>Elija un formato de fecha. Las fechas lo siguen en toda la aplicación:
-tablas, detalles, la Cronología, historias, resultados de búsqueda y los
+tablas, detalles, el Cronograma, relatos, resultados de búsqueda y los
 diagramas de árbol, abanico y familia. Los campos de fecha de los diálogos
 de edición muestran y aceptan el mismo formato.</p>
+<h4 id="fechas-hacia">Fechas «hacia» <a id="about-dates"></a></h4>
+<p><strong>Alcance de las fechas «hacia»</strong> es cuántos años a cada lado abarca una fecha
+escrita «hacia 1850» (o «estimado 1850»): 50 de forma predeterminada, como la
+preferencia equivalente de Gramps de escritorio, es decir, de 1800 a 1900. El
+control <strong>Años</strong> de la jerarquía de lugares lo usa para decidir qué nombres de
+lugar y qué lugares contenedores estaban vigentes (véase
+<a href="data-model-and-editing.html#places-as-they-were-in-a-year">Los lugares tal como eran en un año</a>).
+Las importaciones desde Gramps de escritorio lo traen.</p>
 <h4 id="fechas-en-su-propio-idioma">Fechas en su propio idioma <a id="dates-in-your-own-language"></a></h4>
 <p>Las fechas se escriben en el idioma de su interfaz, como las escribe Gramps
 de escritorio en ese idioma: con sus nombres de meses, sus palabras para
@@ -144,36 +370,101 @@ que allí solo se ofrecen para una fecha que ya usa uno de ellos.</p>
 personalizado guardado en el árbol. El predeterminado es «Apellido, Nombre
 Sufijo», como en Gramps de escritorio.</p>
 <p>Los nombres siguen el formato en todos los sitios donde se listan: la
-columna Nombre de la lista de Personas, el padre y la madre de una familia,
+columna Nombre de la lista de personas, el padre y la madre de una familia,
 los detalles, los selectores, Inicio, los resultados de búsqueda y el
-sujeto del Mapa/Cronología. Siguen exactamente las reglas de Gramps de
+sujeto del Mapa/Cronograma. Siguen exactamente las reglas de Gramps de
 escritorio, incluida la omisión de una coma o de paréntesis junto a una
 parte que falta.</p>
 <p>Algunas cosas conservan su propia disposición:</p>
 <ul>
-<li>La lista de Personas ordena por apellido y luego por nombre, sea cual sea
-el formato, como hace Gramps de escritorio.</li>
-<li>Los diagramas de árbol, abanico y familia y el texto de las historias
-conservan su disposición con el nombre de pila primero.</li>
-<li>Los padres y cónyuges de una familia y los participantes de un evento,
-en los resultados de búsqueda y en la tarjeta Registro de cambios de
-Inicio (y en Ver → Registro de cambios), usan el formato de nombre del
-propio servidor, ya que a la búsqueda del servidor no se le puede pedir
-otro. Marcadores y Visitados siguen el suyo. Las propias personas siguen
-usando su formato.</li>
+<li>Los diagramas de Árbol, Abanico y Familia y el texto de los relatos conservan
+su disposición con el nombre de pila primero.</li>
+<li>Los padres de una familia, los cónyuges y los participantes de un evento en
+los resultados de búsqueda y en la tarjeta Registro de cambios de Inicio (y en
+Ver &gt; Registro de cambios) usan el formato de nombre del propio servidor,
+porque no se le puede pedir otro a su búsqueda. Marcadores y Visitados siguen
+el suyo. Las personas mismas siguen su formato igualmente.</li>
 </ul>
+<h3 id="ordenar-a-las-personas-por-el-formato-de-nombre">Ordenar a las personas por el formato de nombre <a id="sorting-people-by-the-name-format"></a></h3>
+<p>La lista de personas también se ordena por el formato de nombre, como en Gramps
+de escritorio. Con «Apellidos, Nombre Sufijo» se ordena por apellido y luego por
+nombre de pila. Con «Nombre de pila» o «Nombre Apellidos Sufijo» se ordena por
+nombre de pila y luego por apellido. Hacer clic en el encabezado de la columna
+Nombre invierte ese mismo orden. Los selectores de personas de los diálogos de
+edición las enumeran en el mismo orden.</p>
+<p>El orden sigue las partes del nombre tal como las escribe el formato. Deciden el
+apellido y el nombre de pila. Las demás partes (sufijo, título, apodo) solo
+cuentan cuando un formato personalizado empieza por una de ellas; por ejemplo,
+un formato que empieza por el apodo ordena por apodo. Ordenar por esas otras
+partes es más lento en un árbol grande.</p>
+<p>Cambiar el formato en Preferencias reordena la lista enseguida, salvo que haya
+hecho clic en otra columna para ordenar por ella.</p>
+<h3 id="el-formato-de-visualización-propio-de-un-nombre">El formato de visualización propio de un nombre <a id="a-names-own-display-format"></a></h3>
+<p>Un nombre concreto puede pasar por alto el formato de nombre del árbol. En el
+editor de nombres de una persona, abra <strong>Visualización y grupo de apellidos</strong> y
+elija <strong>Mostrar como</strong>. Por ejemplo, elija «Nombre Apellidos Sufijo» para una
+persona cuyo nombre se lee raro con el apellido primero. «Predeterminado»
+significa el formato del árbol, y la lista ofrece también los formatos
+personalizados del árbol. La sección se abre sola cuando el nombre ya tiene su
+propio formato o un grupo de apellidos.</p>
+<p>Como en Gramps de escritorio, ese nombre se muestra entonces en su propio formato
+dondequiera que se aplicaría el del árbol: listas, selectores, detalles, Inicio
+y el sujeto del Mapa y del Cronograma. Un formato que ya no existe, o uno
+personalizado que se desactivó en Gramps de escritorio, vuelve al del árbol.</p>
+<p>Los nombres que da formato el servidor no tienen en cuenta el formato propio de
+un nombre: los padres y cónyuges de una persona en los paneles de detalles, más
+los resultados de búsqueda y las entradas del Registro de cambios mencionados
+arriba.</p>
+<p>El editor de nombres no tiene <strong>Clasificar como</strong>: aquí todos ordenan por el
+formato de nombre del árbol. Uno establecido en Gramps de escritorio se conserva
+sin cambios al guardar.</p>
+<h3 id="grupos-de-apellidos">Grupos de apellidos <a id="surname-groups"></a></h3>
+<p>Las variantes ortográficas de un apellido se pueden agrupar, como en Gramps de
+escritorio: por ejemplo, Smyth y Smythe agrupados como Smith. Buscar «Smith» en
+la lista de personas encuentra entonces también a los Smyth y Smythe. Buscar
+«Smyth» sigue encontrando solo a los Smyth.</p>
+<p>Para agrupar un nombre, abra su editor, despliegue <strong>Visualización y grupo de
+apellidos</strong> y escriba el grupo en <strong>Agrupar como</strong>. Los editores (y papeles
+superiores) tienen además la opción de agrupar a todos los que se apellidan
+Smyth como Smith, que agrupa de una vez a todos los Smyth del árbol. Un apellido
+que ya está agrupado lo indica bajo el campo, con un botón para dejar de
+agruparlo.</p>
+<p>Agrupar a todos, o dejar de hacerlo, ocurre cuando guarda la persona. Hasta
+entonces, el editor de nombres muestra lo que cambiará, con un botón
+<strong>Deshacer</strong>, y cancelar la edición lo descarta. (Gramps de escritorio lo aplica
+en cuanto se cierra el editor de nombres.) Una vez guardado, no figura en el
+historial de cambios, así que no se puede deshacer allí.</p>
+<p>Los detalles de una persona muestran <strong>Agrupado como</strong> cuando su nombre tiene un
+grupo distinto de su propio apellido.</p>
+<p>Los grupos que otra persona crea mientras tiene la aplicación abierta le llegan
+cuando vuelve a la pestaña o abre un editor de nombres. Los grupos establecidos
+en un solo nombre se mantienen al día por sí mismos.</p>
+<p>Los selectores de personas de los diálogos de edición (al elegir un cónyuge, por
+ejemplo) siguen los grupos igual que la lista de personas. Una búsqueda escrita
+antes de que la aplicación termine de consultar los grupos se actualiza sola
+cuando llegan.</p>
+<h3 id="las-partes-del-nombre-en-los-detalles-de-una-persona">Las partes del nombre en los detalles de una persona <a id="name-parts-in-a-persons-details"></a></h3>
+<p>Los detalles de una persona enumeran las partes de su nombre que el formato de
+nombre omite: <strong>Título</strong>, <strong>Sufijo</strong>, <strong>Nombre corto</strong>, <strong>Apodo</strong> y <strong>Apodo de
+familia</strong>. Con el formato predeterminado («Apellidos, Nombre Sufijo»), un apodo o
+un nombre corto aparece aquí en lugar de perderse.</p>
+<p>Una parte que el formato ya muestra no se repite. Por ejemplo, un sufijo solo
+aparece aquí cuando el nombre se muestra en un formato que no lo lleva, como
+«Nombre de pila».</p>
+<p>El tipo del nombre también aparece cuando no es un nombre de nacimiento (por
+ejemplo, un nombre de casada), y también la fecha del nombre cuando la tiene.</p>
 <h3 id="lugares">Lugares <a id="places"></a></h3>
 <p>Aquí están también los formatos de lugar de Gramps:</p>
 <ul>
 <li>títulos de lugar automáticos activados o desactivados,</li>
 <li>qué formato usar,</li>
-<li>una lista de formatos a la que puede añadir. Cada uno elige qué niveles
+<li>una lista de formatos a la que puede agregar. Cada uno elige qué niveles
 de la jerarquía de lugares mostrar, un idioma, cómo se une un número de
 casa a su calle y si se invierte el orden, con un ejemplo de cada uno
 sobre un lugar de su árbol.</li>
 </ul>
 <p>Los títulos de lugar siguen el formato en la tabla de Eventos, los
-detalles, el Mapa, la Cronología, las historias y los resultados de
+detalles, el Mapa, el Cronograma, los relatos y los resultados de
 búsqueda. La tabla de Lugares es la excepción: muestra el título guardado
 de cada lugar, que es el texto en el que busca su cuadro de búsqueda
 (véase
@@ -205,29 +496,50 @@ estándar de Gramps (I0001, F0001, ...) del servidor.</p>
 los archivos importados. Las importaciones conservan los ID del archivo
 (el @I12@ de un GEDCOM se convierte en I0012), y solo se renumera un ID que
 ya está ocupado.</p>
-<h3 id="límite-de-edad-de-los-vivos">Límite de edad de los vivos <a id="living-age-limit"></a></h3>
-<p>En <strong>Personas vivas</strong>, el <strong>Límite de edad de los vivos</strong> (110 por
-defecto, como en Gramps) es cuánto tiempo después de su nacimiento alguien
+<h3 id="límite-de-edad-de-las-personas-vivas">Límite de edad de las personas vivas <a id="living-age-limit"></a></h3>
+<p>En <strong>Personas vivas</strong>, el <strong>Límite de edad de las personas vivas</strong> (110 de forma
+predeterminada, como en Gramps) es cuánto tiempo después de su nacimiento alguien
 sin defunción registrada sigue contando como vivo. Los aniversarios de la
 página de Inicio lo usan para <strong>Solo vivos</strong>. Es el mismo ajuste que
 «Edad máxima probable de vida» de Gramps de escritorio, y se importa desde
 él (véase abajo).</p>
+<h3 id="plantillas-de-citas">Plantillas de citas <a id="citation-templates"></a></h3>
+<p>La pestaña <strong>Citas</strong> contiene, por orden:</p>
+<ul>
+<li><strong>Plantilla de visualización predeterminada</strong>: cómo se escriben las citas en
+la parte superior de cada cita y fuente, salvo que una pida otra:
+<strong>Heredado</strong> (el propio de Gramps, el predeterminado), <strong>Mejorado</strong>, una de las
+del árbol o una de las que vienen con Gramps Connect (Find a Grave,
+FamilySearch y otras generales para registros en línea, archivos, libros,
+periódicos y lápidas). Debajo de la elección hay una descripción de la elegida
+y algunas citas del árbol escritas con ella.</li>
+<li><strong>Elementos de la cita</strong>: los nombres con los que se escriben las plantillas, y
+en los que se dividen las citas pegadas.</li>
+<li><strong>Plantillas</strong>: cada plantilla con sus dos líneas, la predeterminada marcada
+como <strong>Predeterminado</strong>, y <strong>Nueva plantilla</strong>.</li>
+<li><strong>Reconocer citas pegadas</strong>: lo segura que debe ser una coincidencia para que
+una cita pegada se divida sin preguntar.</li>
+</ul>
+<p>Cómo funcionan las plantillas, los elementos y el pegado se explica en la página
+<a href="citations.html">Citas</a>.</p>
 <h3 id="importar-ajustes-desde-gramps-de-escritorio">Importar ajustes desde Gramps de escritorio <a id="importing-settings-from-gramps-desktop"></a></h3>
-<p><strong>Importar desde Gramps de escritorio…</strong> copia los mismos ajustes,
-incluidos los formatos de ID y el límite de edad de los vivos, desde Gramps
-en su ordenador:</p>
+<p>La pestaña <strong>Importar</strong> de los ajustes del árbol, mediante <strong>Importar de Gramps
+de escritorio…</strong>, copia los mismos ajustes, incluidos los formatos de ID, el
+límite de edad de las personas vivas, el alcance de las fechas «hacia» y el
+formateador de citas, desde Gramps en su equipo:</p>
 <ol>
 <li>Elija su <code>gramps.ini</code> (Linux y macOS: <code>~/.config/gramps/gramps60/</code>;
 Windows: <code>%APPDATA%\gramps\gramps60\</code>).</li>
-<li>Si ha creado sus propios formatos de lugar, añada <code>place_formats.xml</code>
+<li>Si ha creado sus propios formatos de lugar, agregue <code>place_formats.xml</code>
 de la carpeta superior.</li>
 <li>Elija el idioma en el que funciona su Gramps de escritorio, ya que
 Gramps numera sus formatos de fecha de forma distinta en cada idioma.</li>
 </ol>
-<p>Una vista previa muestra cada ajuste encontrado, en qué se convertiría y
-cuál es ahora. Los ajustes que nunca cambió en el escritorio aparecen
-marcados como «Predeterminado de Gramps» y sin seleccionar. No se guarda
-nada hasta que pulse Guardar.</p>
+<p>Una previsualización muestra cada ajuste encontrado, en qué se convertiría y cuál
+es ahora. Los ajustes que nunca cambió en el escritorio aparecen marcados como
+«Predeterminado de Gramps» y sin seleccionar. No se guarda nada hasta que pulse
+Guardar: después de la importación, las pestañas que cambió quedan marcadas con
+un punto y se abre la primera de ellas, para que las revise antes de guardar.</p>
 <h2 id="su-perfil">Su perfil <a id="your-profile"></a></h2>
 <p><strong>Menú de usuario → Perfil</strong> muestra su nombre y correo electrónico, y le
 permite cambiar la contraseña.</p>
@@ -239,7 +551,7 @@ dispositivos, otras ventanas de la aplicación), pero esta ventana sigue
 conectada. En servidores más antiguos, sus otras sesiones continúan.</p>
 <h2 id="claves-de-api">Claves de API <a id="api-keys"></a></h2>
 <p><strong>Menú de usuario → Claves de API…</strong> muestra las claves que permiten a
-Gramps en su ordenador, o a otro programa, abrir su árbol, con la fecha en
+Gramps en su equipo, o a otro programa, abrir su árbol, con la fecha en
 que se creó y se usó por última vez cada una.</p>
 <h3 id="crear-una-clave">Crear una clave <a id="creating-a-key"></a></h3>
 <p>Cree una con un nombre como «Gramps en mi portátil», cópiela una vez y
@@ -247,7 +559,7 @@ péguela donde el programa pida una clave de la API de Gramps Web
 (<code>GRAMPS_WEB_API_KEY</code>). Una clave puede leer y editar el árbol, pero no
 cambiar su cuenta.</p>
 <h3 id="eliminar-una-clave">Eliminar una clave <a id="removing-a-key"></a></h3>
-<p>Eliminar una clave corta el acceso solo a ese programa u ordenador, por
+<p>Eliminar una clave corta el acceso solo a ese programa u equipo, por
 ejemplo un portátil perdido. Las claves que Gramps Web Sync crea para sí
 mismo también aparecen aquí.</p>
 <h3 id="servidores-más-antiguos">Servidores más antiguos <a id="older-servers"></a></h3>
@@ -255,6 +567,48 @@ mismo también aparecen aquí.</p>
 lugar copiar la clave de su sesión actual. Esa clave tiene acceso total,
 nunca caduca y no se puede eliminar después; en esos servidores ni
 siquiera cambiar la contraseña la anula.</p>
+<h2 id="copias-de-seguridad">Copias de seguridad <a id="backups"></a></h2>
+<h3 id="hacer-una-copia-de-seguridad">Hacer una copia de seguridad <a id="make-backup"></a></h3>
+<p><strong>Árboles genealógicos → Hacer copia de seguridad…</strong> guarda el árbol entero como
+archivo Gramps XML (<code>.gramps</code>), incluidos los registros privados y las personas
+vivas, sea cual sea la última configuración del diálogo Exportar. Es el archivo
+que lee <strong>Restaurar desde una copia de seguridad</strong>, y Gramps de escritorio
+también puede importarlo. Como cualquier exportación, el archivo terminado
+aparece en Salida, donde puede descargarlo.</p>
+<h3 id="lo-que-un-archivo-de-copia-deja-fuera">Lo que un archivo de copia deja fuera <a id="what-a-backup-file-leaves-out"></a></h3>
+<p>Un archivo <code>.gramps</code> contiene los registros del árbol, pero no todo lo que hay a
+su alrededor. El diálogo de la copia de seguridad enumera lo que falta, con un
+botón de descarga para cada parte que se puede descargar:</p>
+<ul>
+<li><strong>Archivos de objetos</strong>: fotos y documentos, y también el contenido de los
+filtros guardados, las reglas personalizadas, los grampletes y las capas de
+mapa, que se guardan como archivos de objetos. <strong>Descargar objetos</strong> los guarda
+todos en un solo <code>.zip</code>.</li>
+<li><strong>Los ajustes de este navegador</strong>: disposición, anchos de columna, posiciones
+de las ventanas, sitios de búsqueda y borradores. <strong>Exportar los ajustes</strong>
+guarda el mismo archivo que Preferencias → General → Importar y exportar (véase
+<a href="#exporting-importing-and-resetting-your-settings">Exportar, importar y restablecer sus ajustes</a>).</li>
+<li><strong>Las preferencias del árbol</strong> (formatos de fecha y de lugar, plantillas de
+citas) y las <strong>cuentas de usuario</strong> se guardan en el servidor y no están en
+ninguna descarga.</li>
+</ul>
+<h3 id="restaurar-desde-una-copia-de-seguridad">Restaurar desde una copia de seguridad <a id="restore-from-backup"></a></h3>
+<p><strong>Árboles genealógicos → Restaurar desde una copia de seguridad…</strong> deja el árbol
+entero igual que un archivo de copia <code>.gramps</code>: los registros que no están en el
+archivo se eliminan y el resto se sobrescribe. Muestra de antemano lo que se
+agregaría, sobrescribiría y eliminaría, y no se puede deshacer. Los archivos de
+objetos se recuperan aparte, con <strong>Árboles genealógicos → Importar → Objetos…</strong> y
+el <code>.zip</code> de Descargar objetos.</p>
+<h3 id="copias-de-seguridad-de-gramps-connect-desktop">Copias de seguridad de Gramps Connect Desktop <a id="backing-up-gramps-connect-desktop"></a></h3>
+<p>En Gramps Connect Desktop, todo lo que la aplicación guarda en su equipo está en
+la carpeta <code>~/.gramps-connect-desktop</code>: los árboles, los objetos, las cuentas de
+usuario y las preferencias de cada árbol. Copiar esa carpeta con la aplicación
+cerrada es la copia más completa, y volver a ponerla en su sitio lo restaura todo.</p>
+<p>Es posible que los ajustes de su navegador no estén en esa carpeta (en Linux, la
+aplicación se abre en su navegador habitual, que los guarda en su propio perfil),
+así que use también <strong>Exportar los ajustes</strong>. Juntos, la carpeta y el archivo de
+ajustes abarcan lo que los usuarios de Gramps de escritorio copian como su base
+de datos, <code>custom_filters.xml</code> y los archivos <code>.ini</code>.</p>
 <h2 id="actualizar-la-caché-local">Actualizar la caché local <a id="updating-the-local-cache"></a></h2>
 <p>Gramps Connect guarda una copia de su árbol en el navegador para que las
 listas se abran rápido, y la comprueba con el servidor cada vez que abre
@@ -280,12 +634,31 @@ lo copia todo para pegarlo en un informe de error.</p>
 <p>Un administrador del sitio, o el propietario de un servidor con un solo
 árbol, ve además una sección Advertencias con los ajustes del servidor
 obsoletos y qué usar en su lugar.</p>
-<h3 id="foro-de-discusión">Foro de discusión <a id="discussion-forum"></a></h3>
-<p><strong>Ayuda → Foro de discusión</strong> abre la categoría gramps-connect del
+<h3 id="foro-de-debate">Foro de debate <a id="discussion-forum"></a></h3>
+<p><strong>Ayuda → Foro de debate</strong> abre la categoría gramps-connect del
 <a href="https://gramps.discourse.group/c/gramps-connect/35" target="_blank" rel="noreferrer noopener">foro Discourse de Gramps</a>
 en una pestaña nueva del navegador. Es el lugar para hacer preguntas,
 compartir consejos o comentar un problema antes de abrir un informe de
 error.</p>
+<h3 id="el-blog-y-las-visitas-guiadas-de-gramps-connect">El blog y las visitas guiadas de Gramps Connect <a id="the-gramps-connect-blog-and-tours"></a></h3>
+<p><strong>Ayuda → Blog y visitas guiadas de Gramps Connect</strong> abre el
+<a href="https://dsblank.github.io/gramps-connect/blog/" target="_blank" rel="noreferrer noopener">blog de Gramps Connect</a> en una
+pestaña nueva del navegador. Allí se publican las novedades de cada versión y
+artículos sobre las funciones nuevas. Es el blog del propio proyecto, no el Blog
+de su árbol del menú Ver.</p>
+<p>El enlace <strong>Tours</strong> del blog lleva a las
+<a href="https://dsblank.github.io/gramps-connect/tour/" target="_blank" rel="noreferrer noopener">visitas guiadas</a>: recorridos
+narrados (en inglés) que avanzan solos, como un panorama de lo que puede hacer
+Gramps Connect y una visita por sus primeros diez minutos con la aplicación de
+escritorio. Cada una tiene un enlace <strong>All tours</strong> para volver a la lista.</p>
+<p>Cuando sale un artículo nuevo, aparece un pequeño punto en el menú <strong>Ayuda</strong>, y
+<strong>Blog y visitas guiadas de Gramps Connect</strong> muestra cuántos no ha visto. Abrir
+el blog desde ahí lo borra. Gramps Connect busca artículos nuevos una vez al día.
+La primera vez solo toma nota de los que ya hay, así que no le avisa de los
+antiguos. Lo que ha visto se recuerda en este navegador.</p>
+<p>Para detenerlo, desactive <strong>Buscar novedades de Gramps Connect</strong> en
+<strong>Preferencias → General → Notificaciones</strong> (véase
+<a href="#gramps-connect-news">Novedades de Gramps Connect</a>).</p>
 <h3 id="este-wiki-dentro-de-la-aplicación">Este wiki, dentro de la aplicación <a id="this-wiki-inside-the-app"></a></h3>
 <p><strong>Ayuda → Documentación</strong> abre las páginas de este wiki dentro de la
 aplicación, con navegación lateral, enlaces entre páginas e imágenes, en
@@ -293,6 +666,12 @@ lugar de cambiar a una pestaña del navegador. Un enlace «Abrir en GitHub»
 sigue llevando a la página real del wiki para quien quiera editarla o
 comentarla. El enlace «Leer la descripción general» de Ayuda → Acerca de
 abre este wiki directamente en una pestaña nueva.</p>
+<h3 id="apoyar-gramps-connect">Apoyar Gramps Connect <a id="supporting-gramps-connect"></a></h3>
+<p><strong>Ayuda → Acerca de</strong> termina con un enlace a las formas de apoyar el desarrollo
+de Gramps Connect. Abre
+<a href="faq.html#how-can-i-support-gramps-connect">¿Cómo puedo apoyar Gramps Connect?</a> en una
+pestaña nueva, que enumera las opciones actuales, para que puedan cambiar sin una
+versión nueva de la aplicación.</p>
 <h3 id="buscar-en-el-wiki">Buscar en el wiki <a id="searching-the-wiki"></a></h3>
 <p>El cuadro de búsqueda de la parte superior de la barra lateral de
 Documentación busca en todas las páginas de este wiki, en el idioma en que
@@ -302,15 +681,6 @@ esa sección, donde las coincidencias siguen resaltadas hasta que siga un
 enlace o vuelva atrás. La búsqueda no distingue mayúsculas ni acentos, así que
 «eintrage» encuentra «Einträge», y las frases en chino, japonés y coreano
 se buscan tal como están escritas. Pulse Esc para vaciarlo.</p>
-<h3 id="ayuda-antes-de-iniciar-sesión">Ayuda antes de iniciar sesión <a id="help-before-signing-in"></a></h3>
-<p>La página de inicio de sesión tiene tres enlaces bajo el formulario:
-<strong>Documentación</strong>, <strong>Foro de discusión</strong> y <strong>Acerca de</strong>. Abren lo mismo
-que sus entradas del menú Ayuda, así que quien aún no ha iniciado sesión,
-o no puede, sigue pudiendo leer esta wiki, preguntar en el foro o ver qué
-es este sitio y con qué servidor se comunica.</p>
-<p>Aparecen en todos los servidores, incluidos los autoalojados, y son
-deliberadamente discretos: la página de inicio de sesión es la puerta de
-entrada de su servidor, no la página principal del proyecto.</p>
 <h3 id="páginas-traducidas">Páginas traducidas <a id="translated-pages"></a></h3>
 <p>Si una página tiene traducción al idioma actual de la aplicación,
 Documentación muestra esa traducción, y recurre al inglés para cualquier

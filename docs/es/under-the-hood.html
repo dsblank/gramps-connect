@@ -56,9 +56,11 @@
 <li><a href="goql.html">GOQL (búsqueda avanzada)</a></li>
 <li><a href="charts.html">Diagramas</a></li>
 <li><a href="maps.html">Mapas</a></li>
-<li><a href="stories-and-photos.html">Historias y fotos</a></li>
+<li><a href="stories-and-photos.html">Relatos y fotos</a></li>
 <li><a href="data-model-and-editing.html">Modelo de datos y edición</a></li>
-<li><a href="gramplets.html">Gramplets y tienda de complementos</a></li>
+<li><a href="citations.html">Citas</a></li>
+<li><a href="evidence-board.html">Tablero de pruebas</a></li>
+<li><a href="gramplets.html">Grampletes y Tienda de Grampletes</a></li>
 <li><a href="administration-and-settings.html">Administración y ajustes</a></li>
 </ul>
 <p><strong>Desarrollo y contribuciones</strong></p>
@@ -66,7 +68,7 @@
 <li><a href="architecture.html">Arquitectura</a></li>
 <li><a href="under-the-hood.html" aria-current="page">Bajo el capó</a></li>
 <li><a href="development.html">Desarrollo</a></li>
-<li><a href="writing-gramplets.html">Escribir Gramplets</a></li>
+<li><a href="writing-gramplets.html">Escribir grampletes</a></li>
 <li><a href="roadmap.html">Hoja de ruta y limitaciones</a></li>
 </ul>
 <hr>
@@ -102,13 +104,25 @@ antes de que caduque, juzgando la caducidad según el reloj del servidor
 (medido a partir de cada token nuevo), para que un navegador con el reloj
 desajustado no envíe tokens caducados. Una petición que aun así sale con
 un token caducado —normalmente una iniciada justo antes de que el
-ordenador entrara en suspensión— se vuelve a enviar una vez con un token
+equipo entrara en suspensión— se vuelve a enviar una vez con un token
 renovado (<code>apiFetch()</code>), y una imagen que no carga lo reintenta con el
-token actual, de modo que al despertar el ordenador no quedan partes de la
+token actual, de modo que al despertar el equipo no quedan partes de la
 página con error.</p>
 <p><strong><code>localStorage</code></strong> guarda las preferencias de la interfaz y, a diferencia
 de los tokens de autenticación, <strong>nada de ello se borra al cerrar
-sesión</strong>:</p>
+sesión</strong>.</p>
+<p>Todas las claves, en ambos almacenes, se definen en un solo archivo,
+<code>app/src/store/storageKeys.ts</code>, y siguen un mismo patrón:
+<code>gramps-connect:&lt;camelCaseName&gt;</code>, con partes separadas por <code>:</code> para las
+claves construidas en tiempo de ejecución
+(<code>gramps-connect:blogDraft:&lt;treeId&gt;:&lt;username&gt;</code>). Una prueba falla si
+cualquier otro archivo escribe una clave, así que una nueva tiene que
+agregarse allí y marcarse como ajuste (incluido en Exportar / Importar /
+Restablecer los ajustes de Preferencias) o como excluida (inicio de sesión,
+estado de cada pestaña, historial de Visitados y Actividad).
+También se traslada allí la elección claro/oscuro de Mantine, como
+<code>gramps-connect:colorScheme</code>.</p>
+<p>Algunos ejemplos:</p>
 <table>
 <thead>
 <tr>
@@ -148,6 +162,12 @@ sesión</strong>:</p>
 <td><code>app/src/store/browserNotifications.ts</code></td>
 </tr>
 </tbody></table>
+<p>Las versiones anteriores usaban nombres mezclados
+(<code>gramps-connect_column_widths</code>, <code>gramps-connect.lang</code>,
+<code>mantine-color-scheme-value</code>, ...). <code>app/src/store/storageMigration.ts</code> los
+traslada una vez a los nombres nuevos, al iniciar, antes de que nada los lea,
+incluidas las claves de inicio de sesión, de modo que la actualización no
+cierra la sesión de nadie.</p>
 <p>Ninguna de estas claves tiene espacio de nombres por usuario, y solo
 <code>homePerson</code> lo tiene por árbol. Efecto práctico: en un equipo
 compartido, la siguiente persona que inicie sesión (incluso en otro árbol,

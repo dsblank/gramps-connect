@@ -56,9 +56,11 @@
 <li><a href="goql.html">GOQL (búsqueda avanzada)</a></li>
 <li><a href="charts.html">Diagramas</a></li>
 <li><a href="maps.html">Mapas</a></li>
-<li><a href="stories-and-photos.html">Historias y fotos</a></li>
+<li><a href="stories-and-photos.html">Relatos y fotos</a></li>
 <li><a href="data-model-and-editing.html">Modelo de datos y edición</a></li>
-<li><a href="gramplets.html">Gramplets y tienda de complementos</a></li>
+<li><a href="citations.html">Citas</a></li>
+<li><a href="evidence-board.html">Tablero de pruebas</a></li>
+<li><a href="gramplets.html">Grampletes y Tienda de Grampletes</a></li>
 <li><a href="administration-and-settings.html">Administración y ajustes</a></li>
 </ul>
 <p><strong>Desarrollo y contribuciones</strong></p>
@@ -66,7 +68,7 @@
 <li><a href="architecture.html">Arquitectura</a></li>
 <li><a href="under-the-hood.html">Bajo el capó</a></li>
 <li><a href="development.html">Desarrollo</a></li>
-<li><a href="writing-gramplets.html">Escribir Gramplets</a></li>
+<li><a href="writing-gramplets.html">Escribir grampletes</a></li>
 <li><a href="roadmap.html">Hoja de ruta y limitaciones</a></li>
 </ul>
 <hr>
@@ -100,7 +102,7 @@ que no hay ediciones de nadie más que ver aparecer.</p>
 <p>Están más cerca de lo que podría sugerir el «despliegue en servidor» de
 arriba: ambas son aplicaciones de un solo usuario, solo locales, sobre la
 misma base de datos de Gramps. Hoy Desktop va muy por delante en
-funcionalidad: décadas de herramientas, gramplets e informes nativos que
+funcionalidad: décadas de herramientas, grampletes e informes nativos que
 la capa REST de <code>gramps-web-api</code> (todavía) no cubre, así que no es un
 sustituto directo. Pero una interfaz más rápida, basada en el navegador,
 sobre los mismos datos es una candidata real a rivalizar algún día con
@@ -140,25 +142,27 @@ herramienta que siga en desarrollo activo.</p>
 <h2 id="actualizar-gramps-connect-desktop-borra-mis-datos">¿Actualizar gramps-connect-desktop borra mis datos? <a id="does-upgrading-gramps-connect-desktop-wipe-my-data"></a></h2>
 <p>No: <code>~/.gramps-connect-desktop</code> está separado del ejecutable de la
 aplicación, así que instalar una versión más nueva reutiliza lo que ya
-haya allí. Borre usted mismo esa carpeta si quiere empezar de cero.</p>
+haya allí. Borre usted mismo esa carpeta si quiere empezar de cero. Volver
+después a una versión <em>anterior</em> puede requerir un paso más; véase
+<a href="installing.html#going-back-to-an-older-version">Volver a una versión anterior</a>.</p>
 <h2 id="qué-debo-copiar-como-respaldo-con-gramps-connect-desktop">¿Qué debo copiar como respaldo con gramps-connect-desktop? <a id="what-should-i-back-up-with-gramps-connect-desktop"></a></h2>
 <p>Dos cosas, igual que los usuarios de Gramps de escritorio respaldan su
 base de datos más <code>custom_filters.xml</code> y los archivos <code>.ini</code>:</p>
 <ol>
 <li><strong>La carpeta <code>~/.gramps-connect-desktop</code></strong>, copiada con la aplicación
-cerrada. Contiene sus árboles, medios, cuentas de usuario y las
+cerrada. Contiene sus árboles, objetos, cuentas de usuario y las
 preferencias propias de cada árbol (formatos de fecha y de lugar,
 plantillas de citas). Sus filtros guardados y reglas personalizadas se
-guardan con los medios, así que también están en ella.</li>
-<li><strong>Sus preferencias</strong>, desde Preferencias → General → <strong>Descargar
-preferencias</strong>. El esquema de colores, el idioma, la disposición de
-las columnas, la posición de las ventanas, los sitios de búsqueda y
+guardan con los objetos, así que también están en ella.</li>
+<li><strong>Sus ajustes</strong>, desde Preferencias → General → Importar y exportar →
+<strong>Exportar los ajustes</strong>. El esquema de colores, el idioma, la disposición
+de las columnas, la posición de las ventanas, los sitios de búsqueda y
 similares los guarda su navegador, que en Linux no forma parte de esa
 carpeta, así que la copia de la carpeta sola puede no incluirlos.
-<strong>Cargar preferencias…</strong> en el mismo lugar los restaura.</li>
+<strong>Importar ajustes…</strong> en el mismo lugar los restaura.</li>
 </ol>
-<p>Aparte, <strong>Árboles genealógicos → Crear copia de seguridad…</strong> crea un
-archivo <code>.gramps</code> del árbol para <strong>Restaurar desde copia de seguridad</strong> o
+<p>Aparte, <strong>Árboles genealógicos → Hacer copia de seguridad…</strong> crea un
+archivo <code>.gramps</code> del árbol para <strong>Restaurar desde una copia de seguridad</strong> o
 para Gramps de escritorio. Consulte
 <a href="administration-and-settings.html#backups">Copias de seguridad</a> para saber
 qué cubre cada una.</p>
@@ -178,7 +182,7 @@ los tres.</p>
 <code>gramps-web-api</code> (véase <a href="architecture.html">Arquitectura</a>); las pestañas nunca
 se comunican entre sí ni guardan por sí mismas los datos de su árbol.
 Trabajar en distintas personas, lugares o eventos en distintas pestañas es
-totalmente seguro y añade una carga insignificante: la única actividad en
+totalmente seguro y agrega una carga insignificante: la única actividad en
 segundo plano de cada pestaña es el pequeño sondeo de la sincronización en
 vivo cada pocos segundos (véase
 <a href="architecture.html#live-sync">Architecture#live-sync</a>).</p>
@@ -221,6 +225,20 @@ peticiones a la vez, por muchas pestañas que tenga abiertas.</p>
 incidencias y pull requests en el
 <a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">repositorio de gramps-connect</a>
 son bienvenidas. Véase <a href="development.html#contributing">Desarrollo</a>.</p>
+<h2 id="cómo-puedo-apoyar-a-gramps-connect">¿Cómo puedo apoyar a Gramps Connect? <a id="how-can-i-support-gramps-connect"></a></h2>
+<p>Gramps Connect es gratuito y de código abierto, y lo seguirá siendo. Si le
+resulta útil a usted o a su familia, puede ayudar a pagar su desarrollo de
+cualquiera de estas dos maneras:</p>
+<ul>
+<li><strong><a href="https://ko-fi.com/dsblank" target="_blank" rel="noreferrer noopener">Ko-fi</a></strong>: una aportación única o mensual con
+tarjeta o PayPal. No hace falta ninguna cuenta, así que es la opción fácil
+para los familiares.</li>
+<li><strong><a href="https://github.com/sponsors/dsblank" target="_blank" rel="noreferrer noopener">GitHub Sponsors</a></strong>: una cantidad
+mensual o una aportación única, para quienes ya tienen una cuenta de
+GitHub.</li>
+</ul>
+<p>También ayuda hablar de él a otras personas, informar de los problemas y
+colaborar en la traducción.</p>
 </article>
 <footer><a href="https://github.com/dsblank/gramps-connect/wiki/FAQ.es">GitHub Wiki</a></footer>
 </main>

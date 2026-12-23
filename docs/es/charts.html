@@ -56,9 +56,11 @@
 <li><a href="goql.html">GOQL (búsqueda avanzada)</a></li>
 <li><a href="charts.html" aria-current="page">Diagramas</a></li>
 <li><a href="maps.html">Mapas</a></li>
-<li><a href="stories-and-photos.html">Historias y fotos</a></li>
+<li><a href="stories-and-photos.html">Relatos y fotos</a></li>
 <li><a href="data-model-and-editing.html">Modelo de datos y edición</a></li>
-<li><a href="gramplets.html">Gramplets y tienda de complementos</a></li>
+<li><a href="citations.html">Citas</a></li>
+<li><a href="evidence-board.html">Tablero de pruebas</a></li>
+<li><a href="gramplets.html">Grampletes y Tienda de Grampletes</a></li>
 <li><a href="administration-and-settings.html">Administración y ajustes</a></li>
 </ul>
 <p><strong>Desarrollo y contribuciones</strong></p>
@@ -66,7 +68,7 @@
 <li><a href="architecture.html">Arquitectura</a></li>
 <li><a href="under-the-hood.html">Bajo el capó</a></li>
 <li><a href="development.html">Desarrollo</a></li>
-<li><a href="writing-gramplets.html">Escribir Gramplets</a></li>
+<li><a href="writing-gramplets.html">Escribir grampletes</a></li>
 <li><a href="roadmap.html">Hoja de ruta y limitaciones</a></li>
 </ul>
 <hr>
@@ -80,24 +82,106 @@
 <h1 id="diagramas">Diagramas</h1>
 <p>Gramps Connect dibuja tres tipos de diagrama de árbol genealógico:
 diagramas de ascendientes y descendientes, un diagrama circular en abanico
-y un diagrama de Generaciones que muestra filas completas de hermanos.</p>
+y un diagrama de Generaciones que muestra filas completas de hermanos. Un
+cuarto, el diagrama de Parentesco, muestra qué relación tiene una persona
+con su persona inicial. Para los lugares, el diagrama Lugares en el tiempo
+muestra de qué formaba parte un lugar, y qué contenía, a lo largo de los
+años.</p>
 <p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/charts.gif" alt="Jorge VI en los tres gráficos: el árbol arrastrado hasta sus antepasados, el abanico sombreado por edad al morir y ampliado una generación, y el gráfico de Generaciones mostrando a sus padres con su botón +" width="720" height="428"></p>
 <h3 id="abrir-un-diagrama">Abrir un diagrama <a id="opening-a-chart"></a></h3>
-<p><strong>Ver → Diagramas, persona inicial</strong> abre los diagramas en su persona
+<p><strong>Ver → Gráficos, persona inicial</strong> abre los diagramas en su persona
 inicial (véase <a href="search-and-filters.html#the-home-person">La persona inicial</a>).
 Si no ha elegido una, primero le pide que elija a una persona. El botón
-Diagramas de una persona o familia abre los diagramas en esa persona, o
-en el padre de la familia (en la madre si no hay padre).</p>
+Gráficos de una persona o familia abre los diagramas en esa persona, o
+en el padre de la familia (en la madre si no hay padre). El botón Gráficos de
+un lugar abre el diagrama <a href="#places-in-time">Lugares en el tiempo</a> en ese
+lugar.</p>
 <h2 id="diagramas-de-ascendientes-y-descendientes">Diagramas de ascendientes y descendientes <a id="ancestor-and-descendant-charts"></a></h2>
 <p>La disposición clásica en árbol, subiendo por los ascendientes de una
 persona o bajando por sus descendientes. Haga clic y arrastre en cualquier
 parte del diagrama para desplazarlo. Puede exportarse como el diagrama en
 abanico (vea <a href="#exporting-a-chart">Exportar un diagrama</a>).</p>
+<h3 id="expandir-y-contraer-ramas">Expandir y contraer ramas <a id="expanding-and-collapsing-branches"></a></h3>
+<p>Un cuadro situado en el borde de lo que se muestra, con más ascendientes o
+descendientes detrás, tiene un «+» relleno en su lado exterior. Haga clic en
+él para mostrar la siguiente generación de esa rama.</p>
+<p>Un cuadro que ya muestra a sus padres o hijos tiene en el mismo sitio un «−»
+con contorno. Haga clic en él para plegar esa rama y volver a un «+». No se
+pierde nada: al hacer clic otra vez en el «+», la rama vuelve enseguida, tan
+desplegada como estaba.</p>
+<p>Contraer solo pliega el cuadro en el que hizo clic. Si la misma persona
+aparece dos veces en el árbol (por ejemplo, por un matrimonio entre primos),
+la otra copia se queda como está.</p>
+<h3 id="hijos-adoptados-hijastros-y-en-acogida">Hijos adoptados, hijastros y en acogida <a id="adopted-step-and-foster-children"></a></h3>
+<p>Los hijos adoptados, los hijastros y los hijos en acogida se muestran en el
+árbol como cualquier otro. La línea que los une a ese padre o madre es
+discontinua en lugar de continua, así que los distingue a simple vista de los
+hijos biológicos. Lo mismo vale para un ascendiente: si su vínculo con uno de
+sus padres no es de nacimiento, la línea que sube hasta él es discontinua.</p>
+<p>A veces el mismo hijo figura en dos de las familias de uno de sus padres. Por
+ejemplo, el hijo de una mujer puede figurar con su padre biológico y otra vez
+con el hombre con quien ella se casó después, que lo adoptó. Aun así se
+muestra una sola vez bajo ella, en la familia donde ambos son sus padres
+biológicos, con sus propios hijos y nietos debajo. Si se parte del padre
+adoptivo, se muestra al mismo hijo bajo él, con una línea discontinua.</p>
+<h3 id="colorear-los-cuadros">Colorear los cuadros <a id="coloring-the-boxes"></a></h3>
+<p>La barra de color del borde izquierdo de cada cuadro muestra de forma
+predeterminada el género. El menú <strong>Color</strong> de la barra de estado puede
+cambiarla a <strong>Etiqueta</strong>, <strong>Atributo</strong> o <strong>Filtro</strong>, que funcionan como en el
+diagrama en abanico (véanse
+<a href="#coloring-by-tag-or-attribute">Colorear por etiqueta o atributo</a> y
+<a href="#coloring-by-a-filter">Colorear por un filtro</a>): la barra toma el color de
+la etiqueta de la persona, el valor de su atributo o su coincidencia con el
+filtro, y aparece una leyenda encima de los controles. El resto del cuadro no
+cambia, así que las fotos y los nombres se leen igual de bien que antes.</p>
+<p>Si ha elegido un atributo o un filtro en un diagrama, se conserva al cambiar
+entre Árbol, Abanico y Generaciones. La elección de Color de cada diagrama se
+recuerda además en este navegador, así que seguirá ahí la próxima vez que
+abra Gráficos.</p>
 <h2 id="diagrama-en-abanico">Diagrama en abanico <a id="fan-chart"></a></h2>
 <p>Un «abanico» circular con los ascendientes de una persona.</p>
 <h3 id="sombreado-según-la-duración-de-la-vida">Sombreado según la duración de la vida <a id="shading-by-lifespan"></a></h3>
 <p>Una opción sombrea la porción de cada persona según cuánto vivió
 realmente, de modo que las vidas largas y cortas se ven de un vistazo.</p>
+<h3 id="colorear-por-etiqueta-o-atributo">Colorear por etiqueta o atributo <a id="coloring-by-tag-or-attribute"></a></h3>
+<p>El menú <strong>Color</strong> de la barra de estado también puede colorear a cada persona
+por algo registrado sobre ella. <strong>Etiqueta</strong> usa el color de la etiqueta de
+cada persona, así que destacan las que haya etiquetado como «ToDo» o «Brick
+wall». Si alguien tiene varias etiquetas, gana la más alta en el orden de
+etiquetas (véase <a href="data-model-and-editing.html#ordering-tags">Ordenar las etiquetas</a>),
+como en Gramps, y al pasar el ratón por una porción se enumeran todas. Una
+etiqueta sin color propio (como ToDo de Gramps) se muestra en gris oscuro,
+para que sus personas sigan destacando de las que no tienen etiqueta.</p>
+<p><strong>Atributo</strong> colorea a las personas por uno de sus atributos; un segundo menú
+elige el tipo, entre los que realmente tienen las personas del abanico. Los
+tipos que solo contienen un identificador, con un texto distinto para cada
+persona (como un _UID o RIN importado), no se ofrecen, porque no hay nada que
+comparar. Los números van de claro a oscuro, lo que conviene a un nivel de
+investigación, como de 1 a 6 según lo investigado que esté cada ascendiente.
+Los demás valores, como una ocupación, reciben cada uno su color: los ocho
+más comunes, y el resto se muestra como «Otro».</p>
+<p>Una leyenda encima de los controles muestra cada color y cuántas personas del
+abanico lo tienen, más un «Sin etiqueta» o «Sin registrar» gris para todas las
+demás. Los nombres de cada porción pasan de texto oscuro a claro para que se
+lean sobre cualquier color que use una etiqueta.</p>
+<h3 id="colorear-por-un-filtro">Colorear por un filtro <a id="coloring-by-a-filter"></a></h3>
+<p><strong>Filtro</strong>, en el menú <strong>Color</strong>, resalta a las personas que coinciden con un
+filtro: se ponen azules y todas las demás grises, con una leyenda que cuenta
+«Coincidencias» y «Otros». Un segundo menú enumera los filtros guardados de
+personas del árbol y los incorporados, como «Lagunas de la investigación»
+(véase <a href="search-and-filters.html">Búsqueda y filtros</a>), así que cualquier filtro
+que haya creado para la lista de personas, como «sin fecha de nacimiento» o
+«nacidos en Ohio», se puede mostrar también en el diagrama. Un filtro que no
+se puede usar ahora (por ejemplo, porque usa una regla que ya se eliminó)
+aparece atenuado en el menú.</p>
+<p>La última opción de ese menú, <strong>GOQL…</strong>, abre un cuadro para escribir una
+consulta, como <code>birth.date.sortval &lt; Date('1850')</code> para todos los nacidos
+antes de 1850.  completa los nombres de campo como en el cuadro de
+búsqueda de las listas. El diagrama se actualiza al pulsar Intro o salir del
+cuadro. Si la consulta tiene un error, el cuadro indica cuál es y el diagrama
+conserva su último coloreado correcto.</p>
+<p>El diagrama solo pregunta al servidor por las personas que muestra, y vuelve
+a preguntar cuando se muestran más generaciones.</p>
 <h3 id="más-o-menos-generaciones">Más o menos generaciones <a id="more-or-fewer-generations"></a></h3>
 <p>La barra de estado tiene botones «+» y «−» para aumentar o reducir cuántas
 generaciones se muestran. Reducir nunca vuelve a descargar nada, así que
@@ -157,23 +241,53 @@ anterior) se etiqueta como «hermanastro», aunque el registro familiar de
 ese matrimonio posterior parezca en lo demás igual que uno de medios
 hermanos.</p>
 <h3 id="cónyuges">Cónyuges <a id="spouses"></a></h3>
-<p>Seleccione una persona y elija <strong>Expandir cónyuges</strong> en su tarjeta de
+<p>Seleccione una persona y elija <strong>Mostrar cónyuges</strong> en su tarjeta de
 detalle para mostrar sus cónyuges junto a su propia tarjeta, dondequiera
 que aparezca en el gráfico. Cada cónyuge se muestra como su propio grupo
 completo de hermanos, con su propio «+» para seguir expandiendo.</p>
+<p>Cuando se muestran los cónyuges de una persona, el mismo botón dice <strong>Ocultar
+cónyuges</strong>. Elíjalo para quitar esas tarjetas y volver al diagrama que tenía
+antes.</p>
 <p>Una vez expandido el cónyuge, la línea de sus hijos se conecta con ambos
 progenitores, en lugar de solo con la persona mostrada al principio.</p>
+<p>Un cónyuge que ya tiene una tarjeta en el diagrama, por ejemplo una primera
+esposa que ya figura como uno de los padres de arriba, no se muestra otra vez.
+Solo se agregan los cónyuges que todavía no están en el diagrama.</p>
 <h3 id="hijos-de-varios-matrimonios">Hijos de varios matrimonios <a id="children-from-several-marriages"></a></h3>
 <p>Una persona con hijos de más de un matrimonio tiene un recuadro de hijos
 por matrimonio, cada uno con su propia línea de conexión hasta los dos
 progenitores de ese matrimonio.</p>
+<h3 id="hijos-que-figuran-en-más-de-una-familia">Hijos que figuran en más de una familia <a id="children-listed-in-more-than-one-family"></a></h3>
+<p>A veces el mismo hijo figura en dos de las familias de uno de sus padres. Un
+caso común es el de un viudo que se vuelve a casar y agrega a sus hijos a la
+nueva familia como hijastros de su segunda esposa. Aun así, cada hijo se
+muestra una sola vez, bajo la familia donde nació (con ambos padres
+biológicos), con sus propios hijos y nietos debajo.</p>
+<p>El cuadro de la otra familia los nombra, en cambio, en una breve nota, por
+ejemplo «También figura aquí (Hijastro): John Smith». Haga clic en la nota
+para seleccionarlos.</p>
+<h3 id="quién-es-el-otro-padre-o-la-otra-madre">Quién es el otro padre o la otra madre <a id="who-the-other-parent-is"></a></h3>
+<p>Cuando solo está en el diagrama la tarjeta de uno de los dos miembros de una
+pareja, la línea baja desde esa persona hasta el cuadro de los hijos. El
+cuadro indica entonces en su parte superior quién es el otro padre o la otra
+madre, por ejemplo «con Jane Brown *1850 †1910», para que distinga varios
+matrimonios sin expandir los cónyuges de nadie.</p>
+<p>En cuanto usa <strong>Mostrar cónyuges</strong> y el otro padre o madre recibe su propia
+tarjeta, ese texto desaparece, porque ahora las dos líneas llegan al cuadro.</p>
+<h3 id="la-tarjeta-de-detalles">La tarjeta de detalles <a id="the-details-card"></a></h3>
+<p>Al hacer clic en una tarjeta se abren los detalles de esa persona abajo a la
+izquierda. Cuando al moverse por el diagrama esa persona sale de él, por
+ejemplo al poner a otra como raíz o al plegar su rama con «−», la tarjeta de
+detalles también se cierra, así que nunca muestra a alguien que ya no está en
+el diagrama.</p>
 <h3 id="insignias-de-relación">Insignias de relación <a id="relationship-badges"></a></h3>
 <p>Toda tarjeta cuyo vínculo con su progenitor no sea una simple relación de
 nacimiento, sea hermano o hijo, lleva una pequeña insignia que lo indica:
 Adoptado, Hijastro, Acogido, Apadrinado o Desconocido. Son los mismos
 términos de relación de Gramps que se usan en el resto de la aplicación.</p>
 <h3 id="disposición-compacta">Disposición compacta <a id="compact-layout"></a></h3>
-<p>Una casilla <strong>Compacto</strong>, junto a las instrucciones del diagrama:</p>
+<p>Una casilla <strong>Compacto</strong>, junto a las instrucciones del diagrama, está
+activada de forma predeterminada:</p>
 <ul>
 <li>quita la foto de cada tarjeta,</li>
 <li>pone las fechas de nacimiento y defunción junto al nombre en lugar de
@@ -181,17 +295,111 @@ debajo,</li>
 <li>muestra un grupo de hermanos o hijos como una pila vertical en lugar de
 uno al lado de otro.</li>
 </ul>
-<p>Ayuda cuando una fila de hermanos se vuelve ancha.</p>
+<p>Así una fila ancha de hermanos sigue siendo manejable. Desmárquela para ver
+las tarjetas grandes con fotos.</p>
+<h3 id="colorear-las-tarjetas">Colorear las tarjetas <a id="coloring-the-cards"></a></h3>
+<p>Las tarjetas de Generaciones no llevan color de forma predeterminada. El menú
+<strong>Color</strong>, junto a <strong>Compacto</strong>, puede agregar una fina barra de color al
+borde izquierdo de cada tarjeta, por <strong>Etiqueta</strong>, <strong>Atributo</strong> o <strong>Filtro</strong>,
+las mismas opciones que en el diagrama en abanico (véanse
+<a href="#coloring-by-tag-or-attribute">Colorear por etiqueta o atributo</a> y
+<a href="#coloring-by-a-filter">Colorear por un filtro</a>), con una leyenda encima de
+los controles. Al pasar el ratón por una tarjeta se indica por qué tiene ese
+color. Vuelva a <strong>Ninguno</strong> para quitar el color.</p>
+<h2 id="diagrama-de-parentesco">Diagrama de Parentesco <a id="relationship-chart"></a></h2>
+<p><strong>Parentesco</strong>, la cuarta opción junto a Árbol, Abanico y Generaciones,
+muestra qué relación tienen dos personas: una frase que dice, por ejemplo,
+que Mary Flora es prima política de Douglas Blank, y debajo las personas que
+hay entre ambas, dibujadas como un árbol genealógico.</p>
+<h3 id="elegir-a-las-dos-personas">Elegir a las dos personas <a id="picking-the-two-people"></a></h3>
+<p>Dos cuadros en la parte superior contienen a las personas que se comparan. El
+primero empieza con su <a href="search-and-filters.html#the-home-person">persona inicial</a>
+y el segundo con la persona en la que está el diagrama. Haga clic en
+cualquiera de ellos para buscar a otra.</p>
+<p>La frase describe a la segunda persona con respecto a la primera. El botón de
+intercambio entre los cuadros le da la vuelta, para que pueda leer el
+parentesco desde cualquiera de los dos lados.</p>
+<p>Elegir a alguien aquí solo cambia este diagrama; los de Árbol, Abanico y
+Generaciones siguen en su persona. El primer cuadro conserva su elección
+mientras lleva el diagrama a otra persona, así que puede comparar a una con
+varias. El segundo vuelve a la nueva persona del diagrama.</p>
+<h3 id="comparar-desde-alguien-del-diagrama">Comparar desde alguien del diagrama <a id="comparing-from-someone-in-the-chart"></a></h3>
+<p>Haga clic en una persona del diagrama para ver <strong>Usar como primera persona</strong> o
+<strong>Usar como segunda persona</strong>. Eso la pone en ese cuadro y vuelve a dibujar el
+diagrama, de modo que puede seguir una conexión persona a persona sin buscar a
+cada una.</p>
+<h3 id="nombres-para-parientes-políticos-lejanos">Nombres para parientes políticos lejanos <a id="names-for-distant-in-laws"></a></h3>
+<p>Cuando Gramps no tiene una sola palabra para alguien, por ejemplo una persona
+emparentada por medio de dos matrimonios, la frase y las tarjetas la nombran a
+partir de la última persona a la que Gramps pudo nombrar, como un primo del
+tío político. Cada matrimonio posterior agrega un paso, así que el nombre
+sigue siendo corto por muchas generaciones que recorra la línea.</p>
+<h3 id="más-de-una-conexión">Más de una conexión <a id="more-than-one-connection"></a></h3>
+<p>Cuando las dos personas están conectadas de más de una forma (hasta cinco),
+unos botones de página encima del diagrama las recorren, cada una con lo que
+hace de la persona del diagrama. La búsqueda se ejecuta en gramps-web-api y
+sigue a padres, hijos, hermanos y matrimonios hasta 15 enlaces.</p>
+<h2 id="lugares-en-el-tiempo">Lugares en el tiempo <a id="places-in-time"></a></h2>
+<p>Las fronteras se mueven, los lugares cambian de nombre y un pueblo puede
+pertenecer a un condado durante un siglo y a otro después. El diagrama Lugares
+en el tiempo muestra todo eso para un lugar. Abra un lugar y elija
+<strong>Gráficos</strong>.</p>
+<p>El lugar del que partió está en el centro. Encima están los lugares dentro de
+los que estaba, hasta arriba del todo, y debajo los que hay dentro de él. Cada
+línea lleva las fechas de ese enlace, como «antes de 1945» o «desde 1945». Una
+tarjeta muestra el nombre del lugar, sus otros nombres entre paréntesis, un
+pequeño mapa si el lugar tiene coordenadas, su tipo y su ID de Gramps.</p>
+<h3 id="ver-un-año-o-unos-pocos">Ver un año, o unos pocos <a id="seeing-one-year-or-a-few"></a></h3>
+<p>El control deslizante de encima del diagrama elige un intervalo de tiempo.
+Arrástrelo, o active <strong>Seleccionar intervalo</strong>, y el diagrama muestra el lugar
+tal como era en esos años: el nombre que tenía y los lugares dentro de los que
+estaba. Separe los dos extremos para abarcar varios años. Desactive
+<strong>Seleccionar intervalo</strong> para volver a ver todos los enlaces, de cualquier
+fecha. Las marcas del control son los años en que cambia algo en el diagrama,
+y ◀ y ▶ saltan al anterior o al siguiente. Las fechas siguen las mismas reglas
+que el intervalo de la jerarquía de lugares (véase
+<a href="data-model-and-editing.html#places-as-they-were-in-a-year">Los lugares tal como eran en un año</a>).</p>
+<h3 id="mostrar-más-o-menos">Mostrar más o menos <a id="showing-more-or-less"></a></h3>
+<p>Los círculos <strong>+</strong> y <strong>−</strong> de los bordes superior e inferior de una tarjeta
+muestran u ocultan los lugares de encima y de debajo; el diagrama se mueve, y
+se aleja un poco si hace falta, para que los lugares que aparecen queden en la
+pantalla. Un lugar con muchísimos lugares dentro muestra las primeras docenas;
+haga clic en la tarjeta de «más lugares» para ver el resto.</p>
+<p>Cuando un lugar contiene muchos otros, se disponen en filas debajo de él, como
+los estantes de una librería, todos colgados de una misma línea, para que el
+diagrama no se salga mucho por los lados de la pantalla. Un lugar de esas filas
+que usted abra más, o que esté también dentro de otro lugar del diagrama, sale
+de las filas y se coloca al lado.</p>
+<p>Haga clic en una tarjeta para ver su tarjeta de detalles, en la misma esquina
+que en los demás diagramas. Enumera todos los nombres del lugar, los lugares
+dentro de los que estaba y los que contenía, cada uno con sus fechas; un enlace
+de ahí lo lleva a ese lugar del diagrama. Haga doble clic en una tarjeta, o
+elija <strong>Poner este lugar como raíz</strong>, para colocarlo en el centro. <strong>Abrir en
+Lugares</strong> va a él en Lugares.</p>
+<p>Arrastre para moverse, y use la rueda o dos dedos para acercar y alejar. Muy
+de lejos, las tarjetas se reducen a sus nombres. <strong>Exportar imagen</strong> guarda el
+diagrama, como en los demás (véase
+<a href="#exporting-a-chart">Exportar un diagrama</a>).</p>
 <h2 id="exportar-un-diagrama">Exportar un diagrama <a id="exporting-a-chart"></a></h2>
-<p>El diagrama en abanico y el de ascendientes/descendientes tienen un icono
-de exportación que guarda el diagrama como PNG, JPEG, SVG o PDF, como la
-exportación de diagramas de Gramps de escritorio. El diálogo recuerda sus
-últimas opciones.</p>
+<p>Todos los diagramas de la vista Gráficos (Árbol, Abanico, Generaciones y
+Parentesco) tienen un icono de exportación (⭳) que guarda el diagrama como
+PNG, JPEG, SVG o PDF, como la exportación de diagramas de Gramps de
+escritorio. El diálogo recuerda sus últimas opciones.</p>
+<h3 id="diagramas-de-generaciones-y-parentesco">Diagramas de Generaciones y Parentesco <a id="generations-and-relationship-charts"></a></h3>
+<p>Estos dos diagramas suelen ser más grandes que la pantalla, así que exportarlos
+es la forma más fácil de ver uno entero o de imprimirlo. Como en los demás, el
+icono está en el extremo derecho de la fila que hay bajo el diagrama.</p>
+<p>La imagen se ve como el diagrama en pantalla: las mismas tarjetas, nombres,
+fechas, fotos y líneas, sin los botones «+» y «−». Cuando dos personas están
+conectadas de más de una forma, se exporta la conexión que hay en pantalla.</p>
 <h3 id="qué-se-exporta">Qué se exporta <a id="what-gets-exported"></a></h3>
 <p>De forma predeterminada se exporta el diagrama completo, por mucho que lo
 haya ampliado o desplazado en pantalla. Puede elegir solo la vista actual.
 Las exportaciones usan colores claros, aptos para imprimir, incluso en
 modo oscuro.</p>
+<p>Cuando un diagrama está coloreado por etiqueta o atributo, su leyenda va con
+él: una fila de colores y rótulos bajo el diagrama, para que una copia impresa
+siga diciendo qué significan los colores.</p>
 <h3 id="tamaño-y-papel">Tamaño y papel <a id="size-and-paper"></a></h3>
 <ul>
 <li>PNG y JPEG se guardan con el tamaño en píxeles que elija.</li>
@@ -199,10 +407,6 @@ modo oscuro.</p>
 <li>PDF le permite elegir el tamaño de papel (A0–A5, B3–B5, Letter, Legal,
 Tabloid, ANSI C/D), la orientación y el margen.</li>
 </ul>
-<h3 id="abanicos-girados">Abanicos girados <a id="rotated-fans"></a></h3>
-<p>Un abanico girado puede exportarse tal como se ve o derecho. Una
-exportación derecha voltea sus etiquetas para que se lean del derecho en
-esa vista.</p>
 <h3 id="nombres-en-otras-escrituras">Nombres en otras escrituras <a id="names-in-other-scripts"></a></h3>
 <p>Los nombres en escritura latina, griega o cirílica siguen siendo texto
 real y seleccionable en el PDF. Un diagrama con nombres en otras

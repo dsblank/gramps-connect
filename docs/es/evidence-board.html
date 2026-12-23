@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tablero de pruebas · Gramps Connect</title>
+<meta name="description" content="El tablero de pruebas es un corcho de detective para trabajar en una sola pregunta de investigación. Fija en él a las personas y los registros que…">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Tablero de pruebas · Gramps Connect">
+<meta property="og:description" content="El tablero de pruebas es un corcho de detective para trabajar en una sola pregunta de investigación. Fija en él a las personas y los registros que…">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/es/evidence-board.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/es/evidence-board.html">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/evidence-board.html">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/evidence-board.html">
+<link rel="alternate" hreflang="es" href="https://dsblank.github.io/gramps-connect/docs/es/evidence-board.html">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/evidence-board.html">
+<link rel="icon" href="../../app/public/favicon-32.png">
+<link rel="stylesheet" href="../../app/src/design/tokens.css">
+<link rel="stylesheet" href="../docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="../docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../../"><img src="../../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../../blog/">Blog</a>
+<a href="../../tour/">Tours</a>
+<a href="./">Documentación</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="Buscar..." aria-label="Buscar" data-lang="es" data-none="Sin coincidencias">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">Menú</button>
+</div>
+<nav class="pages" id="pages" aria-label="Documentación">
+<p><strong><a href="./">Inicio</a></strong></p>
+<p><strong>Primeros pasos</strong></p>
+<ul>
+<li><a href="overview.html">Descripción general</a></li>
+<li><a href="installing.html">Instalación</a></li>
+<li><a href="deploying.html">Despliegue</a></li>
+<li><a href="faq.html">Preguntas frecuentes</a></li>
+</ul>
+<p><strong>Usar la aplicación</strong></p>
+<ul>
+<li><a href="working-together.html">Trabajar en equipo</a></li>
+<li><a href="messaging.html">Mensajería</a></li>
+<li><a href="search-and-filters.html">Búsqueda y filtros</a></li>
+<li><a href="goql.html">GOQL (búsqueda avanzada)</a></li>
+<li><a href="charts.html">Diagramas</a></li>
+<li><a href="maps.html">Mapas</a></li>
+<li><a href="stories-and-photos.html">Relatos y fotos</a></li>
+<li><a href="data-model-and-editing.html">Modelo de datos y edición</a></li>
+<li><a href="citations.html">Citas</a></li>
+<li><a href="evidence-board.html" aria-current="page">Tablero de pruebas</a></li>
+<li><a href="gramplets.html">Grampletes y Tienda de Grampletes</a></li>
+<li><a href="administration-and-settings.html">Administración y ajustes</a></li>
+</ul>
+<p><strong>Desarrollo y contribuciones</strong></p>
+<ul>
+<li><a href="architecture.html">Arquitectura</a></li>
+<li><a href="under-the-hood.html">Bajo el capó</a></li>
+<li><a href="development.html">Desarrollo</a></li>
+<li><a href="writing-gramplets.html">Escribir grampletes</a></li>
+<li><a href="roadmap.html">Hoja de ruta y limitaciones</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">Repositorio en GitHub</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="Resultados de la búsqueda" hidden></section>
+<article data-lang="es">
+<p>🌐 <em><a href="../evidence-board.html">English</a> · <a href="../de/evidence-board.html">Deutsch</a></em></p>
+<h1 id="tablero-de-pruebas">Tablero de pruebas</h1>
+<p>El tablero de pruebas es un corcho de detective para trabajar en una sola pregunta de
+investigación. Fija en él a las personas y los registros que intervienen, los ata con
+hilo y guarda cuando el caso se sostiene. Muestra solo los detalles principales de cada
+registro y las conexiones entre ellos, con las pruebas en primer plano. La edición
+completa sigue en los editores y las listas de siempre.</p>
+<p>Nada de lo que hace en el tablero pasa al árbol hasta que guarda. Hasta entonces, cada
+cambio espera como un <em>cabo suelto</em>, y puede revisar toda la lista, sacar cosas de ella o
+descartarla entera.</p>
+<h2 id="expedientes">Expedientes <a id="case-files"></a></h2>
+<h3 id="empezar-un-caso">Empezar un caso <a id="starting-a-case"></a></h3>
+<p>Cada tablero pertenece a un <em>expediente</em>. Abra <strong>Expedientes</strong> en la barra lateral y haga
+clic en <strong>Nuevo expediente</strong>. Dé un nombre al caso y, si quiere, la pregunta que intenta
+responder («¿Quiénes eran los padres de Ruth Carter?»). Los dos se muestran en lo alto del
+tablero, después de <strong>Tablero de pruebas</strong>. Haga clic en cualquiera para cambiarlo.</p>
+<p>Un tablero nuevo muestra una tarjeta con dos formas de empezar: <strong>Buscar a alguien en el
+árbol</strong>, que fija registros existentes, y <strong>¿Tiene una pista?</strong>, que parte de una foto o un
+documento (véase <a href="#got-a-lead">¿Tiene una pista?</a> más abajo).</p>
+<h3 id="abrir-un-caso">Abrir un caso <a id="opening-a-case"></a></h3>
+<p>Seleccione un caso en la lista Expedientes y haga clic en <strong>Abrir el tablero de pruebas</strong> en
+sus detalles. La lista muestra el nombre de cada caso, su pregunta, su estado, el número de
+tarjetas, quién lo empezó y cuándo cambió por última vez.</p>
+<h3 id="cómo-está-un-caso">Cómo está un caso <a id="where-a-case-stands"></a></h3>
+<p>Cada caso tiene un estado: <strong>Abierto</strong> mientras trabaja en él, <strong>Caso sin resolver</strong> cuando
+está atascado por ahora y a la espera de pruebas nuevas, o <strong>Cerrado</strong> cuando se ha
+respondido. Se establece en <strong>Notas del expediente</strong>, en el tablero. Un caso nuevo empieza
+abierto, y uno sin resolver o cerrado se puede volver a poner como Abierto en cualquier
+momento para retomarlo.</p>
+<p><strong>Notas del expediente</strong> tiene además un cuadro <strong>Conclusión</strong>, aparte de las notas del caso:
+las notas son para ir razonando, y la conclusión es lo que muestran las pruebas, y por qué.
+Como el resto del caso, las dos se conservan cuando guarda.</p>
+<p>El estado es una columna de la lista Expedientes, y los detalles del caso seleccionado
+muestran su estado, sus notas y su conclusión.</p>
+<p>Cambiar el estado no cierra el tablero. <strong>Cerrar</strong>, a la derecha de la barra de herramientas,
+solo lo lleva de vuelta a la lista (véase <a href="#closing-the-board">Cerrar el tablero</a> más abajo).</p>
+<h3 id="qué-hay-en-un-caso">Qué hay en un caso <a id="whats-in-a-case"></a></h3>
+<p>No tiene que abrir el tablero para ver lo que contiene un caso. Selecciónelo en la lista
+Expedientes, y sus detalles enumeran <strong>En el tablero</strong>, los registros fijados en él agrupados
+por tipo, y sus <strong>Notas adhesivas</strong>.</p>
+<p>Haga clic en un registro para ver sus detalles en el panel de abajo, como con uno vinculado
+desde cualquier otro sitio. Los nombres son los que tienen los registros ahora, no los que
+tenían cuando se guardó el caso. Un registro que alguien ha cambiado desde entonces aparece
+marcado como <strong>Cambiado desde que se guardó el expediente</strong>. Uno eliminado figura, tachado, en
+<strong>Ya no está en el árbol</strong>. Si no puede ver registros privados, los que no puede ver solo se
+cuentan.</p>
+<p>Esto muestra el caso tal como se guardó por última vez. El trabajo sin guardar que dejó en este
+navegador solo se ve cuando abre el tablero.</p>
+<h3 id="cerrar-el-tablero">Cerrar el tablero <a id="closing-the-board"></a></h3>
+<p><strong>Cerrar</strong>, a la derecha de la barra de herramientas, lo lleva de vuelta a Expedientes. Si hay
+trabajo sin guardar, pregunta primero:</p>
+<ul>
+<li><strong>Guardar…</strong> abre el diálogo Guardar.</li>
+<li><strong>Dejar para después</strong> cierra el tablero y conserva su trabajo sin guardar en este navegador, así
+que está todo ahí cuando vuelva a abrir el caso aquí. Nadie más lo ve, y no está en sus otros
+equipos.</li>
+<li><strong>Descartar los cambios</strong> desecha el trabajo sin guardar.</li>
+</ul>
+<p>El tablero también va conservando en el navegador su trabajo sin guardar, así que una pestaña
+cerrada o un fallo no lo pierden.</p>
+<h2 id="en-el-tablero">En el tablero <a id="on-the-board"></a></h2>
+<h3 id="fijar-registros">Fijar registros <a id="pinning-records"></a></h3>
+<p><strong>Agregar…</strong> busca en todo el árbol. Elija una persona, un evento, un lugar, una fuente o cualquier
+otro registro para fijar su tarjeta en el tablero. El mismo diálogo puede crear un registro nuevo
+(<strong>Nuevo Miembro</strong>, <strong>Nuevo evento</strong>, ...), que va al tablero como borrador hasta que guarda.</p>
+<p><strong>Agregar…</strong> usa el índice de búsqueda del árbol. Si el índice aún no se ha creado, el diálogo lo
+dice en lugar de no encontrar nada. Los propietarios y administradores tienen ahí mismo un botón
+<strong>Crear el índice de búsqueda</strong>; la búsqueda se repite cuando termina.</p>
+<p>Cuando hay una tarjeta seleccionada, su barra lateral enumera los registros a los que lleva (la
+familia de los padres de una persona, las personas de una foto, el lugar de un evento). <strong>Fijar</strong>
+pone uno en el tablero a su lado. <strong>Desfijar</strong>, en lo alto de la barra lateral, quita una tarjeta del
+tablero. Desfijar nunca cambia el árbol, y <strong>Deshacer</strong> en el aviso que sigue devuelve la tarjeta a su
+sitio.</p>
+<h3 id="qué-relación-tienen-los-hijos-de-una-familia">Qué relación tienen los hijos de una familia <a id="how-a-familys-children-are-related"></a></h3>
+<p>Cuando está seleccionada la tarjeta de una familia, sus pistas enumeran a cada hijo con la palabra
+<strong>hijo</strong> al lado cuando lo es por nacimiento de ambos padres, que es lo habitual.</p>
+<p>Cuando no, se muestra la relación con cada uno, primero el padre y luego la madre: nacimiento e
+hijastro para el hijastro de alguien, o adoptado dos veces para un hijo adoptado por ambos. Pase el
+ratón por encima para ver cuál es cuál. Vienen de la relación del hijo con cada uno de los padres en el
+registro de la familia.</p>
+<h3 id="las-asociaciones-de-una-persona">Las asociaciones de una persona <a id="a-persons-associations"></a></h3>
+<p>La barra lateral de una persona enumera también sus <strong>Asociaciones</strong>: personas ligadas a ella en el árbol
+por una relación que no es de familia, como un padrino, un testigo, un vecino o un socio, con esa
+relación junto a cada nombre. A menudo son las mejores pistas cuando la propia familia ya no dice nada
+más.</p>
+<p><strong>Fijar</strong> pone a esa persona en el tablero a su lado, y <strong>Mostrar</strong> encuentra a una que ya está. Cuando
+falta más de una en el tablero, <strong>Fijarlos todos</strong> las fija todas. Fijar nunca cambia el árbol.</p>
+<h3 id="las-asociaciones-como-hilo">Las asociaciones como hilo <a id="associations-as-yarn"></a></h3>
+<p>Cuando las dos personas están en el tablero, su asociación es un hilo morado, rotulado con lo que es
+(«Padrino», «Coincidencia de ADN»), o «con asociación» cuando no está registrado. Sirve para las conexiones
+que aún no sabe cómo situar, como unos nietos nombrados en una necrológica cuyos padres todavía no se
+conocen.</p>
+<p>Para agregar una, arrastre desde la chincheta de una persona hasta la de la otra y elija la opción de que
+tienen una asociación. Haga clic en el hilo para decir, en su cuadro, qué es la segunda persona para la
+primera. <strong>Quitar conexión</strong> retira la asociación cuando guarda, como cualquier otro hilo.</p>
+<h3 id="las-tarjetas-y-sus-tamaños">Las tarjetas y sus tamaños <a id="cards-and-their-sizes"></a></h3>
+<p>Cada clase de registro es un papel distinto: una ficha para una persona, un mapa para un lugar, una copia
+fotográfica para una foto, una hoja mecanografiada para una fuente. Cada tarjeta tiene tres tamaños,
+<strong>Icono</strong>, <strong>Tarjeta</strong> y <strong>Dossier</strong>, que se eligen en lo alto de su barra lateral. Hacer doble clic en una
+tarjeta pasa al tamaño siguiente. El tamaño Dossier muestra más detalles, y el de un lugar tiene un pequeño
+mapa cuando el lugar tiene coordenadas. El Dossier de una familia es una hoja de grupo familiar: enumera al
+padre, a la madre y a todos los hijos, estén o no fijados en el tablero.</p>
+<p>La barra lateral de una tarjeta muestra los datos principales del registro. Una foto, o una persona con foto,
+muestra además la imagen. En una persona es solo la parte de la foto identificada como ella. Haga clic en la
+imagen, o en <strong>Ver a tamaño completo e identificar a personas</strong>, para ver la foto entera.</p>
+<h3 id="qué-significan-las-marcas-de-una-tarjeta">Qué significan las marcas de una tarjeta <a id="what-the-marks-on-a-card-mean"></a></h3>
+<ul>
+<li>Un sello rojo que dice <strong>Sin probar</strong>: un evento que nada en el árbol respalda todavía. Átele una cita o una
+fuente.</li>
+<li><strong>actualizado</strong>, a lápiz en lo alto: el registro cambió en el árbol desde que se guardó este caso por última
+vez.</li>
+<li><strong>¿fecha?</strong>, a lápiz en la parte inferior: una foto o un documento sin fecha. Véase
+<a href="#undated-photos-and-documents">Fotos y documentos sin fecha</a>.</li>
+<li>Un clip en lugar de una chincheta, y un contorno discontinuo: un registro hecho en el tablero que aún no se ha
+guardado.</li>
+<li>Un número rojo en un círculo, arriba a la derecha en una persona o una familia: cuántos de sus eventos no
+respalda nada todavía. Véase más abajo.</li>
+</ul>
+<h3 id="eventos-sin-pruebas">Eventos sin pruebas <a id="events-with-no-evidence"></a></h3>
+<p>La tarjeta de una persona o de una familia muestra un número rojo en un círculo cuando algunos de sus eventos (un
+nacimiento, un matrimonio, un censo) no tienen atada ninguna cita. Es una forma rápida de ver dónde le falta
+investigación a un caso. Pase el ratón por encima para leer qué cuenta.</p>
+<p>Seleccione la tarjeta para ver esos eventos en su barra lateral, en <strong>Eventos sin pruebas</strong>, cada uno con su fecha.
+<strong>Fijar</strong> pone un evento en el tablero, con el sello Sin probar, para que pueda atarle una fuente o una cita. Cuando
+todos los eventos tienen pruebas, el número desaparece.</p>
+<p>Solo se cuentan los eventos que el árbol le permite ver.</p>
+<h3 id="las-pruebas-de-una-tarjeta">Las pruebas de una tarjeta <a id="a-cards-evidence"></a></h3>
+<p>La barra lateral de una tarjeta tiene una sección <strong>Pruebas</strong> que cuenta las citas que hay detrás del registro. En una
+persona o una familia cuentan también las de sus propios eventos: una familia cuyo matrimonio está citado está
+respaldada, aunque la familia misma no tenga ninguna cita. El recuento dice cuántas están en sus eventos.</p>
+<p>También cuentan las citas de las relaciones de un registro: del vínculo de un hijo con la familia de sus padres, de una
+asociación, del papel de una persona en un evento o del enlace de una foto (véase
+<a href="data-model-and-editing.html#citing-a-parent-and-child-relationship">Citar el vínculo entre padres e hijos</a>). Se muestran
+como «en sus relaciones». El vínculo de una persona con sus padres solo se cuenta cuando el tablero tiene los detalles
+de esa familia, por ejemplo cuando está fijada.</p>
+<p>Cuando nada del registro tiene cita, la sección dice <strong>Sin probar</strong>. Si algunos de sus eventos son de los que usted no
+puede ver, dice solo que nada de lo que puede ver tiene cita, porque quizá haya pruebas de lo demás.</p>
+<h3 id="cómo-se-escribe-una-cita">Cómo se escribe una cita <a id="how-a-citation-is-written"></a></h3>
+<p>La tarjeta de una cita, en el tamaño Dossier, y su barra lateral muestran la cita escrita en el formato de citas del
+árbol, el mismo texto que <strong>Cita con formato</strong> en la página de la propia cita: la fuente en la primera línea, y luego en
+qué parte de ella y cuándo. Si una fuente o una cita tiene su propio formato, o su propio texto manual, se usa ese.
+<strong>Copiar</strong>, en la barra lateral, la copia con sus cursivas para pegarla en un documento.</p>
+<p>Los cambios hechos en el tablero se ven al momento, tanto en los formatos estándar como en las plantillas de cita propias
+del árbol, así que una cita que aún no ha guardado ya se ve como quedará. Una plantilla que hace algo más que leer campos
+(una función de GOQL como <code>len()</code>) la rellena en cambio el servidor: hasta que guarde, una cita que la usa se muestra en
+el formato estándar.</p>
+<h3 id="lo-que-dice-una-cita">Lo que dice una cita <a id="what-a-citation-says"></a></h3>
+<p>Un documento puede decir varias cosas, y unas son mejor prueba que otras: un certificado de defunción conoce la muerte de
+primera mano, pero el nacimiento solo por lo que recordaba la familia. La barra lateral de una cita tiene una sección
+<strong>Qué dice</strong> para llevar la cuenta de eso dato por dato.</p>
+<p><strong>Agregar un dato</strong> ofrece las fechas y los lugares de los eventos a los que está atada la cita, y luego otros datos comunes
+como el nombre o los padres. Puede escribir cualquier otra cosa. Para cada dato puede hacer clic en:</p>
+<ul>
+<li><strong>Primaria</strong>, <strong>Secundaria</strong> o <strong>Sin determinar</strong>: si la información viene de alguien que estuvo allí, de alguien que no, o no
+se puede saber;</li>
+<li><strong>Directa</strong>, <strong>Indirecta</strong> o <strong>Negativa</strong>: si el documento lo dice expresamente, solo lo sugiere, o dice algo al omitirlo.</li>
+</ul>
+<p>Las dos cosas son opcionales, y hacer clic otra vez en una la borra. El menú <strong>⋯</strong> junto a un dato tiene una <strong>Confianza</strong> solo
+para ese dato (por ejemplo Baja, cuando una buena fuente parece tener una errata) y <strong>¿De quién trata?</strong>, para cuando no está
+claro: elija a una persona, o a dos si es una relación.</p>
+<p>Cada dato se guarda como un atributo de la cita llamado «Fact», como «Birth date; Secondary; Direct». Se muestra en los atributos
+de la cita aquí y en Gramps, y ahí se puede editar. Las palabras se guardan siempre en inglés, y una persona por su ID de Gramps
+(«Parents (I0012, I0013)»), así que, si cambia el ID de alguien, cámbielo también en el dato.</p>
+<h3 id="tipo-de-fuente">Tipo de fuente <a id="source-type"></a></h3>
+<p>La barra lateral de una fuente tiene un <strong>Tipo de fuente</strong>: <strong>Original</strong> (el propio documento), <strong>Derivada</strong> (una copia, una
+transcripción o un índice) o <strong>De autor</strong> (el relato propio de alguien, como una historia familiar). Sus citas usan el mismo tipo.
+Si una cita difiere del resto de su fuente, establezca el <strong>Tipo de fuente</strong> en esa cita. Se guarda como un atributo llamado
+«Source type».</p>
+<h3 id="y-ahora-qué">¿Y ahora qué? <a id="whats-next"></a></h3>
+<p>Como el gramplete equivalente de Gramps, el tablero señala lo que falta, pero solo en los registros de este caso. La barra lateral de
+una tarjeta muestra <strong>¿Y ahora qué?</strong> cuando falta algo, y una tarjeta en el tamaño Dossier enumera lo mismo en la parte inferior:</p>
+<ul>
+<li>en una persona: un nombre de pila, un apellido, un nacimiento (o bautismo), los padres, y una defunción para alguien nacido hace
+más de 110 años;</li>
+<li>en una familia: el otro miembro de la pareja y un matrimonio (salvo que la familia esté marcada como no casada);</li>
+<li>en un evento: una fecha y un lugar;</li>
+<li>en un evento cuyas citas <a href="#what-a-citation-says">dicen lo que muestran</a>: información de primera mano, cuando todo lo que hay sobre
+su fecha o su lugar es secundario; y pruebas directas, cuando todo es indirecto o negativo. Basta una cita mejor, y un dato en el que
+eso se dejó sin indicar nunca cuenta en contra.</li>
+</ul>
+<p>Tiene en cuenta los cambios sin guardar del tablero, así que conectar a alguien con sus padres en el tablero quita enseguida «padres» de
+la lista.</p>
+<h3 id="actuar-sobre-lo-que-falta">Actuar sobre lo que falta <a id="acting-on-whats-next"></a></h3>
+<p>Lo que falta son botones, tanto en la barra lateral de una tarjeta como en <strong>¿Y ahora qué?</strong> en las notas del expediente. Al hacer clic en
+uno se agrega lo que falta, ya atado a la tarjeta, y se selecciona para que lo rellene:</p>
+<ul>
+<li>los de nacimiento, defunción o matrimonio agregan ese evento;</li>
+<li>el de los padres agrega la familia de los padres, con la persona como hijo o hija, encima de su tarjeta;</li>
+<li>el de la pareja agrega a una persona nueva como el otro miembro de la familia.</li>
+</ul>
+<p>Como todo lo demás del tablero, cada uno es un cabo suelto hasta que guarda, y <strong>Quitar</strong> lo retira. Lo que se rellena en la propia tarjeta
+(un nombre, o la fecha o el lugar de un evento) se muestra en los campos de la tarjeta; en las notas del expediente, al hacer clic en ello se
+selecciona esa tarjeta. Los botones solo aparecen para quien puede guardar el tablero.</p>
+<h3 id="hilo">Hilo <a id="yarn"></a></h3>
+<p>El hilo muestra cómo están conectados los registros en el árbol, y su color dice de qué manera:</p>
+<ul>
+<li><strong>Rojo</strong>: familia (padres, hijos, parejas).</li>
+<li><strong>Azul</strong>: cuándo y dónde (los eventos de una persona o familia, el lugar de un evento).</li>
+<li><strong>Verde</strong>: pruebas. Solo son verdes las citas, las fuentes y los repositorios.</li>
+<li><strong>Morado</strong>: una asociación (un padrino, una coincidencia de ADN, ...).</li>
+<li><strong>Gris</strong>: una foto o una nota.</li>
+</ul>
+<p>Para atar dos registros, arrastre desde la chincheta de una tarjeta hasta otra y elija cuál es la conexión (que Anna es hija de John y Ruth, que es
+prueba de la boda, ...). Suelte el hilo en una parte vacía del tablero para crear un registro nuevo ya atado al primero.</p>
+<p>Haga clic en un hilo para ver lo que dice. <strong>Quitar conexión</strong> lo retira cuando guarda. Los dos registros siguen en el árbol, y <strong>Devolverlo</strong> lo
+deshace antes de guardar.</p>
+<h3 id="moverse-por-el-tablero">Moverse por el tablero <a id="moving-around"></a></h3>
+<p>Arrastre el tablero vacío para moverse, y use la rueda del ratón o dos dedos para acercar y alejar. <strong>Ajustar</strong> muestra todas las tarjetas y notas
+adhesivas a la vez. <strong>Poner en orden</strong> endereza las tarjetas y las notas y las acerca entre sí. <strong>Deshacer</strong>, en el aviso que sigue, las devuelve adonde
+estaban.</p>
+<p>La barra lateral de la derecha se puede hacer más ancha o más estrecha arrastrando su borde izquierdo. Haga doble clic en el borde para devolverla a su
+sitio.</p>
+<h3 id="seleccionar-varias-tarjetas">Seleccionar varias tarjetas <a id="selecting-several-cards"></a></h3>
+<p>Para trabajar con varias tarjetas a la vez, mantenga pulsada <strong>Ctrl</strong> (<strong>⌘</strong> en un Mac) o <strong>Mayús</strong> y haga clic en cada una. Hacer clic así otra vez en una
+seleccionada la saca. O mantenga pulsada <strong>Mayús</strong> y arrastre por el tablero vacío para dibujar un recuadro: se selecciona todo lo que toca. Las notas
+adhesivas se pueden seleccionar igual.</p>
+<p>Arrastre cualquiera de las tarjetas seleccionadas y se mueven todas juntas, sin cambiar la posición de unas respecto a otras.</p>
+<p>La barra lateral enumera lo que está seleccionado. Ahí puede poner todas las tarjetas a la vez como <strong>Icono</strong>, <strong>Tarjeta</strong> o <strong>Dossier</strong>, usar <strong>Ordenar</strong>
+para disponer solo esas (véase más abajo), o <strong>Desfijar todo</strong> para quitarlas juntas del tablero. Desfijar deja en el tablero las notas adhesivas
+seleccionadas. Como con una sola tarjeta, desfijar nunca cambia el árbol, y <strong>Deshacer</strong> en el aviso las devuelve todas.</p>
+<p>Seleccione exactamente a dos personas y la barra lateral muestra en cambio qué parentesco tienen (véase
+<a href="#how-two-people-are-related">Qué parentesco tienen dos personas</a>). Aun así puede arrastrarlas juntas.</p>
+<h3 id="ordenar-el-tablero">Ordenar el tablero <a id="arranging-the-board"></a></h3>
+<p><strong>Ordenar</strong>, en la barra de herramientas, dispone el tablero por usted de una de dos maneras: <strong>Como árbol genealógico</strong> o <strong>En círculos</strong>.</p>
+<p><strong>Como árbol genealógico</strong>: las personas van en filas, una generación por fila, y cada familia en una fila propia entre los padres y sus hijos. Alguien que
+entró en la familia por matrimonio va en la fila de su pareja.</p>
+<p>Las demás tarjetas van en una columna junto a la persona o la familia a la que están atadas: un evento junto a su persona, y el lugar y las citas de ese
+evento también junto a ella. Una nota adhesiva va al final de la columna de la tarjeta de la que trata (la primera, si sus líneas van a varias). Las tarjetas y
+notas que no están atadas a nada van en filas debajo. Dentro de cada fila, las tarjetas conservan su orden de izquierda a derecha donde el árbol lo permite.</p>
+<p><strong>En círculos</strong>: la tarjeta con más ataduras va en el centro. Las que están atadas a ella van en un anillo a su alrededor, las atadas a esas en el siguiente
+anillo, etcétera. Cuentan todas las ataduras: el hilo, los padres y los hijos de una familia, y las líneas de una nota adhesiva a las tarjetas de las que trata.
+Cada tarjeta se sitúa en el lado de su anillo más cercano a la tarjeta de dentro a la que está atada, así que una cita acaba justo por fuera del evento que
+respalda. Los grupos de tarjetas que no están atados entre sí reciben círculos propios, uno al lado del otro, y las tarjetas que no están atadas a nada van en
+filas debajo.</p>
+<p>El botón de la barra de herramientas ordena siempre el tablero entero. Para ordenar solo algunas tarjetas, selecciónelas (véase
+<a href="#selecting-several-cards">Seleccionar varias tarjetas</a>) y use <strong>Ordenar</strong> en la barra lateral: esas tarjetas, y las notas adhesivas seleccionadas con ellas, se
+disponen donde están, y el resto del tablero no se mueve. <strong>Deshacer</strong>, en el aviso que sigue, lo devuelve todo a su sitio.</p>
+<h3 id="notas-adhesivas">Notas adhesivas <a id="sticky-notes"></a></h3>
+<p>Una nota adhesiva es una corazonada que quiere tener a la vista, como «¿Podría la Mary del censo de 1880 ser la madre de Ruth?». Agregue una desde <strong>Agregar…</strong>, en
+<strong>Solo en este tablero</strong>, y escriba en la barra lateral. Arrastre las notas como si fueran tarjetas. <strong>Desecharla</strong> quita una.</p>
+<p>Las notas adhesivas se guardan con el expediente, así que las ve cualquiera que abra el caso. Nunca pasan al árbol, y no se les puede atar hilo.</p>
+<h3 id="de-qué-trata-una-nota-adhesiva">De qué trata una nota adhesiva <a id="what-a-sticky-note-is-about"></a></h3>
+<p>Una nota puede señalar las tarjetas de las que trata, como «¿No parecen coincidir las firmas?» junto a dos documentos firmados. Arrastre desde la cinta adhesiva de lo
+alto de la nota hasta una tarjeta, y las une una línea discontinua a lápiz. Repítalo con cada tarjeta. O elija las tarjetas en la lista <strong>Acerca de estas tarjetas</strong> de la
+nota, en la barra lateral, que es también donde se quita una.</p>
+<p>Las líneas son solo marcas en el tablero, no conexiones del árbol, así que no se parecen en nada al hilo. Seleccionar la nota, o una de sus tarjetas, oscurece sus
+líneas. Desfijar una tarjeta quita también las suyas. En la lista Expedientes, cada nota muestra bajo su texto de qué trata.</p>
+<h2 id="trabajar-con-los-registros">Trabajar con los registros <a id="working-on-the-records"></a></h2>
+<h3 id="editar-en-una-tarjeta">Editar en una tarjeta <a id="editing-on-a-card"></a></h3>
+<p>La barra lateral de una tarjeta puede cambiar los datos principales de un registro: el nombre y el sexo de una persona, el tipo, la fecha, el lugar y la descripción de un
+evento, el nombre de un lugar, el título, el autor y el <a href="#source-type">tipo</a> de una fuente, <a href="#what-a-citation-says">lo que dice una cita</a> y el texto de una nota. Cada cambio
+pasa a ser un cabo suelto. Todo lo demás se sigue cambiando en los editores del resto de la aplicación.</p>
+<h3 id="abrir-un-registro-en-su-lista">Abrir un registro en su lista <a id="opening-a-record-in-its-list"></a></h3>
+<p>La barra lateral de una tarjeta tiene un enlace a la lista propia del registro, como <strong>Abrir en Miembros</strong> o <strong>Abrir en Lugares</strong>, con el registro ya seleccionado. Ahí
+encontrará su editor completo, todo lo que se refiere a él y su historial. El tablero se queda como lo dejó, así que <strong>Atrás</strong>, en el encabezado, lo trae directamente de
+vuelta. Ctrl+clic (⌘+clic en un Mac) abre la lista en una pestaña nueva.</p>
+<p>La lista muestra el registro tal como está en el árbol. Si lo ha cambiado en el tablero y aún no ha guardado, una nota bajo el enlace dice que sus cambios todavía no se
+verán ahí. Un registro nuevo que no se ha guardado no tiene enlace, porque aún no está en el árbol.</p>
+<h3 id="buscar-en-otros-sitios-web">Buscar en otros sitios web <a id="searching-other-websites"></a></h3>
+<p>La barra lateral de una persona tiene un botón <strong>Búsqueda externa</strong>. Abre la misma ventana flotante que <strong>Búsqueda externa</strong> en la página de una persona (véase
+<a href="data-model-and-editing.html#searching-other-genealogy-websites">Buscar en otros sitios web de genealogía</a>), con enlaces a esa persona en FamilySearch, Ancestry, WikiTree y otros
+sitios. La ventana sigue abierta mientras trabaja en el tablero, así que puede ir comprobando pistas a medida que fija y conecta registros.</p>
+<p>La búsqueda usa a la persona tal como está en el tablero, incluidos los cambios que aún no ha guardado: un nombre corregido, o un nacimiento que acaba de agregar con su fecha y
+su lugar. Seleccionar a otra persona y hacer clic otra vez en <strong>Búsqueda externa</strong> cambia la ventana a ella.</p>
+<h3 id="qué-cambia-el-árbol">Qué cambia el árbol <a id="what-changes-the-tree"></a></h3>
+<p>En cada botón que cambiará el árbol cuando guarde aparece una pequeña marca de árbol: agregar una conexión, quitarla, un registro nuevo, una edición, una cara identificada en una
+foto. Los botones sin ella, como <strong>Fijar</strong>, <strong>Desfijar</strong>, mover una tarjeta o una nota adhesiva, solo cambian el tablero.</p>
+<p>Cada vez que se agrega algo a sus cabos sueltos, un breve aviso lo dice, y el recuento de cabos sueltos de la barra de herramientas parpadea.</p>
+<h3 id="las-fotos-y-las-personas-que-aparecen">Las fotos y las personas que aparecen <a id="photos-and-the-people-in-them"></a></h3>
+<p>La barra lateral de una foto enumera <strong>En esta foto</strong>: todos los que el árbol tiene en ella, con un recorte de cada cara, más los que haya agregado en el tablero sin guardar
+todavía. Un <strong>?</strong> discontinuo significa que la persona está en la foto, pero aún no se ha marcado dónde. El <strong>⋯</strong> junto a una persona tiene <strong>Identificar en la foto…</strong> (o <strong>Cambiar
+dónde están…</strong>) y <strong>No aparece en esta foto</strong>.</p>
+<p>La barra lateral de una persona tiene una sección de foto: la de su tarjeta, con las mismas opciones. Si aparece también en otras, <strong>Usar en la tarjeta</strong> hace que una de ellas sea la
+que muestra su tarjeta.</p>
+<p>Para agregar a alguien a una foto, ábrala con <strong>Ver a tamaño completo e identificar a personas</strong> y dibuje un recuadro alrededor de su cara (véase
+<a href="stories-and-photos.html#identifying-people-in-a-photo">Identificar a las personas de una foto</a>). En el tablero, eso pasa a ser un cabo suelto como todo lo demás.</p>
+<h3 id="qué-parentesco-tienen-dos-personas">Qué parentesco tienen dos personas <a id="how-two-people-are-related"></a></h3>
+<p>Seleccione a una persona y luego haga <strong>Ctrl+clic</strong> (<strong>⌘+clic</strong> en un Mac) en otra. Las dos tarjetas reciben un círculo rojo, y la barra lateral dice qué parentesco tienen, con un diagrama
+del camino que las une. También puede elegir en la barra lateral de una persona la opción que pregunta por su parentesco y elegir a otra que esté en el tablero.</p>
+<p>El botón que fija a las personas intermedias pone en el tablero a todas las de ese camino, con las familias que las unen, dispuestas entre las dos tarjetas para que el hilo muestre toda la
+cadena. <strong>Gráfico</strong> abre el mismo diagrama en su propia ventana.</p>
+<p>La búsqueda usa el árbol guardado. Mientras hay cabos sueltos, la barra lateral lo dice: guarde para incluir las conexiones que acaba de hacer en el tablero.</p>
+<h2 id="tiene-una-pista">¿Tiene una pista? <a id="got-a-lead"></a></h2>
+<p><strong>¿Tiene una pista?</strong>, en la barra de herramientas, convierte un documento o una foto en registros que lo citan, con unas pocas preguntas sencillas en la barra lateral. Puede parar en cualquier
+punto y terminar a mano en el tablero, porque cada respuesta se va agregando a él.</p>
+<ol>
+<li><p><strong>Empiece por la propia prueba.</strong> Elija un escaneo o una foto, arrastre el archivo desde su equipo al recuadro discontinuo, busque uno que ya está en los Objetos del árbol escribiendo parte
+de su título o su ruta, o haga clic en <strong>No tengo una copia</strong>. Un archivo nuevo pasa a los Objetos del árbol en cuanto lo elige o lo suelta. Todo lo demás espera a Guardar. <strong>Ponerlo en la
+carpeta</strong> lo archiva en una de las carpetas de la lista de objetos (véase <a href="stories-and-photos.html#folders-for-photos-and-documents">Carpetas</a>), o en una nueva que escriba, como <code>Census/1900</code>. La
+guía recuerda la carpeta para la próxima vez.</p>
+</li>
+<li><p><strong>¿Qué es?</strong> Elija una clase (una foto, un certificado de nacimiento, una página de censo, ...) y póngale un título breve. Eso pasa a ser la fuente, y una cita de ella, que citarán todos los
+datos del documento. Si eligió un archivo, <strong>Adjuntar el archivo a</strong> dice en qué registros va (véase <a href="#where-the-file-goes">Adónde va el archivo</a> más abajo). <strong>Más detalles para la cita</strong> le
+permite rellenar ahora el resto de la cita (véase <a href="#more-details-for-the-citation">más abajo</a>).</p>
+<p>Si forma parte de una fuente que ya está en el árbol, como otra página del mismo censo, elija esa fuente en <strong>O parte de una fuente que ya está en el árbol</strong>: se ofrecen las que ya están en el
+tablero y las que visitó hace poco, o busque una. Luego indique <strong>¿En qué parte?</strong> (una página, una entrada). Solo se agrega una cita nueva de esa fuente, y se omite la pregunta siguiente, porque
+la fuente ya dice dónde se conserva. El archivo nunca va a esa fuente, que representa el censo o el registro entero, no esta página.</p>
+</li>
+<li><p><strong>¿Dónde la consiguió?</strong> Un archivo, una biblioteca o un sitio nuevo como «La colección de la tía Martha». Esto se puede omitir.</p>
+</li>
+<li><p><strong>¿Quién aparece o se nombra en él?</strong> Primero se ofrece a su familia cercana, deducida de su persona inicial (la guía le pregunta quién es usted si no la ha establecido). En cuanto se nombra a alguien
+del árbol, se ofrece también a su familia cercana (padres, hermanos, parejas, hijos), en <strong>Sus familias</strong>. También puede buscar en el árbol o agregar a alguien nuevo. A alguien nuevo lo ata <strong>¿Qué
+parentesco tienen?</strong>: elija qué es (<strong>Hijo o hija de…</strong>, <strong>Padre o madre de</strong>, <strong>Hermano o hermana de</strong>, <strong>Pareja de</strong>) y de quién, entre los demás del documento, usted o sus padres, y luego <strong>Atar</strong>.
+Un hijo de alguien que tiene pareja va a la familia de esa pareja. <strong>Aún no lo sé</strong> lo deja para más tarde.</p>
+</li>
+<li><p><strong>¿Cuál es la ocasión?</strong> Una boda, un nacimiento, un bautismo, una graduación, una defunción, un funeral, un censo, una reunión u otra cosa. La clase de documento que eligió en el paso 2 propone una para
+empezar (una página de censo empieza en Censo, un certificado de defunción en Defunción), y puede cambiarla. Si el árbol ya la tiene, la guía pregunta <strong>¿Es el mismo?</strong>. Si lo es, el documento pasa a ser
+prueba de ese evento. Si no, indique la fecha (basta un año) y el lugar. Para otra cosa, <strong>¿Qué fue?</strong> le da nombre si lo sabe; si se deja vacío, se guarda como un evento de tipo desconocido.</p>
+</li>
+<li><p><strong>¿Qué papel tuvieron los demás?</strong> Testigo, dama de honor, padrino de boda, invitado, oficiante, miembro de la familia u otra cosa.</p>
+</li>
+</ol>
+<p>Al terminar, elija <strong>Guardar…</strong>, empiece <strong>Otro documento</strong> o elija <strong>Cerrar</strong>.</p>
+<h3 id="adónde-va-el-archivo">Adónde va el archivo <a id="where-the-file-goes"></a></h3>
+<p>La clase de documento que elige decide a qué registros se adjunta el archivo. Una foto va a la fuente, a la cita, a la ocasión y a todos los que aparecen, así que se ve en sus galerías y puede ser su imagen. Una
+página de censo, un certificado o un recorte de periódico va solo a su cita, para que una página de censo no pase a ser la foto de todos. Una carta va a la fuente, a la cita y a las personas que aparecen.</p>
+<p>Para cambiarlo, marque o desmarque <strong>La fuente</strong>, <strong>Esta cita</strong>, <strong>La ocasión</strong> y <strong>Las personas que aparecen</strong> en <strong>Adjuntar el archivo a</strong>, en <strong>¿Qué es?</strong>. Su elección vale para el resto de ese documento.</p>
+<h3 id="más-detalles-para-la-cita">Más detalles para la cita <a id="more-details-for-the-citation"></a></h3>
+<p>En <strong>¿Qué es?</strong>, <strong>Más detalles para la cita</strong> abre los campos que escribe su formato de cita, para que los rellene sobre la marcha en lugar de agregarlos después uno por uno a la fuente y a la cita. Está cerrado salvo
+que lo abra, y una vez abierto sigue abierto la próxima vez.</p>
+<p>Los campos vienen del propio formato. Con el estándar de Gramps son el autor, la información de publicación y la abreviatura de la fuente, y la página y la fecha de la cita. Con una de las plantillas propias del árbol (véase
+<a href="citations.html">Citas</a>) es lo que use esa plantilla, como el <strong>Lugar</strong> en la fuente y el elemento y la película en la cita de un registro de archivo. Rellene lo que sepa y deje vacío lo demás.</p>
+<p>Bajo los campos, la guía muestra la cita tal como quedará, y la actualiza mientras escribe. En una fuente nueva, cuando el árbol tiene plantillas propias, <strong>Plantilla de cita</strong> muestra la cita escrita con cada una, una al lado de
+otra, para que elija por el aspecto. Al elegir una se pide lo que escribe ese formato. Elegir una distinta de la propia del árbol lo registra en la fuente, así que la usan todas sus citas. Para una página de una fuente que ya está
+en el árbol, la guía usa el formato de esa fuente y solo pregunta por esta cita; la fuente misma no cambia.</p>
+<h3 id="partir-de-un-archivo-que-ya-está-en-el-árbol">Partir de un archivo que ya está en el árbol <a id="starting-from-a-file-already-in-the-tree"></a></h3>
+<p>Si la foto o el documento ya está en los Objetos del árbol, puede partir del archivo en lugar del tablero. Selecciónelo en la lista de objetos (en la vista de lista o en la de carpetas) y haga clic en <strong>¿Tiene una pista?</strong> encima de sus
+detalles.</p>
+<p>Se abre un tablero de pruebas nuevo, sin guardar, con el archivo ya fijado y la guía en <strong>¿Qué es?</strong>, así que no tiene que volver a buscarlo. A partir de ahí todo funciona como arriba, y no se guarda nada hasta que use <strong>Guardar…</strong> en
+el tablero. El botón solo está para quienes pueden cambiar el árbol.</p>
+<h3 id="volver-atrás-y-seguir-más-tarde">Volver atrás y seguir más tarde <a id="going-back-and-picking-up-later"></a></h3>
+<p><strong>← Atrás</strong>, junto a la barra de progreso, va al paso anterior. También puede hacer clic en cualquier parte de la barra por la que ya haya pasado para ir directamente ahí, y hacer clic otra vez para volver.</p>
+<p>En un paso que ya ha respondido (el archivo, qué es, dónde lo consiguió, la ocasión), la guía muestra <strong>Su respuesta</strong>. <strong>Continuar</strong> sigue sin cambiar nada. <strong>Responder otra vez</strong> retira lo que agregó esa respuesta, para que pueda dar otra.
+Antes dice cuántos cabos sueltos retirará, contando lo que se haya agregado encima desde entonces: responder otra vez <strong>¿Qué es?</strong> retira también a las personas que lo citan. Los pasos sobre quién aparece y qué papel tuvo simplemente le
+permiten agregar a más personas o cambiar un papel.</p>
+<p>Si deja el tablero a medias, la guía se conserva en su navegador con el trabajo sin guardar del caso. Vuelva a abrir el caso y está donde la dejó. Retirar un cabo suelto desde las notas del expediente o con Ctrl+Z (⌘+Z) quita también su
+respuesta de la guía. Una vez guardada, una respuesta está en el árbol, así que la guía la muestra pero no ofrece responderla otra vez; cámbiela en el árbol.</p>
+<p>Si descarta el caso antes de guardar, el diálogo Cerrar ofrece eliminar también los archivos que subió para él.</p>
+<h2 id="guardar">Guardar <a id="saving"></a></h2>
+<h3 id="cabos-sueltos">Cabos sueltos <a id="loose-ends"></a></h3>
+<p>Las <strong>Notas del expediente</strong>, que se muestran en la barra lateral cuando no hay nada seleccionado, enumeran sus cabos sueltos: todos los cambios que esperan a guardarse, por orden. <strong>Mostrar</strong> encuentra uno en el tablero. <strong>Quitar</strong> lo saca, con
+todo lo que depende de él. Ctrl+Z (⌘+Z) saca el último.</p>
+<p>Las notas del expediente tienen también el nombre, la pregunta y las notas del caso, y <strong>Preguntas abiertas</strong>: las tarjetas que no están atadas a nada, los eventos sin pruebas todavía, lo que falta, y las fotos y documentos sin fecha. <strong>Aún no hay
+pruebas</strong> enumera cada evento una vez, tanto si está fijado él mismo como si pertenece a una persona o familia del tablero. <strong>Fijar</strong> pone en el tablero uno que no está, para que pueda atarle una fuente.</p>
+<h3 id="fotos-y-documentos-sin-fecha">Fotos y documentos sin fecha <a id="undated-photos-and-documents"></a></h3>
+<p>Una foto, un escaneo u otro archivo fijado sin fecha propia figura en <strong>¿Cuándo se tomó?</strong> si es una imagen, y en <strong>¿De cuándo es?</strong> si es otra cosa, como un libro, una carta o una grabación.</p>
+<p>Un archivo adjunto a un evento o una cita con fecha no figura: su fecha viene de ahí. Solo cuentan los eventos y citas que el tablero ha cargado, así que uno adjunto a un evento de otra parte del árbol puede seguir figurando hasta que ese evento
+esté en el tablero o pertenezca a una persona o familia que esté en él.</p>
+<h3 id="guardar-el-tablero">Guardar el tablero <a id="saving-the-board"></a></h3>
+<p><strong>Guardar</strong> muestra todos los cabos sueltos, cada uno con una casilla. Desmarque los que aún no tenga claros; se quedan en el tablero para más tarde. <strong>Guardar</strong> pone los marcados en el árbol todos juntos, como un solo cambio en el Historial del
+árbol, así que un solo <strong>Deshacer</strong> lo retira todo. El aviso que sigue al guardado también tiene ese Deshacer. Con ello se guarda el propio expediente (su nombre, sus notas, sus tarjetas y sus notas adhesivas).</p>
+<p>Si otra persona cambió uno de esos registros desde que abrió el tablero, no se guarda nada y el tablero lo dice, en lugar de sobrescribir su cambio. Vuelva a abrir el tablero para verlo.</p>
+<p>Guardar necesita derechos de editor. Cualquiera que pueda ver el árbol puede abrir un caso, fijar registros y ordenar el tablero. Su disposición se conserva en su propio navegador.</p>
+<h3 id="cuando-el-árbol-cambia-bajo-un-caso">Cuando el árbol cambia bajo un caso <a id="when-the-tree-changes-under-a-case"></a></h3>
+<p>Cuando abre un caso, una barra amarilla dice si alguna de sus tarjetas cambió en el árbol desde que se guardó por última vez, o se eliminó (<strong>Desfijarlas</strong> las retira), o si un cambio sin guardar necesita otra mirada porque su registro cambió desde
+entonces.</p>
+<h2 id="compartir-un-caso">Compartir un caso <a id="sharing-a-case"></a></h2>
+<h3 id="conversar-sobre-un-caso">Conversar sobre un caso <a id="discussing-a-case"></a></h3>
+<p><strong>Conversar sobre este expediente</strong>, en las notas del expediente, empieza una conversación sobre él en <a href="messaging.html">Mensajería</a>. Cuando ya existe una, el botón dice <strong>Conversar sobre el tablero de pruebas</strong>, y la conversación tiene un enlace de vuelta al
+tablero. Un caso tiene que estar guardado para poder conversar sobre él.</p>
+<h3 id="redactar-el-caso">Redactar el caso <a id="writing-up-the-case"></a></h3>
+<p><strong>Redactar el caso</strong>, en las notas del expediente, convierte el tablero en un documento breve que puede seguir editando en otro sitio. Empieza con el nombre del caso, su pregunta, su estado y su conclusión, y sus notas sobre él. Luego vienen <strong>Quiénes
+intervienen</strong> (las personas y familias fijadas), <strong>Qué ocurrió</strong> (sus eventos por orden de fecha, con fechas y lugares), las pruebas (las fuentes, citas, fotos y notas fijadas) y sus notas adhesivas.</p>
+<p>A cada dato le sigue un pequeño número por cada cita que lo respalda, y las notas finales numeradas escriben esas citas en el formato de citas del árbol. Solo tienen nota final las citas fijadas en el tablero, salvo que marque la casilla que las pide para
+todas las citas de estos registros.</p>
+<p>Cuando una cita o una fuente fijada tiene datos o un tipo de fuente (véase <a href="#what-a-citation-says">Lo que dice una cita</a>), la redacción también los cuenta. Véase <a href="#weighing-the-evidence">Valorar las pruebas</a> más abajo.</p>
+<p>La redacción muestra el tablero tal como está ahora, incluidos los cabos sueltos aún sin guardar. <strong>Copiar</strong> la pone en el portapapeles con sus títulos y cursivas, lista para pegarla en un procesador de textos o en un correo. <strong>Guardar como nota</strong> la agrega al
+árbol como una nota fijada en el tablero; como cualquier cabo suelto, pasa al árbol cuando guarda, y hasta entonces puede retirarla.</p>
+<h3 id="valorar-las-pruebas">Valorar las pruebas <a id="weighing-the-evidence"></a></h3>
+<p>Cuando las citas de un caso dicen lo que muestran, su redacción lo usa en tres sitios:</p>
+<ul>
+<li>Las pruebas se agrupan en fuentes originales, derivadas y de autor, con los datos de cada cita debajo de ella. Las fotos, los documentos y las notas van al final, en un grupo propio.</li>
+<li><strong>Los datos y sus pruebas</strong> es una tabla con una fila por cada dato y cita. Las filas de un mismo dato están juntas, así que ve de un vistazo que una fecha de nacimiento, por ejemplo, se apoya solo en información secundaria.</li>
+<li>Cada nota final numerada agrega lo que muestra su cita, por ejemplo que es una fuente original y que da la fecha de defunción con información primaria y prueba directa.</li>
+</ul>
+<p>La tabla abarca las mismas citas que las notas finales. Las notas del árbol no pueden contener una tabla, así que con <strong>Guardar como nota</strong> pasa a ser una lista bajo cada dato. Al pegarla en un procesador de textos se conserva la tabla. Un caso en el que no se ha
+rellenado nada de esto se redacta sin ello.</p>
+<h3 id="descargar-un-caso">Descargar un caso <a id="downloading-a-case"></a></h3>
+<p><strong>Descargar este expediente</strong>, en las notas del expediente, guarda el caso en un archivo: el tablero, sus notas y una copia de cada registro fijado, para conservarlo o compartirlo. Los cabos sueltos que aún no se han guardado solo se enumeran.</p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/Evidence-Board.es">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>

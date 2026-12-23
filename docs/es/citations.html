@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Citas · Gramps Connect</title>
+<meta name="description" content="Cómo escribe Gramps Connect una cita como texto, cómo una cita copiada de un sitio web pasa a ser una fuente y una cita, y cómo hacer sus propias plantillas.…">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Citas · Gramps Connect">
+<meta property="og:description" content="Cómo escribe Gramps Connect una cita como texto, cómo una cita copiada de un sitio web pasa a ser una fuente y una cita, y cómo hacer sus propias plantillas.…">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/es/citations.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/es/citations.html">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/citations.html">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/citations.html">
+<link rel="alternate" hreflang="es" href="https://dsblank.github.io/gramps-connect/docs/es/citations.html">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/citations.html">
+<link rel="icon" href="../../app/public/favicon-32.png">
+<link rel="stylesheet" href="../../app/src/design/tokens.css">
+<link rel="stylesheet" href="../docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="../docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../../"><img src="../../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../../blog/">Blog</a>
+<a href="../../tour/">Tours</a>
+<a href="./">Documentación</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="Buscar..." aria-label="Buscar" data-lang="es" data-none="Sin coincidencias">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">Menú</button>
+</div>
+<nav class="pages" id="pages" aria-label="Documentación">
+<p><strong><a href="./">Inicio</a></strong></p>
+<p><strong>Primeros pasos</strong></p>
+<ul>
+<li><a href="overview.html">Descripción general</a></li>
+<li><a href="installing.html">Instalación</a></li>
+<li><a href="deploying.html">Despliegue</a></li>
+<li><a href="faq.html">Preguntas frecuentes</a></li>
+</ul>
+<p><strong>Usar la aplicación</strong></p>
+<ul>
+<li><a href="working-together.html">Trabajar en equipo</a></li>
+<li><a href="messaging.html">Mensajería</a></li>
+<li><a href="search-and-filters.html">Búsqueda y filtros</a></li>
+<li><a href="goql.html">GOQL (búsqueda avanzada)</a></li>
+<li><a href="charts.html">Diagramas</a></li>
+<li><a href="maps.html">Mapas</a></li>
+<li><a href="stories-and-photos.html">Relatos y fotos</a></li>
+<li><a href="data-model-and-editing.html">Modelo de datos y edición</a></li>
+<li><a href="citations.html" aria-current="page">Citas</a></li>
+<li><a href="evidence-board.html">Tablero de pruebas</a></li>
+<li><a href="gramplets.html">Grampletes y Tienda de Grampletes</a></li>
+<li><a href="administration-and-settings.html">Administración y ajustes</a></li>
+</ul>
+<p><strong>Desarrollo y contribuciones</strong></p>
+<ul>
+<li><a href="architecture.html">Arquitectura</a></li>
+<li><a href="under-the-hood.html">Bajo el capó</a></li>
+<li><a href="development.html">Desarrollo</a></li>
+<li><a href="writing-gramplets.html">Escribir grampletes</a></li>
+<li><a href="roadmap.html">Hoja de ruta y limitaciones</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">Repositorio en GitHub</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="Resultados de la búsqueda" hidden></section>
+<article data-lang="es">
+<p>🌐 <em><a href="../citations.html">English</a> · <a href="../de/citations.html">Deutsch</a></em></p>
+<h1 id="citas">Citas</h1>
+<p>Cómo escribe Gramps Connect una cita como texto, cómo una cita copiada de un sitio web pasa a ser una fuente y una cita, y cómo hacer sus propias plantillas. La (i) en un círculo junto a <strong>Cita con formato</strong>, en una cita o una fuente, abre esta página.</p>
+<p>Una <strong>plantilla de cita</strong> hace dos trabajos. <em>Escribe</em> una cita a partir de los campos de la fuente y de la cita, y <em>lee</em> una cita pegada de un sitio web para repartirla en esos campos. Una plantilla por sitio web hace las dos cosas, así que agregar una enseña a Gramps Connect a mostrar y a reconocer las citas de ese sitio.</p>
+<h2 id="lo-que-ve">Lo que ve <a id="what-you-see"></a></h2>
+<h3 id="cita-con-formato">Cita con formato <a id="formatted-citation"></a></h3>
+<p>Una cita seleccionada empieza con <strong>Cita con formato</strong>: su fuente escrita como referencia, con la página, la fecha y la confianza en la línea de abajo, tal como imprime Gramps las notas finales de un informe:</p>
+<pre><code>Smith, John, "Parish Registers", London, 1890, (PR)
+    p. 12 - 1 May 1890 [High]
+</code></pre>
+<p>Una fuente muestra esa misma primera línea como <strong>Fuente con formato</strong>. <strong>Copiar</strong> pone el texto en el portapapeles, listo para pegarlo en un relato, una nota o un correo. Copia a la vez el texto con formato y el texto plano: un procesador de textos o un correo conserva las cursivas y negritas, y en cualquier otro sitio llegan solo las palabras. Las fechas siguen el formato de fecha del árbol (Preferencias &gt; <strong>Fechas</strong>).</p>
+<h3 id="escrita-con-una-plantilla-o-tal-como-se-pegó">Escrita con una plantilla, o tal como se pegó <a id="written-with-a-template-or-as-pasted"></a></h3>
+<p>El texto de una cita se obtiene de una de dos maneras:</p>
+<ul>
+<li><strong>Con una plantilla</strong>: se escribe a partir de los campos de la fuente y de la cita. Sigue cualquier cambio posterior de esos campos.</li>
+<li><strong>Tal como se pegó</strong>: el texto del que se pegó la cita, mostrado exactamente como era (véase <a href="#as-pasted">Tal como se pegó</a>).</li>
+</ul>
+<p>Decide la primera de estas que se cumpla:</p>
+<ol>
+<li>Una elección hecha para <strong>solo esta cita</strong> (una plantilla, o tal como se pegó).</li>
+<li>Una plantilla elegida para <strong>esta fuente</strong>, y por tanto para todas sus citas.</li>
+<li>Una cita que tiene texto pegado y nada elegido se muestra <strong>tal como se pegó</strong>.</li>
+<li>La plantilla establecida en Preferencias para la <strong>clase</strong> de la fuente, que es el tipo de medio de su repositorio (véase <a href="#a-template-for-each-kind-of-source">Una plantilla para cada clase de fuente</a>).</li>
+<li>La <strong>plantilla de visualización predeterminada</strong> del árbol, en Preferencias.</li>
+</ol>
+<p>Una breve línea gris bajo el texto dice siempre cuál es:</p>
+<table>
+<thead>
+<tr>
+<th>La línea dice</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Tal como se pegó: se muestra exactamente como se introdujo, solo para esta cita.</td>
+<td>la cita se muestra con su texto pegado</td>
+</tr>
+<tr>
+<td>Escrita con la plantilla del árbol (Heredado).</td>
+<td>no se eligió nada para ella ni para su fuente</td>
+</tr>
+<tr>
+<td>Escrita con la plantilla Find a Grave, establecida para esta fuente.</td>
+<td>su fuente eligió una plantilla</td>
+</tr>
+<tr>
+<td>Escrita con la plantilla Periódico, establecida para las fuentes de tipo Periódico.</td>
+<td>no se eligió nada, y el árbol establece una plantilla para la clase de su fuente</td>
+</tr>
+<tr>
+<td>Escrita con la plantilla Find a Grave, establecida solo para esta cita.</td>
+<td>esta cita eligió la suya</td>
+</tr>
+<tr>
+<td>Una línea que nombra una plantilla que este árbol no tiene</td>
+<td>la plantilla nombrada ahí se renombró o se eliminó, así que se usa la de su clase o, si no, la del árbol</td>
+</tr>
+</tbody></table>
+<h3 id="las-fechas-de-las-citas-en-las-listas">Las fechas de las citas en las listas <a id="citation-dates-in-lists"></a></h3>
+<p>La lista de citas tiene una columna <strong>Fecha</strong>, la registrada en cada cita (por ejemplo, la fecha de la entrada en un registro), mostrada en el formato de fecha del árbol. Haga clic en su encabezado para ordenar por ella.</p>
+<p><strong>Referenciado por</strong>, en una fuente, enumera sus citas con su página y su fecha, así que es fácil distinguir varias de la misma. En esas filas se omite el título de la fuente, porque es el registro que está viendo. Las citas que figuran en <strong>Referenciado por</strong> en otros sitios (en una nota o un objeto) muestran su fecha después del título de la fuente y la página.</p>
+<h3 id="confianza">Confianza <a id="confidence"></a></h3>
+<p>Al editar una cita, <strong>Confianza</strong> es una lista de los cinco niveles de Gramps: Muy Bajo, Bajo, Normal, Alto y Muy Alto. Una cita nueva empieza en Normal, como en Gramps de escritorio. Normal se omite en el texto con formato, y cualquier otro nivel se muestra entre corchetes después de la página y la fecha.</p>
+<h3 id="quién-puede-cambiarlo">Quién puede cambiarlo <a id="who-can-change-it"></a></h3>
+<p>Todos los que pueden ver una cita ven su texto con formato, <strong>Copiar</strong> y esta (i). <strong>Plantilla</strong>, <strong>Pegar su texto</strong> y pegar una cita nueva cambian registros, así que solo aparecen para quienes pueden editarlos (editores, propietarios y administradores). La plantilla de visualización predeterminada, las plantillas propias del árbol, los elementos de cita, cómo se reconocen las citas pegadas y las plantillas por clase de fuente son ajustes del árbol, en la pestaña <strong>Citas</strong> de Preferencias: todos pueden verlos, y un propietario o administrador del árbol puede cambiarlos.</p>
+<h2 id="pegar-una-cita-de-un-sitio-web">Pegar una cita de un sitio web <a id="pasting-a-citation-from-a-website"></a></h2>
+<h3 id="pegar-una-cita">Pegar una cita <a id="paste-a-citation"></a></h3>
+<p>Sitios como FamilySearch y Find a Grave le dan una cita ya hecha («Copy Citation»). Para convertir una en una fuente y una cita:</p>
+<ul>
+<li>En el editor de una cita nueva, haga clic arriba en <strong>Pegar una cita…</strong>. El editor se abre desde la opción de agregar una cita en la lista de citas, desde el menú Agregar, o desde el <strong>+</strong> de las Citas de un registro &gt; <strong>Crear cita</strong>.</li>
+<li>O, en el <strong>+</strong> de las Citas de un registro, elija <strong>Pegar una cita…</strong> junto a <strong>Crear cita</strong>.</li>
+</ul>
+<p>Pegue la cita en el cuadro. Todavía no se marca nada; la línea de debajo del cuadro dice a qué se parece (véase más abajo).</p>
+<h3 id="marcar-sus-elementos">Marcar sus elementos <a id="marking-its-elements"></a></h3>
+<p>El texto pegado funciona como con un rotulador fluorescente: marca cada parte con el <a href="#citation-elements">elemento de cita</a> que es, como <strong>Título</strong>, <strong>Dirección web</strong> o <strong>Qué es el registro</strong>. Las marcas de la fuente son azules y las de la cita, naranjas, cada una con el nombre de su elemento encima.</p>
+<ul>
+<li><strong>Marcar una parte</strong>: selecciónela y haga clic en su elemento en la barra de herramientas. Los espacios y las comas de los extremos de la selección se omiten.</li>
+<li><strong>Cambiar una marca</strong>: haga clic dentro de ella y elija otro elemento o <strong>Quitar marca</strong>. Cada elemento contiene una sola parte, así que marcarlo otra vez lo mueve.</li>
+<li><strong>Editar el texto</strong> en el propio cuadro. Las marcas lo siguen: escribir dentro de una la agranda, escribir antes de una la desplaza, y un cambio que cruza el borde de una la quita.</li>
+<li><strong>Borrar las marcas</strong> empieza de nuevo.</li>
+</ul>
+<h3 id="se-parece-a-y-dividir-en-elementos">Se parece a, y Dividir en elementos <a id="looks-like-and-split-into-elements"></a></h3>
+<p>Mientras pega o escribe, la línea de debajo del cuadro dice a qué plantilla se parece el texto, por ejemplo a Find a Grave con un 23 %. El porcentaje es la parte del texto que coincide con las palabras propias de esa plantilla. No se marca nada hasta que hace clic en <strong>Dividir en elementos</strong>, que marca el texto como lo lee esa plantilla. Hacer clic otra vez después de editar lo marca de nuevo.</p>
+<p>La lista tiene hasta tres grupos:</p>
+<ul>
+<li><strong>De sus citas anteriores</strong>: <strong>Como</strong> una cita anterior suya, cuando hay una que encaja (véase más abajo). Se elige la primera, antes que cualquier plantilla.</li>
+<li><strong>Reconocida</strong>: la plantilla con la que se reconoció (como mucho una), y <strong>Texto plano</strong>. Texto plano se elige cuando no se reconoce ninguna plantilla: marca usted las partes a mano. Elegirlo y hacer clic en Dividir en elementos quita las marcas de una plantilla.</li>
+<li><strong>También encaja</strong>: todas las demás plantillas en las que encaja el texto, para elegirlas a mano cuando la propuesta es errónea o falta. Aquí va primero la plantilla de visualización predeterminada del árbol; para un texto copiado de un informe de Gramps, suele ser Heredado.</li>
+</ul>
+<p>Cuando el texto tiene un salto de línea, como suele tener el copiado de un informe, se entiende que ahí termina la fuente y empieza la cita.</p>
+<h3 id="marcada-como-una-cita-anterior">Marcada como una cita anterior <a id="marked-like-an-earlier-citation"></a></h3>
+<p>El texto copiado del sitio web de un archivo tiene siempre la misma disposición, pero sus partes suelen tener comas propias («Drents Archief, Assen, access number 1100.18, inventory number 1862, ...»), así que ninguna plantilla puede saber dónde termina una y empieza la siguiente. Cuando ha marcado a mano una de esas citas y la ha guardado, la siguiente ya no lo necesita.</p>
+<p>Cuando el texto pegado empieza igual que una cita pegada anterior (hasta su primera coma), y los dos se dividen en el mismo número de partes por sus comas y puntos y coma, <strong>Se parece a</strong> ofrece <strong>Como Drents Archief, Assen</strong> (con el nombre del archivo de la cita anterior, o de su fuente). <strong>Dividir en elementos</strong> marca entonces cada elemento sobre tantas partes como abarcó la última vez. Se usa la más reciente de esas citas; si sus marcas empezaban o terminaban en medio de una parte, no se puede seguir, y se ofrecen las plantillas habituales.</p>
+<h3 id="cómo-se-reconoce-una-plantilla">Cómo se reconoce una plantilla <a id="how-a-template-is-recognised"></a></h3>
+<p>Casi cualquier texto encaja más o menos en alguna plantilla, porque las comas, las comillas y los paréntesis cuentan como palabras propias de ella. Una plantilla se reconoce, y se elige sin preguntar, solo cuando se cumplen las tres condiciones:</p>
+<ol>
+<li>sus palabras propias son al menos el <strong>5 %</strong> del texto (<strong>Palabras fijas necesarias</strong>);</li>
+<li>eso es al menos <strong>3 veces</strong> la proporción de la siguiente plantilla que divide el texto de otra manera (<strong>Ventaja sobre la siguiente plantilla</strong>): una escrita para una cita queda muy por encima de las demás, mientras que una que solo encaja más o menos tiene rivales cercanas;</li>
+<li>divide el texto de una sola manera.</li>
+</ol>
+<p>Los dos números están en la pestaña Citas de Preferencias. Las plantillas que encajan pero no se reconocen se siguen ofreciendo en <strong>También encaja</strong>.</p>
+<h3 id="guardarla">Guardarla <a id="saving-it"></a></h3>
+<p>Debajo del texto, dos cuadros muestran adónde va cada cosa: la <strong>fuente</strong> y la <strong>cita</strong>. Si el árbol ya tiene una fuente con el título marcado (sin tener en cuenta las mayúsculas), el cuadro dice que ya está en su árbol, con su ID, y la cita nueva se agrega a ella; en esa fuente no cambia nada. <strong>Crear mejor una fuente nueva</strong> las mantiene aparte. Pegue diez citas de Find a Grave y tendrá una sola fuente «Find a Grave» con diez citas.</p>
+<p>Lo mismo vale para el <strong>Sitio web o archivo</strong> marcado: cuando el árbol tiene un repositorio con ese nombre, el cuadro de la fuente dice que ya está en su árbol, con su ID, y una fuente nueva se vincula a él y no a un segundo repositorio con el mismo nombre.</p>
+<p><strong>Continuar</strong> rellena el editor de citas: la fuente (una existente, o una nueva mostrada como tal), la página, la fecha y los atributos. El texto pegado se conserva en la cita como su <strong>Citation text</strong>. Guardar el editor crea la cita, y la fuente y el repositorio nuevos si los hay, en un solo cambio que se puede deshacer desde el Historial. Una cita empezada desde el <strong>+</strong> de un registro se vincula también a ese registro.</p>
+<h3 id="corregir-después-una-cita-pegada">Corregir después una cita pegada <a id="fixing-a-pasted-citation-later"></a></h3>
+<p>En una cita con texto pegado, <strong>Editar el texto pegado</strong> abre el mismo diálogo con sus elementos guardados marcados de nuevo (solo se conserva el texto; las marcas se vuelven a encontrar a partir de los campos guardados). Un campo editado desde entonces, que por eso ya no está en el texto, simplemente no aparece marcado. <strong>Pegar su texto</strong> hace lo mismo en una cita que no tiene ninguno.</p>
+<p><strong>Guardar</strong> escribe los cambios en un solo paso, con un aviso que permite deshacerlo:</p>
+<ul>
+<li>Un elemento al que le quita la marca se borra; un campo que nunca estuvo en el texto (editado después, o agregado a mano) no se toca.</li>
+<li>Marcar otro título de fuente mueve la cita a esa fuente, o a una nueva. La fuente antigua nunca cambia, porque otras citas pueden usarla.</li>
+<li>Vaciar el texto lo quita, y la cita vuelve a la plantilla de su fuente.</li>
+</ul>
+<h3 id="cuando-una-plantilla-la-escribe-exactamente-igual">Cuando una plantilla la escribe exactamente igual <a id="when-a-template-writes-it-exactly"></a></h3>
+<p>Bajo una cita mostrada tal como se pegó, cuando una plantilla escribe ese mismo texto a partir de los campos de la cita, una línea lo dice: «<strong>Find a Grave</strong> escribe esta cita exactamente como se pegó». La opción de usarla para todas las citas de la fuente establece esa plantilla en la fuente y hace que esta cita la siga, como un solo cambio con su Deshacer; <strong>solo esta cita</strong> la establece para esta. En los dos casos el texto pegado se queda en la cita.</p>
+<h2 id="elegir-una-plantilla">Elegir una plantilla <a id="choosing-a-template"></a></h2>
+<h3 id="la-plantilla-de-visualización-predeterminada">La plantilla de visualización predeterminada <a id="the-default-display-template"></a></h3>
+<p>Preferencias &gt; <strong>Citas</strong> &gt; <strong>Plantilla de visualización predeterminada</strong> establece la plantilla que usan todas las citas salvo que ellas o su fuente hayan elegido otra. Solo decide cómo se muestran las citas: para leer una pegada se prueban todas las plantillas. Equivale a la preferencia de Gramps de escritorio sobre el formato de las citas, que Gramps usa para las notas finales de los informes, e <strong>Importar de Gramps de escritorio…</strong> la lee de su <code>gramps.ini</code>.</p>
+<p>Las opciones están agrupadas: las <strong>propias de Gramps</strong> (Heredado, Mejorado), las de <strong>este árbol</strong>, las de <strong>sitios web</strong> y las <strong>generales</strong>. La descripción de debajo dice qué es la elegida, y unas cuantas citas del propio árbol aparecen escritas con ella, para que vea la diferencia antes de pulsar <strong>Guardar</strong>.</p>
+<h3 id="heredado-y-mejorado">Heredado y Mejorado <a id="legacy-and-enhanced"></a></h3>
+<p><strong>Heredado</strong>, la predeterminada, es la plantilla que trae Gramps:</p>
+<pre><code>Author, "Title", Publication info, (Abbreviation)
+    Page - Date [Confidence]
+</code></pre>
+<p>Los campos vacíos se omiten con sus comas, y la confianza solo aparece cuando no es Normal.</p>
+<p><strong>Mejorado</strong>, del complemento CiteEnhanced de Gramps, es igual pero empieza con el primer repositorio de la fuente y su número de catálogo:</p>
+<pre><code>Repository [Call number], Author, "Title", Publication info, (Abbreviation)
+</code></pre>
+<p>Las dos se escriben a partir del registro que ya está en pantalla, así que aparecen al momento, y usan las traducciones de Gramps para su puntuación (comillas francesas en francés, por ejemplo).</p>
+<h3 id="plantillas-que-vienen-con-gramps-connect">Plantillas que vienen con Gramps Connect <a id="templates-that-come-with-gramps-connect"></a></h3>
+<p>Además de Heredado y Mejorado, Gramps Connect trae plantillas para sitios web y para las clases de registro más comunes. Están siempre disponibles, en la plantilla de visualización predeterminada, en el diálogo <strong>Plantilla</strong> y al leer citas pegadas, sin tener que agregar nada antes al árbol:</p>
+<ul>
+<li><strong>Sitios web</strong>: <strong>Find a Grave</strong> y <strong>FamilySearch</strong>, escritas a partir de citas reales copiadas de cada sitio, así que escriben las citas como el sitio y las reconocen al pegarlas.</li>
+<li><strong>Generales</strong>: las <a href="#starter-templates">plantillas de partida</a>, para registros vistos en línea, en un archivo, en un libro, en un periódico o en una lápida.</li>
+</ul>
+<p>Pueden mejorar con las versiones nuevas de Gramps Connect, y las citas que las usan cambian con ellas. Para cambiar una en este árbol, haga una <strong>Nueva plantilla</strong> que parta de ella, con el mismo nombre: la propia del árbol ocupa su lugar, y al eliminarla vuelve la incorporada.</p>
+<h3 id="una-plantilla-para-las-citas-de-una-fuente">Una plantilla para las citas de una fuente <a id="a-template-for-one-sources-citations"></a></h3>
+<p>Un censo, un registro parroquial y un libro suelen citarse de forma distinta. <strong>Plantilla</strong>, en la cita con formato de una cita o una fuente, abre una lista de todas las plantillas: la predeterminada del árbol, <strong>Tal como se pegó</strong>, las propias del árbol, Heredado, Mejorado, y las de sitios web y generales. Cada una se muestra con el registro en el que está ya escrito con ella. Haga clic en una para seleccionarla y luego en <strong>Aplicar</strong>; <strong>Cancelar</strong> no cambia nada.</p>
+<p>En una cita, lo alto de la lista permite elegir entre <strong>Todas las citas de esta fuente</strong> y <strong>Solo esta cita</strong>, para la rara cita que necesita una propia; <strong>Igual que su fuente</strong> lo retira. <strong>Tal como se pegó</strong> solo se ofrece para una cita, porque el texto le pertenece a ella.</p>
+<p>Aquí no se hacen plantillas nuevas: son del árbol, así que las hace en Preferencias un propietario o administrador (véase <a href="#making-a-template">Hacer una plantilla</a>). A ellos, la parte inferior de la lista les ofrece hacer una en Preferencias, que se abre en Citas; los demás ven una nota de que un propietario del árbol puede agregar más.</p>
+<p>La elección se guarda como un atributo <strong>Citation template</strong> de la fuente (o de la cita) que contiene el nombre de la plantilla, así que Gramps de escritorio lo conserva y puede verlo entre los atributos del registro. Los nombres coinciden sean cuales sean sus mayúsculas. Si el árbol ya no tiene una plantilla con ese nombre, se usa la predeterminada del árbol, y la línea gris dice qué nombre no encontró.</p>
+<p>Para elegir una plantilla para muchas fuentes a la vez, selecciónelas en la lista de fuentes y use <strong>Plantilla</strong> en el panel de al lado (véase <a href="data-model-and-editing.html#choosing-a-template-for-many-sources">Elegir una plantilla para muchas fuentes</a>).</p>
+<h3 id="una-plantilla-para-cada-clase-de-fuente">Una plantilla para cada clase de fuente <a id="a-template-for-each-kind-of-source"></a></h3>
+<p>La mayoría de los periódicos de un árbol se citan igual, y también sus libros y sus lápidas. En lugar de elegir una plantilla para cada fuente, Preferencias &gt; <strong>Citas</strong> &gt; <strong>Plantillas para clases de fuente</strong> establece una para cada clase, y todas las fuentes de esa clase la usan salvo que ellas, o una de sus citas, hayan elegido otra.</p>
+<p>La clase de una fuente es su <strong>tipo de medio</strong>: Libro, Periódico, Lápida, Electrónico, Película, Manuscrito, etcétera, la lista que ofrece Gramps de escritorio, o un nombre propio, como «Expediente testamentario». Se establece en el repositorio de la fuente: en su lista <strong>Repositorios</strong>, abra la referencia al repositorio y elija o escriba un <strong>Tipo de medio</strong>. Gramps de escritorio muestra el mismo campo, así que un árbol que ya lo registra no necesita ningún otro cambio. Cuando una fuente tiene más de un repositorio cuenta el primero, el mismo que nombra una cita con formato. Una fuente sin repositorio no tiene tipo de medio, y usa la plantilla predeterminada del árbol.</p>
+<p>En <strong>Agregar un tipo de medio</strong>, elija una clase o escriba su nombre, pulse <strong>Agregar</strong> y elija su plantilla. La lista ofrece los tipos de medio propios de Gramps y los que ya usa su árbol, y un nombre escrito con otras mayúsculas toma la grafía existente. Una clase para la que hay una <a href="#starter-templates">plantilla de partida</a> empieza con ella (un periódico con Periódico, una lápida con Lápida, un libro con Libro, lo electrónico con Registro en línea, y las películas y los manuscritos con Registro de archivo), y puede cambiarla enseguida. <strong>✕</strong> saca una clase de la lista, y eliminar una plantilla saca las clases que la usaban, así que sus fuentes vuelven a la predeterminada del árbol.</p>
+<p>En la lista <strong>Plantilla</strong> de una fuente, la primera opción nombra entonces la plantilla de su clase, por ejemplo <strong>La plantilla para las fuentes de tipo Periódico</strong>, en lugar de la del árbol.</p>
+<h3 id="tal-como-se-pegó">Tal como se pegó <a id="as-pasted"></a></h3>
+<p>El texto pegado de una cita se conserva como su atributo <strong>Citation text</strong>, así que Gramps de escritorio también lo conserva. Elegir <strong>Tal como se pegó</strong> lo muestra exactamente como se introdujo, en lugar de escribirlo a partir de los campos: no cambia cuando se edita la fuente o la cita. Una cita que tiene texto pegado y nada elegido se muestra tal como se pegó, como antes las citas con texto manual.</p>
+<p>Elegir <strong>Igual que su fuente</strong> u otra plantilla conserva el texto en la cita, así que se puede volver a dividir o mostrar tal como se pegó más adelante.</p>
+<h3 id="deshacer-un-cambio">Deshacer un cambio <a id="undoing-a-change"></a></h3>
+<p>Pegar una cita, editar su texto pegado y elegir una plantilla cambian los registros en un solo paso cada uno, así que cada acción aparece en el <strong>Historial</strong> y se puede deshacer ahí como cualquier otra edición, y lo mismo vale para elegir una plantilla para muchas fuentes a la vez. Las plantillas, los elementos de cita, las plantillas por clase de fuente y la plantilla de visualización predeterminada son preferencias: cambian cuando pulsa <strong>Guardar</strong>, y <strong>Revertir</strong> antes de eso descarta sus cambios, pero las preferencias guardadas no tienen historial propio.</p>
+<h2 id="sus-propias-plantillas">Sus propias plantillas <a id="your-own-templates"></a></h2>
+<h3 id="hacer-una-plantilla">Hacer una plantilla <a id="making-a-template"></a></h3>
+<p>Preferencias &gt; <strong>Citas</strong> &gt; <strong>Nueva plantilla</strong> abre el editor de plantillas. Una plantilla tiene un <strong>nombre</strong> y dos líneas, en un recuadro con borde:</p>
+<ul>
+<li>la <strong>línea de la fuente</strong>, escrita para la fuente, y</li>
+<li>la <strong>línea de la cita</strong>, escrita para la cita.</li>
+</ul>
+<p><strong>Partir de</strong> rellena las dos líneas con Heredado, Mejorado, una plantilla de partida o una de un sitio web; estas dos últimas dan también su nombre si la plantilla aún no tiene uno. En lo alto del recuadro, « completa dentro de los acentos graves.» tiene una (i) que abre una breve lista de cómo se escribe una plantilla. Mientras escribe, muestra unas cuantas citas del propio árbol escritas con la plantilla, y nombra cualquier parte que el servidor no pueda leer. <strong>Aceptar</strong> espera a que las dos líneas se lean sin problemas. Una plantilla nueva pasa a ser la de visualización predeterminada del árbol; <strong>Editar</strong> y <strong>Eliminar</strong> están junto a cada una de las plantillas del árbol. Eliminar la predeterminada vuelve a Heredado. Las plantillas se conservan cuando pulsa <strong>Guardar</strong>.</p>
+<h3 id="probarla-con-una-cita-pegada">Probarla con una cita pegada <a id="trying-it-on-a-pasted-citation"></a></h3>
+<p>Debajo de los ejemplos, <strong>Probarla con una cita pegada</strong> toma una cita copiada de un sitio web y muestra cómo la lee la plantilla: el texto con sus elementos marcados, y si la plantilla vuelve a escribir el texto exactamente igual. Si no encaja, dice por qué: no todas sus palabras propias están en el texto, o encaja solo poniendo casi todo el texto en un elemento. Una plantilla con un hueco que calcula algo (una función, por ejemplo) sigue escribiendo citas, pero no puede leer las pegadas, y dice cuál es el hueco. Lo más fácil para escribir la plantilla de un sitio web es partir de tres o cuatro citas reales de ese sitio, e ir ajustándola hasta que cada una se divida como quiere.</p>
+<h3 id="cómo-se-escribe-una-plantilla">Cómo se escribe una plantilla <a id="how-a-template-is-written"></a></h3>
+<p>Una plantilla es texto corriente, con los elementos de cita que hay que rellenar entre acentos graves. La línea de la cita de la plantilla de partida Registro en línea, por ejemplo, es así:</p>
+<pre><code>[`Qué es el registro`][ (`Dirección web`[ : accessed `Fecha de consulta`])][; citing `Dónde está el original`][, `Página o número`]
+</code></pre>
+<ul>
+<li><strong><code>`Nombre del elemento`</code></strong> se reemplaza por el valor de ese elemento: cualquier nombre de los <a href="#citation-elements">Elementos de la cita</a>. Tab completa los nombres, y cada uno se muestra con el sitio donde se guarda.</li>
+<li><strong>Cualquier otra cosa</strong> entre acentos graves es una expresión de <a href="goql.html">GOQL</a>, igual que en una <a href="search-and-filters.html#adding-a-column-of-your-own">columna de lista</a>, así que puede seguir enlaces a otros registros: un atributo sin nombre de elemento, como <code>`attribute_list['Film'].value`</code>, o una función como <code>`len(notes)`</code> (véase <a href="#fields-you-can-use">Campos que puede usar</a>).</li>
+<li><strong>Las plantillas se guardan con las rutas de los campos</strong>, no con los nombres de los elementos, así que las versiones anteriores de Gramps Connect y el servidor las leen sin cambios, y renombrar un elemento nunca estropea una plantilla.</li>
+<li><strong><code>[ ... ]</code></strong> es una parte opcional: se omite cuando está vacío algún campo de dentro, así que un autor o una página que faltan nunca dejan una coma o un guion sueltos. Las partes opcionales pueden ir unas dentro de otras; que una interior esté vacía no quita la exterior.</li>
+<li><strong>Los separadores al principio de una parte</strong> (espacios, <code>,</code> <code>;</code> <code>:</code> <code>.</code> y guiones) se omiten también cuando no hay nada antes de la parte en su línea. Así, <code>`author`[, "`title`"]</code> da <code>"Title"</code>, y no <code>, "Title"</code>, cuando no hay autor. Un <code>(</code> o unas comillas se conservan.</li>
+<li><strong>La puntuación sobrante se limpia</strong> una vez escrita la línea, así que un campo vacío fuera de <code>[ ]</code> tampoco deja signos sueltos: se omite una coma, un punto y coma o unos dos puntos justo después de otro de esos signos, al final mismo de la línea (aunque sea justo antes de unas comillas de cierre) o junto a un paréntesis o corchete; desaparecen <code>()</code>, <code>[]</code> y <code>""</code> si están vacíos; y los espacios dobles pasan a ser uno. Así, <code>"Title,"</code> sin nada detrás pasa a ser <code>"Title"</code>, y <code>"Local News," , p. 3</code> pasa a ser <code>"Local News," p. 3</code>. Solo se limpia la puntuación que escribió la plantilla, nunca nada del valor de un campo.</li>
+<li><strong><code>*italic*</code> y <code>**bold**</code></strong> funcionan como en Markdown: <code>*`title`*</code> escribe el título en cursiva. Estas marcas solo se leen en el texto propio de la plantilla, nunca en el valor de un campo, y una marca abierta dentro de una parte <code>[ ]</code> tiene que cerrarse en esa misma parte.</li>
+<li><strong>Una barra invertida</strong> convierte el carácter siguiente en texto corriente: <code>\[</code> y <code>\]</code> para los corchetes, <code>\`</code> para un acento grave, <code>\*</code> para un asterisco, <code>\\</code> para una barra invertida.</li>
+</ul>
+<h3 id="elementos-de-la-cita">Elementos de la cita <a id="citation-elements"></a></h3>
+<p>Las partes de las que se compone una cita, según la terminología de <em>Evidence Explained</em>: las plantillas se escriben con sus nombres, y las citas pegadas se dividen en ellas. Preferencias &gt; <strong>Citas</strong> &gt; <strong>Elementos de la cita</strong> enumera cada uno con el sitio donde se guarda. Los azules están en la fuente, compartidos por todas sus citas; los naranjas, en la cita.</p>
+<table>
+<thead>
+<tr>
+<th>Elemento</th>
+<th>Se guarda en</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Título</td>
+<td>el título de la fuente</td>
+</tr>
+<tr>
+<td>Autor</td>
+<td>el autor de la fuente</td>
+</tr>
+<tr>
+<td>Editorial, año</td>
+<td>la información de publicación de la fuente</td>
+</tr>
+<tr>
+<td>Título corto</td>
+<td>la abreviatura de la fuente</td>
+</tr>
+<tr>
+<td>Clase de registro</td>
+<td>el atributo <strong>Medium</strong> de la fuente</td>
+</tr>
+<tr>
+<td>Sitio web o archivo</td>
+<td>el nombre del primer repositorio de la fuente</td>
+</tr>
+<tr>
+<td>Número de catálogo</td>
+<td>su número de catálogo en él</td>
+</tr>
+<tr>
+<td>Dónde está el original</td>
+<td>el atributo <strong>Original</strong> de la fuente</td>
+</tr>
+<tr>
+<td>Qué es el registro</td>
+<td>el atributo <strong>Item</strong> de la cita</td>
+</tr>
+<tr>
+<td>Página o número</td>
+<td>el volumen/página de la cita</td>
+</tr>
+<tr>
+<td>Dirección web</td>
+<td>el atributo <strong>URL</strong> de la cita</td>
+</tr>
+<tr>
+<td>Fecha de consulta</td>
+<td>el atributo <strong>Accessed</strong> de la cita</td>
+</tr>
+<tr>
+<td>Fecha del registro</td>
+<td>la fecha de la cita</td>
+</tr>
+<tr>
+<td>Registro original</td>
+<td>el atributo <strong>Original</strong> de la cita</td>
+</tr>
+<tr>
+<td>Contribuidor</td>
+<td>el atributo <strong>Contributor</strong> de la cita</td>
+</tr>
+<tr>
+<td>Confianza</td>
+<td>la confianza de la cita</td>
+</tr>
+</tbody></table>
+<p>Puede renombrarlos, cambiar su orden (la barra de herramientas para marcar lo sigue), quitarlos, o usar <strong>Agregar un elemento</strong> para otro atributo, como «Cementerio». <strong>Restablecer los valores predeterminados</strong> devuelve la lista a como estaba. Un atributo que no tiene nombre aquí se muestra con el suyo propio.</p>
+<h3 id="campos-que-puede-usar">Campos que puede usar <a id="fields-you-can-use"></a></h3>
+<p>Además de los nombres de los elementos, una plantilla puede usar cualquier campo por su ruta. En la <strong>línea de la fuente</strong>, los campos son los de la fuente:</p>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Qué es</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>`title`</code>, <code>`author`</code></td>
+<td>el título y el autor de la fuente</td>
+</tr>
+<tr>
+<td><code>`pubinfo`</code></td>
+<td>su información de publicación</td>
+</tr>
+<tr>
+<td><code>`abbrev`</code></td>
+<td>su abreviatura</td>
+</tr>
+<tr>
+<td><code>`gramps_id`</code></td>
+<td>su ID de Gramps, p. ej. S0012</td>
+</tr>
+<tr>
+<td><code>`repositories[0].name`</code></td>
+<td>el nombre del primer repositorio que la conserva</td>
+</tr>
+<tr>
+<td><code>`reporef_list[0].call_number`</code></td>
+<td>su número de catálogo en él</td>
+</tr>
+<tr>
+<td><code>`reporef_list[0].media_type`</code></td>
+<td>su tipo de medio en él (libro, película, electrónico, ...)</td>
+</tr>
+<tr>
+<td><code>`attribute_list['Film'].value`</code></td>
+<td>el valor de su atributo «Film»</td>
+</tr>
+</tbody></table>
+<p>En la <strong>línea de la cita</strong>, los campos son los de la cita:</p>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Qué es</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>`page`</code></td>
+<td>el volumen/página de la cita</td>
+</tr>
+<tr>
+<td><code>`date`</code></td>
+<td>su fecha, en el formato de fecha del árbol</td>
+</tr>
+<tr>
+<td><code>`confidence`</code></td>
+<td>su confianza, por su nombre (de Muy Bajo a Muy Alto); Normal no muestra nada</td>
+</tr>
+<tr>
+<td><code>`gramps_id`</code></td>
+<td>su ID de Gramps</td>
+</tr>
+<tr>
+<td><code>`attribute_list['URL'].value`</code></td>
+<td>el valor de uno de sus atributos</td>
+</tr>
+<tr>
+<td><code>`source.title`</code></td>
+<td>un campo de su fuente: <code>source.</code> y luego cualquier campo de la fuente</td>
+</tr>
+</tbody></table>
+<p><code>[1]</code> en lugar de <code>[0]</code> llega al segundo repositorio, y así sucesivamente. El tipo de un atributo se escribe como lo muestra Gramps, sea uno propio («Film») o uno de los incorporados de Gramps; véase <a href="search-and-filters.html#an-attribute-by-its-type">Un atributo por su tipo</a>.</p>
+<h3 id="plantillas-de-partida">Plantillas de partida <a id="starter-templates"></a></h3>
+<p>Gramps Connect trae cinco plantillas para las clases de registro más comunes, escritas en el estilo por capas que usan los genealogistas para citar fuentes (el descrito en los libros de Elizabeth Shown Mills). Elija una con <strong>Plantilla</strong> para las fuentes a las que convenga, o empiece una plantilla propia con ella mediante <strong>Partir de</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Plantilla</th>
+<th>Para</th>
+<th>Ejemplo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Registro en línea</strong></td>
+<td>un registro visto en un sitio web: FamilySearch, Ancestry, FindMyPast, FreeBMD, Find a Grave, un índice en línea</td>
+<td>"England and Wales Census, 1881," database with images, <em>FamilySearch</em><br>John Smith household, Leeds, Yorkshire (https://… : accessed 22 November 2026); citing The National Archives, Kew, RG11/4321, folio 56, page 7</td>
+</tr>
+<tr>
+<td><strong>Registro de archivo</strong></td>
+<td>un censo, un registro parroquial o un registro civil visto en un archivo o en microfilm</td>
+<td>St Peter's Parish, Baptisms 1810-1840, Leeds, Yorkshire; West Yorkshire Archive Service, RDP68/3/1<br>John Smith baptism, p. 12, no. 96 (3 May 1820); microfilm 1,234,567</td>
+</tr>
+<tr>
+<td><strong>Libro</strong></td>
+<td>un libro impreso</td>
+<td>Jane Doe, <em>A History of Leeds</em> (London: Smith &amp; Co., 1890)<br>p. 45</td>
+</tr>
+<tr>
+<td><strong>Periódico</strong></td>
+<td>un artículo, impreso o en un archivo en línea</td>
+<td><em>Leeds Mercury</em> (Leeds, Yorkshire)<br>"Local News," 4 May 1890, p. 3, col. 2</td>
+</tr>
+<tr>
+<td><strong>Lápida</strong></td>
+<td>una lápida o un monumento conmemorativo</td>
+<td>Beckett Street Cemetery, Leeds, Yorkshire<br>John Smith gravestone, section B, grave 412, photographed 12 June 2019</td>
+</tr>
+</tbody></table>
+<p>Cualquier parte sin nada registrado se omite, así que una fuente sin repositorio o una cita sin URL se siguen leyendo bien.</p>
+<h3 id="dónde-va-cada-parte">Dónde va cada parte <a id="where-each-part-goes"></a></h3>
+<p>Las plantillas de partida usan los campos propios de Gramps siempre que hay uno:</p>
+<table>
+<thead>
+<tr>
+<th>Parte de la cita</th>
+<th>Dónde se guarda</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Título de la base de datos, el registro, el libro o el periódico</td>
+<td>el <strong>Título</strong> de la fuente</td>
+</tr>
+<tr>
+<td>Autor</td>
+<td>el <strong>Autor</strong> de la fuente</td>
+</tr>
+<tr>
+<td>Editorial, lugar y año («London: Smith &amp; Co., 1890»)</td>
+<td>la <strong>información de publicación</strong> de la fuente</td>
+</tr>
+<tr>
+<td>Sitio web o archivo</td>
+<td>un <strong>Repositorio</strong> (su nombre)</td>
+</tr>
+<tr>
+<td>Referencia de archivo o película de toda la fuente</td>
+<td>el <strong>Número de catálogo</strong> de la referencia al repositorio</td>
+</tr>
+<tr>
+<td>Volumen, página, folio, entrada, distrito de empadronamiento</td>
+<td>el <strong>volumen/página</strong> de la cita</td>
+</tr>
+<tr>
+<td>Fecha del registro (en una lápida, cuándo se fotografió)</td>
+<td>la <strong>Fecha</strong> de la cita</td>
+</tr>
+<tr>
+<td>Una transcripción</td>
+<td>una <strong>Nota</strong> en la cita</td>
+</tr>
+</tbody></table>
+<p>Para lo que Gramps no tiene campo leen estos atributos, que se agregan en los Atributos propios de la fuente o de la cita:</p>
+<table>
+<thead>
+<tr>
+<th>Atributo</th>
+<th>En</th>
+<th>Qué contiene</th>
+<th>Ejemplo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Place</strong></td>
+<td>Fuente</td>
+<td>el lugar que abarca la colección, o dónde está un periódico o un cementerio</td>
+<td>Leeds, Yorkshire</td>
+</tr>
+<tr>
+<td><strong>Medium</strong></td>
+<td>Fuente</td>
+<td>la forma que tiene</td>
+<td>database with images</td>
+</tr>
+<tr>
+<td><strong>Original</strong></td>
+<td>Fuente</td>
+<td>los registros originales de los que se hizo una base de datos en línea</td>
+<td>The National Archives, Kew</td>
+</tr>
+<tr>
+<td><strong>Item</strong></td>
+<td>Cita</td>
+<td>qué registro es</td>
+<td>John Smith household</td>
+</tr>
+<tr>
+<td><strong>URL</strong></td>
+<td>Cita</td>
+<td>la dirección web del propio registro</td>
+<td><a href="https://www.familysearch.org/ark:/…" target="_blank" rel="noreferrer noopener">https://www.familysearch.org/ark:/…</a></td>
+</tr>
+<tr>
+<td><strong>Accessed</strong></td>
+<td>Cita</td>
+<td>cuándo lo vio en línea, como lo escribiría usted</td>
+<td>22 November 2026</td>
+</tr>
+<tr>
+<td><strong>Film</strong></td>
+<td>Cita</td>
+<td>un número de película, cuando cambia de un registro a otro</td>
+<td>1,234,567</td>
+</tr>
+</tbody></table>
+<p>Los atributos se conservan tal como se escriben, y Gramps de escritorio también los conserva. Sus propias plantillas pueden usar los nombres de atributo que quiera; estos son simplemente los que leen las de partida.</p>
+<h3 id="datos-privados">Datos privados <a id="private-data"></a></h3>
+<p>Una plantilla no puede mostrar a nadie más de lo que puede ver. Para quien no puede ver registros privados (un invitado), un atributo, un repositorio o una fuente privados están simplemente vacíos, así que su parte de la plantilla se omite.</p>
+<h3 id="velocidad">Velocidad <a id="speed"></a></h3>
+<p>Las plantillas las rellena el servidor, así que el texto con formato de una cita aparece un momento después que el resto de su página; Heredado y Mejorado aparecen al momento.</p>
+<p>Algunos sitios rellenan ellos mismos las plantillas, en el navegador, así que se ven al momento:</p>
+<ul>
+<li>El diálogo <strong>Plantilla</strong> escribe este registro con todas las plantillas en cuanto se abre.</li>
+<li>Los <strong>Ejemplos de este árbol</strong> del editor de plantillas cambian mientras escribe. El servidor sigue comprobando la plantilla cuando deja de escribir, y nombra cualquier parte que no pueda leer.</li>
+<li>El tablero de pruebas y <strong>¿Tiene una pista?</strong> rellenan las plantillas a partir de los registros del tablero, así que las citas aún sin guardar se ven también con la plantilla propia del árbol.</li>
+</ul>
+<p>Leen los mismos campos, posiciones <code>[0]</code>, atributos <code>['Name']</code>, <code>source.</code> y <code>repositories[0].</code> que el servidor. Una plantilla que usa algo más (una función de GOQL como <code>len()</code>) la sigue rellenando el servidor. Para un invitado en un árbol muy grande, esto puede tardar alrededor de un segundo. Volver a una cita que acaba de ver muestra su texto enseguida mientras se comprueba de nuevo.</p>
+<h2 id="una-bibliografía-de-las-fuentes-de-un-registro">Una bibliografía de las fuentes de un registro <a id="a-bibliography-of-a-records-sources"></a></h2>
+<p>El gramplete de vista <strong>Bibliografía</strong> (de la Tienda de Grampletes, para personas, familias, eventos, lugares, objetos, fuentes y citas) enumera todas las fuentes que hay detrás del registro seleccionado como una bibliografía numerada: cada fuente una vez, con sus citas debajo señaladas con letras, cada una escrita en su propio formato, y un <strong>Copiar</strong> para la lista entera. Haga clic en un número para abrir su fuente, o en una letra para abrir esa cita. En una persona reúne sus propias citas y las de sus nombres, eventos y familias. Los autores de grampletes pueden mostrar la misma lista con <code>bibliography()</code>; véase <a href="gramplets.html#bibliographies-in-your-own-gramplets">Grampletes</a>.</p>
+<h2 id="gramps-de-escritorio">Gramps de escritorio <a id="gramps-desktop"></a></h2>
+<p>Todo lo descrito aquí se guarda de formas que Gramps de escritorio conserva:</p>
+<ul>
+<li>El texto pegado es el atributo <strong>Citation text</strong> de la cita.</li>
+<li>Una plantilla elegida, o Tal como se pegó, es un atributo <strong>Citation template</strong> de la fuente o de la cita.</li>
+<li>La plantilla de visualización predeterminada, las plantillas y los elementos de cita del árbol forman parte de sus Preferencias.</li>
+</ul>
+<p>Sin embargo, Gramps de escritorio no los usa para escribir sus informes: estos siguen su propia preferencia sobre el formato de las citas. Los atributos simplemente se quedan en los registros, visibles en los editores de Gramps de escritorio, y vuelven a Gramps Connect sin cambios.</p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/Citations.es">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>

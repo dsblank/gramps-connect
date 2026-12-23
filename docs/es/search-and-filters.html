@@ -56,9 +56,11 @@
 <li><a href="goql.html">GOQL (búsqueda avanzada)</a></li>
 <li><a href="charts.html">Diagramas</a></li>
 <li><a href="maps.html">Mapas</a></li>
-<li><a href="stories-and-photos.html">Historias y fotos</a></li>
+<li><a href="stories-and-photos.html">Relatos y fotos</a></li>
 <li><a href="data-model-and-editing.html">Modelo de datos y edición</a></li>
-<li><a href="gramplets.html">Gramplets y tienda de complementos</a></li>
+<li><a href="citations.html">Citas</a></li>
+<li><a href="evidence-board.html">Tablero de pruebas</a></li>
+<li><a href="gramplets.html">Grampletes y Tienda de Grampletes</a></li>
 <li><a href="administration-and-settings.html">Administración y ajustes</a></li>
 </ul>
 <p><strong>Desarrollo y contribuciones</strong></p>
@@ -66,7 +68,7 @@
 <li><a href="architecture.html">Arquitectura</a></li>
 <li><a href="under-the-hood.html">Bajo el capó</a></li>
 <li><a href="development.html">Desarrollo</a></li>
-<li><a href="writing-gramplets.html">Escribir Gramplets</a></li>
+<li><a href="writing-gramplets.html">Escribir grampletes</a></li>
 <li><a href="roadmap.html">Hoja de ruta y limitaciones</a></li>
 </ul>
 <hr>
@@ -86,6 +88,11 @@ relacionado con ella aparece al lado: sus eventos, familia, fotos, notas y
 fuentes. Haga clic en cualquiera de ellos y sus detalles se abren debajo,
 mientras la lista y su selección original se quedan exactamente donde
 estaban, por mucho que profundice.</p>
+<h3 id="lo-que-ofrece-el-panel-inferior">Lo que ofrece el panel inferior <a id="what-the-lower-pane-offers"></a></h3>
+<p>El panel inferior muestra un registro al que llegó siguiendo un enlace, así que no
+tiene botón <strong>Agregar</strong>. Para agregar una persona, una familia, un evento u otro
+registro, use el botón de agregar del panel superior o el menú <strong>Agregar</strong>.
+<strong>Editar</strong>, <strong>Eliminar</strong> y los demás botones del registro siguen ahí.</p>
 <h3 id="atrás-y-adelante">Atrás y Adelante <a id="back-and-forward"></a></h3>
 <p>Las dos flechas junto al nombre Gramps Connect en la parte superior de
 cada página recorren hacia atrás y hacia adelante los sitios por los que
@@ -98,29 +105,41 @@ la flecha Atrás de la aplicación se detiene en la primera página que abrió
 en Gramps Connect en lugar de sacarle del sitio. En la aplicación de
 escritorio, que no tiene barra de herramientas del navegador, estas
 flechas son la forma de volver atrás.</p>
+<h3 id="los-enlaces-nombran-su-árbol">Los enlaces nombran su árbol <a id="links-name-their-tree"></a></h3>
+<p>La dirección de cada página incluye el árbol al que pertenece, como
+<code>#/t/&lt;tree ID&gt;/</code> antes del resto. Un enlace que copia y envía a alguien apunta a ese
+árbol, no a aquel en el que la otra persona tenga la sesión iniciada. Los enlaces
+antiguos sin árbol siguen funcionando: se abren en su árbol actual, y a la dirección
+se le agrega el árbol.</p>
+<p>Si abre un enlace hecho en otro árbol, Gramps Connect no lo sigue, porque sus
+registros no existen en el árbol en el que tiene la sesión iniciada. En su lugar, un
+mensaje dice que el enlace es de otro árbol. Un administrador del sitio ve además el
+nombre de ese árbol. <strong>Quedarse aquí</strong> cierra el mensaje.
+<strong>Iniciar sesión en ese árbol</strong> cierra su sesión y conserva el enlace, para que se
+abra en cuanto la inicie con una cuenta de ese árbol.</p>
 <h2 id="buscar-en-todo-el-árbol">Buscar en todo el árbol <a id="searching-the-whole-tree"></a></h2>
 <p>Un único cuadro de búsqueda busca en todos los tipos de registro
 (personas, familias, eventos, lugares, fuentes) a la vez. Los resultados se
 presentan como los de un buscador, ordenados por lo bien que encaja cada
 uno, con un fragmento de contexto.</p>
+<h3 id="el-cuadro-de-búsqueda-de-arriba">El cuadro de búsqueda de arriba <a id="the-search-box-at-the-top"></a></h3>
+<p>Arriba a la derecha de cada página hay un cuadro <strong>Buscar en todo</strong>. Escriba lo que
+busca y pulse Intro para ver lo que coincide en todo el árbol. Es la misma búsqueda
+que <strong>Ver &gt; Buscar en todo</strong>, y no aparece en esa página, que tiene su propio cuadro.</p>
+<p>En una ventana estrecha el cuadro no se muestra; use ahí <strong>Ver &gt; Buscar en todo</strong>.</p>
 <h3 id="el-menú-ver">El menú Ver <a id="the-view-menu"></a></h3>
 <p><strong>Ver → Buscar en todo</strong> es el primer elemento del menú Ver. Debajo
 están las formas de volver a registros que ya conoce: <strong>Marcadores</strong>,
 <strong>Visitados</strong> y <strong>Registro de cambios</strong>.</p>
-<p>Tras un separador vienen las imágenes del árbol entero. <strong>Mapa de todo</strong>
-y <strong>Cronología de todo</strong> muestran todos los registros, a diferencia de
-los botones Mapa y Cronología de un registro concreto, que muestran solo
-ese. <strong>Diagramas, persona inicial</strong> abre los diagramas del árbol en su
+<p>Tras un separador vienen las imágenes del árbol entero. <strong>Ver todos en el mapa</strong>
+y <strong>Todos en el cronograma</strong> muestran todos los registros, a diferencia de
+los botones Mapa y Cronograma de un registro concreto, que muestran solo
+ese. <strong>Gráficos, persona inicial</strong> abre los diagramas del árbol en su
 <a href="#the-home-person">persona inicial</a>, o le pide que elija a alguien si no
 ha elegido una.</p>
 <p>Un último grupo, tras otro separador, abre las listas propias de la
-aplicación: <strong>Salida</strong>, <strong>Discusiones</strong>, <strong>Historias</strong> y <strong>Blog</strong>, las
+aplicación: <strong>Salida</strong>, <strong>Conversaciones</strong>, <strong>Relatos</strong> y <strong>Blog</strong>, las
 mismas listas que en la barra lateral.</p>
-<h3 id="primero-las-mejores-coincidencias">Primero las mejores coincidencias <a id="best-matches-first"></a></h3>
-<p>La coincidencia más cercana está siempre arriba. Gramps Web API 3.25.0
-cambió la forma de puntuar los resultados de búsqueda, y la aplicación
-lee cualquiera de los dos tipos de puntuación, así que el orden es el
-mismo sea cual sea la versión de su servidor.</p>
 <h3 id="buscar-en-su-idioma">Buscar en su idioma <a id="searching-in-your-language"></a></h3>
 <p>La búsqueda usa el idioma que ha elegido para la aplicación. Los datos
 bajo cada resultado (fechas, tipos de evento) aparecen en ese idioma. En
@@ -135,12 +154,23 @@ alguien lo crea, por ejemplo tras actualizar a Gramps Web API 3.25.0, que
 sustituyó el índice antiguo por uno nuevo.</p>
 <p>Cuando el índice está vacío, la página de búsqueda lo dice en lugar de
 simplemente no encontrar nada. Los propietarios del árbol y los
-administradores ven ahí mismo un botón <strong>Crear índice de búsqueda</strong>; en
+administradores ven ahí mismo un botón <strong>Crear el índice de búsqueda</strong>; en
 cuanto termina, la búsqueda que escribió se vuelve a ejecutar. A los demás
 se les indica que se lo pidan al propietario del árbol, que también puede
-crearlo desde <strong>Herramientas → Reconstruir índice de búsqueda</strong>. Mientras
+crearlo desde <strong>Herramientas → Reconstruir el índice de búsqueda</strong>. Mientras
 el servidor está creando el índice por sí solo, la página también lo dice
 y le pide que vuelva a intentarlo en unos minutos.</p>
+<h3 id="cuando-al-índice-de-búsqueda-le-faltan-la-mayoría-de-los-registros">Cuando al índice de búsqueda le faltan la mayoría de los registros <a id="when-the-search-index-is-missing-most-records"></a></h3>
+<p>Un índice también puede estar solo en parte lleno. Cada registro que guarda en Gramps
+Connect se agrega al índice, incluso cuando este nunca se creó. Por eso un árbol con el
+índice sin crear puede contener igualmente unos pocos registros, como un expediente que
+guardó en el tablero de pruebas. Las búsquedas encuentran entonces esos pocos registros y
+se les escapa todo lo demás.</p>
+<p>Cuando el índice contiene menos de la mitad de los registros del árbol, la página de
+búsqueda muestra un aviso. Los propietarios y administradores del árbol tienen ahí mismo un
+botón <strong>Reconstruir el índice de búsqueda</strong>; a los demás se les dice que se lo pidan al
+propietario. El cuadro <strong>Agregar al tablero</strong> del tablero de pruebas y
+<strong>Ver &gt; Registro de cambios</strong> muestran el mismo aviso.</p>
 <h3 id="registros-cambiados-recientemente">Registros cambiados recientemente <a id="recently-changed-records"></a></h3>
 <p><strong>Ver → Registro de cambios</strong> muestra todos los registros del árbol con
 el cambiado más recientemente primero, lo haya cambiado quien lo haya
@@ -154,7 +184,7 @@ cambio:</p>
 <ul>
 <li><strong>Cuándo:</strong> la fecha y hora, y cuánto tiempo hace de eso.</li>
 <li><strong>Quién:</strong> la persona que lo hizo.</li>
-<li><strong>Qué:</strong> si el registro se añadió o se actualizó, qué campos cambiaron
+<li><strong>Qué:</strong> si el registro se agregó o se actualizó, qué campos cambiaron
 y cuántos cambios ha tenido en total.</li>
 </ul>
 <p>Las columnas Quién y Qué vienen del historial de cambios del registro, el
@@ -163,12 +193,12 @@ vez antes de que el servidor guardara historial, o solo desde Gramps de
 escritorio, muestra ahí «No registrado». En una ventana estrecha, las
 columnas pasan debajo de cada registro.</p>
 <p>La página muestra veinte cada vez; <strong>Cargar más</strong> al final trae los
-veinte siguientes. Las discusiones, historias y mensajes de chat se
+veinte siguientes. Las conversaciones, los relatos y los mensajes de chat se
 omiten, ya que tienen sus propias páginas. Es la versión completa de la
 tarjeta <strong>Registro de cambios</strong> de la página de Inicio, cuyo enlace
 <strong>Ver todos los cambios</strong> la abre.</p>
 <p>Lee el mismo índice de búsqueda que la búsqueda en todo el árbol, así que
-muestra el mismo aviso y el mismo botón <strong>Crear índice de búsqueda</strong>
+muestra el mismo aviso y el mismo botón <strong>Crear el índice de búsqueda</strong>
 cuando el índice no se ha creado.</p>
 <h3 id="registros-que-ha-visitado">Registros que ha visitado <a id="records-youve-visited"></a></h3>
 <p><strong>Ver → Visitados</strong> muestra los registros que ha abierto, el más reciente
@@ -183,29 +213,58 @@ teclado no llene la página. Seguir un enlace a un registro, un resultado
 de búsqueda, o Atrás y Adelante también cuenta. El primer registro que
 una lista selecciona por sí sola al abrirla no cuenta.</p>
 <p>La lista se guarda en su navegador, no en el servidor, así que es solo
-suya y solo en ese ordenador: la aplicación de escritorio y un navegador
+suya y solo en ese equipo: la aplicación de escritorio y un navegador
 web guardan cada uno la suya. Guarda sus últimos 200 registros, con una
 lista aparte para cada árbol y cada persona que inicia sesión. Los
 registros eliminados desde que los abrió desaparecen de la lista.
-<strong>Borrar historial</strong> arriba la vacía.</p>
+<strong>Borrar el historial</strong> arriba la vacía.</p>
 <p>La tarjeta <strong>Visitados recientemente</strong> de la página de Inicio muestra los
 últimos ocho, con <strong>Ver todos los visitados</strong> para abrir esta página.</p>
+<p>La lista de arriba es la pestaña <strong>Registros</strong>. La pestaña <strong>Actividad</strong>, a su lado en lo
+alto de la página, muestra en cambio su investigación paso a paso.</p>
+<h3 id="la-actividad-de-su-investigación">La actividad de su investigación <a id="your-research-activity"></a></h3>
+<p><strong>Ver &gt; Visitados &gt; Actividad</strong> enumera todos los pasos de su investigación en el orden en
+que los dio, primero el más reciente. Incluye los registros que abre, las listas, mapas,
+cronogramas y gráficos que mira, las búsquedas en una lista o en Buscar en todo, los filtros
+que aplica, los sitios que abre desde Búsqueda externa, la ventana de parentesco, los
+informes, los grampletes y sus propias ediciones. A diferencia de la pestaña Registros, uno
+que abre tres veces aparece tres veces.</p>
+<p>Los pasos se agrupan en sesiones. Una pausa de media hora o más empieza una nueva. El
+encabezado de cada sesión muestra su día, su hora de inicio y de fin, cuánto duró y cuántos
+pasos tuvo. Cada paso muestra la hora a la que lo dio y, a la derecha, cuánto le dedicó más o
+menos: el tiempo hasta el paso siguiente. No se cuenta el tiempo en que la pestaña de la
+aplicación estuvo en segundo plano.</p>
+<p>Haga clic en un paso para volver a él. Un registro o un diagrama se abre de nuevo, una
+búsqueda se repite con las mismas palabras, un filtro se aplica otra vez y un sitio externo se
+abre con la misma búsqueda. Los informes y los grampletes se enumeran, pero no se pueden
+repetir desde aquí. Un registro eliminado desde entonces aparece como «(eliminado)».</p>
+<p>Varios registros de la misma clase abiertos seguidos se pliegan en una sola línea, y también
+varias ediciones de un mismo registro. Haga clic en la línea para ver cada paso.</p>
+<p>Sus pasos se guardan solo en este navegador, como la pestaña Registros, con una lista aparte
+para cada árbol y cada persona que inicia sesión. Conserva los últimos 3000. Sus ediciones son
+distintas: vienen del historial de cambios del propio árbol, así que aquí aparecen también las
+que hizo en otro equipo. Alguien con el papel de invitado no ve ediciones. <strong>Borrar la
+actividad</strong> vacía la lista de pasos, pero deja sus ediciones en el historial del árbol.</p>
+<p>La tarjeta <strong>Actividad reciente</strong> de la página Inicio muestra sus últimos ocho pasos, cada uno
+con el tiempo que ha pasado. Omite los registros que abrió, porque ya los muestra la tarjeta
+<strong>Visitados recientemente</strong>. Haga clic en uno para volver a él, igual que en esta página. <strong>Ver
+toda la actividad</strong> abre la pestaña Actividad.</p>
 <h3 id="marcadores">Marcadores <a id="bookmarks"></a></h3>
 <p>La estrella junto al nombre de un registro en sus detalles lo marca como
 marcador; haga clic otra vez para quitar el marcador. <strong>Ver →
 Marcadores</strong> los muestra todos, con una sección para cada tipo de
 registro (personas, familias, lugares, etc.) en el orden en que se
-añadieron, y cuándo cambió por última vez cada registro. Las pestañas de
+agregaron, y cuándo cambió por última vez cada registro. Las pestañas de
 arriba muestran solo un tipo.</p>
 <p>Son los propios marcadores de Gramps, guardados en el propio árbol, así
 que todos los que trabajan en el árbol ven la misma lista, y también
-Gramps de escritorio si abre la misma base de datos. Añadir o quitar uno
+Gramps de escritorio si abre la misma base de datos. Agregar o quitar uno
 requiere permiso para editar el árbol. Los demás solo ven la estrella en
 los registros que ya tienen marcador, y no pueden cambiarla. Las
 etiquetas no pueden tener marcador, ya que Gramps no tiene marcadores
 para ellas.</p>
 <p>La página carga la lista de nuevo cada vez que la abre, así que recoge
-los marcadores que otros han añadido desde entonces. Un marcador cuyo
+los marcadores que otros han agregado desde entonces. Un marcador cuyo
 registro se ha eliminado no se muestra, pero sigue en la lista
 compartida; la línea al final de la página cuenta cuántos hay así.</p>
 <p>La tarjeta <strong>Marcadores</strong> de la página de Inicio muestra los ocho
@@ -218,13 +277,6 @@ próximos 7 días, los más cercanos primero, con las fechas que abarca
 a quién pertenece, la fecha original, cuántos años se cumplen y cuánto
 falta: «hoy», «mañana», «dentro de 5 días». Haga clic en una fila para
 abrir a esa persona, o a la pareja en un matrimonio.</p>
-<h3 id="los-eventos-recientes-ganan-en-una-semana-llena">Los eventos recientes ganan en una semana llena <a id="recent-events-win-a-busy-week"></a></h3>
-<p>La tarjeta muestra ocho. Cuando la semana tiene más, los eventos más
-recientes se quedan con los puestos, de modo que el 14.º aniversario de
-boda de una hermana gana a la muerte de un tatarabuelo en 1890, y una
-fecha sin año va al final. Esos ocho siguen ordenados por cercanía (en el
-mismo día, el más reciente primero), y una línea debajo indica cuántos
-más tiene la semana.</p>
 <h3 id="aniversarios-anteriores-y-posteriores">Aniversarios anteriores y posteriores <a id="earlier-and-later-anniversaries"></a></h3>
 <p>Las flechas <strong>‹</strong> y <strong>›</strong> mueven la tarjeta una semana atrás o adelante
 cada vez. <strong>‹</strong> desde el principio muestra la semana que se acaba de
@@ -240,13 +292,13 @@ cuando esa persona está viva, y un matrimonio solo cuando ambos cónyuges
 lo están. Un evento que no está vinculado a nadie también se omite.</p>
 <p>Se considera que alguien ha fallecido cuando tiene una defunción
 registrada (un entierro o una cremación también cuentan), o cuando nació
-hace más tiempo que el <strong>Límite de edad de los vivos</strong> del árbol, 110
+hace más tiempo que el <strong>Límite de edad de las personas vivas</strong> del árbol, 110
 años salvo que se cambie en
 <a href="administration-and-settings.html#living-age-limit">Preferencias</a>. Un bautismo
 sustituye a un nacimiento que falta. Alguien sin defunción ni año de
 nacimiento registrados cuenta como vivo.</p>
 <p>El mismo límite se aplica al propio evento: un matrimonio de hace más
-tiempo que el límite de edad de los vivos se omite aunque no conste el
+tiempo que el límite de edad de las personas vivas se omite aunque no conste el
 nacimiento ni la defunción de ninguno de los cónyuges, ya que no pueden
 seguir vivos los dos.</p>
 <p>La casilla se recuerda en este navegador. Con ella marcada, la tarjeta
@@ -269,89 +321,498 @@ segundos para alguien que ha iniciado sesión como invitado.</p>
 <h3 id="búsqueda-de-texto-simple">Búsqueda de texto simple <a id="plain-text-search"></a></h3>
 <p>De forma predeterminada, el cuadro hace una búsqueda rápida de texto simple
 en los campos habituales de ese tipo de registro.</p>
+<p>En la lista de personas, una palabra también coincide con el grupo de un apellido, así que buscar
+«Smith» encuentra a un Smyth agrupado como Smith. Véase
+<a href="administration-and-settings.html#surname-groups">Grupos de apellidos</a>.</p>
+<p>En la lista de eventos, una palabra coincide con el lugar del evento por su título o por su propio
+nombre. Los árboles que usan el formato automático de lugares de Gramps dejan vacíos los títulos de
+lugar, así que es el nombre lo que los encuentra, igual que en la búsqueda de la lista de lugares.
+Solo se compara el nombre propio del lugar: buscar un estado no encuentra los eventos de sus
+pueblos.</p>
+<h3 id="buscar-por-tipo">Buscar por tipo <a id="searching-by-type"></a></h3>
+<p>En las listas cuyos registros tienen un tipo, el cuadro también coincide con el tipo por su nombre:
+Eventos (Censo, Nacimiento), Lugares (Ciudad, Condado), Familias (Casados, Unión civil),
+Repositorios (Biblioteca, Archivo), Notas (Investigación, Transcripción) y Objetos (Imagen,
+Documento, Gramplete, Archivo de mapa). Escribir «censo» en la lista de eventos encuentra todos los
+censos, además de cualquier evento cuya descripción o cuyo lugar lo mencione.</p>
+<p>El tipo se tiene que nombrar con palabras enteras, en inglés o en el idioma que muestra la
+aplicación: «matrimonio» encuentra Matrimonio y los demás tipos que contienen esa palabra, y
+«service» encuentra Military Service, pero «mar» no coincide con ningún tipo. Así, buscar un nombre
+como Margarita no trae también todas las familias de casados.</p>
+<p>Un tipo propio (uno que escribió en Gramps en lugar de elegirlo de su lista, como «Tax list») se
+encuentra al escribir su nombre completo, con mayúsculas o sin ellas.</p>
+<p>En la lista de objetos, los tipos son los que muestra su columna Tipo, así que «imagen» encuentra
+imágenes y «gramplete» encuentra grampletes.</p>
 <h3 id="búsqueda-goql">Búsqueda GOQL <a id="goql-search"></a></h3>
 <p>Una casilla junto al cuadro lo cambia a <a href="goql.html">GOQL</a>, un pequeño lenguaje
 de consulta para preguntas mucho más concretas: todas las personas con un
 apellido dado nacidas en cierto lugar antes de cierto año, por ejemplo, o
 todas las familias en las que la madre murió antes que el padre.</p>
-<h3 id="su-selección-no-se-mueve">Su selección no se mueve <a id="your-selection-stays-put"></a></h3>
-<p>Escribir una búsqueda nueva, borrarla, aplicar un filtro o hacer clic en el
-encabezado de una columna para ordenar mantienen el registro que tenía
-seleccionado, siempre que siga en los resultados. Si no está, la selección
-pasa a la primera fila de lo que se muestra ahora.</p>
+<h3 id="usar-el-nombre-de-una-columna-en-goql">Usar el nombre de una columna en GOQL <a id="using-a-columns-name-in-goql"></a></h3>
+<p>En lugar de escribir el GOQL que hay detrás de una columna, puede nombrar la columna entre acentos
+graves. En Familias, <code>"Fred" in `Father`</code> encuentra todas las familias en las que el nombre del
+padre contiene «Fred». En Miembros, con una columna titulada «Grandchildren», <code>`Grandchildren` &gt; 5</code>
+encuentra a las personas con más de cinco. Los nombres no distinguen mayúsculas de minúsculas.</p>
+<p>Sirve cualquier columna de la lista: las incorporadas (<code>Father</code>, <code>Birth</code>, <code>Gramps ID</code>), las columnas
+compartidas del árbol aunque su lista no las muestre, y las que se guardan en este navegador. Justo
+antes de ejecutar la búsqueda, cada nombre se reemplaza por el GOQL de esa columna, así que una
+búsqueda siempre usa la columna tal como está ahora. Cuando la columna es una simple ruta, puede seguir
+leyendo desde ella: <code>`Birth`.sortval</code> es <code>birth.date.sortval</code>.</p>
+<p>Un nombre que no coincide con ninguna columna detiene la búsqueda y dice cuál es. El autocompletado con
+Tab ofrece los nombres de las columnas de la lista donde podría ir un campo, y después de un acento grave
+solo ofrece nombres de columnas.</p>
+<h3 id="la-persona-inicial-la-familia-inicial-y-los-marcadores-en-goql">La persona inicial, la familia inicial y los marcadores en GOQL <a id="the-home-person-home-family-and-bookmarks-in-goql"></a></h3>
+<p>Una búsqueda puede nombrar a la persona inicial, a la <a href="#the-home-family">familia inicial</a> y a sus
+marcadores en lugar de enumerar identificadores internos: <code>handle == Env.HOME_PERSON</code> encuentra a la
+persona inicial, en Familias <code>handle == Env.HOME_FAMILY</code> encuentra la familia inicial, y
+<code>handle in Env.BOOKMARKED_PEOPLE</code> a las personas que ha marcado. Hay un nombre para cada clase de
+marcador: <code>Env.BOOKMARKED_FAMILIES</code>, <code>Env.BOOKMARKED_EVENTS</code>, <code>Env.BOOKMARKED_PLACES</code>,
+<code>Env.BOOKMARKED_SOURCES</code>, <code>Env.BOOKMARKED_CITATIONS</code>, <code>Env.BOOKMARKED_REPOSITORIES</code>,
+<code>Env.BOOKMARKED_MEDIA</code> y <code>Env.BOOKMARKED_NOTES</code>.</p>
+<p>Se rellenan cada vez que se ejecuta la búsqueda, así que un filtro guardado o una columna que los usa
+sigue sus marcadores a medida que cambian. También funcionan dentro de las funciones de familia:
+<code>handle in ancestors(handle=Env.BOOKMARKED_PEOPLE)</code> encuentra a los ascendientes de todos los que ha
+marcado. Si no hay persona inicial, una búsqueda que usa <code>Env.HOME_PERSON</code> se detiene y lo dice, y lo
+mismo ocurre con <code>Env.HOME_FAMILY</code> si no hay familia inicial.</p>
+<p>El autocompletado con Tab ofrece estos nombres después de <code>Env.</code>, y ofrece <code>Env</code> después de <code>handle in</code> y
+dondequiera que un valor deba ser un registro.</p>
+<h3 id="autocompletado-con-tab-en-la-búsqueda-goql">Autocompletado con Tab en la búsqueda GOQL <a id="tab-completion-in-goql-search"></a></h3>
+<p>En modo GOQL, la pista del cuadro vacío termina con « completa» como recordatorio. Pulse Tab para
+terminar la palabra que está escribiendo. Si solo encaja una, se rellena. Si encajan varias, el cuadro
+completa la parte que comparten y las enumera. Siga escribiendo para reducir la lista, use las flechas
+para recorrerla y pulse Tab o Intro para elegir una. Escape cierra la lista.</p>
+<p>Las sugerencias se ajustan al punto de la expresión en el que está. Al principio, o después de <code>and</code>,
+<code>or</code>, <code>not</code> o <code>(</code>, aparecen campos y funciones. Después de un campo, lo que puede seguirle: <code>==</code>, <code>&lt;</code>,
+<code>in</code>, <code>and</code>, etcétera. Después de <code>==</code> u otra comparación, valores: campos, <code>None</code>, <code>True</code>, <code>Date(...)</code> y
+valores con nombre como <code>Person.MALE</code>. Un <code>&lt;</code> a medio escribir ofrece <code>&lt;</code> y <code>&lt;=</code>.</p>
+<p>Dentro de una función solo aparece lo que ese argumento puede ser. <code>Date(</code> ofrece únicamente <code>"</code>, porque
+una fecha siempre se escribe entre comillas. <code>like(</code> y <code>regex(</code> ofrecen campos, y después de la coma <code>"</code>
+para el patrón. <code>len(</code> ofrece <code>[</code> para empezar una comprensión de lista, además de las listas que tiene un
+registro. Después de <code>for e in</code> aparece lo que se puede recorrer uno por uno, como <code>events</code>, <code>children</code> o
+<code>alternate_names</code>. Después de <code>gender in</code> aparece <code>[</code> para empezar una lista de valores. Después de un
+campo de lista seguido de <code>[</code>, como <code>address_list[</code>, aparece <code>0</code> para el primer elemento; lo que no es una
+lista no ofrece nada ahí.</p>
+<p>Si la palabra que ha escrito ya está completa pero siempre le sigue algo, Tab lo agrega por usted y enumera
+lo que puede venir después:</p>
+<ul>
+<li>un <code>.</code> después de un registro, un objeto o un grupo de valores con nombre: <code>primary_name.date</code> + Tab pasa a
+ser <code>primary_name.date.</code> con los campos de la fecha enumerados.</li>
+<li>un <code>[</code> después de una lista: <code>address_list</code> + Tab pasa a ser <code>address_list[</code>.</li>
+<li>un <code>(</code> después de una función: <code>any</code> + Tab pasa a ser <code>any(</code>.</li>
+<li>un espacio después de <code>and</code>, <code>or</code>, <code>not</code>, <code>in</code>, <code>is</code> o una comparación como <code>==</code>.</li>
+</ul>
+<p><code>Date</code> después de <code>==</code> puede ser <code>Date(</code> (una fecha que usted escribe) o <code>Date.</code> (un valor con nombre como
+<code>Date.MOD_ABOUT</code>), así que se enumeran los dos.</p>
+<h3 id="valores-que-encajan-con-el-campo">Valores que encajan con el campo <a id="values-that-fit-the-field"></a></h3>
+<p>Algunos campos guardan un código en lugar de texto: el género de una persona, la confianza de una cita, el
+modificador o la calidad de una fecha. Después de <code>==</code> (o dentro de <code>in [...]</code>) en uno de ellos, Tab ofrece solo
+el grupo de valores con nombre que corresponde. <code>gender == </code> + Tab pasa a ser <code>gender == Person.</code> y enumera los
+géneros (<code>MALE</code>, <code>FEMALE</code>, ...). <code>birth.date.modifier == </code> + Tab pasa a ser <code>Date.</code> con solo los modificadores
+(<code>MOD_ABOUT</code>, <code>MOD_BEFORE</code>, ...), no los demás valores con nombre de la fecha.</p>
+<p>Los campos de texto y los de sí o no funcionan igual. Después de <code>surname == </code> (o de cualquier otro campo de
+texto), Tab agrega la <code>"</code> de apertura, porque el texto casi siempre se compara con algo entre comillas. Escriba
+antes una letra si quiere comparar con otro campo (<code>father.surname == mother.su</code>). Después de <code>private == </code>, Tab
+ofrece <code>True</code> y <code>False</code>.</p>
+<p>Un tipo también se puede comparar con su nombre (véase
+<a href="goql.html#comparing-a-type-with-its-name">Comparar un tipo con su nombre</a>). Después de <code>type == </code> o <code>type in [</code>, Tab
+ofrece la <code>"</code> de apertura, y dentro de las comillas enumera los nombres de ese tipo que coinciden con lo que ha
+escrito, sin importar las mayúsculas: <code>type == "cen</code> + Tab pasa a ser <code>type == "Census"</code>. La comilla de cierre se
+agrega si no estaba ya. Funciona con todos los campos que contienen un tipo: <code>birth.type</code>, <code>primary_name.type</code> o
+<code>c.frel</code> dentro de <code>any(... for c in child_ref_list)</code>.</p>
+<p>Dentro de <code>any(...)</code>, el tipo de la variable solo se conoce cuando se ha escrito la parte <code>for e in events</code>.</p>
+<p>El autocompletado sabe lo que viene después de un punto. Después de <code>birth.</code> ofrece los campos del evento, después de
+<code>primary_name.surname_list[0].</code> los de un apellido, y después de <code>Person.</code> o <code>EventType.</code> los valores con nombre
+(<code>MALE</code>, <code>BIRTH</code>, ...). Dentro de <code>any(e.date.sortval &gt; 0 for e in events)</code>, <code>e.</code> ofrece los campos de un evento cuando
+ya se ha escrito la parte <code>for e in events</code>. Cada sugerencia dice qué es: el tipo de un campo, adónde lleva una relación
+(<code>→ Event</code>) o qué contiene una lista (<code>[Event]</code>).</p>
+<p>Aparte de los nombres de un tipo, no se sugiere nada dentro de un texto entre comillas. En modo GOQL, Tab se queda
+siempre en el cuadro, aunque no haya nada que completar; use Mayús+Tab para salir de él. La búsqueda de texto simple no
+usa el autocompletado, así que ahí Tab funciona como siempre.</p>
+<h3 id="completar-ancestors-y-descendants">Completar ancestors() y descendants() <a id="completing-ancestors-and-descendants"></a></h3>
+<p><code>ancestors(...)</code> y <code>descendants(...)</code> encuentran toda la línea de una persona en una búsqueda:
+<code>handle in ancestors(gramps_id='I0001')</code> en la lista de personas muestra a todos los que están por encima de ella, y en
+la lista de familias <code>father in descendants(gramps_id='I0001')</code> muestra las familias en las que un descendiente es el
+padre. El autocompletado con Tab las conoce. Después de <code>in</code>, Tab las ofrece junto a <code>[</code> dondequiera que la palabra
+anterior a <code>in</code> represente a una persona: <code>handle</code> en la lista de personas, o <code>father</code>, <code>mother</code> o
+<code>parent_families[0].father</code>.</p>
+<p>Dentro de los paréntesis, Tab ofrece primero las dos formas de nombrar a la persona de partida, <code>gramps_id=</code> y
+<code>handle=</code>, y luego los ajustes que aún no ha dado: <code>generations=</code> (hasta dónde llegar; todas las generaciones si se
+omite), <code>min_generations=</code> (la generación más cercana que se conserva, así que <code>min_generations=2</code> empieza en los
+abuelos) y <code>blood_only=</code> (sigue solo los vínculos de nacimiento, no los de adopción, padrastros o acogida).
+<code>descendants(...)</code> admite además <code>with_spouses=</code>, que agrega a los cónyuges y parejas de todos los encontrados. Después
+de <code>blood_only=</code> o <code>with_spouses=</code>, Tab ofrece <code>True</code> y <code>False</code>.</p>
+<p>Otras dos funciones dan un solo paso: <code>spouses_of(...)</code>, todos los que forman familia con la persona, y
+<code>siblings_of(...)</code>, los demás hijos de las familias de la persona. <code>siblings_of(..., half=True)</code> agrega a los hijos que
+solo comparten uno de los padres; después de <code>half=</code>, Tab ofrece también <code>True</code> y <code>False</code>. Sus nombres terminan en <code>_of</code>
+porque <code>siblings</code> a secas ya es la lista de hermanos y hermanas de cada persona, como en <code>len(siblings) &gt; 3</code>.</p>
+<p>Las cuatro pueden partir de varias personas a la vez. Ponga sus ID entre corchetes:
+<code>handle in descendants(gramps_id=['I0001', 'I0002'])</code> muestra a todos los que descienden de cualquiera de las dos.
+Después de <code>gramps_id=</code>, Tab ofrece <code>[</code> además de <code>'</code>. Una búsqueda puede partir de hasta 1000 personas. Es más rápido
+que unir con <code>or</code> una búsqueda por persona, porque la familia que comparten solo se recorre una vez.</p>
+<p>Un enlace como <code>father</code> o <code>birth</code> también se puede usar solo, como el identificador interno de ese registro, así que
+<code>father</code> + Tab enumera tanto <code>father</code> como <code>father.</code>.</p>
+<h3 id="completar-enclosed_by-y-encloses">Completar enclosed_by() y encloses() <a id="completing-enclosed_by-and-encloses"></a></h3>
+<p><code>enclosed_by(...)</code> y <code>encloses(...)</code> hacen lo mismo con los lugares. <code>enclosed_by(gramps_id='P0042')</code> son todos los
+lugares dentro de P0042, a cualquier profundidad (los pueblos de un condado y las aldeas de esos pueblos), y
+<code>encloses(...)</code> todos los que rodean a uno (su condado, su estado y su país). En la lista de eventos,
+<code>place in enclosed_by(gramps_id='P0042')</code> encuentra todos los eventos ocurridos en cualquier parte de ese condado, y en
+la lista de personas <code>birth.place in enclosed_by(gramps_id='P0042')</code> a todos los nacidos allí.</p>
+<p>Después de <code>in</code>, Tab las ofrece junto a <code>[</code> dondequiera que la palabra anterior a <code>in</code> represente un lugar: <code>handle</code> en
+la lista de lugares, <code>place</code> en la de eventos o <code>birth.place</code> en la de personas. Dentro de los paréntesis, Tab ofrece
+<code>gramps_id=</code> y <code>handle=</code>; no hay más ajustes.</p>
+<p>Un lugar tiene también un campo <code>enclosed_by</code>: el único lugar que está justo por encima, como en
+<code>enclosed_by.title == 'Cook County'</code>. Escrito solo, Tab sigue completando ese campo. Con los paréntesis es la búsqueda de
+todos los lugares que hay dentro. Si omite los paréntesis después de <code>in</code> (<code>handle in enclosed_by</code>), la búsqueda le dice
+que los agregue.</p>
+<h3 id="autocompletado-para-bucles-dentro-de-bucles">Autocompletado para bucles dentro de bucles <a id="completion-for-loops-inside-loops"></a></h3>
+<p>Después de <code>for x in</code>, Tab también sigue una ruta hasta una lista, no solo las listas que tiene el propio registro. En la
+lista de familias, <code>for s in father.</code> ofrece lo que lleva a una lista desde el padre, y <code>father.primary_name.</code> ofrece
+entonces <code>surname_list</code>. También se ofrece <code>[</code>, porque un bucle puede recorrer una comprensión de lista:
+<code>any(s.given_name == "Ann" for s in [c for c in children if ...])</code>.</p>
+<p>Cuando un bucle sigue a otro, el segundo recorre algo que pertenece al primero. En
+<code>any(... for f in parent_families for c in f.</code>, Tab ofrece solo las listas de <code>f</code>, como <code>children</code>, y después <code>c.</code> ofrece
+los campos de una persona.</p>
+<p>Tab solo sugiere la variable de bucle que se puede usar en ese punto. En la parte anterior a <code>for</code>, es la del último
+bucle. Dentro de un <code>if</code>, es la del <code>for</code> inmediatamente anterior. Fuera de todos los bucles no se sugiere ninguna.</p>
+<p><code>backlinks[</code> ofrece <code>"</code>, y dentro de las comillas enumera las clases de registro: <code>backlinks["Pe</code> + Tab pasa a ser
+<code>backlinks["Person"]</code>.</p>
+<h3 id="autocompletado-para-las-personas-de-un-evento-y-la-familia-de-un-hijo">Autocompletado para las personas de un evento y la familia de un hijo <a id="completion-for-an-events-people-and-a-childs-family"></a></h3>
+<p>En la lista de eventos, <code>event_refs</code> son las personas y familias a las que pertenece un evento, cada una con un papel.
+Después de <code>for r in event_refs</code>, <code>r.</code> ofrece el papel y los demás campos del enlace, más <code>referrer</code>, la propia persona o
+familia. Después de <code>r.referrer.</code>, Tab enumera lo que tiene una persona o una familia (<code>primary_name</code>, <code>birth</code>, <code>father</code>,
+<code>children[</code>, ...), y el punto siguiente sigue a la que corresponda ese nombre: <code>r.referrer.primary_name.</code> ofrece los
+campos de un nombre.</p>
+<p>Aquí los valores también encajan. <code>r.role == "</code> enumera los papeles (<code>Primary</code>, <code>Witness</code>, <code>Family</code>, ...), y
+<code>r.referrer.gender == </code> ofrece <code>Person.</code>. En la lista de personas, <code>child_refs</code> funciona igual, y su <code>c.referrer.</code> es la
+familia en la que la persona es hijo o hija.</p>
+<p>Un bucle sobre un solo tipo de entrada también se completa: después de <code>for a in attribute_list['Occupation']</code>, <code>a.</code>
+ofrece los campos de un atributo, y <code>for r in event_refs['Primary']</code> ofrece lo mismo que <code>event_refs</code>.</p>
+<p><code>backlinks['Person']</code> son las personas que apuntan a un registro (una nota, una fuente, un evento, ...), y cualquier otra
+clase de registro funciona igual entre los corchetes. Después de <code>for p in backlinks['Person']</code>, <code>p.</code> ofrece los campos de
+una persona, y también <code>backlinks['Person'].</code>, que lee una de ellas.</p>
+<h2 id="las-columnas-de-una-lista">Las columnas de una lista <a id="a-lists-columns"></a></h2>
+<p>El engranaje del extremo derecho de la fila del título de una lista abre su diálogo Columnas. Qué columnas muestra una lista,
+su orden y cuáles están ocultas se guarda en este navegador, por separado para cada árbol y cada lista, así que las listas de
+los demás se quedan como estaban. Las columnas que agrega se comparten con el árbol (véase
+<a href="#columns-shared-with-the-tree">Columnas compartidas con el árbol</a>).</p>
+<h3 id="reordenar-y-ocultar-columnas">Reordenar y ocultar columnas <a id="reordering-and-hiding-columns"></a></h3>
+<p>El diálogo enumera todas las columnas de la lista, las incorporadas y las suyas, en el orden en que la lista las muestra. Cada
+fila muestra el nombre de la columna y cómo ordena la lista al hacer clic en su encabezado (por ejemplo, «Ordena por
+Nacimiento, luego Nombre»).</p>
+<p>Arrastre el tirador de una columna para moverla, y desmárquela para ocultarla. Al menos una tiene que quedar a la vista. Ocultar
+la columna por la que está ordenada la lista conserva ese orden; solo que no puede hacer clic en su encabezado hasta que vuelva a
+mostrarla.</p>
+<p>Reordenar y ocultar surten efecto en cuanto guarda, sin recargar nada.</p>
+<h3 id="los-detalles-de-una-columna">Los detalles de una columna <a id="a-columns-details"></a></h3>
+<p>Haga clic en la fila de una columna para abrir debajo sus detalles; haga clic otra vez para cerrarlos. Puede haber varios abiertos a
+la vez.</p>
+<p>Los detalles muestran el <strong>Título</strong> de la columna, su <strong>Valor</strong> (el <a href="goql.html">GOQL</a> que lee) y su <strong>Después ordenar por</strong> (véase
+<a href="#sorting-by-two-things-at-once">Ordenar por dos cosas a la vez</a>). Debajo están <strong>Duplicar como columna nueva</strong> y, en sus propias
+columnas, un botón para quitar la columna de la lista.</p>
+<p>El título y el valor de una columna incorporada no se pueden cambiar. Para tener una que lea algo un poco distinto, use <strong>Duplicar
+como columna nueva</strong>: la copia aparece justo debajo con el mismo valor, lista para editar, y la original se oculta. Su «Después
+ordenar por» sí se puede cambiar directamente.</p>
+<p>Si al guardar se encuentra un problema en una columna, como una errata en su valor, su fila dice «Hay que corregirlo» y sus detalles
+se abren en el error.</p>
+<h3 id="columnas-que-empiezan-ocultas">Columnas que empiezan ocultas <a id="columns-that-start-hidden"></a></h3>
+<p><strong>ID de Gramps</strong> y <strong>Último cambio</strong> están ocultas al principio en las listas de personas, familias, eventos, lugares, fuentes, citas,
+repositorios, objetos, notas y etiquetas. Eso deja más sitio para los nombres, las fechas y los lugares. El ID de Gramps de un registro
+se sigue mostrando en el panel de la derecha cuando lo selecciona.</p>
+<p>Para mostrar cualquiera de las dos, márquela en el diálogo Columnas. <strong>Restablecer los valores predeterminados</strong> las oculta de nuevo. Las
+listas en las que lo importante es la fecha, como Blog, Temas, Relatos, Expedientes y Elementos generados, siguen mostrando <strong>Último
+cambio</strong>.</p>
+<h3 id="agregar-una-columna-propia">Agregar una columna propia <a id="adding-a-column-of-your-own"></a></h3>
+<p><strong>Agregar columna</strong> agrega una fila al final con sus detalles abiertos: un <strong>Título</strong>, un <strong>Valor</strong> (una expresión <a href="goql.html">GOQL</a>) y un
+<strong>Después ordenar por</strong> (véase <a href="#sorting-by-two-things-at-once">Ordenar por dos cosas a la vez</a>). El valor puede ser cualquier cosa que
+esta lista pueda mostrar de un registro, como <code>birth.place.title</code>, <code>primary_name.nick</code> o <code>len(citations)</code> (cuántas citas tiene la propia
+persona). Tab completa los nombres de campo, como en el cuadro de búsqueda. Sin título, el encabezado de la columna es la propia
+expresión. Una fila que se deja sin valor se descarta al guardar.</p>
+<p>Como el nombre de una columna se puede usar en GOQL (véase
+<a href="#using-a-columns-name-in-goql">Usar el nombre de una columna en GOQL</a>), dos columnas de una lista no pueden tener el mismo nombre, y un
+título o una expresión no puede contener un acento grave (<code>`</code>). Al guardar se indica qué nombre está ocupado.</p>
+<p>Al guardar, cada expresión nueva o cambiada se comprueba antes con el servidor, así que una errata muestra su error en los detalles de esa
+columna en lugar de estropear la lista.
+Luego la lista se recarga desde el servidor para traer la columna nueva; en un árbol grande tarda lo mismo que la primera carga de la lista.</p>
+<p>Una columna muestra un valor por fila: texto, un número o un sí o no. Las fechas (<code>birth.date</code>) y los nombres (<code>primary_name</code>) se muestran en
+el formato del árbol, y los tipos, como el de un evento, muestran su nombre. Una ruta que termina en <code>.change</code> (<code>birth.place.change</code>) se
+muestra como la columna Último cambio: cuánto tiempo hace, con la hora exacta al pasar el ratón.</p>
+<p>No se acepta una expresión que llega a un registro entero (<code>birth</code>), a una lista (<code>tag_list</code>) o a otro grupo de valores (<code>address_list[0]</code>),
+porque solo podría mostrarse como datos en bruto. El diálogo dice por qué y sugiere en su lugar un valor único: uno de sus campos, un
+elemento de una lista (<code>tag_list[0]</code>) o un recuento (<code>len(tag_list)</code>).</p>
+<h3 id="columnas-compartidas-con-el-árbol">Columnas compartidas con el árbol <a id="columns-shared-with-the-tree"></a></h3>
+<p>Una columna que agrega se guarda en el árbol, para todos los que lo usan, si usted puede editarlo. Los demás no la ven de inmediato en sus
+listas: aparece bajo «Agregar columna» en su diálogo Columnas, debajo de «Nueva columna…», y la eligen si la quieren. Su propia lista conserva
+exactamente las columnas que eligió.</p>
+<p>Cambiar el valor, el título o el «Después ordenar por» de una columna compartida lo cambia para todos los que la muestran; sus detalles lo
+indican en cuanto la modifica. Las listas de los demás recogen el cambio solas, unos segundos después. Para cambiarla solo para usted,
+duplíquela y cambie la copia. <strong>Quitar de esta lista (sigue en el árbol)</strong> solo la quita de su lista; queda en el árbol para los demás.</p>
+<p>Cada columna compartida es un objeto con la etiqueta «List Column», así que aparece en la lista de objetos, con «columna de lista» como su Tipo.
+Eliminarla ahí la quita del árbol y de las listas de todos y, como cualquier otro cambio, se puede deshacer desde el Historial.</p>
+<p>Si no puede editar el árbol, las columnas que agrega se guardan solo en este navegador, como dice lo alto del diálogo, y las del árbol se muestran
+pero no se pueden cambiar (duplique una para tener su propia copia). Las columnas creadas en un navegador antes de que se compartieran se agregan
+al árbol la próxima vez que alguien que puede editarlo guarda en ese navegador el diálogo Columnas de esa lista.</p>
+<h3 id="columnas-de-registros-vinculados">Columnas de registros vinculados <a id="columns-from-linked-records"></a></h3>
+<p>Una columna puede mostrar un valor de otro registro siguiendo un enlace: <code>birth.place.title</code> desde el nacimiento de una persona,
+<code>father.primary_name</code> desde el padre de una familia. Una entrada de una lista de enlaces funciona igual cuando se da su posición:
+<code>parent_families[0]</code> son los padres principales de una persona (la primera familia de origen de Gramps), así que
+<code>parent_families[0].father.primary_name</code> y <code>parent_families[0].mother.primary_name</code> agregan a su padre y a su madre a la lista de personas.
+<code>families[0].children[0].primary_name</code> es el primer hijo de su primera familia, y <code>citations[0].source.title</code> la fuente de la primera cita de un
+registro. Tab ofrece estas listas después de un <code>.</code>, y <code>0</code> después de su <code>[</code>.</p>
+<p>Para elegir una entrada por lo que contiene y no por su posición, escriba una comprensión de lista y tome una de sus entradas:
+<code>[a.value for a in attribute_list if a.type == "Occupation"][0]</code> muestra el primer atributo Ocupación de una persona, y
+<code>[f for f in parent_families if f.father.surname == "Smith"][0].mother.primary_name</code> a la madre en su primera familia de origen cuyo padre es un
+Smith. Cuando nada coincide, la celda queda vacía. Tab ofrece los campos de la entrada después de <code>][0].</code>.</p>
+<p>Una columna también puede calcular: <code>death.date.dateval[2] - birth.date.dateval[2]</code> muestra la edad de cada persona al morir según los años, y
+<code>(death.date.sortval - birth.date.sortval) // 365</code> los años enteros entre las fechas exactas. Queda vacía para quien no tiene nacimiento y defunción
+con fecha y, como cualquier columna de números, se puede ordenar. Véase <a href="goql.html#arithmetic">Aritmética</a>.</p>
+<p>Un recuento puede llevar una condición, escrita como una comprensión. En la lista de familias,
+<code>len([c for c in child_ref_list if c.frel == "Birth" and c.mrel == "Birth"])</code> cuenta los hijos que lo son por nacimiento de ambos padres, y deja fuera
+a los adoptados y a los hijastros.</p>
+<h3 id="contar-valores-distintos">Contar valores distintos <a id="counting-different-values"></a></h3>
+<p><code>distinct(...)</code> cuenta cada valor distinto una sola vez. En la lista de personas, <code>len(distinct([f.father for f in parent_families]))</code> es cuántos
+padres distintos tiene una persona en sus familias de origen. Un hombre que figura como padre en dos de ellas cuenta una vez, y una familia sin padre
+registrado no cuenta. Reste uno, <code>len(distinct([f.father for f in parent_families])) - 1</code>, para los «otros padres» además de uno; muestra -1 para quien
+no tiene ningún padre registrado.</p>
+<p>Lo mismo sirve para cualquier campo: <code>len(distinct([e.place for e in events]))</code> es en cuántos lugares distintos ocurrieron los eventos de una persona. Sin
+<code>distinct</code>, <code>len([f.father for f in parent_families])</code> cuenta las familias que tienen padre, así que restar los dos,
+<code>len([f.father for f in parent_families]) - len(distinct([f.father for f in parent_families]))</code>, encuentra a un padre que figura en más de una de las
+familias de origen de alguien, lo que suele ser una familia duplicada. Los dos funcionan también en una búsqueda, por ejemplo
+<code>len(distinct([f.father for f in parent_families])) &gt; 1</code>.</p>
+<p><code>distinct</code> necesita un campo que comparar (<code>f.father</code>, no solo <code>f</code>), y por ahora solo se puede contar, dentro de <code>len(...)</code>. Tab ofrece <code>distinct</code> después
+de <code>len(</code>. Necesita un servidor con GOQL 0.5.19 o posterior; uno más antiguo muestra un error en la columna.</p>
+<h3 id="las-personas-de-un-evento">Las personas de un evento <a id="an-events-people"></a></h3>
+<p>Un evento no guarda a quién pertenece: es cada persona o familia la que lo enumera, con un papel (Primario, Testigo, Familia, ...). En la lista de eventos,
+<code>event_refs</code> le da la vuelta, y <code>referrer</code> es la persona o familia de cada enlace. <code>event_refs['Primary'].referrer.primary_name</code> es la persona principal del
+evento, la misma que Gramps muestra como participante principal.</p>
+<p>Con eso se hace una columna con la edad de la persona en el evento:
+<code>(date.sortval - event_refs['Primary'].referrer.birth.date.sortval) // 365</code>. Busque <code>type == 'Death'</code> para verla como edad de defunción, o agregue
+<code>and (date.sortval - event_refs['Primary'].referrer.birth.date.sortval) // 365 &gt; 90</code> para encontrar a todos los que murieron con más de 90. La edad cuenta
+años de 365 días, así que cerca de un cumpleaños puede salir un año de más; dividir por <code>365.25</code> se acerca más. La celda queda vacía cuando la persona no tiene
+un nacimiento con fecha, o cuando el evento pertenece a una familia.</p>
+<p>Con varias personas de papel Primario, la columna elige una, siempre la misma. Use para esto <code>event_refs</code>, no <code>backlinks['Person']</code>: <code>backlinks</code> incluye a los
+testigos y a cualquier otro vinculado al evento, sin distinguirlos. Necesita un servidor con GOQL 0.5.21 o posterior; uno más antiguo muestra un error en la
+columna.</p>
+<h3 id="un-atributo-por-su-tipo">Un atributo por su tipo <a id="an-attribute-by-its-type"></a></h3>
+<p>Los atributos tienen una forma abreviada: ponga el nombre del tipo entre los corchetes. <code>attribute_list['Occupation'].value</code> muestra la primera Ocupación de
+una persona, y en la lista de citas <code>source.attribute_list['Film'].value</code> muestra el atributo «Film» de la fuente citada. Sirven tanto los tipos propios de Gramps
+(Occupation, Age, Nickname, ...) como los que haya inventado usted, escritos como los escribe Gramps. Funciona igual en una búsqueda, por ejemplo
+<code>attribute_list['Occupation'].value == 'Farmer'</code>. Tab ofrece los campos del atributo después de <code>['Occupation'].</code>.</p>
+<h3 id="ordenar-una-lista">Ordenar una lista <a id="sorting-a-list"></a></h3>
+<p>Haga clic en el encabezado de cualquier columna para ordenar la lista por ella, y otra vez para invertir el orden. También funciona con sus propias columnas.</p>
+<p>Las fechas se ordenan por fecha. Los eventos sin fecha, y las personas sin nacimiento o defunción, van primero en orden ascendente. Los nombres se ordenan como la
+columna Nombre de la lista de personas: por apellido y luego por nombre de pila, o al revés, según el formato de nombre del árbol. Eso abarca las columnas Padre y
+Madre de la lista de familias y cualquier columna de nombres suya. El Lugar de un evento se ordena como la lista de lugares, por el nombre propio del lugar y luego
+por su título.</p>
+<p>Unas pocas columnas no se pueden ordenar, y hacer clic en su encabezado no hace nada. Entre ellas están los tipos, como el de un evento. Gramps guarda un tipo como un
+número, y esos números no están en orden alfabético (Matrimonio va antes que Nacimiento), así que ordenar por ellos parecería un error. Lo mismo ocurre con la columna
+Tipo de la lista de objetos y con los títulos de las conversaciones y los relatos. En el diálogo Columnas, una columna que muestra un tipo dice «No se puede ordenar».</p>
+<h3 id="ordenar-por-dos-cosas-a-la-vez">Ordenar por dos cosas a la vez <a id="sorting-by-two-things-at-once"></a></h3>
+<p>Cada columna que se puede ordenar tiene un <strong>Después ordenar por</strong> en sus detalles, en el diálogo Columnas. Hacer clic en el encabezado de la columna ordena primero por
+ella, y las filas con el mismo valor por lo que elija ahí. Así se agrupan los registros por una cosa y se ordena cada grupo por otra. En la lista de personas, una columna
+<code>birth.place.title</code> con <strong>Nacimiento</strong> como su «Después ordenar por» reúne a todos los nacidos en cada lugar, primero los más antiguos. Una columna con la edad de
+defunción y <strong>Nombre</strong> enumera a las personas por edad, y por orden alfabético dentro de cada edad.</p>
+<p>Elija otra de las columnas de la lista, o <strong>Expresión personalizada…</strong> para escribir una expresión GOQL propia, como <code>len(citations)</code>; Tab completa los nombres de campo, como
+en el cuadro del valor. <strong>Nada más</strong> deja solo el orden habitual de la lista. Debajo, <strong>Orden completo</strong> detalla toda la ordenación, que termina con el orden habitual de la lista
+(«Lugar de nacimiento, luego Nacimiento, luego Nombre»), que decide lo que siga empatado.</p>
+<p>Las fechas se ordenan por fecha y los nombres siguen el formato de nombre del árbol, como en una columna. La segunda ordenación va en el mismo sentido que la columna: al
+invertir la columna se invierte también.</p>
+<p>En sus propias columnas, «Después ordenar por» forma parte de la columna, así que el de una compartida también se comparte. En una incorporada se guarda en este navegador, como el
+orden de la lista, y <strong>Restablecer los valores predeterminados</strong> lo devuelve a su estado. Algunas columnas incorporadas ya traen uno: la columna Fecha de la lista de eventos ordena
+los de la misma fecha por su descripción, y la columna Fuente de la lista de citas, por página.</p>
+<p>No se pueden usar tipos, por la misma razón por la que no se pueden ordenar, ni tampoco un registro entero o una lista; el cuadro dice por qué al guardar. Si la expresión lee algo
+que ninguna columna muestra todavía, como <code>birth.place.title</code>, al guardar la lista se recarga para traerlo.</p>
+<h3 id="ordenar-listas-grandes">Ordenar listas grandes <a id="sorting-big-lists"></a></h3>
+<p>Ordenar por un valor que está dentro de cada registro obliga al servidor a leer todos los registros de la lista para cada página que envía, lo que en un árbol grande tarda minutos y
+ralentiza el servidor para todos. Por eso las columnas como las de fechas, padres, el lugar de un evento, la fuente de una cita, el texto de una nota y la mayoría de las suyas solo
+ordenan mientras la lista tiene como máximo 5000 filas. En una más grande, el encabezado no responde, y al pasar el ratón por él se indica por qué; reduzca antes la lista con una
+búsqueda o un filtro. Si una lista ordenada pasa de ese tamaño, por ejemplo al borrar la búsqueda, vuelve a su orden habitual y lo dice.</p>
+<p>Las columnas que se guardan como un campo propio de cada registro, como ID de Gramps, Descripción, Página o Último cambio, ordenan con cualquier tamaño, y también la columna por la que
+la lista está ordenada normalmente (Nombre en Miembros, Título en Lugares).</p>
+<h3 id="mantener-sus-columnas-al-día">Mantener sus columnas al día <a id="keeping-your-columns-up-to-date"></a></h3>
+<p>Una columna que lee otro registro, como <code>birth.place.title</code>, se actualiza cuando se edita ese registro, igual que la columna incorporada Nacimiento sigue la edición de un nacimiento, y
+<code>parent_families[0].father.primary_name</code> sigue la edición del padre. También lo hace un recuento de los eventos, citas, hijos, etcétera, del propio registro:
+<code>len([e for e in events if e.type == "Burial"])</code> cambia cuando se edita uno de los eventos de la persona.</p>
+<p>Si la lista está ordenada por un valor así (Nacimiento, Padre o una columna suya), editar el registro vinculado también mueve la fila a su nuevo sitio en la lista.</p>
+<p>Unas pocas expresiones leen registros que la lista no puede vigilar: las referencias desde otros registros (<code>backlinks</code>) y un enlace dentro de la condición de un recuento, como
+<code>len([e for e in events if e.place.title == "Chicago"])</code> (se vigilan los eventos, no sus lugares). Contar <code>f.father</code> en las familias de origen se vigila (se guarda en las familias), pero
+<code>len(distinct([f.father.primary_name.first_name for f in parent_families]))</code> lee los registros propios de los padres, que no se vigilan. El diálogo las señala. Después de editar esos
+registros, la columna puede quedar anticuada, incluso tras recargar la página, hasta que la lista se vuelva a traer del servidor: cuando busca, ordena o guarda el diálogo Columnas, o cuando
+cambia el propio registro de esa fila.</p>
 <h2 id="filtros">Filtros <a id="filters"></a></h2>
-<p>Un botón <strong>Filtros</strong> junto al título de cada lista principal (Personas,
-Familias, Eventos, Lugares, Repositorios, Fuentes, Citas, Multimedia,
-Notas; todas las listas salvo Etiquetas) abre un diálogo para elegir un
-filtro guardado o crear el suyo.</p>
-<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/filters.gif" alt="Crear un filtro en la lista de Personas con dos reglas, «Females» y «People with media»: al aplicarlo, la lista se reduce a 34 personas y el encabezado indica el filtro; al quitarlo, vuelve la lista completa" width="720" height="428"></p>
-<h3 id="elegir-un-filtro-guardado">Elegir un filtro guardado <a id="picking-a-saved-filter"></a></h3>
-<p><strong>Cargar un filtro guardado…</strong> vuelve a cargar un filtro con nombre que
-guardó antes. Su primera entrada, vacía, empieza de cero.</p>
-<p>El resto del diálogo queda oculto tras un conmutador plegado <strong>▸ Opciones
-de edición</strong>, así que elegir un filtro guardado y pulsar Aplicar lleva dos
-clics, con el editor completo a un clic de distancia.</p>
-<h3 id="crear-un-filtro">Crear un filtro <a id="building-a-filter"></a></h3>
-<p>Al abrir <strong>Opciones de edición</strong> aparecen el botón <strong>Reglas
-personalizadas</strong> y, bajo un pequeño encabezado «Constructor de filtros»,
-un editor de reglas.</p>
-<h4 id="reglas-integradas">Reglas integradas <a id="built-in-rules"></a></h4>
-<p><strong>+ Añadir regla</strong> abre una lista con búsqueda de reglas cotidianas
-agrupadas por categoría; haga clic en una regla para añadirla. Cuando el filtro está vacío la lista ya está
-abierta, así que aplicar una sola regla no requiere ningún clic extra.
-Ejemplos:</p>
+<p>Un botón <strong>Filtros</strong> junto al título de cada lista principal (Miembros, Familias, Eventos, Lugares, Repositorios, Fuentes, Citas, Objetos, Notas; todas las listas salvo Etiquetas) abre un
+diálogo para reducir la lista.</p>
+<p>Un filtro está hecho de <strong>reglas</strong>, como «Mujeres», «Personas con objetos» o «Fecha de nacimiento entre». Cada regla funciona como filtro por sí sola: elíjala y pulse Aplicar. Cuando una
+no basta, un filtro puede combinar varias con Y, O y NO, y puede guardar esa combinación con un nombre para volver a usarla.</p>
+<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/filters.gif" alt="Crear un filtro en la lista de personas con dos reglas, «Females» y «People with media»: al aplicarlo, la lista se reduce a 34 personas y el encabezado indica el filtro; al quitarlo, vuelve la lista completa" width="720" height="428"></p>
+<h3 id="elegir-un-filtro">Elegir un filtro <a id="picking-a-filter"></a></h3>
+<p><strong>Elegir un filtro…</strong>, en lo alto del diálogo, enumera todo lo que puede aplicar a la lista en la que está:</p>
+<ul>
+<li><strong>Filtros guardados</strong>: las combinaciones guardadas en este árbol</li>
+<li><strong>Filtros incorporados</strong>: combinaciones ya hechas que vienen con Gramps Connect</li>
+<li>todas las <strong>reglas</strong> de esta lista, agrupadas por categoría (en Miembros, Relaciones, y luego Fechas, Propiedades, Asociaciones, Etiquetas, Privacidad)</li>
+<li><strong>Reglas personalizadas</strong>: las escritas para este árbol</li>
+</ul>
+<p>Escriba unas letras en el cuadro para encontrar una, elíjala y pulse Aplicar. En la lista no cambia nada hasta que pulsa Aplicar. La primera entrada, «Nuevo filtro», empieza de cero sin nada
+elegido.</p>
+<p>Una regla que necesita algo de usted, como «Fecha de nacimiento entre» o «Etiquetado», muestra sus cuadros justo debajo de la lista, listos para escribir. Rellénelos y pulse Aplicar.</p>
+<p>El resto del diálogo queda recogido tras un conmutador plegado <strong>▸ Editar opciones</strong>, así que a la mayoría le basta con elegir algo y pulsar Aplicar. El editor completo para combinar reglas
+está a un clic de distancia.</p>
+<h3 id="filtrar-por-parientes">Filtrar por parientes <a id="filtering-by-relatives"></a></h3>
+<p>Para ver a la familia de alguien en la lista de personas, selecciónelo y use <strong>Filtrar por parientes ▾</strong> en el panel inferior. Está ahí para una persona y para una selección de varias, hasta
+1000. El menú ofrece <strong>Ascendientes</strong>, <strong>Descendientes</strong>, <strong>Padres</strong>, <strong>Hijos</strong>, <strong>Cónyuges y parejas</strong> y <strong>Hermanos y hermanas</strong>.</p>
+<p>Al elegir una opción se abre el diálogo Filtros con esa regla rellenada para las personas que seleccionó, resaltada un momento para que vea lo que se agregó. Pulse Aplicar para verlas. En la lista
+no cambia nada hasta entonces.</p>
+<p>La regla nueva se agrega al filtro que ya tiene, unida con Y. Si la lista muestra solo mujeres y elige Descendientes, obtiene a las mujeres de entre esos descendientes. Para obtener a todos los que
+encuentran entre las dos reglas, cambie el grupo a O en el Generador de filtros. Para empezar de nuevo solo con los parientes, quite las demás reglas.</p>
+<p>La regla nombra a las personas que seleccionó, no a los parientes encontrados, así que el filtro se mantiene al día: aplíquelo de nuevo después de agregar un hijo al árbol y el hijo estará incluido.
+Se puede guardar como cualquier otro filtro. Las reglas y sus opciones se describen en <a href="#relationship-rules">Reglas de parentesco</a>.</p>
+<p>El encabezado del menú nombra a las personas de las que parte: «Parientes de Thomas Hale:», o los de Thomas Hale y 2 más en una selección. Un nombre largo se corta; mantenga el puntero sobre él para
+leerlo entero.</p>
+<h3 id="parientes-de-las-personas-que-muestra-una-lista">Parientes de las personas que muestra una lista <a id="relatives-of-the-people-a-list-shows"></a></h3>
+<p>Cuando la lista de personas está filtrada por una sola regla que dice a quién muestra, <strong>Filtrar por parientes ▾</strong> tiene una segunda sección que parte de esas personas en lugar de las seleccionadas. Esa
+regla puede ser <strong>En marcadores</strong>, <strong>Persona inicial</strong> o una de las reglas de parentesco. Con la lista filtrada por En marcadores, la sección ofrece los parientes de las personas en marcadores; filtrada por
+los ascendientes de la persona inicial, los parientes de esos ascendientes.</p>
+<p>Elegir en esta sección reemplaza la regla de la lista en lugar de agregarse a ella, y la nueva conserva dentro la anterior. Su ficha nombra a las personas en marcadores, o a los ascendientes de la persona
+inicial, y se calcula de nuevo cada vez que se ejecuta el filtro: marque a alguien más y la próxima vez se encontrarán también sus parientes.</p>
+<p>Paso a paso, esto recorre el árbol hasta donde quiera. Filtre por sus marcadores, elija Ascendientes con Desde la generación 2 para obtener a los abuelos, y luego Hijos en la segunda sección para obtener a sus
+hijos: los tíos y tías, y los padres. Una cadena puede tener hasta cuatro reglas de profundidad.</p>
+<p>Una regla contenida en otra no puede tener marcado <strong>Incluir a estas personas</strong>, y tiene que partir de una sola cosa: personas elegidas una por una, un grupo u otra regla. Cuando la regla de la lista no encaja, o
+el filtro tiene más de una regla, la segunda sección no aparece. Para cambiar las opciones de la regla de dentro, quite su ficha y construya la cadena de nuevo.</p>
+<h3 id="filtros-incorporados">Filtros incorporados <a id="built-in-filters"></a></h3>
+<p>Todos los árboles empiezan con unos pocos filtros ya hechos, en «Filtros incorporados» de <strong>Elegir un filtro…</strong>:</p>
+<ul>
+<li><strong>Lagunas de la investigación</strong>: personas sin fecha de nacimiento, a las que les falta uno de los padres o sin fuentes</li>
+<li><strong>Personas sin fuentes</strong></li>
+<li><strong>Personas incompletas</strong>: personas con el nombre incompleto, sin fecha de nacimiento o con un evento al que le falta la fecha o el lugar</li>
+<li><strong>Familias sin fuentes</strong> y <strong>Eventos sin fuentes</strong>, en esas listas</li>
+</ul>
+<p>Vienen con la aplicación en lugar de guardarse en su árbol, así que los ven todos, incluidos los invitados, y pueden mejorar en versiones posteriores.</p>
+<h3 id="cambiar-un-filtro-incorporado">Cambiar un filtro incorporado <a id="changing-a-built-in-filter"></a></h3>
+<p>Elija un filtro incorporado, cambie sus reglas en <strong>Editar opciones</strong> y pulse <strong>Guardar</strong>. Eso guarda su versión en el árbol, donde ocupa el lugar del incorporado para todos. En la lista lleva detrás del nombre una
+indicación de que está editado. Todo lo que lo usa, como una regla que coincide con un filtro guardado, usa desde entonces su versión.</p>
+<p><strong>Restaurar el original</strong>, en la parte inferior del diálogo, elimina su versión y devuelve la que venía con la aplicación. Justo después, un aviso ofrece <strong>Deshacer</strong>, por si cambia de idea.</p>
+<p>Si una versión posterior de Gramps Connect cambia un filtro incorporado que usted ha editado, al elegirlo se muestra una nota que lo dice. <strong>Conservar lo mío</strong> mantiene su versión y la nota desaparece; <strong>Usar la
+versión nueva</strong> restaura el original.</p>
+<p>Para empezar un filtro aparte a partir de uno incorporado, use <strong>Copiar…</strong>.</p>
+<h3 id="ocultar-un-filtro-incorporado">Ocultar un filtro incorporado <a id="hiding-a-built-in-filter"></a></h3>
+<p>Un filtro incorporado no se puede eliminar, pero <strong>Ocultar</strong> (donde suele estar Eliminar) lo saca de la lista. Ocultar es solo para usted, en este navegador, y no cambia el árbol. <strong>Mostrar los filtros incorporados
+ocultos</strong>, junto a la lista, los devuelve todos. Un filtro que usa uno oculto sigue funcionando.</p>
+<h3 id="las-reglas-incorporadas">Las reglas incorporadas <a id="the-built-in-rules"></a></h3>
+<p>Hay decenas de reglas incorporadas, que corresponden a las reglas de los filtros personalizados de la aplicación de escritorio. Ejemplos para Miembros:</p>
 <ul>
 <li>Mujeres / Hombres</li>
 <li>sin fecha de nacimiento registrada</li>
 <li>sin padres</li>
-<li>tiene multimedia</li>
+<li>tiene objetos</li>
 <li>etiquetado con un nombre que usted escribe (cualquier etiqueta del árbol)</li>
 <li>nacido o fallecido entre dos fechas que usted escribe (cualquier fecha
 que Gramps entienda, no solo un año)</li>
 </ul>
-<p>Hay decenas más, equivalentes a las reglas de filtros personalizados de la
-aplicación de escritorio. La lista integrada cubre por ahora Personas y
-Familias, como el propio conjunto de reglas de la aplicación de
-escritorio. Las demás listas tienen igualmente el diálogo completo, con
-reglas propias y guardado y carga de filtros, solo que con una lista
-integrada vacía de partida.</p>
-<h4 id="combinar-reglas-and-or-y-not">Combinar reglas: AND, OR y NOT <a id="combining-rules-and-or-and-not"></a></h4>
-<p>Combine varias reglas con AND u OR, y anide un grupo de reglas dentro de
-otro para mezclar ambos. Niegue cualquier regla o grupo completo con su
-propia casilla. No hay que crear un filtro «no» aparte, a diferencia de la
+<h4 id="reglas-de-parentesco">Reglas de parentesco <a id="relationship-rules"></a></h4>
+<p>En la lista de personas, las reglas de <strong>Relaciones</strong> encuentran a personas por su parentesco con las que usted elija: <strong>Ascendientes de</strong>, <strong>Descendientes de</strong>, <strong>Padres de</strong>, <strong>Hijos de</strong>, <strong>Cónyuges y parejas de</strong> y
+<strong>Hermanos y hermanas de</strong>. <strong>Agregar una persona…</strong> busca a alguien para agregarlo. Cada persona aparece como una ficha con su nombre y su ID de Gramps, y una regla puede partir de hasta 1000. De una que se ha eliminado
+desde entonces se indica que no se encuentra.</p>
+<p>Encima de la búsqueda, <strong>La persona inicial</strong> y <strong>Personas en marcadores</strong> agregan un grupo en lugar de una sola persona. Un grupo se calcula cada vez que se ejecuta el filtro, así que la regla sigue los cambios de persona
+inicial o de marcadores. Los grupos no cuentan para las 1000.</p>
+<p>Cada regla tiene unas pocas opciones:</p>
+<ul>
+<li><strong>Generaciones</strong> (Ascendientes y Descendientes): hasta dónde llegar. Si se deja en «Todos», todas las generaciones.</li>
+<li><strong>Desde la generación</strong> (Ascendientes y Descendientes): la generación más cercana que se conserva. Es 1, los padres o los hijos, salvo que la cambie; 2 empieza en los abuelos o los nietos. Alguien emparentado de dos
+maneras cuenta por la más cercana.</li>
+<li><strong>Solo padres biológicos</strong> (Ascendientes y Padres): deja fuera a los padres adoptivos, padrastros y padres de acogida.</li>
+<li><strong>Con sus cónyuges</strong> (Descendientes e Hijos): agrega a los cónyuges y parejas de todos los encontrados.</li>
+<li><strong>Incluir medio hermanos y medio hermanas</strong> (Hermanos y hermanas): desactivada, encuentra a los hijos de los mismos padres, como en Gramps; activada, agrega a los que solo comparten uno.</li>
+<li><strong>Incluir a estas personas</strong>: agrega al resultado a las personas que eligió. Sin ella quedan fuera, salvo que una esté emparentada con otra en la misma regla, como dos hermanos elegidos juntos en Hermanos y hermanas.</li>
+</ul>
+<p>Un filtro puede encontrar como máximo 10 000 personas con estas reglas. Si se pasa, el diálogo lo dice y sugiere menos generaciones o menos personas.</p>
+<p>Un invitado solo ve a las personas que no son privadas, así que para él estas reglas se detienen en una persona privada: no se encuentran ascendientes a través de un padre o una madre privados.</p>
+<h4 id="reglas-incorporadas-en-todas-las-listas">Reglas incorporadas en todas las listas <a id="built-in-rules-on-every-list"></a></h4>
+<p>Todas las listas con un botón Filtros (todas menos Etiquetas) tienen un conjunto básico de reglas incorporadas. Cada una recibe las que tienen sentido para ese tipo:</p>
+<ul>
+<li><strong>Etiquetado</strong> (con un nombre de etiqueta que usted escribe), <strong>Privado</strong> y <strong>No privado</strong>, en todas las listas</li>
+<li>con notas, en todas menos Notas</li>
+<li>con objetos, en Familias, Eventos, Lugares, Fuentes y Citas</li>
+<li>con fuentes, en Familias, Eventos, Lugares y Objetos</li>
+<li>con atributos, en Miembros, Familias, Eventos, Fuentes, Citas y Objetos</li>
+<li><strong>Personas sin usar</strong>, <strong>Familias sin usar</strong>, <strong>Eventos sin usar</strong>, etcétera, una en cada lista (véase <a href="#finding-unused-records">Encontrar registros sin usar</a>)</li>
+</ul>
+<h4 id="reglas-de-cada-tipo">Reglas de cada tipo <a id="rules-for-each-type"></a></h4>
+<p>Todas las listas menos Miembros tienen además la mayoría de las reglas propias de la aplicación de escritorio para su tipo, con un valor que rellenar:</p>
+<ul>
+<li><strong>Familias:</strong> el nombre de pila contiene, el apellido contiene y el ID de Gramps coincide con una expresión regular, cada una para el padre, la madre o cualquier hijo;
+El tipo de relación es; Número de hijos; Tiene un evento de familia del tipo (opcionalmente entre dos fechas); Tiene un evento de familia cuyo nombre de lugar o cuya descripción contiene; Tiene el atributo; Cita la fuente
+con el ID de Gramps; Tiene una cita cuyo volumen o página contiene; Número de ordenanzas SUD</li>
+<li><strong>Eventos:</strong> El tipo de evento es, Fecha del evento entre, La descripción contiene, Tiene el atributo (un tipo de atributo y parte de su valor)</li>
+<li><strong>Lugares:</strong> El tipo de lugar es, El nombre contiene (el nombre propio del lugar o uno alternativo), El código contiene, Lugares sin coordenadas</li>
+<li><strong>Fuentes:</strong> El título, el autor, la abreviatura o la información de publicación contiene, Número de repositorios, El número de catálogo del repositorio contiene, Tiene el atributo</li>
+<li><strong>Citas:</strong> El volumen o la página contiene, Confianza de al menos, Fecha entre, El ID de Gramps de la fuente es o coincide con una expresión regular, El título o el autor de la fuente contiene, Tiene el atributo</li>
+<li><strong>Objetos:</strong> El título, el tipo de medio o la ruta contiene, Fecha entre, Tiene el atributo, Cita la fuente con el ID de Gramps, Tiene una cita cuyo volumen o página contiene</li>
+<li><strong>Repositorios:</strong> El nombre contiene, El tipo de repositorio es, La dirección contiene, La dirección web contiene</li>
+<li><strong>Notas:</strong> El texto contiene, El texto coincide con una expresión regular, El tipo de nota es</li>
+</ul>
+<h4 id="reglas-que-comparten-esas-listas">Reglas que comparten esas listas <a id="rules-shared-by-those-lists"></a></h4>
+<p>Esas ocho listas comparten además estas reglas:</p>
+<ul>
+<li><strong>El ID de Gramps es</strong>, <strong>El ID de Gramps coincide con una expresión regular</strong>, <strong>Cambiado desde</strong> y <strong>Número de referencias</strong> (más de, menos de o exactamente una cantidad), en las ocho</li>
+<li><strong>Las notas contienen el texto</strong>, <strong>Las notas coinciden con una expresión regular</strong> y <strong>Tiene una nota del tipo</strong>, en todas menos Notas</li>
+<li><strong>Tiene una cita con confianza de al menos</strong>, en Familias, Eventos, Lugares y Objetos</li>
+</ul>
+<h4 id="rellenar-los-valores">Rellenar los valores <a id="filling-in-values"></a></h4>
+<p>Un valor de tipo (de evento, lugar, nota, repositorio, relación o atributo) ofrece los tipos estándar de Gramps mientras escribe, y también acepta el nombre de uno personalizado. Los atributos de fuentes y citas son siempre
+personalizados en Gramps, así que escriba simplemente el nombre. Las coincidencias de texto y de expresiones regulares no distinguen mayúsculas de minúsculas, como en la aplicación de escritorio. <strong>Cambiado desde</strong> toma una
+fecha como 2024-05-01, con una hora opcional como 2024-05-01 14:30, en su propia zona horaria.</p>
+<h4 id="diferencias-con-la-aplicación-de-escritorio">Diferencias con la aplicación de escritorio <a id="differences-from-the-desktop-app"></a></h4>
+<p>Unas pocas reglas de escritorio funcionan aquí de otra manera:</p>
+<ul>
+<li>Las reglas de <strong>fecha entre</strong> usan un simple intervalo de fechas. La de escritorio cuenta también como coincidentes las fechas «hacia» y «antes de».</li>
+<li><strong>El nombre contiene</strong>, en Lugares, y la del nombre de lugar de los eventos de familia no buscan en el título completo del lugar, formado con los lugares que lo contienen.</li>
+<li>Las reglas de nombres de los miembros de una familia miran el primer apellido de cada nombre. Es el apellido principal, salvo que una persona con varios haya marcado como principal uno posterior.</li>
+<li><strong>La dirección contiene</strong>, en Repositorios, busca en cada parte de una dirección (calle, ciudad, país, ...) por separado, así que un texto que abarca dos partes, como «Main St, Springfield», no coincide.</li>
+<li><strong>El ID de Gramps de la fuente es</strong>, en Citas, encuentra lo que dice. La misma regla en la aplicación de escritorio (Gramps 6.0) nunca coincide con nada.</li>
+<li>Las reglas de <strong>Relaciones</strong> parten de personas que usted elige, hasta 1000 en una regla. Las de ascendientes y descendientes de escritorio parten de una sola. Sus reglas de padres, hijos, cónyuges y hermanos parten solo de las
+personas que coinciden con otro filtro, así que para encontrar ahí a los hermanos de una persona hay que crear antes un filtro para ella.</li>
+<li><strong>Hermanos y hermanas de</strong> mira todas las familias en las que una persona es hijo o hija, y puede incluir a los medio hermanos. La regla de hermanos de escritorio mira solo la primera familia de origen.</li>
+<li><strong>Desde la generación</strong> cuenta a cada persona por su parentesco más cercano. Las reglas de escritorio de «al menos  generaciones» cuentan todos los caminos por los que alguien está emparentado, así que, si hubo un matrimonio
+entre primos, alguien que es a la vez abuelo y bisabuelo coincide ahí con «desde la generación 3», pero aquí no.</li>
+</ul>
+<p>Miembros tiene sus propias reglas, descritas arriba. Las demás reglas de escritorio para personas aún no están aquí; mientras tanto, puede escribir las suyas como reglas personalizadas.</p>
+<h4 id="marcadores-persona-inicial-y-filtros-guardados">Marcadores, persona inicial y filtros guardados <a id="bookmarks-home-person-and-saved-filters"></a></h4>
+<p>Tres reglas usan lo que ya está establecido en la aplicación en lugar de un valor que usted escribe:</p>
+<ul>
+<li><strong>En marcadores</strong>, en todas las listas, coincide con los registros señalados con una estrella como <a href="#bookmarks">marcadores</a>. Son los marcadores compartidos del árbol, así que encuentra los mismos registros para todos.</li>
+<li><strong>Persona inicial</strong>, en Miembros, coincide con su <a href="#the-home-person">persona inicial</a>. Está atenuada hasta que establezca una. La versión de escritorio de esta regla usa la persona predeterminada de la base de datos, que puede
+ser otra.</li>
+<li>La regla que coincide con un filtro guardado aparece en <strong>+ Agregar regla</strong>, en <strong>Filtros guardados</strong>, una vez por cada filtro guardado de la misma clase. Coincide con lo que coincida ese filtro, así que puede partir de uno
+que ya guardó, o usar NO para encontrar a todos los que deja fuera. Un filtro guardado puede usar otro. El que está editando aparece atenuado en la lista, porque un filtro no puede usarse a sí mismo.</li>
+</ul>
+<p>Estas reglas usan los marcadores, la persona inicial y los filtros guardados tal como están cuando hace clic en <strong>Aplicar</strong>. Si más tarde cambia un marcador o un filtro guardado, aplique el filtro de nuevo para recogerlo.</p>
+<h3 id="combinar-reglas-en-un-filtro">Combinar reglas en un filtro <a id="combining-rules-into-a-filter"></a></h3>
+<p>Abra <strong>Editar opciones</strong> para ver el <strong>Generador de filtros</strong>. Lo que haya elegido en <strong>Elegir un filtro…</strong> ya está ahí, así que puede empezar con una regla y agregar más.</p>
+<p><strong>+ Agregar regla</strong> abre una lista de las mismas reglas, agrupadas igual y con búsqueda; haga clic en una para agregarla. Cuando el filtro está vacío, la lista ya está abierta.</p>
+<p>Combine varias reglas con Y u O, y anide un grupo de reglas dentro de otro para mezclar ambos. Niegue cualquier regla o grupo completo con su propia casilla <strong>NO</strong>. No hay que crear un filtro «no» aparte, a diferencia de la
 aplicación de escritorio.</p>
-<p>Por dentro, el diálogo construye el mismo GOQL que usa el modo GOQL del
-cuadro de búsqueda, que se muestra debajo en solo lectura, dentro de
-Opciones de edición.</p>
+<p>Por dentro, el diálogo construye el mismo GOQL que usa el modo GOQL del cuadro de búsqueda, que se muestra en solo lectura debajo del Generador de filtros.</p>
+<h4 id="cuando-no-hay-reglas-que-agregar">Cuando no hay reglas que agregar <a id="when-there-are-no-rules-to-add"></a></h4>
+<p>Si una lista no tiene nada que elegir, ni reglas incorporadas ni reglas personalizadas, <strong>+ Agregar regla</strong> no muestra un cuadro de búsqueda vacío. Dice que aún no hay reglas para esa lista y señala el botón <strong>Reglas
+personalizadas</strong>, justo encima del Generador de filtros. En cuanto guarda ahí una regla personalizada, aparece en <strong>+ Agregar regla</strong> con el cuadro de búsqueda habitual.</p>
 <h3 id="cambiar-un-filtro-guardado">Cambiar un filtro guardado <a id="changing-a-saved-filter"></a></h3>
-<p>Para cambiar un filtro guardado, cárguelo y edite sus reglas en Opciones
-de edición. Mientras lo hace, aparece una nota «Cambios sin guardar» junto
-al desplegable.</p>
-<p>Cambiar a otro filtro guardado (o volver al vacío) mientras se muestra esa
-nota pide confirmación primero, de modo que una edición en curso nunca se
-pierde por elegir otra cosa en el desplegable.</p>
+<p>Para cambiar un filtro guardado, elíjalo y edite sus reglas en Editar opciones. Mientras lo hace, aparece una nota «Cambios sin guardar» junto al desplegable.</p>
+<p>Si elige otra cosa en <strong>Elegir un filtro…</strong> mientras se muestra esa nota, antes se le pide confirmación, así que una edición a medias nunca se descarta sin más. Pasar de una regla sola a otra no pregunta, porque volver a
+elegir la regla es un clic.</p>
 <h3 id="guardar-un-filtro">Guardar un filtro <a id="saving-a-filter"></a></h3>
 <ul>
-<li><strong>Guardar</strong> (activo en cuanto ha cambiado algo) guarda sus cambios en el
-filtro cargado.</li>
-<li><strong>Copiar…</strong> deja intacto el original y crea un filtro aparte, llamado
-de entrada «nombre de ese filtro (copia)».</li>
-<li><strong>Guardar…</strong> (cuando no hay nada cargado) da nombre a un filtro nuevo
-por primera vez.</li>
+<li><strong>Guardar</strong> (activo en cuanto ha cambiado algo) guarda sus cambios en el filtro cargado.</li>
+<li><strong>Copiar…</strong> deja intacto el original y crea un filtro aparte, llamado de entrada «nombre de ese filtro (copia)».</li>
+<li><strong>Guardar…</strong> (cuando no hay ningún filtro guardado elegido) da nombre a un filtro nuevo por primera vez, así que también se puede guardar una sola regla con sus valores rellenados.</li>
 </ul>
 <p>Copiar y Guardar rechazan un nombre que ya usa otro filtro guardado de la
 misma lista, en el propio diálogo de nombre, para que un segundo filtro no
 pueda ocultar al primero.</p>
 <h3 id="eliminar-un-filtro">Eliminar un filtro <a id="deleting-a-filter"></a></h3>
-<p><strong>Eliminar</strong> borra el filtro guardado cargado y vacía el Constructor de
-filtros. Está en la fila de botones inferior, junto a Limpiar, Guardar y
-Aplicar, y está desactivado cuando no hay nada cargado («Nuevo filtro»).</p>
-<h3 id="cerrar-sin-guardar">Cerrar sin guardar <a id="closing-without-saving"></a></h3>
-<p>No hay botón Cancelar. El diálogo no escribe nada hasta que hace clic en
-Aplicar, Guardar o Copiar, así que cerrarlo de cualquier otra forma (la ×
-o un clic fuera) ya cancela.</p>
+<p><strong>Eliminar</strong> borra el filtro guardado elegido y vacía el Generador de filtros. Está en la fila de botones inferior, junto a Limpiar, Guardar y Aplicar, y está desactivado salvo que haya un filtro guardado elegido. Las reglas
+incorporadas y las personalizadas no se pueden eliminar desde aquí. En un filtro incorporado, el botón es <strong>Ocultar</strong>, o <strong>Restaurar el original</strong> si se ha editado (véase <a href="#built-in-filters">Filtros incorporados</a>).</p>
 <h3 id="reglas-personalizadas">Reglas personalizadas <a id="custom-rules"></a></h3>
-<p>¿Necesita una regla que no está en la lista integrada? <strong>Reglas
+<p>¿Necesita una regla que no está en la lista incorporada? <strong>Reglas
 personalizadas</strong>, dentro de Opciones de edición, abre un pequeño gestor
 donde da nombre y guarda un fragmento de GOQL en bruto. Es el único lugar
 de Filtros que acepta texto de consulta en bruto. Una «i» en un círculo a
@@ -360,19 +821,38 @@ búsqueda.</p>
 <p>El fragmento se ejecuta contra su árbol en segundo plano mientras escribe,
 así que <strong>Crear</strong> y <strong>Guardar</strong> solo se activan cuando es válido. Una
 errata se detecta en el momento, no la próxima vez que se use la regla.</p>
-<p>Edite o elimine cualquier regla que haya creado. Cada una aparece desde
-entonces como una regla normal y reutilizable en <strong>+ Añadir regla</strong>.</p>
+<p>El cuadro del fragmento tiene el mismo autocompletado con Tab que el cuadro de búsqueda GOQL (véase <a href="#tab-completion-in-goql-search">Autocompletado con Tab en la búsqueda GOQL</a>). Un parámetro como <code>{minAge}</code> cuenta como un
+valor, así que <code>birth.date.sortval &lt; {minAge} </code> + Tab sigue ofreciendo <code>and</code> y <code>or</code>.</p>
+<p>Edite o elimine cualquier regla que haya creado. Desde entonces está en <strong>Elegir un filtro…</strong>, en Reglas personalizadas, para usarla sola, y en <strong>+ Agregar regla</strong> para combinarla con otras.</p>
+<h4 id="nombres-de-columnas-en-las-reglas">Nombres de columnas en las reglas <a id="column-names-in-rules"></a></h4>
+<p>Una regla puede nombrar una columna entre acentos graves, como en el cuadro de búsqueda (véase <a href="#using-a-columns-name-in-goql">Usar el nombre de una columna en GOQL</a>). La regla queda vinculada a la columna: cambie la expresión
+de la columna, y todas las reglas que la nombran, y todos los filtros guardados que usan esas reglas, siguen el cambio la próxima vez que se ejecutan. Cambiar el nombre de la columna no rompe la regla; al editarla se ve el
+nombre nuevo.</p>
+<p>Las reglas se comparten con todos los que usan el árbol, así que una regla solo puede nombrar columnas incorporadas y columnas compartidas con el árbol, no las que se guardan solo en su navegador. Si se elimina del árbol una
+columna que nombra una regla, al usar la regla se indica qué regla y qué columna.</p>
 <h4 id="reglas-con-parámetros">Reglas con parámetros <a id="rules-with-parameters"></a></h4>
-<p>Una regla personalizada puede tener sus propios parámetros con nombre y
-tipo, como las reglas integradas de etiqueta y fecha. Añada uno o más
-parámetros (Texto o Entero) y haga referencia a cada uno como <code>{name}</code> en
-el GOQL. Una vez guardada, la regla muestra un campo para rellenar el
-valor en <strong>+ Añadir regla</strong>.</p>
-<h3 id="ver-el-filtro-activo">Ver el filtro activo <a id="seeing-the-active-filter"></a></h3>
-<p>Siempre que haya un filtro activo, el encabezado de la lista muestra un
-resumen en lenguaje sencillo junto al botón Filtros y su botón para
-quitarlo (×), por ejemplo «Mujeres AND NOT (Viudas OR Divorciadas)», para
-que sepa qué hay aplicado sin abrir el diálogo.</p>
+<p>Una regla personalizada puede tener sus propios parámetros con nombre y tipo, como las reglas incorporadas de etiqueta y fecha. Agregue uno o más parámetros (Texto o Entero) y haga referencia a cada uno como <code>{name}</code> en el GOQL.
+Una vez guardada, al elegir la regla se muestra un cuadro para cada valor, igual que en una regla incorporada que necesita uno.</p>
+<h3 id="dónde-se-guardan-los-filtros-y-las-reglas">Dónde se guardan los filtros y las reglas <a id="where-filters-and-rules-are-kept"></a></h3>
+<p>Los filtros guardados y las reglas personalizadas se guardan en el árbol, así que puede usarlos cualquiera que lo use. Cada uno es un objeto con la etiqueta «Saved Filter» o «Custom Rule», y así aparece en la lista de objetos.
+Su columna Tipo dice «Filtro guardado» o «Regla personalizada» en lugar de «Documento», para que se distingan de los documentos de verdad.</p>
+<p>Cámbielos en Filtros, como se describe arriba, no desde la lista de objetos. Eliminar uno ahí lo quita para todos y, como cualquier otro cambio, se puede deshacer desde el Historial.</p>
+<h3 id="encontrar-registros-sin-usar">Encontrar registros sin usar <a id="finding-unused-records"></a></h3>
+<p>Cada lista tiene una regla incorporada que encuentra los registros que nada más usa en el árbol: <strong>Personas sin usar</strong>, <strong>Familias sin usar</strong>, <strong>Eventos sin usar</strong>, <strong>Lugares sin usar</strong>, <strong>Repositorios sin usar</strong>, <strong>Fuentes sin
+usar</strong>, <strong>Citas sin usar</strong>, <strong>Objetos sin usar</strong> y <strong>Notas sin usar</strong>. Están en <strong>Asociaciones</strong>, en <strong>+ Agregar regla</strong>. Juntas hacen el trabajo de la herramienta de escritorio que elimina los objetos no usados, que los
+muestra todos en una ventana.</p>
+<p>Un registro cuenta como sin usar cuando nada apunta a él. Un evento que no es de nadie, una nota que no está adjunta a nada, una fuente sin citas, un lugar sin eventos y sin lugares dentro. Una familia sin usar no tiene a nadie. Una
+persona sin usar no pertenece a ninguna familia y no tiene asociaciones, ni con nadie ni de nadie. Una nota que enlaza con un registro, como una imagen puesta en el texto de una nota, cuenta como que lo usa.</p>
+<p>Algunos registros están pensados para ir sueltos, así que estas reglas los dejan fuera: las notas de tareas pendientes y de enlaces (como hace la herramienta de escritorio), las conversaciones, los mensajes, los relatos, los
+expedientes del tablero de pruebas y sus redacciones, los artículos del blog y los objetos propios de la aplicación: grampletes, filtros guardados, reglas personalizadas, columnas de lista, capas de mapa, e informes y
+exportaciones generados.</p>
+<p>Una foto o un evento usados en un relato, y un registro fijado en un tablero de pruebas, cuentan como usados (véase
+<a href="data-model-and-editing.html#stories-and-case-files-in-referenced-by">Relatos y expedientes en Referenciado por</a>). Un relato o un expediente guardado antes de que se agregara esto solo cuenta cuando se edita y se guarda de nuevo. Hasta
+entonces, lo que muestra puede aparecer como sin usar.</p>
+<p>Eliminar registros sin usar puede dejar a otros sin uso. Cuando haya eliminado las citas sin usar, puede que a sus fuentes no les quede ninguna, así que ejecute después <strong>Fuentes sin usar</strong> otra vez. La herramienta de escritorio
+funciona igual.</p>
+<p>Para eliminar lo que encuentra una regla, véase <a href="#acting-on-everything-a-filter-finds">Actuar sobre todo lo que encuentra un filtro</a>. Una eliminación se puede deshacer: véase
+<a href="data-model-and-editing.html#undoing-a-delete">Deshacer una eliminación</a>.</p>
 <h3 id="actuar-sobre-todo-lo-que-encuentra-un-filtro">Actuar sobre todo lo que encuentra un filtro <a id="acting-on-everything-a-filter-finds"></a></h3>
 <p>Para eliminar o etiquetar todos los registros que encuentra un filtro o
 una búsqueda, pulse Ctrl/Cmd+A en la lista para seleccionarlos todos y
@@ -382,9 +862,38 @@ luego use Eliminar o Etiqueta. Véase
 <p>Defina una persona concreta como su propio punto de referencia en el
 árbol. La página de Inicio y algunos complementos de la comunidad se basan
 en ella.</p>
-<p>Al abrir la lista de Personas por primera vez en una sesión, la persona
+<p>Al abrir la lista de personas por primera vez en una sesión, la persona
 inicial aparece seleccionada en lugar de la primera fila, salvo que haya
 llegado con una persona concreta ya elegida.</p>
+<h3 id="cambiar-o-quitar-la-persona-inicial">Cambiar o quitar la persona inicial <a id="changing-or-clearing-the-home-person"></a></h3>
+<p>En la tarjeta <strong>Persona y familia iniciales</strong> de la página Inicio, el lápiz junto al nombre de su persona inicial elige a otra. El mismo diálogo tiene una opción para no tener ninguna, que la quita y deja la página Inicio, los
+diagramas y la lista de personas como están para quien nunca ha establecido una.</p>
+<p>Su elección se guarda en este navegador, así que otro equipo o navegador empieza sin ella, salvo que el propietario del árbol haya vinculado su cuenta a una persona (véase más abajo).</p>
+<h3 id="la-persona-vinculada-a-su-cuenta">La persona vinculada a su cuenta <a id="the-person-linked-to-your-account"></a></h3>
+<p>El propietario del árbol puede vincular su cuenta a la persona que es usted en el árbol (véase <a href="administration-and-settings.html#linking-a-user-to-a-person">Vincular un usuario a una persona</a>). Esa persona es entonces su persona inicial en
+todos los equipos y navegadores donde inicie sesión, sin que usted establezca nada.</p>
+<p>Aun así puede elegir a otra, o ninguna; esa elección vale solo en ese navegador. Cuando es distinta de la persona vinculada a su cuenta, el mismo diálogo tiene <strong>Volver a mí</strong>, que regresa a esa persona.</p>
+<p>Solo el propietario puede establecer o cambiar el vínculo, así que, si está mal, pídaselo. Necesita un servidor Gramps Web API 3.27 o posterior.</p>
+<h3 id="la-persona-inicial-propia-del-árbol">La persona inicial propia del árbol <a id="the-trees-own-home-person"></a></h3>
+<p>Un árbol también puede tener su propia persona inicial: la que se establece en Gramps con <strong>Editar → Establecer la persona inicial</strong>, que viene con él cuando abre un árbol desde Gramps o importa una copia de seguridad de Gramps. Cuando no
+ha elegido a nadie en este navegador y su cuenta no está vinculada a una persona, esa es su persona inicial. Elegir a otra no cambia la propia del árbol, que Gramps sigue mostrando.</p>
+<h3 id="ir-a-la-persona-inicial">Ir a la persona inicial <a id="going-to-the-home-person"></a></h3>
+<p>El botón de la casa, en el extremo derecho del encabezado de la lista de personas, frente a <strong>Filtros</strong>, salta directamente a su persona inicial: la selecciona en la lista y muestra sus detalles, esté donde esté en la lista.</p>
+<p>Si aún no ha establecido una, el botón convierte en su persona inicial a la que está seleccionada, como <strong>Editar → Establecer la persona inicial</strong> en Gramps. Sin nadie seleccionado, está atenuado.</p>
+<h3 id="la-familia-inicial">La familia inicial <a id="the-home-family"></a></h3>
+<p>La familia inicial es un marcador con nombre: una familia a la que vuelve a menudo, como la pareja de la que descienden todos los primos de un proyecto. Está en la página Inicio, en la tarjeta <strong>Persona y familia iniciales</strong>.</p>
+<p>Empieza siendo la propia familia de su persona inicial (la primera, si tiene varias), o la de sus padres si no tiene una propia. Después se queda como está, aunque cambie de persona inicial.</p>
+<p>El lápiz de al lado elige otra familia; o elija <strong>Usar la familia de la persona inicial</strong> en el mismo diálogo para establecerla a partir de su persona inicial actual. Como la persona inicial, se guarda en este navegador, por separado
+para cada árbol, y nadie más nota la diferencia.</p>
+<p>El botón de la casa, en el extremo derecho del encabezado de la lista de familias, salta a ella, como hace el de Miembros con la persona inicial. Si no hay familia inicial, el botón convierte en ella a la familia seleccionada.</p>
+<p>Las búsquedas, los filtros y los grampletes pueden usarla por su nombre (véase
+<a href="#the-home-person-home-family-and-bookmarks-in-goql">La persona inicial, la familia inicial y los marcadores en GOQL</a>).</p>
+<h3 id="el-parentesco-con-su-persona-inicial">El parentesco con su persona inicial <a id="relationship-to-your-home-person"></a></h3>
+<p>Cuando selecciona a una persona en Miembros, una línea justo debajo de los botones de lo alto del panel derecho dice qué parentesco tiene con su persona inicial, por ejemplo que Xena Cousin es prima segunda de Hal Home, o que es su
+suegra. <strong>Gráfico</strong> muestra a las personas que hay en medio en la <a href="data-model-and-editing.html#the-relationship-window">ventana de parentesco</a>. Con dos personas seleccionadas, la misma frase las relaciona entre sí (véase
+<a href="data-model-and-editing.html#how-two-selected-people-are-related">Qué parentesco tienen dos personas seleccionadas</a>).</p>
+<p>La búsqueda sigue a padres, hijos, hermanos y matrimonios hasta 15 enlaces; más allá, la línea dice que no son parientes. De la propia persona inicial dice que lo es. Espera un momento después de que selecciona a alguien, así que pasar
+deprisa por la lista no busca en cada fila del camino.</p>
 </article>
 <footer><a href="https://github.com/dsblank/gramps-connect/wiki/Search-and-Filters.es">GitHub Wiki</a></footer>
 </main>

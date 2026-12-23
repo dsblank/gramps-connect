@@ -56,9 +56,11 @@
 <li><a href="goql.html">GOQL (búsqueda avanzada)</a></li>
 <li><a href="charts.html">Diagramas</a></li>
 <li><a href="maps.html">Mapas</a></li>
-<li><a href="stories-and-photos.html">Historias y fotos</a></li>
+<li><a href="stories-and-photos.html">Relatos y fotos</a></li>
 <li><a href="data-model-and-editing.html">Modelo de datos y edición</a></li>
-<li><a href="gramplets.html">Gramplets y tienda de complementos</a></li>
+<li><a href="citations.html">Citas</a></li>
+<li><a href="evidence-board.html">Tablero de pruebas</a></li>
+<li><a href="gramplets.html">Grampletes y Tienda de Grampletes</a></li>
 <li><a href="administration-and-settings.html">Administración y ajustes</a></li>
 </ul>
 <p><strong>Desarrollo y contribuciones</strong></p>
@@ -66,7 +68,7 @@
 <li><a href="architecture.html" aria-current="page">Arquitectura</a></li>
 <li><a href="under-the-hood.html">Bajo el capó</a></li>
 <li><a href="development.html">Desarrollo</a></li>
-<li><a href="writing-gramplets.html">Escribir Gramplets</a></li>
+<li><a href="writing-gramplets.html">Escribir grampletes</a></li>
 <li><a href="roadmap.html">Hoja de ruta y limitaciones</a></li>
 </ul>
 <hr>
@@ -94,7 +96,7 @@ visita posterior puede omitir la red por completo. Los datos se obtienen
 mediante los endpoints rápidos <code>/api/&lt;type&gt;/query/</code> de <code>gramps-web-api</code>,
 que delegan el trabajo en SQL —los mismos endpoints a los que se compilan
 las condiciones de <a href="goql.html">GOQL</a> y las cláusulas <code>where=</code> de los
-<a href="gramplets.html">Gramplets</a>—, en lugar de paginar respuestas REST completas
+<a href="gramplets.html">grampletes</a>—, en lugar de paginar respuestas REST completas
 objeto por objeto.</p>
 <p>La recompensa es lo que describe la <a href="overview.html#speed">Descripción general</a>:
 una vez que ha visto una parte de su árbol, volver a navegar, ordenar y
@@ -124,7 +126,7 @@ descarta la copia de este navegador de cada lista y la vuelve a descargar
 <p>El cliente consulta periódicamente, a intervalos cortos, el endpoint
 existente <code>GET /api/transactions/history/</code> de <code>gramps-web-api</code> (el
 registro de auditoría/deshacer de ediciones de objetos que ya incluye, no
-algo añadido para esto). Por cada objeto que ese endpoint indica como
+algo agregado para esto). Por cada objeto que ese endpoint indica como
 modificado, Gramps Connect vuelve a obtenerlo y actualiza solo esa fila en
 la caché local.</p>
 <p>Es deliberadamente simple: no hace falta ninguna conexión persistente al
@@ -145,7 +147,7 @@ navegador de historial para el usuario; véase
 <ul>
 <li><strong><code>app/</code></strong>: el cliente React de producción: las diez vistas de tipos de
 objeto (persona, familia, evento, lugar, repositorio, fuente, cita,
-objeto multimedia, nota, etiqueta; véase
+objeto (archivo multimedia), nota, etiqueta; véase
 <a href="data-model-and-editing.html">Modelo de datos y edición</a>), el filtrado con
 <code>where_expr</code>/GOQL, una caché SQLite WASM guardada en OPFS y la
 sincronización en vivo, detrás de una capa de almacén basada en
@@ -167,7 +169,7 @@ los diez calendarios de Gramps (incluidos los calendarios lunares
 chino, coreano y vietnamita de Gramps 6.2), la introducción y
 validación estructurada de fechas, y la presentación y el análisis de
 fechas de Gramps en los 43 idiomas de fecha de Gramps (el inglés
-integrado, el resto cargado bajo demanda), con sus cadenas generadas a
+incorporado, el resto cargado bajo demanda), con sus cadenas generadas a
 partir de un Gramps real mediante su <code>scripts/generate_gramps_locales.py</code>.
 Es una traducción de Python a TypeScript de los propios
 <code>gramps/gen/lib/date.py</code>/<code>gcalendar.py</code>/<code>_datedisplay.py</code>/
@@ -178,35 +180,44 @@ copiarlos se enumeran en su <code>GRAMPS_BUGS.md</code>. Consulte su README para
 conocer toda la historia de su procedencia y su licencia (es código
 GPL-2.0-or-later incorporado a este proyecto AGPL-3.0-or-later, igual
 que ya hace la adaptación <code>gcalendar.js</code> de gramps-web).</li>
+<li><strong><code>packages/story/</code></strong>: un submódulo git de
+<a href="https://github.com/dsblank/gramps-connect-stories" target="_blank" rel="noreferrer noopener">gramps-connect-stories</a>:
+el formato portátil <code>.story.zip</code> para relatos (especificación, JSON Schema,
+ejemplos) y el paquete <code>@gramps-connect/story</code>, que lo lee, lo escribe y lo
+valida. Sus cambios se confirman en ese repositorio y luego se recogen aquí
+confirmando el puntero actualizado del submódulo. Véase
+<a href="stories-and-photos.html">Relatos y fotos</a>.</li>
 <li><strong><code>standalone/</code></strong>: la compilación de gramps-connect-desktop basada en
 PyInstaller: un lanzador en Python (<code>launcher.py</code>) que empaqueta el
 frontend compilado de <code>app/</code> con <code>gramps-web-api</code> y SQLite en una única
 aplicación con ventana nativa (o, en su defecto, en el navegador).
 Véase <a href="installing.html">Instalación</a>.</li>
-<li><strong><code>deploy/</code></strong>: el despliegue multiusuario en contenedores (<code>app/</code> +
-<code>gramps-web-api</code> + Postgres + Caddy + Redis/Celery). Véase
+<li><strong><code>deploy/</code></strong>: los despliegues en contenedores: el conjunto multiusuario
+(<code>app/</code> + <code>gramps-web-api</code> + Postgres + Caddy + Redis/Celery) y tiny-host,
+todo en un solo contenedor con SQLite. Véase
 <a href="deploying.html">Despliegue</a>.</li>
-<li><strong><code>gramplet_examples/</code></strong> y <strong><code>gramplet-store/</code></strong>: Gramplets de ejemplo
-y el contenido fuente del catálogo de la tienda de Gramplets integrada
-en la aplicación. Véase <a href="gramplets.html">Gramplets</a>.</li>
+<li><strong><code>gramplet_examples/</code></strong> y <strong><code>gramplet-store/</code></strong>: grampletes de ejemplo
+y el contenido fuente del catálogo de la tienda de grampletes incorporada
+en la aplicación. Véase <a href="gramplets.html">grampletes</a>.</li>
 </ul>
-<p>Un espacio de trabajo npm en la raíz (<code>packages/*</code>, <code>app</code>) une <code>app/</code> y
-<code>packages/gramps-date</code> como dependencias reales del espacio de trabajo.
+<p>Un espacio de trabajo npm en la raíz (<code>packages/*</code>, <code>app</code>) une <code>app/</code>,
+<code>packages/gramps-date</code> y <code>packages/story</code> como dependencias reales del
+espacio de trabajo.
 Los endpoints rápidos <code>/query/</code> de los que depende <code>app/</code> están en el
 propio <code>gramps-web-api</code> (un repositorio aparte, ampliado en el sitio y
 compatible con versiones anteriores) mediante
 <a href="https://github.com/dsblank/gramps-object-query-language" target="_blank" rel="noreferrer noopener">gramps-object-query-language</a>,
 la implementación de GOQL, no en este repositorio.</p>
 <h2 id="los-complementos-ejecutan-python-en-el-navegador">Los complementos ejecutan Python en el navegador <a id="add-ons-run-python-in-the-browser"></a></h2>
-<p>Los <a href="gramplets.html">Gramplets</a> —los complementos de la aplicación— se ejecutan
+<p>Los <a href="gramplets.html">grampletes</a> —los complementos de la aplicación— se ejecutan
 con <a href="https://pyodide.org/" target="_blank" rel="noreferrer noopener">Pyodide</a> (CPython compilado a WebAssembly)
 directamente en la pestaña del navegador, sobre wheels compiladas
 localmente de <code>gramps.gen.lib</code> (el propio modelo de datos de Gramps, de
-modo que el código Python de un Gramplet ve objetos
+modo que el código Python de un gramplete ve objetos
 <code>Person</code>/<code>Family</code>/... reales, no una reimplementación). Nada se ejecuta en
 el servidor y no se instala nada en su equipo; consulte
 <a href="development.html#building-gramplet-wheels">Desarrollo</a> para ver cómo se
-compilan esas wheels, y <a href="gramplets.html">Gramplets</a> para ver cómo se compone la
+compilan esas wheels, y <a href="gramplets.html">grampletes</a> para ver cómo se compone la
 API aislada (<code>people()</code>, <code>filter()</code>, <code>db</code>, <code>row()</code>, <code>html()</code>, ...).</p>
 </article>
 <footer><a href="https://github.com/dsblank/gramps-connect/wiki/Architecture.es">GitHub Wiki</a></footer>
