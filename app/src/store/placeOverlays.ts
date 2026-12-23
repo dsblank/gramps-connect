@@ -6,7 +6,7 @@ import { kmlBounds, kmlOverlayBounds, unionBounds } from "@gramps-connect/story/
 import { fetchShapesInYear, fetchAllKmlImageOverlays } from "./kmlMedia";
 import { GEOJSON_MIME } from "./mapFileMime";
 import { selectForHandles } from "./citationTemplate";
-import { OVERLAY_TAG_NAME } from "./mapOverlays";
+import { boundsOfOverlay, OVERLAY_TAG_NAME, spotInOverlay } from "./mapOverlays";
 import { getViewStore } from "./registry";
 import { MEDIA_VIEW, parseHandleList } from "./views";
 
@@ -47,6 +47,18 @@ export function placeOverlayHandles(placeHandle: string): string[] {
   const row = getViewStore("place").readRowByHandle(placeHandle, ["media_refs"], { unfiltered: true });
   const refs = typeof row?.[0] === "string" ? parseHandleList(row[0]) : [];
   return refs.length ? overlaysAmong(refs) : [];
+}
+
+/** Where a place without coordinates is, going by its overlays: [latitude,
+ * longitude] of their middle, the same spot it would be given if they were
+ * attached now. Null when they hold nothing with a position. */
+export async function overlaysMiddle(handles: string[]): Promise<[number, number] | null> {
+  if (handles.length === 0) return null;
+  const [features, images] = await Promise.all([fetchShapesInYear(handles, null), fetchAllKmlImageOverlays(handles)]);
+  const bounds = boundsOfOverlay(features, images);
+  if (!bounds) return null;
+  const { lat, long } = spotInOverlay(bounds, 0, 1);
+  return [Number(lat), Number(long)];
 }
 
 /** The box (west, south, east, north) covering every shape (as on a map of

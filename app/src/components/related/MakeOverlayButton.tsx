@@ -23,7 +23,7 @@ export function MakeOverlayButton({ detail, onSaved }: { detail: ObjectDetail; o
   async function handleClick() {
     setBusy(true);
     try {
-      const { handle, picturesLeftOut } = await makeOverlayForMediaDetail(detail.handle);
+      const { handle, picturesLeftOut, located } = await makeOverlayForMediaDetail(detail.handle);
       if (!handle) {
         notifications.show({ color: "yellow", title: t("Nothing to draw"), message: t("No shapes were found in this file.") });
         return;
@@ -32,9 +32,12 @@ export function MakeOverlayButton({ detail, onSaved }: { detail: ObjectDetail; o
         color: "green",
         title: t("Map overlay made"),
         message: (
-          <Anchor component="a" href={formatHash({ viewKey: "media", handle })} underline="never">
-            {t("Open it")}
-          </Anchor>
+          <>
+            {located && <>{t("Coordinates were filled in from the overlay.")}{" "}</>}
+            <Anchor component="a" href={formatHash({ viewKey: "media", handle })} underline="never">
+              {t("Open it")}
+            </Anchor>
+          </>
         ),
       });
       if (picturesLeftOut) {

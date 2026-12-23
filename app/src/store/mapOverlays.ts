@@ -6,14 +6,15 @@
 // place(s) alongside it, so it stays the record of what was actually
 // uploaded. One stored format means everything that draws or edits an
 // overlay only ever deals with GeoJSON.
-import type { Feature } from "geojson";
+import type { Feature, Geometry } from "geojson";
 import { getToken } from "../auth/auth";
 import { fetchPage } from "./api";
 import { deleteMedia, getOrCreateTagHandle, tagAndDescribeMedia, uploadMedia, uploadMediaFileDetailed } from "./jobsApi";
 import { countLeftOutImages, fetchAllKmlFeatures, fetchAllKmlImageOverlays } from "./kmlMedia";
 import { GEOJSON_MIME } from "./mapFileMime";
-import { mapItemToGeoJson, type ImageOverlay } from "@gramps-connect/story/map-edit";
+import { mapItemToGeoJson, shapesInYear, type ImageOverlay } from "@gramps-connect/story/map-edit";
 import { fetchObjectExtended, getBacklinks } from "./objectDetail";
+import { fetchPlainObject, updateObject } from "./objectsApi";
 import { attachRefListEntry } from "./refListApi";
 import { getViewStore } from "./registry";
 import { MEDIA_VIEW, PLACE_VIEW, TAG_VIEW } from "./views";
@@ -79,6 +80,101 @@ export async function createOverlay(
   return handle;
 }
 
+export type Bounds = [west: number, south: number, east: number, north: number];
+
+/** The box around an overlay, for putting a place in the middle of it.
+ * Only the last version of a boundary that changed counts: Iowa's place
+ * belongs in Iowa, not in the middle of the territory it was. A box across
+ * the 180th meridian (Alaska) has an east beyond 180. Null when there's
+ * nothing drawn. */
+export function boundsOfOverlay(features: Feature[], overlays: Pick<ImageOverlay, "corners">[]): Bounds | null {
+  const points: number[][] = overlays.flatMap((o) => o.corners as number[][]);
+  const visit = (coords: unknown): void => {
+    if (!Array.isArray(coords)) return;
+    if (typeof coords[0] === "number") points.push(coords as number[]);
+    else coords.forEach(visit);
+  };
+  const visitGeometry = (geometry: Geometry | null): void => {
+    if (!geometry) return;
+    if (geometry.type === "GeometryCollection") geometry.geometries.forEach(visitGeometry);
+    else visit(geometry.coordinates);
+  };
+  const shown = shapesInYear(features, null);
+  features.forEach((f, i) => { if (shown[i]) visitGeometry(f.geometry); });
+  if (points.length === 0) return null;
+
+  const box = (longOf: (long: number) => number): Bounds => {
+    const b: Bounds = [Infinity, Infinity, -Infinity, -Infinity];
+    for (const [rawLong, lat] of points) {
+      const long = longOf(rawLong);
+      b[0] = Math.min(b[0], long);
+      b[1] = Math.min(b[1], lat);
+      b[2] = Math.max(b[2], long);
+      b[3] = Math.max(b[3], lat);
+    }
+    return b;
+  };
+  const plain = box((long) => long);
+  if (plain[2] - plain[0] <= 180) return plain;
+  const across = box((long) => (long < 0 ? long + 360 : long));
+  return across[2] - across[0] < plain[2] - plain[0] ? across : plain;
+}
+
+export interface PlaceCoords {
+  lat: string;
+  long: string;
+}
+
+/** Where the `index`th of `count` places sharing an overlay goes: in the
+ * middle when it's the only one, otherwise around it. Places on the very
+ * same spot could never be told apart on the map, at any zoom. */
+export function spotInOverlay([west, south, east, north]: Bounds, index: number, count: number): PlaceCoords {
+  const MIN_SPREAD_DEGREES = 0.0005;
+  let lat = (south + north) / 2;
+  let long = (west + east) / 2;
+  if (count > 1) {
+    const angle = (2 * Math.PI * index) / count;
+    lat += Math.sin(angle) * Math.max((north - south) * 0.15, MIN_SPREAD_DEGREES);
+    long += Math.cos(angle) * Math.max((east - west) * 0.15, MIN_SPREAD_DEGREES);
+  }
+  if (long > 180) long -= 360;
+  const text = (value: number) => String(Number(value.toFixed(6)));
+  return { lat: text(lat), long: text(long) };
+}
+
+const isBlank = (value: unknown) => typeof value !== "string" || value.trim() === "";
+
+/** Puts an overlay on a place, and gives the place `spot` as its
+ * coordinates if it has none. One write, so one undoable change. Returns
+ * the coordinates it was given, or null if it kept its own. */
+export async function attachOverlay(
+  token: string, placeHandle: string, overlay: string, spot: PlaceCoords | null,
+): Promise<PlaceCoords | null> {
+  const place = await fetchPlainObject(token, PLACE_VIEW, placeHandle);
+  const coords = spot && isBlank(place.lat) && isBlank(place.long) ? spot : null;
+  const media = (place.media_list as unknown[] | undefined) ?? [];
+  await updateObject(token, PLACE_VIEW, placeHandle, {
+    ...place, ...(coords ?? {}), media_list: [...media, { _class: "MediaRef", ref: overlay }],
+  });
+  return coords;
+}
+
+/** Puts an overlay that's already in the tree on one more place. Returns
+ * whether the place was given coordinates, or null if it already had the
+ * overlay and nothing was done. */
+export async function attachExistingOverlay(placeHandle: string, overlay: string): Promise<{ located: boolean } | null> {
+  const token = await getToken();
+  const obj = await fetchObjectExtended(token, MEDIA_VIEW, overlay);
+  const others = (getBacklinks(obj).place as { handle: string }[] | undefined) ?? [];
+  if (others.some((p) => p.handle === placeHandle)) return null;
+  const [features, images] = await Promise.all([fetchAllKmlFeatures([overlay]), fetchAllKmlImageOverlays([overlay])]);
+  const bounds = boundsOfOverlay(features, images);
+  const spot = bounds && spotInOverlay(bounds, others.length, others.length + 1);
+  const located = !!(await attachOverlay(token, placeHandle, overlay, spot));
+  if (located) getViewStore("place").requeryDebounced();
+  return { located };
+}
+
 /** "walk.gpx" -> "walk": an overlay's description, from its original's. */
 function descFromSource(desc: string): string {
   return desc.replace(/\.(kml|kmz|geojson|gpx)$/i, "") || desc;
@@ -89,6 +185,8 @@ export interface MadeOverlay {
   handle: string | null;
   /** The file also had pictures, which the overlay doesn't. */
   picturesLeftOut: boolean;
+  /** A place without coordinates was given some from it. */
+  located: boolean;
 }
 
 /** Makes a new overlay from a map file (KML/KMZ/GPX/GeoJSON Media), leaving
@@ -102,18 +200,20 @@ export async function makeOverlayFromMedia(
     fetchAllKmlImageOverlays([sourceHandle]),
     countLeftOutImages(sourceHandle),
   ]);
-  if (features.length === 0 && imageOverlays.length === 0) return { handle: null, picturesLeftOut: leftOut > 0 };
+  if (features.length === 0 && imageOverlays.length === 0) return { handle: null, picturesLeftOut: leftOut > 0, located: false };
   const overlays: ImageOverlay[] = imageOverlays.map(({ imageHandle, corners, name, opacity, order }) => ({
     handle: imageHandle, corners, name, opacity, order,
   }));
   const handle = await createOverlay(token, features.map(cleanFeature), overlays, descFromSource(sourceDesc), sourceHandle);
-  // Sequential: attachRefListEntry is a GET-then-PUT of each place.
-  for (const placeHandle of placeHandles) {
-    await attachRefListEntry(token, PLACE_VIEW, placeHandle, "media_list", { _class: "MediaRef", ref: handle });
+  const bounds = boundsOfOverlay(features, overlays);
+  let located = false;
+  // Sequential: attachOverlay is a GET-then-PUT of each place.
+  for (const [i, placeHandle] of placeHandles.entries()) {
+    if (await attachOverlay(token, placeHandle, handle, bounds && spotInOverlay(bounds, i, placeHandles.length))) located = true;
   }
   getViewStore("media").requeryDebounced();
   getViewStore("place").requeryDebounced();
-  return { handle, picturesLeftOut: leftOut > 0 };
+  return { handle, picturesLeftOut: leftOut > 0, located };
 }
 
 /** "Make map overlay" on a map file's own detail: the new overlay goes on
@@ -132,13 +232,15 @@ export interface MapFileUploadResult {
   /** Files whose overlay was made without the pictures they had. */
   picturesLeftOut: string[];
   failed: { name: string; message: string }[];
+  /** The place had no coordinates and was given some from an overlay. */
+  located: boolean;
 }
 
 /** A place's "Upload map file": each file is uploaded as itself and
  * attached to the place, and an overlay is made from it and attached too. */
 export async function addMapFilesToPlace(placeHandle: string, files: File[]): Promise<MapFileUploadResult> {
   const token = await getToken();
-  const result: MapFileUploadResult = { overlays: 0, empty: [], picturesLeftOut: [], failed: [] };
+  const result: MapFileUploadResult = { overlays: 0, empty: [], picturesLeftOut: [], failed: [], located: false };
   for (const file of files) {
     try {
       const { handle } = await uploadMediaFileDetailed(token, file);
@@ -146,6 +248,7 @@ export async function addMapFilesToPlace(placeHandle: string, files: File[]): Pr
       const made = await makeOverlayFromMedia(token, handle, file.name, [placeHandle]);
       if (made.handle) result.overlays++;
       else result.empty.push(file.name);
+      if (made.located) result.located = true;
       if (made.handle && made.picturesLeftOut) result.picturesLeftOut.push(file.name);
     } catch (err: any) {
       result.failed.push({ name: file.name, message: err.message ?? String(err) });

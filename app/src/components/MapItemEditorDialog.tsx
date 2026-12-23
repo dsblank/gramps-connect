@@ -17,7 +17,7 @@ import {
   fetchAllKmlFeatures, fetchAllKmlImageOverlays, fetchOverlaySource, invalidateKmlFeatures,
 } from "../store/kmlMedia";
 import { mapItemToGeoJson, type ImageOverlay } from "@gramps-connect/story/map-edit";
-import { createOverlay } from "../store/mapOverlays";
+import { createOverlay, spotInOverlay } from "../store/mapOverlays";
 import { updateMediaFile, setMediaDesc } from "../store/jobsApi";
 import { createHandle, createObjects, fetchPlainObject, updateObject } from "../store/objectsApi";
 import { fetchObjectExtended, getBacklinks } from "../store/objectDetail";
@@ -398,8 +398,6 @@ export function MapItemEditorDialog({ target, onClose, onSaved }: MapItemEditorD
       try {
         const bounds = editorRef.current?.drawnBounds();
         if (bounds) {
-          const [west, south, east, north] = bounds;
-          const center = { lat: (south + north) / 2, lng: (west + east) / 2 };
           const obj = await fetchObjectExtended(token, MEDIA_VIEW, handle);
           const attachedPlaces = (getBacklinks(obj).place ?? []) as { handle: string }[];
           const toBackfill: { handle: string; placeObj: any }[] = [];
@@ -411,26 +409,10 @@ export function MapItemEditorDialog({ target, onClose, onSaved }: MapItemEditorD
             toBackfill.push({ handle: p.handle, placeObj });
           }
           if (toBackfill.length > 0) {
-            // Spread multiple places sharing this overlay around its centroid
-            // rather than stacking them all on one identical point: coincident
-            // places sit 0px apart at every zoom, so the map's clustering can
-            // never split them apart -- clicking their "N" badge just zooms in
-            // and the badge vanishes into a single indistinguishable dot
-            // instead of separating into individual pins.
-            const MIN_SPREAD_DEGREES = 0.0005;
-            const radiusLat = Math.max((north - south) * 0.15, MIN_SPREAD_DEGREES);
-            const radiusLng = Math.max((east - west) * 0.15, MIN_SPREAD_DEGREES);
             for (let i = 0; i < toBackfill.length; i++) {
               const { handle: placeHandle, placeObj } = toBackfill[i];
-              let lat = center.lat;
-              let lng = center.lng;
-              if (toBackfill.length > 1) {
-                const angle = (2 * Math.PI * i) / toBackfill.length;
-                lat += Math.sin(angle) * radiusLat;
-                lng += Math.cos(angle) * radiusLng;
-              }
               await updateObject(token, PLACE_VIEW, placeHandle, {
-                ...placeObj, lat: String(lat), long: String(lng),
+                ...placeObj, ...spotInOverlay(bounds, i, toBackfill.length),
               });
             }
             getViewStore("place").requeryDebounced();

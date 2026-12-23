@@ -16,6 +16,7 @@ import "d3-transition";
 import { zoom, zoomIdentity, type ZoomBehavior, type ZoomTransform } from "d3-zoom";
 import type { GrampsDate } from "@gramps-connect/gramps-date";
 import { formatHash, type VisualSubject } from "../../hash";
+import { usePlaceOverlays } from "../../hooks/usePlaceOverlays";
 import { useViewStore } from "../../hooks/useViewStore";
 import { t } from "../../i18n/i18n";
 import { typeName } from "../../store/board/view";
@@ -28,7 +29,6 @@ import type { PlaceRecord } from "../../store/placeDisplay";
 import { completePlaceIndex, formatDisplayDate, useDisplayFormatVersion } from "../../store/placeIndex";
 import { PLACE_NODE_COLUMNS, placeNodeFromRow } from "../../store/placeNodes";
 import { placeZoom } from "../../store/placeZoom";
-import { placeOverlayHandles } from "../../store/placeOverlays";
 import { getViewStore } from "../../store/registry";
 import { PLACE_VIEW } from "../../store/views";
 import { MAP_PIN_COLOR, usePlaceMapPicture } from "../MapPicture";
@@ -373,7 +373,10 @@ const PlaceCard = memo(function PlaceCard({ card, root, selected, compact, typeL
   onToggle: (dir: "up" | "down") => void;
   onMore: () => void;
 }) {
-  const picture = usePlaceMapPicture(!compact ? card.coords : null, placeZoom(card.type), "low", placeOverlayHandles(card.handle));
+  const overlays = usePlaceOverlays(card.handle);
+  // The card has room for a picture only when the place has coordinates.
+  const pictured = !compact && !!card.coords;
+  const picture = usePlaceMapPicture(pictured ? card.coords : null, placeZoom(card.type), "low", pictured ? overlays : []);
   const { x, y, w, h } = card;
   const stroke = selected ? "var(--gc-selection)" : root ? "var(--gc-text)" : "var(--gc-border)";
   if (card.kind === "more") {
