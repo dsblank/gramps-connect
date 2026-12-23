@@ -431,7 +431,7 @@ function DotTooltip({ hover, width, height }: { hover: HoverState; width: number
       }}
     >
       <Text size="xs" fw={600}>
-        {dot.event.type || "Event"}
+        {t(dot.event.type || "Event")}
         {dot.event.dateText && (
           <Text span size="xs" c="dimmed" fw={400}>{" · "}{dot.event.dateText}</Text>
         )}

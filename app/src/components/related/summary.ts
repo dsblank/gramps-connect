@@ -12,6 +12,7 @@
 import type { GrampsDate } from "@gramps-connect/gramps-date";
 import { displayPlaceTitle, formatDisplayDate } from "../../store/placeIndex";
 import { formatDisplayName } from "../../store/nameDisplay";
+import { t } from "../../i18n/i18n";
 
 // Exported: reused by detailFields.ts for Media's own `date` field.
 export function displayDate(date: unknown): string {
@@ -55,7 +56,7 @@ export function summaryText(type: string, obj: any): string {
       return names.length > 0 ? names.join(" & ") : "(family)";
     }
     case "event": {
-      const type_ = obj.type ?? "Event";
+      const type_ = t(obj.type || "Event");
       const date = displayDate(obj.date);
       return [type_, date].filter(Boolean).join(": ") || obj.description || "(event)";
     }

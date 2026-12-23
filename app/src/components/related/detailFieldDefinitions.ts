@@ -22,7 +22,13 @@ interface Name extends RawName {
 
 function formatName(name: Name): string {
   const full = formatDisplayName(name);
-  return name.type ? `${full} (${name.type})` : full;
+  return name.type ? `${full} (${t(name.type)})` : full;
+}
+
+/** A record's type ("Birth", "Parish") in the app's language; a type
+ * someone made up shows as written. */
+function typeText(type: unknown): string {
+  return typeof type === "string" && type ? t(type) : "";
 }
 
 export interface DetailField {
@@ -99,7 +105,7 @@ export const DETAIL_FIELDS: Record<string, DetailField[]> = {
     },
   ],
   place: [
-    { label: N_("Type"), value: (d) => (d.place_type as string | undefined) ?? "" },
+    { label: N_("Type"), value: (d) => typeText(d.place_type) },
     {
       label: N_("Also Known As"),
       value: (d) => (((d.alt_names as { value?: string }[] | undefined) ?? []).map((n) => n.value).filter(Boolean).join("; ")),
@@ -107,7 +113,7 @@ export const DETAIL_FIELDS: Record<string, DetailField[]> = {
     { label: N_("Coordinates"), value: (d) => [d.lat, d.long].filter(Boolean).join(", ") },
   ],
   repository: [
-    { label: N_("Type"), value: (d) => (d.type as string | undefined) ?? "" },
+    { label: N_("Type"), value: (d) => typeText(d.type) },
   ],
   source: [
     { label: N_("Author"), value: (d) => (d.author as string | undefined) ?? "" },
@@ -120,7 +126,7 @@ export const DETAIL_FIELDS: Record<string, DetailField[]> = {
     { label: N_("Confidence"), value: (d) => displayConfidence(d.confidence) },
   ],
   event: [
-    { label: N_("Type"), value: (d) => (d.type as string | undefined) ?? "" },
+    { label: N_("Type"), value: (d) => typeText(d.type) },
     { label: N_("Date"), value: (d) => displayDate(d.date) },
     { label: N_("Description"), value: (d) => (d.description as string | undefined) ?? "" },
   ],
@@ -144,6 +150,6 @@ export const DETAIL_FIELDS: Record<string, DetailField[]> = {
     { label: N_("Order priority"), value: (d) => (typeof d.priority === "number" ? String(d.priority) : "") },
   ],
   note: [
-    { label: N_("Type"), value: (d) => (d.type as string | undefined) ?? "" },
+    { label: N_("Type"), value: (d) => typeText(d.type) },
   ],
 };
