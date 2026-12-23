@@ -1,16 +1,15 @@
-// "US county outline over time" on a place: finds its county in the
-// Newberry Library's atlas (store/countyOutlines.ts), shows how its
+// "US county or state outline over time" on a place: finds it in the
+// Newberry Library's atlas (store/usOutlines.ts), shows how its
 // boundary changed, and adds it as a map overlay, with an Undo.
 import { useEffect, useMemo, useState } from "react";
 import { Alert, Anchor, Badge, Button, Group, Loader, Modal, NavLink, ScrollArea, Slider, Stack, Text, TextInput } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import type { MultiPolygon } from "geojson";
 import {
-  addCountyOutline, countyClues, countyTitle, countyUrl, fetchCounties, fetchCountyOutline, nearCounty, overlaySources, removeCountyOutline,
-  searchCounties, suggestCounties, type County, type CountyClues, type CountyOutline,
-} from "../store/countyOutlines";
+  addOutline, areaColor, areaTitle, areaUrl, fetchAreas, fetchOutline, nearArea, overlaySources, placeClues, removeOutline,
+  searchAreas, suggestAreas, type Area, type PlaceClues, type Outline,
+} from "../store/usOutlines";
 import { treeAncestors } from "../store/govImport";
-import { geoshapeColorFor } from "../store/wikidataApi";
 import { showUndoAction } from "./undoNotice";
 import { displayTimespan } from "./visuals/shapeDateText";
 import { t } from "../i18n/i18n";
@@ -23,8 +22,8 @@ function message(err: unknown): string {
 }
 
 interface Loaded {
-  counties: County[];
-  clues: CountyClues;
+  areas: Area[];
+  clues: PlaceClues;
   /** Where the place's overlays came from: an outline it already has. */
   sources: Set<string>;
 }
@@ -39,11 +38,11 @@ interface Props {
   onChanged: () => void;
 }
 
-export function CountyOutlineDialog({ place, overlays, onClose, onChanged }: Props) {
+export function UsOutlineDialog({ place, overlays, onClose, onChanged }: Props) {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
-  const [picked, setPicked] = useState<County | null>(null);
+  const [picked, setPicked] = useState<Area | null>(null);
   const [saving, setSaving] = useState(false);
 
   // Read once, for the place the dialog was opened on.
@@ -51,11 +50,11 @@ export function CountyOutlineDialog({ place, overlays, onClose, onChanged }: Pro
     let cancelled = false;
     (async () => {
       const refs = ((place.placeref_list as { ref?: string }[] | undefined) ?? []).flatMap((r) => (r.ref ? [r.ref] : []));
-      const [counties, above, sources] = await Promise.all([fetchCounties(), treeAncestors(refs), overlaySources(overlays)]);
+      const [areas, above, sources] = await Promise.all([fetchAreas(), treeAncestors(refs), overlaySources(overlays)]);
       if (cancelled) return;
-      const clues = countyClues(place, above);
-      setLoaded({ counties, clues, sources });
-      setPicked(suggestCounties(counties, clues).pick);
+      const clues = placeClues(place, above);
+      setLoaded({ areas, clues, sources });
+      setPicked(suggestAreas(areas, clues).pick);
     })().catch((err) => {
       if (!cancelled) setError(message(err));
     });
@@ -66,22 +65,22 @@ export function CountyOutlineDialog({ place, overlays, onClose, onChanged }: Pro
   const searching = query.trim() !== "";
   const found = useMemo(() => {
     if (!loaded) return [];
-    return searching ? searchCounties(loaded.counties, query, loaded.clues) : suggestCounties(loaded.counties, loaded.clues).found;
+    return searching ? searchAreas(loaded.areas, query, loaded.clues) : suggestAreas(loaded.areas, loaded.clues).found;
   }, [loaded, query, searching]);
-  const alreadyHere = (county: County) => !!loaded?.sources.has(countyUrl(county.id));
+  const alreadyHere = (area: Area) => !!loaded?.sources.has(areaUrl(area));
 
-  async function add(county: County) {
+  async function add(area: Area) {
     setSaving(true);
     setError(null);
     try {
-      const handle = await addCountyOutline(place.handle, county);
+      const handle = await addOutline(place.handle, area);
       onChanged();
       onClose();
       showUndoAction({
-        message: t("Added the outline of {county}.").replace("{county}", countyTitle(county)),
+        message: t("Added the outline of {county}.").replace("{county}", areaTitle(area)),
         onUndo: async () => {
           try {
-            await removeCountyOutline(handle);
+            await removeOutline(handle);
             notifications.show({ color: "blue", message: t("Undone. The outline is gone from this place.") });
           } catch (err) {
             notifications.show({ color: "red", message: message(err) });
@@ -96,10 +95,10 @@ export function CountyOutlineDialog({ place, overlays, onClose, onChanged }: Pro
   }
 
   return (
-    <Modal opened onClose={saving ? () => {} : onClose} title={t("US county outline over time")} size="lg">
+    <Modal opened onClose={saving ? () => {} : onClose} title={t("US county or state outline over time")} size="lg">
       <Stack gap="sm">
         <Text size="sm" c="dimmed">
-          {t("Adds a county's boundary as a map overlay that changes with the historical map's year.")}{" "}
+          {t("Adds the boundary of a county, state or territory as a map overlay that changes with the historical map's year.")}{" "}
           {t("From the {atlas}, which ends in 2000.").split("{atlas}").flatMap((part, i) => (i === 0 ? [part] : [
             <Anchor key="atlas" href={ATLAS_URL} target="_blank" rel="noopener noreferrer" size="sm">Atlas of Historical County Boundaries</Anchor>, part,
           ]))}
@@ -108,32 +107,32 @@ export function CountyOutlineDialog({ place, overlays, onClose, onChanged }: Pro
         {loaded && (
           <>
             <TextInput
-              label={t("Find a county")}
-              placeholder={t("County and state, now or then")}
+              label={t("Find a county or state")}
+              placeholder={t("Name, now or then")}
               value={query}
               onChange={(e) => setQuery(e.currentTarget.value)}
               disabled={saving}
             />
             {found.length === 0 ? (
               <Text size="sm">
-                {searching ? t("No county found.") : t("No county has this place's name. Type one to find it.")}
+                {searching ? t("No county or state found.") : t("No county or state has this place's name. Type one to find it.")}
               </Text>
             ) : (
               <ScrollArea.Autosize mah={190} type="auto">
-                {found.slice(0, MAX_SHOWN).map((county) => (
+                {found.slice(0, MAX_SHOWN).map((area) => (
                   <NavLink
-                    key={county.id}
-                    active={county.id === picked?.id}
+                    key={area.id}
+                    active={area.id === picked?.id}
                     disabled={saving}
-                    onClick={() => setPicked(county)}
-                    label={countyTitle(county)}
+                    onClick={() => setPicked(area)}
+                    label={areaTitle(area)}
                     description={[
-                      county.end
-                        ? displayTimespan({ begin: county.begin.slice(0, 4), end: county.end.slice(0, 4) })
-                        : displayTimespan({ begin: county.begin.slice(0, 4) }),
-                      county.otherNames && t("also called {names}").replace("{names}", county.otherNames.join(", ")),
+                      area.end
+                        ? displayTimespan({ begin: area.begin.slice(0, 4), end: area.end.slice(0, 4) })
+                        : displayTimespan({ begin: area.begin.slice(0, 4) }),
+                      area.otherNames && t("also called {names}").replace("{names}", area.otherNames.join(", ")),
                     ].filter(Boolean).join(" · ")}
-                    rightSection={alreadyHere(county) ? <Badge size="xs" color="teal" variant="light">{t("Already added")}</Badge> : undefined}
+                    rightSection={alreadyHere(area) ? <Badge size="xs" color="teal" variant="light">{t("Already added")}</Badge> : undefined}
                   />
                 ))}
                 {found.length > MAX_SHOWN && (
@@ -141,7 +140,7 @@ export function CountyOutlineDialog({ place, overlays, onClose, onChanged }: Pro
                 )}
               </ScrollArea.Autosize>
             )}
-            {picked && <CountyPreview key={picked.id} county={picked} coords={loaded.clues.coords} />}
+            {picked && <AreaPreview key={picked.id} area={picked} coords={loaded.clues.coords} />}
           </>
         )}
         {error && <Alert color="red">{error}</Alert>}
@@ -160,8 +159,8 @@ const PREVIEW_W = 520;
 const PREVIEW_H = 220;
 
 /** Draws each version to one scale, so stepping through them shows the
- * county growing and shrinking. North is up; no map behind it. */
-function projector([west, south, east, north]: County["bbox"]) {
+ * area growing and shrinking. North is up; no map behind it. */
+function projector([west, south, east, north]: Area["bbox"]) {
   const squash = Math.cos((((south + north) / 2) * Math.PI) / 180);
   const pad = 8;
   const scale = Math.min((PREVIEW_W - 2 * pad) / ((east - west) * squash), (PREVIEW_H - 2 * pad) / (north - south));
@@ -175,35 +174,35 @@ function shapePath(shape: MultiPolygon, project: ReturnType<typeof projector>): 
     .map((ring) => `M${ring.map((p) => project(p).map((v) => v.toFixed(1)).join(",")).join("L")}Z`).join("");
 }
 
-function CountyPreview({ county, coords }: { county: County; coords: [number, number] | null }) {
-  const [outline, setOutline] = useState<CountyOutline | null>(null);
+function AreaPreview({ area, coords }: { area: Area; coords: [number, number] | null }) {
+  const [outline, setOutline] = useState<Outline | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [version, setVersion] = useState(county.versions - 1);
+  const [version, setVersion] = useState(area.versions - 1);
 
   useEffect(() => {
     let cancelled = false;
-    fetchCountyOutline(county.id).then(
+    fetchOutline(area).then(
       (o) => { if (!cancelled) setOutline(o); },
       (err) => { if (!cancelled) setError(message(err)); },
     );
     return () => { cancelled = true; };
-  }, [county.id]);
+  }, [area]);
 
-  const project = useMemo(() => projector(county.bbox), [county]);
+  const project = useMemo(() => projector(area.bbox), [area]);
   const paths = useMemo(() => outline?.features.map((f) => shapePath(f.geometry, project)), [outline, project]);
   if (error) return <Alert color="red">{error}</Alert>;
   if (!outline || !paths) return <Group justify="center" h={PREVIEW_H}><Loader size="sm" /></Group>;
 
   const shown = outline.features[version].properties;
-  const color = geoshapeColorFor("County", county.id);
-  const inside = coords && nearCounty(county, coords);
+  const color = areaColor(area);
+  const inside = coords && nearArea(area, coords);
   const pin = inside ? project([coords[1], coords[0]]) : null;
   return (
     <Stack gap={6}>
       <svg
         viewBox={`0 0 ${PREVIEW_W} ${PREVIEW_H}`}
         role="img"
-        aria-label={t("Outline of {county}").replace("{county}", countyTitle(county))}
+        aria-label={t("Outline of {county}").replace("{county}", areaTitle(area))}
         style={{ width: "100%", border: "1px solid var(--mantine-color-default-border)", borderRadius: 4 }}
       >
         {paths.map((d, i) => i !== version && (
@@ -224,12 +223,12 @@ function CountyPreview({ county, coords }: { county: County; coords: [number, nu
       )}
       <Text size="sm" fw={500}>
         {displayTimespan(shown.timespan)}
-        {shown.nameThen !== county.name && ` · ${t("called {name}").replace("{name}", shown.nameThen)}`}
-        {shown.stateThen !== county.state && ` · ${shown.stateThen}`}
+        {shown.nameThen !== area.name && ` · ${t("called {name}").replace("{name}", shown.nameThen)}`}
+        {shown.stateThen && shown.stateThen !== area.state && ` · ${shown.stateThen}`}
       </Text>
       <Text size="xs" c="dimmed">{shown.change}</Text>
       {coords && !inside && (
-        <Text size="xs" c="orange">{t("This place's coordinates aren't in this county. Check that it's the right one.")}</Text>
+        <Text size="xs" c="orange">{t("This place's coordinates aren't inside this outline. Check that it's the right one.")}</Text>
       )}
     </Stack>
   );

@@ -25,8 +25,8 @@ import { t } from "../../../i18n/i18n";
 const MapItemEditorDialog = lazy(() =>
   import("../../MapItemEditorDialog").then((m) => ({ default: m.MapItemEditorDialog })));
 
-const CountyOutlineDialog = lazy(() =>
-  import("../../CountyOutlineDialog").then((m) => ({ default: m.CountyOutlineDialog })));
+const UsOutlineDialog = lazy(() =>
+  import("../../UsOutlineDialog").then((m) => ({ default: m.UsOutlineDialog })));
 
 // Same convention as MapItemEditorDialog.tsx's own imageOnlyExpr -- an
 // always-on mime filter ANDed into whatever the user types, so the "Add map
@@ -55,7 +55,7 @@ export function MapOverlaysSection({ detail, onNavigate, onRefetch }: SectionPro
   const canAttach = hasPermissions("EditObject");
   const canCreate = hasPermissions("AddObject");
   const [adding, setAdding] = useState(false);
-  const [addingCounty, setAddingCounty] = useState(false);
+  const [addingOutline, setAddingOutline] = useState(false);
   if (rows.length === 0 && !canAttach) return null;
 
   // lat/long ride along so a brand-new overlay's editor opens centered on
@@ -140,9 +140,9 @@ export function MapOverlaysSection({ detail, onNavigate, onRefetch }: SectionPro
             glyph: "↑",
             onClick: () => openFilePicker((files) => void uploadMapFiles(files), MAP_FILE_ACCEPT),
           }, {
-            label: t("US county outline over time"),
+            label: t("US county or state outline over time"),
             glyph: "◔",
-            onClick: () => setAddingCounty(true),
+            onClick: () => setAddingOutline(true),
           }] : undefined}
         />
       )}
@@ -172,12 +172,12 @@ export function MapOverlaysSection({ detail, onNavigate, onRefetch }: SectionPro
           />
         </Suspense>
       )}
-      {addingCounty && (
+      {addingOutline && (
         <Suspense fallback={null}>
-          <CountyOutlineDialog
+          <UsOutlineDialog
             place={detail}
             overlays={rows.map(({ ref }) => ref.ref)}
-            onClose={() => setAddingCounty(false)}
+            onClose={() => setAddingOutline(false)}
             onChanged={() => onRefetch?.()}
           />
         </Suspense>
