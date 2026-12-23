@@ -157,21 +157,50 @@ changes with light and dark mode) until you pick one for it. The editor
 shows it in that colour too.</p>
 <p>A shape the editor can't change, such as a region with a hole in it or one
 whose outline crosses itself, is shown dashed and saved exactly as it was.</p>
+<h3 id="finding-a-places-outline">Finding a place's outline</h3>
+<p>You can put the real boundary of a county, state, country or other place on
+the map without looking for a map file. Open the place, and in its Map
+overlays section choose <strong>+ → Find an outline</strong>.</p>
+<p>It opens with the place's name already searched for, in two sources at once:</p>
+<ul>
+<li><strong>Atlas</strong>: counties, states and territories of the United States, with
+every version of their boundaries. See
+<a href="#us-county-and-state-outlines-over-time">below</a>.</li>
+<li><strong>Wikidata</strong>: places all over the world. These are usually today's
+boundaries, and say so. Counties, states and countries often have one, but
+most towns and townships don't.</li>
+</ul>
+<p>Each result says which of the two it's from and when or where it is, and
+those that match where your place is come first. If the one you want isn't
+there, type another name, and add a state or country to narrow it down.</p>
+<p>Pick a result to see it drawn, with a dot where the place's coordinates are.
+<strong>Add outline</strong> puts it on the place, and the message that follows has an
+<strong>Undo</strong>.</p>
+<p>Before you add one, the window tells you:</p>
+<ul>
+<li>which overlays the place already has. An outline that came from the same
+source is marked <strong>Already added</strong> and can't be added twice.</li>
+<li>when an outline looks like another place's. Decatur Township, Indiana, is in
+Marion County, so choosing the outline of Decatur County, in another part of
+the state, gives a warning. You can still add it. This check only knows
+counties and states in the United States, and needs the place to be inside
+its county or state in your tree.</li>
+<li>when the place's coordinates aren't inside the outline.</li>
+</ul>
+<p>If neither source has an outline, you can
+<a href="#drawing-and-editing">draw one</a> or upload a map file.</p>
 <h3 id="us-county-and-state-outlines-over-time">US county and state outlines over time</h3>
 <p>Counties in the United States were split, merged and renamed, some of them
-dozens of times, and states grew out of much larger territories. You can put
-the real boundary of a county, state or territory on the map and have it
-change with the historical map's year, without looking for a map file.</p>
-<p>Open the county's or state's place, and in its Map overlays section choose
-<strong>+ → US county or state outline over time</strong>. The one with the place's name is
-suggested, using the place's type, the state it's in or its coordinates to
-tell the many Washingtons and Jeffersons apart. If it's not the one you want,
-type a name; a former name works too, so "Cass, Georgia" finds Bartow County.</p>
+dozens of times, and states grew out of much larger territories. The Atlas
+outlines in <strong>Find an outline</strong> have every version of a boundary, and change
+with the historical map's year.</p>
+<p>The one with the place's name is suggested, using the place's type, the state
+it's in or its coordinates to tell the many Washingtons and Jeffersons apart.
+If it's not the one you want, type a name; a former name works too, so "Cass,
+Georgia" finds Bartow County.</p>
 <p>The preview shows how the boundary changed. Move the slider to step through
 its versions, each with its dates and what happened ("CASS renamed BARTOW").
-<strong>Add outline</strong> then adds all of them to the place as one overlay. The
-message that follows has an <strong>Undo</strong>, and an outline already on the place is
-marked <strong>Already added</strong>.</p>
+<strong>Add outline</strong> then adds all of them to the place as one overlay.</p>
 <p>To see it, open the place on the map, switch the map to Historical and move
 the year. A map that isn't showing a particular year has the latest version.</p>
 <p>A state's outline starts with the territory or republic it was before, so
@@ -308,11 +337,11 @@ overlay, so for US counties it's easier to
 <h3 id="coordinates-filled-in-for-you">Coordinates filled in for you</h3>
 <p>A place doesn't need a latitude and longitude before you give it an overlay.
 Saving a drawing, uploading a map file, attaching an existing overlay or
-adding a US county or state outline fills them in when the place has none,
-using the center of the overlay. Adding
-<a href="#us-land-survey-parcels">US land survey parcels</a> uses the center of the first
-one. A place created just to hold a farm
-boundary or a route ends up on the map without you looking up where it is.</p>
+adding an outline you found fills them in when the place has none, using the
+center of the overlay. Adding <a href="#us-land-survey-parcels">US land survey
+parcels</a> uses the center of the first one. A place
+created just to hold a farm boundary or a route ends up on the map without you
+looking up where it is.</p>
 <p>For a boundary that changed over time, it's the center of the latest
 version. Taking an outline back with <strong>Undo</strong> clears the coordinates it
 filled in, too.</p>
@@ -458,6 +487,8 @@ before this worked that way can be fixed with <strong>Tools &gt; Fix Place Name
 Languages…</strong> (see
 <a href="data-model-and-editing.html#fixing-place-name-languages">Data Model and Editing</a>).</p>
 <h3 id="outlines-from-wikidata">Outlines from Wikidata</h3>
+<p>This is about looking up a new place. To add an outline to a place you
+already have, use <a href="#finding-a-places-outline">Find an outline</a>.</p>
 <p>A checkbox on the confirmation screen (on by default) also fetches an
 outline from Wikidata, when one exists, for each newly created level <em>and</em>
 for the place being added. A state or country added this way shows its
