@@ -69,6 +69,27 @@ function viaT<T extends object>(english: T): T {
   ) as T;
 }
 
+/** The editor's sentences that hold a name or number, through t(), worded
+ * as in EDITOR_ENGLISH. say() marks them as the story editor's own for
+ * scripts/i18n-extract.mjs. */
+const say = (english: string) => t(english);
+// A function, so a "$" in a file or place name stays as it is.
+const fill = (text: string, name: string, value: string | number) => text.replace(`{${name}}`, () => String(value));
+const FILLED_IN = {
+  reorderPickedUp: (n) => fill(say("Picked up item {n}."), "n", n),
+  reorderMovedTo: (n) => fill(say("Moved to position {n}."), "n", n),
+  reorderDropped: (n) => fill(say("Dropped at position {n}."), "n", n),
+  findPlaceNoPoint: (name) => fill(say("Wikidata has no map position for {name}."), "name", name),
+  placeOverlays: (count) => (count === 1 ? say("a map overlay") : fill(say("{count} map overlays"), "count", count)),
+  placeKeeps: (what) => fill(say("This place also has {what}."), "what", what),
+  mapDialogTitle: (placeName) => (placeName ? fill(say("Map: {name}"), "name", placeName) : say("Map")),
+  importFailed: (fileName) => fill(say("Couldn't read {file} as a KML, KMZ, GPX or GeoJSON file."), "file", fileName),
+  importNothing: (fileName) => fill(say("{file} has no shapes in it."), "file", fileName),
+  photoFailed: (name) => fill(say("Couldn't use {name}: this browser can't read it as an image."), "name", name),
+  problems: (count) =>
+    count === 1 ? say("1 problem to fix before saving") : fill(say("{count} problems to fix before saving"), "count", count),
+} satisfies Partial<EditorStrings>;
+
 export interface StoryWords {
   editor: EditorStrings;
   mapEditor: MapEditorStrings;
@@ -92,7 +113,7 @@ export function storyWords(lang = getI18nSnapshot().lang): StoryWords {
     };
   }
   return {
-    editor: viaT(EDITOR_ENGLISH),
+    editor: { ...viaT(EDITOR_ENGLISH), ...FILLED_IN },
     mapEditor: { ...viaT(MAP_EDITOR_ENGLISH), lockedMany: (count) => t("{count} shapes can't be edited here").replace("{count}", String(count)) },
     player: { previous: t("Previous"), next: t("Next"), close: t("Close") },
     say: t,

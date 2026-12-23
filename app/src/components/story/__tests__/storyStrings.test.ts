@@ -39,6 +39,20 @@ describe("storyWords", () => {
     expect(storyWords().editor).toEqual(ja.editor);
   });
 
+  it("words sentences with a name or number as the package does", () => {
+    const ja = storyWords("ja").editor;
+    for (const [key, english] of Object.entries(EDITOR_ENGLISH)) {
+      if (typeof english !== "function") continue;
+      const ours = ja[key as keyof typeof ja] as (value: unknown) => string;
+      // Through t(), not the package's own function left as it was.
+      expect(ours, key).not.toBe(english);
+      for (const value of [1, 3, "a $& b.kml"]) {
+        expect(ours(value), key).toBe((english as (value: unknown) => string)(value));
+      }
+    }
+    expect(ja.mapDialogTitle(undefined)).toBe("Map");
+  });
+
   it("stays English in English", () => {
     expect(storyWords("en").editor).toBe(EDITOR_ENGLISH);
     expect(storyWords("en_GB").player.next).toBe("Next");

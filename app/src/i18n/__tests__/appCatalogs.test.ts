@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 // @ts-expect-error -- a plain .mjs script, no type declarations
 import { catalogFileText, extract, readCatalog, templateCatalog, TEMPLATE_PATH } from "../../../../scripts/i18n-extract.mjs";
+import { editorLanguage } from "@gramps-connect/story/editor";
 import { desktopOverrides, desktopStrings } from "../i18n";
 
 const COMPLETE_LANGUAGES = ["de", "fr", "es", "pl", "it", "nl", "pt_BR"];
@@ -17,9 +18,10 @@ describe("the app's own translation catalogs", async () => {
   const { strings, story } = (await extract()) as { strings: Map<string, string[]>; story: Set<string> };
   // Gramps' own vocabulary comes from the server in every language.
   const desktop = new Set<string>(desktopStrings);
-  // The story editor's words are optional: they come with its own package,
-  // which has some languages itself (storyStrings.ts).
-  const needed = [...strings.keys()].filter((s) => !desktop.has(s) && !story.has(s));
+  // The story editor's words come with its own package in the languages it
+  // has (storyStrings.ts); the others need them here.
+  const needed = (lang: string) =>
+    [...strings.keys()].filter((s) => !desktop.has(s) && !(story.has(s) && editorLanguage([lang])));
 
   it("finds the story editor's words", () => {
     for (const s of ["Photos", "Title, language and map", "Upload photo"]) expect(story, s).toContain(s);
@@ -43,7 +45,7 @@ describe("the app's own translation catalogs", async () => {
     const catalog = readCatalog(lang) as Record<string, string>;
 
     it(`${lang} translates every string the app shows`, () => {
-      const missing = needed.filter((s) => !catalog[s]);
+      const missing = needed(lang).filter((s) => !catalog[s]);
       expect(missing, `${missing.length} strings have no ${lang} translation`).toEqual([]);
     });
 
