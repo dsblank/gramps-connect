@@ -135,14 +135,14 @@ export function CompareModal({ opened, onClose, a, b }: {
               c="white"
               style={{ position: "absolute", top: 16, left: 16, textShadow: "0 1px 4px black", zIndex: 1 }}
             >
-              {bottom.desc || "(untitled)"}
+              {bottom.desc || t("(untitled)")}
             </Text>
             <Text
               fw={700}
               c="white"
               style={{ position: "absolute", top: 16, right: 64, textShadow: "0 1px 4px black", zIndex: 1 }}
             >
-              {top.desc || "(untitled)"}
+              {top.desc || t("(untitled)")}
             </Text>
 
             {/* Divider + drag handle -- pointer capture is set on this same
