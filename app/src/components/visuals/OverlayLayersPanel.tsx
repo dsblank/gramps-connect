@@ -259,7 +259,7 @@ export function OverlayLayersPanel({
                 ? overlayDateVisible(nameDate, ohmYear)
                 : isInYear(row);
               const nameThen = shape?.properties?.nameThen;
-              const formerName = typeof nameThen === "string" && nameThen !== "" && !row.name?.startsWith(`${nameThen},`) ? nameThen : "";
+              const formerName = typeof nameThen === "string" && nameThen !== "" && row.name !== nameThen && !row.name?.startsWith(`${nameThen},`) ? nameThen : "";
               const shown = !hiddenKeys.has(key);
               // The override if one's been set this session, otherwise the
               // item's own saved value -- see this component's own doc
