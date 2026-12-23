@@ -574,6 +574,7 @@
  "Contact info for whoever maintains this tree — the info GEDCOM export headers conventionally carry.": "Dane kontaktowe osoby prowadzącej to drzewo, takie, jakie zwykle znajdują się w nagłówku eksportu GEDCOM.",
  "Contains": "Zawiera",
  "Coordinates": "Współrzędne",
+ "Coordinates were filled in from the overlay.": "Współrzędne uzupełniono na podstawie nakładki.",
  "Copied": "Skopiowano",
  "Copied one from a website? Paste it to fill this in.": "Masz cytat skopiowany z witryny? Wklej go, aby wypełnić ten formularz.",
  "Copies Gramps desktop's display preferences (Edit → Preferences) into these settings. Choose your gramps.ini, and place_formats.xml too if you've made your own place formats. Nothing is saved until you press Save.": "Kopiuje do tych ustawień preferencje wyświetlania z programu Gramps (Edycja → Preferencje). Wybierz plik gramps.ini, a także place_formats.xml, jeśli masz własne formaty miejsc. Nic nie zostanie zapisane, dopóki nie naciśniesz Zapisz.",

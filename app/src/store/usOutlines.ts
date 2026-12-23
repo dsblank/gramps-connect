@@ -9,8 +9,8 @@ import type { Timespan } from "@gramps-connect/story/map-edit";
 import { getToken } from "../auth/auth";
 import { deleteMedia } from "./jobsApi";
 import { fetchOverlaySource } from "./kmlMedia";
-import { createOverlay } from "./mapOverlays";
-import { attachRefListEntry } from "./refListApi";
+import { attachOverlay, createOverlay, boundsOfOverlay, spotInOverlay, type PlaceCoords } from "./mapOverlays";
+import { fetchPlainObject, updateObject } from "./objectsApi";
 import { getViewStore } from "./registry";
 import { PLACE_VIEW } from "./views";
 import { geoshapeColorFor } from "./wikidataApi";
@@ -265,28 +265,47 @@ function requery(): void {
   getViewStore("place").requeryDebounced();
 }
 
-/** Adds an outline to a place as a map overlay, and returns the
- * overlay. All or nothing: if it can't be put on the place, the overlay
+export interface AddedOutline {
+  overlay: string;
+  /** The coordinates the place was given, if it had none. */
+  coords: PlaceCoords | null;
+}
+
+/** Adds an outline to a place as a map overlay, and puts a place without
+ * coordinates in the middle of it. All or nothing: if it can't be put on the place, the overlay
  * already uploaded is deleted again. */
-export async function addOutline(placeHandle: string, area: Area): Promise<string> {
+export async function addOutline(placeHandle: string, area: Area): Promise<AddedOutline> {
   const outline = await fetchOutline(area);
   const color = areaColor(area);
   const features = outline.features.map((f) => ({ ...f, properties: { ...f.properties, color } }));
   const token = await getToken();
   const handle = await createOverlay(token, features, [], areaTitle(area), areaUrl(area));
+  let coords: PlaceCoords | null;
   try {
-    await attachRefListEntry(token, PLACE_VIEW, placeHandle, "media_list", { _class: "MediaRef", ref: handle });
+    const bounds = boundsOfOverlay(features, []);
+    coords = await attachOverlay(token, placeHandle, handle, bounds && spotInOverlay(bounds, 0, 1));
   } catch (err) {
     await deleteMedia(token, handle).catch(() => {});
     throw err;
   }
   requery();
-  return handle;
+  return { overlay: handle, coords };
 }
 
-/** Takes it back. The server deletes the overlay and removes it from the
- * place in one transaction. */
-export async function removeOutline(handle: string): Promise<void> {
-  await deleteMedia(await getToken(), handle);
+/** Takes it back: off the place, with the coordinates it was given (unless
+ * they've been changed since), then the overlay itself. */
+export async function removeOutline(placeHandle: string, { overlay, coords }: AddedOutline): Promise<void> {
+  const token = await getToken();
+  if (coords) {
+    const place = await fetchPlainObject(token, PLACE_VIEW, placeHandle);
+    if (place.lat === coords.lat && place.long === coords.long) {
+      const media = (place.media_list as { ref?: string }[] | undefined) ?? [];
+      await updateObject(token, PLACE_VIEW, placeHandle, {
+        ...place, lat: "", long: "", media_list: media.filter((m) => m.ref !== overlay),
+      });
+    }
+  }
+  // The server also takes it off any place that still has it.
+  await deleteMedia(token, overlay);
   requery();
 }

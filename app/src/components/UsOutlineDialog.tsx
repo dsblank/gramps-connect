@@ -73,14 +73,17 @@ export function UsOutlineDialog({ place, overlays, onClose, onChanged }: Props) 
     setSaving(true);
     setError(null);
     try {
-      const handle = await addOutline(place.handle, area);
+      const added = await addOutline(place.handle, area);
       onChanged();
       onClose();
       showUndoAction({
-        message: t("Added the outline of {county}.").replace("{county}", areaTitle(area)),
+        message: [
+          t("Added the outline of {county}.").replace("{county}", areaTitle(area)),
+          added.coords && t("Coordinates were filled in from the overlay."),
+        ].filter(Boolean).join(" "),
         onUndo: async () => {
           try {
-            await removeOutline(handle);
+            await removeOutline(place.handle, added);
             notifications.show({ color: "blue", message: t("Undone. The outline is gone from this place.") });
           } catch (err) {
             notifications.show({ color: "red", message: message(err) });

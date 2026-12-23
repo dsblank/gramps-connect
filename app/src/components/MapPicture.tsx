@@ -12,6 +12,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { useComputedColorScheme } from "@mantine/core";
 import { t } from "../i18n/i18n";
+import { overlaysMiddle } from "../store/placeOverlays";
 import { pinMapSnapshot, placeMapSnapshot, SNAPSHOT_H, SNAPSHOT_W, type PinMapSnapshot, type SnapshotOptions } from "./placeMapSnapshot";
 
 /** The pin's colour, matching the board sidebar's live map
@@ -25,20 +26,25 @@ export const MAP_CREDIT = "© OpenStreetMap";
 /** The picture for [lat, long] at `zoom`, or null until it's drawn (or when
  * it can't be). With `overlays` (placeOverlays.ts's placeOverlayHandles) the
  * place's overlays are drawn and the picture is framed around them, `zoom`
- * unused. `coords` null asks for nothing. A tile passes "low"
+ * unused. Without `coords`, the picture is of the middle of the overlays;
+ * without either, there is none. A tile passes "low"
  * priority and stops waiting when it unmounts (scrolled away). */
 export function usePlaceMapPicture(
   coords: [number, number] | null, zoom: number, priority: SnapshotOptions["priority"] = "low", overlays: string[] = [],
 ): string | null {
   const dark = useComputedColorScheme("light") === "dark";
-  const key = coords ? `${coords[0]},${coords[1]},${zoom},${dark},${overlays.join("+")}` : "";
+  const key = coords || overlays.length ? `${coords?.join(",") ?? "-"},${zoom},${dark},${overlays.join("+")}` : "";
   const [picture, setPicture] = useState<{ key: string; url: string | null } | null>(null);
   useEffect(() => {
-    if (!coords) return;
+    if (!key) return;
     const controller = new AbortController();
-    placeMapSnapshot(coords[0], coords[1], dark, zoom, { priority, signal: controller.signal, overlays }).then((url) => {
-      if (!controller.signal.aborted) setPicture({ key, url });
-    });
+    const { signal } = controller;
+    void (async () => {
+      const spot = coords ?? (await overlaysMiddle(overlays).catch(() => null));
+      if (signal.aborted) return;
+      const url = spot && (await placeMapSnapshot(spot[0], spot[1], dark, zoom, { priority, signal, overlays }));
+      if (!signal.aborted) setPicture({ key, url });
+    })();
     return () => controller.abort();
     // `key` covers coords, zoom and the colour scheme.
     // eslint-disable-next-line react-hooks/exhaustive-deps

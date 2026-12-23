@@ -574,6 +574,7 @@
  "Contact info for whoever maintains this tree — the info GEDCOM export headers conventionally carry.": "Contactgegevens van wie deze stamboom bijhoudt: wat gewoonlijk in de kop van een GEDCOM-export staat.",
  "Contains": "Bevat",
  "Coordinates": "Coördinaten",
+ "Coordinates were filled in from the overlay.": "De coördinaten zijn ingevuld op basis van de overlay.",
  "Copied": "Gekopieerd",
  "Copied one from a website? Paste it to fill this in.": "Een citaat van een website gekopieerd? Plak het om dit in te vullen.",
  "Copies Gramps desktop's display preferences (Edit → Preferences) into these settings. Choose your gramps.ini, and place_formats.xml too if you've made your own place formats. Nothing is saved until you press Save.": "Kopieert de weergavevoorkeuren van Gramps Desktop (Bewerken → Voorkeuren) naar deze instellingen. Kies uw gramps.ini, en ook place_formats.xml als u eigen plaatsopmaken hebt gemaakt. Er wordt niets opgeslagen tot u op Opslaan drukt.",

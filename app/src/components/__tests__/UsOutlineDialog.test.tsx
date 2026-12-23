@@ -1,22 +1,22 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MantineProvider } from "@mantine/core";
-import { Notifications } from "@mantine/notifications";
+import { Notifications, notifications } from "@mantine/notifications";
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 
 vi.mock("../../auth/auth", () => ({ getToken: vi.fn().mockResolvedValue("tok") }));
 vi.mock("../../store/govImport", () => ({ treeAncestors: vi.fn() }));
 vi.mock("../../store/jobsApi", () => ({ deleteMedia: vi.fn() }));
 vi.mock("../../store/kmlMedia", () => ({ fetchOverlaySource: vi.fn() }));
-vi.mock("../../store/mapOverlays", () => ({ createOverlay: vi.fn() }));
-vi.mock("../../store/refListApi", () => ({ attachRefListEntry: vi.fn() }));
+vi.mock("../../store/mapOverlays", async (original) => ({ ...await original<object>(), createOverlay: vi.fn() }));
+vi.mock("../../store/objectsApi", () => ({ fetchPlainObject: vi.fn(), updateObject: vi.fn() }));
 vi.mock("../../store/registry", () => ({ getViewStore: () => ({ requeryDebounced: vi.fn() }) }));
 
 import { deleteMedia } from "../../store/jobsApi";
 import { treeAncestors } from "../../store/govImport";
 import { fetchOverlaySource } from "../../store/kmlMedia";
 import { createOverlay } from "../../store/mapOverlays";
-import { attachRefListEntry } from "../../store/refListApi";
+import { fetchPlainObject, updateObject } from "../../store/objectsApi";
 import { UsOutlineDialog } from "../UsOutlineDialog";
 
 const square = (n: number) => ({ type: "MultiPolygon", coordinates: [[[[0, 0], [n, 0], [n, n], [0, n], [0, 0]]]] });
@@ -43,16 +43,19 @@ beforeAll(() => {
   })) as unknown as typeof window.matchMedia;
   globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
 });
+let place: Record<string, unknown>;
 beforeEach(() => {
   vi.stubGlobal("fetch", vi.fn(async (url: string) => new Response(JSON.stringify(
     url.endsWith("states.json") ? STATES : url.endsWith("index.json") ? INDEX : url.endsWith("/states/ia.geojson") ? IOWA : OUTLINE))));
   vi.mocked(treeAncestors).mockReset().mockResolvedValue([{ handle: "s", _class: "Place", name: { value: "Georgia" } }] as never);
   vi.mocked(fetchOverlaySource).mockReset().mockResolvedValue(undefined);
   vi.mocked(createOverlay).mockReset().mockResolvedValue("overlay1");
-  vi.mocked(attachRefListEntry).mockReset().mockResolvedValue(undefined);
+  place = { lat: "", long: "", media_list: [] };
+  vi.mocked(fetchPlainObject).mockReset().mockImplementation(async () => ({ ...place }));
+  vi.mocked(updateObject).mockReset().mockImplementation(async (_t, _v, _h, obj) => { place = obj; return []; });
   vi.mocked(deleteMedia).mockReset().mockResolvedValue(undefined);
 });
-afterEach(cleanup);
+afterEach(() => { cleanup(); notifications.clean(); });
 
 function open(overlays: string[] = []) {
   const onClose = vi.fn();
@@ -77,10 +80,25 @@ it("suggests the county, steps through its versions, adds it, and takes it back"
 
   fireEvent.click(addButton());
   await waitFor(() => expect(onClose).toHaveBeenCalled());
-  expect(vi.mocked(attachRefListEntry).mock.calls[0][2]).toBe("p1");
+  expect(vi.mocked(updateObject).mock.calls[0][2]).toBe("p1");
+  expect(place).toMatchObject({ lat: "0.5", long: "0.5", media_list: [{ ref: "overlay1" }] });
+  await screen.findByText(/Coordinates were filled in from the overlay\./);
   fireEvent.click(await screen.findByText("Undo"));
   await waitFor(() => expect(deleteMedia).toHaveBeenCalledWith("tok", "overlay1"));
   await waitFor(() => expect(onChanged).toHaveBeenCalledTimes(2));
+  expect(place).toMatchObject({ lat: "", long: "", media_list: [] });
+});
+
+it("leaves coordinates changed since adding when it's taken back", async () => {
+  const { onChanged } = open();
+  await screen.findByText("CASS renamed BARTOW.");
+  fireEvent.click(addButton());
+  const undo = await screen.findByText("Undo");
+  place = { ...place, lat: "34.2" };
+  fireEvent.click(undo);
+  await waitFor(() => expect(onChanged).toHaveBeenCalledTimes(2));
+  expect(place.lat).toBe("34.2");
+  expect(deleteMedia).toHaveBeenCalledWith("tok", "overlay1");
 });
 
 it("finds a state, shows the territory it was, and adds it", async () => {
@@ -109,7 +127,7 @@ it("finds another county by typing, and stays open when adding fails", async () 
   await screen.findByText("CASS renamed BARTOW.");
   fireEvent.change(screen.getByLabelText("Find a county or state"), { target: { value: "cass mo" } });
   fireEvent.click(await screen.findByText("Cass, Missouri"));
-  vi.mocked(attachRefListEntry).mockRejectedValue(new Error("No permission"));
+  vi.mocked(updateObject).mockRejectedValue(new Error("No permission"));
   await screen.findByRole("img", { name: "Outline of Cass, Missouri" });
   fireEvent.click(addButton());
   await screen.findByText("No permission");

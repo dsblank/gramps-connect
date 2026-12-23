@@ -586,6 +586,7 @@
  "Contact info for whoever maintains this tree — the info GEDCOM export headers conventionally carry.": "Contact info for whoever maintains this tree — the info GEDCOM export headers conventionally carry.",
  "Contains": "Contains",
  "Coordinates": "Coordinates",
+ "Coordinates were filled in from the overlay.": "Coordinates were filled in from the overlay.",
  "Copied": "Copied",
  "Copied one from a website? Paste it to fill this in.": "Copied one from a website? Paste it to fill this in.",
  "Copies Gramps desktop's display preferences (Edit → Preferences) into these settings. Choose your gramps.ini, and place_formats.xml too if you've made your own place formats. Nothing is saved until you press Save.": "Copies Gramps desktop's display preferences (Edit → Preferences) into these settings. Choose your gramps.ini, and place_formats.xml too if you've made your own place formats. Nothing is saved until you press Save.",

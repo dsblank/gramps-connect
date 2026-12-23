@@ -2,13 +2,13 @@ import { lazy, Suspense, useState } from "react";
 import { Box, Loader } from "@mantine/core";
 import { getToken, hasPermissions } from "../../../auth/auth";
 import { confirmDialog } from "../../../store/confirmDialog";
-import { fetchObjectExtended, getBacklinks, zipRefs } from "../../../store/objectDetail";
-import { attachRefListEntry, detachRefListEntry } from "../../../store/refListApi";
+import { zipRefs } from "../../../store/objectDetail";
+import { detachRefListEntry } from "../../../store/refListApi";
 import { buildSimpleSearchExpr } from "../../../store/simpleSearch";
 import { notifications } from "@mantine/notifications";
 import { MAP_FILE_ACCEPT } from "../../../store/mapFileMime";
 import { openFilePicker } from "../../../store/addMedia";
-import { addMapFilesToPlace, isOverlay, overlayWhereExpr } from "../../../store/mapOverlays";
+import { addMapFilesToPlace, attachExistingOverlay, isOverlay, overlayWhereExpr } from "../../../store/mapOverlays";
 import { useOverlayTagHandle } from "../../../hooks/useOverlayTagHandle";
 import { MEDIA_VIEW, PLACE_VIEW } from "../../../store/views";
 import { summaryLine } from "../summary";
@@ -94,7 +94,10 @@ export function MapOverlaysSection({ detail, onNavigate, onRefetch }: SectionPro
       notifications.show({
         color: "green",
         title: result.overlays === 1 ? t("Map overlay added") : t("{count} map overlays added").replace("{count}", String(result.overlays)),
-        message: t("The original file is kept in this place's Media."),
+        message: [
+          t("The original file is kept in this place's Media."),
+          result.located && t("Coordinates were filled in from the overlay."),
+        ].filter(Boolean).join(" "),
       });
     }
     if (result.picturesLeftOut.length > 0) {
@@ -113,11 +116,9 @@ export function MapOverlaysSection({ detail, onNavigate, onRefetch }: SectionPro
    * one already attached to *this* place is a no-op rather than a duplicate
    * `media_list` ref. */
   async function handlePickExisting(item: QueryItem) {
-    const token = await getToken();
-    const obj = await fetchObjectExtended(token, MEDIA_VIEW, item.handle);
-    const attachedPlaces = (getBacklinks(obj).place as { handle: string }[] | undefined) ?? [];
-    if (attachedPlaces.some((p) => p.handle === detail.handle)) return; // already here
-    await attachRefListEntry(token, PLACE_VIEW, detail.handle, "media_list", { _class: "MediaRef", ref: item.handle });
+    const attached = await attachExistingOverlay(detail.handle, item.handle);
+    if (!attached) return; // already here
+    if (attached.located) notifications.show({ color: "green", title: t("Map overlay added"), message: t("Coordinates were filled in from the overlay.") });
     onRefetch?.();
   }
 

@@ -25,6 +25,7 @@ import { PLACE_VIEW } from "../store/views";
 import { RecordPicker } from "./RecordPicker";
 import { pickerResultLabel } from "./RefPickerField";
 import { showUndoNotice } from "./undoNotice";
+import { usePlaceOverlays } from "../hooks/usePlaceOverlays";
 import { useViewStore } from "../hooks/useViewStore";
 import { t } from "../i18n/i18n";
 import { typeName } from "../store/board/view";
@@ -36,7 +37,6 @@ import { getPlaceTreeState, setPlaceTreeState } from "../store/placeListMode";
 import { PLACE_NODE_COLUMNS, placeLabel, placeNodeFromRow } from "../store/placeNodes";
 import { tagOfFolder, withTagFolders, type TagInfo } from "../store/placeTagFolders";
 import { buildPlaceTree, linkDates, pathTo, type PlaceNode } from "../store/placeTree";
-import { placeOverlayHandles } from "../store/placeOverlays";
 import { placeZoom } from "../store/placeZoom";
 import { getViewStore } from "../store/registry";
 import type { ViewConfig } from "../store/views";
@@ -72,10 +72,11 @@ function PinIcon({ size = 40 }: { size?: number }) {
   );
 }
 
-/** A tile's picture: the map around the place when it has coordinates,
- * over a pin icon that shows until then (and for places without any). */
+/** A tile's picture: the map around the place when it has coordinates or
+ * an overlay, over a pin icon that shows until then (and for places with
+ * neither). */
 function PlaceThumb({ node }: { node: PlaceNode }) {
-  const url = usePlaceMapPicture(node.coords, placeZoom(node.type), "low", placeOverlayHandles(node.handle));
+  const url = usePlaceMapPicture(node.coords, placeZoom(node.type), "low", usePlaceOverlays(node.handle));
   return (
     <TileThumb
       icon={<PinIcon />}

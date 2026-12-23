@@ -3,14 +3,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("../../auth/auth", () => ({ getToken: vi.fn().mockResolvedValue("tok") }));
 vi.mock("../jobsApi", () => ({ deleteMedia: vi.fn() }));
 vi.mock("../kmlMedia", () => ({ fetchOverlaySource: vi.fn() }));
-vi.mock("../mapOverlays", () => ({ createOverlay: vi.fn() }));
-vi.mock("../refListApi", () => ({ attachRefListEntry: vi.fn() }));
+vi.mock("../mapOverlays", async (original) => ({ ...await original<object>(), createOverlay: vi.fn() }));
+vi.mock("../objectsApi", () => ({ fetchPlainObject: vi.fn(), updateObject: vi.fn() }));
 vi.mock("../registry", () => ({ getViewStore: () => ({ requeryDebounced: vi.fn() }) }));
 vi.mock("../views", () => ({ PLACE_VIEW: { key: "place" } }));
 
 import { deleteMedia } from "../jobsApi";
 import { createOverlay } from "../mapOverlays";
-import { attachRefListEntry } from "../refListApi";
+import { fetchPlainObject, updateObject } from "../objectsApi";
 import { addOutline, placeClues, countyKey, searchAreas, suggestAreas, type Area } from "../usOutlines";
 
 const county = (id: string, name: string, state: string, extra: Partial<Area> = {}): Area => ({
@@ -110,9 +110,12 @@ describe("finding a place's county", () => {
 });
 
 describe("addOutline", () => {
+  let place: Record<string, unknown>;
   beforeEach(() => {
     vi.mocked(createOverlay).mockReset().mockResolvedValue("overlay1");
-    vi.mocked(attachRefListEntry).mockReset().mockResolvedValue(undefined);
+    place = { lat: "", long: "", media_list: [] };
+    vi.mocked(fetchPlainObject).mockReset().mockImplementation(async () => ({ ...place }));
+    vi.mocked(updateObject).mockReset().mockImplementation(async (_t, _v, _h, obj) => { place = obj; return []; });
     vi.mocked(deleteMedia).mockReset().mockResolvedValue(undefined);
     vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({
       type: "FeatureCollection",
@@ -121,12 +124,14 @@ describe("addOutline", () => {
   });
 
   it("makes an overlay that keeps the dates, and puts it on the place", async () => {
-    expect(await addOutline("p1", BARTOW)).toBe("overlay1");
+    const added = await addOutline("p1", BARTOW);
+    expect(added.overlay).toBe("overlay1");
     const [, features, , desc, source] = vi.mocked(createOverlay).mock.calls[0];
     expect(features[0].properties).toMatchObject({ name: "Bartow, Georgia", timespan: { begin: "1832" }, color: expect.stringMatching(/^#/) });
     expect(desc).toBe("Bartow, Georgia");
     expect(source).toMatch(/\/counties\/gas_bartow\.geojson$/);
-    expect(vi.mocked(attachRefListEntry).mock.calls[0].slice(2)).toEqual(["p1", "media_list", { _class: "MediaRef", ref: "overlay1" }]);
+    expect(vi.mocked(updateObject).mock.calls[0][2]).toBe("p1");
+    expect(place).toMatchObject({ media_list: [{ _class: "MediaRef", ref: "overlay1" }] });
   });
 
   it("gets a state from its own folder", async () => {
@@ -137,7 +142,7 @@ describe("addOutline", () => {
   });
 
   it("deletes the overlay again when it can't be put on the place", async () => {
-    vi.mocked(attachRefListEntry).mockRejectedValue(new Error("no"));
+    vi.mocked(updateObject).mockRejectedValue(new Error("no"));
     await expect(addOutline("p1", BARTOW)).rejects.toThrow("no");
     expect(deleteMedia).toHaveBeenCalledWith("tok", "overlay1");
   });

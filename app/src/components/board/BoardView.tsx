@@ -15,6 +15,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getCurrentUsername, getToken } from "../../auth/auth";
 import { formatHash, isNewBoardHandle } from "../../hash";
 import { useDocumentTitle } from "../../hooks/useDocumentTitle";
+import { useOverlayMedia } from "../../hooks/usePlaceOverlays";
 import { t, N_ } from "../../i18n/i18n";
 import { canChangeData } from "../../pyodidePoc/grampletCommit";
 import { applyChanges, ChangeBuilder, sameValue, takeBack, toggleChange, withDependents, type Change } from "../../store/board/changes";
@@ -345,6 +346,7 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
   const [mapUrls, setMapUrls] = useState<Record<string, string | null>>({});
   // Zoomed by place type, so a country card shows the country, not a field.
   const zoomOf = (handle: string) => placeZoom(working[handle]?.place_type);
+  useOverlayMedia(cards.filter((c) => c.size === "expanded" && c.coords).map((c) => c.handle));
   const wantMaps = cards.filter((c) => c.size === "expanded" && c.coords).map((c) => `${c.handle}@${c.coords!.join(",")}@${zoomOf(c.handle)}@${placeOverlayHandles(c.handle).join("+")}`).join("|");
   useEffect(() => {
     let cancelled = false;
