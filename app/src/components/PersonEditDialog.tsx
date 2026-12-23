@@ -572,7 +572,7 @@ export function PersonEditDialog({
   function altNameLabel(n: Record<string, unknown>): string {
     const given = (n.first_name as string | undefined) ?? "";
     const surn = ((n.surname_list as Record<string, unknown>[] | undefined)?.[0]?.surname as string | undefined) ?? "";
-    return [given, surn].filter(Boolean).join(" ") || "(unnamed)";
+    return [given, surn].filter(Boolean).join(" ") || t("(unnamed)");
   }
 
   function addAlternateName() {

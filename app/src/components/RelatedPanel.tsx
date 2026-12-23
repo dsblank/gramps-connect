@@ -309,7 +309,7 @@ function PanelHeader({ view, detail, onNavigate, gallery }: { view: ViewConfig; 
         <Text size="sm" c="dimmed" fw={600}>
           {typeof detail.gramps_id === "string" ? `[${detail.gramps_id}] ` : ""}{t(view.label)} <PrivateIndicator detail={detail} />
         </Text>
-        <ClickableTitle onClick={navigateToSelf}>{spec?.title || "(story)"}</ClickableTitle>
+        <ClickableTitle onClick={navigateToSelf}>{spec?.title || t("(story)")}</ClickableTitle>
         {intro && <Text c="dimmed">{intro}</Text>}
       </div>
     );

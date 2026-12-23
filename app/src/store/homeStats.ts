@@ -9,7 +9,7 @@ import { fetchPage, parseErrorMessage, type QueryItem } from "./api";
 import { countsFromMetadata } from "./cacheMeta";
 import { fetchMetadata } from "./metadataApi";
 import { VIEWS, TOPICS_VIEW, STORY_VIEW, BLOG_VIEW, BLOG_PUBLISHED_FILTER, formatChange, type ViewConfig } from "./views";
-import { getI18nSnapshot } from "../i18n/i18n";
+import { getI18nSnapshot, t } from "../i18n/i18n";
 import { apiFetch } from "./apiFetch";
 import { forgetVisits, getVisits } from "./visitedHistory";
 import { BOOKMARKABLE_TYPES, getBookmarks, loadBookmarks } from "./bookmarks";
@@ -54,22 +54,22 @@ type RawObject = Record<string, any>;
  * read `profile` (requested as profile=self) since the raw object only
  * carries the parents'/source's handles. */
 const RECENT_LABEL: Record<string, (obj: RawObject) => string> = {
-  person: (o) => formatDisplayName(o.primary_name) || "(unnamed)",
+  person: (o) => formatDisplayName(o.primary_name) || t("(unnamed)"),
   // name_display: formatted by the server in its own default name format --
   // /api/search/ takes no name_format (see fetchRecentlyChanged).
   family: (o) =>
     [o.profile?.father, o.profile?.mother]
       .map((p) => p?.name_display)
       .filter(Boolean)
-      .join(" & ") || "(family)",
-  event: (o) => o.description || (typeof o.type === "string" ? o.type : o.type?.string) || "(event)",
-  place: (o) => o.title || o.name?.value || "(place)",
-  repository: (o) => o.name || "(repository)",
-  source: (o) => o.title || "(source)",
-  citation: (o) => [o.profile?.source?.title, o.page].filter(Boolean).join(", ") || "(citation)",
-  media: (o) => o.desc || "(media)",
-  note: (o) => (typeof o.text === "string" ? o.text : o.text?.string) || "(note)",
-  tag: (o) => o.name || "(tag)",
+      .join(" & ") || t("(family)"),
+  event: (o) => o.description || t((typeof o.type === "string" ? o.type : o.type?.string) || "") || t("(event)"),
+  place: (o) => o.title || o.name?.value || t("(place)"),
+  repository: (o) => o.name || t("(repository)"),
+  source: (o) => o.title || t("(source)"),
+  citation: (o) => [o.profile?.source?.title, o.page].filter(Boolean).join(", ") || t("(citation)"),
+  media: (o) => o.desc || t("(media)"),
+  note: (o) => (typeof o.text === "string" ? o.text : o.text?.string) || t("(note)"),
+  tag: (o) => o.name || t("(tag)"),
 };
 
 /** Note types Recently Changed leaves out -- the same three NOTE_VIEW's own

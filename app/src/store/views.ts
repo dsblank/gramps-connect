@@ -379,7 +379,7 @@ export function formatChangeTitle(unixSeconds: unknown): string {
 // to know which.
 export function displayName(json: unknown): string {
   if (!json) return "";
-  return formatDisplayName(json as RawName | string) || "(unnamed)";
+  return formatDisplayName(json as RawName | string) || t("(unnamed)");
 }
 
 export const PERSON_VIEW: ViewConfig = {

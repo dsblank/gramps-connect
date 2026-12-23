@@ -23,7 +23,7 @@ import { plusNew } from "../i18n/typePhrases";
  * once phase 3 moves it into a dialog too). Leads with the Gramps ID, same
  * convention as every other type's own picker label. */
 export function personLabel(item: QueryItem, { years = true }: { years?: boolean } = {}): string {
-  const name = displayName(item.primary_name) || "(unnamed)";
+  const name = displayName(item.primary_name) || t("(unnamed)");
   // Birth and death years, when the row has them (People search rows do),
   // so two people of the same name can be told apart.
   const span = years ? lifeYears(item.birth_date, item.death_date) : "";
@@ -125,10 +125,10 @@ export function nestedDraftLabel(draft: DraftEntry): string {
   const grampsId = draft.data.gramps_id as string | undefined;
   switch (draft.type) {
     case "person": {
-      return withGrampsId(grampsId, displayName(draft.data.primary_name) || "(unnamed)");
+      return withGrampsId(grampsId, displayName(draft.data.primary_name) || t("(unnamed)"));
     }
     case "tag":
-      return (draft.data.name as string | undefined) || "(unnamed)";
+      return (draft.data.name as string | undefined) || t("(unnamed)");
     case "note": {
       const text = (draft.data.text ?? {}) as { string?: string };
       return withGrampsId(grampsId, text.string || "(empty note)");
@@ -146,7 +146,7 @@ export function nestedDraftLabel(draft: DraftEntry): string {
       // place / source, and anything else that names itself the same way.
       const name = (draft.data.name ?? {}) as Record<string, unknown>;
       const value = (name.value as string | undefined) ?? (draft.data.title as string | undefined) ?? "";
-      return withGrampsId(grampsId, value || "(unnamed)");
+      return withGrampsId(grampsId, value || t("(unnamed)"));
     }
   }
 }

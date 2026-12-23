@@ -59,8 +59,8 @@ export function cachedLabel(view: ViewConfig, item: Record<string, unknown> & { 
     return withGrampsId(id, cellText(view, "title", item) || "(untitled)");
   }
   if (view.key === "event") {
-    const text = [cellText(view, "event_type", item), cellText(view, "date", item)].filter(Boolean).join(": ");
-    return withGrampsId(id, text || (item.description as string | undefined) || "(event)");
+    const text = [t(cellText(view, "event_type", item)), cellText(view, "date", item)].filter(Boolean).join(": ");
+    return withGrampsId(id, text || (item.description as string | undefined) || t("(event)"));
   }
   return pickerResultLabel(view.key, item);
 }
