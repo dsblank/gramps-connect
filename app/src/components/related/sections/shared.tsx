@@ -22,9 +22,10 @@ export const LINK_STYLE = { display: "inline", width: "auto", textAlign: "left" 
 
 /** A label over its children. Normally static, with no item count (the list
  * underneath is always visible). A section whose list costs a request to
- * show (CitationsSection) passes `onToggle` instead: the label becomes a
- * chevron toggle with `count` after it, and the children aren't rendered at
- * all while closed, so a closed section costs nothing.
+ * show (CitationsSection) or can get long (EventsSection) passes `onToggle`
+ * instead (see useSectionOpen.ts): the label becomes a chevron toggle with
+ * `count` after it, and the children aren't rendered at all while closed,
+ * so a closed section costs nothing.
  *
  * `action` sits on the label's own row, right after it (not right-aligned:
  * on a wide pane that would strand it far from the label it belongs to) --
@@ -105,7 +106,7 @@ function TypeIcon({ type }: { type: string }) {
  * `onClick`), so the same row works whether it's mounted in the top pane
  * (sets sub-selection), the bottom pane (promotes to a real view switch),
  * or bypasses navigation entirely. */
-export function RefRow({ type, handle, obj, refMeta, refOwner, countTarget, onNavigate, onClick, label, grip, thumbnail, extra, onEdit, onEditRegion, onRemove }: {
+export function RefRow({ type, handle, obj, refMeta, refOwner, countTarget, onNavigate, onClick, label, details, grip, thumbnail, extra, onEdit, onEditRegion, onRemove }: {
   type: string;
   handle: string;
   obj: unknown;
@@ -130,6 +131,9 @@ export function RefRow({ type, handle, obj, refMeta, refOwner, countTarget, onNa
    * FamiliesSection showing just the *other* spouse's name rather than
    * both family members). */
   label?: string;
+  /** A dimmed line of plain text under the label, for what tells similar
+   * rows apart (EventsSection's description and place). */
+  details?: string;
   /** SortableList.tsx's drag grip, rendered first in the row -- set by
    * sections whose list order matters (Media, Children, Enclosing places). */
   grip?: ReactNode;
@@ -193,6 +197,7 @@ export function RefRow({ type, handle, obj, refMeta, refOwner, countTarget, onNa
         {onEditRegion && <CircleGlyphButton glyph="✂" label={t("Select region")} onClick={onEditRegion} size={16} />}
         {onRemove && <CircleGlyphButton glyph="−" label={t("Remove")} onClick={onRemove} size={16} />}
       </Group>
+      {details && <Text size="sm" c="dimmed">{details}</Text>}
       <RefMetaRow refMeta={refMeta} countTarget={countTarget} />
     </Stack>
   );
