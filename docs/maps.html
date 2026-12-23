@@ -262,10 +262,14 @@ work this way as soon as you upload them. A whole state is a very large
 overlay, so for US counties it's easier to
 <a href="#us-county-and-state-outlines-over-time">add them one at a time</a>.</p>
 <h3 id="coordinates-filled-in-for-you">Coordinates filled in for you</h3>
-<p>Saving an overlay fills in coordinates for any of its places that don't
-have any yet, using the center of whatever was drawn. A place created just
-to hold a farm boundary or a route ends up on the map without you looking
-up its latitude and longitude.</p>
+<p>A place doesn't need a latitude and longitude before you give it an overlay.
+Saving a drawing, uploading a map file, attaching an existing overlay or
+adding a US county or state outline fills them in when the place has none,
+using the center of the overlay. A place created just to hold a farm
+boundary or a route ends up on the map without you looking up where it is.</p>
+<p>For a boundary that changed over time, it's the center of the latest
+version. Taking an outline back with <strong>Undo</strong> clears the coordinates it
+filled in, too.</p>
 <p>When several places share one overlay, each is spread out slightly around
 that center, so they still show as separate markers. Existing coordinates
 are never overwritten.</p>
@@ -277,7 +281,8 @@ picture to open the place in Maps.</p>
 <p>The picture is zoomed to suit the place's type, the same way as on the
 Evidence Board: a country shows the whole country, a town its streets. A
 place with no type, or a custom one, is shown at about a town's scale.
-Places without coordinates don't show a picture.</p>
+A place without coordinates is shown in the middle of its
+<a href="#map-overlays">map overlays</a>. With neither, there's no picture.</p>
 <h3 id="pictures-of-a-place-with-overlays">Pictures of a place with overlays</h3>
 <p>When the place has map overlays (an old map laid over it, or an outline
 drawn around it), the picture shows them and is framed around them, zoomed
