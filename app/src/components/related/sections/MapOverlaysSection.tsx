@@ -28,6 +28,9 @@ const MapItemEditorDialog = lazy(() =>
 const UsOutlineDialog = lazy(() =>
   import("../../UsOutlineDialog").then((m) => ({ default: m.UsOutlineDialog })));
 
+const LandParcelDialog = lazy(() =>
+  import("../../LandParcelDialog").then((m) => ({ default: m.LandParcelDialog })));
+
 // Same convention as MapItemEditorDialog.tsx's own imageOnlyExpr -- an
 // always-on mime filter ANDed into whatever the user types, so the "Add map
 // overlay" picker's default browse-all list is already narrowed to
@@ -56,6 +59,7 @@ export function MapOverlaysSection({ detail, onNavigate, onRefetch }: SectionPro
   const canCreate = hasPermissions("AddObject");
   const [adding, setAdding] = useState(false);
   const [addingOutline, setAddingOutline] = useState(false);
+  const [addingParcel, setAddingParcel] = useState(false);
   if (rows.length === 0 && !canAttach) return null;
 
   // lat/long ride along so a brand-new overlay's editor opens centered on
@@ -144,6 +148,10 @@ export function MapOverlaysSection({ detail, onNavigate, onRefetch }: SectionPro
             label: t("US county or state outline over time"),
             glyph: "◔",
             onClick: () => setAddingOutline(true),
+          }, {
+            label: t("US land survey parcel"),
+            glyph: "▦",
+            onClick: () => setAddingParcel(true),
           }] : undefined}
         />
       )}
@@ -179,6 +187,16 @@ export function MapOverlaysSection({ detail, onNavigate, onRefetch }: SectionPro
             place={detail}
             overlays={rows.map(({ ref }) => ref.ref)}
             onClose={() => setAddingOutline(false)}
+            onChanged={() => onRefetch?.()}
+          />
+        </Suspense>
+      )}
+      {addingParcel && (
+        <Suspense fallback={null}>
+          <LandParcelDialog
+            place={detail}
+            overlays={rows.map(({ ref }) => ref.ref)}
+            onClose={() => setAddingParcel(false)}
             onChanged={() => onRefetch?.()}
           />
         </Suspense>

@@ -7,9 +7,11 @@
 #   'self' blob: data:      this server (API, /pyodide/, /lang/), in-memory files
 #   wss://{host}            live sync
 #   www.wikidata.org, *.wikipedia.org, *.wikimedia.org   Wikidata lookups
+#   gov.genealogy.net       place lookups in GOV
+#   gis.blm.gov             US land survey parcels
 #   cdn.jsdelivr.net        Pyodide packages not bundled with the app
 #   pypi.org, files.pythonhosted.org                     %pip install in Gramplets
 #   dsblank.github.io       Gramplet Store, blog
 #   raw.githubusercontent.com                            in-app documentation (wiki)
 #   cartocdn, openfreemap, openhistoricalmap             map styles and tiles
-header Content-Security-Policy "connect-src 'self' blob: data: wss://{host} https://www.wikidata.org https://*.wikipedia.org https://*.wikimedia.org https://cdn.jsdelivr.net https://pypi.org https://files.pythonhosted.org https://dsblank.github.io https://raw.githubusercontent.com https://basemaps.cartocdn.com https://tiles.basemaps.cartocdn.com https://tiles.openfreemap.org https://www.openhistoricalmap.org https://vtiles.openhistoricalmap.org https://static-tiles.openhistoricalmap.org"
+header Content-Security-Policy "connect-src 'self' blob: data: wss://{host} https://www.wikidata.org https://*.wikipedia.org https://*.wikimedia.org https://gov.genealogy.net https://gis.blm.gov https://cdn.jsdelivr.net https://pypi.org https://files.pythonhosted.org https://dsblank.github.io https://raw.githubusercontent.com https://basemaps.cartocdn.com https://tiles.basemaps.cartocdn.com https://tiles.openfreemap.org https://www.openhistoricalmap.org https://vtiles.openhistoricalmap.org https://static-tiles.openhistoricalmap.org"

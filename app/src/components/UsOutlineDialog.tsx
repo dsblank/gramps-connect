@@ -6,9 +6,10 @@ import { Alert, Anchor, Badge, Button, Group, Loader, Modal, NavLink, ScrollArea
 import { notifications } from "@mantine/notifications";
 import type { MultiPolygon } from "geojson";
 import {
-  addOutline, areaColor, areaTitle, areaUrl, fetchAreas, fetchOutline, nearArea, overlaySources, placeClues, removeOutline,
+  addOutline, areaColor, areaTitle, areaUrl, fetchAreas, fetchOutline, nearArea, overlaySources, placeClues,
   searchAreas, suggestAreas, type Area, type PlaceClues, type Outline,
 } from "../store/usOutlines";
+import { removeAddedOverlay } from "../store/mapOverlays";
 import { treeAncestors } from "../store/govImport";
 import { showUndoAction } from "./undoNotice";
 import { displayTimespan } from "./visuals/shapeDateText";
@@ -83,7 +84,7 @@ export function UsOutlineDialog({ place, overlays, onClose, onChanged }: Props) 
         ].filter(Boolean).join(" "),
         onUndo: async () => {
           try {
-            await removeOutline(place.handle, added);
+            await removeAddedOverlay(place.handle, added);
             notifications.show({ color: "blue", message: t("Undone. The outline is gone from this place.") });
           } catch (err) {
             notifications.show({ color: "red", message: message(err) });
