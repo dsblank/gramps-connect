@@ -17,7 +17,7 @@ import { treeAncestors } from "../../store/govImport";
 import { fetchOverlaySource } from "../../store/kmlMedia";
 import { createOverlay } from "../../store/mapOverlays";
 import { fetchPlainObject, updateObject } from "../../store/objectsApi";
-import { UsOutlineDialog } from "../UsOutlineDialog";
+import { FindOutlineDialog } from "../FindOutlineDialog";
 
 const square = (n: number) => ({ type: "MultiPolygon", coordinates: [[[[0, 0], [n, 0], [n, n], [0, n], [0, 0]]]] });
 const INDEX = { counties: [
@@ -44,9 +44,26 @@ beforeAll(() => {
   globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
 });
 let place: Record<string, unknown>;
+/** What Wikidata answers. */
+let hits: { id: string; label: string; description?: string }[];
+let entities: Record<string, unknown>;
+const claim = (value: unknown) => [{ mainsnak: { datavalue: { value } } }];
+function onWikidata(id: string, label: string, description: string, shape: string | null) {
+  hits.push({ id, label, description });
+  entities[id] = {
+    descriptions: { en: { value: description } },
+    claims: { P625: claim({ latitude: 1, longitude: 1 }), ...(shape ? { P3896: claim(shape) } : {}) },
+  };
+}
 beforeEach(() => {
+  hits = [];
+  entities = {};
   vi.stubGlobal("fetch", vi.fn(async (url: string) => new Response(JSON.stringify(
-    url.endsWith("states.json") ? STATES : url.endsWith("index.json") ? INDEX : url.endsWith("/states/ia.geojson") ? IOWA : OUTLINE))));
+    url.includes("action=wbsearchentities") ? { search: hits }
+      : url.includes("action=wbgetentities") ? { entities }
+      : url.includes("generator=search") ? {}
+      : url.startsWith("https://commons.wikimedia.org") ? { query: { pages: { 1: { revisions: [{ "*": JSON.stringify({ data: { type: "Feature", properties: {}, geometry: square(3) } }) }] } } } }
+      : url.endsWith("states.json") ? STATES : url.endsWith("index.json") ? INDEX : url.endsWith("/states/ia.geojson") ? IOWA : OUTLINE))));
   vi.mocked(treeAncestors).mockReset().mockResolvedValue([{ handle: "s", _class: "Place", name: { value: "Georgia" } }] as never);
   vi.mocked(fetchOverlaySource).mockReset().mockResolvedValue(undefined);
   vi.mocked(createOverlay).mockReset().mockResolvedValue("overlay1");
@@ -57,13 +74,13 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); notifications.clean(); });
 
-function open(overlays: string[] = []) {
+function open(overlays: { handle: string; desc: string }[] = [], name = "Cass County") {
   const onClose = vi.fn();
   const onChanged = vi.fn();
   render(
     <MantineProvider>
       <Notifications />
-      <UsOutlineDialog place={{ handle: "p1", name: { value: "Cass County" } }} overlays={overlays} onClose={onClose} onChanged={onChanged} />
+      <FindOutlineDialog place={{ handle: "p1", name: { value: name } }} overlays={overlays} onClose={onClose} onChanged={onChanged} />
     </MantineProvider>,
   );
   return { onClose, onChanged };
@@ -104,7 +121,7 @@ it("leaves coordinates changed since adding when it's taken back", async () => {
 it("finds a state, shows the territory it was, and adds it", async () => {
   open();
   await screen.findByText("CASS renamed BARTOW.");
-  fireEvent.change(screen.getByLabelText("Find a county or state"), { target: { value: "iowa terr" } });
+  fireEvent.change(screen.getByLabelText("Find a place"), { target: { value: "iowa terr" } });
   fireEvent.click(await screen.findByText("Iowa"));
   await screen.findByText("The state of Iowa was created.");
   fireEvent.keyDown(screen.getByRole("slider"), { key: "ArrowLeft" });
@@ -117,15 +134,16 @@ it("finds a state, shows the territory it was, and adds it", async () => {
 
 it("won't add an outline the place already has", async () => {
   vi.mocked(fetchOverlaySource).mockResolvedValue("https://dsblank.github.io/historical-county-outlines/counties/gas_bartow.geojson");
-  open(["m1"]);
+  open([{ handle: "m1", desc: "Bartow, Georgia" }]);
   await screen.findByText("Already added");
+  expect(screen.getByText("Already on this place: Bartow, Georgia")).toBeTruthy();
   expect(addButton().disabled).toBe(true);
 });
 
 it("finds another county by typing, and stays open when adding fails", async () => {
   const { onClose } = open();
   await screen.findByText("CASS renamed BARTOW.");
-  fireEvent.change(screen.getByLabelText("Find a county or state"), { target: { value: "cass mo" } });
+  fireEvent.change(screen.getByLabelText("Find a place"), { target: { value: "cass mo" } });
   fireEvent.click(await screen.findByText("Cass, Missouri"));
   vi.mocked(updateObject).mockRejectedValue(new Error("No permission"));
   await screen.findByRole("img", { name: "Outline of Cass, Missouri" });
@@ -133,4 +151,44 @@ it("finds another county by typing, and stays open when adding fails", async () 
   await screen.findByText("No permission");
   expect(deleteMedia).toHaveBeenCalledWith("tok", "overlay1");
   expect(onClose).not.toHaveBeenCalled();
+});
+
+it("adds an outline from Wikidata, named after it and with its source", async () => {
+  vi.mocked(treeAncestors).mockResolvedValue([{ handle: "g", _class: "Place", name: { value: "Germany" } }] as never);
+  onWikidata("Q980", "Bavaria", "federated state in the south of Germany", "Data:Bayern.map");
+  onWikidata("Q1", "Bavaria", "beer brand", null);
+  open([], "Bavaria");
+  await screen.findByRole("img", { name: "Outline of Bavaria" });
+  expect(screen.getByText(/today's boundary · Wikidata/)).toBeTruthy();
+  fireEvent.click(addButton());
+  await waitFor(() => expect(createOverlay).toHaveBeenCalled());
+  const [, features, , desc, source] = vi.mocked(createOverlay).mock.calls[0];
+  expect(features[0].properties).toMatchObject({ name: "Bavaria" });
+  expect([desc, source]).toEqual(["Bavaria", "https://www.wikidata.org/wiki/Q980"]);
+  await waitFor(() => expect(place).toMatchObject({ lat: "1.5", long: "1.5" }));
+});
+
+it("warns about an outline from another county, and says what Wikidata lacks", async () => {
+  vi.mocked(treeAncestors).mockResolvedValue([
+    { handle: "c", _class: "Place", name: { value: "Fulton" }, place_type: "County" },
+    { handle: "s", _class: "Place", name: { value: "Georgia" } },
+  ] as never);
+  onWikidata("Q5", "Cass Township", "township in Fulton County, Georgia", null);
+  open([], "Cass Township");
+  await screen.findByText("Places with this name that Wikidata has no outline for: 1");
+  expect(addButton().disabled).toBe(true);
+  fireEvent.change(screen.getByLabelText("Find a place"), { target: { value: "bartow" } });
+  fireEvent.click(await screen.findByText("Bartow, Georgia"));
+  await screen.findByText("This place is in Fulton. This is the outline of Bartow, Georgia (county). Check that it's the right one.");
+  expect(addButton().disabled).toBe(false);
+});
+
+it("still finds Atlas outlines when Wikidata can't be reached", async () => {
+  const answer = vi.mocked(fetch).getMockImplementation()!;
+  vi.mocked(fetch).mockImplementation(async (url, init) =>
+    String(url).includes("wikidata.org") ? new Response("", { status: 429 }) : answer(url, init));
+  open();
+  await screen.findByText("Wikidata can't be reached right now.");
+  await screen.findByText("CASS renamed BARTOW.");
+  expect(addButton().disabled).toBe(false);
 });

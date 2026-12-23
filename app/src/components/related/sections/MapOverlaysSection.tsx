@@ -25,8 +25,8 @@ import { t } from "../../../i18n/i18n";
 const MapItemEditorDialog = lazy(() =>
   import("../../MapItemEditorDialog").then((m) => ({ default: m.MapItemEditorDialog })));
 
-const UsOutlineDialog = lazy(() =>
-  import("../../UsOutlineDialog").then((m) => ({ default: m.UsOutlineDialog })));
+const FindOutlineDialog = lazy(() =>
+  import("../../FindOutlineDialog").then((m) => ({ default: m.FindOutlineDialog })));
 
 const LandParcelDialog = lazy(() =>
   import("../../LandParcelDialog").then((m) => ({ default: m.LandParcelDialog })));
@@ -145,7 +145,7 @@ export function MapOverlaysSection({ detail, onNavigate, onRefetch }: SectionPro
             glyph: "↑",
             onClick: () => openFilePicker((files) => void uploadMapFiles(files), MAP_FILE_ACCEPT),
           }, {
-            label: t("US county or state outline over time"),
+            label: t("Find an outline"),
             glyph: "◔",
             onClick: () => setAddingOutline(true),
           }, {
@@ -183,9 +183,9 @@ export function MapOverlaysSection({ detail, onNavigate, onRefetch }: SectionPro
       )}
       {addingOutline && (
         <Suspense fallback={null}>
-          <UsOutlineDialog
+          <FindOutlineDialog
             place={detail}
-            overlays={rows.map(({ ref }) => ref.ref)}
+            overlays={rows.map(({ ref, target }) => ({ handle: ref.ref, desc: target?.desc ?? "" }))}
             onClose={() => setAddingOutline(false)}
             onChanged={() => onRefetch?.()}
           />

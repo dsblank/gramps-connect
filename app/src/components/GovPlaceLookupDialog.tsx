@@ -20,7 +20,7 @@ import {
 import { chooseGovName, proposeGovPlaces, walkGov, type GovProposedPlace, type GovWalkResult } from "../store/govWalk";
 import { formatDisplayDate } from "../store/placeIndex";
 import { GrampsTypeInput } from "./GrampsTypeInput";
-import { placeNameLanguages } from "./WikidataPlaceLookupDialog";
+import { placeNameLanguages } from "../store/placeNameLanguages";
 import { showUndoNotice } from "./undoNotice";
 
 const MIN_SEARCH_LENGTH = 2;

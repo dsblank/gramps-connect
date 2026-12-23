@@ -369,6 +369,7 @@ interface WikidataSnak {
 
 interface WikidataEntity {
   labels?: Record<string, { value?: string }>;
+  descriptions?: Record<string, { value?: string }>;
   aliases?: Record<string, { value?: string }[]>;
   claims?: Record<string, WikidataSnak[]>;
   sitelinks?: Record<string, { site?: string; title?: string; url?: string }>;
@@ -602,6 +603,43 @@ function readQidList(entity: WikidataEntity, property: string): string[] {
 function readGeoshapeTitle(entity: WikidataEntity): string | null {
   const value = entity.claims?.P3896?.[0]?.mainsnak?.datavalue?.value;
   return typeof value === "string" ? value : null;
+}
+
+export function wikidataItemUrl(qid: string): string {
+  return `https://www.wikidata.org/wiki/${qid}`;
+}
+
+export interface OutlineClaims {
+  /** The P3896 geoshape: its outline's page on Wikimedia Commons. */
+  shape: string | null;
+  placeType: string | null;
+  coords: [lat: number, long: number] | null;
+  /** The English description, whatever language was searched in. */
+  english: string | null;
+  /** It no longer exists (P576), so its outline isn't today's. */
+  ended: boolean;
+}
+
+/** Which of these items have an outline, and what and where they are: one
+ * request for all of them (at most WIKIDATA_SEARCH_PAGE_SIZE). */
+export async function fetchOutlineClaims(qids: string[], signal?: AbortSignal): Promise<Map<string, OutlineClaims>> {
+  const params = new URLSearchParams({
+    action: "wbgetentities", ids: qids.slice(0, WIKIDATA_SEARCH_PAGE_SIZE).join("|"), props: "claims|descriptions", languages: "en",
+    format: "json", origin: "*",
+  });
+  const res = await fetch(`${WIKIDATA_API}?${params}`, { signal });
+  if (!res.ok) throw new Error(`Wikidata lookup failed (${res.status})`);
+  const { entities = {} } = (await res.json()) as { entities?: Record<string, WikidataEntity> };
+  return new Map(Object.entries(entities).map(([qid, entity]) => {
+    const at = readCoords(entity);
+    return [qid, {
+      shape: readGeoshapeTitle(entity),
+      placeType: guessPlaceType(readQidList(entity, "P31")),
+      coords: at && [at.lat, at.long],
+      english: entity.descriptions?.en?.value ?? null,
+      ended: !!entity.claims?.P576?.length,
+    }];
+  }));
 }
 
 /** Walks P131 ("located in the administrative territorial entity") from

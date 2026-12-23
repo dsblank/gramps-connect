@@ -14,14 +14,15 @@ import { createHandle, createObjects, fetchPlainObject, updateObject } from "../
 import { getViewStore } from "../store/registry";
 import {
   fetchDisambiguationCandidates, fetchWikidataChain, fetchWikidataGeoshape, geoshapeColorFor, isLikelyPlace, normalizePlaceName, rankWikidataResults,
-  searchWikidata, searchWikidataPlaces,
+  searchWikidata, searchWikidataPlaces, wikidataItemUrl,
   type WikidataDisambiguation, type WikidataLabel, type WikidataPlaceNode, type WikidataSearchResult,
 } from "../store/wikidataApi";
 import { createOverlay, findOverlayTagHandle, isOverlay } from "../store/mapOverlays";
 import { fetchOverlaySource } from "../store/kmlMedia";
 import { getDisplaySettings } from "../store/displaySettings";
 import { PLACE_TYPE_VALUES, formatPlace, type PlaceRecord } from "../store/placeDisplay";
-import { getI18nSnapshot, t } from "../i18n/i18n";
+import { placeNameLanguages } from "../store/placeNameLanguages";
+import { t } from "../i18n/i18n";
 import { GrampsTypeInput } from "./GrampsTypeInput";
 
 // Below this length, Wikidata's search endpoint mostly returns noise --
@@ -94,21 +95,6 @@ function effectiveHandle(row: ChainRow): string | null {
   return row.nameMatchRejected ? null : row.existingHandle;
 }
 
-/** The languages to name places in, best first: the active place format's
- * language (else the interface language), then every other format's, so
- * each format finds a name in its own language (see placeDisplay.ts's
- * nameAt). */
-export function placeNameLanguages(): string[] {
-  const { formats, active } = getDisplaySettings().place;
-  const ui = getI18nSnapshot().lang.split(/[_-]/)[0].toLowerCase() || "en";
-  const languages = [(formats[active] ?? formats[0])?.language.trim() || ui];
-  for (const format of formats) {
-    const lang = format.language.trim();
-    if (lang && !languages.includes(lang)) languages.push(lang);
-  }
-  return languages;
-}
-
 /** A Wikidata label as a Gramps PlaceName. */
 function placeName(label: WikidataLabel): Record<string, unknown> {
   return { _class: "PlaceName", value: label.value, lang: label.lang };
@@ -171,10 +157,6 @@ async function fetchOutlineMedia(
   // hasWikidataOutline).
   const mediaHandle = await createOverlay(token, features, [], node.label, wikidataItemUrl(node.qid));
   return { _class: "MediaRef", ref: mediaHandle };
-}
-
-function wikidataItemUrl(qid: string): string {
-  return `https://www.wikidata.org/wiki/${qid}`;
 }
 
 /** True when one of `mediaRefs` is already an overlay of `node`'s Wikidata

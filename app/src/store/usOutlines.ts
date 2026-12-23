@@ -6,11 +6,9 @@
 // shows the version for the map's year (the story package's shapeDates.ts).
 import type { FeatureCollection, MultiPolygon } from "geojson";
 import type { Timespan } from "@gramps-connect/story/map-edit";
-import { getToken } from "../auth/auth";
-import { deleteMedia } from "./jobsApi";
+import { addOverlayToPlace } from "./addOverlay";
 import { fetchOverlaySource } from "./kmlMedia";
-import { attachOverlay, createOverlay, boundsOfOverlay, spotInOverlay, type AddedOverlay, type PlaceCoords } from "./mapOverlays";
-import { getViewStore } from "./registry";
+import type { AddedOverlay } from "./mapOverlays";
 import { parseCoords } from "./visualData";
 import { geoshapeColorFor } from "./wikidataApi";
 
@@ -96,6 +94,9 @@ export interface PlaceClues {
   /** Names of the places it's in, and the rest of a name that is a whole
    * title ("Bartow, Georgia, USA"). */
   within: string[];
+  /** The counties it's in; none for a place that is a county itself,
+   * which may be in the one it was split from. */
+  counties: string[];
   /** [latitude, longitude]. */
   coords: [number, number] | null;
   /** What its place type says. "city" puts an independent city before a
@@ -144,11 +145,20 @@ export function placeClues(place: Record<string, unknown>, above: Record<string,
   const own = namesOf(place);
   if (own.length === 0 && typeof place.title === "string") own.push(place.title);
   const rest = own.flatMap((n) => n.split(",").slice(1));
-  const raw = place.place_type as { string?: string } | string | undefined;
-  const type = (typeof raw === "string" ? raw : raw?.string) ?? "";
+  const typeOf = (record: Record<string, unknown>) => {
+    const raw = record.place_type as { string?: string } | string | undefined;
+    return (typeof raw === "string" ? raw : raw?.string) ?? "";
+  };
+  const type = typeOf(place);
+  const saysCounty = (name: string) => /\bcounty\b/i.test(name);
+  const isCounty = type === "County" || saysCounty((own[0] ?? "").split(",")[0]);
   return {
     names: own.map((n) => n.split(",")[0].trim()).filter(Boolean),
     within: [...rest, ...above.flatMap(namesOf).flatMap((n) => n.split(","))].map((n) => n.trim()).filter(Boolean),
+    counties: isCounty ? [] : [
+      ...rest.map((n) => n.trim()).filter(saysCounty),
+      ...above.flatMap((r) => namesOf(r).map((n) => n.split(",")[0].trim()).filter((n) => typeOf(r) === "County" || saysCounty(n))),
+    ],
     coords: parseCoords(String(place.lat ?? ""), String(place.long ?? "")),
     type: type === "" || type === "Unknown" ? undefined : type === "City" ? "city"
       : /state|territory|colony|province|republic/i.test(type) ? "state" : "other",
@@ -156,10 +166,12 @@ export function placeClues(place: Record<string, unknown>, above: Record<string,
 }
 
 /** Whether coordinates are in the box round an area, or just outside it. */
-export function nearArea(area: Area, coords: [number, number]): boolean {
+export function nearArea(area: Pick<Area, "bbox">, coords: [number, number]): boolean {
   const [west, south, east, north] = area.bbox;
   const margin = 0.05;
-  return coords[0] >= south - margin && coords[0] <= north + margin && coords[1] >= west - margin && coords[1] <= east + margin;
+  // Alaska's box runs past the 180th meridian, to an east beyond 180.
+  const long = coords[1] < west - margin && east > 180 ? coords[1] + 360 : coords[1];
+  return coords[0] >= south - margin && coords[0] <= north + margin && long >= west - margin && long <= east + margin;
 }
 
 interface Ranked {
@@ -246,6 +258,20 @@ export function searchAreas(areas: Area[], text: string, clues: PlaceClues): Are
 
 // ---- adding one
 
+/** The US states a text names, spelled out: those mentioned anywhere in it,
+ * or with `whole` the one it is ("GA", "State of Georgia"). */
+export function statesNamed(text: string, whole = false): string[] {
+  const states = Object.values(STATE_CODES);
+  if (whole) return states.filter((s) => plain(s) === stateKey(text));
+  // The longest first, so "West Virginia" isn't Virginia too.
+  let rest = ` ${plain(text).replace(/[^a-z]+/g, " ")} `;
+  return [...states].sort((a, b) => b.length - a.length).filter((s) => {
+    const had = rest.includes(` ${plain(s)} `);
+    rest = rest.split(` ${plain(s)} `).join("  ");
+    return had;
+  });
+}
+
 /** The state a place is in or is, as its two-letter code. */
 export function stateCodeOf(clues: PlaceClues): string | undefined {
   for (const name of [...clues.within, ...clues.names]) {
@@ -266,28 +292,10 @@ export async function overlaySources(handles: string[]): Promise<Set<string>> {
   return new Set(sources.filter((s): s is string => !!s));
 }
 
-function requery(): void {
-  getViewStore("media").requeryDebounced();
-  getViewStore("place").requeryDebounced();
-}
-
-/** Adds an outline to a place as a map overlay, and puts a place without
- * coordinates in the middle of it. All or nothing: if it can't be put on the place, the overlay
- * already uploaded is deleted again. */
+/** Adds an outline to a place as a map overlay. */
 export async function addOutline(placeHandle: string, area: Area): Promise<AddedOverlay> {
   const outline = await fetchOutline(area);
   const color = areaColor(area);
   const features = outline.features.map((f) => ({ ...f, properties: { ...f.properties, color } }));
-  const token = await getToken();
-  const handle = await createOverlay(token, features, [], areaTitle(area), areaUrl(area));
-  let coords: PlaceCoords | null;
-  try {
-    const bounds = boundsOfOverlay(features, []);
-    coords = await attachOverlay(token, placeHandle, handle, bounds && spotInOverlay(bounds, 0, 1));
-  } catch (err) {
-    await deleteMedia(token, handle).catch(() => {});
-    throw err;
-  }
-  requery();
-  return { overlay: handle, coords };
+  return addOverlayToPlace(placeHandle, features, areaTitle(area), areaUrl(area));
 }
