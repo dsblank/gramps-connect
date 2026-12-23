@@ -14,10 +14,16 @@ const COMPLETE_LANGUAGES = ["de", "fr", "es", "pl", "it", "nl", "pt_BR"];
 const placeholders = (s: string) => (s.match(/\{[a-zA-Z]+\}/g) ?? []).sort();
 
 describe("the app's own translation catalogs", async () => {
-  const { strings } = (await extract()) as { strings: Map<string, string[]> };
+  const { strings, story } = (await extract()) as { strings: Map<string, string[]>; story: Set<string> };
   // Gramps' own vocabulary comes from the server in every language.
   const desktop = new Set<string>(desktopStrings);
-  const needed = [...strings.keys()].filter((s) => !desktop.has(s));
+  // The story editor's words are optional: they come with its own package,
+  // which has some languages itself (storyStrings.ts).
+  const needed = [...strings.keys()].filter((s) => !desktop.has(s) && !story.has(s));
+
+  it("finds the story editor's words", () => {
+    for (const s of ["Photos", "Title, language and map", "Upload photo"]) expect(story, s).toContain(s);
+  });
 
   it("the English template (en.json) lists exactly the text there is to translate", () => {
     // Rewrite it with: node scripts/i18n-extract.mjs --template
@@ -47,7 +53,7 @@ describe("the app's own translation catalogs", async () => {
     });
 
     it(`${lang} keeps every {placeholder}`, () => {
-      const broken = needed.filter(
+      const broken = [...strings.keys()].filter(
         (s) => catalog[s] && placeholders(s).join() !== placeholders(catalog[s]).join(),
       );
       expect(broken).toEqual([]);

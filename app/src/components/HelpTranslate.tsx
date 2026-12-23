@@ -3,10 +3,11 @@ import { Anchor, Badge, Button, Group, Modal, Paper, Portal, Stack, Switch, Tabl
 import { copyText } from "../clipboard";
 import {
   contextKey, contextsFor, englishFor, getI18nSnapshot, officialTranslation, resetAllSuggestions,
-  setSuggestion, splitKey,
+  setSuggestion, loadEnglishTemplate, splitKey,
   subscribe as subscribeI18n, suggestionBefore, suggestionPlaces, suggestionStatus, suggestions, t, tx,
   translationSource, type TranslationSource,
 } from "../i18n/i18n";
+import { placeholdersIn } from "../i18n/findEnglish";
 import { suggestionFile } from "../i18n/suggestionFile";
 
 /** "Help translate": Settings > Language turns it on, which adds a
@@ -293,6 +294,8 @@ function Candidate({ english, onDone }: { english: string; onDone: () => void })
   useSyncExternalStore(subscribeI18n, getI18nSnapshot);
   const source = translationSource(english);
   const [text, setText] = useState(splitKey(english).english === shownFor(english) ? "" : shownFor(english));
+  const needed = placeholdersIn(splitKey(english).english);
+  const keepsThem = placeholdersIn(text).join() === needed.join();
   return (
     <Paper withBorder p="sm">
       <Stack gap="xs">
@@ -315,8 +318,14 @@ function Candidate({ english, onDone }: { english: string; onDone: () => void })
           value={text}
           onChange={(e) => setText(e.currentTarget.value)}
         />
+        {needed.length > 0 && (
+          <Text size="xs" c={text.trim() && !keepsThem ? "red" : "dimmed"}>
+            {t("Keep these as they are, wherever they belong in the sentence. The app fills them in:")}{" "}
+            {[...new Set(needed)].join(" ")}
+          </Text>
+        )}
         <Group gap="xs">
-          <Button size="xs" onClick={() => { setSuggestion(english, text, currentScreen()); onDone(); }} disabled={!text.trim()}>
+          <Button size="xs" onClick={() => { setSuggestion(english, text, currentScreen()); onDone(); }} disabled={!text.trim() || !keepsThem}>
             {t("Save")}
           </Button>
           {source === "suggestion" && (
@@ -357,6 +366,7 @@ export function HelpTranslateHost() {
 
   useEffect(() => {
     if (!active) return;
+    void loadEnglishTemplate();
     const onClick = (e: MouseEvent) => {
       if (letThrough.current) return;
       const text = shownTextAt(e.target);

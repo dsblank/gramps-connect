@@ -10,6 +10,10 @@
 //  - N_("text"): marks text kept in a list or setting and translated later
 //    by a t(variable) call, the same convention as gettext's N_()
 //  - tNodes("text", {...}): a sentence with elements inside it
+//  - the story editor's words: its package's English lists
+//    (packages/story/src/editor), and say("text") in components/story. Only
+//    languages the package has no words for take these from the catalogs
+//    (components/story/storyStrings.ts), so no catalog has to have them.
 //
 // t(variable) calls can't be followed; their text must be marked with N_()
 // where it's written. `--calls` lists those call sites.
@@ -32,7 +36,7 @@
 // the server translates. --where reads Gramps' own catalog from a sibling
 // ../gramps checkout (po/{lang}.po) when there is one; the server uses
 // whichever Gramps it has installed, so that's a close guess, not a promise.
-import { readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join, relative, dirname, basename } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -88,17 +92,39 @@ function walk(node, visit) {
   }
 }
 
-/** { strings: Map<text, [file, ...]>, calls: ["file  t(expr)", ...] } */
+/** The story package's English lists, which storyStrings.ts puts through t(). */
+const STORY_LISTS = [
+  ["strings.ts", "EDITOR_ENGLISH"],
+  ["mapEditorStrings.ts", "MAP_EDITOR_ENGLISH"],
+].map(([file, list]) => [join(ROOT, "packages", "story", "src", "editor", file), list]);
+
+/** { strings: Map<text, [file, ...]>, calls: ["file  t(expr)", ...],
+ * story: Set of the texts only the story editor shows } */
 export async function extract() {
   const { transformWithEsbuild, parseAst } = await loadVite();
   const strings = new Map();
   const calls = [];
+  const story = new Map();
+  const addStory = (text, where) => story.set(text, [...new Set([...(story.get(text) ?? []), where])]);
+  for (const [file, list] of STORY_LISTS) {
+    const { code } = await transformWithEsbuild(readFileSync(file, "utf8"), file, {});
+    walk(parseAst(code), (node) => {
+      if (node.type !== "VariableDeclarator" || node.id.name !== list || node.init?.type !== "ObjectExpression") return;
+      for (const prop of node.init.properties) {
+        for (const text of (prop.value && literalTexts(prop.value)) ?? []) addStory(text, relative(ROOT, file));
+      }
+    });
+  }
   for (const file of sourceFiles(SRC)) {
     const where = relative(ROOT, file);
     const { code } = await transformWithEsbuild(readFileSync(file, "utf8"), file, { jsx: "automatic" });
     walk(parseAst(code), (node) => {
       if (node.type !== "CallExpression" || node.callee.type !== "Identifier") return;
       const name = node.callee.name;
+      if (name === "say" && where.startsWith(join("app", "src", "components", "story"))) {
+        for (const text of (node.arguments[0] && literalTexts(node.arguments[0])) ?? []) addStory(text, where);
+        return;
+      }
       if (!["t", "tx", "N_", "tNodes"].includes(name) || node.arguments.length === 0) return;
       // tx(context, text): kept under "context<EOT>text", as the catalogs have it.
       if (name === "tx") {
@@ -127,7 +153,9 @@ export async function extract() {
       }
     });
   }
-  return { strings, calls };
+  const storyOnly = new Set([...story.keys()].filter((s) => !strings.has(s)));
+  for (const s of storyOnly) strings.set(s, story.get(s));
+  return { strings, calls, story: storyOnly };
 }
 
 /** Gramps' own words, as i18n.ts lists them: listedDesktopStrings plus
@@ -418,7 +446,7 @@ export function checkSuggestions(file, strings, catalog, desktop, store = new Ma
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const { strings, calls } = await extract();
+  const { strings, calls, story } = await extract();
   const arg = process.argv[2];
   if (arg === "--calls") {
     console.log(calls.join("\n"));
@@ -426,7 +454,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const lang = process.argv[3];
     const catalog = readCatalog(lang);
     const { desktop } = await desktopVocabulary();
-    const needed = [...strings.keys()].filter((s) => !desktop.has(s));
+    // Not the story editor's words where its package has the language.
+    const packaged = existsSync(join(ROOT, "packages", "story", "src", "editor", "translations", `${lang.split("_")[0]}.ts`));
+    const needed = [...strings.keys()].filter((s) => !desktop.has(s) && !(packaged && story.has(s)));
     const missing = needed.filter((s) => !catalog[s]).sort();
     console.log(JSON.stringify(missing, null, 1));
     console.error(`${missing.length} of ${needed.length} strings have no ${lang} translation (Gramps' own words come from the server)`);
@@ -440,7 +470,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     // scripts/translation-status.py: its own text (from its app catalog or
     // Gramps Web's), and the Gramps words it shows (Gramps' latest catalog).
     const { desktop, contexts } = await desktopVocabulary();
-    const own = [...strings.keys()].filter((s) => !desktop.has(s));
+    // The story editor's words are counted apart, by the chart itself.
+    const own = [...strings.keys()].filter((s) => !desktop.has(s) && !story.has(s));
     const grampsWords = [...strings.keys()].filter((s) => desktop.has(s));
     const locales = JSON.parse(readFileSync(join(ROOT, "app", "public", "lang", "index.json"), "utf8"));
     const names = new Intl.DisplayNames(["en"], { type: "language" });
