@@ -58,7 +58,9 @@
 <li><a href="maps.html">Kaarten</a></li>
 <li><a href="stories-and-photos.html">Verhalen &amp; foto's</a></li>
 <li><a href="data-model-and-editing.html">Datamodel &amp; bewerken</a></li>
-<li><a href="gramplets.html">Gramplets &amp; add-onwinkel</a></li>
+<li><a href="citations.html">Citaten</a></li>
+<li><a href="evidence-board.html">Bewijsbord</a></li>
+<li><a href="gramplets.html">Gramplets &amp; Gramplet-winkel</a></li>
 <li><a href="administration-and-settings.html">Beheer &amp; instellingen</a></li>
 </ul>
 <p><strong>Bouwen &amp; bijdragen</strong></p>
@@ -87,62 +89,61 @@ tegelijk aan dezelfde stamboom te werken.</p>
 <p>Het bestaat in twee vormen: een zelfstandige desktopversie die u vandaag al
 op uw eigen computer kunt draaien (<strong>gramps-connect-desktop</strong>), en een
 gecontaineriseerde installatie voor meerdere gebruikers, om een stamboom te
-hosten waarop een hele familie inlogt en die zij samen delen. De
-interface is in beide gevallen identiek — het enige verschil is of er nog
+hosten waarop een hele familie zich aanmeldt en die zij samen delen. De
+interface is in beide gevallen identiek: het enige verschil is of er nog
 iemand anders met u in de stamboom werkt.</p>
 <p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/home-tour.gif" alt="Een korte rondleiding door Gramps Connect: van de startpagina naar de gegevens van een persoon, de stamboom en waaiergrafiek, een kaart van de plaatsen uit het leven en het afspelen van het levensverhaal" width="720" height="428"></p>
 <p>Deze wiki beschrijft wat de app doet, hoe hij in elkaar zit en hoe u hem
 draait of eraan ontwikkelt.</p>
 <h2 id="de-app-gebruiken">De app gebruiken <a id="using-the-app"></a></h2>
 <ul>
-<li><strong><a href="overview.html">Overzicht</a></strong> — een korte rondleiding langs wat Gramps
+<li><strong><a href="overview.html">Overzicht</a></strong>: een korte rondleiding langs wat Gramps
 Connect doet, met links naar de pagina's hieronder.</li>
-<li><strong><a href="working-together.html">Samenwerken</a></strong> — live wijzigingen,
-bewerkingsgeschiedenis, discussies en gedeelde rapporten en exports.</li>
-<li><strong><a href="search-and-filters.html">Zoeken en filters</a></strong> — records vinden, de hele
+<li><strong><a href="working-together.html">Samenwerken</a></strong>: live wijzigingen,
+bewerkingsgeschiedenis, discussies en gedeelde verslagen en exports.</li>
+<li><strong><a href="search-and-filters.html">Zoeken en filters</a></strong>: records vinden, de hele
 stamboom doorzoeken en filters maken zonder zoektaal.</li>
-<li><strong><a href="charts.html">Grafieken</a></strong> — voorouder-, nakomelingen-, waaier- en
+<li><strong><a href="charts.html">Grafieken</a></strong>: voorouder-, afstammelingen-, waaier- en
 Generaties-grafieken, en ze exporteren.</li>
-<li><strong><a href="maps.html">Kaarten</a></strong> — gebeurtenissen op de kaart, historische kaarten,
+<li><strong><a href="maps.html">Kaarten</a></strong>: gebeurtenissen op de kaart, historische kaarten,
 overlays en plaatsen opzoeken in Wikidata.</li>
-<li><strong><a href="stories-and-photos.html">Verhalen en foto's</a></strong> — levensverhalen, het
+<li><strong><a href="stories-and-photos.html">Verhalen en foto's</a></strong>: levensverhalen, het
 familieblog, foto's vergelijken en taggen.</li>
-<li><strong><a href="administration-and-settings.html">Beheer en instellingen</a></strong> — voorkeuren
-van de stamboom voor datums, namen, plaatsen en ID's, API-sleutels en
-het Help-menu.</li>
-<li><strong><a href="installing.html">Installeren (gramps-connect-desktop)</a></strong> — de
+<li><strong><a href="administration-and-settings.html">Beheer en instellingen</a></strong>: voorkeuren
+van de stamboom voor datums, namen, plaatsen en ID's, API-sleutels en het menu Hulp.</li>
+<li><strong><a href="installing.html">Installeren (gramps-connect-desktop)</a></strong>: de
 desktopversie voor één gebruiker downloaden en draaien op Windows, macOS
 of Linux.</li>
-<li><strong><a href="deploying.html">Implementeren</a></strong> — de echte, op een server gehoste versie
+<li><strong><a href="deploying.html">Implementeren</a></strong>: de echte, op een server gehoste versie
 voor meerdere gebruikers draaien, zodat een familie hem kan delen.</li>
-<li><strong><a href="messaging.html">Berichten</a></strong> — Discussies: threads met een titel,
+<li><strong><a href="messaging.html">Berichten</a></strong>: Discussies: threads met een titel,
 optioneel gekoppeld aan een willekeurig aantal records, voor alles van
 een snelle opmerking over één record tot een volledig onderzoeksdoel
 dat zijn bronnen en citaten bijeenbrengt.</li>
-<li><strong><a href="goql.html">GOQL: de zoektaal</a></strong> — de optionele, krachtigere modus (één
+<li><strong><a href="goql.html">GOQL: de zoektaal</a></strong>: de optionele, krachtigere modus (één
 vinkje verwijderd) voor het zoekvak van elke lijstweergave, om de
 stamboom te filteren met joins en backlinks die een gewone tekstzoekopdracht
 niet kan uitdrukken.</li>
-<li><strong><a href="gramplets.html">Gramplets en de add-onwinkel</a></strong> — kleine, bewerkbare
+<li><strong><a href="gramplets.html">Gramplets en de Gramplet-winkel</a></strong>: kleine, bewerkbare
 Python-programma's die in uw browser draaien en de app uitbreiden.</li>
-<li><strong><a href="data-model-and-editing.html">Datamodel en bewerken</a></strong> — de tien
+<li><strong><a href="data-model-and-editing.html">Datamodel en bewerken</a></strong>: de tien
 recordtypen waarmee Gramps Connect werkt, en een eerlijk verslag van wat
 vandaag volledig bewerkbaar is en wat nog niet.</li>
-<li><strong><a href="faq.html">FAQ</a></strong> — veelgestelde vragen over de desktopversie, de
-veiligheid van uw gegevens en hoe het zich verhoudt tot Gramps Desktop.</li>
+<li><strong><a href="faq.html">FAQ</a></strong>: veelgestelde vragen over de desktopversie, de
+veiligheid van uw gegevens en hoe het zich verhoudt tot Gramps op de computer.</li>
 </ul>
 <h2 id="bouwen-en-bijdragen">Bouwen en bijdragen <a id="building-and-contributing"></a></h2>
 <ul>
-<li><strong><a href="architecture.html">Architectuur</a></strong> — hoe de local-first cache en de live
+<li><strong><a href="architecture.html">Architectuur</a></strong>: hoe de local-first cache en de live
 synchronisatie echt werken, en hoe de repository is ingedeeld.</li>
-<li><strong><a href="under-the-hood.html">Onder de motorkap</a></strong> — kleinere
+<li><strong><a href="under-the-hood.html">Onder de motorkap</a></strong>: kleinere
 implementatienotities en valkuilen, zoals wat er in de browser wordt
 opgeslagen en hoe dat wordt afgebakend.</li>
-<li><strong><a href="development.html">Ontwikkeling</a></strong> — een ontwikkelomgeving aan de praat
+<li><strong><a href="development.html">Ontwikkeling</a></strong>: een ontwikkelomgeving aan de praat
 krijgen, testen en vertalingen.</li>
-<li><strong><a href="writing-gramplets.html">Gramplets schrijven</a></strong> — de Gramplet-API en
+<li><strong><a href="writing-gramplets.html">Gramplets schrijven</a></strong>: de Gramplet-API en
 publiceren in de winkel.</li>
-<li><strong><a href="roadmap.html">Roadmap en bekende beperkingen</a></strong> — wat er nog ontbreekt en
+<li><strong><a href="roadmap.html">Roadmap en bekende beperkingen</a></strong>: wat er nog ontbreekt en
 waar actief aan wordt gewerkt.</li>
 </ul>
 <h2 id="onderdeel-van-de-gramps-familie">Onderdeel van de Gramps-familie <a id="part-of-the-gramps-family"></a></h2>

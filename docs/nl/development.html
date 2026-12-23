@@ -5,11 +5,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ontwikkeling · Gramps Connect</title>
-<meta name="description" content="Deze pagina beschrijft hoe u een lokale ontwikkelomgeving opzet voor app/ zelf — in tegenstelling tot Installeren (de verpakte desktopversie draaien) of…">
+<meta name="description" content="Deze pagina beschrijft hoe u een lokale ontwikkelomgeving opzet voor app/ zelf: in tegenstelling tot Installeren (de verpakte desktopversie draaien) of…">
 <meta property="og:site_name" content="Gramps Connect">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Ontwikkeling · Gramps Connect">
-<meta property="og:description" content="Deze pagina beschrijft hoe u een lokale ontwikkelomgeving opzet voor app/ zelf — in tegenstelling tot Installeren (de verpakte desktopversie draaien) of…">
+<meta property="og:description" content="Deze pagina beschrijft hoe u een lokale ontwikkelomgeving opzet voor app/ zelf: in tegenstelling tot Installeren (de verpakte desktopversie draaien) of…">
 <meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/nl/development.html">
 <meta name="twitter:card" content="summary">
 <link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/nl/development.html">
@@ -58,7 +58,9 @@
 <li><a href="maps.html">Kaarten</a></li>
 <li><a href="stories-and-photos.html">Verhalen &amp; foto's</a></li>
 <li><a href="data-model-and-editing.html">Datamodel &amp; bewerken</a></li>
-<li><a href="gramplets.html">Gramplets &amp; add-onwinkel</a></li>
+<li><a href="citations.html">Citaten</a></li>
+<li><a href="evidence-board.html">Bewijsbord</a></li>
+<li><a href="gramplets.html">Gramplets &amp; Gramplet-winkel</a></li>
 <li><a href="administration-and-settings.html">Beheer &amp; instellingen</a></li>
 </ul>
 <p><strong>Bouwen &amp; bijdragen</strong></p>
@@ -79,17 +81,19 @@
 <p>🌐 <em><a href="../development.html">English</a> · <a href="../de/development.html">Deutsch</a> · <a href="../es/development.html">Español</a> · <a href="../fr/development.html">Français</a> · <a href="../zh-cn/development.html">简体中文</a></em></p>
 <h1 id="ontwikkeling">Ontwikkeling</h1>
 <p>Deze pagina beschrijft hoe u een lokale ontwikkelomgeving opzet voor
-<code>app/</code> zelf — in tegenstelling tot <a href="installing.html">Installeren</a> (de
+<code>app/</code> zelf: in tegenstelling tot <a href="installing.html">Installeren</a> (de
 verpakte desktopversie draaien) of <a href="deploying.html">Implementeren</a> (de
 gecontaineriseerde productievorm draaien). Lees eerst
 <a href="architecture.html">Architectuur</a> voor hoe de onderdelen in elkaar passen.</p>
 <h2 id="aan-de-slag">Aan de slag <a id="getting-started"></a></h2>
-<pre><code class="language-sh">npm install                 # installeert de workspace (app/ + packages/gramps-date)
+<pre><code class="language-sh">git clone --recurse-submodules https://github.com/dsblank/gramps-connect.git
+# (in een bestaande kloon: git submodule update --init)
+npm install                 # installeert de workspace (app/ + packages/*)
 cp app/.env.example app/.env.local   # wijst naar een draaiende gramps-web-api-instantie
 npm run dev -w app          # start de Vite-ontwikkelserver
 </code></pre>
-<p><code>app/</code> heeft een echte <code>gramps-web-api</code>-backend nodig om mee te praten —
-het is een pure client, er is geen modus met nepgegevens. De lichtste
+<p><code>packages/story</code> is een git-submodule van <a href="https://github.com/dsblank/gramps-connect-stories" target="_blank" rel="noreferrer noopener">gramps-connect-stories</a>, dus de kloon heeft <code>--recurse-submodules</code> nodig (zie <a href="architecture.html#repo-layout">Architectuur</a>).</p>
+<p><code>app/</code> heeft een echte <code>gramps-web-api</code>-backend nodig om mee te praten: het is een pure client, er is geen modus met nepgegevens. De lichtste
 optie is <code>dev-fixtures/layer2-local-cache/api-fixture-example/setup.sh</code>
 (zie <a href="#dev-fixtures">Dev-fixtures</a> hieronder).</p>
 <p>Elke fixture draait <code>gramps-web-api</code> vanuit een broncode-checkout in
@@ -106,29 +110,25 @@ GTK3-typelibs moeten aanwezig zijn (<code>apt install python3-gi gir1.2-gtk-3.0<
 of <code>conda install -c conda-forge pygobject gtk3</code>); <code>PyICU</code> is optioneel
 maar onderdrukt een lokalisatiewaarschuwing en repareert het sorteren van
 namen.</p>
-<p>Merk op dat de <code>/api/&lt;type&gt;/query/</code>-endpoints waarop <code>app/</code> is gebouwd in
-de master van <code>gramps-project/gramps-web-api</code> zijn opgenomen — een oudere
-fork of branch geeft op elk daarvan een 404.</p>
+<p><code>app/</code> heeft <code>gramps-web-api</code> v3.22.0 of nieuwer nodig: de endpoints <code>/api/&lt;type&gt;/query/</code> waarop de app is gebouwd kwamen in v3.21.0 (een oudere versie, fork of branch geeft op allemaal een 404), en de wijzigingsgeschiedenis per object in v3.22.0.</p>
 <h2 id="dev-fixtures">Dev-fixtures</h2>
 <p><code>dev-fixtures/</code> bevat echte <code>gramps-web-api</code>-backends om <code>app/</code> lokaal
-tegen te draaien. Ze maken geen deel uit van het uitgeleverde product —
-ze maken alleen lokale ontwikkeling mogelijk zonder zelf met de hand een
-server te configureren. <strong>Lees een script voordat u het uitvoert</strong> —
-geen ervan is idempotent ten opzichte van een al gevulde stamboom. Elke
+tegen te draaien. Ze maken geen deel uit van het uitgeleverde product: ze maken alleen lokale ontwikkeling mogelijk zonder zelf met de hand een
+server te configureren. <strong>Lees een script voordat u het uitvoert</strong>: geen ervan is idempotent ten opzichte van een al gevulde stamboom. Elke
 fixture logt in als <code>gramps</code>/<code>gramps</code>.</p>
 <ul>
-<li><strong><code>layer2-local-cache/api-fixture-example/</code></strong> — de lichtste optie: een
+<li><strong><code>layer2-local-cache/api-fixture-example/</code></strong>: de lichtste optie: een
 instantie met gewone SQLite op <code>:5002</code>, geladen met de officiële
 voorbeelddatabase <code>example.gramps</code> van Gramps zelf, handig voor echte
 variatie in datums (modificatoren, kwaliteit, bereiken/perioden). Zet
 <code>VITE_API_BASE=http://localhost:5002</code> in <code>app/.env.local</code> om ernaar te
 verwijzen. Live synchronisatie werkt er ook mee, omdat het gewoon een
 poll op <code>/api/transactions/history/</code> is, niet gebonden aan Postgres.</li>
-<li><strong><code>layer2-local-cache/api-fixture/</code></strong> — nog een instantie met gewone
+<li><strong><code>layer2-local-cache/api-fixture/</code></strong>: nog een instantie met gewone
 SQLite, in plaats daarvan geladen met synthetische gegevens die door
 <code>gramps-bench</code> zijn gegenereerd, om op schaal te testen tegen een grote
 stamboom.</li>
-<li><strong><code>layer3-sync/api-fixture/</code></strong> — een instantie met een echte Postgres
+<li><strong><code>layer3-sync/api-fixture/</code></strong>: een instantie met een echte Postgres
 (<code>SharedPostgreSQL</code>) als basis, handig om echt gelijktijdige
 bewerkingen door meerdere schrijvers op dezelfde stamboom te oefenen.
 Hiernaar wijst de standaard-<code>VITE_API_BASE</code> van <code>app/.env.example</code>, en
@@ -150,10 +150,26 @@ Postgres-rol.</p>
 <code>MEDIA_BASE_DIR</code> zou gramps-web-api terugvallen op het Gramps-mediapad van
 de stamboom, en dat is de map Afbeeldingen van de desktop als er geen is
 ingesteld.</p>
+<h2 id="een-database-delen-met-gramps-web">Een database delen met Gramps Web <a id="sharing-a-database-with-gramps-web"></a></h2>
+<p>In plaats van met een backend uit <code>dev-fixtures/</code> kan <code>app/</code> ook praten met de <code>gramps-web-api</code> in een Docker-container van <a href="https://www.grampsweb.org/" target="_blank" rel="noreferrer noopener">Gramps Web</a>. Beide frontends lezen en schrijven dan dezelfde database. Het commando uit de <a href="https://www.grampsweb.org/install_setup/quickstart/" target="_blank" rel="noreferrer noopener">snelstart van Gramps Web</a> bewaart niets als de container opnieuw start, dus voeg volumes toe voor de gegevens, en laat de oorsprong van <code>app/</code> toe via CORS:</p>
+<pre><code class="language-sh">docker run -p 5055:5000 \
+  -e GRAMPSWEB_TREE=new \
+  -e GRAMPSWEB_CORS_ORIGINS=http://localhost:5173 \
+  -v gramps_db:/root/.gramps/grampsdb \
+  -v gramps_users:/app/users \
+  -v gramps_media:/app/media \
+  -v gramps_index:/app/indexdir \
+  -v gramps_thumb_cache:/app/thumbnail_cache \
+  -v gramps_cache:/app/cache \
+  -v gramps_secret:/app/secret \
+  ghcr.io/gramps-project/grampsweb:latest
+</code></pre>
+<p>Ga één keer naar <code>http://localhost:5055</code> om in Gramps Web het eigenaarsaccount aan te maken. Stel daarna <code>VITE_API_BASE=http://localhost:5055</code> in <code>app/.env.local</code> in, start <code>npm run dev -w app</code> opnieuw en meld u aan met datzelfde account. <code>GRAMPSWEB_CORS_ORIGINS</code> moet overeenkomen met de URL waarop u <code>app/</code> opent. Het <code>-e TREE=new</code> uit de snelstart werkt nog, maar is verouderd ten gunste van <code>GRAMPSWEB_TREE</code>. De eigen documentatie van Gramps Web over implementeren heeft een <code>docker-compose.yml</code> met dezelfde volumes plus Celery/Redis voor achtergrondtaken; voeg daar <code>GRAMPSWEB_CORS_ORIGINS</code> toe aan de omgeving.</p>
+<p>Bewerkingen in Gramps Web verschijnen in <code>app/</code> via live synchronisatie. Gramps Web toont de bewerkingen van <code>app/</code> na opnieuw laden. Hiervoor is dezelfde gramps-web-api v3.22.0 of nieuwer nodig als hierboven. Het huidige image <code>grampsweb:latest</code> werkt; Gramps Web toont zijn API-versie onder Settings → System Information.</p>
 <h2 id="gramplet-wheels-bouwen">Gramplet-wheels bouwen <a id="building-gramplet-wheels"></a></h2>
 <p><a href="gramplets.html">Gramplets</a> draaien Python in de browser onder Pyodide, met
 lokaal gebouwde wheels die de postinstall-stap van <code>npm install</code>
-<em>overslaat</em> (met een logregel) als ze er nog niet zijn — waardoor
+<em>overslaat</em> (met een logregel) als ze er nog niet zijn, waardoor
 Gramplets tijdens het draaien mislukken met
 <code>No known package with name 'gramps-gen-lib'</code>. Bouw ze één keer:</p>
 <pre><code class="language-sh">python3 scripts/build-stub-wheels.py    # vervangers voor gi + orjson voor Pyodide
@@ -169,58 +185,49 @@ pytest tests/               # ingebouwde GOQL-filtervoorinstellingen vs. echte r
 <p>De <code>pytest</code>-suite (<code>tests/gql_presets/</code>, zie de eigen README) controleert
 elke ingebouwde Filters-voorinstelling (<code>app/src/data/gqlFilterPresets.ts</code>)
 tegen de echte klasse <code>Rule</code> van gramps-core die ze moet nabootsen,
-uitgevoerd op de eigen meegeleverde voorbeeldstamboom van gramps-core —
-zodat niet alleen "compileert dit" wordt gecontroleerd, maar ook
-"selecteert het dezelfde rijen als de desktopregel zou doen". Vereist dat
+uitgevoerd op de eigen meegeleverde voorbeeldstamboom van gramps-core, zodat niet alleen ‘compileert dit’ wordt gecontroleerd, maar ook
+‘selecteert het dezelfde rijen als de desktopregel zou doen’. Vereist dat
 <code>gramps</code>/<code>gramps-object-query-language</code> importeerbaar zijn (wat overal
 waar gramps-web-api zelf draait al zo is); er is geen aparte stap nodig
 om de eigen JSON-momentopname van de voorinstellingen synchroon te
 houden, dat gebeurt automatisch.</p>
 <h2 id="vertalingen">Vertalingen <a id="translations"></a></h2>
-<p>De UI-teksten van <code>app/</code> gaan via <code>t()</code> (<code>app/src/i18n/i18n.ts</code>), dat de
-eigen aanpak van <a href="https://github.com/gramps-project/gramps-web" target="_blank" rel="noreferrer noopener">gramps-web</a>
-volgt — een eenvoudige opzoeking <code>{english: translated}</code>, geen
-i18n-bibliotheek — samengevoegd uit twee bronnen per taal, gekozen op het
-moment van <code>setLanguage()</code> en in het geheugen bewaard tot de volgende
-taalwissel:</p>
+<p>De UI-teksten van <code>app/</code> gaan via <code>t()</code> (<code>app/src/i18n/i18n.ts</code>), dat de eigen aanpak van <a href="https://github.com/gramps-project/gramps-web" target="_blank" rel="noreferrer noopener">gramps-web</a> volgt: een eenvoudige opzoeking <code>{english: translated}</code>, zonder i18n-bibliotheek, samengevoegd uit drie bronnen per taal. Die worden gekozen op het moment van <code>setLanguage()</code> en in het geheugen bewaard tot de volgende taalwissel. Latere bronnen winnen:</p>
 <ul>
-<li><strong>De woordenschat van Gramps Desktop</strong> — <em>live</em> vertaald, per verzoek,
-door de teksten die daadwerkelijk worden gebruikt te POSTen naar het
-bestaande endpoint <code>GET/POST /api/translations/&lt;lang&gt;</code> van
-<code>gramps-web-api</code>, dat ze door de eigen gettext-catalogus van het
-geïnstalleerde <code>gramps</code>-pakket haalt. Geen statische kopie om synchroon
-te houden; altijd zo vers als de <code>gramps</code>-versie die de server heeft
-geïnstalleerd. De vaste lijst met op te vragen teksten uit de
-woordenschat van Desktop staat in de array <code>desktopStrings</code> van
-<code>i18n.ts</code> — met de hand uitgebreid, één item per tekst, telkens wanneer
-een nieuw ingepakte <code>t()</code>-aanroep echte Gramps-woordenschat blijkt te
-zijn in plaats van iets specifieks voor gramps-connect.</li>
-<li><strong>De eigen UI-teksten van gramps-web, en teksten van Gramps-add-ons</strong> —
-als statische bestanden <code>app/public/lang/{locale}.json</code> opgezet (in git
-bijgehouden, zodat de app werkt zonder dat iemand een
-Weblate-verbinding nodig heeft) door
-<code>scripts/bootstrap-translations.py</code>, dat <code>../gramps-web/lang/</code> en
-<code>../addons-source/*/po/*-local.po</code> leest — checkouts naast deze
-repository, geen netwerkaanroep. Voer het uit
-(<code>python3 scripts/bootstrap-translations.py</code>, vereist
-<code>pip install polib</code>) telkens wanneer die naastgelegen checkouts worden
-bijgewerkt en u de statische verzameling wilt vernieuwen; het is in
-geen enkele buildstap opgenomen, dus niets voert het automatisch uit.
-Veilig om opnieuw uit te voeren: zonder <code>--force</code> slaat het elke
-<code>.json</code> van een locale die al bestaat over, en zelfs met <code>--force</code>
-overschrijft het alleen bestanden onder <code>app/public/lang/</code> — geen
-netwerkaanroepen, geen git-bewerkingen, en elk slecht resultaat is met
-een <code>git checkout</code> ongedaan te maken.</li>
+<li><p><strong>De eigen UI-teksten van gramps-web, en die van Gramps-add-ons</strong>: door <code>scripts/bootstrap-translations.py</code> klaargezet als statische bestanden <code>app/public/lang/{locale}.json</code> (in git, zodat de app zonder netwerkverbinding werkt). Het downloadt het onderdeel Gramps Web van <a href="https://hosted.weblate.org/projects/gramps-project/" target="_blank" rel="noreferrer noopener">Weblate</a> (de alleen-lezen-API is openbaar; één zip per onderdeel, dus een keer draaien kost twee van de 100 verzoeken die een anonieme client per dag krijgt) en voegt de teksten van elke add-on toe uit <code>../addons-source/*/po/*-local.po</code> als die checkout er is. Draai het (<code>python3 scripts/bootstrap-translations.py --force</code>, vereist <code>pip install polib</code>) wanneer u het statische corpus wilt vernieuwen; het hangt aan geen enkele buildstap. <code>--cache DIR</code> bewaart de downloads, zodat een tweede keer Weblate niet opnieuw bevraagt. Het overschrijft alleen bestanden onder <code>app/public/lang/</code>, en een slecht resultaat is met <code>git checkout</code> ongedaan te maken.</p>
+</li>
+<li><p><strong>De eigen teksten van Gramps Connect</strong>: <code>app/public/lang/app/{locale}.json</code>, geschreven voor deze app: alles wat hij zegt en geen woordenschat van Gramps is (zinnen, knoppen, helptekst, woorden van het bewijsbord). Alleen de talen in <code>COMPLETE_LANGUAGES</code> zijn volledig.</p>
+</li>
+<li><p><strong>De woordenschat van Gramps op de computer</strong>: de woorden die de app met Gramps deelt (<code>desktopStrings</code> in <code>i18n.ts</code>: een met de hand bijgehouden lijst plus elke typenaam van Gramps). Voeg daar een tekst toe als het echte Gramps-woordenschat is en niet iets van gramps-connect, precies zo gespeld als Gramps het doet (<code>node scripts/i18n-extract.mjs --where de "Home Person"</code> toont de treffer). Twee bronnen, waarvan de nieuwste wint:</p>
+<ul>
+<li><code>app/public/lang/gramps/{locale}.json</code>, geschreven door hetzelfde bootstrap-script uit de nieuwste catalogus van Gramps op Weblate (alleen de woorden uit de lijst, dus elk bestand is klein); en</li>
+<li><em>live</em>, door de lijst met POST naar het endpoint <code>GET/POST /api/translations/&lt;lang&gt;</code> van <code>gramps-web-api</code> te sturen, dat hem door de catalogus van het geïnstalleerde pakket <code>gramps</code> haalt. Zo komt een woord dat de nieuwste catalogus nog niet heeft toch van de <code>gramps</code> die de server heeft.</li>
 </ul>
-<p>Meer van de eigen teksten van de app in <code>t()</code> inpakken is doorlopend,
-stapsgewijs werk — <code>app/scripts/wrap-translations.mjs</code> is een eenmalige
-codemod (bewaard als herbruikbaar hulpmiddel) die gewone JSX-tekst en
-een veilige toegestane lijst van attributen
-(<code>label</code>/<code>title</code>/<code>placeholder</code>) mechanisch inpakt; alles wat uit een
-variabele of een eigenschap van een object-literal komt
-(weergave-/kolomconfiguraties in <code>app/src/store/views.ts</code>, dynamische
-API-gegevens, aanroepen van <code>notifications.show()</code>) heeft in plaats
-daarvan een handmatige <code>t(...)</code> nodig in het component dat het weergeeft.</p>
+<p>Gramps bewaart een paar woorden (de namen van kalenders, ‘Bookmarks’) alleen onder een gettext-context, die een gewone opzoeking mist. Zet ze in <code>desktopContexts</code>, dan vraagt de app om <code>context␄text</code> (het scheidingsteken is <code>\x04</code>), en dat vindt het endpoint zoals het is.</p>
+</li>
+</ul>
+<h3 id="vertaalbare-tekst-schrijven">Vertaalbare tekst schrijven <a id="writing-translatable-text"></a></h3>
+<p>Schrijf hele zinnen, met plaatshouders <code>{name}</code> voor de delen die veranderen: <code>t("Delete {count} objects?").replace("{count}", ...)</code>, nooit <code>"Delete " + count + " " + t("objects")</code>. De woordvolgorde verschilt per taal, dus een zin die uit stukken is opgebouwd kan niet worden vertaald. Gebruik voor een zin met een link of vette tekst erin <code>tNodes()</code> (<code>app/src/i18n/tNodes.tsx</code>), dat <code>{name}</code> met React-elementen vult. Gebruik voor ‘this person’ / ‘this family’ en dergelijke zinsdelen per type de tabellen met hele zinsdelen in <code>app/src/i18n/typePhrases.ts</code>.</p>
+<p>Tekst die in een lijst of instelling staat en later met <code>t(variable)</code> wordt vertaald, wordt gemarkeerd op de plek waar hij geschreven is met <code>N_("...")</code>, dat zijn argument ongewijzigd teruggeeft, zoals <code>N_()</code> van gettext. Beschrijvingen die in de wijzigingsgeschiedenis van de stamboom worden opgeslagen blijven Engels, omdat iedereen die de geschiedenis leest dezelfde tekst ziet.</p>
+<h3 id="als-één-woord-twee-dingen-betekent">Als één woord twee dingen betekent <a id="when-one-word-means-two-things"></a></h3>
+<p>De catalogi hebben de Engelse tekst als sleutel, dus hetzelfde Engels kan geen twee vertalingen hebben. Betekent een woord ergens anders iets anders, geef die andere betekenis dan een context, zoals Gramps doet met <code>msgctxt</code> van gettext: <code>tx("source code", "Code")</code> in plaats van <code>t("Code")</code>. De vermelding in de catalogus is <code>context&lt;EOT&gt;text</code> (met het teken <code>\u0004</code> ertussen, zoals een gecompileerde gettext-catalogus het opslaat, dus in de JSON-bestanden ziet u <code>\u0004</code>). Is er geen tekst voor die betekenis, dan gebruikt <code>tx()</code> die van de gewone tekst, maar nooit die van een Gramps-woord, want de tekst van Gramps hoort bij de betekenis van Gramps.</p>
+<p>Twee regels houden dit eenvoudig:</p>
+<ul>
+<li><strong>Het gewone woord houdt de betekenis van Gramps.</strong> Staat het woord in <code>desktopStrings</code>, dan krijgt de andere betekenis van de app de context, niet andersom. <code>Code</code> is de plaatscode van Gramps in de plaatseditor, en <code>tx("source code", "Code")</code> is de code van een Gramplet.</li>
+<li><strong>Heeft Gramps een context voor de betekenis, gebruik dan die.</strong> Het papierformaat ‘Letter’ is <code>tx("paper size", "Letter")</code>, in <code>desktopStrings</code> vermeld als <code>"paper size\u0004Letter"</code>, zodat de eigen tekst van Gramps meekomt. Een gewoon woord dat Gramps alleen onder een context bewaart (<code>Bookmarks</code>, de namen van kalenders, <code>To Do</code>) hoort in <code>desktopContexts</code>.</li>
+</ul>
+<p><code>scripts/i18n-extract.mjs</code> vindt aanroepen van <code>tx()</code> met letterlijke argumenten, dus de catalogustest dekt die ook. <strong>Helpen vertalen</strong> toont elke betekenis apart, met de context onder het Engels, en het gekopieerde bestand heeft één vermelding per tekst met een optionele <code>context</code>.</p>
+<h3 id="controleren-of-een-taal-volledig-is">Controleren of een taal volledig is <a id="checking-a-language-is-complete"></a></h3>
+<p><code>node scripts/i18n-extract.mjs</code> somt elke tekst op die de app toont, gevonden door <code>app/src</code> te ontleden (<code>t("...")</code>, <code>N_("...")</code>, <code>tNodes("...")</code>) en de woordenlijsten van de verhaaleditor in <code>packages/story</code>. Het verhaalpakket brengt zijn eigen Duits, Spaans, Frans en Nederlands mee, dus een catalogus hoeft de woorden van de verhaaleditor niet te bevatten, maar in elke andere taal worden ze daaruit gebruikt. <code>--missing de</code> toont de teksten zonder Duits (de eigen woorden van Gramps worden weggelaten, omdat de server die vertaalt), en <code>--calls</code> de aanroepen <code>t(variable)</code> waarvan de tekst met <code>N_()</code> moet worden gemarkeerd. <code>--where de "Clear" "Code"</code> zegt uit welke bron het Duits van elk woord komt en wat het is: controleer dat voordat u een label in een vertaalde wikipagina aanhaalt. Voor elke taal in <code>COMPLETE_LANGUAGES</code> mislukt <code>app/src/i18n/__tests__/appCatalogs.test.ts</code> als een tekst geen vertaling heeft, als de catalogus er een bevat die de app niet meer gebruikt, of als de <code>{placeholders}</code> van een vertaling niet met het Engels overeenkomen. Een nieuwe tekst heeft dus eerst zijn vertalingen nodig voordat hij kan worden samengevoegd.</p>
+<p><code>app/public/lang/app/en.json</code> is het Engelse sjabloon: elke sleutel die de catalogus van een taal mag bevatten (de eigen tekst van de app, plus de Gramps-woorden in <code>desktopOverrides</code>), elk met het Engels dat hij toont. Vertaalprogramma's zoals Weblate vertalen daarvandaan (als ‘monolingual base language file’, met <code>app/public/lang/app/*.json</code> als catalogi). De app laadt het alleen terwijl <strong>Helpen vertalen</strong> in gebruik is, om tekst te herkennen die nog geen vertaling heeft. <code>node scripts/i18n-extract.mjs --template</code> herschrijft het, en de catalogustest mislukt als het niet meer bij de app past, dus een wijziging die tekst toevoegt of weghaalt bevat ook het herschreven sjabloon.</p>
+<p>Voorstellen uit het paneel <strong>Helpen vertalen</strong> van de app (zie ‘Helpen met een vertaling’ in Beheer en instellingen) komen binnen als geplakte tekst (sla die op als <code>.json</code>-bestand) met Engelse tekst en betere bewoordingen. <code>node scripts/i18n-extract.mjs --merge FILE... de</code> (één of meer bestanden) toont elke wijziging naast de tekst die ze vervangt (en het scherm waarop ze is gemaakt, als het bestand dat zegt) en slaat over wat er niet in kan. Geven twee bestanden dezelfde tekst anders weer, dan wordt geen van beide genomen: het wordt als conflict vermeld, dat u oplost. Ook overgeslagen worden tekst die de app niet meer heeft, de eigen woorden van Gramps, teksten met andere <code>{placeholders}</code>, en wat al zo is. Er wordt niets geschreven totdat u <code>--write</code> toevoegt.</p>
+<p>Vertaalde tekst mag niet in kleine letters worden gezet om te tonen (<code>t(label).toLowerCase()</code> in een zin): het Duits schrijft zelfstandige naamwoorden met een hoofdletter. Gebruik <code>lowerFirst()</code> uit <code>i18n.ts</code>, dat het Duits met rust laat. <code>--lowercased</code> toont de plekken waar het gebeurt, en <code>app/src/i18n/__tests__/lowercased.test.ts</code> mislukt bij elk daarvan; kleine letters alleen om tekst te vergelijken, of als sleutel van een Map of Set, zijn in orde.</p>
+<h3 id="overzicht-van-de-vertaalstatus">Overzicht van de vertaalstatus <a id="translation-status-chart"></a></h3>
+<p><code>python3 scripts/translation-status.py</code> telt hoeveel elke taal van elk onderdeel dekt (de eigen tekst van de app, de woorden van Gramps, datums, de verhaaleditor, de Gramplet-winkel en de wiki) en schrijft de grafiek in Beheer en instellingen, <code>images/translation-status.svg</code> in de wiki. Dezelfde cijfers worden ook als tabel getoond. De cijfers van de app komen van <code>node scripts/i18n-extract.mjs --status</code>; de woorden van Gramps worden geteld uit de nieuwste catalogus plus de po-bestanden van een checkout <code>../gramps</code> ernaast, omdat de catalogus woorden weglaat die een taal net als het Engels spelt. Het cijfer van de wiki gaat over woorden, niet over pagina's: de <code>translated-from-sha</code> van elke vertaling noemt de Engelse versie waarvan ze is gemaakt, het script zoekt die op in de git-geschiedenis van de wiki, en de alinea's van de huidige Engelse pagina die sindsdien niet zijn veranderd tellen als vertaald. Draai het opnieuw nadat een vertaling is binnengekomen, met <code>--wiki DIR</code> voor een andere checkout van de wiki dan <code>../gramps-connect.wiki</code>.</p>
+<h3 id="duitse-stijl-en-woordenlijst">Duitse stijl en woordenlijst <a id="german-style-and-glossary"></a></h3>
+<p><a href="https://github.com/dsblank/gramps-connect/blob/main/docs/Translating-German.md" target="_blank" rel="noreferrer noopener">`docs/Translating-German.md`</a> bevat de regels die het Duits volgt (het zegt ‘du’ en gebruikt de eigen termen van Gramps waar die er zijn) en een woordenlijst. Lees het voordat u Duits schrijft of beoordeelt, en vul het aan als een beoordeling een nieuwe term vastlegt.</p>
+<h3 id="vertaalde-wikipaginas">Vertaalde wikipagina's <a id="translated-wiki-pages"></a></h3>
+<p><code>python3 scripts/sync-wiki-translations.py report</code> toont elke vertaalde wikipagina die achterloopt op haar Engelse pagina, die nooit is gestempeld, of waarvan de koppen anders zijn ingedeeld, en eindigt met 1 als er zo een is. Na het bijwerken van een vertaling legt <code>stamp PAGE LANG</code> dat vast. <code>--wiki DIR</code> laat beide opdrachten een andere checkout van de wiki gebruiken dan <code>../gramps-connect.wiki</code>, zoals een worktree op een feature-branch.</p>
 <h2 id="bijdragen">Bijdragen <a id="contributing"></a></h2>
 <p>De discussie vindt plaats op het
 <a href="https://gramps.discourse.group/" target="_blank" rel="noreferrer noopener">Gramps Discourse-forum</a>; issues en pull
@@ -229,7 +236,7 @@ zijn welkom.</p>
 <h2 id="licentie">Licentie <a id="license"></a></h2>
 <p>AGPL-3.0-or-later, in lijn met <code>gramps-web-api</code> en <code>gramps-web</code>.
 <code>packages/gramps-date</code> vertaalt GPL-2.0-or-later-code uit de kern van
-Gramps naar de AGPL-3.0-or-later-codebase van dit project — zie de eigen
+Gramps naar de AGPL-3.0-or-later-codebase van dit project: zie de eigen
 README ervan (en <a href="architecture.html#repo-layout">Architectuur</a>) voor hoe die
 twee licenties samengaan.</p>
 </article>

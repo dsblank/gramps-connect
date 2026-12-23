@@ -5,11 +5,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Grafieken · Gramps Connect</title>
-<meta name="description" content="Gramps Connect tekent drie soorten stamboomgrafieken: voorouder- en nakomelingengrafieken, een ronde waaiergrafiek en een Generaties-grafiek die hele rijen…">
+<meta name="description" content="Gramps Connect tekent drie soorten stamboomgrafieken: grafieken van voorouders en afstammelingen, een ronde waaiergrafiek, en een Generaties-grafiek die hele…">
 <meta property="og:site_name" content="Gramps Connect">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Grafieken · Gramps Connect">
-<meta property="og:description" content="Gramps Connect tekent drie soorten stamboomgrafieken: voorouder- en nakomelingengrafieken, een ronde waaiergrafiek en een Generaties-grafiek die hele rijen…">
+<meta property="og:description" content="Gramps Connect tekent drie soorten stamboomgrafieken: grafieken van voorouders en afstammelingen, een ronde waaiergrafiek, en een Generaties-grafiek die hele…">
 <meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/nl/charts.html">
 <meta name="twitter:card" content="summary">
 <link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/nl/charts.html">
@@ -58,7 +58,9 @@
 <li><a href="maps.html">Kaarten</a></li>
 <li><a href="stories-and-photos.html">Verhalen &amp; foto's</a></li>
 <li><a href="data-model-and-editing.html">Datamodel &amp; bewerken</a></li>
-<li><a href="gramplets.html">Gramplets &amp; add-onwinkel</a></li>
+<li><a href="citations.html">Citaten</a></li>
+<li><a href="evidence-board.html">Bewijsbord</a></li>
+<li><a href="gramplets.html">Gramplets &amp; Gramplet-winkel</a></li>
 <li><a href="administration-and-settings.html">Beheer &amp; instellingen</a></li>
 </ul>
 <p><strong>Bouwen &amp; bijdragen</strong></p>
@@ -78,29 +80,41 @@
 <article data-lang="nl">
 <p>🌐 <em><a href="../charts.html">English</a> · <a href="../de/charts.html">Deutsch</a> · <a href="../es/charts.html">Español</a> · <a href="../fr/charts.html">Français</a> · <a href="../zh-cn/charts.html">简体中文</a></em></p>
 <h1 id="grafieken">Grafieken</h1>
-<p>Gramps Connect tekent drie soorten stamboomgrafieken: voorouder- en
-nakomelingengrafieken, een ronde waaiergrafiek en een Generaties-grafiek
-die hele rijen broers en zussen toont.</p>
+<p>Gramps Connect tekent drie soorten stamboomgrafieken: grafieken van voorouders en afstammelingen, een ronde waaiergrafiek, en een Generaties-grafiek die hele rijen broers en zussen toont. Een vierde, de verwantschapsgrafiek, toont hoe iemand verwant is aan uw centrale persoon. Voor plaatsen toont de grafiek Plaatsen door de tijd waar een plaats in de loop der jaren bij hoorde en wat ze omvatte.</p>
 <p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/charts.gif" alt="George VI in alle drie de grafieken: de boom versleept naar zijn voorouders, de waaier gekleurd naar leeftijd bij overlijden en een generatie verder, en de Generaties-grafiek die met de knop + zijn ouders laat zien" width="720" height="428"></p>
 <h3 id="een-grafiek-openen">Een grafiek openen <a id="opening-a-chart"></a></h3>
-<p><strong>Beeld → Grafieken, startpersoon</strong> opent de grafieken op uw startpersoon
-(zie <a href="search-and-filters.html#the-home-person">De startpersoon</a>). Als u er geen
-hebt ingesteld, wordt u eerst gevraagd een persoon te kiezen. De knop
-Grafieken van een persoon of gezin opent de grafieken op die persoon, of
-op de vader van het gezin (de moeder als er geen vader is).</p>
-<h2 id="voorouder--en-nakomelingengrafieken">Voorouder- en nakomelingengrafieken <a id="ancestor-and-descendant-charts"></a></h2>
+<p><strong>Beeld &gt; Grafieken, centrale persoon</strong> opent de grafieken op uw centrale persoon (zie <a href="search-and-filters.html#the-home-person">De centrale persoon</a>). Hebt u er geen ingesteld, dan wordt u eerst gevraagd een persoon te kiezen. De knop Grafieken van een persoon of gezin opent de grafieken op die persoon, of op de vader van het gezin (de moeder als er geen vader is). De knop Grafieken van een plaats opent de grafiek <a href="#places-in-time">Plaatsen door de tijd</a> op die plaats.</p>
+<h2 id="voorouder--en-afstammelingengrafieken">Voorouder- en afstammelingengrafieken <a id="ancestor-and-descendant-charts"></a></h2>
 <p>De klassieke boomopmaak, omhoog door de voorouders van een persoon of
-omlaag door de nakomelingen. Klik en sleep ergens op de grafiek om hem te
+omlaag door de afstammelingen. Klik en sleep ergens op de grafiek om hem te
 verschuiven. Hij kan net als de waaiergrafiek worden geëxporteerd (zie
 <a href="#exporting-a-chart">Een grafiek exporteren</a>).</p>
+<h3 id="takken-uit--en-inklappen">Takken uit- en inklappen <a id="expanding-and-collapsing-branches"></a></h3>
+<p>Een vak aan de rand van wat er te zien is, met daarachter nog meer voorouders of afstammelingen, heeft een gevulde ‘+’ aan de buitenkant. Klik erop om de volgende generatie van die tak te tonen.</p>
+<p>Een vak dat zijn ouders of kinderen toont, heeft op dezelfde plek een ‘−’ met alleen een omtrek. Klik erop om die tak weer in te klappen tot een ‘+’. Er gaat niets verloren: nog eens op de ‘+’ klikken brengt de tak meteen terug, even diep als eerst.</p>
+<p>Inklappen vouwt alleen het vak dat u aanklikte. Komt dezelfde persoon twee keer in de boom voor (bijvoorbeeld door een huwelijk tussen neef en nicht), dan blijft de andere kopie zoals ze is.</p>
+<h3 id="adoptie--stief--en-pleegkinderen">Adoptie-, stief- en pleegkinderen <a id="adopted-step-and-foster-children"></a></h3>
+<p>Adoptiekinderen, stiefkinderen en pleegkinderen staan in de boom zoals elk ander kind. De lijn naar die ouder is gestreept in plaats van doorgetrokken, zodat u ze in één oogopslag van eigen kinderen onderscheidt. Hetzelfde geldt voor een voorouder: is uw band met een ouder niet door geboorte, dan is de lijn omhoog gestreept.</p>
+<p>Soms staat hetzelfde kind in twee gezinnen van een ouder. Zo kan de zoon van een moeder vermeld staan bij zijn biologische vader en nog eens bij de man met wie ze later trouwde en die hem adopteerde. Hij staat toch maar één keer onder haar, in het gezin waar beide ouders zijn biologische ouders zijn, met zijn eigen kinderen en kleinkinderen onder zich. Begint u bij de adoptievader, dan staat dezelfde zoon onder hem, aan een gestreepte lijn.</p>
+<h3 id="de-vakken-kleuren">De vakken kleuren <a id="coloring-the-boxes"></a></h3>
+<p>De gekleurde balk aan de linkerrand van elk vak toont standaard het geslacht. Het menu <strong>Kleur</strong> in de statusbalk kan dat veranderen in <strong>Label</strong>, <strong>Kenmerk</strong> of <strong>Filter</strong>, die werken zoals in de waaiergrafiek (zie <a href="#coloring-by-tag-or-attribute">Kleuren op label of kenmerk</a> en <a href="#coloring-by-a-filter">Kleuren met een filter</a>): de balk krijgt de kleur van het label, de waarde van het kenmerk of het filterresultaat van de persoon, en boven de bediening verschijnt een legenda. De rest van het vak blijft zoals het is, dus foto's en namen zijn even goed te zien als eerst.</p>
+<p>Hebt u in één grafiek een kenmerk of filter gekozen, dan blijft dat staan als u tussen Boom, Waaier en Generaties wisselt. De keuze bij Kleur van elke grafiek wordt ook in deze browser onthouden, dus die staat er nog als u Grafieken weer opent.</p>
 <h2 id="waaiergrafiek">Waaiergrafiek <a id="fan-chart"></a></h2>
-<p>Een ronde "waaier" van de voorouders van een persoon.</p>
+<p>Een ronde ‘waaier’ van de voorouders van een persoon.</p>
 <h3 id="kleuren-naar-levensduur">Kleuren naar levensduur <a id="shading-by-lifespan"></a></h3>
 <p>Een optie kleurt het segment van elke persoon naar hoe lang die werkelijk
 heeft geleefd, zodat lange en korte levens in één oogopslag zichtbaar
 zijn.</p>
+<h3 id="kleuren-op-label-of-kenmerk">Kleuren op label of kenmerk <a id="coloring-by-tag-or-attribute"></a></h3>
+<p>Het menu <strong>Kleur</strong> in de statusbalk kan elke persoon ook kleuren met iets wat over hem of haar is vastgelegd. <strong>Label</strong> gebruikt de kleur van iemands label, zodat personen met het label ‘ToDo’ of ‘Brick wall’ opvallen. Heeft iemand meer labels, dan wint het label dat het hoogst in de volgorde staat (zie <a href="data-model-and-editing.html#ordering-tags">Labels ordenen</a>), zoals in Gramps, en als u een segment aanwijst ziet u ze allemaal. Een label zonder eigen kleur (zoals ToDo van Gramps) is donkergrijs, zodat de personen ervan toch afsteken bij wie geen label heeft.</p>
+<p><strong>Kenmerk</strong> kleurt personen met een van hun kenmerken; een tweede menu kiest welk type, uit de typen die personen in de waaier echt hebben. Typen die alleen een ID bevatten, een andere tekst voor elke persoon (zoals een geïmporteerde _UID of RIN), worden niet aangeboden, want daar valt niets te vergelijken. Getallen lopen van licht naar donker, wat past bij een onderzoeksniveau, zoals 1 tot 6 voor hoe grondig elke voorouder is onderzocht. Andere waarden, zoals een beroep, krijgen elk een eigen kleur: de acht meest voorkomende, met de rest als ‘Overige’.</p>
+<p>Een legenda boven de bediening toont elke kleur en hoeveel personen in de waaier die hebben, plus een grijs ‘Geen label’ of ‘Niet vastgelegd’ voor de anderen. De namen in de segmenten wisselen tussen donkere en lichte tekst, zodat ze leesbaar blijven op elke labelkleur.</p>
+<h3 id="kleuren-met-een-filter">Kleuren met een filter <a id="coloring-by-a-filter"></a></h3>
+<p><strong>Filter</strong> in het menu <strong>Kleur</strong> laat de personen opvallen die aan een filter voldoen: zij worden blauw en alle anderen grijs, met een legenda die ‘Treffers’ en ‘Overige’ telt. Een tweede menu toont de opgeslagen personenfilters van de stamboom en de ingebouwde, zoals ‘Onderzoekslacunes’ (zie <a href="search-and-filters.html">Zoeken en filters</a>). Elk filter dat u voor de lijst Personen hebt gemaakt, zoals ‘geen geboortedatum’ of ‘geboren in Ohio’, kan dus ook op de grafiek worden getoond. Een filter dat nu niet bruikbaar is (bijvoorbeeld omdat het een regel gebruikt die inmiddels is verwijderd) is grijs in het menu.</p>
+<p>De laatste keuze in dat menu, <strong>GOQL…</strong>, opent een vak om zelf een zoekopdracht te typen, zoals <code>birth.date.sortval &lt; Date('1850')</code> voor iedereen die voor 1850 geboren is.  vult veldnamen aan, zoals in het zoekvak van de lijst. De grafiek wordt bijgewerkt als u op Enter drukt of het vak verlaat. Zit er een fout in de zoekopdracht, dan zegt het vak wat er mis is en houdt de grafiek de laatste goede kleuring.</p>
+<p>De grafiek vraagt de server alleen naar de personen die ze toont, en vraagt opnieuw als u meer generaties toont.</p>
 <h3 id="meer-of-minder-generaties">Meer of minder generaties <a id="more-or-fewer-generations"></a></h3>
-<p>De statusbalk heeft knoppen "+" en "−" om het aantal getoonde generaties
+<p>De statusbalk heeft knoppen ‘+’ en ‘−’ om het aantal getoonde generaties
 te vergroten of te verkleinen. Verkleinen haalt nooit iets opnieuw op,
 dus weer vergroten gaat direct.</p>
 <h3 id="namen-en-datums-in-elk-segment">Namen en datums in elk segment <a id="names-and-dates-in-each-wedge"></a></h3>
@@ -114,7 +128,7 @@ verschil tussen generaties.</li>
 <li>In de smalle segmenten van verre generaties draait de tekst om, zodat
 die van het midden naar buiten loopt en er veel meer van elke naam past.</li>
 </ul>
-<p>Met <strong>Labels omdraaien</strong> aan (de standaard) wordt tekst die anders op zijn
+<p>Met <strong>Bijschriften omdraaien</strong> aan (de standaard) wordt tekst die anders op zijn
 kop zou staan, in de onderste helft van de waaier of waar u hem ook naartoe
 hebt gedraaid, omgedraaid zodat hij goed leesbaar is.</p>
 <h3 id="de-waaier-draaien">De waaier draaien <a id="rotating-the-fan"></a></h3>
@@ -137,57 +151,90 @@ generaties.</p>
 <p>Naast de schuifbalken kunt u ergens op het diagram klikken en slepen om
 het te verschuiven, net als bij de andere grafieken.</p>
 <h3 id="uitklappen-en-inklappen">Uitklappen en inklappen <a id="expanding-and-folding"></a></h3>
-<p>Een "+" klapt verder naar buiten uit. Bij elke generatie waartoe u
+<p>Een ‘+’ klapt verder naar buiten uit. Bij elke generatie waartoe u
 uitklapt, verschijnt een volledige rij broers en zussen, niet alleen bij
 de persoon waarmee u begon.</p>
-<p>Een gedempte grijze "−" verschijnt naast elke "+" waarvan de tak al is
+<p>Een gedempte grijze ‘−’ verschijnt naast elke ‘+’ waarvan de tak al is
 uitgeklapt, om die weer in te klappen. De gegevens blijven geladen, dus
 opnieuw uitklappen gaat direct.</p>
 <h3 id="halfbroers-en--zussen-stiefbroers-en--zussen">Halfbroers en -zussen, stiefbroers en -zussen <a id="half-and-step-siblings"></a></h3>
-<p>Volle broers en zussen worden gegroepeerd met één gedeelde "+", want ze
+<p>Volle broers en zussen worden gegroepeerd met één gedeelde ‘+’, want ze
 klappen altijd uit naar dezelfde ouders. Een tak van halfbroers of
 stiefbroers krijgt een eigen groep en label, elk met een eigen lijn naar
 de eigen vader en moeder, in plaats van één dubbelzinnige lijn in het
 midden.</p>
-<p>Een groep krijgt alleen het label "half" als die één biologische ouder
+<p>Een groep krijgt alleen het label ‘half’ als die één biologische ouder
 deelt. Een groep die geen biologische ouder deelt (bijvoorbeeld de eigen
 kinderen van een latere partner uit een eerder huwelijk) krijgt het label
-"stief", ook al ziet het gezinsrecord van dat latere huwelijk er verder
+‘stief’, ook al ziet het gezinsrecord van dat latere huwelijk er verder
 precies zo uit als dat van halfbroers en -zussen.</p>
 <h3 id="partners">Partners <a id="spouses"></a></h3>
-<p>Selecteer een persoon en kies <strong>Partners uitklappen</strong> op de detailkaart om
-de partner(s) naast de eigen kaart te tonen, waar die ook in de grafiek
-staat. Elke partner wordt getoond als eigen volledige groep broers en
-zussen, met een eigen "+" om verder uit te klappen.</p>
+<p>Selecteer een persoon en kies <strong>Partners tonen</strong> op de detailkaart om de partner(s) naast de eigen kaart te tonen, waar die ook in de grafiek staat. Elke partner wordt getoond als eigen volledige groep broers en zussen, met een eigen ‘+’ om verder uit te klappen.</p>
+<p>Zodra de partners van een persoon te zien zijn, heet dezelfde knop <strong>Partners verbergen</strong>. Kies die om de kaarten van de partners weer weg te halen en terug te keren naar de grafiek van daarvoor.</p>
 <p>Zodra de partner is uitgeklapt, verbindt de lijn van hun kinderen met
 beide ouders, in plaats van alleen met de persoon die eerst werd getoond.</p>
+<p>Een partner die al een kaart in de grafiek heeft, bijvoorbeeld een eerste vrouw die al als een van de ouders hierboven staat, wordt geen tweede keer getoond. Alleen partners die nog niet in de grafiek staan worden toegevoegd.</p>
 <h3 id="kinderen-uit-meerdere-huwelijken">Kinderen uit meerdere huwelijken <a id="children-from-several-marriages"></a></h3>
 <p>Een persoon met kinderen uit meer dan één huwelijk krijgt per huwelijk een
 apart kindervak, elk met een eigen verbindingslijn naar de twee ouders van
 dat huwelijk.</p>
+<h3 id="kinderen-die-in-meer-dan-één-gezin-staan">Kinderen die in meer dan één gezin staan <a id="children-listed-in-more-than-one-family"></a></h3>
+<p>Soms staat hetzelfde kind in twee gezinnen van een ouder. Een veelvoorkomend geval is een weduwnaar die hertrouwt en zijn kinderen aan het nieuwe gezin toevoegt als stiefkinderen van zijn tweede vrouw. Elk kind wordt toch maar één keer getoond, onder het gezin waar het geboren is (beide ouders door geboorte), met de eigen kinderen en kleinkinderen eronder.</p>
+<p>Het vak van het andere gezin noemt ze in een korte notitie, bijvoorbeeld ‘Ook hier vermeld (stiefkind): John Smith’. Klik op de notitie om ze te selecteren.</p>
+<h3 id="wie-de-andere-ouder-is">Wie de andere ouder is <a id="who-the-other-parent-is"></a></h3>
+<p>Staat maar één van een paar in de grafiek, dan loopt de lijn van die persoon omlaag naar het vak van de kinderen. Bovenaan zegt het vak dan wie de andere ouder is, bijvoorbeeld ‘met Jane Brown *1850 †1910’, zodat u verschillende huwelijken uit elkaar kunt houden zonder iemands partners te tonen.</p>
+<p>Zodra u <strong>Partners tonen</strong> gebruikt en de andere ouder een eigen kaart krijgt, verdwijnt het bijschrift, want dan lopen beide lijnen naar het vak.</p>
+<h3 id="de-detailkaart">De detailkaart <a id="the-details-card"></a></h3>
+<p>Als u op een kaart klikt, verschijnen de gegevens van die persoon linksonder. Verdwijnt die persoon uit de grafiek doordat u zich erin verplaatst, bijvoorbeeld door iemand anders tot wortel te maken of de tak met ‘−’ in te klappen, dan sluit de detailkaart ook. Zo toont ze nooit iemand die niet meer in de grafiek staat.</p>
 <h3 id="relatiebadges">Relatiebadges <a id="relationship-badges"></a></h3>
 <p>Elke kaart waarvan de band met de ouder geen gewone geboorterelatie is,
 broer, zus of kind, krijgt een kleine badge die die band noemt:
 Geadopteerd, Stiefkind, Pleegkind, Gesponsord of Onbekend. Dat zijn
 dezelfde Gramps-relatietermen als overal elders in de app.</p>
 <h3 id="compacte-opmaak">Compacte opmaak <a id="compact-layout"></a></h3>
-<p>Een selectievakje <strong>Compact</strong>, naast de instructies van de grafiek:</p>
+<p>Een selectievakje <strong>Compact</strong>, naast de instructies van de grafiek, staat standaard aan:</p>
 <ul>
 <li>laat de foto op elke kaart weg,</li>
 <li>zet geboorte- en sterfdatum naast de naam in plaats van eronder,</li>
 <li>toont een groep broers en zussen of kinderen als verticale stapel in
 plaats van naast elkaar.</li>
 </ul>
-<p>Dat helpt zodra een rij broers en zussen breed wordt.</p>
+<p>Zo blijft een brede rij broers en zussen hanteerbaar. Zet het uit voor de grotere kaarten met foto's.</p>
+<h3 id="de-kaarten-kleuren">De kaarten kleuren <a id="coloring-the-cards"></a></h3>
+<p>Kaarten in Generaties hebben standaard geen kleur. Het menu <strong>Kleur</strong> naast <strong>Compact</strong> kan aan de linkerrand van elke kaart een dunne gekleurde balk zetten, op <strong>Label</strong>, <strong>Kenmerk</strong> of <strong>Filter</strong>, dezelfde keuzes als in de waaiergrafiek (zie <a href="#coloring-by-tag-or-attribute">Kleuren op label of kenmerk</a> en <a href="#coloring-by-a-filter">Kleuren met een filter</a>), met een legenda boven de bediening. Als u een kaart aanwijst, ziet u waarom ze die kleur heeft. Zet het terug op <strong>Geen</strong> voor kaarten zonder kleur.</p>
+<h2 id="verwantschapsgrafiek">Verwantschapsgrafiek <a id="relationship-chart"></a></h2>
+<p><strong>Verwantschap</strong>, de vierde keuze naast Boom, Waaier en Generaties, toont hoe twee personen aan elkaar verwant zijn: een zin zoals ‘Mary Flora is Douglas Blank's first cousin-in-law five times removed’, met daaronder de personen ertussen, getekend als stamboom.</p>
+<h3 id="de-twee-personen-kiezen">De twee personen kiezen <a id="picking-the-two-people"></a></h3>
+<p>Twee vakken bovenaan bevatten de personen die worden vergeleken. Het eerste begint met uw <a href="search-and-filters.html#the-home-person">centrale persoon</a>, het tweede met de persoon van de grafiek. Klik op een van de vakken om iemand anders te zoeken.</p>
+<p>De zin beschrijft de tweede persoon vanuit de eerste. De wisselknop tussen de vakken draait dat om, zodat u de verwantschap van beide kanten kunt lezen.</p>
+<p>Hier iemand kiezen verandert alleen deze grafiek; Boom, Waaier en Generaties blijven bij hun persoon. Het eerste vak houdt zijn keuze terwijl u de grafiek op iemand anders zet, zodat u één persoon met meer anderen kunt vergelijken. Het tweede vak gaat terug naar de nieuwe persoon van de grafiek.</p>
+<h3 id="vergelijken-vanaf-iemand-in-de-grafiek">Vergelijken vanaf iemand in de grafiek <a id="comparing-from-someone-in-the-chart"></a></h3>
+<p>Klik op een persoon in de grafiek voor <strong>Als eerste persoon gebruiken</strong> of <strong>Als tweede persoon gebruiken</strong>. Dat zet die persoon in dat vak en tekent de grafiek opnieuw, zodat u een verband persoon voor persoon kunt volgen zonder ze elk te zoeken.</p>
+<h3 id="namen-voor-verre-aangetrouwde-familie">Namen voor verre aangetrouwde familie <a id="names-for-distant-in-laws"></a></h3>
+<p>Heeft Gramps geen enkel woord voor iemand, bijvoorbeeld iemand die via twee huwelijken verwant is, dan noemen de zin en de kaarten die persoon vanaf de laatste die Gramps wel kon benoemen: ‘granduncle-in-law's third cousin twice removed’. Elk volgend huwelijk voegt één stap toe, dus de naam blijft kort, hoeveel generaties de lijn ook doorloopt.</p>
+<h3 id="meer-dan-één-verband">Meer dan één verband <a id="more-than-one-connection"></a></h3>
+<p>Zijn de twee op meer dan één manier verbonden (tot vijf), dan bladeren knoppen boven de grafiek erdoorheen, elk met wat de persoon van de grafiek daardoor is. Het zoeken gebeurt in gramps-web-api en volgt ouders, kinderen, broers en zussen en huwelijken tot 15 stappen.</p>
+<h2 id="plaatsen-door-de-tijd">Plaatsen door de tijd <a id="places-in-time"></a></h2>
+<p>Grenzen verschuiven, plaatsen krijgen een andere naam, en een dorp kan een eeuw lang bij de ene provincie horen en daarna bij een andere. De grafiek Plaatsen door de tijd toont dat allemaal voor één plaats. Open een plaats en kies <strong>Grafieken</strong>.</p>
+<p>De plaats waarvan u uitgaat staat in het midden. Daarboven staan de plaatsen waarin ze lag, helemaal tot boven, en eronder de plaatsen die erin liggen. Bij elke lijn staan de datums van dat verband, zoals ‘voor 1945’ of ‘van 1945’. Een kaart toont de naam van de plaats, de andere namen tussen haakjes, een klein kaartbeeld als de plaats coördinaten heeft, het type en de Gramps-ID.</p>
+<h3 id="eén-jaar-bekijken-of-een-paar">Eén jaar bekijken, of een paar <a id="seeing-one-year-or-a-few"></a></h3>
+<p>De schuifregelaar boven de grafiek kiest een tijdspanne. Versleep hem, of zet <strong>Tijdspanne selecteren</strong> aan, en de grafiek toont de plaats zoals ze in die jaren was: de naam die ze toen had en de plaatsen waarin ze toen lag. Sleep de twee grepen uit elkaar voor een reeks jaren. Zet <strong>Tijdspanne selecteren</strong> uit om weer elk verband te zien, uit elke tijd. De streepjes op de schuifregelaar zijn de jaren waarin iets in de grafiek verandert, en ◀ en ▶ springen naar het vorige of volgende. Voor datums gelden dezelfde regels als voor de tijdspanne in de plaatsenhiërarchie (zie <a href="data-model-and-editing.html#places-as-they-were-in-a-year">Plaatsen zoals ze in een jaar waren</a>).</p>
+<h3 id="meer-of-minder-tonen">Meer of minder tonen <a id="showing-more-or-less"></a></h3>
+<p>De ronde <strong>+</strong> en <strong>−</strong> aan de boven- en onderrand van een kaart tonen of verbergen de plaatsen erboven en eronder; de grafiek verschuift en zoomt zo nodig wat uit, zodat de plaatsen die erbij komen in beeld zijn. Een plaats met heel veel plaatsen erin toont de eerste paar tientallen; klik op de kaart ‘nog … plaatsen’ voor de rest.</p>
+<p>Bevat een plaats veel plaatsen, dan staan die in rijen eronder, als de planken van een boekenkast, allemaal aan één lijn, zodat de grafiek niet ver buiten het scherm loopt. Een plaats in die rijen die u verder opent, of die ook in een andere plaats in de grafiek ligt, gaat uit de rijen en komt ernaast te staan.</p>
+<p>Klik op een kaart voor een detailkaart, in dezelfde hoek als bij de andere grafieken. Die toont alle namen van de plaats, de plaatsen waarin ze lag en de plaatsen die ze bevatte, elk met datums; een link daar brengt u naar die plaats in de grafiek. Dubbelklik op een kaart, of kies <strong>Van deze plaats de wortel maken</strong>, om die plaats in het midden te zetten. <strong>Openen in Plaatsen</strong> gaat ernaartoe in Plaatsen.</p>
+<p>Sleep om u te verplaatsen, en scrol of knijp om te zoomen. Ver uitgezoomd krimpen de kaarten tot alleen hun naam. <strong>Afbeelding exporteren</strong> slaat de grafiek op, zoals bij de andere grafieken (zie <a href="#exporting-a-chart">Een grafiek exporteren</a>).</p>
 <h2 id="een-grafiek-exporteren">Een grafiek exporteren <a id="exporting-a-chart"></a></h2>
-<p>De waaiergrafiek en de voorouder-/nakomelingengrafiek hebben een
-exportpictogram dat de grafiek opslaat als PNG, JPEG, SVG of PDF, zoals de
-grafiekexport van Gramps Desktop. Het venster onthoudt uw laatste keuzes.</p>
+<p>Elke grafiek in de weergave Grafieken (Boom, Waaier, Generaties en Verwantschap) heeft een exportpictogram (⭳) dat de grafiek opslaat als PNG, JPEG, SVG of PDF, zoals de grafiekexport van Gramps op de computer. Het venster onthoudt uw laatste keuzes.</p>
+<h3 id="generaties--en-verwantschapsgrafieken">Generaties- en verwantschapsgrafieken <a id="generations-and-relationship-charts"></a></h3>
+<p>Deze twee grafieken zijn vaak groter dan het scherm, dus exporteren is de makkelijkste manier om er een in zijn geheel te zien of af te drukken. Net als bij de andere grafieken staat het pictogram rechts in de rij onder de grafiek.</p>
+<p>De afbeelding lijkt op de grafiek op het scherm: dezelfde kaarten, namen, datums, foto's en lijnen, zonder de knoppen ‘+’ en ‘−’. Zijn twee personen op meer dan één manier verbonden, dan toont de export het verband dat op het scherm staat.</p>
 <h3 id="wat-er-wordt-geëxporteerd">Wat er wordt geëxporteerd <a id="what-gets-exported"></a></h3>
 <p>Standaard wordt de hele grafiek geëxporteerd, hoe ver u ook hebt
 ingezoomd of verschoven op het scherm. U kunt in plaats daarvan alleen de
 huidige weergave kiezen. Exports gebruiken lichte, printvriendelijke
 kleuren, ook in de donkere modus.</p>
+<p>Is een grafiek gekleurd op label of kenmerk, dan gaat de legenda mee: een rij kleuren met hun omschrijving onder de grafiek, zodat ook op papier te zien is wat de kleuren betekenen.</p>
 <h3 id="formaat-en-papier">Formaat en papier <a id="size-and-paper"></a></h3>
 <ul>
 <li>PNG en JPEG worden opgeslagen in een pixelformaat naar keuze.</li>
@@ -195,10 +242,6 @@ kleuren, ook in de donkere modus.</p>
 <li>Bij PDF kiest u het papierformaat (A0–A5, B3–B5, Letter, Legal,
 Tabloid, ANSI C/D), de stand en de marge.</li>
 </ul>
-<h3 id="gedraaide-waaiers">Gedraaide waaiers <a id="rotated-fans"></a></h3>
-<p>Een gedraaide waaier kan worden geëxporteerd zoals getoond of rechtop. Een
-export rechtop draait de labels om zodat ze in die weergave goed leesbaar
-zijn.</p>
 <h3 id="namen-in-andere-schriften">Namen in andere schriften <a id="names-in-other-scripts"></a></h3>
 <p>Namen in Latijns, Grieks of Cyrillisch schrift blijven echte, selecteerbare
 tekst in de PDF. Een grafiek met namen in andere schriften (Chinees,

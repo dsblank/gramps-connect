@@ -5,11 +5,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Beheer en instellingen · Gramps Connect</title>
-<meta name="description" content="Deze pagina gaat over de instellingen die de eigenaar van een stamboom beheert, de sleutels waarmee andere programma's uw stamboom kunnen openen, en het…">
+<meta name="description" content="Deze pagina gaat over uw voorkeuren, de instellingen die de eigenaar van een stamboom beheert, back-ups, de sleutels waarmee andere programma's uw stamboom…">
 <meta property="og:site_name" content="Gramps Connect">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Beheer en instellingen · Gramps Connect">
-<meta property="og:description" content="Deze pagina gaat over de instellingen die de eigenaar van een stamboom beheert, de sleutels waarmee andere programma's uw stamboom kunnen openen, en het…">
+<meta property="og:description" content="Deze pagina gaat over uw voorkeuren, de instellingen die de eigenaar van een stamboom beheert, back-ups, de sleutels waarmee andere programma's uw stamboom…">
 <meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/nl/administration-and-settings.html">
 <meta name="twitter:card" content="summary">
 <link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/nl/administration-and-settings.html">
@@ -58,7 +58,9 @@
 <li><a href="maps.html">Kaarten</a></li>
 <li><a href="stories-and-photos.html">Verhalen &amp; foto's</a></li>
 <li><a href="data-model-and-editing.html">Datamodel &amp; bewerken</a></li>
-<li><a href="gramplets.html">Gramplets &amp; add-onwinkel</a></li>
+<li><a href="citations.html">Citaten</a></li>
+<li><a href="evidence-board.html">Bewijsbord</a></li>
+<li><a href="gramplets.html">Gramplets &amp; Gramplet-winkel</a></li>
 <li><a href="administration-and-settings.html" aria-current="page">Beheer &amp; instellingen</a></li>
 </ul>
 <p><strong>Bouwen &amp; bijdragen</strong></p>
@@ -78,9 +80,7 @@
 <article data-lang="nl">
 <p>🌐 <em><a href="../administration-and-settings.html">English</a> · <a href="../de/administration-and-settings.html">Deutsch</a> · <a href="../es/administration-and-settings.html">Español</a> · <a href="../fr/administration-and-settings.html">Français</a> · <a href="../zh-cn/administration-and-settings.html">简体中文</a></em></p>
 <h1 id="beheer-en-instellingen">Beheer en instellingen</h1>
-<p>Deze pagina gaat over de instellingen die de eigenaar van een stamboom
-beheert, de sleutels waarmee andere programma's uw stamboom kunnen openen,
-en het Help-menu.</p>
+<p>Deze pagina gaat over uw voorkeuren, de instellingen die de eigenaar van een stamboom beheert, back-ups, de sleutels waarmee andere programma's uw stamboom kunnen openen, en het menu Hulp.</p>
 <h2 id="beheer-eigenaars-van-de-stamboom">Beheer (eigenaars van de stamboom) <a id="administration-tree-owners"></a></h2>
 <p>De eigenaar van een stamboom krijgt een venster <strong>Administratie</strong> in het
 gebruikersmenu.</p>
@@ -89,81 +89,153 @@ gebruikersmenu.</p>
 gebruik ten opzichte van ingestelde quota voor personen en media.</p>
 <h3 id="gebruikers">Gebruikers <a id="users"></a></h3>
 <p>Het tabblad <strong>Gebruikers</strong> beheert de accounts van die stamboom.</p>
+<h3 id="een-gebruiker-aan-een-persoon-koppelen">Een gebruiker aan een persoon koppelen <a id="linking-a-user-to-a-person"></a></h3>
+<p><strong>Bewerken</strong> bij een gebruiker op het tabblad <strong>Gebruikers</strong> heeft <strong>Persoon in de stamboom</strong>: kies de persoon die deze gebruiker in de stamboom is. Die persoon wordt de <a href="search-and-filters.html#the-person-linked-to-your-account">centrale persoon</a> van de gebruiker op elke computer en in elke browser waar hij of zij zich aanmeldt. Een familielid dat nieuw is in de stamboom begint zo bij zichzelf, zonder het eigen record te hoeven zoeken. In de eigen browser kan nog steeds een andere centrale persoon worden gekozen.</p>
+<p><strong>Verwijderen</strong> haalt de koppeling weg. Alleen eigenaars kunnen haar instellen of wijzigen; gebruikers kunnen zichzelf niet koppelen. Wordt de gekoppelde persoon in Gramps Connect met iemand samengevoegd, dan gaat de koppeling naar de persoon die overblijft; wordt de persoon verwijderd (of samengevoegd in Gramps op de computer), dan vervalt ze.</p>
+<p>Sitebeheerders kunnen de gebruikers koppelen van de stamboom waarbij ze zijn aangemeld. Koppelen vereist een Gramps Web API-server 3.27 of nieuwer; bij een oudere server is het veld niet te zien.</p>
 <h3 id="instellingen-voor-de-hele-server">Instellingen voor de hele server <a id="server-wide-settings"></a></h3>
 <p>Instellingen voor de hele server (e-mail/SMTP, <code>BASE_URL</code>,
 <code>FRONTEND_URL</code>) worden niet in de app bewerkt. Stel ze in via de
 omgevingsvariabelen of het configuratiebestand van de server (zie
 <a href="installing.html">Installeren</a> en <a href="deploying.html">Implementeren</a>).</p>
 <p>gramps-web-api bouwt instellingen die in de database zijn opgeslagen af.
-Als er nog zulke instellingen zijn, toont Help → Systeeminformatie ze met
+Als er nog zulke instellingen zijn, toont Hulp → Systeeminformatie ze met
 een waarschuwing.</p>
+<h2 id="voorkeuren">Voorkeuren <a id="preferences"></a></h2>
+<p><strong>Voorkeuren</strong> is voor iedereen het eerste item in het gebruikersmenu. Er zijn twee tabbladen. <strong>Algemeen</strong> bevat uw eigen keuzes, alleen voor u in deze browser. Het tweede tabblad draagt de naam van de geopende stamboom en bevat de gedeelde instellingen daarvan (zie <a href="#tree-preferences">Voorkeuren van de stamboom</a>).</p>
+<p>Beide tabbladen zien er hetzelfde uit en werken hetzelfde. Links staan hun onderdelen, en u ziet er één tegelijk. Bij <strong>Algemeen</strong> zijn dat <strong>Uiterlijk</strong>, <strong>Taal</strong>, <strong>Meldingen</strong> en <strong>Zijbalk</strong>. Onderaan elk tabblad, onder een streep, staat het deel om alle instellingen in één keer binnen te halen of mee te nemen: <strong>Importeren en exporteren</strong> bij Algemeen, <strong>Importeren</strong> op het tabblad van de stamboom. Het venster blijft op elk tabblad even groot, en een lang onderdeel schuift.</p>
+<h3 id="lichte-of-donkere-modus-en-taal">Lichte of donkere modus en taal <a id="lightdark-mode-and-language"></a></h3>
+<p>Op het tabblad <strong>Algemeen</strong> kiest <strong>Uiterlijk</strong> de modus <strong>Licht</strong>, <strong>Donker</strong> of <strong>Automatisch</strong>, en <strong>Taal</strong> de taal van Gramps Connect. <strong>Automatisch</strong>, de keuze bij het begin, volgt de lichte of donkere instelling van uw computer. Beide gelden meteen, zonder Opslaan.</p>
+<p>Ze zijn alleen voor u, in deze browser: iemand anders die dezelfde stamboom gebruikt houdt de eigen keuzes.</p>
+<h3 id="helpen-met-een-vertaling">Helpen met een vertaling <a id="helping-with-a-translation"></a></h3>
+<p>Leest een woord in uw taal verkeerd, of is het nog Engels, dan kunt u dat in de app zelf verbeteren. Zet op het tabblad <strong>Algemeen</strong> onder <strong>Taal</strong> de optie <strong>Helpen vertalen</strong> aan (daarvoor moet de taal niet Engels zijn). In de statusbalk onder in het venster verschijnt dan op elk scherm een schakelaar <strong>Vertalen</strong>. Is er een dialoogvenster open, dan zweeft dezelfde schakelaar erboven, zodat u ook de teksten daarvan kunt vertalen.</p>
+<p>Terwijl <strong>Vertalen</strong> aan staat, opent klikken op een tekst een paneel in plaats van te doen wat de tekst normaal doet; de aanwijzer wordt ter herinnering een kruis. Zet het uit om de app gewoon te gebruiken, en weer aan voor de volgende tekst. Klikken op een knop die een menu of lijst opent kan ‘deze knop vertalen’ of ‘openen’ betekenen, dus het paneel ervan heeft een knop <strong>Het menu ervan openen</strong>: druk erop en het menu opent zoals altijd, waarna u op de teksten erin kunt klikken. Het paneel toont het Engelse origineel, waar de huidige vertaling vandaan komt (van de app zelf, van Gramps, van Gramps Web, of nog geen) en een vak voor uw tekst. <strong>Opslaan</strong> gebruikt hem meteen, zodat u hem op zijn plek ziet; <strong>Terugzetten</strong> gaat terug naar de vorige tekst. Woorden die van Gramps zelf komen kunt u het best in de vertaling van Gramps verbeteren, daar heeft iedereen iets aan; het paneel verwijst ernaar, en u kunt voor deze app toch een andere tekst voorstellen.</p>
+<p>Sommige teksten hebben een open plek die de app invult, zoals een naam of een getal. Het paneel toont die met accolades: ‘Written with the tree's template ({name}).’ Houd <code>{name}</code> in uw tekst, waar het in de zin hoort, en het werkt voor elke naam. <strong>Opslaan</strong> wacht tot het erin staat.</p>
+<p>Uw voorstellen blijven in deze browser, en er komt niets in uw stamboom. Onder <strong>Taal</strong> in de instellingen toont een tabel elk voorstel met de Engelse tekst, de eerdere vertaling, uw tekst, het scherm waarop u was toen u het opsloeg, en een <strong>Terugzetten</strong> bij elk. De naam van het scherm komt ook in de gekopieerde tekst, als aanwijzing voor wie die leest als één Engels woord op verschillende plekken anders moet. <strong>Mijn voorstellen kopiëren</strong>, onder <strong>Taal</strong> in de instellingen, zet ze als tekst op het klembord, om te plakken in een melding op GitHub of een bericht op het Gramps-forum, waar elk voorstel wordt nagekeken voordat het erin komt. <strong>Helpen vertalen</strong> uitzetten verbergt de schakelaar <strong>Vertalen</strong> en bewaart uw voorstellen.</p>
+<p>Uw voorstellen worden getoond in plaats van de eigen tekst van de app, totdat u ze terugzet. <strong>Al mijn voorstellen herstellen</strong>, naast de kopieerknop, wist ze voor de huidige taal allemaal tegelijk, bijvoorbeeld nadat een nieuwe versie een volledige vertaling brengt. Bedenkt u zich, dan zet <strong>Maak ongedaan</strong> naast de melding ze terug; die knop blijft tot u de instellingen sluit.</p>
+<p>Betekent één Engels woord op verschillende plekken iets anders, dan toont het paneel elke betekenis apart, met onder het Engels een korte aanduiding welke het is, zodat elke een eigen tekst kan krijgen. <strong>Mijn voorstellen kopiëren</strong> zet bij elk voorstel de taal, de aanduiding en het scherm waarop u was.</p>
+<p>De naam en beschrijving van een Gramplet kunnen op dezelfde manier worden vertaald: klik erop terwijl <strong>Vertalen</strong> aan staat. Ze horen niet bij de eigen tekst van de app maar bij het item in de Gramplet-winkel. Uw tekst staat dus in de winkel en bij de Gramplet, en als uw voorstellen zijn nagekeken gaat hij naar dat item, waar elke gebruiker hem krijgt. Een vertaling die het item al heeft gaat voor een voorstel, en een Gramplet die u zelf een andere naam gaf houdt die naam.</p>
+<p>Een nieuwe versie van Gramps Connect houdt uw lijst bij. Een voorstel dat precies gelijk is aan de officiële vertaling wordt verwijderd, want het is overgenomen. Is de officiële tekst veranderd sinds u het voorstel opsloeg, dan blijft het staan, met in de tabel een opmerking met de nieuwe tekst, zodat u kunt beslissen of u het uwe houdt of op <strong>Terugzetten</strong> drukt. Hetzelfde geldt voor een tekst die zijn vertaling kwijt is, wat meestal betekent dat het Engels is herschreven.</p>
+<h3 id="hoe-volledig-elke-taal-is">Hoe volledig elke taal is <a id="how-complete-each-language-is"></a></h3>
+<p>Gramps Connect kan worden getoond in elke taal die Gramps heeft, maar hoeveel ervan is vertaald verschilt sterk. De grafiek hieronder toont voor elke taal hoeveel van elk onderdeel klaar is:</p>
+<ul>
+<li><strong>Eigen tekst van de app</strong>: alles wat Gramps Connect zelf zegt, van knoppen tot helptekst.</li>
+<li><strong>Woorden van Gramps</strong>: de woorden die met Gramps worden gedeeld, zoals Persoon, Geboorte en Annuleren. Ze komen uit de vertaling van Gramps, en daarom hebben de meeste talen ze al. Help Gramps op <a href="https://hosted.weblate.org/projects/gramps-project/" target="_blank" rel="noreferrer noopener">Weblate</a> te vertalen om de gaten te vullen: de woorden worden dan in Gramps zelf beter én hier.</li>
+<li><strong>Datums</strong>: of datums in de taal kunnen worden getypt en getoond, zoals in Gramps.</li>
+<li><strong>Verhaaleditor</strong>: de woorden van de editor voor verhalen.</li>
+<li><strong>Gramplet-winkel</strong>: de naam en beschrijving van elke Gramplet in de winkel, en de hulppagina ervan.</li>
+<li><strong>Wiki</strong>: hoeveel van deze documentatie in de taal te lezen is zoals ze nu is. Een vertaalde alinea telt zolang de Engelse alinea niet is veranderd sinds de vertaling; een nieuwe of herschreven alinea telt nog niet, en een pagina zonder vertaling ook niet. Lange pagina's tellen zwaarder dan korte.</li>
+</ul>
+<p>Wat nog niet vertaald is staat in het Engels. Een taal waarvan nog weinig van de eigen tekst van de app klaar is, is een goede plek om met <strong>Helpen vertalen</strong> te beginnen.</p>
+<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/translation-status.svg" alt="Een grafiek met een rij per taal en een kolom per onderdeel, die toont hoeveel van elk onderdeel in elke taal is vertaald"></p>
+<h3 id="kleuren-en-tekst">Kleuren en tekst <a id="colors-and-text"></a></h3>
+<p>Gramps Connect gebruikt één reeks kleuren, dezelfde in de app, de verhalen, de blog en het ontwerpsysteem van het project, zo gekozen dat tekst leesbaar blijft in zowel de lichte als de donkere modus.</p>
+<ul>
+<li>In de donkere modus zijn knoppen en de gemarkeerde rij helderder blauw, zodat ze afsteken tegen de donkere achtergrond.</li>
+<li>Bijkomende tekst zoals datums, bijschriften en tips is donker genoeg (in de donkere modus licht genoeg) om prettig te lezen, ook in verhalen.</li>
+<li>Rode knoppen zoals Verwijderen zijn dieper rood, zodat de witte tekst goed te lezen is. Gekleurde knoppen en markeringen krijgen zwarte of witte tekst, passend bij hun kleur.</li>
+<li>Elk blauw in de app is hetzelfde blauw, en koppen gebruiken hetzelfde lettertype als de rest.</li>
+</ul>
+<h3 id="bureaubladmeldingen">Bureaubladmeldingen <a id="desktop-notifications"></a></h3>
+<p>Op het tabblad <strong>Algemeen</strong>, bij <strong>Meldingen</strong>, toont <strong>Bureaubladmeldingen</strong> waarschuwingen niet alleen in de pagina, maar ook als melding van uw computer. Het gaat om bijvoorbeeld een nieuw bericht, een uitnodiging voor een discussie, of een verslag, export of download die klaar is.</p>
+<p>Als u het aanzet, vraagt uw browser eerst om toestemming. Het werkt alleen terwijl Gramps Connect in een tabblad open is. De schakelaar stond vroeger in het gebruikersmenu.</p>
+<p>Kunnen meldingen niet werken, dan zegt de schakelaar waarom: de browser heeft ze voor deze site geblokkeerd (sta ze toe in de site-instellingen van de browser en zet de schakelaar opnieuw aan), of de pagina heeft geen beveiligde <code>https://</code>-verbinding, en dan bieden browsers ze helemaal niet aan.</p>
+<h3 id="nieuws-over-gramps-connect">Nieuws over Gramps Connect <a id="gramps-connect-news"></a></h3>
+<p><strong>Controleren op nieuws over Gramps Connect</strong>, onder <strong>Algemeen → Meldingen</strong>, staat standaard aan. Eén keer per dag kijkt Gramps Connect op de eigen sites van het project en laat het u weten wat er nieuw is:</p>
+<ul>
+<li>Nieuwe berichten op de blog van Gramps Connect, te zien als een stip op het menu <strong>Hulp</strong> (zie <a href="#the-gramps-connect-blog-and-tours">De blog en rondleidingen van Gramps Connect</a>).</li>
+<li>Voor eigenaars en beheerders, die Gramplets kunnen installeren: nieuwe Gramplets in de winkel en updates van geïnstalleerde (zie <a href="gramplets.html#hearing-about-new-gramplets">Horen over nieuwe Gramplets</a>).</li>
+</ul>
+<p>Het uitzetten stopt beide controles en verbergt hun stippen en aantallen. Had u de oudere optie om de Gramplet-winkel op nieuws te controleren uitgezet, dan begint deze schakelaar ook uit.</p>
+<h3 id="de-zijbalk-indelen">De zijbalk indelen <a id="arranging-the-sidebar"></a></h3>
+<p>De lijst onder <strong>Algemeen → Zijbalk</strong> bepaalt de volgorde van de pictogrammen links in het venster. Versleep een pictogram aan zijn greep om het te verplaatsen, bijvoorbeeld om Verhalen, Artikelen en Dossiers bovenaan te zetten als u die het meest opent.</p>
+<p>Vink een pictogram dat u niet gebruikt uit om het uit de zijbalk te verbergen. Een verborgen deel van de app werkt gewoon: links, menu's en de Startpagina brengen u er nog heen. Elke weergave in de zijbalk staat ook in het menu <strong>Beeld</strong>, dus een die u hebt verborgen is nog steeds één klik weg: de gewone Gramps-lijsten (Personen, Gezinnen, Gebeurtenissen en de rest) staan onder <strong>Beeld → Lijsten</strong>, en Uitvoer, Verhalen, Artikelen en de andere lijsten van de app daaronder. <strong>Zijbalk herstellen</strong> zet elk pictogram terug, in de gewone volgorde.</p>
+<p>De keuze is van u, in deze browser, en is gelijk voor elke stamboom die u opent. Startpagina blijft altijd boven in de zijbalk staan, en schuift niet meer weg als het venster te laag is voor alle pictogrammen.</p>
+<h3 id="uw-instellingen-exporteren-importeren-en-terugzetten">Uw instellingen exporteren, importeren en terugzetten <a id="exporting-importing-and-resetting-your-settings"></a></h3>
+<p><strong>Algemeen → Importeren en exporteren</strong> heeft drie knoppen. <strong>Instellingen exporteren</strong> slaat uw instellingen in deze browser op in een <code>.json</code>-bestand. <strong>Instellingen importeren…</strong> leest zo'n bestand weer in, bijvoorbeeld om een tweede computer hetzelfde in te stellen. <strong>Instellingen terugzetten…</strong> zet alles terug zoals het was toen u Gramps Connect voor het eerst opende.</p>
+<p>Het bestand bevat de lichte of donkere modus, de taal, meldingen, kolombreedtes en paneelgroottes, waar de kaart en zwevende vensters stonden, uw sites voor extern zoeken, keuzes voor het exporteren van grafieken, de volgorde van de zijbalk, welke weergaven elke Gramplet tonen, uw centrale persoon, centraal gezin en een nog niet geplaatst concept van een blogbericht. Uw aanmelding, uw geschiedenis bij Bezocht en de eigen voorkeuren van de stamboom op de andere tabbladen, die op de server staan, zitten er niet in.</p>
+<p>Importeren vult aan wat u hebt: een instelling die niet in het bestand staat blijft zoals ze is. Zowel importeren als terugzetten vraagt eerst om bevestiging en laadt daarna de pagina opnieuw, zodat elke instelling geldt; u blijft aangemeld.</p>
 <h2 id="voorkeuren-van-de-stamboom">Voorkeuren van de stamboom <a id="tree-preferences"></a></h2>
-<p><strong>Administratie → Voorkeuren</strong> bepaalt hoe datums, namen en plaatsen van
-deze stamboom worden geschreven, voor iedereen die hem in Gramps Connect
-gebruikt. Alleen de eigenaar van de stamboom (of een sitebeheerder) kan ze
-wijzigen.</p>
-<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/preferences.gif" alt="‘Administration’ openen via het gebruikersmenu en onder ‘Preferences’ uitgeschreven datums en namen met de voornaam eerst kiezen, dan opslaan: de pagina van George VI toont nu ‘George VI Windsor’, geboren ‘December 14, 1895’" width="720" height="428"></p>
+<p>Het tabblad in Voorkeuren dat de naam van uw stamboom draagt bepaalt hoe de datums, namen, plaatsen en citaten van deze stamboom worden geschreven, voor iedereen die haar in Gramps Connect gebruikt, en welke ID's nieuwe records krijgen. Iedereen kan deze instellingen zien, maar alleen de eigenaar van de stamboom (of een sitebeheerder) kan ze wijzigen; voor anderen zijn ze alleen te lezen, en elk tabblad zegt dat.</p>
+<h3 id="eén-tabblad-per-onderdeel">Eén tabblad per onderdeel <a id="one-tab-per-part"></a></h3>
+<p>Links op het tabblad van de stamboom staat een tabblad voor elk onderdeel: <strong>Datums</strong>, <strong>Namen</strong>, <strong>Plaatsen</strong>, <strong>Citaten</strong>, <strong>Levende personen</strong> en <strong>Nieuwe records</strong>, en daarna <strong>Importeren</strong> voor wie de instellingen kan wijzigen. Doordat het tabblad naar de stamboom heet is duidelijk welke stamboom u wijzigt, en blijven deze instellingen gescheiden van uw eigen instellingen onder <strong>Algemeen</strong>, dat geen knop Opslaan heeft omdat de keuzes daar meteen gelden.</p>
+<p>Bewerkingen blijven staan als u van tabblad wisselt, ook naar <strong>Algemeen</strong> en terug. Een tabblad met niet-opgeslagen wijzigingen toont een stip (‘Citaten •’), en het tabblad van de stamboom ook. De balk Opslaan onder aan elk tabblad noemt ze (‘Niet-opgeslagen wijzigingen: Datums, Citaten’), en één keer <strong>Opslaan</strong> bewaart ze allemaal samen. Het venster blijft op elk tabblad even groot: een lang tabblad schuift, en de balk Opslaan blijft eronder in beeld.</p>
+<p>Als u Voorkeuren met niet-opgeslagen wijzigingen sluit, wordt eerst gevraagd wat u wilt, met de namen van de tabbladen waar ze staan, zodat u terug kunt om ze op te slaan. Deze tabbladen stonden vroeger in één rij naast <strong>Algemeen</strong>, en toen had ook <strong>Algemeen</strong> een knop Opslaan.</p>
 <h3 id="datums">Datums <a id="dates"></a></h3>
 <p>Kies een datumnotatie. Datums volgen die in de hele app: tabellen,
 details, de Tijdlijn, verhalen, zoekresultaten en de Boom-, Waaier- en
 Gezinsgrafieken. Datumvelden in bewerkvensters tonen en accepteren
 dezelfde notatie.</p>
+<h4 id="datums-met-omstreeks">Datums met ‘omstreeks’ <a id="about-dates"></a></h4>
+<p><strong>Marge voor datums met ‘omstreeks’</strong> is hoeveel jaar een datum die als ‘omstreeks 1850’ (of ‘geschat 1850’) is geschreven naar beide kanten telt: standaard 50, zoals in dezelfde voorkeur van Gramps op de computer, dus 1800 tot 1900. De bediening <strong>Jaren</strong> van de plaatsenhiërarchie gebruikt dit om te bepalen welke plaatsnamen en bovenliggende plaatsen golden (zie <a href="data-model-and-editing.html#places-as-they-were-in-a-year">Plaatsen zoals ze in een jaar waren</a>). Importeren uit Gramps op de computer neemt het mee.</p>
 <h4 id="datums-in-uw-eigen-taal">Datums in uw eigen taal <a id="dates-in-your-own-language"></a></h4>
 <p>Datums worden geschreven in de taal van uw interface, zoals Gramps
 Desktop ze in die taal schrijft: met de maandnamen, de woorden voor
-"omstreeks", "tussen … en" en dergelijke, en de eigen opmaak van die taal
-(Duits "12. März 1854", Frans "12 mars 1854", Brits Engels 12/3/1854).
+‘omstreeks’, ‘tussen … en’ en dergelijke, en de eigen opmaak van die taal
+(Duits ‘12. März 1854’, Frans ‘12 mars 1854’, Brits Engels 12/3/1854).
 Datumvelden accepteren ook datums die in die taal worden getypt.</p>
 <p>De lijst met datumnotaties is de eigen Gramps-lijst van uw taal, met een
-voorbeeld van elke notatie, zoals in de Voorkeuren van Gramps Desktop. De
-meeste notaties bestaan in elke taal ("Dag Maand Jaar" en dergelijke), en
+voorbeeld van elke notatie, zoals in de Voorkeuren van Gramps op de computer. De
+meeste notaties bestaan in elke taal (‘Dag Maand Jaar’ en dergelijke), en
 door er een te kiezen stelt u die voor iedereen in, ieder in de eigen
 taal.</p>
-<p>Een notatie die alleen uw taal heeft (Duits "Numerisch mit führenden
-Nullen", Frans "JJ/MM/AAAA") geldt alleen voor wie die taal gebruikt.
+<p>Een notatie die alleen uw taal heeft (Duits ‘Numerisch mit führenden
+Nullen’, Frans ‘JJ/MM/AAAA’) geldt alleen voor wie die taal gebruikt.
 Iedereen anders houdt de gedeelde notatie, die de instelling eronder toont.</p>
 <h4 id="elke-taal-waarin-gramps-datums-schrijft">Elke taal waarin Gramps datums schrijft <a id="every-language-gramps-writes-dates-in"></a></h4>
 <p>Dit omvat alle 43 talen waarin Gramps datums schrijft, ook talen waarin
 maandnamen van vorm veranderen door de woorden eromheen. Russisch schrijft
-"март 1789" maar "до 4 марта 1789", en Tsjechisch, Fins, Kroatisch,
+‘март 1789’ maar ‘до 4 марта 1789’, en Tsjechisch, Fins, Kroatisch,
 Slowaaks, Sloveens en Oekraïens werken net zo.</p>
-<p>Waar Gramps Desktop zelf een datum schrijft die het niet terug kan lezen,
+<p>Waar Gramps op de computer zelf een datum schrijft die het niet terug kan lezen,
 of erop vastloopt, schrijft Gramps Connect hem correct. Alleen uw eigen
 taal wordt gedownload, de eerste keer dat die nodig is.</p>
 <h4 id="maankalenders">Maankalenders <a id="lunar-calendars"></a></h4>
 <p>Datums in de Chinese, Koreaanse en Vietnamese maankalender (nieuw in
 Gramps 6.2) worden ook getoond en gelezen, op de traditionele manier
-geschreven in het Chinees, Koreaans en Vietnamees ("2024年正月1日",
-"2024년 정월 1일", "Năm 2024 Tháng Giêng Ngày 1", met 闰/윤 voor een
+geschreven in het Chinees, Koreaans en Vietnamees (‘2024年正月1日’,
+‘2024년 정월 1일’, ‘Năm 2024 Tháng Giêng Ngày 1’, met 闰/윤 voor een
 schrikkelmaand).</p>
 <p>Draait de server Gramps 6.2 of later, dan biedt de volledige datumeditor
-die kalenders aan, met een schakelaar "Schrikkelmaand" naast de maand. Een
+die kalenders aan, met een schakelaar ‘Schrikkelmaand’ naast de maand. Een
 oudere server kan ze niet opmaken of sorteren, dus daar worden ze alleen
 aangeboden voor een datum die er al een gebruikt.</p>
 <h3 id="namen">Namen <a id="names"></a></h3>
-<p>Kies een naamnotatie: de standaardnotaties van Gramps plus eventuele
+<p>Kies een naamopmaak: de standaardnotaties van Gramps plus eventuele
 eigen notaties die in de stamboom zijn opgeslagen. De standaard is
-"Achternaam, Voornaam Achtervoegsel", zoals in Gramps Desktop.</p>
+‘Achternaam, Voornaam Achtervoegsel’, zoals in Gramps op de computer.</p>
 <p>Namen volgen de notatie overal waar ze worden getoond: de kolom Naam van de
 lijst Personen, vader en moeder van een gezin, details, keuzevensters,
 Start, zoekresultaten en het onderwerp van Kaart/Tijdlijn. Ze volgen
-precies de regels van Gramps Desktop, inclusief het weglaten van een komma
+precies de regels van Gramps op de computer, inclusief het weglaten van een komma
 of haakjes naast een ontbrekend deel.</p>
 <p>Een paar dingen houden hun eigen opmaak:</p>
 <ul>
-<li>De lijst Personen sorteert op achternaam en dan voornaam, welke notatie
-ook, zoals Gramps Desktop.</li>
-<li>De Boom-, Waaier- en Gezinsgrafieken en de tekst van verhalen houden hun
-opmaak met de voornaam eerst.</li>
-<li>De ouders, partners en gebeurtenisdeelnemers van een gezin gebruiken in
-zoekresultaten en in de kaart Wijzigingslog op de startpagina (en in
-Beeld → Wijzigingslog) de naamnotatie van de server zelf, omdat de
-zoekfunctie van de server niet om een andere kan worden gevraagd.
-Bladwijzers en Bezocht volgen de uwe. De personen zelf volgen nog steeds
-uw notatie.</li>
+<li>De Boom-, Waaier- en Generaties-grafieken en de tekst van verhalen houden hun indeling met de voornaam eerst.</li>
+<li>De ouders van een gezin, partners en deelnemers aan gebeurtenissen in zoekresultaten en op de kaart Wijzigingslog van de Startpagina (en Beeld &gt; Wijzigingslog) gebruiken de eigen naamopmaak van de server, omdat het zoeken op de server niet om een andere kan worden gevraagd. Bladwijzers en Bezocht volgen de uwe. De personen zelf volgen nog steeds uw notatie.</li>
 </ul>
+<h3 id="personen-sorteren-volgens-de-naamopmaak">Personen sorteren volgens de naamopmaak <a id="sorting-people-by-the-name-format"></a></h3>
+<p>De lijst Personen sorteert ook volgens de naamopmaak, zoals Gramps op de computer doet. Met ‘Achternaam, Voornaam Achtervoegsel’ wordt op achternaam gesorteerd en dan op voornaam. Met ‘Voornaam’ of ‘Voornaam Achternaam Achtervoegsel’ op voornaam en dan op achternaam. Klikken op de kop van de kolom Naam keert dezelfde volgorde om. Personenkiezers in bewerkvensters tonen personen in dezelfde volgorde.</p>
+<p>Het sorteren volgt de delen van de naam in de volgorde waarin de notatie ze schrijft. Achternaam en voornaam beslissen. Andere delen (achtervoegsel, titel, bijnaam) tellen alleen als een eigen notatie ermee begint: een notatie met de bijnaam vooraan sorteert bijvoorbeeld op bijnaam. Sorteren op die andere delen is trager in een grote stamboom.</p>
+<p>Als u de notatie in Voorkeuren wijzigt, wordt de lijst meteen opnieuw gesorteerd, tenzij u op een andere kolom hebt geklikt om op te sorteren.</p>
+<h3 id="de-eigen-weergave-van-een-naam">De eigen weergave van een naam <a id="a-names-own-display-format"></a></h3>
+<p>Eén naam kan van de naamopmaak van de stamboom afwijken. Open in de naameditor van een persoon <strong>Weergave en achternaamgroep</strong> en kies <strong>Weergeven als</strong>. Kies bijvoorbeeld ‘Voornaam Achternaam Achtervoegsel’ voor iemand wiens naam vreemd leest met de achternaam eerst. ‘Standaard’ betekent de notatie van de stamboom, en de lijst bevat ook de eigen notaties van de stamboom. Het onderdeel opent vanzelf als de naam al een eigen notatie of een achternaamgroep heeft.</p>
+<p>Net als in Gramps op de computer staat die naam dan in zijn eigen notatie overal waar die van de stamboom zou gelden: lijsten, kiezers, details, de Startpagina en het onderwerp van de Landkaart en Tijdlijn. Een notatie die niet meer bestaat, of een eigen notatie die in Gramps op de computer is uitgezet, valt terug op die van de stamboom.</p>
+<p>Namen die de server opmaakt negeren de eigen notatie van een naam: de ouders en partners van een persoon in de detailpanelen, plus de zoekresultaten en vermeldingen in het Wijzigingslog die hierboven zijn genoemd.</p>
+<p>De naameditor heeft geen <strong>Sorteren als</strong>: hier sorteert iedereen volgens de naamopmaak van de stamboom. Een ‘Sorteren als’ die in Gramps op de computer is ingesteld blijft bij het opslaan ongewijzigd.</p>
+<h3 id="achternaamgroepen">Achternaamgroepen <a id="surname-groups"></a></h3>
+<p>Spellingsvarianten van één familienaam kunnen worden gegroepeerd, zoals in Gramps op de computer: Smyth en Smythe bijvoorbeeld onder Smith. Zoeken naar ‘Smith’ in de lijst Personen vindt dan ook de Smyths en Smythes. Zoeken naar ‘Smyth’ vindt nog steeds alleen de Smyths.</p>
+<p>Om één naam te groeperen opent u de naameditor, vouwt u <strong>Weergave en achternaamgroep</strong> uit en typt u de groep in <strong>Groeperen als</strong>. Redacteuren (en hoger) krijgen ook <strong>Iedereen met de naam Smyth groeperen als Smith</strong>, dat elke Smyth in de stamboom tegelijk groepeert. Bij een achternaam die al is gegroepeerd staat dat onder het veld, met een knop om het groeperen te stoppen.</p>
+<p>Iedereen groeperen, of daarmee stoppen, gebeurt als u de persoon opslaat. Tot dan toont de naameditor wat er zal veranderen, met een knop <strong>Maak ongedaan</strong>, en de bewerking annuleren laat het vervallen. (Gramps op de computer past het toe zodra de naameditor sluit.) Na het opslaan staat het niet in de wijzigingsgeschiedenis, dus daar kan het niet ongedaan worden gemaakt.</p>
+<p>De gegevens van een persoon tonen <strong>Gegroepeerd als</strong> als de naam een andere groep heeft dan de eigen achternaam.</p>
+<p>Groepen die iemand anders maakt terwijl u de app open hebt bereiken u als u terugkomt op het tabblad of een naameditor opent. Groepen die op één naam zijn ingesteld blijven vanzelf bij.</p>
+<p>Personenkiezers in bewerkvensters (bijvoorbeeld om een partner te kiezen) volgen groepen zoals de lijst Personen dat doet. Een zoekopdracht die is getypt voordat de app klaar was met het ophalen van de groepen, werkt zichzelf bij zodra ze er zijn.</p>
+<h3 id="naamdelen-in-de-gegevens-van-een-persoon">Naamdelen in de gegevens van een persoon <a id="name-parts-in-a-persons-details"></a></h3>
+<p>De gegevens van een persoon tonen de delen van de naam die de naamopmaak weglaat: <strong>Titel</strong>, <strong>Achtervoegsel</strong>, <strong>Roepnaam</strong>, <strong>Bijnaam</strong> en <strong>Bijnaam van de familie</strong>. Met de standaardnotatie (‘Achternaam, Voornaam Achtervoegsel’) staat een bijnaam of roepnaam dus hier in plaats van te verdwijnen.</p>
+<p>Een deel dat de notatie al toont wordt niet herhaald. Een achtervoegsel staat hier bijvoorbeeld alleen als de naam in een notatie zonder achtervoegsel wordt getoond, zoals ‘Voornaam’.</p>
+<p>Ook het type van de naam verschijnt als het geen geboortenaam is (bijvoorbeeld de naam na een huwelijk), en de datum van de naam als die er is.</p>
 <h3 id="plaatsen">Plaatsen <a id="places"></a></h3>
-<p>Ook de plaatsnotaties van Gramps staan hier:</p>
+<p>Ook de plaatsopmaken van Gramps staan hier:</p>
 <ul>
 <li>automatische plaatstitels aan of uit,</li>
 <li>welke notatie wordt gebruikt,</li>
@@ -179,24 +251,23 @@ uitzondering: die toont de opgeslagen titel van elke plaats, de tekst
 waarin het zoekvak zoekt (zie
 <a href="data-model-and-editing.html#place-titles-you-can-search">Doorzoekbare plaatstitels</a>).
 De plaats van een gebeurtenis wordt genoemd zoals die heette op de datum
-van de gebeurtenis, met de gedateerde plaatsnamen en omvattende plaatsen
+van de gebeurtenis, met de gedateerde plaatsnamen en bovenliggende plaatsen
 van Gramps.</p>
 <p>De tabel Plaatsen sorteert op de eigen naam van elke plaats en dan op de
 opgeslagen titel, zodat die aansluit bij automatische titels die met de
-naam van de plaats beginnen, zoals de standaardnotatie "Volledig".</p>
+naam van de plaats beginnen, zoals de standaardnotatie ‘Volledig’.</p>
 <p>De eerste keer dat plaatsen met automatische titels worden getoond,
 downloadt Gramps Connect de plaatsenlijst nog een keer om de extra
 gegevens op te halen die het nodig heeft.</p>
-<h3 id="rapporten-en-exports">Rapporten en exports <a id="reports-and-exports"></a></h3>
-<p>Nieuwe rapporten beginnen met dezelfde datum- en naamnotaties. Exports, en
-de plaatsnotatie van een rapport, houden de eigen Gramps-instellingen van
+<h3 id="verslagen-en-exports">Verslagen en exports <a id="reports-and-exports"></a></h3>
+<p>Nieuwe verslagen beginnen met dezelfde datum- en naamopmaken. Exports, en
+de plaatsopmaak van een verslag, houden de eigen Gramps-instellingen van
 de server.</p>
 <h3 id="gramps-ids-voor-nieuwe-records">Gramps-ID's voor nieuwe records <a id="gramps-ids-for-new-records"></a></h3>
 <p>Stel onder <strong>Nieuwe records</strong> de Gramps-ID-notatie voor elk soort record
-in, zoals Gramps' eigen <code>I%04d</code> (I0001, I0002, ...). <strong>Standaard-ID's van
-Gramps gebruiken</strong> vult ze alle negen in.</p>
+in, zoals Gramps' eigen <code>I%04d</code> (I0001, I0002, ...). <strong>De standaard-ID's van Gramps gebruiken</strong> vult ze alle negen in.</p>
 <p>Gramps Connect geeft een nieuw record het volgende nummer na het hoogste
-dat al in gebruik is. Anders dan Gramps Desktop vult het geen gaten op.
+dat al in gebruik is. Anders dan Gramps op de computer vult het geen gaten op.
 Neemt iemand anders op hetzelfde moment dezelfde ID, dan probeert het het
 gewoon opnieuw. Een soort die leeg blijft, krijgt standaard-ID's van
 Gramps (I0001, F0001, ...) van de server.</p>
@@ -205,28 +276,27 @@ niet voor geïmporteerde bestanden. Imports houden de ID's uit het bestand
 (@I12@ uit een GEDCOM wordt I0012), en alleen een ID die al bezet is,
 wordt hernummerd.</p>
 <h3 id="leeftijdsgrens-voor-levenden">Leeftijdsgrens voor levenden <a id="living-age-limit"></a></h3>
-<p>Onder <strong>Levende personen</strong> bepaalt de <strong>Leeftijdsgrens voor levenden</strong>
-(standaard 110, zoals in Gramps) hoe lang na de geboorte iemand zonder
-vastgelegd overlijden nog als levend telt. De jubilea op de startpagina
-gebruiken die voor <strong>Alleen levenden</strong>. Het is dezelfde instelling als
-"Maximale leeftijd waarop iemand waarschijnlijk nog leeft" in Gramps
-Desktop, en wordt daaruit geïmporteerd (zie hieronder).</p>
-<h3 id="instellingen-importeren-uit-gramps-desktop">Instellingen importeren uit Gramps Desktop <a id="importing-settings-from-gramps-desktop"></a></h3>
-<p><strong>Importeren uit Gramps Desktop…</strong> kopieert dezelfde instellingen,
-inclusief ID-notaties en leeftijdsgrens voor levenden, uit Gramps op uw
-computer:</p>
+<p>Onder <strong>Levende personen</strong> bepaalt de <strong>Leeftijdsgrens voor levenden</strong> (standaard 110, zoals in Gramps) hoe lang na de geboorte iemand zonder vastgelegd overlijden nog als levend telt. De jubilea op de Startpagina gebruiken die voor <strong>Alleen levenden</strong>. Het is dezelfde instelling als de maximale leeftijd waarop iemand waarschijnlijk nog leeft in Gramps op de computer, en wordt daaruit geïmporteerd (zie hieronder).</p>
+<h3 id="citaatsjablonen">Citaatsjablonen <a id="citation-templates"></a></h3>
+<p>Het tabblad <strong>Citaten</strong> heeft, in deze volgorde:</p>
+<ul>
+<li><strong>Standaard weergavesjabloon</strong>: hoe citaten boven aan elk citaat en elke bron worden uitgeschreven, tenzij er een om een ander vraagt: <strong>Verouderd</strong> (dat van Gramps zelf, de standaard), <strong>Verbeterd</strong>, een van de stamboom zelf, of een dat bij Gramps Connect hoort (Find a Grave, FamilySearch, en algemene voor online records, archieven, boeken, kranten en grafstenen). Onder de keuze staan een beschrijving van het gekozen sjabloon en een paar citaten uit de stamboom die ermee zijn uitgeschreven.</li>
+<li><strong>Citaatelementen</strong>: de namen waarmee sjablonen worden geschreven en waarin geplakte citaten worden opgedeeld.</li>
+<li><strong>Sjablonen</strong>: elk sjabloon met zijn twee regels, het standaardsjabloon met de markering <strong>Standaard</strong>, en <strong>Nieuw sjabloon</strong>.</li>
+<li><strong>Geplakte citaten herkennen</strong>: hoe zeker een treffer moet zijn voordat een geplakt citaat zonder vragen wordt opgedeeld.</li>
+</ul>
+<p>Hoe sjablonen, elementen en plakken werken staat op de pagina <a href="citations.html">Citaten</a>.</p>
+<h3 id="instellingen-importeren-uit-gramps-op-de-computer">Instellingen importeren uit Gramps op de computer <a id="importing-settings-from-gramps-desktop"></a></h3>
+<p>Het tabblad <strong>Importeren</strong> van de stamboominstellingen kopieert via <strong>Importeren uit Gramps Desktop…</strong> dezelfde instellingen uit Gramps op uw computer, waaronder ID-notaties, de leeftijdsgrens voor levenden, de marge voor datums met ‘omstreeks’ en de opmaak van citaten:</p>
 <ol>
 <li>Kies de <code>gramps.ini</code> ervan (Linux en macOS:
 <code>~/.config/gramps/gramps60/</code>; Windows: <code>%APPDATA%\gramps\gramps60\</code>).</li>
-<li>Als u eigen plaatsnotaties hebt gemaakt, voeg dan <code>place_formats.xml</code>
+<li>Als u eigen plaatsopmaken hebt gemaakt, voeg dan <code>place_formats.xml</code>
 uit de map erboven toe.</li>
-<li>Kies de taal waarin uw Gramps Desktop draait, omdat Gramps de
+<li>Kies de taal waarin Gramps op uw computer draait, omdat Gramps de
 datumnotaties in elke taal anders nummert.</li>
 </ol>
-<p>Een voorbeeld toont elke gevonden instelling, wat die zou worden en wat die
-nu is. Instellingen die u op de desktop nooit hebt gewijzigd, zijn
-gemarkeerd als "Standaard van Gramps" en niet aangevinkt. Er wordt niets
-opgeslagen tot u op Opslaan drukt.</p>
+<p>Een voorbeeld toont elke gevonden instelling, wat die zou worden en wat die nu is. Instellingen die u in Gramps nooit hebt gewijzigd hebben de markering ‘Standaard van Gramps’ en zijn niet aangevinkt. Er wordt niets opgeslagen tot u op Opslaan drukt: na het importeren krijgen de gewijzigde tabbladen een stip en opent het eerste ervan, zodat u ze voor het opslaan kunt nakijken.</p>
 <h2 id="uw-profiel">Uw profiel <a id="your-profile"></a></h2>
 <p><strong>Gebruikersmenu → Profiel</strong> toont uw naam en e-mailadres, en laat u uw
 wachtwoord wijzigen.</p>
@@ -241,7 +311,7 @@ aangemeld. Op oudere servers lopen uw andere sessies gewoon door.</p>
 computer, of een ander programma, uw stamboom kan openen, met wanneer elke
 sleutel is gemaakt en voor het laatst is gebruikt.</p>
 <h3 id="een-sleutel-maken">Een sleutel maken <a id="creating-a-key"></a></h3>
-<p>Maak er een met een naam als "Gramps op mijn laptop", kopieer hem één keer
+<p>Maak er een met een naam als ‘Gramps op mijn laptop’, kopieer hem één keer
 en plak hem waar het programma om een Gramps Web API-sleutel vraagt
 (<code>GRAMPS_WEB_API_KEY</code>). Een sleutel kan de stamboom lezen en bewerken,
 maar uw account niet wijzigen.</p>
@@ -255,6 +325,21 @@ daarvan aan de sleutel van uw huidige sessie te kopiëren. Die sleutel
 heeft volledige toegang, verloopt nooit en kan later niet worden
 verwijderd; op die servers maakt zelfs het wijzigen van uw wachtwoord er
 geen einde aan.</p>
+<h2 id="back-ups">Back-ups <a id="backups"></a></h2>
+<h3 id="een-back-up-maken">Een back-up maken <a id="make-backup"></a></h3>
+<p><strong>Stambomen → Back-up maken…</strong> slaat de hele stamboom op als een Gramps XML-bestand (<code>.gramps</code>), met privérecords en levende personen, wat er het laatst ook in het exportvenster was ingesteld. Het is het bestand dat <strong>Terugzetten uit back-up…</strong> leest, en Gramps op de computer kan het ook importeren. Net als bij elke export staat het bestand als het klaar is in Uitvoer, waar u het kunt downloaden.</p>
+<h3 id="wat-er-niet-in-een-back-upbestand-zit">Wat er niet in een back-upbestand zit <a id="what-a-backup-file-leaves-out"></a></h3>
+<p>Een <code>.gramps</code>-bestand bevat de records van de stamboom, maar niet alles eromheen. Het venster Back-up maken somt op wat er ontbreekt, met een downloadknop bij elk deel dat te downloaden is:</p>
+<ul>
+<li><strong>Mediabestanden</strong>: foto's en documenten, en ook de inhoud van opgeslagen filters, eigen regels, Gramplets en kaartoverlays, die als mediabestanden worden bewaard. <strong>Media downloaden</strong> slaat ze allemaal op als één <code>.zip</code>.</li>
+<li><strong>Instellingen in deze browser</strong>: indeling, kolombreedtes, vensterposities, zoeksites en concepten. <strong>Instellingen exporteren</strong> slaat hetzelfde bestand op als Voorkeuren → Algemeen → Importeren en exporteren (zie <a href="#exporting-importing-and-resetting-your-settings">Uw instellingen exporteren, importeren en terugzetten</a>).</li>
+<li><strong>De voorkeuren van de stamboom</strong> (datum- en plaatsopmaken, citaatsjablonen) en <strong>gebruikersaccounts</strong> staan op de server en zitten in geen enkele download.</li>
+</ul>
+<h3 id="een-back-up-terugzetten">Een back-up terugzetten <a id="restore-from-backup"></a></h3>
+<p><strong>Stambomen → Terugzetten uit back-up…</strong> maakt de hele stamboom gelijk aan een <code>.gramps</code>-back-upbestand: records die niet in het bestand staan worden verwijderd en de rest wordt overschreven. Voordat er iets verandert ziet u wat er zou worden toegevoegd, overschreven en verwijderd, en het kan niet ongedaan worden gemaakt. Mediabestanden zet u apart terug, met <strong>Stambomen → Importeren → Media…</strong> en de <code>.zip</code> van Media downloaden.</p>
+<h3 id="een-back-up-van-gramps-connect-desktop-maken">Een back-up van Gramps Connect Desktop maken <a id="backing-up-gramps-connect-desktop"></a></h3>
+<p>Bij Gramps Connect Desktop staat alles wat de app op uw computer bewaart in de map <code>~/.gramps-connect-desktop</code>: de stambomen, media, gebruikersaccounts en de voorkeuren van elke stamboom. Die map kopiëren terwijl de app gesloten is, is de meest volledige back-up, en haar terugkopiëren herstelt alles.</p>
+<p>De instellingen in uw browser zitten misschien niet in die map (onder Linux opent de app in uw gewone browser, die ze in zijn eigen profiel bewaart), dus gebruik ook <strong>Instellingen exporteren</strong>. Samen dekken de map en het instellingenbestand wat gebruikers van Gramps op de computer bewaren als hun database, <code>custom_filters.xml</code> en <code>.ini</code>-bestanden.</p>
 <h2 id="de-lokale-cache-bijwerken">De lokale cache bijwerken <a id="updating-the-local-cache"></a></h2>
 <p>Gramps Connect bewaart een kopie van uw stamboom in de browser zodat
 lijsten snel openen, en controleert die bij de server telkens wanneer u
@@ -267,12 +352,12 @@ hij ook heeft. Bij een grote stamboom duurt de download even, en de lijsten
 vullen zich naarmate hij binnenkomt.</p>
 <h2 id="het-help-menu">Het Help-menu <a id="the-help-menu"></a></h2>
 <h3 id="gegevens-van-de-onderzoeker">Gegevens van de onderzoeker <a id="researcher-information"></a></h3>
-<p><strong>Help → Onderzoeker</strong> toont de contactgegevens van de onderzoeker van de
+<p><strong>Hulp → Onderzoeker</strong> toont de contactgegevens van de onderzoeker van de
 stamboom (naam, adres, telefoon, e-mail), de gegevens die in de kop van
 een GEDCOM-export horen. Iedereen in de stamboom kan ze bekijken; de knop
 Bewerken verschijnt alleen voor de eigenaar van de stamboom.</p>
 <h3 id="systeeminformatie-voor-foutmeldingen">Systeeminformatie voor foutmeldingen <a id="system-information-for-bug-reports"></a></h3>
-<p><strong>Help → Systeeminformatie</strong> toont de versies van alles wat meedoet
+<p><strong>Hulp → Systeeminformatie</strong> toont de versies van alles wat meedoet
 (Gramps, Gramps Web API, Gramps Connect, Gramps Object Query Language) en
 de serverfuncties die bepalen wat u ziet, zoals of e-mail is ingesteld en
 welke bestanden miniaturen krijgen. Een knop Kopiëren kopieert alles om in
@@ -281,35 +366,33 @@ een foutmelding te plakken.</p>
 ook een sectie Waarschuwingen met verouderde serverinstellingen en wat u in
 plaats daarvan gebruikt.</p>
 <h3 id="discussieforum">Discussieforum <a id="discussion-forum"></a></h3>
-<p><strong>Help → Discussieforum</strong> opent de categorie gramps-connect op het
+<p><strong>Hulp → Discussieforum</strong> opent de categorie gramps-connect op het
 <a href="https://gramps.discourse.group/c/gramps-connect/35" target="_blank" rel="noreferrer noopener">Discourse-forum van Gramps</a>
 in een nieuw browsertabblad. Daar kunt u vragen stellen, tips delen of
-een probleem bespreken voordat u een bugrapport indient.</p>
+een probleem bespreken voordat u een bugmelding indient.</p>
+<h3 id="de-blog-en-rondleidingen-van-gramps-connect">De blog en rondleidingen van Gramps Connect <a id="the-gramps-connect-blog-and-tours"></a></h3>
+<p><strong>Hulp → Blog en rondleidingen van Gramps Connect</strong> opent de <a href="https://dsblank.github.io/gramps-connect/blog/" target="_blank" rel="noreferrer noopener">blog van Gramps Connect</a> in een nieuw browsertabblad. Daar staan nieuws over nieuwe versies en stukken over nieuwe functies. Dit is de eigen blog van het project, niet het blog van uw stamboom in het menu Beeld.</p>
+<p>De link <strong>Tours</strong> op de blog gaat naar de <a href="https://dsblank.github.io/gramps-connect/tour/" target="_blank" rel="noreferrer noopener">rondleidingen</a>: presentaties met een verteller die vanzelf afspelen, zoals een overzicht van wat Gramps Connect kan en een rondleiding door uw eerste tien minuten met de desktop-app. Elke rondleiding heeft een link <strong>All tours</strong> terug naar de lijst.</p>
+<p>Komt er een nieuw bericht uit, dan verschijnt een kleine stip op het menu <strong>Hulp</strong>, en <strong>Blog en rondleidingen van Gramps Connect</strong> toont hoeveel berichten u nog niet hebt gezien. De blog van daaruit openen wist dat. Gramps Connect kijkt één keer per dag of er nieuwe berichten zijn. De eerste keer noteert het alleen welke er al staan, zodat u geen melding over oude krijgt. Wat u hebt gezien wordt in deze browser onthouden.</p>
+<p>Wilt u dit niet, zet dan <strong>Controleren op nieuws over Gramps Connect</strong> uit in <strong>Voorkeuren → Algemeen → Meldingen</strong> (zie <a href="#gramps-connect-news">Nieuws over Gramps Connect</a>).</p>
 <h3 id="deze-wiki-in-de-app">Deze wiki, in de app <a id="this-wiki-inside-the-app"></a></h3>
-<p><strong>Help → Documentatie</strong> opent de pagina's van deze wiki in de app zelf,
+<p><strong>Hulp → Documentatie</strong> opent de pagina's van deze wiki in de app zelf,
 met navigatie in de zijbalk, links tussen pagina's en afbeeldingen, in
-plaats van naar een browsertabblad te gaan. Een link "Openen op GitHub"
+plaats van naar een browsertabblad te gaan. Een link ‘Openen op GitHub’
 leidt nog steeds naar de echte wikipagina voor wie die wil bewerken of
-becommentariëren. De link "Het overzicht lezen" onder Help → Over opent
+becommentariëren. De link ‘Het overzicht lezen’ onder Hulp → Over Gramps Connect opent
 deze wiki direct in een nieuw tabblad.</p>
+<h3 id="gramps-connect-steunen">Gramps Connect steunen <a id="supporting-gramps-connect"></a></h3>
+<p><strong>Hulp → Over Gramps Connect</strong> eindigt met een link naar de manieren om de ontwikkeling van Gramps Connect te steunen. Die opent <a href="faq.html#how-can-i-support-gramps-connect">Hoe kan ik Gramps Connect steunen?</a> in een nieuw tabblad, met de huidige mogelijkheden, zodat die kunnen veranderen zonder een nieuwe versie van de app.</p>
 <h3 id="de-wiki-doorzoeken">De wiki doorzoeken <a id="searching-the-wiki"></a></h3>
 <p>Het zoekvak bovenaan de zijbalk van Documentatie doorzoekt elke pagina van
 deze wiki, in de taal waarin u hem leest. De resultaten tonen de pagina en
 de sectie met de gevonden woorden gemarkeerd; klik op een resultaat om
 direct naar die sectie te gaan, waar de treffers gemarkeerd blijven tot u
 een link volgt of teruggaat. Hoofdletters en accenten maken niet uit,
-dus "eintrage" vindt ook "Einträge", en Chinese, Japanse en Koreaanse
+dus ‘eintrage’ vindt ook ‘Einträge’, en Chinese, Japanse en Koreaanse
 zinnen worden gezocht zoals ze geschreven zijn. Druk op Esc om het vak te
 legen.</p>
-<h3 id="hulp-vóór-het-aanmelden">Hulp vóór het aanmelden <a id="help-before-signing-in"></a></h3>
-<p>De aanmeldpagina heeft drie links onder het formulier: <strong>Documentatie</strong>,
-<strong>Discussieforum</strong> en <strong>Over</strong>. Ze openen hetzelfde als de bijbehorende
-items in het Help-menu, zodat iemand die nog niet is aangemeld, of dat
-niet lukt, toch deze wiki kan lezen, op het forum een vraag kan stellen
-of kan zien wat deze site is en met welke server hij praat.</p>
-<p>Ze staan op elke server, ook zelf gehoste, en zijn bewust klein gehouden:
-de aanmeldpagina is de voordeur van uw server, geen homepage voor het
-project.</p>
 <h3 id="vertaalde-paginas">Vertaalde pagina's <a id="translated-pages"></a></h3>
 <p>Als een pagina een vertaling heeft in de huidige taal van de app, toont
 Documentatie die, en valt terug op Engels voor elke pagina die nog niet is

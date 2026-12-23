@@ -58,7 +58,9 @@
 <li><a href="maps.html">Kaarten</a></li>
 <li><a href="stories-and-photos.html">Verhalen &amp; foto's</a></li>
 <li><a href="data-model-and-editing.html">Datamodel &amp; bewerken</a></li>
-<li><a href="gramplets.html">Gramplets &amp; add-onwinkel</a></li>
+<li><a href="citations.html">Citaten</a></li>
+<li><a href="evidence-board.html">Bewijsbord</a></li>
+<li><a href="gramplets.html">Gramplets &amp; Gramplet-winkel</a></li>
 <li><a href="administration-and-settings.html">Beheer &amp; instellingen</a></li>
 </ul>
 <p><strong>Bouwen &amp; bijdragen</strong></p>
@@ -82,15 +84,13 @@
 een gecontaineriseerde frontend <a href="architecture.html">`app/`</a> + backend
 <code>gramps-web-api</code>, met een echte Postgres als basis (via de add-on
 <code>SharedPostgreSQL</code>) en Caddy ervoor voor TLS, bedoeld om echt ergens te
-worden gehost — echte geheimen, een echt domein/certificaat en meerdere
+worden gehost: echte geheimen, een echt domein/certificaat en meerdere
 gebruikers, elk met een eigen login. Het is ook de enige manier om live
 samenwerken in actie te zien; de
 <a href="installing.html">zelfstandige desktopversie</a> is bewust voor één gebruiker,
 dus er zijn geen bewerkingen van anderen om te zien verschijnen.</p>
-<p>De backend is het officiële, ongewijzigde image <code>dmstraub/gramps-webapi</code>
-— hetzelfde dat de eigen CI van <code>gramps-project/gramps-web-api</code> bij elke
-release publiceert, en waarop <code>gramps-project/gramps-web</code> zelf bouwt —
-geen build vanuit de broncode die deze repository onderhoudt. Zo blijft
+<p>De backend is het officiële, ongewijzigde image <code>dmstraub/gramps-webapi</code>, hetzelfde dat de eigen CI van <code>gramps-project/gramps-web-api</code> bij elke
+release publiceert, en waarop <code>gramps-project/gramps-web</code> zelf bouwt, geen build vanuit de broncode die deze repository onderhoudt. Zo blijft
 deze installatie een gewone, standaard <code>gramps-web-api</code>-instantie waarmee
 elke compatibele client kan praten, niet alleen de eigen frontend van
 Gramps Connect. De add-ons <code>SharedPostgreSQL</code>/PostgreSQL/FilterRules/JSON,
@@ -105,7 +105,7 @@ variant is om in plaats daarvan op te halen. Voor iets veel kleiners, zie
 <p>Frontend en backend delen standaard één container/origin (<code>gramps_webapi</code>
 serveert de gebouwde SPA via <code>STATIC_PATH</code> en handelt <code>/api/*</code> in
 hetzelfde proces af), dus Gramps Connect zelf heeft geen
-CORS-configuratie nodig — dat is alleen relevant voor een <em>andere</em>, apart
+CORS-configuratie nodig: dat is alleen relevant voor een <em>andere</em>, apart
 gehoste frontend die aanroepen doet (stel in dat geval
 <code>GRAMPSWEB_CORS_ORIGINS</code> in <code>deploy/.env</code> in).</p>
 <p><strong>Services</strong>: <code>caddy</code> (TLS-afhandeling, het enige gepubliceerde
@@ -118,7 +118,7 @@ zoekfunctie uit), <code>postgres</code> (stamboomgegevens via SharedPostgreSQL),
 docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --build
 </code></pre>
 <p>Ga daarna naar <code>https://localhost</code> (Caddy geeft zichzelf automatisch een
-lokaal, zelfondertekend certificaat — accepteer de waarschuwing van de
+lokaal, zelfondertekend certificaat: accepteer de waarschuwing van de
 browser).</p>
 <h2 id="op-een-echte-host-draaien">Op een echte host draaien <a id="running-it-on-a-real-host"></a></h2>
 <p>Bouw één keer op de runners van GitHub in plaats van op de host
@@ -138,7 +138,7 @@ met één volume: geen Postgres, Redis of Caddy. Hij is bedoeld voor een
 kleine server, een NAS of de appwinkel van een thuisserver, voor de
 stambomen van één familie. Stambomen worden opgeslagen als
 SQLite-bestanden, net als in de desktopapp. Importeren, exporteren en
-rapporten lopen nog steeds op de achtergrond met een voortgangsbalk, in
+verslagen lopen nog steeds op de achtergrond met een voortgangsbalk, in
 een proces binnen dezelfde container.</p>
 <p>Voor zeer grote stambomen of veel gelijktijdige gebruikers is de
 volledige opzet met vijf diensten hierboven de betere keuze.</p>
@@ -156,7 +156,12 @@ zonder foto's.</li>
 </ul>
 <h3 id="starten">Starten <a id="starting-it"></a></h3>
 <pre><code class="language-sh">cd deploy
-docker compose -f docker-compose.tiny-host.yml up -d --build
+docker compose -f docker-compose.tiny-host.yml up -d
+</code></pre>
+<p>Dat downloadt het kant-en-klare image <code>ghcr.io/dsblank/gramps-connect:tiny-host</code>, dat draait op gewone pc's en servers (x86_64) en op 64-bits ARM, zoals een Raspberry Pi 4 of 5 met een 64-bits systeem. Zonder Compose doet dit hetzelfde:</p>
+<pre><code class="language-sh">docker run -d --name gramps-connect --restart unless-stopped \
+  -p 5000:5000 -v gramps-connect-data:/data \
+  ghcr.io/dsblank/gramps-connect:tiny-host
 </code></pre>
 <p>Open daarna meteen <code>http://&lt;server&gt;:5000</code>: bij het eerste bezoek maakt u
 het beheerdersaccount aan (zie <a href="#the-first-account">Het eerste account</a>),
@@ -184,12 +189,13 @@ cloud synchroniseert; zet hem eerst terug met
 <code>PRAGMA journal_mode=DELETE</code>, of exporteer hem in plaats daarvan naar
 een <code>.gramps</code>-bestand.</p>
 <h3 id="bijwerken">Bijwerken <a id="updating"></a></h3>
-<p>Bouw of haal het nieuwe image op en start de container opnieuw. De
-gebruikersdatabase wordt bij het starten automatisch bijgewerkt. Taken
-die in de wachtrij stonden, blijven bewaard en lopen zodra hij weer
-draait.</p>
+<p>Haal het nieuwe image op en start de container opnieuw:</p>
+<pre><code class="language-sh">docker compose -f docker-compose.tiny-host.yml pull
+docker compose -f docker-compose.tiny-host.yml up -d
+</code></pre>
+<p><code>tiny-host</code> is altijd de nieuwste build. Wilt u bij één versie blijven, gebruik dan de eigen tag daarvan, zoals <code>tiny-host-1.17.0</code>. De gebruikersdatabase wordt bij het starten vanzelf bijgewerkt. Taken die in de wachtrij stonden blijven bewaard en worden uitgevoerd zodra hij weer draait.</p>
 <h3 id="beperkingen">Beperkingen <a id="limits"></a></h3>
-<p>Achtergrondtaken lopen één voor één, dus een lang rapport laat de
+<p>Achtergrondtaken lopen één voor één, dus een lang verslag laat de
 volgende import wachten. Met <code>CELERY_CONCURRENCY=2</code> lopen er twee
 tegelijk, voor ongeveer 250 MB extra geheugen.</p>
 <p>Als een taak te weinig geheugen heeft, staat hij ongeveer vijf minuten
@@ -200,9 +206,31 @@ SQLite-instellingen die voor Gramps 6.1 zijn voorgesteld in
 <a href="https://github.com/gramps-project/gramps/pull/2613" target="_blank" rel="noreferrer noopener">gramps-project/gramps#2613</a>,
 waarmee het WAL voor elke stamboom kan inschakelen. Zonder die
 instellingen gedraagt het zich als het ongewijzigde Gramps.</p>
+<h3 id="op-umbrel">Op Umbrel <a id="on-umbrel"></a></h3>
+<p><a href="https://umbrel.com" target="_blank" rel="noreferrer noopener">Umbrel</a> is een systeem voor een thuisserver met een appwinkel, dat draait op een pc die u over hebt, een Raspberry Pi 4 of 5 of de eigen hardware van Umbrel. Gramps Connect staat nog niet in de eigen App Store van Umbrel, maar u kunt het installeren vanuit zijn eigen kleine winkel, die het tiny-host-image hierboven gebruikt:</p>
+<ol>
+<li>Open in umbrelOS de <strong>App Store</strong>, open het menu <strong>⋯</strong> en kies <strong>Community App Stores</strong>.</li>
+<li>Plak <code>https://github.com/dsblank/gramps-connect-umbrel</code> en klik op <strong>Add</strong>.</li>
+<li>Open <strong>Gramps Connect</strong> in de nieuwe winkel en klik op <strong>Install</strong>.</li>
+</ol>
+<p>Als u het voor het eerst opent, maakt u het beheerdersaccount aan en daarna uw eerste stamboom, zoals beschreven in <a href="#the-first-account">Het eerste account</a>. Komt er een nieuwe versie uit, dan toont Umbrel een knop <strong>Update</strong>.</p>
+<p>Standaard vraagt Umbrel om zijn eigen wachtwoord voordat het een app toont, dus alleen mensen die zich bij uw Umbrel kunnen aanmelden, kunnen bij Gramps Connect. Wilt u familieleden toelaten met alleen hun Gramps Connect-account, zet dan <strong>Require Umbrel login</strong> uit in de instellingen van de app in umbrelOS. Ze moeten uw Umbrel ook kunnen bereiken: die staat in uw thuisnetwerk, tenzij u toegang op afstand instelt, bijvoorbeeld met Tailscale.</p>
+<p>Umbrel opent apps via gewoon <code>http://</code>, terwijl sommige browserfuncties normaal HTTPS vereisen. Gramps Connect vangt dat op, dus alles werkt daar, ook tekst kopiëren en Gramplets installeren vanuit de Gramplet-winkel.</p>
+<h3 id="op-yunohost">Op YunoHost <a id="on-yunohost"></a></h3>
+<p><a href="https://yunohost.org" target="_blank" rel="noreferrer noopener">YunoHost</a> is een systeem op basis van Debian om een eigen server te draaien, met een ingebouwde beheerpagina, gebruikersaccounts, HTTPS-certificaten en back-ups. Gramps Connect staat nog niet in de app-catalogus van YunoHost, maar u kunt het installeren met zijn pakket op GitHub, dat het tiny-host-image hierboven in Docker draait:</p>
+<ol>
+<li>Geef het een eigen domein of subdomein, zoals <code>family.example.com</code>. Gramps Connect kan niet onder een pad zoals <code>example.com/gramps</code> worden geïnstalleerd. Open in de beheerpagina <strong>Domains</strong> en voeg het toe als het er nog niet staat.</li>
+<li>Open <strong>Applications → Install</strong>, schuif naar beneden, plak <code>https://github.com/dsblank/gramps_connect_ynh</code> in het vak om een eigen app te installeren, en bevestig de waarschuwing dat die niet uit de catalogus komt.</li>
+<li>Kies het domein en laat de app open voor <strong>Visitors</strong>, zodat familieleden erbij kunnen. Zij melden zich aan met hun eigen Gramps Connect-account, niet met een account van YunoHost.</li>
+</ol>
+<p>In een terminal doet dit hetzelfde: <code>sudo yunohost app install https://github.com/dsblank/gramps_connect_ynh</code>.</p>
+<p>Open meteen het adres van de app en maak het beheerdersaccount aan, en daarna uw eerste stamboom, zoals beschreven in <a href="#the-first-account">Het eerste account</a>. Tot u dat doet, kan wie de pagina het eerst opent die rol nemen.</p>
+<p>De server heeft ongeveer 1 GB vrij geheugen nodig. Is Docker niet geïnstalleerd, dan installeert het pakket het, en de app verwijderen haalt het ook weer weg; een Docker die u al had wordt gebruikt en met rust gelaten.</p>
+<p>De eigen back-ups van YunoHost bevatten alle stambomen, accounts en foto's van Gramps Connect, en er een terugzetten brengt ze terug zoals ze waren. Bijwerken naar een nieuwer pakket doet u met <code>sudo yunohost app upgrade gramps_connect -u https://github.com/dsblank/gramps_connect_ynh</code>.</p>
+<p>E-mails voor een nieuw wachtwoord en uitnodigingen gaan via de eigen mailserver van YunoHost, vanaf een adres als <code>gramps_connect@family.example.com</code>, zonder dat u iets hoeft in te stellen.</p>
 <h2 id="voorbeeld-hosten-op-een-digitalocean-droplet">Voorbeeld: hosten op een DigitalOcean-droplet <a id="example-hosting-on-a-digitalocean-droplet"></a></h2>
 <p>Een stappenplan van een lege account tot een live site op een kleine
-cloudserver (DigitalOcean noemt die "droplets"). Elke VPS-aanbieder
+cloudserver (DigitalOcean noemt die ‘droplets’). Elke VPS-aanbieder
 werkt op dezelfde manier zodra u een Linux-server met Docker hebt.</p>
 <h3 id="1-de-droplet-aanmaken">1. De droplet aanmaken <a id="1-create-the-droplet"></a></h3>
 <p>Kies in de DigitalOcean-console <strong>Create → Droplets</strong>:</p>
@@ -302,9 +330,9 @@ docker compose restart caddy             # alleen als deploy/ratelimit.caddy is 
 het image is gewijzigd). <code>postgres</code> en <code>redis</code> blijven draaien, en alle
 gegevens blijven in Docker-volumes.</p>
 <p><code>app</code> migreert bij het starten de gebruikersdatabase, en <code>worker</code> wacht
-tot <code>app</code> draait en antwoordt ("healthy") voordat hij start. Zo draait er
+tot <code>app</code> draait en antwoordt (‘healthy’) voordat hij start. Zo draait er
 geen achtergrondtaak tegen de oude database-indeling terwijl een update
-die migreert. <code>up -d</code> kan daarbij een minuut of zo op "Waiting" blijven
+die migreert. <code>up -d</code> kan daarbij een minuut of zo op ‘Waiting’ blijven
 staan. Caddy merkt wijzigingen in zijn configuratiebestanden niet zelf op,
 vandaar de herstart. Voeg nooit <code>-v</code> toe aan <code>docker compose down</code>, tenzij
 u echt alles wilt verwijderen (zie <a href="#notes">Opmerkingen</a>).</p>
@@ -324,7 +352,7 @@ voer daarna opnieuw <code>docker compose up -d</code> uit als u iets hebt gewijz
 <pre><code class="language-sh">docker compose ps                  # app "Up ... (healthy)", worker onlangs aangemaakt
 docker compose logs --tail 50 app  # gunicorn-regels "Booting worker", geen tracebacks
 </code></pre>
-<p>Laad daarna de site en log in. Eén regel <code>Gtk-CRITICAL ... gtk_icon_theme_get_for_screen</code> per gunicorn-worker is normaal en
+<p>Laad daarna de site en meld u aan. Eén regel <code>Gtk-CRITICAL ... gtk_icon_theme_get_for_screen</code> per gunicorn-worker is normaal en
 onschuldig: de server heeft GTK geïnstalleerd maar geen beeldscherm.</p>
 <h3 id="terugdraaien">Terugdraaien <a id="rolling-back"></a></h3>
 <p>Elk image wordt ook getagd met de commit waaruit het is gebouwd,
@@ -372,10 +400,10 @@ docker compose -f deploy/docker-compose.yml exec app sh
 </code></pre>
 <h3 id="het-eerste-account">Het eerste account <a id="the-first-account"></a></h3>
 <p>Er is geen ingebouwde login. Op een nieuwe server ziet de eerste die de
-site opent, in plaats van het inlogformulier, de vraag om <strong>het
+site opent, in plaats van het aanmeldformulier, de vraag om <strong>het
 beheerdersaccount aan te maken</strong>: gebruikersnaam, naam, e-mail en
-wachtwoord. Dat account wordt sitebeheerder en is meteen ingelogd. Zodra
-er een account bestaat, biedt de pagina alleen nog inloggen aan.</p>
+wachtwoord. Dat account wordt sitebeheerder en is meteen aangemeld. Zodra
+er een account bestaat, biedt de pagina alleen nog aanmelden aan.</p>
 <p>Omdat wie de site als eerste opent dat account krijgt, opent u hem zelf
 direct na de eerste start, voordat u iemand het adres geeft. Wilt u het
 account in plaats daarvan bij het starten laten aanmaken (voor
@@ -475,7 +503,7 @@ curl -sk https://localhost/api/metadata/ -H "Authorization: Bearer $TOKEN" \
 <p><strong>Bekende valkuil</strong>: met <code>GRAMPSWEB_MEDIA_PREFIX_TREE=True</code> (standaard
 ingesteld in dit compose-bestand) worden media opgeslagen onder
 <code>MEDIA_BASE_DIR/&lt;tree_id&gt;/</code>, maar niets maakt die submap per stamboom
-automatisch aan — noch <code>POST /api/trees/</code>, noch de taak voor het uploaden
+automatisch aan: noch <code>POST /api/trees/</code>, noch de taak voor het uploaden
 van mediaarchieven. Media uploaden voor een stamboom mislukt met
 <code>Directory /app/media/&lt;tree_id&gt; does not exist</code> totdat die één keer is
 aangemaakt:</p>
@@ -486,7 +514,7 @@ uploadendpoint voor losse bestanden (<code>POST /api/media/</code>) als dat voor
 ZIP-archieven (<code>POST /api/media/archive/upload/zip</code>) leest de body van het
 verzoek synchroon in de gunicorn-worker van <code>app</code> voordat het aan Celery
 wordt overgedragen, dus een groot bestand of een trage verbinding kan
-langer duren dan de time-out per verzoek van gunicorn — de browser ziet
+langer duren dan de time-out per verzoek van gunicorn: de browser ziet
 dan een kale <code>Internal Server Error</code> zonder JSON-body (van gunicorn/Caddy,
 niet van Gramps). <code>deploy/docker-compose.yml</code> zet <code>GUNICORN_TIMEOUT</code>
 standaard op 600 s; verhoog die verder via <code>GUNICORN_TIMEOUT</code> in
@@ -496,7 +524,7 @@ mislukken.</p>
 <p><code>caddy</code> is de enige service met gepubliceerde poorten (80/443) en handelt
 TLS af vóór <code>app</code>. Zonder geconfigureerd domein genereert en bewaart hij
 zijn eigen lokale CA en geeft daaruit automatisch een zelfondertekend
-certificaat uit (<code>tls internal</code> in <code>deploy/Caddyfile</code>) — browsers tonen
+certificaat uit (<code>tls internal</code> in <code>deploy/Caddyfile</code>): browsers tonen
 de eerste keer een vertrouwenswaarschuwing; accepteer die om door te gaan
 (of voeg de gegenereerde CA toe aan het vertrouwensarchief van uw
 systeem/browser als u de waarschuwing kwijt wilt zonder echt domein).
@@ -504,8 +532,7 @@ Poort 80 verwijst door naar 443.</p>
 <p><strong>Zodra een echt domein naar deze server verwijst</strong>, bewerkt u
 <code>deploy/Caddyfile</code>: vervang het blok <code>:443 { tls internal ... }</code> door
 een blok <code>example.com { ... }</code> met twee regels, <code>import ratelimit.caddy</code> en
-<code>reverse_proxy app:5000</code>, en verwijder het blok <code>:80</code> —
-Caddy regelt voor een echt domein automatisch de ACME-uitgifte, de
+<code>reverse_proxy app:5000</code>, en verwijder het blok <code>:80</code>: Caddy regelt voor een echt domein automatisch de ACME-uitgifte, de
 vernieuwing en de doorverwijzing van poort 80, zonder dat een
 <code>tls</code>-directive nodig is. Werk ook <code>PUBLIC_URL</code> in <code>deploy/.env</code> bij naar
 het echte <code>https://</code>-domein, en voer daarna
@@ -563,13 +590,13 @@ in elk siteblok, anders gelden de limieten ongemerkt niet meer.</p>
 <code>docker-compose.yml</code>), maar goed om te weten: omdat de backend een
 gewone, ongewijzigde <code>gramps-web-api</code>-instantie is, kan
 <code>gramps-project/gramps-web</code> (de andere officiële frontend van Gramps) ook
-op dezelfde backend draaien — dezelfde gegevens, dezelfde
+op dezelfde backend draaien: dezelfde gegevens, dezelfde
 stambomen/gebruikers, alleen een andere interface op een andere poort.</p>
 <p><code>gramps-web</code> publiceert precies hiervoor
 <code>ghcr.io/gramps-project/grampsjs:latest</code>: nginx die alleen de statische
 build serveert, zonder ingebouwde backend. De nginx-configuratie stuurt
 <code>/api</code> bij het starten van de container door naar een omgevingsvariabele
-<code>API_HOST</code>, dus vanuit de browser gezien is het dezelfde origin — voor dit
+<code>API_HOST</code>, dus vanuit de browser gezien is het dezelfde origin: voor dit
 pad is specifiek geen <code>GRAMPSWEB_CORS_ORIGINS</code> nodig (die instelling is
 voor een gramps-web-instantie die helemaal ergens anders wordt gehost en
 cross-origin aanroepen doet in plaats van via deze proxy).</p>
@@ -595,12 +622,12 @@ TLS zoals bij de service <code>app</code>).</p>
 <code>app-media</code>, <code>app-indexdir</code>, <code>app-users</code>, <code>app-secret</code>, <code>app-cache</code>,
 <code>app-tmp</code>, <code>postgres-data</code>, <code>caddy-data</code>, <code>caddy-config</code>).
 <code>docker compose down</code> (zonder <code>-v</code>) behoudt ze; <code>docker compose down -v</code>
-verwijdert alles (inclusief de gegenereerde CA — dat betekent bij de
+verwijdert alles (inclusief de gegenereerde CA: dat betekent bij de
 volgende start een nieuwe vertrouwenswaarschuwing in de browser, niet
 alleen gegevensverlies).</li>
 <li><code>redis</code> (Celery-broker/resultaatbackend) is vereist voor
 achtergrondtaken (indexering voor de zoekfunctie, grote import-/
-exporttaken) — niet optioneel. Dat geldt ook voor de service <code>worker</code>:
+exporttaken): niet optioneel. Dat geldt ook voor de service <code>worker</code>:
 importeren, uploaden van mediaarchieven en herindexeren voor de
 zoekfunctie lopen allemaal via Celery zodra
 <code>GRAMPSWEB_CELERY_CONFIG__*</code> is ingesteld, en blijven voor altijd als
@@ -618,10 +645,9 @@ heroverwegen waard als de doorvoer van de worker ooit een bottleneck
 wordt.</li>
 <li>De lokale cache van <code>app/</code> aan de browserzijde (sql.js, OPFS) heeft een
 vaste bestandsnaam per weergave als sleutel, niet de backend-URL of het
-stamboom-id — zie <a href="architecture.html#local-first-cache">Architectuur</a> voor de
+stamboom-id: zie <a href="architecture.html#local-first-cache">Architectuur</a> voor de
 valkuil die dit veroorzaakt en hoe u die wist.</li>
-<li><code>.github/workflows/build-docker.yml</code> (handmatig te starten —
-<code>gh workflow run build-docker.yml</code>, of het tabblad Actions) bouwt
+<li><code>.github/workflows/build-docker.yml</code> (handmatig te starten:   <code>gh workflow run build-docker.yml</code>, of het tabblad Actions) bouwt
 <code>deploy/Dockerfile</code> en pusht <code>ghcr.io/&lt;owner&gt;/gramps-connect:latest</code>.
 <code>docker compose -f deploy/docker-compose.yml --env-file deploy/.env pull</code>
 haalt dat op in plaats van lokaal te bouwen; <code>up -d --build</code> blijft er

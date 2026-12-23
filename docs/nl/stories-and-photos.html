@@ -58,7 +58,9 @@
 <li><a href="maps.html">Kaarten</a></li>
 <li><a href="stories-and-photos.html" aria-current="page">Verhalen &amp; foto's</a></li>
 <li><a href="data-model-and-editing.html">Datamodel &amp; bewerken</a></li>
-<li><a href="gramplets.html">Gramplets &amp; add-onwinkel</a></li>
+<li><a href="citations.html">Citaten</a></li>
+<li><a href="evidence-board.html">Bewijsbord</a></li>
+<li><a href="gramplets.html">Gramplets &amp; Gramplet-winkel</a></li>
 <li><a href="administration-and-settings.html">Beheer &amp; instellingen</a></li>
 </ul>
 <p><strong>Bouwen &amp; bijdragen</strong></p>
@@ -87,6 +89,13 @@ van hun leven samen: hun gebeurtenissen, de plaatsen waar die
 plaatsvonden en bijbehorende foto's, met een korte beschrijving bij elk
 moment. Deze zijn te bewerken, niet vast.</p>
 <p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/stories.gif" alt="Het verhaal van George VI bewerken: de dia over zijn geboorte kiezen, een zin aan de tekst toevoegen en hem dan schermvullend afspelen met ‘Present’, waar de nieuwe zin onder de foto van York Cottage staat" width="720" height="428"></p>
+<h3 id="een-nieuw-verhaal-beginnen">Een nieuw verhaal beginnen <a id="starting-a-new-story"></a></h3>
+<p>U kunt er op twee manieren een beginnen:</p>
+<ul>
+<li><strong>Vanaf de pagina Verhalen:</strong> klik op <strong>Nieuw verhaal</strong>, kies <strong>Een persoon</strong> of <strong>Een gezin</strong>, en zoek ze op naam of Gramps-ID.</li>
+<li><strong>Vanaf de persoon of het gezin:</strong> gebruik de <strong>+</strong> in het onderdeel Verhalen van de gegevens.</li>
+</ul>
+<p>In beide gevallen wordt het verhaal uit hun gebeurtenissen gemaakt en aan hun Verhalen toegevoegd, dus het staat zowel op de pagina Verhalen als bij hen. <strong>Nieuw verhaal</strong> is er voor iedereen die aan de stamboom kan toevoegen en erin kan bewerken.</p>
 <h3 id="opties-bij-het-maken-van-een-verhaal">Opties bij het maken van een verhaal <a id="options-when-generating-a-story"></a></h3>
 <p>Bij het maken van een verhaal krijgt u eerst een paar opties:</p>
 <ul>
@@ -97,25 +106,26 @@ gebeurtenissen.</li>
 meegenomen.</li>
 </ul>
 <h3 id="wat-een-gegenereerd-verhaal-zegt">Wat een gegenereerd verhaal zegt <a id="what-a-generated-story-says"></a></h3>
-<p>Elke dia begint met één zin, die u daarna kunt herschrijven. Personen
-worden genoemd zoals u ze zou uitspreken, voornamen eerst ("George V
-Windsor"), zonder ID. Een achtervoegsel zoals "Jr" of "III" blijft
+<p>Elke dia begint met één zin, die u daarna kunt herschrijven. De zinnen zijn in het Engels geschreven, welke taal de app ook heeft, dus herschrijf ze in uw eigen woorden als u in een andere taal schrijft. Personen
+worden genoemd zoals u ze zou uitspreken, voornamen eerst (‘George V
+Windsor’), zonder ID. Een achtervoegsel zoals ‘Jr’ of ‘III’ blijft
 behouden, maar een titel die een GEDCOM-import als achtervoegsel heeft
-opgeslagen ("King of England") wordt weggelaten.</p>
-<p>Als een moment bij een familielid hoort, zegt de zin wie dat is: "Zijn
-vader, George V Windsor, werd geboren…", "Haar ouders, … trouwden…",
-"Hun dochter, … overleed…". De openingsdia telt de momenten en geeft de
-levensjaren van de persoon, bijvoorbeeld "13 momenten uit het leven van
-George VI Windsor (1895–1952)."</p>
+opgeslagen (‘King of England’) wordt weggelaten.</p>
+<p>Als een moment bij een familielid hoort, zegt de zin wie dat is: ‘Zijn
+vader, George V Windsor, werd geboren…’, ‘Haar ouders, … trouwden…’,
+‘Hun dochter, … overleed…’. De openingsdia telt de momenten en geeft de
+levensjaren van de persoon, bijvoorbeeld ‘13 momenten uit het leven van
+George VI Windsor (1895–1952).’</p>
 <p>Plaatsen in de zinnen laten lege delen van de plaatsnaam weg, codes zoals
-postcodes, en een deel dat alleen het vorige herhaalt, zodat ", Florence,
-, Florence, Italy" leest als "Florence, Italy". De eigen beschrijving van
+postcodes, en een deel dat alleen het vorige herhaalt, zodat ‘, Florence,
+, Florence, Italy’ leest als ‘Florence, Italy’. De eigen beschrijving van
 een gebeurtenis wordt na de zin toegevoegd, zonder de voetnootmarkeringen
-("[124]") die tekst uit Wikipedia meebrengt, en ingekort tot de eerste
-zin als die lang is.</p>
+(‘[124]’) die tekst uit Wikipedia meebrengt, en ingekort tot de eerste zin als die lang is. Ze begint met een hoofdletter, ook als de beschrijving dat niet doet.</p>
+<h3 id="gebeurtenissen-zonder-kant-en-klare-zin">Gebeurtenissen zonder kant-en-klare zin <a id="events-without-a-ready-made-sentence"></a></h3>
+<p>Veelvoorkomende gebeurtenissen hebben een eigen zin (‘was born’, ‘were married’, ‘retired’). Elke andere gebeurtenis wordt genoemd, gevolgd door bij wie ze hoort: ‘Cause of death of Abraham Lincoln on 14 Apr 1865 in Ford's Theater, Washington DC, USA.’ De eigen gebeurtenistypen van Gramps staan daar in gewone letters (‘Cause of death’, niet ‘Cause Of Death’). Een eigen gebeurtenistype houdt de hoofdletters die u het gaf, omdat er een naam of afkorting in kan staan.</p>
 <p>Administratie die een GEDCOM-import als gebeurtenissen achterlaat, zoals
-"_UPD" (wanneer het record voor het laatst is gewijzigd), een
-vooroudernummer of een "Reference Number" zonder datum of plaats, krijgt
+‘_UPD’ (wanneer het record voor het laatst is gewijzigd), een
+vooroudernummer of een ‘Reference Number’ zonder datum of plaats, krijgt
 geen dia.</p>
 <h3 id="fotos-in-een-gegenereerd-verhaal">Foto's in een gegenereerd verhaal <a id="photos-on-a-generated-story"></a></h3>
 <p>Een dia toont de eigen foto van de gebeurtenis als die er een heeft.
@@ -132,27 +142,13 @@ rechts het verhaal zelf dat wordt afgespeeld. Op een smal scherm staan de
 drie onder elkaar.</p>
 <p>Elke rij in de lijst toont de eerste foto van de dia, en de titel, of de
 gebeurtenis als hij geen eigen titel heeft. Klik op een dia om hem te
-bewerken, en sleep een dia omhoog of omlaag in de lijst om hem te
-verplaatsen. <strong>Verhaal</strong>, bovenaan de lijst, bevat de instellingen van het
+bewerken, en sleep de greep (⋮⋮) links ervan omhoog of omlaag in de lijst om hem te verplaatsen (zie <a href="data-model-and-editing.html#dragging-to-reorder">Slepen om te ordenen</a> voor aanraken en het toetsenbord). <strong>Verhaal</strong>, bovenaan de lijst, bevat de instellingen van het
 verhaal zelf (zie hieronder).</p>
 <p>Een dia heeft een titel, een gebeurtenis, tekst en foto's. De gebeurtenis
 bepaalt de datum en plaats van de dia, en die komen elke keer dat het
-verhaal wordt getoond uit de stamboom. Naast de kop van de dia
-verplaatsen ↑ en ↓ hem, maakt <strong>Dupliceren</strong> er direct na een kopie van,
+verhaal wordt getoond uit de stamboom. Naast de kop van de dia maakt <strong>Dupliceren</strong> er direct na een kopie van,
 en verwijdert <strong>Verwijderen</strong> hem. <strong>Dia toevoegen</strong>, onder de lijst,
 zet een nieuwe, lege dia direct na de dia die u bewerkt.</p>
-<h3 id="de-verhaaleditor-in-uw-taal">De verhaaleditor in uw taal <a id="the-story-editor-in-your-language"></a></h3>
-<p>De verhaaleditor, de bediening van Presenteren en de tekenhulpmiddelen en
-help van de kaartoverlay-editor zijn in de eigen taal van Gramps Connect
-als dat Duits, Spaans, Frans of Nederlands is, de talen die de
-verhaalviewer heeft. De andere knoppen van de kaartoverlay-editor volgen
-de rest van de app. In elke andere taal gebruiken ze allemaal de
-vertalingen die de rest van de app heeft, en dat zijn er voorlopig
-weinig.</p>
-<p>Dit gaat alleen over de taal van de knoppen en labels. De eigen tekst van
-een verhaal blijft zoals hij is geschreven, en de instelling <strong>Taal</strong>
-(hieronder) staat daar los van: dat is de taal waarin het verhaal is
-geschreven, niet de taal waarin u het bewerkt.</p>
 <h3 id="verhaalinstellingen">Verhaalinstellingen <a id="story-settings"></a></h3>
 <p><strong>Verhaal</strong>, bovenaan de dialijst, bevat de titel van het verhaal en twee
 instellingen:</p>
@@ -171,10 +167,10 @@ steeds wisselen tussen de huidige en historische kaarten.</li>
 <p>Beide gelden voor Presenteren, voor de voorvertoning naast de editor en
 voor downloads.</p>
 <h3 id="meerdere-fotos-op-een-dia">Meerdere foto's op een dia <a id="several-photos-on-a-slide"></a></h3>
-<p>Een dia kan meerdere foto's tonen. <strong>Bestaande kiezen…</strong> kiest er een uit
+<p>Een dia kan meerdere foto's tonen. <strong>Bestaande selecteren…</strong> kiest er een uit
 de media van uw stamboom, en <strong>Foto uploaden</strong> voegt nieuwe toe vanaf uw
 computer (die worden meteen media in uw stamboom, ook als u het verhaal
-daarna annuleert). ↑ en ↓ zetten ze op volgorde en <strong>Weghalen</strong> haalt er
+daarna annuleert). Sleep een foto aan zijn greep (⋮⋮) om ze op volgorde te zetten. <strong>Weghalen</strong> haalt er
 een van de dia, maar laat hem in uw stamboom.</p>
 <p>Als het verhaal speelt, toont de dia de eerste foto, met een kleine
 miniatuur van elke foto eronder: klik op een ervan om die in plaats
@@ -183,23 +179,8 @@ welke de privacyopties weglaten, die foto voor foto worden gecontroleerd.
 Alleen afbeeldingen verschijnen op een dia: een PDF of ander bestand kan
 worden toegevoegd maar wordt niet getoond. Een dia zonder eigen foto's
 toont zoals voorheen de eerste foto van de openingsdia.</p>
-<h3 id="een-verhaal-zien-terwijl-u-het-bewerkt">Een verhaal zien terwijl u het bewerkt <a id="seeing-a-story-as-you-edit-it"></a></h3>
-<p>De rechterkant van de editor speelt het verhaal af bij de dia die u
-bewerkt, en loopt een moment na elke wijziging bij: nieuwe tekst, een
-andere gebeurtenis of andere foto's, of toegevoegde en verplaatste dia's.
-De pijlen ervan gaan door de dia's, en de editor volgt mee.
-<strong>Presenteren</strong>, bovenaan, speelt het verhaal schermvullend af vanaf de
-dia die u bewerkt.</p>
-<h3 id="ongedaan-maken-en-opnieuw-uitvoeren-bij-het-bewerken-van-een-verhaal">Ongedaan maken en opnieuw uitvoeren bij het bewerken van een verhaal <a id="undo-and-redo-while-editing-a-story"></a></h3>
-<p><strong>Ongedaan maken</strong> (↶) en <strong>Opnieuw</strong> (↷), bovenaan de editor, gaan terug
-en vooruit door de wijzigingen sinds u het verhaal opende om te bewerken,
-inclusief toegevoegde, verwijderde en verplaatste dia's. Ctrl+Z en
-Ctrl+Shift+Z (of Ctrl+Y) doen hetzelfde, behalve terwijl u in een veld
-typt, waar ze zoals gewoonlijk uw typen ongedaan maken. Typen in één veld
-telt als één stap. <strong>Annuleren</strong> gooit nog steeds alles weg wat u hebt
-gewijzigd.</p>
 <h3 id="een-verhaal-presenteren">Een verhaal presenteren <a id="presenting-a-story"></a></h3>
-<p><strong>Presenteren</strong> speelt een verhaal schermvullend af, één dia tegelijk.
+<p><strong>Presenteren</strong>, onder de titel van het verhaal, speelt het schermvullend af, één dia tegelijk.
 Gebruik de pijltjestoetsen of veeg om tussen dia's te wisselen. Als het
 verhaal plaatsen heeft, vult een kaart de achtergrond en beweegt naar de
 plaats van elke dia. Een plaats die alleen een punt is, wordt getoond met
@@ -207,18 +188,11 @@ de omgeving eromheen (Le Havre met Parijs en Londen in beeld), zodat u
 ziet waar hij ligt. Een plaats met een vorm of een historische
 kaartoverlay wordt daaromheen ingekaderd, maar nooit dichterbij dan de
 stad waarin hij ligt. Vormen houden de kleur en vuldekking die ze in de
-kaartoverlay-editor kregen, zoals in de weergave Kaart.</p>
+kaartoverlay-editor kregen, zoals in de weergave Landkaart.</p>
 <p>De openingsdia toont waar het hele verhaal zich afspeelt: de kaart omvat
 al zijn plaatsen tegelijk, met een stip op elke plaats. Vanaf het eerste
 moment markeert een speld de plaats van de huidige dia, en een dia zonder
 plaats laat de kaart waar hij was, met de speld gedimd.</p>
-<h3 id="de-kaartschakelaar-op-een-klein-scherm">De kaartschakelaar op een klein scherm <a id="the-map-switch-on-a-small-screen"></a></h3>
-<p>Terwijl een verhaal speelt, zit de kaartschakelaar <strong>Auto</strong>,
-<strong>Standaard</strong> en <strong>Historisch</strong> midden in de balk bovenaan. Als het
-venster te smal is om hem tussen de titel van het verhaal en de knoppen
-rechts te laten passen, zoals op een telefoon, verhuist hij naar een eigen
-rij direct onder de balk, en schuift de dia omlaag om ruimte te maken,
-zodat niets overlapt.</p>
 <h3 id="de-tekst-van-een-dia-opmaken">De tekst van een dia opmaken <a id="formatting-a-slides-text"></a></h3>
 <p>De tekst van een dia kan <strong>vet</strong> en <em>cursief</em> gebruiken (de knoppen boven
 het tekstveld, of direct getypt <code>**vet**</code> en <code>*cursief*</code>). Regeleinden die
@@ -313,7 +287,7 @@ bestand van uw stamboom zoals die dan is, zonder die wijzigingen.</p>
 <h3 id="fotobijschriften-en-bronvermeldingen">Fotobijschriften en bronvermeldingen <a id="photo-captions-and-credits"></a></h3>
 <p>Als een verhaal speelt, verschijnen het bijschrift en de bronvermelding
 van elke foto eronder, verbonden door een punt, en de bronvermelding wordt
-precies zo getoond als hij is geschreven. Eerdere versies zetten een "©"
+precies zo getoond als hij is geschreven. Eerdere versies zetten een ‘©’
 voor elke bronvermelding, wat onjuist was voor foto's in het publieke
 domein en foto's met een vrije licentie.</p>
 <p>In Gramps Connect komen beide uit het mediarecord van de foto, elke keer
@@ -321,35 +295,129 @@ dat het verhaal wordt getoond of gedownload:</p>
 <ul>
 <li><strong>Bijschrift:</strong> de beschrijving van het medium. Een beschrijving die
 eigenlijk een bestandsnaam is, zoals <code>York_Cottage.jpg</code>, wordt opgeschoond
-tot "York Cottage"; een bestandsnaam van een camera, zoals <code>IMG_2041</code>,
+tot ‘York Cottage’; een bestandsnaam van een camera, zoals <code>IMG_2041</code>,
 geeft geen bijschrift.</li>
 <li><strong>Bronvermelding:</strong> Gramps heeft hier geen veld voor, dus die wordt op
 naam uit de attributen van het medium gelezen. Een attribuut <strong>Credit</strong>
 wordt gebruikt zoals het is geschreven. Anders wordt de bronvermelding
 opgebouwd uit <strong>Author</strong>, <strong>Photographer</strong>, <strong>Creator</strong>, <strong>Artist</strong> of
-<strong>Copyright</strong>, dan <strong>License</strong>, dan <strong>Source</strong>, bijvoorbeeld "John
-Fielding · CC BY 2.0 · Wikimedia Commons".</li>
+<strong>Copyright</strong>, dan <strong>License</strong>, dan <strong>Source</strong>, bijvoorbeeld ‘John
+Fielding · CC BY 2.0 · Wikimedia Commons’.</li>
 </ul>
 <p>In de Story Editor kunt u het bijschrift en de bronvermelding van elke
 foto zelf typen. Schrijf de bronvermelding zoals de licentie van de foto
-vraagt: bijvoorbeeld "Jane Smith · CC BY-SA 4.0 · Wikimedia Commons" voor
-een foto met een vrije licentie, of "© Jane Smith" voor een foto die u
+vraagt: bijvoorbeeld ‘Jane Smith · CC BY-SA 4.0 · Wikimedia Commons’ voor
+een foto met een vrije licentie, of ‘© Jane Smith’ voor een foto die u
 mag gebruiken.</p>
-<h2 id="een-familieblog">Een familieblog <a id="a-family-blog"></a></h2>
-<p>Schrijf eigen berichten, met een titel, auteur, vrije tekst en foto's.</p>
-<p>De weergave <strong>Blog</strong> in de zijbalk toont elk bericht in een doorbladerbare
-feed in tijdschriftstijl. Klik op Bekijken om er een schermvullend te
-zien. Het nieuwste bericht verschijnt ook op de startpagina.</p>
-<p>Onder de motorkap is een bericht een gewone Bron met het label "Blog" en
-de tekst als gekoppelde Notitie, dus het is doorzoekbaar en te bewerken
-zoals elk ander record.</p>
+<h2 id="artikelen-en-de-familieblog">Artikelen en de familieblog <a id="articles-and-the-family-blog"></a></h2>
+<p>Schrijf eigen artikelen, met een titel, auteur, opgemaakte tekst en foto's, en download ze als pdf. Een artikel dat de familie mag zien kan ook in de blog staan.</p>
+<p>De weergave <strong>Artikelen</strong> in de zijbalk toont elk artikel, het nieuwste eerst. Klik op Beeld om er een schermvullend te zien. Een vinkje in de kolom <strong>In de blog</strong> geeft aan welke in de blog staan, en alleen die komen in het onderdeel Blog op de Startpagina.</p>
+<p>Onder de motorkap is een artikel een gewone bron met het label ‘Article’ en de tekst als gekoppelde notitie, dus het is te doorzoeken en te bewerken zoals elk ander record. Een artikel in de blog heeft ook het label ‘Blog’. Berichten van voor er artikelen waren hebben alleen dat label en staan in dezelfde lijst, net als alles met het label ‘Report’ uit de tijd dat artikelen verslagen heetten.</p>
+<h3 id="een-artikel-in-de-blog-tonen">Een artikel in de blog tonen <a id="showing-an-article-in-the-blog"></a></h3>
+<p>Boven aan de schrijfpagina staat een vakje <strong>In de blog tonen</strong>. Vink het aan om van het artikel een blogbericht te maken, en uit om het weer uit de blog te halen zonder iets te verwijderen. Hetzelfde vakje is er bij het bewerken.</p>
+<h3 id="artikelen-in-de-lijst-bronnen">Artikelen in de lijst Bronnen <a id="articles-in-the-sources-list"></a></h3>
+<p>Een bron met het label ‘Article’ of ‘Blog’ is overal een artikel, niet alleen in de lijst Artikelen. In de lijst Bronnen, of als u een link ernaar volgt, hebben de gegevens dezelfde knoppen <strong>Beeld</strong>, <strong>Downloaden</strong> en <strong>Bewerken</strong>, en <strong>Bewerken</strong> opent de artikeleditor.</p>
+<p>De gewone broneditor is er nog als <strong>Als bron bewerken</strong> bovenaan, voor de velden die een artikel niet gebruikt, zoals publicatiegegevens en opslagplaatsen. Artikelen heeft die knop ook.</p>
+<h3 id="de-gegevens-van-een-bericht">De gegevens van een bericht <a id="a-posts-details"></a></h3>
+<p>Als u een bericht selecteert, ziet u de volledige tekst, met de Gramps-ID en het type van de notitie en wanneer ze het laatst is gewijzigd, boven de labels, foto's en notities. Klik op de ID van de notitie om haar in de lijst Notities te openen.</p>
+<h3 id="een-bericht-schrijven">Een bericht schrijven <a id="writing-a-post"></a></h3>
+<p><strong>Nieuw artikel</strong> in de weergave Artikelen opent een schermvullende pagina die gemaakt is om een heel verhaal te schrijven: een grote titel, de auteur, de foto's van het bericht en een breed schrijfvlak. De tekst schrijft u met dezelfde editor als elke notitie, dus ze kan vet, cursief, gemarkeerd en gekleurd zijn, en links naar personen en andere records en afbeeldingen tussen de tekst bevatten (zie <a href="data-model-and-editing.html#formatting-a-note">Een notitie opmaken</a>).</p>
+<p>De eerste foto onder <strong>Media</strong> staat groot boven het bericht, en de andere als een rij miniaturen onder de tekst; sleep een foto aan de greep (⋮⋮) links ervan om de volgorde te wijzigen. Voor een afbeelding midden in het verhaal gebruikt u de afbeeldingsknop van de editor.</p>
+<h3 id="een-deel-van-een-afbeelding-tonen">Een deel van een afbeelding tonen <a id="showing-part-of-a-picture"></a></h3>
+<p>Een afbeelding in de tekst hoeft niet de hele foto te zijn. Wilt u alleen een detail tonen, zoals één regel van een pagina uit een volkstelling of één gezicht uit een groep, klik dan in de editor op de afbeelding en kies <strong>Uitsnede</strong>. De lijst toont de vakken die al op die foto zijn getekend, bij de personen, citaten en andere records die haar gebruiken, elk met een klein voorbeeld. Kies er een en de tekst toont dat deel, vergroot, in het bericht en in de pdf.</p>
+<p>De notitie bewaart geen kopie van het vak, alleen van welk record het komt. Wijzig het vak waar het getekend is, in het onderdeel Media van dat record, en elk bericht dat het gebruikt toont het nieuwe deel. Wordt dat vak of record later verwijderd, dan is de hele afbeelding te zien. Een nieuw vak tekent u in het onderdeel Media van het record waar het bij hoort, waarna u het hier kiest. <strong>De hele afbeelding tonen</strong> in dezelfde lijst maakt de uitsnede ongedaan.</p>
+<p>De foto zelf wordt nooit gewijzigd.</p>
+<h3 id="een-kaart-in-een-bericht-zetten">Een kaart in een bericht zetten <a id="putting-a-map-in-a-post"></a></h3>
+<p>Om te laten zien waar iets gebeurde, klikt u op <strong>Landkaart</strong> in de werkbalk van de editor en kiest u een plaats; alleen plaatsen met coördinaten staan in de lijst. Aan de tekst wordt een afbeelding toegevoegd van de kaart rond die plaats, met haar speld en naam. Ze staat in het bericht, waar erop klikken de plaats in Kaarten opent, en in de pdf.</p>
+<p>Het bericht onthoudt alleen welke plaats het is, dus als de coördinaten van de plaats worden verbeterd, volgt elk bericht met die kaart. De kaart is ingezoomd passend bij het soort plaats, dichterbij voor een huis dan voor een land. Een plaats die is verwijderd, of waarvan de coördinaten later zijn weggehaald, toont geen kaart. In de pdf wordt een plaats die als privé is gemarkeerd weggelaten, tenzij u kiest om privégegevens op te nemen.</p>
+<p>Heeft de plaats kaartoverlays, dan worden die op de kaart getekend, en is de kaart eromheen ingezoomd (zie <a href="maps.html#pictures-of-a-place-with-overlays">Kaarten</a>).</p>
+<h3 id="kiezen-waar-de-bronnen-komen">Kiezen waar de bronnen komen <a id="choosing-where-the-sources-go"></a></h3>
+<p>Verwijst een bericht naar citaten of bronnen, dan nummert de pdf ze in de tekst (1a, 2b…) en somt ze aan het eind op onder de kop <strong>Bronnen</strong>. Wilt u die lijst ergens anders, zoals voor een slotalinea of voor de foto's, klik dan op de knop <strong>Bibliografie</strong> in de werkbalk van de editor. Die voegt een regel toe met <code>{{bibliography}}</code>, en de lijst komt daar in plaats van aan het eind. Verplaats of verwijder de regel zoals elke andere.</p>
+<p>Als u het bericht op het scherm leest, staat er op die regel een opmerking dat de bronnen in de pdf staan. Een bericht zonder die regel houdt zijn lijst aan het eind.</p>
+<h3 id="schrijven-met-een-voorbeeld-ernaast">Schrijven met een voorbeeld ernaast <a id="writing-with-a-live-preview"></a></h3>
+<p>In een breed venster is de schrijfpagina in tweeën gedeeld: links het schrijven en rechts het bericht zoals het eruit zal zien, bijgewerkt terwijl u typt. Het toont de hoofdfoto, afbeeldingen en hun uitsneden, de kaart, en waar de bronnen komen. In een smaller venster toont de schakelaar <strong>Schrijven</strong> / <strong>Voorbeeld</strong> bovenaan er één tegelijk.</p>
+<h3 id="een-bericht-bewerken">Een bericht bewerken <a id="editing-a-post"></a></h3>
+<p>Selecteer een artikel in de weergave Artikelen en klik op <strong>Bewerken</strong>, naast <strong>Beeld</strong>. Het bericht opent in dezelfde schermvullende pagina als waarin het is geschreven, met zijn titel, auteur, foto's en tekst zoals ze nu zijn. <strong>Opslaan</strong> zet uw wijzigingen terug in hetzelfde bericht; een foto die u houdt blijft zoals ze was, ook met een uitsnede.</p>
+<p>Een bewerking wordt niet als concept bewaard zoals een nieuw bericht. <strong>Sluiten</strong> met niet-opgeslagen wijzigingen vraagt eerst voordat ze worden weggegooid. <strong>Bewerken</strong> is er alleen voor wie de stamboom mag bewerken.</p>
+<h3 id="concepten-van-een-bericht">Concepten van een bericht <a id="drafts-of-a-post"></a></h3>
+<p>Wat u schrijft wordt gaandeweg in uw browser bewaard, dus <strong>Sluiten</strong>, opnieuw laden of een gesloten tabblad maakt het niet kwijt: het volgende <strong>Nieuw artikel</strong> gaat verder waar u was gebleven. Het concept wordt gewist als u <strong>Opslaan</strong> kiest, of <strong>Weggooien</strong>. Het wordt per stamboom en gebruiker apart bewaard, en alleen in die browser.</p>
+<p>Escape sluit deze pagina niet, dus een Escape die voor een menu in de werkbalk bedoeld is kan het bericht niet per ongeluk sluiten.</p>
+<h3 id="een-bericht-als-pdf-downloaden">Een bericht als pdf downloaden <a id="downloading-a-post-as-a-pdf"></a></h3>
+<p>Selecteer een artikel in de weergave Artikelen en klik op <strong>Downloaden</strong>, naast <strong>Beeld</strong>, om het op te slaan als een pdf die u kunt bewaren, afdrukken of sturen naar familieleden die Gramps Connect niet gebruiken. Leest u een bericht schermvullend, dan doet de downloadpijl rechtsboven, naast de sluitknop, hetzelfde. De pdf heeft de titel, auteur en datum, de hoofdfoto, de tekst met opmaak en afbeeldingen, en de andere foto's twee aan twee met hun beschrijving.</p>
+<p>Kies papier <strong>A4</strong> of <strong>Letter</strong>; de keuze begint met wat bij u gebruikelijk is. De pdf wordt in uw browser (of de desktop-app) gemaakt, dus er wordt niets ergens heen gestuurd.</p>
+<h3 id="bronnen-in-een-gedownload-bericht">Bronnen in een gedownload bericht <a id="sources-in-a-downloaded-post"></a></h3>
+<p>Op papier kunt u niet op links klikken, dus schrijft de pdf de bronnen uit. Elke link in de tekst naar een citaat of een bron krijgt een nummertje, en <strong>Bronnen</strong> aan het eind somt ze op in de volgorde waarin het bericht ze het eerst noemt, zoals de verslagen van Gramps eindnoten afdrukken: elke bron één keer, met haar citaten met letters eronder (dus een verwijzing luidt ‘1a’). Elk is geschreven in dezelfde notatie als in het eigen citaatpaneel. Wilt u dat de bron van een feit wordt uitgeschreven, koppel de woorden dan aan het citaat als u het bericht schrijft.</p>
+<p>Een link naar een webpagina blijft aanklikbaar, met het adres erachter. Een link naar een persoon, plaats of ander record is gewoon de tekst.</p>
+<h3 id="privacy-bij-het-downloaden-van-een-bericht">Privacy bij het downloaden van een bericht <a id="privacy-when-downloading-a-post"></a></h3>
+<p>Kunt u privégegevens zien, dan is er <strong>Inclusief gegevens die gemarkeerd zijn als privé</strong>, die eerst uit staat. Uit laat foto's en citaten weg die als privé zijn gemarkeerd, en citaten van een privébron, en het venster zegt hoeveel. Een bericht dat zelf als privé is gemarkeerd kan alleen met de schakelaar aan worden gedownload, want de tekst kan niet worden weggelaten. Tekst die in het bericht is geschreven blijft zoals ze is, dus kijk na of er niets in staat dat u liever niet deelt.</p>
+<h2 id="fotos-bij-een-record">Foto's bij een record <a id="photos-on-a-record"></a></h2>
+<h3 id="kiezen-welke-foto-eerst-komt">Kiezen welke foto eerst komt <a id="choosing-which-photo-comes-first"></a></h3>
+<p>Een persoon, gezin, plaats of ander record kan meer foto's hebben, en de eerste is de afbeelding die voor dat record wordt gebruikt: het is de foto van een persoon in de vakken van de grafieken en op de Startpagina, de foto in een gegenereerd verhaal, en de afbeelding die Gramps zelf ervoor toont.</p>
+<p>Om te wijzigen welke eerst komt, opent u het record en sleept u onder <strong>Media</strong> in het paneel ernaast een foto aan de greep (⋮⋮) links ervan naar boven. De grepen verschijnen als u kunt bewerken en het record meer dan één item onder <strong>Media</strong> heeft (zie <a href="data-model-and-editing.html#dragging-to-reorder">Slepen om te ordenen</a>).</p>
+<p>Het bewerkformulier van het record heeft dezelfde grepen in de lijst <strong>Media</strong>; daar blijft de nieuwe volgorde als u <strong>Opslaan</strong> kiest. Een foto verplaatsen houdt haar gekozen gebied (de uitsnede voor een gezicht), en elke verplaatsing kan vanuit de Geschiedenis van het record ongedaan worden gemaakt, zoals elke andere wijziging.</p>
+<h3 id="citaten-en-notities-bij-de-koppeling-van-een-foto">Citaten en notities bij de koppeling van een foto <a id="citations-and-notes-on-a-photos-link"></a></h3>
+<p>De koppeling tussen een record en een foto of document kan eigen citaten, notities en kenmerken hebben. Een notitie kan bijvoorbeeld zeggen wie de persoon op een groepsfoto herkende, of een citaat waar een kopie van een akte vandaan kwam. In Gramps horen die bij de koppeling, niet bij het record of de foto.</p>
+<p>Klik op een foto onder <strong>Media</strong> op de pagina van een record, of op een record onder <strong>Verwijzingen vanuit</strong> op de pagina van een foto. Het onderste paneel begint met ‘<strong>Mary Smith</strong> in <strong>Wedding photo 1920</strong>’, een kleine afbeelding van het gekozen gebied en <strong>Verwantschap aanpassen</strong>, gevolgd door de citaten, notities en kenmerken van de koppeling.</p>
+<p><strong>Verwantschap aanpassen</strong> opent één venster voor de koppeling: <strong>Gebied wijzigen</strong> kiest een ander deel van de afbeelding (zoals de knop ✂ op de rij), en eronder staan de citaten, notities en kenmerken van de koppeling, elk met <strong>+</strong> om toe te voegen. <strong>Opslaan</strong> bewaart alles tegelijk (zie <a href="data-model-and-editing.html#editing-a-relationship">Een relatie bewerken</a>).</p>
+<p>Wijzigingen worden opgeslagen bij het record dat de foto heeft, en kunnen vanuit de Geschiedenis daarvan ongedaan worden gemaakt.</p>
+<h3 id="fotos-op-de-startpagina">Foto's op de Startpagina <a id="photos-on-the-home-page"></a></h3>
+<p>De Startpagina toont naast elk record zijn eerste foto: uw centrale persoon, en de personen, gezinnen, plaatsen en andere records onder Onlangs bezocht, Wijzigingslog, Bladwijzers, Jubilea en Blog. Een foto gebruikt hetzelfde gebied (de uitsnede voor een gezicht) als in de grafieken. Een record zonder foto toont zijn gewone pictogram, net als discussies en verhalen.</p>
+<p>Op de foto klikken opent het record, net als op de naam klikken. Van daaruit gaat u verder naar de grafieken, de kaart enzovoort.</p>
 <h2 id="fotos-vergelijken">Foto's vergelijken <a id="photo-comparisons"></a></h2>
-<p>Leg twee foto's over elkaar. Handig voor paren van "toen en nu", of om
+<p>Leg twee foto's over elkaar. Handig voor paren van ‘toen en nu’, of om
 foto's van dezelfde persoon op verschillende leeftijden te vergelijken.</p>
+<h3 id="een-foto-toevoegen-om-te-vergelijken">Een foto toevoegen om te vergelijken <a id="adding-a-photo-to-compare"></a></h3>
+<p>Klik op de pagina van een foto op ‘+’ naast <strong>Vergelijkingen</strong>. Zoek een andere foto die al in de stamboom staat, of klik op <strong>Afbeelding uploaden</strong> om er een van uw computer toe te voegen, zoals een betere scan, een gerestaureerde kopie of hetzelfde huis nu.</p>
+<p>De geüploade afbeelding wordt een nieuw item in de lijst Media, als vergelijking aan deze foto gekoppeld en klaar voor de schuifregelaar. Ze wordt niet toegevoegd aan de personen of plaatsen van de oorspronkelijke foto; gebruik ‘+’ op hun pagina's als ze daar ook bij hoort.</p>
 <h2 id="fotos-taggen">Foto's taggen <a id="tagging-photos"></a></h2>
 <p>Teken een gebied op een foto om aan te geven wie of wat daar staat. Open
 de foto schermvullend en klik op een getagd gezicht of voorwerp om direct
 naar de pagina van die persoon of dat record te gaan.</p>
+<h3 id="personen-op-een-foto-aanwijzen">Personen op een foto aanwijzen <a id="identifying-people-in-a-photo"></a></h3>
+<p>In de volledige weergave van een foto kunt u met de ronde knop naast de zoomknoppen, <strong>Iemand op deze foto aanwijzen</strong>, aangeven wie erop staat. Hij is er voor iedereen die de stamboom kan wijzigen.</p>
+<p>Staat hij aan, dan is de knop geel, en tekent slepen een vak in plaats van de foto te verschuiven. U kunt nog wel eerst inzoomen voor een klein gezicht. Teken een vak om iemands gezicht, en eronder opent <strong>Wie is dit?</strong>. Typ een naam om de persoon in de stamboom te zoeken, of kies <strong>Nieuw persoon</strong> voor iemand die er nog niet in staat; de voornaam en achternaam zijn ingevuld uit wat u typte, en u kunt ze voor het toevoegen wijzigen.</p>
+<p>Hij blijft aan, zodat u meer personen achter elkaar kunt omkaderen. Esc laat het vak vallen dat u tekent, zet hem daarna uit en sluit dan de foto.</p>
+<p>Elke persoon wordt opgeslagen zodra u een naam geeft, met een melding met <strong>Maak ongedaan</strong>. Op het <a href="evidence-board.html#photos-and-the-people-in-them">bewijsbord</a> wacht het als los eindje tot het bord wordt opgeslagen.</p>
+<h2 id="mappen-voor-fotos-en-documenten">Mappen voor foto's en documenten <a id="folders-for-photos-and-documents"></a></h2>
+<p>De lijst Media toont uw foto's en documenten in mappen, zoals een bestandsbeheerder op uw computer. Mappen worden in de stamboom bewaard, dus iedereen die eraan werkt ziet dezelfde.</p>
+<h3 id="media-als-mappen-tonen">Media als mappen tonen <a id="showing-media-as-folders"></a></h3>
+<p>Links staat de mappenboom, met <strong>Media</strong> bovenaan, dat alle andere mappen bevat. In het midden staan de mappen en bestanden van de open map, als afbeeldingen.</p>
+<p>Een map openen toont haar gegevens in het paneel rechts: hoeveel bestanden erin zitten, hoeveel mappen erin liggen en hoeveel bestanden er in totaal zijn, en welke soorten. <strong>Hier media toevoegen</strong> voegt er bestanden aan toe, en een andere knop selecteert elk bestand erin, klaar om samen te verplaatsen. Klik op een bestand om dat in het paneel te zien.</p>
+<p>De schakelaar rechtsboven in de lijst Media wisselt tussen mappen en een lijst met kolommen, zoals de andere lijsten; <strong>Kolommen</strong> is er zolang de lijst te zien is. De app onthoudt welke van de twee u het laatst had, en welke mappen open waren.</p>
+<p>Gaat u van elders naar een bestand, zoals vanuit de foto's van een persoon of de Geschiedenis, dan opent de map waarin het zit en wordt het getoond.</p>
+<p>Klik op een map om haar te openen; de pijl naast een map klapt haar open of dicht zonder dat u de huidige map verlaat. Heeft de mappenboom de focus, dan lopen de pijltoetsen erdoorheen en opent Enter een map.</p>
+<p>Sleep de lijn tussen de mappenboom en de bestanden om de boom breder of smaller te maken. Dubbelklik op de lijn om haar terug te zetten. De breedte wordt in deze browser onthouden, apart van die van de plaatsenboom.</p>
+<p>Een bestand zit in een map omdat iemand het daar heeft gezet. Bestanden die uit Gramps op een computer kwamen met hun eigen mappen staan in die mappen, en nieuwe uploads beginnen bovenaan in <strong>Media</strong>.</p>
+<p>De lijst doorzoeken of filteren toont de treffers in de open map en de mappen erin. Open <strong>Media</strong> om overal te zoeken.</p>
+<h3 id="de-map-systeem">De map Systeem <a id="the-system-folder"></a></h3>
+<p>Sommige mediarecords zijn geen familiefoto's of documenten maar dingen die de app voor u bewaart, zoals Gramplets, opgeslagen filters, eigen regels, lijstkolommen, kaartoverlays, en verslagen en exports. Die staan in <strong>Systeem</strong>, met een map voor elk soort, elk met een eigen afbeelding, zodat ze de bestanden van de familie niet in de weg zitten. Elk soort gebruikt u nog op de gewone plek (het menu Gramplets, het venster Filters, de lijst Uitvoer enzovoort).</p>
+<p>Bestanden in Systeem kunnen niet worden verplaatst, en er kan niets naartoe. In de lijstweergave staan ze zoals eerst.</p>
+<h3 id="bestanden-naar-mappen-verplaatsen">Bestanden naar mappen verplaatsen <a id="moving-files-into-folders"></a></h3>
+<p>Sleep een bestand naar een map: in de mappenboom, in het pad boven de bestanden, of een map tussen de bestanden. Een van meer geselecteerde bestanden slepen verplaatst ze allemaal. Tijdens het slepen opent een gesloten map als u de bestanden er even boven houdt.</p>
+<p>U kunt ook bestanden selecteren en <strong>Naar map verplaatsen…</strong> gebruiken, wat zonder muis en op een telefoon of tablet werkt. Klik op één bestand, Ctrl+klik (Cmd op een Mac) om er meer toe te voegen, Shift+klik om alles ertussen te nemen, of druk op Ctrl+A (Cmd+A) voor elk bestand in de map.</p>
+<p>Het paneel rechts toont de <strong>Map</strong> van een bestand onder de datum, zowel in de lijst als bij mappen. <strong>Verplaatsen…</strong> ernaast verplaatst alleen dat bestand, zonder naar mappen over te schakelen.</p>
+<p>Een verplaatsing wordt als één wijziging opgeslagen, met een melding met <strong>Maak ongedaan</strong>, hoeveel bestanden het er ook waren. Verplaatsen vereist rechten als Redacteur of hoger.</p>
+<h3 id="bestanden-aan-een-map-toevoegen">Bestanden aan een map toevoegen <a id="adding-files-to-a-folder"></a></h3>
+<p>Zolang de lijst Media mappen toont, gaan nieuwe bestanden naar de open map: <strong>Media toevoegen</strong> in het paneel rechts, <strong>Toevoegen → Media…</strong> en bestanden die u van uw computer op het venster sleept komen daar allemaal terecht, en de melding zegt in welke map. Bestanden die u toevoegt terwijl <strong>Systeem</strong> open is gaan naar boven, naar <strong>Media</strong>.</p>
+<p>Op het bewijsbord vraagt <strong>Een spoor gevonden?</strong> in welke map een nieuwe scan of foto komt, onder <strong>In map zetten</strong>, en onthoudt die voor de volgende. Een bestand dat er al is kan er ook een beginnen: selecteer het en klik boven de gegevens op <strong>Een spoor gevonden?</strong> (zie <a href="evidence-board.html#starting-from-a-file-already-in-the-tree">Beginnen met een bestand dat al in de stamboom zit</a>).</p>
+<p>Elk bestand dat u toevoegt houdt zijn eigen naam, zoals <em>grandma 1923.jpg</em>, als titel en als kenmerk <strong>Bestandsnaam</strong>, ook al slaat de server het onder een eigen naam op. Als u het later downloadt krijgt het die oorspronkelijke naam terug. Een bestand van voordat namen werden bewaard wordt onder zijn titel gedownload, zoals <em>Grandma 1923.jpg</em>, in plaats van onder de reeks letters en cijfers van de server.</p>
+<p>In een stamboom die <a href="installing.html#adding-photos-to-a-tree-from-gramps">rechtstreeks uit Gramps op de computer wordt gebruikt</a> houdt ook het bestand op uw computer zijn eigen naam, in een map die erbij past.</p>
+<h3 id="nieuwe-mappen">Nieuwe mappen <a id="new-folders"></a></h3>
+<p><strong>Nieuwe map</strong> maakt een map in de open map. <strong>Naar map verplaatsen…</strong> kan er ook een maken: kies een map en typ een naam voor een nieuwe map erin. Een nieuwe map blijft pas bestaan als u er bestanden naartoe verplaatst.</p>
+<h3 id="mappen-hernoemen-en-verwijderen">Mappen hernoemen en verwijderen <a id="renaming-and-removing-folders"></a></h3>
+<p>Is er een map open, dan heeft het paneel rechts <strong>Mapnaam wijzigen…</strong> en <strong>Map verwijderen…</strong> voor iedereen die de stamboom kan wijzigen.</p>
+<p>Hernoemen laat alles in de map op zijn plek, ook de mappen erin. Is er al een map met de nieuwe naam, dan komen de bestanden bij de bestanden daarvan.</p>
+<p>Een map verwijderen wist geen bestanden: wat erin zat gaat naar de map erboven, en de mappen erin ook. In beide gevallen wordt het als één wijziging opgeslagen, met een melding met <strong>Maak ongedaan</strong>.</p>
+<h3 id="wat-een-map-verandert">Wat een map verandert <a id="what-a-folder-changes"></a></h3>
+<p>Een bestand in een map zetten verplaatst het bestand niet op de server of op iemands computer, en het blijft gekoppeld aan dezelfde personen, plaatsen en gebeurtenissen. Gramps bewaart de map als kenmerk <strong>Folder</strong> van het mediarecord, dus ze staat ook bij de kenmerken in de media-editor, in Gramps Connect en in Gramps.</p>
+<h3 id="mediabestanden-controleren">Mediabestanden controleren <a id="checking-media-files"></a></h3>
+<p><strong>Hulpmiddelen → Mediabestanden controleren…</strong> kijkt elk mediarecord na, zoals het hulpmiddel Media Verify van Gramps, en somt op wat aandacht nodig heeft, elk met een manier om het te herstellen. Het is voor iedereen die de stamboom kan wijzigen, en controleert alleen als u het opent, omdat ontbrekende bestanden vinden betekent dat elk bestand wordt nagezocht.</p>
+<ul>
+<li><strong>Bestanden die niet te vinden zijn</strong>: het record is er, maar de server heeft er geen bestand voor. <strong>Het bestand uploaden</strong> zet hetzelfde bestand terug waar het record het verwacht; een ander bestand wordt geweigerd. <strong>Meerdere terugzetten uit een ZIP…</strong> doet er veel tegelijk.</li>
+<li><strong>Bestanden die met een volledig pad op een computer zijn opgeslagen</strong>, zoals <em>C:\Users\…</em>, waar de server niet bij kan. Zijn de bestanden naar de mediamap van de stamboom gekopieerd, of is een map met bestanden verplaatst, geef dan het begin van hun locatie en wat het moet worden: de knop met het aantal records wijzigt ze allemaal in één keer, controleert daarna opnieuw en zegt hoeveel bestanden nu gevonden worden, met <strong>Maak ongedaan</strong>. Bestanden die niet in een eigen map zitten staan daarna in de map die hun nieuwe locatie noemt.</li>
+<li><strong>Hetzelfde bestand twee keer toegevoegd</strong>: records met precies hetzelfde bestand. <strong>Vergelijken en samenvoegen</strong> houdt één record en zet alles wat aan het andere hing daarop over.</li>
+</ul>
+<p>Klik op de titel van een record om ernaartoe te gaan in de lijst Media. Bij een bestand dat niet te vinden is staat dat ook in het paneel rechts, met een link naar deze controle.</p>
 </article>
 <footer><a href="https://github.com/dsblank/gramps-connect/wiki/Stories-and-Photos.nl">GitHub Wiki</a></footer>
 </main>

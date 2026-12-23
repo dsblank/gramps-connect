@@ -58,7 +58,9 @@
 <li><a href="maps.html">Kaarten</a></li>
 <li><a href="stories-and-photos.html">Verhalen &amp; foto's</a></li>
 <li><a href="data-model-and-editing.html">Datamodel &amp; bewerken</a></li>
-<li><a href="gramplets.html">Gramplets &amp; add-onwinkel</a></li>
+<li><a href="citations.html">Citaten</a></li>
+<li><a href="evidence-board.html">Bewijsbord</a></li>
+<li><a href="gramplets.html">Gramplets &amp; Gramplet-winkel</a></li>
 <li><a href="administration-and-settings.html">Beheer &amp; instellingen</a></li>
 </ul>
 <p><strong>Bouwen &amp; bijdragen</strong></p>
@@ -87,14 +89,14 @@ moet leren. Twee dingen onderscheiden het: het blijft snel, zelfs bij
 zeer grote stambomen, en het is gemaakt om met meer dan één persoon
 tegelijk aan dezelfde stamboom te werken.</p>
 <p>Het bestaat in twee vormen. Een zelfstandige versie draait volledig op
-uw eigen computer — een echt alternatief voor Gramps Desktop voor het
+uw eigen computer: een echt alternatief voor Gramps op de computer voor het
 dagelijkse werk aan uw eigen stamboom, geen beperkte voorproef van iets
 anders, en niets wat u erin doet wordt ergens naartoe gestuurd (zie
 <a href="installing.html">Installeren</a>). Een gedeelde, gehoste versie laat een hele
-familie inloggen en samen aan één stamboom werken, en daar komen de
+familie zich aanmelden en samen aan één stamboom werken, en daar komen de
 hieronder beschreven functies voor live samenwerken pas echt tot hun
 recht (zie <a href="deploying.html">Implementeren</a>). Hoe dan ook is de interface
-dezelfde — het enige verschil is of er nog iemand anders met u in de
+dezelfde: het enige verschil is of er nog iemand anders met u in de
 stamboom werkt.</p>
 <h2 id="samenwerken">Samenwerken <a id="working-together"></a></h2>
 <p>Meerdere mensen kunnen tegelijk aan één stamboom werken. U ziet elkaars
@@ -107,6 +109,9 @@ records waar ze over gaan.</p>
 familieblog bij, vergelijk twee foto's en tag de mensen op een foto zodat
 één klik u naar hen brengt.</p>
 <p>Zie <a href="stories-and-photos.html">Verhalen en foto's</a>.</p>
+<h2 id="aan-een-onderzoeksvraag-werken">Aan een onderzoeksvraag werken <a id="working-on-a-research-question"></a></h2>
+<p>Het bewijsbord is het prikbord van een detective voor één vraag, zoals ‘Wie waren de ouders van Ruth Carter?’. Prik de personen en records vast waar het om gaat, verbind ze met draad, maak van een foto of document records die ernaar verwijzen, en sla op wanneer de zaak rond is. Tot dan komt er niets in de stamboom.</p>
+<p>Zie <a href="evidence-board.html">Bewijsbord</a>.</p>
 <h2 id="uw-stamboom-verkennen">Uw stamboom verkennen <a id="exploring-your-tree"></a></h2>
 <ul>
 <li><strong>Bladeren en zoeken.</strong> Zoom vanuit een lijst in op alles wat bij een
@@ -114,7 +119,7 @@ record hoort zonder uw plek kwijt te raken, doorzoek de hele stamboom in
 één keer en maak filters door regels uit een lijst te kiezen in plaats
 van zoekopdrachten te schrijven. Zie <a href="search-and-filters.html">Zoeken en filters</a>,
 en <a href="goql.html">GOQL</a> voor de zoektaal erachter.</li>
-<li><strong>Grafieken.</strong> Voorouder- en nakomelingengrafieken, een waaiergrafiek die
+<li><strong>Grafieken.</strong> Voorouder- en afstammelingengrafieken, een waaiergrafiek die
 u naar levensduur kunt kleuren en kunt draaien, en een
 Generaties-grafiek die hele rijen broers en zussen toont. Exporteer elke
 grafiek als PNG, JPEG, SVG of PDF. Zie <a href="charts.html">Grafieken</a>.</li>
@@ -125,7 +130,7 @@ terrein en zoek plaatsen op in Wikidata. Zie <a href="maps.html">Kaarten</a>.</l
 <h2 id="instellingen-en-beheer">Instellingen en beheer <a id="settings-and-administration"></a></h2>
 <p>De eigenaar van een stamboom bepaalt hoe datums, namen en plaatsen voor
 iedereen worden geschreven, beheert gebruikers en kiest Gramps-ID-notaties;
-instellingen kunnen uit Gramps Desktop worden geïmporteerd. U kunt ook
+instellingen kunnen uit Gramps op de computer worden geïmporteerd. U kunt ook
 API-sleutels voor andere programma's maken, en het Help-menu bevat
 systeeminformatie voor foutmeldingen en deze wiki.</p>
 <p>Zie <a href="administration-and-settings.html">Beheer en instellingen</a>.</p>
@@ -149,15 +154,12 @@ elke plek, opent de bestandskiezer van uw computer, en elk gekozen bestand
 <p>U kunt ook bestanden ergens op de app neerzetten. Ze worden gekoppeld aan
 het record dat u open of geselecteerd hebt, of komen in de medialijst als
 er geen is.</p>
-<h3 id="snelle-koppelingen-met--en-">Snelle koppelingen met "+" en "−" <a id="quick-links-with--and-"></a></h3>
-<p>Voor kleinere, alledaagse wijzigingen koppelen de knoppen "+" en "−" een
-bestaand citaat, een foto of persoon zonder een volledig formulier te
-openen, of verwijderen ze een die al gekoppeld is. Ze wijzigen alleen
-waarmee een record verbonden is, niet de eigen gegevens.</p>
-<p>De "+" van elke sectie staat naast de kop (beweeg erover om te zien wat
-die toevoegt, bijvoorbeeld "Een kind toevoegen"), zodat een record met
+<h3 id="snelle-koppelingen-met--en-">Snelle koppelingen met ‘+’ en ‘−’ <a id="quick-links-with--and-"></a></h3>
+<p>Voor kleinere, alledaagse wijzigingen koppelen de knoppen ‘+’ en ‘−’ een citaat, foto of persoon zonder een volledig formulier te openen, of maken ze los wat al gekoppeld is. ‘+’ kan een bestaand record koppelen of een nieuw maken. In beide gevallen veranderen de eigen gegevens van het record niet, alleen waarmee het verbonden is.</p>
+<p>De ‘+’ van elke sectie staat naast de kop (beweeg erover om te zien wat
+die toevoegt, bijvoorbeeld ‘Een kind toevoegen’), zodat een record met
 vooral lege secties compact blijft. Labels staan ook op de regel van hun
-kop, naast hun eigen "+".</p>
+kop, naast hun eigen ‘+’.</p>
 <h3 id="dubbele-records-samenvoegen">Dubbele records samenvoegen <a id="merging-duplicates"></a></h3>
 <p>Selecteer twee records van hetzelfde soort en kies Samenvoegen. Zie
 <a href="data-model-and-editing.html#merging-duplicate-records">Datamodel en bewerken</a>

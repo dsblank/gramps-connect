@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<!-- Generated from the wiki by app/scripts/build-docs.ts; edit the wiki, not this file. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bewijsbord · Gramps Connect</title>
+<meta name="description" content="Het bewijsbord is het prikbord van een detective om aan één onderzoeksvraag te werken. U prikt de personen en records op waar het om gaat, verbindt ze met…">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Bewijsbord · Gramps Connect">
+<meta property="og:description" content="Het bewijsbord is het prikbord van een detective om aan één onderzoeksvraag te werken. U prikt de personen en records op waar het om gaat, verbindt ze met…">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/docs/nl/evidence-board.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/docs/nl/evidence-board.html">
+<link rel="alternate" hreflang="en" href="https://dsblank.github.io/gramps-connect/docs/evidence-board.html">
+<link rel="alternate" hreflang="de" href="https://dsblank.github.io/gramps-connect/docs/de/evidence-board.html">
+<link rel="alternate" hreflang="es" href="https://dsblank.github.io/gramps-connect/docs/es/evidence-board.html">
+<link rel="alternate" hreflang="fr" href="https://dsblank.github.io/gramps-connect/docs/fr/evidence-board.html">
+<link rel="alternate" hreflang="nl" href="https://dsblank.github.io/gramps-connect/docs/nl/evidence-board.html">
+<link rel="alternate" hreflang="x-default" href="https://dsblank.github.io/gramps-connect/docs/evidence-board.html">
+<link rel="icon" href="../../app/public/favicon-32.png">
+<link rel="stylesheet" href="../../app/src/design/tokens.css">
+<link rel="stylesheet" href="../docs.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="../docs.js" defer></script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../../"><img src="../../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+<a href="../../blog/">Blog</a>
+<a href="../../tour/">Tours</a>
+<a href="./">Documentatie</a>
+</header>
+<div class="layout">
+<div id="sidebar">
+<div class="find">
+<input id="search" type="search" autocomplete="off" placeholder="Zoeken..." aria-label="Zoeken" data-lang="nl" data-none="Geen treffers">
+<button id="menu" type="button" aria-expanded="false" aria-controls="pages">Menu</button>
+</div>
+<nav class="pages" id="pages" aria-label="Documentatie">
+<p><strong><a href="./">Startpagina</a></strong></p>
+<p><strong>Aan de slag</strong></p>
+<ul>
+<li><a href="overview.html">Overzicht</a></li>
+<li><a href="installing.html">Installeren</a></li>
+<li><a href="deploying.html">Implementeren</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<p><strong>De app gebruiken</strong></p>
+<ul>
+<li><a href="working-together.html">Samenwerken</a></li>
+<li><a href="messaging.html">Berichten</a></li>
+<li><a href="search-and-filters.html">Zoeken &amp; filters</a></li>
+<li><a href="goql.html">GOQL (geavanceerd zoeken)</a></li>
+<li><a href="charts.html">Grafieken</a></li>
+<li><a href="maps.html">Kaarten</a></li>
+<li><a href="stories-and-photos.html">Verhalen &amp; foto's</a></li>
+<li><a href="data-model-and-editing.html">Datamodel &amp; bewerken</a></li>
+<li><a href="citations.html">Citaten</a></li>
+<li><a href="evidence-board.html" aria-current="page">Bewijsbord</a></li>
+<li><a href="gramplets.html">Gramplets &amp; Gramplet-winkel</a></li>
+<li><a href="administration-and-settings.html">Beheer &amp; instellingen</a></li>
+</ul>
+<p><strong>Bouwen &amp; bijdragen</strong></p>
+<ul>
+<li><a href="architecture.html">Architectuur</a></li>
+<li><a href="under-the-hood.html">Onder de motorkap</a></li>
+<li><a href="development.html">Ontwikkeling</a></li>
+<li><a href="writing-gramplets.html">Gramplets schrijven</a></li>
+<li><a href="roadmap.html">Roadmap &amp; beperkingen</a></li>
+</ul>
+<hr>
+<p><a href="https://github.com/dsblank/gramps-connect" target="_blank" rel="noreferrer noopener">GitHub-repository</a></p>
+</nav>
+</div>
+<main>
+<section id="results" data-title="Zoekresultaten" hidden></section>
+<article data-lang="nl">
+<p>🌐 <em><a href="../evidence-board.html">English</a> · <a href="../de/evidence-board.html">Deutsch</a> · <a href="../es/evidence-board.html">Español</a> · <a href="../fr/evidence-board.html">Français</a></em></p>
+<h1 id="bewijsbord">Bewijsbord</h1>
+<p>Het bewijsbord is het prikbord van een detective om aan één onderzoeksvraag te werken. U prikt de personen en records op waar het om gaat, verbindt ze met draad, en slaat op als de zaak rond is. Het toont van elk record alleen de hoofdzaken en de verbindingen ertussen, met het bewijs voorop. Volledig bewerken doet u nog steeds in de gewone editors en lijsten.</p>
+<p>Niets wat u op het bord doet komt in de stamboom tot u opslaat. Tot dan wacht elke wijziging als <em>los eindje</em>, en kunt u de hele lijst bekijken, er dingen uit halen, of alles weggooien.</p>
+<h2 id="dossiers">Dossiers <a id="case-files"></a></h2>
+<h3 id="een-zaak-beginnen">Een zaak beginnen <a id="starting-a-case"></a></h3>
+<p>Elk bord hoort bij een <em>dossier</em>. Open <strong>Dossiers</strong> in de navigatiebalk en klik op <strong>Nieuw dossier</strong>. Geef de zaak een naam en, als u wilt, de vraag die ze probeert te beantwoorden (‘Wie waren de ouders van Ruth Carter?’). Beide staan boven aan het bord, na <strong>Bewijsbord</strong>. Klik op een van de twee om die te wijzigen.</p>
+<p>Een nieuw bord toont een kaart met twee manieren om te beginnen: <strong>Zoek iemand in de stamboom</strong>, dat bestaande records vastprikt, en <strong>Een spoor gevonden?</strong>, dat bij een foto of document begint (zie hieronder <a href="#got-a-lead">Een spoor gevonden?</a>).</p>
+<h3 id="een-zaak-openen">Een zaak openen <a id="opening-a-case"></a></h3>
+<p>Selecteer een zaak in de lijst Dossiers en klik in de details op <strong>Bewijsbord openen</strong>. De lijst toont van elke zaak de naam, vraag, status, het aantal kaartjes, wie haar begon, en wanneer ze voor het laatst is gewijzigd.</p>
+<h3 id="hoe-een-zaak-ervoor-staat">Hoe een zaak ervoor staat <a id="where-a-case-stands"></a></h3>
+<p>Elke zaak heeft een status: <strong>Open</strong> terwijl u eraan werkt, <strong>Vastgelopen zaak</strong> als ze voorlopig vastzit en op nieuw bewijs wacht, of <strong>Gesloten</strong> als ze is beantwoord. Stel die op het bord in bij <strong>Notities bij de zaak</strong>. Een nieuwe zaak begint open, en een vastgelopen of gesloten zaak kan altijd weer op Open om haar op te pakken.</p>
+<p>Er is daar ook een vak <strong>Conclusie</strong>, apart van uw notities: de notities zijn om dingen uit te zoeken, en de conclusie is wat het bewijs aantoont, en waarom. Zoals de rest van de zaak worden beide bewaard als u opslaat.</p>
+<p>De status is een kolom in de lijst Dossiers, en de details van de geselecteerde zaak tonen haar status, notities en conclusie.</p>
+<p>De status wijzigen sluit het bord niet. <strong>Sluiten</strong>, rechts in de werkbalk, brengt u alleen terug naar de lijst (zie hieronder <a href="#closing-the-board">Het bord sluiten</a>).</p>
+<h3 id="wat-er-in-een-zaak-zit">Wat er in een zaak zit <a id="whats-in-a-case"></a></h3>
+<p>U hoeft het bord niet te openen om te zien wat een zaak bevat. Selecteer haar in de lijst Dossiers, en de details tonen onder <strong>Op het bord</strong> de records die erop zijn geprikt, per type, en haar <strong>Plakbriefjes</strong>.</p>
+<p>Klik op een record om de details ervan in het paneel eronder te zien, zoals bij een record dat ergens anders is gekoppeld. De namen zijn die van nu, niet die van toen de zaak werd opgeslagen. Een record dat iemand sindsdien heeft gewijzigd is gemarkeerd met <strong>Gewijzigd sinds de zaak is opgeslagen</strong>. Een verwijderd record staat doorgestreept onder <strong>Niet meer in de stamboom</strong>. Kunt u geen privérecords zien, dan worden die alleen geteld.</p>
+<p>Dit toont de zaak zoals ze het laatst is opgeslagen. Niet-opgeslagen werk dat u in deze browser bewaarde ziet u pas als u het bord opent.</p>
+<h3 id="het-bord-sluiten">Het bord sluiten <a id="closing-the-board"></a></h3>
+<p><strong>Sluiten</strong>, rechts in de werkbalk, brengt u terug naar Dossiers. Is er niet-opgeslagen werk, dan wordt eerst gevraagd:</p>
+<ul>
+<li><strong>Opslaan…</strong> opent het venster om op te slaan.</li>
+<li><strong>Bewaren voor later</strong> sluit het bord en bewaart uw niet-opgeslagen werk in deze browser, zodat het er allemaal nog is als u de zaak hier weer opent. Niemand anders ziet het, en het staat niet op uw andere computers.</li>
+<li><strong>Wijzigingen weggooien</strong> gooit het niet-opgeslagen werk weg.</li>
+</ul>
+<p>Het bord bewaart uw niet-opgeslagen werk ook tussendoor in de browser, dus een gesloten tabblad of een crash kost u niets.</p>
+<h2 id="op-het-bord">Op het bord <a id="on-the-board"></a></h2>
+<h3 id="records-vastprikken">Records vastprikken <a id="pinning-records"></a></h3>
+<p><strong>Toevoegen…</strong> doorzoekt de hele stamboom. Kies een persoon, gebeurtenis, plaats, bron of een ander record om het kaartje op het bord te prikken. Hetzelfde venster kan een nieuw record maken (een persoon, een gebeurtenis, ...), dat als concept op het bord komt tot u opslaat.</p>
+<p><strong>Toevoegen…</strong> gebruikt de zoekindex van de stamboom. Is die nog niet opgebouwd, dan zegt het venster dat in plaats van niets te vinden. Eigenaren en beheerders krijgen daar een knop <strong>Zoekindex opbouwen</strong>; als die klaar is wordt er opnieuw gezocht.</p>
+<p>Is een kaartje geselecteerd, dan toont zijn zijbalk de records waar het naartoe leidt (het gezin van iemands ouders, de personen op een foto, de plaats van een gebeurtenis). <strong>Vastprikken</strong> zet er een naast op het bord. <strong>Losmaken</strong>, boven in de zijbalk, haalt een kaartje van het bord. Losmaken verandert de stamboom nooit, en <strong>Maak ongedaan</strong> in de melding erna zet het kaartje terug waar het hing.</p>
+<h3 id="hoe-de-kinderen-van-een-gezin-verwant-zijn">Hoe de kinderen van een gezin verwant zijn <a id="how-a-familys-children-are-related"></a></h3>
+<p>Is het kaartje van een gezin geselecteerd, dan staat naast elk kind het woord <strong>kind</strong> als het van beide ouders een eigen kind is, zoals meestal.</p>
+<p>Is dat niet zo, dan staat er de relatie met elke ouder, eerst de vader en dan de moeder: <strong>Geboorte/Stiefkind</strong> voor iemands stiefkind, of <strong>Geadopteerd/Geadopteerd</strong> voor een kind dat door beiden is geadopteerd. Wijs het aan om te zien welke ouder welke is. Dit komt uit de relatie van het kind met elke ouder in het record van het gezin.</p>
+<h3 id="de-associaties-van-een-persoon">De associaties van een persoon <a id="a-persons-associations"></a></h3>
+<p>De zijbalk van een persoon toont ook diens <strong>Associaties</strong>: personen die er in de stamboom anders dan als familie mee verbonden zijn, zoals een peetouder, getuige, buur of zakenpartner, met die relatie naast elke naam. Dat zijn vaak de beste sporen als de familie zelf niets meer oplevert.</p>
+<p><strong>Vastprikken</strong> zet die persoon ernaast op het bord, en <strong>Tonen</strong> zoekt iemand op die er al hangt. Staan er meer nog niet op het bord, dan prikt <strong>Allemaal vastprikken</strong> ze allemaal op. Vastprikken verandert de stamboom nooit.</p>
+<h3 id="associaties-als-draad">Associaties als draad <a id="associations-as-yarn"></a></h3>
+<p>Staan beide personen op het bord, dan is hun associatie een paarse draad met erbij wat ze is (‘Godfather’, ‘DNA-overeenkomst’), of ‘geassocieerd’ als dat niet is vastgelegd. Dat is handig voor verbanden die u nog niet kunt plaatsen, zoals kleinkinderen in een overlijdensbericht van wie u de ouders nog niet kent.</p>
+<p>Wilt u er een toevoegen, sleep dan van de speld van de ene persoon naar die van de andere en kies dat ze geassocieerd zijn. Klik op de draad om in het vak te zeggen wat de tweede persoon van de eerste is. <strong>Verbinding verwijderen</strong> haalt de associatie weg als u opslaat, zoals bij elke andere draad.</p>
+<h3 id="kaartjes-en-hun-grootte">Kaartjes en hun grootte <a id="cards-and-their-sizes"></a></h3>
+<p>Elke soort record is een ander stuk papier: een systeemkaart voor een persoon, een kaart voor een plaats, een afdruk voor een foto, een getypt vel voor een bron. Elk kaartje heeft drie grootten, <strong>Pictogram</strong>, <strong>Kaartje</strong> en <strong>Dossier</strong>, te kiezen boven in de zijbalk. Dubbelklikken op een kaartje gaat naar de volgende grootte. Dossier toont meer details, en bij een plaats een kleine kaart als ze coördinaten heeft. Bij een gezin is Dossier een gezinsblad: het noemt de vader, de moeder en elk kind, of ze nu op het bord hangen of niet.</p>
+<p>De zijbalk van een kaartje toont de hoofdfeiten van het record. Een foto, of een persoon met een foto, toont ook de afbeelding. Bij een persoon is dat alleen het deel van de foto waarop die is aangewezen. Klik erop, of op <strong>Op volledige grootte bekijken en personen aanwijzen</strong>, om de hele foto te zien.</p>
+<h3 id="wat-de-tekens-op-een-kaartje-betekenen">Wat de tekens op een kaartje betekenen <a id="what-the-marks-on-a-card-mean"></a></h3>
+<ul>
+<li>Een rood stempel <strong>Onbewezen</strong>: een gebeurtenis die nog door niets in de stamboom wordt gestaafd. Verbind er een citaat of bron mee.</li>
+<li><strong>bijgewerkt</strong>, met potlood bovenaan: het record is in de stamboom gewijzigd sinds deze zaak het laatst is opgeslagen.</li>
+<li><strong>datum?</strong>, met potlood onderaan: een foto of document zonder datum. Zie <a href="#undated-photos-and-documents">Foto's en documenten zonder datum</a>.</li>
+<li>Een paperclip in plaats van een speld, en een gestippelde rand: een record dat op het bord is gemaakt en nog niet is opgeslagen.</li>
+<li>Een rood omcirkeld getal rechtsboven bij een persoon of gezin: hoeveel van hun gebeurtenissen nog door niets worden gestaafd. Zie hieronder.</li>
+</ul>
+<h3 id="gebeurtenissen-zonder-bewijs">Gebeurtenissen zonder bewijs <a id="events-with-no-evidence"></a></h3>
+<p>Het kaartje van een persoon of gezin toont een rood omcirkeld getal als aan sommige van hun gebeurtenissen (een geboorte, huwelijk, volkstelling) geen citaat hangt. Zo ziet u snel waar een zaak nog onderzoek nodig heeft. Wijs het aan om te lezen wat het telt.</p>
+<p>Selecteer het kaartje om die gebeurtenissen in de zijbalk te zien, onder <strong>Gebeurtenissen zonder bewijs</strong>, elk met de datum. <strong>Vastprikken</strong> hangt een gebeurtenis op het bord, met het stempel Onbewezen, zodat u er een bron of citaat mee kunt verbinden. Heeft elke gebeurtenis bewijs, dan verdwijnt het getal.</p>
+<p>Alleen gebeurtenissen die u in de stamboom mag zien worden geteld.</p>
+<h3 id="het-bewijs-bij-een-kaartje">Het bewijs bij een kaartje <a id="a-cards-evidence"></a></h3>
+<p>De zijbalk van een kaartje heeft een onderdeel <strong>Bewijs</strong> dat de citaten achter het record telt. Bij een persoon of gezin tellen citaten bij de eigen gebeurtenissen ook mee: een gezin waarvan het huwelijk is geciteerd is gestaafd, ook als er bij het gezin zelf niets is geciteerd. Er staat bij hoeveel ervan bij de gebeurtenissen horen.</p>
+<p>Citaten bij de relaties van een record tellen ook: bij de koppeling van een kind met het gezin van de ouders, een associatie, de rol van een persoon in een gebeurtenis, of de koppeling van een foto (zie <a href="data-model-and-editing.html#citing-a-parent-and-child-relationship">Een relatie tussen ouder en kind citeren</a>). Bij die staat ‘bij de relaties’. De koppeling van een persoon met de ouders telt alleen als het bord de gegevens van dat gezin heeft, bijvoorbeeld als het gezin is vastgeprikt.</p>
+<p>Is er over het record niets geciteerd, dan zegt het onderdeel <strong>Onbewezen</strong>. Zijn er gebeurtenissen bij die u niet kunt zien, dan zegt het alleen dat niets van wat u kunt zien is geciteerd, omdat er voor de rest bewijs kan zijn.</p>
+<h3 id="hoe-een-citaat-wordt-geschreven">Hoe een citaat wordt geschreven <a id="how-a-citation-is-written"></a></h3>
+<p>Het kaartje van een citaat, in de grootte Dossier, en zijn zijbalk tonen het citaat uitgeschreven in de citaatopmaak van de stamboom, dezelfde tekst als <strong>Opgemaakt citaat</strong> op de pagina van het citaat zelf: de bron op de eerste regel, dan waar erin en wanneer. Heeft een bron of citaat een eigen opmaak, of een eigen handmatige tekst, dan wordt die gebruikt. <strong>Kopiëren</strong> in de zijbalk kopieert het, met cursief en al, om in een document te plakken.</p>
+<p>Bewerkingen op het bord zijn meteen te zien, zowel in de standaardopmaak als in de eigen citaatsjablonen van de stamboom, dus een citaat dat u nog niet hebt opgeslagen ziet er al uit zoals het wordt. Een sjabloon dat meer doet dan velden lezen (een GOQL-functie zoals <code>len()</code>) wordt door de server ingevuld: tot u opslaat staat een citaat dat er een gebruikt in de standaardopmaak.</p>
+<h3 id="wat-een-citaat-zegt">Wat een citaat zegt <a id="what-a-citation-says"></a></h3>
+<p>Eén document kan meer dingen zeggen, en het ene is beter bewijs dan het andere: een overlijdensakte weet het overlijden uit de eerste hand, maar de geboorte alleen uit wat de familie zich herinnerde. De zijbalk van een citaat heeft het onderdeel <strong>Wat er staat</strong> om dat feit voor feit bij te houden.</p>
+<p><strong>Een feit toevoegen</strong> biedt de datums en plaatsen van de gebeurtenissen waar het citaat aan hangt, en dan andere veelvoorkomende feiten zoals een naam of ouders. U kunt ook iets anders typen. Bij elk feit kunt u dan aanklikken:</p>
+<ul>
+<li><strong>Primair</strong>, <strong>Secundair</strong> of <strong>Onbepaald</strong>: of de informatie komt van iemand die erbij was, van iemand die er niet bij was, of dat het niet te zeggen is;</li>
+<li><strong>Rechtstreeks</strong>, <strong>Indirect</strong> of <strong>Negatief</strong>: of het document het met zoveel woorden zegt, het alleen aangeeft, of iets zegt door het weg te laten.</li>
+</ul>
+<p>Beide zijn optioneel, en nog eens klikken wist er een. Het menu <strong>⋯</strong> naast een feit heeft een <strong>Betrouwbaarheid</strong> voor alleen dat feit (bijvoorbeeld Laag, als een goede bron een tikfout lijkt te hebben), en <strong>Over wie gaat het?</strong> voor als dat niet duidelijk is: kies één persoon, of twee voor een relatie.</p>
+<p>Elk feit wordt bewaard als kenmerk van het citaat met de naam ‘Fact’, zoals ‘Birth date; Secondary; Direct’. Het staat bij de kenmerken van het citaat, hier en in Gramps, en is daar te bewerken. De woorden worden altijd in het Engels bewaard, en een persoon met de Gramps-ID (‘Parents (I0012, I0013)’), dus wijzigt u iemands ID, wijzig die dan ook in het feit.</p>
+<h3 id="type-bron">Type bron <a id="source-type"></a></h3>
+<p>De zijbalk van een bron heeft een <strong>Type bron</strong>: <strong>Origineel</strong> (het document zelf), <strong>Afgeleid</strong> (een kopie, transcriptie of index) of <strong>Eigen werk</strong> (het eigen verhaal van iemand, zoals een familiegeschiedenis). De citaten ervan gebruiken hetzelfde type. Wijkt één citaat af van de rest van zijn bron, stel <strong>Type bron</strong> dan bij dat citaat in. Het wordt bewaard als kenmerk met de naam ‘Source type’.</p>
+<h3 id="wat-nu">Wat nu? <a id="whats-next"></a></h3>
+<p>Zoals de gramplet daarvoor in Gramps wijst het bord op wat er ontbreekt, maar alleen voor de records in deze zaak. De zijbalk van een kaartje toont <strong>Wat nu?</strong> als er iets ontbreekt, en een kaartje in de grootte Dossier noemt onderaan hetzelfde:</p>
+<ul>
+<li>bij een persoon: een voornaam, een achternaam, een geboorte (of doop), ouders, en een overlijden bij iemand die meer dan 110 jaar geleden is geboren;</li>
+<li>bij een gezin: de andere partner, en een huwelijk (tenzij het gezin als ongetrouwd is gemarkeerd);</li>
+<li>bij een gebeurtenis: een datum en een plaats;</li>
+<li>bij een gebeurtenis waarvan de citaten <a href="#what-a-citation-says">zeggen wat ze aantonen</a>: informatie uit de eerste hand, als alles over de datum of plaats secundair is; en rechtstreeks bewijs, als alles indirect of negatief is. Eén beter citaat is genoeg, en een feit waarbij dat open is gelaten telt nooit tegen.</li>
+</ul>
+<p>De niet-opgeslagen wijzigingen op het bord tellen mee, dus iemand op het bord met de ouders verbinden haalt ‘ouders’ meteen weg.</p>
+<h3 id="aan-de-slag-met-wat-er-ontbreekt">Aan de slag met wat er ontbreekt <a id="acting-on-whats-next"></a></h3>
+<p>Wat er ontbreekt staat er als knoppen, zowel in de zijbalk van een kaartje als onder <strong>Wat nu?</strong> bij Notities bij de zaak. Erop klikken voegt het ontbrekende toe, al verbonden met het kaartje, en selecteert het zodat u het kunt invullen:</p>
+<ul>
+<li><strong>+ geboorte</strong>, <strong>+ overlijden</strong> of <strong>+ huwelijk</strong> voegt die gebeurtenis toe;</li>
+<li><strong>+ ouders</strong> voegt het gezin van de ouders toe, met de persoon als kind, boven diens kaartje;</li>
+<li><strong>+ andere partner</strong> voegt een nieuwe persoon toe als de andere partner van het gezin.</li>
+</ul>
+<p>Zoals al het andere op het bord is elk een los eindje tot u opslaat, en <strong>Verwijderen</strong> neemt het terug. Wat u op het kaartje zelf invult (een naam, of de datum of plaats van een gebeurtenis) staat bij de eigen velden van het kaartje; bij Notities bij de zaak selecteert erop klikken dat kaartje. De knoppen verschijnen alleen voor wie het bord kan opslaan.</p>
+<h3 id="draad">Draad <a id="yarn"></a></h3>
+<p>Draad toont hoe records in de stamboom verbonden zijn, en de kleur zegt hoe:</p>
+<ul>
+<li><strong>Rood</strong>: familie (ouders, kinderen, partners).</li>
+<li><strong>Blauw</strong>: wanneer en waar (de gebeurtenissen van een persoon of gezin, de plaats van een gebeurtenis).</li>
+<li><strong>Groen</strong>: bewijs. Alleen citaten, bronnen en opslagplaatsen zijn groen.</li>
+<li><strong>Paars</strong>: een associatie (een peetouder, een DNA-overeenkomst, ...).</li>
+<li><strong>Grijs</strong>: een foto of een notitie.</li>
+</ul>
+<p>Wilt u twee records verbinden, sleep dan van de speld van het ene kaartje naar het andere en kies wat het verband is (dat Anna een kind van John en Ruth is, dat het bewijs voor het huwelijk is, ...). Laat u de draad los op een leeg deel van het bord, dan maakt u een nieuw record dat al met het eerste is verbonden.</p>
+<p>Klik op een draad om te zien wat hij zegt. <strong>Verbinding verwijderen</strong> haalt hem weg als u opslaat. Beide records blijven in de stamboom, en <strong>Terugzetten</strong> draait het voor het opslaan terug.</p>
+<h3 id="rondkijken">Rondkijken <a id="moving-around"></a></h3>
+<p>Sleep het lege bord om rond te kijken, en zoom met het muiswiel of door te knijpen. <strong>Passend</strong> toont elk kaartje en plakbriefje tegelijk. <strong>Opruimen</strong> hangt de kaartjes en plakbriefjes recht en dichter bij elkaar. <strong>Maak ongedaan</strong> in de melding erna zet ze terug waar ze hingen.</p>
+<p>De zijbalk rechts maakt u breder of smaller door de linkerrand te verslepen. Dubbelklik op de rand om hem terug te zetten.</p>
+<h3 id="meer-kaartjes-selecteren">Meer kaartjes selecteren <a id="selecting-several-cards"></a></h3>
+<p>Wilt u met meer kaartjes tegelijk werken, houd dan <strong>Ctrl</strong> (<strong>⌘</strong> op een Mac) of <strong>Shift</strong> ingedrukt en klik op elk. Zo nog eens op een geselecteerd kaartje klikken haalt het eruit. Of houd <strong>Shift</strong> ingedrukt en sleep over het lege bord om een kader te tekenen: alles wat het raakt wordt geselecteerd. Plakbriefjes selecteert u op dezelfde manier.</p>
+<p>Sleep een van de geselecteerde kaartjes en ze bewegen allemaal mee, op dezelfde plek ten opzichte van elkaar.</p>
+<p>De zijbalk noemt wat er is geselecteerd. Daar zet u alle kaartjes tegelijk op <strong>Pictogram</strong>, <strong>Kaartje</strong> of <strong>Dossier</strong>, schikt u met <strong>Schikken</strong> alleen die kaartjes (zie hieronder), of haalt u ze met <strong>Alles losmaken</strong> samen van het bord. Geselecteerde plakbriefjes blijven dan hangen. Zoals bij één kaartje verandert losmaken de stamboom nooit, en <strong>Maak ongedaan</strong> in de melding zet ze allemaal terug.</p>
+<p>Selecteer precies twee personen en de zijbalk toont hoe ze verwant zijn (zie <a href="#how-two-people-are-related">Hoe twee personen verwant zijn</a>). U kunt ze dan nog steeds samen verslepen.</p>
+<h3 id="het-bord-schikken">Het bord schikken <a id="arranging-the-board"></a></h3>
+<p><strong>Schikken</strong> in de werkbalk deelt het bord voor u in, op een van twee manieren: <strong>Als stamboom</strong> of <strong>In cirkels</strong>.</p>
+<p><strong>Als stamboom</strong>: personen komen in rijen, één generatie per rij, met elk gezin op een eigen rij tussen de ouders en hun kinderen. Wie in de familie trouwde komt op de rij van de partner.</p>
+<p>De andere kaartjes komen in een kolom naast de persoon of het gezin waarmee ze verbonden zijn: een gebeurtenis naast haar persoon, en de plaats en citaten van die gebeurtenis ook. Een plakbriefje komt onder aan de kolom van het kaartje waar het over gaat (het eerste, als de lijnen naar meer gaan). Kaartjes en plakbriefjes die nergens mee verbonden zijn komen in rijen eronder. Binnen elke rij houden kaartjes hun volgorde van links naar rechts, waar de stamboom dat toelaat.</p>
+<p><strong>In cirkels</strong>: het kaartje met de meeste verbindingen komt in het midden. De kaartjes die ermee verbonden zijn komen er in een ring omheen, die daarmee verbonden zijn in de volgende ring, enzovoort. Elke verbinding telt: draad, de ouders en kinderen van een gezin, en de lijnen van een plakbriefje naar de kaartjes waar het over gaat. Elk kaartje staat aan de kant van zijn ring die het dichtst bij het kaartje binnenin ligt waarmee het verbonden is, zodat een citaat net buiten de gebeurtenis komt die het staaft. Groepen kaartjes zonder onderling verband krijgen eigen cirkels naast elkaar, en kaartjes die nergens mee verbonden zijn komen in rijen eronder.</p>
+<p>De knop in de werkbalk schikt altijd het hele bord. Wilt u er maar enkele schikken, selecteer die dan (zie <a href="#selecting-several-cards">Meer kaartjes selecteren</a>) en gebruik <strong>Schikken</strong> in de zijbalk: die kaartjes, en plakbriefjes die mee zijn geselecteerd, worden ter plekke geschikt, en de rest van het bord blijft staan. <strong>Maak ongedaan</strong> in de melding erna zet alles terug.</p>
+<h3 id="plakbriefjes">Plakbriefjes <a id="sticky-notes"></a></h3>
+<p>Een plakbriefje is een vermoeden dat u in het oog wilt houden, zoals ‘Is de Mary in de volkstelling van 1880 misschien de moeder van Ruth?’. Voeg er een toe via <strong>Toevoegen…</strong>, onder <strong>Alleen op dit bord</strong>, en typ in de zijbalk. Sleep briefjes rond zoals kaartjes. <strong>Weggooien</strong> verwijdert er een.</p>
+<p>Plakbriefjes worden met het dossier opgeslagen, dus wie de zaak opent ziet ze. Ze komen nooit in de stamboom, en er kan geen draad aan.</p>
+<h3 id="waar-een-plakbriefje-over-gaat">Waar een plakbriefje over gaat <a id="what-a-sticky-note-is-about"></a></h3>
+<p>Een briefje kan verwijzen naar de kaartjes waar het over gaat, zoals ‘Handtekeningen lijken niet te kloppen?’ naast twee ondertekende documenten. Sleep van het plakband boven aan het briefje naar een kaartje, en een gestippelde potloodlijn verbindt ze. Doe het opnieuw voor elk kaartje. Of kies de kaartjes in de zijbalk van het briefje, in de lijst <strong>Over deze kaartjes</strong>, waar u er ook een weghaalt.</p>
+<p>De lijnen zijn alleen tekens op het bord, geen verbindingen in de stamboom, dus ze lijken helemaal niet op draad. Het briefje of een van zijn kaartjes selecteren maakt de lijnen donkerder. Een kaartje losmaken haalt ook zijn lijnen weg. In de lijst Dossiers staat onder de tekst van elk briefje waar het over gaat.</p>
+<h2 id="aan-de-records-werken">Aan de records werken <a id="working-on-the-records"></a></h2>
+<h3 id="op-een-kaartje-bewerken">Op een kaartje bewerken <a id="editing-on-a-card"></a></h3>
+<p>In de zijbalk van een kaartje wijzigt u de hoofdfeiten van een record: de naam en het geslacht van een persoon, het type, de datum, plaats en beschrijving van een gebeurtenis, de naam van een plaats, de titel, auteur en het <a href="#source-type">type</a> van een bron, <a href="#what-a-citation-says">wat een citaat zegt</a>, de tekst van een notitie. Elke bewerking wordt een los eindje. Al het andere wijzigt u nog steeds in de editors elders in de app.</p>
+<h3 id="een-record-in-zijn-lijst-openen">Een record in zijn lijst openen <a id="opening-a-record-in-its-list"></a></h3>
+<p>De zijbalk van een kaartje heeft een link naar de eigen lijst van het record, zoals <strong>Openen in Personen</strong> of <strong>Openen in Plaatsen</strong>, met het record al geselecteerd. Daar vindt u de volledige editor, alles wat ernaar verwijst, en de geschiedenis. Het bord blijft zoals u het achterliet, dus <strong>Terug</strong> in de kop brengt u er meteen weer heen. Ctrl+klik (⌘+klik op een Mac) opent de lijst in een nieuw tabblad.</p>
+<p>De lijst toont het record zoals het in de stamboom staat. Hebt u het op het bord gewijzigd en nog niet opgeslagen, dan zegt een opmerking onder de link dat uw wijzigingen daar nog niet te zien zijn. Een nieuw record dat nog niet is opgeslagen heeft geen link, omdat het nog niet in de stamboom staat.</p>
+<h3 id="andere-websites-doorzoeken">Andere websites doorzoeken <a id="searching-other-websites"></a></h3>
+<p>De zijbalk van een persoon heeft een knop <strong>Externe zoekopdracht</strong>. Die opent hetzelfde zwevende venster als <strong>Externe zoekopdracht</strong> op de pagina van een persoon (zie <a href="data-model-and-editing.html#searching-other-genealogy-websites">Andere genealogiewebsites doorzoeken</a>), met links naar die persoon op FamilySearch, Ancestry, WikiTree en andere sites. Het venster blijft staan terwijl u op het bord werkt, zodat u sporen kunt blijven nagaan terwijl u records vastprikt en verbindt.</p>
+<p>De zoekopdracht gebruikt de persoon zoals die op het bord staat, met wijzigingen die u nog niet hebt opgeslagen: een verbeterde naam, of een geboorte die u net met datum en plaats hebt toegevoegd. Een andere persoon selecteren en weer op <strong>Externe zoekopdracht</strong> klikken schakelt het venster daarnaar over.</p>
+<h3 id="wat-de-stamboom-verandert">Wat de stamboom verandert <a id="what-changes-the-tree"></a></h3>
+<p>Op elke knop die bij het opslaan de stamboom verandert staat een klein boompje: een verbinding toevoegen of verwijderen, een nieuw record, een bewerking, een gezicht aanwijzen op een foto. Knoppen zonder boompje, zoals <strong>Vastprikken</strong> en <strong>Losmaken</strong>, en een kaartje of plakbriefje verplaatsen, veranderen alleen het bord.</p>
+<p>Elke keer dat er iets aan uw losse eindjes wordt toegevoegd zegt een korte melding dat, en knippert het aantal in de werkbalk.</p>
+<h3 id="fotos-en-de-personen-erop">Foto's en de personen erop <a id="photos-and-the-people-in-them"></a></h3>
+<p>De zijbalk van een foto toont <strong>Op deze foto</strong>: iedereen die er volgens de stamboom op staat, met een uitsnede van elk gezicht, plus wie u op het bord hebt toegevoegd en nog niet opgeslagen. Een gestippelde <strong>?</strong> betekent dat de persoon op de foto staat, maar dat nog niet is aangegeven waar. De <strong>⋯</strong> naast een persoon heeft <strong>Op de foto aanwijzen…</strong> (of <strong>Wijzigen waar ze staan…</strong>) en <strong>Niet op deze foto</strong>.</p>
+<p>De zijbalk van een persoon heeft een onderdeel <strong>Foto</strong>: de foto op het kaartje, met dezelfde keuzes. Staat die ook op andere foto's, dan maakt <strong>Op het kaartje gebruiken</strong> een daarvan de foto op het kaartje.</p>
+<p>Wilt u iemand aan een foto toevoegen, open die dan met <strong>Op volledige grootte bekijken en personen aanwijzen</strong> en teken een kader om het gezicht (zie <a href="stories-and-photos.html#identifying-people-in-a-photo">Personen op een foto aanwijzen</a>). Op het bord wordt dat een los eindje zoals al het andere.</p>
+<h3 id="hoe-twee-personen-verwant-zijn">Hoe twee personen verwant zijn <a id="how-two-people-are-related"></a></h3>
+<p>Selecteer één persoon en <strong>Ctrl+klik</strong> (<strong>⌘+klik</strong> op een Mac) dan op een ander. Beide kaartjes krijgen een rode cirkel, en de zijbalk zegt hoe ze verwant zijn, met een grafiek van het pad ertussen. U kunt ook in de zijbalk van een persoon vragen hoe die verwant is, en iemand anders op het bord kiezen.</p>
+<p>Van daaruit prikt u iedereen op dat pad op het bord, met de gezinnen die hen verbinden, tussen de twee kaartjes in, zodat de draad de hele keten toont. <strong>Netwerk</strong> opent dezelfde grafiek in een eigen venster.</p>
+<p>De zoekopdracht gebruikt de opgeslagen stamboom. Zijn er losse eindjes, dan zegt de zijbalk dat: sla op om verbindingen mee te nemen die u net op het bord hebt gemaakt.</p>
+<h2 id="een-spoor-gevonden">Een spoor gevonden? <a id="got-a-lead"></a></h2>
+<p><strong>Een spoor gevonden?</strong>, in de werkbalk, maakt van één document of foto records die ernaar verwijzen, met enkele gewone vragen in de zijbalk. U kunt op elk moment stoppen en op het bord met de hand verder, omdat elk antwoord meteen aan het bord wordt toegevoegd.</p>
+<ol>
+<li><p><strong>Begin met het bewijs zelf.</strong> Kies een scan of foto, sleep het bestand van uw computer naar het gestippelde vak, zoek er een die al in de Media van de stamboom staat door een deel van de titel of het pad te typen, of klik op <strong>Ik heb geen kopie</strong>. Een nieuw bestand gaat naar de Media van de stamboom zodra u het kiest of neerzet. Al het andere wacht op Opslaan. <strong>In map zetten</strong> bergt het op in een van de mappen van de lijst Media (zie <a href="stories-and-photos.html#folders-for-photos-and-documents">Mappen</a>), of in een nieuwe die u typt, zoals <code>Census/1900</code>. De gids onthoudt de map voor de volgende keer.</p>
+</li>
+<li><p><strong>Wat is het?</strong> Kies een soort (een foto, een geboorteakte, een pagina van een volkstelling, ...) en geef het een korte titel. Dit wordt de bron, met een citaat ervan, waar elk feit uit het document naar verwijst. Hebt u een bestand gekozen, dan kiest u hier ook aan welke records het wordt gekoppeld (zie hieronder <a href="#where-the-file-goes">Waar het bestand heen gaat</a>). Met <strong>Meer details voor het citaat</strong> vult u de rest van het citaat nu al in (zie <a href="#more-details-for-the-citation">hieronder</a>).</p>
+<p>Is het een deel van een bron die al in de stamboom staat, zoals een andere pagina van dezelfde volkstelling, kies die bron dan onder <strong>Of een deel van een bron die al in de stamboom staat</strong>: de bronnen op het bord en die u onlangs hebt bezocht worden aangeboden, of zoek er een. Zeg dan <strong>Waar in de bron?</strong> (een pagina, een inschrijving). Er komt alleen een nieuw citaat van die bron bij, en de volgende vraag wordt overgeslagen, omdat de bron al zegt waar ze wordt bewaard. Het bestand gaat nooit naar die bron, want die staat voor de hele volkstelling of het hele register, niet voor deze pagina.</p>
+</li>
+<li><p><strong>Hoe komt u eraan?</strong> Een archief, een bibliotheek, of iets nieuws zoals ‘de verzameling van tante Martha’. Dit kunt u overslaan.</p>
+</li>
+<li><p><strong>Wie staat erop, of wordt erin genoemd?</strong> Uw naaste familie wordt eerst aangeboden, uitgaand van uw centrale persoon (de gids vraagt wie u bent als u er geen hebt ingesteld). Is er iemand uit de stamboom genoemd, dan wordt ook diens naaste familie (ouders, broers en zussen, partners, kinderen) aangeboden, onder <strong>Hun gezinnen</strong>. U kunt ook in de stamboom zoeken of iemand nieuw toevoegen. Bij iemand nieuw legt <strong>Hoe zijn ze verwant?</strong> het verband: kies wat die is (<strong>Een kind van</strong>, <strong>Een ouder van</strong>, <strong>Een broer of zus van</strong>, <strong>Een partner van</strong>) en van wie, uit ieder ander in het document, uzelf of uw ouders, en dan <strong>Vastknopen</strong>. Een kind van iemand met een partner komt in het gezin van dat paar. <strong>Nog niet zeker</strong> laat het voor later.</p>
+</li>
+<li><p><strong>Wat is de gelegenheid?</strong> Een bruiloft, geboorte, doop, diploma-uitreiking, overlijden, begrafenis, volkstelling, reünie of iets anders. De soort document die u in stap 2 koos geeft een eerste keuze (een pagina van een volkstelling begint op Volkstelling, een overlijdensakte op Overlijden), die u kunt wijzigen. Heeft de stamboom de gelegenheid al, dan vraagt de gids <strong>Is dit dezelfde?</strong>. Zo ja, dan wordt het document bewijs ervoor. Zo niet, geef dan de datum (een jaar is genoeg) en de plaats. Bij iets anders geeft <strong>Wat was het?</strong> er een naam aan als u die weet; blijft het leeg, dan wordt het een gebeurtenis van onbekend type.</p>
+</li>
+<li><p><strong>Welke rol hadden de anderen?</strong> Getuige, bruidsmeisje, getuige van de bruidegom, gast, voorganger, familielid, of iets anders.</p>
+</li>
+</ol>
+<p>Als het klaar is kiest u <strong>Opslaan…</strong>, begint u <strong>Een ander document</strong>, of <strong>Sluiten</strong>.</p>
+<h3 id="waar-het-bestand-heen-gaat">Waar het bestand heen gaat <a id="where-the-file-goes"></a></h3>
+<p>De soort document die u kiest bepaalt aan welke records het bestand wordt gekoppeld. Een foto gaat naar de bron, het citaat, de gelegenheid en iedereen erop, zodat ze in hun galerijen staat en hun portret kan zijn. Een pagina van een volkstelling, een akte of een krantenknipsel gaat alleen naar het citaat, zodat een volkstelling niet ieders foto wordt. Een brief gaat naar de bron, het citaat en de personen erin.</p>
+<p>Wilt u dat wijzigen, vink dan onder <strong>Wat is het?</strong> <strong>De bron</strong>, <strong>Dit citaat</strong>, <strong>De gelegenheid</strong> en <strong>De personen erin</strong> aan of uit. Uw keuze geldt voor de rest van dat document.</p>
+<h3 id="meer-details-voor-het-citaat">Meer details voor het citaat <a id="more-details-for-the-citation"></a></h3>
+<p>Onder <strong>Wat is het?</strong> opent <strong>Meer details voor het citaat</strong> de velden die uw citaatopmaak uitschrijft, zodat u ze meteen kunt invullen in plaats van ze later een voor een aan de bron en het citaat toe te voegen. Het blijft dicht tenzij u het opent, en eenmaal open blijft het de volgende keer open.</p>
+<p>De velden komen uit de opmaak zelf. Bij de standaardopmaak van Gramps zijn dat de auteur, publicatie-informatie en afkorting van de bron, en de pagina en datum van het citaat. Bij een van de eigen sjablonen van de stamboom (zie <a href="citations.html">Citaten</a>) is het wat dat sjabloon gebruikt, zoals <strong>Place</strong> bij de bron en <strong>Item</strong> en <strong>Film</strong> bij het citaat van een archiefstuk. Vul in wat u weet en laat de rest leeg.</p>
+<p>Onder de velden toont de gids het citaat zoals het wordt geschreven, terwijl u typt. Heeft de stamboom eigen sjablonen, dan toont <strong>Citaatsjabloon</strong> bij een nieuwe bron het citaat naast elkaar in elk ervan, zodat u op het uiterlijk kunt kiezen. Er een kiezen vraagt om wat die opmaak uitschrijft. Een ander kiezen dan dat van de stamboom legt het bij de bron vast, zodat al haar citaten het gebruiken. Bij een pagina van een bron die al in de stamboom staat gebruikt de gids de opmaak van die bron en vraagt hij alleen naar dit citaat; de bron zelf verandert niet.</p>
+<h3 id="beginnen-met-een-bestand-dat-al-in-de-stamboom-staat">Beginnen met een bestand dat al in de stamboom staat <a id="starting-from-a-file-already-in-the-tree"></a></h3>
+<p>Staat de foto of het document al in de Media van de stamboom, dan kunt u bij het bestand beginnen in plaats van bij het bord. Selecteer het in de lijst Media (als lijst of met mappen) en klik boven de details op <strong>Een spoor gevonden?</strong>.</p>
+<p>Dit opent een nieuw, niet-opgeslagen bewijsbord waarop het bestand al hangt en de gids bij <strong>Wat is het?</strong> staat, zodat u het niet opnieuw hoeft te zoeken. Vandaar werkt alles zoals hierboven, en er wordt niets opgeslagen tot u bij het bord <strong>Opslaan…</strong> kiest. De knop is er alleen voor wie de stamboom kan wijzigen.</p>
+<h3 id="teruggaan-en-later-verder">Teruggaan, en later verder <a id="going-back-and-picking-up-later"></a></h3>
+<p><strong>← Terug</strong>, naast de voortgangsbalk, gaat naar de vorige stap. U kunt ook op elk deel van de voortgangsbalk klikken waar u al bent geweest om er meteen heen te gaan, en nog eens klikken om terug te komen.</p>
+<p>Bij een stap die u al hebt beantwoord (het bestand, wat het is, hoe u eraan komt, de gelegenheid) toont de gids <strong>Uw antwoord</strong>. <strong>Doorgaan</strong> gaat verder zonder iets te wijzigen. <strong>Opnieuw beantwoorden</strong> neemt terug wat dat antwoord toevoegde, zodat u anders kunt antwoorden. Eerst staat er hoeveel losse eindjes worden teruggenomen, met alles wat er sindsdien op voortbouwt: <strong>Wat is het?</strong> opnieuw beantwoorden neemt ook de personen terug die ernaar verwijzen. In de stappen voor wie erop staat en welke rol ze hadden voegt u gewoon meer toe of wijzigt u een rol.</p>
+<p>Verlaat u het bord halverwege, dan wordt de gids met het niet-opgeslagen werk van de zaak in uw browser bewaard. Open de zaak weer en hij staat waar u hem liet. Een los eindje terugnemen vanuit Notities bij de zaak of met Ctrl+Z (⌘+Z) haalt het antwoord ook uit de gids. Eenmaal opgeslagen staat een antwoord in de stamboom, dus de gids toont het nog, maar biedt niet aan het opnieuw te beantwoorden; wijzig het dan in de stamboom.</p>
+<p>Gooit u de zaak voor het opslaan weg, dan biedt het venster bij het sluiten aan ook de bestanden te verwijderen die u ervoor hebt geüpload.</p>
+<h2 id="opslaan">Opslaan <a id="saving"></a></h2>
+<h3 id="losse-eindjes">Losse eindjes <a id="loose-ends"></a></h3>
+<p><strong>Notities bij de zaak</strong>, in de zijbalk als er niets is geselecteerd, toont uw losse eindjes: elke wijziging die op opslaan wacht, op volgorde. <strong>Tonen</strong> zoekt er een op het bord op. <strong>Verwijderen</strong> haalt er een weg, met alles wat ervan afhangt. Ctrl+Z (⌘+Z) haalt de laatste weg.</p>
+<p>Daar staan ook de naam, vraag en notities van de zaak, en <strong>Open vragen</strong>: kaartjes die nergens mee verbonden zijn, gebeurtenissen zonder bewijs, wat er nu te doen is, en foto's en documenten zonder datum. <strong>Nog geen bewijs</strong> noemt elke gebeurtenis één keer, of ze nu zelf op het bord hangt of bij een persoon of gezin erop hoort. <strong>Vastprikken</strong> hangt er een op die nog niet op het bord staat, zodat u er een bron mee kunt verbinden.</p>
+<h3 id="fotos-en-documenten-zonder-datum">Foto's en documenten zonder datum <a id="undated-photos-and-documents"></a></h3>
+<p>Een foto, scan of ander bestand op het bord zonder eigen datum staat onder <strong>Wanneer is hij gemaakt?</strong> als het een afbeelding is, en onder <strong>Van wanneer is het?</strong> bij al het andere, zoals een boek, brief of opname.</p>
+<p>Een bestand dat aan een gebeurtenis of citaat met een datum is gekoppeld staat er niet bij: de datum komt daarvandaan. Alleen gebeurtenissen en citaten die het bord heeft geladen tellen mee, dus een bestand bij een gebeurtenis elders in de stamboom kan er nog staan tot die gebeurtenis op het bord hangt of bij een persoon of gezin erop hoort.</p>
+<h3 id="het-bord-opslaan">Het bord opslaan <a id="saving-the-board"></a></h3>
+<p><strong>Opslaan</strong> toont elk los eindje met een selectievakje. Vink uit waar u nog niet zeker van bent; die blijven voor later op het bord. <strong>Opslaan</strong> zet de aangevinkte allemaal samen in de stamboom, als één wijziging in de Geschiedenis ervan, dus één keer <strong>Maak ongedaan</strong> neemt alles terug. De melding na het opslaan heeft die knop ook. Het dossier zelf (de naam, notities, kaartjes en plakbriefjes) wordt mee opgeslagen.</p>
+<p>Heeft iemand anders een van deze records gewijzigd sinds u het bord opende, dan wordt er niets opgeslagen en zegt het bord dat, in plaats van die wijziging te overschrijven. Open het bord opnieuw om haar te zien.</p>
+<p>Opslaan vereist rechten als Redacteur. Iedereen die de stamboom kan bekijken kan een zaak openen, records vastprikken en het bord schikken. Die indeling wordt in de eigen browser bewaard.</p>
+<h3 id="als-de-stamboom-onder-een-zaak-verandert">Als de stamboom onder een zaak verandert <a id="when-the-tree-changes-under-a-case"></a></h3>
+<p>Opent u een zaak, dan zegt een gele balk of er kaartjes zijn die sinds het laatste opslaan in de stamboom zijn gewijzigd, of zijn verwijderd (<strong>Losmaken</strong> ruimt die op), of dat u een niet-opgeslagen wijziging nog eens moet bekijken omdat het record sindsdien is veranderd.</p>
+<h2 id="een-zaak-delen">Een zaak delen <a id="sharing-a-case"></a></h2>
+<h3 id="een-zaak-bespreken">Een zaak bespreken <a id="discussing-a-case"></a></h3>
+<p><strong>Deze zaak bespreken</strong>, bij Notities bij de zaak, begint er een discussie over in <a href="messaging.html">Berichten</a>. Is er al een, dan zegt de knop <strong>Bewijsbord bespreken</strong>, en heeft de discussie een link terug naar het bord. Een zaak moet zijn opgeslagen voordat u haar kunt bespreken.</p>
+<h3 id="de-zaak-uitschrijven">De zaak uitschrijven <a id="writing-up-the-case"></a></h3>
+<p><strong>De zaak uitschrijven</strong>, bij Notities bij de zaak, maakt van het bord een kort document dat u elders verder kunt bewerken. Het begint met de naam van de zaak, haar vraag, haar status en conclusie, en uw notities erbij. Dan volgen <strong>Wie erbij betrokken is</strong> (de vastgeprikte personen en gezinnen), <strong>Wat er is gebeurd</strong> (hun gebeurtenissen op datum, met datums en plaatsen), <strong>Bewijs</strong> (de vastgeprikte bronnen, citaten, foto's en notities) en uw plakbriefjes.</p>
+<p>Na elk feit staat een klein nummer voor elk citaat dat het staaft, en de genummerde eindnoten achteraan schrijven die citaten uit in de citaatopmaak van de stamboom. Alleen citaten die op het bord hangen krijgen eindnoten, tenzij u <strong>Eindnoten voor elk citaat bij deze records</strong> aanvinkt.</p>
+<p>Heeft een vastgeprikt citaat of een vastgeprikte bron feiten of een type bron (zie <a href="#what-a-citation-says">Wat een citaat zegt</a>), dan vertelt de uitwerking die ook. Zie hieronder <a href="#weighing-the-evidence">Het bewijs wegen</a>.</p>
+<p>De uitwerking toont het bord zoals het nu is, met losse eindjes die nog niet zijn opgeslagen. <strong>Kopiëren</strong> zet haar op het klembord met koppen en cursief, klaar om in een tekstverwerker of e-mail te plakken. <strong>Als notitie opslaan</strong> voegt haar aan de stamboom toe als notitie op het bord; zoals elk los eindje komt die in de stamboom als u opslaat, en tot dan kunt u haar terugnemen.</p>
+<h3 id="het-bewijs-wegen">Het bewijs wegen <a id="weighing-the-evidence"></a></h3>
+<p>Zeggen de citaten in een zaak wat ze aantonen, dan gebruikt de uitwerking dat op drie plekken:</p>
+<ul>
+<li><strong>Bewijs</strong> is gegroepeerd in originele en afgeleide bronnen en eigen werk, met onder elk citaat zijn feiten. Foto's, documenten en notities komen als laatste, in een eigen groep.</li>
+<li><strong>Feiten en hun bewijs</strong> is een tabel met een rij voor elk feit en citaat. De rijen van één feit staan bij elkaar, zodat u in één oogopslag ziet dat bijvoorbeeld een geboortedatum alleen op secundaire informatie rust.</li>
+<li>Elke genummerde eindnoot voegt toe wat haar citaat aantoont, bijvoorbeeld dat het een originele bron is met primaire informatie en rechtstreeks bewijs voor de overlijdensdatum.</li>
+</ul>
+<p>De tabel gaat over dezelfde citaten als de eindnoten. Notities kunnen geen tabel bevatten, dus met <strong>Als notitie opslaan</strong> wordt het een lijst onder elk feit. In een tekstverwerker plakken houdt de tabel. Een zaak waarin niets is ingevuld wordt zonder dit alles uitgeschreven.</p>
+<h3 id="een-zaak-downloaden">Een zaak downloaden <a id="downloading-a-case"></a></h3>
+<p><strong>Dit dossier downloaden</strong>, bij Notities bij de zaak, slaat de zaak op in een bestand: het bord, de notities, en een kopie van elk vastgeprikt record, om te bewaren of te delen. Losse eindjes die nog niet zijn opgeslagen worden alleen vermeld.</p>
+</article>
+<footer><a href="https://github.com/dsblank/gramps-connect/wiki/Evidence-Board.nl">GitHub Wiki</a></footer>
+</main>
+</div>
+</body>
+</html>
