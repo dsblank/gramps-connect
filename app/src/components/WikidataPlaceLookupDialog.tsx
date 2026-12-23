@@ -13,11 +13,14 @@ import { MEDIA_VIEW, PLACE_VIEW } from "../store/views";
 import { createHandle, createObjects, fetchPlainObject, updateObject } from "../store/objectsApi";
 import { getViewStore } from "../store/registry";
 import {
-  fetchDisambiguationCandidates, fetchWikidataChain, fetchWikidataGeoshape, geoshapeColorFor, isLikelyPlace, normalizePlaceName, rankWikidataResults,
+  fetchDisambiguationCandidates, fetchWikidataChain, isLikelyPlace, normalizePlaceName, rankWikidataResults,
   searchWikidata, searchWikidataPlaces, wikidataItemUrl,
   type WikidataDisambiguation, type WikidataLabel, type WikidataPlaceNode, type WikidataSearchResult,
 } from "../store/wikidataApi";
-import { createOverlay, findOverlayTagHandle, isOverlay } from "../store/mapOverlays";
+import { findOverlayTagHandle, isOverlay } from "../store/mapOverlays";
+import type { PendingOutline } from "../store/pendingOutline";
+import { PENDING_OUTLINE_KEY } from "../store/pendingOutlineKey";
+import { parseCoords } from "../store/visualData";
 import { fetchOverlaySource } from "../store/kmlMedia";
 import { getDisplaySettings } from "../store/displaySettings";
 import { PLACE_TYPE_VALUES, formatPlace, type PlaceRecord } from "../store/placeDisplay";
@@ -125,64 +128,44 @@ function hierarchyTitleUpTo(rows: ChainRow[], index: number): string {
   return formatPlace((h) => records.get(h), leaf, formats[active] ?? formats[0]) ?? rows[index].node.label;
 }
 
-/** Fetches `node`'s Wikidata geoshape (if any), uploads it as a KML Media
- * object, and returns a MediaRef for it -- `undefined` when there's no
- * P3896 claim or the Commons fetch/parse came back empty, same "contributes
- * nothing" fallback as fetchWikidataGeoshape itself. Shared by the ancestor-
- * row loop and the leaf place in handleApply below, so a place gets the
- * same outline/color treatment regardless of which side of the chain it's
- * on. */
-async function fetchOutlineMedia(
-  token: string,
-  node: WikidataPlaceNode,
-  typeOverride: string
-): Promise<Record<string, unknown> | undefined> {
-  if (!node.geoshapeTitle) return undefined;
-  const features = await fetchWikidataGeoshape(node.geoshapeTitle);
-  if (features.length === 0) return undefined;
-  // Same name as the media desc set below -- fetchAllKmlRegions reads a
-  // Polygon's `properties.name` as its label (see kmlMedia.ts), and
-  // Commons' geoshape data carries no name of its own, so without this the
-  // outline shows up unlabeled.
-  const color = geoshapeColorFor(typeOverride || node.placeType, node.qid);
-  for (const feature of features) {
-    feature.properties = { ...feature.properties, name: node.label, color };
-  }
-  // A map overlay like any other (mapOverlays.ts), described after the
-  // place (not e.g. "Alabama outline"): this is what the Media view's list
-  // and MediaThumbnail's hover text show, and it should read the same way
-  // any other place-named attachment does.
-  // The Wikidata item is recorded as the overlay's source, so a later
-  // lookup of the same place can tell it already has this outline (see
-  // hasWikidataOutline).
-  const mediaHandle = await createOverlay(token, features, [], node.label, wikidataItemUrl(node.qid));
-  return { _class: "MediaRef", ref: mediaHandle };
+/** The outline to add to `node`'s place when it is saved, if it has one. */
+function outlineFor(node: WikidataPlaceNode, typeOverride: string): PendingOutline | undefined {
+  return node.geoshapeTitle
+    ? { qid: node.qid, label: node.label, shape: node.geoshapeTitle, placeType: typeOverride || node.placeType }
+    : undefined;
 }
 
-/** True when one of `mediaRefs` is already an overlay of `node`'s Wikidata
- * outline, so looking the same place up again doesn't attach a second
- * copy. An outline made by this dialog records its Wikidata item as the
- * overlay's source; an older one (made before that) has no source, so an
- * unsourced overlay named exactly like the place counts too. A media
- * object that can't be read is just not a match. */
-async function hasWikidataOutline(
-  token: string,
-  mediaRefs: { ref?: string }[],
-  node: WikidataPlaceNode
-): Promise<boolean> {
-  if (mediaRefs.length === 0) return false;
-  const tagHandle = await findOverlayTagHandle();
-  if (!tagHandle) return false;
-  const url = wikidataItemUrl(node.qid);
-  for (const { ref } of mediaRefs) {
-    if (!ref) continue;
-    const media = await fetchPlainObject(token, MEDIA_VIEW, ref).catch(() => undefined);
-    if (!isOverlay(media, tagHandle)) continue;
-    const source = await fetchOverlaySource(ref);
-    if (source === url) return true;
-    if (!source && (media as { desc?: string }).desc === node.label) return true;
-  }
-  return false;
+/** The map overlays among `mediaRefs`: their descriptions and what they
+ * were made from. One that can't be read is left out. */
+async function fetchOverlays(token: string, mediaRefs: { ref?: string }[]): Promise<ExistingOverlay[]> {
+  const tagHandle = mediaRefs.length > 0 ? await findOverlayTagHandle() : null;
+  if (!tagHandle) return [];
+  const found = await Promise.all(mediaRefs.map(async ({ ref }): Promise<ExistingOverlay | null> => {
+    const media = ref ? await fetchPlainObject(token, MEDIA_VIEW, ref).catch(() => undefined) : undefined;
+    if (!ref || !isOverlay(media, tagHandle)) return null;
+    return { desc: (media as { desc?: string }).desc ?? "", source: await fetchOverlaySource(ref).catch(() => undefined) };
+  }));
+  return found.filter((o): o is ExistingOverlay => o !== null);
+}
+
+interface ExistingOverlay {
+  desc: string;
+  source: string | undefined;
+}
+
+/** Whether one of them is `node`'s Wikidata outline. One made before
+ * overlays recorded their source counts if it's named after the place. */
+function hasOutlineOf(overlays: ExistingOverlay[], node: WikidataPlaceNode): boolean {
+  return overlays.some((o) => (o.source ? o.source === wikidataItemUrl(node.qid) : o.desc === node.label));
+}
+
+const isBlank = (value: unknown) => String(value ?? "").trim() === "";
+
+/** Whether the place has coordinates that Wikidata's would change. */
+function coordsDiffer(current: { lat: string; long: string } | null, node: WikidataPlaceNode): boolean {
+  if (!current || node.lat == null || node.long == null) return false;
+  const at = parseCoords(current.lat, current.long);
+  return !at || Math.abs(at[0] - node.lat) > 0.0001 || Math.abs(at[1] - node.long) > 0.0001;
 }
 
 /** Escapes a Wikidata label for splicing into a query_lang string literal
@@ -196,8 +179,8 @@ function escapeQueryLangString(value: string): string {
 type Phase =
   | { name: "search" }
   | { name: "resolving" }
-  | { name: "confirm"; rows: ChainRow[] }
-  | { name: "applying"; rows: ChainRow[] }
+  | { name: "confirm"; rows: ChainRow[]; overlays: ExistingOverlay[] }
+  | { name: "applying"; rows: ChainRow[]; overlays: ExistingOverlay[] }
   | { name: "error"; message: string };
 
 /** What a caller actually needs once "Apply" has created every new
@@ -229,19 +212,17 @@ export interface WikidataLookupResult {
   long: number | null;
   placeType: string | null;
   parentHandle: string | null;
-  /** A just-uploaded MediaRef for the leaf's own Wikidata outline, or null
-   * when it has none (no P3896 claim, a failed/empty Commons fetch, or the
-   * "Fetch place outlines" checkbox was off). Unlike an ancestor's own
-   * outline (attached inline above, since that place is created right
-   * here), the leaf isn't created/patched by this dialog at all -- see
-   * ChainRow.isLeaf -- so the caller (WikidataPlaceLookupButton) has to
-   * merge this into the place's own media_list itself, once that place's
-   * handle actually exists. */
-  mediaRef: Record<string, unknown> | null;
+  /** The leaf's own Wikidata outline, to be uploaded when the caller's
+   * place is saved (see pendingOutline.ts), or null when it has none or it
+   * wasn't asked for. */
+  outline: PendingOutline | null;
   /** The user ticked "Replace the name" on the confirm screen: the place's
    * existing name (and title) give way to Wikidata's, the old name kept as
    * an alternative name. Without it an existing name is never touched. */
   replaceName?: boolean;
+  /** Likewise "Replace the coordinates": without it, coordinates the place
+   * already has are never touched. */
+  replaceCoords?: boolean;
 }
 
 interface WikidataPlaceLookupDialogProps {
@@ -262,12 +243,17 @@ interface WikidataPlaceLookupDialogProps {
    * -- most lookups start from a name already typed into the place being
    * edited, not a blank search. */
   initialQuery: string;
+  /** The place's own handle: it is never matched as one of the places it's
+   * in, even if it already has that one's name or Wikidata link. */
+  placeHandle?: string;
   /** The place's own current name, if it has one -- when it differs from
    * the picked place's Wikidata label, the confirm screen offers to
    * replace it (see WikidataLookupResult.replaceName). */
   currentName?: string;
-  /** The place's own current media_list, if any -- an outline of the
-   * picked item already in it isn't fetched again. */
+  /** The place's own coordinates, as typed, if it has any. */
+  currentCoords?: { lat: string; long: string } | null;
+  /** The place's own current media_list, if any: when it has a map overlay,
+   * another outline is only added if asked for. */
   existingMedia?: { ref?: string }[];
   /** The place's current enclosing places (its placeref_list refs), if it
    * has any -- they and their own parents are tried first when matching
@@ -317,7 +303,7 @@ async function fetchAncestorPlaces(token: string, startHandles: string[]): Promi
 }
 
 export function WikidataPlaceLookupDialog({
-  opened, onClose, stackId, zIndex, initialQuery, currentName = "", existingMedia, parentHandles = [], onApply,
+  opened, onClose, stackId, zIndex, initialQuery, placeHandle, currentName = "", currentCoords = null, existingMedia, parentHandles = [], onApply,
 }: WikidataPlaceLookupDialogProps) {
   const [query, setQuery] = useState(initialQuery);
   const [results, setResults] = useState<WikidataSearchResult[]>([]);
@@ -342,14 +328,16 @@ export function WikidataPlaceLookupDialog({
   const [disambiguation, setDisambiguation] = useState<WikidataDisambiguation | null>(null);
   // The hit being checked for a disambiguation page, before its chain walk.
   const [pickingQid, setPickingQid] = useState<string | null>(null);
-  // Default on (see the plan's geoshape follow-up: most people adding a
-  // place from Wikidata will want its outline too) -- applies to every
-  // newly-created row in the confirmed chain, not reused/"Existing" ones
-  // (see handleApply).
+  // Default on: most people adding a place from Wikidata will want its
+  // outline too. This one is for the enclosing places created with it, not
+  // reused/"Existing" ones; addOutline is for the place itself, and starts
+  // off when that already has a map overlay (see handlePick).
   const [fetchOutlines, setFetchOutlines] = useState(true);
   // Off by default: an existing name may be deliberately different from
   // Wikidata's ("Grandma's farm near Indianapolis").
   const [replaceName, setReplaceName] = useState(false);
+  const [addOutline, setAddOutline] = useState(true);
+  const [replaceCoords, setReplaceCoords] = useState(false);
 
   // Every open starts fresh -- resuming mid-resolve or on an already-
   // decided confirm screen from a previous open would be confusing, and
@@ -365,6 +353,7 @@ export function WikidataPlaceLookupDialog({
       setPhase({ name: "search" });
       setFetchOutlines(true);
       setReplaceName(false);
+      setReplaceCoords(false);
     }
   }, [opened, initialQuery]);
 
@@ -462,7 +451,7 @@ export function WikidataPlaceLookupDialog({
       // place anywhere in the tree with that name.
       const ancestors = await fetchAncestorPlaces(token, parentHandles);
       // One existing place stands for at most one level of the chain.
-      const used = new Set<string>();
+      const used = new Set<string>(placeHandle ? [placeHandle] : []);
       const rows: ChainRow[] = [];
       for (let i = chain.length - 1; i >= 0; i--) {
         const node = chain[i];
@@ -477,8 +466,8 @@ export function WikidataPlaceLookupDialog({
           // SQLite/PostgreSQL render the whole urls array as JSON text on
           // that path, so this substring-matches the QID inside it.
           const qidWhereExpr = `like(urls, '%wikidata.org/wiki/${node.qid}%')`;
-          const { page } = await fetchPage(PLACE_VIEW, token, null, false, qidWhereExpr, PLACE_VIEW.orderBy, 1);
-          const match = page.items[0];
+          const { page } = await fetchPage(PLACE_VIEW, token, null, false, qidWhereExpr, PLACE_VIEW.orderBy, 2);
+          const match = page.items.find((item) => item.handle !== placeHandle);
           if (match) {
             existingHandle = match.handle;
             existingTitle = (match.title as string | undefined) ?? node.label;
@@ -526,7 +515,9 @@ export function WikidataPlaceLookupDialog({
           nameMatchRejected: false, skip: false,
         });
       }
-      setPhase({ name: "confirm", rows });
+      const overlays = await fetchOverlays(token, existingMedia ?? []);
+      setAddOutline(overlays.length === 0);
+      setPhase({ name: "confirm", rows, overlays });
     } catch (err: any) {
       setPhase({ name: "error", message: err.message ?? String(err) });
     }
@@ -536,12 +527,12 @@ export function WikidataPlaceLookupDialog({
     setPhase((prev) => {
       if (prev.name !== "confirm") return prev;
       const rows = prev.rows.map((r, i) => (i === index ? { ...r, ...patch } : r));
-      return { name: "confirm", rows };
+      return { ...prev, rows };
     });
   }
 
-  async function handleApply(rows: ChainRow[]) {
-    setPhase({ name: "applying", rows });
+  async function handleApply({ rows, overlays }: { rows: ChainRow[]; overlays: ExistingOverlay[] }) {
+    setPhase({ name: "applying", rows, overlays });
     try {
       const token = await getToken();
       const objects: Record<string, unknown>[] = [];
@@ -593,13 +584,6 @@ export function WikidataPlaceLookupDialog({
           continue;
         }
         const handle = createHandle();
-        // Best-effort, v1-scoped to newly-created rows only (see the plan's
-        // geoshape follow-up: retrofitting outlines onto a reused/existing
-        // place is a bigger, separate decision) -- a missing P3896 claim or
-        // a failed Commons fetch just means no media_list entry, same as
-        // any other "contributes nothing" fallback in this dialog.
-        const outlineMedia = fetchOutlines ? await fetchOutlineMedia(token, row.node, row.typeOverride) : undefined;
-        const mediaList = outlineMedia ? [outlineMedia] : undefined;
         objects.push({
           _class: "Place",
           handle,
@@ -616,7 +600,8 @@ export function WikidataPlaceLookupDialog({
           place_type: row.typeOverride || undefined,
           urls: [{ _class: "Url", path: `https://www.wikidata.org/wiki/${row.node.qid}`, desc: "", type: "Wikidata" }],
           placeref_list: parentHandle ? [{ _class: "PlaceRef", ref: parentHandle }] : undefined,
-          media_list: mediaList,
+          // Newly created rows only: a reused place is left as it is.
+          [PENDING_OUTLINE_KEY]: fetchOutlines ? outlineFor(row.node, row.typeOverride) : undefined,
         });
         parentHandle = handle;
         createdAny = true;
@@ -661,15 +646,6 @@ export function WikidataPlaceLookupDialog({
       const leaf = rows.find((r) => r.isLeaf);
       if (leaf) {
         const hierarchyTitle = hierarchyTitleUpTo(rows, rows.length - 1);
-        // The leaf itself is never created/patched above (see ChainRow.isLeaf's
-        // own doc comment -- it's the caller's own draft/existing place), so
-        // its own outline -- if it has one -- has to be fetched here instead
-        // and handed back for the caller to attach once that place's handle
-        // actually exists (see WikidataLookupResult.mediaRef).
-        const mediaRef =
-          fetchOutlines && !(await hasWikidataOutline(token, existingMedia ?? [], leaf.node))
-            ? ((await fetchOutlineMedia(token, leaf.node, leaf.typeOverride)) ?? null)
-            : null;
         onApply({
           qid: leaf.node.qid,
           label: leaf.node.label,
@@ -680,7 +656,8 @@ export function WikidataPlaceLookupDialog({
           long: leaf.node.long,
           placeType: leaf.typeOverride || null,
           parentHandle,
-          mediaRef,
+          outline: (addOutline && !hasOutlineOf(overlays, leaf.node) && outlineFor(leaf.node, leaf.typeOverride)) || null,
+          replaceCoords: replaceCoords && coordsDiffer(currentCoords, leaf.node),
           replaceName: replaceName && currentName.trim() !== "" && currentName.trim() !== leaf.node.label,
         });
       }
@@ -900,6 +877,31 @@ export function WikidataPlaceLookupDialog({
                           onChange={(e) => setReplaceName(e.currentTarget.checked)}
                         />
                       )}
+                      {row.isLeaf && currentCoords && coordsDiffer(currentCoords, row.node) && (
+                        <Checkbox
+                          size="xs"
+                          label={t("Replace the coordinates {old} with {new}")
+                            .replace("{old}", [currentCoords.lat, currentCoords.long].join(", "))
+                            .replace("{new}", [row.node.lat, row.node.long].map((v) => Number(v!.toFixed(5))).join(", "))}
+                          checked={replaceCoords}
+                          disabled={phase.name === "applying"}
+                          onChange={(e) => setReplaceCoords(e.currentTarget.checked)}
+                        />
+                      )}
+                      {row.isLeaf && phase.overlays.length > 0 && (
+                        <Text size="xs" c="dimmed">
+                          {t("Already on this place: {names}").replace("{names}", phase.overlays.map((o) => o.desc || t("Map overlay")).join(", "))}
+                        </Text>
+                      )}
+                      {row.isLeaf && row.node.geoshapeTitle && !hasOutlineOf(phase.overlays, row.node) && (
+                        <Checkbox
+                          size="xs"
+                          label={t("Add its outline to the map")}
+                          checked={addOutline}
+                          disabled={phase.name === "applying"}
+                          onChange={(e) => setAddOutline(e.currentTarget.checked)}
+                        />
+                      )}
                     </Stack>
                   </Stack>
                   <GrampsTypeInput
@@ -913,17 +915,19 @@ export function WikidataPlaceLookupDialog({
                 </Group>
               ))}
             </Stack>
-            <Checkbox
-              label={t("Fetch place outlines from Wikidata (when available)")}
-              checked={fetchOutlines}
-              onChange={(e) => setFetchOutlines(e.currentTarget.checked)}
-              disabled={phase.name === "applying"}
-            />
+            {phase.rows.some((r) => !r.isLeaf && !r.skip && !effectiveHandle(r) && r.node.geoshapeTitle) && (
+              <Checkbox
+                label={t("Add the outlines of the new enclosing places too")}
+                checked={fetchOutlines}
+                onChange={(e) => setFetchOutlines(e.currentTarget.checked)}
+                disabled={phase.name === "applying"}
+              />
+            )}
             <Group justify="flex-end">
               <Button variant="default" onClick={() => setPhase({ name: "search" })} disabled={phase.name === "applying"}>
                 {t("Back")}
               </Button>
-              <Button onClick={() => handleApply(phase.rows)} loading={phase.name === "applying"}>
+              <Button onClick={() => handleApply(phase)} loading={phase.name === "applying"}>
                 {t("Apply")}
               </Button>
             </Group>
@@ -945,7 +949,7 @@ export function WikidataPlaceLookupDialog({
 
 /** Merges a completed Wikidata lookup into a Place draft's own `data`,
  * folding in whatever it already has (an existing title is kept, not
- * overwritten; urls/placeref_list/media_list are appended-to and deduped,
+ * overwritten; urls/placeref_list are appended-to and deduped,
  * not replaced) -- shared by WikidataPlaceLookupButton (enriching a place
  * that already has its own data) and NewPlaceChoice (a still-blank one, so
  * every dedup check below is a no-op there, but it's the same merge either
@@ -962,7 +966,8 @@ export function applyWikidataLookupResult(
     (u) => u.path !== wikidataUrl
   );
   const existingRefs = (data.placeref_list as { ref?: string }[] | undefined) ?? [];
-  const existingMedia = (data.media_list as { ref?: string }[] | undefined) ?? [];
+  const setCoords = result.lat != null && result.long != null
+    && ((isBlank(data.lat) && isBlank(data.long)) || Boolean(result.replaceCoords));
   const oldValue = ((name.value as string | undefined) ?? "").trim();
   const setName = !currentTitle.trim() || Boolean(result.replaceName);
   let existingAltNames = (data.alt_names as Record<string, unknown>[] | undefined) ?? [];
@@ -996,7 +1001,7 @@ export function applyWikidataLookupResult(
     // straight from "Look up on Wikidata…"). A place that already has its
     // own title (possibly deliberately different from Wikidata's own label
     // -- "Grandma's farm near Indianapolis") keeps it; this feature only
-    // ever adds lat/long/hierarchy on top of an existing title, never
+    // ever adds blank lat/long and hierarchy on top of an existing title, never
     // overwrites one. The name is the bare label: automatic place titles
     // add the enclosing places from placeref_list themselves. The one
     // exception is an explicit "Replace the name" (result.replaceName).
@@ -1007,8 +1012,8 @@ export function applyWikidataLookupResult(
         }
       : {}),
     alt_names: altNamesChanged ? [...existingAltNames, ...newAltNames] : data.alt_names,
-    lat: result.lat != null ? String(result.lat) : data.lat,
-    long: result.long != null ? String(result.long) : data.long,
+    lat: setCoords ? String(result.lat) : data.lat,
+    long: setCoords ? String(result.long) : data.long,
     place_type: result.placeType ?? data.place_type,
     urls: [...existingUrls, { _class: "Url", path: wikidataUrl, desc: "", type: "Wikidata" }],
     // Deduped the same way existingUrls is above: re-running this lookup
@@ -1020,13 +1025,9 @@ export function applyWikidataLookupResult(
       result.parentHandle && !existingRefs.some((r) => r.ref === result.parentHandle)
         ? [...existingRefs, { _class: "PlaceRef", ref: result.parentHandle }]
         : existingRefs,
-    // Same dedup reasoning as urls/placeref_list above -- re-running the
-    // lookup on a place that already got its outline attached must not
-    // pile up a second copy of it.
-    media_list:
-      result.mediaRef && !existingMedia.some((m) => m.ref === (result.mediaRef as { ref?: string }).ref)
-        ? [...existingMedia, result.mediaRef]
-        : data.media_list,
+    // Uploaded when the place is saved; undefined takes back the choice of
+    // an earlier lookup in the same edit.
+    [PENDING_OUTLINE_KEY]: result.outline ?? undefined,
   };
 }
 
@@ -1066,7 +1067,9 @@ export function WikidataPlaceLookupButton({ stackId, zIndex, data, onChange }: W
         stackId={stackId}
         zIndex={zIndex}
         initialQuery={currentTitle}
+        placeHandle={data.handle as string | undefined}
         currentName={currentTitle}
+        currentCoords={isBlank(data.lat) && isBlank(data.long) ? null : { lat: String(data.lat ?? ""), long: String(data.long ?? "") }}
         existingMedia={data.media_list as { ref?: string }[] | undefined}
         parentHandles={((data.placeref_list as { ref?: string }[] | undefined) ?? []).flatMap((r) => (r.ref ? [r.ref] : []))}
         onApply={(result) => onChange(applyWikidataLookupResult(data, result))}
