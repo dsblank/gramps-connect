@@ -83,7 +83,7 @@ export function EventPlaceField({ label, id, value, onChange }: EventPlaceFieldP
       if (cancelled) return;
       setExistingData(data);
       const name = (data.name ?? {}) as Record<string, unknown>;
-      setExistingLabel((name.value as string | undefined) ?? (data.title as string | undefined) ?? "(unnamed)");
+      setExistingLabel((name.value as string | undefined) ?? (data.title as string | undefined) ?? t("(unnamed)"));
     })();
     return () => {
       cancelled = true;
@@ -95,13 +95,13 @@ export function EventPlaceField({ label, id, value, onChange }: EventPlaceFieldP
     const token = await getToken();
     await updateObject(token, PLACE_VIEW, existingData.handle as string, existingData);
     const name = (existingData.name ?? {}) as Record<string, unknown>;
-    setExistingLabel((name.value as string | undefined) ?? (existingData.title as string | undefined) ?? "(unnamed)");
+    setExistingLabel((name.value as string | undefined) ?? (existingData.title as string | undefined) ?? t("(unnamed)"));
     setDialogOpen(false);
   }
 
   const pendingTitle = value?.pendingData
     ? (((value.pendingData.name as Record<string, unknown> | undefined)?.value as string | undefined) ??
-        (value.pendingData.title as string | undefined) ?? "(unnamed)")
+        (value.pendingData.title as string | undefined) ?? t("(unnamed)"))
     : null;
 
   return (

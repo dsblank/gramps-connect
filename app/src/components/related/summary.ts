@@ -28,7 +28,7 @@ export function displayDate(date: unknown): string {
  * doesn't resolve past one level -- see FamiliesSection/ParentsSection). */
 export function personName(obj: any): string {
   if (obj?.name_display) return obj.name_display;
-  return formatDisplayName(obj?.primary_name) || "(unnamed)";
+  return formatDisplayName(obj?.primary_name) || t("(unnamed)");
 }
 
 /** Truncates long free text (Note bodies, Source titles pulled from GEDCOM
@@ -53,20 +53,20 @@ export function summaryText(type: string, obj: any): string {
       const father = obj.extended?.father ?? obj.father;
       const mother = obj.extended?.mother ?? obj.mother;
       const names = [father, mother].filter(Boolean).map(personName);
-      return names.length > 0 ? names.join(" & ") : "(family)";
+      return names.length > 0 ? names.join(" & ") : t("(family)");
     }
     case "event": {
       const type_ = t(obj.type || "Event");
       const date = displayDate(obj.date);
-      return [type_, date].filter(Boolean).join(": ") || obj.description || "(event)";
+      return [type_, date].filter(Boolean).join(": ") || obj.description || t("(event)");
     }
     case "place":
-      return displayPlaceTitle(obj.handle) ?? (obj.title || obj.name?.value || "(place)");
+      return displayPlaceTitle(obj.handle) ?? (obj.title || obj.name?.value || t("(place)"));
     case "repository":
-      return obj.name || "(repository)";
+      return obj.name || t("(repository)");
     case "source":
     case "blog":
-      return obj.title || "(source)";
+      return obj.title || t("(source)");
     case "citation": {
       // Either shape, same reasoning as family's father/mother above: a
       // Citation fetched with extend (its extended.source), or a
@@ -74,13 +74,13 @@ export function summaryText(type: string, obj: any): string {
       // swap) whose `source` is already resolved.
       const source = obj.extended?.source ?? obj.source;
       const sourceTitle = source?.title ?? "";
-      return [sourceTitle, obj.page].filter(Boolean).join(", ") || "(citation)";
+      return [sourceTitle, obj.page].filter(Boolean).join(", ") || t("(citation)");
     }
     case "media":
     case "generated":
-      return obj.desc || obj.path || "(media)";
+      return obj.desc || obj.path || t("(media)");
     case "note":
-      return truncate(obj.text?.string ?? "", 80) || "(note)";
+      return truncate(obj.text?.string ?? "", 80) || t("(note)");
     case "story":
     case "topics": {
       // A story/topic note's text.string is a JSON-stringified spec object,
@@ -94,7 +94,7 @@ export function summaryText(type: string, obj: any): string {
       } catch {
         // fall through
       }
-      return type === "story" ? "(story)" : "(discussion)";
+      return type === "story" ? t("(story)") : t("(discussion)");
     }
     case "casefile": {
       // An Evidence Board case file: its text.string is the board's JSON
@@ -105,10 +105,10 @@ export function summaryText(type: string, obj: any): string {
       } catch {
         // fall through
       }
-      return "(case file)";
+      return t("(case file)");
     }
     case "tag":
-      return obj.name || "(tag)";
+      return obj.name || t("(tag)");
     default:
       return obj.handle ?? "";
   }

@@ -19,6 +19,7 @@ import { getViewStore } from "./registry";
 import type { VisualData } from "./visualData";
 import { formatEventType, parseHandleList } from "./views";
 import { formatDisplayName } from "./nameDisplay";
+import { t } from "../i18n/i18n";
 
 export interface ResolvedScope {
   subject: VisualSubject;
@@ -137,7 +138,7 @@ function resolveFamily(subject: VisualSubject, data: VisualData): ResolvedScope 
 
   const eventHandles = new Set(parseHandleList(eventRefs));
   const names = [formatDisplayName(fatherJson), formatDisplayName(motherJson)].filter(Boolean);
-  const label = names.length > 0 ? names.join(" & ") : "(family)";
+  const label = names.length > 0 ? names.join(" & ") : t("(family)");
 
   // The couple's shared events (the marriage) are attributed to the family
   // as a whole -- they belong to neither parent alone.
@@ -155,7 +156,7 @@ function resolveFamily(subject: VisualSubject, data: VisualData): ResolvedScope 
       // First contributor wins, so an event already claimed by the family
       // (or by the other parent, for a shared one) keeps that attribution
       // rather than being overwritten by whoever is scanned last.
-      if (!contributor.has(handle)) contributor.set(handle, parentName || "(unnamed)");
+      if (!contributor.has(handle)) contributor.set(handle, parentName || t("(unnamed)"));
     }
   }
 
@@ -180,7 +181,7 @@ function resolveEvent(subject: VisualSubject, data: VisualData): ResolvedScope |
     subject,
     // formatEventType takes the raw stored struct -- so this is the same
     // text the Events table's own Type column shows for this row.
-    label: [formatEventType(typeJson), placeTitle].filter(Boolean).join(" — ") || "(event)",
+    label: [t(formatEventType(typeJson)), placeTitle].filter(Boolean).join(" — ") || t("(event)"),
     eventHandles,
     placeHandles: placesOfEvents(eventHandles, data),
     contributor: new Map(),

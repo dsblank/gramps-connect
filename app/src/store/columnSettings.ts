@@ -18,6 +18,7 @@
 import { useSyncExternalStore, type ReactNode } from "react";
 import type { GrampsDate } from "@gramps-connect/gramps-date";
 import { getTreeId } from "../auth/auth";
+import { t } from "../i18n/i18n";
 import { GRAMPS_TYPE_TABLES, type GrampsTypeTable } from "../data/grampsTypeTables";
 import { GOQL_VOCABULARIES, goqlNamespaceForEndpoint, resolveGoqlPath, splitGoqlPick, type FieldNode } from "./goqlCompletion";
 import { nameSortKeysAt } from "./nameDisplay";
@@ -780,7 +781,7 @@ function formatValue(value: unknown): string {
     if (value._class === "Date") return formatDisplayDate(value as unknown as GrampsDate);
     if (value._class === "Name") return displayName(value);
     const label = typeLabel(value);
-    if (label !== null) return label;
+    if (label !== null) return t(label);
   }
   // Never raw JSON (see structuredValueError); only reachable for a path
   // the vocabulary didn't know.
@@ -788,7 +789,7 @@ function formatValue(value: unknown): string {
 }
 
 /** A custom column's cell: dates and names in the tree's display format,
- * Gramps types by name, plain values as they are. */
+ * Gramps types by name in the app's language, plain values as they are. */
 export function formatGoqlValue(stored: unknown): ReactNode {
   return formatValue(parseStored(stored));
 }

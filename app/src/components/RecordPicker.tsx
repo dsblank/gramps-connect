@@ -200,7 +200,7 @@ export function RecordPicker({
           ? renderLabel(item)
           : withGrampsId(
               item.gramps_id as string | undefined,
-              (item[searchField] as string | undefined) || "(untitled)"
+              (item[searchField] as string | undefined) || t("(untitled)")
             )
       }
       active={confirmWithButton ? item.handle === selectedHandle : undefined}

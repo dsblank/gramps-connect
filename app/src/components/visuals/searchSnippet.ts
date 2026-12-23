@@ -12,6 +12,30 @@
 // summary.ts's summaryText() already reads for their titles.
 import { lifeEventDate, lifeEventPlace } from "../../store/lifeEventDates";
 import { displayPlaceTitle, formatDisplayDate } from "../../store/placeIndex";
+import { t } from "../../i18n/i18n";
+
+/** "Born 1850 in Paris", with a date, a place or both. Whole sentences for
+ * each case, since languages order and join these differently. */
+type WhenWhere = { both: () => string; date: () => string; place: () => string };
+const BORN: WhenWhere = {
+  both: () => t("Born {date} in {place}"), date: () => t("Born {date}"), place: () => t("Born in {place}"),
+};
+const DIED: WhenWhere = {
+  both: () => t("Died {date} in {place}"), date: () => t("Died {date}"), place: () => t("Died in {place}"),
+};
+const MARRIED: WhenWhere = {
+  both: () => t("Married {date} in {place}"), date: () => t("Married {date}"), place: () => t("Married in {place}"),
+};
+const HAPPENED: WhenWhere = {
+  both: () => t("{date} at {place}"), date: () => "{date}", place: () => t("at {place}"),
+};
+
+function whenWhere(words: WhenWhere, date: string | undefined, place: string | undefined): string {
+  if (!date && !place) return "";
+  const sentence = date && place ? words.both() : date ? words.date() : words.place();
+  // Filled in one pass, so a name is never itself taken for a placeholder.
+  return sentence.replace(/\{(date|place)\}/g, (_, gap) => (gap === "date" ? date : place) ?? "");
+}
 
 function joinNonEmpty(parts: (string | null | undefined | false)[], sep = " · "): string {
   return parts.filter((p): p is string => Boolean(p && p.trim())).join(sep);
@@ -51,36 +75,31 @@ export function snippetFor(objectType: string, obj: any): string[] {
       // Dates/places per the tree's display settings (lifeEvent*), falling
       // back to the profile's server-formatted text when the Events cache
       // can't answer.
-      const birthPlace = lifeEventPlace(obj, "birth");
-      const deathPlace = lifeEventPlace(obj, "death");
-      const born = joinNonEmpty([lifeEventDate(obj, "birth"), birthPlace && `in ${birthPlace}`], " ");
-      const died = joinNonEmpty([lifeEventDate(obj, "death"), deathPlace && `in ${deathPlace}`], " ");
       const spouse = spouseName(profile);
       return [
-        born && `Born ${born}`,
-        died && `Died ${died}`,
-        spouse && `Spouse: ${spouse}`,
+        whenWhere(BORN, lifeEventDate(obj, "birth"), lifeEventPlace(obj, "birth")),
+        whenWhere(DIED, lifeEventDate(obj, "death"), lifeEventPlace(obj, "death")),
+        spouse && `${t("Spouse")}: ${spouse}`,
       ].filter((l): l is string => Boolean(l));
     }
     case "family": {
       const parents = joinNonEmpty([profile?.father?.name_display, profile?.mother?.name_display], " & ");
       const children = Array.isArray(profile?.children) && profile.children.length > 0
-        ? `${profile.children.length} ${profile.children.length === 1 ? "child" : "children"}`
+        ? (profile.children.length === 1 ? t("1 child") : t("{count} children").replace("{count}", String(profile.children.length)))
         : "";
-      const marriagePlace = lifeEventPlace(obj, "marriage");
-      const marriage = joinNonEmpty([lifeEventDate(obj, "marriage"), marriagePlace && `in ${marriagePlace}`], " ");
-      const second = joinNonEmpty([marriage && `Married ${marriage}`, children]);
+      const marriage = whenWhere(MARRIED, lifeEventDate(obj, "marriage"), lifeEventPlace(obj, "marriage"));
+      const second = joinNonEmpty([marriage, children]);
       return [parents, second].filter((l): l is string => Boolean(l));
     }
     case "event": {
       // The hit is the raw Event itself: its own date and place handle.
       const date = obj?.date ? formatDisplayDate(obj.date) : profile?.date;
       const place = (obj?.place && displayPlaceTitle(obj.place, obj.date)) || profile?.place;
-      const line = joinNonEmpty([date, place && `at ${place}`], " ");
+      const line = whenWhere(HAPPENED, date, place);
       const people: string[] = Array.isArray(profile?.participants?.people)
         ? profile.participants.people.map((p: any) => p?.person?.name_display).filter(Boolean)
         : [];
-      const withLine = people.length > 0 ? `With: ${people.slice(0, 3).join(", ")}` : "";
+      const withLine = people.length > 0 ? t("With: {people}").replace("{people}", () => people.slice(0, 3).join(", ")) : "";
       return [line, withLine].filter((l): l is string => Boolean(l));
     }
     case "place": {
@@ -88,7 +107,7 @@ export function snippetFor(objectType: string, obj: any): string[] {
         ? profile.parent_places.map((p: any) => p?.name).filter(Boolean)
         : [];
       const breadcrumb = parents.length > 0 ? [profile?.name, ...parents].filter(Boolean).join(" › ") : "";
-      const type = obj?.place_type && obj.place_type !== "Unknown" ? obj.place_type : "";
+      const type = obj?.place_type && obj.place_type !== "Unknown" ? t(obj.place_type) : "";
       const coords = obj?.lat && obj?.long ? `${obj.lat}, ${obj.long}` : "";
       const second = joinNonEmpty([type, coords]);
       return [breadcrumb, second].filter((l): l is string => Boolean(l));
@@ -98,7 +117,7 @@ export function snippetFor(objectType: string, obj: any): string[] {
       const addressLine = address
         ? joinNonEmpty([address.city, address.state, address.country], ", ")
         : "";
-      const line = joinNonEmpty([obj?.type, obj?.urls?.[0]?.path]);
+      const line = joinNonEmpty([obj?.type && t(obj.type), obj?.urls?.[0]?.path]);
       return [line, addressLine].filter((l): l is string => Boolean(l));
     }
     case "source": {
@@ -107,9 +126,9 @@ export function snippetFor(objectType: string, obj: any): string[] {
       return [line, abbrev].filter((l): l is string => Boolean(l));
     }
     case "citation": {
-      const line = joinNonEmpty([profile?.source?.title, profile?.page && `p. ${profile.page}`, profile?.date]);
+      const line = joinNonEmpty([profile?.source?.title, profile?.page && t("p. {page}").replace("{page}", () => profile.page), profile?.date]);
       const confidence = typeof obj?.confidence === "number" ? CONFIDENCE_LABELS[obj.confidence] : undefined;
-      return [line, confidence && `Confidence: ${confidence}`].filter((l): l is string => Boolean(l));
+      return [line, confidence && `${t("Confidence")}: ${t(confidence)}`].filter((l): l is string => Boolean(l));
     }
     case "media": {
       const line = joinNonEmpty([obj?.mime, profile?.date]);
@@ -122,10 +141,10 @@ export function snippetFor(objectType: string, obj: any): string[] {
       // something else, the same way a Google result's title and snippet
       // both come from the same page.
       const text = obj?.text?.string ?? "";
-      return [text && truncate(text, 220), obj?.type].filter((l): l is string => Boolean(l));
+      return [text && truncate(text, 220), obj?.type && t(obj.type)].filter((l): l is string => Boolean(l));
     }
     case "tag":
-      return typeof obj?.priority === "number" ? [`Priority ${obj.priority}`] : [];
+      return typeof obj?.priority === "number" ? [t("Priority {number}").replace("{number}", String(obj.priority))] : [];
     default:
       return [];
   }

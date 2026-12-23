@@ -379,7 +379,7 @@ export function formatChangeTitle(unixSeconds: unknown): string {
 // to know which.
 export function displayName(json: unknown): string {
   if (!json) return "";
-  return formatDisplayName(json as RawName | string) || "(unnamed)";
+  return formatDisplayName(json as RawName | string) || t("(unnamed)");
 }
 
 export const PERSON_VIEW: ViewConfig = {
@@ -565,7 +565,7 @@ export const EVENT_VIEW: ViewConfig = {
     { key: "gramps_id", label: N_("Gramps ID"), select: "gramps_id", sqlType: "TEXT", defaultHidden: true },
     {
       key: "event_type", label: N_("Type"), select: { json_path: ["type"] }, sqlType: "TEXT",
-      toSql: toSqlJson, toDisplay: formatEventType,
+      toSql: toSqlJson, toDisplay: (json) => t(formatEventType(json)),
     },
     { key: "description", label: N_("Description"), select: "description", sqlType: "TEXT" },
     {
@@ -765,7 +765,7 @@ export const CITATION_VIEW: ViewConfig = {
       key: "date", label: N_("Date"), select: { json_path: ["date"] }, sqlType: "TEXT",
       toSql: toSqlJson, toDisplay: formatGrampsDateJson,
     },
-    { key: "confidence", label: N_("Confidence"), select: "confidence", sqlType: "INTEGER", toDisplay: displayConfidence },
+    { key: "confidence", label: N_("Confidence"), select: "confidence", sqlType: "INTEGER", toDisplay: (value) => t(displayConfidence(value)) },
     { key: "change", label: N_("Last changed"), select: "change", sqlType: "INTEGER", toDisplay: formatChange, toTitle: formatChangeTitle, defaultHidden: true },
   ],
 };
@@ -801,20 +801,20 @@ function tagCountColumn(key: string, label: string, tagName: string): ColumnConf
  * glance in a table row; this collapses it to what the user actually cares
  * about, with a Gramplet's tag taking priority since its own mime
  * (whatever the uploaded manifest's file type is) isn't the interesting
- * fact about it. */
+ * fact about it. Kept in English in the cache; the column translates it. */
 function mediaCategory(mime: unknown, item?: Record<string, unknown>): string {
-  if (Number(item?.is_gramplet ?? 0) > 0) return "Gramplet";
-  if (Number(item?.is_custom_rule ?? 0) > 0) return "Custom Rule";
-  if (Number(item?.is_saved_filter ?? 0) > 0) return "Saved Filter";
-  if (Number(item?.is_list_column ?? 0) > 0) return "List Column";
+  if (Number(item?.is_gramplet ?? 0) > 0) return N_("Gramplet");
+  if (Number(item?.is_custom_rule ?? 0) > 0) return N_("Custom Rule");
+  if (Number(item?.is_saved_filter ?? 0) > 0) return N_("Saved Filter");
+  if (Number(item?.is_list_column ?? 0) > 0) return N_("List Column");
   const value = typeof mime === "string" ? mime : "";
-  if (Number(item?.is_map_overlay ?? 0) > 0 && value === GEOJSON_MIME) return "Map overlay";
+  if (Number(item?.is_map_overlay ?? 0) > 0 && value === GEOJSON_MIME) return N_("Map overlay");
   // An uploaded KML/GPX/GeoJSON -- what an overlay can be made from.
-  if (isMapFileMime(value)) return "Map file";
-  if (value.startsWith("image/")) return "Image";
-  if (value.startsWith("video/")) return "Video";
-  if (value.startsWith("audio/")) return "Audio";
-  return "Document";
+  if (isMapFileMime(value)) return N_("Map file");
+  if (value.startsWith("image/")) return N_("Image");
+  if (value.startsWith("video/")) return N_("Video");
+  if (value.startsWith("audio/")) return N_("Audio");
+  return N_("Document");
 }
 
 /** Each Type mediaCategory() gives, as the GOQL that finds it -- the same
@@ -928,7 +928,7 @@ export const MEDIA_VIEW: ViewConfig = {
     // application/pdf, text/plain) across the list.
     {
       key: "category", label: N_("Type"), select: { json_path: ["mime"] }, sqlType: "TEXT",
-      toSql: mediaCategory, sortBy: null,
+      toSql: mediaCategory, toDisplay: (category) => t(String(category ?? "")), sortBy: null,
     },
     { key: "change", label: N_("Last changed"), select: "change", sqlType: "INTEGER", toDisplay: formatChange, toTitle: formatChangeTitle, defaultHidden: true },
   ],
@@ -1212,7 +1212,7 @@ export const CASE_FILE_VIEW: ViewConfig = {
     // Hidden like the Stories view's: a case is known by its name.
     { key: "gramps_id", label: N_("Gramps ID"), select: "gramps_id", sqlType: "TEXT", hidden: true },
     // Not sortable: each value is one field of the stored JSON.
-    { key: "name", label: N_("Name"), select: { json_path: ["text", "string"] }, sqlType: "TEXT", toSql: (raw) => caseFileText("name")(raw) || "(case file)", sortBy: null },
+    { key: "name", label: N_("Name"), select: { json_path: ["text", "string"] }, sqlType: "TEXT", toSql: (raw) => caseFileText("name")(raw) || "(case file)", toDisplay: (name) => (name === "(case file)" ? t("(case file)") : String(name ?? "")), sortBy: null },
     { key: "question", label: N_("Question"), select: { json_path: ["text", "string"] }, sqlType: "TEXT", toSql: caseFileText("question"), sortBy: null },
     {
       // Case files from before cases had a status are open.

@@ -48,8 +48,9 @@ function citationLabel(detail: ObjectDetail, obj: any): string {
   const date = raw?.date as GrampsDate | undefined;
   const dateText = date && !isEmptyDate(date) ? displayDate(date) : "";
   const ownSource = raw?.source_handle === detail.handle;
-  const text = ownSource ? (obj.page ?? "") : summaryText("citation", obj).replace(/^\(citation\)$/, "");
-  return withGrampsId(obj.gramps_id, [text, dateText].filter(Boolean).join(", ") || "(citation)");
+  const summary = summaryText("citation", obj);
+  const text = ownSource ? (obj.page ?? "") : summary === t("(citation)") ? "" : summary;
+  return withGrampsId(obj.gramps_id, [text, dateText].filter(Boolean).join(", ") || t("(citation)"));
 }
 
 /** An event row with whom the event is of: "Birth: 1926 · John Smith".

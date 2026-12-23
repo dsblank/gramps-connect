@@ -56,11 +56,11 @@ function cellText(view: ViewConfig, key: string, item: Record<string, unknown>):
 export function cachedLabel(view: ViewConfig, item: Record<string, unknown> & { handle: string }): string {
   const id = item.gramps_id as string | undefined;
   if (view.key === "place") {
-    return withGrampsId(id, cellText(view, "title", item) || "(untitled)");
+    return withGrampsId(id, cellText(view, "title", item) || t("(untitled)"));
   }
   if (view.key === "event") {
     const text = [cellText(view, "event_type", item), cellText(view, "date", item)].filter(Boolean).join(": ");
-    return withGrampsId(id, text || (item.description as string | undefined) || "(event)");
+    return withGrampsId(id, text || (item.description as string | undefined) || t("(event)"));
   }
   return pickerResultLabel(view.key, item);
 }

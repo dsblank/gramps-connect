@@ -123,7 +123,7 @@ export const DETAIL_FIELDS: Record<string, DetailField[]> = {
   citation: [
     { label: N_("Page"), value: (d) => (d.page as string | undefined) ?? "" },
     { label: N_("Date"), value: (d) => displayDate(d.date) },
-    { label: N_("Confidence"), value: (d) => displayConfidence(d.confidence) },
+    { label: N_("Confidence"), value: (d) => t(displayConfidence(d.confidence)) },
   ],
   event: [
     { label: N_("Type"), value: (d) => typeText(d.type) },

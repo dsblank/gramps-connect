@@ -23,7 +23,7 @@ import { plusNew } from "../i18n/typePhrases";
  * once phase 3 moves it into a dialog too). Leads with the Gramps ID, same
  * convention as every other type's own picker label. */
 export function personLabel(item: QueryItem, { years = true }: { years?: boolean } = {}): string {
-  const name = displayName(item.primary_name) || "(unnamed)";
+  const name = displayName(item.primary_name) || t("(unnamed)");
   // Birth and death years, when the row has them (People search rows do),
   // so two people of the same name can be told apart.
   const span = years ? lifeYears(item.birth_date, item.death_date) : "";
@@ -58,16 +58,16 @@ export function pickerResultLabel(type: string, item: QueryItem): string {
   const id = item.gramps_id as string | undefined;
   switch (type) {
     case "note":
-      return withGrampsId(id, (item.text as string | undefined) || "(untitled)");
+      return withGrampsId(id, (item.text as string | undefined) || t("(untitled)"));
     case "citation": {
       const title = (item.source_title as string | undefined) ?? "";
       const page = (item.page as string | undefined) ?? "";
-      return withGrampsId(id, [title, page].filter(Boolean).join(", ") || "(untitled)");
+      return withGrampsId(id, [title, page].filter(Boolean).join(", ") || t("(untitled)"));
     }
     case "tag":
-      return (item.name as string | undefined) || "(untitled)";
+      return (item.name as string | undefined) || t("(untitled)");
     case "media":
-      return withGrampsId(id, (item.desc as string | undefined) || (item.path as string | undefined) || "(untitled)");
+      return withGrampsId(id, (item.desc as string | undefined) || (item.path as string | undefined) || t("(untitled)"));
     case "event": {
       // event_type's raw column value is the *stored* JSON-serialized
       // EventType struct (needed for SQL filtering, see views.ts's own
@@ -75,9 +75,9 @@ export function pickerResultLabel(type: string, item: QueryItem): string {
       // returns elsewhere -- formatEventType is the same toDisplay
       // transform DataTable itself already applies to this column.
       const raw = item.event_type;
-      const eventType = raw == null ? "" : formatEventType(typeof raw === "string" ? raw : JSON.stringify(raw));
+      const eventType = raw == null ? "" : t(formatEventType(typeof raw === "string" ? raw : JSON.stringify(raw)));
       const desc = (item.description as string | undefined) ?? "";
-      return withGrampsId(id, [eventType, desc].filter(Boolean).join(": ") || "(untitled)");
+      return withGrampsId(id, [eventType, desc].filter(Boolean).join(": ") || t("(untitled)"));
     }
     // Same label as every other "pick an existing Person" surface --
     // AssociationsSection.tsx/ChildrenSection.tsx's own AttachControl are
@@ -89,13 +89,13 @@ export function pickerResultLabel(type: string, item: QueryItem): string {
     case "person":
       return personLabel(item);
     case "repository":
-      return withGrampsId(id, (item.name as string | undefined) || "(untitled)");
+      return withGrampsId(id, (item.name as string | undefined) || t("(untitled)"));
     case "place":
       // The stored title is empty for every place left to desktop's
       // automatic titles; the place's own name is what's populated then.
-      return withGrampsId(id, (item.title as string | undefined) || placeNameOf(item) || "(untitled)");
+      return withGrampsId(id, (item.title as string | undefined) || placeNameOf(item) || t("(untitled)"));
     case "source":
-      return withGrampsId(id, (item.title as string | undefined) || "(untitled)");
+      return withGrampsId(id, (item.title as string | undefined) || t("(untitled)"));
     case "family": {
       // father_name/mother_name are FAMILY_VIEW's json_path columns (views.ts)
       // -- raw JSON-serialized Name structs on a live query result, same as
@@ -125,10 +125,10 @@ export function nestedDraftLabel(draft: DraftEntry): string {
   const grampsId = draft.data.gramps_id as string | undefined;
   switch (draft.type) {
     case "person": {
-      return withGrampsId(grampsId, displayName(draft.data.primary_name) || "(unnamed)");
+      return withGrampsId(grampsId, displayName(draft.data.primary_name) || t("(unnamed)"));
     }
     case "tag":
-      return (draft.data.name as string | undefined) || "(unnamed)";
+      return (draft.data.name as string | undefined) || t("(unnamed)");
     case "note": {
       const text = (draft.data.text ?? {}) as { string?: string };
       return withGrampsId(grampsId, text.string || "(empty note)");
@@ -146,7 +146,7 @@ export function nestedDraftLabel(draft: DraftEntry): string {
       // place / source, and anything else that names itself the same way.
       const name = (draft.data.name ?? {}) as Record<string, unknown>;
       const value = (name.value as string | undefined) ?? (draft.data.title as string | undefined) ?? "";
-      return withGrampsId(grampsId, value || "(unnamed)");
+      return withGrampsId(grampsId, value || t("(unnamed)"));
     }
   }
 }
