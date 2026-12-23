@@ -29,7 +29,7 @@ import { listReports, REPORT_CATEGORIES, type ReportSummary } from "../store/rep
 import { EDITABLE_TYPES, type UseDraftStack } from "../store/draftStack";
 import { startMediaExport } from "../store/startExport";
 import { openFilePicker, pickAndAddMedia } from "../store/addMedia";
-import { fetchGramplets, GRAMPLET_AUTHOR_PERMISSION, uploadGrampletZip } from "../pyodidePoc/grampletMedia";
+import { canAuthorGramplets, fetchGramplets, GRAMPLET_AUTHOR_PERMISSION, uploadGrampletZip } from "../pyodidePoc/grampletMedia";
 import { grampletMenuGroups } from "../pyodidePoc/grampletMenu";
 import {
   getGrampletStoreNews,
@@ -372,10 +372,19 @@ export function MenuBar({ draftStack, onTreeRenamed }: MenuBarProps) {
       });
   }
 
+  /** The tree's Gramplets, under the Store, New and Upload items and set
+   * off from them by a line. Someone who can't use those three sees only
+   * the Gramplets, so an empty menu has to say why. */
   function grampletMenuItems(): MenuItemSpec[] {
+    const canAuthor = canAuthorGramplets();
+    const items = installedGrampletItems();
+    if (items.length === 0) return canAuthor ? [] : [{ label: t("No Gramplets installed"), disabled: true }];
+    return items.map((item, i) => (i === 0 && canAuthor ? { ...item, separatorBefore: true } : item));
+  }
+
+  function installedGrampletItems(): MenuItemSpec[] {
     if (treeGramplets === null) return [{ label: t("Loading…"), disabled: true }];
     const groups = grampletMenuGroups(treeGramplets, t("Other"));
-    if (groups.length === 0) return [{ label: t("No Gramplets installed"), disabled: true }];
     const item = (gramplet: Gramplet): MenuItemSpec => ({
       label: `${grampletName(gramplet)}…`,
       onClick: () => openWindowGramplet(gramplet),
@@ -577,7 +586,6 @@ export function MenuBar({ draftStack, onTreeRenamed }: MenuBarProps) {
         <AppMenu
           label={t("Gramplets")}
           items={[
-            ...grampletMenuItems(),
             {
               // Browse/install/update/remove from gramplet-store/catalog.json
               // (see GrampletStorePanel.tsx's own top comment) -- installing
@@ -590,7 +598,6 @@ export function MenuBar({ draftStack, onTreeRenamed }: MenuBarProps) {
               label: N_("Gramplet Store…"),
               perm: GRAMPLET_AUTHOR_PERMISSION,
               onClick: () => setGrampletStoreOpened(true),
-              separatorBefore: true,
               badge: storeNewsCount,
               badgeLabel: t("New in the Gramplet Store"),
             },
@@ -623,6 +630,7 @@ export function MenuBar({ draftStack, onTreeRenamed }: MenuBarProps) {
                   false
                 ),
             },
+            ...grampletMenuItems(),
           ]}
           onOpen={loadWindowGramplets}
           indicator={storeNewsCount > 0}
