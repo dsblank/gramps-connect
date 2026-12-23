@@ -13,7 +13,7 @@
 //  - the story editor's words: its package's English lists
 //    (packages/story/src/editor), and say("text") in components/story. Only
 //    languages the package has no words for take these from the catalogs
-//    (components/story/storyStrings.ts), so no catalog has to have them.
+//    (components/story/storyStrings.ts), so only their catalogs need them.
 //
 // t(variable) calls can't be followed; their text must be marked with N_()
 // where it's written. `--calls` lists those call sites.
