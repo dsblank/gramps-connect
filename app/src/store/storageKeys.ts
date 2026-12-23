@@ -58,6 +58,7 @@ const DEFS = {
   grampletStoreCheck: { key: `${P}grampletStoreCheck`, tag: "setting" },
   newsCheck: { key: `${P}newsCheck`, tag: "setting" },
   citationsSectionOpen: { key: `${P}citationsSectionOpen`, tag: "setting" },
+  eventsSectionOpen: { key: `${P}eventsSectionOpen`, tag: "setting" },
   // Media list as a table or as folders, and per tree the open folder and
   // which folders are expanded (mediaListMode.ts).
   mediaListMode: { key: `${P}mediaListMode`, tag: "setting" },

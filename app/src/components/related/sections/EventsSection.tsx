@@ -1,18 +1,32 @@
 import { useState } from "react";
+import type { GrampsDate } from "@gramps-connect/gramps-date";
 import { getToken, hasPermissions } from "../../../auth/auth";
 import { confirmDialog } from "../../../store/confirmDialog";
 import { sortByEventDate } from "../../../store/eventOrder";
 import { zipRefs, type RawRef } from "../../../store/objectDetail";
+import { displayPlaceTitle } from "../../../store/placeIndex";
 import { detachRefListEntry } from "../../../store/refListApi";
+import { STORAGE_KEYS } from "../../../store/storageKeys";
 import { EVENT_VIEW } from "../../../store/views";
 import { AttachControl } from "../AttachControl";
 import { RefEditDialog } from "../RefEditDialog";
 import { summaryLine } from "../summary";
 import { SectionShell, RefRow } from "./shared";
+import { useSectionOpen } from "../useSectionOpen";
 import type { SectionProps } from "../types";
 import { t } from "../../../i18n/i18n";
 
 import { thisOne, fromThis } from "../../../i18n/typePhrases";
+/** "Description · Place", whichever of them the event has. The place is
+ * titled as the display settings say, as of the event's date; until the
+ * Places cache can do that (or with automatic titles off), `serverPlace`,
+ * the server's own title from the same response. */
+function eventDetails(target: unknown, serverPlace: string | undefined): string {
+  const event = target as { description?: string; place?: string; date?: GrampsDate | null } | null | undefined;
+  const place = event?.place ? displayPlaceTitle(event.place, event.date) ?? serverPlace : "";
+  return [event?.description?.trim(), place].filter(Boolean).join(" · ");
+}
+
 /** EventBase.event_ref_list -- shared verbatim by Person and Family (both
  * mix in EventBase), each ref carrying its own role (Primary/Witness/...).
  * Add/remove live here (AttachControl, refListApi.ts), same as every other
@@ -24,10 +38,17 @@ import { thisOne, fromThis } from "../../../i18n/typePhrases";
  *
  * Shown in date order (sortByEventDate), not stored order: new events are
  * always appended, so a baptism added after a death would otherwise list
- * after it. The stored event_ref_list is left as is. */
+ * after it. The stored event_ref_list is left as is.
+ *
+ * Collapsible, starting open; open/closed is remembered per browser. */
 export function EventsSection({ view, detail, onNavigate, onRefetch }: SectionProps) {
-  const rows = sortByEventDate(zipRefs(detail.event_ref_list, detail.extended?.events));
+  // The profile's events are in stored order too: matched up before sorting.
+  const profiles = detail.profile?.events as { place?: string }[] | undefined;
+  const rows = sortByEventDate(
+    zipRefs(detail.event_ref_list, detail.extended?.events).map((row, i) => ({ ...row, serverPlace: profiles?.[i]?.place })),
+  );
   const canEdit = hasPermissions("EditObject");
+  const [open, setOpen] = useSectionOpen(STORAGE_KEYS.eventsSectionOpen, true);
   const [editingRef, setEditingRef] = useState<RawRef | null>(null);
   if (rows.length === 0 && !canEdit) return null;
 
@@ -42,6 +63,10 @@ export function EventsSection({ view, detail, onNavigate, onRefetch }: SectionPr
   return (
     <SectionShell
       label={t("Events")}
+      open={open}
+      // Nothing to show or hide: a plain label (with just the "+").
+      onToggle={rows.length > 0 ? () => setOpen(!open) : undefined}
+      count={rows.length}
       action={canEdit && (
         <AttachControl
           targetView={view}
@@ -52,16 +77,20 @@ export function EventsSection({ view, detail, onNavigate, onRefetch }: SectionPr
           buildEntry={(handle) => ({ _class: "EventRef", ref: handle, role: view.key === "family" ? "Family" : "Primary" })}
           itemLabel="an event"
           createType="event"
-          onAttached={() => onRefetch?.()}
+          onAttached={() => {
+            if (!open) setOpen(true);
+            onRefetch?.();
+          }}
         />
       )}
     >
-      {rows.map(({ ref, target }) => (
+      {rows.map(({ ref, target, serverPlace }) => (
         <RefRow
           key={ref.ref}
           type="event"
           handle={ref.ref}
           obj={target}
+          details={eventDetails(target, serverPlace)}
           refMeta={ref}
           refOwner={{ type: view.key, handle: detail.handle, listField: "event_ref_list", ref: ref.ref }}
           countTarget={target}

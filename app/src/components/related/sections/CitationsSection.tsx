@@ -14,28 +14,13 @@ import { CitationPasteDialog } from "../CitationPasteDialog";
 import { collectCitations, type CollectedCitation, type CitationVia } from "../citationSources";
 import { displayDate, summaryLine } from "../summary";
 import { SectionShell, RefRow, LINK_STYLE } from "./shared";
+import { useSectionOpen } from "../useSectionOpen";
 import type { OnNavigate, SectionProps } from "../types";
 import { t } from "../../../i18n/i18n";
 
 import { thisOne, fromThis, toThis } from "../../../i18n/typePhrases";
 const CONFIDENCE_LABELS = ["Very Low", "Low", "Normal", "High", "Very High"];
 const CONF_NORMAL = 2;
-
-function readOpen(): boolean {
-  try {
-    return localStorage.getItem(STORAGE_KEYS.citationsSectionOpen) === "1";
-  } catch {
-    return false;
-  }
-}
-
-function writeOpen(open: boolean): void {
-  try {
-    localStorage.setItem(STORAGE_KEYS.citationsSectionOpen, open ? "1" : "0");
-  } catch {
-    // Private window or blocked storage: the section just starts closed.
-  }
-}
 
 /** Page, date and confidence (when it isn't Normal) -- the source title is
  * already the group heading above. */
@@ -188,7 +173,7 @@ export function CitationsSection({ view, detail, onNavigate, onRefetch }: Sectio
   const canAttach = hasPermissions("EditObject");
   const canCreate = canAttach && hasPermissions("AddObject");
   const [pasting, setPasting] = useState(false);
-  const [open, setOpen] = useState(readOpen);
+  const [open, setOpen] = useSectionOpen(STORAGE_KEYS.citationsSectionOpen, false);
   const [citations, setCitations] = useState<CitationWithSource[] | null>(() => getCachedCitations(handles, true) ?? null);
   const [error, setError] = useState<string | null>(null);
   const [retry, setRetry] = useState(0);
@@ -220,18 +205,8 @@ export function CitationsSection({ view, detail, onNavigate, onRefetch }: Sectio
   if (collected.length === 0 && !canAttach) return null;
 
   function attached() {
-    if (!open) {
-      setOpen(true);
-      writeOpen(true);
-    }
+    if (!open) setOpen(true);
     onRefetch?.();
-  }
-
-  function toggle() {
-    setOpen((o) => {
-      writeOpen(!o);
-      return !o;
-    });
   }
 
   async function handleRemove(handle: string, target: unknown) {
@@ -305,7 +280,7 @@ export function CitationsSection({ view, detail, onNavigate, onRefetch }: Sectio
       label={t("Citations")}
       // Nothing to show or hide: a plain label (with just the "+").
       open={open}
-      onToggle={collected.length > 0 ? toggle : undefined}
+      onToggle={collected.length > 0 ? () => setOpen(!open) : undefined}
       count={collected.length}
       action={canAttach && (
         <>
