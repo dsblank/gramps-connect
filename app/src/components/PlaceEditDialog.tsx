@@ -4,6 +4,7 @@ import type { GrampsDate } from "@gramps-connect/gramps-date";
 import { UrlListField, type Url } from "./EmbeddedListFields";
 import { NewPlaceChoice, WikidataPlaceLookupButton } from "./WikidataPlaceLookupDialog";
 import { GovPlaceLookupButton } from "./GovPlaceLookupDialog";
+import { PendingOutlineNote } from "./PendingOutlineNote";
 import { DateInput } from "./DateInput";
 import { CoordinateFields } from "./CoordinateFields";
 import { PlaceTitleFields } from "./PlaceTitleFields";
@@ -81,6 +82,7 @@ export function PlaceEditDialog({ stackId, opened, title, data, onChange, onDone
             )}
           </Group>
         )}
+        <PendingOutlineNote data={data} onChange={onChange} />
         <PlaceTitleFields data={data} onChange={onChange} autoFocus />
         <GrampsTypeInput
           kind="place_types"

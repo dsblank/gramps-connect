@@ -11,7 +11,7 @@ const result: WikidataLookupResult = {
   long: 11.575,
   placeType: "City",
   parentHandle: "parent",
-  mediaRef: null,
+  outline: null,
 };
 
 describe("applyWikidataLookupResult", () => {
@@ -34,6 +34,24 @@ describe("applyWikidataLookupResult", () => {
     expect(data.title).toBeUndefined();
     expect(data.name).toBeUndefined();
     expect(data.alt_names).toEqual([{ _class: "PlaceName", value: "Munchen", lang: "en" }]);
+  });
+});
+
+describe("applyWikidataLookupResult and what the place already has", () => {
+  it("fills in blank coordinates, and replaces others only if asked", () => {
+    expect(applyWikidataLookupResult({ lat: "", long: "" }, result)).toMatchObject({ lat: "48.137", long: "11.575" });
+    const placed = { lat: "48.2", long: "11.5" };
+    expect(applyWikidataLookupResult(placed, result)).toMatchObject(placed);
+    expect(applyWikidataLookupResult(placed, { ...result, replaceCoords: true })).toMatchObject({ lat: "48.137", long: "11.575" });
+  });
+
+  it("notes the outline to add when saving, and leaves the media alone", () => {
+    const outline = { qid: "Q1726", label: "München", shape: "Data:M.map", placeType: "City" };
+    const data = applyWikidataLookupResult({ media_list: [{ ref: "m1" }] }, { ...result, outline });
+    expect(data._pendingOutline).toEqual(outline);
+    expect(data).not.toHaveProperty("media_list");
+    // A second lookup in the same edit, without it.
+    expect(applyWikidataLookupResult(data, result)._pendingOutline).toBeUndefined();
   });
 });
 

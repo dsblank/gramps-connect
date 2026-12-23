@@ -15,6 +15,7 @@ import type { ViewConfig } from "./views";
 import { assignGrampsIds } from "./grampsIds";
 import { apiFetch } from "./apiFetch";
 import type { TransactionItem } from "./transactionsApi";
+import { PENDING_OUTLINE_KEY } from "./pendingOutlineKey";
 
 /** The transaction a write answered with (gramps-web-api returns every
  * change it made, the record's own and any references it touched), in the
@@ -43,11 +44,16 @@ export function createHandle(): string {
 /** POSTs every object dict in `objects` in one request, one DbTxn. Each dict
  * needs at least `_class` and `handle` (see createHandle()); other fields
  * are optional -- gramps-web-api fills in the rest of that class's defaults
- * (complete_gramps_object_dict) before validating. */
+ * (complete_gramps_object_dict) before validating. A place's chosen
+ * outline is uploaded first (pendingOutline.ts). */
 export async function createObjects(
   token: string,
   objects: Record<string, unknown>[]
 ): Promise<TransactionEntry[]> {
+  if (objects.some((o) => o[PENDING_OUTLINE_KEY])) {
+    const { saveWithOutlines } = await import("./pendingOutline");
+    return saveWithOutlines(token, objects, (ready) => createObjects(token, ready));
+  }
   // New records get Gramps IDs from the tree's templates, when it has any
   // (grampsIds.ts). The server refuses a Gramps ID that's already taken --
   // possible if someone else created one between our check and this POST --
@@ -117,13 +123,18 @@ export function repairForSave(data: Record<string, unknown>): Record<string, unk
  * full replace, not a partial patch (same reasoning as jobsApi.ts's
  * tagAndDescribeMedia and notesApi.ts's toggleMessageDone), so callers must
  * have started from fetchPlainObject's result and mutated it in place.
- * Passes through repairForSave() first. */
+ * Passes through repairForSave() first. A place's chosen outline is
+ * uploaded first (pendingOutline.ts). */
 export async function updateObject(
   token: string,
   view: ViewConfig,
   handle: string,
   data: Record<string, unknown>
 ): Promise<TransactionItem[]> {
+  if (data[PENDING_OUTLINE_KEY]) {
+    const { saveWithOutlines } = await import("./pendingOutline");
+    return saveWithOutlines(token, [data], ([ready]) => updateObject(token, view, handle, ready));
+  }
   const res = await apiFetch(`${API_BASE}${endpointBaseFor(view)}${encodeURIComponent(handle)}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },

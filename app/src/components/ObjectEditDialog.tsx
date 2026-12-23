@@ -24,6 +24,7 @@ import { recordLinkedJson, type StyledText } from "../store/styledText";
 import { storyNoteText } from "../store/storyApi";
 import { NewPlaceChoice, WikidataPlaceLookupButton } from "./WikidataPlaceLookupDialog";
 import { GovPlaceLookupButton } from "./GovPlaceLookupDialog";
+import { PendingOutlineNote } from "./PendingOutlineNote";
 import { CoordinateFields } from "./CoordinateFields";
 import { CitationPasteField } from "./CitationPasteField";
 import { PlaceTitleFields } from "./PlaceTitleFields";
@@ -890,6 +891,7 @@ export function ObjectEditDialog({
   return (
     <Modal opened={opened} onClose={onCancel} title={title} stackId={draft.handle} size={modalSize}>
       <Stack gap="md">
+        {draft.type === "place" && <PendingOutlineNote data={draft.data} onChange={onChange} />}
         {spec.quick.map(renderField)}
 
         {spec.details.length > 0 && (
