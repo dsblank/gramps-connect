@@ -188,6 +188,23 @@ docker compose -f docker-compose.tiny-host.yml up -d
 own tag instead, such as <code>tiny-host-1.17.0</code>. Updating the user database
 happens automatically on start. Jobs that were waiting in
 the queue are kept and run once it's back.</p>
+<h4 id="updating-without-compose">Updating without Compose</h4>
+<p>If you started it with <code>docker run</code>, remove the old container and create a
+new one from the new image:</p>
+<pre><code class="language-sh">docker pull ghcr.io/dsblank/gramps-connect:tiny-host
+docker stop gramps-connect
+docker rm gramps-connect
+docker run -d --name gramps-connect --restart unless-stopped \
+  -p 5000:5000 -v gramps-connect-data:/data \
+  ghcr.io/dsblank/gramps-connect:tiny-host
+</code></pre>
+<p>If you added options of your own, such as another port, use the same ones
+again. Removing the container doesn't touch your trees, accounts or
+photos: they're in the <code>gramps-connect-data</code> volume, which is kept.</p>
+<p><code>docker run</code> always creates a new container. If it says the name
+<code>/gramps-connect</code> "is already in use", you already have one, perhaps from
+an earlier try. Start it with <code>docker start gramps-connect</code>, or replace it
+with the commands above.</p>
 <h3 id="limits">Limits</h3>
 <p>Background jobs run one at a time, so a long report makes the next import
 wait. <code>CELERY_CONCURRENCY=2</code> lets two run at once, for about 250 MB more

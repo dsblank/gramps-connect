@@ -194,6 +194,24 @@ een <code>.gramps</code>-bestand.</p>
 docker compose -f docker-compose.tiny-host.yml up -d
 </code></pre>
 <p><code>tiny-host</code> is altijd de nieuwste build. Wilt u bij één versie blijven, gebruik dan de eigen tag daarvan, zoals <code>tiny-host-1.17.0</code>. De gebruikersdatabase wordt bij het starten vanzelf bijgewerkt. Taken die in de wachtrij stonden blijven bewaard en worden uitgevoerd zodra hij weer draait.</p>
+<h4 id="bijwerken-zonder-compose">Bijwerken zonder Compose <a id="updating-without-compose"></a></h4>
+<p>Hebt u hem met <code>docker run</code> gestart, verwijder dan de oude container en
+maak een nieuwe van het nieuwe image:</p>
+<pre><code class="language-sh">docker pull ghcr.io/dsblank/gramps-connect:tiny-host
+docker stop gramps-connect
+docker rm gramps-connect
+docker run -d --name gramps-connect --restart unless-stopped \
+  -p 5000:5000 -v gramps-connect-data:/data \
+  ghcr.io/dsblank/gramps-connect:tiny-host
+</code></pre>
+<p>Hebt u eigen opties toegevoegd, zoals een andere poort, gebruik dan
+dezelfde opnieuw. Het verwijderen van de container laat uw stambomen,
+accounts en foto's ongemoeid: die staan in het volume
+<code>gramps-connect-data</code>, dat bewaard blijft.</p>
+<p><code>docker run</code> maakt altijd een nieuwe container. Meldt het dat de naam
+<code>/gramps-connect</code> al in gebruik is ("is already in use"), dan hebt u er al
+een, misschien van een eerdere poging. Start die met
+<code>docker start gramps-connect</code>, of vervang hem met de opdrachten hierboven.</p>
 <h3 id="beperkingen">Beperkingen <a id="limits"></a></h3>
 <p>Achtergrondtaken lopen één voor één, dus een lang verslag laat de
 volgende import wachten. Met <code>CELERY_CONCURRENCY=2</code> lopen er twee

@@ -205,6 +205,24 @@ verwende stattdessen ihr eigenes Tag, etwa <code>tiny-host-1.17.0</code>. Die
 Benutzerdatenbank wird beim Start automatisch aktualisiert.
 Aufträge, die in der Warteschlange warteten, bleiben erhalten und laufen,
 sobald er wieder läuft.</p>
+<h4 id="aktualisieren-ohne-compose">Aktualisieren ohne Compose <a id="updating-without-compose"></a></h4>
+<p>Wenn du ihn mit <code>docker run</code> gestartet hast, entferne den alten Container
+und erstelle aus dem neuen Image einen neuen:</p>
+<pre><code class="language-sh">docker pull ghcr.io/dsblank/gramps-connect:tiny-host
+docker stop gramps-connect
+docker rm gramps-connect
+docker run -d --name gramps-connect --restart unless-stopped \
+  -p 5000:5000 -v gramps-connect-data:/data \
+  ghcr.io/dsblank/gramps-connect:tiny-host
+</code></pre>
+<p>Wenn du eigene Optionen angegeben hast, etwa einen anderen Port, gib
+dieselben wieder an. Deine Stammbäume, Konten und Fotos bleiben beim
+Entfernen des Containers unberührt: Sie liegen im Volume
+<code>gramps-connect-data</code>, das erhalten bleibt.</p>
+<p><code>docker run</code> erstellt immer einen neuen Container. Wenn gemeldet wird, dass
+der Name <code>/gramps-connect</code> schon verwendet wird („is already in use“), hast
+du bereits einen, vielleicht von einem früheren Versuch. Starte ihn mit
+<code>docker start gramps-connect</code>, oder ersetze ihn mit den Befehlen oben.</p>
 <h3 id="grenzen">Grenzen <a id="limits"></a></h3>
 <p>Hintergrundaufträge laufen einer nach dem anderen, ein langer Bericht
 lässt also den nächsten Import warten. Mit <code>CELERY_CONCURRENCY=2</code> laufen
