@@ -319,9 +319,9 @@ export function templateCatalog(strings, desktop, overrides) {
 
 export const TEMPLATE_PATH = join(ROOT, "app", "public", "lang", "app", "en.json");
 
-/** The {placeholders} in a text, sorted, so two wordings can be compared. */
+/** The placeholders ({name}, %s, %d) in a text, sorted, so two wordings can be compared. */
 function placeholders(text) {
-  return (text.match(/\{[^{}]*\}/g) ?? []).sort().join(" ");
+  return (text.match(/\{[^{}]*\}|%[sd]/g) ?? []).sort().join(" ");
 }
 
 /** A suggestions file as {language, own: {key: text}, places: {key: screen}},

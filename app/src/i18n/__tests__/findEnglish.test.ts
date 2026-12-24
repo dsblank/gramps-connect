@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findEnglish } from "../findEnglish";
+import { findEnglish, placeholdersIn } from "../findEnglish";
 
 const texts = (o: Record<string, string>) => Object.entries(o).map(([key, shown]) => ({ key, shown }));
 
@@ -24,6 +24,18 @@ describe("findEnglish", () => {
     expect(findEnglish("Skrevet med skabelonen Min (egen), valgt for denne kilde.", all))
       .toEqual(["Written with the {name} template, set for this source."]);
     expect(findEnglish("12 noter", all)).toEqual(["{count} notes"]);
+  });
+
+  it("finds a text whose %s the app filled in, translated or not", () => {
+    const old = texts({
+      "…and %s more in these 7 days": "…i jeszcze %s w tych 7 dniach",
+      "%s and %d others": "%s and %d others",
+      "%s of %s": "%s of %s",
+    });
+    expect(findEnglish("…i jeszcze 114 w tych 7 dniach", old)).toEqual(["…and %s more in these 7 days"]);
+    expect(findEnglish("Anna and 3 others", old)).toEqual(["%s and %d others"]);
+    expect(findEnglish("3 of 10", old)).toEqual([]);
+    expect(placeholdersIn("%s and %d others, {name}")).toEqual(["%d", "%s", "{name}"]);
   });
 
   it("sees past a leading plus, a colon and a count", () => {

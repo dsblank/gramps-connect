@@ -9,6 +9,7 @@ import {
 } from "../i18n/i18n";
 import { placeholdersIn } from "../i18n/findEnglish";
 import { suggestionFile } from "../i18n/suggestionFile";
+import { grampletEnglishFor } from "../pyodidePoc/grampletText";
 
 /** "Help translate": Settings > Language turns it on, which adds a
  * "Translate" switch to the status bar. While that switch is on, clicking
@@ -290,10 +291,13 @@ function shownFor(id: string): string {
   return context ? tx(context, english) : t(english);
 }
 
-function Candidate({ english, onDone }: { english: string; onDone: () => void }) {
+/** `current` is what the text reads as now, for a Gramplet's name or
+ * description: the Gramplet Store translates those, not a catalog. */
+function Candidate({ english, current, onDone }: { english: string; current?: string; onDone: () => void }) {
   useSyncExternalStore(subscribeI18n, getI18nSnapshot);
   const source = translationSource(english);
-  const [text, setText] = useState(splitKey(english).english === shownFor(english) ? "" : shownFor(english));
+  const shownNow = current ?? shownFor(english);
+  const [text, setText] = useState(splitKey(english).english === shownNow ? "" : shownNow);
   const needed = placeholdersIn(splitKey(english).english);
   const keepsThem = placeholdersIn(text).join() === needed.join();
   return (
@@ -301,7 +305,7 @@ function Candidate({ english, onDone }: { english: string; onDone: () => void })
       <Stack gap="xs">
         <Group gap="xs" justify="space-between">
           <Text size="sm" fw={600}><KeyLabel id={english} /></Text>
-          <Badge variant="light" color={source === "missing" ? "red" : "gray"}>{sourceLabel(source)}</Badge>
+          <Badge variant="light" color={source === "missing" && !current ? "red" : "gray"}>{current && source === "missing" ? t("Gramplet Store") : sourceLabel(source)}</Badge>
         </Group>
         {source === "gramps" && (
           <Text size="xs" c="dimmed">
@@ -398,6 +402,8 @@ export function HelpTranslateHost() {
     ...englishFor(shown.text),
     ...contextsFor(shown.text).map((context) => contextKey(context, shown.text)),
   ])];
+  // A Gramplet's name or description, translated by the Store.
+  const grampletEnglish = shown === null || candidates.length > 0 ? undefined : grampletEnglishFor(shown.text);
   const openIt = () => {
     const opener = shown?.opener;
     setShown(null);
@@ -431,7 +437,9 @@ export function HelpTranslateHost() {
             </Text>
           </Group>
         )}
-        {candidates.length === 0 && shown !== null ? (
+        {shown !== null && grampletEnglish !== undefined ? (
+          <Candidate key={grampletEnglish} english={grampletEnglish} current={shown.text} onDone={() => setShown(null)} />
+        ) : candidates.length === 0 && shown !== null ? (
           <>
             <Text size="sm" c="dimmed">
               {t("Not in the app's catalog. If this is English text that should be translated, suggest a translation here.")}

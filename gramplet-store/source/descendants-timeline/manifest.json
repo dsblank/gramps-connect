@@ -14,6 +14,9 @@
     "fr": {
       "name": "Frise chronologique des descendants",
       "description": "Les descendants de l'individu sélectionné et leurs conjoints sous forme de barres de vie sur une même ligne du temps, génération par génération, avec mariages, divorces et remariages, et des dates déduites des autres évènements quand elles ne sont pas enregistrées. Cliquez sur un individu pour voir ses détails."
+    },
+    "pl": {
+      "name": "Oś czasu potomków"
     }
   },
   "version": "1.0.2",

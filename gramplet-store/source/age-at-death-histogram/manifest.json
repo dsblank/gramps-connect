@@ -16,7 +16,7 @@
       "description": "Un histogramme interactif (plotly) de l'âge au décès de tous les individus de l'arbre (ou de la liste filtrée actuelle) dont les dates de naissance et de décès sont enregistrées."
     },
     "pl": {
-      "name": "Histogram długości życia"
+      "name": "Histogram wieku w chwili śmierci"
     }
   },
   "version": "1.3.3",

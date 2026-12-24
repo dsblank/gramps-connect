@@ -14,6 +14,9 @@
     "fr": {
       "name": "Arbres familiaux en contexte",
       "description": "La famille de l'individu sélectionné dessinée dans son contexte : parents, conjoints et enfants, avec les familles de chaque couple autour. Cliquez sur un individu pour voir ses détails ; double-cliquez pour passer à lui."
+    },
+    "pl": {
+      "name": "Kontekstowe drzewo rodzinne"
     }
   },
   "version": "1.1.2",
