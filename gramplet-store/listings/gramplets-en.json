@@ -60,7 +60,7 @@
         "description": "Un histogramme interactif (plotly) de l'âge au décès de tous les individus de l'arbre (ou de la liste filtrée actuelle) dont les dates de naissance et de décès sont enregistrées."
       },
       "pl": {
-        "name": "Histogram długości życia"
+        "name": "Histogram wieku w chwili śmierci"
       },
       "en": {
         "name": "Age-at-Death Histogram",
@@ -407,6 +407,9 @@
         "name": "Arbres familiaux en contexte",
         "description": "La famille de l'individu sélectionné dessinée dans son contexte : parents, conjoints et enfants, avec les familles de chaque couple autour. Cliquez sur un individu pour voir ses détails ; double-cliquez pour passer à lui."
       },
+      "pl": {
+        "name": "Kontekstowe drzewo rodzinne"
+      },
       "en": {
         "name": "Contextual Family Trees",
         "description": "The selected person's family drawn in context: parents, partners and children, with each couple's own families around them. Click a person to see their details; double-click to move to them."
@@ -491,6 +494,9 @@
         "name": "Frise chronologique des descendants",
         "description": "Les descendants de l'individu sélectionné et leurs conjoints sous forme de barres de vie sur une même ligne du temps, génération par génération, avec mariages, divorces et remariages, et des dates déduites des autres évènements quand elles ne sont pas enregistrées. Cliquez sur un individu pour voir ses détails."
       },
+      "pl": {
+        "name": "Oś czasu potomków"
+      },
       "en": {
         "name": "Descendants Timeline",
         "description": "The selected person's descendants and their partners as life bars on one time line, generation by generation, with marriages, divorces and remarriages, and dates worked out from the other events when they aren't recorded. Click a person to see their details."
@@ -569,6 +575,9 @@
       "fr": {
         "name": "Frise chronologique familiale",
         "description": "Un couple et ses enfants sous forme de barres sur une même ligne du temps, de la naissance au décès : les domiciles de la famille, le mariage, l'âge de chacun à chaque évènement familial, et les mariages, divorces, décès du conjoint et enfants de chaque enfant. Cliquez sur un individu pour voir ses détails."
+      },
+      "pl": {
+        "name": "Oś czasu rodziny"
       },
       "en": {
         "name": "Family Timeline",

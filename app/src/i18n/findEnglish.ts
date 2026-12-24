@@ -1,15 +1,19 @@
 // "Help translate" sees only what is on screen; this finds which of the
 // app's texts it is. Usually the words match exactly. Two things get in the
 // way: text the app filled in ("Written with the tree's template
-// (Enhanced)." is "...template ({name})."), and what a label is dressed in
+// (Enhanced)." is "...template ({name}).", "and 114 more" is "and %s more"),
+// and what a label is dressed in
 // ("+ Upload photo", "Title:", "Open questions (3)").
 
 /** A text of the app: its catalog key, and what it reads as on screen now
- * (still with its {placeholders}). */
+ * (still with its {placeholders} or %s). */
 export interface ShownText {
   key: string;
   shown: string;
 }
+
+/** What the app fills in: {name}, or %s and %d in older texts. */
+const PLACEHOLDER = /\{[^{}]*\}|%[sd]/g;
 
 const squash = (s: string) => s.replace(/\s+/g, " ").trim();
 
@@ -22,14 +26,13 @@ function undressed(shown: string): string {
 // a text would match almost anything.
 const MIN_LETTERS = 4;
 
-/** The keys whose text, with something in each {placeholder}, reads as
+/** The keys whose text, with something in each placeholder, reads as
  * `shown`: those with the most words of their own, as the closest fit. */
 function filledIn(shown: string, texts: readonly ShownText[]): string[] {
   let best = MIN_LETTERS;
   let keys: string[] = [];
   for (const { key, shown: text } of texts) {
-    if (!text.includes("{")) continue;
-    const pieces = squash(text).split(/\{[^{}]*\}/);
+    const pieces = squash(text).split(PLACEHOLDER);
     if (pieces.length < 2) continue;
     const letters = pieces.join("").replace(/[^\p{L}]/gu, "").length;
     if (letters < best) continue;
@@ -60,7 +63,7 @@ export function findEnglish(shown: string, texts: readonly ShownText[]): string[
   return [];
 }
 
-/** The {placeholders} in a text, sorted, so two wordings can be compared. */
+/** The placeholders in a text, sorted, so two wordings can be compared. */
 export function placeholdersIn(text: string): string[] {
-  return (text.match(/\{[^{}]*\}/g) ?? []).sort();
+  return (text.match(PLACEHOLDER) ?? []).sort();
 }

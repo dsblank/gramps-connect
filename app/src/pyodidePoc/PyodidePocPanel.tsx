@@ -27,7 +27,7 @@ import { GrampletInfoDialog } from "./GrampletInfoDialog";
 import { grampletFilterExpr } from "./grampletContext";
 import { grampletKind } from "./grampletManifest";
 import { GrampletResultView, type RunStatus } from "./GrampletResultView";
-import { OBJECT_TYPES, OBJECT_TYPE_LABELS } from "./objectEndpoints";
+import { OBJECT_TYPES } from "./objectEndpoints";
 import type { Gramplet, GrampletOutputResponse, PyodideWorkerResponse } from "./types";
 import { answerTokenRequest } from "./workerToken";
 import { answerEnvRequest } from "./workerEnv";
@@ -783,7 +783,6 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
     });
   }
 
-  const typeLabel = OBJECT_TYPE_LABELS[viewKey] ?? viewKey;
   const activeExpanded = expanded.some((e) => e.id === activeId);
   // Where each shown Gramplet's result goes: its own window if expanded,
   // the panel if it's the active tab.
@@ -967,7 +966,7 @@ export function PyodidePocPanel({ viewKey }: { viewKey: string }) {
                   <Text size="xs" c="dimmed">
                     {gramplets.length === 0
                       ? t("No View Gramplets on this tree yet -- use + above to create one.")
-                      : `No View Gramplets added to ${typeLabel} yet -- use + above to add one.`}
+                      : t("No View Gramplets added here yet -- use + above to add one.")}
                   </Text>
                 ) : (
                   <>

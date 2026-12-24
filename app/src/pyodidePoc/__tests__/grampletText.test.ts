@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { setLanguage, setSuggestion } from "../../i18n/i18n";
-import { entryDescription, entryName, grampletDescription, grampletName, rememberStoreEntries } from "../grampletText";
+import { entryDescription, entryName, grampletDescription, grampletEnglishFor, grampletName, rememberStoreEntries } from "../grampletText";
 
 vi.mock("../../store/translationsApi", () => ({ fetchTranslations: async () => ({}) }));
 
@@ -30,11 +30,12 @@ describe("Gramplet names and descriptions in the app's language", () => {
 
 describe("a person's own suggestion for a Gramplet's name", () => {
   afterEach(() => {
+    rememberStoreEntries([]);
     vi.unstubAllGlobals();
     localStorage.clear();
   });
 
-  it("shows where the Store has no translation yet, and gives way to one it has", async () => {
+  it("shows whether or not the Store has a translation, until it is reset", async () => {
     vi.stubGlobal("fetch", async () => new Response("{}"));
     await setLanguage("pl");
     setSuggestion("Islands", "Wyspy", "person");
@@ -47,8 +48,19 @@ describe("a person's own suggestion for a Gramplet's name", () => {
     expect(entryName(entry, "de")).toBe("Inseln");
     expect(entryName(entry, "fr")).toBe("Islands");
     expect(grampletName({ label: "My islands", translations }, "pl")).toBe("My islands");
-    // The Store's own translation, once it has one, wins.
-    expect(entryName({ ...entry, translations: { ...translations, pl: { name: "Wyspy (Store)" } } }, "pl")).toBe("Wyspy (Store)");
+    // Ahead of the Store's own translation, saved with the Gramplet or not.
+    const withPolish = { ...translations, pl: { name: "Wyspy (Store)" } };
+    const listed = { ...entry, id: "islands", version: "1.0.0", author: "a", category: "c", translations: withPolish };
+    const installed = { sourceId: "islands", label: "Islands", translations };
+    rememberStoreEntries([listed]);
+    expect(entryName(listed, "pl")).toBe("Wyspy");
+    expect(grampletName(installed, "pl")).toBe("Wyspy");
+    expect(grampletName({ label: "Islands", translations: withPolish }, "pl")).toBe("Wyspy");
+    setSuggestion("Islands", "");
+    expect(entryName(listed, "pl")).toBe("Wyspy (Store)");
+    expect(grampletName(installed, "pl")).toBe("Wyspy (Store)");
+    // Clicked on in Polish, "Help translate" knows which English it is.
+    expect(grampletEnglishFor("Wyspy (Store)")).toBe("Islands");
   });
 });
 

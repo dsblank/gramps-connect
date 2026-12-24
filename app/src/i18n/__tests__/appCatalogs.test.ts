@@ -12,7 +12,7 @@ import { desktopOverrides, desktopStrings } from "../i18n";
 
 const COMPLETE_LANGUAGES = ["de", "fr", "es", "pl", "it", "nl", "pt_BR"];
 
-const placeholders = (s: string) => (s.match(/\{[a-zA-Z]+\}/g) ?? []).sort();
+const placeholders = (s: string) => (s.match(/\{[a-zA-Z]+\}|%[sd]/g) ?? []).sort();
 
 describe("the app's own translation catalogs", async () => {
   const { strings, story } = (await extract()) as { strings: Map<string, string[]>; story: Set<string> };
