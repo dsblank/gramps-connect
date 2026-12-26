@@ -104,6 +104,25 @@ export const PEOPLE_FILTERS: { value: string; label: string }[] = [
 
 export const DEFAULT_PEOPLE = "all";
 
+/** The choice next to PEOPLE_FILTERS that leaves everyone out: the tree's
+ * places and the notes, tags, citations, sources, repositories and media
+ * records they use, to start another tree with. It goes out as `place_rules`
+ * (gramps-web-api#1244). Gramps XML only: GEDCOM keeps no places of its own,
+ * and CSV drops most of what a place holds. */
+export const PLACES_ONLY = "places";
+export const PLACES_ONLY_EXTENSION = "gramps";
+
+/** Does this server know `place_rules`? Asked for a format that doesn't
+ * exist, so nothing is exported either way: a server that knows it gets as
+ * far as the format (404), an older one refuses the unknown argument (422).
+ * The version can't tell, since our builds add it to a released version. */
+export async function supportsPlacesOnly(token: string): Promise<boolean> {
+  const res = await apiFetch(`${API_BASE}/api/exporters/none/file?place_rules=x`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  return res.status === 404;
+}
+
 // The API's own default (ExporterFileQueryArgs.years_after_death), and the
 // value the field is seeded with whenever a living-people restriction is
 // switched on.
@@ -172,9 +191,12 @@ const FORMAT_TOGGLES: Record<string, ExportToggle[]> = {
   ],
 };
 
-/** Every boolean option that applies to one format, universal ones first. */
-export function togglesFor(extension: string): ExportToggle[] {
-  return [...UNIVERSAL_TOGGLES, ...(FORMAT_TOGGLES[extension] ?? [])];
+/** Every boolean option that applies to one format, universal ones first.
+ * `reference` keeps what people link to, so it has no meaning without
+ * people, and the server refuses it with `place_rules`. */
+export function togglesFor(extension: string, people: string = DEFAULT_PEOPLE): ExportToggle[] {
+  const toggles = [...UNIVERSAL_TOGGLES, ...(FORMAT_TOGGLES[extension] ?? [])];
+  return people === PLACES_ONLY ? toggles.filter((toggle) => toggle.key !== "reference") : toggles;
 }
 
 /** Every toggle's initial value, across all formats -- the dialog holds
@@ -192,7 +214,8 @@ export interface ExportOptionState {
   toggles: Record<string, boolean>;
   living: string;
   yearsAfterDeath: number;
-  /** A PEOPLE_FILTERS value; DEFAULT_PEOPLE or omitted for everyone. */
+  /** A PEOPLE_FILTERS value or PLACES_ONLY; DEFAULT_PEOPLE or omitted for
+   * everyone. */
   people?: string;
   /** The handle of the person `people` starts from. */
   startPerson?: string | null;
@@ -208,20 +231,26 @@ export interface ExportOptionState {
  * counts as "living" (see LivingProxyDb).
  *
  * A people filter goes out only with the person it starts from: the server
- * refuses `person` without one. */
+ * refuses `person` without one. PLACES_ONLY has no people, so nothing about
+ * people goes out with it. */
 export function exportQueryParams(
   extension: string,
   state: ExportOptionState
 ): Record<string, string> {
-  const params: Record<string, string> = { living: state.living };
-  if (state.living !== "IncludeAll") {
-    params.years_after_death = String(state.yearsAfterDeath);
+  const params: Record<string, string> = {};
+  if (state.people === PLACES_ONLY) {
+    params.place_rules = JSON.stringify({ rules: [{ name: "AllPlaces", values: [] }] });
+  } else {
+    params.living = state.living;
+    if (state.living !== "IncludeAll") {
+      params.years_after_death = String(state.yearsAfterDeath);
+    }
+    if (state.people && state.people !== DEFAULT_PEOPLE && state.startPerson) {
+      params.person = state.people;
+      params.handle = state.startPerson;
+    }
   }
-  if (state.people && state.people !== DEFAULT_PEOPLE && state.startPerson) {
-    params.person = state.people;
-    params.handle = state.startPerson;
-  }
-  for (const toggle of togglesFor(extension)) {
+  for (const toggle of togglesFor(extension, state.people)) {
     const value = state.toggles[toggle.key] ?? toggle.initial;
     params[toggle.key] = value ? "true" : "false";
   }

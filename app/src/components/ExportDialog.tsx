@@ -23,11 +23,14 @@ import {
   listExporters,
   LIVING_MODES,
   PEOPLE_FILTERS,
+  PLACES_ONLY,
+  PLACES_ONLY_EXTENSION,
+  supportsPlacesOnly,
   togglesFor,
   type ExporterSummary,
 } from "../store/exportersApi";
 import { getHomePersonHandle } from "../store/homePersonPreference";
-import { stripMnemonic } from "../store/jobsPromote";
+import { exportLabel, stripMnemonic } from "../store/jobsPromote";
 import { rememberPersonLabel, usePersonLabels } from "../store/personLabels";
 import { startTreeExport } from "../store/startExport";
 import { PERSON_VIEW } from "../store/views";
@@ -68,6 +71,20 @@ function loadExporters(): Promise<ExporterSummary[]> {
   return exportersPromise;
 }
 
+// Asked once per session too. If the question itself fails, the choice just
+// isn't offered, and the next open asks again.
+let placesOnlyPromise: Promise<boolean> | null = null;
+
+function loadPlacesOnly(): Promise<boolean> {
+  if (!placesOnlyPromise) {
+    placesOnlyPromise = (async () => supportsPlacesOnly(await getToken()))().catch(() => {
+      placesOnlyPromise = null;
+      return false;
+    });
+  }
+  return placesOnlyPromise;
+}
+
 /** Family Trees -> Export... flow: pick a format, adjust what goes into
  * it, and dispatch the export.
  *
@@ -83,7 +100,8 @@ export function ExportDialog({ opened, onClose }: ExportDialogProps) {
   const [toggles, setToggles] = useState<Record<string, boolean>>(initialToggleValues);
   const [living, setLiving] = useState(DEFAULT_LIVING);
   const [yearsAfterDeath, setYearsAfterDeath] = useState(DEFAULT_YEARS_AFTER_DEATH);
-  const [people, setPeople] = useState(DEFAULT_PEOPLE);
+  const [chosenPeople, setPeople] = useState(DEFAULT_PEOPLE);
+  const [canPlacesOnly, setCanPlacesOnly] = useState(false);
   const [startPerson, setStartPerson] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
   const labelOf = usePersonLabels(startPerson ? [startPerson] : []);
@@ -95,6 +113,9 @@ export function ExportDialog({ opened, onClose }: ExportDialogProps) {
     if (!opened) return;
     let cancelled = false;
     setStage("loading");
+    void loadPlacesOnly().then((can) => {
+      if (!cancelled) setCanPlacesOnly(can);
+    });
     loadExporters()
       .then((list) => {
         if (cancelled) return;
@@ -122,7 +143,13 @@ export function ExportDialog({ opened, onClose }: ExportDialogProps) {
   }, [opened]);
 
   const exporter = exporters.find((candidate) => candidate.extension === extension) ?? null;
-  const optionToggles = togglesFor(extension);
+  // Only one format can hold places alone. Under another, the choice goes
+  // back to everyone, and returns with the format.
+  const offerPlacesOnly = canPlacesOnly && extension === PLACES_ONLY_EXTENSION;
+  const people = chosenPeople === PLACES_ONLY && !offerPlacesOnly ? DEFAULT_PEOPLE : chosenPeople;
+  const placesOnly = people === PLACES_ONLY;
+  const filtersPeople = people !== DEFAULT_PEOPLE && !placesOnly;
+  const optionToggles = togglesFor(extension, people);
 
   function setToggle(key: string, value: boolean) {
     setToggles((prev) => ({ ...prev, [key]: value }));
@@ -135,13 +162,14 @@ export function ExportDialog({ opened, onClose }: ExportDialogProps) {
    * runs after it) trims them to what the chosen people link to. It stays
    * an option, under Options, for anyone who wants the rest. */
   function choosePeople(next: string) {
-    if (people === DEFAULT_PEOPLE && next !== DEFAULT_PEOPLE) setToggle("reference", true);
     setPeople(next);
-    if (next !== DEFAULT_PEOPLE && !startPerson) setStartPerson(getHomePersonHandle());
+    if (next === DEFAULT_PEOPLE || next === PLACES_ONLY) return;
+    if (!filtersPeople) setToggle("reference", true);
+    if (!startPerson) setStartPerson(getHomePersonHandle());
   }
 
   // A people filter needs someone to start from who still exists.
-  const peopleReady = people === DEFAULT_PEOPLE || (startPerson !== null && startLabel !== null);
+  const peopleReady = !filtersPeople || (startPerson !== null && startLabel !== null);
 
   /** Starts the export and closes at once -- see startTreeExport() on why
    * the request isn't awaited here. */
@@ -151,7 +179,8 @@ export function ExportDialog({ opened, onClose }: ExportDialogProps) {
     startTreeExport(
       extension,
       exporter.name,
-      exportQueryParams(extension, { toggles, living, yearsAfterDeath, people, startPerson })
+      exportQueryParams(extension, { toggles, living, yearsAfterDeath, people, startPerson }),
+      placesOnly ? exportLabel(`${exporter.name}, places only`) : undefined
     );
   }
 
@@ -216,14 +245,24 @@ export function ExportDialog({ opened, onClose }: ExportDialogProps) {
                 each from one starting person, as in desktop Gramps'
                 export assistant. */}
             <Select
-              label={t("People")}
-              data={PEOPLE_FILTERS.map((filter) => ({ value: filter.value, label: t(filter.label) }))}
+              label={t("What to export")}
+              data={[
+                ...PEOPLE_FILTERS.map((filter) => ({ value: filter.value, label: t(filter.label) })),
+                ...(offerPlacesOnly ? [{ value: PLACES_ONLY, label: t("Places only") }] : []),
+              ]}
               value={people}
               onChange={(next) => choosePeople(next ?? people)}
               allowDeselect={false}
               comboboxProps={{ withinPortal: true }}
             />
-            {people !== DEFAULT_PEOPLE && (
+            {placesOnly && (
+              <Text size="sm" c="dimmed">
+                {t(
+                  "Every place, with its notes, tags, citations and media records, but not the media files. Best for starting a new tree: importing into a tree that already has some of these places adds them a second time."
+                )}
+              </Text>
+            )}
+            {filtersPeople && (
               <Stack gap={4}>
                 <Text size="sm" fw={500}>
                   {t("Starting from")}
@@ -260,22 +299,24 @@ export function ExportDialog({ opened, onClose }: ExportDialogProps) {
             </Modal>
 
             <Anchor component="button" type="button" size="sm" onClick={() => setShowOptions((v) => !v)}>
-              {showOptions ? "▾" : "▸"} {t("Options")} ({optionToggles.length + 1})
+              {showOptions ? "▾" : "▸"} {t("Options")} ({optionToggles.length + (placesOnly ? 0 : 1)})
             </Anchor>
             <Collapse in={showOptions}>
               <Stack gap="md">
-                <Select
-                  label={t("Living People")}
-                  data={LIVING_MODES.map((mode) => ({ value: mode.value, label: t(mode.label) }))}
-                  value={living}
-                  onChange={(next) => setLiving(next ?? living)}
-                  allowDeselect={false}
-                  comboboxProps={{ withinPortal: true }}
-                />
+                {!placesOnly && (
+                  <Select
+                    label={t("Living People")}
+                    data={LIVING_MODES.map((mode) => ({ value: mode.value, label: t(mode.label) }))}
+                    value={living}
+                    onChange={(next) => setLiving(next ?? living)}
+                    allowDeselect={false}
+                    comboboxProps={{ withinPortal: true }}
+                  />
+                )}
                 {/* Only means anything once living people are restricted:
                     it widens who counts as living (LivingProxyDb), so it
                     would be an inert field under "Include all". */}
-                {living !== DEFAULT_LIVING && (
+                {!placesOnly && living !== DEFAULT_LIVING && (
                   <NumberInput
                     label={t("Years after death")}
                     description={t("Treat someone as living for this long after they died.")}
