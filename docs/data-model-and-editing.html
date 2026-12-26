@@ -314,6 +314,19 @@ to, not the record's own details.</p>
 adds, e.g. "Add a child"), so a record with mostly empty sections stays
 compact. Tags are shown on their heading's line too, next to their own
 "+".</p>
+<h3 id="adding-an-attribute">Adding an attribute</h3>
+<p>An attribute is an extra fact about a record, with a type and a value,
+such as Occupation and Farmer. To add one, click "+" next to
+<strong>Attributes</strong> in the side panel, choose the type, fill in the value and
+click <strong>Save</strong>. People, families, events, sources, citations and media
+all have this. To change or remove an attribute, open the record's
+editing form.</p>
+<p>Clicking <strong>Value</strong> lists the values already used for that type on the
+same kind of record, so you can pick one ("Original") or see how earlier
+ones were written, such as the form of a FamilySearch ID. You can always
+type something new. The list comes from the 500 most recently changed
+records with that attribute. The editing form's Attributes list offers
+the same values.</p>
 <h3 id="creating-a-new-record-from-">Creating a new record from "+"</h3>
 <p>When what you want to add isn't in the tree yet, the "+" dialog's
 <strong>Create</strong> button makes it. On a person's Notes, click "+" and then
@@ -1008,9 +1021,10 @@ an item whose file was moved or renamed on the server. If nothing is
 stored at the new path, the item shows no picture.</p>
 <h4 id="media-attributes">Media attributes</h4>
 <p>Attributes are extra facts about the file as type/value pairs, such as a
-photographer, a copyright or an archive reference. Add, change or remove
-them in the Edit media dialog with <strong>+ Add attribute</strong>. Saved attributes
-show in the Attributes section of the media item's side panel.</p>
+photographer, a copyright or an archive reference. They show in the
+Attributes section of the media item's side panel, where "+" adds one
+(see <a href="#adding-an-attribute">Adding an attribute</a>). Change or remove them in
+the Edit media dialog.</p>
 <h4 id="shrinking-large-images">Shrinking large images</h4>
 <p>When you add an image that's large, either over 5 MB or more than 5000
 pixels on its longest side, gramps-connect asks before uploading it. You can
@@ -1142,6 +1156,40 @@ delete had moved up to its parent. If someone changed one of those records
 in the meantime, the undo doesn't go through and the notice says so.</p>
 <p>Discussions and Outputs don't offer Undo: their messages and report notes
 are deleted separately. Their delete dialog says so.</p>
+<h3 id="restoring-deleted-records">Restoring deleted records</h3>
+<p><strong>View &gt; Trash</strong> lists the records that have been deleted, newest first,
+with when and by whom. Click <strong>Restore</strong> to bring one back, along with the
+links other records had to it. It's there for everyone who can edit the
+tree, and nothing in it expires.</p>
+<p>Records deleted together are one entry, and come back together: a source
+and its citations, or everything in a bulk delete. A record that
+disappeared in a merge, or because someone undid adding it, is listed too,
+with the name of that change. Restoring it undoes the whole change.</p>
+<p>The page first looks far enough back to find about twenty deletes. <strong>Look
+further back</strong> at the bottom reads on through the tree's history.</p>
+<p>You can restore a record long after deleting it. If the records around it
+have changed since, those changes are kept: a father comes back into his
+family even though a child was added to it later. Before you confirm, the
+dialog names the records this applies to. It also says when it can't be
+done:</p>
+<ul>
+<li><strong>Something else has taken its place</strong>, for example the family has
+another father now. Change that first, then restore.</li>
+<li><strong>It has links to a record deleted after it</strong>, such as a citation whose
+source was deleted later. Restore the source first.</li>
+</ul>
+<p>If another record has been given the same Gramps ID in the meantime, the
+restored one gets a new ID. A notice afterwards has an <strong>Undo</strong>, which
+puts the record back in the Trash.</p>
+<p>A few deletes aren't in the Trash:</p>
+<ul>
+<li><strong>Tools &gt; Delete items...</strong> with every kind of record selected keeps no
+history, so only a backup brings those back.</li>
+<li>Records deleted in Gramps desktop, or before the server kept history.</li>
+<li>Deleting a place moves the places inside it up to its parent. Restoring
+the place doesn't move them back; undo that move from one of those
+places' History.</li>
+</ul>
 <h3 id="deleting-many-records">Deleting many records</h3>
 <p>The dialog says how many records it will delete. For more than 500, it
 first asks for your password (unless you signed in within roughly the last
@@ -1154,8 +1202,8 @@ the dialog says how many were already deleted and the list shows what's
 left.</p>
 <p>Deleting places reattaches any place they enclosed to the nearest place
 that's still there, however many are deleted at once.</p>
-<p>Unlike deleting one record, a bulk delete <a href="#what-cant-be-undone-yet">can't be undone from Gramps
-Connect</a> yet.</p>
+<p>To bring the records back, restore the delete from
+<a href="#restoring-deleted-records">View &gt; Trash</a>.</p>
 <h3 id="tagging-many-records">Tagging many records</h3>
 <p><strong>Tag</strong> adds a tag to every selected record, or, with <strong>Remove tag</strong>,
 takes one off them. Adding also takes a new name, which creates the tag.
@@ -1302,12 +1350,10 @@ item is marked Private.</p>
 <h3 id="what-cant-be-undone-yet">What can't be undone yet</h3>
 <p>Most changes can be undone right after they're made, from the notice
 that follows them, or later from a record's History (see
-<a href="#undoing-a-change-from-history">Undoing a change from History</a>). A
-record that was deleted has no History button to start from, so a bulk
-delete can't be brought back from Gramps Connect yet, and neither can a
-single delete once its notice has gone. The server still keeps every
-change, deletes included, in the tree's history. See
-<a href="roadmap.html">Roadmap and Known Limitations</a> for where that stands.</p>
+<a href="#undoing-a-change-from-history">Undoing a change from History</a>). Deleted
+records are in <a href="#restoring-deleted-records">View &gt; Trash</a>. An import, and
+deleting everything with <strong>Tools &gt; Delete items...</strong>, can't be undone:
+make a backup first.</p>
 <h2 id="cross-cutting-gaps">Cross-cutting gaps</h2>
 <h3 id="some-type-dropdowns-dont-take-custom-values">Some type dropdowns don't take custom values</h3>
 <p>Place, event, note, repository and attribute types suggest built-in and
