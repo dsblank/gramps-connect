@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, renderWithProviders, screen, waitFor } from "../../testUtils/renderWithProviders";
 
-vi.mock("../../auth/auth", () => ({ getToken: vi.fn(async () => "tok"), hasPermissions: () => true }));
+vi.mock("../../auth/auth", () => ({ getToken: vi.fn(async () => "tok"), getTreeId: () => "tree", hasPermissions: () => true }));
 vi.mock("../../store/startExport", () => ({ startTreeExport: vi.fn() }));
 vi.mock("../../store/apiFetch", () => ({ apiFetch: vi.fn() }));
 vi.mock("../../store/chartFilters", () => ({ loadChartFilters: vi.fn(async () => []) }));
@@ -30,6 +30,7 @@ function server(placeRulesStatus: number, taggedPlaces = 0) {
   vi.mocked(apiFetch).mockImplementation(async (input) => {
     const url = String(input);
     if (url.includes("place_rules")) return new Response("{}", { status: placeRulesStatus });
+    if (url.includes("/bookmarks")) return new Response(JSON.stringify({ places: ["p1"] }));
     if (url.includes("/tags/")) return new Response(JSON.stringify([{ handle: "t1", name: "Denmark", priority: 0 }]));
     if (url.includes("/places/query")) {
       return new Response('{"items": []}', { headers: { "X-Total-Count": String(taggedPlaces) } });
@@ -177,5 +178,36 @@ describe("ExportDialog, saved filters", () => {
     await waitFor(() => expect(apiFetch).toHaveBeenCalledTimes(2));
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(loadChartFilters).not.toHaveBeenCalled();
+  });
+
+  /** Place filters are asked for on their own, once Places only is chosen. */
+  async function choosePlaceFilter(filter: { id: string; name: string; whereExpr: string | null; error: string | null }) {
+    vi.mocked(loadChartFilters).mockImplementation(async (_token, namespace) => (namespace === "Place" ? [filter] : []));
+    await openDialog();
+    await waitFor(() => expect(screen.getByRole("option", { name: "Places only", hidden: true })).toBeTruthy());
+    await choose("What to export", "Places only");
+    await waitFor(() => expect(screen.getByRole("option", { name: filter.name, hidden: true })).toBeTruthy());
+    await choose("Which places", filter.name);
+  }
+
+  it("exports the places a saved Place filter finds", async () => {
+    server(404, 5);
+    vi.mocked(goqlEnvValues).mockResolvedValue({ BOOKMARKED_PLACES: ["p1"] });
+    await choosePlaceFilter({ id: "p", name: "My places", whereExpr: "(handle in Env.BOOKMARKED_PLACES)", error: null });
+    expect(await screen.findByText(/^5 places\./)).toBeTruthy();
+    fireEvent.click(exportButton());
+    await waitFor(() => expect(startTreeExport).toHaveBeenCalled());
+    const [, , params, desc] = vi.mocked(startTreeExport).mock.calls[0];
+    expect(params.place_rules).toContain("Env.BOOKMARKED_PLACES");
+    expect(params.env).toBe('{"BOOKMARKED_PLACES":["p1"]}');
+    expect(params.person_rules).toBeUndefined();
+    expect(desc).toMatch(/places only, My places — /);
+  });
+
+  it("never exports all places for a Place filter that can't be used", async () => {
+    server(404, 5);
+    await choosePlaceFilter({ id: "p", name: "Broken", whereExpr: null, error: "a rule is missing" });
+    expect(await screen.findByText(/can't be used: a rule is missing/)).toBeTruthy();
+    expect(exportButton().disabled).toBe(true);
   });
 });

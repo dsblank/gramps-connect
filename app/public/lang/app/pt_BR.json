@@ -3151,6 +3151,7 @@
  "indirect evidence": "evidência indireta",
  "isn't a valid regular expression: \"{value}\"": "não é uma expressão regular válida: \"{value}\"",
  "it has too many people or bookmarks in it to send with an export": "ele contém pessoas ou marcadores demais para ser enviado com uma exportação",
+ "it has too many places or bookmarks in it to send with an export": "ele contém lugares ou marcadores demais para ser enviado com uma exportação",
  "it's the filter you're editing": "é o filtro que você está editando",
  "kept at": "guardada em",
  "keyword": "palavra-chave",

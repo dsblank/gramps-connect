@@ -3151,6 +3151,7 @@
  "indirect evidence": "indirekte belæg",
  "isn't a valid regular expression: \"{value}\"": "er ikke et gyldigt regulært udtryk: \"{value}\"",
  "it has too many people or bookmarks in it to send with an export": "det indeholder for mange personer eller bogmærker til at blive sendt med en eksport",
+ "it has too many places or bookmarks in it to send with an export": "det indeholder for mange steder eller bogmærker til at blive sendt med en eksport",
  "it's the filter you're editing": "det er det filter, du redigerer",
  "kept at": "opbevares i",
  "keyword": "nøgleord",

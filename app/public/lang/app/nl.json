@@ -3046,6 +3046,7 @@
  "indirect evidence": "indirect bewijs",
  "isn't a valid regular expression: \"{value}\"": "is geen geldige reguliere expressie: \"{value}\"",
  "it has too many people or bookmarks in it to send with an export": "het bevat te veel personen of bladwijzers om met een export mee te sturen",
+ "it has too many places or bookmarks in it to send with an export": "het bevat te veel plaatsen of bladwijzers om met een export mee te sturen",
  "it's the filter you're editing": "dit is het filter dat u bewerkt",
  "kept at": "bewaard bij",
  "keyword": "sleutelwoord",

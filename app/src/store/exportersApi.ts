@@ -123,13 +123,16 @@ export const SAVED_FILTER_PREFIX = "filter:";
 export type PlaceChoice =
   | { kind: "all" }
   | { kind: "tag"; handle: string }
-  | { kind: "inside"; handle: string };
+  | { kind: "inside"; handle: string }
+  /** A saved Place filter, compiled. */
+  | { kind: "filter"; expr: string };
 
 /** The GOQL that finds the places of `choice`; null for all of them. Also
  * what the dialog counts them with. `enclosed_by` needs
  * gramps-web-api#1224; an older server answers either use with an error. */
 export function placeChoiceExpr(choice: PlaceChoice): string | null {
   if (choice.kind === "all") return null;
+  if (choice.kind === "filter") return choice.expr;
   const handle = `'${choice.handle.replace(/['\\]/g, "")}'`;
   return choice.kind === "tag"
     ? `any(t.handle == ${handle} for t in tags)`
@@ -246,7 +249,7 @@ export interface ExportOptionState {
   startPerson?: string | null;
   /** The compiled GOQL of the saved filter `people` names. */
   filterExpr?: string | null;
-  /** Values for the `Env.NAME`s in `filterExpr`. */
+  /** Values for the `Env.NAME`s in `filterExpr`, or in a saved Place filter. */
   filterEnv?: GoqlEnv;
   /** Which places, for PLACES_ONLY; all of them if omitted. */
   places?: PlaceChoice;
@@ -288,6 +291,7 @@ export function exportQueryParams(
     params.place_rules = JSON.stringify({
       rules: [expr ? { name: "MatchesQuery", values: [expr] } : { name: "AllPlaces", values: [] }],
     });
+    if (state.filterEnv && Object.keys(state.filterEnv).length > 0) params.env = JSON.stringify(state.filterEnv);
   } else {
     params.living = state.living;
     if (state.living !== "IncludeAll") {

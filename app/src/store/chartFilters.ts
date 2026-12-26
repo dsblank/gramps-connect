@@ -2,6 +2,7 @@
 // compiled the same way the Filters dialog compiles them, and which of a
 // chart's people match one.
 import { builtinRules } from "../data/builtinRules";
+import type { GqlFilterNamespace } from "../data/gqlFilterPresets";
 import { fetchPage } from "./api";
 import { loadBookmarks } from "./bookmarks";
 import { buildContextPresets, handleListExpr, SAVED_FILTER_PRESET_PREFIX } from "./contextPresets";
@@ -20,11 +21,11 @@ export interface ChartFilter {
   error: string | null;
 }
 
-/** The tree's saved Person filters. Each is compiled through the same
+/** The tree's saved filters of one kind, Person unless told otherwise. Each is compiled through the same
  * preset catalog the Filters dialog uses -- built-in rules, Custom Rules,
  * bookmarks, the home person and other saved filters -- so a filter
  * colors exactly the people it lists in People. */
-export async function loadChartFilters(token: string): Promise<ChartFilter[]> {
+export async function loadChartFilters(token: string, namespace: GqlFilterNamespace = "Person"): Promise<ChartFilter[]> {
   const [rules, treeFilters] = await Promise.all([refreshCustomRules(), fetchSavedFilters()]);
   // Built-in filters color too, like any saved one.
   const saved = withBuiltinSavedFilters(treeFilters);
@@ -34,7 +35,7 @@ export async function loadChartFilters(token: string): Promise<ChartFilter[]> {
   const base = [...builtinRules, ...rules.map(customRuleAsPreset)];
   const compiled = new Map(buildContextPresets(base, saved).map((p) => [p.id, p]));
   return saved
-    .filter((f) => f.namespace === "Person")
+    .filter((f) => f.namespace === namespace)
     .map((f) => {
       const preset = compiled.get(SAVED_FILTER_PRESET_PREFIX + f.id);
       const error = preset ? (preset.unavailableReason ?? null) : "couldn't be compiled";

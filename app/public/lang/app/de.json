@@ -3047,6 +3047,7 @@
  "indirect evidence": "indirekter Beleg",
  "isn't a valid regular expression: \"{value}\"": "ist kein gültiger regulärer Ausdruck: „{value}“",
  "it has too many people or bookmarks in it to send with an export": "er enthält zu viele Personen oder Lesezeichen, um mit einem Export gesendet zu werden",
+ "it has too many places or bookmarks in it to send with an export": "er enthält zu viele Orte oder Lesezeichen, um mit einem Export gesendet zu werden",
  "it's the filter you're editing": "es ist der Filter, den du gerade bearbeitest",
  "kept at": "aufbewahrt in",
  "keyword": "Schlüsselwort",

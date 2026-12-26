@@ -3151,6 +3151,7 @@
  "indirect evidence": "dowód pośredni",
  "isn't a valid regular expression: \"{value}\"": "nie jest poprawnym wyrażeniem regularnym: „{value}”",
  "it has too many people or bookmarks in it to send with an export": "zawiera zbyt wiele osób lub zakładek, aby wysłać go z eksportem",
+ "it has too many places or bookmarks in it to send with an export": "zawiera zbyt wiele miejsc lub zakładek, aby wysłać go z eksportem",
  "it's the filter you're editing": "to filtr, który właśnie edytujesz",
  "kept at": "przechowywane w",
  "keyword": "słowo kluczowe",
