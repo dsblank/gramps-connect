@@ -5,8 +5,12 @@ import { fireEvent, renderWithProviders, screen, waitFor } from "../../testUtils
 vi.mock("../../auth/auth", () => ({ getToken: vi.fn(async () => "tok"), hasPermissions: () => true }));
 vi.mock("../../store/startExport", () => ({ startTreeExport: vi.fn() }));
 vi.mock("../../store/apiFetch", () => ({ apiFetch: vi.fn() }));
+vi.mock("../../store/chartFilters", () => ({ loadChartFilters: vi.fn(async () => []) }));
+vi.mock("../../store/goqlEnv", () => ({ goqlEnvValues: vi.fn(async () => ({})) }));
 
 import { apiFetch } from "../../store/apiFetch";
+import { loadChartFilters } from "../../store/chartFilters";
+import { goqlEnvValues } from "../../store/goqlEnv";
 import { startTreeExport } from "../../store/startExport";
 
 // jsdom has no scrollIntoView; Mantine's Select calls it when it opens
@@ -55,6 +59,7 @@ describe("ExportDialog, places only", () => {
     expect(screen.queryByText("Living People")).toBeNull();
     expect(screen.queryByText("Exclude records nothing links to")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Export" }));
+    await waitFor(() => expect(startTreeExport).toHaveBeenCalled());
     const [extension, , params, desc] = vi.mocked(startTreeExport).mock.calls[0];
     expect(extension).toBe("gramps");
     expect(params.place_rules).toContain("AllPlaces");
@@ -70,6 +75,7 @@ describe("ExportDialog, places only", () => {
     await choose("Format", "GEDCOM (.ged)");
     expect(screen.queryByRole("option", { name: "Places only", hidden: true })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Export" }));
+    await waitFor(() => expect(startTreeExport).toHaveBeenCalled());
     const params = vi.mocked(startTreeExport).mock.calls[0][2];
     expect(params.place_rules).toBeUndefined();
     expect(params.living).toBe("IncludeAll");
@@ -81,5 +87,61 @@ describe("ExportDialog, places only", () => {
     await waitFor(() => expect(apiFetch).toHaveBeenCalledTimes(2));
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(screen.queryByRole("option", { name: "Places only", hidden: true })).toBeNull();
+  });
+});
+
+describe("ExportDialog, saved filters", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  const filters = (...list: { id: string; name: string; whereExpr: string | null; error: string | null }[]) =>
+    vi.mocked(loadChartFilters).mockResolvedValueOnce(list);
+  const exportButton = () => screen.getByRole<HTMLButtonElement>("button", { name: "Export" });
+
+  it("exports the people a saved filter finds, and only what they link to", async () => {
+    server(404);
+    filters({ id: "f1", name: "Home_line", whereExpr: "(handle == Env.HOME_PERSON)", error: null });
+    vi.mocked(goqlEnvValues).mockResolvedValueOnce({ HOME_PERSON: "h1" });
+    await openDialog();
+    await waitFor(() => expect(screen.getByRole("option", { name: "Home_line", hidden: true })).toBeTruthy());
+    await choose("What to export", "Home_line");
+    expect(await screen.findByText(/^The people this filter finds\. Records/)).toBeTruthy();
+    expect(screen.queryByText("Starting from")).toBeNull();
+    fireEvent.click(exportButton());
+    await waitFor(() => expect(startTreeExport).toHaveBeenCalled());
+    const [, , params, desc] = vi.mocked(startTreeExport).mock.calls[0];
+    expect(params.person_rules).toContain("Env.HOME_PERSON");
+    expect(params.env).toBe('{"HOME_PERSON":"h1"}');
+    expect(params.reference).toBe("true");
+    expect(desc).toMatch(/^Gramps XML export, Home_line — /);
+  });
+
+  it("says why a filter can't be used, and doesn't export", async () => {
+    server(404);
+    filters({ id: "f1", name: "Broken", whereExpr: null, error: "no home person is set" });
+    await openDialog();
+    await waitFor(() => expect(screen.getByRole("option", { name: "Broken", hidden: true })).toBeTruthy());
+    await choose("What to export", "Broken");
+    expect(await screen.findByText(/can't be used: no home person is set/)).toBeTruthy();
+    expect(exportButton().disabled).toBe(true);
+  });
+
+  it("stays open with the reason when a value the filter needs is missing", async () => {
+    server(404);
+    filters({ id: "f1", name: "Mine", whereExpr: "(handle == Env.HOME_PERSON)", error: null });
+    vi.mocked(goqlEnvValues).mockRejectedValueOnce(new Error("No home person is set"));
+    await openDialog();
+    await waitFor(() => expect(screen.getByRole("option", { name: "Mine", hidden: true })).toBeTruthy());
+    await choose("What to export", "Mine");
+    fireEvent.click(exportButton());
+    expect(await screen.findByText(/No home person is set/)).toBeTruthy();
+    expect(startTreeExport).not.toHaveBeenCalled();
+  });
+
+  it("aren't offered when the server doesn't take filters", async () => {
+    server(422);
+    await openDialog();
+    await waitFor(() => expect(apiFetch).toHaveBeenCalledTimes(2));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(loadChartFilters).not.toHaveBeenCalled();
   });
 });

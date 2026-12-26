@@ -3,8 +3,10 @@ import {
   DEFAULT_LIVING,
   DEFAULT_PEOPLE,
   exportQueryParams,
+  exportQueryTooLong,
   initialToggleValues,
   PLACES_ONLY,
+  SAVED_FILTER_PREFIX,
   togglesFor,
   type ExportOptionState,
 } from "../exportersApi";
@@ -107,6 +109,38 @@ describe("exportQueryParams", () => {
       private: "true",
       compress: "true",
     });
+  });
+
+  it("sends a saved filter as GOQL, with the values it uses", () => {
+    const filter = { people: `${SAVED_FILTER_PREFIX}abc`, startPerson: "GNUJQCL9MD64AM56OH" };
+    const params = exportQueryParams("ged", state({ ...filter, filterExpr: "(surname == 'Smith')", filterEnv: {} }));
+    expect(JSON.parse(params.person_rules)).toEqual({
+      rules: [{ name: "MatchesQuery", values: ["(surname == 'Smith')"] }],
+    });
+    // the server refuses `person` with person_rules, and an `env` no filter uses
+    expect(params.person).toBeUndefined();
+    expect(params.handle).toBeUndefined();
+    expect(params.env).toBeUndefined();
+    const home = exportQueryParams(
+      "ged",
+      state({ ...filter, filterExpr: "(handle == Env.HOME_PERSON)", filterEnv: { HOME_PERSON: "h1" } })
+    );
+    expect(JSON.parse(home.env)).toEqual({ HOME_PERSON: "h1" });
+  });
+
+  it("never turns a saved filter without its GOQL into an export of everyone", () => {
+    expect(() => exportQueryParams("ged", state({ people: `${SAVED_FILTER_PREFIX}abc` }))).toThrow();
+  });
+
+  it("knows when a filter is too long for the request line", () => {
+    const people = (count: number) =>
+      exportQueryParams("ged", state({
+        people: `${SAVED_FILTER_PREFIX}abc`,
+        filterExpr: "handle in Env.BOOKMARKED_PEOPLE",
+        filterEnv: { BOOKMARKED_PEOPLE: Array.from({ length: count }, (_, i) => `GNUJQCL9MD64AM5${1000 + i}`) },
+      }));
+    expect(exportQueryTooLong(people(100))).toBe(false);
+    expect(exportQueryTooLong(people(400))).toBe(true);
   });
 
   it("falls back to a toggle's own initial value when state has no entry", () => {
