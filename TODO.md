@@ -216,13 +216,18 @@ Test only on the :5102 bench tree, undoing only ids created there.
   - record was added → revert is a delete, warn which records from the
     change refer to it; record was deleted → re-create, warn that records
     which pointed to it won't again.
-- **Deleted records in the Change Log** — View > Change Log and the Home
-  card read the search index (`ChangedView.tsx`, `fetchRecentlyChanged`
-  in `homeStats.ts`), so a deleted record just disappears from them. The
-  Changes tab above is where deletes become visible: each delete listed
-  with who/when and what was removed, linking to its Change page and its
-  Undo. `LatestChangeColumns.tsx`'s red "Deleted" badge is unreachable
-  until then.
+- **Deleted records in the Change Log** — View > Trash (`TrashView.tsx`,
+  `store/trash.ts`) lists and restores them; View > Change Log and the Home
+  card read the search index, so a deleted record still just disappears
+  there. `LatestChangeColumns.tsx`'s red "Deleted" badge is unreachable
+  until the Changes tab above exists.
+- **Trash: places inside a deleted place** — a delete first moves them up
+  to its parent in a transaction of its own (`placeReconnect.ts`), so
+  restoring the place later leaves them there (the Undo notice does put
+  them back). Doing both in one transaction would fix it.
+- **Trash: ask the server for deletes only** — gramps-web-api's tree-wide
+  history has no `change_type` filter (an object's own history does), so
+  the page reads every change, 100 at a time, to find the deletes.
 - **Undo an import** — the server's file importers run as one batch
   transaction, which records no changes, so an imported file never shows in
   History and can't be undone (any format; "Places only", #347, included).

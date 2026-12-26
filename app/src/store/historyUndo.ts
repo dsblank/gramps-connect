@@ -21,9 +21,11 @@
 // after-state, so a record changed twice in one transaction would
 // otherwise look changed since.
 import { API_BASE } from "../config";
+import { formatDisplayName } from "./nameDisplay";
 import { apiFetch } from "./apiFetch";
 import { GRAMPS_CLASSES, loadRecords, NAMESPACE, type GrampsClass } from "./board/records";
 import { collapseChanges, historyToItems, type HistoryTransaction } from "./mergeUndo";
+import { missingLinks } from "./recordLinks";
 import type { TransactionItem } from "./transactionsApi";
 
 /** A change as History recorded it, ready to take back. */
@@ -43,7 +45,9 @@ export interface HistoryUndo {
 /** Why a change can't be undone now. */
 export type UndoBlock =
   | { kind: "changed-since"; records: string[] }
-  | { kind: "linked"; records: string[]; linkedFrom: string[]; more: number };
+  | { kind: "linked"; records: string[]; linkedFrom: string[]; more: number }
+  /** It would put back links to these records, deleted since. */
+  | { kind: "missing"; records: string[] };
 
 /** The History entry `id` with its records' before and after data, or
  * null when it isn't there (anymore). */
@@ -75,9 +79,11 @@ export async function fetchHistoryUndo(token: string, id: number): Promise<Histo
 export function recordLabel(item: { _class: string; handle: string }, data?: unknown): string {
   const d = (data ?? {}) as Record<string, unknown>;
   const id = typeof d.gramps_id === "string" && d.gramps_id ? `[${d.gramps_id}]` : "";
+  const person = d.primary_name ? formatDisplayName(d.primary_name as Parameters<typeof formatDisplayName>[0]) : "";
   const nameValue = (d.name as { value?: unknown } | undefined)?.value;
   const name =
-    typeof d.name === "string" ? d.name
+    person ? person
+    : typeof d.name === "string" ? d.name
     : typeof nameValue === "string" ? nameValue
     : typeof d.title === "string" ? d.title
     : typeof d.desc === "string" ? d.desc
@@ -90,7 +96,7 @@ function isGrampsClass(cls: string): cls is GrampsClass {
 }
 
 /** The records' current data (absent: deleted), by `class:handle`. */
-async function currentRecords(token: string, items: TransactionItem[]): Promise<Map<string, Record<string, unknown>>> {
+export async function currentRecords(token: string, items: TransactionItem[]): Promise<Map<string, Record<string, unknown>>> {
   const out = new Map<string, Record<string, unknown>>();
   const byClass = new Map<string, string[]>();
   for (const item of items) byClass.set(item._class, [...(byClass.get(item._class) ?? []), item.handle]);
@@ -158,8 +164,13 @@ async function linkedFrom(
 export const LINKED_NAMED = 5;
 
 /** Why `undo` can't go through now, or null when it can. */
-export async function checkHistoryUndo(token: string, undo: HistoryUndo): Promise<UndoBlock | null> {
-  const current = await currentRecords(token, undo.items);
+export async function checkHistoryUndo(
+  token: string,
+  undo: HistoryUndo,
+  /** The records as they are now, when the caller has them already. */
+  known?: Map<string, Record<string, unknown>>,
+): Promise<UndoBlock | null> {
+  const current = known ?? (await currentRecords(token, undo.items));
   const changed = undo.items.filter((item) => !stillAsLeft(item, current.get(`${item._class}:${item.handle}`)));
   if (changed.length) {
     return {
@@ -167,6 +178,10 @@ export async function checkHistoryUndo(token: string, undo: HistoryUndo): Promis
       records: changed.map((item) => recordLabel(item, current.get(`${item._class}:${item.handle}`) ?? item.new ?? item.old)),
     };
   }
+  // What it puts back may point at records deleted later on (a citation
+  // deleted before its source).
+  const gone = await missingLinks(token, undo.items);
+  if (gone.length) return { kind: "missing", records: gone };
   // Undoing an add deletes the record: nothing outside the change may
   // point at it by now.
   const inChange = new Set(undo.items.map((item) => item.handle));

@@ -182,7 +182,7 @@ export function DeleteButton({ view, detail }: { view: ViewConfig; detail: Objec
             {view.key === "generated" && (
               <> {t("You can generate it again from the tree at any time.")}</>
             )}{" "}
-            {undoable ? t("You can undo this right after.") : t("This cannot be undone from here.")}
+            {undoable ? t("You can undo this right after, or later from View > Trash.") : t("This cannot be undone from here.")}
           </Text>
           {error && (
             <Alert color="red" title={t("Could not delete")}>

@@ -4,6 +4,7 @@ import { notifications } from "@mantine/notifications";
 import { hasPermissions, isTokenFresh } from "../../auth/auth";
 import { getViewStore } from "../../store/registry";
 import { BULK_DELETE_THRESHOLD, PartialDeleteError, deleteSelected, type BulkDeleteProgress } from "../../store/bulkDelete";
+import { VIEW_KEY_TO_OBJ_CLASS } from "../../store/historyApi";
 import type { ViewConfig } from "../../store/views";
 import { ReloginDialog } from "../ReloginDialog";
 import { t } from "../../i18n/i18n";
@@ -81,11 +82,13 @@ export function BulkDeleteButton({ view, handles }: { view: ViewConfig; handles:
       >
         <Stack gap="md">
           <Text size="sm">
-            {t("This permanently deletes every selected object. Every other reference to them is cleaned up automatically.")}
+            {t("This deletes every selected object. Every other reference to them is cleaned up automatically.")}
             {view.key === "place" && (
               <> {t("Any place enclosed by one of these is reattached to its surviving parent instead of being left orphaned.")}</>
             )}{" "}
-            {t("This cannot be undone from here.")}
+            {view.key in VIEW_KEY_TO_OBJ_CLASS
+              ? t("You can restore them later from View > Trash.")
+              : t("This cannot be undone from here.")}
           </Text>
           {large && !deleting && !isTokenFresh() && (
             <Text size="sm" c="dimmed">

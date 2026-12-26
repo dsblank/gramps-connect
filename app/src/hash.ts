@@ -113,8 +113,9 @@ function formatSubject(subject: VisualSubject): string {
  * already in the local cache; Change Log (ChangedView.tsx) is the same index
  * listed newest-change first, and takes none either; nor does Visited
  * (VisitedView.tsx), the records this user opened, kept in the browser,
- * or Bookmarks (BookmarksView.tsx), the tree's shared Gramps bookmarks. */
-export const VISUAL_KEYS = ["map", "timeline", "tree", "search", "changed", "visited", "bookmarks"] as const;
+ * or Bookmarks (BookmarksView.tsx), the tree's shared Gramps bookmarks, or
+ * Trash (TrashView.tsx), the deleted records its history can bring back. */
+export const VISUAL_KEYS = ["map", "timeline", "tree", "search", "changed", "visited", "bookmarks", "trash"] as const;
 export type VisualKey = (typeof VISUAL_KEYS)[number];
 
 export function isVisualKey(key: string): key is VisualKey {

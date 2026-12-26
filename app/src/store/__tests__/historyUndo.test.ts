@@ -9,6 +9,7 @@ vi.mock("../board/records", () => ({
   loadRecords: vi.fn(async (_cls: string, handles: string[]) =>
     Object.fromEntries(handles.filter((h) => current[h]).map((h) => [h, current[h]]))),
 }));
+vi.mock("../../auth/auth", () => ({ getToken: async () => "tok", getTreeId: () => null, getCurrentUsername: () => null }));
 vi.mock("../apiFetch", () => ({
   apiFetch: vi.fn(async (url: string) => {
     const handle = decodeURIComponent(url.split("/").pop()!.split("?")[0]);

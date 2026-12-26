@@ -26,7 +26,7 @@ export const SEARCHABLE_TYPES = [
   "person", "family", "event", "place", "repository", "source", "citation", "media", "note", "tag",
 ] as const;
 
-function iconFor(objectType: string): string | undefined {
+export function iconFor(objectType: string): string | undefined {
   return VIEWS.find((v) => v.key === objectType)?.icon;
 }
 
@@ -35,7 +35,7 @@ const TYPE_LABEL: Record<string, string> = {
   citation: N_("Citation"), repository: N_("Repository"), media: N_("Media"), note: N_("Note"), tag: N_("Tag"),
 };
 
-function labelFor(objectType: string): string {
+export function labelFor(objectType: string): string {
   return TYPE_LABEL[objectType] ?? objectType.charAt(0).toUpperCase() + objectType.slice(1);
 }
 
