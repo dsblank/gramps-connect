@@ -31,7 +31,7 @@ const TASK_NAME_TO_KIND: Record<string, JobKind> = {
   export_media: "export",
 };
 
-function resultUrl(resultObject: unknown): string | null {
+export function resultUrl(resultObject: unknown): string | null {
   if (
     resultObject &&
     typeof resultObject === "object" &&
