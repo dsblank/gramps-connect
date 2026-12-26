@@ -2,7 +2,8 @@
 // is uploaded. The importer (gramps/plugins/importer/importcsv.py) wants
 // commas, UTF-8, and column headers in English or the server's own language,
 // and skips every line it can't place without a word. Desktop Gramps writes
-// headers in its user's language, and a spreadsheet may save semicolons and
+// headers in its user's language (place types and genders always, headers
+// only if asked to), and a spreadsheet may save semicolons and
 // Windows' older encoding.
 import Papa from "papaparse";
 import csvWords from "../data/csvWords.json";
@@ -104,31 +105,66 @@ function detectLanguage(tables: { header: string[]; body: string[][] }[]): strin
   return best.lang;
 }
 
+/** The languages the file's genders and place types may be in. Desktop always
+ * writes them in its user's language, even under English headers ("Translate
+ * headers" off), so then they are matched on their own. English wins a tie;
+ * otherwise every language that fits equally well, or just `appLanguage` when
+ * it is one of them. */
+function detectValueLanguages(
+  tables: { header: string[]; body: string[][] }[], headerLanguage: string, appLanguage: string
+): string[] {
+  if (headerLanguage !== "en") return [headerLanguage];
+  const values: Record<"gender" | "placeType", string[]> = { gender: [], placeType: [] };
+  for (const { header, body } of tables) {
+    const match = matchHeader(header, WORDS.en);
+    const value = match && valueColumn(match);
+    if (value) for (const row of body) values[value.list].push(fold(row[value.column] ?? ""));
+  }
+  const score = (lang: string) =>
+    (["gender", "placeType"] as const).reduce((sum, list) => {
+      const known = new Set(WORDS[lang][list].map(fold));
+      return sum + values[list].filter((v) => known.has(v)).length;
+    }, 0);
+  const scores = Object.keys(WORDS).map((lang) => ({ lang, score: score(lang) }));
+  const best = Math.max(...scores.map((s) => s.score));
+  const tied = scores.filter((s) => s.score === best).map((s) => s.lang);
+  if (tied.includes("en")) return ["en"];
+  return tied.includes(appLanguage) ? [appLanguage] : tied;
+}
+
 /** Rewrites, in place, the headers, place types and genders of a file in
- * another language than the server's. Headers and place types go to English,
- * which the importer knows whatever language it runs in; genders it knows
- * only in the server's own. */
-function translateRows(rows: string[][], serverLanguage: string): boolean {
+ * another language than the server's. Headers go to English, which the
+ * importer knows whatever language it runs in; genders and place types it
+ * knows only in the server's own. */
+function translateRows(rows: string[][], serverLanguage: string, appLanguage: string): boolean {
   const tables = splitTables(rows);
   const lang = detectLanguage(tables);
   const server = WORDS[serverLanguage] ? serverLanguage : "en";
-  if (lang === server) return false;
+  const valueLanguages = detectValueLanguages(tables, lang, appLanguage);
+  let changed = false;
   for (const { header, body } of tables) {
     const match = matchHeader(header, WORDS[lang]);
     if (!match) continue;
     const value = valueColumn(match);
-    match.columns.forEach((index, i) => {
-      if (index >= 0) header[i] = WORDS.en[match.table][index];
-    });
-    if (!value) continue;
-    const from = WORDS[lang][value.list].map(fold);
-    const to = WORDS[value.list === "gender" ? server : "en"][value.list];
+    if (lang !== server && lang !== "en") {
+      match.columns.forEach((index, i) => {
+        if (index >= 0) header[i] = WORDS.en[match.table][index];
+      });
+      changed = true;
+    }
+    if (!value || valueLanguages.includes(server)) continue;
+    const from = valueLanguages.map((l) => WORDS[l][value.list].map(fold));
+    const to = WORDS[server][value.list];
     for (const row of body) {
-      const index = from.indexOf(fold(row[value.column] ?? ""));
-      if (index >= 0) row[value.column] = to[index];
+      const cell = fold(row[value.column] ?? "");
+      const found = new Set(from.map((words) => words.indexOf(cell)).filter((i) => i >= 0));
+      // A word the possible languages use for different things stays as it is.
+      if (found.size !== 1) continue;
+      row[value.column] = to[[...found][0]];
+      changed = true;
     }
   }
-  return true;
+  return changed;
 }
 
 function decode(bytes: ArrayBuffer): { text: string; utf8: boolean } {
@@ -152,14 +188,15 @@ function detectDelimiter(text: string): string {
 
 /** The file to upload in place of `file`: itself when the server can already
  * read it, otherwise a rewritten copy. `serverLanguage` is /api/metadata/'s
- * locale.language. */
-export async function prepareCsv(file: File, serverLanguage: string): Promise<File> {
+ * locale.language; `appLanguage`, the language the app is shown in, settles
+ * which of several alike languages a file is in. */
+export async function prepareCsv(file: File, serverLanguage: string, appLanguage = "en"): Promise<File> {
   const { text: raw, utf8 } = decode(await file.arrayBuffer());
   // Excel's own first line naming the separator.
   const text = raw.replace(/^sep=.\r?\n/i, "");
   const delimiter = detectDelimiter(text);
   const rows = Papa.parse<string[]>(text, { delimiter }).data;
-  const translated = translateRows(rows, serverLanguage);
+  const translated = translateRows(rows, serverLanguage, appLanguage);
   if (!translated && utf8 && delimiter === "," && text === raw) return file;
   // The mark at the start makes the importer read UTF-8 on any system.
   return new File(["\ufeff", Papa.unparse(rows)], file.name, { type: "text/csv" });

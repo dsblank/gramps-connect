@@ -116,14 +116,15 @@ const listedDesktopStrings = [
   "Show all", "Slovak", "Slovenian", "Span", "Spanish", "Standard", "Stop", "Street Number",
   "Swedish", "Text only", "To", "Tools", "Ukrainian", "Undo", "Unknown", "Warnings",
   // Gramps type names shown in the edit dialogs' dropdowns (child and family
-  // relationship, event role, name type, repository media type): the same
-  // strings Gramps desktop translates for its own type lists. The web link
-  // type is left out: its Autocomplete would save the translated label.
+  // relationship, event role, name type, repository media type, web link): the same
+  // strings Gramps desktop translates for its own type lists.
   "Adopted", "Stepchild", "Sponsored", "Foster", "Married", "Unmarried", "Civil Union",
   "Birth Name", "Married Name", "Also Known As", "Clergy", "Celebrant", "Aide", "Bride",
   "Groom", "Witness", "Informant", "Godparent", "Parent", "Child", "Multiple birth",
   "Friend", "Neighbor", "Officiator", "Audio", "Book", "Card", "Electronic", "Fiche", "Film",
   "Magazine", "Manuscript", "Newspaper", "Photo", "Tombstone", "Video",
+  // Web link types.
+  "E-mail", "Web Home", "Web Search", "FTP",
   // Citation text (store/citationFormat.ts, ported from Gramps'
   // plugins/cite/legacy.py, which translates these same separators and
   // confidence levels).

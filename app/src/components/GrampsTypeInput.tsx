@@ -1,17 +1,16 @@
 // Select-or-enter Type field for Place, Event, Note, Repository,
 // attributes and a repository reference's Media type: pick one of Gramps' built-in types or a custom type this tree
-// already uses, or type a new custom one. Leaving the field snaps a case-only variant
-// ("county") to the existing spelling ("County"), so it can't become a
-// near-duplicate custom type. See store/grampsTypes.ts for the lists.
+// already uses, or type a new custom one. Built-in types show in the app's
+// language and are stored in English; a case-only variant ("county") is
+// stored as the existing spelling ("County"). See store/grampsTypes.ts.
+import { useState } from "react";
 import { type ComboboxItem, type ComboboxItemGroup, type MantineSize, type OptionsFilter } from "@mantine/core";
 import { SelectOrEnter } from "./SelectOrEnter";
-import { canonicalTypeName, useGrampsTypeOptions, type CustomTypeKind, type GrampsTypeKind } from "../store/grampsTypes";
+import { typeChoices, useGrampsTypeOptions, type CustomTypeKind, type GrampsTypeKind, type TypeOptions } from "../store/grampsTypes";
 import { t } from "../i18n/i18n";
 
-interface GrampsTypeInputProps {
-  kind: GrampsTypeKind;
-  /** See useGrampsTypeOptions. */
-  customKind?: CustomTypeKind;
+interface TypeNameInputProps {
+  options: TypeOptions;
   label?: string;
   placeholder?: string;
   "aria-label"?: string;
@@ -20,6 +19,12 @@ interface GrampsTypeInputProps {
   size?: MantineSize;
   disabled?: boolean;
   style?: React.CSSProperties;
+}
+
+interface GrampsTypeInputProps extends Omit<TypeNameInputProps, "options"> {
+  kind: GrampsTypeKind;
+  /** See useGrampsTypeOptions. */
+  customKind?: CustomTypeKind;
 }
 
 // Substring match, ignoring case -- except that text equal to an option
@@ -34,13 +39,21 @@ const showAllWhenChosen: OptionsFilter = ({ options, search }) => {
     .filter((o) => ("items" in o ? o.items.length > 0 : (o as ComboboxItem).label.toLowerCase().includes(key)));
 };
 
-export function GrampsTypeInput({
-  kind, customKind, label, placeholder, "aria-label": ariaLabel, value, onChange, size, disabled, style,
-}: GrampsTypeInputProps) {
-  const options = useGrampsTypeOptions(kind, customKind);
+export function GrampsTypeInput({ kind, customKind, ...props }: GrampsTypeInputProps) {
+  return <TypeNameInput options={useGrampsTypeOptions(kind, customKind)} {...props} />;
+}
+
+/** The field itself, for a type whose names the caller already has. */
+export function TypeNameInput({
+  options, label, placeholder, "aria-label": ariaLabel, value, onChange, size, disabled, style,
+}: TypeNameInputProps) {
+  const choices = typeChoices(options);
+  // What is being typed, shown as typed until the field is left, even once it
+  // matches a type ("county" isn't recapitalized under the cursor).
+  const [typed, setTyped] = useState<string | null>(null);
   const data = [
-    { group: t("Built-in"), items: options.builtIn },
-    ...(options.custom.length ? [{ group: t("Used in this tree"), items: options.custom }] : []),
+    { group: t("Built-in"), items: choices.builtIn },
+    ...(choices.custom.length ? [{ group: t("Used in this tree"), items: choices.custom }] : []),
   ];
   return (
     <SelectOrEnter
@@ -48,12 +61,12 @@ export function GrampsTypeInput({
       aria-label={label ? undefined : (ariaLabel ?? t("Type"))}
       placeholder={placeholder ?? t("Choose, or type your own…")}
       data={data}
-      value={value}
-      onChange={onChange}
-      onBlur={() => {
-        const canonical = canonicalTypeName(value, options);
-        if (canonical !== value) onChange(canonical);
+      value={typed !== null && choices.nameOf(typed) === value ? typed : choices.labelOf(value)}
+      onChange={(text) => {
+        setTyped(text);
+        onChange(choices.nameOf(text));
       }}
+      onBlur={() => setTyped(null)}
       size={size}
       disabled={disabled}
       style={style}

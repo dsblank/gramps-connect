@@ -53,6 +53,41 @@ describe("prepareCsv", () => {
     ]);
   });
 
+  it("translates place types and genders under English headers too", async () => {
+    const places =
+      "Place,Title,Name,Type\r\n[P1],Danmark,Danmark,Land\r\n[P2],Åbenrå,Åbenrå Amt,Amt\r\n[P3],,Vor Frue,Kirkegård";
+    expect((await lines(await prepareCsv(csv(places), "en", "da"))).slice(1)).toEqual([
+      "[P1],Danmark,Danmark,Country", "[P2],Åbenrå,Åbenrå Amt,County", "[P3],,Vor Frue,Kirkegård",
+    ]);
+    const danish = csv(places);
+    expect(await prepareCsv(danish, "da", "da")).toBe(danish);
+    const people = "Person,Surname,Gender\r\n[I1],Holm,kvinde";
+    expect((await lines(await prepareCsv(csv(people), "en", "da")))[1]).toBe("[I1],Holm,female");
+  });
+
+  it("leaves a word alone that could mean two things", async () => {
+    // Every language that fits the file is as likely; they disagree on it.
+    const byWord = new Map<string, Set<number>>();
+    for (const [lang, words] of Object.entries(csvWords)) {
+      if (lang === "en") continue;
+      words.placeType.forEach((w, i) => {
+        const key = w.toLowerCase();
+        if (words.placeType.findIndex((x) => x.toLowerCase() === key) !== i) return;
+        byWord.set(key, (byWord.get(key) ?? new Set()).add(i));
+      });
+    }
+    const english = new Set(csvWords.en.placeType.map((w) => w.toLowerCase()));
+    const word = [...byWord].find(([w, meanings]) => meanings.size > 1 && !english.has(w))![0];
+    const file = csv(`Place,Name,Type\r\n[P1],X,${word}`);
+    expect(await prepareCsv(file, "en", "en")).toBe(file);
+  });
+
+  it("writes place types in the server's language", async () => {
+    // A server running in Danish knows Land, not Country.
+    const file = csv("Place,Name,Type\r\n[P1],Danmark,Country");
+    expect((await lines(await prepareCsv(file, "da")))[1]).toBe("[P1],Danmark,Land");
+  });
+
   it("writes genders in the server's language", async () => {
     const file = csv("Person,Surname,Gender\r\n[I1],Holm,female");
     expect((await lines(await prepareCsv(file, "da")))[1]).toBe("[I1],Holm,kvinde");

@@ -1,6 +1,5 @@
 import { Card, Group, Stack, Switch, Text, TextInput } from "@mantine/core";
-import { SelectOrEnter } from "./SelectOrEnter";
-import { GrampsTypeInput } from "./GrampsTypeInput";
+import { GrampsTypeInput, TypeNameInput } from "./GrampsTypeInput";
 import { CircleGlyphButton } from "./CircleGlyphButton";
 import { DateInput } from "./DateInput";
 import type { GrampsDate } from "@gramps-connect/gramps-date";
@@ -225,7 +224,7 @@ export interface Url {
 // suggestions: the server matches them to the built-in type, and anything
 // else typed is kept as a custom type. Empty saves as Gramps' own default,
 // Unknown, so it isn't offered.
-const URL_TYPE_OPTIONS = ["E-mail", "Web Home", "Web Search", "FTP"];
+const URL_TYPE_OPTIONS = { builtIn: ["E-mail", "Web Home", "Web Search", "FTP"], custom: [] };
 
 interface UrlListFieldProps {
   items: Url[];
@@ -258,13 +257,12 @@ export function UrlListField({ items, onChange }: UrlListFieldProps) {
               onChange={(e) => onPatch({ desc: e.currentTarget.value })}
               style={{ flex: 1 }}
             />
-            <SelectOrEnter
+            <TypeNameInput
+              options={URL_TYPE_OPTIONS}
               placeholder={t(TYPE_HINT)}
               aria-label={t("Url type")}
-              data={URL_TYPE_OPTIONS}
               value={url.type ?? ""}
               onChange={(next) => onPatch({ type: next })}
-              comboboxProps={{ withinPortal: true }}
               style={{ flex: 1 }}
             />
             <Switch
