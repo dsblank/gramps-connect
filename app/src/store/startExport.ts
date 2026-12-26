@@ -5,9 +5,10 @@
 import { getToken } from "../auth/auth";
 import { exportQueryParams, initialToggleValues, DEFAULT_LIVING, DEFAULT_YEARS_AFTER_DEATH, runExport } from "./exportersApi";
 import { runMediaExport } from "./mediaExportApi";
-import { deliverJob, trackJob } from "./jobsPoll";
+import { deliverJob, resultUrl, trackJob } from "./jobsPoll";
 import { downloadArchiveLocally, exportLabel, stripMnemonic } from "./jobsPromote";
 import { jobsPollCallbacks, notifyJobStarted } from "./jobsCallbacks";
+import { describeTaskFailure, waitForTask } from "./taskApi";
 
 /** Starts a tree export in `extension`'s format (`name` is the exporter's
  * display name, mnemonic and all). The request isn't awaited, for the
@@ -45,13 +46,38 @@ export function startTreeExport(
  * Restore from Backup reads. Private records and living people are kept,
  * whatever the Export dialog was last set to. */
 export function startBackupExport(): void {
+  const { params, desc } = backupExport();
+  startTreeExport("gramps", "Backup", params, desc);
+}
+
+function backupExport(): { params: Record<string, string>; desc: string } {
   const params = exportQueryParams("gramps", {
     toggles: { ...initialToggleValues(), private: false, reference: false, compress: true },
     living: DEFAULT_LIVING,
     yearsAfterDeath: DEFAULT_YEARS_AFTER_DEATH,
   });
   const stamp = new Date().toISOString().slice(0, 10);
-  startTreeExport("gramps", "Backup", params, `Backup (Gramps XML) — ${stamp}`);
+  return { params, desc: `Backup (Gramps XML) — ${stamp}` };
+}
+
+/** The same backup, but waited for: resolves once the file is made, so what
+ * follows (an import) can't end up in it. It goes to the user's downloads
+ * rather than into the tree, where a restore would delete it. False if
+ * another tab's jobs sweep took the finished file first and saved it to
+ * Output. */
+export async function downloadBackup(): Promise<boolean> {
+  const { params, desc } = backupExport();
+  const result = await runExport(await getToken(), "gramps", params);
+  let url: string | null;
+  if (result.kind === "task") {
+    const status = await waitForTask(result.taskId);
+    if (status.state !== "SUCCESS") throw new Error(describeTaskFailure(status));
+    url = resultUrl(status.result_object);
+  } else {
+    url = result.url;
+  }
+  if (!url) throw new Error("job succeeded but returned no file");
+  return downloadArchiveLocally(await getToken(), url, desc);
 }
 
 /** Export -> Media…: one archive of every Media file the caller may see.

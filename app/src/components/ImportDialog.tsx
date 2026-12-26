@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Alert, Button, Code, FileButton, Group, List, Loader, Modal, ScrollArea, Stack, Text } from "@mantine/core";
-import { getToken } from "../auth/auth";
+import { getToken, hasPermissions } from "../auth/auth";
 import {
   IMPORT_EXTENSIONS,
   formatImportMessages,
@@ -12,6 +12,7 @@ import {
 } from "../store/importApi";
 import { fetchMetadata } from "../store/metadataApi";
 import { clearAllOpfs } from "../store/opfs";
+import { downloadBackup } from "../store/startExport";
 import { describeTaskFailure, waitForTask } from "../store/taskApi";
 import { rememberIndexTasks } from "../store/searchIndexWatch";
 import { getI18nSnapshot, N_, t } from "../i18n/i18n";
@@ -100,6 +101,46 @@ function NothingFound({ ext }: { ext: string }) {
   );
 }
 
+type BackupState = "none" | "running" | "downloaded" | "output" | "failed";
+
+/** An import can't be undone, so the way back is a backup made before it.
+ * Says what restoring one costs too: on a shared tree it takes everyone's
+ * later changes with it. */
+function BackupAdvice({ state, error, onBackup }: { state: BackupState; error: string; onBackup: () => void }) {
+  const saved = state === "downloaded" || state === "output";
+  return (
+    <Alert color={saved ? "green" : "yellow"} variant="light">
+      <Stack gap="xs">
+        <Text size="sm">
+          {t("An import can't be undone, but with a backup you can go back to the tree as it is now. Restoring a backup also removes every change made after it, by anyone.")}
+        </Text>
+        {!hasPermissions("ViewPrivate") && (
+          <Text size="sm" c="orange">
+            {t("You do not have permission to view private records, so the backup will be incomplete.")}
+          </Text>
+        )}
+        {state === "failed" && (
+          <Text size="sm" c="red">
+            {t("The backup didn't work:")} {error}
+          </Text>
+        )}
+        {saved ? (
+          <Text size="sm" fw={500}>
+            {state === "downloaded" ? t("The backup is in your downloads.") : t("The backup is in Output.")}
+          </Text>
+        ) : (
+          <Group gap="xs">
+            <Button size="xs" variant="default" onClick={onBackup} loading={state === "running"}>
+              {t("Back Up Tree")}
+            </Button>
+            {state === "running" && <Text size="sm">{t("Backing up…")}</Text>}
+          </Group>
+        )}
+      </Stack>
+    </Alert>
+  );
+}
+
 function extensionOf(file: File): string {
   return file.name.split(".").pop()?.toLowerCase() ?? "";
 }
@@ -120,6 +161,10 @@ export function ImportDialog({ opened, onClose }: ImportDialogProps) {
   const [preview, setPreview] = useState<ImportResult | null>(null);
   const [imported, setImported] = useState<ImportResult | null>(null);
   const [error, setError] = useState("");
+  const [backup, setBackup] = useState<BackupState>("none");
+  const [backupError, setBackupError] = useState("");
+  // Nothing to back up in a new tree.
+  const [treeEmpty, setTreeEmpty] = useState(false);
 
   function reset() {
     setFile(null);
@@ -128,10 +173,11 @@ export function ImportDialog({ opened, onClose }: ImportDialogProps) {
     setPreview(null);
     setImported(null);
     setError("");
+    setBackup("none");
   }
 
   function handleClose() {
-    if (BUSY_STAGES.has(stage)) return;
+    if (BUSY_STAGES.has(stage) || backup === "running") return;
     if (stage === "done") {
       // the import landed -- every view's cache is already cleared, so
       // closing has to reload just like the Reload button does
@@ -153,12 +199,15 @@ export function ImportDialog({ opened, onClose }: ImportDialogProps) {
     setStage("previewing");
     try {
       const token = await getToken();
+      // Without it, the backup is offered and a CSV file is read as English.
+      const metadata = await fetchMetadata(token).catch(() => null);
+      const inTree = metadata?.object_counts;
+      setTreeEmpty(!!inTree && !Object.values(inTree).some((n) => n > 0));
       let toSend = file;
       if (ext === "csv") {
         // Loaded only here: it carries Gramps' CSV words in every language.
         const { prepareCsv } = await import("../store/csvImport");
-        const metadata = await fetchMetadata(token);
-        toSend = await prepareCsv(file, metadata.locale?.language ?? "en", getI18nSnapshot().lang);
+        toSend = await prepareCsv(file, metadata?.locale?.language ?? "en", getI18nSnapshot().lang);
       }
       setUpload(toSend);
       const result = await previewImport(token, ext, toSend);
@@ -174,6 +223,16 @@ export function ImportDialog({ opened, onClose }: ImportDialogProps) {
     } catch (err: any) {
       setError(err.message ?? String(err));
       setStage("error");
+    }
+  }
+
+  async function handleBackup() {
+    setBackup("running");
+    try {
+      setBackup((await downloadBackup()) ? "downloaded" : "output");
+    } catch (err: any) {
+      setBackupError(err.message ?? String(err));
+      setBackup("failed");
     }
   }
 
@@ -220,7 +279,7 @@ export function ImportDialog({ opened, onClose }: ImportDialogProps) {
       onClose={handleClose}
       title={t("Import Family Tree")}
       size={(stage === "preview" && preview?.messages.length) || stage === "done" ? "lg" : "md"}
-      closeOnEscape={!BUSY_STAGES.has(stage)}
+      closeOnEscape={!BUSY_STAGES.has(stage) && backup !== "running"}
     >
       <Stack gap="md">
         {stage === "select" && (
@@ -274,14 +333,20 @@ export function ImportDialog({ opened, onClose }: ImportDialogProps) {
             )}
             {!empty && (
               <Text size="sm" c="dimmed">
-                {t("Importing adds this data to the current family tree and locks it for writes by everyone else until it finishes. This cannot be undone from here.")}
+                {t("Importing adds this data to the current family tree and locks it for writes by everyone else until it finishes.")}
               </Text>
             )}
+            {!empty && !treeEmpty && <BackupAdvice state={backup} error={backupError} onBackup={handleBackup} />}
             <Group justify="flex-end">
-              <Button variant="default" onClick={handleClose}>
+              <Button variant="default" onClick={handleClose} disabled={backup === "running"}>
                 {t("Cancel")}
               </Button>
-              {!empty && <Button onClick={handleConfirm}>{t("Import")}</Button>}
+              {/* Waits for the backup, or the import could end up in it. */}
+              {!empty && (
+                <Button onClick={handleConfirm} disabled={backup === "running"}>
+                  {t("Import")}
+                </Button>
+              )}
             </Group>
           </>
         )}
