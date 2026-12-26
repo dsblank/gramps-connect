@@ -118,6 +118,24 @@ export const PLACES_ONLY_EXTENSION = "gramps";
  * (gramps-web-api#1244), since the server knows nothing of saved filters. */
 export const SAVED_FILTER_PREFIX = "filter:";
 
+/** Which places PLACES_ONLY takes. The server adds the places those are in,
+ * so a tagged village comes with its county and country. */
+export type PlaceChoice =
+  | { kind: "all" }
+  | { kind: "tag"; handle: string }
+  | { kind: "inside"; handle: string };
+
+/** The GOQL that finds the places of `choice`; null for all of them. Also
+ * what the dialog counts them with. `enclosed_by` needs
+ * gramps-web-api#1224; an older server answers either use with an error. */
+export function placeChoiceExpr(choice: PlaceChoice): string | null {
+  if (choice.kind === "all") return null;
+  const handle = `'${choice.handle.replace(/['\\]/g, "")}'`;
+  return choice.kind === "tag"
+    ? `any(t.handle == ${handle} for t in tags)`
+    : `handle == ${handle} or handle in enclosed_by(handle=${handle})`;
+}
+
 /** Does this server take filters in the request (`place_rules` and
  * `person_rules`, which came together)? Asked for a format that doesn't
  * exist, so nothing is exported either way: a server that knows them gets as
@@ -230,6 +248,8 @@ export interface ExportOptionState {
   filterExpr?: string | null;
   /** Values for the `Env.NAME`s in `filterExpr`. */
   filterEnv?: GoqlEnv;
+  /** Which places, for PLACES_ONLY; all of them if omitted. */
+  places?: PlaceChoice;
 }
 
 /** gunicorn's --limit-request-line in our Docker images is 8190 bytes, and
@@ -264,7 +284,10 @@ export function exportQueryParams(
 ): Record<string, string> {
   const params: Record<string, string> = {};
   if (state.people === PLACES_ONLY) {
-    params.place_rules = JSON.stringify({ rules: [{ name: "AllPlaces", values: [] }] });
+    const expr = placeChoiceExpr(state.places ?? { kind: "all" });
+    params.place_rules = JSON.stringify({
+      rules: [expr ? { name: "MatchesQuery", values: [expr] } : { name: "AllPlaces", values: [] }],
+    });
   } else {
     params.living = state.living;
     if (state.living !== "IncludeAll") {

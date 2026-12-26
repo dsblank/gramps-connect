@@ -9,6 +9,7 @@ import {
   SAVED_FILTER_PREFIX,
   togglesFor,
   type ExportOptionState,
+  type PlaceChoice,
 } from "../exportersApi";
 
 function state(overrides: Partial<ExportOptionState> = {}): ExportOptionState {
@@ -141,6 +142,18 @@ describe("exportQueryParams", () => {
       }));
     expect(exportQueryTooLong(people(100))).toBe(false);
     expect(exportQueryTooLong(people(400))).toBe(true);
+  });
+
+  it("sends the places with a tag, or a place and everything in it", () => {
+    const rules = (places: PlaceChoice) =>
+      JSON.parse(exportQueryParams("gramps", state({ people: PLACES_ONLY, places })).place_rules).rules;
+    expect(rules({ kind: "all" })).toEqual([{ name: "AllPlaces", values: [] }]);
+    expect(rules({ kind: "tag", handle: "abc1" })).toEqual([
+      { name: "MatchesQuery", values: ["any(t.handle == 'abc1' for t in tags)"] },
+    ]);
+    expect(rules({ kind: "inside", handle: "abc1" })).toEqual([
+      { name: "MatchesQuery", values: ["handle == 'abc1' or handle in enclosed_by(handle='abc1')"] },
+    ]);
   });
 
   it("falls back to a toggle's own initial value when state has no entry", () => {
