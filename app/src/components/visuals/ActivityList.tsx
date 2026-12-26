@@ -29,7 +29,7 @@ const EDITS_FALLBACK_SECONDS = 30 * 24 * 3600;
 
 const VISUAL_LABELS: Record<VisualKey, string> = {
   map: N_("Map"), timeline: N_("Timeline"), tree: N_("Graphs"), search: N_("Search all"),
-  changed: N_("Change Log"), visited: N_("Visited"), bookmarks: N_("Bookmarks"),
+  changed: N_("Change Log"), visited: N_("Visited"), bookmarks: N_("Bookmarks"), trash: N_("Trash"),
 };
 
 /** The visuals that plot records, and so can be scoped to one. */

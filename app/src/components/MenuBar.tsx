@@ -45,6 +45,7 @@ import { notifications } from "@mantine/notifications";
 import { clearAllOpfs } from "../store/opfs";
 import { confirmDialog } from "../store/confirmDialog";
 
+import { canChangeData } from "../pyodidePoc/grampletCommit";
 import { newTitle } from "../i18n/typePhrases";
 // pyodidePoc/ pulls in prismjs/react-simple-code-editor -- lazy since a
 // session that never opens "New Gramplet…" never fetches either.
@@ -512,6 +513,9 @@ export function MenuBar({ draftStack, onTreeRenamed }: MenuBarProps) {
             // The same server index as Search all, listed newest change
             // first instead of by a query (ChangedView.tsx).
             { label: N_("Change Log"), onClick: () => goTo("changed") },
+            // Deleted records, to restore (TrashView.tsx), which takes the
+            // same permissions as undoing any change.
+            ...(canChangeData() ? [{ label: N_("Trash"), onClick: () => goTo("trash") }] : []),
             // "all": unscoped, unlike a record's own Map/Timeline buttons
             // (VisualButtons.tsx), which open these on just that record.
             { label: N_("Map all"), onClick: () => goTo("map"), separatorBefore: true },

@@ -43,7 +43,7 @@ const HINTS: Record<string, Partial<Record<VisualKey, string>>> = {
 
 // `search` has no HINTS entry on any type (see above) so its button never
 // actually renders -- this is only here to keep the Record exhaustive.
-const LABELS: Record<VisualKey, string> = { map: N_("Map"), timeline: N_("Timeline"), tree: N_("Graphs"), search: N_("Search all"), changed: N_("Change Log"), visited: N_("Visited"), bookmarks: N_("Bookmarks") };
+const LABELS: Record<VisualKey, string> = { map: N_("Map"), timeline: N_("Timeline"), tree: N_("Graphs"), search: N_("Search all"), changed: N_("Change Log"), visited: N_("Visited"), bookmarks: N_("Bookmarks"), trash: N_("Trash") };
 
 /** Map/Timeline/Tree buttons on their own row directly beneath a
  * RelatedPanel's title, for the four types a visual can be scoped to

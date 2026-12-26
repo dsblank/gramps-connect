@@ -44,6 +44,7 @@ import { TreeView } from "./components/visuals/TreeView";
 import { PlacesInTimeView } from "./components/visuals/PlacesInTimeView";
 import { SearchView } from "./components/visuals/SearchView";
 import { ChangedView } from "./components/visuals/ChangedView";
+import { TrashView } from "./components/visuals/TrashView";
 import { VisitedView } from "./components/visuals/VisitedView";
 import { BookmarksView } from "./components/visuals/BookmarksView";
 import { useHistorySync } from "./hooks/useHistorySync";
@@ -605,6 +606,9 @@ function AuthenticatedApp() {
           )}
           {visualKey === "visited" && (
             <Box style={{ height: visualHeight }}><VisitedView /></Box>
+          )}
+          {visualKey === "trash" && (
+            <Box style={{ height: visualHeight }}><TrashView /></Box>
           )}
           {visualKey === "bookmarks" && (
             <Box style={{ height: visualHeight }}><BookmarksView /></Box>
