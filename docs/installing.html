@@ -239,6 +239,28 @@ starts with. Your account is the site administrator, so
 them, and turn them on or off. Each tree keeps its photos and other media
 in its own folder (<code>media/&lt;tree ID&gt;/</code> inside <code>.gramps-connect-desktop</code>),
 so trees never see each other's files.</p>
+<h3 id="deleting-a-family-tree">Deleting a family tree</h3>
+<p>In <strong>Family Trees → Manage Family Trees…</strong>, select the tree and click
+<strong>Delete…</strong>. Gramps Connect says how many people and media files it has
+and how much space it takes, and asks first. The tree then goes to your
+computer's Trash (the Recycle Bin on Windows) as one folder with the
+tree's name, holding its database and its media.</p>
+<p>To get it back, open the Trash, choose <strong>Put Back</strong> or <strong>Restore</strong> on that
+folder, and start Gramps Connect again. The tree returns with its people,
+media and history, and accounts that belong to it can sign in again. If
+your Trash doesn't offer to put it back, move the folder into
+<code>.gramps-connect-desktop/deleted-trees</code> in your home folder yourself, then
+start Gramps Connect. Once you empty the Trash, the tree is gone for good.</p>
+<p>You can't delete the tree you're using: switch to another one first. A
+tree marked <strong>Gramps</strong> belongs to desktop Gramps, so it has <strong>Stop
+using…</strong> instead, which leaves its files alone. If you
+<a href="#keeping-a-trees-media-somewhere-else">keep a tree's media somewhere else</a>,
+that folder stays where it is too.</p>
+<p>Windows erases a folder that is too big for the Recycle Bin instead of
+keeping it. Gramps Connect checks for that and leaves the tree in place.
+<strong>Disable</strong> still takes such a tree out of use.</p>
+<p>Only the desktop app can delete a tree, and only on the computer it runs
+on. On a hosted site a tree can be disabled, which erases nothing.</p>
 <h3 id="upgrading-from-an-earlier-version">Upgrading from an earlier version</h3>
 <p>Earlier versions ran with exactly one tree, set up differently. The first
 time a newer version starts, it converts your data folder automatically,
