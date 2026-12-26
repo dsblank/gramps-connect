@@ -33,3 +33,7 @@ master
 #     0.5.27).
 # Once one of them is merged, list the other PR's own head here instead.
 0c3162466ad6bcb6e4424f2533950570bdb671cb
+
+# PR #1252: "half-uncle" and "half first cousin" for relatives through half
+# siblings, for gramps-connect #341. A copy of Gramps' own PR #2659.
+2c0243795f142e73b9f8ed2c0c10a369195ca02e
