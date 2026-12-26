@@ -77,6 +77,11 @@ export interface GrampsTreeListing {
   /** Whether "Choose…" can show a folder dialog (pickFolder()): only on the
    * computer the desktop app runs on, and where it has a dialog to show. */
   can_pick_folder: boolean;
+  /** Whether trees can be deleted (deleteOwnTree()): only on the computer
+   * the desktop app runs on, whose Trash they go to. */
+  can_delete_trees: boolean;
+  /** Windows, where the Trash is called the Recycle Bin. */
+  recycle_bin: boolean;
   folders: string[];
   trees: GrampsTreeInfo[];
   linked: Record<string, { db_path: string; media_path: string }>;
@@ -151,6 +156,35 @@ export async function linkGrampsTree(dbPath: string, mediaPath: string): Promise
 /** Stop using a Gramps tree here. Its files are left exactly as they are. */
 export async function unlinkGrampsTree(treeId: string): Promise<void> {
   const res = await desktopFetch(`/gramps-trees/${encodeURIComponent(treeId)}`, { method: "DELETE" });
+  if (!res.ok) throw new Error(await parseErrorMessage(res));
+}
+
+/** What deleting a tree would remove (standalone/tree_trash.py). */
+export interface OwnTreeInfo {
+  /** null when the tree's database can't be read. */
+  people: number | null;
+  media: number | null;
+  /** Bytes, database and media together. */
+  size: number;
+  /** Its media folder is a link to a folder elsewhere, which stays. */
+  media_elsewhere: boolean;
+  /** Accounts that belong to the tree. */
+  accounts: number;
+  /** Why it can't go to the Trash, if so, with the reason in English. */
+  problem: string | null;
+  message?: string;
+}
+
+export async function describeOwnTree(treeId: string): Promise<OwnTreeInfo> {
+  const res = await desktopFetch(`/own-trees/${encodeURIComponent(treeId)}`);
+  if (!res.ok) throw new Error(await parseErrorMessage(res));
+  return res.json();
+}
+
+/** Move one of this app's own trees, with its media, to the computer's
+ * Trash. Restoring it from there and restarting the app brings it back. */
+export async function deleteOwnTree(treeId: string): Promise<void> {
+  const res = await desktopFetch(`/own-trees/${encodeURIComponent(treeId)}`, { method: "DELETE" });
   if (!res.ok) throw new Error(await parseErrorMessage(res));
 }
 

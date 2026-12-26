@@ -3,7 +3,15 @@ import { Alert, Badge, Button, Group, Modal, ScrollArea, Stack, Table, Text, Tex
 import { getCurrentUsername, getToken, getTreeId, hasPermissions, refreshTokenNow, reloadAtRoot } from "../auth/auth";
 import { fetchMetadata, fetchServerMetadata } from "../store/metadataApi";
 import { type Tree, createTree, fetchTrees, renameTree, setTreeEnabled, updateUser } from "../store/adminApi";
-import { fetchGrampsTrees, unlinkGrampsTree } from "../store/desktopTrees";
+import {
+  type OwnTreeInfo,
+  deleteOwnTree,
+  describeOwnTree,
+  fetchGrampsTrees,
+  unlinkGrampsTree,
+} from "../store/desktopTrees";
+import { formatFileSize } from "../store/imageResize";
+import { clearOpfsOfTree } from "../store/opfs";
 import { UseGrampsTreeDialog } from "./UseGrampsTreeDialog";
 import { t, N_ } from "../i18n/i18n";
 
@@ -55,10 +63,15 @@ export function ManageTreesDialog({ opened, onClose, onTreeRenamed }: ManageTree
   const [error, setError] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [pendingAction, setPendingAction] = useState<"new" | "rename" | "unlink" | null>(null);
+  const [pendingAction, setPendingAction] = useState<"new" | "rename" | "unlink" | "delete" | null>(null);
   /** Desktop app only: trees that are desktop Gramps trees used in place,
    * by id, with their folder. null on any other server. */
   const [grampsLinked, setGrampsLinked] = useState<Record<string, { db_path: string }> | null>(null);
+  /** Desktop app only: where a deleted tree goes. null where trees can't be
+   * deleted, which is any hosted server: it has no Trash to undo it from. */
+  const [trash, setTrash] = useState<{ recycleBin: boolean } | null>(null);
+  const [deleteInfo, setDeleteInfo] = useState<OwnTreeInfo | null>(null);
+  const [deletedName, setDeletedName] = useState<string | null>(null);
   const [fromGrampsOpen, setFromGrampsOpen] = useState(false);
   const [draftName, setDraftName] = useState("");
   const [sort, setSort] = useState<SortState>({ key: "name", dir: "asc" });
@@ -79,6 +92,7 @@ export function ManageTreesDialog({ opened, onClose, onTreeRenamed }: ManageTree
 
   const selected = trees.find((tree) => tree.id === selectedId) ?? null;
   const currentTreeId = getTreeId();
+  const isCurrent = !!selected && selected.id === currentTreeId;
   const disablingCurrent = !!selected && selected.enabled && selected.id === currentTreeId;
 
   async function reload() {
@@ -101,6 +115,7 @@ export function ManageTreesDialog({ opened, onClose, onTreeRenamed }: ManageTree
         tree.id === currentTreeId ? { ...tree, usage_people: currentPeople } : tree
       )));
       setGrampsLinked(gramps ? gramps.linked : null);
+      setTrash(gramps?.can_delete_trees ? { recycleBin: gramps.recycle_bin } : null);
       setMultiTree(metadata ? (metadata.server?.multi_tree ?? false) : true);
       setSelectedId((prev) => (treeList.some((tree) => tree.id === prev) ? prev : null));
     } catch (err: any) {
@@ -112,6 +127,7 @@ export function ManageTreesDialog({ opened, onClose, onTreeRenamed }: ManageTree
     if (opened) {
       setPendingAction(null);
       setError(null);
+      setDeletedName(null);
       reload();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -198,6 +214,38 @@ export function ManageTreesDialog({ opened, onClose, onTreeRenamed }: ManageTree
     }
   }
 
+  async function startDelete() {
+    if (!selected) return;
+    setBusy(true);
+    setError(null);
+    setDeletedName(null);
+    try {
+      setDeleteInfo(await describeOwnTree(selected.id));
+      setPendingAction("delete");
+    } catch (err: any) {
+      setError(err.message ?? String(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleDelete() {
+    if (!selected) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await deleteOwnTree(selected.id);
+      setDeletedName(selected.name);
+      await clearOpfsOfTree(selected.id);
+      await reload();
+    } catch (err: any) {
+      setError(err.message ?? String(err));
+    } finally {
+      setPendingAction(null);
+      setBusy(false);
+    }
+  }
+
   async function handleToggleEnabled() {
     if (!selected) return;
     setBusy(true);
@@ -268,7 +316,11 @@ export function ManageTreesDialog({ opened, onClose, onTreeRenamed }: ManageTree
                   {sortedTrees.map((tree) => (
                     <Table.Tr
                       key={tree.id}
-                      onClick={() => setSelectedId(tree.id)}
+                      onClick={() => {
+                        setSelectedId(tree.id);
+                        // Asked about the tree selected until now.
+                        if (tree.id !== selectedId && pendingAction === "delete") setPendingAction(null);
+                      }}
                       style={{
                         cursor: "pointer",
                         backgroundColor:
@@ -351,6 +403,19 @@ export function ManageTreesDialog({ opened, onClose, onTreeRenamed }: ManageTree
                 {t("Stop using…")}
               </Button>
             )}
+            {trash && !(selected && grampsLinked?.[selected.id]) && (
+              <Tooltip
+                label={t("This is the family tree you are using. Switch to another one first.")}
+                disabled={!isCurrent}
+                withArrow
+              >
+                <span>
+                  <Button variant="default" size="sm" onClick={startDelete} disabled={!selected || busy || isCurrent}>
+                    {t("Delete…")}
+                  </Button>
+                </span>
+              </Tooltip>
+            )}
           </Stack>
         </Group>
         {pendingAction === "unlink" && selected && (
@@ -371,6 +436,27 @@ export function ManageTreesDialog({ opened, onClose, onTreeRenamed }: ManageTree
                 </Button>
               </Group>
             </Stack>
+          </Alert>
+        )}
+        {pendingAction === "delete" && selected && deleteInfo && trash && (
+          <DeleteTreePrompt
+            name={selected.name}
+            info={deleteInfo}
+            recycleBin={trash.recycleBin}
+            busy={busy}
+            onDelete={handleDelete}
+            onCancel={() => setPendingAction(null)}
+          />
+        )}
+        {deletedName !== null && trash && (
+          <Alert color="green" withCloseButton onClose={() => setDeletedName(null)}>
+            <Text size="sm">
+              {(trash.recycleBin ? t("\"{name}\" is now in the Recycle Bin.") : t("\"{name}\" is now in the Trash.")).replace(
+                "{name}",
+                () => deletedName,
+              )}{" "}
+              {howToRestore(trash.recycleBin)}
+            </Text>
           </Alert>
         )}
         {(pendingAction === "new" || pendingAction === "rename") && (
@@ -411,6 +497,70 @@ export function ManageTreesDialog({ opened, onClose, onTreeRenamed }: ManageTree
       </Stack>
       <UseGrampsTreeDialog opened={fromGrampsOpen} onClose={() => setFromGrampsOpen(false)} onLinked={handleLinked} />
     </Modal>
+  );
+}
+
+function howToRestore(recycleBin: boolean): string {
+  return recycleBin
+    ? t("To get it back, restore it from the Recycle Bin and start Gramps Connect again. Once the Recycle Bin is emptied, it's gone for good.")
+    : t("To get it back, restore it from the Trash and start Gramps Connect again. Once the Trash is emptied, it's gone for good.");
+}
+
+/** Says exactly what goes, and how to get it back, before a tree is moved
+ * to the Trash; or why it can't be. */
+function DeleteTreePrompt({ name, info, recycleBin, busy, onDelete, onCancel }: {
+  name: string;
+  info: OwnTreeInfo;
+  recycleBin: boolean;
+  busy: boolean;
+  onDelete: () => void;
+  onCancel: () => void;
+}) {
+  if (info.problem) {
+    const reason =
+      info.problem === "too_big"
+        ? t("This family tree is too big for the Recycle Bin, so Windows would erase it for good. You can disable it instead.")
+        : info.problem === "no_recycle_bin"
+          ? t("The Recycle Bin can't be used for this family tree, so Windows would erase it for good. You can disable it instead.")
+          : (info.message ?? info.problem);
+    return (
+      <Alert color="yellow" withCloseButton onClose={onCancel}>
+        <Text size="sm">{reason}</Text>
+      </Alert>
+    );
+  }
+  const count = (n: number | null) => (n === null ? "—" : n.toLocaleString());
+  return (
+    <Alert color="red">
+      <Stack gap="xs">
+        <Text size="sm" fw={600}>
+          {(recycleBin ? t("Move \"{name}\" to the Recycle Bin?") : t("Move \"{name}\" to the Trash?")).replace("{name}", () => name)}
+        </Text>
+        <Text size="sm">
+          {t("People: {people}. Media files: {media}. Size: {size}.")
+            .replace("{people}", count(info.people))
+            .replace("{media}", count(info.media))
+            .replace("{size}", formatFileSize(info.size))}
+        </Text>
+        {info.media_elsewhere && (
+          <Text size="sm">{t("Its media files are in a folder you chose yourself, and stay there.")}</Text>
+        )}
+        {info.accounts > 0 && (
+          <Text size="sm">
+            {t("Accounts that can't sign in until it's restored: {count}.").replace("{count}", String(info.accounts))}
+          </Text>
+        )}
+        <Text size="sm">{howToRestore(recycleBin)}</Text>
+        <Group gap="xs">
+          <Button size="xs" color="red" onClick={onDelete} loading={busy}>
+            {recycleBin ? t("Move to Recycle Bin") : t("Move to Trash")}
+          </Button>
+          <Button size="xs" variant="default" onClick={onCancel} disabled={busy}>
+            {t("Cancel")}
+          </Button>
+        </Group>
+      </Stack>
+    </Alert>
   );
 }
 

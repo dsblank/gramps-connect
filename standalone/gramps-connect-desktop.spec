@@ -93,6 +93,7 @@ if os.path.isdir(_gramps_mo_dir):
 hiddenimports = collect_submodules("gramps") + collect_submodules("celery") + [
     # launcher.py's own helper module, imported inside a function.
     "gramps_trees",
+    "tree_trash",
     # Not celery itself (collect_submodules above) -- celery.Task.__call__
     # lazily finalizes celery's default app on first real task invocation
     # (import/export run synchronously in-process here since CELERY_CONFIG

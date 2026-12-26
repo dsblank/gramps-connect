@@ -1,0 +1,38 @@
+name: Desktop Trash
+
+# Deletes a family tree to the real Trash (Recycle Bin on Windows) of each
+# system the desktop app runs on, and brings it back. See
+# standalone/tests/test_real_trash.py.
+on:
+  pull_request:
+    paths:
+      - standalone/tree_trash.py
+      - standalone/gramps_trees.py
+      - standalone/tests/test_real_trash.py
+      - .github/workflows/desktop-trash.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  trash:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install pytest "Send2Trash>=1.8.3,<3"
+      # The app gets this one through pywebview.
+      - if: runner.os == 'macOS'
+        run: python -m pip install pyobjc-framework-Cocoa
+      - run: python -m pytest -v -s standalone/tests/test_real_trash.py
+        env:
+          REAL_TRASH: "1"
+          PYTHONUTF8: "1"

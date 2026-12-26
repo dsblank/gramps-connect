@@ -680,6 +680,10 @@ _PROBLEM_MESSAGES = {
 }
 
 
+def is_this_computer(address: str | None) -> bool:
+    return address in ("127.0.0.1", "::1", "::ffff:127.0.0.1")
+
+
 def problem_message(problem: str) -> str:
     from gramps.version import VERSION
 
@@ -834,7 +838,7 @@ def install(app, trees: GrampsTrees, watcher: TreeWatcher) -> None:
             print(f"Building the search index of {tree_id}: {exc}")
 
     def from_this_computer() -> bool:
-        return request.remote_addr in ("127.0.0.1", "::1", "::ffff:127.0.0.1")
+        return is_this_computer(request.remote_addr)
 
     @bp.get("/gramps-trees")
     def list_trees():
@@ -845,6 +849,10 @@ def install(app, trees: GrampsTrees, watcher: TreeWatcher) -> None:
             {
                 "schema": GRAMPS_SCHEMA,
                 "can_pick_folder": trees.pick_folder is not None and from_this_computer(),
+                # Deleting puts a tree in this computer's Trash (tree_trash.py),
+                # which only someone sitting at it can undo.
+                "can_delete_trees": from_this_computer(),
+                "recycle_bin": sys.platform == "win32",
                 "folders": trees.gramps_dirs,
                 "trees": trees.available(),
                 "linked": {
