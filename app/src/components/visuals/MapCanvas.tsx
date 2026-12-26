@@ -126,7 +126,23 @@ interface MapCanvasProps {
    * an image/region's own saved opacity (from MapItemEditorDialog.tsx) is
    * what renders whenever a row has no entry here. */
   opacityOverrides?: Map<string, number>;
+  /** A right-click, or a long press on a touch screen, and where. Null once
+   * the map moves, when a menu opened there no longer points at the spot. */
+  onPickSpot?: (spot: MapSpot | null) => void;
+  /** A pin marking the spot being worked on. */
+  pin?: { lat: number; long: number } | null;
 }
+
+export interface MapSpot {
+  lat: number;
+  long: number;
+  /** Where on the screen, for a menu to open at. */
+  clientX: number;
+  clientY: number;
+}
+
+/** A touch held this long without moving is a long press. */
+const LONG_PRESS_MS = 600;
 
 function toGeoJson(
   places: MapPlace[],
@@ -164,7 +180,7 @@ const DIM_OPACITY = 0.15;
  * session that never opens View > Map should never download it. */
 export function MapCanvas({
   places, fitRequest, highlighted, fitTo, selectedHandle, overlayPlaces = [], onSelectPlace, ohmYear,
-  flyToRequest, flyToTarget, hiddenOverlayKeys, opacityOverrides,
+  flyToRequest, flyToTarget, hiddenOverlayKeys, opacityOverrides, onPickSpot, pin,
 }: MapCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
@@ -189,6 +205,8 @@ export function MapCanvas({
   selectedRef.current = selectedHandle;
   const onSelectRef = useRef(onSelectPlace);
   onSelectRef.current = onSelectPlace;
+  const onPickSpotRef = useRef(onPickSpot);
+  onPickSpotRef.current = onPickSpot;
   const ohmYearRef = useRef(ohmYear);
   ohmYearRef.current = ohmYear;
   const hiddenOverlayKeysRef = useRef(hiddenOverlayKeys);
@@ -331,6 +349,33 @@ export function MapCanvas({
         clusterPopupRef.current?.remove();
       }
     });
+    // The spot menu. Android sends its own contextmenu for a long press;
+    // iOS never does, so a held touch is timed here, and whichever comes
+    // second for the same press is ignored.
+    let pressTimer: ReturnType<typeof setTimeout> | undefined;
+    let lastSpot = -Infinity;
+    const pickSpot = (lngLat: maplibregl.LngLat, at: { clientX: number; clientY: number }) => {
+      clearTimeout(pressTimer);
+      if (performance.now() - lastSpot < LONG_PRESS_MS) return;
+      const { lat, lng } = lngLat.wrap();
+      onPickSpotRef.current?.({ lat, long: lng, clientX: at.clientX, clientY: at.clientY });
+    };
+    map.on("contextmenu", (e) => pickSpot(e.lngLat, e.originalEvent));
+    map.on("touchstart", (e) => {
+      clearTimeout(pressTimer);
+      const touches = e.originalEvent.touches;
+      if (touches.length !== 1) return;
+      const { clientX, clientY } = touches[0];
+      pressTimer = setTimeout(() => {
+        pickSpot(e.lngLat, { clientX, clientY });
+        lastSpot = performance.now();
+      }, LONG_PRESS_MS);
+    });
+    for (const type of ["touchend", "touchcancel", "touchmove"] as const) map.on(type, () => clearTimeout(pressTimer));
+    map.on("movestart", () => {
+      clearTimeout(pressTimer);
+      onPickSpotRef.current?.(null);
+    });
     for (const layer of [CLUSTER_LAYER, POINT_LAYER]) {
       map.on("mouseenter", layer, () => { map.getCanvas().style.cursor = "pointer"; });
       map.on("mouseleave", layer, () => {
@@ -356,6 +401,7 @@ export function MapCanvas({
     });
 
     return () => {
+      clearTimeout(pressTimer);
       map.remove();
       mapRef.current = null;
     };
@@ -363,6 +409,17 @@ export function MapCanvas({
     // then handled by the swap effect below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const pinLat = pin?.lat;
+  const pinLong = pin?.long;
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || pinLat === undefined || pinLong === undefined) return;
+    const marker = new maplibregl.Marker({ color: "#c0392b" }).setLngLat([pinLong, pinLat]).addTo(map);
+    return () => {
+      marker.remove();
+    };
+  }, [pinLat, pinLong]);
 
   // Adds (or re-adds) the source and layers. Called on first load and again
   // after every setStyle(), which wipes all user-added layers.
