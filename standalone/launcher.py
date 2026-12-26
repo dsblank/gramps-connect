@@ -991,12 +991,24 @@ def install_gramps_trees(app):
     )
     watcher = gramps_trees.TreeWatcher(trees)
     gramps_trees.install(app, trees, watcher)
+    install_tree_trash(app, trees)
     watcher.start()
     for tree_id, entry in trees.state.items():
         problem = watcher.problem.get(tree_id)
         note = f" -- {gramps_trees.problem_message(problem)}" if problem else ""
         print(f"Using Gramps tree {entry['db_path']} in place{note}")
     return trees
+
+
+def install_tree_trash(app, trees) -> None:
+    """Let the admin delete a tree to the computer's Trash (tree_trash.py),
+    and put back any tree returned from it since the last start."""
+    import tree_trash
+
+    trash = tree_trash.TreeTrash(data_path)
+    for name in trash.restore_all():
+        print(f"Restored the family tree {name!r} from the Trash")
+    tree_trash.install(app, trash, trees, data_path(TREE_ID_FILE))
 
 
 def browser_folder_picker():

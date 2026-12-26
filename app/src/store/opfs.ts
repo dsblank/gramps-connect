@@ -55,6 +55,18 @@ export async function clearOpfs(filename: string) {
   }
 }
 
+/** Drops another tree's caches, once that tree has been deleted. */
+export async function clearOpfsOfTree(treeId: string): Promise<void> {
+  try {
+    const root = await navigator.storage.getDirectory();
+    await Promise.all(
+      VIEWS.map((view) => root.removeEntry(`${view.opfsFilename}.${treeId}`).catch(() => undefined)),
+    );
+  } catch {
+    // OPFS unavailable: there are no caches.
+  }
+}
+
 /** Clears every view's OPFS cache, not just one -- the eager path for a
  * bulk server-side mutation this tab performs itself (Family Trees' Import
  * and Delete), which invalidates every view at once rather than
