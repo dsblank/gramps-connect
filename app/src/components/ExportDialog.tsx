@@ -19,16 +19,21 @@ import {
   DEFAULT_PEOPLE,
   DEFAULT_YEARS_AFTER_DEATH,
   exportQueryParams,
+  exportQueryTooLong,
   initialToggleValues,
   listExporters,
   LIVING_MODES,
   PEOPLE_FILTERS,
   PLACES_ONLY,
   PLACES_ONLY_EXTENSION,
-  supportsPlacesOnly,
+  SAVED_FILTER_PREFIX,
+  supportsExportRules,
   togglesFor,
   type ExporterSummary,
 } from "../store/exportersApi";
+import { loadChartFilters, type ChartFilter } from "../store/chartFilters";
+import { goqlEnvValues } from "../store/goqlEnv";
+import { envNamesIn } from "../store/goqlEnvNames";
 import { getHomePersonHandle } from "../store/homePersonPreference";
 import { exportLabel, stripMnemonic } from "../store/jobsPromote";
 import { rememberPersonLabel, usePersonLabels } from "../store/personLabels";
@@ -71,18 +76,18 @@ function loadExporters(): Promise<ExporterSummary[]> {
   return exportersPromise;
 }
 
-// Asked once per session too. If the question itself fails, the choice just
-// isn't offered, and the next open asks again.
-let placesOnlyPromise: Promise<boolean> | null = null;
+// Asked once per session too. If the question itself fails, "Places only"
+// and the saved filters just aren't offered, and the next open asks again.
+let exportRulesPromise: Promise<boolean> | null = null;
 
-function loadPlacesOnly(): Promise<boolean> {
-  if (!placesOnlyPromise) {
-    placesOnlyPromise = (async () => supportsPlacesOnly(await getToken()))().catch(() => {
-      placesOnlyPromise = null;
+function loadExportRules(): Promise<boolean> {
+  if (!exportRulesPromise) {
+    exportRulesPromise = (async () => supportsExportRules(await getToken()))().catch(() => {
+      exportRulesPromise = null;
       return false;
     });
   }
-  return placesOnlyPromise;
+  return exportRulesPromise;
 }
 
 /** Family Trees -> Export... flow: pick a format, adjust what goes into
@@ -101,7 +106,12 @@ export function ExportDialog({ opened, onClose }: ExportDialogProps) {
   const [living, setLiving] = useState(DEFAULT_LIVING);
   const [yearsAfterDeath, setYearsAfterDeath] = useState(DEFAULT_YEARS_AFTER_DEATH);
   const [chosenPeople, setPeople] = useState(DEFAULT_PEOPLE);
-  const [canPlacesOnly, setCanPlacesOnly] = useState(false);
+  const [canUseRules, setCanUseRules] = useState(false);
+  // The tree's saved People filters, compiled; read again on every open, so
+  // a filter just edited goes out as it is now. Null until they arrive.
+  const [savedFilters, setSavedFilters] = useState<ChartFilter[] | null>(null);
+  const [filterError, setFilterError] = useState("");
+  const [starting, setStarting] = useState(false);
   const [startPerson, setStartPerson] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
   const labelOf = usePersonLabels(startPerson ? [startPerson] : []);
@@ -113,8 +123,18 @@ export function ExportDialog({ opened, onClose }: ExportDialogProps) {
     if (!opened) return;
     let cancelled = false;
     setStage("loading");
-    void loadPlacesOnly().then((can) => {
-      if (!cancelled) setCanPlacesOnly(can);
+    setSavedFilters(null);
+    setFilterError("");
+    void loadExportRules().then(async (can) => {
+      if (cancelled) return;
+      setCanUseRules(can);
+      if (!can) return;
+      try {
+        const filters = await loadChartFilters(await getToken());
+        if (!cancelled) setSavedFilters(filters);
+      } catch (err: any) {
+        if (!cancelled) setFilterError(`${t("Couldn't load saved filters:")} ${err.message ?? String(err)}`);
+      }
     });
     loadExporters()
       .then((list) => {
@@ -145,10 +165,15 @@ export function ExportDialog({ opened, onClose }: ExportDialogProps) {
   const exporter = exporters.find((candidate) => candidate.extension === extension) ?? null;
   // Only one format can hold places alone. Under another, the choice goes
   // back to everyone, and returns with the format.
-  const offerPlacesOnly = canPlacesOnly && extension === PLACES_ONLY_EXTENSION;
+  const offerPlacesOnly = canUseRules && extension === PLACES_ONLY_EXTENSION;
   const people = chosenPeople === PLACES_ONLY && !offerPlacesOnly ? DEFAULT_PEOPLE : chosenPeople;
   const placesOnly = people === PLACES_ONLY;
+  const usesSavedFilter = people.startsWith(SAVED_FILTER_PREFIX);
+  const savedFilter = usesSavedFilter
+    ? savedFilters?.find((filter) => SAVED_FILTER_PREFIX + filter.id === people) ?? null
+    : null;
   const filtersPeople = people !== DEFAULT_PEOPLE && !placesOnly;
+  const startsFromPerson = filtersPeople && !usesSavedFilter;
   const optionToggles = togglesFor(extension, people);
 
   function setToggle(key: string, value: boolean) {
@@ -163,25 +188,44 @@ export function ExportDialog({ opened, onClose }: ExportDialogProps) {
    * an option, under Options, for anyone who wants the rest. */
   function choosePeople(next: string) {
     setPeople(next);
+    setFilterError("");
     if (next === DEFAULT_PEOPLE || next === PLACES_ONLY) return;
     if (!filtersPeople) setToggle("reference", true);
-    if (!startPerson) setStartPerson(getHomePersonHandle());
+    if (!next.startsWith(SAVED_FILTER_PREFIX) && !startPerson) setStartPerson(getHomePersonHandle());
   }
 
-  // A people filter needs someone to start from who still exists.
-  const peopleReady = !filtersPeople || (startPerson !== null && startLabel !== null);
+  // A people filter needs someone to start from who still exists; a saved
+  // filter has to be there still, and usable. Neither falls back to everyone.
+  const peopleReady = usesSavedFilter
+    ? !!savedFilter?.whereExpr
+    : !startsFromPerson || (startPerson !== null && startLabel !== null);
 
   /** Starts the export and closes at once -- see startTreeExport() on why
-   * the request isn't awaited here. */
-  function handleExport() {
+   * the request isn't awaited here. Only a saved filter's home person and
+   * bookmarks are looked up first, so the dialog can say if one is missing. */
+  async function handleExport() {
     if (!exporter) return;
+    let params: Record<string, string>;
+    setStarting(true);
+    setFilterError("");
+    try {
+      const filterExpr = savedFilter?.whereExpr;
+      params = exportQueryParams(extension, {
+        toggles, living, yearsAfterDeath, people, startPerson, filterExpr,
+        filterEnv: filterExpr ? await goqlEnvValues(envNamesIn(filterExpr)) : undefined,
+      });
+      if (exportQueryTooLong(params)) {
+        throw new Error(t("it has too many people or bookmarks in it to send with an export"));
+      }
+    } catch (err: any) {
+      setFilterError(`${t("This filter can't be used:")} ${err.message ?? String(err)}`);
+      return;
+    } finally {
+      setStarting(false);
+    }
     onClose();
-    startTreeExport(
-      extension,
-      exporter.name,
-      exportQueryParams(extension, { toggles, living, yearsAfterDeath, people, startPerson }),
-      placesOnly ? exportLabel(`${exporter.name}, places only`) : undefined
-    );
+    const what = placesOnly ? "places only" : savedFilter?.name;
+    startTreeExport(extension, exporter.name, params, what ? exportLabel(exporter.name, what) : undefined);
   }
 
   return (
@@ -243,12 +287,18 @@ export function ExportDialog({ opened, onClose }: ExportDialogProps) {
 
             {/* The server's built-in person filters (PEOPLE_FILTERS),
                 each from one starting person, as in desktop Gramps'
-                export assistant. */}
+                export assistant; then the tree's saved People filters. */}
             <Select
               label={t("What to export")}
               data={[
                 ...PEOPLE_FILTERS.map((filter) => ({ value: filter.value, label: t(filter.label) })),
                 ...(offerPlacesOnly ? [{ value: PLACES_ONLY, label: t("Places only") }] : []),
+                ...(savedFilters?.length
+                  ? [{
+                      group: t("Saved filters"),
+                      items: savedFilters.map((filter) => ({ value: SAVED_FILTER_PREFIX + filter.id, label: filter.name })),
+                    }]
+                  : []),
               ]}
               value={people}
               onChange={(next) => choosePeople(next ?? people)}
@@ -262,7 +312,19 @@ export function ExportDialog({ opened, onClose }: ExportDialogProps) {
                 )}
               </Text>
             )}
-            {filtersPeople && (
+            {savedFilter?.whereExpr && (
+              <Text size="xs" c="dimmed">
+                {toggles.reference
+                  ? t("The people this filter finds. Records nothing links to are left out; see Options.")
+                  : t("The people this filter finds.")}
+              </Text>
+            )}
+            {(filterError || savedFilter?.error) && (
+              <Text size="sm" c="red">
+                {filterError || `${t("This filter can't be used:")} ${savedFilter?.error}`}
+              </Text>
+            )}
+            {startsFromPerson && (
               <Stack gap={4}>
                 <Text size="sm" fw={500}>
                   {t("Starting from")}
@@ -350,7 +412,7 @@ export function ExportDialog({ opened, onClose }: ExportDialogProps) {
               <Button variant="default" onClick={onClose}>
                 {t("Cancel")}
               </Button>
-              <Button onClick={handleExport} disabled={!exporter || !peopleReady}>
+              <Button onClick={handleExport} disabled={!exporter || !peopleReady} loading={starting}>
                 {t("Export")}
               </Button>
             </Group>

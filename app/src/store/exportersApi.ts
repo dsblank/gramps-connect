@@ -9,6 +9,7 @@ import { API_BASE } from "../config";
 import { parseErrorMessage } from "./api";
 import { jobResultMessages } from "./jobsPromote";
 import { apiFetch } from "./apiFetch";
+import type { GoqlEnv } from "./goqlEnvNames";
 
 import { N_ } from "../i18n/i18n";
 export interface ExporterSummary {
@@ -112,11 +113,17 @@ export const DEFAULT_PEOPLE = "all";
 export const PLACES_ONLY = "places";
 export const PLACES_ONLY_EXTENSION = "gramps";
 
-/** Does this server know `place_rules`? Asked for a format that doesn't
- * exist, so nothing is exported either way: a server that knows it gets as
+/** A `people` value for one of the tree's saved People filters: this plus
+ * the filter's id. The filter goes out as GOQL in `person_rules`
+ * (gramps-web-api#1244), since the server knows nothing of saved filters. */
+export const SAVED_FILTER_PREFIX = "filter:";
+
+/** Does this server take filters in the request (`place_rules` and
+ * `person_rules`, which came together)? Asked for a format that doesn't
+ * exist, so nothing is exported either way: a server that knows them gets as
  * far as the format (404), an older one refuses the unknown argument (422).
- * The version can't tell, since our builds add it to a released version. */
-export async function supportsPlacesOnly(token: string): Promise<boolean> {
+ * The version can't tell, since our builds add them to a released version. */
+export async function supportsExportRules(token: string): Promise<boolean> {
   const res = await apiFetch(`${API_BASE}/api/exporters/none/file?place_rules=x`, {
     headers: { Authorization: `Bearer ${token}` },
   });
@@ -214,11 +221,25 @@ export interface ExportOptionState {
   toggles: Record<string, boolean>;
   living: string;
   yearsAfterDeath: number;
-  /** A PEOPLE_FILTERS value or PLACES_ONLY; DEFAULT_PEOPLE or omitted for
-   * everyone. */
+  /** A PEOPLE_FILTERS value, PLACES_ONLY, or SAVED_FILTER_PREFIX plus an
+   * id; DEFAULT_PEOPLE or omitted for everyone. */
   people?: string;
   /** The handle of the person `people` starts from. */
   startPerson?: string | null;
+  /** The compiled GOQL of the saved filter `people` names. */
+  filterExpr?: string | null;
+  /** Values for the `Env.NAME`s in `filterExpr`. */
+  filterEnv?: GoqlEnv;
+}
+
+/** gunicorn's --limit-request-line in our Docker images is 8190 bytes, and
+ * the options travel in that line; this leaves room for the rest of it. */
+const MAX_QUERY_LENGTH = 8000;
+
+/** Too long to send? Only a filter listing a couple of hundred people one by
+ * one, or using that many bookmarks, gets there. */
+export function exportQueryTooLong(params: Record<string, string>): boolean {
+  return new URLSearchParams(params).toString().length > MAX_QUERY_LENGTH;
 }
 
 /** Turns dialog state into the query args for one format, sending only
@@ -232,7 +253,11 @@ export interface ExportOptionState {
  *
  * A people filter goes out only with the person it starts from: the server
  * refuses `person` without one. PLACES_ONLY has no people, so nothing about
- * people goes out with it. */
+ * people goes out with it.
+ *
+ * A saved filter must come with its GOQL: leaving it out would export
+ * everyone, so that throws. `env` goes out only when it has values, since
+ * the server refuses one that no filter uses. */
 export function exportQueryParams(
   extension: string,
   state: ExportOptionState
@@ -245,7 +270,11 @@ export function exportQueryParams(
     if (state.living !== "IncludeAll") {
       params.years_after_death = String(state.yearsAfterDeath);
     }
-    if (state.people && state.people !== DEFAULT_PEOPLE && state.startPerson) {
+    if (state.people?.startsWith(SAVED_FILTER_PREFIX)) {
+      if (!state.filterExpr) throw new Error("a saved filter needs its GOQL");
+      params.person_rules = JSON.stringify({ rules: [{ name: "MatchesQuery", values: [state.filterExpr] }] });
+      if (state.filterEnv && Object.keys(state.filterEnv).length > 0) params.env = JSON.stringify(state.filterEnv);
+    } else if (state.people && state.people !== DEFAULT_PEOPLE && state.startPerson) {
       params.person = state.people;
       params.handle = state.startPerson;
     }

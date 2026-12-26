@@ -62,14 +62,15 @@ export function stripMnemonic(name: string): string {
  * (which has to fetch it) -- so a job labels itself identically however it
  * was found. Unlike a report, an export has no subject to distinguish one
  * run from another, so there is nothing here the dispatching tab knows and
- * the sweep doesn't. */
-export function exportLabel(exporterName: string): string {
+ * the sweep doesn't. `what` says what part of the tree is in it, when the
+ * dialog knows; it's kept as given, since a filter's name may hold a "_". */
+export function exportLabel(exporterName: string, what?: string): string {
   const stamp = new Date().toISOString().slice(0, 10);
   const name = stripMnemonic(exporterName);
   // "JSON Export" is already called an export; only the formats named for
   // themselves ("GEDCOM", "vCard") need the word adding.
   const label = /\bexports?$/i.test(name) ? name : `${name} export`;
-  return `${label} — ${stamp}`;
+  return `${label}${what ? `, ${what}` : ""} — ${stamp}`;
 }
 
 // Printable characters no filesystem (Windows included) will take.
