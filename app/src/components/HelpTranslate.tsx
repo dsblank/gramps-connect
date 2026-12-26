@@ -67,22 +67,47 @@ const usePicking = () => useStore(() => picking);
 
 const UI_MARK = "data-help-translate-ui";
 
+/** The words directly in an element, not those of the elements inside it. */
+function ownText(el: Element): string {
+  return [...el.childNodes]
+    .filter((n) => n.nodeType === Node.TEXT_NODE)
+    .map((n) => n.textContent ?? "")
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** For a click on a switch, checkbox or radio button: its words. Mantine
+ * stretches a Switch's invisible <input> over its label and description, so
+ * the click lands on that and never on the text; the text under the pointer
+ * is what was meant, or else (the slider, the box, a key press) the label. */
+function labelTextAt(el: Element, e: MouseEvent): string {
+  const input = el instanceof HTMLInputElement ? el : el.closest("label")?.control;
+  if (!(input instanceof HTMLInputElement) || !["checkbox", "radio"].includes(input.type)) return "";
+  // The Translate switch itself: its mark is on the <input>, not the slider.
+  if (input.closest(`[${UI_MARK}]`)) return "";
+  const label = input.labels?.[0];
+  if (!label) return "";
+  // jsdom has no elementsFromPoint.
+  const under = document.elementsFromPoint?.(e.clientX, e.clientY).filter((x) => label.contains(x)) ?? [];
+  for (const x of [...under, label, ...label.querySelectorAll("*")]) {
+    const text = ownText(x);
+    if (text) return text;
+  }
+  return "";
+}
+
 /** The text a click landed on: the element's own text, or its placeholder,
  * title or label, looking a few levels up for a wrapper around the text. */
-function shownTextAt(target: EventTarget | null): string | null {
-  let el = target instanceof Element ? target : null;
+function shownTextAt(e: MouseEvent): string | null {
+  let el = e.target instanceof Element ? e.target : null;
   for (let depth = 0; el && depth < 4; depth++, el = el.parentElement) {
     if (el.closest(`[${UI_MARK}]`)) return null;
     for (const attr of ["placeholder", "title", "aria-label"]) {
       const v = el.getAttribute(attr)?.trim();
       if (v) return v;
     }
-    const own = [...el.childNodes]
-      .filter((n) => n.nodeType === Node.TEXT_NODE)
-      .map((n) => n.textContent ?? "")
-      .join(" ")
-      .replace(/\s+/g, " ")
-      .trim();
+    const own = ownText(el) || (el === e.target ? labelTextAt(el, e) : "");
     if (own) return own;
   }
   return null;
@@ -373,7 +398,7 @@ export function HelpTranslateHost() {
     void loadEnglishTemplate();
     const onClick = (e: MouseEvent) => {
       if (letThrough.current) return;
-      const text = shownTextAt(e.target);
+      const text = shownTextAt(e);
       if (text === null) return;
       // Keep the click from also pressing the button it landed on.
       e.preventDefault();
