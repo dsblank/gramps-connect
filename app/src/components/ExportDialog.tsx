@@ -26,10 +26,12 @@ import {
   PEOPLE_FILTERS,
   PLACES_ONLY,
   PLACES_ONLY_EXTENSION,
+  placeChoiceExpr,
   SAVED_FILTER_PREFIX,
   supportsExportRules,
   togglesFor,
   type ExporterSummary,
+  type PlaceChoice,
 } from "../store/exportersApi";
 import { loadChartFilters, type ChartFilter } from "../store/chartFilters";
 import { goqlEnvValues } from "../store/goqlEnv";
@@ -38,7 +40,9 @@ import { getHomePersonHandle } from "../store/homePersonPreference";
 import { exportLabel, stripMnemonic } from "../store/jobsPromote";
 import { rememberPersonLabel, usePersonLabels } from "../store/personLabels";
 import { startTreeExport } from "../store/startExport";
-import { PERSON_VIEW } from "../store/views";
+import { fetchPage } from "../store/api";
+import { fetchTagRecords, sortTags, type TagRecord } from "../store/tagOrder";
+import { PERSON_VIEW, PLACE_VIEW } from "../store/views";
 import { RecordPicker } from "./RecordPicker";
 import { pickerResultLabel } from "./RefPickerField";
 import { t } from "../i18n/i18n";
@@ -114,6 +118,13 @@ export function ExportDialog({ opened, onClose }: ExportDialogProps) {
   const [starting, setStarting] = useState(false);
   const [startPerson, setStartPerson] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
+  const [placeKind, setPlaceKind] = useState<PlaceChoice["kind"]>("all");
+  const [placeTag, setPlaceTag] = useState<string | null>(null);
+  const [topPlace, setTopPlace] = useState<{ handle: string; label: string } | null>(null);
+  const [pickingPlace, setPickingPlace] = useState(false);
+  const [tags, setTags] = useState<TagRecord[] | null>(null);
+  // How many places the choice finds, for the expression it was counted for.
+  const [placeCount, setPlaceCount] = useState<{ expr: string; count?: number; error?: string } | null>(null);
   const labelOf = usePersonLabels(startPerson ? [startPerson] : []);
   const startLabel = startPerson ? labelOf(startPerson) : undefined;
   const [showOptions, setShowOptions] = useState(false);
@@ -200,11 +211,53 @@ export function ExportDialog({ opened, onClose }: ExportDialogProps) {
     ? !!savedFilter?.whereExpr
     : !startsFromPerson || (startPerson !== null && startLabel !== null);
 
+  const placeHandle = placeKind === "tag" ? placeTag : placeKind === "inside" ? topPlace?.handle ?? null : null;
+  const places: PlaceChoice | null =
+    placeKind === "all" ? { kind: "all" } : placeHandle ? { kind: placeKind, handle: placeHandle } : null;
+  const placeExpr = placesOnly && places ? placeChoiceExpr(places) : null;
+  const counted = placeExpr !== null && placeCount?.expr === placeExpr ? placeCount : null;
+  // Counted first, so a tag no place has doesn't make an empty file.
+  const placesReady = !placesOnly || placeKind === "all" || Boolean(counted?.count);
+
+  // Tags are read each time they're needed: one may be new since last time.
+  const wantsTags = opened && placesOnly && placeKind === "tag";
+  useEffect(() => {
+    if (!wantsTags) return;
+    let cancelled = false;
+    (async () => fetchTagRecords(await getToken()))()
+      .then((list) => {
+        if (!cancelled) setTags(sortTags(list));
+      })
+      .catch((err: any) => {
+        if (!cancelled) setTags([]);
+        console.error("[export] couldn't load tags", err);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [wantsTags]);
+
+  useEffect(() => {
+    if (!opened || placeExpr === null) return;
+    let cancelled = false;
+    setPlaceCount(null);
+    (async () => fetchPage(PLACE_VIEW, await getToken(), null, true, placeExpr, PLACE_VIEW.orderBy, 1, []))()
+      .then(({ totalCount }) => {
+        if (!cancelled) setPlaceCount({ expr: placeExpr, count: totalCount ?? 0 });
+      })
+      .catch((err: any) => {
+        if (!cancelled) setPlaceCount({ expr: placeExpr, error: err.message ?? String(err) });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [opened, placeExpr]);
+
   /** Starts the export and closes at once -- see startTreeExport() on why
    * the request isn't awaited here. Only a saved filter's home person and
    * bookmarks are looked up first, so the dialog can say if one is missing. */
   async function handleExport() {
-    if (!exporter) return;
+    if (!exporter || !placesReady) return;
     let params: Record<string, string>;
     setStarting(true);
     setFilterError("");
@@ -212,6 +265,7 @@ export function ExportDialog({ opened, onClose }: ExportDialogProps) {
       const filterExpr = savedFilter?.whereExpr;
       params = exportQueryParams(extension, {
         toggles, living, yearsAfterDeath, people, startPerson, filterExpr,
+        places: places ?? undefined,
         filterEnv: filterExpr ? await goqlEnvValues(envNamesIn(filterExpr)) : undefined,
       });
       if (exportQueryTooLong(params)) {
@@ -230,7 +284,7 @@ export function ExportDialog({ opened, onClose }: ExportDialogProps) {
 
   return (
     // Escape closes only the person search while it's open.
-    <Modal opened={opened} onClose={onClose} title={t("Export Family Tree")} closeOnEscape={!picking}>
+    <Modal opened={opened} onClose={onClose} title={t("Export Family Tree")} closeOnEscape={!picking && !pickingPlace}>
       <Stack gap="md">
         {stage === "loading" && (
           <Group justify="center" py="md">
@@ -306,9 +360,68 @@ export function ExportDialog({ opened, onClose }: ExportDialogProps) {
               comboboxProps={{ withinPortal: true }}
             />
             {placesOnly && (
+              <Select
+                label={t("Which places")}
+                data={[
+                  { value: "all", label: t("All places") },
+                  { value: "tag", label: t("Places with a tag") },
+                  { value: "inside", label: t("A place and everything in it") },
+                ]}
+                value={placeKind}
+                onChange={(next) => setPlaceKind((next as PlaceChoice["kind"] | null) ?? placeKind)}
+                allowDeselect={false}
+                comboboxProps={{ withinPortal: true }}
+              />
+            )}
+            {placesOnly && placeKind === "tag" && (
+              <Select
+                aria-label={t("Choose a tag")}
+                placeholder={t("Choose a tag")}
+                nothingFoundMessage={t("No tags found")}
+                data={(tags ?? []).map((tag) => ({ value: tag.handle, label: String(tag.name ?? "") }))}
+                value={placeTag}
+                onChange={setPlaceTag}
+                searchable
+                allowDeselect={false}
+                comboboxProps={{ withinPortal: true }}
+              />
+            )}
+            {placesOnly && placeKind === "inside" && (
+              <Group gap="xs" wrap="nowrap">
+                <Text size="sm" truncate c={topPlace ? undefined : "dimmed"}>
+                  {topPlace?.label ?? t("No place chosen yet")}
+                </Text>
+                <Button size="compact-sm" variant="light" onClick={() => setPickingPlace(true)}>
+                  {topPlace ? t("Change…") : t("Choose…")}
+                </Button>
+              </Group>
+            )}
+            {counted && (
+              <Text size="xs" c={counted.count ? "dimmed" : "red"}>
+                {counted.error ??
+                  (counted.count
+                    ? `${counted.count === 1 ? t("1 place") : t("{count} places").replace("{count}", counted.count.toLocaleString())}. ${t("The places they're in come along too.")}`
+                    : t("No places found"))}
+              </Text>
+            )}
+            <Modal opened={pickingPlace} onClose={() => setPickingPlace(false)} title={t("Choose a place")} zIndex={1000}>
+              <RecordPicker
+                view={PLACE_VIEW}
+                searchField="gramps_id"
+                placeholder={PLACE_VIEW.simpleSearch?.placeholder ?? t("Search…")}
+                buildExpr={PLACE_VIEW.simpleSearch?.buildExpr}
+                renderLabel={(item) => pickerResultLabel(PLACE_VIEW.key, item)}
+                onPick={(item) => {
+                  setTopPlace({ handle: item.handle, label: pickerResultLabel(PLACE_VIEW.key, item) });
+                  setPickingPlace(false);
+                }}
+                confirmWithButton
+              />
+            </Modal>
+            {placesOnly && (
               <Text size="sm" c="dimmed">
                 {t(
-                  "Every place, with its notes, tags, citations and media records, but not the media files. Best for starting a new tree: importing into a tree that already has some of these places adds them a second time."
+                  "Places come with their notes, tags, citations and media records, but not the media files. Best for starting a new tree: importing into a tree that already has some of these places adds them a second time."
                 )}
               </Text>
             )}
@@ -412,7 +525,7 @@ export function ExportDialog({ opened, onClose }: ExportDialogProps) {
               <Button variant="default" onClick={onClose}>
                 {t("Cancel")}
               </Button>
-              <Button onClick={handleExport} disabled={!exporter || !peopleReady} loading={starting}>
+              <Button onClick={handleExport} disabled={!exporter || !peopleReady || !placesReady} loading={starting}>
                 {t("Export")}
               </Button>
             </Group>

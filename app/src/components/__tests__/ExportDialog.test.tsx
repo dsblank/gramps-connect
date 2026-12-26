@@ -6,7 +6,10 @@ vi.mock("../../auth/auth", () => ({ getToken: vi.fn(async () => "tok"), hasPermi
 vi.mock("../../store/startExport", () => ({ startTreeExport: vi.fn() }));
 vi.mock("../../store/apiFetch", () => ({ apiFetch: vi.fn() }));
 vi.mock("../../store/chartFilters", () => ({ loadChartFilters: vi.fn(async () => []) }));
-vi.mock("../../store/goqlEnv", () => ({ goqlEnvValues: vi.fn(async () => ({})) }));
+vi.mock("../../store/goqlEnv", async (original) => ({
+  ...(await original<typeof import("../../store/goqlEnv")>()),
+  goqlEnvValues: vi.fn(async () => ({})),
+}));
 
 import { apiFetch } from "../../store/apiFetch";
 import { loadChartFilters } from "../../store/chartFilters";
@@ -23,12 +26,16 @@ const EXPORTERS = [
 
 /** A server that knows `place_rules` gets as far as the missing format
  * (404); an older one refuses the argument (422). */
-function server(placeRulesStatus: number) {
-  vi.mocked(apiFetch).mockImplementation(async (input) =>
-    String(input).includes("place_rules")
-      ? new Response("{}", { status: placeRulesStatus })
-      : new Response(JSON.stringify(EXPORTERS), { status: 200 })
-  );
+function server(placeRulesStatus: number, taggedPlaces = 0) {
+  vi.mocked(apiFetch).mockImplementation(async (input) => {
+    const url = String(input);
+    if (url.includes("place_rules")) return new Response("{}", { status: placeRulesStatus });
+    if (url.includes("/tags/")) return new Response(JSON.stringify([{ handle: "t1", name: "Denmark", priority: 0 }]));
+    if (url.includes("/places/query")) {
+      return new Response('{"items": []}', { headers: { "X-Total-Count": String(taggedPlaces) } });
+    }
+    return new Response(JSON.stringify(EXPORTERS));
+  });
 }
 
 /** The dialog keeps what the server answered for the session, so each test
@@ -53,7 +60,7 @@ describe("ExportDialog, places only", () => {
     await openDialog();
     await waitFor(() => expect(screen.getByRole("option", { name: "Places only", hidden: true })).toBeTruthy());
     await choose("What to export", "Places only");
-    expect(await screen.findByText(/^Every place, with its notes/)).toBeTruthy();
+    expect(await screen.findByText(/^Places come with their notes/)).toBeTruthy();
     expect(screen.queryByText("Starting from")).toBeNull();
     fireEvent.click(screen.getByText(/Options \(2\)/));
     expect(screen.queryByText("Living People")).toBeNull();
@@ -79,6 +86,33 @@ describe("ExportDialog, places only", () => {
     const params = vi.mocked(startTreeExport).mock.calls[0][2];
     expect(params.place_rules).toBeUndefined();
     expect(params.living).toBe("IncludeAll");
+  });
+
+  async function chooseTag() {
+    await openDialog();
+    await waitFor(() => expect(screen.getByRole("option", { name: "Places only", hidden: true })).toBeTruthy());
+    await choose("What to export", "Places only");
+    await choose("Which places", "Places with a tag");
+    const exportButton = screen.getByRole("button", { name: "Export" }) as HTMLButtonElement;
+    expect(exportButton.disabled).toBe(true);
+    await choose("Choose a tag", "Denmark");
+    return exportButton;
+  }
+
+  it("exports the places with a tag, once it has counted them", async () => {
+    server(404, 12);
+    const exportButton = await chooseTag();
+    expect(await screen.findByText(/^12 places\. The places they're in/)).toBeTruthy();
+    expect(exportButton.disabled).toBe(false);
+    fireEvent.click(exportButton);
+    expect(vi.mocked(startTreeExport).mock.calls[0][2].place_rules).toContain("t.handle == 't1'");
+  });
+
+  it("doesn't export a tag no place has", async () => {
+    server(404, 0);
+    const exportButton = await chooseTag();
+    expect(await screen.findByText("No places found")).toBeTruthy();
+    expect(exportButton.disabled).toBe(true);
   });
 
   it("isn't offered when the server doesn't know place_rules", async () => {
