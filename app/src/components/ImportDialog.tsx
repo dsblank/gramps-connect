@@ -14,7 +14,7 @@ import { fetchMetadata } from "../store/metadataApi";
 import { clearAllOpfs } from "../store/opfs";
 import { describeTaskFailure, waitForTask } from "../store/taskApi";
 import { rememberIndexTasks } from "../store/searchIndexWatch";
-import { N_, t } from "../i18n/i18n";
+import { getI18nSnapshot, N_, t } from "../i18n/i18n";
 import { CopyTextButton } from "./CopyTextButton";
 
 type Stage = "select" | "previewing" | "preview" | "importing" | "done" | "error";
@@ -158,7 +158,7 @@ export function ImportDialog({ opened, onClose }: ImportDialogProps) {
         // Loaded only here: it carries Gramps' CSV words in every language.
         const { prepareCsv } = await import("../store/csvImport");
         const metadata = await fetchMetadata(token);
-        toSend = await prepareCsv(file, metadata.locale?.language ?? "en");
+        toSend = await prepareCsv(file, metadata.locale?.language ?? "en", getI18nSnapshot().lang);
       }
       setUpload(toSend);
       const result = await previewImport(token, ext, toSend);

@@ -10,6 +10,7 @@
 import { useEffect, useState } from "react";
 import { getToken } from "../auth/auth";
 import { API_BASE } from "../config";
+import { t } from "../i18n/i18n";
 import { apiFetch } from "./apiFetch";
 
 /** A /api/types/default/ list. */
@@ -92,12 +93,44 @@ export function useGrampsTypeOptions(kind: GrampsTypeKind, customKind: CustomTyp
   return options;
 }
 
-/** `value` spelled as the matching built-in or existing custom type, when
- * it matches one ignoring case and surrounding space ("county " ->
- * "County"); otherwise unchanged -- a genuinely new custom type. */
-export function canonicalTypeName(value: string, options: TypeOptions): string {
-  const key = value.trim().toLowerCase();
-  if (!key) return value;
-  return [...options.builtIn, ...options.custom].find((n) => n.toLowerCase() === key) ?? value;
+export interface TypeChoices {
+  builtIn: string[];
+  custom: string[];
+  /** What to show for a stored type name. */
+  labelOf: (name: string) => string;
+  /** The type name to store for what was picked or typed. */
+  nameOf: (text: string) => string;
 }
 
+const fold = (text: string) => text.trim().toLowerCase();
+
+/** The lists to show for `options`, in the app's language, while what is
+ * stored stays Gramps' English name: the server only knows that one.
+ *
+ * Text matches a choice ignoring case and surrounding space ("county " ->
+ * "County"), so it can't become a near-duplicate custom type; a built-in type
+ * also matches by its English name. Anything else is a new custom type. */
+export function typeChoices(options: TypeOptions): TypeChoices {
+  const labels = new Map<string, string>(); // stored name -> label
+  const names = new Map<string, string>(); // folded label -> stored name
+  for (const name of options.builtIn) {
+    let label = t(name);
+    // Some languages have one word for two types (Spanish "Distrito" is both
+    // District and Borough), and a list can't hold the same text twice.
+    if (names.has(fold(label))) label = `${label} (${name})`;
+    labels.set(name, label);
+    names.set(fold(label), name);
+  }
+  // A custom type spelled like a built-in one's translation (a tree's own
+  // "Land" in Danish, where Country is "Land") isn't offered beside it.
+  const custom = options.custom.filter((name) => !names.has(fold(name)));
+  for (const name of [...options.builtIn, ...custom]) {
+    if (!names.has(fold(name))) names.set(fold(name), name);
+  }
+  return {
+    builtIn: options.builtIn.map((name) => labels.get(name)!),
+    custom,
+    labelOf: (name) => labels.get(name) ?? name,
+    nameOf: (text) => names.get(fold(text)) ?? text,
+  };
+}
