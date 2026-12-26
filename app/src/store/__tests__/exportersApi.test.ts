@@ -4,6 +4,7 @@ import {
   DEFAULT_PEOPLE,
   exportQueryParams,
   initialToggleValues,
+  PLACES_ONLY,
   togglesFor,
   type ExportOptionState,
 } from "../exportersApi";
@@ -88,6 +89,24 @@ describe("exportQueryParams", () => {
     const noPerson = exportQueryParams("ged", state({ people: "Descendants", startPerson: null }));
     expect(noPerson.person).toBeUndefined();
     expect(noPerson.handle).toBeUndefined();
+  });
+
+  it("sends places only, with nothing about people", () => {
+    // the server refuses `reference` and the people filters with place_rules
+    const params = exportQueryParams(
+      "gramps",
+      state({
+        people: PLACES_ONLY,
+        startPerson: "GNUJQCL9MD64AM56OH",
+        living: "ExcludeAll",
+        toggles: { ...initialToggleValues(), reference: true, private: true },
+      })
+    );
+    expect(params).toEqual({
+      place_rules: '{"rules":[{"name":"AllPlaces","values":[]}]}',
+      private: "true",
+      compress: "true",
+    });
   });
 
   it("falls back to a toggle's own initial value when state has no entry", () => {

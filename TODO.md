@@ -223,6 +223,10 @@ Test only on the :5102 bench tree, undoing only ids created there.
   with who/when and what was removed, linking to its Change page and its
   Undo. `LatestChangeColumns.tsx`'s red "Deleted" badge is unreachable
   until then.
+- **Undo an import** — the server's file importers run as one batch
+  transaction, which records no changes, so an imported file never shows in
+  History and can't be undone (any format; "Places only", #347, included).
+  Needs gramps-web-api to record imports; desktop can't undo them either.
 - **Reason for change** — optional message stored in the transaction
   description, like a commit message: a field above Save in every editor
   and in the bulk Tag/Privacy/Delete, Merge and Undo dialogs, with recent
