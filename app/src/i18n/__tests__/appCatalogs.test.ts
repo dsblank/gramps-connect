@@ -10,7 +10,7 @@ import { catalogFileText, extract, readCatalog, templateCatalog, TEMPLATE_PATH }
 import { editorLanguage } from "@gramps-connect/story/editor";
 import { desktopOverrides, desktopStrings } from "../i18n";
 
-const COMPLETE_LANGUAGES = ["de", "fr", "es", "pl", "it", "nl", "pt_BR"];
+const COMPLETE_LANGUAGES = ["de", "fr", "es", "pl", "it", "nl", "pt_BR", "da"];
 
 const placeholders = (s: string) => (s.match(/\{[a-zA-Z]+\}|%[sd]/g) ?? []).sort();
 
