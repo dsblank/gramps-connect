@@ -537,6 +537,15 @@ password ends it.</p>
 the Export dialog was last set to. It's the file <strong>Restore from Backup</strong>
 reads, and desktop Gramps can import it too. Like any export, the
 finished file appears in Output, where you can download it.</p>
+<h3 id="a-backup-before-an-import">A backup before an import</h3>
+<p>An import can't be undone, so when you import a file into a tree that
+already has records, the Import dialog offers <strong>Back Up Tree</strong> after the
+preview. <strong>Import</strong> waits until the backup is made, so the imported records
+can't end up in it. The file goes to your browser's downloads.</p>
+<p>If the import turns out wrong, <strong>Restore from Backup</strong> with that file puts
+the tree back as it was. That also removes every change made after the
+backup, by anyone, so on a shared tree check the import soon, before others
+have added to it.</p>
 <h3 id="what-a-backup-file-leaves-out">What a backup file leaves out</h3>
 <p>A <code>.gramps</code> file holds the tree's records, but not everything around them.
 The Make Backup dialog lists what's missing, with a download button for
