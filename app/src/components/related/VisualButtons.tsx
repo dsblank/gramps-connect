@@ -28,7 +28,7 @@ const HINTS: Record<string, Partial<Record<VisualKey, string>>> = {
   family: {
     map: N_("Map the places this couple's events happened"),
     timeline: N_("Put this couple's events on the timeline"),
-    tree: N_("See this family's tree, rooted on a parent"),
+    tree: N_("See both parents with their children, brothers and sisters"),
   },
   event: {
     map: N_("Find where this event happened on the map"),
