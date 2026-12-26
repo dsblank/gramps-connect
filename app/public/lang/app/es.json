@@ -3060,6 +3060,7 @@
  "indirect evidence": "prueba indirecta",
  "isn't a valid regular expression: \"{value}\"": "no es una expresión regular válida: «{value}»",
  "it has too many people or bookmarks in it to send with an export": "contiene demasiadas personas o marcadores para enviarlo con una exportación",
+ "it has too many places or bookmarks in it to send with an export": "contiene demasiados lugares o marcadores para enviarlo con una exportación",
  "it's the filter you're editing": "es el filtro que está editando",
  "kept at": "conservado en",
  "keyword": "palabra clave",

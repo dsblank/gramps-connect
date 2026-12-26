@@ -118,7 +118,8 @@ export function ExportDialog({ opened, onClose }: ExportDialogProps) {
   const [starting, setStarting] = useState(false);
   const [startPerson, setStartPerson] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
-  const [placeKind, setPlaceKind] = useState<PlaceChoice["kind"]>("all");
+  const [placeKind, setPlaceKind] = useState("all"); // "all", "tag", "inside", or SAVED_FILTER_PREFIX plus an id
+  const [placeFilters, setPlaceFilters] = useState<ChartFilter[] | null>(null);
   const [placeTag, setPlaceTag] = useState<string | null>(null);
   const [topPlace, setTopPlace] = useState<{ handle: string; label: string } | null>(null);
   const [pickingPlace, setPickingPlace] = useState(false);
@@ -212,8 +213,16 @@ export function ExportDialog({ opened, onClose }: ExportDialogProps) {
     : !startsFromPerson || (startPerson !== null && startLabel !== null);
 
   const placeHandle = placeKind === "tag" ? placeTag : placeKind === "inside" ? topPlace?.handle ?? null : null;
+  const placeFilter = placesOnly
+    ? placeFilters?.find((filter) => SAVED_FILTER_PREFIX + filter.id === placeKind) ?? null
+    : null;
+  // Null until the choice is complete, or for a filter that's gone or can't
+  // be used: that never falls back to all places.
   const places: PlaceChoice | null =
-    placeKind === "all" ? { kind: "all" } : placeHandle ? { kind: placeKind, handle: placeHandle } : null;
+    placeKind === "all" ? { kind: "all" }
+    : placeFilter?.whereExpr ? { kind: "filter", expr: placeFilter.whereExpr }
+    : placeHandle ? { kind: placeKind === "tag" ? "tag" : "inside", handle: placeHandle }
+    : null;
   const placeExpr = placesOnly && places ? placeChoiceExpr(places) : null;
   const counted = placeExpr !== null && placeCount?.expr === placeExpr ? placeCount : null;
   // Counted first, so a tag no place has doesn't make an empty file.
@@ -236,6 +245,24 @@ export function ExportDialog({ opened, onClose }: ExportDialogProps) {
       cancelled = true;
     };
   }, [wantsTags]);
+
+  // Read on every open, like the People filters, but only once needed.
+  const wantsPlaceFilters = opened && placesOnly;
+  useEffect(() => {
+    if (!wantsPlaceFilters) return;
+    let cancelled = false;
+    setPlaceFilters(null);
+    (async () => loadChartFilters(await getToken(), "Place"))()
+      .then((filters) => {
+        if (!cancelled) setPlaceFilters(filters);
+      })
+      .catch((err: any) => {
+        if (!cancelled) setFilterError(`${t("Couldn't load saved filters:")} ${err.message ?? String(err)}`);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [wantsPlaceFilters]);
 
   useEffect(() => {
     if (!opened || placeExpr === null) return;
@@ -263,13 +290,18 @@ export function ExportDialog({ opened, onClose }: ExportDialogProps) {
     setFilterError("");
     try {
       const filterExpr = savedFilter?.whereExpr;
+      const envExpr = filterExpr ?? placeFilter?.whereExpr;
       params = exportQueryParams(extension, {
         toggles, living, yearsAfterDeath, people, startPerson, filterExpr,
         places: places ?? undefined,
-        filterEnv: filterExpr ? await goqlEnvValues(envNamesIn(filterExpr)) : undefined,
+        filterEnv: envExpr ? await goqlEnvValues(envNamesIn(envExpr)) : undefined,
       });
       if (exportQueryTooLong(params)) {
-        throw new Error(t("it has too many people or bookmarks in it to send with an export"));
+        throw new Error(
+          placesOnly
+            ? t("it has too many places or bookmarks in it to send with an export")
+            : t("it has too many people or bookmarks in it to send with an export")
+        );
       }
     } catch (err: any) {
       setFilterError(`${t("This filter can't be used:")} ${err.message ?? String(err)}`);
@@ -278,7 +310,7 @@ export function ExportDialog({ opened, onClose }: ExportDialogProps) {
       setStarting(false);
     }
     onClose();
-    const what = placesOnly ? "places only" : savedFilter?.name;
+    const what = placesOnly ? ["places only", placeFilter?.name].filter(Boolean).join(", ") : savedFilter?.name;
     startTreeExport(extension, exporter.name, params, what ? exportLabel(exporter.name, what) : undefined);
   }
 
@@ -366,9 +398,18 @@ export function ExportDialog({ opened, onClose }: ExportDialogProps) {
                   { value: "all", label: t("All places") },
                   { value: "tag", label: t("Places with a tag") },
                   { value: "inside", label: t("A place and everything in it") },
+                  ...(placeFilters?.length
+                    ? [{
+                        group: t("Saved filters"),
+                        items: placeFilters.map((filter) => ({ value: SAVED_FILTER_PREFIX + filter.id, label: filter.name })),
+                      }]
+                    : []),
                 ]}
                 value={placeKind}
-                onChange={(next) => setPlaceKind((next as PlaceChoice["kind"] | null) ?? placeKind)}
+                onChange={(next) => {
+                  setPlaceKind(next ?? placeKind);
+                  setFilterError("");
+                }}
                 allowDeselect={false}
                 comboboxProps={{ withinPortal: true }}
               />
@@ -432,9 +473,9 @@ export function ExportDialog({ opened, onClose }: ExportDialogProps) {
                   : t("The people this filter finds.")}
               </Text>
             )}
-            {(filterError || savedFilter?.error) && (
+            {(filterError || savedFilter?.error || placeFilter?.error) && (
               <Text size="sm" c="red">
-                {filterError || `${t("This filter can't be used:")} ${savedFilter?.error}`}
+                {filterError || `${t("This filter can't be used:")} ${savedFilter?.error ?? placeFilter?.error}`}
               </Text>
             )}
             {startsFromPerson && (

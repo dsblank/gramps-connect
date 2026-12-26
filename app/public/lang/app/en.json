@@ -3167,6 +3167,7 @@
  "indirect evidence": "indirect evidence",
  "isn't a valid regular expression: \"{value}\"": "isn't a valid regular expression: \"{value}\"",
  "it has too many people or bookmarks in it to send with an export": "it has too many people or bookmarks in it to send with an export",
+ "it has too many places or bookmarks in it to send with an export": "it has too many places or bookmarks in it to send with an export",
  "it's the filter you're editing": "it's the filter you're editing",
  "kept at": "kept at",
  "keyword": "keyword",

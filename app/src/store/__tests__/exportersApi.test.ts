@@ -156,6 +156,18 @@ describe("exportQueryParams", () => {
     ]);
   });
 
+  it("sends a saved Place filter with the values it uses", () => {
+    const params = exportQueryParams("gramps", state({
+      people: PLACES_ONLY,
+      places: { kind: "filter", expr: "handle in Env.BOOKMARKED_PLACES" },
+      filterEnv: { BOOKMARKED_PLACES: ["p1"] },
+    }));
+    expect(JSON.parse(params.place_rules).rules).toEqual([
+      { name: "MatchesQuery", values: ["handle in Env.BOOKMARKED_PLACES"] },
+    ]);
+    expect(JSON.parse(params.env)).toEqual({ BOOKMARKED_PLACES: ["p1"] });
+  });
+
   it("falls back to a toggle's own initial value when state has no entry", () => {
     // e.g. a format whose extras were added after this dialog's state was
     // seeded -- the arg still goes out, at its documented default.
