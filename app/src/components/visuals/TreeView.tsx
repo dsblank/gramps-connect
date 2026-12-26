@@ -127,8 +127,8 @@ function PaletteSelect({ scheme, value, onChange, originalColors }: {
  * subject it offers a person picker instead, and picking one turns straight
  * into a normal scoped route the same way every other pick-to-navigate flow
  * here works. A family's root is its father, else its mother (see
- * resolveTreeRoot) -- the same person-rooted chart as the Person button,
- * not a couple-centered shape.
+ * resolveTreeRoot), but it opens on the Generations chart with that
+ * parent's spouses already shown, so both parents are there.
  *
  * Clicking a box *selects* it into a PersonCard rather than navigating --
  * the same positional rule Map/Timeline follow (clicking in the plot
@@ -164,7 +164,8 @@ export function TreeView({ subject }: { subject: VisualSubject | null }) {
   // Which chart style is showing -- deliberately *not* reset by the
   // subject-change effect below (unlike selection/expansion state), so
   // re-rooting (Make root, or picking a new person) stays in whichever
-  // style the user was already looking at.
+  // style the user was already looking at. The exception is a family
+  // subject, which always opens on "family" (Generations).
   const [chartStyle, setChartStyle] = useState<"box" | "fan" | "family" | "relationship">("box");
   // Relationship mode's two people: the Home person and the root until
   // others are picked (RelationshipGraph.tsx).
@@ -301,6 +302,10 @@ export function TreeView({ subject }: { subject: VisualSubject | null }) {
   const [expandedSpouses, setExpandedSpouses] = useState<Set<string>>(new Set());
   const [expandingSpouses, setExpandingSpouses] = useState<Set<string>>(new Set());
   const expandingSpousesRef = useRef<Set<string>>(new Set());
+  // Set when a family is opened: the first load of its root parent shows
+  // that parent's spouses too. Cleared once done, so a later "Hide spouses"
+  // or re-focus isn't overridden.
+  const showRootSpousesRef = useRef(false);
 
   // The handle whose boundary marker was most recently *clicked* (never an
   // auto-expand-on-reveal) -- TreeChart.tsx re-centers the view on it once
@@ -331,6 +336,8 @@ export function TreeView({ subject }: { subject: VisualSubject | null }) {
     setExpandedSpouses(new Set());
     setExpandingSpouses(new Set());
     expandingSpousesRef.current = new Set();
+    showRootSpousesRef.current = subject?.type === "family";
+    if (subject?.type === "family") setChartStyle("family");
     if (!subject) return;
     let cancelled = false;
     setRootLoading(true);
@@ -436,8 +443,17 @@ export function TreeView({ subject }: { subject: VisualSubject | null }) {
       if (focusPerson) {
         const descendantRows = await fetchTreeData(t, focusPerson.gramps_id, 0, BASE_DESC);
         next = mergeTreeData(next, descendantRows);
+        if (showRootSpousesRef.current) {
+          for (const spouseHandle of computeSpouseHandles(focusPerson)) {
+            next = await ensureClusterLoaded(t, next, spouseHandle);
+          }
+        }
       }
       if (cancelled) return;
+      if (showRootSpousesRef.current) {
+        showRootSpousesRef.current = false;
+        setExpandedSpouses((prev) => new Set(prev).add(familyFocusHandle));
+      }
       setData(next);
       setToken(t);
       familyFocusLoadedRef.current = familyFocusHandle;
