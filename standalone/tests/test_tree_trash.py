@@ -213,6 +213,7 @@ def api(data_path, monkeypatch):
     app = create_app(
         config={
             "TESTING": True,
+            "RATELIMIT_ENABLED": False,
             "TREE": "*",
             "MEDIA_PREFIX_TREE": True,
             "SECRET_KEY": "test-secret-key-long-enough-for-hs256",
