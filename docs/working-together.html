@@ -155,7 +155,7 @@ This needs gramps-web-api v3.23.0 or later. For a file that goes straight to som
 downloads (see above), the notice lists what was left out instead.</p>
 <h3 id="exporting-part-of-the-tree">Exporting part of the tree</h3>
 <p><strong>Family Trees → Export…</strong> exports everyone in the tree unless you choose
-otherwise under <strong>People</strong>:</p>
+otherwise under <strong>What to export</strong>:</p>
 <ul>
 <li><strong>Descendants</strong>: a person and everyone descended from them.</li>
 <li><strong>Descendants and their spouses</strong>: the same, plus each descendant's
@@ -173,6 +173,23 @@ under <strong>Options</strong>, so the file holds the chosen people with their f
 and only the events, places, sources, notes and media they link to.
 Without it, every one of those in the tree would still be exported. Turn
 it off under Options if you want them all.</p>
+<h3 id="copying-the-places-to-another-tree">Copying the places to another tree</h3>
+<p>When you start a new tree, it helps to have the places in it already, for
+example every parish in the country. In the tree that has them, open
+<strong>Family Trees → Export…</strong>, choose the <strong>Gramps XML</strong> format, and choose
+<strong>Places only</strong> under <strong>What to export</strong>. Then open the new tree and import
+the file with <strong>Family Trees → Import → Family Tree…</strong>.</p>
+<p>The file holds every place with the places it's in, its other names, notes,
+links, tags, citations and sources, but no people, families or events. If a
+note links to a person or anything else that isn't in the file, the text
+stays and the link goes.</p>
+<p>It has the records of the places' photos and other media, but not the files.
+To bring those too, use <strong>Family Trees → Export → Media…</strong> in the old tree and
+<strong>Import → Media…</strong> in the new one, after importing the places.</p>
+<p>It works best in a new tree. Importing never changes the places a tree
+already has, but adds the ones in the file as new places, so a place that was
+there already is then there twice. An import can't be undone.</p>
+<p><strong>Places only</strong> is there when the server is new enough to make such a file.</p>
 <h3 id="importing-a-csv-file">Importing a CSV file</h3>
 <p><strong>Family Trees → Import → Family Tree…</strong> also reads CSV files (a
 spreadsheet saved as text), for example to start a new tree with the places
