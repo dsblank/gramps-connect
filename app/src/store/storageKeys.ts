@@ -48,6 +48,8 @@ const DEFS = {
   grampletWindowGeometry: { key: `${P}grampletWindowGeometry:`, prefix: true, tag: "setting" },
   grampletAddedViews: { key: `${P}grampletAddedViews:`, prefix: true, tag: "setting" },
   chartExport: { key: `${P}chartExport`, tag: "setting" },
+  // The Export dialog's last settings, per tree (exportSettings.ts).
+  exportSettings: { key: `${P}exportSettings`, tag: "setting" },
   externalSearch: { key: `${P}externalSearch`, tag: "setting" },
   anniversariesOnlyLiving: { key: `${P}anniversariesOnlyLiving`, tag: "setting" },
   homePerson: { key: `${P}homePerson`, tag: "setting" },

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, renderWithProviders, screen, waitFor } from "../../testUtils/renderWithProviders";
+import { cleanup, fireEvent, renderWithProviders, screen, waitFor } from "../../testUtils/renderWithProviders";
 
 vi.mock("../../auth/auth", () => ({ getToken: vi.fn(async () => "tok"), getTreeId: () => "tree", hasPermissions: () => true }));
 vi.mock("../../store/startExport", () => ({ startTreeExport: vi.fn() }));
@@ -49,12 +49,15 @@ async function openDialog() {
 }
 
 async function choose(field: string, option: string) {
-  fireEvent.click(screen.getByRole("textbox", { name: field }));
+  fireEvent.click(screen.getByRole("textbox", { name: field, hidden: true }));
   fireEvent.click(await screen.findByRole("option", { name: option, hidden: true }));
 }
 
 describe("ExportDialog, places only", () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorage.clear();
+  });
 
   it("exports only the places, without the choices about people", async () => {
     server(404);
@@ -126,7 +129,10 @@ describe("ExportDialog, places only", () => {
 });
 
 describe("ExportDialog, saved filters", () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorage.clear();
+  });
 
   const filters = (...list: { id: string; name: string; whereExpr: string | null; error: string | null }[]) =>
     vi.mocked(loadChartFilters).mockResolvedValueOnce(list);
@@ -208,6 +214,91 @@ describe("ExportDialog, saved filters", () => {
     server(404, 5);
     await choosePlaceFilter({ id: "p", name: "Broken", whereExpr: null, error: "a rule is missing" });
     expect(await screen.findByText(/can't be used: a rule is missing/)).toBeTruthy();
+    expect(exportButton().disabled).toBe(true);
+  });
+});
+
+describe("ExportDialog, the last export's settings", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorage.clear();
+    vi.mocked(loadChartFilters).mockImplementation(async () => []);
+  });
+
+  const KEY = "gramps-connect:exportSettings";
+  const remember = (settings: object) =>
+    localStorage.setItem(KEY, JSON.stringify({ tree: { living: "IncludeAll", ...settings } }));
+  const exportButton = () => screen.getByRole<HTMLButtonElement>("button", { name: "Export" });
+  const field = (name: string) => screen.getByRole<HTMLInputElement>("textbox", { name });
+
+  it("come back the next time, and are sent again", async () => {
+    server(404);
+    await openDialog();
+    expect(screen.queryByText("Reset to defaults")).toBeNull();
+    await choose("Format", "GEDCOM (.ged)");
+    fireEvent.click(screen.getByText(/Options \(/));
+    await choose("Living People", "Do not include living people");
+    expect(screen.getByText("Everyone · living people left out · private records included")).toBeTruthy();
+    fireEvent.click(exportButton());
+    await waitFor(() => expect(startTreeExport).toHaveBeenCalledTimes(1));
+
+    cleanup();
+    await openDialog();
+    expect(field("Format").value).toBe("GEDCOM (.ged)");
+    fireEvent.click(exportButton());
+    await waitFor(() => expect(startTreeExport).toHaveBeenCalledTimes(2));
+    const [first, second] = vi.mocked(startTreeExport).mock.calls;
+    expect(second[0]).toBe("ged");
+    expect(second[2]).toEqual(first[2]);
+    expect(second[2].living).toBe("ExcludeAll");
+  });
+
+  it("aren't saved without exporting", async () => {
+    server(404);
+    await openDialog();
+    await choose("Format", "GEDCOM (.ged)");
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(localStorage.getItem(KEY)).toBeNull();
+  });
+
+  it("go back to the defaults with Reset", async () => {
+    server(404);
+    remember({ extension: "ged", living: "ExcludeAll", toggles: { private: true } });
+    await openDialog();
+    expect(screen.getByText("Everyone · living people left out · private records left out")).toBeTruthy();
+    fireEvent.click(screen.getByText("Reset to defaults"));
+    expect(screen.getByText("Everyone · living people included · private records included")).toBeTruthy();
+    expect(field("Format").value).toBe("Gramps XML (.gramps)");
+    expect(screen.queryByText("Reset to defaults")).toBeNull();
+  });
+
+  it("use the default format when the last one isn't installed", async () => {
+    server(404);
+    remember({ extension: "gone", living: "ExcludeAll" });
+    await openDialog();
+    expect(field("Format").value).toBe("Gramps XML (.gramps)");
+    expect(screen.getByText(/living people left out/)).toBeTruthy();
+  });
+
+  it("don't export everyone when the saved filter is gone", async () => {
+    server(404);
+    remember({ people: "filter:f1" });
+    await openDialog();
+    expect(exportButton().disabled).toBe(true);
+    expect(await screen.findByText(/isn't available any more/)).toBeTruthy();
+    expect(exportButton().disabled).toBe(true);
+    await choose("What to export", "Everyone");
+    expect(screen.queryByText(/isn't available any more/)).toBeNull();
+    expect(exportButton().disabled).toBe(false);
+  });
+
+  it("don't export everyone when the server can't do places only", async () => {
+    server(422);
+    remember({ extension: "gramps", people: "places" });
+    await openDialog();
+    expect(exportButton().disabled).toBe(true);
+    expect(await screen.findByText(/isn't available any more/)).toBeTruthy();
+    expect(field("What to export").value).toBe("Places only");
     expect(exportButton().disabled).toBe(true);
   });
 });
