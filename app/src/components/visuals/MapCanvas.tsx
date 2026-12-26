@@ -11,7 +11,9 @@ import { isKmlLine, isKmlRegion, kmlBounds, kmlOverlayBounds, shapesInYear, unio
 import { getToken } from "../../auth/auth";
 import { fetchAuthedBlobUrl } from "../../store/authedFetch";
 import { readVisualColors } from "./cssVar";
+import { series } from "../../design/tokens";
 import { seriesColor } from "./eventCategories";
+import { journeyFeatures, type JourneyLeg } from "./journey";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { t } from "../../i18n/i18n";
 import { applyOhmYear, crossfadeStyleSwap, mapStyleKey, mapStyleUrl, overlayDateVisible } from "./mapStyles";
@@ -55,6 +57,7 @@ const LABEL_LAYER = "place-labels";
 // where clustering stops, looking at a single dot with no "N" badge and no
 // visible way to tell the places apart.
 const CLUSTER_MAX_ZOOM = 13;
+const CLUSTER_RADIUS = 44;
 
 // Every currently-plotted place's attached KML file(s) (see
 // MapPlace.kmlMedia), overlaid underneath the place markers so a field
@@ -64,6 +67,14 @@ const KML_FILL_LAYER = "kml-fill";
 const KML_LINE_LAYER = "kml-line";
 const KML_POINT_LAYER = "kml-points";
 const KML_LABEL_LAYER = "kml-labels";
+
+// One person's moves from place to place (journey.ts), over the overlays and
+// under the markers.
+const JOURNEY_SOURCE = "journey";
+const JOURNEY_CASING_LAYER = "journey-casing";
+const JOURNEY_LINE_LAYER = "journey-line";
+const JOURNEY_ARROW_LAYER = "journey-arrows";
+const JOURNEY_ARROW_IMAGE = "journey-arrow";
 const EMPTY_FEATURE_COLLECTION: FeatureCollection = { type: "FeatureCollection", features: [] };
 // Stable reference for a `hiddenOverlayKeys` prop that's undefined (every
 // caller but MapView) -- avoids a fresh `new Set()` on every render tripping
@@ -126,6 +137,35 @@ interface MapCanvasProps {
    * an image/region's own saved opacity (from MapItemEditorDialog.tsx) is
    * what renders whenever a row has no entry here. */
   opacityOverrides?: Map<string, number>;
+  /** The moves to draw as lines with arrows; undefined or empty for none. */
+  journey?: JourneyLeg[];
+  journeyOpacity?: number;
+  /** False draws every marker on its own at any zoom, so a journey's lines
+   * end at the places they join rather than near a numbered circle. */
+  cluster?: boolean;
+}
+
+/** An arrowhead pointing north, for the map to turn. */
+function arrowImage(fill: string, edge: string): ImageData | null {
+  const size = 50;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const context = canvas.getContext("2d");
+  if (!context) return null;
+  context.beginPath();
+  context.moveTo(size / 2, 4);
+  context.lineTo(size - 6, size - 6);
+  context.lineTo(size / 2, size - 16);
+  context.lineTo(6, size - 6);
+  context.closePath();
+  context.lineJoin = "round";
+  context.lineWidth = 5;
+  context.strokeStyle = edge;
+  context.stroke();
+  context.fillStyle = fill;
+  context.fill();
+  return context.getImageData(0, 0, size, size);
 }
 
 function toGeoJson(
@@ -164,7 +204,7 @@ const DIM_OPACITY = 0.15;
  * session that never opens View > Map should never download it. */
 export function MapCanvas({
   places, fitRequest, highlighted, fitTo, selectedHandle, overlayPlaces = [], onSelectPlace, ohmYear,
-  flyToRequest, flyToTarget, hiddenOverlayKeys, opacityOverrides,
+  flyToRequest, flyToTarget, hiddenOverlayKeys, opacityOverrides, journey, journeyOpacity = 1, cluster = true,
 }: MapCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
@@ -195,6 +235,8 @@ export function MapCanvas({
   hiddenOverlayKeysRef.current = hiddenOverlayKeys;
   const opacityOverridesRef = useRef(opacityOverrides);
   opacityOverridesRef.current = opacityOverrides;
+  const clusterRef = useRef(cluster);
+  clusterRef.current = cluster;
   // layer id -> the owning place's name.date, this overlay's own rowKey
   // (see OverlayLayersPanel.tsx's own rowKey/hiddenOverlayKeys/
   // opacityOverrides), and its own saved opacity (what renders absent an
@@ -458,6 +500,43 @@ export function MapCanvas({
       });
     }
 
+    if (!map.getSource(JOURNEY_SOURCE)) {
+      // Not the markers' own colour, so the lines read as something else.
+      const lineColor = dark ? series[1].dark : series[1].light;
+      map.addSource(JOURNEY_SOURCE, { type: "geojson", data: EMPTY_FEATURE_COLLECTION });
+      const lines = {
+        source: JOURNEY_SOURCE,
+        filter: ["==", ["geometry-type"], "LineString"] as ["==", ["geometry-type"], string],
+        layout: { "line-cap": "round" as const, "line-join": "round" as const },
+      };
+      // An edge in the page's own colour, to stand out from the map's roads.
+      map.addLayer({
+        id: JOURNEY_CASING_LAYER, type: "line", ...lines,
+        paint: { "line-color": colors.surface, "line-width": 6 },
+      });
+      map.addLayer({
+        id: JOURNEY_LINE_LAYER, type: "line", ...lines,
+        paint: { "line-color": lineColor, "line-width": 2.5 },
+      });
+      const arrow = arrowImage(lineColor, colors.surface);
+      if (arrow) {
+        if (!map.hasImage(JOURNEY_ARROW_IMAGE)) map.addImage(JOURNEY_ARROW_IMAGE, arrow, { pixelRatio: 2 });
+        map.addLayer({
+          id: JOURNEY_ARROW_LAYER,
+          type: "symbol",
+          source: JOURNEY_SOURCE,
+          filter: ["==", ["geometry-type"], "Point"],
+          layout: {
+            "icon-image": JOURNEY_ARROW_IMAGE,
+            "icon-rotate": ["get", "bearing"],
+            "icon-rotation-alignment": "map",
+            "icon-allow-overlap": true,
+            "icon-ignore-placement": true,
+          },
+        });
+      }
+    }
+
     if (!map.getSource(SOURCE)) {
       map.addSource(SOURCE, {
         type: "geojson",
@@ -466,8 +545,8 @@ export function MapCanvas({
         // having: the whole tree's places are handed over at once rather than
         // in viewport-sized fetches, so a tree with thousands of them would
         // otherwise be an unreadable mat of overlapping markers at low zoom.
-        cluster: true,
-        clusterRadius: 44,
+        cluster: clusterRef.current,
+        clusterRadius: CLUSTER_RADIUS,
         clusterMaxZoom: CLUSTER_MAX_ZOOM,
         // Cluster markers are sized by how many *events* they cover, not just
         // how many places -- summed here so the size encoding means the same
@@ -602,6 +681,33 @@ export function MapCanvas({
     const source = map.getSource(SOURCE) as GeoJSONSource | undefined;
     source?.setData(toGeoJson(places, highlighted, selectedHandle));
   }, [places, highlighted, selectedHandle, ready]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready) return;
+    const source = map.getSource(SOURCE) as GeoJSONSource | undefined;
+    if (!source || Boolean(source.getClusterOptions().cluster) === cluster) return;
+    // A cluster's list of places has nothing to point at once it's split up.
+    clusterPopupRef.current?.remove();
+    void source.setClusterOptions({ cluster, clusterRadius: CLUSTER_RADIUS, clusterMaxZoom: CLUSTER_MAX_ZOOM });
+  }, [cluster, ready]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready) return;
+    const source = map.getSource(JOURNEY_SOURCE) as GeoJSONSource | undefined;
+    source?.setData(journey ? journeyFeatures(journey) : EMPTY_FEATURE_COLLECTION);
+  }, [journey, ready]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready) return;
+    for (const [layer, property] of [
+      [JOURNEY_CASING_LAYER, "line-opacity"], [JOURNEY_LINE_LAYER, "line-opacity"], [JOURNEY_ARROW_LAYER, "icon-opacity"],
+    ] as const) {
+      if (map.getLayer(layer)) map.setPaintProperty(layer, property, journeyOpacity);
+    }
+  }, [journeyOpacity, ready]);
 
   // `overlayPlaces`' own KML attachment(s) (see MapPlace.kmlMedia), overlaid
   // via KML_SOURCE above -- gated on selection (a place, and its direct

@@ -170,10 +170,20 @@ interface OverlayLayersPanelProps {
    * with no entry here shows its own saved opacity. */
   opacityOverrides: Map<string, number>;
   onOverrideOpacity: (key: string, opacity: number) => void;
+  /** Set on a person's map when they moved between places: a row of its own
+   * above the overlays, for the lines worked out from their events. Off
+   * until asked for, unlike an overlay, so it isn't one of `hiddenKeys`. */
+  journey?: {
+    shown: boolean;
+    onToggle: () => void;
+    opacity: number;
+    onOpacity: (opacity: number) => void;
+    onFlyTo: () => void;
+  };
 }
 
 export function OverlayLayersPanel({
-  places, ohmYear, onFlyTo, hiddenKeys, onToggleHidden, opacityOverrides, onOverrideOpacity,
+  places, ohmYear, onFlyTo, hiddenKeys, onToggleHidden, opacityOverrides, onOverrideOpacity, journey,
 }: OverlayLayersPanelProps) {
   // Not sorted: `places` comes in MapCanvas's own drawing order (the opened
   // place, then what it encloses, level by level), so regions and lines
@@ -230,14 +240,16 @@ export function OverlayLayersPanel({
   const isInYear = (row: OverlayRow) => inYear.get(row.kmlHandle)?.[row.indexInFile] ?? true;
   const groups = groupVersions(rows, shapes);
 
-  if (rows.length === 0) return null;
+  const count = groups.length + (journey ? 1 : 0);
+  if (count === 0) return null;
 
   return (
-    <Paper withBorder shadow="md" p="xs" style={{ position: "absolute", right: 12, top: 12, width: 260, zIndex: 3 }}>
+    // Clear of the map's own zoom buttons, in the corner beside it.
+    <Paper withBorder shadow="md" p="xs" style={{ position: "absolute", right: 52, top: 12, width: 260, zIndex: 3 }}>
       <UnstyledButton onClick={() => setOpened((o) => !o)} style={{ display: "block", width: "100%" }}>
         <Group justify="space-between" wrap="nowrap">
           <Text size="xs" fw={600} c="dimmed">
-            {t("Overlays")} {groups.length > 1 ? `(${groups.length})` : ""}
+            {t("Overlays")} {count > 1 ? `(${count})` : ""}
           </Text>
           <Text size="xs" c="dimmed">{opened ? "▾" : "▸"}</Text>
         </Group>
@@ -247,6 +259,39 @@ export function OverlayLayersPanel({
             and the lines under them wrap. */}
         <ScrollArea.Autosize mah={320} mt={8} styles={{ content: { display: "block", width: "100%", minWidth: 0 } }}>
           <Stack gap={10}>
+            {journey && (
+              <Stack gap={4}>
+                <Group gap={6} wrap="nowrap" align="flex-start">
+                  <Checkbox
+                    size="xs"
+                    mt={2}
+                    checked={journey.shown}
+                    onChange={journey.onToggle}
+                    aria-label={`${t("Show on map")}: ${t("Journey")}`}
+                  />
+                  <UnstyledButton
+                    onClick={journey.onFlyTo}
+                    title={t("Go to overlay")}
+                    disabled={!journey.shown}
+                    style={{ flex: 1, minWidth: 0, textAlign: "left" }}
+                  >
+                    <Text size="xs" fw={500} truncate c={journey.shown ? undefined : "dimmed"}>{t("Journey")}</Text>
+                    <Text size="xs" c="dimmed">{t("Places in date order, not the route taken")}</Text>
+                  </UnstyledButton>
+                </Group>
+                <Slider
+                  size="xs"
+                  ml={26}
+                  min={0}
+                  max={1}
+                  step={0.05}
+                  value={journey.opacity}
+                  label={(v) => `${Math.round(v * 100)}%`}
+                  onChange={journey.onOpacity}
+                  disabled={!journey.shown}
+                />
+              </Stack>
+            )}
             {groups.map((group) => {
               // The version on the map now, or else the last one.
               const row = group.find(isInYear) ?? group[group.length - 1];
