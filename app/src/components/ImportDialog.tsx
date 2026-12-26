@@ -10,26 +10,27 @@ import {
   type ImportCounts,
   type ImportResult,
 } from "../store/importApi";
+import { fetchMetadata } from "../store/metadataApi";
 import { clearAllOpfs } from "../store/opfs";
 import { describeTaskFailure, waitForTask } from "../store/taskApi";
 import { rememberIndexTasks } from "../store/searchIndexWatch";
-import { t } from "../i18n/i18n";
+import { N_, t } from "../i18n/i18n";
 import { CopyTextButton } from "./CopyTextButton";
 
 type Stage = "select" | "previewing" | "preview" | "importing" | "done" | "error";
 
 // ObjectCountsSchema's fixed field set (gramps-web-api's schemas.py).
 const COUNT_LABELS: Record<string, string> = {
-  people: "People",
-  families: "Families",
-  events: "Events",
-  places: "Places",
-  repositories: "Repositories",
-  sources: "Sources",
-  citations: "Citations",
-  media: "Media",
-  notes: "Notes",
-  tags: "Tags",
+  people: N_("People"),
+  families: N_("Families"),
+  events: N_("Events"),
+  places: N_("Places"),
+  repositories: N_("Repositories"),
+  sources: N_("Sources"),
+  citations: N_("Citations"),
+  media: N_("Media"),
+  notes: N_("Notes"),
+  tags: N_("Tags"),
 };
 
 const BUSY_STAGES = new Set<Stage>(["previewing", "importing"]);
@@ -46,7 +47,7 @@ function CountList({ counts }: { counts: ImportCounts }) {
         .filter(([, n]) => n > 0)
         .map(([key, n]) => (
           <List.Item key={key}>
-            {COUNT_LABELS[key] ?? key}: {n}
+            {t(COUNT_LABELS[key] ?? key)}: {n}
           </List.Item>
         ))}
     </List>
@@ -82,6 +83,23 @@ function ImportReport({ messages, intro }: { messages: string[]; intro: string }
   );
 }
 
+/** Shown instead of the Import button when the preview found no records: the
+ * CSV importer skips lines it can't place without reporting them. */
+function NothingFound({ ext }: { ext: string }) {
+  return (
+    <Alert color="yellow" title={t("Nothing to import")}>
+      <Stack gap="xs">
+        <Text size="sm">{t("No people, places or other records were found in this file.")}</Text>
+        {ext === "csv" && (
+          <Text size="sm">
+            {t("A CSV file needs the column headings Gramps uses, such as Place, Name and Type. In Gramps desktop, make the file with Family Trees → Export, not with Export View.")}
+          </Text>
+        )}
+      </Stack>
+    </Alert>
+  );
+}
+
 function extensionOf(file: File): string {
   return file.name.split(".").pop()?.toLowerCase() ?? "";
 }
@@ -96,6 +114,8 @@ function extensionOf(file: File): string {
  * existing endpoint rather than adding anything server-side. */
 export function ImportDialog({ opened, onClose }: ImportDialogProps) {
   const [file, setFile] = useState<File | null>(null);
+  // What's uploaded: `file`, or the copy csvImport.ts made of it.
+  const [upload, setUpload] = useState<File | null>(null);
   const [stage, setStage] = useState<Stage>("select");
   const [preview, setPreview] = useState<ImportResult | null>(null);
   const [imported, setImported] = useState<ImportResult | null>(null);
@@ -103,6 +123,7 @@ export function ImportDialog({ opened, onClose }: ImportDialogProps) {
 
   function reset() {
     setFile(null);
+    setUpload(null);
     setStage("select");
     setPreview(null);
     setImported(null);
@@ -132,12 +153,23 @@ export function ImportDialog({ opened, onClose }: ImportDialogProps) {
     setStage("previewing");
     try {
       const token = await getToken();
-      const result = await previewImport(token, ext, file);
-      setPreview(
-        result.kind === "task"
-          ? parseImportResult((await waitForTask(result.task.id)).result_object)
-          : result.result
-      );
+      let toSend = file;
+      if (ext === "csv") {
+        // Loaded only here: it carries Gramps' CSV words in every language.
+        const { prepareCsv } = await import("../store/csvImport");
+        const metadata = await fetchMetadata(token);
+        toSend = await prepareCsv(file, metadata.locale?.language ?? "en");
+      }
+      setUpload(toSend);
+      const result = await previewImport(token, ext, toSend);
+      if (result.kind === "task") {
+        const status = await waitForTask(result.task.id);
+        // Otherwise a file the server couldn't read looks like an empty one.
+        if (status.state !== "SUCCESS") throw new Error(describeTaskFailure(status));
+        setPreview(parseImportResult(status.result_object));
+      } else {
+        setPreview(result.result);
+      }
       setStage("preview");
     } catch (err: any) {
       setError(err.message ?? String(err));
@@ -146,12 +178,12 @@ export function ImportDialog({ opened, onClose }: ImportDialogProps) {
   }
 
   async function handleConfirm() {
-    if (!file) return;
-    const ext = extensionOf(file);
+    if (!upload) return;
+    const ext = extensionOf(upload);
     setStage("importing");
     try {
       const token = await getToken();
-      const result = await runImport(token, ext, file);
+      const result = await runImport(token, ext, upload);
       let outcome: ImportResult;
       if (result.kind === "task") {
         const status = await waitForTask(result.task.id);
@@ -179,6 +211,8 @@ export function ImportDialog({ opened, onClose }: ImportDialogProps) {
       setStage("error");
     }
   }
+
+  const empty = !!preview && !Object.values(preview.counts).some((n) => n > 0);
 
   return (
     <Modal
@@ -219,22 +253,35 @@ export function ImportDialog({ opened, onClose }: ImportDialogProps) {
 
         {stage === "preview" && preview && (
           <>
-            <Text size="sm">{t("This file contains:")}</Text>
-            <CountList counts={preview.counts} />
+            {empty ? (
+              <NothingFound ext={file ? extensionOf(file) : ""} />
+            ) : (
+              <>
+                <Text size="sm">{t("This file contains:")}</Text>
+                <CountList counts={preview.counts} />
+              </>
+            )}
             {preview.messages.length > 0 && (
               <ImportReport
                 messages={preview.messages}
                 intro={t("The importer reported problems reading this file. Importing anyway will skip or approximate the data below.")}
               />
             )}
-            <Text size="sm" c="dimmed">
-              {t("Importing adds this data to the current family tree and locks it for writes by everyone else until it finishes. This cannot be undone from here.")}
-            </Text>
+            {!empty && upload && extensionOf(upload) === "csv" && (
+              <Text size="sm">
+                {t("If this tree already has a record with the same Gramps ID as one in the file, the file's details are written over it.")}
+              </Text>
+            )}
+            {!empty && (
+              <Text size="sm" c="dimmed">
+                {t("Importing adds this data to the current family tree and locks it for writes by everyone else until it finishes. This cannot be undone from here.")}
+              </Text>
+            )}
             <Group justify="flex-end">
               <Button variant="default" onClick={handleClose}>
                 {t("Cancel")}
               </Button>
-              <Button onClick={handleConfirm}>{t("Import")}</Button>
+              {!empty && <Button onClick={handleConfirm}>{t("Import")}</Button>}
             </Group>
           </>
         )}
