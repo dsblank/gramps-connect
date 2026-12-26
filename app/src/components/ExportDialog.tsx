@@ -33,6 +33,7 @@ import {
   type ExporterSummary,
   type PlaceChoice,
 } from "../store/exportersApi";
+import { defaultExportSettings, getExportSettings, rememberExportSettings, type ExportSettings } from "../store/exportSettings";
 import { loadChartFilters, type ChartFilter } from "../store/chartFilters";
 import { goqlEnvValues } from "../store/goqlEnv";
 import { envNamesIn } from "../store/goqlEnvNames";
@@ -94,6 +95,18 @@ function loadExportRules(): Promise<boolean> {
   return exportRulesPromise;
 }
 
+function defaultExtension(exporters: ExporterSummary[]): string {
+  return (exporters.find((exporter) => exporter.extension === PREFERRED_EXTENSION) ?? exporters[0])?.extension ?? PREFERRED_EXTENSION;
+}
+
+/** What the export does with living people, for the line above the Export
+ * button: the setting itself is out of sight under Options. */
+function livingSummary(living: string): string {
+  if (living === DEFAULT_LIVING) return t("living people included");
+  if (living === "ExcludeAll") return t("living people left out");
+  return t("living people's details limited");
+}
+
 /** Family Trees -> Export... flow: pick a format, adjust what goes into
  * it, and dispatch the export.
  *
@@ -110,7 +123,8 @@ export function ExportDialog({ opened, onClose }: ExportDialogProps) {
   const [living, setLiving] = useState(DEFAULT_LIVING);
   const [yearsAfterDeath, setYearsAfterDeath] = useState(DEFAULT_YEARS_AFTER_DEATH);
   const [chosenPeople, setPeople] = useState(DEFAULT_PEOPLE);
-  const [canUseRules, setCanUseRules] = useState(false);
+  // Null until the server has answered.
+  const [canUseRules, setCanUseRules] = useState<boolean | null>(null);
   // The tree's saved People filters, compiled; read again on every open, so
   // a filter just edited goes out as it is now. Null until they arrive.
   const [savedFilters, setSavedFilters] = useState<ChartFilter[] | null>(null);
@@ -131,10 +145,28 @@ export function ExportDialog({ opened, onClose }: ExportDialogProps) {
   const [showOptions, setShowOptions] = useState(false);
   const [error, setError] = useState("");
 
+  function applySettings(settings: ExportSettings, available: ExporterSummary[]) {
+    setExtension(
+      available.some((candidate) => candidate.extension === settings.extension)
+        ? settings.extension!
+        : defaultExtension(available)
+    );
+    setPeople(settings.people);
+    setStartPerson(settings.startPerson);
+    setLiving(settings.living);
+    setYearsAfterDeath(settings.yearsAfterDeath);
+    setToggles(settings.toggles);
+    setPlaceKind(settings.placeKind);
+    setPlaceTag(settings.placeTag);
+    setTopPlace(settings.topPlace);
+    setFilterError("");
+  }
+
   useEffect(() => {
     if (!opened) return;
     let cancelled = false;
     setStage("loading");
+    setCanUseRules(null);
     setSavedFilters(null);
     setFilterError("");
     void loadExportRules().then(async (can) => {
@@ -152,15 +184,9 @@ export function ExportDialog({ opened, onClose }: ExportDialogProps) {
       .then((list) => {
         if (cancelled) return;
         setExporters(list);
-        // Only ever a *default*: a format the user picked in an earlier
-        // open of this dialog stays picked, since the component stays
-        // mounted between opens.
-        setExtension((current) =>
-          list.some((exporter) => exporter.extension === current)
-            ? current
-            : (list.find((exporter) => exporter.extension === PREFERRED_EXTENSION) ?? list[0])
-                ?.extension ?? current
-        );
+        // Every open starts from the last export of this tree, so what was
+        // changed and then cancelled is forgotten.
+        applySettings(getExportSettings(), list);
         setStage(list.length === 0 ? "error" : "ready");
         if (list.length === 0) setError(t("This server has no exporters installed."));
       })
@@ -176,8 +202,11 @@ export function ExportDialog({ opened, onClose }: ExportDialogProps) {
 
   const exporter = exporters.find((candidate) => candidate.extension === extension) ?? null;
   // Only one format can hold places alone. Under another, the choice goes
-  // back to everyone, and returns with the format.
-  const offerPlacesOnly = canUseRules && extension === PLACES_ONLY_EXTENSION;
+  // back to everyone, and returns with the format. A remembered choice stays
+  // when the server can't do it (any more), and nothing can be exported
+  // until another is made: it must not turn into everyone by itself.
+  const offerPlacesOnly =
+    extension === PLACES_ONLY_EXTENSION && (canUseRules === true || chosenPeople === PLACES_ONLY);
   const people = chosenPeople === PLACES_ONLY && !offerPlacesOnly ? DEFAULT_PEOPLE : chosenPeople;
   const placesOnly = people === PLACES_ONLY;
   const usesSavedFilter = people.startsWith(SAVED_FILTER_PREFIX);
@@ -226,7 +255,30 @@ export function ExportDialog({ opened, onClose }: ExportDialogProps) {
   const placeExpr = placesOnly && places ? placeChoiceExpr(places) : null;
   const counted = placeExpr !== null && placeCount?.expr === placeExpr ? placeCount : null;
   // Counted first, so a tag no place has doesn't make an empty file.
-  const placesReady = !placesOnly || placeKind === "all" || Boolean(counted?.count);
+  const placesReady = !placesOnly || (canUseRules === true && (placeKind === "all" || Boolean(counted?.count)));
+
+  // A remembered choice that's gone: its list has arrived without it.
+  const choiceGone =
+    (canUseRules === false && (usesSavedFilter || placesOnly)) ||
+    (usesSavedFilter && savedFilters !== null && !savedFilter) ||
+    (placesOnly && placeKind.startsWith(SAVED_FILTER_PREFIX) && placeFilters !== null && !placeFilter);
+
+  const optionValue = (toggle: { key: string; initial: boolean }) => toggles[toggle.key] ?? toggle.initial;
+  const changed =
+    extension !== defaultExtension(exporters) ||
+    people !== DEFAULT_PEOPLE ||
+    living !== DEFAULT_LIVING ||
+    optionToggles.some((toggle) => optionValue(toggle) !== toggle.initial);
+
+  const peopleLabel = placesOnly
+    ? t("Places only")
+    : savedFilter?.name ?? t(PEOPLE_FILTERS.find((filter) => filter.value === people)?.label ?? "");
+  const summary = [
+    startsFromPerson && startLabel ? `${peopleLabel}: ${startLabel}` : peopleLabel,
+    ...(placesOnly ? [] : [livingSummary(living)]),
+    // The server leaves them out anyway for someone who may not see them.
+    toggles.private || !hasPermissions(PERM_VIEW_PRIVATE) ? t("private records left out") : t("private records included"),
+  ].filter(Boolean).join(" · ");
 
   // Tags are read each time they're needed: one may be new since last time.
   const wantsTags = opened && placesOnly && placeKind === "tag";
@@ -309,6 +361,9 @@ export function ExportDialog({ opened, onClose }: ExportDialogProps) {
     } finally {
       setStarting(false);
     }
+    rememberExportSettings({
+      extension, people, startPerson, living, yearsAfterDeath, toggles, placeKind, placeTag, topPlace,
+    });
     onClose();
     const what = placesOnly ? ["places only", placeFilter?.name].filter(Boolean).join(", ") : savedFilter?.name;
     startTreeExport(extension, exporter.name, params, what ? exportLabel(exporter.name, what) : undefined);
@@ -473,6 +528,11 @@ export function ExportDialog({ opened, onClose }: ExportDialogProps) {
                   : t("The people this filter finds.")}
               </Text>
             )}
+            {choiceGone && !filterError && (
+              <Text size="sm" c="red">
+                {t("What you exported last time isn't available any more. Choose something else.")}
+              </Text>
+            )}
             {(filterError || savedFilter?.error || placeFilter?.error) && (
               <Text size="sm" c="red">
                 {filterError || `${t("This filter can't be used:")} ${savedFilter?.error ?? placeFilter?.error}`}
@@ -547,7 +607,7 @@ export function ExportDialog({ opened, onClose }: ExportDialogProps) {
                     key={toggle.key}
                     label={t(toggle.label)}
                     description={toggle.description}
-                    checked={toggles[toggle.key] ?? toggle.initial}
+                    checked={optionValue(toggle)}
                     onChange={(event) => setToggle(toggle.key, event.currentTarget.checked)}
                   />
                 ))}
@@ -562,7 +622,24 @@ export function ExportDialog({ opened, onClose }: ExportDialogProps) {
                 : t("The finished file downloads to your computer when it's ready.")}
             </Text>
 
+            {/* The settings may be the last export's, so say what will go out
+                before it does, options that are folded away included. */}
+            {!choiceGone && (
+              <Text size="sm">{summary}</Text>
+            )}
+
             <Group justify="flex-end">
+              {changed && (
+                <Anchor
+                  component="button"
+                  type="button"
+                  size="sm"
+                  mr="auto"
+                  onClick={() => applySettings(defaultExportSettings(), exporters)}
+                >
+                  {t("Reset to defaults")}
+                </Anchor>
+              )}
               <Button variant="default" onClick={onClose}>
                 {t("Cancel")}
               </Button>
