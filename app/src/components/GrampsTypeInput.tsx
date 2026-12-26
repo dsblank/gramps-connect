@@ -30,7 +30,7 @@ interface GrampsTypeInputProps extends Omit<TypeNameInputProps, "options"> {
 // Substring match, ignoring case -- except that text equal to an option
 // (the field's current, already-chosen type) shows every option, so
 // clicking a filled-in field still offers the whole list to switch to.
-const showAllWhenChosen: OptionsFilter = ({ options, search }) => {
+export const showAllWhenChosen: OptionsFilter = ({ options, search }) => {
   const key = search.trim().toLowerCase();
   const items = (o: ComboboxItem | ComboboxItemGroup) => ("items" in o ? o.items : [o]) as ComboboxItem[];
   if (!key || options.some((o) => items(o).some((i) => i.label.toLowerCase() === key))) return options;

@@ -1,5 +1,7 @@
 import { Card, Group, Stack, Switch, Text, TextInput } from "@mantine/core";
-import { GrampsTypeInput, TypeNameInput } from "./GrampsTypeInput";
+import { TypeNameInput } from "./GrampsTypeInput";
+import { AttributeTypeInput, AttributeValueInput, isSrcAttribute } from "./AttributeInputs";
+import type { AttributeOwner } from "../store/attributeValues";
 import { CircleGlyphButton } from "./CircleGlyphButton";
 import { DateInput } from "./DateInput";
 import type { GrampsDate } from "@gramps-connect/gramps-date";
@@ -67,11 +69,10 @@ export interface Attribute {
   private?: boolean;
 }
 
-export type AttributeOwner = "person" | "family" | "event" | "media" | "source" | "citation";
+export type { AttributeOwner };
 
 interface AttributeListFieldProps {
-  /** Whose attributes these are: picks the type suggestions, and Source/
-   * Citation hold SrcAttributes rather than Attributes (Gramps' schema). */
+  /** Whose attributes these are: picks the type and value suggestions. */
   owner: AttributeOwner;
   items: Attribute[];
   onChange: (items: Attribute[]) => void;
@@ -79,32 +80,26 @@ interface AttributeListFieldProps {
 
 /** Person/Family/Event/Source/Citation's attribute_list. */
 export function AttributeListField({ owner, items, onChange }: AttributeListFieldProps) {
-  const src = owner === "source" || owner === "citation";
   return (
     <ListShell
       label={t("Attributes")}
       addLabel={t("Add attribute")}
       items={items}
       onChange={onChange}
-      makeNew={(): Attribute => ({ _class: src ? "SrcAttribute" : "Attribute", type: "", value: "" })}
+      makeNew={(): Attribute => ({ _class: isSrcAttribute(owner) ? "SrcAttribute" : "Attribute", type: "", value: "" })}
       renderRow={(attr, onPatch) => (
         <Group gap="xs" wrap="nowrap">
-          {/* Built-ins: one list for Attribute, another for SrcAttribute;
-              custom types are tracked per owner (see CustomTypeKind). */}
-          <GrampsTypeInput
-            kind={src ? "source_attribute_types" : "attribute_types"}
-            customKind={src ? "source_attribute_types" : `${owner as "person" | "family" | "event" | "media"}_attribute_types`}
-            aria-label={t("Attribute type")}
-            placeholder={t("Type")}
+          <AttributeTypeInput
+            owner={owner}
             value={attr.type ?? ""}
             onChange={(v) => onPatch({ type: v })}
             style={{ flex: 1 }}
           />
-          <TextInput
-            placeholder={t("Value")}
-            aria-label={t("Attribute value")}
+          <AttributeValueInput
+            owner={owner}
+            type={attr.type ?? ""}
             value={attr.value ?? ""}
-            onChange={(e) => onPatch({ value: e.currentTarget.value })}
+            onChange={(v) => onPatch({ value: v })}
             style={{ flex: 1 }}
           />
           <Switch
