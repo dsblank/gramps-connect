@@ -32,6 +32,11 @@ const CUSTOM_MAX_AGE_MS = 30_000;
 let defaults: Promise<TypeLists> | null = null;
 let custom: { at: number; lists: Promise<TypeLists> } | null = null;
 
+/** Asks for the custom types again next time, after one may have been added. */
+export function forgetCustomTypes(): void {
+  custom = null;
+}
+
 async function fetchLists(path: string): Promise<TypeLists> {
   const token = await getToken();
   const res = await apiFetch(`${API_BASE}/api/types/${path}/`, { headers: { Authorization: `Bearer ${token}` } });

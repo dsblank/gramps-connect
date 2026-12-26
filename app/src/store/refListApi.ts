@@ -36,9 +36,20 @@ export async function attachRefListEntry(
   listField: string,
   entry: RefListEntry
 ): Promise<void> {
+  await appendListItem(token, view, objectHandle, listField, entry);
+}
+
+/** Appends `item` to any list field of `objectHandle`, including one whose
+ * items aren't references (attribute_list). One PUT, so one transaction. */
+export async function appendListItem(
+  token: string,
+  view: ViewConfig,
+  objectHandle: string,
+  listField: string,
+  item: RefListEntry | Record<string, unknown>
+): Promise<void> {
   const obj = await fetchPlainObject(token, view, objectHandle);
-  const list = ((obj[listField] as RefListEntry[] | undefined) ?? []) as RefListEntry[];
-  obj[listField] = [...list, entry];
+  obj[listField] = [...((obj[listField] as unknown[] | undefined) ?? []), item];
   await updateObject(token, view, objectHandle, obj);
 }
 
