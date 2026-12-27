@@ -1,6 +1,6 @@
 import type { GrampsDate } from "@gramps-connect/gramps-date";
 import { describe, expect, it } from "vitest";
-import { aliveIn, dateSpan, genderFit, photoYears, rankPeople, yearSummary, type Candidate, type Span } from "../match";
+import { aliveIn, dateSpan, genderFit, photoYears, rankPeople, weighFaces, yearSummary, type Candidate, type Span } from "../match";
 
 const date = (year: number, more: Partial<GrampsDate> = {}): GrampsDate =>
   ({ modifier: 0, quality: 0, calendar: 0, dateval: [0, 0, year, false], text: "", newyear: 0, ...more }) as GrampsDate;
@@ -117,6 +117,51 @@ describe("photoYears", () => {
   });
   it("still answers when the people contradict each other", () => {
     expect(photoYears(null, [person("a", 1800, 1850), person("b", 1900, 1950)]).length).toBeGreaterThan(0);
+  });
+});
+
+describe("weighFaces", () => {
+  const mother = person("anna", 1890, 1970);
+  const children = [person("tom", 1915, 1990), person("max", 1918, 1990)];
+  const ever = photoYears(null, [mother]);
+  const six = { age: { min: 6, max: 6 } };
+  it("dates the photo by the faces nobody has named yet", () => {
+    const one = weighFaces(children, ever, [{ age: { min: 3, max: 3 }, gender: "U" }]);
+    const both = weighFaces(children, ever, [{ age: { min: 3, max: 3 }, gender: "U" }, { ...six, gender: "U" }]);
+    expect(Math.abs(yearSummary(both.years).year - 1921)).toBeLessThanOrEqual(1);
+    expect(yearSummary(both.years).width).toBeLessThanOrEqual(yearSummary(one.years).width);
+  });
+  it("tells two children apart by their ages together", () => {
+    const { years, free } = weighFaces(children, ever, [{ age: { min: 3, max: 3 }, gender: "U" }]);
+    const [first, second] = rankPeople(children, years, { ...six, free });
+    expect(first.person.handle).toBe("tom");
+    expect(first.score).toBeGreaterThan(2 * second.score);
+    // On its own, six says nothing about which.
+    const alone = rankPeople(children, ever, six);
+    expect(Math.abs(alone[0].score - alone[1].score)).toBeLessThan(0.1 * alone[0].score);
+  });
+  it("makes someone who suits another face better less likely here", () => {
+    const people = [person("mary", 1890, 1970, { gender: 0 }), person("kim", 1890, 1970)];
+    const in1921 = photoYears(year(1921), []);
+    const { years, free } = weighFaces(people, in1921, [{ age: null, gender: "F" }]);
+    expect(order(people, in1921)).toEqual(["kim", "mary"]);
+    expect(free(people[0], 1921)).toBeLessThan(free(people[1], 1921));
+    expect(order(people, years, { free })).toEqual(["kim", "mary"]);
+  });
+  it("doesn't take her children for her own brothers and sisters, of whom few are known", () => {
+    const uncles = [person("otto", 1893, 1960), person("paul", 1896, 1960)];
+    const family = [...uncles, ...children, person("eva", 1921, 1990), person("ida", 1924, 1990)];
+    const faces = [11, 8, 5, 2].map((a) => ({ age: { min: a - 1, max: a + 1 }, gender: "U" as const }));
+    expect(Math.abs(yearSummary(weighFaces(family, ever, faces).years).year - 1926)).toBeLessThanOrEqual(3);
+  });
+  it("changes nothing for faces nothing was said about", () => {
+    const { years, free } = weighFaces(children, ever, [{ age: null, gender: "U" }]);
+    expect(years).toBe(ever);
+    expect(free(children[0], 1921)).toBe(1);
+  });
+  it("still answers when nobody suits a face", () => {
+    const { years } = weighFaces(children, photoYears(year(1921), []), [{ age: { min: 90, max: 95 }, gender: "U" }]);
+    expect(years).toEqual([{ year: 1921, weight: 1 }]);
   });
 });
 

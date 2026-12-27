@@ -11,7 +11,7 @@ import { fetchRelationshipPaths } from "../relationshipPathsApi";
 import { closestFamily } from "./family";
 import { NOT_AN_OCCASION } from "./imageFacts";
 import { loadEvent, loadPeople, loadPhotoContext, type PhotoContext, type PhotoPeople } from "./load";
-import { dateSpan, photoYears, rankPeople, yearSummary, type AgeRange, type FaceGender, type FamilyEvent, type Match, type OccasionFit } from "./match";
+import { dateSpan, photoYears, rankPeople, weighFaces, yearSummary, type AgeRange, type FaceGender, type FamilyEvent, type Match, type OccasionFit, type OtherFace } from "./match";
 
 export const SHOWN = 8;
 /** A photo dated within this many years gets ages; wider, birth years. */
@@ -41,10 +41,13 @@ export function ageReason(match: Match, when: { year: number; width: number }): 
 
 const pairKey = (from: string, to: string) => `${from}\n${to}`;
 
-export function useLikelyPeople({ media, marked, ages, age, gender, taken, occasion }: {
+export function useLikelyPeople({ media, marked, ages, others, age, gender, taken, occasion }: {
   media: string;
   marked: string[];
   ages: ReadonlyMap<string, AgeRange>;
+  /** Faces with a box but no name yet, other than this one. Must be the
+   * same array until they change. */
+  others: readonly OtherFace[];
   age: AgeRange | null;
   gender: FaceGender;
   /** When someone said the photo was taken: null for "no idea", undefined
@@ -63,6 +66,10 @@ export function useLikelyPeople({ media, marked, ages, age, gender, taken, occas
   date: GrampsDate | null;
   /** Only its own. */
   own: GrampsDate | null;
+  /** The year the ages point to, when that says more than the date. */
+  suggested: number | null;
+  /** The events the image belongs to. */
+  belongsTo: readonly string[];
   /** Everything is in. */
   ready: boolean;
   /** Whether there's anyone to rank, so an age or a date would help. */
@@ -107,7 +114,7 @@ export function useLikelyPeople({ media, marked, ages, age, gender, taken, occas
   }, [loaded, kind]);
   const date = (dateSpan(chosen?.date) && chosen!.date) || loaded?.context.date || null;
 
-  const years = useMemo(() => {
+  const weighed = useMemo(() => {
     if (!loaded) return null;
     // A photo someone has is likely from their lifetime, marked in it or not.
     const { marked: inPhoto, candidates } = loaded.people;
@@ -118,17 +125,19 @@ export function useLikelyPeople({ media, marked, ages, age, gender, taken, occas
       const span = dateSpan(e.date);
       return span ? [{ span, weight: Math.max(0.05, ...e.people.map((h) => closeness.get(h) ?? 0)) }] : [];
     });
-    return photoYears(
+    const alone = photoYears(
       dateSpan(taken === undefined ? date : taken),
       [...inPhoto, ...candidates.filter((p) => p.attached)],
       ages,
       { sure: !!taken, maxAge, around },
     );
-  }, [loaded, ages, taken, maxAge, fits, kind, date]);
+    return weighFaces(candidates, alone, others, { maxAge, occasion: fits });
+  }, [loaded, ages, others, taken, maxAge, fits, kind, date]);
+  const years = weighed?.years ?? null;
   const top = useMemo(
-    () => (loaded && years ? rankPeople(loaded.people.candidates, years, { age, gender, places: [...loaded.context.places, ...(chosen?.place ? [chosen.place] : [])], maxAge, occasion: fits }).slice(0, SHOWN) : []),
+    () => (loaded && weighed ? rankPeople(loaded.people.candidates, weighed.years, { free: weighed.free, age, gender, places: [...loaded.context.places, ...(chosen?.place ? [chosen.place] : [])], maxAge, occasion: fits }).slice(0, SHOWN) : []),
     // `age` is a new object on every render.
-    [loaded, years, age?.min, age?.max, gender, maxAge, fits, chosen],
+    [loaded, weighed, age?.min, age?.max, gender, maxAge, fits, chosen],
   );
 
   // Gramps' own word for each relationship, in the user's language.
@@ -147,8 +156,11 @@ export function useLikelyPeople({ media, marked, ages, age, gender, taken, occas
   }, [top]);
 
   const names = useMemo(() => new Map([...(loaded?.people.marked ?? []), ...(loaded?.people.candidates ?? [])].map((p) => [p.handle, p.given])), [loaded]);
-  if (!loaded || !years) return { likely: [], events: [], names, event: null, date: null, own: null, ready: false, ranks: false };
+  if (!loaded || !years) return { likely: [], events: [], names, event: null, date: null, own: null, suggested: null, belongsTo: [], ready: false, ranks: false };
   const when = yearSummary(years);
+  const said = dateSpan(taken === undefined ? date : taken);
+  const aged = ages.size > 0 || others.some((f) => f.age);
+  const suggested = aged && when.width <= DATED_WITHIN && !(said && when.year < said.max && when.year + 1 > said.min) ? when.year : null;
   const likely = top.map((match) => {
     const { person, relativeOf, place, event } = match;
     const relation = relativeOf && relations.get(pairKey(relativeOf, person.handle));
@@ -161,5 +173,5 @@ export function useLikelyPeople({ media, marked, ages, age, gender, taken, occas
     ];
     return { handle: person.handle, name: person.name, reason: reasons.filter(Boolean).join(", ") };
   });
-  return { likely, events: loaded.people.events, names, event: occasion === null || kind ? null : loaded.event, date, own: loaded.context.own, ready: true, ranks: loaded.people.candidates.length > 0 };
+  return { likely, events: loaded.people.events, names, event: occasion === null || kind ? null : loaded.event, date, own: loaded.context.own, suggested, belongsTo: loaded.context.events.map((e) => e.handle), ready: true, ranks: loaded.people.candidates.length > 0 };
 }

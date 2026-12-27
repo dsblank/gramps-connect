@@ -5,7 +5,7 @@
 // Kept inside the lightbox's own DOM (no portals): the lightbox closes on
 // clicks that land outside the photo, and a portaled dropdown would count.
 import { Box, Button, Divider, Group, Loader, Select, Stack, Text, TextInput, UnstyledButton } from "@mantine/core";
-import type { GrampsDate } from "@gramps-connect/gramps-date";
+import { Modifier, type GrampsDate } from "@gramps-connect/gramps-date";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { N_, t } from "../../i18n/i18n";
 import { useListSearch } from "../../store/listSearch";
@@ -15,9 +15,20 @@ import { pickerResultLabel } from "../RefPickerField";
 import type { BoxChange, FaceWho } from "../../store/markFace";
 import { formatDisplayDate, parseDisplayDate } from "../../store/placeIndex";
 import { parseAge } from "../../store/photoMatch/ageText";
-import { dateSpan, type AgeRange, type FaceGender } from "../../store/photoMatch/match";
+import { dateSpan, type AgeRange, type FaceGender, type OtherFace } from "../../store/photoMatch/match";
 import { useLikelyPeople, type Occasion } from "../../store/photoMatch/useLikelyPeople";
 import { eventLabel, OccasionSelect } from "./OccasionSelect";
+
+/** A face with a box that nobody has named yet, with what was said of it. */
+export interface UnnamedFace extends OtherFace {
+  id: number;
+  rect: number[];
+  /** The age as typed. */
+  ageText: string;
+}
+
+/** "about 1921" as a date. */
+const aboutYear = (year: number): GrampsDate => ({ modifier: Modifier.ABOUT, quality: 0, calendar: 0, dateval: [0, 0, year, false], text: "", sortval: 0, newyear: 0 }) as unknown as GrampsDate;
 
 const NEW_PERSON = "__new_person__";
 const GENDERS: { value: FaceGender; label: string }[] = [
@@ -34,7 +45,7 @@ function splitName(name: string): { first: string; surname: string } {
   return { first: words.slice(0, -1).join(" "), surname: words[words.length - 1] };
 }
 
-export function IdentifyPanel({ naming, boxes, chosen, onChoose, editing, changed, onEdit, onSaveBox, onChangeBox, known = [], exclude, media, marked, ages, taken, onTaken, occasion, onOccasion, savedDate, onSaveDate, onPick, onCancel, saveIcon }: {
+export function IdentifyPanel({ naming, boxes, chosen, onChoose, editing, changed, onEdit, onSaveBox, onChangeBox, known = [], exclude, media, marked, ages, ageTexts, onAge, unnamed, reopened, onReopen, onLater, onForget, inEvent, onAddToEvent, taken, onTaken, occasion, onOccasion, savedDate, onSaveDate, onPick, onCancel, saveIcon }: {
   /** A box is drawn: ask who it is. */
   naming: boolean;
   /** Who's in the image already, with a box. */
@@ -59,6 +70,21 @@ export function IdentifyPanel({ naming, boxes, chosen, onChoose, editing, change
   marked: string[];
   /** Ages typed for them earlier. */
   ages: ReadonlyMap<string, AgeRange>;
+  /** The same as typed. */
+  ageTexts: ReadonlyMap<string, string>;
+  onAge: (handle: string, text: string) => void;
+  /** Faces to name later, without the one being named now. Must be the same
+   * array until they change. */
+  unnamed: readonly UnnamedFace[];
+  /** The one of them being named now. */
+  reopened: UnnamedFace | null;
+  onReopen: (id: number) => void;
+  onLater: (face: Pick<UnnamedFace, "age" | "ageText" | "gender">) => void;
+  /** Drops the reopened one. */
+  onForget: () => void;
+  /** Whether the image is on an event, when that changed since it loaded. */
+  inEvent: (event: string) => boolean | undefined;
+  onAddToEvent: (event: string) => Promise<void>;
   /** What was typed for when the image was made; null to show its own
    * date. Saved only by its Save button. */
   taken: string | null;
@@ -71,8 +97,8 @@ export function IdentifyPanel({ naming, boxes, chosen, onChoose, editing, change
   savedDate?: GrampsDate | null;
   /** Saves the date to the image. */
   onSaveDate: (date: GrampsDate) => Promise<void>;
-  /** `age` is the one typed, if any; it isn't saved. */
-  onPick: (who: FaceWho, age: AgeRange | null) => void;
+  /** `ageText` is the age typed, if it is one; it isn't saved. */
+  onPick: (who: FaceWho, ageText: string) => void;
   onCancel: () => void;
   /** Shown on the confirming buttons (the board's tree mark). */
   saveIcon?: ReactNode;
@@ -82,20 +108,21 @@ export function IdentifyPanel({ naming, boxes, chosen, onChoose, editing, change
   const age = parseAge(ageText);
   const [gender, setGender] = useState<FaceGender>("U");
   const takenDate = useMemo(() => (taken === null ? undefined : taken.trim() ? parseDisplayDate(taken.trim()) : null), [taken]);
+  const [adding, setAdding] = useState(false);
   const [savingDate, setSavingDate] = useState(false);
   const knownDate = taken === null && savedDate && dateSpan(savedDate) ? savedDate : undefined;
-  const { likely, date, own, ready, ranks, events, names, event } = useLikelyPeople({ media, marked, ages, age, gender, occasion, taken: takenDate ?? (takenDate === null ? null : knownDate) });
+  const { likely, date, own, ready, ranks, events, names, event, suggested, belongsTo } = useLikelyPeople({ media, marked, ages, others: unnamed, age, gender, occasion, taken: takenDate ?? (takenDate === null ? null : knownDate) });
   const shownDate = takenDate === undefined ? knownDate ?? date : takenDate;
   // Offered once the box says something else than the image's record.
   const dateToSave = shownDate && dateSpan(shownDate) && formatDisplayDate(shownDate) !== formatDisplayDate(savedDate === undefined ? own : savedDate) ? shownDate : null;
   const [draft, setDraft] = useState<{ first: string; surname: string } | null>(null);
-  // Each face starts afresh.
+  // Each face starts afresh, or from what was said of it.
   useEffect(() => {
     setQuery("");
-    setAgeText("");
-    setGender("U");
+    setAgeText(reopened?.ageText ?? "");
+    setGender(reopened?.gender ?? "U");
     setDraft(null);
-  }, [naming]);
+  }, [naming, reopened?.id]);
   // The People list's own search, as in every other picker.
   const { items, loading } = useListSearch(PERSON_VIEW, query);
   const found = items.map((item) => ({ value: item.handle, label: pickerResultLabel("person", item) }));
@@ -110,6 +137,24 @@ export function IdentifyPanel({ naming, boxes, chosen, onChoose, editing, change
     data.push(o);
   }
   if (q.length >= 2) data.push({ value: NEW_PERSON, label: `${t("New Person")}: ${q}` });
+
+  const typedAge = age ? ageText.trim() : "";
+  const ageInput = (text: string, onChange: (text: string) => void) => (
+    <>
+      <TextInput
+        size="xs"
+        style={{ flex: 1 }}
+        label={t("How old are they in the image?")}
+        placeholder={t("35, about 40, before 12, between 30 and 45")}
+        value={text}
+        error={!!text.trim() && !parseAge(text)}
+        onChange={(e) => onChange(e.currentTarget.value)}
+      />
+      <Box mb={4} style={{ display: "inline-flex" }}><AgeTypingHelp /></Box>
+    </>
+  );
+  const describe = (f: UnnamedFace) =>
+    [f.gender === "U" ? "" : t(GENDERS.find((g) => g.value === f.gender)!.label), f.ageText && `${t("Age")}: ${f.ageText}`].filter(Boolean).join(", ") || t("Unknown");
 
   // In both forms: what was chosen for the face carries over to a new person.
   const genderSelect = (
@@ -156,12 +201,34 @@ export function IdentifyPanel({ naming, boxes, chosen, onChoose, editing, change
             )}
             <Box mb={4} style={{ display: "inline-flex" }}><DateTypingHelp plain /></Box>
           </Group>
+          {suggested !== null && (
+            <Group gap="xs">
+              <Text size="xs" c="dimmed">{t("The ages suggest about {year}.").replace("{year}", String(suggested))}</Text>
+              <Button size="compact-xs" variant="light" onClick={() => onTaken(formatDisplayDate(aboutYear(suggested)))}>{t("Use this date")}</Button>
+            </Group>
+          )}
           <OccasionSelect
             events={events}
             names={names}
             value={occasion === undefined ? event && { kind: "event", handle: event.handle, label: eventLabel(event, names) } : occasion}
             onChange={onOccasion}
           />
+          {event && !(inEvent(event.handle) ?? belongsTo.includes(event.handle)) && (
+            <Group>
+              <Button
+                size="compact-xs"
+                variant="light"
+                loading={adding}
+                rightSection={saveIcon}
+                onClick={() => {
+                  setAdding(true);
+                  void onAddToEvent(event.handle).finally(() => setAdding(false));
+                }}
+              >
+                {t("Add the image to this event")}
+              </Button>
+            </Group>
+          )}
         </>
       ) : <Loader size="xs" />}
       <Divider my={4} />
@@ -189,9 +256,15 @@ export function IdentifyPanel({ naming, boxes, chosen, onChoose, editing, change
                 <Box key={`${b.type}-${b.handle}`} px={6} py={3} style={{ borderRadius: "var(--mantine-radius-sm)", background: "var(--mantine-color-default-hover)" }}>
                   <UnstyledButton w="100%" aria-expanded={b.handle === chosen} onClick={() => onChoose(b.handle === chosen ? null : b.handle)}>
                     <Text size="xs" fw={600} truncate>{b.label}</Text>
+                    {ages.has(b.handle) && b.handle !== chosen && <Text size="xs" c="dimmed" truncate>{t("Age")}: {ageTexts.get(b.handle)}</Text>}
                   </UnstyledButton>
                   {b.handle === chosen && (
                     <Stack gap={6} my={6} align="flex-start">
+                      {b.type === "person" && (
+                        <Group gap="xs" align="flex-end" wrap="nowrap" w="100%">
+                          {ageInput(ageTexts.get(b.handle) ?? "", (text) => onAge(b.handle, text))}
+                        </Group>
+                      )}
                       <Button size="compact-xs" variant="light" onClick={() => onEdit(true)}>{t("Change the box")}</Button>
                       <Group gap="xs" wrap="nowrap">
                         <Button size="compact-xs" variant="light" rightSection={saveIcon} style={{ flexShrink: 0 }} onClick={() => onChangeBox("clear")}>{t("Remove the box")}</Button>
@@ -207,6 +280,17 @@ export function IdentifyPanel({ naming, boxes, chosen, onChoose, editing, change
               ))}
             </Stack>
           )}
+          {!editing && unnamed.length > 0 && (
+            <Stack gap={2} mt="xs" role="group" aria-label={t("To name later")}>
+              <Text size="sm" fw={600}>{t("To name later")}</Text>
+              <Text size="xs" c="dimmed">{t("Kept only until you close the image.")}</Text>
+              {unnamed.map((f) => (
+                <UnstyledButton key={f.id} px={6} py={3} style={{ borderRadius: "var(--mantine-radius-sm)", background: "var(--mantine-color-default-hover)" }} onClick={() => onReopen(f.id)}>
+                  <Text size="xs" fw={600} truncate>{describe(f)}</Text>
+                </UnstyledButton>
+              ))}
+            </Stack>
+          )}
         </>
       ) : draft ? (
         <Stack gap="xs">
@@ -216,7 +300,7 @@ export function IdentifyPanel({ naming, boxes, chosen, onChoose, editing, change
           {genderSelect}
           <Group justify="flex-end" gap="xs">
             <Button size="xs" variant="default" onClick={() => setDraft(null)}>{t("Back")}</Button>
-            <Button size="xs" disabled={!draft.first.trim() && !draft.surname.trim()} rightSection={saveIcon} onClick={() => onPick({ first: draft.first.trim(), surname: draft.surname.trim(), gender }, age)}>
+            <Button size="xs" disabled={!draft.first.trim() && !draft.surname.trim()} rightSection={saveIcon} onClick={() => onPick({ first: draft.first.trim(), surname: draft.surname.trim(), gender }, typedAge)}>
               {t("Add")}
             </Button>
           </Group>
@@ -226,16 +310,7 @@ export function IdentifyPanel({ naming, boxes, chosen, onChoose, editing, change
           <Text size="sm" fw={600}>{t("Who is this?")}</Text>
           {ranks && (
             <Group gap="xs" align="flex-end" wrap="nowrap">
-              <TextInput
-                size="xs"
-                style={{ flex: 1 }}
-                label={t("How old are they in the image?")}
-                placeholder={t("35, about 40, before 12, between 30 and 45")}
-                value={ageText}
-                error={!!ageText.trim() && !age}
-                onChange={(e) => setAgeText(e.currentTarget.value)}
-              />
-              <Box mb={4} style={{ display: "inline-flex" }}><AgeTypingHelp /></Box>
+              {ageInput(ageText, setAgeText)}
               {genderSelect}
             </Group>
           )}
@@ -248,7 +323,7 @@ export function IdentifyPanel({ naming, boxes, chosen, onChoose, editing, change
                   px={6}
                   py={3}
                   style={{ borderRadius: "var(--mantine-radius-sm)", background: "var(--mantine-color-default-hover)" }}
-                  onClick={() => onPick({ handle: p.handle, label: p.name }, age)}
+                  onClick={() => onPick({ handle: p.handle, label: p.name }, typedAge)}
                 >
                   <Text size="xs" fw={600} truncate>{p.name}</Text>
                   <Text size="xs" c="dimmed" truncate title={p.reason}>{p.reason}</Text>
@@ -275,12 +350,14 @@ export function IdentifyPanel({ naming, boxes, chosen, onChoose, editing, change
               onChange={(v) => {
                 if (!v) return;
                 if (v === NEW_PERSON) setDraft(splitName(q));
-                else onPick({ handle: v, label: data.find((o) => o.value === v)?.label ?? "" }, age);
+                else onPick({ handle: v, label: data.find((o) => o.value === v)?.label ?? "" }, typedAge);
               }}
             />
             <Button size="xs" variant="light" style={{ flexShrink: 0 }} onClick={() => setDraft(splitName(q))}>{t("New Person")}</Button>
           </Group>
-          <Group justify="flex-end">
+          <Group justify="flex-end" gap="xs">
+            {reopened && <Button size="xs" variant="default" onClick={onForget}>{t("Remove the box")}</Button>}
+            {ranks && <Button size="xs" variant="default" onClick={() => onLater({ age, ageText: typedAge, gender })}>{t("Name later")}</Button>}
             <Button size="xs" variant="default" onClick={onCancel}>{t("Cancel")}</Button>
           </Group>
         </Stack>

@@ -5,7 +5,7 @@
 // History and the notice's Undo takes all of it back, including a person
 // created for the face.
 import { applyChanges, ChangeBuilder } from "./board/changes";
-import { newPerson, removeMediaRef, setMediaRegion, type Region } from "./board/links";
+import { addMediaRef, newPerson, removeMediaRef, setMediaRegion, type Region } from "./board/links";
 import { loadRecords, NAMESPACE, type GrampsClass, type Records } from "./board/records";
 import { saveBoard, undoSave, type SavedBoard } from "./board/save";
 import { titleOf } from "./board/view";
@@ -63,6 +63,22 @@ export async function changeBoxNow(media: string, type: string, handle: string, 
   const b = new ChangeBuilder(base);
   buildBoxChange(b, media, handle, change);
   return saveBoard(base, [b.change("box")], `${BOX_MESSAGE[typeof change === "string" ? change : "move"]}: ${titleOf(handle, base)}`);
+}
+
+/** Puts the image on an event's own record, unless it's there already.
+ * `base` must hold the event. */
+export function buildEventImage(b: ChangeBuilder, media: string, event: string): void {
+  const list = (b.get(event)?.media_list ?? []) as { ref?: string }[];
+  if (!list.some((m) => m.ref === media)) addMediaRef(b, event, media);
+}
+
+/** Writes that now. Resolves to the saved transaction, for Undo. */
+export async function addImageToEventNow(media: string, event: string): Promise<SavedBoard | null> {
+  const base = await loadRecords("Event", [event]);
+  if (!base[event]) throw new Error(t("That record isn't in the tree any more, or you can't see it."));
+  const b = new ChangeBuilder(base);
+  buildEventImage(b, media, event);
+  return saveBoard(base, [b.change("event image")], `Add an image to an event: ${titleOf(event, base)}`);
 }
 
 export { undoSave as undoMarkFace };

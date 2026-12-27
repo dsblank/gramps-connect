@@ -1,16 +1,17 @@
 import type { GrampsDate } from "@gramps-connect/gramps-date";
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { ActionIcon, Box, Loader, Modal, Text, Tooltip } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 import { canChangeData } from "../../pyodidePoc/grampletCommit";
-import { changeBoxNow, faceWhoLabel, markFaceNow, undoMarkFace, type BoxChange, type FaceWho } from "../../store/markFace";
+import { addImageToEventNow, changeBoxNow, faceWhoLabel, markFaceNow, undoMarkFace, type BoxChange, type FaceWho } from "../../store/markFace";
 import { saveImageDate, undoImageDate } from "../../store/imageDate";
 import { clampPct } from "../../store/mediaCrop";
 import { RegionBox, useRegionDrag } from "./RegionEditor";
-import { IdentifyPanel } from "./IdentifyPanel";
+import { IdentifyPanel, type UnnamedFace } from "./IdentifyPanel";
 import { showUndo } from "./undoNotice";
 import type { Occasion } from "../../store/photoMatch/useLikelyPeople";
+import { parseAge } from "../../store/photoMatch/ageText";
 import type { AgeRange } from "../../store/photoMatch/match";
 import { TransformComponent, TransformWrapper } from "react-zoom-pan-pinch";
 import type { ReactZoomPanPinchContentRef } from "react-zoom-pan-pinch";
@@ -57,6 +58,10 @@ export interface LightboxFaces {
   date?: GrampsDate | null;
   /** Sets the image's date (staged, on the board). */
   onDate: (date: GrampsDate) => void | Promise<void>;
+  /** Whether the image is on an event with unsaved changes; undefined when
+   * the event isn't known here. */
+  inEvent: (event: string) => boolean | undefined;
+  onAddToEvent: (event: string) => void | Promise<void>;
   /** Shown on the confirming buttons (the board's tree mark). */
   saveIcon?: ReactNode;
 }
@@ -192,9 +197,35 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
     setChosen(who);
     setEdited(null);
   }
-  /** The ages typed for people named since the photo was opened, by handle:
-   * they help date it, so the next face's suggestions fit better. */
-  const [ages, setAges] = useState<ReadonlyMap<string, AgeRange>>(new Map());
+  /** The ages typed for people since the photo was opened, by handle: they
+   * help date it, so the next face's suggestions fit better. */
+  const [ageTexts, setAges] = useState<ReadonlyMap<string, string>>(new Map());
+  const ages = useMemo(() => new Map([...ageTexts].flatMap(([h, text]): [string, AgeRange][] => {
+    const age = parseAge(text);
+    return age ? [[h, age]] : [];
+  })), [ageTexts]);
+  const setAge = (who: string, text: string) => setAges((known) => new Map(known).set(who, text));
+  /** Faces to name later. Not saved: gone once the photo is closed. */
+  const [later, setLater] = useState<readonly UnnamedFace[]>([]);
+  /** The one of them being named now, by id. */
+  const [reopenedId, setReopened] = useState<number | null>(null);
+  const reopened = later.find((f) => f.id === reopenedId) ?? null;
+  const unnamed = useMemo(() => later.filter((f) => f.id !== reopenedId), [later, reopenedId]);
+  function reopen(face: UnnamedFace) {
+    choose(null);
+    setReopened(face.id);
+    setBox(face.rect);
+    setNaming(true);
+  }
+  /** Ends naming; the face reopened stays for later unless `drop`. */
+  function endNaming(drop = false) {
+    if (drop) setLater((all) => all.filter((f) => f.id !== reopenedId));
+    setReopened(null);
+    setBox(null);
+    setNaming(false);
+  }
+  /** Events the image was put on, or taken off again, since it was opened. */
+  const [eventChanges, setEventChanges] = useState<ReadonlyMap<string, boolean>>(new Map());
   /** When the image was made, as typed in "Who is this?"; kept from one
    * face to the next. */
   const [taken, setTaken] = useState<string | null>(null);
@@ -272,6 +303,9 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
     setNaming(false);
     choose(null);
     setAges(new Map());
+    setLater([]);
+    setReopened(null);
+    setEventChanges(new Map());
     setTaken(null);
     setOccasion(undefined);
     setSavedDate(undefined);
@@ -334,10 +368,7 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
 
   // Escape steps back out of marking (the box first) before it closes.
   function onEscape() {
-    if (naming || box) {
-      setBox(null);
-      setNaming(false);
-    } else if (editing) setEdited(null);
+    if (naming || box) endNaming(); else if (editing) setEdited(null);
     else if (chosen) choose(null);
     else if (marking) setMarking(false);
     else onClose();
@@ -375,11 +406,12 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
       setBox(null);
       // A click, then: on someone's box (the smallest there), it's about them.
       const at = drawn.current;
-      const area = (r: Region) => (r.rect[2] - r.rect[0]) * (r.rect[3] - r.rect[1]);
+      const area = (r: { rect: number[] }) => (r.rect[2] - r.rect[0]) * (r.rect[3] - r.rect[1]);
       const hit = at
-        ? regions.filter((r) => at[0] >= r.rect[0] && at[0] <= r.rect[2] && at[1] >= r.rect[1] && at[1] <= r.rect[3]).sort((a, b) => area(a) - area(b))[0]
+        ? [...regions, ...later].filter((r) => at[0] >= r.rect[0] && at[0] <= r.rect[2] && at[1] >= r.rect[1] && at[1] <= r.rect[3]).sort((a, b) => area(a) - area(b))[0]
         : undefined;
-      if (hit) choose(hit.handle);
+      if (hit && "id" in hit) reopen(hit);
+      else if (hit) choose(hit.handle);
       return;
     }
     choose(null);
@@ -407,12 +439,11 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
     }
   }
 
-  async function name(who: FaceWho, age: AgeRange | null) {
+  async function name(who: FaceWho, ageText: string) {
     const rect = box;
     if (!rect) return;
-    if (age && "handle" in who) setAges((known) => new Map(known).set(who.handle, age));
-    setBox(null);
-    setNaming(false);
+    if (ageText && "handle" in who) setAge(who.handle, ageText);
+    endNaming(true);
     if (faces) {
       await faces.onAdd(rect, who);
       return;
@@ -445,6 +476,26 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
         if (shownHandle.current !== on) return;
         setSavedDate(before);
         setTaken(null);
+      });
+    } catch (err) {
+      notifications.show({ color: "red", title: t("Not saved"), message: err instanceof Error ? err.message : String(err) });
+    }
+  }
+
+  async function addToEvent(event: string) {
+    if (faces) {
+      await faces.onAddToEvent(event);
+      return;
+    }
+    const on = handle;
+    const mark = (there: boolean) => shownHandle.current === on && setEventChanges((known) => new Map(known).set(event, there));
+    try {
+      const saved = await addImageToEventNow(on, event);
+      mark(true);
+      if (!saved) return;
+      showUndo(t("Image added to the event"), async () => {
+        await undoMarkFace(saved);
+        mark(false);
       });
     } catch (err) {
       notifications.show({ color: "red", title: t("Not saved"), message: err instanceof Error ? err.message : String(err) });
@@ -571,6 +622,17 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
                       </span>
                     </div>
                   ))}
+                  {marking && unnamed.map((f) => (
+                    <div
+                      key={f.id}
+                      style={{
+                        position: "absolute", pointerEvents: "none",
+                        left: `${f.rect[0]}%`, top: `${f.rect[1]}%`,
+                        width: `${f.rect[2] - f.rect[0]}%`, height: `${f.rect[3] - f.rect[1]}%`,
+                        border: "2px dashed var(--mantine-color-yellow-4)",
+                      }}
+                    />
+                  ))}
                   {editing && <RegionBox rect={editing} onCornerDown={boxDrag.onCornerDown} scale={scale} />}
                   {box && (
                     <div
@@ -641,8 +703,7 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
               variant="filled" color={marking ? "yellow" : "dark"} size={36} radius="xl"
               onClick={() => {
                 setMarking((m) => !m);
-                setBox(null);
-                setNaming(false);
+                endNaming();
                 choose(null);
               }}
               disabled={!src}
@@ -692,6 +753,23 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
             media={handle}
             marked={regions.filter((r) => r.type === "person").map((r) => r.handle)}
             ages={ages}
+            ageTexts={ageTexts}
+            onAge={setAge}
+            unnamed={unnamed}
+            reopened={reopened}
+            onReopen={(id) => {
+              const face = later.find((f) => f.id === id);
+              if (face) reopen(face);
+            }}
+            onLater={(said) => {
+              if (!box) return;
+              const id = reopenedId ?? Math.max(0, ...later.map((f) => f.id)) + 1;
+              setLater((all) => [...all.filter((f) => f.id !== id), { ...said, id, rect: box }]);
+              endNaming();
+            }}
+            onForget={() => endNaming(true)}
+            inEvent={(event) => (faces ? faces.inEvent(event) : eventChanges.get(event))}
+            onAddToEvent={addToEvent}
             taken={taken}
             onTaken={setTaken}
             occasion={occasion}
@@ -699,11 +777,8 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
             savedDate={faces?.date ?? savedDate}
             onSaveDate={saveDate}
             saveIcon={faces?.saveIcon}
-            onPick={(who, age) => void name(who, age)}
-            onCancel={() => {
-              setBox(null);
-              setNaming(false);
-            }}
+            onPick={(who, ageText) => void name(who, ageText)}
+            onCancel={() => endNaming()}
           />
         </Box>
       )}
