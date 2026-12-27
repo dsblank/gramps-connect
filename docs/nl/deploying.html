@@ -342,7 +342,7 @@ u de vorige versie op.</p>
 cd deploy
 docker compose pull app caddy            # de nieuwe images
 docker compose up -d                     # maakt opnieuw aan wat is gewijzigd
-docker compose restart caddy             # alleen als deploy/ratelimit.caddy is gewijzigd
+docker compose restart caddy             # alleen als deploy/*.caddy is gewijzigd
 </code></pre>
 <p>Meestal worden alleen <code>app</code> en <code>worker</code> opnieuw aangemaakt (<code>caddy</code> ook als
 het image is gewijzigd). <code>postgres</code> en <code>redis</code> blijven draaien, en alle

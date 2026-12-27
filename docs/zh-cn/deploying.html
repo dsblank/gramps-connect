@@ -177,7 +177,7 @@ docker compose cp app:/app/media  ./backup-media-$(date +%F)
 cd deploy
 docker compose pull app caddy            # 新镜像
 docker compose up -d                     # 重新创建有变化的部分
-docker compose restart caddy             # 仅当 deploy/ratelimit.caddy 有变化时
+docker compose restart caddy             # 仅当 deploy/*.caddy 有变化时
 </code></pre>
 <p>通常只有 <code>app</code> 和 <code>worker</code> 会被重新创建（<code>caddy</code> 的镜像有变化时它也会被重新创建）。<code>postgres</code> 和 <code>redis</code> 保持运行，所有数据都保留在 Docker 卷中。</p>
 <p><code>app</code> 在启动时迁移用户数据库，而 <code>worker</code> 会等到 <code>app</code> 已启动并能应答（“healthy”）后才启动。这样在更新迁移数据库时，不会有后台任务针对旧的数据库结构运行。在此期间 <code>up -d</code> 可能会在 “Waiting” 上停留一分钟左右。Caddy 不会自行察觉其配置文件的修改，所以需要重启。除非您确实想删除一切，否则永远不要给 <code>docker compose down</code> 加上 <code>-v</code>（见<a href="#notes">备注</a>）。</p>

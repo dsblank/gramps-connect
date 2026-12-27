@@ -362,7 +362,7 @@ is tagged, check that the Docker build has finished (the repo's
 cd deploy
 docker compose pull app caddy            # the new images
 docker compose up -d                     # recreate what changed
-docker compose restart caddy             # only if deploy/ratelimit.caddy changed
+docker compose restart caddy             # only if a deploy/*.caddy file changed
 </code></pre>
 <p>Usually only <code>app</code> and <code>worker</code> are recreated (<code>caddy</code> too when its image
 changed). <code>postgres</code> and <code>redis</code> keep running, and all data stays in

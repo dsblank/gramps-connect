@@ -399,7 +399,7 @@ Version.</p>
 cd deploy
 docker compose pull app caddy            # die neuen Images
 docker compose up -d                     # Geändertes neu erzeugen
-docker compose restart caddy             # nur wenn deploy/ratelimit.caddy sich geändert hat
+docker compose restart caddy             # nur wenn deploy/*.caddy sich geändert hat
 </code></pre>
 <p>Meist werden nur <code>app</code> und <code>worker</code> neu erzeugt (<code>caddy</code> auch, wenn sich
 sein Image geändert hat). <code>postgres</code> und <code>redis</code> laufen weiter, und alle

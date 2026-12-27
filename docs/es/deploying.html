@@ -389,7 +389,7 @@ descargará la versión anterior.</p>
 cd deploy
 docker compose pull app caddy            # las nuevas imágenes
 docker compose up -d                     # recrea lo que haya cambiado
-docker compose restart caddy             # solo si cambió deploy/ratelimit.caddy
+docker compose restart caddy             # solo si cambió deploy/*.caddy
 </code></pre>
 <p>Normalmente solo se recrean <code>app</code> y <code>worker</code> (también <code>caddy</code> cuando ha
 cambiado su imagen). <code>postgres</code> y <code>redis</code> siguen funcionando, y todos los
