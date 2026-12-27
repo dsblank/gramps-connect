@@ -236,6 +236,12 @@ connect to (a Content-Security-Policy `connect-src`), so a Gramplet can't
 simply send tree data elsewhere; add a site there if the app starts
 downloading from it.
 
+Caddy doesn't notice changes to these files on its own. When an update
+changes one of the `deploy/*.caddy` files, run
+`docker compose -f deploy/docker-compose.yml --env-file deploy/.env restart caddy`
+afterwards. An old `security-headers.caddy` blocks newer features that look
+things up on other sites.
+
 ## Notes
 
 - Data persists in named Docker volumes (`app-db`, `app-media`,
