@@ -31,10 +31,13 @@ function Picker({ onPick, naming = true }: { onPick: () => void; naming?: boolea
   const [taken, setTaken] = useState<string | null>(null);
   const [occasion, setOccasion] = useState<Occasion | null | undefined>(undefined);
   return (
-    <IdentifyPanel naming={naming} boxes={[]} chosen={null} onChoose={() => {}} editing={false} changed={false} onEdit={() => {}} onSaveBox={() => {}} onChangeBox={() => {}} occasion={occasion} onOccasion={setOccasion} exclude={new Set()} media="photo" marked={["anna"]} ages={NO_AGES} taken={taken} onTaken={setTaken} onSaveDate={onSaveDate} onPick={onPick} onCancel={() => {}} />
+    <IdentifyPanel naming={naming} boxes={[]} chosen={null} onChoose={() => {}} editing={false} changed={false} onEdit={() => {}} onSaveBox={() => {}} onChangeBox={() => {}} occasion={occasion} onOccasion={setOccasion} exclude={new Set()} media="photo" marked={["anna"]} ages={NO_AGES} ageTexts={NO_AGES} onAge={() => {}} unnamed={NONE} reopened={null} onReopen={() => {}} onLater={onLater} onForget={() => {}} inEvent={() => undefined} onAddToEvent={onAddToEvent} taken={taken} onTaken={setTaken} onSaveDate={onSaveDate} onPick={onPick} onCancel={() => {}} />
   );
 }
 const NO_AGES = new Map();
+const NONE: [] = [];
+const onLater = vi.fn();
+const onAddToEvent = vi.fn(async () => {});
 const open = (onPick = vi.fn()) => {
   renderWithProviders(<Picker onPick={onPick} />);
   return onPick;
@@ -52,7 +55,7 @@ it("offers likely people with the reason, and names one with a click", async () 
   const onPick = open();
   await waitFor(() => expect(screen.getByText("Anna's sister, about 34 in 1921")).toBeTruthy());
   fireEvent.click(screen.getByText("Mary Berg"));
-  expect(onPick).toHaveBeenCalledWith({ handle: "mary", label: "Mary Berg" }, null);
+  expect(onPick).toHaveBeenCalledWith({ handle: "mary", label: "Mary Berg" }, "");
 });
 
 it("goes by the age typed, and passes it on", async () => {
@@ -61,7 +64,7 @@ it("goes by the age typed, and passes it on", async () => {
   fireEvent.change(screen.getByLabelText("How old are they in the image?"), { target: { value: "before 12" } });
   expect(screen.queryByText("Mary Berg")).toBeNull();
   fireEvent.click(screen.getByText("Tom Berg"));
-  expect(onPick).toHaveBeenCalledWith({ handle: "tom", label: "Tom Berg" }, { min: 0, max: 12 });
+  expect(onPick).toHaveBeenCalledWith({ handle: "tom", label: "Tom Berg" }, "before 12");
 });
 
 it("puts who took part in the occasion first, and dates the image by it", async () => {
@@ -74,6 +77,8 @@ it("puts who took part in the occasion first, and dates the image by it", async 
   await waitFor(() => expect((screen.getByLabelText("When was the image made?") as HTMLInputElement).value).toBe("1905"));
   expect(screen.getAllByText(/ Berg$/).map((e) => e.textContent)).toEqual(["Mary Berg", "Alma Berg"]);
   expect(screen.getByText("Anna's sister, Marriage, about 18 in 1905")).toBeTruthy();
+  fireEvent.click(screen.getByText("Add the image to this event"));
+  expect(onAddToEvent).toHaveBeenCalledWith("w");
 });
 
 it("asks only about the image until a box is drawn", async () => {
@@ -83,12 +88,19 @@ it("asks only about the image until a box is drawn", async () => {
   expect(screen.getByText(/Drag a box/)).toBeTruthy();
 });
 
+it("keeps a face for later with what was said of it", async () => {
+  open();
+  fireEvent.change(await screen.findByLabelText("How old are they in the image?"), { target: { value: "about 6" } });
+  fireEvent.click(screen.getByText("Name later"));
+  expect(onLater).toHaveBeenCalledWith({ age: { min: 5, max: 7 }, ageText: "about 6", gender: "U" });
+});
+
 it("starts a new person with the button too", async () => {
   const onPick = open();
   fireEvent.click(await screen.findByRole("button", { name: "New Person" }));
   fireEvent.change(screen.getByLabelText("First name"), { target: { value: "Otto" } });
   fireEvent.click(screen.getByText("Add"));
-  expect(onPick).toHaveBeenCalledWith({ first: "Otto", surname: "", gender: "U" }, null);
+  expect(onPick).toHaveBeenCalledWith({ first: "Otto", surname: "", gender: "U" }, "");
 });
 
 it("goes by the gender chosen, and gives it to a new person", async () => {
@@ -103,7 +115,7 @@ it("goes by the gender chosen, and gives it to a new person", async () => {
   fireEvent.click(await screen.findByText("New Person: Otto Hall"));
   expect((screen.getByRole("textbox", { name: "Gender" }) as HTMLInputElement).value).toBe("Male");
   fireEvent.click(screen.getByText("Add"));
-  expect(onPick).toHaveBeenCalledWith({ first: "Otto", surname: "Hall", gender: "M" }, null);
+  expect(onPick).toHaveBeenCalledWith({ first: "Otto", surname: "Hall", gender: "M" }, "");
 });
 
 it("starts from the photo's date, and goes by one typed instead", async () => {

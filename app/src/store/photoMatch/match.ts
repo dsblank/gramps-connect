@@ -233,27 +233,104 @@ export interface Match {
   event: FamilyEvent | null;
 }
 
+/** How much someone belongs in the photo in a given year, not counting what
+ * the face looks like, and why. */
+function belonging(person: Candidate, occasion: OccasionFit | null | undefined): (year: number) => { near: number; kin: [string, number][]; part: FamilyEvent | null } {
+  const events = (occasion?.events ?? []).map((event) => ({ event, span: dateSpan(event.date) }));
+  const theirs = events.filter((e) => e.event.people.includes(person.handle));
+  const invited = events.filter((e) => e.event.people.some((h) => occasion!.familyOf(h).has(person.handle)));
+  return (year) => {
+    const kin = [...person.kin].map(([handle, closeness]): [string, number] => [handle, closeness * togetherIn(person.joined?.get(handle), year)]);
+    let near = (person.attached ? ATTACHED : 0) + kin.reduce((sum, [, add]) => sum + add, 0);
+    const now = (e: { span: Span | null }) => !e.span || overlaps(e.span, year);
+    const part = theirs.find(now)?.event ?? null;
+    if (part) near += TOOK_PART;
+    else if (invited.some(now)) near *= GUEST;
+    return { near, kin, part };
+  };
+}
+
+/** A face in the photo nobody has named yet, by what it looks like. */
+export interface OtherFace {
+  age: AgeRange | null;
+  gender: FaceGender;
+}
+/** What the other unnamed faces say about this one. */
+export interface OtherFaces {
+  /** The years, narrowed to those when somebody fits each of them. */
+  years: PhotoYears;
+  /** How likely someone isn't one of the others, 0 to 1. */
+  free: (person: Candidate, year: number) => number;
+}
+/** The chance a face is somebody who isn't among the candidates at all. */
+const STRANGER = 0.05;
+/** The ages people in photos mostly are, to say how likely a stranger is to
+ * be the one typed. */
+const USUAL_AGES = 70;
+
+function stranger({ age, gender }: OtherFace): number {
+  return STRANGER * (age ? Math.min(1, (age.max - age.min + AGE_SLACK) / USUAL_AGES) : 1) * (gender === "U" ? 1 : 0.5);
+}
+
+/** Judges the faces together: a year counts for as much as the family of
+ * that year has someone to suit every face, and nobody is two faces. The
+ * second part takes the others one at a time, which is exact for two faces
+ * and close enough for more. */
+export function weighFaces(
+  candidates: readonly Candidate[],
+  years: PhotoYears,
+  faces: readonly OtherFace[],
+  { maxAge, occasion = null }: { maxAge?: number; occasion?: OccasionFit | null } = {},
+): OtherFaces {
+  const telling = faces.filter((f) => f.age || f.gender !== "U");
+  if (!telling.length) return { years, free: () => 1 };
+  const belongs = new Map(candidates.map((p) => [p, belonging(p, occasion)]));
+  const weights = years.map(({ year }) => candidates
+    .map((person) => ({ person, alive: aliveIn(person, year, maxAge) }))
+    .filter((c) => c.alive > 0)
+    .map(({ person, alive }) => ({ person, weight: alive * belongs.get(person)!(year).near })));
+  // Against the year with the most family there, not each year's own: with
+  // few of them alive, a face is that much likelier to be a stranger.
+  const most = Math.max(...weights.map((all) => all.reduce((sum, w) => sum + w.weight, 0))) || 1;
+  /** By year: everyone's share of each face, by handle, and their sum. */
+  const shares = new Map(years.map(({ year }, y) => [year, telling.map((face) => {
+    const of = new Map<string, number>();
+    let sum = 0;
+    for (const { person, weight } of weights[y]) {
+      const share = (weight / most) * genderFit(person.gender, face.gender) * ageFit(person.birth, year, face.age);
+      if (!share) continue;
+      of.set(person.handle, share);
+      sum += share;
+    }
+    return { stranger: stranger(face), sum, of };
+  })]));
+  return {
+    years: scaled(years.map(({ year, weight }) => ({ year, weight: shares.get(year)!.reduce((w, s) => w * (s.stranger + s.sum), weight) }))) ?? years,
+    free: (person, year) => (shares.get(year) ?? []).reduce((w, s) => (w * (s.stranger + s.sum - (s.of.get(person.handle) ?? 0))) / (s.stranger + s.sum), 1),
+  };
+}
+
 /** The likeliest people first. People who can't be in it (not yet born,
  * already dead, not yet in the family, nowhere near the typed age, or of the
  * other gender) are left out. */
 export function rankPeople(
   candidates: readonly Candidate[],
   years: PhotoYears,
-  { age = null, gender = "U", places = [], maxAge, occasion = null }: {
+  { age = null, gender = "U", places = [], maxAge, occasion = null, free = () => 1 }: {
     age?: AgeRange | null;
     gender?: FaceGender;
     places?: readonly string[];
     maxAge?: number;
     occasion?: OccasionFit | null;
+    /** From weighFaces(), with its years. */
+    free?: OtherFaces["free"];
   } = {},
 ): Match[] {
   const matches: Match[] = [];
-  const events = (occasion?.events ?? []).map((e) => ({ event: e, span: dateSpan(e.date), guests: new Set(e.people.flatMap((h) => [...occasion!.familyOf(h)])) }));
   for (const person of candidates) {
     const suits = genderFit(person.gender, gender);
     if (!suits) continue;
-    const theirs = events.filter((e) => e.event.people.includes(person.handle));
-    const invited = events.filter((e) => e.guests.has(person.handle));
+    const belongs = belonging(person, occasion);
     let fit = 0;
     let score = 0;
     /** What each relation adds, over the years. */
@@ -264,19 +341,10 @@ export function rankPeople(
       const base = weight * aliveIn(person, year, maxAge) * ageFit(person.birth, year, age);
       if (!base) continue;
       fit += base;
-      let near = person.attached ? ATTACHED : 0;
-      for (const [handle, closeness] of person.kin) {
-        const add = closeness * togetherIn(person.joined?.get(handle), year);
-        near += add;
-        adds.set(handle, (adds.get(handle) ?? 0) + base * add);
-      }
-      const now = (e: { span: Span | null }) => !e.span || overlaps(e.span, year);
-      const own = theirs.find(now);
-      if (own) {
-        near += TOOK_PART;
-        if (!part || base > part.weight) part = { event: own.event, weight: base };
-      } else if (invited.some(now)) near *= GUEST;
-      score += base * near;
+      const { near, kin, part: event } = belongs(year);
+      for (const [handle, add] of kin) adds.set(handle, (adds.get(handle) ?? 0) + base * add);
+      if (event && (!part || base > part.weight)) part = { event, weight: base };
+      score += base * near * free(person, year);
     }
     // Dead, unborn, the wrong age, or not in the family yet.
     if (fit < 0.02 || score < 0.002) continue;
