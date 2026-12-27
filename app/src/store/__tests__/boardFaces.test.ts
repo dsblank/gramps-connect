@@ -91,8 +91,9 @@ describe("buildFace", () => {
 
   it("creates a new person, in the photo, in the same change", () => {
     const b = new ChangeBuilder({});
-    const made = buildFace(b, "M1", [1, 2, 20, 25], { first: "Edith", surname: "Hall" });
+    const made = buildFace(b, "M1", [1, 2, 20, 25], { first: "Edith", surname: "Hall", gender: "F" });
     const after = applyChanges({}, [b.change("x")]);
     expect(subjectsOnBoard([], after, "M1")).toEqual([{ cls: "Person", handle: made, label: "Edith Hall", rect: [1, 2, 20, 25] }]);
+    expect(after[made].gender).toBe(0);
   });
 });

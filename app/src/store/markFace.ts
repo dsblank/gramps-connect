@@ -12,7 +12,7 @@ import { titleOf } from "./board/view";
 
 import { t } from "../i18n/i18n";
 /** Who the box is: someone in the tree, or a new person by name. */
-export type FaceWho = { handle: string; label: string } | { first: string; surname: string };
+export type FaceWho = { handle: string; label: string } | { first: string; surname: string; gender?: "F" | "M" | "U" };
 
 export function faceWhoLabel(who: FaceWho): string {
   return "handle" in who ? who.label : [who.first, who.surname].filter(Boolean).join(" ");
@@ -21,7 +21,7 @@ export function faceWhoLabel(who: FaceWho): string {
 /** Builds the change: `who` (made first, when new) is in photo `media`,
  * with their face at `rect`. `base` must hold an existing person's record. */
 export function buildFace(b: ChangeBuilder, media: string, rect: number[], who: FaceWho): string {
-  const person = "handle" in who ? who.handle : newPerson(b, { first: who.first, surname: who.surname });
+  const person = "handle" in who ? who.handle : newPerson(b, { first: who.first, surname: who.surname, gender: who.gender });
   setMediaRegion(b, person, media, rect as Region);
   return person;
 }

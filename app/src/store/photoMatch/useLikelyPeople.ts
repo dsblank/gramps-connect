@@ -1,6 +1,6 @@
 // The likely people "Who is this?" offers before anything is typed, each
 // with the reason in a few words. Loaded once per photo and set of marked
-// people; a typed age only re-ranks what's already here.
+// people; a typed age or a gender only re-ranks what's already here.
 import { useEffect, useMemo, useState } from "react";
 import { getToken } from "../../auth/auth";
 import { t } from "../../i18n/i18n";
@@ -9,7 +9,7 @@ import { useDisplaySettings } from "../displaySettings";
 import { displayPlaceTitle } from "../placeIndex";
 import { fetchRelationshipPaths } from "../relationshipPathsApi";
 import { loadPeople, loadPhotoContext, type PhotoContext, type PhotoPeople } from "./load";
-import { dateSpan, photoYears, rankPeople, yearSummary, type AgeRange, type Match } from "./match";
+import { dateSpan, photoYears, rankPeople, yearSummary, type AgeRange, type FaceGender, type Match } from "./match";
 
 export const SHOWN = 5;
 /** A photo dated within this many years gets ages; wider, birth years. */
@@ -36,11 +36,12 @@ export function ageReason(match: Match, when: { year: number; width: number }): 
 
 const pairKey = (from: string, to: string) => `${from}\n${to}`;
 
-export function useLikelyPeople({ media, marked, ages, age, taken }: {
+export function useLikelyPeople({ media, marked, ages, age, gender, taken }: {
   media: string;
   marked: string[];
   ages: ReadonlyMap<string, AgeRange>;
   age: AgeRange | null;
+  gender: FaceGender;
   /** When someone said the photo was taken: null for "no idea", undefined
    * to go by the photo's own date. Must be the same object until it changes. */
   taken: GrampsDate | null | undefined;
@@ -90,9 +91,9 @@ export function useLikelyPeople({ media, marked, ages, age, taken }: {
     );
   }, [loaded, ages, taken, maxAge]);
   const top = useMemo(
-    () => (loaded && years ? rankPeople(loaded.people.candidates, years, { age, places: loaded.context.places, maxAge }).slice(0, SHOWN) : []),
+    () => (loaded && years ? rankPeople(loaded.people.candidates, years, { age, gender, places: loaded.context.places, maxAge }).slice(0, SHOWN) : []),
     // `age` is a new object on every render.
-    [loaded, years, age?.min, age?.max, maxAge],
+    [loaded, years, age?.min, age?.max, gender, maxAge],
   );
 
   // Gramps' own word for each relationship, in the user's language.

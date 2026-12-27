@@ -1,12 +1,12 @@
 import type { GrampsDate } from "@gramps-connect/gramps-date";
 import { describe, expect, it } from "vitest";
-import { aliveIn, dateSpan, photoYears, rankPeople, yearSummary, type Candidate, type Span } from "../match";
+import { aliveIn, dateSpan, genderFit, photoYears, rankPeople, yearSummary, type Candidate, type Span } from "../match";
 
 const date = (year: number, more: Partial<GrampsDate> = {}): GrampsDate =>
   ({ modifier: 0, quality: 0, calendar: 0, dateval: [0, 0, year, false], text: "", newyear: 0, ...more }) as GrampsDate;
 const year = (y: number): Span => ({ min: y, max: y + 1 });
 const person = (handle: string, birth: number | null, death: number | null, more: Partial<Candidate> = {}): Candidate => ({
-  handle, name: handle, given: handle, birth: birth === null ? null : year(birth), death: death === null ? null : year(death),
+  handle, name: handle, given: handle, gender: 2, birth: birth === null ? null : year(birth), death: death === null ? null : year(death),
   places: new Set(), kin: new Map([["anna", 1]]), ...more,
 });
 const order = (...args: Parameters<typeof rankPeople>) => rankPeople(...args).map((m) => m.person.handle);
@@ -24,6 +24,20 @@ describe("dateSpan", () => {
     expect(dateSpan(null)).toBeNull();
     expect(dateSpan(date(0))).toBeNull();
     expect(dateSpan(date(1921, { modifier: 6, text: "in the summer" }))).toBeNull();
+  });
+});
+
+describe("gender", () => {
+  const people = [person("kim", 1890, 1970), person("sam", 1890, 1970, { gender: 3 }), person("mary", 1890, 1970, { gender: 0 }), person("tom", 1890, 1970, { gender: 1 })];
+  const years = photoYears(year(1921), []);
+  it("rules out only the opposite, and puts sure matches first", () => {
+    expect(order(people, years, { gender: "M" })).toEqual(["tom", "kim", "sam"]);
+    expect(order(people, years, { gender: "F" })).toEqual(["mary", "kim", "sam"]);
+    expect(genderFit(2, "M")).toBeLessThan(genderFit(1, "M"));
+  });
+  it("leaves everyone in when it's unknown", () => {
+    expect(order(people, years, { gender: "U" })).toEqual(order(people, years));
+    expect(order(people, years)).toHaveLength(4);
   });
 });
 
