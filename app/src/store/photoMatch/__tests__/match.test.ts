@@ -191,3 +191,28 @@ describe("rankPeople", () => {
     expect([first.person.handle, first.place]).toEqual(["b", "ohio"]);
   });
 });
+
+describe("estimated dates", () => {
+  const guess = (min: number, max: number): Span => ({ min, max, estimated: true });
+  const about = (handle: string, birth: Span | null, death: Span | null = null) => ({ ...person(handle, null, null), birth, death });
+  const in1921 = photoYears(year(1921), []);
+  it("put a recorded date first, then a likely estimate, then none, then an unlikely one", () => {
+    const people = [about("later", guess(1930, 1960)), person("undated", null, null), about("likely", guess(1880, 1910)), person("sister", 1895, null)];
+    expect(order(people, in1921)).toEqual(["sister", "likely", "undated", "later"]);
+  });
+  it("tell people without a birth date apart by a typed age", () => {
+    const people = [about("aunt", guess(1850, 1880)), about("niece", guess(1905, 1920))];
+    expect(order(people, in1921, { age: { min: 5, max: 10 } })[0]).toBe("niece");
+    expect(order(people, in1921, { age: { min: 50, max: 60 } })[0]).toBe("aunt");
+  });
+  it("of a death say nothing between their ends", () => {
+    const anna = { birth: year(1850), death: guess(1875, 1960) };
+    expect(aliveIn(anna, 1917)).toBe(aliveIn({ ...anna, death: null }, 1917));
+    // Known to be alive at 85.
+    expect(aliveIn({ ...anna, death: guess(1935, 1960) }, 1934)).toBe(1);
+    expect(aliveIn({ birth: guess(1840, 1870), death: guess(1875, 1890) }, 1900)).toBeLessThan(0.1);
+  });
+  it("never overrule a recorded death", () => {
+    expect(aliveIn({ birth: guess(1840, 1870), death: year(1900) }, 1921)).toBe(0);
+  });
+});

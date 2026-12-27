@@ -27,10 +27,13 @@ export interface LikelyPerson {
   reason: string;
 }
 
-/** Their age then, or when they were born; "" with no birth date. */
+/** Their age then, or when they were born; "" with nothing to go by. */
 export function ageReason(match: Match, when: { year: number; width: number }): string {
   const { birth } = match.person;
-  if (!birth) return "";
+  if (!birth || birth.open) return "";
+  if (birth.estimated) {
+    return t("probably born {from}–{to}").replace("{from}", String(Math.floor(birth.min))).replace("{to}", String(Math.floor(birth.max)));
+  }
   const born = Math.floor((birth.min + birth.max) / 2);
   const age = when.year - born;
   if (when.width > DATED_WITHIN || age < 1) return t("born {year}").replace("{year}", String(born));

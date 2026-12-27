@@ -3256,6 +3256,7 @@
  "primary information": "primaire informatie",
  "private records included": "privérecords inbegrepen",
  "private records left out": "privérecords weggelaten",
+ "probably born {from}–{to}": "waarschijnlijk geboren {from}–{to}",
  "requires": "vereist",
  "right-click to put a place on the map": "klik met de rechtermuisknop om een plaats op de kaart te zetten",
  "row(), html(), and print() all add to the result instead of replacing it -- call any of them as many times as you like, in any order, and each shows up in the order it was called, even a traceback if the code crashed partway through.": "row(), html() en print() voegen allemaal iets aan het resultaat toe in plaats van het te vervangen. Roep ze zo vaak aan als u wilt, in elke volgorde: alles verschijnt in de volgorde van aanroepen, ook een foutmelding als de code halverwege is vastgelopen.",

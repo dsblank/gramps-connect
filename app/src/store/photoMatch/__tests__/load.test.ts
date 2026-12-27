@@ -8,9 +8,11 @@ vi.mock("../../objectDetail", async (original) => ({
   fetchObjectExtended: async () => detail.current,
 }));
 
-import { loadEvent, loadPeople, loadPhotoContext } from "../load";
+import { dateToSdn } from "@gramps-connect/gramps-date";
+import { estimateSpan, loadEvent, loadPeople, loadPhotoContext } from "../load";
 
 const dated = (year: number) => ({ modifier: 0, quality: 0, calendar: 0, dateval: [0, 0, year, false], text: "", newyear: 0 });
+const estimate = (name: string, year: number) => ({ type: { string: name }, value: String(dateToSdn(0, year, 1, 1)), private: false });
 const row = (handle: string, events: string[] = [], birth = -1, families: string[] = []) => ({
   handle, gender: 0, primary_name: { first_name: handle, surname_list: [] }, birth_ref_index: birth, death_ref_index: -1,
   family_list: families, parent_family_list: [],
@@ -31,7 +33,7 @@ beforeEach(() => {
     } else if (url.includes("/families/")) items = [{ handle: "f", father_handle: "uncle", mother_handle: "anna", child_ref_list: [], event_ref_list: [{ ref: "wedding" }] }];
     else if (where.startsWith("handle in [")) items = [row("anna", ["born"], 0, ["f"])];
     else if (where.startsWith("handle in ancestors") && where.includes("generations=1) or handle in descendants")) items = [row("sister", ["baptized"])];
-    else if (where.startsWith("handle in ancestors")) items = [row("sister", ["baptized"]), row("uncle")];
+    else if (where.startsWith("handle in ancestors")) items = [row("sister", ["baptized"]), { ...row("uncle"), attribute_list: [estimate("birth_est_min", 1870), estimate("birth_est_max", 1900), estimate("death_est_min", 1912)] }];
     return new Response(JSON.stringify({ items }), { status: 200 });
   });
 });
@@ -44,6 +46,23 @@ it("finds the family of the people marked, the nearer relationship counting", as
   // Baptism stands in for a missing birth.
   expect(candidates[0].birth).toEqual({ min: 1892, max: 1893 });
   expect([...candidates[0].places]).toEqual(["ohio"]);
+});
+
+it("fills in missing dates with the stored estimates, recorded ones coming first", async () => {
+  const { candidates } = await loadPeople("tok", ["anna"], []);
+  expect(candidates[1].birth).toEqual({ min: 1870, max: 1900, estimated: true });
+  expect(candidates[1].death).toEqual({ min: 1912, max: Infinity, estimated: true, open: true });
+  const both = [estimate("birth_est_min", 1700), estimate("birth_est_max", 1720)];
+  apiFetch.mockImplementation(async (url: string) => {
+    const items = url.includes("/people/") ? [{ ...row("anna", ["born"], 0), attribute_list: both }] : url.includes("/events/") ? [{ handle: "born", date: dated(1890), type: { value: 12 }, place: null }] : [];
+    return new Response(JSON.stringify({ items }), { status: 200 });
+  });
+  expect((await loadPeople("tok", ["anna"], [])).marked[0].birth).toEqual({ min: 1890, max: 1891 });
+});
+
+it("closes an estimated birth with one limit", () => {
+  expect(estimateSpan([{ name: "birth_est_max", value: String(dateToSdn(0, 1900, 1, 1)), hidden: false }], "birth")).toEqual({ min: 1860, max: 1900, estimated: true, open: true });
+  expect(estimateSpan([], "birth")).toBeNull();
 });
 
 it("knows who married in when, and what the family took part in", async () => {

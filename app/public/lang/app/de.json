@@ -3257,6 +3257,7 @@
  "primary information": "primäre Information",
  "private records included": "vertrauliche Datensätze enthalten",
  "private records left out": "vertrauliche Datensätze weggelassen",
+ "probably born {from}–{to}": "wahrscheinlich geboren {from}–{to}",
  "requires": "benötigt",
  "right-click to put a place on the map": "Rechtsklick, um einen Ort auf die Karte zu setzen",
  "row(), html(), and print() all add to the result instead of replacing it -- call any of them as many times as you like, in any order, and each shows up in the order it was called, even a traceback if the code crashed partway through.": "row(), html() und print() ergänzen alle das Ergebnis, statt es zu ersetzen – rufe sie beliebig oft und in beliebiger Reihenfolge auf, jedes erscheint in der Reihenfolge des Aufrufs, sogar ein Traceback, wenn der Code mittendrin abgestürzt ist.",

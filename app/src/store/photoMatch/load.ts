@@ -2,17 +2,18 @@
 // of the people marked in it. The server walks the family from those people
 // only (its ancestors()/descendants()/siblings_of()/spouses_of() query
 // functions), so this costs the same on a large tree as on a small one.
-import type { GrampsDate } from "@gramps-connect/gramps-date";
+import { gregorianYmd, type GrampsDate } from "@gramps-connect/gramps-date";
 import { API_BASE } from "../../config";
 import { parseErrorMessage } from "../api";
 import { apiFetch } from "../apiFetch";
+import { storedOn, type StoredEstimate } from "../lifeEstimate/attributes";
 import { formatDisplayName } from "../nameDisplay";
 import { fetchObjectExtended } from "../objectDetail";
 import { EVENT_VIEW, MEDIA_VIEW } from "../views";
 import { typeName } from "../board/view";
 import { coupleSince, joinedFamily, type FamilyLink } from "./family";
 import { NOT_AN_OCCASION } from "./imageFacts";
-import { CLOSENESS, dateSpan, type Candidate, type FamilyEvent, type MatchPerson, type Span } from "./match";
+import { CLOSENESS, dateSpan, OPEN_YEARS, type Candidate, type FamilyEvent, type MatchPerson, type Span } from "./match";
 
 /** Marked people whose family is looked up, and relatives considered. */
 export const MAX_MARKED = 6;
@@ -119,6 +120,7 @@ interface PersonRow {
   death_ref_index: number | null;
   family_list: string[] | null;
   parent_family_list: string[] | null;
+  attribute_list?: unknown;
 }
 interface FamilyRow {
   handle: string;
@@ -134,7 +136,7 @@ interface EventRow {
   place: string | null;
 }
 
-const PERSON_FIELDS = ["handle", "gender", "primary_name", "event_ref_list", "birth_ref_index", "death_ref_index", "family_list", "parent_family_list"];
+const PERSON_FIELDS = ["handle", "gender", "primary_name", "event_ref_list", "birth_ref_index", "death_ref_index", "family_list", "parent_family_list", "attribute_list"];
 const FAMILY_FIELDS = ["handle", "father_handle", "mother_handle", "child_ref_list", "event_ref_list"];
 // gen/lib/eventroletype.py and eventtype.py values. Baptism stands in for a
 // missing birth and burial for a death, as in Gramps' own lists.
@@ -144,6 +146,22 @@ const NEAR_DEATH = new Set([19, 24]); // BURIAL, CREMATION
 
 const WEDDING = new Set([1, 10]); // MARRIAGE, MARR_ALT
 const NEAR_WEDDING = new Set([2, 3, 4, 5]); // settlement, license, contract, banns
+
+/** A stored estimate (Tools > Estimate Birth and Death Dates) in years. A
+ * birth with one limit gets another; a death can stay open. */
+export function estimateSpan(estimates: readonly StoredEstimate[], what: "birth" | "death"): Span | null {
+  const at = (end: "min" | "max"): number | null => {
+    const day = Number(estimates.find((e) => e.name === `${what}_est_${end}`)?.value);
+    if (!day) return null;
+    const [year, month] = gregorianYmd(day);
+    return year + (month - 1) / 12;
+  };
+  const [min, max] = [at("min"), at("max")];
+  if (min === null && max === null) return null;
+  if (min !== null && max !== null) return { min, max, estimated: true };
+  const reach = what === "birth" ? OPEN_YEARS : Infinity;
+  return { min: min ?? max! - reach, max: max ?? min! + reach, estimated: true, open: true };
+}
 
 function toPerson(row: PersonRow, events: ReadonlyMap<string, EventRow>): MatchPerson {
   const refs = row.event_ref_list ?? [];
@@ -155,14 +173,15 @@ function toPerson(row: PersonRow, events: ReadonlyMap<string, EventRow>): MatchP
     const main = index !== null && index >= 0 ? dateSpan(events.get(refs[index]?.ref ?? "")?.date) : null;
     return main ?? own.filter((e) => near.has(e.type?.value ?? -1)).map((e) => dateSpan(e.date)).find((d) => d !== null) ?? null;
   };
+  const estimates = storedOn(row.attribute_list);
   return {
     handle: row.handle,
     // "Surname, Given" leaves its comma behind when there's no surname.
     name: formatDisplayName(row.primary_name).replace(/^,\s*/, ""),
     given: row.primary_name.call || row.primary_name.first_name || formatDisplayName(row.primary_name),
     gender: row.gender,
-    birth: life(row.birth_ref_index, NEAR_BIRTH),
-    death: life(row.death_ref_index, NEAR_DEATH),
+    birth: life(row.birth_ref_index, NEAR_BIRTH) ?? estimateSpan(estimates, "birth"),
+    death: life(row.death_ref_index, NEAR_DEATH) ?? estimateSpan(estimates, "death"),
     places: new Set(own.map((e) => e.place ?? "").filter(Boolean)),
   };
 }
@@ -229,7 +248,8 @@ export async function loadPeople(token: string, marked: string[], attached: stri
   );
 
   const people = wanted.map((h) => toPerson(rows.get(h)!, events));
-  const births = new Map(people.map((p) => [p.handle, p.birth]));
+  // An estimate may itself come from the wedding or the children.
+  const births = new Map(people.map((p) => [p.handle, p.birth?.estimated ? null : p.birth]));
   const families = familyRows.map((f): FamilyLink => {
     const children = (f.child_ref_list ?? []).map((c) => c.ref ?? "").filter(Boolean);
     const dated = (types: Set<number>) =>

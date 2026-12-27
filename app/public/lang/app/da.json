@@ -3361,6 +3361,7 @@
  "primary information": "førstehåndsoplysning",
  "private records included": "private poster medtaget",
  "private records left out": "private poster udeladt",
+ "probably born {from}–{to}": "sandsynligvis født {from}–{to}",
  "requires": "kræver",
  "right-click to put a place on the map": "højreklik for at sætte et sted på kortet",
  "row(), html(), and print() all add to the result instead of replacing it -- call any of them as many times as you like, in any order, and each shows up in the order it was called, even a traceback if the code crashed partway through.": "row(), html() og print() tilføjer alle til resultatet i stedet for at erstatte det. Kald dem så mange gange, du vil, i den rækkefølge, du vil; de vises i den rækkefølge, de blev kaldt, også en fejlmeddelelse, hvis koden gik ned undervejs.",
