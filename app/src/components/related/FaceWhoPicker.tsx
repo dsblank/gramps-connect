@@ -7,7 +7,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { t } from "../../i18n/i18n";
 import { useListSearch } from "../../store/listSearch";
 import { PERSON_VIEW } from "../../store/views";
-import { DateTypingHelp } from "../DateInput";
+import { AgeTypingHelp, DateTypingHelp } from "../DateInput";
 import { pickerResultLabel } from "../RefPickerField";
 import type { FaceWho } from "../../store/markFace";
 import { formatDisplayDate, parseDisplayDate } from "../../store/placeIndex";
@@ -98,14 +98,18 @@ export function FaceWhoPicker({ known = [], exclude, media, marked, ages, taken,
                 />
                 <Box mb={4} style={{ display: "inline-flex" }}><DateTypingHelp plain /></Box>
               </Group>
-              <TextInput
-                size="xs"
-                label={t("How old are they in the image?")}
-                placeholder={t("35, 30-45, 40s, child, elderly")}
-                value={ageText}
-                error={!!ageText.trim() && !age}
-                onChange={(e) => setAgeText(e.currentTarget.value)}
-              />
+              <Group gap="xs" align="flex-end" wrap="nowrap">
+                <TextInput
+                  size="xs"
+                  style={{ flex: 1 }}
+                  label={t("How old are they in the image?")}
+                  placeholder={t("35, about 40, before 12, between 30 and 45")}
+                  value={ageText}
+                  error={!!ageText.trim() && !age}
+                  onChange={(e) => setAgeText(e.currentTarget.value)}
+                />
+                <Box mb={4} style={{ display: "inline-flex" }}><AgeTypingHelp /></Box>
+              </Group>
             </>
           )}
           {likely.length > 0 && (

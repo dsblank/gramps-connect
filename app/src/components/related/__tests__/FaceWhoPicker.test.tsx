@@ -46,10 +46,10 @@ it("offers likely people with the reason, and names one with a click", async () 
 it("goes by the age typed, and passes it on", async () => {
   const onPick = open();
   await waitFor(() => expect(screen.getByText("Mary Berg")).toBeTruthy());
-  fireEvent.change(screen.getByLabelText("How old are they in the image?"), { target: { value: "child" } });
+  fireEvent.change(screen.getByLabelText("How old are they in the image?"), { target: { value: "before 12" } });
   expect(screen.queryByText("Mary Berg")).toBeNull();
   fireEvent.click(screen.getByText("Tom Berg"));
-  expect(onPick).toHaveBeenCalledWith({ handle: "tom", label: "Tom Berg" }, { min: 2, max: 12 });
+  expect(onPick).toHaveBeenCalledWith({ handle: "tom", label: "Tom Berg" }, { min: 0, max: 12 });
 });
 
 it("starts from the photo's date, and goes by one typed instead", async () => {
