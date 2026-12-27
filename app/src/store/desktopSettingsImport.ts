@@ -18,13 +18,13 @@ import {
   type CustomNameFormat,
   isValidIdTemplate,
   isValidAboutRange,
-  isValidMaxAge,
   type DisplaySettings,
   type IdType,
   type PlaceFormatDef,
 } from "./displaySettings";
 
 import { N_ } from "../i18n/i18n";
+import { isValidLiving, type LivingSettings } from "./lifeEstimate/limits";
 // -- gramps.ini --
 
 export interface IniValue {
@@ -178,7 +178,7 @@ const DESKTOP_ID_KEYS: Record<IdType, string> = {
   note: "nprefix",
 };
 
-export type ImportKey = "date" | "name" | "placeAuto" | "placeFormats" | "placeActive" | "ids" | "livingAge" | "aboutRange" | "citation";
+export type ImportKey = "date" | "name" | "placeAuto" | "placeFormats" | "placeActive" | "ids" | "livingAge" | "siblingGap" | "minGeneration" | "avgGeneration" | "aboutRange" | "citation";
 
 export interface ImportItem {
   key: ImportKey;
@@ -338,17 +338,24 @@ export function buildImportItems(input: ImportInput): ImportItem[] {
     });
   }
 
-  const maxAgeValue = ini.get("behavior.max-age-prob-alive");
-  const maxAge = intValue(maxAgeValue);
-  if (maxAgeValue && maxAge !== null) {
-    const usable = isValidMaxAge(maxAge);
+  const living: [ImportKey, string, keyof LivingSettings][] = [
+    ["livingAge", "behavior.max-age-prob-alive", "maxAge"],
+    ["siblingGap", "behavior.max-sib-age-diff", "maxSiblingGap"],
+    ["minGeneration", "behavior.min-generation-years", "minGeneration"],
+    ["avgGeneration", "behavior.avg-generation-gap", "avgGeneration"],
+  ];
+  for (const [key, option, field] of living) {
+    const value = ini.get(option);
+    const years = intValue(value);
+    if (!value || years === null) continue;
+    const usable = isValidLiving(field, years);
     items.push({
-      key: "livingAge",
-      desktop: String(maxAge),
+      key,
+      desktop: String(years),
       usable,
       reason: usable ? undefined : N_("Out of range"),
-      isDefault: maxAgeValue.isDefault,
-      apply: (s) => (usable ? { ...s, living: { maxAge } } : s),
+      isDefault: value.isDefault,
+      apply: (s) => (usable ? { ...s, living: { ...s.living, [field]: years } } : s),
     });
   }
 

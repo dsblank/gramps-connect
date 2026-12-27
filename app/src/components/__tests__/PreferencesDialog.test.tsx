@@ -52,7 +52,7 @@ describe("PreferencesDialog", () => {
     expect(screen.getByRole("textbox", { name: /Living age limit/ })).toHaveValue("95");
     expect(screen.getByText("Unsaved changes: Living People")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Save" }));
-    expect(saveDisplaySettings).toHaveBeenCalledWith(expect.objectContaining({ living: { maxAge: 95 } }));
+    expect(saveDisplaySettings).toHaveBeenCalledWith(expect.objectContaining({ living: { maxAge: 95, maxSiblingGap: 34, minGeneration: 14, avgGeneration: 20 } }));
   });
 
   it("asks before closing with unsaved tree changes", async () => {

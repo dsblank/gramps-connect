@@ -28,7 +28,7 @@ describe("imageFacts: when", () => {
   it("uses a stored estimate, or a lifetime, where a date is missing", () => {
     const estimates = [{ name: "birth_est_min", value: "2409543", hidden: false }, { name: "birth_est_max", value: "2415020", hidden: false }]; // 1885 to 1899
     expect(said(imageFacts([person("Eva", null, on(1950), { estimates })], []).notBefore)).toEqual([1885, "estimated", "Eva"]);
-    const f = imageFacts([person("Eva", null, on(1950)), person("Max", on(1840), null)], []);
+    const f = imageFacts([person("Eva", null, on(1950)), person("Max", on(1840), null)], [], { maxAge: 100 });
     expect([said(f.notBefore), said(f.notAfter)]).toEqual([[1850, "lifetime", "Eva"], [1940, "lifetime", "Max"]]);
   });
   it("leaves the end open for someone who may be alive", () => {
@@ -89,6 +89,11 @@ it("treats a wide date like none: only shared events", () => {
   expect(imageFacts([anna, karl], events, { own: on(1998) }).place).toBeNull();
 });
 
+it("goes by the tree's own longest lifetime", () => {
+  const f = imageFacts([person("Max", on(1840), null)], [], { maxAge: 90 });
+  expect(said(f.notAfter)).toEqual([1930, "lifetime", "Max"]);
+});
+
 describe("loadImageFacts", () => {
   const raw = (handle: string, birth: number, death: number) => ({
     handle, primary_name: { first_name: handle, surname_list: [] }, attribute_list: [], family_list: ["F"], birth_ref_index: 0, death_ref_index: 1,
@@ -109,12 +114,12 @@ describe("loadImageFacts", () => {
   });
 
   it("reads the marked people and their families once each", async () => {
-    const f = await loadImageFacts(detail([link("Anna", [1, 1, 9, 9]), link("Karl", [1, 1, 9, 9]), link("Eva", [])]), new AbortController().signal);
+    const f = await loadImageFacts(detail([link("Anna", [1, 1, 9, 9]), link("Karl", [1, 1, 9, 9]), link("Eva", [])]), new AbortController().signal, 110);
     expect([f!.notBefore?.year, f!.notAfter?.year, f!.events.map((e) => [e.handle, e.people]), f!.titles.get("bremen")]).toEqual([1890, 1931, [["w", ["Karl", "Anna"]]], "Bremen"]);
     expect(apiFetch).toHaveBeenCalledTimes(4);
   });
   it("asks for nothing when nobody is marked", async () => {
-    expect(await loadImageFacts(detail([link("Eva", [])]), new AbortController().signal)).toBeNull();
+    expect(await loadImageFacts(detail([link("Eva", [])]), new AbortController().signal, 110)).toBeNull();
     expect(apiFetch).not.toHaveBeenCalled();
   });
 });

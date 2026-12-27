@@ -25,6 +25,7 @@ import { apiFetch } from "./apiFetch";
 import { ENHANCED_TEMPLATE, LEGACY_TEMPLATE, parseTemplate, SITE_TEMPLATES, STARTER_TEMPLATES } from "./citationTemplateSyntax";
 
 import { N_ } from "../i18n/i18n";
+import { DEFAULT_LIVING, normalizeLiving, type LivingSettings } from "./lifeEstimate/limits";
 /** One entry of Gramps' place_formats.xml (gen/display/place.py's
  * PlaceFormat). `levels` is desktop's slice syntax ("1:", ":-1", "p" offsets
  * relative to the populated place); `street` is 0 none, 1 "Number Street",
@@ -76,14 +77,7 @@ export interface DisplaySettings {
    * never its gramps.ini's -- see grampsIds.ts). Not display, despite
    * the key: the Preferences tab holds both (see grampsIds.ts). */
   ids: Record<IdType, string>;
-  living: {
-    /** Desktop's behavior.max-age-prob-alive: someone with no death
-     * recorded but born more than this many years ago counts as dead
-     * (e.g. Home's Anniversaries card's Only living). gramps-web-api
-     * applies its own gramps.ini's value server-side with no endpoint to
-     * read it, hence a copy here. */
-    maxAge: number;
-  };
+  living: LivingSettings;
   /** Desktop's preferences.citation-formatter equivalent: how the
    * Citation and Source panels write a citation out. `formatter` is a
    * built-in (citationFormat.ts) or the id of one of `templates`
@@ -330,13 +324,6 @@ export function newTemplateId(): string {
   return `tpl-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 }
 
-/** Gramps' own default for behavior.max-age-prob-alive. */
-export const DEFAULT_MAX_AGE_PROB_ALIVE = 110;
-
-export function isValidMaxAge(value: unknown): value is number {
-  return Number.isInteger(value) && (value as number) >= 1 && (value as number) <= 200;
-}
-
 /** Gramps' own default for behavior.date-about-range. */
 export const DEFAULT_DATE_ABOUT_RANGE = 50;
 
@@ -362,7 +349,7 @@ export const DEFAULT_DISPLAY_SETTINGS: DisplaySettings = {
   name: { format: "" },
   place: { auto: true, active: 0, formats: [FULL_PLACE_FORMAT] },
   ids: Object.fromEntries(ID_TYPES.map((type) => [type, ""])) as Record<IdType, string>,
-  living: { maxAge: DEFAULT_MAX_AGE_PROB_ALIVE },
+  living: DEFAULT_LIVING,
   citation: { formatter: "legacy", templates: [], elements: DEFAULT_CITATION_ELEMENTS, minCoverage: DEFAULT_MIN_COVERAGE, minLead: DEFAULT_MIN_LEAD, byMediaType: [] },
 };
 
@@ -469,7 +456,7 @@ export function normalizeDisplaySettings(raw: unknown): DisplaySettings {
     }),
   ) as Record<IdType, string>;
 
-  const living = { maxAge: isValidMaxAge(r.living?.maxAge) ? r.living.maxAge : d.living.maxAge };
+  const living = normalizeLiving(r.living);
 
   const seenIds = new Set<string>();
   const templates = (Array.isArray(r.citation?.templates) ? (r.citation.templates as unknown[]) : [])
@@ -660,6 +647,13 @@ export async function saveDisplaySettings(next: DisplaySettings): Promise<void> 
   await putTreeConfig(token, { ...config, display: normalized });
   loadPromise = Promise.resolve(normalized);
   setSnapshot(normalized);
+}
+
+/** The tree's ages as they are on the server now. What's stored for the
+ * whole tree goes by these: this page's own copy may be older than someone
+ * else's change to them. */
+export async function fetchLivingSettings(): Promise<LivingSettings> {
+  return normalizeDisplaySettings((await fetchTreeConfig(await getToken())).display).living;
 }
 
 /** Current settings, triggering the one-time load on first use. */

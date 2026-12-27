@@ -5,7 +5,7 @@ import type { GrampsDate } from "@gramps-connect/gramps-date";
 import { t } from "../../../i18n/i18n";
 import { canChangeData } from "../../../pyodidePoc/grampletCommit";
 import { saveImageDate, undoImageDate } from "../../../store/imageDate";
-import { AGES } from "../../../store/lifeEstimate/estimate";
+import { useDisplaySettings } from "../../../store/displaySettings";
 import { isFirm, type Limit } from "../../../store/photoMatch/imageFacts";
 import { loadImageFacts, markedPeople, type LoadedFacts } from "../../../store/photoMatch/loadImageFacts";
 import { displayPlaceTitle, formatDisplayDate, useDisplayFormatVersion } from "../../../store/placeIndex";
@@ -21,8 +21,8 @@ const fill = (text: string, values: Record<string, string | number>) =>
   Object.entries(values).reduce((s, [key, value]) => s.replace(`{${key}}`, String(value)), text);
 
 /** "Not before 1890: Anna Smith, born 12 Mar 1890" */
-function limitText({ year, person: { name }, because, date }: Limit, side: "before" | "after"): string {
-  const values = { year, name, date: formatDisplayDate(date), age: AGES.oldest };
+function limitText({ year, person: { name }, because, date }: Limit, side: "before" | "after", age: number): string {
+  const values = { year, name, date: formatDisplayDate(date), age };
   if (side === "before") {
     if (because === "born") return fill(t("Not before {year}: {name}, born {date}"), values);
     if (because === "estimated") return fill(t("Probably not before {year}: {name}, estimated birth {date}"), values);
@@ -40,6 +40,7 @@ function limitText({ year, person: { name }, because, date }: Limit, side: "befo
  * when their records have nothing to say. */
 export function ImageFactsSection({ detail, onNavigate, onRefetch }: SectionProps) {
   useDisplayFormatVersion();
+  const { maxAge } = useDisplaySettings().living;
   const [facts, setFacts] = useState<LoadedFacts | null>(null);
   const [saving, setSaving] = useState(false);
   // `detail` is a new object after each refetch, which is when to look again.
@@ -47,17 +48,17 @@ export function ImageFactsSection({ detail, onNavigate, onRefetch }: SectionProp
     setFacts(null);
     if (!markedPeople(detail).length) return;
     const controller = new AbortController();
-    loadImageFacts(detail, controller.signal).then(
+    loadImageFacts(detail, controller.signal, maxAge).then(
       (found) => !controller.signal.aborted && setFacts(found),
       // Only a help: the rest of the page doesn't need it.
       (err) => !controller.signal.aborted && console.error("[image] couldn't work out its date", err),
     );
     return () => controller.abort();
-  }, [detail]);
+  }, [detail, maxAge]);
 
   if (!facts) return null;
   const { notBefore, notAfter, impossible, dateContradicts, likely, place, events, from, own, names, titles } = facts;
-  const limits = [notBefore && limitText(notBefore, "before"), notAfter && limitText(notAfter, "after")].filter(Boolean) as string[];
+  const limits = [notBefore && limitText(notBefore, "before", maxAge), notAfter && limitText(notAfter, "after", maxAge)].filter(Boolean) as string[];
   if (!likely && !limits.length && !place && !events.length) return null;
   const byEvent = !!likely && likely === from?.date;
   const wide = !byEvent && !!likely && (!notBefore || !notAfter || notAfter.year - notBefore.year > WIDE);

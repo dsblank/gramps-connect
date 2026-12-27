@@ -34,6 +34,9 @@ export function grampletGrampsSettings(
   return {
     config: {
       "behavior.max-age-prob-alive": settings.living.maxAge,
+      "behavior.max-sib-age-diff": settings.living.maxSiblingGap,
+      "behavior.min-generation-years": settings.living.minGeneration,
+      "behavior.avg-generation-gap": settings.living.avgGeneration,
       "behavior.date-about-range": settings.date.aboutRange,
       // Gramps' date displayer isn't in the browser's Gramps, but a
       // Gramplet can still read which format was chosen.

@@ -17,7 +17,7 @@ import { fetchPage } from "./api";
 import { EVENT_VIEW, type OrderBy } from "./views";
 import { fetchObjectsByHandle, type RawRecord } from "./objectsByHandle";
 import { getI18nSnapshot } from "../i18n/i18n";
-import { DEFAULT_MAX_AGE_PROB_ALIVE } from "./displaySettings";
+import { DEFAULT_LIVING } from "./lifeEstimate/limits";
 import { STORAGE_KEYS } from "./storageKeys";
 
 /** Days in one window of the card. */
@@ -192,7 +192,7 @@ function hasDied(person: Profile | undefined, maxAge: number, year: number): boo
  * (event -> person) only tests the referrer's class, not its fields, so
  * it's the participant profiles fetched for the rows that tell. An event
  * with no participant can't be shown to be about the living, so it's out. */
-export function isAboutTheLiving(event: RawRecord, maxAge = DEFAULT_MAX_AGE_PROB_ALIVE, year = new Date().getFullYear()): boolean {
+export function isAboutTheLiving(event: RawRecord, maxAge = DEFAULT_LIVING.maxAge, year = new Date().getFullYear()): boolean {
   const profile = event.profile as Profile | undefined;
   const person = profile?.participants?.people?.[0]?.person;
   if (person?.handle) return !hasDied(person, maxAge, year);
@@ -234,7 +234,7 @@ export async function fetchAnniversaryWindow(
 ): Promise<AnniversaryWindow> {
   const { start, end } = windowRange(index, today);
   const onlyLiving = !!options.onlyLiving;
-  const maxAge = options.maxAge ?? DEFAULT_MAX_AGE_PROB_ALIVE;
+  const maxAge = options.maxAge ?? DEFAULT_LIVING.maxAge;
   const expr = windowExpr(start, end, onlyLiving ? { fromYear: today.getFullYear() - maxAge } : null);
   try {
     const items: AnniversaryItem[] = [];

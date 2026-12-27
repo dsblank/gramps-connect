@@ -6,12 +6,13 @@ describe("grampletGrampsSettings", () => {
   it("maps the tree's Preferences onto Gramps' own settings", () => {
     const settings = {
       ...DEFAULT_DISPLAY_SETTINGS,
-      living: { maxAge: 95 },
+      living: { maxAge: 95, maxSiblingGap: 25, minGeneration: 15, avgGeneration: 28 },
       name: { format: "%f %l" },
       place: { ...DEFAULT_DISPLAY_SETTINGS.place, auto: false, active: 0 },
     };
     const out = grampletGrampsSettings(settings, []);
     expect(out.config["behavior.max-age-prob-alive"]).toBe(95);
+    expect(out.config).toMatchObject({ "behavior.max-sib-age-diff": 25, "behavior.min-generation-years": 15, "behavior.avg-generation-gap": 28 });
     expect(out.config["behavior.date-about-range"]).toBe(DEFAULT_DISPLAY_SETTINGS.date.aboutRange);
     expect(out.config["preferences.place-auto"]).toBe(false);
     expect(out.nameFormat).toBe("%f %l");

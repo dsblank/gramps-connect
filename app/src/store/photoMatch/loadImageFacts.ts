@@ -69,7 +69,7 @@ const all = async <T>(paths: string[], signal: AbortSignal) =>
 const BURIALS = new Set(["Burial", "Cremation"]);
 
 /** Null when nobody is marked in it. */
-export async function loadImageFacts(detail: ObjectDetail, signal: AbortSignal): Promise<LoadedFacts | null> {
+export async function loadImageFacts(detail: ObjectDetail, signal: AbortSignal, maxAge: number): Promise<LoadedFacts | null> {
   const marked = markedPeople(detail).slice(0, MAX_PEOPLE);
   if (!marked.length) return null;
   const people = await all<RawPerson>(marked.map((h) => `people/${encodeURIComponent(h)}?extend=event_ref_list`), signal);
@@ -103,7 +103,7 @@ export async function loadImageFacts(detail: ObjectDetail, signal: AbortSignal):
   const from = attached.length === 1 ? attached[0] : null;
   const others = [...events.values()].filter((e) => !attached.some((a) => a.handle === e.handle));
   const own = (detail.date as GrampsDate | undefined) ?? null;
-  const found = imageFacts(facts, others, { own, event: from?.date ?? null });
+  const found = imageFacts(facts, others, { own, event: from?.date ?? null, maxAge });
 
   const places = [...new Set([found.place?.handle, ...found.events.map((e) => e.place)].filter((h): h is string => !!h))];
   const titles = (await all<{ handle: string; title?: string; name?: { value?: string } }>(places.map((h) => `places/${encodeURIComponent(h)}`), signal))

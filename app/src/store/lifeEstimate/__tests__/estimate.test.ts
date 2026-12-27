@@ -27,6 +27,20 @@ describe("estimateLives", () => {
     const both = estimateLives([person("a"), person("c", { birth: year(1900) }), person("m", { birth: year(1850) })], [family("a", null, ["c"]), family(null, "m", ["a"])]).get("a")!.birth;
     expect(both.max - both.min).toBeLessThan(wide.max - wide.min);
   });
+  it("goes by the tree's own ages", () => {
+    const limits = { maxAge: 80, maxSiblingGap: 10, minGeneration: 20, avgGeneration: 30 };
+    const spread = (people: LifePerson[], f: LifeFamily, who: string, set?: typeof limits) => {
+      const { birth } = estimateLives(people, [f], set && { limits: set }).get(who)!;
+      return Math.round((birth.max - birth.min) / 365.2425);
+    };
+    const brothers = [person("a"), person("b", { birth: year(1900) })];
+    expect(spread(brothers, family(null, null, ["a", "b"]), "a", limits)).toBe(21);
+    const mother = [person("m"), person("c", { birth: year(1900) })];
+    expect(spread(mother, family(null, "m", ["c"]), "m") - spread(mother, family(null, "m", ["c"]), "m", limits)).toBe(6);
+    const { death } = estimateLives([person("a", { birth: year(1800) })], [], { limits }).get("a")!;
+    expect(Math.round((death.max - death.min) / 365.2425)).toBe(81);
+  });
+
   it("knows brothers and sisters without knowing the parents", () => {
     const { birth } = estimateLives([person("a"), person("b", { birth: year(1900) })], [family(null, null, ["a", "b"])]).get("a")!;
     expect([back(birth.min), back(birth.max)]).toEqual([1866, 1935]);

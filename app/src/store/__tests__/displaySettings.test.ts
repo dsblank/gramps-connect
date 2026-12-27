@@ -46,7 +46,7 @@ describe("normalizeDisplaySettings", () => {
       name: { format: "%l, %f" },
       place: { auto: false, active: 1, formats: [FULL_PLACE_FORMAT, custom] },
       ids: DEFAULT_DISPLAY_SETTINGS.ids,
-      living: { maxAge: 110 },
+      living: { maxAge: 110, maxSiblingGap: 34, minGeneration: 14, avgGeneration: 20 },
       citation: { formatter: "legacy", templates: [], elements: DEFAULT_CITATION_ELEMENTS, minCoverage: DEFAULT_MIN_COVERAGE, minLead: DEFAULT_MIN_LEAD, byMediaType: [] },
     });
   });

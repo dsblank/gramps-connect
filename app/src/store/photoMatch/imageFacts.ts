@@ -3,8 +3,8 @@
 // their lives it might show, each with the reason.
 //
 // Recorded births and deaths set the limits. Where one is missing, the
-// person's stored estimate (lifeEstimate/) or a lifetime of 100 years
-// stands in, and is said to be only probable.
+// person's stored estimate (lifeEstimate/) or the tree's longest lifetime
+// (Preferences' Living age limit) stands in, and is said to be only probable.
 //
 // The idea comes from Shoebox (https://github.com/Enthropic-Data-LLC/shoebox,
 // Enthropic Data LLC). The code, formulas and numbers here are our own.
@@ -12,7 +12,8 @@
 // Pure module (no network, no DOM): loadImageFacts.ts gathers the records.
 import { gregorianYmd, makeDate, Modifier, Quality, type GrampsDate } from "@gramps-connect/gramps-date";
 import { estimateDate, type StoredEstimate } from "../lifeEstimate/attributes";
-import { AGES, dateDays, type Days } from "../lifeEstimate/estimate";
+import { dateDays, type Days } from "../lifeEstimate/estimate";
+import { DEFAULT_LIVING } from "../lifeEstimate/limits";
 
 export interface FactPerson {
   handle: string;
@@ -35,7 +36,8 @@ export interface FactEvent {
 export interface Limit {
   year: number;
   person: FactPerson;
-  /** The last two are only probable: nobody is taken to live past 100. */
+  /** The last two are only probable: nobody is taken to live past the
+   * tree's Living age limit. */
   because: "born" | "died" | "buried" | "estimated" | "lifetime";
   /** The date that says so. */
   date: GrampsDate;
@@ -55,7 +57,6 @@ export interface ImageFacts {
 }
 
 const YEAR = 365.2425;
-const LIFETIME = AGES.oldest;
 export const EVENTS_SHOWN = 5;
 /** An image dated within this many days shows events this close to it. A
  * wider date (such as a likely one that was saved) is no better than none. */
@@ -66,17 +67,17 @@ const NOT_AN_OCCASION = new Set(["Death", "Probate", "Will", "Cause Of Death"]);
 
 const yearOf = (day: number) => gregorianYmd(Math.round(day))[0];
 
-function earliest(p: FactPerson): Limit | null {
+function earliest(p: FactPerson, maxAge: number): Limit | null {
   const born = dateDays(p.birth);
   if (born) return Number.isFinite(born.min) ? { year: yearOf(born.min), person: p, because: "born", date: p.birth! } : null;
   const estimate = estimateDate(p.estimates, "birth");
   const from = dateDays(estimate);
   if (from && Number.isFinite(from.min)) return { year: yearOf(from.min), person: p, because: "estimated", date: estimate! };
   const died = dateDays(p.death);
-  return died && Number.isFinite(died.min) ? { year: yearOf(died.min - LIFETIME * YEAR), person: p, because: "lifetime", date: p.death! } : null;
+  return died && Number.isFinite(died.min) ? { year: yearOf(died.min - maxAge * YEAR), person: p, because: "lifetime", date: p.death! } : null;
 }
 
-function latest(p: FactPerson, thisYear: number): Limit | null {
+function latest(p: FactPerson, thisYear: number, maxAge: number): Limit | null {
   const at = (because: Limit["because"], date: GrampsDate | null, add = 0): Limit | null => {
     const days = dateDays(date);
     if (!days || !Number.isFinite(days.max)) return null;
@@ -86,7 +87,7 @@ function latest(p: FactPerson, thisYear: number): Limit | null {
   };
   if (dateDays(p.death)) return at("died", p.death);
   if (dateDays(p.burial)) return at("buried", p.burial);
-  return at("estimated", estimateDate(p.estimates, "death")) ?? at("lifetime", p.birth, LIFETIME);
+  return at("estimated", estimateDate(p.estimates, "death")) ?? at("lifetime", p.birth, maxAge);
 }
 
 export const isFirm = (limit: Limit | null): boolean => !!limit && limit.because !== "estimated" && limit.because !== "lifetime";
@@ -96,13 +97,14 @@ const tightest = (limits: (Limit | null)[], sign: 1 | -1): Limit | null =>
   limits.filter((l): l is Limit => !!l).sort((a, b) => sign * (b.year - a.year) || Number(isFirm(b)) - Number(isFirm(a)))[0] ?? null;
 
 /** `own` is the image's date; `event` that of the one event it belongs to. */
-export function imageFacts(people: readonly FactPerson[], events: readonly FactEvent[], { own = null, event = null, thisYear = new Date().getFullYear() }: {
+export function imageFacts(people: readonly FactPerson[], events: readonly FactEvent[], { own = null, event = null, thisYear = new Date().getFullYear(), maxAge = DEFAULT_LIVING.maxAge }: {
   own?: GrampsDate | null;
   event?: GrampsDate | null;
   thisYear?: number;
+  maxAge?: number;
 } = {}): ImageFacts {
-  const from = people.map(earliest);
-  const to = people.map((p) => latest(p, thisYear));
+  const from = people.map((p) => earliest(p, maxAge));
+  const to = people.map((p) => latest(p, thisYear, maxAge));
   const made = dateDays(own) ?? dateDays(event);
   const dated = dateDays(own);
   const outside = (min: Limit | null, max: Limit | null, days: Days) => ({
