@@ -16,6 +16,8 @@ import { dateSpan, photoYears, rankPeople, weighFaces, yearSummary, type AgeRang
 export const SHOWN = 8;
 /** A photo dated within this many years gets ages; wider, birth years. */
 const DATED_WITHIN = 12;
+/** An estimated birth wider than this says too little to show. */
+const WORTH_SAYING = 60;
 
 /** What the image is said to show. */
 export type Occasion = { kind: "type"; type: string } | { kind: "event"; handle: string; label: string };
@@ -32,6 +34,7 @@ export function ageReason(match: Match, when: { year: number; width: number }): 
   const { birth } = match.person;
   if (!birth || birth.open) return "";
   if (birth.estimated) {
+    if (birth.max - birth.min > WORTH_SAYING) return "";
     return t("probably born {from}–{to}").replace("{from}", String(Math.floor(birth.min))).replace("{to}", String(Math.floor(birth.max)));
   }
   const born = Math.floor((birth.min + birth.max) / 2);

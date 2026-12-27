@@ -65,6 +65,11 @@ it("closes an estimated birth with one limit", () => {
   expect(estimateSpan([], "birth")).toBeNull();
 });
 
+it("has nobody born in the future", () => {
+  const ends = [["birth_est_min", 1990], ["birth_est_max", 2300]].map(([name, y]) => ({ name: name as string, value: String(dateToSdn(0, y as number, 1, 1)), hidden: false }));
+  expect(estimateSpan(ends, "birth")!.max).toBeLessThan(new Date().getFullYear() + 1);
+});
+
 it("knows who married in when, and what the family took part in", async () => {
   const { candidates, events } = await loadPeople("tok", ["anna"], []);
   const joined = (h: string) => candidates.find((p) => p.handle === h)!.joined!.get("anna");

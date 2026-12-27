@@ -113,11 +113,12 @@ const SAME_PLACE = 1.5;
 /** Without a birth date nobody is ruled out, but someone whose dates fit
  * comes first. */
 const NO_BIRTH = 0.5;
-/** What an estimated birth counts for beside a recorded one. Tried on two
- * trees with known dates hidden: anything from 0.5 to 0.8 finds the right
- * person about equally often, and more often than not using estimates. At 1,
- * people with recorded dates lose their place to those without. */
-const ESTIMATE_COUNTS = 0.65;
+/** What an estimated birth counts for beside a recorded one. The same as no
+ * date at all, so on the year alone an estimate can only move someone down:
+ * any higher and a family's undated children crowd out those with dates.
+ * Tried on two trees with known dates hidden: 0.5 to 0.8 find the right
+ * person about equally often, and more often than without estimates. */
+const ESTIMATE_COUNTS = NO_BIRTH;
 /** A few real births fall outside their estimate, so that makes someone
  * unlikely, not impossible. */
 const OUTSIDE_ESTIMATE = 0.05;
@@ -167,8 +168,9 @@ export function ageFit(birth: Span | null, year: number, age: AgeRange | null | 
   if (!birth) return NO_BIRTH;
   if (birth.estimated) {
     // The average over the births it could be: a wide estimate suits many
-    // ages a little, and none as well as a recorded date does.
-    const step = (birth.max - birth.min) / ESTIMATE_STEPS;
+    // ages a little, and none as well as a recorded date does. Only births
+    // before the photo: aliveIn() has already counted the chance of a later one.
+    const step = (Math.max(birth.min, Math.min(birth.max, year + 1)) - birth.min) / ESTIMATE_STEPS;
     let sum = 0;
     for (let i = 0; i < ESTIMATE_STEPS; i++) {
       const born = birth.min + (i + 0.5) * step;

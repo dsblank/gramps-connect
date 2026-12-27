@@ -156,7 +156,12 @@ export function estimateSpan(estimates: readonly StoredEstimate[], what: "birth"
     const [year, month] = gregorianYmd(day);
     return year + (month - 1) / 12;
   };
-  const [min, max] = [at("min"), at("max")];
+  const today = new Date();
+  const now = today.getFullYear() + today.getMonth() / 12;
+  const latest = at("max");
+  const min = at("min");
+  // Nobody in a photo is yet to be born.
+  const max = what === "birth" && latest !== null ? Math.max(min ?? latest, Math.min(latest, now)) : latest;
   if (min === null && max === null) return null;
   if (min !== null && max !== null) return { min, max, estimated: true };
   const reach = what === "birth" ? OPEN_YEARS : Infinity;

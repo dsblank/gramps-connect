@@ -196,14 +196,24 @@ describe("estimated dates", () => {
   const guess = (min: number, max: number): Span => ({ min, max, estimated: true });
   const about = (handle: string, birth: Span | null, death: Span | null = null) => ({ ...person(handle, null, null), birth, death });
   const in1921 = photoYears(year(1921), []);
-  it("put a recorded date first, then a likely estimate, then none, then an unlikely one", () => {
-    const people = [about("later", guess(1930, 1960)), person("undated", null, null), about("likely", guess(1880, 1910)), person("sister", 1895, null)];
-    expect(order(people, in1921)).toEqual(["sister", "likely", "undated", "later"]);
+  it("put a recorded date first, then an estimate that fits, then one that doesn't", () => {
+    const people = [about("later", guess(1930, 1960)), about("likely", guess(1880, 1910)), person("sister", 1895, null)];
+    expect(order(people, in1921)).toEqual(["sister", "likely", "later"]);
+  });
+  it("don't crowd out a baby born about the year of the photo", () => {
+    const years = photoYears({ min: 1912, max: 1923 }, []);
+    const siblings = ["a", "b", "c"].map((h) => about(h, guess(1868, 1910)));
+    expect(order([...siblings, person("mildred", 1917, null)], years)[0]).toBe("mildred");
   });
   it("tell people without a birth date apart by a typed age", () => {
     const people = [about("aunt", guess(1850, 1880)), about("niece", guess(1905, 1920))];
     expect(order(people, in1921, { age: { min: 5, max: 10 } })[0]).toBe("niece");
     expect(order(people, in1921, { age: { min: 50, max: 60 } })[0]).toBe("aunt");
+  });
+  it("aren't marked down twice for births after the photo", () => {
+    // If they're in it at all, they were under 8.
+    const in1950 = photoYears(year(1950), []);
+    expect(order([about("daughter", guess(1943, 1996))], in1950, { age: { min: 0, max: 8 } })).toEqual(["daughter"]);
   });
   it("of a death say nothing between their ends", () => {
     const anna = { birth: year(1850), death: guess(1875, 1960) };
