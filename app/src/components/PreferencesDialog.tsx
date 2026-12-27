@@ -80,7 +80,7 @@ function loadLanguageOptions(): Promise<{ value: string; label: string }[]> {
   return languageOptionsPromise;
 }
 
-function LanguagePicker() {
+function LanguagePicker({ onSendingChange }: { onSendingChange: (open: boolean) => void }) {
   const { lang } = useSyncExternalStore(subscribeI18n, getI18nSnapshot);
   const [options, setOptions] = useState([ENGLISH_OPTION]);
   useEffect(() => {
@@ -99,7 +99,7 @@ function LanguagePicker() {
         allowDeselect={false}
         comboboxProps={{ withinPortal: true }}
       />
-      <HelpTranslateSwitch />
+      <HelpTranslateSwitch onSendingChange={onSendingChange} />
     </Stack>
   );
 }
@@ -238,6 +238,8 @@ export function PreferencesDialog({ opened, onClose, initialTab, treeName }: Pre
   const startTree = isTreeTab(initialTab) ? initialTab : null;
   const [outer, setOuter] = useState<"general" | "tree">(startTree ? "tree" : "general");
   const [treeTab, setTreeTab] = useState<TreeTab>(startTree ?? "dates");
+  // Whether "Send my suggestions" is open on top; Escape then closes only that.
+  const [sending, setSending] = useState(false);
   const [generalTab, setGeneralTab] = useState<GeneralTab>("appearance");
   const [dirty, setDirty] = useState<TreeSection[]>([]);
   const canEdit = hasPermissions("EditTree");
@@ -263,7 +265,7 @@ export function PreferencesDialog({ opened, onClose, initialTab, treeName }: Pre
   const treeLabel = treeName ?? t("This tree");
   const section = outer === "tree" ? treeTab : null;
   return (
-    <Modal opened={opened} onClose={close} title={t("Preferences")} size="60rem">
+    <Modal opened={opened} onClose={close} title={t("Preferences")} size="60rem" closeOnEscape={!sending}>
       <Tabs value={outer} onChange={(v) => v && setOuter(v as "general" | "tree")}>
         <Tabs.List>
           <Tabs.Tab value="general">{t("General")}</Tabs.Tab>
@@ -299,7 +301,7 @@ export function PreferencesDialog({ opened, onClose, initialTab, treeName }: Pre
               <ScrollArea type="auto" offsetScrollbars style={{ flex: 1, minHeight: 0 }}>
                 <Stack gap="md">
                   {generalTab === "appearance" && <ColorSchemeToggle />}
-                  {generalTab === "language" && <LanguagePicker />}
+                  {generalTab === "language" && <LanguagePicker onSendingChange={setSending} />}
                   {generalTab === "notifications" && (
                     <>
                       <BrowserNotificationsToggle />

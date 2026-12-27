@@ -19,6 +19,7 @@ import { checkRepairDatabase, upgradeSchema } from "../store/toolsApi";
 import { SystemInfoDialog } from "./SystemInfoDialog";
 import { ResearcherDialog } from "./ResearcherDialog";
 import { AboutDialog } from "./AboutDialog";
+import { FeedbackDialog } from "./FeedbackDialog";
 import { DocumentationDialog } from "./DocumentationDialog";
 import { formatHash } from "../hash";
 import { getHomePersonHandle } from "../store/homePersonPreference";
@@ -320,6 +321,7 @@ export function MenuBar({ draftStack, onTreeRenamed }: MenuBarProps) {
   const [reportId, setReportId] = useState<string | null>(null);
   const [systemInfoOpened, setSystemInfoOpened] = useState(false);
   const [researcherOpened, setResearcherOpened] = useState(false);
+  const [feedbackOpened, setFeedbackOpened] = useState(false);
   const [aboutOpened, setAboutOpened] = useState(false);
   const [documentationOpened, setDocumentationOpened] = useState(false);
   const [grampletOpened, setGrampletOpened] = useState(false);
@@ -687,6 +689,7 @@ export function MenuBar({ draftStack, onTreeRenamed }: MenuBarProps) {
               onClick: () =>
                 window.open(DISCUSSION_FORUM_URL, "_blank", "noopener"),
             },
+            { label: t("Send Feedback"), onClick: () => setFeedbackOpened(true) },
             {
               // The project's blog (release news and how-tos), on GitHub
               // Pages -- not a tree's own Blog view. A new tab, like the
@@ -738,6 +741,7 @@ export function MenuBar({ draftStack, onTreeRenamed }: MenuBarProps) {
       <ReportDialog reportId={reportId} onClose={() => setReportId(null)} />
       <SystemInfoDialog opened={systemInfoOpened} onClose={() => setSystemInfoOpened(false)} />
       <ResearcherDialog opened={researcherOpened} onClose={() => setResearcherOpened(false)} />
+      <FeedbackDialog opened={feedbackOpened} onClose={() => setFeedbackOpened(false)} />
       <AboutDialog opened={aboutOpened} onClose={() => setAboutOpened(false)} />
       <DocumentationDialog opened={documentationOpened} onClose={() => setDocumentationOpened(false)} />
       {grampletOpened && (

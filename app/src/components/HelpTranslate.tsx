@@ -9,6 +9,8 @@ import {
 } from "../i18n/i18n";
 import { placeholdersIn } from "../i18n/findEnglish";
 import { suggestionFile } from "../i18n/suggestionFile";
+import { currentScreen } from "../store/currentScreen";
+import { FeedbackDialog } from "./FeedbackDialog";
 import { grampletEnglishFor } from "../pyodidePoc/grampletText";
 
 /** "Help translate": Settings > Language turns it on, which adds a
@@ -16,8 +18,8 @@ import { grampletEnglishFor } from "../pyodidePoc/grampletText";
  * any text opens a panel with its English original, its current translation
  * and where that comes from, and a box for a better wording; turn it off
  * to use the app normally again. Suggestions apply straight away and are
- * kept in this browser; "Copy my suggestions" (in Settings > Language)
- * puts them on the clipboard as text shaped like the app's own catalog
+ * kept in this browser; "Send my suggestions" (in Settings > Language)
+ * sends them to the developers, and "Copy my suggestions" puts them on the clipboard as text shaped like the app's own catalog
  * (app/public/lang/app/{lang}.json) to paste into an issue or post, and
  * saved as a .json file, `node scripts/i18n-extract.mjs --merge FILE`
  * checks them. */
@@ -113,11 +115,18 @@ function shownTextAt(e: MouseEvent): string | null {
   return null;
 }
 
-/** The switch (and the copy button) for Settings > Language. */
-export function HelpTranslateSwitch() {
+/** The switch (and the send and copy buttons) for Settings > Language.
+ * `onSendingChange` says when its own dialog opens and closes, so the one
+ * around it can leave Escape to it. */
+export function HelpTranslateSwitch({ onSendingChange }: { onSendingChange?: (open: boolean) => void }) {
   const on = useEnabled();
   const { lang } = useSyncExternalStore(subscribeI18n, getI18nSnapshot);
   const count = Object.keys(suggestions(lang)).length;
+  const [sending, setSending] = useState(false);
+  const showSending = (open: boolean) => {
+    setSending(open);
+    onSendingChange?.(open);
+  };
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState("");
   // What "Reset all my suggestions" just removed, while it can be put back.
@@ -133,10 +142,13 @@ export function HelpTranslateSwitch() {
       <Text size="xs" c="dimmed" maw={420}>
         {lang === "en"
           ? t("Choose a language other than English first.")
-          : t("Adds a Translate switch to the status bar. While it's on, click any text in the app to suggest a better translation. Your suggestions stay in this browser until you copy them.")}
+          : t("Adds a Translate switch to the status bar. While it's on, click any text in the app to suggest a better translation. Your suggestions stay in this browser until you send or copy them.")}
       </Text>
       {lang !== "en" && (
         <Group>
+          <Button size="xs" disabled={count === 0} onClick={() => showSending(true)}>
+            {t("Send my suggestions")}
+          </Button>
           <Button size="xs" variant="light" disabled={count === 0} onClick={async () => {
             try {
               await copySuggestions(lang);
@@ -157,6 +169,7 @@ export function HelpTranslateSwitch() {
           {copyError && <Text size="xs" c="red">{copyError}</Text>}
         </Group>
       )}
+      {sending && <FeedbackDialog opened onClose={() => showSending(false)} initialKind="translation" />}
       {removed?.lang === lang && (
         <Group gap="xs">
           <Text size="xs" role="status">
@@ -366,13 +379,6 @@ function Candidate({ english, current, onDone }: { english: string; current?: st
       </Stack>
     </Paper>
   );
-}
-
-/** The name of the screen the person is on ("home", "story", ...), taken
- * from the address; nothing after it, which could name a person or record. */
-function currentScreen(): string {
-  const m = location.hash.match(/^#\/t\/[^/]+\/([^/?]+)/) ?? location.hash.match(/^#\/([^/?]+)/);
-  return m?.[1] ?? "";
 }
 
 /** Put the suggestions on the clipboard as the same JSON the catalog uses. */

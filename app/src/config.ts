@@ -1,3 +1,5 @@
+import type { FeedbackForm } from "./store/feedback";
+
 // See .env.example. Unset (e.g. a same-origin deployment like the
 // standalone build, where app/'s own server also serves the API) falls
 // back to "" -- a relative `${API_BASE}/api/...` then resolves against
@@ -7,6 +9,13 @@ export const API_BASE: string = import.meta.env.VITE_API_BASE ?? "";
 /** The Gramps Discourse forum's gramps-connect category, where questions
  * and discussion happen -- linked from Help > Discussion Forum. */
 export const DISCUSSION_FORUM_URL = "https://gramps.discourse.group/c/gramps-connect/35";
+
+/** The project's repository; Help > Send Feedback opens a new issue here. */
+export const GITHUB_REPO_URL = "https://github.com/dsblank/gramps-connect";
+
+/** The private form behind Help > Send Feedback's "Send privately", which
+ * is hidden while this is null. See FeedbackForm for what goes in it. */
+export const FEEDBACK_FORM: FeedbackForm | null = null;
 
 /** The project's home page (GitHub Pages), linked from the sign-in page. */
 export const PROJECT_HOME_URL = "https://dsblank.github.io/gramps-connect/";
