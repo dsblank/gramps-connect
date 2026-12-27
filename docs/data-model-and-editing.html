@@ -436,6 +436,46 @@ at the time of the event.</p>
 <p>Click the <strong>Events</strong> heading to close the list, and again to open it. The
 number beside the heading is how many events there are. The app remembers
 whether you left it open or closed, for every person and family.</p>
+<h3 id="estimated-birth-and-death-dates">Estimated birth and death dates</h3>
+<p><strong>Tools &gt; Estimate Birth and Death Dates…</strong> works out when each person was
+probably born and died, using their own dates and those of their parents,
+partners, children, brothers and sisters. It's there for anyone who can
+edit the tree.</p>
+<p>It first shows how many people would get an estimate, or a different one.
+Nothing changes until you press <strong>Save</strong>, and recorded dates are never
+touched. A big tree is saved in groups of 500 people. You can stop partway
+and run it again later for the rest. <strong>Undo</strong> takes back the whole run
+while the window is open. After that, each group is an entry of its own in
+<a href="#viewing-edit-history">History</a>. <strong>Remove all estimates</strong> clears them.</p>
+<p>A person with no birth or death date then shows the estimate under
+<strong>Events</strong>, in gray: "Estimated birth: between 1626 and 1650". If the
+event is there without a date, the estimate is just below it. Estimates
+aren't counted in the number beside the heading.</p>
+<p>They are wide on purpose, and still only likely: an unusual family, or a
+mistake in a relative's dates, can put one off. An estimate that relies on
+anything private is private too.</p>
+<h3 id="keeping-estimates-up-to-date">Keeping estimates up to date</h3>
+<p>Once a tree has estimates, saving a person, family or event in Gramps
+Connect updates any they affect, a few seconds later. That is recorded in
+History as "Update estimated birth and death dates", but it isn't listed
+in the <a href="search-and-filters.html#recently-changed-records">Change Log</a> or in your
+research activity, which show only people's own edits. Undoing your own
+edit still works, and the estimates follow it.</p>
+<p>Run the tool again after an import or a merge, or after editing the tree
+in Gramps itself. In a tree of more than 20,000 people, estimates aren't
+updated as you edit, so run it now and then.</p>
+<h3 id="searching-by-estimated-dates">Searching by estimated dates</h3>
+<p>Everyone gets estimates, including people with recorded dates, so one
+<a href="goql.html">GOQL</a> search covers the whole tree. They are stored as four
+attributes, <code>birth_est_min</code>, <code>birth_est_max</code>, <code>death_est_min</code> and
+<code>death_est_max</code>: the earliest and latest day of each, as the day numbers
+Gramps uses to sort dates. One with no limit is left out. The app doesn't
+list them with a person's other attributes.</p>
+<p>This finds everyone who may have been alive in 1850. The numbers are the
+last and first days of that year:</p>
+<pre><code>not any(a.type == 'birth_est_min' and a.value &gt; '2397123' for a in attribute_list)
+and not any(a.type == 'death_est_max' and a.value &lt; '2396759' for a in attribute_list)
+</code></pre>
 <h3 id="adding-associations">Adding associations</h3>
 <p><strong>Associations</strong> link a person to someone who isn't family but mattered
 to them, such as a godparent, a teacher or a business partner. They're
