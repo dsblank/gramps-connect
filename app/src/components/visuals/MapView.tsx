@@ -1,11 +1,16 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import {
-  Badge, Box, Button, CloseButton, Group, Loader, Paper, RangeSlider, Stack, Switch, Text, TextInput,
+  Badge, Box, Button, CloseButton, Group, Loader, Menu, Paper, RangeSlider, Stack, Switch, Text, TextInput,
 } from "@mantine/core";
+import { hasPermissions } from "../../auth/auth";
 import { useVisualData } from "../../hooks/useVisualData";
 import { useVisualScope } from "../../hooks/useVisualScope";
 import { formatHash, type VisualSubject } from "../../hash";
 import type { EventRecord, MapPlace, VisualData } from "../../store/visualData";
+import { useDraftStackContext } from "../../store/draftStackContext";
+import { pickedLocation, type PickedLocation } from "../../store/pickLocation";
+import { SetPlaceLocationDialog } from "../SetPlaceLocationDialog";
+import type { MapSpot } from "./MapCanvas";
 import { buildJourney, inYears, journeyBounds } from "./journey";
 import { MapModeControl } from "./MapModeControl";
 import { overlayYearBounds, widenYears, type YearBounds } from "./overlayYears";
@@ -310,6 +315,31 @@ export function MapView({ subject }: { subject: VisualSubject | null }) {
     else if (current !== selected) setSelected(current);
   }, [places, selected]);
 
+  // The spot menu (right-click, or press and hold): add a place there, or
+  // give one already in the tree that location.
+  const draftStack = useDraftStackContext();
+  const canAdd = draftStack !== null && hasPermissions("AddObject");
+  const canEdit = hasPermissions("EditObject");
+  const [spot, setSpot] = useState<MapSpot | null>(null);
+  const [settingLocation, setSettingLocation] = useState<PickedLocation | null>(null);
+  // Selected once its marker appears, so what was just saved is what's open.
+  const [awaited, setAwaited] = useState<string | null>(null);
+  useEffect(() => {
+    const place = awaited && places.find((p) => p.handle === awaited);
+    if (!place) return;
+    setSelected(place);
+    setAwaited(null);
+  }, [awaited, places]);
+  const pin = useMemo(() => {
+    if (settingLocation) return { lat: Number(settingLocation.lat), long: Number(settingLocation.long) };
+    return spot && { lat: spot.lat, long: spot.long };
+  }, [spot, settingLocation]);
+
+  function addPlaceAt(at: MapSpot) {
+    const handle = draftStack?.openDraft("place", undefined, { data: { ...pickedLocation(at.lat, at.long) } });
+    if (handle) setAwaited(handle);
+  }
+
   const overlayPlaces = useMemo(() => overlayPlacesFor(selected, data), [selected, data.childPlaces, data.places]);
 
   // The map's year can also be any the opened place's overlays have a date
@@ -466,7 +496,8 @@ export function MapView({ subject }: { subject: VisualSubject | null }) {
       )}
       loading={loading}
       error={error}
-      empty={data.places.length === 0 ? (
+      // With somewhere to add the first place, the map itself is the way to.
+      empty={data.places.length === 0 && !canAdd && !canEdit ? (
         <Stack align="center" gap="xs">
           <Text size="sm" c="dimmed" ta="center">{t("No place in this tree has coordinates.")}</Text>
           <Text size="xs" c="dimmed" ta="center">
@@ -540,6 +571,7 @@ export function MapView({ subject }: { subject: VisualSubject | null }) {
               : filtering
                 ? t("marker size shows how many of these events happened there · click a marker to see which")
                 : t("marker size shows how many events happened there · click a marker for details")}
+            {(canAdd || canEdit) && ` · ${t("right-click to put a place on the map")}`}
           </Text>
         </Group>
       }
@@ -571,6 +603,8 @@ export function MapView({ subject }: { subject: VisualSubject | null }) {
           flyToTarget={flyToTarget}
           hiddenOverlayKeys={hiddenOverlayKeys}
           opacityOverrides={opacityOverrides}
+          onPickSpot={canAdd || canEdit ? setSpot : undefined}
+          pin={pin}
           journey={journeyLegs}
           journeyOpacity={journeyOpacity}
           // In context mode the whole tree is on the map, too many markers
@@ -578,6 +612,35 @@ export function MapView({ subject }: { subject: VisualSubject | null }) {
           cluster={!(showJourney && filtering)}
         />
       </Suspense>
+      {spot && (
+        <Menu key={`${spot.clientX},${spot.clientY}`} opened onClose={() => setSpot(null)} position="bottom-start" withinPortal>
+          <Menu.Target>
+            <Box style={{ position: "fixed", left: spot.clientX, top: spot.clientY, width: 1, height: 1 }} />
+          </Menu.Target>
+          <Menu.Dropdown>
+            <Menu.Label>{`${spot.lat.toFixed(6)}, ${spot.long.toFixed(6)}`}</Menu.Label>
+            {canAdd && <Menu.Item onClick={() => addPlaceAt(spot)}>{t("Add a place here…")}</Menu.Item>}
+            {canEdit && (
+              <Menu.Item onClick={() => setSettingLocation(pickedLocation(spot.lat, spot.long))}>
+                {t("Set an existing place's location…")}
+              </Menu.Item>
+            )}
+          </Menu.Dropdown>
+        </Menu>
+      )}
+      {settingLocation && (
+        <SetPlaceLocationDialog
+          location={settingLocation}
+          onClose={() => setSettingLocation(null)}
+          onSaved={setAwaited}
+        />
+      )}
+      {data.places.length === 0 && (
+        <Paper withBorder shadow="md" p="sm" style={{ position: "absolute", top: 12, left: "50%", transform: "translateX(-50%)", zIndex: 3 }}>
+          <Text size="sm" ta="center">{t("No place in this tree has coordinates.")}</Text>
+          <Text size="xs" c="dimmed" ta="center">{t("Right-click the map, or press and hold, to put a place there.")}</Text>
+        </Paper>
+      )}
       <OverlayLayersPanel
         // The currently-opened place and its direct children (see
         // `overlayPlaces` above), not every plotted marker -- with the whole

@@ -338,7 +338,12 @@ export function ObjectEditDialog({
   draft, opened, stack, onChange, onOpenDraft, onOpenEditDraft, onShowDraft, onCloseDraft, onCancel,
   primaryLabel, onPrimary, saving, error,
 }: ObjectEditDialogProps) {
-  const [showDetails, setShowDetails] = useState(false);
+  // A Place added from a spot on the map (MapView.tsx) starts with its
+  // coordinates. It skips the choice, whose Wikidata lookup would replace
+  // them, and gets the editor's own lookup button instead, which keeps them.
+  // Details starts open, so the coordinates are there to see.
+  const [startedOnMap] = useState(() => draft.type === "place" && draft.mode === "new" && Boolean(draft.data.lat));
+  const [showDetails, setShowDetails] = useState(startedOnMap);
   const [pickedLabels, setPickedLabels] = useState<Record<string, string>>({});
   const labelTried = useRef(new Set<string>());
   // Whether a brand-new Place draft has moved past the "how do you want to
@@ -499,7 +504,7 @@ export function ObjectEditDialog({
   // pending draft after a Cancel (placeTitleBlank still true) shows this
   // again unless manualChosen already flipped it -- a Wikidata Apply flips
   // placeTitleBlank itself, by patching the title.
-  if (draft.type === "place" && draft.mode === "new" && !manualChosen) {
+  if (draft.type === "place" && draft.mode === "new" && !manualChosen && !startedOnMap) {
     const placeName = (draft.data.name ?? {}) as Record<string, unknown>;
     const placeTitleBlank =
       !(placeName.value as string | undefined)?.trim() && !(draft.data.title as string | undefined)?.trim();
@@ -651,7 +656,7 @@ export function ObjectEditDialog({
         // replaces. An already-saved place being edited has no such
         // up-front step (it was already added, somehow), so it keeps this
         // as a plain enrichment action.
-        if (draft.mode === "new") return null;
+        if (draft.mode === "new" && !startedOnMap) return null;
         return (
           <Group key="wikidataLookup" gap="xs">
             <WikidataPlaceLookupButton
@@ -659,12 +664,15 @@ export function ObjectEditDialog({
               data={draft.data}
               onChange={onChange}
             />
-            <GovPlaceLookupButton
-              stackId={`${draft.handle}-gov`}
-              handle={draft.handle}
-              data={draft.data}
-              onChange={onChange}
-            />
+            {/* Writes to the place itself, so only once it's saved. */}
+            {draft.mode === "edit" && (
+              <GovPlaceLookupButton
+                stackId={`${draft.handle}-gov`}
+                handle={draft.handle}
+                data={draft.data}
+                onChange={onChange}
+              />
+            )}
           </Group>
         );
       case "citationPaste":
@@ -685,6 +693,11 @@ export function ObjectEditDialog({
             lat={(draft.data.lat as string | undefined) ?? ""}
             long={(draft.data.long as string | undefined) ?? ""}
             onChange={onChange}
+            picker={{
+              stackId: `${draft.handle}-pick-location`,
+              placeType: draft.data.place_type,
+              parentHandles: ((draft.data.placeref_list as { ref?: string }[] | undefined) ?? []).flatMap((r) => (r.ref ? [r.ref] : [])),
+            }}
           />
         );
       case "styledText": {

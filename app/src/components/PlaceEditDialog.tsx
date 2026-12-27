@@ -111,6 +111,11 @@ export function PlaceEditDialog({ stackId, opened, title, data, onChange, onDone
           lat={(data.lat as string | undefined) ?? ""}
           long={(data.long as string | undefined) ?? ""}
           onChange={onChange}
+          picker={{
+            stackId: `${stackId}-pick-location`,
+            placeType: data.place_type,
+            parentHandles: ((data.placeref_list as { ref?: string }[] | undefined) ?? []).flatMap((r) => (r.ref ? [r.ref] : [])),
+          }}
         />
         <TextInput
           label={t("Code")}

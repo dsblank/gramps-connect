@@ -1,6 +1,7 @@
-import { useSyncExternalStore, type ClipboardEvent } from "react";
-import { TextInput } from "@mantine/core";
+import { useState, useSyncExternalStore, type ClipboardEvent } from "react";
+import { Button, Group, TextInput } from "@mantine/core";
 import { parseCoordinate, splitCoordinatePair } from "../store/placeCoords";
+import { LocationPickerDialog, type LocationPickerProps } from "./LocationPickerDialog";
 import { getI18nSnapshot, subscribe as subscribeI18n, t, N_ } from "../i18n/i18n";
 
 const FORMAT_HINT = {
@@ -21,6 +22,8 @@ interface CoordinateFieldsProps {
   lat: string;
   long: string;
   onChange: (patch: { lat?: string; long?: string }) => void;
+  /** Adds "Pick on map…" below the boxes. */
+  picker?: Omit<LocationPickerProps, "lat" | "long">;
 }
 
 /** A Place's Latitude and Longitude boxes, checked as you type with the
@@ -30,8 +33,9 @@ interface CoordinateFieldsProps {
  * would also stop fixing some other field on a place whose coordinates
  * came in broken from an import. Pasting a "lat, long" pair into either
  * box fills in both. Shared by ObjectEditDialog.tsx and PlaceEditDialog.tsx. */
-export function CoordinateFields({ lat, long, onChange }: CoordinateFieldsProps) {
+export function CoordinateFields({ lat, long, onChange, picker }: CoordinateFieldsProps) {
   const { lang } = useSyncExternalStore(subscribeI18n, getI18nSnapshot);
+  const [picking, setPicking] = useState(false);
 
   function onPaste(e: ClipboardEvent<HTMLInputElement>) {
     const pair = splitCoordinatePair(e.clipboardData.getData("text"), lang);
@@ -71,6 +75,19 @@ export function CoordinateFields({ lat, long, onChange }: CoordinateFieldsProps)
     <>
       {field("lat", lat, long)}
       {field("long", long, lat)}
+      {picker && (
+        <Group>
+          <Button variant="default" size="xs" onClick={() => setPicking(true)}>{t("Pick on map…")}</Button>
+          <LocationPickerDialog
+            {...picker}
+            lat={lat}
+            long={long}
+            opened={picking}
+            onClose={() => setPicking(false)}
+            onPick={onChange}
+          />
+        </Group>
+      )}
     </>
   );
 }
