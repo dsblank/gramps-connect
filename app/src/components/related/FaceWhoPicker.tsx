@@ -5,7 +5,7 @@
 import { Box, Button, Group, Loader, Paper, Select, Stack, Text, TextInput, UnstyledButton } from "@mantine/core";
 import type { GrampsDate } from "@gramps-connect/gramps-date";
 import { useMemo, useState, type ReactNode } from "react";
-import { t } from "../../i18n/i18n";
+import { N_, t } from "../../i18n/i18n";
 import { useListSearch } from "../../store/listSearch";
 import { PERSON_VIEW } from "../../store/views";
 import { AgeTypingHelp, DateTypingHelp } from "../DateInput";
@@ -13,10 +13,15 @@ import { pickerResultLabel } from "../RefPickerField";
 import type { FaceWho } from "../../store/markFace";
 import { formatDisplayDate, parseDisplayDate } from "../../store/placeIndex";
 import { parseAge } from "../../store/photoMatch/ageText";
-import { dateSpan, type AgeRange } from "../../store/photoMatch/match";
+import { dateSpan, type AgeRange, type FaceGender } from "../../store/photoMatch/match";
 import { useLikelyPeople } from "../../store/photoMatch/useLikelyPeople";
 
 const NEW_PERSON = "__new_person__";
+const GENDERS: { value: FaceGender; label: string }[] = [
+  { value: "U", label: N_("Unknown") },
+  { value: "F", label: N_("Female") },
+  { value: "M", label: N_("Male") },
+];
 
 /** Splits "Anna Mae Miller" into first "Anna Mae", surname "Miller"; the
  * fields stay editable, so a wrong guess is easy to fix. */
@@ -54,10 +59,11 @@ export function FaceWhoPicker({ known = [], exclude, media, marked, ages, taken,
   const [query, setQuery] = useState("");
   const [ageText, setAgeText] = useState("");
   const age = parseAge(ageText);
+  const [gender, setGender] = useState<FaceGender>("U");
   const takenDate = useMemo(() => (taken === null ? undefined : taken.trim() ? parseDisplayDate(taken.trim()) : null), [taken]);
   const [savingDate, setSavingDate] = useState(false);
   const knownDate = taken === null && savedDate && dateSpan(savedDate) ? savedDate : undefined;
-  const { likely, date, own, ready, ranks } = useLikelyPeople({ media, marked, ages, age, taken: takenDate ?? (takenDate === null ? null : knownDate) });
+  const { likely, date, own, ready, ranks } = useLikelyPeople({ media, marked, ages, age, gender, taken: takenDate ?? (takenDate === null ? null : knownDate) });
   const shownDate = takenDate === undefined ? knownDate ?? date : takenDate;
   // Offered once the box says something else than the image's record.
   const dateToSave = shownDate && dateSpan(shownDate) && formatDisplayDate(shownDate) !== formatDisplayDate(savedDate === undefined ? own : savedDate) ? shownDate : null;
@@ -77,6 +83,20 @@ export function FaceWhoPicker({ known = [], exclude, media, marked, ages, taken,
   }
   if (q.length >= 2) data.push({ value: NEW_PERSON, label: `${t("New Person")}: ${q}` });
 
+  // In both forms: what was chosen for the face carries over to a new person.
+  const genderSelect = (
+    <Select
+      size="xs"
+      w={draft ? undefined : 95}
+      label={t("Gender")}
+      data={GENDERS.map((g) => ({ ...g, label: t(g.label) }))}
+      value={gender}
+      allowDeselect={false}
+      comboboxProps={{ withinPortal: false }}
+      onChange={(v) => v && setGender(v as FaceGender)}
+    />
+  );
+
   return (
     <Paper shadow="lg" p="sm" radius="md" w={350} data-lightbox-keep onPointerDown={(e) => e.stopPropagation()}>
       {draft ? (
@@ -84,9 +104,10 @@ export function FaceWhoPicker({ known = [], exclude, media, marked, ages, taken,
           <Text size="sm" fw={600}>{t("New Person")}</Text>
           <TextInput size="xs" label={t("First name")} value={draft.first} onChange={(e) => setDraft({ ...draft, first: e.currentTarget.value })} data-autofocus />
           <TextInput size="xs" label={t("Surname")} value={draft.surname} onChange={(e) => setDraft({ ...draft, surname: e.currentTarget.value })} />
+          {genderSelect}
           <Group justify="flex-end" gap="xs">
             <Button size="xs" variant="default" onClick={() => setDraft(null)}>{t("Back")}</Button>
-            <Button size="xs" disabled={!draft.first.trim() && !draft.surname.trim()} rightSection={saveIcon} onClick={() => onPick({ first: draft.first.trim(), surname: draft.surname.trim() }, age)}>
+            <Button size="xs" disabled={!draft.first.trim() && !draft.surname.trim()} rightSection={saveIcon} onClick={() => onPick({ first: draft.first.trim(), surname: draft.surname.trim(), gender }, age)}>
               {t("Add")}
             </Button>
           </Group>
@@ -134,6 +155,7 @@ export function FaceWhoPicker({ known = [], exclude, media, marked, ages, taken,
                     onChange={(e) => setAgeText(e.currentTarget.value)}
                   />
                   <Box mb={4} style={{ display: "inline-flex" }}><AgeTypingHelp /></Box>
+                  {genderSelect}
                 </Group>
               )}
             </>

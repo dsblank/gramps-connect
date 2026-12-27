@@ -12,7 +12,7 @@ import { loadPeople, loadPhotoContext } from "../load";
 
 const dated = (year: number) => ({ modifier: 0, quality: 0, calendar: 0, dateval: [0, 0, year, false], text: "", newyear: 0 });
 const row = (handle: string, events: string[] = [], birth = -1) => ({
-  handle, primary_name: { first_name: handle, surname_list: [] }, birth_ref_index: birth, death_ref_index: -1,
+  handle, gender: 0, primary_name: { first_name: handle, surname_list: [] }, birth_ref_index: birth, death_ref_index: -1,
   event_ref_list: events.map((ref) => ({ ref, role: { value: 1 } })),
 });
 
@@ -37,6 +37,7 @@ it("finds the family of the people marked, the nearer relationship counting", as
   const { marked, candidates } = await loadPeople("tok", ["anna"], []);
   expect(marked.map((p) => [p.handle, p.birth])).toEqual([["anna", { min: 1890, max: 1891 }]]);
   expect(candidates.map((p) => [p.handle, p.kin.get("anna")])).toEqual([["sister", 1], ["uncle", 0.4]]);
+  expect(candidates[0].gender).toBe(0);
   // Baptism stands in for a missing birth.
   expect(candidates[0].birth).toEqual({ min: 1892, max: 1893 });
   expect([...candidates[0].places]).toEqual(["ohio"]);

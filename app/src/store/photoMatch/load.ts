@@ -91,6 +91,7 @@ export function familyCircles(handle: string): string[] {
 
 interface PersonRow {
   handle: string;
+  gender: number;
   primary_name: Extract<Parameters<typeof formatDisplayName>[0], object>;
   event_ref_list: { ref?: string; role?: { value?: number } | number }[] | null;
   birth_ref_index: number | null;
@@ -103,7 +104,7 @@ interface EventRow {
   place: string | null;
 }
 
-const PERSON_FIELDS = ["handle", "primary_name", "event_ref_list", "birth_ref_index", "death_ref_index"];
+const PERSON_FIELDS = ["handle", "gender", "primary_name", "event_ref_list", "birth_ref_index", "death_ref_index"];
 // gen/lib/eventroletype.py and eventtype.py values. Baptism stands in for a
 // missing birth and burial for a death, as in Gramps' own lists.
 const ROLE_PRIMARY = 1;
@@ -125,6 +126,7 @@ function toPerson(row: PersonRow, events: ReadonlyMap<string, EventRow>): MatchP
     // "Surname, Given" leaves its comma behind when there's no surname.
     name: formatDisplayName(row.primary_name).replace(/^,\s*/, ""),
     given: row.primary_name.call || row.primary_name.first_name || formatDisplayName(row.primary_name),
+    gender: row.gender,
     birth: life(row.birth_ref_index, NEAR_BIRTH),
     death: life(row.death_ref_index, NEAR_DEATH),
     places: new Set(own.map((e) => e.place ?? "").filter(Boolean)),

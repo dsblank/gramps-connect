@@ -1,8 +1,8 @@
 // Who could this be? Ranks people for a face in a photo from what the tree
 // says about them: whether they were alive when the photo was taken, how old
 // they'd have been, and how closely they're related to the people already
-// marked in it. No face recognition: the only thing said about the face
-// itself is an age, when someone types one.
+// marked in it. No face recognition: the only things said about the face
+// itself are an age and a gender, when someone gives them.
 //
 // The idea comes from Shoebox (https://github.com/Enthropic-Data-LLC/shoebox,
 // Enthropic Data LLC). The code, formulas and numbers here are our own.
@@ -56,6 +56,8 @@ export interface MatchPerson {
   given: string;
   birth: Span | null;
   death: Span | null;
+  /** Person.gender; see GENDER in board/records.ts. */
+  gender: number;
   /** Places in their life, by handle. */
   places: ReadonlySet<string>;
 }
@@ -120,6 +122,20 @@ export function ageFit(birth: Span | null, year: number, age: AgeRange | null | 
   return Math.max(0, 1 - off / AGE_SLACK);
 }
 
+/** What the face looks like to whoever is naming it. */
+export type FaceGender = "F" | "M" | "U";
+/** Person.gender's numbers (gen/lib/person.py). */
+const FEMALE = 0;
+const MALE = 1;
+
+/** Rules out only the opposite of what's recorded: someone recorded as
+ * unknown or other could be either, but comes after a sure match. */
+export function genderFit(gender: number, face: FaceGender): number {
+  if (face === "U") return 1;
+  if (gender === (face === "M" ? MALE : FEMALE)) return 1;
+  return gender === MALE || gender === FEMALE ? 0 : 0.5;
+}
+
 /** How likely each year is for the photo; weights add up to 1. */
 export type PhotoYears = { year: number; weight: number }[];
 
@@ -178,16 +194,18 @@ export interface Match {
 }
 
 /** The likeliest people first. People who can't be in it (not yet born,
- * already dead, or nowhere near the typed age) are left out. */
+ * already dead, nowhere near the typed age, or of the other gender) are
+ * left out. */
 export function rankPeople(
   candidates: readonly Candidate[],
   years: PhotoYears,
-  { age = null, places = [], maxAge }: { age?: AgeRange | null; places?: readonly string[]; maxAge?: number } = {},
+  { age = null, gender = "U", places = [], maxAge }: { age?: AgeRange | null; gender?: FaceGender; places?: readonly string[]; maxAge?: number } = {},
 ): Match[] {
   const matches: Match[] = [];
   for (const person of candidates) {
     const fit = years.reduce((sum, y) => sum + y.weight * aliveIn(person, y.year, maxAge) * ageFit(person.birth, y.year, age), 0);
-    if (fit < 0.02) continue;
+    const suits = genderFit(person.gender, gender);
+    if (fit < 0.02 || !suits) continue;
     let relativeOf: string | null = null;
     let near = person.attached ? ATTACHED : 0;
     for (const [handle, weight] of person.kin) {
@@ -196,7 +214,7 @@ export function rankPeople(
     }
     if (!near) continue;
     const place = places.find((p) => person.places.has(p)) ?? null;
-    matches.push({ person, score: fit * near * (place ? SAME_PLACE : 1), relativeOf, place });
+    matches.push({ person, score: fit * suits * near * (place ? SAME_PLACE : 1), relativeOf, place });
   }
   return matches.sort((a, b) => b.score - a.score || a.person.name.localeCompare(b.person.name));
 }
