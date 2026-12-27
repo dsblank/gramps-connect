@@ -11,7 +11,7 @@ import { fetchRelationshipPaths } from "../relationshipPathsApi";
 import { closestFamily } from "./family";
 import { NOT_AN_OCCASION } from "./imageFacts";
 import { loadEvent, loadPeople, loadPhotoContext, type PhotoContext, type PhotoPeople } from "./load";
-import { dateSpan, photoYears, rankPeople, weighFaces, yearSummary, type AgeRange, type FaceGender, type FamilyEvent, type Match, type OccasionFit, type OtherFace } from "./match";
+import { dateSpan, photoYears, rankPeople, weighFaces, yearSummary, type AgeRange, type FaceGender, type FamilyEvent, type Match, type OccasionFit, type OtherFace, type Span } from "./match";
 
 export const SHOWN = 8;
 /** A photo dated within this many years gets ages; wider, birth years. */
@@ -29,6 +29,29 @@ export interface LikelyPerson {
   reason: string;
 }
 
+/** How old someone was then, by their recorded birth, in whole years; null
+ * when that or the image's year isn't known well enough to say. */
+export function ageThen(birth: Span | null, when: { year: number; width: number }): number | null {
+  if (!birth || birth.open || birth.estimated || when.width > DATED_WITHIN) return null;
+  return when.year - Math.floor((birth.min + birth.max) / 2);
+}
+
+/** About how old someone marked in the image was: "about 34", with the year
+ * when that's a guess too; "probably 13–28" by an estimated birth; when they
+ * were born if that's no earlier than the image; "" when it can't be said. */
+export function markedAge(birth: Span | null, when: { year: number; width: number }, maxAge: number): string {
+  if (birth?.estimated) {
+    if (birth.open || when.width > DATED_WITHIN || birth.max - birth.min > WORTH_SAYING) return "";
+    const from = Math.max(0, when.year - Math.floor(birth.max));
+    const to = Math.min(maxAge, when.year - Math.floor(birth.min));
+    return to < 1 || from > to ? "" : t("probably {from}–{to}").replace("{from}", String(from)).replace("{to}", String(to));
+  }
+  const age = ageThen(birth, when);
+  if (age === null) return "";
+  if (age < 1) return t("born {year}").replace("{year}", String(when.year - age));
+  return (when.width <= 1 ? t("about {age}") : t("about {age} around {year}")).replace("{age}", String(age)).replace("{year}", String(when.year));
+}
+
 /** Their age then, or when they were born; "" with nothing to go by. */
 export function ageReason(match: Match, when: { year: number; width: number }): string {
   const { birth } = match.person;
@@ -38,8 +61,8 @@ export function ageReason(match: Match, when: { year: number; width: number }): 
     return t("probably born {from}–{to}").replace("{from}", String(Math.floor(birth.min))).replace("{to}", String(Math.floor(birth.max)));
   }
   const born = Math.floor((birth.min + birth.max) / 2);
-  const age = when.year - born;
-  if (when.width > DATED_WITHIN || age < 1) return t("born {year}").replace("{year}", String(born));
+  const age = ageThen(birth, when);
+  if (age === null || age < 1) return t("born {year}").replace("{year}", String(born));
   return (when.width <= 1 ? t("about {age} in {year}") : t("about {age} around {year}"))
     .replace("{age}", String(age))
     .replace("{year}", String(when.year));
@@ -65,6 +88,8 @@ export function useLikelyPeople({ media, marked, ages, others, age, gender, take
   /** The image's. */
   title: string;
   likely: LikelyPerson[];
+  /** markedAge() of the people marked in it, by handle. */
+  agesThen: ReadonlyMap<string, string>;
   /** What the family took part in, and what to call them. */
   events: readonly FamilyEvent[];
   names: ReadonlyMap<string, string>;
@@ -164,7 +189,7 @@ export function useLikelyPeople({ media, marked, ages, others, age, gender, take
   }, [top]);
 
   const names = useMemo(() => new Map([...(loaded?.people.marked ?? []), ...(loaded?.people.candidates ?? [])].map((p) => [p.handle, p.given])), [loaded]);
-  if (!loaded || !years) return { title: "", likely: [], events: [], names, event: null, date: null, own: null, suggested: null, belongsTo: [], ready: false, ranks: false };
+  if (!loaded || !years) return { title: "", likely: [], agesThen: new Map(), events: [], names, event: null, date: null, own: null, suggested: null, belongsTo: [], ready: false, ranks: false };
   const when = yearSummary(years);
   const said = dateSpan(taken === undefined ? date : taken);
   const aged = ages.size > 0 || others.some((f) => f.age);
@@ -181,5 +206,6 @@ export function useLikelyPeople({ media, marked, ages, others, age, gender, take
     ];
     return { handle: person.handle, name: person.name, reason: reasons.filter(Boolean).join(", ") };
   });
-  return { title: loaded.context.title, likely, events: loaded.people.events, names, event: occasion === null || kind ? null : loaded.event, date, own: loaded.context.own, suggested, belongsTo: loaded.context.events.map((e) => e.handle), ready: true, ranks: loaded.people.candidates.length > 0 };
+  const agesThen = new Map(loaded.people.marked.map((p) => [p.handle, markedAge(p.birth, when, maxAge)] as const));
+  return { title: loaded.context.title, likely, agesThen, events: loaded.people.events, names, event: occasion === null || kind ? null : loaded.event, date, own: loaded.context.own, suggested, belongsTo: loaded.context.events.map((e) => e.handle), ready: true, ranks: loaded.people.candidates.length > 0 };
 }

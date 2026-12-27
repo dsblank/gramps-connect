@@ -111,7 +111,7 @@ export function IdentifyPanel({ naming, boxes, chosen, onChoose, editing, change
   const [adding, setAdding] = useState(false);
   const [savingDate, setSavingDate] = useState(false);
   const knownDate = taken === null && savedDate && dateSpan(savedDate) ? savedDate : undefined;
-  const { title, likely, date, own, ready, ranks, events, names, event, suggested, belongsTo } = useLikelyPeople({ media, marked, ages, others: unnamed, age, gender, occasion, taken: takenDate ?? (takenDate === null ? null : knownDate) });
+  const { title, likely, agesThen, date, own, ready, ranks, events, names, event, suggested, belongsTo } = useLikelyPeople({ media, marked, ages, others: unnamed, age, gender, occasion, taken: takenDate ?? (takenDate === null ? null : knownDate) });
   const shownDate = takenDate === undefined ? knownDate ?? date : takenDate;
   // Offered once the box says something else than the image's record.
   const dateToSave = shownDate && dateSpan(shownDate) && formatDisplayDate(shownDate) !== formatDisplayDate(savedDate === undefined ? own : savedDate) ? shownDate : null;
@@ -258,7 +258,10 @@ export function IdentifyPanel({ naming, boxes, chosen, onChoose, editing, change
               {boxes.map((b) => (
                 <Box key={`${b.type}-${b.handle}`} px={6} py={3} style={{ borderRadius: "var(--mantine-radius-sm)", background: "var(--mantine-color-default-hover)" }}>
                   <UnstyledButton w="100%" aria-expanded={b.handle === chosen} onClick={() => onChoose(b.handle === chosen ? null : b.handle)}>
-                    <Text size="xs" fw={600} truncate>{b.label}</Text>
+                    <Group gap={6} wrap="nowrap" justify="space-between">
+                      <Text size="xs" fw={600} truncate>{b.label}</Text>
+                      {!ages.has(b.handle) && agesThen.get(b.handle) && <Text size="xs" c="dimmed" style={{ flexShrink: 0 }}>{agesThen.get(b.handle)}</Text>}
+                    </Group>
                     {ages.has(b.handle) && b.handle !== chosen && <Text size="xs" c="dimmed" truncate>{t("Age")}: {ageTexts.get(b.handle)}</Text>}
                   </UnstyledButton>
                   {b.handle === chosen && (

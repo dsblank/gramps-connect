@@ -27,14 +27,16 @@ const person = (handle: string, name: string, born: number, gender = 2): Candida
   handle, name, gender, given: name.split(" ")[0], birth: { min: born, max: born + 1 }, death: null, places: new Set(), kin: new Map([["anna", 1]]),
 });
 const onSaveDate = vi.fn(async () => {});
-function Picker({ onPick, naming = true }: { onPick: () => void; naming?: boolean }) {
+function Picker({ onPick, naming = true, ageTexts = NO_AGES }: { onPick: () => void; naming?: boolean; ageTexts?: Map<string, string> }) {
   const [taken, setTaken] = useState<string | null>(null);
   const [occasion, setOccasion] = useState<Occasion | null | undefined>(undefined);
   return (
-    <IdentifyPanel naming={naming} boxes={[]} chosen={null} onChoose={() => {}} editing={false} changed={false} onEdit={() => {}} onSaveBox={() => {}} onChangeBox={() => {}} occasion={occasion} onOccasion={setOccasion} exclude={new Set()} media="photo" marked={["anna"]} ages={NO_AGES} ageTexts={NO_AGES} onAge={() => {}} unnamed={NONE} reopened={null} onReopen={() => {}} onLater={onLater} onForget={() => {}} inEvent={() => undefined} onAddToEvent={onAddToEvent} taken={taken} onTaken={setTaken} onSaveDate={onSaveDate} onPick={onPick} onCancel={() => {}} />
+    <IdentifyPanel naming={naming} boxes={BOXES} chosen={null} onChoose={() => {}} editing={false} changed={false} onEdit={() => {}} onSaveBox={() => {}} onChangeBox={() => {}} occasion={occasion} onOccasion={setOccasion} exclude={new Set()} media="photo" marked={["anna"]} ages={ageTexts.size ? TYPED : NO_AGES} ageTexts={ageTexts} onAge={() => {}} unnamed={NONE} reopened={null} onReopen={() => {}} onLater={onLater} onForget={() => {}} inEvent={() => undefined} onAddToEvent={onAddToEvent} taken={taken} onTaken={setTaken} onSaveDate={onSaveDate} onPick={onPick} onCancel={() => {}} />
   );
 }
 const NO_AGES = new Map();
+const TYPED = new Map([["anna", { min: 28, max: 33 }]]);
+const BOXES = ["anna", "karl", "baby", "ruth"].map((handle) => ({ type: "person", handle, label: handle, rect: [1, 1, 9, 9] }));
 const NONE: [] = [];
 const onLater = vi.fn();
 const onAddToEvent = vi.fn(async () => {});
@@ -54,6 +56,20 @@ beforeEach(() => {
 it("says which image it's about", async () => {
   open();
   await waitFor(() => expect(screen.getByText("Berg family picnic")).toBeTruthy());
+});
+
+it("says about how old everyone marked was, unless an age was typed or nothing's recorded", async () => {
+  const guess = { ...person("karl", "Karl Berg", 1885), birth: { min: 1880, max: 1890, estimated: true } };
+  people.marked = [person("anna", "Anna Berg", 1890), guess, person("baby", "Baby Berg", 1921), { ...person("ruth", "Ruth", 1900), birth: null }];
+  const { unmount } = renderWithProviders(<Picker onPick={() => {}} naming={false} />);
+  await waitFor(() => expect(screen.getByRole("button", { name: "anna about 31" })).toBeTruthy());
+  expect(screen.getByRole("button", { name: "baby born 1921" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "karl probably 31–41" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "ruth" })).toBeTruthy();
+  unmount();
+  renderWithProviders(<Picker onPick={() => {}} naming={false} ageTexts={new Map([["anna", "about 30"]])} />);
+  await waitFor(() => expect(screen.getByRole("button", { name: "baby born 1921" })).toBeTruthy());
+  expect(screen.getByRole("button", { name: "anna Age: about 30" })).toBeTruthy();
 });
 
 it("offers likely people with the reason, and names one with a click", async () => {
