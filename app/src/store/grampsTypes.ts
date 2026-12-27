@@ -12,6 +12,7 @@ import { getToken } from "../auth/auth";
 import { API_BASE } from "../config";
 import { t } from "../i18n/i18n";
 import { apiFetch } from "./apiFetch";
+import { isEstimate } from "./lifeEstimate/attributes";
 
 /** A /api/types/default/ list. */
 export type GrampsTypeKind =
@@ -87,7 +88,7 @@ export function useGrampsTypeOptions(kind: GrampsTypeKind, customKind: CustomTyp
       const builtIn = [...all.filter((n) => n !== "Unknown"), ...all.filter((n) => n === "Unknown")];
       const known = new Set(builtIn.map((n) => n.toLowerCase()));
       const customNames = [...new Set(cl[customKind] ?? [])]
-        .filter((n) => n.trim() !== "" && !known.has(n.toLowerCase()))
+        .filter((n) => n.trim() !== "" && !isEstimate({ type: n }) && !known.has(n.toLowerCase()))
         .sort((a, b) => a.localeCompare(b));
       setOptions({ builtIn, custom: customNames });
     });

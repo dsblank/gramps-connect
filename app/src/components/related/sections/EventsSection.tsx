@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import type { GrampsDate } from "@gramps-connect/gramps-date";
 import { getToken, hasPermissions } from "../../../auth/auth";
 import { confirmDialog } from "../../../store/confirmDialog";
@@ -11,6 +11,7 @@ import { EVENT_VIEW } from "../../../store/views";
 import { AttachControl } from "../AttachControl";
 import { RefEditDialog } from "../RefEditDialog";
 import { summaryLine } from "../summary";
+import { EstimatedDate, placeEstimates } from "./EstimatedDate";
 import { SectionShell, RefRow } from "./shared";
 import { useSectionOpen } from "../useSectionOpen";
 import type { SectionProps } from "../types";
@@ -40,6 +41,9 @@ function eventDetails(target: unknown, serverPlace: string | undefined): string 
  * always appended, so a baptism added after a death would otherwise list
  * after it. The stored event_ref_list is left as is.
  *
+ * A person's estimated birth or death is listed where the missing event
+ * would be, or under the event if it's there without a date.
+ *
  * Collapsible, starting open; open/closed is remembered per browser. */
 export function EventsSection({ view, detail, onNavigate, onRefetch }: SectionProps) {
   // The profile's events are in stored order too: matched up before sorting.
@@ -50,7 +54,9 @@ export function EventsSection({ view, detail, onNavigate, onRefetch }: SectionPr
   const canEdit = hasPermissions("EditObject");
   const [open, setOpen] = useSectionOpen(STORAGE_KEYS.eventsSectionOpen, true);
   const [editingRef, setEditingRef] = useState<RawRef | null>(null);
-  if (rows.length === 0 && !canEdit) return null;
+  const estimates = view.key === "person" ? placeEstimates(detail, rows) : [];
+  if (rows.length === 0 && estimates.length === 0 && !canEdit) return null;
+  const estimatesAt = (index: number) => estimates.filter((e) => e.index === index).map((e) => <EstimatedDate key={e.what} {...e} />);
 
   async function handleRemove(handle: string, target: unknown) {
     const summary = summaryLine("event", target) || thisOne("event");
@@ -65,7 +71,7 @@ export function EventsSection({ view, detail, onNavigate, onRefetch }: SectionPr
       label={t("Events")}
       open={open}
       // Nothing to show or hide: a plain label (with just the "+").
-      onToggle={rows.length > 0 ? () => setOpen(!open) : undefined}
+      onToggle={rows.length + estimates.length > 0 ? () => setOpen(!open) : undefined}
       count={rows.length}
       action={canEdit && (
         <AttachControl
@@ -84,21 +90,24 @@ export function EventsSection({ view, detail, onNavigate, onRefetch }: SectionPr
         />
       )}
     >
-      {rows.map(({ ref, target, serverPlace }) => (
-        <RefRow
-          key={ref.ref}
-          type="event"
-          handle={ref.ref}
-          obj={target}
-          details={eventDetails(target, serverPlace)}
-          refMeta={ref}
-          refOwner={{ type: view.key, handle: detail.handle, listField: "event_ref_list", ref: ref.ref }}
-          countTarget={target}
-          onNavigate={onNavigate}
-          onEdit={canEdit ? () => setEditingRef(ref) : undefined}
-          onRemove={canEdit ? () => handleRemove(ref.ref, target) : undefined}
-        />
+      {rows.map(({ ref, target, serverPlace }, i) => (
+        <Fragment key={ref.ref}>
+          {estimatesAt(i)}
+          <RefRow
+            type="event"
+            handle={ref.ref}
+            obj={target}
+            details={eventDetails(target, serverPlace)}
+            refMeta={ref}
+            refOwner={{ type: view.key, handle: detail.handle, listField: "event_ref_list", ref: ref.ref }}
+            countTarget={target}
+            onNavigate={onNavigate}
+            onEdit={canEdit ? () => setEditingRef(ref) : undefined}
+            onRemove={canEdit ? () => handleRemove(ref.ref, target) : undefined}
+          />
+        </Fragment>
       ))}
+      {estimatesAt(rows.length)}
       {editingRef && (
         <RefEditDialog
           opened

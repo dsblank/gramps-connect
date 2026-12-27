@@ -76,6 +76,8 @@ describe("grampletCommit", () => {
     expect(fetchMock.mock.calls.map(([url]) => String(url).replace(/^.*\/api\//, "/api/"))).toEqual([
       "/api/transactions/?undo=true&message=Undo%3A%20Second",
       "/api/transactions/?undo=true&message=Undo%3A%20First",
+      // Whether only the person's estimated dates had changed: no.
+      "/api/people/query/",
     ]);
   });
 });

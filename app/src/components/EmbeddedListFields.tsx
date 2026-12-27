@@ -1,3 +1,4 @@
+import { isEstimate } from "../store/lifeEstimate/attributes";
 import { Card, Group, Stack, Switch, Text, TextInput } from "@mantine/core";
 import { TypeNameInput } from "./GrampsTypeInput";
 import { AttributeTypeInput, AttributeValueInput, isSrcAttribute } from "./AttributeInputs";
@@ -78,14 +79,16 @@ interface AttributeListFieldProps {
   onChange: (items: Attribute[]) => void;
 }
 
-/** Person/Family/Event/Source/Citation's attribute_list. */
+/** Person/Family/Event/Source/Citation's attribute_list. Estimated dates
+ * (lifeEstimate/) are kept but not shown: nobody types those. */
 export function AttributeListField({ owner, items, onChange }: AttributeListFieldProps) {
+  const estimates = items.filter(isEstimate);
   return (
     <ListShell
       label={t("Attributes")}
       addLabel={t("Add attribute")}
-      items={items}
-      onChange={onChange}
+      items={items.filter((a) => !isEstimate(a))}
+      onChange={(shown) => onChange([...shown, ...estimates])}
       makeNew={(): Attribute => ({ _class: isSrcAttribute(owner) ? "SrcAttribute" : "Attribute", type: "", value: "" })}
       renderRow={(attr, onPatch) => (
         <Group gap="xs" wrap="nowrap">

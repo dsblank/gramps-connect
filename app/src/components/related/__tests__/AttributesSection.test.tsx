@@ -87,4 +87,10 @@ describe("AttributesSection", () => {
     expect(screen.getByText("Film:")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Add attribute" })).toBeNull();
   });
+
+  it("leaves out estimated birth and death dates, which are listed with the events", () => {
+    show(detail([{ type: "Film", value: "12" }, { type: "birth_est_min", value: "2314945" }, { type: "death_est_max", value: "2351833" }]));
+    expect(screen.getByText("Film:")).toBeInTheDocument();
+    expect(screen.queryByText(/_est_/)).toBeNull();
+  });
 });

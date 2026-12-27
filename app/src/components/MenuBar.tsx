@@ -10,6 +10,7 @@ import { ManageTreesDialog } from "./ManageTreesDialog";
 import { ReportDialog } from "./ReportDialog";
 import { ReindexDialog } from "./ReindexDialog";
 import { PlaceLanguageRepairDialog } from "./PlaceLanguageRepairDialog";
+import { EstimateDatesDialog } from "./EstimateDatesDialog";
 import { MediaCheckDialog } from "./MediaCheckDialog";
 import { subscribeMediaCheckRequests } from "../store/mediaCheckOpener";
 import { ConfirmTaskDialog } from "./ConfirmTaskDialog";
@@ -338,6 +339,7 @@ export function MenuBar({ draftStack, onTreeRenamed }: MenuBarProps) {
   const [reindexOpened, setReindexOpened] = useState(false);
   const [placeLanguageRepairOpened, setPlaceLanguageRepairOpened] = useState(false);
   const [mediaCheckOpened, setMediaCheckOpened] = useState(false);
+  const [estimateOpened, setEstimateOpened] = useState(false);
   // The Media pane's missing-file notice opens it too.
   useEffect(() => subscribeMediaCheckRequests(() => setMediaCheckOpened(true)), []);
   const [checkRepairOpened, setCheckRepairOpened] = useState(false);
@@ -577,6 +579,11 @@ export function MenuBar({ draftStack, onTreeRenamed }: MenuBarProps) {
               perm: PERM_EDIT_OBJ,
               onClick: () => setMediaCheckOpened(true),
             },
+            // Saves whole transactions, so it needs Editor rights or above.
+            ...(canChangeData() ? [{
+              label: N_("Estimate Birth and Death Dates…"),
+              onClick: () => setEstimateOpened(true),
+            }] : []),
             {
               label: N_("Delete items…"),
               perm: PERM_DEL_OBJ_BATCH,
@@ -717,6 +724,7 @@ export function MenuBar({ draftStack, onTreeRenamed }: MenuBarProps) {
       <DeleteAllDialog opened={deleteAllOpened} onClose={() => setDeleteAllOpened(false)} />
       <ReindexDialog opened={reindexOpened} onClose={() => setReindexOpened(false)} />
       <PlaceLanguageRepairDialog opened={placeLanguageRepairOpened} onClose={() => setPlaceLanguageRepairOpened(false)} />
+      {estimateOpened && <EstimateDatesDialog onClose={() => setEstimateOpened(false)} />}
       {mediaCheckOpened && <MediaCheckDialog opened onClose={() => setMediaCheckOpened(false)} />}
       <ConfirmTaskDialog
         opened={checkRepairOpened}

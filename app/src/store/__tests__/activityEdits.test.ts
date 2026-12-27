@@ -41,6 +41,11 @@ describe("toEditEntries", () => {
     ]);
   });
 
+  it("leaves out estimated dates stored after an edit", () => {
+    const est = { description: "Update estimated birth and death dates" };
+    expect(toEditEntries([tx(1, "alice", [["Event", 1, "E1"]]), tx(2, "alice", [["Person", 1, "P1"]], est)], "alice").map((e) => e.txId)).toEqual([1]);
+  });
+
   it("marks undos", () => {
     expect(toEditEntries([tx(1, "alice", [["Person", 1, "P1"]], { undo: true })], "alice")[0].undo).toBe(true);
   });
