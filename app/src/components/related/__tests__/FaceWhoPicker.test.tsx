@@ -64,6 +64,13 @@ it("starts from the photo's date, and goes by one typed instead", async () => {
   expect(screen.getByText("Tom Berg")).toBeTruthy();
 });
 
+it("has the date editors' help on what can be typed, without what only they do", async () => {
+  open();
+  fireEvent.click(await screen.findByLabelText("What can I type in a date?"));
+  expect(await screen.findByText("Typing a date")).toBeTruthy();
+  expect(screen.getByText("Use the words of your language.")).toBeTruthy();
+});
+
 it("is just the search when nobody is likely", async () => {
   people.candidates = [];
   open();

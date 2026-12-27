@@ -2,11 +2,12 @@
 // pick one of the likely people, find someone in the tree, or start a new person from the typed name.
 // Kept inside the lightbox's own DOM (no portals): the lightbox closes on
 // clicks that land outside the photo, and a portaled dropdown would count.
-import { Button, Group, Loader, Paper, Select, Stack, Text, TextInput, UnstyledButton } from "@mantine/core";
+import { Box, Button, Group, Loader, Paper, Select, Stack, Text, TextInput, UnstyledButton } from "@mantine/core";
 import { useMemo, useState, type ReactNode } from "react";
 import { t } from "../../i18n/i18n";
 import { useListSearch } from "../../store/listSearch";
 import { PERSON_VIEW } from "../../store/views";
+import { DateTypingHelp } from "../DateInput";
 import { pickerResultLabel } from "../RefPickerField";
 import type { FaceWho } from "../../store/markFace";
 import { formatDisplayDate, parseDisplayDate } from "../../store/placeIndex";
@@ -85,14 +86,18 @@ export function FaceWhoPicker({ known = [], exclude, media, marked, ages, taken,
           <Text size="sm" fw={600}>{t("Who is this?")}</Text>
           {ranks && (
             <>
-              <TextInput
-                size="xs"
-                label={t("When was the image made?")}
-                placeholder={t("about Jan 1983, before 1960, 1745/6…")}
-                value={taken ?? formatDisplayDate(date)}
-                error={!!takenDate && !dateSpan(takenDate)}
-                onChange={(e) => onTaken(e.currentTarget.value)}
-              />
+              <Group gap="xs" align="flex-end" wrap="nowrap">
+                <TextInput
+                  size="xs"
+                  style={{ flex: 1 }}
+                  label={t("When was the image made?")}
+                  placeholder={t("about Jan 1983, before 1960, 1745/6…")}
+                  value={taken ?? formatDisplayDate(date)}
+                  error={!!takenDate && !dateSpan(takenDate)}
+                  onChange={(e) => onTaken(e.currentTarget.value)}
+                />
+                <Box mb={4} style={{ display: "inline-flex" }}><DateTypingHelp plain /></Box>
+              </Group>
               <TextInput
                 size="xs"
                 label={t("How old are they in the image?")}

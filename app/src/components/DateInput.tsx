@@ -508,7 +508,9 @@ function DateForms({ text }: { text: string }) {
   return <>{text.split("`").map((part, i) => (i % 2 ? <Code key={i} c="blue" style={{ whiteSpace: "nowrap" }}>{part}</Code> : part))}</>;
 }
 
-function DateTypingHelp() {
+/** `plain`: beside a box that only reads a date, with no "»" and nothing
+ * kept as text. */
+export function DateTypingHelp({ plain }: { plain?: boolean }) {
   const [open, setOpen] = useState(false);
   // Escape closes just this help. Focus stays on the button, outside the
   // dropdown where the Popover looks for Escape itself, so this listens
@@ -543,7 +545,7 @@ function DateTypingHelp() {
           <List.Item><DateForms text={t("Years before year 1: `44 BC`.")} /></List.Item>
         </List>
         <Text size="xs" c="dimmed" mt={6}>
-          <DateForms text={t("Use the words of your language. Anything that can't be read as a date is kept just as you typed it, as text only. `»` opens every detail.")} />
+          <DateForms text={plain ? t("Use the words of your language.") : t("Use the words of your language. Anything that can't be read as a date is kept just as you typed it, as text only. `»` opens every detail.")} />
         </Text>
       </Popover.Dropdown>
     </Popover>
