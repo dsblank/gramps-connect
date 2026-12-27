@@ -24,7 +24,7 @@ const DOUBLE_CLICK_SCALE = 2.5;
  * scale increment, which feels slow once already zoomed in. */
 const BUTTON_FACTOR = 1.5;
 /** Room kept for "Who is this?" with its suggestions. */
-const PICKER_WIDTH = 300;
+const PICKER_WIDTH = 350;
 const PICKER_HEIGHT = 500;
 /** Class on the region boxes, excluded from the library's panning so a
  * click on one always lands as a click. */

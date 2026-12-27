@@ -67,7 +67,7 @@ export function FaceWhoPicker({ known = [], exclude, media, marked, ages, taken,
   if (q.length >= 2) data.push({ value: NEW_PERSON, label: `${t("New Person")}: ${q}` });
 
   return (
-    <Paper shadow="lg" p="sm" radius="md" w={300} data-lightbox-keep onPointerDown={(e) => e.stopPropagation()}>
+    <Paper shadow="lg" p="sm" radius="md" w={350} data-lightbox-keep onPointerDown={(e) => e.stopPropagation()}>
       {draft ? (
         <Stack gap="xs">
           <Text size="sm" fw={600}>{t("New Person")}</Text>
