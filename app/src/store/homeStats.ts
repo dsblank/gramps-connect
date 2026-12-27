@@ -4,6 +4,7 @@
 // reads -- none of them touch a ViewStore or its OPFS cache, since the
 // point of a dashboard is a cheap glance at the whole tree, not loading all
 // ten of it locally.
+import { openChangeFeed, peopleMovedByEstimates } from "./changeFeed";
 import { API_BASE } from "../config";
 import { fetchPage, parseErrorMessage, type QueryItem } from "./api";
 import { countsFromMetadata } from "./cacheMeta";
@@ -199,6 +200,22 @@ export async function fetchRecentlyChanged(token: string, limit: number): Promis
   } catch (err) {
     console.warn("[home] recently changed: search failed", err);
     return [];
+  }
+  const wanted = (list: SearchHit[]) => list.filter((hit) => hit.object && !isExcludedFromRecent(hit.object_type, hit.object));
+  // Estimated dates move everyone to the top: list people by real edits.
+  try {
+    if (await peopleMovedByEstimates(hits)) {
+      const feed = openChangeFeed(null, limit);
+      const real: SearchHit[] = [];
+      for (let more = true; more && real.length < limit; ) {
+        const next = await feed.next();
+        real.push(...wanted(next.hits));
+        more = next.more;
+      }
+      hits = real;
+    }
+  } catch (err) {
+    console.warn("[home] recently changed: couldn't tell edits from estimates", err);
   }
   return hits
     .filter((hit) => viewKeys.has(hit.object_type) && hit.object)

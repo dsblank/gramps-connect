@@ -13,6 +13,7 @@ import { API_BASE } from "../../config";
 import { canChangeData } from "../../pyodidePoc/grampletCommit";
 import { apiFetch } from "../apiFetch";
 import type { TransactionItem } from "../transactionsApi";
+import { UPDATE_ESTIMATES_MESSAGE } from "./messages";
 import { BATCH, loadFacts, planEstimates, refreshFacts, storeEstimates, TooManyPeopleError, type TreeFacts } from "./tree";
 
 /** Long enough to gather one editor's several saves. */
@@ -89,5 +90,5 @@ async function updateNow(items: TransactionItem[], tree: string | null): Promise
   const { changes } = planEstimates(kept.facts);
   // That many come from something bigger than this save (an import).
   if (!changes.size || changes.size > BATCH || getTreeId() !== tree) return;
-  await storeEstimates(changes, "Update estimated birth and death dates");
+  await storeEstimates(changes, UPDATE_ESTIMATES_MESSAGE);
 }

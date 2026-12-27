@@ -11,6 +11,7 @@
 // Guest) the tab simply shows no edits.
 import { API_BASE } from "../config";
 import { apiFetch } from "./apiFetch";
+import { isEstimateMessage } from "./lifeEstimate/messages";
 
 export type EditOp = "added" | "edited" | "deleted";
 
@@ -34,6 +35,7 @@ export interface EditEntry {
 interface RawTransaction {
   id: number;
   timestamp: number;
+  description?: string;
   undo?: boolean;
   changes: { obj_class: string; trans_type: number; obj_handle: string }[];
   connection?: { user?: { name: string | null } | null };
@@ -55,6 +57,8 @@ export function toEditEntries(transactions: RawTransaction[], username: string):
   const entries: EditEntry[] = [];
   for (const tx of transactions) {
     if (tx.connection?.user?.name !== username) continue;
+    // Worked out by the app after an edit, not one of theirs.
+    if (isEstimateMessage(tx.description)) continue;
     const seen = new Set<string>();
     const changes: EditChange[] = [];
     for (const c of tx.changes ?? []) {

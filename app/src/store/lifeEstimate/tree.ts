@@ -9,6 +9,7 @@ import { getToken } from "../../auth/auth";
 import { API_BASE } from "../../config";
 import { parseErrorMessage } from "../api";
 import { apiFetch } from "../apiFetch";
+import { batchMessage } from "./messages";
 import { loadRecords } from "../board/records";
 import { postTransaction, TransactionConflictError, type TransactionItem } from "../transactionsApi";
 import { sameEstimates, settled, storedOn, toStore, withEstimates, type StoredEstimate } from "./attributes";
@@ -183,7 +184,7 @@ export async function storeEstimates(
   const batches = Math.ceil(handles.length / BATCH);
   for (let i = 0; i < batches && !signal?.aborted; i++) {
     const part = handles.slice(i * BATCH, (i + 1) * BATCH);
-    const saved = await storeBatch(targets, part, batches > 1 ? `${message} (${i + 1} of ${batches})` : message);
+    const saved = await storeBatch(targets, part, batchMessage(message, i + 1, batches));
     onBatch?.(saved, Math.min(handles.length, (i + 1) * BATCH));
   }
 }

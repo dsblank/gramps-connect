@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Avatar, Badge, Box, Group, Stack, Text } from "@mantine/core";
 import { getToken } from "../../auth/auth";
+import { onlyEstimatesChanged, personEdit } from "../../store/changeFeed";
 import { fetchObjectHistory, VIEW_KEY_TO_OBJ_CLASS, type ObjectChange } from "../../store/historyApi";
 import { diffObjects, summarizeDiffPaths } from "../../store/historyDiff";
 import { formatChange } from "../../store/views";
@@ -32,8 +33,14 @@ const cache = new Map<string, Loaded>();
 
 async function fetchLatestChange(objClass: string, handle: string): Promise<Loaded> {
   const token = await getToken();
-  const { changes, count } = await fetchObjectHistory(token, objClass, handle, { page: 1, pagesize: 1 });
-  const change: ObjectChange | undefined = changes[0];
+  let { changes, count } = await fetchObjectHistory(token, objClass, handle, { page: 1, pagesize: 1 });
+  let change: ObjectChange | undefined = changes[0];
+  // Estimated dates stored since aren't an edit: the latest that is.
+  for (let page = 1; objClass === "Person" && change && onlyEstimatesChanged(change); page++) {
+    ({ changes, count } = await fetchObjectHistory(token, objClass, handle, { page, pagesize: 10 }));
+    if (!changes.length) return "none";
+    change = changes.find((c) => !onlyEstimatesChanged(c)) ?? changes[0];
+  }
   if (!change) return "none";
   return {
     username: change.connection?.user?.name ?? null,
@@ -41,7 +48,7 @@ async function fetchLatestChange(objClass: string, handle: string): Promise<Load
     transType: change.trans_type,
     // Only for an update: an add's "diff" is every field at once, which
     // says nothing the Added badge doesn't (same rule as HistoryButton).
-    fields: change.trans_type === 1 ? summarizeDiffPaths(diffObjects(change.old_data, change.new_data)) : "",
+    fields: change.trans_type === 1 ? summarizeDiffPaths((objClass === "Person" ? diffObjects(personEdit(change.old_data), personEdit(change.new_data)) : diffObjects(change.old_data, change.new_data))) : "",
     count,
   };
 }

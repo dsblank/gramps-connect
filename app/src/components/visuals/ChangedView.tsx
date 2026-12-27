@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Box, Button, Center, Stack, Text } from "@mantine/core";
-import { getToken } from "../../auth/auth";
-import { fetchSearch, type SearchHit } from "../../store/searchApi";
+import { openChangeFeed, type ChangeFeed } from "../../store/changeFeed";
+import type { SearchHit } from "../../store/searchApi";
 import { isExcludedFromRecent } from "../../store/homeStats";
 import { AGE_GROUP_LABELS, groupByAge } from "../../store/ageGroups";
 import { t } from "../../i18n/i18n";
@@ -20,22 +20,22 @@ let lastType: string | null = null;
 
 type State =
   | { status: "loading" }
-  | { status: "ready"; hits: SearchHit[]; page: number; total: number; loadingMore: boolean }
+  | { status: "ready"; hits: SearchHit[]; more: boolean; loadingMore: boolean }
   | { status: "error"; message: string };
 
 /** View > Change Log: every record in the tree, most recently changed first,
  * grouped Today / Yesterday / Last 7 days / ... -- the full-page version of
- * Home's "Change Log" card, from the same query
- * (GET /api/search/?query=*&sort=-change). Like that panel it leaves out
+ * Home's "Change Log" card, from the same feed (changeFeed.ts). Like that panel it leaves out
  * Topics, Stories and topic messages, which have their own pages.
  *
- * That's the server's search index, so on a tree whose index was never
+ * That reads the server's search index, so on a tree whose index was never
  * built it would list nothing; the same notice Search all shows explains
  * why instead. Fetched afresh on each visit, not kept live. */
 export function ChangedView() {
   const [typeFilter, setTypeFilter] = useState<string | null>(lastType);
   const [state, setState] = useState<State>({ status: "loading" });
   const requestIdRef = useRef(0);
+  const feedRef = useRef<ChangeFeed | null>(null);
   const [indexState, setIndexState] = useState<IndexState>("unknown");
   const [reindexOpened, setReindexOpened] = useState(false);
 
@@ -44,18 +44,15 @@ export function ChangedView() {
   }
   useEffect(refreshIndexState, []);
 
-  async function fetchPage(type: string | null, page: number): Promise<{ hits: SearchHit[]; total: number }> {
-    const token = await getToken();
-    return fetchSearch(token, "*", page, PAGE_SIZE, type, undefined, "-change");
-  }
-
   async function loadFirst(type: string | null) {
     const requestId = ++requestIdRef.current;
     setState({ status: "loading" });
     try {
-      const { hits, total } = await fetchPage(type, 1);
+      const feed = openChangeFeed(type, PAGE_SIZE);
+      feedRef.current = feed;
+      const { hits, more } = await feed.next();
       if (requestIdRef.current !== requestId) return;
-      setState({ status: "ready", hits, page: 1, total, loadingMore: false });
+      setState({ status: "ready", hits, more, loadingMore: false });
     } catch (err: any) {
       if (requestIdRef.current !== requestId) return;
       setState({ status: "error", message: err.message ?? String(err) });
@@ -63,12 +60,12 @@ export function ChangedView() {
   }
 
   async function loadMore() {
-    if (state.status !== "ready" || state.loadingMore) return;
+    const feed = feedRef.current;
+    if (state.status !== "ready" || state.loadingMore || !feed) return;
     const requestId = requestIdRef.current;
-    const nextPage = state.page + 1;
     setState({ ...state, loadingMore: true });
     try {
-      const { hits, total } = await fetchPage(typeFilter, nextPage);
+      const { hits, more } = await feed.next();
       if (requestIdRef.current !== requestId) return;
       setState((prev) => {
         if (prev.status !== "ready") return prev;
@@ -76,7 +73,7 @@ export function ChangedView() {
         // and can come back again further down -- keep its first showing.
         const seen = new Set(prev.hits.map((h) => `${h.object_type}:${h.handle}`));
         const fresh = hits.filter((h) => !seen.has(`${h.object_type}:${h.handle}`));
-        return { status: "ready", hits: [...prev.hits, ...fresh], page: nextPage, total, loadingMore: false };
+        return { status: "ready", hits: [...prev.hits, ...fresh], more, loadingMore: false };
       });
     } catch (err: any) {
       if (requestIdRef.current !== requestId) return;
@@ -97,9 +94,7 @@ export function ChangedView() {
 
   const ready = state.status === "ready" ? state : null;
   const visible = ready ? ready.hits.filter((hit) => !isExcludedFromRecent(hit.object_type, hit.object)) : [];
-  // Measured in server rows, not visible ones: the excluded notes still
-  // count against `total`.
-  const hasMore = ready ? ready.page * PAGE_SIZE < ready.total : false;
+  const hasMore = !!ready?.more;
   const indexEmpty = indexNotReady(indexState);
   const empty =
     indexEmpty && visible.length === 0 ? (

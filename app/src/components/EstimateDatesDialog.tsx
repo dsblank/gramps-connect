@@ -4,6 +4,7 @@
 // after that each batch is in History.
 import { useEffect, useRef, useState } from "react";
 import { Alert, Button, Group, Loader, Modal, Progress, Stack, Text } from "@mantine/core";
+import { ESTIMATE_MESSAGE, REMOVE_ESTIMATES_MESSAGE } from "../store/lifeEstimate/messages";
 import { estimatesStored, MAX_PEOPLE_ON_SAVE } from "../store/lifeEstimate/onSave";
 import { loadFacts, planEstimates, storeEstimates, type EstimatePlan, type Targets, type TreeFacts } from "../store/lifeEstimate/tree";
 import { t } from "../i18n/i18n";
@@ -101,7 +102,7 @@ export function EstimateDatesDialog({ onClose }: { onClose: () => void }) {
             {stage.saved < stage.total && !stage.undone && <Text size="sm">{t("It's safe to stop here. Run this again to do the rest.")}</Text>}
             <Group justify="flex-end">
               {before.size > 0 && (
-                <Button variant="default" onClick={() => void save(before, before, "Undo: Estimate birth and death dates", true)}>{t("Undo")}</Button>
+                <Button variant="default" onClick={() => void save(before, before, `Undo: ${ESTIMATE_MESSAGE}`, true)}>{t("Undo")}</Button>
               )}
               <Button onClick={onClose}>{t("Close")}</Button>
             </Group>
@@ -122,7 +123,7 @@ function Ready({ plan, onClose, onSave }: {
     plan.updated && count(t("{count} people's estimates change"), plan.updated),
     plan.removed && count(t("{count} people's estimates are removed"), plan.removed),
   ].filter(Boolean);
-  const removeAll = () => void onSave(new Map([...plan.stored.keys()].map((h) => [h, []])), plan.stored, "Remove estimated birth and death dates");
+  const removeAll = () => void onSave(new Map([...plan.stored.keys()].map((h) => [h, []])), plan.stored, REMOVE_ESTIMATES_MESSAGE);
   return (
     <>
       {lines.length ? (
@@ -142,7 +143,7 @@ function Ready({ plan, onClose, onSave }: {
         </div>
         <Group>
           <Button variant="default" onClick={onClose}>{t("Cancel")}</Button>
-          <Button disabled={!plan.changes.size} onClick={() => void onSave(plan.changes, plan.before, "Estimate birth and death dates")}>{t("Save")}</Button>
+          <Button disabled={!plan.changes.size} onClick={() => void onSave(plan.changes, plan.before, ESTIMATE_MESSAGE)}>{t("Save")}</Button>
         </Group>
       </Group>
     </>
