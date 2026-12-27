@@ -46,7 +46,7 @@ it("offers likely people with the reason, and names one with a click", async () 
 it("goes by the age typed, and passes it on", async () => {
   const onPick = open();
   await waitFor(() => expect(screen.getByText("Mary Berg")).toBeTruthy());
-  fireEvent.change(screen.getByLabelText("How old are they in the photo?"), { target: { value: "child" } });
+  fireEvent.change(screen.getByLabelText("How old are they in the image?"), { target: { value: "child" } });
   expect(screen.queryByText("Mary Berg")).toBeNull();
   fireEvent.click(screen.getByText("Tom Berg"));
   expect(onPick).toHaveBeenCalledWith({ handle: "tom", label: "Tom Berg" }, { min: 2, max: 12 });
@@ -55,7 +55,7 @@ it("goes by the age typed, and passes it on", async () => {
 it("starts from the photo's date, and goes by one typed instead", async () => {
   open();
   await waitFor(() => expect(screen.getByText("Anna's sister, about 34 in 1921")).toBeTruthy());
-  const when = screen.getByLabelText("When was the photo taken?") as HTMLInputElement;
+  const when = screen.getByLabelText("When was the image made?") as HTMLInputElement;
   expect(when.value).toBe("1921");
   fireEvent.change(when, { target: { value: "1905" } });
   expect(screen.getByText("Anna's sister, about 18 in 1905")).toBeTruthy();
@@ -69,6 +69,6 @@ it("is just the search when nobody is likely", async () => {
   open();
   await new Promise((r) => setTimeout(r, 20));
   expect(screen.queryByText("Likely people")).toBeNull();
-  expect(screen.queryByLabelText("How old are they in the photo?")).toBeNull();
+  expect(screen.queryByLabelText("How old are they in the image?")).toBeNull();
   expect(screen.getByPlaceholderText("Type a name")).toBeTruthy();
 });

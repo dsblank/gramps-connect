@@ -162,7 +162,7 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
   /** The ages typed for people named since the photo was opened, by handle:
    * they help date it, so the next face's suggestions fit better. */
   const [ages, setAges] = useState<ReadonlyMap<string, AgeRange>>(new Map());
-  /** When the photo was taken, as typed in "Who is this?"; kept from one
+  /** When the image was made, as typed in "Who is this?"; kept from one
    * face to the next. */
   const [taken, setTaken] = useState<string | null>(null);
   const [scale, setScale] = useState(1);
@@ -562,7 +562,7 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
           </Tooltip>
         ))}
         {canMark && (
-          <Tooltip label={marking ? t("Stop identifying") : t("Identify someone in this photo")} withArrow position="bottom">
+          <Tooltip label={marking ? t("Stop identifying") : t("Identify someone in this image")} withArrow position="bottom">
             <ActionIcon
               variant="filled" color={marking ? "yellow" : "dark"} size={36} radius="xl"
               onClick={() => {
@@ -571,7 +571,7 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
                 setAskAt(null);
               }}
               disabled={!src}
-              aria-label={t("Identify someone in this photo")}
+              aria-label={t("Identify someone in this image")}
               aria-pressed={marking}
               style={{ position: "absolute", top: 16, right: 192, zIndex: 3 }}
             >

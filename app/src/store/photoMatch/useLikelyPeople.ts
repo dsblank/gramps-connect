@@ -112,7 +112,7 @@ export function useLikelyPeople({ media, marked, ages, age, taken }: {
     const relation = relativeOf && relations.get(pairKey(relativeOf, person.handle));
     const title = place && displayPlaceTitle(place);
     const reasons = [
-      person.attached ? t("has this photo") : relation ? t("{0}'s {1}").replace("{0}", given.get(relativeOf!) ?? "").replace("{1}", relation) : "",
+      person.attached ? t("has this image") : relation ? t("{0}'s {1}").replace("{0}", given.get(relativeOf!) ?? "").replace("{1}", relation) : "",
       ageReason(match, when),
       title ? t("was in {place}").replace("{place}", title) : "",
     ];

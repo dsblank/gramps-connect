@@ -65,6 +65,10 @@ describe("photoYears", () => {
   it("keeps to a date someone typed, whatever the people say", () => {
     expect(photoYears(year(1950), [person("a", 1890, 1930)], new Map(), { sure: true })).toEqual([{ year: 1950, weight: 1 }]);
   });
+  it("allows a painting from before there were photos", () => {
+    const years = photoYears(null, [person("a", 1700, 1760)]);
+    expect([years[0].year, years[years.length - 1].year]).toEqual([1700, 1760]);
+  });
   it("still answers when the people contradict each other", () => {
     expect(photoYears(null, [person("a", 1800, 1850), person("b", 1900, 1950)]).length).toBeGreaterThan(0);
   });

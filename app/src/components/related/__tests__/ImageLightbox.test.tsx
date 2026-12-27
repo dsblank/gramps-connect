@@ -83,7 +83,7 @@ describe("ImageLightbox Previous/Next", () => {
   it("stays on the photo while identifying someone in it", async () => {
     open("A", ["A", "B"]);
     await shown("A");
-    fireEvent.click(screen.getByLabelText("Identify someone in this photo"));
+    fireEvent.click(screen.getByLabelText("Identify someone in this image"));
     expect(screen.queryByLabelText("Next")).toBeNull();
     fireEvent.keyDown(window, { key: "ArrowRight" });
     await shown("A");

@@ -35,7 +35,7 @@ export function FaceWhoPicker({ known = [], exclude, media, marked, ages, taken,
   marked: string[];
   /** Ages typed for them earlier. */
   ages: ReadonlyMap<string, AgeRange>;
-  /** What was typed for when the photo was taken; null to show its own
+  /** What was typed for when the image was made; null to show its own
    * date. Not saved. */
   taken: string | null;
   onTaken: (text: string) => void;
@@ -87,7 +87,7 @@ export function FaceWhoPicker({ known = [], exclude, media, marked, ages, taken,
             <>
               <TextInput
                 size="xs"
-                label={t("When was the photo taken?")}
+                label={t("When was the image made?")}
                 placeholder={t("about Jan 1983, before 1960, 1745/6…")}
                 value={taken ?? formatDisplayDate(date)}
                 error={!!takenDate && !dateSpan(takenDate)}
@@ -95,7 +95,7 @@ export function FaceWhoPicker({ known = [], exclude, media, marked, ages, taken,
               />
               <TextInput
                 size="xs"
-                label={t("How old are they in the photo?")}
+                label={t("How old are they in the image?")}
                 placeholder={t("35, 30-45, 40s, child, elderly")}
                 value={ageText}
                 error={!!ageText.trim() && !age}

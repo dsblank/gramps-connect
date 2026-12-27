@@ -83,7 +83,8 @@ const OLD = 80;
 const OLDEST = 105;
 /** Ages judged by eye are off by about this much either side. */
 const AGE_SLACK = 6;
-const FIRST_PHOTOS = 1840;
+/** How far back an undated image could be from: it may be a painting. */
+const EARLIEST = 1500;
 
 /** How much of `span` lies before `year`, 0 to 1. */
 function shareBefore(span: Span, year: number): number {
@@ -147,7 +148,7 @@ export function photoYears(
       year,
       weight: marked.reduce((w, p) => w * aliveIn(p, year) * ageFit(p.birth, year, ages.get(p.handle)), weight),
     })));
-  const ever = evenly(FIRST_PHOTOS, now);
+  const ever = evenly(EARLIEST, now);
   // A date that ends exactly on New Year doesn't reach into that year.
   const dated = date && evenly(Math.floor(date.min), Math.max(Math.floor(date.min), Math.ceil(date.max) - 1));
   return (dated && (narrowed(dated) ?? (sure ? scaled(dated) : null))) ?? narrowed(ever) ?? scaled(dated ?? ever)!;
