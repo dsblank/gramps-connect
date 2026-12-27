@@ -41,7 +41,7 @@ import { takeLeadMedia } from "../../store/board/leadFromMedia";
 import { ImageLightbox } from "../related/ImageLightbox";
 import { MediaRegionDialog } from "../related/MediaRegionDialog";
 import { subjectsFromBacklinks, subjectsOnBoard, type PhotoSubject } from "../../store/board/faces";
-import { buildFace, faceWhoLabel, type FaceWho } from "../../store/markFace";
+import { buildBoxChange, buildFace, faceWhoLabel, regionClass, type BoxChange, type FaceWho } from "../../store/markFace";
 import { hasPermissions } from "../../auth/auth";
 import { BoardCanvas, type BoardCanvasHandle, type Point } from "./BoardCanvas";
 import { afterClick, inMenuOrDialog, selectedKeys, selectionOf, stickyKey, type BoardSelection } from "./selection";
@@ -524,6 +524,15 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
       const near = positions[media] ?? positions[selectedHandle ?? ""];
       pinMadeAlongTheWay([person], [near ? { x: near.x + 220, y: near.y } : canvas.current?.center() ?? { x: 0, y: 0 }], applyChanges(opened.base, [...changes, change]));
     }
+  }
+
+  /** A box already in the full-size view moved, or taken away. */
+  async function changeFaceBox(media: string, region: { type: string; handle: string }, change: BoxChange) {
+    const cls = regionClass(region.type);
+    const loaded = cls ? await loadIntoBase([{ cls, handle: region.handle }]) : {};
+    if (!loaded[region.handle]) return;
+    const did = change === "clear" ? t("Box removed") : change === "detach" ? t("Not in this image") : t("Box changed");
+    stage(`${did}: ${titleOf(region.handle, loaded)}, ${photoTitle(media)}`, (b) => buildBoxChange(b, media, region.handle, change), false, loaded);
   }
 
   // --- selecting several cards -----------------------------------------------------
@@ -1834,6 +1843,7 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
             known: Object.values(working).filter((x) => x._class === "Person" && onBoard.has(x.handle)).map((x) => ({ value: x.handle, label: titleOf(x.handle, working) })),
             saveIcon: <TreeMark />,
             onAdd: (rect, who) => addFace(lightbox.media, rect, who),
+            onChangeBox: (region, change) => changeFaceBox(lightbox.media, region, change),
             date: working[lightbox.media]?.date as GrampsDate | undefined,
             onDate: async (date) => {
               const media = lightbox.media;

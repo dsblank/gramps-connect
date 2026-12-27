@@ -10,6 +10,7 @@
 // Pure module (no network, no DOM): load.ts gathers the people.
 import { Calendar, getStopDate, gregorianYmd, isCompound, Modifier, Quality, type GrampsDate } from "@gramps-connect/gramps-date";
 import { DEFAULT_LIVING } from "../lifeEstimate/limits";
+import { togetherIn } from "./family";
 
 /** A stretch of time in years, with fractions (1921.5 is mid-1921). */
 export interface Span {
@@ -67,8 +68,28 @@ export interface Candidate extends MatchPerson {
   /** How closely they're related to each marked person (by handle), as a
    * weight: see CLOSENESS. */
   kin: ReadonlyMap<string, number>;
+  /** For relatives by marriage only: when they joined the marked person's
+   * family. */
+  joined?: ReadonlyMap<string, Span | null>;
   /** The photo is among their own, with no part of it marked as them. */
   attached?: boolean;
+}
+
+/** Something in the family's life an image might show. */
+export interface FamilyEvent {
+  handle: string;
+  /** Gramps' own name for it, "Marriage". */
+  type: string;
+  date: GrampsDate | null;
+  place: string | null;
+  /** Who took part. */
+  people: string[];
+}
+/** What the image is said to show: one event, or any of a kind. */
+export interface OccasionFit {
+  events: readonly FamilyEvent[];
+  /** Everyone's closest family. */
+  familyOf: (handle: string) => ReadonlySet<string>;
 }
 
 /** How much a relative counts: the nearest family (parents, children,
@@ -76,6 +97,12 @@ export interface Candidate extends MatchPerson {
 export const CLOSENESS = [1, 0.4, 0.15] as const;
 /** Having the photo on their own page counts more than any one relation. */
 const ATTACHED = 3;
+/** Having taken part in the occasion, and being the family of those who did. */
+const TOOK_PART = 3;
+const GUEST = 1.6;
+/** With a kind of occasion said, a year without one is still possible: not
+ * every event is in the tree. */
+const NO_SUCH_EVENT = 0.05;
 /** Having lived where the photo belongs. */
 const SAME_PLACE = 1.5;
 /** Without a birth date nobody is ruled out, but someone whose dates fit
@@ -94,6 +121,8 @@ function shareBefore(span: Span, year: number): number {
   if (year <= span.min) return 0;
   return (year - span.min) / (span.max - span.min);
 }
+
+const overlaps = (span: Span, year: number) => span.min < year + 1 && Math.max(span.max, span.min + 0.01) > year;
 
 /** How likely someone was alive during `year`, 0 to 1. */
 export function aliveIn(person: Pick<MatchPerson, "birth" | "death">, year: number, maxAge: number = DEFAULT_LIVING.maxAge): number {
@@ -153,17 +182,26 @@ export function photoYears(
   date: Span | null,
   marked: readonly Pick<MatchPerson, "handle" | "birth" | "death">[],
   ages: ReadonlyMap<string, AgeRange> = new Map(),
-  { sure = false, now = new Date().getFullYear(), maxAge }: { sure?: boolean; now?: number; maxAge?: number } = {},
+  { sure = false, now = new Date().getFullYear(), maxAge, around = [] }: {
+    sure?: boolean;
+    now?: number;
+    maxAge?: number;
+    /** When the kind of occasion it shows took place, each with how much it
+     * counts: those years are likelier. */
+    around?: readonly { span: Span; weight: number }[];
+  } = {},
 ): PhotoYears {
   const evenly = (from: number, to: number): PhotoYears => {
     const years: PhotoYears = [];
     for (let year = from; year <= to; year++) years.push({ year, weight: 1 });
     return years;
   };
+  const occasion = (year: number) =>
+    !around.length ? 1 : NO_SUCH_EVENT + around.reduce((sum, { span, weight }) => sum + (overlaps(span, year) ? weight / Math.max(1, span.max - span.min) : 0), 0);
   const narrowed = (years: PhotoYears) =>
     scaled(years.map(({ year, weight }) => ({
       year,
-      weight: marked.reduce((w, p) => w * aliveIn(p, year, maxAge) * ageFit(p.birth, year, ages.get(p.handle)), weight),
+      weight: occasion(year) * marked.reduce((w, p) => w * aliveIn(p, year, maxAge) * ageFit(p.birth, year, ages.get(p.handle)), weight),
     })));
   const ever = evenly(EARLIEST, now);
   // A date that ends exactly on New Year doesn't reach into that year.
@@ -191,30 +229,60 @@ export interface Match {
   relativeOf: string | null;
   /** A place of theirs the photo belongs to. */
   place: string | null;
+  /** The occasion, when they took part in it. */
+  event: FamilyEvent | null;
 }
 
 /** The likeliest people first. People who can't be in it (not yet born,
- * already dead, nowhere near the typed age, or of the other gender) are
- * left out. */
+ * already dead, not yet in the family, nowhere near the typed age, or of the
+ * other gender) are left out. */
 export function rankPeople(
   candidates: readonly Candidate[],
   years: PhotoYears,
-  { age = null, gender = "U", places = [], maxAge }: { age?: AgeRange | null; gender?: FaceGender; places?: readonly string[]; maxAge?: number } = {},
+  { age = null, gender = "U", places = [], maxAge, occasion = null }: {
+    age?: AgeRange | null;
+    gender?: FaceGender;
+    places?: readonly string[];
+    maxAge?: number;
+    occasion?: OccasionFit | null;
+  } = {},
 ): Match[] {
   const matches: Match[] = [];
+  const events = (occasion?.events ?? []).map((e) => ({ event: e, span: dateSpan(e.date), guests: new Set(e.people.flatMap((h) => [...occasion!.familyOf(h)])) }));
   for (const person of candidates) {
-    const fit = years.reduce((sum, y) => sum + y.weight * aliveIn(person, y.year, maxAge) * ageFit(person.birth, y.year, age), 0);
     const suits = genderFit(person.gender, gender);
-    if (fit < 0.02 || !suits) continue;
-    let relativeOf: string | null = null;
-    let near = person.attached ? ATTACHED : 0;
-    for (const [handle, weight] of person.kin) {
-      near += weight;
-      if (relativeOf === null || weight > person.kin.get(relativeOf)!) relativeOf = handle;
+    if (!suits) continue;
+    const theirs = events.filter((e) => e.event.people.includes(person.handle));
+    const invited = events.filter((e) => e.guests.has(person.handle));
+    let fit = 0;
+    let score = 0;
+    /** What each relation adds, over the years. */
+    const adds = new Map<string, number>();
+    /** The likeliest event they were part of. */
+    let part: { event: FamilyEvent; weight: number } | null = null;
+    for (const { year, weight } of years) {
+      const base = weight * aliveIn(person, year, maxAge) * ageFit(person.birth, year, age);
+      if (!base) continue;
+      fit += base;
+      let near = person.attached ? ATTACHED : 0;
+      for (const [handle, closeness] of person.kin) {
+        const add = closeness * togetherIn(person.joined?.get(handle), year);
+        near += add;
+        adds.set(handle, (adds.get(handle) ?? 0) + base * add);
+      }
+      const now = (e: { span: Span | null }) => !e.span || overlaps(e.span, year);
+      const own = theirs.find(now);
+      if (own) {
+        near += TOOK_PART;
+        if (!part || base > part.weight) part = { event: own.event, weight: base };
+      } else if (invited.some(now)) near *= GUEST;
+      score += base * near;
     }
-    if (!near) continue;
+    // Dead, unborn, the wrong age, or not in the family yet.
+    if (fit < 0.02 || score < 0.002) continue;
     const place = places.find((p) => person.places.has(p)) ?? null;
-    matches.push({ person, score: fit * suits * near * (place ? SAME_PLACE : 1), relativeOf, place });
+    const [closest] = [...adds].filter(([, a]) => a > 0).sort((a, b) => b[1] - a[1]);
+    matches.push({ person, score: score * suits * (place ? SAME_PLACE : 1), relativeOf: closest?.[0] ?? null, place, event: part?.event ?? null });
   }
   return matches.sort((a, b) => b.score - a.score || a.person.name.localeCompare(b.person.name));
 }

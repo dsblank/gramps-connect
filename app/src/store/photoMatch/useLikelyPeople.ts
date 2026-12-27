@@ -8,12 +8,17 @@ import type { GrampsDate } from "@gramps-connect/gramps-date";
 import { useDisplaySettings } from "../displaySettings";
 import { displayPlaceTitle } from "../placeIndex";
 import { fetchRelationshipPaths } from "../relationshipPathsApi";
-import { loadPeople, loadPhotoContext, type PhotoContext, type PhotoPeople } from "./load";
-import { dateSpan, photoYears, rankPeople, yearSummary, type AgeRange, type FaceGender, type Match } from "./match";
+import { closestFamily } from "./family";
+import { NOT_AN_OCCASION } from "./imageFacts";
+import { loadEvent, loadPeople, loadPhotoContext, type PhotoContext, type PhotoPeople } from "./load";
+import { dateSpan, photoYears, rankPeople, yearSummary, type AgeRange, type FaceGender, type FamilyEvent, type Match, type OccasionFit } from "./match";
 
-export const SHOWN = 5;
+export const SHOWN = 8;
 /** A photo dated within this many years gets ages; wider, birth years. */
 const DATED_WITHIN = 12;
+
+/** What the image is said to show. */
+export type Occasion = { kind: "type"; type: string } | { kind: "event"; handle: string; label: string };
 
 export interface LikelyPerson {
   handle: string;
@@ -36,7 +41,7 @@ export function ageReason(match: Match, when: { year: number; width: number }): 
 
 const pairKey = (from: string, to: string) => `${from}\n${to}`;
 
-export function useLikelyPeople({ media, marked, ages, age, gender, taken }: {
+export function useLikelyPeople({ media, marked, ages, age, gender, taken, occasion }: {
   media: string;
   marked: string[];
   ages: ReadonlyMap<string, AgeRange>;
@@ -45,9 +50,16 @@ export function useLikelyPeople({ media, marked, ages, age, gender, taken }: {
   /** When someone said the photo was taken: null for "no idea", undefined
    * to go by the photo's own date. Must be the same object until it changes. */
   taken: GrampsDate | null | undefined;
+  /** Null for none, undefined to go by the event the image belongs to. */
+  occasion: Occasion | null | undefined;
 }): {
   likely: LikelyPerson[];
-  /** The image's own date, or its event's. */
+  /** What the family took part in, and what to call them. */
+  events: readonly FamilyEvent[];
+  names: ReadonlyMap<string, string>;
+  /** The one event gone by: chosen, or the one the image belongs to. */
+  event: FamilyEvent | null;
+  /** The date of the event chosen, else the image's own, or its event's. */
   date: GrampsDate | null;
   /** Only its own. */
   own: GrampsDate | null;
@@ -58,42 +70,65 @@ export function useLikelyPeople({ media, marked, ages, age, gender, taken }: {
 } {
   const { maxAge } = useDisplaySettings().living;
   const markedKey = [...new Set(marked)].sort().join("\n");
-  const [loaded, setLoaded] = useState<{ context: PhotoContext; people: PhotoPeople } | null>(null);
+  const [loaded, setLoaded] = useState<{ context: PhotoContext; people: PhotoPeople; event: FamilyEvent | null; key: string } | null>(null);
+  const eventKey = occasion === undefined ? "its own" : occasion?.kind === "event" ? occasion.handle : "";
   /** Relationship words by pair, "" when there are none. */
   const [relations, setRelations] = useState<ReadonlyMap<string, string>>(new Map());
 
   useEffect(() => {
     const controller = new AbortController();
-    setLoaded(null);
+    // Another occasion keeps the list until the new one is in.
+    const key = `${media}\n${markedKey}`;
+    setLoaded((known) => (known?.key === key ? known : null));
     (async () => {
       const token = await getToken();
       const context = await loadPhotoContext(token, media, controller.signal);
       const handles = markedKey ? markedKey.split("\n") : [];
       const attached = context.attached.filter((h) => !handles.includes(h));
-      const people = await loadPeople(token, handles, attached, controller.signal);
-      if (!controller.signal.aborted) setLoaded({ context, people });
+      const own = context.events.length === 1 && !NOT_AN_OCCASION.has(context.events[0].type) ? context.events[0].handle : "";
+      const shows = eventKey === "its own" ? own : eventKey;
+      const event = shows ? await loadEvent(token, shows, controller.signal) : null;
+      const people = await loadPeople(token, handles, attached, controller.signal, event?.people);
+      if (!controller.signal.aborted) setLoaded({ context, people, event, key });
     })().catch((err) => {
       // Only a help: finding someone by name still works.
       if (!controller.signal.aborted) console.error("[photo] no likely people", err);
     });
     return () => controller.abort();
-  }, [media, markedKey]);
+  }, [media, markedKey, eventKey]);
+
+  const kind = occasion?.kind === "type" ? occasion.type : null;
+  const chosen = occasion?.kind === "event" && loaded?.event?.handle === occasion.handle ? loaded.event : null;
+  const fits = useMemo((): OccasionFit | null => {
+    if (!loaded) return null;
+    const events = kind ? loaded.people.events.filter((e) => e.type === kind) : loaded.event ? [loaded.event] : [];
+    const { families } = loaded.people;
+    return events.length ? { events, familyOf: (h) => closestFamily(families, h) } : null;
+  }, [loaded, kind]);
+  const date = (dateSpan(chosen?.date) && chosen!.date) || loaded?.context.date || null;
 
   const years = useMemo(() => {
     if (!loaded) return null;
     // A photo someone has is likely from their lifetime, marked in it or not.
     const { marked: inPhoto, candidates } = loaded.people;
+    // The closer someone who took part is to those in the photo, the more
+    // likely it's that wedding.
+    const closeness = new Map([...inPhoto.map((p) => [p.handle, 1] as const), ...candidates.map((p) => [p.handle, Math.min(1, Math.max(0, ...p.kin.values()))] as const)]);
+    const around = !kind ? [] : (fits?.events ?? []).flatMap((e) => {
+      const span = dateSpan(e.date);
+      return span ? [{ span, weight: Math.max(0.05, ...e.people.map((h) => closeness.get(h) ?? 0)) }] : [];
+    });
     return photoYears(
-      dateSpan(taken === undefined ? loaded.context.date : taken),
+      dateSpan(taken === undefined ? date : taken),
       [...inPhoto, ...candidates.filter((p) => p.attached)],
       ages,
-      { sure: !!taken, maxAge },
+      { sure: !!taken, maxAge, around },
     );
-  }, [loaded, ages, taken, maxAge]);
+  }, [loaded, ages, taken, maxAge, fits, kind, date]);
   const top = useMemo(
-    () => (loaded && years ? rankPeople(loaded.people.candidates, years, { age, gender, places: loaded.context.places, maxAge }).slice(0, SHOWN) : []),
+    () => (loaded && years ? rankPeople(loaded.people.candidates, years, { age, gender, places: [...loaded.context.places, ...(chosen?.place ? [chosen.place] : [])], maxAge, occasion: fits }).slice(0, SHOWN) : []),
     // `age` is a new object on every render.
-    [loaded, years, age?.min, age?.max, gender, maxAge],
+    [loaded, years, age?.min, age?.max, gender, maxAge, fits, chosen],
   );
 
   // Gramps' own word for each relationship, in the user's language.
@@ -111,19 +146,20 @@ export function useLikelyPeople({ media, marked, ages, age, gender, taken }: {
     // Each answer changes `relations`; only a new list needs asking about.
   }, [top]);
 
-  if (!loaded || !years) return { likely: [], date: null, own: null, ready: false, ranks: false };
+  const names = useMemo(() => new Map([...(loaded?.people.marked ?? []), ...(loaded?.people.candidates ?? [])].map((p) => [p.handle, p.given])), [loaded]);
+  if (!loaded || !years) return { likely: [], events: [], names, event: null, date: null, own: null, ready: false, ranks: false };
   const when = yearSummary(years);
-  const given = new Map([...loaded.people.marked, ...loaded.people.candidates].map((p) => [p.handle, p.given]));
   const likely = top.map((match) => {
-    const { person, relativeOf, place } = match;
+    const { person, relativeOf, place, event } = match;
     const relation = relativeOf && relations.get(pairKey(relativeOf, person.handle));
     const title = place && displayPlaceTitle(place);
     const reasons = [
-      person.attached ? t("has this image") : relation ? t("{0}'s {1}").replace("{0}", given.get(relativeOf!) ?? "").replace("{1}", relation) : "",
+      person.attached ? t("has this image") : relation ? t("{0}'s {1}").replace("{0}", names.get(relativeOf!) ?? "").replace("{1}", relation) : "",
+      event ? t(event.type) : "",
       ageReason(match, when),
       title ? t("was in {place}").replace("{place}", title) : "",
     ];
     return { handle: person.handle, name: person.name, reason: reasons.filter(Boolean).join(", ") };
   });
-  return { likely, date: loaded.context.date, own: loaded.context.own, ready: true, ranks: loaded.people.candidates.length > 0 };
+  return { likely, events: loaded.people.events, names, event: occasion === null || kind ? null : loaded.event, date, own: loaded.context.own, ready: true, ranks: loaded.people.candidates.length > 0 };
 }

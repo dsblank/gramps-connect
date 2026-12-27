@@ -1,13 +1,16 @@
 import type { GrampsDate } from "@gramps-connect/gramps-date";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { ActionIcon, Box, Loader, Modal, Text, Tooltip } from "@mantine/core";
+import { useMediaQuery } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 import { canChangeData } from "../../pyodidePoc/grampletCommit";
-import { faceWhoLabel, markFaceNow, undoMarkFace, type FaceWho } from "../../store/markFace";
+import { changeBoxNow, faceWhoLabel, markFaceNow, undoMarkFace, type BoxChange, type FaceWho } from "../../store/markFace";
 import { saveImageDate, undoImageDate } from "../../store/imageDate";
 import { clampPct } from "../../store/mediaCrop";
-import { FaceWhoPicker } from "./FaceWhoPicker";
+import { RegionBox, useRegionDrag } from "./RegionEditor";
+import { IdentifyPanel } from "./IdentifyPanel";
 import { showUndo } from "./undoNotice";
+import type { Occasion } from "../../store/photoMatch/useLikelyPeople";
 import type { AgeRange } from "../../store/photoMatch/match";
 import { TransformComponent, TransformWrapper } from "react-zoom-pan-pinch";
 import type { ReactZoomPanPinchContentRef } from "react-zoom-pan-pinch";
@@ -27,9 +30,10 @@ const DOUBLE_CLICK_SCALE = 2.5;
  * multiplier -- the library's own zoomIn()/zoomOut() step is an absolute
  * scale increment, which feels slow once already zoomed in. */
 const BUTTON_FACTOR = 1.5;
-/** Room kept for "Who is this?" with its suggestions. */
-const PICKER_WIDTH = 350;
-const PICKER_HEIGHT = 500;
+/** The panel beside the image while identifying people; under it, and only
+ * once a box is drawn, on a screen narrower than NARROW. */
+const PANEL_WIDTH = 350;
+const NARROW = "(max-width: 760px)";
 /** Class on the region boxes, excluded from the library's panning so a
  * click on one always lands as a click. */
 const REGION_CLASS = "lightbox-region";
@@ -47,6 +51,8 @@ export interface LightboxFaces {
   /** People to offer first in "Who is this?". */
   known?: { value: string; label: string }[];
   onAdd: (rect: number[], who: FaceWho) => void | Promise<void>;
+  /** Moves or takes away a box already there. */
+  onChangeBox: (region: Region, change: BoxChange) => void | Promise<void>;
   /** The image's date with unsaved changes, when it's known here. */
   date?: GrampsDate | null;
   /** Sets the image's date (staged, on the board). */
@@ -94,7 +100,8 @@ export function extractRegions(detail: { extended?: Record<string, unknown> } | 
       // given name + surname reads better floating under a face crop than
       // a full "[I0123] John Michael Smith" record label does; every other
       // backlink type keeps summaryLine's own id-prefixed summary.
-      const label = type === "person" ? personName(obj) : summaryLine(type, obj);
+      // "Surname, Given" leaves its comma behind when there's no surname.
+      const label = type === "person" ? personName(obj).replace(/^,\s*/, "") : summaryLine(type, obj);
       regions.push({ type, handle: obj.handle, label: label || type, rect });
     }
   }
@@ -170,20 +177,36 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
   const drawFrom = useRef<{ x: number; y: number } | null>(null);
   /** The box as last drawn: `box` can be a move behind when a quick drag ends. */
   const drawn = useRef<number[] | null>(null);
-  /** Where "Who is this?" opens (frame coordinates), once a box is drawn. */
-  const [askAt, setAskAt] = useState<{ left: number; top: number } | null>(null);
+  /** The box is drawn, and waiting for a name. */
+  const [naming, setNaming] = useState(false);
+  const narrow = useMediaQuery(NARROW) ?? false;
+  /** The person (or other record) in the image who was clicked while
+   * marking, to change or clear their box. */
+  const [chosenHandle, setChosen] = useState<string | null>(null);
+  const chosen = regions.find((r) => r.handle === chosenHandle) ?? null;
+  /** Their box while it's being changed, before it's saved. */
+  const [edited, setEdited] = useState<number[] | null>(null);
+  const editing = chosen ? edited : null;
+  const panel = marking && (naming || !narrow || !!chosen);
+  function choose(who: string | null) {
+    setChosen(who);
+    setEdited(null);
+  }
   /** The ages typed for people named since the photo was opened, by handle:
    * they help date it, so the next face's suggestions fit better. */
   const [ages, setAges] = useState<ReadonlyMap<string, AgeRange>>(new Map());
   /** When the image was made, as typed in "Who is this?"; kept from one
    * face to the next. */
   const [taken, setTaken] = useState<string | null>(null);
+  /** The occasion said there, kept the same way. */
+  const [occasion, setOccasion] = useState<Occasion | null | undefined>(undefined);
   /** The image's date as last saved (or put back) here. */
   const [savedDate, setSavedDate] = useState<GrampsDate | null | undefined>(undefined);
   const [scale, setScale] = useState(1);
   const zoomRef = useRef<ReactZoomPanPinchContentRef>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const imgBoxRef = useRef<HTMLDivElement>(null);
+  const boxDrag = useRegionDrag({ rect: editing, setRect: setEdited, image: imgBoxRef, surface: frameRef, keep: true });
   // Where the last press started, so the click that ends a drag (pan) isn't
   // mistaken for a click on the background.
   const pressAt = useRef<{ x: number; y: number } | null>(null);
@@ -246,11 +269,19 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
     setRegions([]);
     setMarking(identify && canMark);
     setBox(null);
-    setAskAt(null);
+    setNaming(false);
+    choose(null);
     setAges(new Map());
     setTaken(null);
+    setOccasion(undefined);
     setSavedDate(undefined);
   }, [opened, handle]);
+
+  // The panel changes the room there is: keep a fitted image in the middle.
+  useEffect(() => {
+    const z = zoomRef.current;
+    if (z && z.state.scale <= 1.001) z.centerView?.(1, 0);
+  }, [panel, src]);
 
   // Not while marking: it would drop the box being drawn or named.
   const canStep = position >= 0 && photos.length > 1 && !marking;
@@ -303,10 +334,12 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
 
   // Escape steps back out of marking (the box first) before it closes.
   function onEscape() {
-    if (askAt || box) {
+    if (naming || box) {
       setBox(null);
-      setAskAt(null);
-    } else if (marking) setMarking(false);
+      setNaming(false);
+    } else if (editing) setEdited(null);
+    else if (chosen) choose(null);
+    else if (marking) setMarking(false);
     else onClose();
   }
 
@@ -316,7 +349,11 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
     return { x: clampPct(((e.clientX - b.left) / b.width) * 100), y: clampPct(((e.clientY - b.top) / b.height) * 100) };
   }
   function drawStart(e: ReactPointerEvent<HTMLDivElement>) {
-    if (!marking || askAt || !src || (e.target as HTMLElement).closest("button, [data-lightbox-keep]")) return;
+    if (!marking || naming || !src || (e.target as HTMLElement).closest("button, [data-lightbox-keep]")) return;
+    if (editing) {
+      boxDrag.onPointerDown(e);
+      return;
+    }
     e.currentTarget.setPointerCapture(e.pointerId);
     const p = pct(e);
     drawFrom.current = p;
@@ -336,21 +373,38 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
     const box = drawn.current;
     if (!box || box[2] - box[0] < MIN_BOX_PCT || box[3] - box[1] < MIN_BOX_PCT) {
       setBox(null);
+      // A click, then: on someone's box (the smallest there), it's about them.
+      const at = drawn.current;
+      const area = (r: Region) => (r.rect[2] - r.rect[0]) * (r.rect[3] - r.rect[1]);
+      const hit = at
+        ? regions.filter((r) => at[0] >= r.rect[0] && at[0] <= r.rect[2] && at[1] >= r.rect[1] && at[1] <= r.rect[3]).sort((a, b) => area(a) - area(b))[0]
+        : undefined;
+      if (hit) choose(hit.handle);
       return;
     }
-    const img = imgBoxRef.current?.getBoundingClientRect();
-    const frame = frameRef.current?.getBoundingClientRect();
-    if (!img || !frame) return;
-    const left = img.left + (box[0] / 100) * img.width - frame.left;
-    const bottom = img.top + (box[3] / 100) * img.height - frame.top;
-    // Under the face when there's room; else beside it, so it stays in view.
-    const right = img.left + (box[2] / 100) * img.width - frame.left;
-    const below = bottom + 8 + PICKER_HEIGHT <= frame.height;
-    const beside = right + 8 + PICKER_WIDTH <= frame.width ? right + 8 : left - PICKER_WIDTH - 8;
-    setAskAt({
-      left: Math.max(8, Math.min(below ? left : beside, frame.width - PICKER_WIDTH - 8)),
-      top: Math.max(64, Math.min(bottom + 8, frame.height - PICKER_HEIGHT)),
-    });
+    choose(null);
+    setNaming(true);
+  }
+
+  async function changeBox(region: Region, change: BoxChange) {
+    setBox(null);
+    choose(null);
+    if (faces) {
+      await faces.onChangeBox(region, change);
+      return;
+    }
+    try {
+      const saved = await changeBoxNow(handle, region.type, region.handle, change);
+      setReload((n) => n + 1);
+      if (!saved) return;
+      const did = change === "clear" ? t("Box removed") : change === "detach" ? t("Not in this image") : t("Box changed");
+      showUndo(`${did}: ${region.label}`, async () => {
+        await undoMarkFace(saved);
+        setReload((n) => n + 1);
+      });
+    } catch (err) {
+      notifications.show({ color: "red", title: t("Not saved"), message: err instanceof Error ? err.message : String(err) });
+    }
   }
 
   async function name(who: FaceWho, age: AgeRange | null) {
@@ -358,7 +412,7 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
     if (!rect) return;
     if (age && "handle" in who) setAges((known) => new Map(known).set(who.handle, age));
     setBox(null);
-    setAskAt(null);
+    setNaming(false);
     if (faces) {
       await faces.onAdd(rect, who);
       return;
@@ -411,20 +465,20 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
       withCloseButton={false}
       styles={{ body: { height: "100vh", padding: 0, background: "#000" }, content: { background: "#000" } }}
     >
+      {/* The Modal is portaled, but React still bubbles its events up the
+          *component* tree -- into the thumbnail and whatever clickable
+          row/tile holds it -- so a click in here must stop at this box. */}
+      <Box onClick={(e) => e.stopPropagation()} style={{ display: "flex", flexDirection: narrow ? "column" : "row", width: "100%", height: "100%" }}>
       <Box
         ref={frameRef}
         onPointerDownCapture={(e) => { pressAt.current = { x: e.clientX, y: e.clientY }; }}
         // Here rather than on the photo, so a box can start a little outside
         // it; pct() keeps the box itself inside.
         onPointerDown={drawStart}
-        onPointerMove={drawMove}
-        onPointerUp={drawEnd}
-        onPointerCancel={drawEnd}
+        onPointerMove={(e) => (editing ? boxDrag.onPointerMove(e) : drawMove(e))}
+        onPointerUp={() => (editing ? boxDrag.onPointerUp() : drawEnd())}
+        onPointerCancel={() => (editing ? boxDrag.onPointerUp() : drawEnd())}
         onClick={(e) => {
-          // The Modal is portaled, but React still bubbles its events up the
-          // *component* tree -- into the thumbnail and whatever clickable
-          // row/tile holds it -- so a click in here must stop at the frame.
-          e.stopPropagation();
           // A plain click (not the end of a drag) on the black around the
           // photo closes, like most lightboxes; a click on the photo itself,
           // or on a corner button, doesn't.
@@ -437,7 +491,7 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
           if (box && e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom) return;
           onClose();
         }}
-        style={{ position: "relative", width: "100%", height: "100%", overflow: "hidden", cursor: marking ? "crosshair" : undefined, touchAction: marking ? "none" : undefined, userSelect: marking ? "none" : undefined }}
+        style={{ position: "relative", flex: 1, minWidth: 0, minHeight: 0, overflow: "hidden", cursor: marking ? "crosshair" : undefined, touchAction: marking ? "none" : undefined, userSelect: marking ? "none" : undefined }}
       >
         {!src ? (
           <Loader color="white" style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%, -50%)" }} />
@@ -473,9 +527,9 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
                     src={src}
                     alt=""
                     draggable={false}
-                    style={{ display: "block", maxWidth: "100vw", maxHeight: "100vh", userSelect: "none" }}
+                    style={{ display: "block", maxWidth: panel && !narrow ? `calc(100vw - ${PANEL_WIDTH}px)` : "100vw", maxHeight: panel && narrow ? "45vh" : "100vh", userSelect: "none" }}
                   />
-                  {regions.map((r) => (
+                  {regions.filter((r) => !editing || r !== chosen).map((r) => (
                     <div
                       key={`${r.type}-${r.handle}`}
                       className={REGION_CLASS}
@@ -490,13 +544,14 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
                       onKeyDown={(e) => {
                         if (e.key !== "Enter" && e.key !== " ") return;
                         e.stopPropagation();
-                        goToRegion(r);
+                        if (marking) choose(r.handle);
+                        else goToRegion(r);
                       }}
                       style={{
                         position: "absolute",
                         left: `${r.rect[0]}%`, top: `${r.rect[1]}%`,
                         width: `${r.rect[2] - r.rect[0]}%`, height: `${r.rect[3] - r.rect[1]}%`,
-                        border: "2px solid rgba(255, 255, 255, 0.85)",
+                        border: marking && r === chosen ? "2px solid var(--mantine-color-yellow-4)" : "2px solid rgba(255, 255, 255, 0.85)",
                         boxShadow: "0 0 0 1px rgba(0, 0, 0, 0.6)",
                         cursor: "pointer",
                         // While marking, boxes can be drawn over them.
@@ -516,6 +571,7 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
                       </span>
                     </div>
                   ))}
+                  {editing && <RegionBox rect={editing} onCornerDown={boxDrag.onCornerDown} scale={scale} />}
                   {box && (
                     <div
                       style={{
@@ -586,7 +642,8 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
               onClick={() => {
                 setMarking((m) => !m);
                 setBox(null);
-                setAskAt(null);
+                setNaming(false);
+                choose(null);
               }}
               disabled={!src}
               aria-label={t("Identify someone in this image")}
@@ -601,34 +658,13 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
             </ActionIcon>
           </Tooltip>
         )}
-        {marking && !askAt && (
+        {marking && !panel && (
           <Text
             size="sm"
             style={{ position: "absolute", top: 22, left: "50%", transform: "translateX(-50%)", zIndex: 3, color: "#fff", background: "rgba(0, 0, 0, 0.65)", padding: "4px 10px", borderRadius: 4, pointerEvents: "none" }}
           >
             {t("Drag a box around someone's face. Esc to stop.")}
           </Text>
-        )}
-        {askAt && (
-          <Box style={{ position: "absolute", left: askAt.left, top: askAt.top, zIndex: 4 }} data-lightbox-keep>
-            <FaceWhoPicker
-              known={faces?.known}
-              exclude={new Set(regions.map((r) => r.handle))}
-              media={handle}
-              marked={regions.filter((r) => r.type === "person").map((r) => r.handle)}
-              ages={ages}
-              taken={taken}
-              onTaken={setTaken}
-              savedDate={faces?.date ?? savedDate}
-              onSaveDate={saveDate}
-              saveIcon={faces?.saveIcon}
-              onPick={(who, age) => void name(who, age)}
-              onCancel={() => {
-                setBox(null);
-                setAskAt(null);
-              }}
-            />
-          </Box>
         )}
         <FullscreenDownloadButton handle={handle} blobUrl={src} />
         <ActionIcon
@@ -637,6 +673,40 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
         >
           ✕
         </ActionIcon>
+      </Box>
+      {panel && (
+        <Box style={{ width: narrow ? "100%" : PANEL_WIDTH, height: narrow ? "55vh" : "100%", flexShrink: 0, overflowY: "auto", background: "var(--mantine-color-body)" }}>
+          <IdentifyPanel
+            key={handle}
+            naming={naming}
+            boxes={regions}
+            chosen={chosen?.handle ?? null}
+            onChoose={choose}
+            editing={!!editing}
+            changed={!!editing && !!chosen && editing.some((v, i) => v !== chosen.rect[i])}
+            onEdit={(on) => setEdited(on && chosen ? chosen.rect : null)}
+            onSaveBox={() => chosen && editing && void changeBox(chosen, { rect: editing })}
+            onChangeBox={(change) => chosen && void changeBox(chosen, change)}
+            known={faces?.known}
+            exclude={new Set(regions.map((r) => r.handle))}
+            media={handle}
+            marked={regions.filter((r) => r.type === "person").map((r) => r.handle)}
+            ages={ages}
+            taken={taken}
+            onTaken={setTaken}
+            occasion={occasion}
+            onOccasion={setOccasion}
+            savedDate={faces?.date ?? savedDate}
+            onSaveDate={saveDate}
+            saveIcon={faces?.saveIcon}
+            onPick={(who, age) => void name(who, age)}
+            onCancel={() => {
+              setBox(null);
+              setNaming(false);
+            }}
+          />
+        </Box>
+      )}
       </Box>
     </Modal>
   );

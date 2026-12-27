@@ -63,7 +63,7 @@ export const EVENTS_SHOWN = 5;
 const DATED_WITHIN = 3 * 366;
 const NEARBY = 366;
 /** Not something people have their picture taken at. */
-const NOT_AN_OCCASION = new Set(["Death", "Probate", "Will", "Cause Of Death"]);
+export const NOT_AN_OCCASION = new Set(["Death", "Probate", "Will", "Cause Of Death"]);
 
 const yearOf = (day: number) => gregorianYmd(Math.round(day))[0];
 

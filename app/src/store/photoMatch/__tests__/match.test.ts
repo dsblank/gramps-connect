@@ -27,6 +27,38 @@ describe("dateSpan", () => {
   });
 });
 
+describe("family by marriage", () => {
+  const karl = person("karl", 1890, 1970, { joined: new Map([["anna", year(1920)]]) });
+  const tom = person("tom", 1890, 1970, { joined: new Map([["anna", null]]) });
+  it("leaves out someone who hadn't married in yet", () => {
+    expect(order([karl, tom], photoYears(year(1910), []))).toEqual(["tom"]);
+    expect(order([karl, tom], photoYears(year(1921), []))).toEqual(["karl", "tom"]);
+  });
+  it("keeps them when the image is theirs too", () => {
+    expect(order([{ ...karl, attached: true }], photoYears(year(1910), []))).toEqual(["karl"]);
+  });
+});
+
+describe("an occasion", () => {
+  const wedding = { handle: "w", type: "Marriage", date: date(1923), place: null, people: ["ida", "tom"] };
+  const familyOf = (h: string) => new Set(h === "ida" ? ["max"] : []);
+  const people = ["eva", "ida", "max", "tom"].map((h) => person(h, 1890, 1970));
+  it("puts the couple first, then their families", () => {
+    const found = rankPeople(people, photoYears(year(1923), []), { occasion: { events: [wedding], familyOf } });
+    expect(found.map((m) => [m.person.handle, m.event?.handle ?? null])).toEqual([["ida", "w"], ["tom", "w"], ["max", null], ["eva", null]]);
+  });
+  it("says nothing about another year", () => {
+    expect(order(people, photoYears(year(1940), []), { occasion: { events: [wedding], familyOf } })).toEqual(["eva", "ida", "max", "tom"]);
+  });
+  it("makes the years such events took place likelier", () => {
+    const anna = person("anna", 1890, 1970);
+    const around = [{ span: year(1923), weight: 1 }];
+    expect(yearSummary(photoYears(null, [anna], new Map(), { around })).year).toBe(1923);
+    // A date still counts for more.
+    expect(photoYears(year(1950), [anna], new Map(), { around })).toEqual([{ year: 1950, weight: 1 }]);
+  });
+});
+
 describe("gender", () => {
   const people = [person("kim", 1890, 1970), person("sam", 1890, 1970, { gender: 3 }), person("mary", 1890, 1970, { gender: 0 }), person("tom", 1890, 1970, { gender: 1 })];
   const years = photoYears(year(1921), []);
