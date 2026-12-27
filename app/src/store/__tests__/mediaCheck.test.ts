@@ -1,5 +1,16 @@
-import { describe, expect, it } from "vitest";
-import { commonFolderPrefix, duplicateGroups, isFullPath, planPathChange, type MediaCheckRow } from "../mediaCheck";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("../apiFetch", () => ({ apiFetch: vi.fn(), setTokenRenewer: vi.fn() }));
+vi.mock("../board/records", () => ({ loadRecords: vi.fn() }));
+vi.mock("../transactionsApi", () => ({ postTransaction: vi.fn() }));
+vi.mock("../../pyodidePoc/grampletCommit", () => ({ canChangeData: vi.fn() }));
+vi.mock("../../auth/auth", async (original) => ({ ...(await original<object>()), getToken: vi.fn(async () => "token") }));
+
+import { canChangeData } from "../../pyodidePoc/grampletCommit";
+import { apiFetch } from "../apiFetch";
+import { loadRecords, type GrampsRecord } from "../board/records";
+import { commonFolderPrefix, duplicateGroups, isFullPath, planPathChange, uploadMissingFile, WrongFileError, type MediaCheckRow } from "../mediaCheck";
+import { postTransaction } from "../transactionsApi";
 
 const row = (handle: string, path: string, checksum = ""): MediaCheckRow => ({ handle, grampsId: handle, desc: "", path, checksum });
 
@@ -50,5 +61,50 @@ describe("planPathChange", () => {
   it("matches nothing for an empty start or an unchanged path", () => {
     expect(planPathChange(rows, "", "x/")).toEqual([]);
     expect(planPathChange(rows, "photos/", "photos/")).toEqual([]);
+  });
+});
+
+describe("uploadMissingFile", () => {
+  const file = new File(["x"], "dinner.jpg", { type: "image/jpeg" });
+  const record: GrampsRecord = { _class: "Media", handle: "m1", gramps_id: "O0176", desc: "Family dinner" };
+  const reply = (status: number, message = "") =>
+    vi.mocked(apiFetch).mockResolvedValue(new Response(status === 200 ? null : JSON.stringify({ error: { message } }), { status }));
+
+  beforeEach(() => {
+    vi.mocked(apiFetch).mockReset();
+    vi.mocked(canChangeData).mockReturnValue(true);
+    vi.mocked(loadRecords).mockReset().mockResolvedValue({ m1: record });
+    vi.mocked(postTransaction).mockReset().mockResolvedValue([]);
+  });
+
+  const savedAgain = [
+    [{ type: "update", _class: "Media", handle: "m1", old: record, new: record }],
+    { message: "Put back the missing file of Family dinner" },
+  ];
+
+  it("saves the record again, so the server stops listing the file as missing", async () => {
+    reply(200);
+    await uploadMissingFile("m1", file);
+    expect(vi.mocked(postTransaction).mock.calls).toEqual([savedAgain]);
+  });
+  it("does so too when the file was already back", async () => {
+    reply(409, "Uploaded file has the same checksum as the existing media object");
+    await uploadMissingFile("m1", file);
+    expect(vi.mocked(postTransaction).mock.calls).toEqual([savedAgain]);
+  });
+  it("leaves the record alone when the file wasn't stored", async () => {
+    reply(409, "Uploaded file has the wrong checksum");
+    await expect(uploadMissingFile("m1", file)).rejects.toThrow(WrongFileError);
+    reply(403, "File access not allowed");
+    await expect(uploadMissingFile("m1", file)).rejects.toThrow("File access not allowed");
+    expect(postTransaction).not.toHaveBeenCalled();
+  });
+  it("still succeeds when saving the record again fails", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    reply(200);
+    vi.mocked(postTransaction).mockRejectedValue(new Error("offline"));
+    await expect(uploadMissingFile("m1", file)).resolves.toBeUndefined();
+    expect(log).toHaveBeenCalled();
+    log.mockRestore();
   });
 });
