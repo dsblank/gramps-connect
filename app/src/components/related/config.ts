@@ -25,6 +25,7 @@ export type RelatedSection =
   | "postText"
   | "media"
   | "comparisons"
+  | "imageFacts"
   | "attributes"
   | "addresses"
   | "urls"
@@ -61,7 +62,7 @@ export const RELATED_CONFIG: Record<string, RelatedSection[]> = {
   // "formatted" (FormattedCitationSection): the record written out as
   // Gramps' chosen citation formatter would, first since it sums up the rest.
   citation: ["formatted", "tags", "media", "source", "notes", "attributes", "backlinks"],
-  media: ["tags", "comparisons", "notes", "attributes", "citations", "backlinks"],
+  media: ["imageFacts", "tags", "comparisons", "notes", "attributes", "citations", "backlinks"],
   // The Output view (store/views.ts's GENERATED_VIEW) is Media
   // rows under a fixed tag filter, not a distinct object type -- same
   // sections as the ordinary Media view, minus Comparisons (generated

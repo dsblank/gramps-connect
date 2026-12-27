@@ -21,6 +21,7 @@ import { NotesSection } from "./NotesSection";
 import { PostTextSection } from "./PostTextSection";
 import { MediaSection } from "./MediaSection";
 import { ComparisonsSection } from "./ComparisonsSection";
+import { ImageFactsSection } from "./ImageFactsSection";
 import { AttributesSection } from "./AttributesSection";
 import { AddressesSection } from "./AddressesSection";
 import { UrlsSection } from "./UrlsSection";
@@ -46,6 +47,7 @@ export const SECTION_COMPONENTS: Record<RelatedSection, ComponentType<SectionPro
   postText: PostTextSection,
   media: MediaSection,
   comparisons: ComparisonsSection,
+  imageFacts: ImageFactsSection,
   attributes: AttributesSection,
   addresses: AddressesSection,
   urls: UrlsSection,

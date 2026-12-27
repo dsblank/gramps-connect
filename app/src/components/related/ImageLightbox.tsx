@@ -1,12 +1,13 @@
 import type { GrampsDate } from "@gramps-connect/gramps-date";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
-import { ActionIcon, Anchor, Box, Group, Loader, Modal, Text, Tooltip } from "@mantine/core";
+import { ActionIcon, Box, Loader, Modal, Text, Tooltip } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { canChangeData } from "../../pyodidePoc/grampletCommit";
 import { faceWhoLabel, markFaceNow, undoMarkFace, type FaceWho } from "../../store/markFace";
 import { saveImageDate, undoImageDate } from "../../store/imageDate";
 import { clampPct } from "../../store/mediaCrop";
 import { FaceWhoPicker } from "./FaceWhoPicker";
+import { showUndo } from "./undoNotice";
 import type { AgeRange } from "../../store/photoMatch/match";
 import { TransformComponent, TransformWrapper } from "react-zoom-pan-pinch";
 import type { ReactZoomPanPinchContentRef } from "react-zoom-pan-pinch";
@@ -52,33 +53,6 @@ export interface LightboxFaces {
   onDate: (date: GrampsDate) => void | Promise<void>;
   /** Shown on the confirming buttons (the board's tree mark). */
   saveIcon?: ReactNode;
-}
-
-/** Says what was saved, with an Undo that says how it went. */
-function showUndo(message: string, undo: () => Promise<void>) {
-  notifications.show({
-    color: "green",
-    autoClose: 12000,
-    message: (
-      <Group gap="xs">
-        <Text size="sm">{message}</Text>
-        <Anchor
-          component="button"
-          size="sm"
-          onClick={async () => {
-            try {
-              await undo();
-              notifications.show({ color: "blue", message: t("Undone. The tree is back to how it was.") });
-            } catch (err) {
-              notifications.show({ color: "red", message: err instanceof Error ? err.message : String(err) });
-            }
-          }}
-        >
-          {t("Undo")}
-        </Anchor>
-      </Group>
-    ),
-  });
 }
 
 /** The raw stored file, not a thumbnail -- same /file endpoint
