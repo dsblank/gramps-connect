@@ -1,8 +1,10 @@
+import type { GrampsDate } from "@gramps-connect/gramps-date";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { ActionIcon, Anchor, Box, Group, Loader, Modal, Text, Tooltip } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { canChangeData } from "../../pyodidePoc/grampletCommit";
 import { faceWhoLabel, markFaceNow, undoMarkFace, type FaceWho } from "../../store/markFace";
+import { saveImageDate, undoImageDate } from "../../store/imageDate";
 import { clampPct } from "../../store/mediaCrop";
 import { FaceWhoPicker } from "./FaceWhoPicker";
 import type { AgeRange } from "../../store/photoMatch/match";
@@ -15,6 +17,7 @@ import { fetchObjectExtended } from "../../store/objectDetail";
 import { MEDIA_VIEW } from "../../store/views";
 import { formatHash } from "../../hash";
 import { personName, summaryLine } from "./summary";
+import { formatDisplayDate } from "../../store/placeIndex";
 import { t } from "../../i18n/i18n";
 
 const MAX_SCALE = 8;
@@ -43,8 +46,39 @@ export interface LightboxFaces {
   /** People to offer first in "Who is this?". */
   known?: { value: string; label: string }[];
   onAdd: (rect: number[], who: FaceWho) => void | Promise<void>;
+  /** The image's date with unsaved changes, when it's known here. */
+  date?: GrampsDate | null;
+  /** Sets the image's date (staged, on the board). */
+  onDate: (date: GrampsDate) => void | Promise<void>;
   /** Shown on the confirming buttons (the board's tree mark). */
   saveIcon?: ReactNode;
+}
+
+/** Says what was saved, with an Undo that says how it went. */
+function showUndo(message: string, undo: () => Promise<void>) {
+  notifications.show({
+    color: "green",
+    autoClose: 12000,
+    message: (
+      <Group gap="xs">
+        <Text size="sm">{message}</Text>
+        <Anchor
+          component="button"
+          size="sm"
+          onClick={async () => {
+            try {
+              await undo();
+              notifications.show({ color: "blue", message: t("Undone. The tree is back to how it was.") });
+            } catch (err) {
+              notifications.show({ color: "red", message: err instanceof Error ? err.message : String(err) });
+            }
+          }}
+        >
+          {t("Undo")}
+        </Anchor>
+      </Group>
+    ),
+  });
 }
 
 /** The raw stored file, not a thumbnail -- same /file endpoint
@@ -121,7 +155,7 @@ export function extractRegions(detail: { extended?: Record<string, unknown> } | 
  * Opened from a record with several photos (`gallery`), it can go through
  * them all: Previous/Next at the sides, or the left/right arrow keys while
  * the photo is fitted (zoomed in, those pan). It wraps around at the ends. */
-export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRegion, regionAction, faces }: {
+export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRegion, regionAction, faces, identify = false }: {
   opened: boolean;
   onClose: () => void;
   /** The photo to open on. */
@@ -136,6 +170,8 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
   /** Tooltip words for that click, e.g. "Pin up". */
   regionAction?: string;
   faces?: LightboxFaces;
+  /** Open ready to mark people, rather than to look around. */
+  identify?: boolean;
 }) {
   /** The photo gone to with Previous/Next, or null for the one opened on. */
   const [movedTo, setMovedTo] = useState<string | null>(null);
@@ -143,6 +179,9 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
   useEffect(() => setMovedTo(null), [opened, openedOn]);
   // A record can hold the same photo twice, with different regions.
   const photos = [...new Set(gallery)];
+  /** The image on screen now, for a save that finishes after moving on. */
+  const shownHandle = useRef(handle);
+  shownHandle.current = handle;
   const position = photos.indexOf(handle);
   const [src, setSrc] = useState<string | null>(null);
   const [fetchedRegions, setRegions] = useState<Region[]>([]);
@@ -165,6 +204,8 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
   /** When the image was made, as typed in "Who is this?"; kept from one
    * face to the next. */
   const [taken, setTaken] = useState<string | null>(null);
+  /** The image's date as last saved (or put back) here. */
+  const [savedDate, setSavedDate] = useState<GrampsDate | null | undefined>(undefined);
   const [scale, setScale] = useState(1);
   const zoomRef = useRef<ReactZoomPanPinchContentRef>(null);
   const frameRef = useRef<HTMLDivElement>(null);
@@ -229,11 +270,12 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
   }, [opened, handle, regionsGiven, reload]);
   useEffect(() => {
     setRegions([]);
-    setMarking(false);
+    setMarking(identify && canMark);
     setBox(null);
     setAskAt(null);
     setAges(new Map());
     setTaken(null);
+    setSavedDate(undefined);
   }, [opened, handle]);
 
   // Not while marking: it would drop the box being drawn or named.
@@ -300,8 +342,7 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
     return { x: clampPct(((e.clientX - b.left) / b.width) * 100), y: clampPct(((e.clientY - b.top) / b.height) * 100) };
   }
   function drawStart(e: ReactPointerEvent<HTMLDivElement>) {
-    if (!marking || askAt) return;
-    e.stopPropagation();
+    if (!marking || askAt || !src || (e.target as HTMLElement).closest("button, [data-lightbox-keep]")) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     const p = pct(e);
     drawFrom.current = p;
@@ -352,29 +393,30 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
       const saved = await markFaceNow(handle, rect, who);
       setReload((n) => n + 1);
       if (!saved) return;
-      notifications.show({
-        color: "green",
-        autoClose: 12000,
-        message: (
-          <Group gap="xs">
-            <Text size="sm">{t("Identified")}: {faceWhoLabel(who)}</Text>
-            <Anchor
-              component="button"
-              size="sm"
-              onClick={async () => {
-                try {
-                  await undoMarkFace(saved);
-                  setReload((n) => n + 1);
-                  notifications.show({ color: "blue", message: t("Undone. The tree is back to how it was.") });
-                } catch (err) {
-                  notifications.show({ color: "red", message: err instanceof Error ? err.message : String(err) });
-                }
-              }}
-            >
-              {t("Undo")}
-            </Anchor>
-          </Group>
-        ),
+      showUndo(`${t("Identified")}: ${faceWhoLabel(who)}`, async () => {
+        await undoMarkFace(saved);
+        setReload((n) => n + 1);
+      });
+    } catch (err) {
+      notifications.show({ color: "red", title: t("Not saved"), message: err instanceof Error ? err.message : String(err) });
+    }
+  }
+
+  async function saveDate(date: GrampsDate) {
+    if (faces) {
+      await faces.onDate(date);
+      return;
+    }
+    const on = handle;
+    try {
+      const { saved, before } = await saveImageDate(on, date);
+      if (shownHandle.current === on) setSavedDate(date);
+      if (!saved) return;
+      showUndo(`${t("Image dated")}: ${formatDisplayDate(date)}`, async () => {
+        await undoImageDate(saved);
+        if (shownHandle.current !== on) return;
+        setSavedDate(before);
+        setTaken(null);
       });
     } catch (err) {
       notifications.show({ color: "red", title: t("Not saved"), message: err instanceof Error ? err.message : String(err) });
@@ -398,6 +440,12 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
       <Box
         ref={frameRef}
         onPointerDownCapture={(e) => { pressAt.current = { x: e.clientX, y: e.clientY }; }}
+        // Here rather than on the photo, so a box can start a little outside
+        // it; pct() keeps the box itself inside.
+        onPointerDown={drawStart}
+        onPointerMove={drawMove}
+        onPointerUp={drawEnd}
+        onPointerCancel={drawEnd}
         onClick={(e) => {
           // The Modal is portaled, but React still bubbles its events up the
           // *component* tree -- into the thumbnail and whatever clickable
@@ -415,7 +463,7 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
           if (box && e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom) return;
           onClose();
         }}
-        style={{ position: "relative", width: "100%", height: "100%", overflow: "hidden" }}
+        style={{ position: "relative", width: "100%", height: "100%", overflow: "hidden", cursor: marking ? "crosshair" : undefined, touchAction: marking ? "none" : undefined, userSelect: marking ? "none" : undefined }}
       >
         {!src ? (
           <Loader color="white" style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%, -50%)" }} />
@@ -445,10 +493,6 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
                     if (controls.state.scale > 1) controls.resetTransform(200);
                     else controls.zoomToPoint(DOUBLE_CLICK_SCALE, e.clientX, e.clientY, 200);
                   }}
-                  onPointerDown={drawStart}
-                  onPointerMove={drawMove}
-                  onPointerUp={drawEnd}
-                  onPointerCancel={drawEnd}
                   style={{ position: "relative", lineHeight: 0, cursor: marking ? "crosshair" : scale > 1 ? "grab" : "default", touchAction: marking ? "none" : undefined }}
                 >
                   <img
@@ -601,6 +645,8 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
               ages={ages}
               taken={taken}
               onTaken={setTaken}
+              savedDate={faces?.date ?? savedDate}
+              onSaveDate={saveDate}
               saveIcon={faces?.saveIcon}
               onPick={(who, age) => void name(who, age)}
               onCancel={() => {

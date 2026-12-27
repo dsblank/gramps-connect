@@ -45,8 +45,12 @@ export function useLikelyPeople({ media, marked, ages, age, taken }: {
   taken: GrampsDate | null | undefined;
 }): {
   likely: LikelyPerson[];
-  /** The photo's own date, or its event's. */
+  /** The image's own date, or its event's. */
   date: GrampsDate | null;
+  /** Only its own. */
+  own: GrampsDate | null;
+  /** Everything is in. */
+  ready: boolean;
   /** Whether there's anyone to rank, so an age or a date would help. */
   ranks: boolean;
 } {
@@ -104,7 +108,7 @@ export function useLikelyPeople({ media, marked, ages, age, taken }: {
     // Each answer changes `relations`; only a new list needs asking about.
   }, [top]);
 
-  if (!loaded || !years) return { likely: [], date: null, ranks: false };
+  if (!loaded || !years) return { likely: [], date: null, own: null, ready: false, ranks: false };
   const when = yearSummary(years);
   const given = new Map([...loaded.people.marked, ...loaded.people.candidates].map((p) => [p.handle, p.given]));
   const likely = top.map((match) => {
@@ -118,5 +122,5 @@ export function useLikelyPeople({ media, marked, ages, age, taken }: {
     ];
     return { handle: person.handle, name: person.name, reason: reasons.filter(Boolean).join(", ") };
   });
-  return { likely, date: loaded.context.date, ranks: loaded.people.candidates.length > 0 };
+  return { likely, date: loaded.context.date, own: loaded.context.own, ready: true, ranks: loaded.people.candidates.length > 0 };
 }

@@ -4,10 +4,11 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { fireEvent, renderWithProviders, screen, waitFor } from "../../../testUtils/renderWithProviders";
 import type { Candidate } from "../../../store/photoMatch/match";
 
+const context = vi.hoisted(() => ({ own: null as unknown }));
 const people = vi.hoisted(() => ({ marked: [] as unknown[], candidates: [] as unknown[] }));
 vi.mock("../../../auth/auth", async (original) => ({ ...(await original<object>()), getToken: async () => "token" }));
 vi.mock("../../../store/photoMatch/load", () => ({
-  loadPhotoContext: async () => ({ date: { modifier: 0, quality: 0, calendar: 0, dateval: [0, 0, 1921, false], text: "", newyear: 0 }, places: [], attached: [] }),
+  loadPhotoContext: async () => ({ own: context.own, date: { modifier: 0, quality: 0, calendar: 0, dateval: [0, 0, 1921, false], text: "", newyear: 0 }, places: [], attached: [] }),
   loadPeople: async () => people,
 }));
 vi.mock("../../../store/relationshipPathsApi", () => ({
@@ -16,13 +17,15 @@ vi.mock("../../../store/relationshipPathsApi", () => ({
 
 import { FaceWhoPicker } from "../FaceWhoPicker";
 
+const DATE_1921 = { modifier: 0, quality: 0, calendar: 0, dateval: [0, 0, 1921, false], text: "", newyear: 0 };
 const person = (handle: string, name: string, born: number): Candidate => ({
   handle, name, given: name.split(" ")[0], birth: { min: born, max: born + 1 }, death: null, places: new Set(), kin: new Map([["anna", 1]]),
 });
+const onSaveDate = vi.fn(async () => {});
 function Picker({ onPick }: { onPick: () => void }) {
   const [taken, setTaken] = useState<string | null>(null);
   return (
-    <FaceWhoPicker exclude={new Set()} media="photo" marked={["anna"]} ages={NO_AGES} taken={taken} onTaken={setTaken} onPick={onPick} onCancel={() => {}} />
+    <FaceWhoPicker exclude={new Set()} media="photo" marked={["anna"]} ages={NO_AGES} taken={taken} onTaken={setTaken} onSaveDate={onSaveDate} onPick={onPick} onCancel={() => {}} />
   );
 }
 const NO_AGES = new Map();
@@ -32,6 +35,8 @@ const open = (onPick = vi.fn()) => {
 };
 
 beforeEach(() => {
+  context.own = DATE_1921;
+  onSaveDate.mockClear();
   people.marked = [person("anna", "Anna Berg", 1890)];
   people.candidates = [person("mary", "Mary Berg", 1887), person("tom", "Tom Berg", 1915)];
 });
@@ -64,6 +69,24 @@ it("starts from the photo's date, and goes by one typed instead", async () => {
   expect(screen.getByText("Tom Berg")).toBeTruthy();
 });
 
+it("saves another date to the image, once there is one to save", async () => {
+  open();
+  const when = await screen.findByLabelText("When was the image made?");
+  expect(screen.queryByText("Save")).toBeNull();
+  fireEvent.change(when, { target: { value: "nonsense" } });
+  expect(screen.queryByText("Save")).toBeNull();
+  fireEvent.change(when, { target: { value: "about 1905" } });
+  fireEvent.click(screen.getByText("Save"));
+  expect(onSaveDate).toHaveBeenCalledWith(expect.objectContaining({ modifier: 3, dateval: [0, 0, 1905, false] }));
+});
+
+it("offers to save the date of the image's event when the image has none", async () => {
+  context.own = null;
+  open();
+  expect(((await screen.findByLabelText("When was the image made?")) as HTMLInputElement).value).toBe("1921");
+  expect(screen.getByText("Save")).toBeTruthy();
+});
+
 it("has the date editors' help on what can be typed, without what only they do", async () => {
   open();
   fireEvent.click(await screen.findByLabelText("What can I type in a date?"));
@@ -71,10 +94,10 @@ it("has the date editors' help on what can be typed, without what only they do",
   expect(screen.getByText("Use the words of your language.")).toBeTruthy();
 });
 
-it("is just the search when nobody is likely", async () => {
+it("asks only for the date when nobody is likely", async () => {
   people.candidates = [];
   open();
-  await new Promise((r) => setTimeout(r, 20));
+  await screen.findByLabelText("When was the image made?");
   expect(screen.queryByText("Likely people")).toBeNull();
   expect(screen.queryByLabelText("How old are they in the image?")).toBeNull();
   expect(screen.getByPlaceholderText("Type a name")).toBeTruthy();
