@@ -60,5 +60,5 @@ it("reads the photo's date and place from its event, and who has it unmarked", a
       },
     },
   };
-  expect(await loadPhotoContext("tok", "photo")).toEqual({ date: dated(1921), places: ["ohio"], attached: ["karl"] });
+  expect(await loadPhotoContext("tok", "photo")).toEqual({ own: dated(0), date: dated(1921), places: ["ohio"], attached: ["karl"] });
 });

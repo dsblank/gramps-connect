@@ -1834,6 +1834,12 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
             known: Object.values(working).filter((x) => x._class === "Person" && onBoard.has(x.handle)).map((x) => ({ value: x.handle, label: titleOf(x.handle, working) })),
             saveIcon: <TreeMark />,
             onAdd: (rect, who) => addFace(lightbox.media, rect, who),
+            date: working[lightbox.media]?.date as GrampsDate | undefined,
+            onDate: async (date) => {
+              const media = lightbox.media;
+              const loaded = await loadIntoBase([{ cls: "Media", handle: media }]);
+              if (loaded[media]) stage(`${t("Image dated")}: ${formatDisplayDate(date)}, ${photoTitle(media)}`, (b) => b.set(media, "date", date), false, loaded);
+            },
           } : undefined}
         />
       )}

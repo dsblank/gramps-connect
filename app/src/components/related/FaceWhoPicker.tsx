@@ -3,6 +3,7 @@
 // Kept inside the lightbox's own DOM (no portals): the lightbox closes on
 // clicks that land outside the photo, and a portaled dropdown would count.
 import { Box, Button, Group, Loader, Paper, Select, Stack, Text, TextInput, UnstyledButton } from "@mantine/core";
+import type { GrampsDate } from "@gramps-connect/gramps-date";
 import { useMemo, useState, type ReactNode } from "react";
 import { t } from "../../i18n/i18n";
 import { useListSearch } from "../../store/listSearch";
@@ -25,7 +26,7 @@ function splitName(name: string): { first: string; surname: string } {
   return { first: words.slice(0, -1).join(" "), surname: words[words.length - 1] };
 }
 
-export function FaceWhoPicker({ known = [], exclude, media, marked, ages, taken, onTaken, onPick, onCancel, saveIcon }: {
+export function FaceWhoPicker({ known = [], exclude, media, marked, ages, taken, onTaken, savedDate, onSaveDate, onPick, onCancel, saveIcon }: {
   /** People to offer first (e.g. the ones pinned on the Evidence Board). */
   known?: { value: string; label: string }[];
   /** Already marked in this photo. */
@@ -37,9 +38,13 @@ export function FaceWhoPicker({ known = [], exclude, media, marked, ages, taken,
   /** Ages typed for them earlier. */
   ages: ReadonlyMap<string, AgeRange>;
   /** What was typed for when the image was made; null to show its own
-   * date. Not saved. */
+   * date. Saved only by its Save button. */
   taken: string | null;
   onTaken: (text: string) => void;
+  /** The image's date when it's changed since it was loaded. */
+  savedDate?: GrampsDate | null;
+  /** Saves the date to the image. */
+  onSaveDate: (date: GrampsDate) => Promise<void>;
   /** `age` is the one typed, if any; it isn't saved. */
   onPick: (who: FaceWho, age: AgeRange | null) => void;
   onCancel: () => void;
@@ -50,7 +55,12 @@ export function FaceWhoPicker({ known = [], exclude, media, marked, ages, taken,
   const [ageText, setAgeText] = useState("");
   const age = parseAge(ageText);
   const takenDate = useMemo(() => (taken === null ? undefined : taken.trim() ? parseDisplayDate(taken.trim()) : null), [taken]);
-  const { likely, date, ranks } = useLikelyPeople({ media, marked, ages, age, taken: takenDate });
+  const [savingDate, setSavingDate] = useState(false);
+  const knownDate = taken === null && savedDate && dateSpan(savedDate) ? savedDate : undefined;
+  const { likely, date, own, ready, ranks } = useLikelyPeople({ media, marked, ages, age, taken: takenDate ?? (takenDate === null ? null : knownDate) });
+  const shownDate = takenDate === undefined ? knownDate ?? date : takenDate;
+  // Offered once the box says something else than the image's record.
+  const dateToSave = shownDate && dateSpan(shownDate) && formatDisplayDate(shownDate) !== formatDisplayDate(savedDate === undefined ? own : savedDate) ? shownDate : null;
   const [draft, setDraft] = useState<{ first: string; surname: string } | null>(null);
   // The People list's own search, as in every other picker.
   const { items, loading } = useListSearch(PERSON_VIEW, query);
@@ -84,7 +94,7 @@ export function FaceWhoPicker({ known = [], exclude, media, marked, ages, taken,
       ) : (
         <Stack gap="xs">
           <Text size="sm" fw={600}>{t("Who is this?")}</Text>
-          {ranks && (
+          {ready && (
             <>
               <Group gap="xs" align="flex-end" wrap="nowrap">
                 <TextInput
@@ -92,24 +102,40 @@ export function FaceWhoPicker({ known = [], exclude, media, marked, ages, taken,
                   style={{ flex: 1 }}
                   label={t("When was the image made?")}
                   placeholder={t("about Jan 1983, before 1960, 1745/6…")}
-                  value={taken ?? formatDisplayDate(date)}
+                  value={taken ?? formatDisplayDate(shownDate)}
                   error={!!takenDate && !dateSpan(takenDate)}
                   onChange={(e) => onTaken(e.currentTarget.value)}
                 />
+                {dateToSave && (
+                  <Button
+                    size="xs"
+                    variant="light"
+                    loading={savingDate}
+                    rightSection={saveIcon}
+                    onClick={() => {
+                      setSavingDate(true);
+                      void onSaveDate(dateToSave).finally(() => setSavingDate(false));
+                    }}
+                  >
+                    {t("Save")}
+                  </Button>
+                )}
                 <Box mb={4} style={{ display: "inline-flex" }}><DateTypingHelp plain /></Box>
               </Group>
-              <Group gap="xs" align="flex-end" wrap="nowrap">
-                <TextInput
-                  size="xs"
-                  style={{ flex: 1 }}
-                  label={t("How old are they in the image?")}
-                  placeholder={t("35, about 40, before 12, between 30 and 45")}
-                  value={ageText}
-                  error={!!ageText.trim() && !age}
-                  onChange={(e) => setAgeText(e.currentTarget.value)}
-                />
-                <Box mb={4} style={{ display: "inline-flex" }}><AgeTypingHelp /></Box>
-              </Group>
+              {ranks && (
+                <Group gap="xs" align="flex-end" wrap="nowrap">
+                  <TextInput
+                    size="xs"
+                    style={{ flex: 1 }}
+                    label={t("How old are they in the image?")}
+                    placeholder={t("35, about 40, before 12, between 30 and 45")}
+                    value={ageText}
+                    error={!!ageText.trim() && !age}
+                    onChange={(e) => setAgeText(e.currentTarget.value)}
+                  />
+                  <Box mb={4} style={{ display: "inline-flex" }}><AgeTypingHelp /></Box>
+                </Group>
+              )}
             </>
           )}
           {likely.length > 0 && (

@@ -18,6 +18,8 @@ export const MAX_RELATIVES = 300;
 const CHUNK = 500;
 
 export interface PhotoContext {
+  /** The date on the image's own record. */
+  own: GrampsDate | null;
   /** The photo's date, or else that of an event it's attached to. */
   date: GrampsDate | null;
   /** Places it belongs to: its own, and its events'. */
@@ -46,6 +48,7 @@ export async function loadPhotoContext(token: string, media: string, signal?: Ab
     .filter((p) => (p.media_list ?? []).some((m) => m.ref === media) && !p.media_list!.some((m) => m.ref === media && m.rect?.length === 4 && m.rect[2] > m.rect[0]))
     .map((p) => p.handle);
   return {
+    own: detail?.date ?? null,
     date: [detail?.date, ...events.map((e) => e.date)].find((d) => dateSpan(d)) ?? null,
     places: [...new Set(places)],
     attached,

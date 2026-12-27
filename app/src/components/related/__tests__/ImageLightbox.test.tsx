@@ -72,6 +72,12 @@ describe("ImageLightbox Previous/Next", () => {
     expect(screen.getByText("1 / 2")).toBeTruthy();
   });
 
+  it("opens ready to mark people when asked to", async () => {
+    renderWithProviders(<ImageLightbox opened onClose={() => {}} handle="A" identify />);
+    await shown("A");
+    expect(screen.getByLabelText("Identify someone in this image").getAttribute("aria-pressed")).toBe("true");
+  });
+
   it("offers nothing for a photo on its own, even one attached twice", async () => {
     open("A", ["A", "A"]);
     await shown("A");

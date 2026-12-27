@@ -25,6 +25,7 @@ import { gtkColorToCss } from "./related/color";
 import { AddButton } from "./related/AddButton";
 import { GeneratedItemActions } from "./related/GeneratedItemActions";
 import { MediaMapButton } from "./related/MediaMapButton";
+import { IdentifyPeopleButton } from "./related/IdentifyPeopleButton";
 import { MediaViewButton } from "./related/MediaViewButton";
 import { MediaKmlEditButton } from "./related/MediaKmlEditButton";
 import { MakeOverlayButton } from "./related/MakeOverlayButton";
@@ -712,6 +713,7 @@ export function RelatedPanel({
       <VisualButtons view={view} detail={detail} />
       {(view.key === "media" || view.key === "generated") && (
         <MediaViewButton detail={detail} withDownload={view.key === "media"}>
+          {view.key === "media" && <IdentifyPeopleButton key={detail.handle} detail={detail} />}
           {view.key === "media" && <MediaMapButton detail={detail} />}
           {view.key === "generated" && <GeneratedItemActions detail={detail} />}
         </MediaViewButton>
