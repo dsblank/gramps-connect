@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, renderWithProviders, screen, waitFor } from "../../../testUtils/renderWithProviders";
+import { fireEvent, renderWithProviders, screen, waitFor, within } from "../../../testUtils/renderWithProviders";
 
 const zoom = vi.hoisted(() => ({ scale: 1, panBy: vi.fn() }));
 const fetchFile = vi.hoisted(() => vi.fn(async (path: string) => `blob:${path}`));
@@ -29,7 +29,7 @@ vi.mock("react-zoom-pan-pinch", async () => {
   };
 });
 
-import { ImageLightbox } from "../ImageLightbox";
+import { extractRegions, ImageLightbox } from "../ImageLightbox";
 import { lightboxHandles } from "../mediaPreviewKind";
 
 const shown = (handle: string) =>
@@ -105,6 +105,54 @@ describe("ImageLightbox Previous/Next", () => {
     view.rerender(at(true));
     await shown("A");
   });
+});
+
+describe("a box already there", () => {
+  const anna = { type: "person", handle: "anna", label: "Anna Berg", rect: [10, 10, 40, 40] };
+  const show = () => {
+    const onChangeBox = vi.fn();
+    const onAdd = vi.fn();
+    renderWithProviders(<ImageLightbox opened onClose={() => {}} handle="A" identify faces={{ regions: [anna], onAdd, onDate: vi.fn(), onChangeBox }} />);
+    return { onChangeBox, onAdd };
+  };
+  // The image box measures 100 by 100, so pixels are percents.
+  const drag = (from: [number, number], to: [number, number]) => {
+    const img = document.querySelector("img")!;
+    img.parentElement!.getBoundingClientRect = () => ({ left: 0, top: 0, width: 100, height: 100, right: 100, bottom: 100 }) as DOMRect;
+    Element.prototype.setPointerCapture ??= () => {};
+    const at = ([clientX, clientY]: [number, number]) => ({ clientX, clientY, pointerId: 1 });
+    // jsdom's pointer events carry no position.
+    for (const [type, p] of [["pointerdown", from], ["pointermove", to], ["pointerup", to]] as const) fireEvent(img, new MouseEvent(type, { bubbles: true, ...at(p) }));
+  };
+
+  const inList = () => within(screen.getByRole("group", { name: "In this image" })).getByRole("button", { name: "Anna Berg" });
+
+  it("is taken away, with or without the image", async () => {
+    const { onChangeBox } = show();
+    await shown("A");
+    fireEvent.click(inList());
+    fireEvent.click(screen.getByText("Remove the box"));
+    expect(onChangeBox).toHaveBeenLastCalledWith(anna, "clear");
+    fireEvent.click(inList());
+    fireEvent.click(screen.getByText("Not in this image"));
+    expect(onChangeBox).toHaveBeenLastCalledWith(anna, "detach");
+  });
+
+  it("is chosen with a click in the image, and drawn again", async () => {
+    const { onChangeBox } = show();
+    await shown("A");
+    drag([20, 20], [20, 20]);
+    fireEvent.click(await screen.findByText("Change the box"));
+    expect(screen.getByText(/Drag a new box around Anna Berg/)).toBeTruthy();
+    drag([50, 50], [80, 90]);
+    expect(onChangeBox).toHaveBeenCalledWith(anna, { rect: [50, 50, 80, 90] });
+    expect(screen.queryByText("Who is this?")).toBeNull();
+  });
+});
+
+it("names someone without a surname with no comma", () => {
+  const nicholas = { handle: "n", primary_name: { first_name: "Nicholas II", surname_list: [] }, media_list: [{ ref: "A", rect: [1, 1, 9, 9] }] };
+  expect(extractRegions({ extended: { backlinks: { person: [nicholas] } } }, "A")[0].label).toBe("Nicholas II");
 });
 
 it("lightboxHandles keeps the photos, in order", () => {

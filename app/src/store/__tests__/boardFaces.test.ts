@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { applyChanges, ChangeBuilder } from "../board/changes";
 import { photosOf, subjectsFromBacklinks, subjectsOnBoard, type PhotoSubject } from "../board/faces";
 import { makeMainPhoto, removeMediaRef, setMediaRegion } from "../board/links";
-import { buildFace } from "../markFace";
+import { buildBoxChange, buildFace, regionClass } from "../markFace";
 import { blank, type GrampsRecord, type Records } from "../board/records";
 
 const person = (handle: string, first: string, media_list: unknown[] = []) =>
@@ -79,6 +79,19 @@ describe("photosOf and makeMainPhoto", () => {
     records = act(records, (b) => makeMainPhoto(b, "anna", "M2"));
     expect((records.anna.media_list as { ref: string }[]).map((m) => m.ref)).toEqual(["M2", "DOC", "M1"]);
     expect(photosOf("anna", records)[0].media).toBe("M2");
+  });
+});
+
+describe("buildBoxChange", () => {
+  const records: Records = { anna: person("anna", "Anna", [ref("M2", [5, 5, 9, 9]), ref("M1", [10, 10, 30, 40])]) };
+  const after = (change: Parameters<typeof buildBoxChange>[3]) => (act(records, (b) => buildBoxChange(b, "M1", "anna", change)).anna.media_list as { ref: string; rect: unknown }[]).map((m) => [m.ref, m.rect]);
+  it("moves the box, takes it away, or takes the image off the record, leaving other images alone", () => {
+    expect(after({ rect: [1, 2, 20, 25] })).toEqual([["M2", [5, 5, 9, 9]], ["M1", [1, 2, 20, 25]]]);
+    expect(subjectsOnBoard([], act(records, (b) => buildBoxChange(b, "M1", "anna", "clear")), "M1")).toEqual([{ cls: "Person", handle: "anna", label: "Anna Miller", rect: null }]);
+    expect(after("detach")).toEqual([["M2", [5, 5, 9, 9]]]);
+  });
+  it("knows the record class of a region", () => {
+    expect([regionClass("person"), regionClass("event"), regionClass("tag")]).toEqual(["Person", "Event", null]);
   });
 });
 

@@ -5,8 +5,8 @@
 // History and the notice's Undo takes all of it back, including a person
 // created for the face.
 import { applyChanges, ChangeBuilder } from "./board/changes";
-import { newPerson, setMediaRegion, type Region } from "./board/links";
-import { loadRecords, type Records } from "./board/records";
+import { newPerson, removeMediaRef, setMediaRegion, type Region } from "./board/links";
+import { loadRecords, NAMESPACE, type GrampsClass, type Records } from "./board/records";
 import { saveBoard, undoSave, type SavedBoard } from "./board/save";
 import { titleOf } from "./board/view";
 
@@ -35,6 +35,34 @@ export async function markFaceNow(media: string, rect: number[], who: FaceWho): 
   const change = b.change("face");
   const name = titleOf(person, applyChanges(base, [change]));
   return saveBoard(base, [change], `Identify in a photo: ${name}`);
+}
+
+/** What to do with a box already in an image: put it elsewhere, take it away
+ * (the record keeps the image), or take the image off the record too. */
+export type BoxChange = { rect: number[] } | "clear" | "detach";
+
+/** The record class behind a region's `type` ("person"). */
+export function regionClass(type: string): GrampsClass | null {
+  const cls = type.charAt(0).toUpperCase() + type.slice(1);
+  return cls in NAMESPACE ? (cls as GrampsClass) : null;
+}
+
+/** Builds the change. `base` must hold the record. */
+export function buildBoxChange(b: ChangeBuilder, media: string, handle: string, change: BoxChange): void {
+  if (change === "detach") removeMediaRef(b, handle, media);
+  else setMediaRegion(b, handle, media, change === "clear" ? null : (change.rect as Region));
+}
+
+const BOX_MESSAGE = { move: "Change the box in an image", clear: "Remove the box in an image", detach: "Not in an image" };
+
+/** Writes the change now. Resolves to the saved transaction, for Undo. */
+export async function changeBoxNow(media: string, type: string, handle: string, change: BoxChange): Promise<SavedBoard | null> {
+  const cls = regionClass(type);
+  const base: Records = cls ? await loadRecords(cls, [handle]) : {};
+  if (!base[handle]) throw new Error(t("That record isn't in the tree any more, or you can't see it."));
+  const b = new ChangeBuilder(base);
+  buildBoxChange(b, media, handle, change);
+  return saveBoard(base, [b.change("box")], `${BOX_MESSAGE[typeof change === "string" ? change : "move"]}: ${titleOf(handle, base)}`);
 }
 
 export { undoSave as undoMarkFace };

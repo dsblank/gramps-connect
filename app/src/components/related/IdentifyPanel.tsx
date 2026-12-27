@@ -12,7 +12,7 @@ import { useListSearch } from "../../store/listSearch";
 import { PERSON_VIEW } from "../../store/views";
 import { AgeTypingHelp, DateTypingHelp } from "../DateInput";
 import { pickerResultLabel } from "../RefPickerField";
-import type { FaceWho } from "../../store/markFace";
+import type { BoxChange, FaceWho } from "../../store/markFace";
 import { formatDisplayDate, parseDisplayDate } from "../../store/placeIndex";
 import { parseAge } from "../../store/photoMatch/ageText";
 import { dateSpan, type AgeRange, type FaceGender } from "../../store/photoMatch/match";
@@ -34,9 +34,18 @@ function splitName(name: string): { first: string; surname: string } {
   return { first: words.slice(0, -1).join(" "), surname: words[words.length - 1] };
 }
 
-export function IdentifyPanel({ naming, known = [], exclude, media, marked, ages, taken, onTaken, occasion, onOccasion, savedDate, onSaveDate, onPick, onCancel, saveIcon }: {
+export function IdentifyPanel({ naming, boxes, chosen, onChoose, redrawing, onRedraw, onChangeBox, known = [], exclude, media, marked, ages, taken, onTaken, occasion, onOccasion, savedDate, onSaveDate, onPick, onCancel, saveIcon }: {
   /** A box is drawn: ask who it is. */
   naming: boolean;
+  /** Who's in the image already, with a box. */
+  boxes: { type: string; handle: string; label: string }[];
+  /** The one clicked, by handle, here or in the image. */
+  chosen: string | null;
+  onChoose: (handle: string | null) => void;
+  /** The next box drawn is the chosen one's new box. */
+  redrawing: boolean;
+  onRedraw: (on: boolean) => void;
+  onChangeBox: (change: Exclude<BoxChange, object>) => void;
   /** People to offer first (e.g. the ones pinned on the Evidence Board). */
   known?: { value: string; label: string }[];
   /** Already marked in this photo. */
@@ -154,7 +163,39 @@ export function IdentifyPanel({ naming, known = [], exclude, media, marked, ages
       ) : <Loader size="xs" />}
       <Divider my={4} />
       {!naming ? (
-        <Text size="sm" c="dimmed">{t("Drag a box around someone's face. Esc to stop.")}</Text>
+        <>
+          <Text size="sm" c="dimmed">
+            {redrawing && chosen
+              ? t("Drag a new box around {name}. Esc to keep the old one.").replace("{name}", boxes.find((b) => b.handle === chosen)?.label ?? "")
+              : t("Drag a box around someone's face. Esc to stop.")}
+          </Text>
+          {boxes.length > 0 && (
+            <Stack gap={2} mt="xs" role="group" aria-label={t("In this image")}>
+              <Text size="sm" fw={600}>{t("In this image")}</Text>
+              <Text size="xs" c="dimmed">{t("Click a name, or a box in the image, to change it.")}</Text>
+              {boxes.map((b) => (
+                <Box key={`${b.type}-${b.handle}`} px={6} py={3} style={{ borderRadius: "var(--mantine-radius-sm)", background: "var(--mantine-color-default-hover)" }}>
+                  <UnstyledButton w="100%" aria-expanded={b.handle === chosen} onClick={() => onChoose(b.handle === chosen ? null : b.handle)}>
+                    <Text size="xs" fw={600} truncate>{b.label}</Text>
+                  </UnstyledButton>
+                  {b.handle === chosen && (
+                    <Stack gap={6} my={6} align="flex-start">
+                      <Button size="compact-xs" variant={redrawing ? "filled" : "light"} aria-pressed={redrawing} onClick={() => onRedraw(!redrawing)}>{t("Change the box")}</Button>
+                      <Group gap="xs" wrap="nowrap">
+                        <Button size="compact-xs" variant="light" rightSection={saveIcon} style={{ flexShrink: 0 }} onClick={() => onChangeBox("clear")}>{t("Remove the box")}</Button>
+                        <Text size="xs" c="dimmed">{t("The image stays on their page.")}</Text>
+                      </Group>
+                      <Group gap="xs" wrap="nowrap">
+                        <Button size="compact-xs" variant="light" rightSection={saveIcon} style={{ flexShrink: 0 }} onClick={() => onChangeBox("detach")}>{t("Not in this image")}</Button>
+                        <Text size="xs" c="dimmed">{t("Takes it off their page too.")}</Text>
+                      </Group>
+                    </Stack>
+                  )}
+                </Box>
+              ))}
+            </Stack>
+          )}
+        </>
       ) : draft ? (
         <Stack gap="xs">
           <Text size="sm" fw={600}>{t("New Person")}</Text>

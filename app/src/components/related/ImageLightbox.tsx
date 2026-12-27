@@ -4,7 +4,7 @@ import { ActionIcon, Box, Loader, Modal, Text, Tooltip } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 import { canChangeData } from "../../pyodidePoc/grampletCommit";
-import { faceWhoLabel, markFaceNow, undoMarkFace, type FaceWho } from "../../store/markFace";
+import { changeBoxNow, faceWhoLabel, markFaceNow, undoMarkFace, type BoxChange, type FaceWho } from "../../store/markFace";
 import { saveImageDate, undoImageDate } from "../../store/imageDate";
 import { clampPct } from "../../store/mediaCrop";
 import { IdentifyPanel } from "./IdentifyPanel";
@@ -50,6 +50,8 @@ export interface LightboxFaces {
   /** People to offer first in "Who is this?". */
   known?: { value: string; label: string }[];
   onAdd: (rect: number[], who: FaceWho) => void | Promise<void>;
+  /** Moves or takes away a box already there. */
+  onChangeBox: (region: Region, change: BoxChange) => void | Promise<void>;
   /** The image's date with unsaved changes, when it's known here. */
   date?: GrampsDate | null;
   /** Sets the image's date (staged, on the board). */
@@ -97,7 +99,8 @@ export function extractRegions(detail: { extended?: Record<string, unknown> } | 
       // given name + surname reads better floating under a face crop than
       // a full "[I0123] John Michael Smith" record label does; every other
       // backlink type keeps summaryLine's own id-prefixed summary.
-      const label = type === "person" ? personName(obj) : summaryLine(type, obj);
+      // "Surname, Given" leaves its comma behind when there's no surname.
+      const label = type === "person" ? personName(obj).replace(/^,\s*/, "") : summaryLine(type, obj);
       regions.push({ type, handle: obj.handle, label: label || type, rect });
     }
   }
@@ -176,7 +179,17 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
   /** The box is drawn, and waiting for a name. */
   const [naming, setNaming] = useState(false);
   const narrow = useMediaQuery(NARROW) ?? false;
-  const panel = marking && (naming || !narrow);
+  /** The person (or other record) in the image who was clicked while
+   * marking, to change or clear their box. */
+  const [chosenHandle, setChosen] = useState<string | null>(null);
+  const chosen = regions.find((r) => r.handle === chosenHandle) ?? null;
+  /** The next box drawn replaces theirs. */
+  const [redrawing, setRedrawing] = useState(false);
+  const panel = marking && (naming || !narrow || (!!chosen && !redrawing));
+  function choose(who: string | null) {
+    setChosen(who);
+    setRedrawing(false);
+  }
   /** The ages typed for people named since the photo was opened, by handle:
    * they help date it, so the next face's suggestions fit better. */
   const [ages, setAges] = useState<ReadonlyMap<string, AgeRange>>(new Map());
@@ -254,6 +267,7 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
     setMarking(identify && canMark);
     setBox(null);
     setNaming(false);
+    choose(null);
     setAges(new Map());
     setTaken(null);
     setOccasion(undefined);
@@ -320,7 +334,9 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
     if (naming || box) {
       setBox(null);
       setNaming(false);
-    } else if (marking) setMarking(false);
+    } else if (redrawing) setRedrawing(false);
+    else if (chosen) choose(null);
+    else if (marking) setMarking(false);
     else onClose();
   }
 
@@ -350,9 +366,42 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
     const box = drawn.current;
     if (!box || box[2] - box[0] < MIN_BOX_PCT || box[3] - box[1] < MIN_BOX_PCT) {
       setBox(null);
+      // A click, then: on someone's box (the smallest there), it's about them.
+      const at = drawn.current;
+      const area = (r: Region) => (r.rect[2] - r.rect[0]) * (r.rect[3] - r.rect[1]);
+      const hit = at && !redrawing
+        ? regions.filter((r) => at[0] >= r.rect[0] && at[0] <= r.rect[2] && at[1] >= r.rect[1] && at[1] <= r.rect[3]).sort((a, b) => area(a) - area(b))[0]
+        : undefined;
+      if (hit) choose(hit.handle);
       return;
     }
+    if (redrawing && chosen) {
+      void changeBox(chosen, { rect: box });
+      return;
+    }
+    choose(null);
     setNaming(true);
+  }
+
+  async function changeBox(region: Region, change: BoxChange) {
+    setBox(null);
+    choose(null);
+    if (faces) {
+      await faces.onChangeBox(region, change);
+      return;
+    }
+    try {
+      const saved = await changeBoxNow(handle, region.type, region.handle, change);
+      setReload((n) => n + 1);
+      if (!saved) return;
+      const did = change === "clear" ? t("Box removed") : change === "detach" ? t("Not in this image") : t("Box changed");
+      showUndo(`${did}: ${region.label}`, async () => {
+        await undoMarkFace(saved);
+        setReload((n) => n + 1);
+      });
+    } catch (err) {
+      notifications.show({ color: "red", title: t("Not saved"), message: err instanceof Error ? err.message : String(err) });
+    }
   }
 
   async function name(who: FaceWho, age: AgeRange | null) {
@@ -492,13 +541,14 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
                       onKeyDown={(e) => {
                         if (e.key !== "Enter" && e.key !== " ") return;
                         e.stopPropagation();
-                        goToRegion(r);
+                        if (marking) choose(r.handle);
+                        else goToRegion(r);
                       }}
                       style={{
                         position: "absolute",
                         left: `${r.rect[0]}%`, top: `${r.rect[1]}%`,
                         width: `${r.rect[2] - r.rect[0]}%`, height: `${r.rect[3] - r.rect[1]}%`,
-                        border: "2px solid rgba(255, 255, 255, 0.85)",
+                        border: marking && r === chosen ? "2px solid var(--mantine-color-yellow-4)" : "2px solid rgba(255, 255, 255, 0.85)",
                         boxShadow: "0 0 0 1px rgba(0, 0, 0, 0.6)",
                         cursor: "pointer",
                         // While marking, boxes can be drawn over them.
@@ -589,6 +639,7 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
                 setMarking((m) => !m);
                 setBox(null);
                 setNaming(false);
+                choose(null);
               }}
               disabled={!src}
               aria-label={t("Identify someone in this image")}
@@ -608,7 +659,7 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
             size="sm"
             style={{ position: "absolute", top: 22, left: "50%", transform: "translateX(-50%)", zIndex: 3, color: "#fff", background: "rgba(0, 0, 0, 0.65)", padding: "4px 10px", borderRadius: 4, pointerEvents: "none" }}
           >
-            {t("Drag a box around someone's face. Esc to stop.")}
+            {redrawing && chosen ? t("Drag a new box around {name}. Esc to keep the old one.").replace("{name}", chosen.label) : t("Drag a box around someone's face. Esc to stop.")}
           </Text>
         )}
         <FullscreenDownloadButton handle={handle} blobUrl={src} />
@@ -624,6 +675,12 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
           <IdentifyPanel
             key={handle}
             naming={naming}
+            boxes={regions}
+            chosen={chosen?.handle ?? null}
+            onChoose={choose}
+            redrawing={redrawing}
+            onRedraw={setRedrawing}
+            onChangeBox={(change) => chosen && void changeBox(chosen, change)}
             known={faces?.known}
             exclude={new Set(regions.map((r) => r.handle))}
             media={handle}
