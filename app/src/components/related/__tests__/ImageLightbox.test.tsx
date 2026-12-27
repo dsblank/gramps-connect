@@ -116,13 +116,13 @@ describe("a box already there", () => {
     return { onChangeBox, onAdd };
   };
   // The image box measures 100 by 100, so pixels are percents.
-  const drag = (from: [number, number], to: [number, number]) => {
+  const drag = (from: [number, number], to: [number, number], on?: Element) => {
     const img = document.querySelector("img")!;
     img.parentElement!.getBoundingClientRect = () => ({ left: 0, top: 0, width: 100, height: 100, right: 100, bottom: 100 }) as DOMRect;
     Element.prototype.setPointerCapture ??= () => {};
     const at = ([clientX, clientY]: [number, number]) => ({ clientX, clientY, pointerId: 1 });
     // jsdom's pointer events carry no position.
-    for (const [type, p] of [["pointerdown", from], ["pointermove", to], ["pointerup", to]] as const) fireEvent(img, new MouseEvent(type, { bubbles: true, ...at(p) }));
+    for (const [type, p] of [["pointerdown", from], ["pointermove", to], ["pointerup", to]] as const) fireEvent(on && type === "pointerdown" ? on : img, new MouseEvent(type, { bubbles: true, ...at(p) }));
   };
 
   const inList = () => within(screen.getByRole("group", { name: "In this image" })).getByRole("button", { name: "Anna Berg" });
@@ -138,15 +138,41 @@ describe("a box already there", () => {
     expect(onChangeBox).toHaveBeenLastCalledWith(anna, "detach");
   });
 
-  it("is chosen with a click in the image, and drawn again", async () => {
+  it("is chosen with a click in the image, then moved, resized or drawn again, and saved", async () => {
     const { onChangeBox } = show();
     await shown("A");
     drag([20, 20], [20, 20]);
     fireEvent.click(await screen.findByText("Change the box"));
-    expect(screen.getByText(/Drag a new box around Anna Berg/)).toBeTruthy();
-    drag([50, 50], [80, 90]);
-    expect(onChangeBox).toHaveBeenCalledWith(anna, { rect: [50, 50, 80, 90] });
+    const save = () => screen.getByText("Save").closest("button")!;
+    expect(save().disabled).toBe(true);
+    drag([20, 20], [30, 25]); // from inside: moves it
+    drag([90, 90], [90, 90]); // a click elsewhere leaves it alone
+    fireEvent.click(save());
+    expect(onChangeBox).toHaveBeenLastCalledWith(anna, { rect: [20, 15, 50, 45] });
+
+    drag([20, 20], [20, 20]);
+    fireEvent.click(await screen.findByText("Change the box"));
+    drag([0, 0], [60, 70], document.querySelector('[data-corner="se"]')!);
+    fireEvent.click(save());
+    expect(onChangeBox).toHaveBeenLastCalledWith(anna, { rect: [10, 10, 60, 70] });
+
+    drag([20, 20], [20, 20]);
+    fireEvent.click(await screen.findByText("Change the box"));
+    drag([50, 50], [80, 90]); // from outside: a new one
+    fireEvent.click(save());
+    expect(onChangeBox).toHaveBeenLastCalledWith(anna, { rect: [50, 50, 80, 90] });
     expect(screen.queryByText("Who is this?")).toBeNull();
+  });
+
+  it("stays as it was on Cancel", async () => {
+    const { onChangeBox } = show();
+    await shown("A");
+    drag([20, 20], [20, 20]);
+    fireEvent.click(await screen.findByText("Change the box"));
+    drag([20, 20], [30, 25]);
+    fireEvent.click(screen.getByText("Cancel"));
+    expect(onChangeBox).not.toHaveBeenCalled();
+    expect(inList()).toBeTruthy();
   });
 });
 

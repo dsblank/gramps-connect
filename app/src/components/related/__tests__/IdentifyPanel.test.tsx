@@ -31,7 +31,7 @@ function Picker({ onPick, naming = true }: { onPick: () => void; naming?: boolea
   const [taken, setTaken] = useState<string | null>(null);
   const [occasion, setOccasion] = useState<Occasion | null | undefined>(undefined);
   return (
-    <IdentifyPanel naming={naming} boxes={[]} chosen={null} onChoose={() => {}} redrawing={false} onRedraw={() => {}} onChangeBox={() => {}} occasion={occasion} onOccasion={setOccasion} exclude={new Set()} media="photo" marked={["anna"]} ages={NO_AGES} taken={taken} onTaken={setTaken} onSaveDate={onSaveDate} onPick={onPick} onCancel={() => {}} />
+    <IdentifyPanel naming={naming} boxes={[]} chosen={null} onChoose={() => {}} editing={false} changed={false} onEdit={() => {}} onSaveBox={() => {}} onChangeBox={() => {}} occasion={occasion} onOccasion={setOccasion} exclude={new Set()} media="photo" marked={["anna"]} ages={NO_AGES} taken={taken} onTaken={setTaken} onSaveDate={onSaveDate} onPick={onPick} onCancel={() => {}} />
   );
 }
 const NO_AGES = new Map();

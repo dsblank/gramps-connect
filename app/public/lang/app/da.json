@@ -831,7 +831,6 @@
  "Downloaded, but {n} photos couldn't be fetched and were left out.": "Downloadet, men {n} fotos kunne ikke hentes og er udeladt.",
  "Drag a box around someone's face. Esc to stop.": "Træk en ramme om en persons ansigt. Esc for at stoppe.",
  "Drag a box around their face. Drag the box to move it, or its corners to resize it.": "Træk en ramme om personens ansigt. Træk i rammen for at flytte den eller i hjørnerne for at ændre størrelsen.",
- "Drag a new box around {name}. Esc to keep the old one.": "Træk et nyt felt om {name}. Esc beholder det gamle.",
  "Drag a vertex to move it. To add a new point on a Line, Polygon, or Rectangle, drag the small midpoint marker between two existing vertices outward.": "Træk i et punkt for at flytte det. Vil du tilføje et nyt punkt på en linje, en polygon eller et rektangel, så træk det lille midtpunktsmærke mellem to eksisterende punkter udad.",
  "Drag any of them to move them all.": "Træk i en af dem for at flytte dem alle.",
  "Drag anywhere on an image to move it.": "Træk hvor som helst på et billede for at flytte det.",

@@ -831,7 +831,6 @@
  "Downloaded, but {n} photos couldn't be fetched and were left out.": "Baixado, mas não foi possível obter {n} fotos, que ficaram de fora.",
  "Drag a box around someone's face. Esc to stop.": "Arraste uma moldura em volta do rosto de alguém. Esc para parar.",
  "Drag a box around their face. Drag the box to move it, or its corners to resize it.": "Arraste uma moldura em volta do rosto. Arraste a moldura para movê-la, ou os cantos para redimensioná-la.",
- "Drag a new box around {name}. Esc to keep the old one.": "Desenhe uma nova moldura em volta de {name}. Esc mantém a antiga.",
  "Drag a vertex to move it. To add a new point on a Line, Polygon, or Rectangle, drag the small midpoint marker between two existing vertices outward.": "Arraste um vértice para movê-lo. Para adicionar um novo ponto a uma linha, polígono ou retângulo, arraste para fora o pequeno marcador no meio entre dois vértices.",
  "Drag any of them to move them all.": "Arraste qualquer um deles para mover todos.",
  "Drag anywhere on an image to move it.": "Arraste qualquer ponto de uma imagem para movê-la.",

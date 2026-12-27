@@ -34,7 +34,7 @@ function splitName(name: string): { first: string; surname: string } {
   return { first: words.slice(0, -1).join(" "), surname: words[words.length - 1] };
 }
 
-export function IdentifyPanel({ naming, boxes, chosen, onChoose, redrawing, onRedraw, onChangeBox, known = [], exclude, media, marked, ages, taken, onTaken, occasion, onOccasion, savedDate, onSaveDate, onPick, onCancel, saveIcon }: {
+export function IdentifyPanel({ naming, boxes, chosen, onChoose, editing, changed, onEdit, onSaveBox, onChangeBox, known = [], exclude, media, marked, ages, taken, onTaken, occasion, onOccasion, savedDate, onSaveDate, onPick, onCancel, saveIcon }: {
   /** A box is drawn: ask who it is. */
   naming: boolean;
   /** Who's in the image already, with a box. */
@@ -42,9 +42,12 @@ export function IdentifyPanel({ naming, boxes, chosen, onChoose, redrawing, onRe
   /** The one clicked, by handle, here or in the image. */
   chosen: string | null;
   onChoose: (handle: string | null) => void;
-  /** The next box drawn is the chosen one's new box. */
-  redrawing: boolean;
-  onRedraw: (on: boolean) => void;
+  /** The chosen one's box is being moved or resized in the image. */
+  editing: boolean;
+  /** ... and isn't where it was. */
+  changed: boolean;
+  onEdit: (on: boolean) => void;
+  onSaveBox: () => void;
   onChangeBox: (change: Exclude<BoxChange, object>) => void;
   /** People to offer first (e.g. the ones pinned on the Evidence Board). */
   known?: { value: string; label: string }[];
@@ -165,11 +168,20 @@ export function IdentifyPanel({ naming, boxes, chosen, onChoose, redrawing, onRe
       {!naming ? (
         <>
           <Text size="sm" c="dimmed">
-            {redrawing && chosen
-              ? t("Drag a new box around {name}. Esc to keep the old one.").replace("{name}", boxes.find((b) => b.handle === chosen)?.label ?? "")
+            {editing
+              ? t("Drag a box around their face. Drag the box to move it, or its corners to resize it.")
               : t("Drag a box around someone's face. Esc to stop.")}
           </Text>
-          {boxes.length > 0 && (
+          {editing && (
+            <Box mt="xs">
+              <Text size="sm" fw={600} truncate>{boxes.find((b) => b.handle === chosen)?.label}</Text>
+              <Group gap="xs" mt={6}>
+                <Button size="compact-sm" rightSection={saveIcon} disabled={!changed} onClick={onSaveBox}>{t("Save")}</Button>
+                <Button size="compact-sm" variant="default" onClick={() => onEdit(false)}>{t("Cancel")}</Button>
+              </Group>
+            </Box>
+          )}
+          {!editing && boxes.length > 0 && (
             <Stack gap={2} mt="xs" role="group" aria-label={t("In this image")}>
               <Text size="sm" fw={600}>{t("In this image")}</Text>
               <Text size="xs" c="dimmed">{t("Click a name, or a box in the image, to change it.")}</Text>
@@ -180,7 +192,7 @@ export function IdentifyPanel({ naming, boxes, chosen, onChoose, redrawing, onRe
                   </UnstyledButton>
                   {b.handle === chosen && (
                     <Stack gap={6} my={6} align="flex-start">
-                      <Button size="compact-xs" variant={redrawing ? "filled" : "light"} aria-pressed={redrawing} onClick={() => onRedraw(!redrawing)}>{t("Change the box")}</Button>
+                      <Button size="compact-xs" variant="light" onClick={() => onEdit(true)}>{t("Change the box")}</Button>
                       <Group gap="xs" wrap="nowrap">
                         <Button size="compact-xs" variant="light" rightSection={saveIcon} style={{ flexShrink: 0 }} onClick={() => onChangeBox("clear")}>{t("Remove the box")}</Button>
                         <Text size="xs" c="dimmed">{t("The image stays on their page.")}</Text>

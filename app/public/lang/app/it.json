@@ -831,7 +831,6 @@
  "Downloaded, but {n} photos couldn't be fetched and were left out.": "Scaricato, ma non è stato possibile recuperare {n} foto, che sono state omesse.",
  "Drag a box around someone's face. Esc to stop.": "Traccia un riquadro intorno al volto di qualcuno. Esc per finire.",
  "Drag a box around their face. Drag the box to move it, or its corners to resize it.": "Traccia un riquadro intorno al volto. Trascina il riquadro per spostarlo, o gli angoli per ridimensionarlo.",
- "Drag a new box around {name}. Esc to keep the old one.": "Traccia un nuovo riquadro intorno a {name}. Esc per tenere quello vecchio.",
  "Drag a vertex to move it. To add a new point on a Line, Polygon, or Rectangle, drag the small midpoint marker between two existing vertices outward.": "Trascina un vertice per spostarlo. Per aggiungere un nuovo punto a una linea, un poligono o un rettangolo, trascina verso l'esterno il piccolo indicatore a metà tra due vertici.",
  "Drag any of them to move them all.": "Trascinane una qualsiasi per spostarle tutte.",
  "Drag anywhere on an image to move it.": "Trascina un punto qualsiasi di un'immagine per spostarla.",

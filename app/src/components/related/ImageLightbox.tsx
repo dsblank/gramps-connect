@@ -7,6 +7,7 @@ import { canChangeData } from "../../pyodidePoc/grampletCommit";
 import { changeBoxNow, faceWhoLabel, markFaceNow, undoMarkFace, type BoxChange, type FaceWho } from "../../store/markFace";
 import { saveImageDate, undoImageDate } from "../../store/imageDate";
 import { clampPct } from "../../store/mediaCrop";
+import { RegionBox, useRegionDrag } from "./RegionEditor";
 import { IdentifyPanel } from "./IdentifyPanel";
 import { showUndo } from "./undoNotice";
 import type { Occasion } from "../../store/photoMatch/useLikelyPeople";
@@ -183,12 +184,13 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
    * marking, to change or clear their box. */
   const [chosenHandle, setChosen] = useState<string | null>(null);
   const chosen = regions.find((r) => r.handle === chosenHandle) ?? null;
-  /** The next box drawn replaces theirs. */
-  const [redrawing, setRedrawing] = useState(false);
-  const panel = marking && (naming || !narrow || (!!chosen && !redrawing));
+  /** Their box while it's being changed, before it's saved. */
+  const [edited, setEdited] = useState<number[] | null>(null);
+  const editing = chosen ? edited : null;
+  const panel = marking && (naming || !narrow || !!chosen);
   function choose(who: string | null) {
     setChosen(who);
-    setRedrawing(false);
+    setEdited(null);
   }
   /** The ages typed for people named since the photo was opened, by handle:
    * they help date it, so the next face's suggestions fit better. */
@@ -204,6 +206,7 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
   const zoomRef = useRef<ReactZoomPanPinchContentRef>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const imgBoxRef = useRef<HTMLDivElement>(null);
+  const boxDrag = useRegionDrag({ rect: editing, setRect: setEdited, image: imgBoxRef, surface: frameRef, keep: true });
   // Where the last press started, so the click that ends a drag (pan) isn't
   // mistaken for a click on the background.
   const pressAt = useRef<{ x: number; y: number } | null>(null);
@@ -334,7 +337,7 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
     if (naming || box) {
       setBox(null);
       setNaming(false);
-    } else if (redrawing) setRedrawing(false);
+    } else if (editing) setEdited(null);
     else if (chosen) choose(null);
     else if (marking) setMarking(false);
     else onClose();
@@ -347,6 +350,10 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
   }
   function drawStart(e: ReactPointerEvent<HTMLDivElement>) {
     if (!marking || naming || !src || (e.target as HTMLElement).closest("button, [data-lightbox-keep]")) return;
+    if (editing) {
+      boxDrag.onPointerDown(e);
+      return;
+    }
     e.currentTarget.setPointerCapture(e.pointerId);
     const p = pct(e);
     drawFrom.current = p;
@@ -369,14 +376,10 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
       // A click, then: on someone's box (the smallest there), it's about them.
       const at = drawn.current;
       const area = (r: Region) => (r.rect[2] - r.rect[0]) * (r.rect[3] - r.rect[1]);
-      const hit = at && !redrawing
+      const hit = at
         ? regions.filter((r) => at[0] >= r.rect[0] && at[0] <= r.rect[2] && at[1] >= r.rect[1] && at[1] <= r.rect[3]).sort((a, b) => area(a) - area(b))[0]
         : undefined;
       if (hit) choose(hit.handle);
-      return;
-    }
-    if (redrawing && chosen) {
-      void changeBox(chosen, { rect: box });
       return;
     }
     choose(null);
@@ -472,9 +475,9 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
         // Here rather than on the photo, so a box can start a little outside
         // it; pct() keeps the box itself inside.
         onPointerDown={drawStart}
-        onPointerMove={drawMove}
-        onPointerUp={drawEnd}
-        onPointerCancel={drawEnd}
+        onPointerMove={(e) => (editing ? boxDrag.onPointerMove(e) : drawMove(e))}
+        onPointerUp={() => (editing ? boxDrag.onPointerUp() : drawEnd())}
+        onPointerCancel={() => (editing ? boxDrag.onPointerUp() : drawEnd())}
         onClick={(e) => {
           // A plain click (not the end of a drag) on the black around the
           // photo closes, like most lightboxes; a click on the photo itself,
@@ -526,7 +529,7 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
                     draggable={false}
                     style={{ display: "block", maxWidth: panel && !narrow ? `calc(100vw - ${PANEL_WIDTH}px)` : "100vw", maxHeight: panel && narrow ? "45vh" : "100vh", userSelect: "none" }}
                   />
-                  {regions.map((r) => (
+                  {regions.filter((r) => !editing || r !== chosen).map((r) => (
                     <div
                       key={`${r.type}-${r.handle}`}
                       className={REGION_CLASS}
@@ -568,6 +571,7 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
                       </span>
                     </div>
                   ))}
+                  {editing && <RegionBox rect={editing} onCornerDown={boxDrag.onCornerDown} scale={scale} />}
                   {box && (
                     <div
                       style={{
@@ -659,7 +663,7 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
             size="sm"
             style={{ position: "absolute", top: 22, left: "50%", transform: "translateX(-50%)", zIndex: 3, color: "#fff", background: "rgba(0, 0, 0, 0.65)", padding: "4px 10px", borderRadius: 4, pointerEvents: "none" }}
           >
-            {redrawing && chosen ? t("Drag a new box around {name}. Esc to keep the old one.").replace("{name}", chosen.label) : t("Drag a box around someone's face. Esc to stop.")}
+            {t("Drag a box around someone's face. Esc to stop.")}
           </Text>
         )}
         <FullscreenDownloadButton handle={handle} blobUrl={src} />
@@ -678,8 +682,10 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
             boxes={regions}
             chosen={chosen?.handle ?? null}
             onChoose={choose}
-            redrawing={redrawing}
-            onRedraw={setRedrawing}
+            editing={!!editing}
+            changed={!!editing && !!chosen && editing.some((v, i) => v !== chosen.rect[i])}
+            onEdit={(on) => setEdited(on && chosen ? chosen.rect : null)}
+            onSaveBox={() => chosen && editing && void changeBox(chosen, { rect: editing })}
             onChangeBox={(change) => chosen && void changeBox(chosen, change)}
             known={faces?.known}
             exclude={new Set(regions.map((r) => r.handle))}
