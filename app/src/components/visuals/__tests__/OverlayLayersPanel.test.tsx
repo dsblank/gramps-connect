@@ -107,3 +107,23 @@ it("says what a state was called only when that was another name", async () => {
   rerender(panel(1900));
   expect(screen.getByText(/^Midwest ·/).textContent).toBe("Midwest · from 1846");
 });
+
+it("offers a person's journey with no place open, off until asked for", () => {
+  const onToggle = vi.fn();
+  const panel = (journey?: { shown: boolean }) => (
+    <MantineProvider>
+      <OverlayLayersPanel
+        places={[]} ohmYear={null} onFlyTo={() => {}} hiddenKeys={new Set()} onToggleHidden={() => {}}
+        opacityOverrides={new Map()} onOverrideOpacity={() => {}}
+        journey={journey && { ...journey, onToggle, opacity: 1, onOpacity: () => {}, onFlyTo: () => {} }}
+      />
+    </MantineProvider>
+  );
+  const { rerender } = render(panel());
+  expect(screen.queryByText("Overlays")).toBeNull();
+  rerender(panel({ shown: false }));
+  const box = screen.getByRole<HTMLInputElement>("checkbox", { name: "Show on map: Journey" });
+  expect(box.checked).toBe(false);
+  box.click();
+  expect(onToggle).toHaveBeenCalledOnce();
+});

@@ -11,6 +11,7 @@ import { useDraftStackContext } from "../../store/draftStackContext";
 import { pickedLocation, type PickedLocation } from "../../store/pickLocation";
 import { SetPlaceLocationDialog } from "../SetPlaceLocationDialog";
 import type { MapSpot } from "./MapCanvas";
+import { buildJourney, inYears, journeyBounds } from "./journey";
 import { MapModeControl } from "./MapModeControl";
 import { overlayYearBounds, widenYears, type YearBounds } from "./overlayYears";
 import type { MapMode } from "./mapStyles";
@@ -138,6 +139,11 @@ export function MapView({ subject }: { subject: VisualSubject | null }) {
     setOpacityOverrides((prev) => new Map(prev).set(key, opacity));
   }
 
+  // Whose journey is shown (see `journey` below), rather than a plain
+  // on/off: the next person's map starts without one.
+  const [journeyFor, setJourneyFor] = useState<string | null>(null);
+  const [journeyOpacity, setJourneyOpacity] = useState(1);
+
   // "Auto" resolves to the latest year among the current subject's linked
   // events -- null when there's no scoped subject to derive one from (the
   // whole-tree map), where Auto has nothing to differ from Standard by.
@@ -255,10 +261,30 @@ export function MapView({ subject }: { subject: VisualSubject | null }) {
         && !place.grampsId.toLowerCase().includes(needle)) {
         return false;
       }
-      if (timeOn && !place.years.some((year) => year >= range[0] && year <= range[1])) return false;
+      if (timeOn && !place.years.some((year) => inYears(year, range))) return false;
       return true;
     });
   }, [source, search, timeOn, range]);
+
+  // A person's moves from place to place. Offered whenever they made any,
+  // whatever years are chosen, so the choice doesn't come and go with the
+  // slider.
+  const person = scope?.subject.type === "person" ? scope : null;
+  const hasJourney = useMemo(
+    () => person !== null && buildJourney(person.eventHandles, data, null).legs.length > 0,
+    [person, data],
+  );
+  const showJourney = hasJourney && journeyFor === person!.subject.handle;
+  const journey = useMemo(
+    () => (showJourney ? buildJourney(person!.eventHandles, data, timeOn ? range : null) : null),
+    [showJourney, person, data, timeOn, range],
+  );
+  // Only between places on the map: a search can hide either end.
+  const journeyLegs = useMemo(() => {
+    if (!journey) return undefined;
+    const drawn = new Set(places.map((place) => place.handle));
+    return journey.legs.filter((leg) => drawn.has(leg.from.handle) && drawn.has(leg.to.handle));
+  }, [journey, places]);
 
   // Fit the view to a search result set, which is the whole point of typing
   // one -- but debounced by a frame's worth of keystrokes so it doesn't fly
@@ -383,12 +409,18 @@ export function MapView({ subject }: { subject: VisualSubject | null }) {
     const records = (data.eventsByPlace.get(selected.handle) ?? [])
       .filter((handle) => scope.eventHandles.has(handle))
       .map((handle) => data.eventsByHandle.get(handle))
-      .filter((record): record is EventRecord => record !== undefined);
+      .filter((record): record is EventRecord => record !== undefined)
+      // With years chosen, what happened here in them, as the map shows.
+      .filter((record) => !filtering || !timeOn || (record.year !== null && inYears(record.year, range)));
     // Chronological, with undated events last rather than sorted as if they
     // were year zero.
     records.sort((a, b) => (a.year ?? Infinity) - (b.year ?? Infinity));
     return records;
-  }, [selected, scope, data]);
+  }, [selected, scope, data, filtering, timeOn, range]);
+  // The card's own count and years agree with the events it lists.
+  const cardPlace = selected && selectedEvents && filtering && timeOn
+    ? { ...selected, eventCount: selectedEvents.length, years: selectedEvents.flatMap((event) => event.year ?? []) }
+    : selected;
 
   // Naming whose event each one is only earns its space when the scope
   // actually draws from more than one record -- true of a family (the
@@ -531,6 +563,7 @@ export function MapView({ subject }: { subject: VisualSubject | null }) {
                 than quoting a tree-wide total the map isn't showing. */}
             {t("{shown} of {total} located places shown").replace("{shown}", places.length.toLocaleString()).replace("{total}", source.length.toLocaleString())}
             {withoutCoords > 0 && ` · ${t("{count} without coordinates omitted").replace("{count}", withoutCoords.toLocaleString())}`}
+            {journey !== null && journey.leftOut > 0 && ` · ${t("Not in the journey: {count} (no date, or no place on the map)").replace("{count}", journey.leftOut.toLocaleString())}`}
           </Text>
           <Text size="xs" c="dimmed">
             {data.placesCached < data.placesTotal
@@ -572,6 +605,11 @@ export function MapView({ subject }: { subject: VisualSubject | null }) {
           opacityOverrides={opacityOverrides}
           onPickSpot={canAdd || canEdit ? setSpot : undefined}
           pin={pin}
+          journey={journeyLegs}
+          journeyOpacity={journeyOpacity}
+          // In context mode the whole tree is on the map, too many markers
+          // to draw one by one.
+          cluster={!(showJourney && filtering)}
         />
       </Suspense>
       {spot && (
@@ -622,11 +660,22 @@ export function MapView({ subject }: { subject: VisualSubject | null }) {
         onToggleHidden={toggleHiddenOverlay}
         opacityOverrides={opacityOverrides}
         onOverrideOpacity={overrideOverlayOpacity}
+        journey={hasJourney ? {
+          shown: showJourney,
+          onToggle: () => setJourneyFor(showJourney ? null : person!.subject.handle),
+          opacity: journeyOpacity,
+          onOpacity: setJourneyOpacity,
+          onFlyTo: () => {
+            if (!journeyLegs || journeyLegs.length === 0) return;
+            setFlyToTarget(journeyBounds(journeyLegs));
+            setFlyToRequest((n) => n + 1);
+          },
+        } : undefined}
       />
       {noMatches && <NoMatches {...noMatches} />}
       {selected && (
         <PlaceCard
-          place={selected}
+          place={cardPlace!}
           events={selectedEvents}
           contributor={namedContributors ? scope!.contributor : null}
           onOpen={() => openPlace(selected.handle)}
