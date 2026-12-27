@@ -111,7 +111,7 @@ export function IdentifyPanel({ naming, boxes, chosen, onChoose, editing, change
   const [adding, setAdding] = useState(false);
   const [savingDate, setSavingDate] = useState(false);
   const knownDate = taken === null && savedDate && dateSpan(savedDate) ? savedDate : undefined;
-  const { likely, date, own, ready, ranks, events, names, event, suggested, belongsTo } = useLikelyPeople({ media, marked, ages, others: unnamed, age, gender, occasion, taken: takenDate ?? (takenDate === null ? null : knownDate) });
+  const { title, likely, date, own, ready, ranks, events, names, event, suggested, belongsTo } = useLikelyPeople({ media, marked, ages, others: unnamed, age, gender, occasion, taken: takenDate ?? (takenDate === null ? null : knownDate) });
   const shownDate = takenDate === undefined ? knownDate ?? date : takenDate;
   // Offered once the box says something else than the image's record.
   const dateToSave = shownDate && dateSpan(shownDate) && formatDisplayDate(shownDate) !== formatDisplayDate(savedDate === undefined ? own : savedDate) ? shownDate : null;
@@ -172,7 +172,10 @@ export function IdentifyPanel({ naming, boxes, chosen, onChoose, editing, change
 
   return (
     <Stack gap="xs" p="md">
-      <Text size="sm" fw={600}>{t("About this image")}</Text>
+      <Stack gap={2}>
+        <Text size="sm" fw={600}>{t("About this image")}</Text>
+        {title && <Text size="sm" style={{ overflowWrap: "anywhere" }}>{title}</Text>}
+      </Stack>
       {ready ? (
         <>
           <Group gap="xs" align="flex-end" wrap="nowrap">

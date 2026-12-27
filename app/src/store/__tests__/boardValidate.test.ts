@@ -80,3 +80,10 @@ describe("malformed records are refused, with the record named", () => {
     expect(() => validateRecord(f)).not.toThrow();
   });
 });
+
+it("refuses a date copied from a REST record, which the server can't store", () => {
+  const { _class, ...rest } = blank("Date", { dateval: [31, 8, 1962, false] });
+  const photo = blank<GrampsRecord>("Media", { handle: "M1", gramps_id: "O0001", path: "a.jpg", mime: "image/jpeg" });
+  expect(() => validateRecord({ ...photo, date: { _class, ...rest } })).not.toThrow();
+  expect(() => validateRecord({ ...photo, date: { ...rest, year: 1962 } })).toThrow(RecordValidationError);
+});

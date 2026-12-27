@@ -89,6 +89,8 @@ it("asks nothing for a photo with nobody in it", async () => {
 
 it("reads the photo's date and place from its event, and who has it unmarked", async () => {
   detail.current = {
+    desc: "",
+    path: "scans/picnic.jpg",
     date: dated(0),
     extended: {
       backlinks: {
@@ -100,5 +102,5 @@ it("reads the photo's date and place from its event, and who has it unmarked", a
       },
     },
   };
-  expect(await loadPhotoContext("tok", "photo")).toEqual({ own: dated(0), date: dated(1921), places: ["ohio"], attached: ["karl"], events: [{ handle: "wedding", type: "Marriage", date: dated(1921), place: "ohio", people: [] }] });
+  expect(await loadPhotoContext("tok", "photo")).toEqual({ title: "picnic.jpg", own: dated(0), date: dated(1921), places: ["ohio"], attached: ["karl"], events: [{ handle: "wedding", type: "Marriage", date: dated(1921), place: "ohio", people: [] }] });
 });

@@ -68,7 +68,11 @@ function checkNested(value: unknown, path: string): void {
       }
     }
   }
-  for (const [key, item] of Object.entries(object)) checkNested(item, `${path}.${key}`);
+  for (const [key, item] of Object.entries(object)) {
+    // A date copied from a REST record; the server can't store it.
+    if (key === "date" && item && typeof item === "object" && !("_class" in item)) throw new RecordValidationError(`${path}.date: not in the form dates are stored in`);
+    checkNested(item, `${path}.${key}`);
+  }
 }
 
 /** Throws a RecordValidationError naming the record and the problem. */

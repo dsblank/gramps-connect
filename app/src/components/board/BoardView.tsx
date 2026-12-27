@@ -6,6 +6,7 @@
 // (store/board/save.ts), with an Undo. Unsaved work is kept in this browser
 // between visits (store/board/caseDraft.ts).
 import { Alert, Anchor, Badge, Box, Button, Checkbox, Divider, Group, Paper, Title, Loader, Modal, Stack, Text, Tooltip, useComputedColorScheme } from "@mantine/core";
+import { storedDate } from "../../store/imageDate";
 import { parseCoords } from "../../store/visualData";
 import { placeMapSnapshot } from "../placeMapSnapshot";
 import { placeZoom } from "../../store/placeZoom";
@@ -1857,7 +1858,7 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
             onDate: async (date) => {
               const media = lightbox.media;
               const loaded = await loadIntoBase([{ cls: "Media", handle: media }]);
-              if (loaded[media]) stage(`${t("Image dated")}: ${formatDisplayDate(date)}, ${photoTitle(media)}`, (b) => b.set(media, "date", date), false, loaded);
+              if (loaded[media]) stage(`${t("Image dated")}: ${formatDisplayDate(date)}, ${photoTitle(media)}`, (b) => b.set(media, "date", storedDate(date)), false, loaded);
             },
           } : undefined}
         />

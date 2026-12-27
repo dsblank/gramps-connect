@@ -22,6 +22,8 @@ export const MAX_RELATIVES = 300;
 const CHUNK = 500;
 
 export interface PhotoContext {
+  /** What the image is called, or else its file's name. */
+  title: string;
   /** The date on the image's own record. */
   own: GrampsDate | null;
   /** The photo's date, or else that of an event it's attached to. */
@@ -45,6 +47,8 @@ interface MediaUser {
 /** What the photo's own record and the records it's attached to say. */
 export async function loadPhotoContext(token: string, media: string, signal?: AbortSignal): Promise<PhotoContext> {
   const detail = (await fetchObjectExtended(token, MEDIA_VIEW, media, signal)) as unknown as {
+    desc?: string;
+    path?: string;
     date?: GrampsDate;
     extended?: { backlinks?: Record<string, MediaUser[]> };
   } | null;
@@ -55,6 +59,7 @@ export async function loadPhotoContext(token: string, media: string, signal?: Ab
     .filter((p) => (p.media_list ?? []).some((m) => m.ref === media) && !p.media_list!.some((m) => m.ref === media && m.rect?.length === 4 && m.rect[2] > m.rect[0]))
     .map((p) => p.handle);
   return {
+    title: detail?.desc?.trim() || (detail?.path ?? "").split(/[\\/]/).pop()!,
     own: detail?.date ?? null,
     date: [detail?.date, ...events.map((e) => e.date)].find((d) => dateSpan(d)) ?? null,
     places: [...new Set(places)],

@@ -10,7 +10,7 @@ const people = vi.hoisted(() => ({ marked: [] as unknown[], candidates: [] as un
 vi.mock("../../../auth/auth", async (original) => ({ ...(await original<object>()), getToken: async () => "token" }));
 vi.mock("../../../store/photoMatch/load", () => ({
   loadEvent: async () => ({ handle: "w", type: "Marriage", date: { modifier: 0, quality: 0, calendar: 0, dateval: [0, 0, 1905, false], text: "", newyear: 0 }, place: null, people: ["mary"] }),
-  loadPhotoContext: async () => ({ own: context.own, date: { modifier: 0, quality: 0, calendar: 0, dateval: [0, 0, 1921, false], text: "", newyear: 0 }, places: [], attached: [], events: [] }),
+  loadPhotoContext: async () => ({ title: "Berg family picnic", own: context.own, date: { modifier: 0, quality: 0, calendar: 0, dateval: [0, 0, 1921, false], text: "", newyear: 0 }, places: [], attached: [], events: [] }),
   loadPeople: async () => people,
 }));
 vi.mock("../../../store/relationshipPathsApi", () => ({
@@ -49,6 +49,11 @@ beforeEach(() => {
   people.events = [];
   people.marked = [person("anna", "Anna Berg", 1890)];
   people.candidates = [person("mary", "Mary Berg", 1887), person("tom", "Tom Berg", 1915)];
+});
+
+it("says which image it's about", async () => {
+  open();
+  await waitFor(() => expect(screen.getByText("Berg family picnic")).toBeTruthy());
 });
 
 it("offers likely people with the reason, and names one with a click", async () => {

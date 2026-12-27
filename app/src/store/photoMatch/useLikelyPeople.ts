@@ -62,6 +62,8 @@ export function useLikelyPeople({ media, marked, ages, others, age, gender, take
   /** Null for none, undefined to go by the event the image belongs to. */
   occasion: Occasion | null | undefined;
 }): {
+  /** The image's. */
+  title: string;
   likely: LikelyPerson[];
   /** What the family took part in, and what to call them. */
   events: readonly FamilyEvent[];
@@ -162,7 +164,7 @@ export function useLikelyPeople({ media, marked, ages, others, age, gender, take
   }, [top]);
 
   const names = useMemo(() => new Map([...(loaded?.people.marked ?? []), ...(loaded?.people.candidates ?? [])].map((p) => [p.handle, p.given])), [loaded]);
-  if (!loaded || !years) return { likely: [], events: [], names, event: null, date: null, own: null, suggested: null, belongsTo: [], ready: false, ranks: false };
+  if (!loaded || !years) return { title: "", likely: [], events: [], names, event: null, date: null, own: null, suggested: null, belongsTo: [], ready: false, ranks: false };
   const when = yearSummary(years);
   const said = dateSpan(taken === undefined ? date : taken);
   const aged = ages.size > 0 || others.some((f) => f.age);
@@ -179,5 +181,5 @@ export function useLikelyPeople({ media, marked, ages, others, age, gender, take
     ];
     return { handle: person.handle, name: person.name, reason: reasons.filter(Boolean).join(", ") };
   });
-  return { likely, events: loaded.people.events, names, event: occasion === null || kind ? null : loaded.event, date, own: loaded.context.own, suggested, belongsTo: loaded.context.events.map((e) => e.handle), ready: true, ranks: loaded.people.candidates.length > 0 };
+  return { title: loaded.context.title, likely, events: loaded.people.events, names, event: occasion === null || kind ? null : loaded.event, date, own: loaded.context.own, suggested, belongsTo: loaded.context.events.map((e) => e.handle), ready: true, ranks: loaded.people.candidates.length > 0 };
 }
