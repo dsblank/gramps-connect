@@ -1,0 +1,95 @@
+import type { GrampsDate } from "@gramps-connect/gramps-date";
+import { describe, expect, it } from "vitest";
+import { aliveIn, dateSpan, photoYears, rankPeople, yearSummary, type Candidate, type Span } from "../match";
+
+const date = (year: number, more: Partial<GrampsDate> = {}): GrampsDate =>
+  ({ modifier: 0, quality: 0, calendar: 0, dateval: [0, 0, year, false], text: "", newyear: 0, ...more }) as GrampsDate;
+const year = (y: number): Span => ({ min: y, max: y + 1 });
+const person = (handle: string, birth: number | null, death: number | null, more: Partial<Candidate> = {}): Candidate => ({
+  handle, name: handle, given: handle, birth: birth === null ? null : year(birth), death: death === null ? null : year(death),
+  places: new Set(), kin: new Map([["anna", 1]]), ...more,
+});
+const order = (...args: Parameters<typeof rankPeople>) => rankPeople(...args).map((m) => m.person.handle);
+
+describe("dateSpan", () => {
+  it("covers what a date could mean", () => {
+    expect(dateSpan(date(1921))).toEqual({ min: 1921, max: 1922 });
+    expect(dateSpan(date(1921, { dateval: [4, 7, 1921, false] }))).toEqual({ min: 1921.5, max: 1921.5 });
+    expect(dateSpan(date(1921, { modifier: 3 }))).toEqual({ min: 1916, max: 1927 });
+    expect(dateSpan(date(1921, { modifier: 1 }))!.min).toBeLessThan(1900);
+    expect(dateSpan(date(1921, { modifier: 2 }))!.max).toBeGreaterThan(1940);
+    expect(dateSpan(date(1914, { modifier: 5, dateval: [0, 0, 1914, false, 0, 0, 1918, false] }))).toEqual({ min: 1914, max: 1919 });
+  });
+  it("is null for no date, and for words only", () => {
+    expect(dateSpan(null)).toBeNull();
+    expect(dateSpan(date(0))).toBeNull();
+    expect(dateSpan(date(1921, { modifier: 6, text: "in the summer" }))).toBeNull();
+  });
+});
+
+describe("aliveIn", () => {
+  it("knows the unborn and the dead", () => {
+    const anna = person("a", 1890, 1950);
+    expect(aliveIn(anna, 1880)).toBe(0);
+    expect(aliveIn(anna, 1920)).toBe(1);
+    expect(aliveIn(anna, 1960)).toBe(0);
+  });
+  it("doesn't keep someone with no death date alive for ever", () => {
+    expect(aliveIn(person("a", 1850, null), 1920)).toBe(1);
+    expect(aliveIn(person("a", 1850, null), 1980)).toBe(0);
+  });
+  it("leaves someone with no dates possible", () => {
+    expect(aliveIn(person("a", null, null), 1920)).toBeGreaterThan(0);
+    expect(aliveIn(person("a", null, 1900), 1920)).toBe(0);
+  });
+});
+
+describe("photoYears", () => {
+  it("uses the photo's date", () => {
+    expect(photoYears(year(1921), [])).toEqual([{ year: 1921, weight: 1 }]);
+  });
+  it("without one, keeps to when everyone marked was alive", () => {
+    const years = photoYears(null, [person("a", 1890, 1930), person("b", 1920, 1980)]);
+    expect(years[0].year).toBe(1920);
+    expect(years[years.length - 1].year).toBe(1930);
+  });
+  it("narrows by the ages typed for them", () => {
+    const years = photoYears(null, [person("a", 1890, 1970)], new Map([["a", { min: 30, max: 30 }]]));
+    expect(yearSummary(years).year).toBe(1920);
+    expect(yearSummary(years).width).toBeLessThan(10);
+  });
+  it("gives up a date the people contradict, such as the day it was scanned", () => {
+    const years = photoYears(year(2015), [person("a", 1890, 1930)]);
+    expect(years[years.length - 1].year).toBeLessThanOrEqual(1930);
+  });
+  it("still answers when the people contradict each other", () => {
+    expect(photoYears(null, [person("a", 1800, 1850), person("b", 1900, 1950)]).length).toBeGreaterThan(0);
+  });
+});
+
+describe("rankPeople", () => {
+  const in1921 = photoYears(year(1921), []);
+  it("leaves out the unborn and the dead", () => {
+    expect(order([person("dead", 1850, 1910), person("sister", 1895, 1960), person("unborn", 1930, null)], in1921)).toEqual(["sister"]);
+  });
+  it("puts nearer relatives first, and relatives of two marked people before those of one", () => {
+    const cousin = person("cousin", 1895, null, { kin: new Map([["anna", 0.15]]) });
+    const both = person("both", 1895, null, { kin: new Map([["anna", 1], ["karl", 1]]) });
+    expect(order([cousin, person("sister", 1895, null), both], in1921)).toEqual(["both", "sister", "cousin"]);
+  });
+  it("goes by a typed age", () => {
+    const people = [person("mother", 1865, 1940), person("child", 1915, null)];
+    expect(order(people, in1921, { age: { min: 2, max: 12 } })).toEqual(["child"]);
+    expect(order(people, in1921, { age: { min: 50, max: 59 } })).toEqual(["mother"]);
+  });
+  it("keeps someone with no birth date, after those whose dates fit", () => {
+    expect(order([person("undated", null, null), person("sister", 1895, null)], in1921)).toEqual(["sister", "undated"]);
+  });
+  it("starts with whoever has the photo", () => {
+    expect(order([person("sister", 1895, null), person("owner", 1890, null, { attached: true, kin: new Map() })], in1921)[0]).toBe("owner");
+  });
+  it("favors people from the photo's place, and says which", () => {
+    const [first] = rankPeople([person("a", 1895, null), person("b", 1895, null, { places: new Set(["ohio"]) })], in1921, { places: ["ohio"] });
+    expect([first.person.handle, first.place]).toEqual(["b", "ohio"]);
+  });
+});

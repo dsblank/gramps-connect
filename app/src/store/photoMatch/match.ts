@@ -1,0 +1,199 @@
+// Who could this be? Ranks people for a face in a photo from what the tree
+// says about them: whether they were alive when the photo was taken, how old
+// they'd have been, and how closely they're related to the people already
+// marked in it. No face recognition: the only thing said about the face
+// itself is an age, when someone types one.
+//
+// The idea comes from Shoebox (https://github.com/Enthropic-Data-LLC/shoebox,
+// Enthropic Data LLC). The code, formulas and numbers here are our own.
+//
+// Pure module (no network, no DOM): load.ts gathers the people.
+import { Calendar, getStopDate, gregorianYmd, isCompound, Modifier, Quality, type GrampsDate } from "@gramps-connect/gramps-date";
+
+/** A stretch of time in years, with fractions (1921.5 is mid-1921). */
+export interface Span {
+  min: number;
+  max: number;
+}
+
+/** How far a loosely worded date reaches, in years. */
+const ABOUT_YEARS = 5;
+const ESTIMATED_YEARS = 3;
+/** "before 1900" and "after 1900" are open at one end; this closes it. */
+const OPEN_YEARS = 40;
+
+/** The years a Gramps date could mean, or null when it names none. */
+export function dateSpan(date: GrampsDate | null | undefined): Span | null {
+  if (!date?.dateval || date.modifier === Modifier.TEXTONLY) return null;
+  const [day, month, year] = date.dateval;
+  if (!year) return null;
+  // Other calendars are converted through the day number Gramps keeps.
+  const gregorian = date.calendar === Calendar.GREGORIAN || !date.sortval;
+  const start = gregorian ? year + (Math.min(month || 1, 12) - 1) / 12 : gregorianYmd(date.sortval!)[0];
+  let min = start;
+  let max = start + (gregorian && day ? 0 : gregorian && month ? 1 / 12 : 1);
+  if (isCompound(date)) {
+    const [, stopMonth, stopYear] = getStopDate(date);
+    if (stopYear) max = Math.max(max, start + (stopYear - year) + (gregorian && stopMonth ? (stopMonth - (month || 1) + 1) / 12 : 1));
+  }
+  if (date.modifier === Modifier.BEFORE || date.modifier === Modifier.TO) min -= OPEN_YEARS;
+  if (date.modifier === Modifier.AFTER || date.modifier === Modifier.FROM) max += OPEN_YEARS;
+  const loose = date.modifier === Modifier.ABOUT ? ABOUT_YEARS : date.quality & Quality.ESTIMATED ? ESTIMATED_YEARS : 0;
+  return { min: min - loose, max: max + loose };
+}
+
+/** An age as someone typed it: at least `min`, at most `max`. */
+export interface AgeRange {
+  min: number;
+  max: number;
+}
+
+export interface MatchPerson {
+  handle: string;
+  name: string;
+  /** What they're called, for "Anna's sister". */
+  given: string;
+  birth: Span | null;
+  death: Span | null;
+  /** Places in their life, by handle. */
+  places: ReadonlySet<string>;
+}
+
+/** Someone who might be the face. */
+export interface Candidate extends MatchPerson {
+  /** How closely they're related to each marked person (by handle), as a
+   * weight: see CLOSENESS. */
+  kin: ReadonlyMap<string, number>;
+  /** The photo is among their own, with no part of it marked as them. */
+  attached?: boolean;
+}
+
+/** How much a relative counts: the nearest family (parents, children,
+ * partners, brothers and sisters), the next circle, then cousins. */
+export const CLOSENESS = [1, 0.4, 0.15] as const;
+/** Having the photo on their own page counts more than any one relation. */
+const ATTACHED = 3;
+/** Having lived where the photo belongs. */
+const SAME_PLACE = 1.5;
+/** Without a birth date nobody is ruled out, but someone whose dates fit
+ * comes first. */
+const NO_BIRTH = 0.5;
+/** Past this age a missing death date more likely means it's unknown. */
+const OLD = 80;
+const OLDEST = 105;
+/** Ages judged by eye are off by about this much either side. */
+const AGE_SLACK = 6;
+const FIRST_PHOTOS = 1840;
+
+/** How much of `span` lies before `year`, 0 to 1. */
+function shareBefore(span: Span, year: number): number {
+  if (year >= span.max) return 1;
+  if (year <= span.min) return 0;
+  return (year - span.min) / (span.max - span.min);
+}
+
+/** How likely someone was alive during `year`, 0 to 1. */
+export function aliveIn(person: Pick<MatchPerson, "birth" | "death">, year: number): number {
+  const { birth, death } = person;
+  let chance = birth ? shareBefore(birth, year + 1) : NO_BIRTH;
+  if (death) {
+    chance *= 1 - shareBefore(death, year);
+    // Only a death date: they can't have been born more than a lifetime before.
+    if (!birth && year < death.min - OLDEST) chance = 0;
+  } else if (birth) {
+    const youngest = year - birth.max;
+    if (youngest > OLD) chance *= Math.max(0, (OLDEST - youngest) / (OLDEST - OLD));
+  }
+  return chance;
+}
+
+/** How well a typed age suits someone in `year`, 0 to 1. */
+export function ageFit(birth: Span | null, year: number, age: AgeRange | null | undefined): number {
+  if (!age) return 1;
+  if (!birth) return NO_BIRTH;
+  // How far the ages they could have been are from the ones typed.
+  const youngest = year - birth.max;
+  const oldest = year + 1 - birth.min;
+  const off = Math.max(0, age.min - oldest, youngest - age.max);
+  return Math.max(0, 1 - off / AGE_SLACK);
+}
+
+/** How likely each year is for the photo; weights add up to 1. */
+export type PhotoYears = { year: number; weight: number }[];
+
+function scaled(years: PhotoYears): PhotoYears | null {
+  const total = years.reduce((sum, y) => sum + y.weight, 0);
+  return total > 0 ? years.filter((y) => y.weight > 0).map((y) => ({ year: y.year, weight: y.weight / total })) : null;
+}
+
+/** The years a photo could be from: its own date (or its event's) when
+ * there is one, narrowed to when everyone marked in it was alive and, where
+ * their ages were typed, about that old. A date they contradict (often the
+ * day it was scanned) gives way to them. */
+export function photoYears(
+  date: Span | null,
+  marked: readonly Pick<MatchPerson, "handle" | "birth" | "death">[],
+  ages: ReadonlyMap<string, AgeRange> = new Map(),
+  now = new Date().getFullYear(),
+): PhotoYears {
+  const evenly = (from: number, to: number): PhotoYears => {
+    const years: PhotoYears = [];
+    for (let year = from; year <= to; year++) years.push({ year, weight: 1 });
+    return years;
+  };
+  const narrowed = (years: PhotoYears) =>
+    scaled(years.map(({ year, weight }) => ({
+      year,
+      weight: marked.reduce((w, p) => w * aliveIn(p, year) * ageFit(p.birth, year, ages.get(p.handle)), weight),
+    })));
+  const ever = evenly(FIRST_PHOTOS, now);
+  // A date that ends exactly on New Year doesn't reach into that year.
+  const dated = date && evenly(Math.floor(date.min), Math.max(Math.floor(date.min), Math.ceil(date.max) - 1));
+  return (dated && narrowed(dated)) ?? narrowed(ever) ?? scaled(dated ?? ever)!;
+}
+
+/** The middle year, and how many years the likeliest four fifths cover. */
+export function yearSummary(years: PhotoYears): { year: number; width: number } {
+  const at = (share: number) => {
+    let sum = 0;
+    for (const y of years) {
+      sum += y.weight;
+      if (sum >= share - 1e-9) return y.year;
+    }
+    return years[years.length - 1].year;
+  };
+  return { year: at(0.5), width: at(0.9) - at(0.1) };
+}
+
+export interface Match {
+  person: Candidate;
+  score: number;
+  /** The marked person they're most closely related to. */
+  relativeOf: string | null;
+  /** A place of theirs the photo belongs to. */
+  place: string | null;
+}
+
+/** The likeliest people first. People who can't be in it (not yet born,
+ * already dead, or nowhere near the typed age) are left out. */
+export function rankPeople(
+  candidates: readonly Candidate[],
+  years: PhotoYears,
+  { age = null, places = [] }: { age?: AgeRange | null; places?: readonly string[] } = {},
+): Match[] {
+  const matches: Match[] = [];
+  for (const person of candidates) {
+    const fit = years.reduce((sum, y) => sum + y.weight * aliveIn(person, y.year) * ageFit(person.birth, y.year, age), 0);
+    if (fit < 0.02) continue;
+    let relativeOf: string | null = null;
+    let near = person.attached ? ATTACHED : 0;
+    for (const [handle, weight] of person.kin) {
+      near += weight;
+      if (relativeOf === null || weight > person.kin.get(relativeOf)!) relativeOf = handle;
+    }
+    if (!near) continue;
+    const place = places.find((p) => person.places.has(p)) ?? null;
+    matches.push({ person, score: fit * near * (place ? SAME_PLACE : 1), relativeOf, place });
+  }
+  return matches.sort((a, b) => b.score - a.score || a.person.name.localeCompare(b.person.name));
+}

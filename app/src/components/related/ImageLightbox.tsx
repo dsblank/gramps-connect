@@ -5,6 +5,7 @@ import { canChangeData } from "../../pyodidePoc/grampletCommit";
 import { faceWhoLabel, markFaceNow, undoMarkFace, type FaceWho } from "../../store/markFace";
 import { clampPct } from "../../store/mediaCrop";
 import { FaceWhoPicker } from "./FaceWhoPicker";
+import type { AgeRange } from "../../store/photoMatch/match";
 import { TransformComponent, TransformWrapper } from "react-zoom-pan-pinch";
 import type { ReactZoomPanPinchContentRef } from "react-zoom-pan-pinch";
 import { FullscreenDownloadButton } from "./FullscreenDownloadButton";
@@ -22,6 +23,9 @@ const DOUBLE_CLICK_SCALE = 2.5;
  * multiplier -- the library's own zoomIn()/zoomOut() step is an absolute
  * scale increment, which feels slow once already zoomed in. */
 const BUTTON_FACTOR = 1.5;
+/** Room kept for "Who is this?" with its suggestions. */
+const PICKER_WIDTH = 300;
+const PICKER_HEIGHT = 440;
 /** Class on the region boxes, excluded from the library's panning so a
  * click on one always lands as a click. */
 const REGION_CLASS = "lightbox-region";
@@ -151,8 +155,13 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
   /** The box being drawn or named, in percent of the photo. */
   const [box, setBox] = useState<number[] | null>(null);
   const drawFrom = useRef<{ x: number; y: number } | null>(null);
+  /** The box as last drawn: `box` can be a move behind when a quick drag ends. */
+  const drawn = useRef<number[] | null>(null);
   /** Where "Who is this?" opens (frame coordinates), once a box is drawn. */
   const [askAt, setAskAt] = useState<{ left: number; top: number } | null>(null);
+  /** The ages typed for people named since the photo was opened, by handle:
+   * they help date it, so the next face's suggestions fit better. */
+  const [ages, setAges] = useState<ReadonlyMap<string, AgeRange>>(new Map());
   const [scale, setScale] = useState(1);
   const zoomRef = useRef<ReactZoomPanPinchContentRef>(null);
   const frameRef = useRef<HTMLDivElement>(null);
@@ -220,6 +229,7 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
     setMarking(false);
     setBox(null);
     setAskAt(null);
+    setAges(new Map());
   }, [opened, handle]);
 
   // Not while marking: it would drop the box being drawn or named.
@@ -291,17 +301,20 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
     e.currentTarget.setPointerCapture(e.pointerId);
     const p = pct(e);
     drawFrom.current = p;
-    setBox([p.x, p.y, p.x, p.y]);
+    drawn.current = [p.x, p.y, p.x, p.y];
+    setBox(drawn.current);
   }
   function drawMove(e: ReactPointerEvent<HTMLDivElement>) {
     const from = drawFrom.current;
     if (!from) return;
     const p = pct(e);
-    setBox([Math.min(from.x, p.x), Math.min(from.y, p.y), Math.max(from.x, p.x), Math.max(from.y, p.y)]);
+    drawn.current = [Math.min(from.x, p.x), Math.min(from.y, p.y), Math.max(from.x, p.x), Math.max(from.y, p.y)];
+    setBox(drawn.current);
   }
   function drawEnd() {
     if (!drawFrom.current) return;
     drawFrom.current = null;
+    const box = drawn.current;
     if (!box || box[2] - box[0] < MIN_BOX_PCT || box[3] - box[1] < MIN_BOX_PCT) {
       setBox(null);
       return;
@@ -311,15 +324,20 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
     if (!img || !frame) return;
     const left = img.left + (box[0] / 100) * img.width - frame.left;
     const bottom = img.top + (box[3] / 100) * img.height - frame.top;
+    // Under the face when there's room; else beside it, so it stays in view.
+    const right = img.left + (box[2] / 100) * img.width - frame.left;
+    const below = bottom + 8 + PICKER_HEIGHT <= frame.height;
+    const beside = right + 8 + PICKER_WIDTH <= frame.width ? right + 8 : left - PICKER_WIDTH - 8;
     setAskAt({
-      left: Math.max(8, Math.min(left, frame.width - 310)),
-      top: Math.max(64, Math.min(bottom + 8, frame.height - 260)),
+      left: Math.max(8, Math.min(below ? left : beside, frame.width - PICKER_WIDTH - 8)),
+      top: Math.max(64, Math.min(bottom + 8, frame.height - PICKER_HEIGHT)),
     });
   }
 
-  async function name(who: FaceWho) {
+  async function name(who: FaceWho, age: AgeRange | null) {
     const rect = box;
     if (!rect) return;
+    if (age && "handle" in who) setAges((known) => new Map(known).set(who.handle, age));
     setBox(null);
     setAskAt(null);
     if (faces) {
@@ -574,8 +592,11 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
             <FaceWhoPicker
               known={faces?.known}
               exclude={new Set(regions.map((r) => r.handle))}
+              media={handle}
+              marked={regions.filter((r) => r.type === "person").map((r) => r.handle)}
+              ages={ages}
               saveIcon={faces?.saveIcon}
-              onPick={(who) => void name(who)}
+              onPick={(who, age) => void name(who, age)}
               onCancel={() => {
                 setBox(null);
                 setAskAt(null);
