@@ -4,10 +4,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { getToken } from "../../auth/auth";
 import { t } from "../../i18n/i18n";
+import type { GrampsDate } from "@gramps-connect/gramps-date";
 import { displayPlaceTitle } from "../placeIndex";
 import { fetchRelationshipPaths } from "../relationshipPathsApi";
 import { loadPeople, loadPhotoContext, type PhotoContext, type PhotoPeople } from "./load";
-import { photoYears, rankPeople, yearSummary, type AgeRange, type Match } from "./match";
+import { dateSpan, photoYears, rankPeople, yearSummary, type AgeRange, type Match } from "./match";
 
 export const SHOWN = 5;
 /** A photo dated within this many years gets ages; wider, birth years. */
@@ -34,12 +35,21 @@ export function ageReason(match: Match, when: { year: number; width: number }): 
 
 const pairKey = (from: string, to: string) => `${from}\n${to}`;
 
-export function useLikelyPeople({ media, marked, ages, age }: {
+export function useLikelyPeople({ media, marked, ages, age, taken }: {
   media: string;
   marked: string[];
   ages: ReadonlyMap<string, AgeRange>;
   age: AgeRange | null;
-}): { likely: LikelyPerson[]; /** Whether an age would change anything. */ usesAge: boolean } {
+  /** When someone said the photo was taken: null for "no idea", undefined
+   * to go by the photo's own date. Must be the same object until it changes. */
+  taken: GrampsDate | null | undefined;
+}): {
+  likely: LikelyPerson[];
+  /** The photo's own date, or its event's. */
+  date: GrampsDate | null;
+  /** Whether there's anyone to rank, so an age or a date would help. */
+  ranks: boolean;
+} {
   const markedKey = [...new Set(marked)].sort().join("\n");
   const [loaded, setLoaded] = useState<{ context: PhotoContext; people: PhotoPeople } | null>(null);
   /** Relationship words by pair, "" when there are none. */
@@ -66,8 +76,13 @@ export function useLikelyPeople({ media, marked, ages, age }: {
     if (!loaded) return null;
     // A photo someone has is likely from their lifetime, marked in it or not.
     const { marked: inPhoto, candidates } = loaded.people;
-    return photoYears(loaded.context.date, [...inPhoto, ...candidates.filter((p) => p.attached)], ages);
-  }, [loaded, ages]);
+    return photoYears(
+      dateSpan(taken === undefined ? loaded.context.date : taken),
+      [...inPhoto, ...candidates.filter((p) => p.attached)],
+      ages,
+      { sure: !!taken },
+    );
+  }, [loaded, ages, taken]);
   const top = useMemo(
     () => (loaded && years ? rankPeople(loaded.people.candidates, years, { age, places: loaded.context.places }).slice(0, SHOWN) : []),
     // `age` is a new object on every render.
@@ -89,7 +104,7 @@ export function useLikelyPeople({ media, marked, ages, age }: {
     // Each answer changes `relations`; only a new list needs asking about.
   }, [top]);
 
-  if (!loaded || !years) return { likely: [], usesAge: false };
+  if (!loaded || !years) return { likely: [], date: null, ranks: false };
   const when = yearSummary(years);
   const given = new Map([...loaded.people.marked, ...loaded.people.candidates].map((p) => [p.handle, p.given]));
   const likely = top.map((match) => {
@@ -103,5 +118,5 @@ export function useLikelyPeople({ media, marked, ages, age }: {
     ];
     return { handle: person.handle, name: person.name, reason: reasons.filter(Boolean).join(", ") };
   });
-  return { likely, usesAge: loaded.people.candidates.length > 0 };
+  return { likely, date: loaded.context.date, ranks: loaded.people.candidates.length > 0 };
 }

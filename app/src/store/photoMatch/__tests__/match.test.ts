@@ -62,6 +62,9 @@ describe("photoYears", () => {
     const years = photoYears(year(2015), [person("a", 1890, 1930)]);
     expect(years[years.length - 1].year).toBeLessThanOrEqual(1930);
   });
+  it("keeps to a date someone typed, whatever the people say", () => {
+    expect(photoYears(year(1950), [person("a", 1890, 1930)], new Map(), { sure: true })).toEqual([{ year: 1950, weight: 1 }]);
+  });
   it("still answers when the people contradict each other", () => {
     expect(photoYears(null, [person("a", 1800, 1850), person("b", 1900, 1950)]).length).toBeGreaterThan(0);
   });

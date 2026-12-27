@@ -3,14 +3,15 @@
 // Kept inside the lightbox's own DOM (no portals): the lightbox closes on
 // clicks that land outside the photo, and a portaled dropdown would count.
 import { Button, Group, Loader, Paper, Select, Stack, Text, TextInput, UnstyledButton } from "@mantine/core";
-import { useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { t } from "../../i18n/i18n";
 import { useListSearch } from "../../store/listSearch";
 import { PERSON_VIEW } from "../../store/views";
 import { pickerResultLabel } from "../RefPickerField";
 import type { FaceWho } from "../../store/markFace";
+import { formatDisplayDate, parseDisplayDate } from "../../store/placeIndex";
 import { parseAge } from "../../store/photoMatch/ageText";
-import type { AgeRange } from "../../store/photoMatch/match";
+import { dateSpan, type AgeRange } from "../../store/photoMatch/match";
 import { useLikelyPeople } from "../../store/photoMatch/useLikelyPeople";
 
 const NEW_PERSON = "__new_person__";
@@ -23,7 +24,7 @@ function splitName(name: string): { first: string; surname: string } {
   return { first: words.slice(0, -1).join(" "), surname: words[words.length - 1] };
 }
 
-export function FaceWhoPicker({ known = [], exclude, media, marked, ages, onPick, onCancel, saveIcon }: {
+export function FaceWhoPicker({ known = [], exclude, media, marked, ages, taken, onTaken, onPick, onCancel, saveIcon }: {
   /** People to offer first (e.g. the ones pinned on the Evidence Board). */
   known?: { value: string; label: string }[];
   /** Already marked in this photo. */
@@ -34,6 +35,10 @@ export function FaceWhoPicker({ known = [], exclude, media, marked, ages, onPick
   marked: string[];
   /** Ages typed for them earlier. */
   ages: ReadonlyMap<string, AgeRange>;
+  /** What was typed for when the photo was taken; null to show its own
+   * date. Not saved. */
+  taken: string | null;
+  onTaken: (text: string) => void;
   /** `age` is the one typed, if any; it isn't saved. */
   onPick: (who: FaceWho, age: AgeRange | null) => void;
   onCancel: () => void;
@@ -43,7 +48,8 @@ export function FaceWhoPicker({ known = [], exclude, media, marked, ages, onPick
   const [query, setQuery] = useState("");
   const [ageText, setAgeText] = useState("");
   const age = parseAge(ageText);
-  const { likely, usesAge } = useLikelyPeople({ media, marked, ages, age });
+  const takenDate = useMemo(() => (taken === null ? undefined : taken.trim() ? parseDisplayDate(taken.trim()) : null), [taken]);
+  const { likely, date, ranks } = useLikelyPeople({ media, marked, ages, age, taken: takenDate });
   const [draft, setDraft] = useState<{ first: string; surname: string } | null>(null);
   // The People list's own search, as in every other picker.
   const { items, loading } = useListSearch(PERSON_VIEW, query);
@@ -77,14 +83,25 @@ export function FaceWhoPicker({ known = [], exclude, media, marked, ages, onPick
       ) : (
         <Stack gap="xs">
           <Text size="sm" fw={600}>{t("Who is this?")}</Text>
-          {usesAge && (
-            <TextInput
-              size="xs"
-              label={t("About how old?")}
-              placeholder={t("35, 30-45, 40s, child, elderly")}
-              value={ageText}
-              onChange={(e) => setAgeText(e.currentTarget.value)}
-            />
+          {ranks && (
+            <>
+              <TextInput
+                size="xs"
+                label={t("When was the photo taken?")}
+                placeholder={t("about Jan 1983, before 1960, 1745/6…")}
+                value={taken ?? formatDisplayDate(date)}
+                error={!!takenDate && !dateSpan(takenDate)}
+                onChange={(e) => onTaken(e.currentTarget.value)}
+              />
+              <TextInput
+                size="xs"
+                label={t("How old are they in the photo?")}
+                placeholder={t("35, 30-45, 40s, child, elderly")}
+                value={ageText}
+                error={!!ageText.trim() && !age}
+                onChange={(e) => setAgeText(e.currentTarget.value)}
+              />
+            </>
           )}
           {likely.length > 0 && (
             <Stack gap={2} role="group" aria-label={t("Likely people")}>

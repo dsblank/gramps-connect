@@ -25,7 +25,7 @@ const DOUBLE_CLICK_SCALE = 2.5;
 const BUTTON_FACTOR = 1.5;
 /** Room kept for "Who is this?" with its suggestions. */
 const PICKER_WIDTH = 300;
-const PICKER_HEIGHT = 440;
+const PICKER_HEIGHT = 500;
 /** Class on the region boxes, excluded from the library's panning so a
  * click on one always lands as a click. */
 const REGION_CLASS = "lightbox-region";
@@ -162,6 +162,9 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
   /** The ages typed for people named since the photo was opened, by handle:
    * they help date it, so the next face's suggestions fit better. */
   const [ages, setAges] = useState<ReadonlyMap<string, AgeRange>>(new Map());
+  /** When the photo was taken, as typed in "Who is this?"; kept from one
+   * face to the next. */
+  const [taken, setTaken] = useState<string | null>(null);
   const [scale, setScale] = useState(1);
   const zoomRef = useRef<ReactZoomPanPinchContentRef>(null);
   const frameRef = useRef<HTMLDivElement>(null);
@@ -230,6 +233,7 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
     setBox(null);
     setAskAt(null);
     setAges(new Map());
+    setTaken(null);
   }, [opened, handle]);
 
   // Not while marking: it would drop the box being drawn or named.
@@ -595,6 +599,8 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
               media={handle}
               marked={regions.filter((r) => r.type === "person").map((r) => r.handle)}
               ages={ages}
+              taken={taken}
+              onTaken={setTaken}
               saveIcon={faces?.saveIcon}
               onPick={(who, age) => void name(who, age)}
               onCancel={() => {

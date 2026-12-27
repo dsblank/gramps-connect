@@ -129,12 +129,13 @@ function scaled(years: PhotoYears): PhotoYears | null {
 /** The years a photo could be from: its own date (or its event's) when
  * there is one, narrowed to when everyone marked in it was alive and, where
  * their ages were typed, about that old. A date they contradict (often the
- * day it was scanned) gives way to them. */
+ * day it was scanned) gives way to them, unless it's `sure`: typed by
+ * someone looking at the photo. */
 export function photoYears(
   date: Span | null,
   marked: readonly Pick<MatchPerson, "handle" | "birth" | "death">[],
   ages: ReadonlyMap<string, AgeRange> = new Map(),
-  now = new Date().getFullYear(),
+  { sure = false, now = new Date().getFullYear() }: { sure?: boolean; now?: number } = {},
 ): PhotoYears {
   const evenly = (from: number, to: number): PhotoYears => {
     const years: PhotoYears = [];
@@ -149,7 +150,7 @@ export function photoYears(
   const ever = evenly(FIRST_PHOTOS, now);
   // A date that ends exactly on New Year doesn't reach into that year.
   const dated = date && evenly(Math.floor(date.min), Math.max(Math.floor(date.min), Math.ceil(date.max) - 1));
-  return (dated && narrowed(dated)) ?? narrowed(ever) ?? scaled(dated ?? ever)!;
+  return (dated && (narrowed(dated) ?? (sure ? scaled(dated) : null))) ?? narrowed(ever) ?? scaled(dated ?? ever)!;
 }
 
 /** The middle year, and how many years the likeliest four fifths cover. */
