@@ -37,6 +37,9 @@ const ROW_LABELS: Record<ImportKey, string> = {
   placeActive: N_("Place format in use"),
   ids: N_("Gramps IDs for new records"),
   livingAge: N_("Living age limit"),
+  siblingGap: N_("Maximum sibling age difference"),
+  minGeneration: N_("Minimum years between generations"),
+  avgGeneration: N_("Average years between generations"),
   aboutRange: N_("\"About\" dates reach"),
   citation: N_("Citation formatter"),
 };
@@ -156,6 +159,12 @@ export function ImportDesktopSettingsDialog({ opened, onClose, current, customNa
       }
       case "livingAge":
         return String(s.living.maxAge);
+      case "siblingGap":
+        return String(s.living.maxSiblingGap);
+      case "minGeneration":
+        return String(s.living.minGeneration);
+      case "avgGeneration":
+        return String(s.living.avgGeneration);
       case "aboutRange":
         return String(s.date.aboutRange);
       case "citation":

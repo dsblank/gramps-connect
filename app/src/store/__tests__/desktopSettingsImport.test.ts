@@ -116,6 +116,13 @@ describe("buildImportItems / applyImport", () => {
     expect(bad.find((i) => i.key === "livingAge")!.usable).toBe(false);
   });
 
+  it("imports the years between siblings and generations, keeping the other ages", () => {
+    const ini = parseGrampsIni("[behavior]\nmax-sib-age-diff=25\nmin-generation-years=15\navg-generation-gap=28\n");
+    const items = buildImportItems(input({ ini }));
+    const applied = applyImport(DEFAULT_DISPLAY_SETTINGS, items, new Set(["siblingGap", "minGeneration", "avgGeneration"] as const));
+    expect(applied.living).toEqual({ maxAge: 110, maxSiblingGap: 25, minGeneration: 15, avgGeneration: 28 });
+  });
+
   it("imports the about-date range from [behavior]", () => {
     const ini = parseGrampsIni("[behavior]\ndate-about-range=5\n");
     const item = buildImportItems(input({ ini })).find((i) => i.key === "aboutRange")!;

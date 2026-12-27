@@ -17,9 +17,7 @@ import {
   ID_TYPES,
   isValidIdTemplate,
   DEFAULT_DATE_ABOUT_RANGE,
-  DEFAULT_MAX_AGE_PROB_ALIVE,
   isValidAboutRange,
-  isValidMaxAge,
   type IdType,
   type DisplaySettings,
   type CustomNameFormat,
@@ -28,6 +26,7 @@ import {
   loadDisplaySettings,
   saveDisplaySettings,
 } from "../store/displaySettings";
+import { DEFAULT_LIVING, isValidLiving, LIVING_KEYS, LIVING_RANGES, type LivingSettings } from "../store/lifeEstimate/limits";
 import { CitationTemplateSettings } from "./CitationTemplateSettings";
 import { t, N_ } from "../i18n/i18n";
 
@@ -49,6 +48,17 @@ const STREET_OPTIONS = [
   { value: "1", label: N_("Number Street") },
   { value: "2", label: N_("Street Number") },
 ];
+
+/** Named as in Gramps' own Preferences. */
+const LIVING_FIELDS: Record<keyof LivingSettings, { label: string; description?: string }> = {
+  maxAge: {
+    label: N_("Living age limit"),
+    description: N_("Someone with no death recorded counts as living until this many years after their birth, as in Gramps' own preferences. Used by the Home page's anniversaries."),
+  },
+  maxSiblingGap: { label: N_("Maximum sibling age difference") },
+  minGeneration: { label: N_("Minimum years between generations") },
+  avgGeneration: { label: N_("Average years between generations"), description: N_("Only used by Gramplets that ask for it.") },
+};
 
 /** The tree's settings, one Preferences tab each. */
 export type TreeSection = "dates" | "names" | "places" | "citations" | "living" | "ids";
@@ -164,6 +174,7 @@ export function DisplaySettingsPanel({
   const dateIndex = grampsFormatFor(draft, localeCode);
   // Save would silently drop an invalid template (normalizeDisplaySettings).
   const idsValid = ID_TYPES.every((type) => draft.ids[type] === "" || isValidIdTemplate(draft.ids[type]));
+  const livingValid = LIVING_KEYS.every((key) => isValidLiving(key, draft.living[key]));
   // A stored format string that matches no listed option (e.g. a custom
   // format since deleted from the tree) still shows, as its own entry.
   const selectedName = nameOptions.find((opt) => !opt.disabled && opt.format === draft.name.format);
@@ -406,19 +417,29 @@ export function DisplaySettingsPanel({
 
       {section === "living" && (
         <>
-          <NumberInput
-            size="xs"
-            w={220}
-            label={t("Living age limit")}
-            description={t("Someone with no death recorded counts as living until this many years after their birth, as in Gramps' own preferences. Used by the Home page's anniversaries.")}
-            disabled={!canEdit}
-            min={1}
-            max={200}
-            allowDecimal={false}
-            value={draft.living.maxAge}
-            error={isValidMaxAge(draft.living.maxAge) ? undefined : t("A whole number from 1 to 200")}
-            onChange={(value) => update((d) => ({ ...d, living: { maxAge: typeof value === "number" ? value : DEFAULT_MAX_AGE_PROB_ALIVE } }))}
-          />
+          <Text size="xs" c="dimmed">
+            {t("Estimated birth and death dates, and what the app suggests about people in images, go by these too. After changing them, run Tools > Estimate Birth and Death Dates again if this tree has estimates.")}
+          </Text>
+          {LIVING_KEYS.map((key) => {
+            const [min, max] = LIVING_RANGES[key];
+            const { label, description } = LIVING_FIELDS[key];
+            return (
+              <NumberInput
+                key={key}
+                size="xs"
+                w={260}
+                label={t(label)}
+                description={description && t(description)}
+                disabled={!canEdit}
+                min={min}
+                max={max}
+                allowDecimal={false}
+                value={draft.living[key]}
+                error={isValidLiving(key, draft.living[key]) ? undefined : t("A whole number from {min} to {max}").replace("{min}", String(min)).replace("{max}", String(max))}
+                onChange={(value) => update((d) => ({ ...d, living: { ...d.living, [key]: typeof value === "number" ? value : DEFAULT_LIVING[key] } }))}
+              />
+            );
+          })}
         </>
       )}
 
@@ -471,7 +492,7 @@ export function DisplaySettingsPanel({
             <Button variant="default" disabled={!dirty || saving} onClick={() => setDraft(saved)}>
               {t("Revert")}
             </Button>
-            <Button disabled={!dirty || !idsValid} loading={saving} onClick={handleSave}>
+            <Button disabled={!dirty || !idsValid || !livingValid} loading={saving} onClick={handleSave}>
               {t("Save")}
             </Button>
           </Group>

@@ -9,6 +9,7 @@
 //
 // Pure module (no network, no DOM): load.ts gathers the people.
 import { Calendar, getStopDate, gregorianYmd, isCompound, Modifier, Quality, type GrampsDate } from "@gramps-connect/gramps-date";
+import { DEFAULT_LIVING } from "../lifeEstimate/limits";
 
 /** A stretch of time in years, with fractions (1921.5 is mid-1921). */
 export interface Span {
@@ -80,7 +81,6 @@ const SAME_PLACE = 1.5;
 const NO_BIRTH = 0.5;
 /** Past this age a missing death date more likely means it's unknown. */
 const OLD = 80;
-const OLDEST = 105;
 /** Ages judged by eye are off by about this much either side. */
 const AGE_SLACK = 6;
 /** How far back an undated image could be from: it may be a painting. */
@@ -94,16 +94,17 @@ function shareBefore(span: Span, year: number): number {
 }
 
 /** How likely someone was alive during `year`, 0 to 1. */
-export function aliveIn(person: Pick<MatchPerson, "birth" | "death">, year: number): number {
+export function aliveIn(person: Pick<MatchPerson, "birth" | "death">, year: number, maxAge: number = DEFAULT_LIVING.maxAge): number {
   const { birth, death } = person;
   let chance = birth ? shareBefore(birth, year + 1) : NO_BIRTH;
   if (death) {
     chance *= 1 - shareBefore(death, year);
     // Only a death date: they can't have been born more than a lifetime before.
-    if (!birth && year < death.min - OLDEST) chance = 0;
+    if (!birth && year < death.min - maxAge) chance = 0;
   } else if (birth) {
     const youngest = year - birth.max;
-    if (youngest > OLD) chance *= Math.max(0, (OLDEST - youngest) / (OLDEST - OLD));
+    const old = Math.min(OLD, maxAge - 1);
+    if (youngest > old) chance *= Math.max(0, (maxAge - youngest) / (maxAge - old));
   }
   return chance;
 }
@@ -136,7 +137,7 @@ export function photoYears(
   date: Span | null,
   marked: readonly Pick<MatchPerson, "handle" | "birth" | "death">[],
   ages: ReadonlyMap<string, AgeRange> = new Map(),
-  { sure = false, now = new Date().getFullYear() }: { sure?: boolean; now?: number } = {},
+  { sure = false, now = new Date().getFullYear(), maxAge }: { sure?: boolean; now?: number; maxAge?: number } = {},
 ): PhotoYears {
   const evenly = (from: number, to: number): PhotoYears => {
     const years: PhotoYears = [];
@@ -146,7 +147,7 @@ export function photoYears(
   const narrowed = (years: PhotoYears) =>
     scaled(years.map(({ year, weight }) => ({
       year,
-      weight: marked.reduce((w, p) => w * aliveIn(p, year) * ageFit(p.birth, year, ages.get(p.handle)), weight),
+      weight: marked.reduce((w, p) => w * aliveIn(p, year, maxAge) * ageFit(p.birth, year, ages.get(p.handle)), weight),
     })));
   const ever = evenly(EARLIEST, now);
   // A date that ends exactly on New Year doesn't reach into that year.
@@ -181,11 +182,11 @@ export interface Match {
 export function rankPeople(
   candidates: readonly Candidate[],
   years: PhotoYears,
-  { age = null, places = [] }: { age?: AgeRange | null; places?: readonly string[] } = {},
+  { age = null, places = [], maxAge }: { age?: AgeRange | null; places?: readonly string[]; maxAge?: number } = {},
 ): Match[] {
   const matches: Match[] = [];
   for (const person of candidates) {
-    const fit = years.reduce((sum, y) => sum + y.weight * aliveIn(person, y.year) * ageFit(person.birth, y.year, age), 0);
+    const fit = years.reduce((sum, y) => sum + y.weight * aliveIn(person, y.year, maxAge) * ageFit(person.birth, y.year, age), 0);
     if (fit < 0.02) continue;
     let relativeOf: string | null = null;
     let near = person.attached ? ATTACHED : 0;

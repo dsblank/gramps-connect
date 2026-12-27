@@ -12,6 +12,7 @@ import { getToken, getTreeId } from "../../auth/auth";
 import { API_BASE } from "../../config";
 import { canChangeData } from "../../pyodidePoc/grampletCommit";
 import { apiFetch } from "../apiFetch";
+import { fetchLivingSettings } from "../displaySettings";
 import type { TransactionItem } from "../transactionsApi";
 import { UPDATE_ESTIMATES_MESSAGE } from "./messages";
 import { BATCH, loadFacts, planEstimates, refreshFacts, storeEstimates, TooManyPeopleError, type TreeFacts } from "./tree";
@@ -87,8 +88,9 @@ async function updateNow(items: TransactionItem[], tree: string | null): Promise
   if (getTreeId() !== tree || !(await inUse())) return;
   if (kept?.tree === tree) await refreshFacts(kept.facts, items.filter((i) => i.type === "delete").map((i) => i.handle));
   else kept = { tree, facts: await loadFacts({ maxPeople: MAX_PEOPLE_ON_SAVE }) };
-  const { changes } = planEstimates(kept.facts);
-  // That many come from something bigger than this save (an import).
+  const { changes } = planEstimates(kept.facts, await fetchLivingSettings());
+  // That many come from something bigger than this save (an import, or new
+  // ages in Preferences).
   if (!changes.size || changes.size > BATCH || getTreeId() !== tree) return;
   await storeEstimates(changes, UPDATE_ESTIMATES_MESSAGE);
 }

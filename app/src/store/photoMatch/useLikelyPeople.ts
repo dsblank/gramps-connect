@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { getToken } from "../../auth/auth";
 import { t } from "../../i18n/i18n";
 import type { GrampsDate } from "@gramps-connect/gramps-date";
+import { useDisplaySettings } from "../displaySettings";
 import { displayPlaceTitle } from "../placeIndex";
 import { fetchRelationshipPaths } from "../relationshipPathsApi";
 import { loadPeople, loadPhotoContext, type PhotoContext, type PhotoPeople } from "./load";
@@ -54,6 +55,7 @@ export function useLikelyPeople({ media, marked, ages, age, taken }: {
   /** Whether there's anyone to rank, so an age or a date would help. */
   ranks: boolean;
 } {
+  const { maxAge } = useDisplaySettings().living;
   const markedKey = [...new Set(marked)].sort().join("\n");
   const [loaded, setLoaded] = useState<{ context: PhotoContext; people: PhotoPeople } | null>(null);
   /** Relationship words by pair, "" when there are none. */
@@ -84,13 +86,13 @@ export function useLikelyPeople({ media, marked, ages, age, taken }: {
       dateSpan(taken === undefined ? loaded.context.date : taken),
       [...inPhoto, ...candidates.filter((p) => p.attached)],
       ages,
-      { sure: !!taken },
+      { sure: !!taken, maxAge },
     );
-  }, [loaded, ages, taken]);
+  }, [loaded, ages, taken, maxAge]);
   const top = useMemo(
-    () => (loaded && years ? rankPeople(loaded.people.candidates, years, { age, places: loaded.context.places }).slice(0, SHOWN) : []),
+    () => (loaded && years ? rankPeople(loaded.people.candidates, years, { age, places: loaded.context.places, maxAge }).slice(0, SHOWN) : []),
     // `age` is a new object on every render.
-    [loaded, years, age?.min, age?.max],
+    [loaded, years, age?.min, age?.max, maxAge],
   );
 
   // Gramps' own word for each relationship, in the user's language.

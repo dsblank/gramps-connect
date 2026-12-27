@@ -14,6 +14,7 @@
 // Pure module (no network, no DOM). Days are Gramps' own day numbers
 // (a date's sortval), so estimates compare directly with recorded dates.
 import { dateToSdn, getStopDate, isCompound, Modifier, Quality, type GrampsDate } from "@gramps-connect/gramps-date";
+import { DEFAULT_LIVING, type LivingSettings } from "./limits";
 
 /** First and last possible day; infinite where nothing says. */
 export interface Days {
@@ -73,14 +74,13 @@ export interface LifeFamily {
 const YEAR = 365.2425;
 const years = (n: number) => n * YEAR;
 
-/** Typical ages: about 19 in 20 fall inside. */
-export const AGES = {
-  mother: [14, 48],
-  father: [16, 66],
+/** Typical ages: about 19 in 20 fall inside. The longest life, the youngest
+ * parent and the most between siblings are the tree's settings (limits.ts). */
+const AGES = {
+  /** The oldest parent. */
+  mother: 48,
+  father: 66,
   marriage: [13, 65],
-  oldest: 100,
-  /** Between any two full brothers or sisters. */
-  siblings: 34,
   /** Between partners, either way. */
   partners: 40,
   /** Baptism after birth, and burial after death. */
@@ -99,9 +99,10 @@ const IMPOSSIBLE = { mother: [10, 60], father: [11, 95] } as const;
 
 /** Whether two recorded births rule out one being the other's parent: a
  * mistake in the tree, which shouldn't be passed on to their relatives. */
-export function impossibleParent(parent: Days | null | undefined, child: Days | null | undefined, who: "mother" | "father"): boolean {
+export function impossibleParent(parent: Days | null | undefined, child: Days | null | undefined, who: "mother" | "father", minGeneration: number = DEFAULT_LIVING.minGeneration): boolean {
   if (!parent || !child) return false;
-  const [youngest, oldest] = IMPOSSIBLE[who];
+  const [tooYoung, oldest] = IMPOSSIBLE[who];
+  const youngest = Math.min(tooYoung, minGeneration);
   return child.max - parent.min < years(youngest) || child.min - parent.max > years(oldest);
 }
 
@@ -125,7 +126,7 @@ export function dateDays(date: GrampsDate | null | undefined): Days | null {
 /** Everyone's birth and death. Rules that would leave someone no possible
  * day (their records disagree) are skipped for them. `yesterday` is the
  * latest death for someone known to be dead. */
-export function estimateLives(people: readonly LifePerson[], families: readonly LifeFamily[], { yesterday = Infinity }: { yesterday?: number } = {}): Map<string, LifeEstimate> {
+export function estimateLives(people: readonly LifePerson[], families: readonly LifeFamily[], { yesterday = Infinity, limits = DEFAULT_LIVING }: { yesterday?: number; limits?: LivingSettings } = {}): Map<string, LifeEstimate> {
   const lives = new Map<string, LifeEstimate>();
   const recorded = new Map(people.map((p) => [p.handle, p.birth]));
   const secret = new Set(people.filter((p) => p.hidden).map((p) => p.handle));
@@ -159,19 +160,19 @@ export function estimateLives(people: readonly LifePerson[], families: readonly 
       if (p.baptism) narrow(birth, p.baptism.min - years(AGES.baptism), p.baptism.max, "baptism", who, !!p.baptism.hidden, !!p.baptism.hidden);
       if (p.burial) narrow(death, p.burial.min - years(AGES.burial), p.burial.max, "burial", who, !!p.burial.hidden, !!p.burial.hidden);
       for (const day of p.alive) {
-        narrow(birth, day.min - years(AGES.oldest), day.max, "event", who, !!day.hidden, !!day.hidden);
+        narrow(birth, day.min - years(limits.maxAge), day.max, "event", who, !!day.hidden, !!day.hidden);
         narrow(death, day.min, Infinity, "event", who, !!day.hidden, false);
       }
       if (p.dead) narrow(death, -Infinity, yesterday, "known dead", who, false, p.dead === "hidden");
-      narrow(death, birth.min, birth.max + years(AGES.oldest), "lifespan", who, birth.minHidden, birth.maxHidden);
-      narrow(birth, death.min - years(AGES.oldest), death.max, "lifespan", who, death.minHidden, death.maxHidden);
+      narrow(death, birth.min, birth.max + years(limits.maxAge), "lifespan", who, birth.minHidden, birth.maxHidden);
+      narrow(birth, death.min - years(limits.maxAge), death.max, "lifespan", who, death.minHidden, death.maxHidden);
     }
   };
   const parent = (handle: string | null, childHandle: string, who: "mother" | "father", linkHidden: boolean) => {
     const life = handle ? lives.get(handle) : undefined;
     const child = lives.get(childHandle);
-    if (!life || !child || impossibleParent(recorded.get(handle!), recorded.get(childHandle), who)) return;
-    const [youngest, oldest] = AGES[who];
+    if (!life || !child || impossibleParent(recorded.get(handle!), recorded.get(childHandle), who, limits.minGeneration)) return;
+    const [youngest, oldest] = [limits.minGeneration, AGES[who]];
     // Alive when the child was born (or, for a father, nine months before).
     const after = who === "father" ? 280 : 0;
     const c = rough(child.birth);
@@ -209,7 +210,7 @@ export function estimateLives(people: readonly LifePerson[], families: readonly 
         if (c.ofFather) parent(f.father, c.handle, "father", link || !!c.hidden);
       }
       const full = f.children.filter((c) => c.ofMother && c.ofFather);
-      for (let i = 0; i < full.length; i++) for (let j = i + 1; j < full.length; j++) near(full[i].handle, full[j].handle, AGES.siblings, "sibling", link || !!full[i].hidden || !!full[j].hidden);
+      for (let i = 0; i < full.length; i++) for (let j = i + 1; j < full.length; j++) near(full[i].handle, full[j].handle, limits.maxSiblingGap, "sibling", link || !!full[i].hidden || !!full[j].hidden);
       if (f.father && f.mother) near(f.father, f.mother, AGES.partners, "partner", link);
       for (const day of f.marriages) {
         for (const [handle, other] of [[f.father, f.mother], [f.mother, f.father]]) {

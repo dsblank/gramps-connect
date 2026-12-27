@@ -15,6 +15,7 @@ import { postTransaction, TransactionConflictError, type TransactionItem } from 
 import { sameEstimates, settled, storedOn, toStore, withEstimates, type StoredEstimate } from "./attributes";
 import { estimateLives } from "./estimate";
 import { lifeFamily, lifePerson, smallEvent, smallFamily, smallPerson, yesterday, type EventFacts, type FamilyFacts, type PersonFacts, type SmallEvent } from "./facts";
+import type { LivingSettings } from "./limits";
 
 const PAGE = 1000;
 /** People saved in one transaction. */
@@ -133,9 +134,9 @@ const inOrder = <T>(map: ReadonlyMap<string, T>): T[] => [...map.keys()].sort().
 
 /** What storing everyone's estimate would change. In a fixed order: where
  * records contradict each other, the order decides which is believed. */
-export function planEstimates({ people, families, events, stored }: TreeFacts): EstimatePlan {
+export function planEstimates({ people, families, events, stored }: TreeFacts, limits: LivingSettings): EstimatePlan {
   const latest = yesterday();
-  const lives = estimateLives(inOrder(people).map((p) => lifePerson(p, events)), inOrder(families).map((f) => lifeFamily(f, events)), { yesterday: latest });
+  const lives = estimateLives(inOrder(people).map((p) => lifePerson(p, events)), inOrder(families).map((f) => lifeFamily(f, events)), { yesterday: latest, limits });
   const plan: EstimatePlan = { people: people.size, changes: new Map(), before: new Map(), added: 0, updated: 0, removed: 0, stored: new Map(stored) };
   for (const [handle, life] of lives) {
     const now = stored.get(handle) ?? [];

@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { Alert, Button, Group, Loader, Modal, Progress, Stack, Text } from "@mantine/core";
 import { ESTIMATE_MESSAGE, REMOVE_ESTIMATES_MESSAGE } from "../store/lifeEstimate/messages";
 import { estimatesStored, MAX_PEOPLE_ON_SAVE } from "../store/lifeEstimate/onSave";
+import { fetchLivingSettings } from "../store/displaySettings";
 import { loadFacts, planEstimates, storeEstimates, type EstimatePlan, type Targets, type TreeFacts } from "../store/lifeEstimate/tree";
 import { t } from "../i18n/i18n";
 
@@ -28,11 +29,11 @@ export function EstimateDatesDialog({ onClose }: { onClose: () => void }) {
 
   useEffect(() => {
     const controller = new AbortController();
-    loadFacts({ signal: controller.signal }).then(
-      (read) => {
+    Promise.all([loadFacts({ signal: controller.signal }), fetchLivingSettings()]).then(
+      ([read, limits]) => {
         if (controller.signal.aborted) return;
         facts.current = read;
-        setStage({ at: "ready", plan: planEstimates(read) });
+        setStage({ at: "ready", plan: planEstimates(read, limits) });
       },
       (err) => !controller.signal.aborted && setStage({ at: "error", message: err instanceof Error ? err.message : String(err) }),
     );
