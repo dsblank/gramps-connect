@@ -1,10 +1,12 @@
-// "Who is this?" for a box just drawn on a photo in the full-size view:
-// pick one of the likely people, find someone in the tree, or start a new person from the typed name.
+// Beside an image in the full-size view while identifying people in it:
+// what's known about the image (when it was made, the occasion), and, once a
+// box is drawn, "Who is this?": pick one of the likely people, find someone in
+// the tree, or start a new person from the typed name.
 // Kept inside the lightbox's own DOM (no portals): the lightbox closes on
 // clicks that land outside the photo, and a portaled dropdown would count.
-import { Box, Button, Group, Loader, Paper, Select, Stack, Text, TextInput, UnstyledButton } from "@mantine/core";
+import { Box, Button, Divider, Group, Loader, Select, Stack, Text, TextInput, UnstyledButton } from "@mantine/core";
 import type { GrampsDate } from "@gramps-connect/gramps-date";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { N_, t } from "../../i18n/i18n";
 import { useListSearch } from "../../store/listSearch";
 import { PERSON_VIEW } from "../../store/views";
@@ -14,7 +16,8 @@ import type { FaceWho } from "../../store/markFace";
 import { formatDisplayDate, parseDisplayDate } from "../../store/placeIndex";
 import { parseAge } from "../../store/photoMatch/ageText";
 import { dateSpan, type AgeRange, type FaceGender } from "../../store/photoMatch/match";
-import { useLikelyPeople } from "../../store/photoMatch/useLikelyPeople";
+import { useLikelyPeople, type Occasion } from "../../store/photoMatch/useLikelyPeople";
+import { eventLabel, OccasionSelect } from "./OccasionSelect";
 
 const NEW_PERSON = "__new_person__";
 const GENDERS: { value: FaceGender; label: string }[] = [
@@ -31,7 +34,9 @@ function splitName(name: string): { first: string; surname: string } {
   return { first: words.slice(0, -1).join(" "), surname: words[words.length - 1] };
 }
 
-export function FaceWhoPicker({ known = [], exclude, media, marked, ages, taken, onTaken, savedDate, onSaveDate, onPick, onCancel, saveIcon }: {
+export function IdentifyPanel({ naming, known = [], exclude, media, marked, ages, taken, onTaken, occasion, onOccasion, savedDate, onSaveDate, onPick, onCancel, saveIcon }: {
+  /** A box is drawn: ask who it is. */
+  naming: boolean;
   /** People to offer first (e.g. the ones pinned on the Evidence Board). */
   known?: { value: string; label: string }[];
   /** Already marked in this photo. */
@@ -46,6 +51,10 @@ export function FaceWhoPicker({ known = [], exclude, media, marked, ages, taken,
    * date. Saved only by its Save button. */
   taken: string | null;
   onTaken: (text: string) => void;
+  /** What the image was said to show; undefined to go by the event it
+   * belongs to. Not saved. */
+  occasion: Occasion | null | undefined;
+  onOccasion: (occasion: Occasion | null) => void;
   /** The image's date when it's changed since it was loaded. */
   savedDate?: GrampsDate | null;
   /** Saves the date to the image. */
@@ -63,11 +72,18 @@ export function FaceWhoPicker({ known = [], exclude, media, marked, ages, taken,
   const takenDate = useMemo(() => (taken === null ? undefined : taken.trim() ? parseDisplayDate(taken.trim()) : null), [taken]);
   const [savingDate, setSavingDate] = useState(false);
   const knownDate = taken === null && savedDate && dateSpan(savedDate) ? savedDate : undefined;
-  const { likely, date, own, ready, ranks } = useLikelyPeople({ media, marked, ages, age, gender, taken: takenDate ?? (takenDate === null ? null : knownDate) });
+  const { likely, date, own, ready, ranks, events, names, event } = useLikelyPeople({ media, marked, ages, age, gender, occasion, taken: takenDate ?? (takenDate === null ? null : knownDate) });
   const shownDate = takenDate === undefined ? knownDate ?? date : takenDate;
   // Offered once the box says something else than the image's record.
   const dateToSave = shownDate && dateSpan(shownDate) && formatDisplayDate(shownDate) !== formatDisplayDate(savedDate === undefined ? own : savedDate) ? shownDate : null;
   const [draft, setDraft] = useState<{ first: string; surname: string } | null>(null);
+  // Each face starts afresh.
+  useEffect(() => {
+    setQuery("");
+    setAgeText("");
+    setGender("U");
+    setDraft(null);
+  }, [naming]);
   // The People list's own search, as in every other picker.
   const { items, loading } = useListSearch(PERSON_VIEW, query);
   const found = items.map((item) => ({ value: item.handle, label: pickerResultLabel("person", item) }));
@@ -98,8 +114,48 @@ export function FaceWhoPicker({ known = [], exclude, media, marked, ages, taken,
   );
 
   return (
-    <Paper shadow="lg" p="sm" radius="md" w={350} data-lightbox-keep onPointerDown={(e) => e.stopPropagation()}>
-      {draft ? (
+    <Stack gap="xs" p="md">
+      <Text size="sm" fw={600}>{t("About this image")}</Text>
+      {ready ? (
+        <>
+          <Group gap="xs" align="flex-end" wrap="nowrap">
+            <TextInput
+              size="xs"
+              style={{ flex: 1 }}
+              label={t("When was the image made?")}
+              placeholder={t("about Jan 1983, before 1960, 1745/6…")}
+              value={taken ?? formatDisplayDate(shownDate)}
+              error={!!takenDate && !dateSpan(takenDate)}
+              onChange={(e) => onTaken(e.currentTarget.value)}
+            />
+            {dateToSave && (
+              <Button
+                size="xs"
+                variant="light"
+                loading={savingDate}
+                rightSection={saveIcon}
+                onClick={() => {
+                  setSavingDate(true);
+                  void onSaveDate(dateToSave).finally(() => setSavingDate(false));
+                }}
+              >
+                {t("Save")}
+              </Button>
+            )}
+            <Box mb={4} style={{ display: "inline-flex" }}><DateTypingHelp plain /></Box>
+          </Group>
+          <OccasionSelect
+            events={events}
+            names={names}
+            value={occasion === undefined ? event && { kind: "event", handle: event.handle, label: eventLabel(event, names) } : occasion}
+            onChange={onOccasion}
+          />
+        </>
+      ) : <Loader size="xs" />}
+      <Divider my={4} />
+      {!naming ? (
+        <Text size="sm" c="dimmed">{t("Drag a box around someone's face. Esc to stop.")}</Text>
+      ) : draft ? (
         <Stack gap="xs">
           <Text size="sm" fw={600}>{t("New Person")}</Text>
           <TextInput size="xs" label={t("First name")} value={draft.first} onChange={(e) => setDraft({ ...draft, first: e.currentTarget.value })} data-autofocus />
@@ -115,50 +171,20 @@ export function FaceWhoPicker({ known = [], exclude, media, marked, ages, taken,
       ) : (
         <Stack gap="xs">
           <Text size="sm" fw={600}>{t("Who is this?")}</Text>
-          {ready && (
-            <>
-              <Group gap="xs" align="flex-end" wrap="nowrap">
-                <TextInput
-                  size="xs"
-                  style={{ flex: 1 }}
-                  label={t("When was the image made?")}
-                  placeholder={t("about Jan 1983, before 1960, 1745/6…")}
-                  value={taken ?? formatDisplayDate(shownDate)}
-                  error={!!takenDate && !dateSpan(takenDate)}
-                  onChange={(e) => onTaken(e.currentTarget.value)}
-                />
-                {dateToSave && (
-                  <Button
-                    size="xs"
-                    variant="light"
-                    loading={savingDate}
-                    rightSection={saveIcon}
-                    onClick={() => {
-                      setSavingDate(true);
-                      void onSaveDate(dateToSave).finally(() => setSavingDate(false));
-                    }}
-                  >
-                    {t("Save")}
-                  </Button>
-                )}
-                <Box mb={4} style={{ display: "inline-flex" }}><DateTypingHelp plain /></Box>
-              </Group>
-              {ranks && (
-                <Group gap="xs" align="flex-end" wrap="nowrap">
-                  <TextInput
-                    size="xs"
-                    style={{ flex: 1 }}
-                    label={t("How old are they in the image?")}
-                    placeholder={t("35, about 40, before 12, between 30 and 45")}
-                    value={ageText}
-                    error={!!ageText.trim() && !age}
-                    onChange={(e) => setAgeText(e.currentTarget.value)}
-                  />
-                  <Box mb={4} style={{ display: "inline-flex" }}><AgeTypingHelp /></Box>
-                  {genderSelect}
-                </Group>
-              )}
-            </>
+          {ranks && (
+            <Group gap="xs" align="flex-end" wrap="nowrap">
+              <TextInput
+                size="xs"
+                style={{ flex: 1 }}
+                label={t("How old are they in the image?")}
+                placeholder={t("35, about 40, before 12, between 30 and 45")}
+                value={ageText}
+                error={!!ageText.trim() && !age}
+                onChange={(e) => setAgeText(e.currentTarget.value)}
+              />
+              <Box mb={4} style={{ display: "inline-flex" }}><AgeTypingHelp /></Box>
+              {genderSelect}
+            </Group>
           )}
           {likely.length > 0 && (
             <Stack gap={2} role="group" aria-label={t("Likely people")}>
@@ -177,30 +203,35 @@ export function FaceWhoPicker({ known = [], exclude, media, marked, ages, taken,
               ))}
             </Stack>
           )}
-          <Select
-            size="xs"
-            autoFocus
-            placeholder={t("Type a name")}
-            searchable
-            value={null}
-            data={data}
-            searchValue={query}
-            onSearchChange={setQuery}
-            filter={({ options }) => options}
-            comboboxProps={{ withinPortal: false }}
-            nothingFoundMessage={q.length < 2 ? t("Type at least two letters") : loading ? t("Searching…") : t("No one found")}
-            rightSection={loading ? <Loader size="xs" /> : undefined}
-            onChange={(v) => {
-              if (!v) return;
-              if (v === NEW_PERSON) setDraft(splitName(q));
-              else onPick({ handle: v, label: data.find((o) => o.value === v)?.label ?? "" }, age);
-            }}
-          />
+          <Group gap="xs" wrap="nowrap">
+            <Select
+              size="xs"
+              style={{ flex: 1 }}
+              autoFocus
+              placeholder={t("Type a name")}
+              searchable
+              value={null}
+              data={data}
+              searchValue={query}
+              onSearchChange={setQuery}
+              filter={({ options }) => options}
+              comboboxProps={{ withinPortal: false }}
+              // Nothing before typing: it would cover what's below.
+              nothingFoundMessage={!q ? undefined : q.length < 2 ? t("Type at least two letters") : loading ? t("Searching…") : t("No one found")}
+              rightSection={loading ? <Loader size="xs" /> : undefined}
+              onChange={(v) => {
+                if (!v) return;
+                if (v === NEW_PERSON) setDraft(splitName(q));
+                else onPick({ handle: v, label: data.find((o) => o.value === v)?.label ?? "" }, age);
+              }}
+            />
+            <Button size="xs" variant="light" style={{ flexShrink: 0 }} onClick={() => setDraft(splitName(q))}>{t("New Person")}</Button>
+          </Group>
           <Group justify="flex-end">
             <Button size="xs" variant="default" onClick={onCancel}>{t("Cancel")}</Button>
           </Group>
         </Stack>
       )}
-    </Paper>
+    </Stack>
   );
 }

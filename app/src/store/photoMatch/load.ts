@@ -8,8 +8,11 @@ import { parseErrorMessage } from "../api";
 import { apiFetch } from "../apiFetch";
 import { formatDisplayName } from "../nameDisplay";
 import { fetchObjectExtended } from "../objectDetail";
-import { MEDIA_VIEW } from "../views";
-import { CLOSENESS, dateSpan, type Candidate, type MatchPerson, type Span } from "./match";
+import { EVENT_VIEW, MEDIA_VIEW } from "../views";
+import { typeName } from "../board/view";
+import { coupleSince, joinedFamily, type FamilyLink } from "./family";
+import { NOT_AN_OCCASION } from "./imageFacts";
+import { CLOSENESS, dateSpan, type Candidate, type FamilyEvent, type MatchPerson, type Span } from "./match";
 
 /** Marked people whose family is looked up, and relatives considered. */
 export const MAX_MARKED = 6;
@@ -26,10 +29,13 @@ export interface PhotoContext {
   places: string[];
   /** People who have the photo, with no part of it marked as them. */
   attached: string[];
+  /** The events it belongs to. */
+  events: FamilyEvent[];
 }
 
 interface MediaUser {
   handle: string;
+  type?: string;
   date?: GrampsDate;
   place?: string;
   media_list?: { ref: string; rect?: number[] }[];
@@ -52,7 +58,22 @@ export async function loadPhotoContext(token: string, media: string, signal?: Ab
     date: [detail?.date, ...events.map((e) => e.date)].find((d) => dateSpan(d)) ?? null,
     places: [...new Set(places)],
     attached,
+    events: events.map((e) => ({ handle: e.handle, type: e.type ?? "", date: e.date ?? null, place: e.place || null, people: [] })),
   };
+}
+
+/** An event with who took part, from the people and families that have it. */
+export async function loadEvent(token: string, handle: string, signal?: AbortSignal): Promise<FamilyEvent | null> {
+  const detail = (await fetchObjectExtended(token, EVENT_VIEW, handle, signal)) as unknown as {
+    type?: string;
+    date?: GrampsDate;
+    place?: string;
+    extended?: { backlinks?: { person?: { handle: string }[]; family?: { father_handle?: string; mother_handle?: string }[] } };
+  } | null;
+  if (!detail) return null;
+  const { person = [], family = [] } = detail.extended?.backlinks ?? {};
+  const people = [...person.map((p) => p.handle), ...family.flatMap((f) => [f.father_handle ?? "", f.mother_handle ?? ""])].filter(Boolean);
+  return { handle, type: detail.type ?? "", date: detail.date ?? null, place: detail.place || null, people: [...new Set(people)] };
 }
 
 async function query<T>(token: string, path: string, select: string[], where: string, limit: number, signal?: AbortSignal): Promise<T[]> {
@@ -96,20 +117,33 @@ interface PersonRow {
   event_ref_list: { ref?: string; role?: { value?: number } | number }[] | null;
   birth_ref_index: number | null;
   death_ref_index: number | null;
+  family_list: string[] | null;
+  parent_family_list: string[] | null;
+}
+interface FamilyRow {
+  handle: string;
+  father_handle: string | null;
+  mother_handle: string | null;
+  child_ref_list: { ref?: string }[] | null;
+  event_ref_list: { ref?: string }[] | null;
 }
 interface EventRow {
   handle: string;
   date: GrampsDate | null;
-  type: { value?: number } | null;
+  type: { value?: number; string?: string } | null;
   place: string | null;
 }
 
-const PERSON_FIELDS = ["handle", "gender", "primary_name", "event_ref_list", "birth_ref_index", "death_ref_index"];
+const PERSON_FIELDS = ["handle", "gender", "primary_name", "event_ref_list", "birth_ref_index", "death_ref_index", "family_list", "parent_family_list"];
+const FAMILY_FIELDS = ["handle", "father_handle", "mother_handle", "child_ref_list", "event_ref_list"];
 // gen/lib/eventroletype.py and eventtype.py values. Baptism stands in for a
 // missing birth and burial for a death, as in Gramps' own lists.
 const ROLE_PRIMARY = 1;
 const NEAR_BIRTH = new Set([15, 22]); // BAPTISM, CHRISTEN
 const NEAR_DEATH = new Set([19, 24]); // BURIAL, CREMATION
+
+const WEDDING = new Set([1, 10]); // MARRIAGE, MARR_ALT
+const NEAR_WEDDING = new Set([2, 3, 4, 5]); // settlement, license, contract, banns
 
 function toPerson(row: PersonRow, events: ReadonlyMap<string, EventRow>): MatchPerson {
   const refs = row.event_ref_list ?? [];
@@ -136,13 +170,18 @@ function toPerson(row: PersonRow, events: ReadonlyMap<string, EventRow>): MatchP
 export interface PhotoPeople {
   marked: MatchPerson[];
   candidates: Candidate[];
+  families: FamilyLink[];
+  /** What they took part in that a picture might show, the closest to the
+   * people in the photo first. */
+  events: FamilyEvent[];
 }
 
 /** The people marked in a photo, and who else could be in it: those who
- * have the photo (`attached`) and the family of all of them. */
-export async function loadPeople(token: string, marked: string[], attached: string[], signal?: AbortSignal): Promise<PhotoPeople> {
-  const inPhoto = [...new Set([...marked, ...attached])];
-  if (!inPhoto.length) return { marked: [], candidates: [] };
+ * have the photo (`attached`), those who took part in what it shows
+ * (`hosts`), and the family of all of them. */
+export async function loadPeople(token: string, marked: string[], attached: string[], signal?: AbortSignal, hosts: string[] = []): Promise<PhotoPeople> {
+  const inPhoto = [...new Set([...marked, ...hosts, ...attached])];
+  if (!inPhoto.length) return { marked: [], candidates: [], families: [], events: [] };
   const from = inPhoto.slice(0, MAX_MARKED);
   const [known, ...circles] = await Promise.all([
     query<PersonRow>(token, "people", PERSON_FIELDS, `handle in ${JSON.stringify(inPhoto)}`, 1000, signal),
@@ -170,25 +209,65 @@ export async function loadPeople(token: string, marked: string[], attached: stri
   const isAttached = new Set(attached);
   const total = (handle: string) => [...(kin.get(handle)?.values() ?? [])].reduce((a, b) => a + b, 0);
   const others = [...rows.keys()]
-    .filter((h) => !isMarked.has(h) && !isAttached.has(h))
+    .filter((h) => !inPhoto.includes(h))
     .sort((a, b) => total(b) - total(a))
     .slice(0, MAX_RELATIVES);
   const wanted = [...inPhoto.filter((h) => rows.has(h)), ...others];
 
-  const eventHandles = [...new Set(wanted.flatMap((h) => (rows.get(h)!.event_ref_list ?? []).map((r) => r.ref ?? "")))].filter(Boolean);
-  const chunks: string[][] = [];
-  for (let i = 0; i < eventHandles.length; i += CHUNK) chunks.push(eventHandles.slice(i, i + CHUNK));
+  const chunked = async <T>(path: string, fields: string[], handles: string[]): Promise<T[]> => {
+    const all = [...new Set(handles)].filter(Boolean);
+    const chunks: string[][] = [];
+    for (let i = 0; i < all.length; i += CHUNK) chunks.push(all.slice(i, i + CHUNK));
+    return (await Promise.all(chunks.map((c) => query<T>(token, path, fields, `handle in ${JSON.stringify(c)}`, CHUNK, signal)))).flat();
+  };
+  const familyRows = await chunked<FamilyRow>("families", FAMILY_FIELDS, wanted.flatMap((h) => [...(rows.get(h)!.family_list ?? []), ...(rows.get(h)!.parent_family_list ?? [])]));
   const events = new Map(
-    (await Promise.all(chunks.map((c) => query<EventRow>(token, "events", ["handle", "date", "type", "place"], `handle in ${JSON.stringify(c)}`, CHUNK, signal))))
-      .flat()
-      .map((e) => [e.handle, e]),
+    (await chunked<EventRow>("events", ["handle", "date", "type", "place"], [
+      ...wanted.flatMap((h) => (rows.get(h)!.event_ref_list ?? []).map((r) => r.ref ?? "")),
+      ...familyRows.flatMap((f) => (f.event_ref_list ?? []).map((r) => r.ref ?? "")),
+    ])).map((e) => [e.handle, e]),
   );
 
   const people = wanted.map((h) => toPerson(rows.get(h)!, events));
+  const births = new Map(people.map((p) => [p.handle, p.birth]));
+  const families = familyRows.map((f): FamilyLink => {
+    const children = (f.child_ref_list ?? []).map((c) => c.ref ?? "").filter(Boolean);
+    const dated = (types: Set<number>) =>
+      (f.event_ref_list ?? []).map((r) => events.get(r.ref ?? "")).filter((e) => e && types.has(e.type?.value ?? -1)).map((e) => dateSpan(e!.date)).find((d) => d !== null) ?? null;
+    const birth = (h: string | null) => births.get(h ?? "") ?? null;
+    return {
+      father: f.father_handle || null,
+      mother: f.mother_handle || null,
+      children,
+      since: coupleSince(dated(WEDDING) ?? dated(NEAR_WEDDING), children.map(birth), [birth(f.father_handle), birth(f.mother_handle)]),
+    };
+  });
+  const joined = new Map(from.map((h) => [h, joinedFamily(families, h)]));
+
+  const took = new Map<string, FamilyEvent>();
+  const takesPart = (ref: string | undefined, who: (string | null)[]) => {
+    const e = events.get(ref ?? "");
+    const type = e ? typeName(e.type, "EventType") : "";
+    if (!e || !type || type.startsWith("_") || NOT_AN_OCCASION.has(type)) return;
+    const known = took.get(e.handle) ?? { handle: e.handle, type, date: e.date, place: e.place || null, people: [] };
+    known.people = [...new Set([...known.people, ...who.filter((h): h is string => !!h)])];
+    took.set(e.handle, known);
+  };
+  // Nearest people first, so the first to bring up an event ranks it.
+  for (const h of wanted) rows.get(h)!.event_ref_list?.forEach((r) => takesPart(r.ref, [h]));
+  for (const f of familyRows) f.event_ref_list?.forEach((r) => takesPart(r.ref, [f.father_handle, f.mother_handle]));
+  const closeness = new Map(wanted.map((h) => [h, inPhoto.includes(h) ? inPhoto.length + 1 : total(h)]));
+  const near = (e: FamilyEvent) => e.people.reduce((sum, h) => sum + (closeness.get(h) ?? 0), 0);
+
   return {
     marked: people.filter((p) => isMarked.has(p.handle)),
     candidates: people
       .filter((p) => !isMarked.has(p.handle))
-      .map((p) => ({ ...p, kin: kin.get(p.handle) ?? new Map(), attached: isAttached.has(p.handle) })),
+      .map((p) => {
+        const of = kin.get(p.handle) ?? new Map<string, number>();
+        return { ...p, kin: of, joined: new Map([...of.keys()].map((h) => [h, joined.get(h)?.get(p.handle) ?? null])), attached: isAttached.has(p.handle) };
+      }),
+    families,
+    events: [...took.values()].sort((a, b) => near(b) - near(a)),
   };
 }

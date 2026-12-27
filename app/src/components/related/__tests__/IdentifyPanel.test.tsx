@@ -3,19 +3,21 @@ import { useState } from "react";
 import { beforeEach, expect, it, vi } from "vitest";
 import { fireEvent, renderWithProviders, screen, waitFor } from "../../../testUtils/renderWithProviders";
 import type { Candidate } from "../../../store/photoMatch/match";
+import type { Occasion } from "../../../store/photoMatch/useLikelyPeople";
 
 const context = vi.hoisted(() => ({ own: null as unknown }));
-const people = vi.hoisted(() => ({ marked: [] as unknown[], candidates: [] as unknown[] }));
+const people = vi.hoisted(() => ({ marked: [] as unknown[], candidates: [] as unknown[], families: [] as unknown[], events: [] as unknown[] }));
 vi.mock("../../../auth/auth", async (original) => ({ ...(await original<object>()), getToken: async () => "token" }));
 vi.mock("../../../store/photoMatch/load", () => ({
-  loadPhotoContext: async () => ({ own: context.own, date: { modifier: 0, quality: 0, calendar: 0, dateval: [0, 0, 1921, false], text: "", newyear: 0 }, places: [], attached: [] }),
+  loadEvent: async () => ({ handle: "w", type: "Marriage", date: { modifier: 0, quality: 0, calendar: 0, dateval: [0, 0, 1905, false], text: "", newyear: 0 }, place: null, people: ["mary"] }),
+  loadPhotoContext: async () => ({ own: context.own, date: { modifier: 0, quality: 0, calendar: 0, dateval: [0, 0, 1921, false], text: "", newyear: 0 }, places: [], attached: [], events: [] }),
   loadPeople: async () => people,
 }));
 vi.mock("../../../store/relationshipPathsApi", () => ({
   fetchRelationshipPaths: async () => [{ steps: [{ label: "" }, { label: "sister" }] }],
 }));
 
-import { FaceWhoPicker } from "../FaceWhoPicker";
+import { IdentifyPanel } from "../IdentifyPanel";
 
 // jsdom has none; the Gender dropdown scrolls to its chosen row.
 Element.prototype.scrollIntoView ??= () => {};
@@ -25,10 +27,11 @@ const person = (handle: string, name: string, born: number, gender = 2): Candida
   handle, name, gender, given: name.split(" ")[0], birth: { min: born, max: born + 1 }, death: null, places: new Set(), kin: new Map([["anna", 1]]),
 });
 const onSaveDate = vi.fn(async () => {});
-function Picker({ onPick }: { onPick: () => void }) {
+function Picker({ onPick, naming = true }: { onPick: () => void; naming?: boolean }) {
   const [taken, setTaken] = useState<string | null>(null);
+  const [occasion, setOccasion] = useState<Occasion | null | undefined>(undefined);
   return (
-    <FaceWhoPicker exclude={new Set()} media="photo" marked={["anna"]} ages={NO_AGES} taken={taken} onTaken={setTaken} onSaveDate={onSaveDate} onPick={onPick} onCancel={() => {}} />
+    <IdentifyPanel naming={naming} occasion={occasion} onOccasion={setOccasion} exclude={new Set()} media="photo" marked={["anna"]} ages={NO_AGES} taken={taken} onTaken={setTaken} onSaveDate={onSaveDate} onPick={onPick} onCancel={() => {}} />
   );
 }
 const NO_AGES = new Map();
@@ -40,6 +43,7 @@ const open = (onPick = vi.fn()) => {
 beforeEach(() => {
   context.own = DATE_1921;
   onSaveDate.mockClear();
+  people.events = [];
   people.marked = [person("anna", "Anna Berg", 1890)];
   people.candidates = [person("mary", "Mary Berg", 1887), person("tom", "Tom Berg", 1915)];
 });
@@ -58,6 +62,33 @@ it("goes by the age typed, and passes it on", async () => {
   expect(screen.queryByText("Mary Berg")).toBeNull();
   fireEvent.click(screen.getByText("Tom Berg"));
   expect(onPick).toHaveBeenCalledWith({ handle: "tom", label: "Tom Berg" }, { min: 0, max: 12 });
+});
+
+it("puts who took part in the occasion first, and dates the image by it", async () => {
+  people.events = [{ handle: "w", type: "Marriage", date: { ...DATE_1921, dateval: [0, 0, 1905, false] }, place: null, people: ["mary"] }];
+  people.candidates = [person("alma", "Alma Berg", 1880), person("mary", "Mary Berg", 1887)];
+  open();
+  await waitFor(() => expect(screen.getByText("Mary Berg")).toBeTruthy());
+  fireEvent.click(screen.getByRole("textbox", { name: "What's the occasion?" }));
+  fireEvent.click(await screen.findByRole("option", { name: "Marriage, 1905: Mary", hidden: true }));
+  await waitFor(() => expect((screen.getByLabelText("When was the image made?") as HTMLInputElement).value).toBe("1905"));
+  expect(screen.getAllByText(/ Berg$/).map((e) => e.textContent)).toEqual(["Mary Berg", "Alma Berg"]);
+  expect(screen.getByText("Anna's sister, Marriage, about 18 in 1905")).toBeTruthy();
+});
+
+it("asks only about the image until a box is drawn", async () => {
+  renderWithProviders(<Picker onPick={vi.fn()} naming={false} />);
+  await screen.findByLabelText("When was the image made?");
+  expect(screen.queryByText("Who is this?")).toBeNull();
+  expect(screen.getByText(/Drag a box/)).toBeTruthy();
+});
+
+it("starts a new person with the button too", async () => {
+  const onPick = open();
+  fireEvent.click(await screen.findByRole("button", { name: "New Person" }));
+  fireEvent.change(screen.getByLabelText("First name"), { target: { value: "Otto" } });
+  fireEvent.click(screen.getByText("Add"));
+  expect(onPick).toHaveBeenCalledWith({ first: "Otto", surname: "", gender: "U" }, null);
 });
 
 it("goes by the gender chosen, and gives it to a new person", async () => {
