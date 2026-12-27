@@ -4,6 +4,7 @@ import type { SectionProps } from "../types";
 import { hasPermissions } from "../../../auth/auth";
 import type { AttributeOwner } from "../../../store/attributeValues";
 import { AddAttributeControl } from "../AddAttributeControl";
+import { isEstimate } from "../../../store/lifeEstimate/attributes";
 import { t } from "../../../i18n/i18n";
 
 interface Attribute {
@@ -15,9 +16,10 @@ interface Attribute {
 /** AttributeBase.attribute_list -- inline key/value data (Attribute isn't a
  * reference to another Gramps object, so extend=all doesn't -- and
  * shouldn't -- resolve it; there's nothing to resolve). Not clickable. The "+" adds one; changing or
- * removing one is the edit dialog's job. */
+ * removing one is the edit dialog's job. Estimated birth and death dates
+ * are stored here too, but shown with the events (EstimatedDate.tsx). */
 export function AttributesSection({ type, view, detail, onRefetch }: SectionProps) {
-  const attrs = (detail.attribute_list as Attribute[] | undefined) ?? [];
+  const attrs = ((detail.attribute_list as Attribute[] | undefined) ?? []).filter((a) => !isEstimate(a));
   if (attrs.length === 0 && !hasPermissions("EditObject")) return null;
   // The Output view's records are Media.
   const owner = (type === "generated" ? "media" : type) as AttributeOwner;

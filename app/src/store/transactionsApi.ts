@@ -14,6 +14,7 @@ import { getToken } from "../auth/auth";
 import { API_BASE } from "../config";
 import { parseErrorMessage } from "./api";
 import { apiFetch } from "./apiFetch";
+import { noteSaved } from "./lifeEstimate/saved";
 import { describeTaskFailure, waitForTask } from "./taskApi";
 
 import { t } from "../i18n/i18n";
@@ -37,13 +38,37 @@ export class TransactionConflictError extends Error {
  * one transaction), like bulk edits. */
 export const TRANSACTION_BACKGROUND_FROM = 500;
 
+interface TransactionOptions {
+  message: string;
+  undo?: boolean;
+  /** Only stores estimated dates (lifeEstimate/), so nothing follows. */
+  estimates?: boolean;
+}
+
 /** Sends `items` as one transaction (or, with `undo`, its inverse).
  * Resolves to the transaction as the server recorded it -- what an undo
- * sends back. */
-export async function postTransaction(
-  items: TransactionItem[],
-  options: { message: string; undo?: boolean },
-): Promise<TransactionItem[]> {
+ * sends back.
+ *
+ * Estimated birth and death dates are worked out again after a save
+ * (lifeEstimate/onSave.ts), so a person can differ from `items` by those
+ * alone. That's nobody's edit: such a refusal is retried with them brought
+ * up to date. */
+export async function postTransaction(items: TransactionItem[], options: TransactionOptions): Promise<TransactionItem[]> {
+  let saved: TransactionItem[];
+  try {
+    saved = await sendTransaction(items, options);
+  } catch (err) {
+    if (!(err instanceof TransactionConflictError) || options.estimates) throw err;
+    // If they can't be read, the refusal is still what to report.
+    const rebased = await import("./lifeEstimate/rebase").then((m) => m.withCurrentEstimates(items, !!options.undo)).catch(() => null);
+    if (!rebased) throw err;
+    saved = await sendTransaction(rebased, options);
+  }
+  if (!options.estimates) noteSaved(saved);
+  return saved;
+}
+
+async function sendTransaction(items: TransactionItem[], options: TransactionOptions): Promise<TransactionItem[]> {
   const background = items.length > TRANSACTION_BACKGROUND_FROM;
   const query = [
     ...(options.undo ? ["undo=true"] : []),

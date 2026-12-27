@@ -19,6 +19,7 @@ import { getViewStore } from "./registry";
 import { setNameGroup } from "./nameGroups";
 import { saveTagDraft, withoutMoveMarker } from "./tagOrder";
 import { prepareTitlesBelow } from "./placeTitlesBelow";
+import { withoutEstimates } from "./lifeEstimate/attributes";
 import { createHandle, createObjects, fetchPlainObject, updateObject } from "./objectsApi";
 import { recordPick } from "./recentPicks";
 import {
@@ -533,7 +534,7 @@ export function useDraftStack(): UseDraftStack {
       // others.
       for (const draft of editDrafts) {
         const current = await fetchPlainObject(token, VIEW_BY_TYPE[draft.type], draft.handle);
-        if (stableStringify(current) !== stableStringify(draft.originalData ?? {})) {
+        if (stableStringify(withoutEstimates(current)) !== stableStringify(withoutEstimates(draft.originalData ?? {}))) {
           setError(
             `${DRAFT_TYPE_LABELS[draft.type]} was changed elsewhere since you started editing it here. ` +
               "Close this dialog and reopen it to see the latest version before saving."

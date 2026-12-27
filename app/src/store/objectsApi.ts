@@ -15,6 +15,7 @@ import type { ViewConfig } from "./views";
 import { assignGrampsIds } from "./grampsIds";
 import { apiFetch } from "./apiFetch";
 import type { TransactionItem } from "./transactionsApi";
+import { noteSaved } from "./lifeEstimate/saved";
 import { PENDING_OUTLINE_KEY } from "./pendingOutlineKey";
 
 /** The transaction a write answered with (gramps-web-api returns every
@@ -22,7 +23,9 @@ import { PENDING_OUTLINE_KEY } from "./pendingOutlineKey";
  * form postTransaction(..., { undo: true }) takes back to reverse it. */
 async function transactionOf(res: Response): Promise<TransactionItem[]> {
   const body: unknown = await res.json().catch(() => null);
-  return Array.isArray(body) ? (body as TransactionItem[]) : [];
+  const items = Array.isArray(body) ? (body as TransactionItem[]) : [];
+  noteSaved(items);
+  return items;
 }
 
 export interface TransactionEntry {
@@ -65,7 +68,11 @@ export async function createObjects(
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
       body: JSON.stringify(prepared),
     });
-    if (res.ok) return await res.json();
+    if (res.ok) {
+      const saved: TransactionItem[] = await res.json();
+      noteSaved(saved);
+      return saved;
+    }
     if (res.status === 400 && assigned > 0 && attempt === 0) continue;
     throw new Error(await parseErrorMessage(res));
   }

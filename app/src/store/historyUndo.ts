@@ -20,6 +20,7 @@
 // collapseChanges): the server checks each change against its own
 // after-state, so a record changed twice in one transaction would
 // otherwise look changed since.
+import { withoutEstimates } from "./lifeEstimate/attributes";
 import { API_BASE } from "../config";
 import { formatDisplayName } from "./nameDisplay";
 import { apiFetch } from "./apiFetch";
@@ -137,6 +138,8 @@ export function sameData(left: unknown, current: unknown): boolean {
 export function stillAsLeft(item: TransactionItem, current: Record<string, unknown> | undefined): boolean {
   if (item.type === "delete") return current === undefined;
   if (!current) return false;
+  // Estimated dates are worked out again after each save; not an edit.
+  if (item._class === "Person") return sameData(withoutEstimates(item.new), withoutEstimates(current));
   return sameData(item.new, current);
 }
 
