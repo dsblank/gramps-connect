@@ -153,7 +153,8 @@ export class WrongFileError extends Error {
 
 /** Puts a missing file back: PUT /api/media/<handle>/file?uploadmissing=1,
  * which the server accepts only for the very same file (same checksum),
- * stored where the record expects it -- the record itself is unchanged. */
+ * stored where the record expects it. The record is then saved again
+ * (markMediaChanged()), so the next check sees the file. */
 export async function uploadMissingFile(handle: string, file: File): Promise<void> {
   const res = await apiFetch(
     `${API_BASE}/api/media/${encodeURIComponent(handle)}/file?uploadmissing=1`,
@@ -169,9 +170,29 @@ export async function uploadMissingFile(handle: string, file: File): Promise<voi
     // already there -- someone put it back meanwhile, which is fine.
     const message = await parseErrorMessage(res);
     if (/wrong checksum/i.test(message)) throw new WrongFileError();
-    return;
+  } else if (!res.ok) {
+    throw new Error(await parseErrorMessage(res));
   }
-  if (!res.ok) throw new Error(await parseErrorMessage(res));
+  try {
+    await markMediaChanged(handle);
+  } catch (err) {
+    // The file is back either way; only the list of missing files may lag.
+    console.error("couldn't save the media record again after restoring its file", err);
+  }
+}
+
+/** Saves a Media record again as it is, so only its "last changed" time
+ * moves. The server keeps its replies, the list of missing files among
+ * them, until the tree changes, and putting a file back changes only the
+ * disk: without this the file goes on being listed as missing. It also
+ * tells other open browsers to look at the record again. A restore from a
+ * ZIP doesn't need it: that import marks the tree as changed itself. */
+async function markMediaChanged(handle: string): Promise<void> {
+  if (!canChangeData()) return;
+  const record = (await loadRecords("Media", [handle]))[handle];
+  if (!record) return;
+  const message = `Put back the missing file of ${record.desc || record.gramps_id}`;
+  await postTransaction([{ type: "update", _class: "Media", handle, old: record, new: record }], { message });
 }
 
 /** Whether the server has no file for this Media record: HEAD on its file
