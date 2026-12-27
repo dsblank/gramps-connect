@@ -508,7 +508,8 @@ function DateForms({ text }: { text: string }) {
   return <>{text.split("`").map((part, i) => (i % 2 ? <Code key={i} c="blue" style={{ whiteSpace: "nowrap" }}>{part}</Code> : part))}</>;
 }
 
-function DateTypingHelp() {
+/** An (i) that opens `children` in a Popover: what can be typed beside it. */
+function TypingHelp({ label, title, children }: { label: string; title: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   // Escape closes just this help. Focus stays on the button, outside the
   // dropdown where the Popover looks for Escape itself, so this listens
@@ -527,26 +528,51 @@ function DateTypingHelp() {
     <Popover opened={open} onChange={setOpen} width={340} position="bottom-end" withArrow shadow="md" withinPortal>
       <Popover.Target>
         <Box component="span" style={{ display: "inline-flex" }}>
-          <InfoButton label={t("What can I type in a date?")} onClick={() => setOpen((o) => !o)} open={open} />
+          <InfoButton label={label} onClick={() => setOpen((o) => !o)} open={open} />
         </Box>
       </Popover.Target>
       <Popover.Dropdown>
-        <Text size="sm" fw={600} mb={4}>{t("Typing a date")}</Text>
-        <List size="xs" spacing={2}>
-          <List.Item><DateForms text={t("A day, month or year alone: `1850`, `Jan 1850`, `12 Jan 1850`, `January 12, 1850`. `1850-01-12` always works.")} /></List.Item>
-          <List.Item><DateForms text={t("Numbers like `12/1/1850` are read in your tree's date format (Preferences).")} /></List.Item>
-          <List.Item><DateForms text={t("Unsure: `about 1850`, `estimated 1850`, `calculated 1850`.")} /></List.Item>
-          <List.Item><DateForms text={t("One side only: `before 1850`, `after 1850`.")} /></List.Item>
-          <List.Item><DateForms text={t("A range: `between 1840 and 1850` (somewhere in it), or `from 1840 to 1850` (the whole time).")} /></List.Item>
-          <List.Item><DateForms text={t("Double dates: `1745/6` (the year then counted as 1745, now 1746).")} /></List.Item>
-          <List.Item><DateForms text={t("Another calendar, in brackets after the date: `12 Jan 1850 (Julian)`. Also `(Hebrew)`, `(French Republican)`, `(Islamic)`, `(Persian)`.")} /></List.Item>
-          <List.Item><DateForms text={t("Years before year 1: `44 BC`.")} /></List.Item>
-        </List>
-        <Text size="xs" c="dimmed" mt={6}>
-          <DateForms text={t("Use the words of your language. Anything that can't be read as a date is kept just as you typed it, as text only. `»` opens every detail.")} />
-        </Text>
+        <Text size="sm" fw={600} mb={4}>{title}</Text>
+        {children}
       </Popover.Dropdown>
     </Popover>
+  );
+}
+
+/** `plain`: beside a box that only reads a date, with no "»" and nothing
+ * kept as text. */
+export function DateTypingHelp({ plain }: { plain?: boolean }) {
+  return (
+    <TypingHelp label={t("What can I type in a date?")} title={t("Typing a date")}>
+      <List size="xs" spacing={2}>
+        <List.Item><DateForms text={t("A day, month or year alone: `1850`, `Jan 1850`, `12 Jan 1850`, `January 12, 1850`. `1850-01-12` always works.")} /></List.Item>
+        <List.Item><DateForms text={t("Numbers like `12/1/1850` are read in your tree's date format (Preferences).")} /></List.Item>
+        <List.Item><DateForms text={t("Unsure: `about 1850`, `estimated 1850`, `calculated 1850`.")} /></List.Item>
+        <List.Item><DateForms text={t("One side only: `before 1850`, `after 1850`.")} /></List.Item>
+        <List.Item><DateForms text={t("A range: `between 1840 and 1850` (somewhere in it), or `from 1840 to 1850` (the whole time).")} /></List.Item>
+        <List.Item><DateForms text={t("Double dates: `1745/6` (the year then counted as 1745, now 1746).")} /></List.Item>
+        <List.Item><DateForms text={t("Another calendar, in brackets after the date: `12 Jan 1850 (Julian)`. Also `(Hebrew)`, `(French Republican)`, `(Islamic)`, `(Persian)`.")} /></List.Item>
+        <List.Item><DateForms text={t("Years before year 1: `44 BC`.")} /></List.Item>
+      </List>
+      <Text size="xs" c="dimmed" mt={6}>
+        <DateForms text={plain ? t("Use the words of your language.") : t("Use the words of your language. Anything that can't be read as a date is kept just as you typed it, as text only. `»` opens every detail.")} />
+      </Text>
+    </TypingHelp>
+  );
+}
+
+/** The same for an age, which is typed in the same forms (photoMatch/
+ * ageText.ts). A test reads every example here in every language. */
+export function AgeTypingHelp() {
+  return (
+    <TypingHelp label={t("What can I type in an age?")} title={t("Typing an age")}>
+      <List size="xs" spacing={2}>
+        <List.Item><DateForms text={t("An age in years: `35`. Unsure: `about 35`, `estimated 35`.")} /></List.Item>
+        <List.Item><DateForms text={t("One side only: `before 40`, `after 60`. A baby: `before 2`.")} /></List.Item>
+        <List.Item><DateForms text={t("A range: `between 30 and 45`.")} /></List.Item>
+      </List>
+      <Text size="xs" c="dimmed" mt={6}>{t("Use the words of your language.")}</Text>
+    </TypingHelp>
   );
 }
 

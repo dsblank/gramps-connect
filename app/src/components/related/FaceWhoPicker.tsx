@@ -1,14 +1,19 @@
 // "Who is this?" for a box just drawn on a photo in the full-size view:
-// find someone in the tree, or start a new person from the typed name.
+// pick one of the likely people, find someone in the tree, or start a new person from the typed name.
 // Kept inside the lightbox's own DOM (no portals): the lightbox closes on
 // clicks that land outside the photo, and a portaled dropdown would count.
-import { Button, Group, Loader, Paper, Select, Stack, Text, TextInput } from "@mantine/core";
-import { useState, type ReactNode } from "react";
+import { Box, Button, Group, Loader, Paper, Select, Stack, Text, TextInput, UnstyledButton } from "@mantine/core";
+import { useMemo, useState, type ReactNode } from "react";
 import { t } from "../../i18n/i18n";
 import { useListSearch } from "../../store/listSearch";
 import { PERSON_VIEW } from "../../store/views";
+import { AgeTypingHelp, DateTypingHelp } from "../DateInput";
 import { pickerResultLabel } from "../RefPickerField";
 import type { FaceWho } from "../../store/markFace";
+import { formatDisplayDate, parseDisplayDate } from "../../store/placeIndex";
+import { parseAge } from "../../store/photoMatch/ageText";
+import { dateSpan, type AgeRange } from "../../store/photoMatch/match";
+import { useLikelyPeople } from "../../store/photoMatch/useLikelyPeople";
 
 const NEW_PERSON = "__new_person__";
 
@@ -20,17 +25,32 @@ function splitName(name: string): { first: string; surname: string } {
   return { first: words.slice(0, -1).join(" "), surname: words[words.length - 1] };
 }
 
-export function FaceWhoPicker({ known = [], exclude, onPick, onCancel, saveIcon }: {
+export function FaceWhoPicker({ known = [], exclude, media, marked, ages, taken, onTaken, onPick, onCancel, saveIcon }: {
   /** People to offer first (e.g. the ones pinned on the Evidence Board). */
   known?: { value: string; label: string }[];
   /** Already marked in this photo. */
   exclude: Set<string>;
-  onPick: (who: FaceWho) => void;
+  /** The photo, for suggesting who else could be in it. */
+  media: string;
+  /** People already marked in it, by handle. */
+  marked: string[];
+  /** Ages typed for them earlier. */
+  ages: ReadonlyMap<string, AgeRange>;
+  /** What was typed for when the image was made; null to show its own
+   * date. Not saved. */
+  taken: string | null;
+  onTaken: (text: string) => void;
+  /** `age` is the one typed, if any; it isn't saved. */
+  onPick: (who: FaceWho, age: AgeRange | null) => void;
   onCancel: () => void;
   /** Shown on the confirming buttons (the board's tree mark). */
   saveIcon?: ReactNode;
 }) {
   const [query, setQuery] = useState("");
+  const [ageText, setAgeText] = useState("");
+  const age = parseAge(ageText);
+  const takenDate = useMemo(() => (taken === null ? undefined : taken.trim() ? parseDisplayDate(taken.trim()) : null), [taken]);
+  const { likely, date, ranks } = useLikelyPeople({ media, marked, ages, age, taken: takenDate });
   const [draft, setDraft] = useState<{ first: string; surname: string } | null>(null);
   // The People list's own search, as in every other picker.
   const { items, loading } = useListSearch(PERSON_VIEW, query);
@@ -48,7 +68,7 @@ export function FaceWhoPicker({ known = [], exclude, onPick, onCancel, saveIcon 
   if (q.length >= 2) data.push({ value: NEW_PERSON, label: `${t("New Person")}: ${q}` });
 
   return (
-    <Paper shadow="lg" p="sm" radius="md" w={300} data-lightbox-keep onPointerDown={(e) => e.stopPropagation()}>
+    <Paper shadow="lg" p="sm" radius="md" w={350} data-lightbox-keep onPointerDown={(e) => e.stopPropagation()}>
       {draft ? (
         <Stack gap="xs">
           <Text size="sm" fw={600}>{t("New Person")}</Text>
@@ -56,7 +76,7 @@ export function FaceWhoPicker({ known = [], exclude, onPick, onCancel, saveIcon 
           <TextInput size="xs" label={t("Surname")} value={draft.surname} onChange={(e) => setDraft({ ...draft, surname: e.currentTarget.value })} />
           <Group justify="flex-end" gap="xs">
             <Button size="xs" variant="default" onClick={() => setDraft(null)}>{t("Back")}</Button>
-            <Button size="xs" disabled={!draft.first.trim() && !draft.surname.trim()} rightSection={saveIcon} onClick={() => onPick({ first: draft.first.trim(), surname: draft.surname.trim() })}>
+            <Button size="xs" disabled={!draft.first.trim() && !draft.surname.trim()} rightSection={saveIcon} onClick={() => onPick({ first: draft.first.trim(), surname: draft.surname.trim() }, age)}>
               {t("Add")}
             </Button>
           </Group>
@@ -64,6 +84,51 @@ export function FaceWhoPicker({ known = [], exclude, onPick, onCancel, saveIcon 
       ) : (
         <Stack gap="xs">
           <Text size="sm" fw={600}>{t("Who is this?")}</Text>
+          {ranks && (
+            <>
+              <Group gap="xs" align="flex-end" wrap="nowrap">
+                <TextInput
+                  size="xs"
+                  style={{ flex: 1 }}
+                  label={t("When was the image made?")}
+                  placeholder={t("about Jan 1983, before 1960, 1745/6…")}
+                  value={taken ?? formatDisplayDate(date)}
+                  error={!!takenDate && !dateSpan(takenDate)}
+                  onChange={(e) => onTaken(e.currentTarget.value)}
+                />
+                <Box mb={4} style={{ display: "inline-flex" }}><DateTypingHelp plain /></Box>
+              </Group>
+              <Group gap="xs" align="flex-end" wrap="nowrap">
+                <TextInput
+                  size="xs"
+                  style={{ flex: 1 }}
+                  label={t("How old are they in the image?")}
+                  placeholder={t("35, about 40, before 12, between 30 and 45")}
+                  value={ageText}
+                  error={!!ageText.trim() && !age}
+                  onChange={(e) => setAgeText(e.currentTarget.value)}
+                />
+                <Box mb={4} style={{ display: "inline-flex" }}><AgeTypingHelp /></Box>
+              </Group>
+            </>
+          )}
+          {likely.length > 0 && (
+            <Stack gap={2} role="group" aria-label={t("Likely people")}>
+              <Text size="xs" c="dimmed">{t("Likely people")}</Text>
+              {likely.map((p) => (
+                <UnstyledButton
+                  key={p.handle}
+                  px={6}
+                  py={3}
+                  style={{ borderRadius: "var(--mantine-radius-sm)", background: "var(--mantine-color-default-hover)" }}
+                  onClick={() => onPick({ handle: p.handle, label: p.name }, age)}
+                >
+                  <Text size="xs" fw={600} truncate>{p.name}</Text>
+                  <Text size="xs" c="dimmed" truncate title={p.reason}>{p.reason}</Text>
+                </UnstyledButton>
+              ))}
+            </Stack>
+          )}
           <Select
             size="xs"
             autoFocus
@@ -80,7 +145,7 @@ export function FaceWhoPicker({ known = [], exclude, onPick, onCancel, saveIcon 
             onChange={(v) => {
               if (!v) return;
               if (v === NEW_PERSON) setDraft(splitName(q));
-              else onPick({ handle: v, label: data.find((o) => o.value === v)?.label ?? "" });
+              else onPick({ handle: v, label: data.find((o) => o.value === v)?.label ?? "" }, age);
             }}
           />
           <Group justify="flex-end">
