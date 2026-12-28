@@ -151,15 +151,13 @@ person's age and sex, and ranks the people in your tree who could be them,
 all in your own browser. If you want the computer to look at the faces, try
 it.
 
-We thought about doing the same. We tried the kind of face model it uses on
-50 pictures from a real family tree, and it wasn't good enough for us. Out
-of 51 "faces" it found, about 20 were gravestones, leaves or documents.
-(Shoebox filters many of those out.) It found fewer than half the people in
-a group photo from 1909, and it was often 10 to 30 years off about the age of a young
-person. It was a small test, and models improve, but so far there's no AI in
-Gramps Connect.
+We thought about doing something similar, and decided against it, so far. In
+a quick try of our own, the results weren't good enough for what we wanted.
+(That says more about our quick try than about Shoebox.) Face models are
+also large, and Gramps Connect has to run well on small computers. So
+there's no AI in Gramps Connect.
 
-Even if it had been perfect, we might have left it out. You can see that
+Even if it had worked perfectly, we might have left it out. You can see that
 two girls are sisters, that a coat was made over from an older one, or that
 the boy on the end is about to laugh. Noticing is the good part. We'd rather
 the computer kept track of the family, did the arithmetic, and left the
