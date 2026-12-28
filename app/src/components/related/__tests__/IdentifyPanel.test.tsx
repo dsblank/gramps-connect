@@ -15,6 +15,8 @@ vi.mock("../../../store/photoMatch/load", () => ({
   // The cemetery is in the town.
   placesWithin: async (_token: string, places: string[]) => new Map<string, string>([...places.map((p) => [p, p] as const), ...(places.includes("dayton") ? [["cemetery", "dayton"] as const] : [])]),
 }));
+// Building a title loads the tree's places, which needs a browser's database.
+vi.mock("../../../store/placeIndex", async (original) => ({ ...(await original<object>()), displayPlaceTitle: () => null }));
 vi.mock("../../../store/relationshipPathsApi", () => ({
   fetchRelationshipPaths: async () => [{ steps: [{ label: "" }, { label: "sister" }] }],
 }));
