@@ -146,7 +146,7 @@ there too.
 
 The idea for this came from
 [Shoebox](https://github.com/Enthropic-Data-LLC/shoebox), a clever
-free program by Enthropic Data. It finds the faces in a photo, estimates each
+program by Enthropic Data. It finds the faces in a photo, estimates each
 person's age and sex, and ranks the people in your tree who could be them,
 all in your own browser. If you want the computer to look at the faces, try
 it.
