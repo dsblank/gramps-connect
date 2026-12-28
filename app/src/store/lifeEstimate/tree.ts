@@ -12,7 +12,7 @@ import { apiFetch } from "../apiFetch";
 import { batchMessage } from "./messages";
 import { loadRecords } from "../board/records";
 import { postTransaction, TransactionConflictError, type TransactionItem } from "../transactionsApi";
-import { sameEstimates, settled, storedOn, toStore, withEstimates, type StoredEstimate } from "./attributes";
+import { notFuture, sameEstimates, settled, storedOn, toStore, withEstimates, type StoredEstimate } from "./attributes";
 import { estimateLives } from "./estimate";
 import { lifeFamily, lifePerson, smallEvent, smallFamily, smallPerson, yesterday, type EventFacts, type FamilyFacts, type PersonFacts, type SmallEvent } from "./facts";
 import type { LivingSettings } from "./limits";
@@ -140,7 +140,7 @@ export function planEstimates({ people, families, events, stored }: TreeFacts, l
   const plan: EstimatePlan = { people: people.size, changes: new Map(), before: new Map(), added: 0, updated: 0, removed: 0, stored: new Map(stored) };
   for (const [handle, life] of lives) {
     const now = stored.get(handle) ?? [];
-    const next = settled(now, toStore(life), latest);
+    const next = settled(now, notFuture(toStore(life), latest + 1), latest);
     if (sameEstimates(now, next)) continue;
     plan.changes.set(handle, next);
     plan.before.set(handle, now);

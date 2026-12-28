@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { estimateDate, isEstimate, sameEstimates, settled, storedOn, toStore, withEstimates, withoutEstimates } from "../attributes";
+import { estimateDate, isEstimate, notFuture, sameEstimates, settled, storedOn, toStore, withEstimates, withoutEstimates } from "../attributes";
 import { estimateLives, type Days, type LifeFamily, type LifePerson } from "../estimate";
 import { lifePerson, smallEvent, yesterday } from "../facts";
 
@@ -122,6 +122,35 @@ describe("attributes", () => {
     expect(estimateDate(four, "death")).toBeNull();
     expect(estimateDate([four[0]], "birth")).toMatchObject({ modifier: 2 });
     expect(estimateDate([{ ...four[0], value: "2415020" }, { ...four[1] }], "birth")).toBeNull();
+  });
+  it("never reaches past today", () => {
+    const today = 2461402; // 27 December 2026
+    const e = (name: string, value: number) => ({ name, value: String(value), hidden: false });
+    const young = estimateLives([person("child"), person("mother", { birth: year(1990) })], [family(null, "mother", ["child"])], { yesterday: today - 1 }).get("child")!;
+    expect(young.birth.max).toBeGreaterThan(today);
+    const stored = notFuture(toStore(young), today);
+    expect(stored.every((s) => Number(s.value) <= today)).toBe(true);
+    expect(stored.map((s) => s.name)).toEqual(["birth_est_min", "birth_est_max", "death_est_min"]);
+    expect(notFuture([e("birth_est_min", today + 1), e("death_est_min", today + 1), e("death_est_max", today)], today)).toEqual([e("death_est_max", today)]);
+    // Stored before this was checked.
+    expect(estimateDate(toStore(young), "birth", today)).toMatchObject({ modifier: 4, dateval: [0, 0, 2004, false, 0, 0, 2026, false] });
+  });
+  it("shows a death only for someone who can't still be living", () => {
+    const today = 2461402;
+    const shown = (more: Partial<LifePerson>) => {
+      const life = estimateLives([person("a", { birth: { min: year(1931).min, max: year(1965).max }, ...more })], [], { yesterday: today - 1 }).get("a")!;
+      return estimateDate(notFuture(toStore(life), today), "death", today);
+    };
+    expect(shown({})).toBeNull();
+    expect(shown({ alive: [year(1990)] })).toBeNull();
+    // Known to be dead: not "between 1931 and", which is only their birth.
+    expect(shown({ dead: true })).toMatchObject({ modifier: 1, dateval: [0, 0, 2026, false] });
+    expect(shown({ dead: true, alive: [year(1990)] })).toMatchObject({ modifier: 4, dateval: [0, 0, 1990, false, 0, 0, 2026, false] });
+  });
+  it("doesn't move 'by today' every day", () => {
+    const e = (value: number) => [{ name: "birth_est_max", value: String(value), hidden: false }];
+    expect(settled(e(1000), e(1002), 1001)).toEqual(e(1000));
+    expect(settled(e(1000), e(900), 1001)).toEqual(e(900));
   });
   it("doesn't move 'by yesterday' every day", () => {
     const e = (value: number) => [{ name: "death_est_max", value: String(value), hidden: false }];
