@@ -252,12 +252,12 @@ function TreeHome() {
           <Stack gap="lg">
             <Panel title={t("Home Person & Family")}>
               <Stack gap="sm">
+                <WelcomeControl />
                 <HomePersonContent
                   homePerson={homePerson}
                   onChange={(person) => setHomePerson(person)}
                 />
                 <HomeFamilyContent homePersonHandle={homePerson?.handle ?? null} />
-                <WelcomeControl />
               </Stack>
             </Panel>
 
@@ -694,8 +694,8 @@ function HomePersonContent({
       ) : (
         <CircleGlyphButton
           glyph="+"
-          label={t("Set home person")}
-          textLabel={t("Set home person")}
+          label={t("Set a personal home person")}
+          textLabel={t("Set a personal home person")}
           onClick={() => setOpened(true)}
         />
       )}
@@ -810,8 +810,8 @@ function HomeFamilyContent({ homePersonHandle }: { homePersonHandle: string | nu
       ) : (
         <CircleGlyphButton
           glyph="+"
-          label={t("Set home family")}
-          textLabel={t("Set home family")}
+          label={t("Set a personal home family")}
+          textLabel={t("Set a personal home family")}
           onClick={() => setOpened(true)}
         />
       )}

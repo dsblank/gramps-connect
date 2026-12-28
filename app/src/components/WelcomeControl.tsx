@@ -64,7 +64,7 @@ export function WelcomeControl() {
     <>
       {article ? (
         <Group gap="xs" wrap="nowrap">
-          {/* Laid out like the home person and family above it. */}
+          {/* Laid out like the home person and family below it. */}
           <Anchor href={formatHash({ viewKey: WELCOME_KEY })} underline="never" c="inherit" style={{ minWidth: 0 }}>
             <Group gap="sm" wrap="nowrap">
               <Center w={48} h={48} style={{ flex: "none" }}><Image src={iconBlog} alt="" w={35} h={35} /></Center>
@@ -74,7 +74,7 @@ export function WelcomeControl() {
           {canChange && <CircleGlyphButton glyph="✎" label={t("Change welcome page for all")} onClick={open} size={16} />}
         </Group>
       ) : (
-        <CircleGlyphButton glyph="+" label={t("Set welcome page for all")} textLabel={t("Set welcome page for all")} onClick={open} />
+        <CircleGlyphButton glyph="+" label={t("Set a welcome page for all")} textLabel={t("Set a welcome page for all")} onClick={open} />
       )}
       <Modal opened={opened} onClose={() => setOpened(false)} title={t("Welcome page")} size="sm">
         <Text size="sm" mb="sm">{t("Pick an article for Guests to see first when they open this family tree. Everyone else still starts at Home, with a link to it.")}</Text>
