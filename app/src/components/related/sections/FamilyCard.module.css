@@ -5,6 +5,14 @@
   min-width: 0;
 }
 
+/* CardButton in the design system: the look of the Map/Timeline/Graphs
+ * buttons above, so it reads as something to click though its names are
+ * plain text. */
+button.card {
+  border-color: transparent;
+  background: var(--gc-accent-tint);
+}
+
 button.card:hover {
-  background: var(--mantine-color-default-hover);
+  background: var(--gc-accent-tint-hover);
 }

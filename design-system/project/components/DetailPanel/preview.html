@@ -1,4 +1,4 @@
-<!-- @dsCard group="Records" height=360 subtitle="A person: header, actions, sections" -->
+<!-- @dsCard group="Records" height=380 subtitle="A person: header, actions, sections" -->
 <!doctype html>
 <html>
 <head><meta charset="utf-8"><title>DetailPanel — preview</title>
@@ -15,6 +15,9 @@
   .label { font-weight: 600; display: flex; align-items: center; gap: var(--gc-spacing-xs); flex-wrap: wrap; }
   .rows { padding: 4px 0 0 var(--gc-spacing-md); display: flex; flex-direction: column; gap: var(--gc-spacing-sm); }
   a { color: var(--gc-link); text-decoration: none; }
+  .card { align-self: flex-start; padding: 6px 10px; border: 0; border-radius: var(--gc-radius-sm); background: var(--gc-accent-tint); color: var(--gc-text);
+          font: inherit; text-align: left; cursor: pointer; }
+  .card:hover { background: var(--gc-accent-tint-hover); }
   a:hover { text-decoration: underline; }
   .tag { display: inline-flex; align-items: center; height: 20px; padding: 0 10px; border-radius: 1000px; font: 700 11px/1 var(--gc-font-body);
          text-transform: uppercase; letter-spacing: .25px; }
@@ -37,7 +40,7 @@
   </div>
   <div>
     <div class="label">Parents</div>
-    <div class="rows"><a href="#">Lincoln, Thomas</a><a href="#">Hanks, Nancy</a></div>
+    <div class="rows"><button class="card">Lincoln, Thomas &amp; Hanks, Nancy</button></div>
   </div>
 </div>
 </body>

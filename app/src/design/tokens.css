@@ -52,6 +52,9 @@
   --gc-surface-alt: #f8f9fa;
   --gc-accent: #2777d3;
   --gc-on-accent: #fff;
+  --gc-accent-tint: rgba(39, 119, 211, 0.1);
+  --gc-accent-tint-hover: rgba(39, 119, 211, 0.12);
+  --gc-on-accent-tint: #2777d3;
   --gc-link: #2777d3;
   --gc-selection: #1866ba;
   --gc-danger: #e03131;
@@ -74,6 +77,9 @@
     --gc-surface-alt: #2e2e2e;
     --gc-accent: #2777d3;
     --gc-on-accent: #fff;
+    --gc-accent-tint: rgba(79, 145, 218, 0.15);
+    --gc-accent-tint-hover: rgba(79, 145, 218, 0.2);
+    --gc-on-accent-tint: #cfe0f5;
     --gc-link: #4f91da;
     --gc-selection: #2777d3;
     --gc-danger: #e03131;
@@ -97,6 +103,9 @@
   --gc-surface-alt: #2e2e2e;
   --gc-accent: #2777d3;
   --gc-on-accent: #fff;
+  --gc-accent-tint: rgba(79, 145, 218, 0.15);
+  --gc-accent-tint-hover: rgba(79, 145, 218, 0.2);
+  --gc-on-accent-tint: #cfe0f5;
   --gc-link: #4f91da;
   --gc-selection: #2777d3;
   --gc-danger: #e03131;

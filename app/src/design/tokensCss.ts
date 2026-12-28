@@ -27,6 +27,9 @@ export function modeValues(mode: "light" | "dark"): [string, string][] {
     ["surface-alt", dark ? mantine.dark[6] : mantine.gray[0]],
     ["accent", tokens.brandBlue[tokens.accentShade[mode]]],
     ["on-accent", DEFAULT_THEME.white],
+    ["accent-tint", tokens.accentTint[mode]],
+    ["accent-tint-hover", tokens.accentTintHover[mode]],
+    ["on-accent-tint", tokens.onAccentTint[mode]],
     ["link", tokens.brandBlue[dark ? DARK_LINK_STEP : tokens.accentShade.light]],
     ["selection", tokens.selection[tokens.selectionShade[mode]]],
     // Delete buttons and error text: Mantine's red at dangerShade.
