@@ -153,9 +153,7 @@ it.
 
 We thought about doing something similar, and decided against it, so far. In
 a quick try of our own, the results weren't good enough for what we wanted.
-(That says more about our quick try than about Shoebox.) Face models are
-also large, and Gramps Connect has to run well on small computers. So
-there's no AI in Gramps Connect.
+So there's no AI in Gramps Connect.
 
 Even if it had worked perfectly, we might have left it out. You can see that
 two girls are sisters, that a coat was made over from an older one, or that
