@@ -119,6 +119,19 @@ window.TOUR = {
         {
           "img": "victoria",
           "cam": [
+            754,
+            330,
+            2.2
+          ],
+          "cur": [
+            790,
+            357
+          ],
+          "text": "Then drag a box around a face. We start with the one we're sure of: the woman in the bonnet."
+        },
+        {
+          "img": "victoria",
+          "cam": [
             1090,
             280,
             1.8
@@ -128,7 +141,7 @@ window.TOUR = {
             255
           ],
           "click": true,
-          "text": "Drag a box around a face, and the panel asks: Who is this? We type her name, and pick Queen Victoria."
+          "text": "The panel asks: Who is this? We type her name, and pick Queen Victoria from the tree."
         },
         {
           "img": "likely",

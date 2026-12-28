@@ -26,6 +26,9 @@ On a photo's page, **Identify people** opens it full size. Drag a box
 around a face and the panel asks **Who is this?** Our first box goes around
 the woman in the bonnet, and we type her name: Queen Victoria.
 
+![A yellow box drawn around the woman's face, and the Who is this? panel beside it with "Victoria Hanover" typed and Queen Victoria, 1819 to 1901, offered from the tree](img/who-is-this-victoria.jpg)
+*Drag a box, type a name, and pick her from the tree.*
+
 Then we box the man standing near her. This time the panel has ideas of its
 own.
 
