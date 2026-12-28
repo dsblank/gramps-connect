@@ -27,6 +27,7 @@ import { addCaption, addFootnote } from "./articleExtensions";
 import { HIGHLIGHT_COLOR, noteExtensions } from "./noteExtensions";
 import { t, N_ } from "../../i18n/i18n";
 import articleClasses from "../articleText.module.css";
+import { TablePanel } from "./TablePanel";
 import classes from "./NoteEditor.module.css";
 
 /** Record types a note can link to (gramps' own styledtexteditor.py list). */
@@ -47,7 +48,7 @@ const FONT_COLORS = [
   "#0B7285", "#1864AB", "#5F3DC4", "#A61E4D", "#862E9C", "#868E96",
 ];
 
-type Panel = null | "record" | "image" | "map" | "card";
+type Panel = null | "record" | "image" | "map" | "card" | "table";
 
 /** What a card can show (articleCards.ts). */
 const CARD_TARGETS = LINK_TARGETS.filter((x) => x.value === "person" || x.value === "family");
@@ -222,10 +223,15 @@ function PickerPanel({ editor, panel, onClose }: { editor: Editor; panel: Exclud
     <Paper withBorder p="xs" m="xs" radius="sm">
       <Stack gap="xs">
         <Group justify="space-between" wrap="nowrap">
-          <Text size="sm" fw={500}>{panel === "image" ? t("Insert image") : panel === "map" ? t("Insert map of a place") : panel === "card" ? t("Person or family card") : t("Link to a record")}</Text>
+          <Text size="sm" fw={500}>{panel === "image" ? t("Insert image") : panel === "map" ? t("Insert map of a place") : panel === "card" ? t("Person or family card") : panel === "table" ? t("Table from a saved filter") : t("Link to a record")}</Text>
           <CloseButton size="sm" onClick={onClose} aria-label={t("Close")} />
         </Group>
-        {panel === "record" || panel === "card" ? (
+        {panel === "table" ? (
+          <TablePanel onInsert={(block) => {
+            insertBlock(block);
+            onClose();
+          }} />
+        ) : panel === "record" || panel === "card" ? (
           <Select
             size="xs"
             data={(panel === "card" ? CARD_TARGETS : LINK_TARGETS).map((x) => ({ value: x.value, label: t(x.label) }))}
@@ -245,7 +251,7 @@ function PickerPanel({ editor, panel, onClose }: { editor: Editor; panel: Exclud
             <Text size="xs" c="dimmed">{t("or choose existing media below")}</Text>
           </Group>
         )}
-        <RecordPicker
+        {panel !== "table" && <RecordPicker
           key={type}
           view={view}
           searchField="gramps_id"
@@ -253,7 +259,7 @@ function PickerPanel({ editor, panel, onClose }: { editor: Editor; panel: Exclud
           renderLabel={(item) => pickerResultLabel(type, item)}
           placeholder={view.simpleSearch?.placeholder ?? t("Search…")}
           onPick={pick}
-        />
+        />}
         {error && <Text size="xs" c="red">{error}</Text>}
       </Stack>
     </Paper>
@@ -274,7 +280,7 @@ function WordMenu({ label, children }: { label: string; children: React.ReactNod
   );
 }
 
-function InsertMenu({ editor, onCard }: { editor: Editor; onCard: () => void }) {
+function InsertMenu({ editor, onPanel }: { editor: Editor; onPanel: (panel: Panel) => void }) {
   return (
     <WordMenu label={t("Insert")}>
       <Menu.Item onClick={() => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}>{t("Table")}</Menu.Item>
@@ -283,7 +289,8 @@ function InsertMenu({ editor, onCard }: { editor: Editor; onCard: () => void }) 
       <Menu.Item onClick={() => editor.chain().focus().setHorizontalRule().run()}>{t("Dividing line")}</Menu.Item>
       <Menu.Item onClick={() => editor.chain().focus().toggleCodeBlock().run()}>{t("Text as typed (code)")}</Menu.Item>
       <Menu.Divider />
-      <Menu.Item onClick={onCard}>{t("Person or family card")}</Menu.Item>
+      <Menu.Item onClick={() => onPanel("card")}>{t("Person or family card")}</Menu.Item>
+      <Menu.Item onClick={() => onPanel("table")}>{t("Table from a saved filter")}</Menu.Item>
     </WordMenu>
   );
 }
@@ -438,7 +445,7 @@ export function NoteEditor({
         </RichTextEditor.ControlsGroup>
         {article && editor && (
           <RichTextEditor.ControlsGroup>
-            <InsertMenu editor={editor} onCard={() => setPanel("card")} />
+            <InsertMenu editor={editor} onPanel={setPanel} />
             {editor.isActive("table") && <TableMenu editor={editor} />}
             <RichTextEditor.Control
               active={panel === "map"}

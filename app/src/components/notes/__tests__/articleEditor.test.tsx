@@ -41,6 +41,12 @@ describe("the article editor", () => {
     expect(stored()).toBe(EVERYTHING);
   });
 
+  it("starts a table's code from three backticks and its name", () => {
+    open("");
+    type("```table for p in people(): row(p)");
+    expect(stored().trimEnd()).toBe("```table\nfor p in people(): row(p)\n```");
+  });
+
   it("starts blocks from typed signs, but not from dates and birth marks", () => {
     open("");
     type("- one");

@@ -6,8 +6,10 @@ import { useRef, type CSSProperties, type ReactNode } from "react";
 import { Anchor } from "@mantine/core";
 import { articleTextToDoc, footnotesOf, type Footnotes } from "../store/articleMarkdown";
 import { isBibliographyMarker, parseCardBlock, parseMapBlock, type PmNode, type StyledText } from "../store/styledText";
+import { TABLE_LANGUAGE } from "../store/tableCode";
 import { NoteText, renderInlineNode } from "./related/NoteText";
 import { ArticleCardView } from "./ArticleCardView";
+import { ArticleTableView } from "./ArticleTableView";
 import { PostMap } from "./PostMap";
 import type { OnNavigate } from "./related/types";
 import { t } from "../i18n/i18n";
@@ -123,8 +125,11 @@ function renderBlock(block: PmNode, key: number, context: Context): ReactNode {
           <div>{inner()}</div>
         </li>
       );
-    case "codeBlock":
-      return <pre key={key}><code>{block.content?.map((n) => n.text).join("")}</code></pre>;
+    case "codeBlock": {
+      const code = (block.content ?? []).map((n) => n.text).join("");
+      if (block.attrs?.language === TABLE_LANGUAGE) return <ArticleTableView key={key} code={code} onNavigate={context.onNavigate} />;
+      return <pre key={key}><code>{code}</code></pre>;
+    }
     case "table": {
       const [head, ...rows] = block.content ?? [];
       const cells = (row: PmNode) => (row.content ?? []).map((cell, i) => {
