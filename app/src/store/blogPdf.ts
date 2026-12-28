@@ -30,7 +30,8 @@ import {
 } from "./citationBibliography";
 import type { DisplaySettings } from "./displaySettings";
 import { articleDoc, footnotesOf, isMarkdownArticle } from "./articleMarkdown";
-import { cssColor, isBibliographyMarker, isSafeExternalUrl, parseGrampsLink, parseMapBlock, type PmNode, type StyledText } from "./styledText";
+import { cardLines, cardTitle, fetchArticleCard, publicCard, type ArticleCard } from "./articleCards";
+import { cssColor, isBibliographyMarker, isSafeExternalUrl, parseCardBlock, parseGrampsLink, parseMapBlock, type PmNode, type StyledText } from "./styledText";
 import { BLOG_VIEW, MEDIA_VIEW } from "./views";
 import { boxKey, resolveBox, type BoxOwner } from "./mediaBoxes";
 import { fetchPostMap, postMapPicture, type PostMapPicture } from "./postMaps";
@@ -77,6 +78,8 @@ export interface BlogPdfSource {
   inlineBoxes: Map<string, number[]>;
   /** Each place a `{{map place=…}}` names: its name, whether it is private, and its picture (null when it could not be drawn). */
   maps: Map<string, { title: string; private: boolean; picture: PostMapPicture | null }>;
+  /** Each person or family a card shows, by handle. */
+  cards: Map<string, ArticleCard>;
   /** The Citations and Sources the text links to, in order. */
   cited: CitedRecord[];
   data: BibliographyData;
@@ -136,6 +139,18 @@ export function mapsIn(doc: PmNode): string[] {
   return [...out];
 }
 
+/** The people and families the text shows cards of. */
+function cardsIn(doc: PmNode): { type: ArticleCard["type"]; handle: string }[] {
+  const out = new Map<string, { type: ArticleCard["type"]; handle: string }>();
+  const walk = (node: PmNode) => {
+    const block = node.type === "paragraph" ? parseCardBlock(node) : null;
+    if (block) out.set(block.handle, block);
+    node.content?.forEach(walk);
+  };
+  walk(doc);
+  return [...out.values()];
+}
+
 /** The records the text cites, in order of first mention. */
 export function citedRecords(doc: PmNode): CitedRecord[] {
   const seen = new Set<string>();
@@ -157,6 +172,7 @@ export function blogSourceFromDetail(
   inlineMedia: Map<string, boolean>,
   inlineBoxes: Map<string, number[]> = new Map(),
   maps: BlogPdfSource["maps"] = new Map(),
+  cards: BlogPdfSource["cards"] = new Map(),
 ): BlogPdfSource {
   const notes = (detail.extended?.notes as { text?: StyledText; private?: boolean }[] | undefined) ?? [];
   const note = notes[0];
@@ -178,6 +194,7 @@ export function blogSourceFromDetail(
     inlineMedia,
     inlineBoxes,
     maps,
+    cards,
     cited: citedRecords(doc),
     data,
   };
@@ -213,7 +230,12 @@ export async function gatherBlogPdf(handle: string, signal?: AbortSignal): Promi
     const info = await fetchPostMap(token, place);
     if (info) maps.set(place, { title: info.title, private: info.private, picture: await postMapPicture(info) });
   }));
-  return blogSourceFromDetail(detail, data, inlineMedia, inlineBoxes, maps);
+  const cards: BlogPdfSource["cards"] = new Map();
+  await Promise.all(cardsIn(doc).map(async ({ type, handle: record }) => {
+    const card = await fetchArticleCard(token, type, record);
+    if (card) cards.set(record, card);
+  }));
+  return blogSourceFromDetail(detail, data, inlineMedia, inlineBoxes, maps, cards);
 }
 
 // --- step 2: plan ------------------------------------------------------------
@@ -230,6 +252,8 @@ export interface BlogPdfPlan {
   inlineMedia: Set<string>;
   /** The places whose maps are written out. */
   maps: Set<string>;
+  /** The cards written out, without what's left out of them. */
+  cards: Map<string, ArticleCard>;
   /** The citations and sources kept; a left-out one gets no mark. */
   data: BibliographyData;
   photosLeftOut: number;
@@ -257,6 +281,10 @@ export function planBlogPdf(source: BlogPdfSource, options: BlogPdfOptions): Blo
     media,
     inlineMedia: new Set(inline),
     maps: new Set([...source.maps].filter(([, m]) => keep || !m.private).map(([h]) => h)),
+    cards: new Map([...source.cards].flatMap(([h, card]) => {
+      const shown = keep ? card : publicCard(card);
+      return shown ? [[h, shown] as const] : [];
+    })),
     data: { citations, sources },
     photosLeftOut: source.media.length - media.length + new Set(imagesInText.filter((h) => !inline.includes(h))).size,
     sourcesLeftOut: source.cited.filter((c) => known(c) && !shown(c)).length,
@@ -452,6 +480,7 @@ export async function buildBlogPdf(source: BlogPdfSource, plan: BlogPdfPlan, opt
     ...inlineImagesIn(source.doc)
       .filter((w) => plan.inlineMedia.has(w.handle))
       .map((w) => ({ handle: w.handle, rect: w.ref ? source.inlineBoxes.get(boxKey(w.handle, w.ref)) : undefined })),
+    ...[...plan.cards.values()].flatMap((card) => card.people).flatMap((p) => (p.photo ? [{ handle: p.photo.handle, rect: p.photo.rect }] : [])),
   ];
   const images = new Map<string, LoadedImage>();
   let failedImages = 0;
@@ -726,6 +755,13 @@ export async function buildBlogPdf(source: BlogPdfSource, plan: BlogPdfPlan, opt
       const style: RunStyle = { ...base, size, bold: cell?.type === "tableHeader" || undefined };
       const out: (Run[] | LoadedImage)[] = [];
       for (const para of cell?.content ?? []) {
+        // Too narrow for a card: just the name.
+        const cardOf = parseCardBlock(para);
+        if (cardOf) {
+          const card = plan.cards.get(cardOf.handle);
+          if (card) out.push([{ text: cardTitle(card), style }]);
+          continue;
+        }
         let pending: PmNode[] = [];
         const flush = () => {
           if (pending.length) out.push(runsOf(pending, style));
@@ -839,6 +875,41 @@ export async function buildBlogPdf(source: BlogPdfSource, plan: BlogPdfPlan, opt
     y += 2;
   };
 
+  /** The photo, or both partners', beside the name and dates, in a frame. */
+  const cardBlock = (card: ArticleCard, x0: number, columnWidth: number) => {
+    const pad = 3;
+    const cardWidth = Math.min(columnWidth, 120);
+    const photos = card.people.flatMap((p) => {
+      const img = p.photo && imageFor(p.photo.handle, p.photo.rect);
+      if (!img) return [];
+      const scale = Math.min(20 / img.width, 24 / img.height);
+      return [{ img, w: img.width * scale, h: img.height * scale }];
+    });
+    const textLeft = pad + photos.reduce((sum, p) => sum + p.w + pad, 0);
+    const lines = [
+      ...layLines([{ text: cardTitle(card), style: { ...base, bold: true } }], base.size, cardWidth - textLeft - pad),
+      ...cardLines(card).flatMap((text) => layLines([{ text, style: { size: 9, color: DIM_COLOR } }], 9, cardWidth - textLeft - pad)),
+    ];
+    const height = Math.max(lines.reduce((sum, l) => sum + l.height, 0), ...photos.map((p) => p.h)) + 2 * pad;
+    y += 2;
+    ensure(height);
+    const cardTop = y;
+    doc.setDrawColor(RULE_COLOR);
+    doc.setLineWidth(0.2);
+    doc.rect(x0, cardTop, cardWidth, height);
+    let x = x0 + pad;
+    for (const { img, w, h } of photos) {
+      doc.addImage(img.data, img.format, x, cardTop + pad, w, h);
+      x += w + pad;
+    }
+    y = cardTop + pad;
+    for (const line of lines) {
+      line.draw(x0 + textLeft);
+      y += line.height;
+    }
+    y = cardTop + height + 2;
+  };
+
   const blocks = (content: PmNode[] | undefined, x0: number, columnWidth: number) => {
     for (const node of content ?? []) {
       switch (node.type) {
@@ -856,6 +927,12 @@ export async function buildBlogPdf(source: BlogPdfSource, plan: BlogPdfPlan, opt
               if (shown.title) paragraph([{ text: shown.title, style: { size: 9, color: DIM_COLOR } }], 9, x0, columnWidth);
               y += 2;
             }
+            break;
+          }
+          const cardOf = parseCardBlock(node);
+          if (cardOf) {
+            const card = plan.cards.get(cardOf.handle);
+            if (card) cardBlock(card, x0, columnWidth);
             break;
           }
           textBlock(node.content ?? [], base, x0, columnWidth);

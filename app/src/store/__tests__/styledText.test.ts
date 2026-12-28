@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  IMAGE_PLACEHOLDER, cssColor, isBibliographyMarker, mapBlockText, parseMapBlock, docToStyledText, mediaLink, sameStyledText, styledTextToDoc, type StyledText,
+  IMAGE_PLACEHOLDER, cssColor, isBibliographyMarker, parseCardBlock, parseMapBlock, recordBlock, docToStyledText, mediaLink, sameStyledText, styledTextToDoc, type StyledText,
 } from "../styledText";
 
 function roundTrip(text: StyledText): StyledText {
@@ -134,9 +134,28 @@ describe("styledText", () => {
 
   it("reads the place a map paragraph names", () => {
     const para = (text: string) => styledTextToDoc({ string: text }).content![0];
-    expect(parseMapBlock(para(mapBlockText("P1")))).toEqual({ place: "P1" });
+    expect(parseMapBlock(para("{{map place=P1}}"))).toEqual({ place: "P1" });
     expect(parseMapBlock(para(" {{map place=abc123}} "))).toEqual({ place: "abc123" });
     expect(parseMapBlock(para("{{map}}"))).toBeNull();
     expect(parseMapBlock(para("a {{map place=P1}}"))).toBeNull();
+  });
+
+  it("stores a map or card as a line that links to its record", () => {
+    const stored = docToStyledText({ type: "doc", content: [recordBlock("card", "Person", "I1", "Smith, {Anna} | b"), recordBlock("map", "Place", "P1", "Vienna")] });
+    expect(stored.string).toBe("{{card: Smith, Anna | b}}\n{{map: Vienna}}");
+    expect(stored.tags!.map((tag) => tag.value)).toEqual(["gramps://Person/handle/I1", "gramps://Place/handle/P1"]);
+    const [card, map] = styledTextToDoc(stored).content!;
+    expect(parseCardBlock(card)).toEqual({ type: "person", handle: "I1" });
+    expect(parseMapBlock(card)).toBeNull();
+    expect(parseMapBlock(map)).toEqual({ place: "P1" });
+    expect(parseCardBlock(map)).toBeNull();
+  });
+
+  it("shows a card only for a line that is one, linked to a person or family", () => {
+    const line = (text: string, value: string) => styledTextToDoc({ string: text, tags: [{ name: "link", value, ranges: [[0, text.length]] }] }).content![0];
+    expect(parseCardBlock(line("{{card: A & B}}", "gramps://Family/handle/F1"))).toEqual({ type: "family", handle: "F1" });
+    expect(parseCardBlock(line("{{card: Town}}", "gramps://Place/handle/P1"))).toBeNull();
+    expect(parseCardBlock(line("see {{card: A}}", "gramps://Person/handle/I1"))).toBeNull();
+    expect(parseCardBlock(styledTextToDoc({ string: "{{card: A}}" }).content![0])).toBeNull();
   });
 });

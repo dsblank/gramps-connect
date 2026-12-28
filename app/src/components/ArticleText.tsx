@@ -5,8 +5,9 @@
 import { useRef, type CSSProperties, type ReactNode } from "react";
 import { Anchor } from "@mantine/core";
 import { articleTextToDoc, footnotesOf, type Footnotes } from "../store/articleMarkdown";
-import { isBibliographyMarker, parseMapBlock, type PmNode, type StyledText } from "../store/styledText";
+import { isBibliographyMarker, parseCardBlock, parseMapBlock, type PmNode, type StyledText } from "../store/styledText";
 import { NoteText, renderInlineNode } from "./related/NoteText";
+import { ArticleCardView } from "./ArticleCardView";
 import { PostMap } from "./PostMap";
 import type { OnNavigate } from "./related/types";
 import { t } from "../i18n/i18n";
@@ -93,6 +94,8 @@ function renderBlock(block: PmNode, key: number, context: Context): ReactNode {
       if (isBibliographyMarker(block)) return <p key={key}><em style={{ opacity: 0.6 }}>{t("The sources are listed here in the PDF.")}</em></p>;
       const map = parseMapBlock(block);
       if (map) return <div key={key}><PostMap place={map.place} /></div>;
+      const card = parseCardBlock(block);
+      if (card) return <ArticleCardView key={key} type={card.type} handle={card.handle} onNavigate={context.onNavigate} />;
       return <p key={key}>{block.content?.length ? inline() : <br />}</p>;
     }
     case "heading": {
