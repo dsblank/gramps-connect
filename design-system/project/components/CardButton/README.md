@@ -1,8 +1,9 @@
 # CardButton
 
 A block of content that is one button: clicking anywhere on it opens the
-thing it describes. On a person's page, each family under Parents and
-Families is one.
+thing it describes: each family under Parents and Families on a person's
+page, each name in the Identify people panel, a person or family card in an
+article.
 
 - `gc-accent-tint` background, `gc-accent-tint-hover` under the pointer,
   corners `gc-radius-sm`, no outline and no arrow. The blue says "click me",
@@ -15,9 +16,13 @@ Families is one.
 - When it stands for the record already on screen, it is not a button: a
   `gc-border` outline, no tint, and a bold label.
 
+Not for a list where one option is picked (citation templates, a story's
+slides): there the same blue marks the selected one, so options that aren't
+selected stay plain.
+
 Use it when several names or lines lead to one place. When each name leads
 somewhere of its own, use a list of links instead (see DetailPanel).
 
-Static rendition of `FamilyCard`
-(`app/src/components/related/sections/shared.tsx`). The app shows a Gramps
+Static rendition of `CardButton` (`app/src/components/CardButton.tsx`) as
+`FamilyCard` uses it (`related/sections/shared.tsx`). The app shows a Gramps
 icon before each name; the preview leaves them out.
