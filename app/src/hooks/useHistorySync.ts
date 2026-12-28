@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { BOARD_KEY, formatHash, HOME_KEY, isBoardKey, isForeignRoute, isStorelessKey, isVisualKey, parseHash, type VisualSubject } from "../hash";
+import { isGuest } from "../auth/auth";
+import { BOARD_KEY, formatHash, HOME_KEY, isBoardKey, isForeignRoute, isStorelessKey, isVisualKey, namesPage, parseHash, WELCOME_KEY, type HashRoute, type VisualSubject } from "../hash";
 import { getViewStore } from "../store/registry";
 import { VIEWS } from "../store/views";
 import { useViewStore } from "./useViewStore";
@@ -20,10 +21,17 @@ export interface ForeignTreeLink {
   hash: string;
 }
 
+/** The location's route. An address that names no page opens Home, or for a
+ * Guest the welcome page (which goes on to Home when the tree has none). */
+function readRoute(): HashRoute {
+  const route = parseHash();
+  return !namesPage() && isGuest() ? { ...route, viewKey: WELCOME_KEY } : route;
+}
+
 /** The location's route, or Home in its place when the route belongs to
  * another tree: its handles mean nothing here, so nothing of it is applied. */
 function readLocalRoute() {
-  const route = parseHash();
+  const route = readRoute();
   return isForeignRoute(route) ? { ...route, viewKey: HOME_KEY, handle: null, subject: null } : route;
 }
 
@@ -100,7 +108,7 @@ export function useHistorySync(): {
     async function applyHash() {
       applyingHash.current = true;
       try {
-        const route = parseHash();
+        const route = readRoute();
         if (isForeignRoute(route)) {
           setForeignTree({ treeId: route.treeId!, hash: window.location.hash });
           // Mid-session (a pasted link), nothing else would undo it: the
@@ -171,7 +179,7 @@ export function useHistorySync(): {
     });
     lastLocalHash.current = next;
     if (window.location.hash !== next) {
-      const current = parseHash();
+      const current = readRoute();
       // An older link with no tree formats, here, with this session's --
       // so a fresh load of one just gets the tree spelled in.
       if (formatHash({ ...current, treeId: current.treeId ?? undefined }) === next || isForeignRoute(current)) {

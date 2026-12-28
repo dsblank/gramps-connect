@@ -127,6 +127,27 @@ export function BlogArticle({ author, change, media, note, markdown, onNavigate,
   );
 }
 
+/** An article as fetched, laid out. `change` is left out of the welcome
+ * page, where it would mean nothing to a visitor. */
+export function FetchedArticle({ detail, showChange = true, onNavigate, footer }: {
+  detail: ObjectDetail;
+  showChange?: boolean;
+  onNavigate: OnNavigate;
+  footer?: ReactNode;
+}) {
+  return (
+    <BlogArticle
+      author={typeof detail.author === "string" ? detail.author : undefined}
+      change={showChange && typeof detail.change === "number" ? detail.change : undefined}
+      media={zipRefs<MediaTarget>(detail.media_list, detail.extended?.media).map(({ ref, target }) => ({ handle: ref.ref, mime: target?.mime, rect: ref.rect }))}
+      note={noteTextOf(detail)}
+      markdown={isMarkdownArticle(detail)}
+      onNavigate={onNavigate}
+      footer={footer}
+    />
+  );
+}
+
 export function BlogPostView({ handle, opened, onClose, onNavigate }: {
   handle: string | null;
   opened: boolean;
@@ -154,10 +175,6 @@ export function BlogPostView({ handle, opened, onClose, onNavigate }: {
       cancelled = true;
     };
   }, [handle, opened]);
-
-  const mediaRows = detail ? zipRefs<MediaTarget>(detail.media_list, detail.extended?.media) : [];
-  const note = detail ? noteTextOf(detail) : null;
-  const markdown = isMarkdownArticle(detail);
 
   // Close before navigating: in the Blog view onNavigate only previews into
   // AsideSplit's bottom Reference-detail pane, which this fullscreen Modal
@@ -202,12 +219,8 @@ export function BlogPostView({ handle, opened, onClose, onNavigate }: {
                   </Group>
                 )}
                 {detail && (
-                  <BlogArticle
-                    author={typeof detail.author === "string" ? detail.author : undefined}
-                    change={typeof detail.change === "number" ? detail.change : undefined}
-                    media={mediaRows.map(({ ref, target }) => ({ handle: ref.ref, mime: target?.mime, rect: ref.rect }))}
-                    note={note}
-                    markdown={markdown}
+                  <FetchedArticle
+                    detail={detail}
                     onNavigate={navigate}
                     footer={
                       <Anchor component="button" type="button" onClick={() => navigate("source", detail.handle)}>

@@ -27,7 +27,7 @@ export interface Session {
   items: TimelineItem[];
 }
 
-const HIDDEN_PAGES = new Set(["visited", "home", "search"]);
+const HIDDEN_PAGES = new Set(["visited", "home", "welcome", "search"]);
 
 /** Steps kept for timing but not listed: being away, Home, this page
  * itself, and Search all's empty page. */

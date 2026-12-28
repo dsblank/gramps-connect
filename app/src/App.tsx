@@ -11,7 +11,7 @@ import { useMediaQuery } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 import { EVENT_VIEW, PLACE_VIEW, VIEWS, type ViewConfig } from "./store/views";
 import { getViewStore } from "./store/registry";
-import { HOME_KEY, isBoardKey, isStorelessKey, isVisualKey, setRouteTreeSource, type VisualKey } from "./hash";
+import { HOME_KEY, WELCOME_KEY, isBoardKey, isStorelessKey, isVisualKey, setRouteTreeSource, type VisualKey } from "./hash";
 import { BoardView } from "./components/board/BoardView";
 import { startTreeColumnsSync } from "./store/treeColumnMedia";
 import { loadLinkedPerson } from "./store/homePersonPreference";
@@ -24,6 +24,7 @@ import { getI18nSnapshot, setLanguage, subscribe as subscribeI18n, t, N_ } from 
 import { LoginForm } from "./auth/LoginForm";
 import { Sidebar } from "./components/Sidebar";
 import { HomeView } from "./components/HomeView";
+import { WelcomeView } from "./components/WelcomeView";
 import { MenuBar } from "./components/MenuBar";
 import { UserMenu } from "./components/UserMenu";
 import { GrampsTreeStatus } from "./components/GrampsTreeStatus";
@@ -342,6 +343,7 @@ function AuthenticatedApp() {
   // with nothing to plot: a dashboard, not a per-record page.
   const visualKey = isVisualKey(activeKey) ? activeKey : null;
   const isHome = activeKey === HOME_KEY;
+  const isWelcome = activeKey === WELCOME_KEY;
   const isBoard = isBoardKey(activeKey);
   // `view` is null on a visual or Home page -- the table, the panes and the
   // filter bar all key off it, and none of them belong there. `statusView`
@@ -350,10 +352,10 @@ function AuthenticatedApp() {
   // progress to show, just the live-sync badge.
   const statusView = visualKey
     ? VISUAL_STATUS_VIEW[visualKey] ?? null
-    : isHome || isBoard
+    : isHome || isWelcome || isBoard
     ? null
     : VIEWS.find((v) => v.key === activeKey)!;
-  const view = visualKey || isHome || isBoard ? null : statusView;
+  const view = visualKey || isHome || isWelcome || isBoard ? null : statusView;
 
   // Narrow window: there's no room left for the 50/50 side-by-side split,
   // so the detail panes move *under* the table inside Main instead. Read
@@ -523,7 +525,7 @@ function AuthenticatedApp() {
         // the width. Clicking a marker or a dot navigates to that record in
         // Places or Events, where they take over again. Same for Home: no
         // selected record, nothing for a detail pane to show.
-        aside={stacked || visualKey || isHome || isBoard ? undefined : { width: asideWidth ?? "50%", breakpoint: 0 }}
+        aside={stacked || visualKey || isHome || isWelcome || isBoard ? undefined : { width: asideWidth ?? "50%", breakpoint: 0 }}
         // Stacked: no docked footer either. A permanently pinned 36px strip
         // is a poor trade for vertical space that's already scarce, and it's
         // what pane 3 was ending up jammed against -- the same StatusBar
@@ -619,6 +621,7 @@ function AuthenticatedApp() {
               to its content and Main scrolls past it like it already does
               for the stacked detail panes below. */}
           {isHome && <HomeView />}
+          {isWelcome && <WelcomeView />}
           {/* The Evidence Board: one case file's board, the height of the
               window like a visual. Keyed by the case so switching cases
               starts fresh. */}

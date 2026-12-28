@@ -23,6 +23,7 @@ import {
   type AnniversaryItem, type AnniversaryWindow,
 } from "../store/upcomingAnniversaries";
 import { BlogPostView } from "./BlogPostView";
+import { WelcomeControl } from "./WelcomeControl";
 import { CircleGlyphButton } from "./CircleGlyphButton";
 import { RecordPicker } from "./RecordPicker";
 import { personLabel, pickerResultLabel } from "./RefPickerField";
@@ -256,6 +257,7 @@ function TreeHome() {
                   onChange={(person) => setHomePerson(person)}
                 />
                 <HomeFamilyContent homePersonHandle={homePerson?.handle ?? null} />
+                <WelcomeControl />
               </Stack>
             </Panel>
 
