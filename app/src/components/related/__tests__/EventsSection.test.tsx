@@ -15,6 +15,8 @@ vi.mock("../../../store/placeIndex", async (original) => ({
 
 import { EventsSection } from "../sections/EventsSection";
 
+const on = (year: number, sortval: number) => ({ _class: "Date", calendar: 0, modifier: 0, quality: 0, newyear: 0, text: "", dateval: [0, 0, year, false], sortval, format: null });
+
 // Stored out of date order, so a place matched up after sorting would
 // land on the wrong event.
 const PERSON = {
@@ -22,9 +24,9 @@ const PERSON = {
   event_ref_list: [{ ref: "E1", role: "Primary" }, { ref: "E2", role: "Primary" }, { ref: "E3", role: "Primary" }],
   extended: {
     events: [
-      { handle: "E1", type: "Residence", description: "Boarder", place: "PL1", date: { sortval: 300 } },
-      { handle: "E2", type: "Census", description: "", place: "PL2", date: { sortval: 200 } },
-      { handle: "E3", type: "Birth", description: "", place: "", date: { sortval: 100 } },
+      { handle: "E1", type: "Residence", description: "Boarder", place: "PL1", date: on(1861, 300) },
+      { handle: "E2", type: "Census", description: "", place: "PL2", date: on(1851, 200) },
+      { handle: "E3", type: "Birth", description: "", place: "", date: on(1840, 100) },
     ],
   },
   profile: { events: [{ place: "Rhyl, Wales" }, { place: "Chester, England" }, { place: "" }] },
@@ -40,9 +42,9 @@ beforeEach(() => {
 });
 
 describe("EventsSection", () => {
-  it("shows each event's description and place under it, in date order", () => {
+  it("shows each event's place in its link and its description under it, in date order", () => {
     show();
-    const order = [/^Birth/, /^Census/, "Chester, England", /^Residence/, "Boarder · Rhyl, Wales"].map((text) => screen.getByText(text));
+    const order = ["Birth: 1840", "Census: 1851, Chester, England", "Residence: 1861, Rhyl, Wales", "Boarder"].map((text) => screen.getByText(text));
     for (let i = 1; i < order.length; i++) {
       expect(order[i - 1].compareDocumentPosition(order[i]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
@@ -51,8 +53,18 @@ describe("EventsSection", () => {
   it("titles the place as the display settings say, as of the event's date", () => {
     displayPlaceTitle.mockReturnValue("Rhyl");
     show();
-    expect(screen.getByText("Boarder · Rhyl")).toBeInTheDocument();
-    expect(displayPlaceTitle).toHaveBeenCalledWith("PL1", { sortval: 300 });
+    expect(screen.getByRole("button", { name: "Residence: 1861, Rhyl" })).toBeInTheDocument();
+    expect(displayPlaceTitle).toHaveBeenCalledWith("PL1", on(1861, 300));
+  });
+
+  it("leaves no stray comma for an event with a place but no date", () => {
+    show({
+      ...PERSON,
+      event_ref_list: [{ ref: "E1", role: "Primary" }],
+      extended: { events: [{ handle: "E1", gramps_id: "E0001", type: "Residence", description: "", place: "PL1" }] },
+      profile: { events: [{ place: "Rhyl, Wales" }] },
+    } as unknown as ObjectDetail);
+    expect(screen.getByRole("button", { name: "[E0001] Residence: Rhyl, Wales" })).toBeInTheDocument();
   });
 
   it("starts open, and remembers being closed", async () => {

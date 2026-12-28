@@ -129,10 +129,10 @@ export function RefRow({ type, handle, obj, refMeta, refOwner, countTarget, onNa
   /** Overrides summaryLine(type, obj) -- for the rare row that needs to
    * show something other than the target's own default summary (e.g.
    * FamiliesSection showing just the *other* spouse's name rather than
-   * both family members). */
+   * both family members, or EventsSection adding the event's place). */
   label?: string;
   /** A dimmed line of plain text under the label, for what tells similar
-   * rows apart (EventsSection's description and place). */
+   * rows apart (EventsSection's description). */
   details?: string;
   /** SortableList.tsx's drag grip, rendered first in the row -- set by
    * sections whose list order matters (Media, Children, Enclosing places). */
