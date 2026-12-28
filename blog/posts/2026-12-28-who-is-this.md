@@ -152,14 +152,17 @@ all in your own browser. If you want the computer to look at the faces, try
 it.
 
 We thought about doing something similar. A quick try of our own wasn't good
-enough for what we wanted, but that isn't why there's no AI in Gramps
-Connect. We left it out, so far, because working it out yourself is the fun
-part.
+enough for what we wanted, but that isn't why we didn't use it. We left it
+out, so far, because working it out yourself is the fun part.
 
 You can see that two girls are sisters, that a coat was made over from an
 older one, or that everyone is in black. Are they in mourning? Then a death
 in the tree might give you the year. We'd rather the computer kept track of
 the family, did the arithmetic, and left the detective work to you.
+
+In fact, Gramps Connect doesn't use AI for anything in the app. It's
+designed for humans researching family stories. Discovering these stories
+is what drives us.
 
 ## For fellow detectives
 
