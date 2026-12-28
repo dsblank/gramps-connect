@@ -157,7 +157,8 @@ So there's no AI in Gramps Connect.
 
 Even if it had worked perfectly, we might have left it out. You can see that
 two girls are sisters, that a coat was made over from an older one, or that
-the boy on the end is about to laugh. Noticing is the good part. We'd rather
+everyone is in black. Are they in mourning? Then a death in the tree might
+give you the year. Noticing is the good part. We'd rather
 the computer kept track of the family, did the arithmetic, and left the
 detective work to you.
 
