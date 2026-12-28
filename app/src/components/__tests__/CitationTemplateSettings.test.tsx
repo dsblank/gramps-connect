@@ -8,6 +8,11 @@ import { DEFAULT_DISPLAY_SETTINGS, type DisplaySettings } from "../../store/disp
 
 vi.mock("../CitationFormatPreview", () => ({ CitationFormatPreview: () => null }));
 
+vi.mock("../../store/citationTemplate", async (orig) => ({
+  ...(await orig<object>()),
+  selectForHandles: vi.fn(async () => new Map([["R1", new Map([["name", "Chronicling America"]])]])),
+}));
+
 import { CitationTemplateSettings } from "../CitationTemplateSettings";
 
 Element.prototype.scrollIntoView ??= () => {};
@@ -118,5 +123,20 @@ describe("Preferences > Citations", () => {
     await user.clear(input);
     await user.type(input, "Unknown");
     expect(add).toBeDisabled();
+  });
+
+  it("lists the repositories that have a template, by name, to take out", async () => {
+    const user = userEvent.setup();
+    const byRepository = [{ repository: "R1", formatter: "legacy" }, { repository: "R2", formatter: "enhanced" }];
+    renderWithProviders(<Harness initial={{ ...DEFAULT_DISPLAY_SETTINGS.citation, byRepository }} />);
+    const row = (await screen.findByText("Chronicling America")).closest("tr")!;
+    expect(screen.getByText("A deleted or private repository")).toBeInTheDocument();
+    await user.click(within(row).getByRole("button", { name: "Remove" }));
+    expect(latest.byRepository).toEqual([{ repository: "R2", formatter: "enhanced" }]);
+  });
+
+  it("says nothing about repositories when none has a template", () => {
+    renderWithProviders(<Harness />);
+    expect(screen.queryByText("Templates for repositories")).toBeNull();
   });
 });

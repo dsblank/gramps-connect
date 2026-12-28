@@ -19,7 +19,7 @@ export interface SourceTemplatesSet {
 }
 
 /** Sets every source in `handles` to template `name` ("" removes their
- * own choice, so they use the template for their kind of source, else the
+ * own choice, so they use the template for their repository or kind, else the
  * tree's), as one transaction labelled `message`. A source deleted since
  * it was selected is left out. */
 export async function setSourceTemplates(handles: string[], name: string, message: string): Promise<SourceTemplatesSet> {

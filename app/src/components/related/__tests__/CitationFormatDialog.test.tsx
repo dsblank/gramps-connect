@@ -14,6 +14,9 @@ vi.mock("../../../store/citationTemplate", async (orig) => ({ ...(await orig<obj
 vi.mock("../../../store/citationFormat", async (orig) => ({ ...(await orig<object>()), fetchRepositoryName: vi.fn(async () => "County Archive") }));
 
 
+const rights = vi.hoisted(() => ({ owner: false }));
+vi.mock("../../../auth/auth", async (orig) => ({ ...(await orig<object>()), hasPermissions: () => rights.owner }));
+
 import { CitationFormatDialog } from "../CitationFormatDialog";
 
 const records: Records = {
@@ -104,5 +107,48 @@ describe("CitationFormatDialog", () => {
         citationFields={null} sourceAsks="" citationAsks="" onCancel={() => {}} onApply={async () => {}} />,
     );
     expect(screen.getByRole("button", { name: /The template for Newspaper sources \(Newspaper\)/ })).toBeInTheDocument();
+  });
+
+  describe("for every source from the repository", () => {
+    const newspaper = { handle: "S1", title: "Leeds Mercury", reporef_list: [{ ref: "R1", media_type: "Newspaper" }] };
+    const settings = normalizeDisplaySettings({
+      citation: { formatter: "legacy", templates: [], byRepository: [{ repository: "R1", formatter: "builtin:Newspaper" }] },
+    });
+    const open = (over: object = {}) => {
+      stored.records = records;
+      const onApply = vi.fn(async () => {});
+      renderWithProviders(
+        <CitationFormatDialog settings={settings} isCitation source={newspaper} citationHandle="C1" citationFields={{ page: "p. 14" }}
+          sourceAsks="" citationAsks="" onCancel={() => {}} onApply={onApply} {...over} />,
+      );
+      return onApply;
+    };
+
+    it("isn't offered to someone who can't change the tree's settings, who still sees where the template comes from", async () => {
+      rights.owner = false;
+      open();
+      expect(await screen.findByRole("button", { name: /The template for sources from County Archive \(Newspaper\)/ })).toBeInTheDocument();
+      expect(screen.queryByRole("radio", { name: /All citations from/ })).toBeNull();
+    });
+
+    it("shows the repository's template as chosen, and takes it away with the tree's", async () => {
+      rights.owner = true;
+      const user = (await import("@testing-library/user-event")).default.setup();
+      const onApply = open();
+      await user.click(await screen.findByRole("radio", { name: "All citations from County Archive" }));
+      expect(screen.getByRole("button", { name: /^✓ Newspaper/ })).toHaveAttribute("aria-pressed", "true");
+      expect(screen.getByRole("button", { name: "Apply" })).toBeDisabled();
+      await user.click(screen.getByRole("button", { name: /The tree's template \(Legacy\)/ }));
+      await user.click(screen.getByRole("button", { name: "Apply" }));
+      expect(onApply).toHaveBeenCalledWith("repository", "");
+    });
+
+    it("says when the source's own template will keep it as it is", async () => {
+      rights.owner = true;
+      const user = (await import("@testing-library/user-event")).default.setup();
+      open({ sourceAsks: "Book" });
+      await user.click(await screen.findByRole("radio", { name: "All citations from County Archive" }));
+      expect(screen.getByText(/This source has its own, so it stays as it is/)).toBeInTheDocument();
+    });
   });
 });

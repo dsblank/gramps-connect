@@ -1,17 +1,20 @@
 // The Formatted citation section's Format dialog: every format the tree
 // offers, each with this record already written out in it, so choosing
 // is seeing. Nothing changes until Apply, which sets (or, for the
-// default, removes) one "Citation template" attribute.
+// default, removes) one "Citation template" attribute, or, for every
+// source from the repository, the tree's setting for it.
 import { useEffect, useState } from "react";
 import { Anchor, Button, Group, Loader, Modal, SegmentedControl, Stack, Text, UnstyledButton } from "@mantine/core";
 import { hasPermissions } from "../../auth/auth";
 import { openPreferences } from "../../store/preferencesOpener";
 import type { GrampsDate } from "@gramps-connect/gramps-date";
 import {
+  BUILTIN_NAMES,
   CITATION_FORMATTERS,
   allCitationTemplates,
   builtinTemplatesFor,
   chooseCitationFormat,
+  repositoryChoice,
   type CitationFormatChoice,
   type DisplaySettings,
 } from "../../store/displaySettings";
@@ -21,7 +24,7 @@ import {
   citationFormatterName,
   fetchRepositoryName,
   formattedCitationLines,
-  sourceMediaType,
+  sourceKind,
   type SourceFields,
 } from "../../store/citationFormat";
 import { renderTemplateFor, type TemplateRun } from "../../store/citationTemplate";
@@ -29,9 +32,9 @@ import { loadTemplateRecords, templateLines } from "../../store/templateLocal";
 import type { Records } from "../../store/board/records";
 import { CITATION_VIEW, SOURCE_VIEW } from "../../store/views";
 import { CitationLinesView, plainLines } from "./CitationLines";
-import { t } from "../../i18n/i18n";
+import { t, tx } from "../../i18n/i18n";
 
-export type FormatScope = "source" | "citation";
+export type FormatScope = "repository" | "source" | "citation";
 
 interface RawSource extends SourceFields {
   handle?: string;
@@ -47,6 +50,9 @@ interface Option {
   /** The heading it's listed under, for a built-in template. */
   group?: string;
 }
+
+/** A format's name as its card has it. */
+const choiceName = (choice: CitationFormatChoice) => choice.template?.name ?? citationFormatterLabel(choice.formatter ?? "legacy");
 
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
@@ -75,15 +81,21 @@ export function CitationFormatDialog({
   onApply: (scope: FormatScope, name: string) => Promise<void>;
 }) {
   const [scope, setScope] = useState<FormatScope>(isCitation && citationAsks ? "citation" : "source");
-  const asked = scope === "citation" ? citationAsks : sourceAsks;
+  // The first repository, the one a formatted citation names. Its template
+  // is one of the tree's settings, so only an Owner or Admin can set it.
+  const repoRef = source.reporef_list?.[0];
+  const canSetRepository = !!repoRef?.ref && hasPermissions("EditTree");
+  const repositorySet = repoRef?.ref ? repositoryChoice(settings, repoRef.ref) : null;
+  const repositoryAsks = repositorySet ? repositorySet.template?.name ?? BUILTIN_NAMES[repositorySet.formatter ?? "legacy"] : "";
+  const asked = scope === "citation" ? citationAsks : scope === "source" ? sourceAsks : repositoryAsks;
   const [selected, setSelected] = useState<string>(asked);
   const [applying, setApplying] = useState(false);
-  useEffect(() => setSelected(scope === "citation" ? citationAsks : sourceAsks), [scope, citationAsks, sourceAsks]);
+  useEffect(() => setSelected(asked), [scope, asked]);
 
   // Every way the record can be written, whichever option leads to it.
   const named: Option[] = [
     ...CITATION_FORMATTERS.map((f) => ({
-      value: citationFormatterLabel(f),
+      value: BUILTIN_NAMES[f],
       label: citationFormatterLabel(f),
       choice: { formatter: f, template: null } as CitationFormatChoice,
     })),
@@ -101,17 +113,23 @@ export function CitationFormatDialog({
     group: b.group === "website" ? t("Websites") : t("General"),
   }));
   const templates = allCitationTemplates(settings);
-  // A source that chooses nothing uses the template set for its kind
-  // (its first repository's Media type), else the tree's.
-  const mediaType = sourceMediaType(source);
-  const sourceDefault = chooseCitationFormat(settings, "", mediaType);
-  const sourceDefaultName = sourceDefault.choice.template?.name ?? citationFormatterLabel(sourceDefault.choice.formatter ?? "legacy");
+  // Enhanced needs the first repository's name, and so do the labels.
+  const [repoName, setRepoName] = useState<string | null | undefined>(undefined);
+  const repoLabel = repoName || tx("from", "this repository");
+  // A source that chooses nothing uses the template set for its first
+  // repository, else for its Media type there, else the tree's. A
+  // repository that's given none leaves it to the last two.
+  const kind = sourceKind(source);
+  const sourceDefault = chooseCitationFormat(settings, "", scope === "repository" ? { ...kind, repository: "" } : kind);
+  const sourceDefaultName = choiceName(sourceDefault.choice);
   const fallback: Option =
     scope === "citation"
-      ? { value: "", label: t("Same as its source"), choice: chooseCitationFormat(settings, sourceAsks, mediaType).choice }
+      ? { value: "", label: t("Same as its source"), choice: chooseCitationFormat(settings, sourceAsks, kind).choice }
       : {
           value: "",
-          label: sourceDefault.byMediaType
+          label: sourceDefault.byRepository
+            ? `${t("The template for sources from {repository}").replace("{repository}", repoLabel)} (${sourceDefaultName})`
+            : sourceDefault.byMediaType
             ? `${t("The template for {type} sources").replace("{type}", t(sourceDefault.byMediaType))} (${sourceDefaultName})`
             : `${t("The tree's template")} (${citationFormatterName(settings.citation)})`,
           choice: sourceDefault.choice,
@@ -120,9 +138,6 @@ export function CitationFormatDialog({
   const asPasted: Option = { value: AS_PASTED, label: t("As pasted"), choice: null };
   const options = scope === "citation" ? [fallback, ...named, asPasted, ...builtins] : [fallback, ...named, ...builtins];
 
-  // Enhanced needs the first repository's name.
-  const [repoName, setRepoName] = useState<string | null | undefined>(undefined);
-  const repoRef = source.reporef_list?.[0];
   useEffect(() => {
     if (!repoRef?.ref) {
       setRepoName(null);
@@ -191,18 +206,34 @@ export function CitationFormatDialog({
 
   const changed = !same(selected, asked) || (selected === "") !== (asked === "");
 
+  const scopes: { value: FormatScope; label: string }[] = [
+    ...(canSetRepository ? [{ value: "repository" as const, label: t("All citations from {repository}").replace("{repository}", repoLabel) }] : []),
+    { value: "source", label: t("All citations of this source") },
+    ...(isCitation ? [{ value: "citation" as const, label: t("Only this citation") }] : []),
+  ];
+
   return (
     <Modal opened onClose={onCancel} title={t("Template")} size="lg">
       <Stack gap="sm">
-        {isCitation && (
+        {scopes.length > 1 && (
           <SegmentedControl
+            fullWidth
             value={scope}
             onChange={(value) => setScope(value as FormatScope)}
-            data={[
-              { value: "source", label: t("All citations of this source") },
-              { value: "citation", label: t("Only this citation") },
-            ]}
+            // Under each other when one holds a repository's name, which can be long.
+            orientation={canSetRepository ? "vertical" : "horizontal"}
+            data={scopes}
           />
+        )}
+        {scope === "repository" && (
+          <Text size="xs">
+            {t("For every source from {repository}, sources added later included, unless the source or the citation chose its own template.").replace("{repository}", repoLabel)}
+            {citationAsks
+              ? ` ${t("This citation has its own, so it stays as it is.")}`
+              : sourceAsks
+                ? ` ${t("This source has its own, so it stays as it is.")}`
+                : ""}
+          </Text>
         )}
         <Text size="xs" c="dimmed">
           {t("How the citation is written: from its fields with a template, or as pasted. Each one is shown with this record written out in it: pick one, then Apply.")}

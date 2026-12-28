@@ -4,7 +4,7 @@
 // much a format must match to recognise one. Nothing is hidden in code:
 // what pasting uses is shown, and editable, here. Everything edits the
 // Preferences draft; nothing is stored until the panel's Save.
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ActionIcon, Badge, Button, Code, Collapse, Combobox, Group, List, Modal, Paper, NumberInput, Select, Stack, Table, Text, Textarea, TextInput } from "@mantine/core";
 import {
   BUILTIN_TEMPLATES,
@@ -22,6 +22,8 @@ import {
   type TreeCitationTemplate,
 } from "../store/displaySettings";
 import { citationFormatterLabel } from "../store/citationFormat";
+import { selectForHandles } from "../store/citationTemplate";
+import { REPOSITORY_VIEW } from "../store/views";
 import {
   ENHANCED_TEMPLATE,
   LEGACY_TEMPLATE,
@@ -188,6 +190,7 @@ export function CitationTemplateSettings({
       templates: citation.templates.filter((tpl) => tpl.id !== id),
       // Kinds of source that used it go back to the default.
       byMediaType: citation.byMediaType.filter((e) => e.formatter !== id),
+      byRepository: citation.byRepository.filter((e) => e.formatter !== id),
     });
   }
 
@@ -211,6 +214,7 @@ export function CitationTemplateSettings({
         template={active}
       />
       <MediaTypeTemplates citation={citation} canEdit={canEdit} onChange={onChange} />
+      <RepositoryTemplates citation={citation} canEdit={canEdit} onChange={onChange} />
 
       {/* Before the templates: they're written with these names. */}
       <CitationElementsSettings citation={citation} canEdit={canEdit} onChange={onChange} />
@@ -493,6 +497,125 @@ const SUGGESTED_FOR_MEDIA_TYPE: Record<string, string> = {
   Manuscript: "Archive record",
 };
 
+/** What sources of some sort (`heading`) are written with: a template
+ * each, to change or take out. */
+function TemplateTable({
+  heading,
+  citation,
+  canEdit,
+  rows,
+  onSet,
+  onRemove,
+}: {
+  heading: string;
+  citation: CitationSettings;
+  canEdit: boolean;
+  /** `label` names the row's template menu for screen readers. */
+  rows: { key: string; name: string; label: string; formatter: string }[];
+  onSet: (key: string, formatter: string) => void;
+  onRemove: (key: string) => void;
+}) {
+  if (!rows.length) return null;
+  const data = formatterData(citation);
+  // A built-in the tree has its own copy of is listed as the copy.
+  const shownFormatter = (id: string) => {
+    const builtin = BUILTIN_TEMPLATES.find((b) => b.id === id);
+    const copy = builtin && citation.templates.find((tpl) => tpl.name.trim().toLowerCase() === builtin.name.trim().toLowerCase());
+    return copy ? copy.id : id;
+  };
+  return (
+    <Table withTableBorder verticalSpacing={4}>
+      <Table.Thead>
+        <Table.Tr>
+          <Table.Th>{heading}</Table.Th>
+          <Table.Th>{t("Template")}</Table.Th>
+          <Table.Th />
+        </Table.Tr>
+      </Table.Thead>
+      <Table.Tbody>
+        {rows.map((row) => (
+          <Table.Tr key={row.key}>
+            <Table.Td>
+              <Text size="sm">{row.name}</Text>
+            </Table.Td>
+            <Table.Td>
+              <Select
+                size="xs"
+                aria-label={row.label}
+                disabled={!canEdit}
+                allowDeselect={false}
+                value={shownFormatter(row.formatter)}
+                onChange={(value) => value && onSet(row.key, value)}
+                data={data}
+              />
+            </Table.Td>
+            <Table.Td>
+              {canEdit && (
+                <Group justify="flex-end">
+                  <ActionIcon size="sm" variant="subtle" color="red" onClick={() => onRemove(row.key)} aria-label={t("Remove")}>
+                    ✕
+                  </ActionIcon>
+                </Group>
+              )}
+            </Table.Td>
+          </Table.Tr>
+        ))}
+      </Table.Tbody>
+    </Table>
+  );
+}
+
+/** "Templates for repositories": the ones set with "All citations from
+ * ..." in a Template dialog, to see, change or take out. Nothing at all
+ * until there is one. */
+function RepositoryTemplates({
+  citation,
+  canEdit,
+  onChange,
+}: {
+  citation: CitationSettings;
+  canEdit: boolean;
+  onChange: (next: CitationSettings) => void;
+}) {
+  const rows = citation.byRepository;
+  const set = (next: CitationSettings["byRepository"]) => onChange({ ...citation, byRepository: next });
+  // Only handles are kept, so the names are asked for: null until then.
+  const [names, setNames] = useState<Map<string, string> | null>(null);
+  const handles = rows.map((r) => r.repository).sort().join(" ");
+  useEffect(() => {
+    if (!handles) return;
+    const controller = new AbortController();
+    selectForHandles(REPOSITORY_VIEW.endpoint, handles.split(" "), ["name"], controller.signal)
+      .then((found) => setNames(new Map([...found].map(([handle, v]) => [handle, String(v.get("name") ?? "")]))))
+      .catch(() => {});
+    return () => controller.abort();
+  }, [handles]);
+  if (!rows.length) return null;
+  const nameOf = (handle: string) => (names ? names.get(handle) ?? t("A deleted or private repository") : "…");
+
+  return (
+    <Stack gap="xs">
+      <Text fw={600}>{t("Templates for repositories")}</Text>
+      <Text size="xs" c="dimmed">
+        {t("A source whose first repository is one of these uses its template here, before the one for its kind of source, unless the source or the citation chose another. To add a repository, open one of its sources or citations and choose Template.")}
+      </Text>
+      <TemplateTable
+        heading={t("Repository")}
+        citation={citation}
+        canEdit={canEdit}
+        rows={rows.map((row) => ({
+          key: row.repository,
+          name: nameOf(row.repository),
+          label: t("Template for sources from {repository}").replace("{repository}", nameOf(row.repository)),
+          formatter: row.formatter,
+        }))}
+        onSet={(key, formatter) => set(rows.map((r) => (r.repository === key ? { ...r, formatter } : r)))}
+        onRemove={(key) => set(rows.filter((r) => r.repository !== key))}
+      />
+    </Stack>
+  );
+}
+
 /** "Templates for kinds of source": a template for each Media type (of a
  * source's first repository reference), used by sources and citations
  * that don't choose their own (chooseCitationFormat). */
@@ -519,14 +642,6 @@ function MediaTypeTemplates({
         : addName.length > 60
           ? t("At most 60 characters")
           : null;
-  const data = formatterData(citation);
-
-  // A built-in the tree has its own copy of is listed as the copy.
-  const shownFormatter = (id: string) => {
-    const builtin = BUILTIN_TEMPLATES.find((b) => b.id === id);
-    const copy = builtin && citation.templates.find((tpl) => tpl.name.trim().toLowerCase() === builtin.name.trim().toLowerCase());
-    return copy ? copy.id : id;
-  };
 
   function add(typed: string) {
     // Gramps' own types in their own spelling, so the suggestion is found.
@@ -544,46 +659,19 @@ function MediaTypeTemplates({
       <Text size="xs" c="dimmed">
         {t("A source whose first repository has one of these media types uses its template here, unless the source or the citation chose another. The media type is set on the source's repository, in its Repositories list: one of Gramps' own, or one you name.")}
       </Text>
-      {rows.length > 0 && (
-        <Table withTableBorder verticalSpacing={4}>
-          <Table.Thead>
-            <Table.Tr>
-              <Table.Th>{t("Media type")}</Table.Th>
-              <Table.Th>{t("Template")}</Table.Th>
-              <Table.Th />
-            </Table.Tr>
-          </Table.Thead>
-          <Table.Tbody>
-            {rows.map((row) => (
-              <Table.Tr key={row.mediaType}>
-                <Table.Td>
-                  <Text size="sm">{t(row.mediaType)}</Text>
-                </Table.Td>
-                <Table.Td>
-                  <Select
-                    size="xs"
-                    aria-label={t("Template for {type} sources").replace("{type}", t(row.mediaType))}
-                    disabled={!canEdit}
-                    allowDeselect={false}
-                    value={shownFormatter(row.formatter)}
-                    onChange={(value) => value && set(rows.map((r) => (r.mediaType === row.mediaType ? { ...r, formatter: value } : r)))}
-                    data={data}
-                  />
-                </Table.Td>
-                <Table.Td>
-                  {canEdit && (
-                    <Group justify="flex-end">
-                      <ActionIcon size="sm" variant="subtle" color="red" onClick={() => set(rows.filter((r) => r.mediaType !== row.mediaType))} aria-label={t("Remove")}>
-                        ✕
-                      </ActionIcon>
-                    </Group>
-                  )}
-                </Table.Td>
-              </Table.Tr>
-            ))}
-          </Table.Tbody>
-        </Table>
-      )}
+      <TemplateTable
+        heading={t("Media type")}
+        citation={citation}
+        canEdit={canEdit}
+        rows={rows.map((row) => ({
+          key: row.mediaType,
+          name: t(row.mediaType),
+          label: t("Template for {type} sources").replace("{type}", t(row.mediaType)),
+          formatter: row.formatter,
+        }))}
+        onSet={(key, formatter) => set(rows.map((r) => (r.mediaType === key ? { ...r, formatter } : r)))}
+        onRemove={(key) => set(rows.filter((r) => r.mediaType !== key))}
+      />
       {canEdit && (
         <Group gap="xs" align="flex-start">
           <Stack gap={2} w={240}>

@@ -7,7 +7,7 @@
 // endnote, and so does the Citation panel.
 import type { GrampsDate } from "@gramps-connect/gramps-date";
 import { formatDisplayDate } from "./placeIndex";
-import type { CitationFormatter } from "./displaySettings";
+import type { CitationFormatter, SourceKind } from "./displaySettings";
 import { API_BASE } from "../config";
 import { getToken } from "../auth/auth";
 import { apiFetch } from "./apiFetch";
@@ -129,6 +129,15 @@ export function sourceMediaType(source: object | null | undefined): string {
     name = typeof string === "string" && string.trim() ? string : typeof value === "number" ? grampsTypeName("SourceMediaType", value) : "";
   }
   return typeof name === "string" && name.trim() && name !== "Unknown" ? name.trim() : "";
+}
+
+/** What decides a source's format when neither it nor its citation chose
+ * one (chooseCitationFormat): its first repository, and its Media type
+ * there. */
+export function sourceKind(source: object | null | undefined): SourceKind {
+  const refs = (source as { reporef_list?: unknown } | null | undefined)?.reporef_list;
+  const ref = Array.isArray(refs) ? (refs[0] as { ref?: unknown } | undefined)?.ref : undefined;
+  return { repository: typeof ref === "string" ? ref : "", mediaType: sourceMediaType(source) };
 }
 
 /** `attributeList` with the attribute of `type` set to `text`: replaced
