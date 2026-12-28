@@ -151,16 +151,15 @@ person's age and sex, and ranks the people in your tree who could be them,
 all in your own browser. If you want the computer to look at the faces, try
 it.
 
-We thought about doing something similar, and decided against it, so far. In
-a quick try of our own, the results weren't good enough for what we wanted.
-So there's no AI in Gramps Connect.
+We thought about doing something similar. A quick try of our own wasn't good
+enough for what we wanted, but that isn't why there's no AI in Gramps
+Connect. We left it out, so far, because working it out yourself is the fun
+part.
 
-Even if it had worked perfectly, we might have left it out. You can see that
-two girls are sisters, that a coat was made over from an older one, or that
-everyone is in black. Are they in mourning? Then a death in the tree might
-give you the year. Noticing is the good part. We'd rather
-the computer kept track of the family, did the arithmetic, and left the
-detective work to you.
+You can see that two girls are sisters, that a coat was made over from an
+older one, or that everyone is in black. Are they in mourning? Then a death
+in the tree might give you the year. We'd rather the computer kept track of
+the family, did the arithmetic, and left the detective work to you.
 
 ## For fellow detectives
 
