@@ -29,7 +29,8 @@ import {
   type CitedRecord,
 } from "./citationBibliography";
 import type { DisplaySettings } from "./displaySettings";
-import { cssColor, isBibliographyMarker, isSafeExternalUrl, parseGrampsLink, parseMapBlock, styledTextToDoc, type PmNode, type StyledText } from "./styledText";
+import { articleDoc, footnotesOf, isMarkdownArticle } from "./articleMarkdown";
+import { cssColor, isBibliographyMarker, isSafeExternalUrl, parseGrampsLink, parseMapBlock, type PmNode, type StyledText } from "./styledText";
 import { BLOG_VIEW, MEDIA_VIEW } from "./views";
 import { boxKey, resolveBox, type BoxOwner } from "./mediaBoxes";
 import { fetchPostMap, postMapPicture, type PostMapPicture } from "./postMaps";
@@ -126,10 +127,12 @@ export function inlineImagesIn(doc: PmNode): { handle: string; ref?: BoxOwner }[
 /** The places the text shows maps of. */
 export function mapsIn(doc: PmNode): string[] {
   const out = new Set<string>();
-  for (const para of doc.content ?? []) {
-    const block = parseMapBlock(para);
+  const walk = (node: PmNode) => {
+    const block = node.type === "paragraph" ? parseMapBlock(node) : null;
     if (block) out.add(block.place);
-  }
+    node.content?.forEach(walk);
+  };
+  walk(doc);
   return [...out];
 }
 
@@ -157,7 +160,7 @@ export function blogSourceFromDetail(
 ): BlogPdfSource {
   const notes = (detail.extended?.notes as { text?: StyledText; private?: boolean }[] | undefined) ?? [];
   const note = notes[0];
-  const doc = styledTextToDoc(note?.text?.string ? note.text : null);
+  const doc = articleDoc(note?.text?.string ? note.text : null, isMarkdownArticle(detail));
   const media = zipRefs<{ mime?: string; desc?: string; private?: boolean }>(detail.media_list, detail.extended?.media)
     .filter(({ target }) => target?.mime?.startsWith("image/"))
     .map(({ ref, target }) => {
@@ -185,7 +188,7 @@ export async function gatherBlogPdf(handle: string, signal?: AbortSignal): Promi
   const token = await getToken();
   const detail = await fetchObjectExtended(token, BLOG_VIEW, handle);
   const notes = (detail.extended?.notes as { text?: StyledText }[] | undefined) ?? [];
-  const doc = styledTextToDoc(notes[0]?.text?.string ? notes[0].text : null);
+  const doc = articleDoc(notes[0]?.text?.string ? notes[0].text : null, isMarkdownArticle(detail));
   const cited = citedRecords(doc);
   const images = [...new Set(imagesIn(doc))];
   const [data, rawImages] = await Promise.all([
@@ -332,6 +335,12 @@ const NOTE_PT = 9.5;
 const TEXT_COLOR = "#222222";
 const DIM_COLOR = "#666666";
 const LINK_COLOR = "#1c5fb4";
+const RULE_COLOR = "#cccccc";
+const CODE_COLOR = "#f1f1f1";
+const HEADING_PT = [18, 15.5, 13.5, 12, 11, 11];
+/** jsPDF's built-in fixed-width font, which has only Western European letters. */
+const MONO_FONT = "courier";
+const monoCovers = (text: string) => /^[\x20-\x7e\u00a0-\u00ff]*$/.test(text);
 /** Pictures of text (scripts the embedded fonts can't draw), pixels per mm. */
 const RASTER_PX_PER_MM = 300 / 25.4;
 const BROWSER_FONT = `"${PDF_FONT_FAMILY}", "Noto Sans", system-ui, sans-serif`;
@@ -351,11 +360,17 @@ function hexColor(value: unknown): string | undefined {
 }
 
 /** A paragraph's text nodes as runs, with a superscript mark after each
- * span that links to a cited record, and a web link's address after it. */
-export function paragraphRuns(nodes: PmNode[], base: RunStyle, marks: Map<string, string>): Run[] {
+ * span that links to a cited record, and a web link's address after it. A
+ * footnote's mark is in brackets ("[1]"), so it isn't taken for a source's. */
+export function paragraphRuns(nodes: PmNode[], base: RunStyle, marks: Map<string, string>, footnotes: Map<string, number> = new Map()): Run[] {
   const runs: Run[] = [];
   const hrefOf = (node: PmNode | undefined) => String(node?.marks?.find((m) => m.type === "link")?.attrs?.href ?? "");
   nodes.forEach((node, i) => {
+    if (node.type === "footnoteRef") {
+      const number = footnotes.get(String(node.attrs?.label ?? ""));
+      if (number) runs.push({ text: `[${number}]`, style: { size: base.size, color: base.color, superscript: true } });
+      return;
+    }
     if (node.type !== "text" || !node.text) return;
     const style: RunStyle = { ...base };
     for (const mark of node.marks ?? []) {
@@ -367,6 +382,10 @@ export function paragraphRuns(nodes: PmNode[], base: RunStyle, marks: Map<string
         case "strike": style.strike = true; break;
         case "superscript": style.superscript = true; break;
         case "subscript": style.subscript = true; break;
+        case "code":
+          style.mono = true;
+          style.highlight ??= CODE_COLOR;
+          break;
         case "fontcolor": style.color = hexColor(value) ?? style.color; break;
         case "highlight": style.highlight = hexColor(value); break;
         case "fontsize": {
@@ -454,8 +473,11 @@ export async function buildBlogPdf(source: BlogPdfSource, plan: BlogPdfPlan, opt
   const bottom = pageHeight - MARGIN;
   let y = top;
 
+  const setFont = (text: string, style: RunStyle) =>
+    doc.setFont(style.mono && monoCovers(text) ? MONO_FONT : PDF_FONT_FAMILY, fontStyle(style));
+
   const measure: Measure = (text, style) => {
-    doc.setFont(PDF_FONT_FAMILY, fontStyle(style));
+    setFont(text, style);
     doc.setFontSize(drawnSize(style));
     return doc.getTextWidth(text);
   };
@@ -478,7 +500,7 @@ export async function buildBlogPdf(source: BlogPdfSource, plan: BlogPdfPlan, opt
         doc.rect(x, baseline - sizeMm * 0.85, p.width, sizeMm * 1.1, "F");
       }
       if (p.text.trim()) {
-        doc.setFont(PDF_FONT_FAMILY, fontStyle(p.style));
+        setFont(p.text, p.style);
         doc.setFontSize(size);
         doc.setTextColor(p.style.color ?? TEXT_COLOR);
         doc.text(p.text, x, baseline + baselineShift(p.style));
@@ -493,58 +515,66 @@ export async function buildBlogPdf(source: BlogPdfSource, plan: BlogPdfPlan, opt
     }
   };
 
+  /** A line ready to draw, with its left edge at x0 and its top at `y`. */
+  interface LaidLine {
+    height: number;
+    width: number;
+    draw: (x0: number) => void;
+  }
+
   /** A paragraph in a script the embedded fonts can't draw: a picture of
    * it, drawn by the browser (which has the fonts and does the shaping). */
-  const rasterParagraph = (runs: Run[], x0: number, maxWidth: number, baseSize: number) => {
+  const layRaster = (runs: Run[], maxWidth: number, baseSize: number): LaidLine[] => {
     const canvas = document.createElement("canvas");
     const ctx = canvas.getContext("2d")!;
     const cssFont = (style: RunStyle) =>
-      `${style.italic ? "italic " : ""}${style.bold ? 700 : 400} ${drawnSize(style) * MM_PER_PT * RASTER_PX_PER_MM}px ${BROWSER_FONT}`;
+      `${style.italic ? "italic " : ""}${style.bold ? 700 : 400} ${drawnSize(style) * MM_PER_PT * RASTER_PX_PER_MM}px ${style.mono ? "monospace" : BROWSER_FONT}`;
     const canvasMeasure: Measure = (text, style) => {
       ctx.font = cssFont(style);
       return ctx.measureText(text).width / RASTER_PX_PER_MM;
     };
-    const lines = breakLines(runs, maxWidth, canvasMeasure, baseSize);
     const rtl = isRightToLeft(runs.map((r) => r.text).join(""));
-    for (const line of lines) {
-      ensure(line.height);
-      canvas.width = Math.ceil(maxWidth * RASTER_PX_PER_MM);
-      canvas.height = Math.ceil(line.height * RASTER_PX_PER_MM);
-      ctx.textBaseline = "alphabetic";
-      const base = line.ascent * RASTER_PX_PER_MM;
-      if (rtl) {
-        // Right to left: the line as one string, so the browser orders it.
-        const style = line.pieces.find((p) => p.text.trim())?.style ?? runs[0]?.style ?? { size: baseSize };
-        ctx.direction = "rtl";
-        ctx.textAlign = "right";
-        ctx.font = cssFont(style);
-        ctx.fillStyle = style.color ?? TEXT_COLOR;
-        ctx.fillText(line.pieces.map((p) => p.text).join("").trim(), canvas.width, base);
-      } else {
-        ctx.direction = "ltr";
-        ctx.textAlign = "left";
-        for (const p of line.pieces) {
-          ctx.font = cssFont(p.style);
-          ctx.fillStyle = p.style.color ?? TEXT_COLOR;
-          ctx.fillText(p.text, p.x * RASTER_PX_PER_MM, base + baselineShift(p.style) * RASTER_PX_PER_MM);
+    return breakLines(runs, maxWidth, canvasMeasure, baseSize).map((line) => ({
+      height: line.height,
+      width: rtl ? maxWidth : line.width,
+      draw: (x0) => {
+        if (!line.pieces.some((p) => p.text.trim())) return;
+        canvas.width = Math.ceil(maxWidth * RASTER_PX_PER_MM);
+        canvas.height = Math.ceil(line.height * RASTER_PX_PER_MM);
+        ctx.textBaseline = "alphabetic";
+        const base = line.ascent * RASTER_PX_PER_MM;
+        if (rtl) {
+          // Right to left: the line as one string, so the browser orders it.
+          const style = line.pieces.find((p) => p.text.trim())?.style ?? runs[0]?.style ?? { size: baseSize };
+          ctx.direction = "rtl";
+          ctx.textAlign = "right";
+          ctx.font = cssFont(style);
+          ctx.fillStyle = style.color ?? TEXT_COLOR;
+          ctx.fillText(line.pieces.map((p) => p.text).join("").trim(), canvas.width, base);
+        } else {
+          ctx.direction = "ltr";
+          ctx.textAlign = "left";
+          for (const p of line.pieces) {
+            ctx.font = cssFont(p.style);
+            ctx.fillStyle = p.style.color ?? TEXT_COLOR;
+            ctx.fillText(p.text, p.x * RASTER_PX_PER_MM, base + baselineShift(p.style) * RASTER_PX_PER_MM);
+          }
         }
-      }
-      if (line.pieces.some((p) => p.text.trim())) {
         doc.addImage(canvas.toDataURL("image/png"), "PNG", x0, y, maxWidth, line.height);
-      }
-      y += line.height;
-    }
+      },
+    }));
+  };
+
+  const layLines = (runs: Run[], baseSize: number, maxWidth: number): LaidLine[] => {
+    const text = runs.map((r) => r.text).join("");
+    if (!pdfFontsCover(text) && typeof document !== "undefined") return layRaster(runs, maxWidth, baseSize);
+    return breakLines(runs, maxWidth, measure, baseSize).map((line) => ({ height: line.height, width: line.width, draw: (x0) => drawLine(line, x0) }));
   };
 
   const paragraph = (runs: Run[], baseSize: number, x0 = MARGIN, maxWidth = width) => {
-    const text = runs.map((r) => r.text).join("");
-    if (!pdfFontsCover(text) && typeof document !== "undefined") {
-      rasterParagraph(runs, x0, maxWidth, baseSize);
-      return;
-    }
-    for (const line of breakLines(runs, maxWidth, measure, baseSize)) {
+    for (const line of layLines(runs, baseSize, maxWidth)) {
       ensure(line.height);
-      drawLine(line, x0);
+      line.draw(x0);
       y += line.height;
     }
   };
@@ -609,53 +639,328 @@ export async function buildBlogPdf(source: BlogPdfSource, plan: BlogPdfPlan, opt
     }
   };
 
-  // The text, an inline image splitting its paragraph where it stands.
+  // The text, block by block (articleMarkdown.ts), each within the column
+  // (x0, columnWidth) that the list or quotation around it leaves.
   const base: RunStyle = { size: BODY_PT, color: TEXT_COLOR };
-  const paragraphs = source.doc.content ?? [];
-  const empty = paragraphs.every((p) => !(p.content ?? []).some((n) => n.type === "grampsImage" || n.text?.trim()));
-  if (empty) {
+  const footnotes = footnotesOf(source.doc);
+  const runsOf = (nodes: PmNode[], style: RunStyle) => paragraphRuns(nodes, style, bibliography.marks, footnotes.numbers);
+
+  const pictureOf = (node: PmNode): LoadedImage | undefined => {
+    const handle = String(node.attrs?.handle ?? "");
+    const ref = node.attrs?.ref as BoxOwner | null | undefined;
+    const rect = ref ? source.inlineBoxes.get(boxKey(handle, ref)) : undefined;
+    return plan.inlineMedia.has(handle) ? imageFor(handle, rect) : undefined;
+  };
+
+  /** A line of text, an inline image splitting it where it stands. */
+  const textBlock = (nodes: PmNode[], style: RunStyle, x0: number, columnWidth: number) => {
+    let pending: PmNode[] = [];
+    let sawImage = false;
+    const flush = (force: boolean) => {
+      if (pending.length || force) paragraph(runsOf(pending, style), style.size, x0, columnWidth);
+      pending = [];
+    };
+    for (const node of nodes) {
+      if (node.type === "hardBreak") {
+        flush(true);
+        continue;
+      }
+      if (node.type !== "grampsImage") {
+        pending.push(node);
+        continue;
+      }
+      flush(false);
+      sawImage = true;
+      const img = pictureOf(node);
+      if (img) {
+        y += 2;
+        image(img, 100, x0, columnWidth);
+        y += 2;
+      }
+    }
+    flush(!sawImage);
+  };
+
+  /** Draws `content` with a bar down its left side, over as many pages as
+   * it takes. */
+  const withBar = (x: number, content: () => void) => {
+    const firstPage = doc.getNumberOfPages();
+    const from = y;
+    content();
+    const lastPage = doc.getNumberOfPages();
+    for (let page = firstPage; page <= lastPage; page++) {
+      doc.setPage(page);
+      doc.setDrawColor(RULE_COLOR);
+      doc.setLineWidth(0.8);
+      const end = page === lastPage ? y : bottom;
+      const start = page === firstPage ? from : top;
+      if (end > start) doc.line(x, start, x, end);
+    }
+  };
+
+  const codeBlock = (text: string, x0: number, columnWidth: number) => {
+    const pad = 2;
+    const style: RunStyle = { size: 9, color: TEXT_COLOR, mono: true };
+    y += 1.5;
+    for (const row of text.replace(/\t/g, "    ").split("\n")) {
+      // Line breaking drops the spaces a line starts with, so they're an indent.
+      const indent = Math.min(measure(" ", style) * (row.length - row.trimStart().length), columnWidth / 2);
+      for (const line of layLines([{ text: row.trimStart(), style }], style.size, columnWidth - 2 * pad - indent)) {
+        ensure(line.height);
+        doc.setFillColor(CODE_COLOR);
+        doc.rect(x0, y, columnWidth, line.height + 0.05, "F");
+        line.draw(x0 + pad + indent);
+        y += line.height;
+      }
+    }
+    y += 1.5;
+  };
+
+  const tableBlock = (table: PmNode, x0: number, tableWidth: number) => {
+    const pad = 1.6;
+    const size = 9.5;
+    const rows = (table.content ?? []).map((row) => row.content ?? []);
+    const columns = Math.max(...rows.map((r) => r.length));
+    /** A cell's lines and pictures, each piece on its own. */
+    const pieces = (cell: PmNode | undefined): (Run[] | LoadedImage)[] => {
+      const style: RunStyle = { ...base, size, bold: cell?.type === "tableHeader" || undefined };
+      const out: (Run[] | LoadedImage)[] = [];
+      for (const para of cell?.content ?? []) {
+        let pending: PmNode[] = [];
+        const flush = () => {
+          if (pending.length) out.push(runsOf(pending, style));
+          pending = [];
+        };
+        for (const node of para.content ?? []) {
+          if (node.type === "hardBreak") flush();
+          else if (node.type === "grampsImage") {
+            flush();
+            const img = pictureOf(node);
+            if (img) out.push(img);
+          } else pending.push(node);
+        }
+        flush();
+      }
+      return out;
+    };
+    const cells = rows.map((row) => Array.from({ length: columns }, (_, c) => pieces(row[c])));
+
+    // Columns as wide as their text when that fits; otherwise each gets its
+    // longest word and a share of what's left.
+    const longest = (runs: Run[], split: RegExp) => Math.max(0, ...runs.flatMap((run) => run.text.split(split).map((part) => measure(part, run.style))));
+    const least: number[] = [];
+    const most: number[] = [];
+    for (let c = 0; c < columns; c++) {
+      const all = cells.flatMap((row) => row[c]);
+      const words = all.map((p) => (Array.isArray(p) ? longest(p, /\s+/) : 15));
+      const whole = all.map((p) => (Array.isArray(p) ? p.reduce((sum, run) => sum + measure(run.text, run.style), 0) : 40));
+      least.push(Math.max(6, ...words) + 2 * pad + 0.2);
+      most.push(Math.max(least[c], Math.max(0, ...whole) + 2 * pad + 0.2));
+    }
+    const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
+    let widths = most;
+    if (sum(most) > tableWidth) {
+      let spare = tableWidth - sum(least);
+      if (spare <= 0) {
+        widths = least.map((w) => (w * tableWidth) / sum(least));
+      } else {
+        // Those wanting least first, so a short column doesn't wrap to make
+        // room for a long one that wraps anyway.
+        widths = [...least];
+        const order = least.map((_, c) => c).sort((a, b) => most[a] - least[a] - (most[b] - least[b]));
+        order.forEach((c, i) => {
+          const more = Math.min(most[c] - least[c], spare / (order.length - i));
+          widths[c] += more;
+          spare -= more;
+        });
+      }
+    }
+    const lefts = widths.map((_, c) => x0 + sum(widths.slice(0, c)));
+
+    const laid = cells.map((row) => row.map((cell, c) => cell.flatMap((piece): LaidLine[] => {
+      const room = widths[c] - 2 * pad;
+      if (Array.isArray(piece)) return layLines(piece, size, room);
+      const scale = Math.min(room / piece.width, 40 / piece.height);
+      const [w, h] = [piece.width * scale, piece.height * scale];
+      return [{ height: h + 1, width: w, draw: (x) => doc.addImage(piece.data, piece.format, x, y + 0.5, w, h) }];
+    })));
+
+    /** Draws a row's lines from here down, as many as fit; true when done. */
+    const drawPart = (lines: LaidLine[][], head: boolean): boolean => {
+      const rowTop = y;
+      const room = bottom - rowTop - 2 * pad;
+      const part = lines.map((cell) => {
+        const fitting: LaidLine[] = [];
+        // At least one line on an empty page, so there's always progress.
+        while (cell.length && (sum(fitting.map((l) => l.height)) + cell[0].height <= room || (!fitting.length && rowTop <= top + 0.01))) fitting.push(cell.shift()!);
+        return fitting;
+      });
+      const height = Math.max(size * MM_PER_PT * 1.45, ...part.map((cell) => sum(cell.map((l) => l.height)))) + 2 * pad;
+      if (head) {
+        doc.setFillColor(CODE_COLOR);
+        doc.rect(x0, rowTop, sum(widths), height, "F");
+      }
+      doc.setDrawColor(RULE_COLOR);
+      doc.setLineWidth(0.2);
+      part.forEach((cell, c) => {
+        doc.rect(lefts[c], rowTop, widths[c], height);
+        const align = rows[0][c]?.attrs?.align;
+        y = rowTop + pad;
+        for (const line of cell) {
+          const slack = Math.max(0, widths[c] - 2 * pad - line.width);
+          line.draw(lefts[c] + pad + (align === "right" ? slack : align === "center" ? slack / 2 : 0));
+          y += line.height;
+        }
+        doc.setDrawColor(RULE_COLOR);
+        doc.setLineWidth(0.2);
+      });
+      y = rowTop + height;
+      return lines.every((cell) => !cell.length);
+    };
+    const heightOf = (row: LaidLine[][]) => Math.max(size * MM_PER_PT * 1.45, ...row.map((cell) => sum(cell.map((l) => l.height)))) + 2 * pad;
+    const headHeight = heightOf(laid[0]);
+    // The heading row is repeated on each page, unless it's a page itself.
+    const repeat = headHeight < (bottom - top) / 3;
+    const newPage = (r: number) => {
+      doc.addPage([pageWidth, pageHeight], "portrait");
+      y = top;
+      if (r > 0 && repeat) drawPart(laid[0].map((cell) => [...cell]), true);
+    };
+
+    y += 2;
+    laid.forEach((row, r) => {
+      const height = heightOf(row) + (r === 0 && laid[1] ? Math.min(heightOf(laid[1]), 20) : 0);
+      const pageRoom = bottom - top - (r > 0 && repeat ? headHeight : 0);
+      // Kept whole on the next page if it fits there, else split.
+      if (y + height > bottom && y > top && (height <= pageRoom || bottom - y < 15)) newPage(r);
+      const rest = row.map((cell) => [...cell]);
+      while (!drawPart(rest, r === 0)) newPage(r);
+    });
+    y += 2;
+  };
+
+  const blocks = (content: PmNode[] | undefined, x0: number, columnWidth: number) => {
+    for (const node of content ?? []) {
+      switch (node.type) {
+        case "paragraph": {
+          if (isBibliographyMarker(node)) {
+            drawSources();
+            break;
+          }
+          const mapBlock = parseMapBlock(node);
+          if (mapBlock) {
+            const shown = plan.maps.has(mapBlock.place) ? source.maps.get(mapBlock.place) : undefined;
+            if (shown?.picture) {
+              y += 2;
+              image(shown.picture, 90, x0, columnWidth);
+              if (shown.title) paragraph([{ text: shown.title, style: { size: 9, color: DIM_COLOR } }], 9, x0, columnWidth);
+              y += 2;
+            }
+            break;
+          }
+          textBlock(node.content ?? [], base, x0, columnWidth);
+          break;
+        }
+        case "heading": {
+          const level = Math.min(6, Math.max(1, Number(node.attrs?.level ?? 1)));
+          const size = HEADING_PT[level - 1];
+          if (y > top) y += size * MM_PER_PT * 0.8;
+          // Not left alone at the bottom of a page.
+          ensure(size * MM_PER_PT * 1.45 + BODY_PT * MM_PER_PT * 4);
+          textBlock(node.content ?? [], { size, bold: true, italic: level === 6 || undefined, color: TEXT_COLOR }, x0, columnWidth);
+          y += 1;
+          break;
+        }
+        case "caption":
+          textBlock(node.content ?? [], { size: 9, color: DIM_COLOR }, x0, columnWidth);
+          y += 2;
+          break;
+        case "horizontalRule":
+          y += 4;
+          ensure(1);
+          doc.setDrawColor(RULE_COLOR);
+          doc.setLineWidth(0.3);
+          doc.line(x0, y, x0 + columnWidth, y);
+          y += 4;
+          break;
+        case "blockquote":
+          y += 1.5;
+          ensure(BODY_PT * MM_PER_PT * 1.45);
+          withBar(x0 + 0.8, () => blocks(node.content, x0 + 5, columnWidth - 5));
+          y += 1.5;
+          break;
+        case "bulletList":
+        case "orderedList":
+        case "taskList":
+          list(node, x0, columnWidth);
+          break;
+        case "codeBlock":
+          codeBlock((node.content ?? []).map((n) => n.text ?? "").join(""), x0, columnWidth);
+          break;
+        case "table":
+          tableBlock(node, x0, columnWidth);
+          break;
+        // Written together after the text.
+        case "footnoteDef":
+          break;
+        default:
+          blocks(node.content, x0, columnWidth);
+      }
+    }
+  };
+
+  const list = (node: PmNode, x0: number, columnWidth: number) => {
+    const items = node.content ?? [];
+    const start = Number(node.attrs?.start ?? 1);
+    const markOf = (i: number) => (node.type === "orderedList" ? `${start + i}.` : "•");
+    const indent = Math.max(6, measure(markOf(items.length - 1), base) + 2);
+    items.forEach((item, i) => {
+      const lineHeight = BODY_PT * MM_PER_PT * 1.45;
+      ensure(lineHeight);
+      if (node.type === "taskList") {
+        const side = 3;
+        const boxTop = y + (lineHeight - side) / 2;
+        doc.setDrawColor(DIM_COLOR);
+        doc.setLineWidth(0.25);
+        doc.rect(x0 + 0.5, boxTop, side, side);
+        if (item.attrs?.checked) {
+          doc.setLineWidth(0.5);
+          doc.line(x0 + 1.1, boxTop + 1.6, x0 + 1.8, boxTop + 2.3);
+          doc.line(x0 + 1.8, boxTop + 2.3, x0 + 3, boxTop + 0.7);
+        }
+      } else {
+        const itemTop = y;
+        paragraph([{ text: markOf(i), style: base }], BODY_PT, x0, indent);
+        y = itemTop;
+      }
+      blocks(item.content, x0 + indent, columnWidth - indent);
+    });
+  };
+
+  const hasContent = (node: PmNode): boolean =>
+    node.type === "grampsImage" || node.type === "horizontalRule" || !!node.text?.trim() || (node.content ?? []).some(hasContent);
+  if (!hasContent(source.doc)) {
     paragraph([{ text: t("This post has no content yet."), style: { ...base, italic: true, color: DIM_COLOR } }], BODY_PT);
   } else {
-    for (const para of paragraphs) {
-      if (isBibliographyMarker(para)) {
-        drawSources();
-        continue;
-      }
-      const mapBlock = parseMapBlock(para);
-      if (mapBlock) {
-        const shown = plan.maps.has(mapBlock.place) ? source.maps.get(mapBlock.place) : undefined;
-        if (shown?.picture) {
-          y += 2;
-          image(shown.picture, 90);
-          if (shown.title) paragraph([{ text: shown.title, style: { size: 9, color: DIM_COLOR } }], 9);
-          y += 2;
-        }
-        continue;
-      }
-      let pending: PmNode[] = [];
-      let sawImage = false;
-      const flush = (force: boolean) => {
-        if (pending.length || force) paragraph(paragraphRuns(pending, base, bibliography.marks), BODY_PT);
-        pending = [];
-      };
-      for (const node of para.content ?? []) {
-        if (node.type !== "grampsImage") {
-          pending.push(node);
-          continue;
-        }
-        flush(false);
-        sawImage = true;
-        const handle = String(node.attrs?.handle ?? "");
-        const ref = node.attrs?.ref as BoxOwner | null | undefined;
-        const rect = ref ? source.inlineBoxes.get(boxKey(handle, ref)) : undefined;
-        const img = plan.inlineMedia.has(handle) ? imageFor(handle, rect) : undefined;
-        if (img) {
-          y += 2;
-          image(img, 100);
-          y += 2;
-        }
-      }
-      flush(!sawImage);
+    blocks(source.doc.content, MARGIN, width);
+  }
+
+  // Footnotes, apart from the numbered sources.
+  if (footnotes.notes.length) {
+    y += 5;
+    ensure(12);
+    doc.setDrawColor(RULE_COLOR);
+    doc.setLineWidth(0.3);
+    doc.line(MARGIN, y, MARGIN + 40, y);
+    y += 2;
+    const numberWidth = 9;
+    for (const note of footnotes.notes) {
+      ensure(NOTE_PT * MM_PER_PT * 1.45);
+      const noteTop = y;
+      paragraph([{ text: `[${note.number}]`, style: { size: NOTE_PT, color: TEXT_COLOR } }], NOTE_PT, MARGIN, numberWidth);
+      y = noteTop;
+      textBlock(note.content, { size: NOTE_PT, color: TEXT_COLOR }, MARGIN + numberWidth, width - numberWidth);
+      y += 0.8;
     }
   }
 

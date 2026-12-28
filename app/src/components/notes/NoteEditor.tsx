@@ -4,7 +4,7 @@
 // a Gramps StyledText (store/styledText.ts converts), so formatting made
 // here reads the same in Gramps desktop and gramps-web.
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { Button, CloseButton, ColorSwatch, FileButton, Group, Paper, Popover, Select, SimpleGrid, Stack, Text } from "@mantine/core";
+import { Button, CloseButton, ColorSwatch, FileButton, Group, Menu, Paper, Popover, Select, SimpleGrid, Stack, Text } from "@mantine/core";
 import { RichTextEditor } from "@mantine/tiptap";
 import { useEditor, type Editor } from "@tiptap/react";
 import "@mantine/tiptap/styles.css";
@@ -22,8 +22,11 @@ import {
 import type { QueryItem } from "../../store/api";
 import { RecordPicker } from "../RecordPicker";
 import { pickerResultLabel } from "../RefPickerField";
+import { articleTextToDoc, docToArticleText } from "../../store/articleMarkdown";
+import { addCaption, addFootnote } from "./articleExtensions";
 import { HIGHLIGHT_COLOR, noteExtensions } from "./noteExtensions";
 import { t, N_ } from "../../i18n/i18n";
+import articleClasses from "../articleText.module.css";
 import classes from "./NoteEditor.module.css";
 
 /** Record types a note can link to (gramps' own styledtexteditor.py list). */
@@ -251,6 +254,46 @@ function PickerPanel({ editor, panel, onClose }: { editor: Editor; panel: Exclud
   );
 }
 
+/** A toolbar button that opens a list of choices. */
+function WordMenu({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <Menu position="bottom-start" withinPortal={false} shadow="md">
+      <Menu.Target>
+        <RichTextEditor.Control style={WORD_CONTROL} aria-label={label} title={label}>
+          <span style={{ fontSize: 12, fontWeight: 600 }}>{label} ▾</span>
+        </RichTextEditor.Control>
+      </Menu.Target>
+      <Menu.Dropdown>{children}</Menu.Dropdown>
+    </Menu>
+  );
+}
+
+function InsertMenu({ editor }: { editor: Editor }) {
+  return (
+    <WordMenu label={t("Insert")}>
+      <Menu.Item onClick={() => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}>{t("Table")}</Menu.Item>
+      <Menu.Item onClick={() => addFootnote(editor)}>{t("Footnote")}</Menu.Item>
+      <Menu.Item onClick={() => addCaption(editor)}>{t("Caption")}</Menu.Item>
+      <Menu.Item onClick={() => editor.chain().focus().setHorizontalRule().run()}>{t("Dividing line")}</Menu.Item>
+      <Menu.Item onClick={() => editor.chain().focus().toggleCodeBlock().run()}>{t("Text as typed (code)")}</Menu.Item>
+    </WordMenu>
+  );
+}
+
+/** Shown while the cursor is in a table. */
+function TableMenu({ editor }: { editor: Editor }) {
+  return (
+    <WordMenu label={t("Table")}>
+      <Menu.Item onClick={() => editor.chain().focus().addRowAfter().run()}>{t("Add a row below")}</Menu.Item>
+      <Menu.Item onClick={() => editor.chain().focus().addColumnAfter().run()}>{t("Add a column to the right")}</Menu.Item>
+      <Menu.Divider />
+      <Menu.Item onClick={() => editor.chain().focus().deleteRow().run()}>{t("Delete this row")}</Menu.Item>
+      <Menu.Item onClick={() => editor.chain().focus().deleteColumn().run()}>{t("Delete this column")}</Menu.Item>
+      <Menu.Item color="red" onClick={() => editor.chain().focus().deleteTable().run()}>{t("Delete the table")}</Menu.Item>
+    </WordMenu>
+  );
+}
+
 export interface NoteEditorProps {
   value: StyledText | null | undefined;
   onChange: (value: StyledText) => void;
@@ -268,13 +311,15 @@ export interface NoteEditorProps {
    * Shift+Tab still moves focus out. Read when a key is pressed, so turning
    * it on or off applies to an editor that's already open. */
   preformatted?: boolean;
-  /** Offers the blocks a blog post or report can hold, like where its list
-   * of sources goes (styledText.ts's BIBLIOGRAPHY_MARKER). */
-  postBlocks?: boolean;
+  /** An article: its text has Markdown blocks (articleMarkdown.ts), so the
+   * toolbar offers headings, lists, tables and the rest, along with maps
+   * and where its list of sources goes (styledText.ts's
+   * BIBLIOGRAPHY_MARKER). */
+  article?: boolean;
 }
 
 export function NoteEditor({
-  value, onChange, minHeight = 240, maxHeight, prose = false, autofocus = false, placeholder, preformatted = false, postBlocks = false,
+  value, onChange, minHeight = 240, maxHeight, prose = false, autofocus = false, placeholder, preformatted = false, article = false,
 }: NoteEditorProps) {
   const [panel, setPanel] = useState<Panel>(null);
   // What this editor last reported, so a parent echoing it back isn't
@@ -285,9 +330,11 @@ export function NoteEditor({
   const preformattedRef = useRef(preformatted);
   preformattedRef.current = preformatted;
 
+  const toDoc = article ? articleTextToDoc : styledTextToDoc;
+
   const editor = useEditor({
-    extensions: noteExtensions({ placeholder }),
-    content: styledTextToDoc(value),
+    extensions: noteExtensions({ placeholder, article }),
+    content: toDoc(value),
     autofocus: autofocus ? "end" : false,
     // Mantine's toolbar reads editor.isActive() while rendering.
     shouldRerenderOnTransaction: true,
@@ -301,7 +348,7 @@ export function NoteEditor({
       },
     },
     onUpdate: ({ editor }) => {
-      const next = docToStyledText(editor.getJSON());
+      const next = (article ? docToArticleText : docToStyledText)(editor.getJSON());
       lastEmitted.current = next;
       onChangeRef.current(next);
     },
@@ -312,8 +359,8 @@ export function NoteEditor({
   useEffect(() => {
     if (!editor || sameStyledText(value, lastEmitted.current)) return;
     lastEmitted.current = value ?? null;
-    editor.commands.setContent(styledTextToDoc(value), { emitUpdate: false });
-  }, [editor, value]);
+    editor.commands.setContent(toDoc(value), { emitUpdate: false });
+  }, [editor, value, toDoc]);
 
   const contentStyle = {
     "--note-min-height": typeof minHeight === "number" ? `${minHeight}px` : minHeight,
@@ -321,7 +368,7 @@ export function NoteEditor({
     overflowY: maxHeight ? "auto" : undefined,
     overflowX: preformatted ? "auto" : undefined,
   } as CSSProperties;
-  const className = [classes.editor, prose && classes.prose, preformatted && classes.preformatted]
+  const className = [classes.editor, article && articleClasses.article, prose && classes.prose, preformatted && classes.preformatted]
     .filter(Boolean)
     .join(" ");
 
@@ -333,7 +380,23 @@ export function NoteEditor({
           <RichTextEditor.Italic />
           <RichTextEditor.Underline />
           <RichTextEditor.Strikethrough />
+          {article && <RichTextEditor.Code />}
         </RichTextEditor.ControlsGroup>
+        {article && (
+          <>
+            <RichTextEditor.ControlsGroup>
+              <RichTextEditor.H1 />
+              <RichTextEditor.H2 />
+              <RichTextEditor.H3 />
+            </RichTextEditor.ControlsGroup>
+            <RichTextEditor.ControlsGroup>
+              <RichTextEditor.BulletList />
+              <RichTextEditor.OrderedList />
+              <RichTextEditor.TaskList />
+              <RichTextEditor.Blockquote />
+            </RichTextEditor.ControlsGroup>
+          </>
+        )}
         <RichTextEditor.ControlsGroup>
           <RichTextEditor.Superscript />
           <RichTextEditor.Subscript />
@@ -365,8 +428,10 @@ export function NoteEditor({
             <ImageIcon />
           </RichTextEditor.Control>
         </RichTextEditor.ControlsGroup>
-        {postBlocks && editor && (
+        {article && editor && (
           <RichTextEditor.ControlsGroup>
+            <InsertMenu editor={editor} />
+            {editor.isActive("table") && <TableMenu editor={editor} />}
             <RichTextEditor.Control
               active={panel === "map"}
               style={WORD_CONTROL}

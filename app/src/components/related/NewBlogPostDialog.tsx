@@ -25,6 +25,7 @@ import { createBlogPost, updateBlogPost } from "../../store/blogApi";
 import { fetchObjectExtended, zipRefs } from "../../store/objectDetail";
 import { BLOG_TAG, BLOG_VIEW } from "../../store/views";
 import { confirmDialog } from "../../store/confirmDialog";
+import { isMarkdownArticle, plainToArticleText } from "../../store/articleMarkdown";
 import type { StyledText } from "../../store/styledText";
 import { NoteEditor } from "../notes/NoteEditor";
 import { BlogArticle } from "../BlogPostView";
@@ -41,6 +42,8 @@ interface DraftMedia {
   mime?: string;
 }
 
+/** `content` is always the Markdown form (articleMarkdown.ts): an older
+ * article's text is rewritten to it when opened, and saved that way. */
 interface BlogDraft {
   /** Shown in the blog too (tagged "Blog"), not only listed under Articles. */
   published: boolean;
@@ -49,6 +52,10 @@ interface BlogDraft {
   content: StyledText;
   media: DraftMedia[];
 }
+
+/** A draft as kept in the browser; ones from before articles were Markdown
+ * don't say so. */
+type StoredDraft = Partial<BlogDraft> & { markdown?: boolean };
 
 const EMPTY: BlogDraft = { published: false, title: "", author: "", content: { string: "" }, media: [] };
 
@@ -61,12 +68,13 @@ function loadDraft(): BlogDraft {
   try {
     const raw = localStorage.getItem(draftKey());
     if (!raw) return EMPTY;
-    const d = JSON.parse(raw) as Partial<BlogDraft>;
+    const d = JSON.parse(raw) as StoredDraft;
+    const content = d.content && typeof d.content.string === "string" ? d.content : EMPTY.content;
     return {
       published: d.published === true,
       title: typeof d.title === "string" ? d.title : "",
       author: typeof d.author === "string" ? d.author : "",
-      content: d.content && typeof d.content.string === "string" ? d.content : { string: "" },
+      content: d.markdown ? content : plainToArticleText(content),
       media: Array.isArray(d.media) ? d.media.filter((m) => m && typeof m.handle === "string") : [],
     };
   } catch {
@@ -77,7 +85,7 @@ function loadDraft(): BlogDraft {
 function saveDraft(draft: BlogDraft): void {
   try {
     if (isEmpty(draft)) localStorage.removeItem(draftKey());
-    else localStorage.setItem(draftKey(), JSON.stringify(draft));
+    else localStorage.setItem(draftKey(), JSON.stringify({ ...draft, markdown: true } satisfies StoredDraft));
   } catch {
     // Storage blocked or full: the draft just isn't kept.
   }
@@ -190,12 +198,13 @@ export function EditBlogPostButton({ handle }: { handle: string }) {
       const detail = await fetchObjectExtended(token, BLOG_VIEW, handle);
       const notes = (detail.extended?.notes as { text?: StyledText }[] | undefined) ?? [];
       const text = notes[0]?.text;
+      const content: StyledText = text && typeof text.string === "string" ? { string: text.string, tags: text.tags ?? [] } : { string: "" };
       const tags = (detail.extended?.tags as { name?: string }[] | undefined) ?? [];
       const loaded: BlogDraft = {
         published: tags.some((tag) => tag?.name === BLOG_TAG),
         title: typeof detail.title === "string" ? detail.title : "",
         author: typeof detail.author === "string" ? detail.author : "",
-        content: text && typeof text.string === "string" ? { string: text.string, tags: text.tags ?? [] } : { string: "" },
+        content: isMarkdownArticle(detail) ? content : plainToArticleText(content),
         media: zipRefs<{ desc?: string; path?: string; mime?: string; gramps_id?: string }>(detail.media_list, detail.extended?.media)
           .map(({ ref, target }) => ({
             handle: ref.ref,
@@ -333,7 +342,7 @@ function BlogEditorModal({
         onChange={(content) => update({ content })}
         minHeight="50vh"
         prose
-        postBlocks
+        article
         placeholder={t("Tell the story…")}
       />
     </Stack>
@@ -345,6 +354,7 @@ function BlogEditorModal({
         author={draft.author.trim() || undefined}
         media={draft.media.map((m) => ({ handle: m.handle, mime: m.mime }))}
         note={draft.content}
+        markdown
         onNavigate={() => {}}
       />
     </Stack>

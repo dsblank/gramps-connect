@@ -79,6 +79,7 @@ function applyMarks(content: ReactNode, marks: PmMark[] | undefined, onNavigate:
     if (mark.type === "link") link = String(mark.attrs?.href ?? "");
     else if (mark.type === "superscript") out = <sup>{out}</sup>;
     else if (mark.type === "subscript") out = <sub>{out}</sub>;
+    else if (mark.type === "code") out = <code>{out}</code>;
     else {
       const s = markStyle(mark);
       if (s) {
@@ -91,6 +92,18 @@ function applyMarks(content: ReactNode, marks: PmMark[] | undefined, onNavigate:
   if (Object.keys(style).length) out = <span style={style}>{out}</span>;
   if (link !== null) out = <GrampsLink value={link} onNavigate={onNavigate}>{out}</GrampsLink>;
   return <span key={key}>{out}</span>;
+}
+
+/** One piece of a line: text with its formatting, or a picture. Shared with
+ * an article's own blocks (ArticleText.tsx). */
+export function renderInlineNode(node: PmNode, onNavigate: OnNavigate, key: number): ReactNode {
+  if (node.type === "grampsImage") {
+    // Clickable like any other link: it opens the Media record.
+    const marks = [...(node.marks ?? []), { type: "link", attrs: { href: String(node.attrs?.link ?? "") } }];
+    return applyMarks(<InlineMediaImage handle={String(node.attrs?.handle ?? "")} owner={(node.attrs?.ref as BoxOwner | null | undefined) ?? null} />, marks, onNavigate, key);
+  }
+  if (!node.marks?.length) return <span key={key}>{node.text}</span>;
+  return applyMarks(node.text, node.marks, onNavigate, key);
 }
 
 /** A note's full text with its Gramps formatting (bold, italic, colors,
@@ -122,16 +135,7 @@ export function NoteText({ text, onNavigate, preformatted = false, postBlocks = 
       return;
     }
     (para.content ?? []).forEach((node, j) => {
-      const key = i * 100000 + j;
-      if (node.type === "grampsImage") {
-        // Clickable like any other link: it opens the Media record.
-        const marks = [...(node.marks ?? []), { type: "link", attrs: { href: String(node.attrs?.link ?? "") } }];
-        lines.push(applyMarks(<InlineMediaImage handle={String(node.attrs?.handle ?? "")} owner={(node.attrs?.ref as BoxOwner | null | undefined) ?? null} />, marks, onNavigate, key));
-      } else if (!node.marks?.length) {
-        lines.push(<span key={key}>{node.text}</span>);
-      } else {
-        lines.push(applyMarks(node.text, node.marks, onNavigate, key));
-      }
+      lines.push(renderInlineNode(node, onNavigate, i * 100000 + j));
     });
   });
   return (

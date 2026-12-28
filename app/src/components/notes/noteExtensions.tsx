@@ -1,8 +1,9 @@
 // The note editor's ProseMirror schema: exactly the formatting a Gramps
 // StyledText can hold (see store/styledText.ts, which converts between
 // the two), and nothing it can't -- no headings, lists, quotes or code
-// blocks, since a Gramps note has nowhere to store them. Mark and node
-// names match the ones styledText.ts produces.
+// blocks, since a Gramps note has nowhere to store them. An article does,
+// as Markdown, and adds them (articleExtensions.ts). Mark and node names
+// match the ones styledText.ts produces.
 import { useState } from "react";
 import { Button } from "@mantine/core";
 import { Mark, Node, markInputRule, markPasteRule, mergeAttributes, type Extensions } from "@tiptap/core";
@@ -14,6 +15,7 @@ import Subscript from "@tiptap/extension-subscript";
 import Superscript from "@tiptap/extension-superscript";
 import { Placeholder } from "@tiptap/extensions";
 import { UNKNOWN_TAG_MARK, cssColor, cssFontSize, mediaLink } from "../../store/styledText";
+import { articleExtensions } from "./articleExtensions";
 import { InlineMediaImage } from "./InlineMediaImage";
 import { PictureBoxPicker } from "./PictureBoxPicker";
 import type { BoxOwner } from "../../store/mediaBoxes";
@@ -174,19 +176,21 @@ const GrampsImage = Node.create({
   },
 });
 
-export function noteExtensions(options: { placeholder?: string } = {}): Extensions {
+export function noteExtensions(options: { placeholder?: string; article?: boolean } = {}): Extensions {
+  // `undefined` leaves StarterKit's own; the lists come from articleExtensions.
+  const inArticle = options.article ? undefined : false;
   return [
     ...(options.placeholder ? [Placeholder.configure({ placeholder: options.placeholder })] : []),
     StarterKit.configure({
-      heading: false,
-      blockquote: false,
+      heading: inArticle,
+      blockquote: inArticle,
       bulletList: false,
       orderedList: false,
-      listItem: false,
-      listKeymap: false,
-      codeBlock: false,
+      listItem: inArticle,
+      listKeymap: inArticle,
+      codeBlock: inArticle,
       code: false,
-      horizontalRule: false,
+      horizontalRule: inArticle,
       // Replaced below: `*1850 … *1852` (born-in marks) must stay literal.
       italic: false,
       link: false,
@@ -217,5 +221,6 @@ export function noteExtensions(options: { placeholder?: string } = {}): Extensio
     FontSize,
     UnknownTag,
     GrampsImage,
+    ...(options.article ? articleExtensions() : []),
   ];
 }
