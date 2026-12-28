@@ -14,67 +14,76 @@
     <updated>2026-12-28T00:00:00Z</updated>
     <author><name>Doug Blank</name></author>
     <media:thumbnail url="https://dsblank.github.io/gramps-connect/blog/img/who-is-this-photo.jpg"/>
-    <summary>Eleven people in an old photo, no names and no date. Give Gramps Connect one face you know and your best guess at everyone&#x27;s age, and your family tree helps you work out the rest, including the year. No face recognition, just clues.</summary>
+    <summary>Eleven people in an old photo, no names and no date. Name one face you know, guess how old everyone looks, and your family tree helps you work out the rest, including the year. No face recognition, just clues.</summary>
     <content type="html">&lt;p&gt;Every family has one: a photo of people who clearly belong together, with
 nothing written on the back. Here&amp;rsquo;s ours for today.&lt;/p&gt;
 &lt;figure&gt;&lt;img alt=&quot;An old photograph of eleven people on a terrace: a man with a mustache, a seated woman in a dark bonnet with a baby in a long white gown, and eight other children of different ages&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/who-is-this-photo.jpg&quot; /&gt;&lt;figcaption&gt;Eleven people on a terrace. Who are they, and when was this taken?&lt;/figcaption&gt;&lt;/figure&gt;
 &lt;p&gt;You may well recognize the woman in the middle. Pretend, though, that this
 came out of a shoebox, and that hers is the only face you know. How far can
 you get?&lt;/p&gt;
-&lt;p&gt;In Gramps Connect, the answer is often &amp;ldquo;all the way&amp;rdquo;, because you aren&amp;rsquo;t
-starting from nothing. You have a family tree. It knows who was related to
-whom, and who was how old when. What it can&amp;rsquo;t do is look at the photo.
-That part is yours.&lt;/p&gt;
+&lt;p&gt;Further than you&amp;rsquo;d think, because you aren&amp;rsquo;t starting from nothing. You
+have a family tree. It knows who was related to whom, and how old each of
+them was in any year. What it can&amp;rsquo;t do is look at the photo. That part is
+yours.&lt;/p&gt;
 &lt;h2&gt;Start with the face you know&lt;/h2&gt;
 &lt;p&gt;On a photo&amp;rsquo;s page, &lt;strong&gt;Identify people&lt;/strong&gt; opens it full size. Drag a box
 around a face and the panel asks &lt;strong&gt;Who is this?&lt;/strong&gt; Our first box goes around
 the woman in the bonnet, and we type her name: Queen Victoria.&lt;/p&gt;
 &lt;figure&gt;&lt;img alt=&quot;A yellow box drawn around the woman&#x27;s face, and the Who is this? panel beside it with &amp;quot;Victoria Hanover&amp;quot; typed and Queen Victoria, 1819 to 1901, offered from the tree&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/who-is-this-victoria.jpg&quot; /&gt;&lt;figcaption&gt;Drag a box, type a name, and pick her from the tree.&lt;/figcaption&gt;&lt;/figure&gt;
-&lt;p&gt;Then we box the man standing near her. This time the panel has ideas of its
-own.&lt;/p&gt;
-&lt;figure&gt;&lt;img alt=&quot;A yellow box around the man&#x27;s face, and the Who is this? panel beside it listing eight likely people: seven of Victoria&#x27;s children, each with a birth year, and her husband Albert&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/who-is-this-likely.jpg&quot; /&gt;&lt;figcaption&gt;One name in, and her family is on the list, each with a reason.&lt;/figcaption&gt;&lt;/figure&gt;
-&lt;p&gt;The family is the first clue, and the biggest. There are 4,677 people in
-this tree, but people tend to be photographed with their relatives. So once
-someone is named, the suggestions come from their close family: parents,
-children, partners, brothers and sisters first, then out as far as first
-cousins and in-laws. The closer someone is to the people already
-named, the higher they go on the list, and every name you add sharpens it.&lt;/p&gt;
+&lt;p&gt;Then we box the man standing near her. This time, before we type anything,
+the panel has suggestions.&lt;/p&gt;
+&lt;figure&gt;&lt;img alt=&quot;A yellow box around the man&#x27;s face, and the Who is this? panel beside it listing eight likely people: seven of Victoria&#x27;s children, each with a birth year, and her husband Albert&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/who-is-this-likely.jpg&quot; /&gt;&lt;figcaption&gt;One name in, and the suspects are her family, each with a reason.&lt;/figcaption&gt;&lt;/figure&gt;
+&lt;p&gt;That&amp;rsquo;s the first clue at work, and the biggest: &lt;strong&gt;family&lt;/strong&gt;. There are 4,677
+people in this tree, but people tend to be photographed with their
+relatives. So once you&amp;rsquo;ve named someone, the suggestions come from their
+close family: parents, children, partners, brothers and sisters first,
+then out as far as first cousins and in-laws. The panel shows the eight
+likeliest. Everyone else in the tree is out of the picture, so to speak.&lt;/p&gt;
 &lt;h2&gt;Question your suspects&lt;/h2&gt;
-&lt;p&gt;He&amp;rsquo;s a grown man, so we choose &lt;strong&gt;Male&lt;/strong&gt; and guess &lt;strong&gt;about 40&lt;/strong&gt;. That
-narrows it down to seven men.&lt;/p&gt;
+&lt;p&gt;Now for what we can see. He&amp;rsquo;s a man, so we choose &lt;strong&gt;Male&lt;/strong&gt;, and he looks
+&lt;strong&gt;about 40&lt;/strong&gt;. Of all Victoria&amp;rsquo;s close family, that leaves seven: the men who
+lived to be about 40.&lt;/p&gt;
 &lt;figure&gt;&lt;img alt=&quot;The man&#x27;s face boxed, and the panel with &amp;quot;about 40&amp;quot; and Male filled in, listing seven men: three of Victoria&#x27;s sons, her husband Albert, two uncles and a grandson&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/who-is-this-seven-men.jpg&quot; /&gt;&lt;figcaption&gt;Three sons, a husband, two uncles and a grandson.&lt;/figcaption&gt;&lt;/figure&gt;
-&lt;p&gt;Seven, because every one of them was about 40 at some point. We haven&amp;rsquo;t
-said when this was. So we go back to Victoria and guess her age too: about
-38.&lt;/p&gt;
+&lt;p&gt;Four generations are on that list, because we haven&amp;rsquo;t said &lt;em&gt;when&lt;/em&gt; this
+was. Each of these men was about 40 in some year, but not in the same one.&lt;/p&gt;
+&lt;p&gt;Victoria can settle it. We go back to her and guess her age too: about 38.&lt;/p&gt;
 &lt;figure&gt;&lt;img alt=&quot;Victoria selected in the photo. Circled in red are her age, &amp;quot;about 38&amp;quot;, and the line that appears under the date box: &amp;quot;The ages suggest about 1856&amp;quot;&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/who-is-this-her-age.jpg&quot; /&gt;&lt;figcaption&gt;We type &amp;ldquo;about 38&amp;rdquo;, and a year appears: about 1856.&lt;/figcaption&gt;&lt;/figure&gt;
-&lt;p&gt;The tree knows when Victoria was born, so her age gives us a year. We don&amp;rsquo;t
-need to do anything with it yet. But in that year, only one of those seven men was about 40.&lt;/p&gt;
+&lt;p&gt;The tree knows when she was born, so her age gives us a year. In 1856 her
+sons were still boys, both uncles had died, and her grandson wasn&amp;rsquo;t born
+yet. Only one man in the family was about 40.&lt;/p&gt;
 &lt;figure&gt;&lt;img alt=&quot;The man&#x27;s face boxed, and the panel again with &amp;quot;about 40&amp;quot; and Male. The list now holds one person, circled in red: Albert, Victoria&#x27;s husband, born 1819&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/who-is-this-one-man.jpg&quot; /&gt;&lt;figcaption&gt;From seven suspects to one: her husband, Albert.&lt;/figcaption&gt;&lt;/figure&gt;
 &lt;h2&gt;The case of the baby&lt;/h2&gt;
-&lt;p&gt;Next is the baby, &lt;strong&gt;about 1&lt;/strong&gt;.&lt;/p&gt;
+&lt;p&gt;Next is the baby, &lt;strong&gt;about 1&lt;/strong&gt;. With both parents named, their children are
+the obvious suspects. But which one?&lt;/p&gt;
 &lt;figure&gt;&lt;img alt=&quot;The baby&#x27;s face boxed and circled in red. The panel lists Leopold first, then Arthur, then Beatrice, born 1857&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/who-is-this-baby.jpg&quot; /&gt;&lt;figcaption&gt;Is this Leopold, Arthur or Beatrice?&lt;/figcaption&gt;&lt;/figure&gt;
-&lt;p&gt;It isn&amp;rsquo;t clear, so we don&amp;rsquo;t have to decide. &lt;strong&gt;Name later&lt;/strong&gt; keeps the box and
+&lt;p&gt;It isn&amp;rsquo;t clear, and we don&amp;rsquo;t have to decide. &lt;strong&gt;Name later&lt;/strong&gt; keeps the box and
 the age, and we move on to the small child standing beside the baby, about
 4.&lt;/p&gt;
 &lt;p&gt;And now the trail goes cold.&lt;/p&gt;
 &lt;figure&gt;&lt;img alt=&quot;The small child&#x27;s face boxed, and the panel with &amp;quot;about 4&amp;quot;. The circled line now reads &amp;quot;The ages suggest about 1854&amp;quot;&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/who-is-this-wrong-turn.jpg&quot; /&gt;&lt;figcaption&gt;1854? That&amp;rsquo;s not right.&lt;/figcaption&gt;&lt;/figure&gt;
-&lt;p&gt;With a baby and a four-year-old, the best fit is now 1854, when Leopold was
-the baby and Arthur was 4. It&amp;rsquo;s a perfectly good theory. It&amp;rsquo;s also wrong,
-and more evidence is the only way to find out.&lt;/p&gt;
+&lt;p&gt;The panel weighs all the faces together, looking for the year when this
+family had someone to suit each of them. With a baby and a four-year-old,
+that&amp;rsquo;s now 1854, when Leopold was the baby and Arthur was 4. It&amp;rsquo;s a
+perfectly good theory. It&amp;rsquo;s also wrong, and only more evidence will show
+it.&lt;/p&gt;
 &lt;p&gt;So we box everyone else and guess their ages: boys of about 7, 12 and 15,
 and girls of about 9, 11, 14 and 16. Each new face makes some years harder
-to believe. The suggestion climbs from 1853 to 1855 to 1856, and then
+to believe. The suggestion dips to 1853, climbs to 1855 and 1856, and then
 settles.&lt;/p&gt;
 &lt;figure&gt;&lt;img alt=&quot;Everyone boxed, most with dashed boxes still to be named. The circled line reads &amp;quot;The ages suggest about 1857&amp;quot;&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/who-is-this-all-faces.jpg&quot; /&gt;&lt;figcaption&gt;Nobody but the parents has a name yet, but the photo has a date.&lt;/figcaption&gt;&lt;/figure&gt;
-&lt;p&gt;The year that fits all nine children best is &lt;strong&gt;1857&lt;/strong&gt;. &lt;strong&gt;Use this date&lt;/strong&gt;
-fills it in, and &lt;strong&gt;Save&lt;/strong&gt; keeps it with the photo.&lt;/p&gt;
+&lt;p&gt;The year when Victoria and Albert&amp;rsquo;s nine children best fit these nine faces
+is &lt;strong&gt;1857&lt;/strong&gt;. &lt;strong&gt;Use this date&lt;/strong&gt; fills it in, and &lt;strong&gt;Save&lt;/strong&gt; keeps it with the
+photo.&lt;/p&gt;
 &lt;h2&gt;Everything falls into place&lt;/h2&gt;
-&lt;p&gt;Now go back to the baby. Beatrice, born in 1857, is first on the list. The
-four-year-old is Leopold. (We had left that one&amp;rsquo;s gender as &lt;strong&gt;Unknown&lt;/strong&gt;. Small
-boys wore dresses then, so be careful about what the clothes tell you.)&lt;/p&gt;
+&lt;p&gt;With the family and the year both known, the names come quickly. Go back to
+the baby, and Beatrice, born in 1857, is now first on the list. The
+four-year-old is Leopold. (We had left that one&amp;rsquo;s gender as &lt;strong&gt;Unknown&lt;/strong&gt;.
+Small boys wore dresses then, so be careful about what the clothes tell
+you.)&lt;/p&gt;
 &lt;p&gt;The two eldest girls take a moment longer. The list puts Victoria, the
-eldest, first for both of them. Name the taller one Victoria, and the
-other becomes her sister Alice.&lt;/p&gt;
+eldest daughter, first for both of them. Name the taller one Victoria, and
+the other becomes her sister Alice. Every name you add takes one suspect
+off the list for the rest.&lt;/p&gt;
 &lt;figure&gt;&lt;img alt=&quot;The same photograph with all eleven people named&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/who-is-this-solved.jpg&quot; /&gt;&lt;figcaption&gt;Case closed: eleven faces, eleven names and a year.&lt;/figcaption&gt;&lt;/figure&gt;
 &lt;p&gt;How did we do? This photo is a famous one, so we can check. It was taken by
 Caldesi and Montecchi at Osborne House on &lt;strong&gt;26 May 1857&lt;/strong&gt;. Beatrice was six
@@ -111,7 +120,8 @@ Gramps Connect.&lt;/p&gt;
 &lt;p&gt;Even if it had been perfect, we might have left it out. You can see that
 two girls are sisters, that a coat was made over from an older one, or that
 the boy on the end is about to laugh. Noticing is the good part. We&amp;rsquo;d rather
-the computer kept track of the family and did the arithmetic and left the detective work to you.&lt;/p&gt;
+the computer kept track of the family, did the arithmetic, and left the
+detective work to you.&lt;/p&gt;
 &lt;h2&gt;For fellow detectives&lt;/h2&gt;
 &lt;p&gt;If you enjoy this sort of thing, here are two favorites of mine:&lt;/p&gt;
 &lt;ul&gt;

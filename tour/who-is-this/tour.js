@@ -154,7 +154,7 @@ window.TOUR = {
             469,
             174
           ],
-          "text": "Next, the man standing near her. This time the panel has ideas of its own."
+          "text": "Next, the man standing near her. This time, before we type anything, the panel has suggestions."
         },
         {
           "img": "likely",
@@ -167,7 +167,7 @@ window.TOUR = {
             1374,
             285
           ],
-          "text": "One name in, and there's a list of suspects. Each comes with a reason, such as Victoria's daughter, born 1840."
+          "text": "One name in, and the suspects are her family. Each comes with a reason, such as Victoria's daughter, born 1840."
         },
         {
           "img": "likely",
@@ -180,7 +180,7 @@ window.TOUR = {
             1374,
             514
           ],
-          "text": "The family is the biggest clue. This tree has more than 4,600 people, but the suggestions come from the close family of whoever you've named, out to first cousins and in-laws. Closest first."
+          "text": "Family is the first clue, and the biggest. This tree has more than 4,600 people, but the suggestions come from the close family of whoever you've named, out to first cousins and in-laws."
         }
       ]
     },
@@ -199,7 +199,7 @@ window.TOUR = {
             1374,
             235
           ],
-          "text": "He's a grown man, so we choose Male, and guess that he's about 40. That leaves seven: three sons, a husband, two uncles and a grandson."
+          "text": "Now for what we can see. He's a man, and he looks about 40. Of all Victoria's close family, that leaves seven: the men who lived to be about 40."
         },
         {
           "img": "seven-men",
@@ -213,7 +213,7 @@ window.TOUR = {
             548
           ],
           "click": true,
-          "text": "Seven, because every one of them was about 40 at some point. We haven't said when this was. So we keep him for later, and go back to Victoria."
+          "text": "They span four generations, because we haven't said when this was. Victoria can settle that, so we keep him for later and go back to her."
         },
         {
           "img": "her-age",
@@ -253,7 +253,7 @@ window.TOUR = {
             285
           ],
           "click": true,
-          "text": "In that year, only one of the seven was about 40. From seven suspects to one: her husband, Albert."
+          "text": "In 1856 her sons were still boys, both uncles had died, and her grandson wasn't born yet. Only one man in the family was about 40: her husband, Albert."
         }
       ]
     },
@@ -272,7 +272,7 @@ window.TOUR = {
             674,
             430
           ],
-          "text": "Next is the baby, about 1. Is it Leopold, Arthur or Beatrice? It isn't clear, so we don't have to decide."
+          "text": "Next is the baby, about 1. With both parents named, their children are the obvious suspects. But is it Leopold, Arthur or Beatrice?"
         },
         {
           "img": "baby",
@@ -286,7 +286,7 @@ window.TOUR = {
             573
           ],
           "click": true,
-          "text": "Name later keeps the box and the age, and lets us move on."
+          "text": "It isn't clear, and we don't have to decide. Name later keeps the box and the age, and lets us move on."
         },
         {
           "img": "wrong-turn",
@@ -312,7 +312,7 @@ window.TOUR = {
             1330,
             340
           ],
-          "text": "In 1854, Leopold was the baby and Arthur was 4. It's a perfectly good theory. It's also wrong, and only more evidence will show it."
+          "text": "The panel looks for the year when the family had someone to suit every face. In 1854, Leopold was the baby and Arthur was 4. It's a good theory, but it's wrong, and only more evidence will show it."
         }
       ]
     },
@@ -344,7 +344,7 @@ window.TOUR = {
             1312,
             120
           ],
-          "text": "With all nine children boxed, the suggestion settles on 1857. Only the parents have names so far, but the photo has a date."
+          "text": "With all nine boxed, the suggestion settles on 1857, the year when Victoria and Albert's nine children fit best. Only the parents have names so far, but the photo has a date."
         },
         {
           "img": "dated",
@@ -376,7 +376,7 @@ window.TOUR = {
             1317,
             285
           ],
-          "text": "Now go back to the baby. Beatrice, born in 1857, is first on the list."
+          "text": "With the family and the year both known, the names come quickly. Go back to the baby, and Beatrice, born in 1857, is first on the list."
         },
         {
           "img": "leopold",
@@ -415,7 +415,7 @@ window.TOUR = {
             1281,
             285
           ],
-          "text": "Name the taller one Victoria, and the other becomes her sister, Alice."
+          "text": "Name the taller one Victoria, and the other becomes her sister, Alice. Every name you add takes one suspect off the list for the rest."
         },
         {
           "img": "solved",
