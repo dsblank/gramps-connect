@@ -19,7 +19,8 @@ import { MediaThumbnail } from "./related/MediaThumbnail";
 import { BlogDownloadDialog } from "./related/BlogDownloadDialog";
 import { lightboxHandles } from "./related/mediaPreviewKind";
 import { DownloadGlyph } from "./related/FullscreenDownloadButton";
-import { NoteText } from "./related/NoteText";
+import { ArticleText } from "./ArticleText";
+import { isMarkdownArticle } from "../store/articleMarkdown";
 import type { OnNavigate } from "./related/types";
 import type { StyledText } from "../store/styledText";
 import { t } from "../i18n/i18n";
@@ -88,11 +89,13 @@ export interface BlogArticleMedia {
 /** The article itself -- byline, lead image, text, gallery -- shared by the
  * reading view below and the new-post dialog's Preview (AddButton.tsx),
  * so a preview looks exactly like the published post. */
-export function BlogArticle({ author, change, media, note, onNavigate, footer }: {
+export function BlogArticle({ author, change, media, note, markdown, onNavigate, footer }: {
   author?: string;
   change?: number;
   media: BlogArticleMedia[];
   note: StyledText | null;
+  /** The text has Markdown blocks (articleMarkdown.ts). */
+  markdown: boolean;
   onNavigate: OnNavigate;
   footer?: ReactNode;
 }) {
@@ -108,7 +111,7 @@ export function BlogArticle({ author, change, media, note, onNavigate, footer }:
       </Group>
       {hero && <HeroImage handle={hero.handle} mime={hero.mime} rect={hero.rect} />}
       <Box style={{ fontSize: "1.1rem", lineHeight: 1.7 }}>
-        {note?.string ? <NoteText text={note} onNavigate={onNavigate} postBlocks /> : (
+        {note?.string ? <ArticleText text={note} markdown={markdown} onNavigate={onNavigate} /> : (
           <Text c="dimmed" fs="italic">{t("This post has no content yet.")}</Text>
         )}
       </Box>
@@ -154,6 +157,7 @@ export function BlogPostView({ handle, opened, onClose, onNavigate }: {
 
   const mediaRows = detail ? zipRefs<MediaTarget>(detail.media_list, detail.extended?.media) : [];
   const note = detail ? noteTextOf(detail) : null;
+  const markdown = isMarkdownArticle(detail);
 
   // Close before navigating: in the Blog view onNavigate only previews into
   // AsideSplit's bottom Reference-detail pane, which this fullscreen Modal
@@ -203,6 +207,7 @@ export function BlogPostView({ handle, opened, onClose, onNavigate }: {
                     change={typeof detail.change === "number" ? detail.change : undefined}
                     media={mediaRows.map(({ ref, target }) => ({ handle: ref.ref, mime: target?.mime, rect: ref.rect }))}
                     note={note}
+                    markdown={markdown}
                     onNavigate={navigate}
                     footer={
                       <Anchor component="button" type="button" onClick={() => navigate("source", detail.handle)}>

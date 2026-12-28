@@ -1,0 +1,190 @@
+/* How an article's blocks look, the same in the editor (NoteEditor.tsx),
+   its preview and the reading view (ArticleText.tsx). A paragraph is one
+   stored line, so paragraphs have no gap: a blank line is an empty one.
+   The doubled class outranks Mantine's own styles for the editor. */
+.article.article p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.article.article h1,
+.article.article h2,
+.article.article h3,
+.article.article h4,
+.article.article h5,
+.article.article h6 {
+  margin: 1.2em 0 0.4em;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.article.article h1 { font-size: 1.6em; }
+.article.article h2 { font-size: 1.35em; }
+.article.article h3 { font-size: 1.15em; }
+.article.article h4 { font-size: 1em; }
+.article.article h5 { font-size: 0.9em; }
+.article.article h6 { font-size: 0.9em; font-weight: 600; font-style: italic; }
+
+.article.article > :first-child,
+.article.article :global(.ProseMirror) > :first-child {
+  margin-top: 0;
+}
+
+.article.article ul,
+.article.article ol {
+  margin: 0.4em 0;
+  padding-inline-start: 1.8em;
+}
+
+.article.article li > ul,
+.article.article li > ol {
+  margin: 0;
+}
+
+.article.article ul[data-type="taskList"] {
+  list-style: none;
+  padding-inline-start: 0.2em;
+}
+
+.article.article ul[data-type="taskList"] > li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6em;
+}
+
+.article.article ul[data-type="taskList"] > li > label {
+  flex: none;
+  user-select: none;
+}
+
+.article.article ul[data-type="taskList"] > li > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.article.article blockquote {
+  margin: 0.8em 0;
+  padding: 0 0 0 1em;
+  border: 0;
+  border-inline-start: 3px solid var(--mantine-color-default-border);
+  background: none;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.article.article hr {
+  margin: 1.4em 0;
+  border: 0;
+  border-top: 1px solid var(--mantine-color-default-border);
+}
+
+.article.article pre {
+  margin: 0.8em 0;
+  padding: 0.7em 1em;
+  overflow-x: auto;
+  white-space: pre;
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 0.85em;
+  line-height: 1.5;
+  color: inherit;
+  background: var(--mantine-color-default-hover);
+  border-radius: var(--mantine-radius-sm);
+}
+
+.article.article code {
+  padding: 0.1em 0.3em;
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 0.88em;
+  color: inherit;
+  background: var(--mantine-color-default-hover);
+  border-radius: var(--mantine-radius-xs);
+}
+
+.article.article pre code {
+  padding: 0;
+  font-size: inherit;
+  background: none;
+}
+
+/* Wide tables scroll sideways rather than widening the page. */
+.article.article :is(.tableScroll, :global(.tableWrapper)) {
+  margin: 0.8em 0;
+  overflow-x: auto;
+}
+
+.article.article table {
+  width: auto;
+  margin: 0;
+  border-collapse: collapse;
+  font-size: 0.92em;
+  line-height: 1.5;
+}
+
+.article.article th,
+.article.article td {
+  position: relative;
+  min-width: 3em;
+  padding: 0.35em 0.7em;
+  border: 1px solid var(--mantine-color-default-border);
+  text-align: start;
+  vertical-align: top;
+}
+
+.article.article th {
+  font-weight: 700;
+  background: var(--mantine-color-default-hover);
+}
+
+.article.article :global(.selectedCell)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--mantine-primary-color-light);
+}
+
+.article.article .caption,
+.article.article [data-article-caption] {
+  margin: 0.2em 0 0.8em;
+  font-size: 0.85em;
+  line-height: 1.5;
+  color: var(--mantine-color-dimmed);
+}
+
+.article.article [data-footnote-ref],
+.footnoteMark {
+  font-size: 0.75em;
+  line-height: 0;
+  vertical-align: super;
+  color: var(--mantine-color-anchor);
+}
+
+/* A footnote's text in the editor, where it stands. */
+.article.article [data-footnote-def] {
+  display: flex;
+  gap: 0.5em;
+  font-size: 0.85em;
+  line-height: 1.6;
+}
+
+.article.article [data-footnote-def] > :first-child {
+  flex: none;
+  color: var(--mantine-color-dimmed);
+}
+
+.article.article [data-footnote-def] > :last-child {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The notes at the end of an article being read. */
+.notes {
+  margin-top: 1.6em;
+  padding-top: 0.8em;
+  border-top: 1px solid var(--mantine-color-default-border);
+  font-size: 0.85em;
+}
+
+.article.article .notes ol {
+  margin: 0;
+}

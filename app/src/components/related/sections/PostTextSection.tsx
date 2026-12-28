@@ -1,7 +1,8 @@
 import { Anchor, Box, Group, Text } from "@mantine/core";
 import { formatChange, formatChangeTitle } from "../../../store/views";
 import type { StyledText } from "../../../store/styledText";
-import { NoteText } from "../NoteText";
+import { ArticleText } from "../../ArticleText";
+import { isMarkdownArticle } from "../../../store/articleMarkdown";
 import { SectionShell } from "./shared";
 import type { SectionProps } from "../types";
 import { t } from "../../../i18n/i18n";
@@ -36,7 +37,7 @@ export function PostTextSection({ detail, onNavigate }: SectionProps) {
         )}
       </Group>
       <Box>
-        <NoteText text={note.text} onNavigate={onNavigate} postBlocks />
+        <ArticleText text={note.text} markdown={isMarkdownArticle(detail)} onNavigate={onNavigate} />
       </Box>
     </SectionShell>
   );

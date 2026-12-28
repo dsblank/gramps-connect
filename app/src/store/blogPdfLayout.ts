@@ -16,6 +16,8 @@ export interface RunStyle {
   strike?: boolean;
   superscript?: boolean;
   subscript?: boolean;
+  /** Fixed-width: code. */
+  mono?: boolean;
   /** "#rrggbb" */
   color?: string;
   highlight?: string;

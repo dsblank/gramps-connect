@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import type { jsPDF } from "jspdf";
+import { articleTextToDoc } from "../articleMarkdown";
 import { breakLines, type Measure } from "../blogPdfLayout";
 import {
   blogPdfFileName,
@@ -250,6 +251,24 @@ describe("buildBlogPdf", () => {
     expect(drawn.join(" ")).toContain("Parish");
     expect(drawn.join(" ")).not.toContain("Secret");
     expect(drawn).not.toContain("1b");
+  });
+
+  it("writes an article's blocks, a long table over several pages under its heading row", async () => {
+    const drawn: string[] = [];
+    const rows = Array.from({ length: 90 }, (_, i) => `| ${1800 + i} | Place${i} |`);
+    const doc = articleTextToDoc({
+      string: ["## Childhood", "- first", "  1. nested", "- [x] done", "> quoted", "---", "```", "  code", "```", "| Year | Where |", "| --- | ---: |", ...rows, "Text[^1].", "[^1]: Footnote"].join("\n"),
+    });
+    const source = post({ doc, cited: [], media: [] });
+    const built = await buildBlogPdf(source, planBlogPdf(source, { includePrivate: false }), {
+      settings: getDisplaySettings(), paper: "A4", loadImage: async () => null, registerFonts: recordingFonts(drawn),
+    });
+    for (const word of ["Childhood", "•", "nested", "quoted", "code", "Place0", "Place89", "[1]", "Footnote"]) expect(drawn).toContain(word);
+    expect(drawn.join(" ")).not.toMatch(/##|\| |```|\[\^/);
+    const pages = drawn.filter((d) => /^\d+ \/ \d+$/.test(d)).length;
+    expect(pages).toBeGreaterThan(1);
+    // Once on each page the table is on.
+    expect(drawn.filter((d) => d === "Year").length).toBeGreaterThan(1);
   });
 
   it("refuses a blocked plan", async () => {

@@ -13,7 +13,8 @@
 // Lines are paragraphs: each "\n" in the string ends one, so an unedited
 // note converts back to exactly the same string. Gramps' own note editor
 // has no other block structure (no headings or lists), so neither does the
-// editor's schema.
+// editor's schema. Articles add blocks on top of this, as Markdown signs in
+// the text (articleMarkdown.ts).
 //
 // Inline images follow gramps-web's convention (its inlineImages.js): one
 // U+FFFC character covered by a `link` tag to gramps://Media/handle/<h>.
@@ -47,7 +48,7 @@ export interface PmNode {
 
 export const IMAGE_PLACEHOLDER = "￼";
 
-const MEDIA_LINK_RE = /^gramps:\/\/Media\/handle\/([^/#?]+)/;
+export const MEDIA_LINK_RE = /^gramps:\/\/Media\/handle\/([^/#?]+)/;
 const GRAMPS_LINK_RE = /^gramps:\/\/([A-Za-z]+)\/handle\/([^?#]+)/;
 
 /** The link under an inline picture: always just the photo. Gramps reads
