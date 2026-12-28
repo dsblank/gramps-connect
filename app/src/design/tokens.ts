@@ -57,6 +57,15 @@ export const selectionShade = { light: 7, dark: 6 } as const;
  * white text only 3.3:1. */
 export const dangerShade = { light: 8, dark: 8 } as const;
 
+/** The pale blue behind a "light" button (Map, Timeline, Graphs) and a card
+ * that is a button (FamilyCard), and its color under the pointer. See-through,
+ * so it works on any surface. What Mantine makes of `brandBlue` for
+ * variant="light"; tokensCss.test.ts checks they stay the same. */
+export const accentTint: ModeColor = { light: "rgba(39, 119, 211, 0.1)", dark: "rgba(79, 145, 218, 0.15)" };
+export const accentTintHover: ModeColor = { light: "rgba(39, 119, 211, 0.12)", dark: "rgba(79, 145, 218, 0.2)" };
+/** A light button's own label on it. A card's text stays the text color. */
+export const onAccentTint: ModeColor = { light: brandBlue[6], dark: brandBlue[1] };
+
 // ---- Text ------------------------------------------------------------------
 
 /** Secondary text: dates, captions, hints, counts. Mantine's own default

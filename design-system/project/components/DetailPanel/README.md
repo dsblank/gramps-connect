@@ -11,7 +11,9 @@ can do with it, and everything linked to it, one section per kind.
 - **Sections** (Events, Tags, Media, Parents, Families, Notes, Citations,
   ...) in a fixed order per record type, each a bold `text-md` label with
   its rows indented `gc-spacing-md` below. Empty sections are left out.
-- **Rows** are links in `gc-link` that open that record, preceded by its
+- **Parents and Families** on a person: each family is one CardButton that
+  opens the family, with its people as plain text.
+- **Other rows** are links in `gc-link` that open that record, preceded by its
   Gramps type icon. Event rows read "Birth: 1809-02-12". The row for the
   record already on screen is bold text, not a link.
 

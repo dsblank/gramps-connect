@@ -1,0 +1,23 @@
+<!-- @dsCard group="Actions" height=190 subtitle="A family as one button; the one already on screen" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>CardButton — preview</title>
+<style>
+  body { margin: 0; padding: var(--gc-spacing-md); background: var(--gc-surface); color: var(--gc-text); font: var(--gc-font-size-md)/1.55 var(--gc-font-body); }
+  .col { display: flex; flex-direction: column; align-items: flex-start; gap: var(--gc-spacing-sm); }
+  .card { padding: 6px 10px; border: 1px solid transparent; border-radius: var(--gc-radius-sm); color: inherit; font: inherit; text-align: left; }
+  button.card { background: var(--gc-accent-tint); cursor: pointer; }
+  button.card:hover { background: var(--gc-accent-tint-hover); }
+  .current { border-color: var(--gc-border); font-weight: 700; }
+  .member { display: block; padding-left: var(--gc-spacing-lg); }
+</style></head>
+<body>
+<div class="col">
+  <button class="card">Partner: Todd, Mary Ann
+    <span class="member">Lincoln, Robert Todd</span>
+    <span class="member">Lincoln, Edward Baker</span>
+  </button>
+  <div class="card current">Lincoln, Thomas &amp; Hanks, Nancy</div>
+</div>
+</body>
+</html>

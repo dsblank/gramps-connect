@@ -1,4 +1,4 @@
-<!-- @dsCard group="Actions" height=88 subtitle="Filled, default, subtle, disabled" -->
+<!-- @dsCard group="Actions" height=88 subtitle="Filled, default, light, subtle, disabled" -->
 <!doctype html>
 <html>
 <head><meta charset="utf-8"><title>Button — preview</title>
@@ -10,6 +10,8 @@
          border: 1px solid transparent; cursor: pointer; }
   .filled { background: var(--gc-accent); color: var(--gc-on-accent); }
   .default { background: var(--gc-surface); color: var(--gc-text); border-color: var(--gc-border); }
+  .light { background: var(--gc-accent-tint); color: var(--gc-on-accent-tint); }
+  .light:hover { background: var(--gc-accent-tint-hover); }
   .subtle { background: transparent; color: var(--gc-link); }
   .btn:disabled { background: var(--gc-surface-alt); color: var(--gc-text-muted); border-color: transparent; cursor: not-allowed; }
 </style></head>
@@ -17,6 +19,7 @@
 <div class="row">
   <button class="btn filled">Save</button>
   <button class="btn default">Cancel</button>
+  <button class="btn light">Timeline</button>
   <button class="btn subtle">Add the birth</button>
   <button class="btn filled" disabled>Save</button>
 </div>

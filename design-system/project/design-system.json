@@ -22,8 +22,8 @@
   "docs": { "sections": [] },
   "lastChange": {
     "by": "Doug Blank",
-    "at": "2026-12-02T16:24:47Z",
-    "via": "Claude Code · GitHub · dsblank/gramps-connect@f342f04",
-    "note": "TileBrowser: a single place's tile takes a drop; targets accept on dragenter too"
+    "at": "2026-12-28T22:08:58Z",
+    "via": "Claude Code · GitHub · dsblank/gramps-connect@69c05d0",
+    "note": "CardButton: a family as one button; light Button; accent-tint tokens"
   }
 }

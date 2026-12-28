@@ -70,6 +70,9 @@ Color has two jobs, kept apart:
    - `gc-accent` fills buttons and the active nav item, with `gc-on-accent`
      text. `gc-link` is for links on the page. `gc-selection` is the
      highlighted row in a list.
+   - `gc-accent-tint` is the pale blue behind light buttons and behind a
+     card that is itself a button (see *CardButton*). It means "you can
+     click this", so don't use it to decorate.
    - `gc-danger` is for Delete buttons and errors, never decoration. White
      text on it clears 4.5:1.
    - Filled colors pick black or white text by lightness (white on blue and
