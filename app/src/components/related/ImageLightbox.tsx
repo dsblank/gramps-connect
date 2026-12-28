@@ -4,13 +4,13 @@ import { ActionIcon, Box, Loader, Modal, Text, Tooltip } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 import { canChangeData } from "../../pyodidePoc/grampletCommit";
-import { addImageToEventNow, changeBoxNow, faceWhoLabel, markFaceNow, undoMarkFace, type BoxChange, type FaceWho } from "../../store/markFace";
+import { addImageNow, changeBoxNow, faceWhoLabel, IMAGE_ADDED, markFaceNow, undoMarkFace, type BoxChange, type FaceWho, type ImageHolder } from "../../store/markFace";
 import { saveImageDate, undoImageDate } from "../../store/imageDate";
 import { clampPct } from "../../store/mediaCrop";
 import { RegionBox, useRegionDrag } from "./RegionEditor";
 import { IdentifyPanel, type UnnamedFace } from "./IdentifyPanel";
 import { showUndo } from "./undoNotice";
-import type { Occasion } from "../../store/photoMatch/useLikelyPeople";
+import type { ImageSetting } from "../../store/photoMatch/useLikelyPeople";
 import { parseAge } from "../../store/photoMatch/ageText";
 import type { AgeRange } from "../../store/photoMatch/match";
 import { TransformComponent, TransformWrapper } from "react-zoom-pan-pinch";
@@ -58,10 +58,10 @@ export interface LightboxFaces {
   date?: GrampsDate | null;
   /** Sets the image's date (staged, on the board). */
   onDate: (date: GrampsDate) => void | Promise<void>;
-  /** Whether the image is on an event with unsaved changes; undefined when
-   * the event isn't known here. */
-  inEvent: (event: string) => boolean | undefined;
-  onAddToEvent: (event: string) => void | Promise<void>;
+  /** Whether the image is on an event or place with unsaved changes;
+   * undefined when that record isn't known here. */
+  isOn: (handle: string) => boolean | undefined;
+  onAddTo: (cls: ImageHolder, handle: string) => void | Promise<void>;
   /** Shown on the confirming buttons (the board's tree mark). */
   saveIcon?: ReactNode;
 }
@@ -224,13 +224,14 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
     setBox(null);
     setNaming(false);
   }
-  /** Events the image was put on, or taken off again, since it was opened. */
-  const [eventChanges, setEventChanges] = useState<ReadonlyMap<string, boolean>>(new Map());
+  /** Events and places the image was put on, or taken off again, since it
+   * was opened. */
+  const [addedTo, setAddedTo] = useState<ReadonlyMap<string, boolean>>(new Map());
   /** When the image was made, as typed in "Who is this?"; kept from one
    * face to the next. */
   const [taken, setTaken] = useState<string | null>(null);
-  /** The occasion said there, kept the same way. */
-  const [occasion, setOccasion] = useState<Occasion | null | undefined>(undefined);
+  /** The occasion or location said there, kept the same way. */
+  const [setting, setSetting] = useState<ImageSetting>({});
   /** The image's date as last saved (or put back) here. */
   const [savedDate, setSavedDate] = useState<GrampsDate | null | undefined>(undefined);
   const [scale, setScale] = useState(1);
@@ -305,9 +306,9 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
     setAges(new Map());
     setLater([]);
     setReopened(null);
-    setEventChanges(new Map());
+    setAddedTo(new Map());
     setTaken(null);
-    setOccasion(undefined);
+    setSetting({});
     setSavedDate(undefined);
   }, [opened, handle]);
 
@@ -482,18 +483,18 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
     }
   }
 
-  async function addToEvent(event: string) {
+  async function addTo(cls: ImageHolder, record: string) {
     if (faces) {
-      await faces.onAddToEvent(event);
+      await faces.onAddTo(cls, record);
       return;
     }
     const on = handle;
-    const mark = (there: boolean) => shownHandle.current === on && setEventChanges((known) => new Map(known).set(event, there));
+    const mark = (there: boolean) => shownHandle.current === on && setAddedTo((known) => new Map(known).set(record, there));
     try {
-      const saved = await addImageToEventNow(on, event);
+      const saved = await addImageNow(on, cls, record);
       mark(true);
       if (!saved) return;
-      showUndo(t("Image added to the event"), async () => {
+      showUndo(t(IMAGE_ADDED[cls]), async () => {
         await undoMarkFace(saved);
         mark(false);
       });
@@ -768,12 +769,16 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
               endNaming();
             }}
             onForget={() => endNaming(true)}
-            inEvent={(event) => (faces ? faces.inEvent(event) : eventChanges.get(event))}
-            onAddToEvent={addToEvent}
+            isOn={(record) => (faces ? faces.isOn(record) : addedTo.get(record))}
+            onAddTo={addTo}
+            onOpenEvent={onRegion ? undefined : (event) => {
+              window.location.hash = formatHash({ viewKey: "event", handle: event });
+              onClose();
+            }}
             taken={taken}
             onTaken={setTaken}
-            occasion={occasion}
-            onOccasion={setOccasion}
+            setting={setting}
+            onSetting={setSetting}
             savedDate={faces?.date ?? savedDate}
             onSaveDate={saveDate}
             saveIcon={faces?.saveIcon}

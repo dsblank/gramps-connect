@@ -16,13 +16,17 @@ import { togetherIn } from "./family";
 export interface Span {
   min: number;
   max: number;
+  /** Worked out from their family's dates (lifeEstimate/), not recorded. */
+  estimated?: boolean;
+  /** An estimate with a limit at one end only. */
+  open?: boolean;
 }
 
 /** How far a loosely worded date reaches, in years. */
 const ABOUT_YEARS = 5;
 const ESTIMATED_YEARS = 3;
 /** "before 1900" and "after 1900" are open at one end; this closes it. */
-const OPEN_YEARS = 40;
+export const OPEN_YEARS = 40;
 
 /** The years a Gramps date could mean, or null when it names none. */
 export function dateSpan(date: GrampsDate | null | undefined): Span | null {
@@ -55,6 +59,7 @@ export interface MatchPerson {
   name: string;
   /** What they're called, for "Anna's sister". */
   given: string;
+  /** Recorded, or else estimated. */
   birth: Span | null;
   death: Span | null;
   /** Person.gender; see GENDER in board/records.ts. */
@@ -82,6 +87,8 @@ export interface FamilyEvent {
   type: string;
   date: GrampsDate | null;
   place: string | null;
+  /** Its stored title, when the event was loaded by itself. */
+  placeTitle?: string;
   /** Who took part. */
   people: string[];
 }
@@ -103,11 +110,23 @@ const GUEST = 1.6;
 /** With a kind of occasion said, a year without one is still possible: not
  * every event is in the tree. */
 const NO_SUCH_EVENT = 0.05;
-/** Having lived where the photo belongs. */
+/** Having lived where the photo belongs. In a trial on two trees this put the
+ * right person first 3 to 5 points more often; 2 and 3 did worse. */
 const SAME_PLACE = 1.5;
 /** Without a birth date nobody is ruled out, but someone whose dates fit
  * comes first. */
 const NO_BIRTH = 0.5;
+/** What an estimated birth counts for beside a recorded one. The same as no
+ * date at all, so on the year alone an estimate can only move someone down:
+ * any higher and a family's undated children crowd out those with dates.
+ * Tried on two trees with known dates hidden: 0.5 to 0.8 find the right
+ * person about equally often, and more often than without estimates. */
+const ESTIMATE_COUNTS = NO_BIRTH;
+/** A few real births fall outside their estimate, so that makes someone
+ * unlikely, not impossible. */
+const OUTSIDE_ESTIMATE = 0.05;
+/** Births tried across an estimate, to see how well a typed age suits it. */
+const ESTIMATE_STEPS = 12;
 /** Past this age a missing death date more likely means it's unknown. */
 const OLD = 80;
 /** Ages judged by eye are off by about this much either side. */
@@ -124,18 +143,24 @@ function shareBefore(span: Span, year: number): number {
 
 const overlaps = (span: Span, year: number) => span.min < year + 1 && Math.max(span.max, span.min + 0.01) > year;
 
-/** How likely someone was alive during `year`, 0 to 1. */
+/** How likely someone was alive during `year`, 0 to 1. An estimated death is
+ * a range of most of a lifetime, so only its two ends say anything. */
 export function aliveIn(person: Pick<MatchPerson, "birth" | "death">, year: number, maxAge: number = DEFAULT_LIVING.maxAge): number {
   const { birth, death } = person;
-  let chance = birth ? shareBefore(birth, year + 1) : NO_BIRTH;
-  if (death) {
+  let chance = !birth ? NO_BIRTH
+    : birth.estimated ? ESTIMATE_COUNTS * Math.max(OUTSIDE_ESTIMATE, shareBefore(birth, year + 1))
+    : shareBefore(birth, year + 1);
+  if (death && !death.estimated) {
     chance *= 1 - shareBefore(death, year);
     // Only a death date: they can't have been born more than a lifetime before.
     if (!birth && year < death.min - maxAge) chance = 0;
-  } else if (birth) {
+    return chance;
+  }
+  if (death && year > death.max) chance *= OUTSIDE_ESTIMATE;
+  if (birth && !(death && year < death.min)) {
     const youngest = year - birth.max;
     const old = Math.min(OLD, maxAge - 1);
-    if (youngest > old) chance *= Math.max(0, (maxAge - youngest) / (maxAge - old));
+    if (youngest > old) chance *= Math.max(birth.estimated ? OUTSIDE_ESTIMATE : 0, (maxAge - youngest) / (maxAge - old));
   }
   return chance;
 }
@@ -144,6 +169,18 @@ export function aliveIn(person: Pick<MatchPerson, "birth" | "death">, year: numb
 export function ageFit(birth: Span | null, year: number, age: AgeRange | null | undefined): number {
   if (!age) return 1;
   if (!birth) return NO_BIRTH;
+  if (birth.estimated) {
+    // The average over the births it could be: a wide estimate suits many
+    // ages a little, and none as well as a recorded date does. Only births
+    // before the photo: aliveIn() has already counted the chance of a later one.
+    const step = (Math.max(birth.min, Math.min(birth.max, year + 1)) - birth.min) / ESTIMATE_STEPS;
+    let sum = 0;
+    for (let i = 0; i < ESTIMATE_STEPS; i++) {
+      const born = birth.min + (i + 0.5) * step;
+      sum += ageFit({ min: born, max: born }, year, age);
+    }
+    return Math.max(OUTSIDE_ESTIMATE, sum / ESTIMATE_STEPS);
+  }
   // How far the ages they could have been are from the ones typed.
   const youngest = year - birth.max;
   const oldest = year + 1 - birth.min;

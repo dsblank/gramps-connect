@@ -10,7 +10,7 @@ import { loadRecords, NAMESPACE, type GrampsClass, type Records } from "./board/
 import { saveBoard, undoSave, type SavedBoard } from "./board/save";
 import { titleOf } from "./board/view";
 
-import { t } from "../i18n/i18n";
+import { N_, t } from "../i18n/i18n";
 /** Who the box is: someone in the tree, or a new person by name. */
 export type FaceWho = { handle: string; label: string } | { first: string; surname: string; gender?: "F" | "M" | "U" };
 
@@ -65,20 +65,25 @@ export async function changeBoxNow(media: string, type: string, handle: string, 
   return saveBoard(base, [b.change("box")], `${BOX_MESSAGE[typeof change === "string" ? change : "move"]}: ${titleOf(handle, base)}`);
 }
 
-/** Puts the image on an event's own record, unless it's there already.
- * `base` must hold the event. */
-export function buildEventImage(b: ChangeBuilder, media: string, event: string): void {
-  const list = (b.get(event)?.media_list ?? []) as { ref?: string }[];
-  if (!list.some((m) => m.ref === media)) addMediaRef(b, event, media);
+/** What an image can be added to besides a person. */
+export type ImageHolder = "Event" | "Place";
+/** Said once it's done, here and on the board. */
+export const IMAGE_ADDED: Record<ImageHolder, string> = { Event: N_("Image added to the event"), Place: N_("Image added to the place") };
+
+/** Puts the image on a record of its own, unless it's there already. `base`
+ * must hold the record. */
+export function buildAddImage(b: ChangeBuilder, media: string, handle: string): void {
+  const list = (b.get(handle)?.media_list ?? []) as { ref?: string }[];
+  if (!list.some((m) => m.ref === media)) addMediaRef(b, handle, media);
 }
 
 /** Writes that now. Resolves to the saved transaction, for Undo. */
-export async function addImageToEventNow(media: string, event: string): Promise<SavedBoard | null> {
-  const base = await loadRecords("Event", [event]);
-  if (!base[event]) throw new Error(t("That record isn't in the tree any more, or you can't see it."));
+export async function addImageNow(media: string, cls: ImageHolder, handle: string): Promise<SavedBoard | null> {
+  const base = await loadRecords(cls, [handle]);
+  if (!base[handle]) throw new Error(t("That record isn't in the tree any more, or you can't see it."));
   const b = new ChangeBuilder(base);
-  buildEventImage(b, media, event);
-  return saveBoard(base, [b.change("event image")], `Add an image to an event: ${titleOf(event, base)}`);
+  buildAddImage(b, media, handle);
+  return saveBoard(base, [b.change("add image")], `Add an image to ${cls === "Event" ? "an event" : "a place"}: ${titleOf(handle, base)}`);
 }
 
 export { undoSave as undoMarkFace };

@@ -6,6 +6,7 @@
 // (store/board/save.ts), with an Undo. Unsaved work is kept in this browser
 // between visits (store/board/caseDraft.ts).
 import { Alert, Anchor, Badge, Box, Button, Checkbox, Divider, Group, Paper, Title, Loader, Modal, Stack, Text, Tooltip, useComputedColorScheme } from "@mantine/core";
+import { storedDate } from "../../store/imageDate";
 import { parseCoords } from "../../store/visualData";
 import { placeMapSnapshot } from "../placeMapSnapshot";
 import { placeZoom } from "../../store/placeZoom";
@@ -41,7 +42,7 @@ import { takeLeadMedia } from "../../store/board/leadFromMedia";
 import { ImageLightbox } from "../related/ImageLightbox";
 import { MediaRegionDialog } from "../related/MediaRegionDialog";
 import { subjectsFromBacklinks, subjectsOnBoard, type PhotoSubject } from "../../store/board/faces";
-import { buildBoxChange, buildEventImage, buildFace, faceWhoLabel, regionClass, type BoxChange, type FaceWho } from "../../store/markFace";
+import { buildAddImage, buildBoxChange, buildFace, faceWhoLabel, IMAGE_ADDED, regionClass, type BoxChange, type FaceWho } from "../../store/markFace";
 import { hasPermissions } from "../../auth/auth";
 import { BoardCanvas, type BoardCanvasHandle, type Point } from "./BoardCanvas";
 import { afterClick, inMenuOrDialog, selectedKeys, selectionOf, stickyKey, type BoardSelection } from "./selection";
@@ -1844,20 +1845,20 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
             saveIcon: <TreeMark />,
             onAdd: (rect, who) => addFace(lightbox.media, rect, who),
             onChangeBox: (region, change) => changeFaceBox(lightbox.media, region, change),
-            inEvent: (event) => {
-              const list = working[event]?.media_list as { ref?: string }[] | undefined;
+            isOn: (handle) => {
+              const list = working[handle]?.media_list as { ref?: string }[] | undefined;
               return list?.some((m) => m.ref === lightbox.media);
             },
-            onAddToEvent: async (event) => {
+            onAddTo: async (cls, handle) => {
               const media = lightbox.media;
-              const loaded = await loadIntoBase([{ cls: "Event", handle: event }]);
-              if (loaded[event]) stage(`${t("Image added to the event")}: ${titleOf(event, loaded)}, ${photoTitle(media)}`, (b) => buildEventImage(b, media, event), false, loaded);
+              const loaded = await loadIntoBase([{ cls, handle }]);
+              if (loaded[handle]) stage(`${t(IMAGE_ADDED[cls])}: ${titleOf(handle, loaded)}, ${photoTitle(media)}`, (b) => buildAddImage(b, media, handle), false, loaded);
             },
             date: working[lightbox.media]?.date as GrampsDate | undefined,
             onDate: async (date) => {
               const media = lightbox.media;
               const loaded = await loadIntoBase([{ cls: "Media", handle: media }]);
-              if (loaded[media]) stage(`${t("Image dated")}: ${formatDisplayDate(date)}, ${photoTitle(media)}`, (b) => b.set(media, "date", date), false, loaded);
+              if (loaded[media]) stage(`${t("Image dated")}: ${formatDisplayDate(date)}, ${photoTitle(media)}`, (b) => b.set(media, "date", storedDate(date)), false, loaded);
             },
           } : undefined}
         />
