@@ -54,11 +54,11 @@ Seven, because every one of them was about 40 at some point. We haven't
 said when this was. So we go back to Victoria and guess her age too: about
 38.
 
-![Victoria selected in the photo with "about 38" as her age. A line under the date box, circled in red, says "The ages suggest about 1856" beside a "Use this date" button](img/who-is-this-her-age.jpg)
-*Her age says when. Look at the circled line.*
+![Victoria selected in the photo. Circled in red are her age, "about 38", and the line that appears under the date box: "The ages suggest about 1856"](img/who-is-this-her-age.jpg)
+*We type "about 38", and a year appears: about 1856.*
 
-We know when Victoria was born, so her age gives us a year. And in that
-year, only one of those seven men was about 40.
+The tree knows when Victoria was born, so her age gives us a year. We don't
+need to do anything with it yet. But in that year, only one of those seven men was about 40.
 
 ![The man's face boxed, and the panel again with "about 40" and Male. The list now holds one person, circled in red: Albert, Victoria's husband, born 1819](img/who-is-this-one-man.jpg)
 *From seven suspects to one: her husband, Albert.*

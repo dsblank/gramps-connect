@@ -223,10 +223,23 @@ window.TOUR = {
             2.2
           ],
           "cur": [
+            1340,
+            330
+          ],
+          "text": "We guess her age, too: about 38."
+        },
+        {
+          "img": "her-age",
+          "cam": [
+            1200,
+            190,
+            2.2
+          ],
+          "cur": [
             1312,
             120
           ],
-          "text": "Her age says when. We guess about 38, and since the tree knows when she was born, the panel says: the ages suggest about 1856."
+          "text": "As soon as we do, a year appears near the top: the ages suggest about 1856. The tree knows when she was born, so her age says when."
         },
         {
           "img": "one-man",
