@@ -12,7 +12,7 @@ nothing written on the back. Here's ours for today.
 *Eleven people on a terrace. Who are they, and when was this taken?*
 
 You may well recognize the woman in the middle. Pretend, though, that this
-came out of a shoebox, and that hers is the only face you know. How far can
+came out of an old folder, and that hers is the only face you know. How far can
 you get?
 
 Further than you'd think, because you aren't starting from nothing. You
