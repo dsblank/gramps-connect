@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("../apiFetch", () => ({ apiFetch: vi.fn(), setTokenRenewer: vi.fn() }));
 
 import { apiFetch } from "../apiFetch";
-import { fetchBatchAncestorExpansion, fetchTreeData, type TreePersonRaw } from "../treeData";
+import { fetchBatchExpansion, fetchTreeData, type TreePersonRaw } from "../treeData";
 
 // Cousins married: C and D share grandparents G1/G2 (pedigree collapse),
 // and their child K has children K1/K2.
@@ -71,7 +71,7 @@ describe("tree loading by handle", () => {
   });
 
   it("expands every boundary person's parents in one request", async () => {
-    const rows = await fetchBatchAncestorExpansion("t", [PEOPLE.get("C")!, PEOPLE.get("D")!]);
+    const rows = await fetchBatchExpansion("t", [PEOPLE.get("C")!, PEOPLE.get("D")!], "ancestor");
     expect(handlesOf(rows)).toEqual(["A", "B", "C", "D"]);
     expect(requested()).toHaveLength(1);
   });

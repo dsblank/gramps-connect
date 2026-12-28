@@ -809,13 +809,18 @@ export async function fetchPersonExpansion(
   return direction === "ancestor" ? loadAround(token, [person], 1, 0) : loadAround(token, [person], 0, 1);
 }
 
-/** The fan chart's "Increase depth": every boundary wedge's parents at
+/** The fan chart's "Increase depth": every boundary wedge's parents (or
+ * children) at
  * once, in one request (per HANDLES_PER_REQUEST) rather than one
  * fetchPersonExpansion per wedge -- dozens of tiny GETs, mostly serialized
  * behind the browser's per-origin connection cap. */
-export async function fetchBatchAncestorExpansion(token: string, people: TreePersonRaw[]): Promise<TreePersonRaw[]> {
+export async function fetchBatchExpansion(
+  token: string,
+  people: TreePersonRaw[],
+  direction: "ancestor" | "descendant",
+): Promise<TreePersonRaw[]> {
   if (people.length === 0) return [];
-  return loadAround(token, people, 1, 0);
+  return direction === "ancestor" ? loadAround(token, people, 1, 0) : loadAround(token, people, 0, 1);
 }
 
 /** Merges a newly-fetched batch into the flat person list TreeView holds, by
