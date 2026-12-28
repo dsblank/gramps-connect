@@ -403,6 +403,22 @@ the whole picture is shown instead. To make a new box, draw it in the
 Media section of the record it belongs to, then choose it here. <strong>Show the
 whole picture</strong> in the same list undoes the crop.</p>
 <p>The photo itself is never changed.</p>
+<h3 id="showing-a-person-or-family-in-an-article">Showing a person or family in an article</h3>
+<p>To introduce someone, choose <strong>Insert → Person or family card</strong> in the
+editor's toolbar, then <strong>Person</strong> or <strong>Family</strong>, and pick them from the
+list. In the editor it's a line such as <code>{{card: Anna Smith}}</code>, on a line of
+its own. Readers see a card, and clicking it opens the record.</p>
+<p>A person's card shows their photo, name, and birth and death with the
+places. If there's no birth or death, it shows a baptism, burial or similar
+event instead. A family's card shows both partners' photos and names, their
+marriage, and how many children they had.</p>
+<p>The article only remembers who the card is for, so a date or photo
+corrected in the tree is right in the article too. A card for someone
+who's been deleted, or whom the reader isn't allowed to see, isn't shown.
+Their name is still in the article's note, though, where anyone who can read
+the note can see it.</p>
+<p>The record lists the article under <strong>Referenced by</strong>, by its title (see
+<a href="data-model-and-editing.html#stories-and-case-files-in-referenced-by">Stories and case files in Referenced by</a>).</p>
 <h3 id="putting-a-map-in-a-post">Putting a map in a post</h3>
 <p>To show where something happened, click <strong>Map</strong> in the editor's toolbar
 and pick a place; only places with coordinates are listed. A picture of the map around that place, with its pin
@@ -473,7 +489,8 @@ A link to a person, place or other record is just its text.</p>
 <p>If you can see data marked private, <strong>Include data marked private</strong> is
 offered, and is off to begin with. Off leaves out photos and citations
 marked private, and citations of a private source, and the dialog says
-how many it leaves out. A post that's itself marked private can only be
+how many it leaves out. It also leaves private people, events and places
+out of cards. A post that's itself marked private can only be
 downloaded with the switch on, since its text can't be left out. Text
 written into the post isn't changed, so check it doesn't mention anything
 you'd rather not share.</p>
