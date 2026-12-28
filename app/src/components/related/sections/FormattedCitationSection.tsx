@@ -3,7 +3,7 @@ import { Button, Group, Loader, Text, Tooltip } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import type { GrampsDate } from "@gramps-connect/gramps-date";
 import { getToken, hasPermissions } from "../../../auth/auth";
-import { chooseCitationFormat, useDisplaySettings } from "../../../store/displaySettings";
+import { chooseCitationFormat, saveRepositoryFormat, useDisplaySettings } from "../../../store/displaySettings";
 import { useCitationTemplateLines } from "../useCitationTemplateLines";
 import { useDisplayFormatVersion } from "../../../store/placeIndex";
 import { zipRefs } from "../../../store/objectDetail";
@@ -19,14 +19,14 @@ import {
   fetchRepositoryName,
   formattedCitationLines,
   pastedCitationText,
-  sourceMediaType,
+  sourceKind,
   withAttributeText,
   type RepositoryFields,
   type SourceFields,
 } from "../../../store/citationFormat";
 import { SectionShell } from "./shared";
 import { CitationLinesView, CopyCitationButton, plainLines } from "../CitationLines";
-import { CitationFormatDialog } from "../CitationFormatDialog";
+import { CitationFormatDialog, type FormatScope } from "../CitationFormatDialog";
 import { CitationPasteDialog } from "../CitationPasteDialog";
 import { reopenCitation, saveReopened, type Reopened } from "../../../store/citationReopen";
 import { showUndoNotice } from "../../undoNotice";
@@ -34,7 +34,7 @@ import { AsPastedSuggestion } from "../AsPastedSuggestion";
 import { InfoButton } from "../../InfoButton";
 import { DocumentationDialog } from "../../DocumentationDialog";
 import type { SectionProps } from "../types";
-import { t } from "../../../i18n/i18n";
+import { t, tx } from "../../../i18n/i18n";
 
 interface RawSource extends SourceFields {
   handle?: string;
@@ -58,9 +58,10 @@ async function setRecordAttribute(view: ViewConfig, handle: string, type: string
  *    (citationFormatRequest in store/citationFormat.ts);
  * 2. the format its "Citation template" attribute names, else its
  *    Source's (a tree template's name, or Legacy/Enhanced);
- * 3. the format the tree sets for its Source's kind: the Media type of
- *    the source's first repository reference (Preferences > Citations);
- * 4. the tree's Citation formatter (Preferences > Citations).
+ * 3. the format the tree sets for its Source's first repository;
+ * 4. the one it sets for its Source's kind: the Media type it has at that
+ *    repository (Preferences > Citations);
+ * 5. the tree's Citation formatter (Preferences > Citations).
  * A built-in is written from the detail already loaded
  * (store/citationFormat.ts); a template is rendered by the server
  * (store/citationTemplate.ts), so it fills in after the rest of the panel.
@@ -84,18 +85,19 @@ export function FormattedCitationSection({ type, view, detail, onRefetch }: Sect
       ? citationFormatRequest(detail.attribute_list, source?.attribute_list)
       : { pasted: "", requested: attributeText(source?.attribute_list, CITATION_TEMPLATE_ATTRIBUTE), citationAsks: "", sourceAsks: attributeText(source?.attribute_list, CITATION_TEMPLATE_ATTRIBUTE) };
   const { pasted, requested, citationAsks, sourceAsks } = asked;
-  const { choice, unknown, byMediaType } = chooseCitationFormat(settings, requested, sourceMediaType(source));
+  const { choice, unknown, byMediaType, byRepository } = chooseCitationFormat(settings, requested, sourceKind(source));
   const template = choice.template;
   const formatter = choice.formatter ?? "legacy";
 
-  // Enhanced names the source's first repository. A Source's own detail
+  // Enhanced names the source's first repository, and so does the grey line
+  // when that repository chose the format. A Source's own detail
   // already carries it (extended.repositories); a Citation's only reaches
   // as far as its source, so fetch that one repository.
   const firstRef = source?.handle ? source.reporef_list?.[0] : undefined;
   const extendedRepo =
     type === "source" ? (zipRefs(detail.reporef_list, detail.extended?.repositories)[0]?.target as { name?: string } | undefined) : undefined;
   const [fetchedRepo, setFetchedRepo] = useState<{ handle: string; name: string } | null>(null);
-  const fetchHandle = !template && formatter === "enhanced" && type === "citation" && !pasted ? firstRef?.ref : undefined;
+  const fetchHandle = (byRepository || (!template && formatter === "enhanced")) && type === "citation" && !pasted ? firstRef?.ref : undefined;
   useEffect(() => {
     if (!fetchHandle || fetchedRepo?.handle === fetchHandle) return;
     const controller = new AbortController();
@@ -136,9 +138,11 @@ export function FormattedCitationSection({ type, view, detail, onRefetch }: Sect
   const canPaste = type === "citation" && canEdit;
   if (shown.length === 0 && !canEdit && !loading && !templated.error) return null;
 
-  async function chooseFormat(target: "source" | "citation", name: string) {
+  async function chooseFormat(target: FormatScope, name: string) {
     try {
-      if (target === "source") {
+      if (target === "repository") {
+        if (firstRef) await saveRepositoryFormat(firstRef.ref, name);
+      } else if (target === "source") {
         if (!source?.handle) return;
         await setRecordAttribute(SOURCE_VIEW, source.handle, CITATION_TEMPLATE_ATTRIBUTE, name);
       } else {
@@ -154,9 +158,17 @@ export function FormattedCitationSection({ type, view, detail, onRefetch }: Sect
   // format wrote it, chosen where.
   const chosenName = template?.name ?? citationFormatterLabel(formatter);
   const treeFormat = citationFormatterName(settings.citation);
+  const repositoryName = repository?.name || tx("from", "this repository");
   let status: string;
   if (pasted) {
     status = t("As pasted: shown exactly as entered, for this citation only.");
+  } else if (unknown && byRepository) {
+    status = (citationAsks
+      ? t('Set to "{name}" for this citation only, which this tree doesn\'t have, so it\'s written with the {used} template, set for sources from {repository}.')
+      : t('Set to "{name}" for this source, which this tree doesn\'t have, so it\'s written with the {used} template, set for sources from {repository}.'))
+      .replace("{name}", unknown)
+      .replace("{used}", chosenName)
+      .replace("{repository}", repositoryName);
   } else if (unknown && byMediaType) {
     status = (citationAsks
       ? t('Set to "{name}" for this citation only, which this tree doesn\'t have, so it\'s written with the {used} template, set for {type} sources.')
@@ -174,6 +186,8 @@ export function FormattedCitationSection({ type, view, detail, onRefetch }: Sect
     status = t("Written with the {name} template, set for this citation only.").replace("{name}", chosenName);
   } else if (sourceAsks) {
     status = t("Written with the {name} template, set for this source.").replace("{name}", chosenName);
+  } else if (byRepository) {
+    status = t("Written with the {name} template, set for sources from {repository}.").replace("{name}", chosenName).replace("{repository}", repositoryName);
   } else if (byMediaType) {
     status = t("Written with the {name} template, set for {type} sources.").replace("{name}", chosenName).replace("{type}", t(byMediaType));
   } else {

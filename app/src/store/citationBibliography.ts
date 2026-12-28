@@ -10,12 +10,12 @@
 // mentions each one -- the way a report numbers its endnotes -- with the
 // marks ("1a") the text refers to them by.
 import type { GrampsDate } from "@gramps-connect/gramps-date";
-import { chooseCitationFormat, type CitationFormatChoice, type DisplaySettings } from "./displaySettings";
+import { chooseCitationFormat, type CitationFormatChoice, type DisplaySettings, type SourceKind } from "./displaySettings";
 import {
   attributeText,
   CITATION_TEMPLATE_ATTRIBUTE,
   citationFormatRequest,
-  sourceMediaType,
+  sourceKind,
   formatCitationText,
   formatSourceText,
 } from "./citationFormat";
@@ -49,8 +49,8 @@ export interface SourceRow {
   attributes: unknown;
   callNumber?: string;
   repositoryName?: string | null;
-  /** Its first repository reference's Media type (sourceMediaType), "" for none. */
-  mediaType?: string;
+  /** Its first repository and its Media type there (sourceKind). */
+  kind?: SourceKind;
   private: boolean;
 }
 
@@ -134,7 +134,7 @@ export async function fetchBibliographyData(
       abbrev: v.get("abbrev") as string | undefined,
       attributes: v.get("attribute_list"),
       callNumber: refs?.[0]?.call_number,
-      mediaType: sourceMediaType({ reporef_list: refs }),
+      kind: sourceKind({ reporef_list: refs }),
       repositoryName: (v.get("repositories[0].name") as string | null | undefined) ?? null,
       private: Boolean(v.get("private")),
     });
@@ -165,7 +165,7 @@ function buildEntries(settings: DisplaySettings, cited: CitedRecord[], data: Bib
     let entry = bySource.get(source.handle);
     if (!entry) {
       const sourceAsks = attributeText(source.attributes, CITATION_TEMPLATE_ATTRIBUTE);
-      entry = { kind: "source", source, choice: chooseCitationFormat(settings, sourceAsks, source.mediaType).choice, citations: [] };
+      entry = { kind: "source", source, choice: chooseCitationFormat(settings, sourceAsks, source.kind).choice, citations: [] };
       bySource.set(source.handle, entry);
       entries.push(entry);
     }
@@ -200,7 +200,7 @@ function buildEntries(settings: DisplaySettings, cited: CitedRecord[], data: Bib
       continue;
     }
     if (!source) continue;
-    sourceEntry(source).citations.push({ row, choice: chooseCitationFormat(settings, requested, source.mediaType).choice });
+    sourceEntry(source).citations.push({ row, choice: chooseCitationFormat(settings, requested, source.kind).choice });
   }
   return entries;
 }

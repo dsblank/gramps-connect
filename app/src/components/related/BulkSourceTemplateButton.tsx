@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Alert, Button, Group, Modal, Select, Stack, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { canChangeData } from "../../pyodidePoc/grampletCommit";
-import { builtinTemplatesFor, CITATION_FORMATTERS, useDisplaySettings } from "../../store/displaySettings";
+import { BUILTIN_NAMES, builtinTemplatesFor, CITATION_FORMATTERS, useDisplaySettings } from "../../store/displaySettings";
 import { citationFormatterLabel } from "../../store/citationFormat";
 import { getViewStore } from "../../store/registry";
 import { setSourceTemplates } from "../../store/sourceTemplateBulk";
@@ -10,10 +10,6 @@ import { TransactionConflictError } from "../../store/transactionsApi";
 import type { ViewConfig } from "../../store/views";
 import { showUndoNotice } from "../undoNotice";
 import { t } from "../../i18n/i18n";
-
-/** What the choice stores for Legacy and Enhanced: their English names,
- * which chooseCitationFormat matches in any language. */
-const FORMATTER_NAMES = { legacy: "Legacy", enhanced: "Enhanced" } as const;
 
 /** The choice that removes the sources' own template (a Select value
  * can't be ""). */
@@ -46,7 +42,7 @@ function SourceTemplateModal({ handles, onClose }: { handles: string[]; onClose:
   const builtins = builtinTemplatesFor(settings);
   const data = [
     { group: t("None"), items: [{ value: NONE, label: t("No template of their own") }] },
-    { group: t("Gramps' own"), items: CITATION_FORMATTERS.map((f) => ({ value: FORMATTER_NAMES[f], label: citationFormatterLabel(f) })) },
+    { group: t("Gramps' own"), items: CITATION_FORMATTERS.map((f) => ({ value: BUILTIN_NAMES[f], label: citationFormatterLabel(f) })) },
     ...(settings.citation.templates.length
       ? [{ group: t("This tree's"), items: settings.citation.templates.map((tpl) => ({ value: tpl.name, label: tpl.name })) }]
       : []),
@@ -110,7 +106,7 @@ function SourceTemplateModal({ handles, onClose }: { handles: string[]; onClose:
         />
         {chosen === NONE && (
           <Text size="xs" c="dimmed">
-            {t("They then use the template set for their kind of source in Preferences, else the tree's default.")}
+            {t("They then use the template set for their repository or their kind of source, else the tree's default.")}
           </Text>
         )}
         <Text size="xs" c="dimmed">

@@ -24,7 +24,7 @@ import { parseErrorMessage } from "./api";
 import { apiFetch } from "./apiFetch";
 import { ENHANCED_TEMPLATE, LEGACY_TEMPLATE, parseTemplate, SITE_TEMPLATES, STARTER_TEMPLATES } from "./citationTemplateSyntax";
 
-import { N_ } from "../i18n/i18n";
+import { N_, t } from "../i18n/i18n";
 import { DEFAULT_LIVING, normalizeLiving, type LivingSettings } from "./lifeEstimate/limits";
 /** One entry of Gramps' place_formats.xml (gen/display/place.py's
  * PlaceFormat). `levels` is desktop's slice syntax ("1:", ":-1", "p" offsets
@@ -102,7 +102,20 @@ export interface DisplaySettings {
      * format its citations use when neither they nor the source chose
      * one. `formatter` is as above: a built-in or a template's id. */
     byMediaType: MediaTypeFormat[];
+    /** A template for one repository: what the citations of every source
+     * whose first repository it is use when neither they nor the source
+     * chose one, before byMediaType. Kept here because a Gramps
+     * Repository has no attributes to keep it on. */
+    byRepository: RepositoryFormat[];
   };
+}
+
+/** One repository and the format its sources' citations use. Its handle
+ * only: everyone in the tree can read these settings, and the name of a
+ * private repository isn't for all of them. */
+export interface RepositoryFormat {
+  repository: string;
+  formatter: string;
 }
 
 /** One kind of source and the format its citations use (see byMediaType). */
@@ -224,15 +237,37 @@ export function activeCitationTemplate(settings: DisplaySettings): TreeCitationT
   return templateForFormatter(settings, settings.citation.formatter);
 }
 
+/** The format `formatter` (a built-in's or a template's id) names, or
+ * null when nothing has it. */
+function formatterChoice(settings: DisplaySettings, formatter: string): CitationFormatChoice | null {
+  if (isBuiltinFormatter(formatter)) return { formatter, template: null };
+  const template = templateForFormatter(settings, formatter);
+  return template ? { formatter: null, template } : null;
+}
+
 /** The format the tree uses for sources of `mediaType` (ignoring case),
  * or null when it sets none. */
 function mediaTypeChoice(settings: DisplaySettings, mediaType: string): { choice: CitationFormatChoice; mediaType: string } | null {
   if (!mediaType.trim()) return null;
   const entry = settings.citation.byMediaType.find((e) => sameName(e.mediaType, mediaType));
-  if (!entry) return null;
-  if (isBuiltinFormatter(entry.formatter)) return { choice: { formatter: entry.formatter, template: null }, mediaType: entry.mediaType };
-  const template = templateForFormatter(settings, entry.formatter);
-  return template ? { choice: { formatter: null, template }, mediaType: entry.mediaType } : null;
+  const choice = entry && formatterChoice(settings, entry.formatter);
+  return choice ? { choice, mediaType: entry.mediaType } : null;
+}
+
+/** The format the tree uses for sources from the repository with this
+ * handle, or null when it sets none. */
+export function repositoryChoice(settings: DisplaySettings, repository: string): CitationFormatChoice | null {
+  const entry = repository ? settings.citation.byRepository.find((e) => e.repository === repository) : undefined;
+  return entry ? formatterChoice(settings, entry.formatter) : null;
+}
+
+/** What a source's own details say about its format when nobody chose
+ * one: see sourceKind in citationFormat.ts. */
+export interface SourceKind {
+  /** Its first repository's handle, "" for none. */
+  repository: string;
+  /** The Media type it has there, "" for none. */
+  mediaType: string;
 }
 
 /** How one citation is formatted: a built-in, or a tree template. */
@@ -240,36 +275,42 @@ export type CitationFormatChoice =
   | { formatter: CitationFormatter; template: null }
   | { formatter: null; template: TreeCitationTemplate };
 
-const BUILTIN_NAMES: Record<CitationFormatter, string> = { legacy: "Legacy", enhanced: "Enhanced" };
+/** What a record or setting asking for Legacy or Enhanced says: their
+ * English names, whatever language the app is in. */
+export const BUILTIN_NAMES: Record<CitationFormatter, string> = { legacy: "Legacy", enhanced: "Enhanced" };
 
 /** The format a record asks for by name (its "Citation template"
  * attribute: a tree template's name, a built-in one's, or Legacy/Enhanced, ignoring case
  * and surrounding spaces), else the one the tree sets for its source's
- * `mediaType` (sourceMediaType in citationFormat.ts), else the tree's
- * default. `unknown` is the name asked for when nothing has it (a renamed
+ * repository, else for its media type (`kind`, from sourceKind in
+ * citationFormat.ts), else the tree's default. `unknown` is the name asked for when nothing has it (a renamed
  * or deleted template), so the panel can say why it wasn't used;
  * `byMediaType` is the kind of source, as the tree's setting spells it,
- * when that setting chose the format. */
+ * when that setting chose the format; `byRepository` is true when the
+ * repository's did. */
 export function chooseCitationFormat(
   settings: DisplaySettings,
   requested: string,
-  mediaType = "",
-): { choice: CitationFormatChoice; unknown: string | null; byMediaType: string | null } {
+  kind: SourceKind | null = null,
+): { choice: CitationFormatChoice; unknown: string | null; byMediaType: string | null; byRepository: boolean } {
   const wanted = requested.trim().toLowerCase();
   if (wanted) {
     const template = allCitationTemplates(settings).find((tpl) => tpl.name.trim().toLowerCase() === wanted);
-    if (template) return { choice: { formatter: null, template }, unknown: null, byMediaType: null };
-    const builtin = CITATION_FORMATTERS.find((f) => f === wanted || BUILTIN_NAMES[f].toLowerCase() === wanted);
-    if (builtin) return { choice: { formatter: builtin, template: null }, unknown: null, byMediaType: null };
+    if (template) return { choice: { formatter: null, template }, unknown: null, byMediaType: null, byRepository: false };
+    // Also by the name in this language, which the Template dialog once stored.
+    const builtin = CITATION_FORMATTERS.find((f) => [BUILTIN_NAMES[f], t(BUILTIN_NAMES[f])].some((name) => name.toLowerCase() === wanted));
+    if (builtin) return { choice: { formatter: builtin, template: null }, unknown: null, byMediaType: null, byRepository: false };
   }
   const unknown = wanted ? requested.trim() : null;
-  const byType = mediaTypeChoice(settings, mediaType);
-  if (byType) return { choice: byType.choice, unknown, byMediaType: byType.mediaType };
+  const byRepository = repositoryChoice(settings, kind?.repository ?? "");
+  if (byRepository) return { choice: byRepository, unknown, byMediaType: null, byRepository: true };
+  const byType = mediaTypeChoice(settings, kind?.mediaType ?? "");
+  if (byType) return { choice: byType.choice, unknown, byMediaType: byType.mediaType, byRepository: false };
   const template = activeCitationTemplate(settings);
   const fallback: CitationFormatChoice = template
     ? { formatter: null, template }
     : { formatter: isBuiltinFormatter(settings.citation.formatter) ? settings.citation.formatter : "legacy", template: null };
-  return { choice: fallback, unknown, byMediaType: null };
+  return { choice: fallback, unknown, byMediaType: null, byRepository: false };
 }
 
 /** The name of the format the tree uses by default ("Legacy", a template's name). */
@@ -319,6 +360,17 @@ function normalizeByMediaType(raw: unknown, isFormatter: (id: string) => boolean
     .filter((e) => !seen.has(e.mediaType.toLowerCase()) && !!seen.add(e.mediaType.toLowerCase()));
 }
 
+/** The stored repositories with a format each: each once, and only
+ * formats there are. */
+function normalizeByRepository(raw: unknown, isFormatter: (id: string) => boolean): RepositoryFormat[] {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<string>();
+  return raw
+    .filter((e): e is RepositoryFormat => !!e && typeof e.repository === "string" && !!e.repository && typeof e.formatter === "string" && isFormatter(e.formatter))
+    .map(({ repository, formatter }) => ({ repository, formatter }))
+    .filter((e) => !seen.has(e.repository) && !!seen.add(e.repository));
+}
+
 /** A fresh id for a tree citation template. */
 export function newTemplateId(): string {
   return `tpl-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
@@ -350,7 +402,7 @@ export const DEFAULT_DISPLAY_SETTINGS: DisplaySettings = {
   place: { auto: true, active: 0, formats: [FULL_PLACE_FORMAT] },
   ids: Object.fromEntries(ID_TYPES.map((type) => [type, ""])) as Record<IdType, string>,
   living: DEFAULT_LIVING,
-  citation: { formatter: "legacy", templates: [], elements: DEFAULT_CITATION_ELEMENTS, minCoverage: DEFAULT_MIN_COVERAGE, minLead: DEFAULT_MIN_LEAD, byMediaType: [] },
+  citation: { formatter: "legacy", templates: [], elements: DEFAULT_CITATION_ELEMENTS, minCoverage: DEFAULT_MIN_COVERAGE, minLead: DEFAULT_MIN_LEAD, byMediaType: [], byRepository: [] },
 };
 
 /** Desktop's own defaults (gen/config.py's preferences.*prefix). */
@@ -471,6 +523,7 @@ export function normalizeDisplaySettings(raw: unknown): DisplaySettings {
     minCoverage: isValidMinCoverage(r.citation?.minCoverage) ? r.citation.minCoverage : DEFAULT_MIN_COVERAGE,
     minLead: isValidMinLead(r.citation?.minLead) ? r.citation.minLead : DEFAULT_MIN_LEAD,
     byMediaType: normalizeByMediaType(r.citation?.byMediaType, isFormatter),
+    byRepository: normalizeByRepository(r.citation?.byRepository, isFormatter),
   };
 
   return { version: 1, date, name, place, ids, living, citation };
@@ -647,6 +700,21 @@ export async function saveDisplaySettings(next: DisplaySettings): Promise<void> 
   await putTreeConfig(token, { ...config, display: normalized });
   loadPromise = Promise.resolve(normalized);
   setSnapshot(normalized);
+}
+
+/** Sets the format, by name, for the citations of every source from
+ * `repository` (a handle), or takes it away for "". Changes only that in
+ * the settings as they are on the server now, so an older copy of them on
+ * this page can't undo what someone else set. */
+export async function saveRepositoryFormat(repository: string, name: string): Promise<void> {
+  const settings = normalizeDisplaySettings((await fetchTreeConfig(await getToken())).display);
+  const byRepository = settings.citation.byRepository.filter((e) => e.repository !== repository);
+  if (name) {
+    const { choice, unknown } = chooseCitationFormat(settings, name);
+    if (unknown) throw new Error(t("This tree has no template named {name} any more.").replace("{name}", unknown));
+    byRepository.push({ repository, formatter: choice.template?.id ?? choice.formatter ?? "legacy" });
+  }
+  await saveDisplaySettings({ ...settings, citation: { ...settings.citation, byRepository } });
 }
 
 /** The tree's ages as they are on the server now. What's stored for the
