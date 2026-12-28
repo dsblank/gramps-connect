@@ -4,6 +4,7 @@
 // instead of an 18-file one.
 import type { ReactNode } from "react";
 import { Anchor, Box, Group, Image, Stack, Text, Tooltip, UnstyledButton } from "@mantine/core";
+import { CardButton } from "../../CardButton";
 import { CircleGlyphButton } from "../../CircleGlyphButton";
 import { VIEWS } from "../../../store/views";
 import { summaryLine } from "../summary";
@@ -12,7 +13,6 @@ import { isCurrentPage, useCurrentPage } from "../CurrentPageContext";
 import type { RefMeta } from "../../../store/objectDetail";
 import type { OnNavigate, RefOwner } from "../types";
 import { t } from "../../../i18n/i18n";
-import classes from "./FamilyCard.module.css";
 
 // Anchor's own "rendered as a button" styles default to a flex-centered,
 // full-width control -- overridden back to plain inline text so these read
@@ -244,11 +244,11 @@ export function FamilyCard({ handle, label, members = [], refMeta, refOwner, onN
     <Group gap="xs" align="center" wrap="wrap">
       {current ? (
         // Already the family showing in the main table (see RefRow).
-        <Box className={classes.card}>{content}</Box>
+        <Box px={10} py={6} style={{ border: "1px solid var(--mantine-color-default-border)", borderRadius: "var(--mantine-radius-sm)" }}>{content}</Box>
       ) : (
-        <UnstyledButton className={classes.card} onClick={() => onNavigate("family", handle, refMeta, refOwner)}>
+        <CardButton onClick={() => onNavigate("family", handle, refMeta, refOwner)}>
           {content}
-        </UnstyledButton>
+        </CardButton>
       )}
       {actions}
       {onRemove && <CircleGlyphButton glyph="−" label={t("Remove")} onClick={onRemove} size={16} />}

@@ -4,7 +4,7 @@
 // the tree, or start a new person from the typed name.
 // Kept inside the lightbox's own DOM (no portals): the lightbox closes on
 // clicks that land outside the photo, and a portaled dropdown would count.
-import { Anchor, Box, Button, Divider, Group, Loader, SegmentedControl, Select, Stack, Text, TextInput, UnstyledButton } from "@mantine/core";
+import { Anchor, Box, Button, Divider, Group, Loader, SegmentedControl, Select, Stack, Text, TextInput } from "@mantine/core";
 import { Modifier, type GrampsDate } from "@gramps-connect/gramps-date";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { N_, t } from "../../i18n/i18n";
@@ -17,6 +17,7 @@ import { displayPlaceTitle, formatDisplayDate, parseDisplayDate } from "../../st
 import { parseAge } from "../../store/photoMatch/ageText";
 import { dateSpan, type AgeRange, type FaceGender, type OtherFace } from "../../store/photoMatch/match";
 import { useLikelyPeople, type ImageSetting } from "../../store/photoMatch/useLikelyPeople";
+import { CardButton } from "../CardButton";
 import { LocationSelect } from "./LocationSelect";
 import { eventLabel, OccasionSelect } from "./OccasionSelect";
 
@@ -281,21 +282,21 @@ export function IdentifyPanel({ naming, boxes, chosen, onChoose, editing, change
             </Box>
           )}
           {!editing && boxes.length > 0 && (
-            <Stack gap={2} mt="xs" role="group" aria-label={t("In this image")}>
+            <Stack gap={4} mt="xs" role="group" aria-label={t("In this image")}>
               <Text size="sm" fw={600}>{t("In this image")}</Text>
               <Text size="xs" c="dimmed">{t("Click a name, or a box in the image, to change it.")}</Text>
               {boxes.some((b) => !ages.has(b.handle) && agesThen.get(b.handle)) && <Text size="xs" c="dimmed" ta="right" px={6}>{agesHeading}</Text>}
               {boxes.map((b) => (
-                <Box key={`${b.type}-${b.handle}`} px={6} py={3} style={{ borderRadius: "var(--mantine-radius-sm)", background: "var(--mantine-color-default-hover)" }}>
-                  <UnstyledButton w="100%" aria-expanded={b.handle === chosen} onClick={() => onChoose(b.handle === chosen ? null : b.handle)}>
+                <Box key={`${b.type}-${b.handle}`} style={{ borderRadius: "var(--mantine-radius-sm)", background: "var(--mantine-color-default-hover)" }}>
+                  <CardButton px={6} py={3} w="100%" aria-expanded={b.handle === chosen} onClick={() => onChoose(b.handle === chosen ? null : b.handle)}>
                     <Group gap={6} wrap="nowrap" justify="space-between">
                       <Text size="xs" fw={600} truncate>{b.label}</Text>
                       {!ages.has(b.handle) && agesThen.get(b.handle) && <Text size="xs" c="dimmed" style={{ flexShrink: 0 }}>{agesThen.get(b.handle)}</Text>}
                     </Group>
                     {ages.has(b.handle) && b.handle !== chosen && <Text size="xs" c="dimmed" truncate>{t("Age")}: {ageTexts.get(b.handle)}</Text>}
-                  </UnstyledButton>
+                  </CardButton>
                   {b.handle === chosen && (
-                    <Stack gap={6} my={6} align="flex-start">
+                    <Stack gap={6} px={6} py={6} align="flex-start">
                       {b.type === "person" && (
                         <Group gap="xs" align="flex-end" wrap="nowrap" w="100%">
                           {ageInput(ageTexts.get(b.handle) ?? "", (text) => onAge(b.handle, text))}
@@ -317,13 +318,13 @@ export function IdentifyPanel({ naming, boxes, chosen, onChoose, editing, change
             </Stack>
           )}
           {!editing && unnamed.length > 0 && (
-            <Stack gap={2} mt="xs" role="group" aria-label={t("To name later")}>
+            <Stack gap={4} mt="xs" role="group" aria-label={t("To name later")}>
               <Text size="sm" fw={600}>{t("To name later")}</Text>
               <Text size="xs" c="dimmed">{t("Kept only until you close the image.")}</Text>
               {unnamed.map((f) => (
-                <UnstyledButton key={f.id} px={6} py={3} style={{ borderRadius: "var(--mantine-radius-sm)", background: "var(--mantine-color-default-hover)" }} onClick={() => onReopen(f.id)}>
+                <CardButton key={f.id} px={6} py={3} onClick={() => onReopen(f.id)}>
                   <Text size="xs" fw={600} truncate>{describe(f)}</Text>
-                </UnstyledButton>
+                </CardButton>
               ))}
             </Stack>
           )}
@@ -351,19 +352,18 @@ export function IdentifyPanel({ naming, boxes, chosen, onChoose, editing, change
             </Group>
           )}
           {likely.length > 0 && (
-            <Stack gap={2} role="group" aria-label={t("Likely people")}>
+            <Stack gap={4} role="group" aria-label={t("Likely people")}>
               <Text size="xs" c="dimmed">{t("Likely people")}</Text>
               {likely.map((p) => (
-                <UnstyledButton
+                <CardButton
                   key={p.handle}
                   px={6}
                   py={3}
-                  style={{ borderRadius: "var(--mantine-radius-sm)", background: "var(--mantine-color-default-hover)" }}
                   onClick={() => onPick({ handle: p.handle, label: p.name }, typedAge)}
                 >
                   <Text size="xs" fw={600} truncate>{p.name}</Text>
                   <Text size="xs" c="dimmed" truncate title={p.reason}>{p.reason}</Text>
-                </UnstyledButton>
+                </CardButton>
               ))}
             </Stack>
           )}

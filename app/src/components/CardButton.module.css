@@ -1,0 +1,11 @@
+/* The look of the Map/Timeline/Graphs buttons (design system: CardButton),
+ * so a whole block reads as something to click though its text is plain. */
+.card {
+  min-width: 0;
+  border-radius: var(--mantine-radius-sm);
+  background: var(--gc-accent-tint);
+}
+
+.card:hover {
+  background: var(--gc-accent-tint-hover);
+}

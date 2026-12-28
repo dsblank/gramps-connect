@@ -22,8 +22,8 @@
   "docs": { "sections": [] },
   "lastChange": {
     "by": "Doug Blank",
-    "at": "2026-12-28T22:08:58Z",
-    "via": "Claude Code · GitHub · dsblank/gramps-connect@69c05d0",
-    "note": "CardButton: a family as one button; light Button; accent-tint tokens"
+    "at": "2026-12-28T22:26:42Z",
+    "via": "Claude Code · GitHub · dsblank/gramps-connect@d011883",
+    "note": "CardButton: used for Identify people names and article cards; not for lists with a selected choice"
   }
 }

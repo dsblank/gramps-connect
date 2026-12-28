@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { Group, Paper, Stack, Text, UnstyledButton } from "@mantine/core";
+import { Group, Stack, Text } from "@mantine/core";
 import { cardLines, cardTitle, fetchArticleCardNow, type ArticleCard } from "../store/articleCards";
+import { CardButton } from "./CardButton";
 import { MediaThumbnail } from "./related/MediaThumbnail";
 import type { OnNavigate } from "./related/types";
 
@@ -22,18 +23,16 @@ export function ArticleCardView({ type, handle, onNavigate }: { type: ArticleCar
   if (!card) return null;
   const photos = card.people.flatMap((p) => (p.photo ? [p.photo] : []));
   return (
-    <Paper withBorder radius="md" my="xs" maw={460} style={{ overflow: "hidden" }}>
-      <UnstyledButton p="sm" w="100%" onClick={() => onNavigate(type, handle)}>
-        <Group gap="sm" wrap="nowrap" align="flex-start">
-          {photos.map((photo) => (
-            <MediaThumbnail key={photo.handle} handle={photo.handle} mime="image/" rect={photo.rect} size={88} />
-          ))}
-          <Stack gap={2} style={{ minWidth: 0 }}>
-            <Text fw={600} c="var(--mantine-color-anchor)">{cardTitle(card)}</Text>
-            {cardLines(card).map((line) => <Text key={line} size="sm" c="dimmed">{line}</Text>)}
-          </Stack>
-        </Group>
-      </UnstyledButton>
-    </Paper>
+    <CardButton display="block" p="sm" my="xs" w="100%" maw={460} onClick={() => onNavigate(type, handle)}>
+      <Group gap="sm" wrap="nowrap" align="flex-start">
+        {photos.map((photo) => (
+          <MediaThumbnail key={photo.handle} handle={photo.handle} mime="image/" rect={photo.rect} size={88} />
+        ))}
+        <Stack gap={2} style={{ minWidth: 0 }}>
+          <Text fw={600}>{cardTitle(card)}</Text>
+          {cardLines(card).map((line) => <Text key={line} size="sm" c="dimmed">{line}</Text>)}
+        </Stack>
+      </Group>
+    </CardButton>
   );
 }
