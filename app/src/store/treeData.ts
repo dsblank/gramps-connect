@@ -18,7 +18,7 @@ import { formatDisplayName } from "./nameDisplay";
 
 import { t } from "../i18n/i18n";
 /** Shared shape for a family record as returned under a person's own
- * `families` (families they parent) or `parent_family_list` (families
+ * `families` (families they parent) or `parent_families` (families
  * they're a child in) extend -- same fields either way. */
 interface TreeFamilyRaw {
   handle: string;
@@ -29,7 +29,7 @@ interface TreeFamilyRaw {
 
 /** Only the fields gramps-web's charts/util.js actually reads off a
  * profile=self&extend=primary_parent_family,family_list person, plus
- * `parent_family_list` (this app's own addition -- see computeClusterSiblings'
+ * `parent_families` (this app's own addition -- see computeClusterSiblings'
  * own doc comment on why `primary_parent_family` alone isn't enough for
  * symmetric sibling discovery). birth/death dates arrive already formatted
  * text, not raw GrampsDate structs. `media_list` is a base Person field
@@ -57,8 +57,9 @@ export interface TreePersonRaw {
     /** Every family this person is a *child* in -- their own birth family
      * plus any step/foster/adopted family they were also added to (e.g. a
      * widow's remarriage), unlike `primary_parent_family` which names only
-     * one of those. */
-    parent_family_list?: TreeFamilyRaw[];
+     * one of those. Asked for as `extend=parent_family_list`, but the
+     * server sends it back under this name. */
+    parent_families?: TreeFamilyRaw[];
   };
 }
 
@@ -172,7 +173,7 @@ function ancestorNode(
   const motherHandle = person?.extended?.primary_parent_family?.mother_handle;
   // primary_parent_family carries no child_ref_list here; the same family
   // in parent_family_list does, and says how this person is tied to it.
-  const ownRef = (person?.extended?.parent_family_list ?? [])
+  const ownRef = (person?.extended?.parent_families ?? [])
     .find((fam) => (fam.father_handle ?? undefined) === (fatherHandle ?? undefined)
       && (fam.mother_handle ?? undefined) === (motherHandle ?? undefined))
     ?.child_ref_list?.find((ref) => ref.ref === person?.handle);
@@ -470,7 +471,7 @@ export interface FamilyClusterNode {
 }
 
 /** Every parent `person` is a child *of*, across every one of their own
- * `parent_family_list` entries -- not just `primary_parent_family`'s one
+ * `parent_families` entries -- not just `primary_parent_family`'s one
  * pair. A person who's a birth child in one family and a step/adopted child
  * in another (e.g. a widow's remarriage) has more than two of these; using
  * only `primary_parent_family` here is exactly what made sibling discovery
@@ -482,7 +483,7 @@ export interface FamilyClusterNode {
  * looked up. */
 function personParentHandles(person: TreePersonRaw): string[] {
   const handles = new Set<string>();
-  for (const fam of person.extended?.parent_family_list ?? []) {
+  for (const fam of person.extended?.parent_families ?? []) {
     if (fam.father_handle) handles.add(fam.father_handle);
     if (fam.mother_handle) handles.add(fam.mother_handle);
   }
@@ -526,7 +527,7 @@ const RELATION_RANK: Record<ClusterSibling["relation"], number> = {
 export function computeClusterSiblings(data: TreePersonRaw[], person: TreePersonRaw): ClusterSibling[] {
   const parentHandles = new Set(personParentHandles(person));
   const bloodParentHandles = new Set<string>();
-  for (const fam of person.extended?.parent_family_list ?? []) {
+  for (const fam of person.extended?.parent_families ?? []) {
     const ownRef = fam.child_ref_list?.find((ref) => ref.ref === person.handle);
     if (!ownRef) continue;
     if (fam.father_handle && isBloodChildRel(ownRef.frel)) bloodParentHandles.add(fam.father_handle);

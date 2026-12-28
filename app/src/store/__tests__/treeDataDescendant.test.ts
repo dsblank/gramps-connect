@@ -46,7 +46,7 @@ describe("buildDescendantTree", () => {
     { handle: "JAMES", gramps_id: "JAMES", gender: 1, extended: { families: [f1] } },
     {
       handle: "RICH", gramps_id: "RICH", gender: 1,
-      extended: { primary_parent_family: { father_handle: "JOHN", mother_handle: "MARY" }, parent_family_list: [f1, f0] },
+      extended: { primary_parent_family: { father_handle: "JOHN", mother_handle: "MARY" }, parent_families: [f1, f0] },
     },
   ];
 
@@ -85,7 +85,7 @@ describe("buildAncestorTree", () => {
   it("marks a non-birth link to a parent in the primary family with linkRel", () => {
     const fam = { handle: "F0", father_handle: "JOHN", mother_handle: "MARY", child_ref_list: [{ ref: "RICH", frel: "Adopted", mrel: "Birth" }] };
     const data: TreePersonRaw[] = [
-      { handle: "RICH", gramps_id: "RICH", gender: 1, extended: { primary_parent_family: { father_handle: "JOHN", mother_handle: "MARY" }, parent_family_list: [fam] } },
+      { handle: "RICH", gramps_id: "RICH", gender: 1, extended: { primary_parent_family: { father_handle: "JOHN", mother_handle: "MARY" }, parent_families: [fam] } },
       { handle: "JOHN", gramps_id: "JOHN", gender: 1 },
       { handle: "MARY", gramps_id: "MARY", gender: 0 },
     ];

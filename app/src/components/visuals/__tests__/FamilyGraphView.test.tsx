@@ -24,7 +24,7 @@ const mother: TreePersonRaw = {
 const child: TreePersonRaw = {
   handle: "C", gramps_id: "I3", gender: 1,
   profile: { name_given: "Carl", name_surname: "Smith" },
-  extended: { primary_parent_family: { father_handle: "P", mother_handle: "M" }, parent_family_list: [family] },
+  extended: { primary_parent_family: { father_handle: "P", mother_handle: "M" }, parent_families: [family] },
 };
 
 function props(data: TreePersonRaw[], overrides: Partial<FamilyGraphViewProps> = {}): FamilyGraphViewProps {
