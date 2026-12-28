@@ -512,8 +512,12 @@ you're drawing, then turns it off, then closes the photo.</p>
 it waits as a loose end until the board is saved instead.</p>
 <h3 id="changing-or-clearing-someones-box">Changing or clearing someone's box</h3>
 <p>While you're identifying people, the panel lists everyone with a box in the
-photo under <strong>In this image</strong>. Click a name there, or click their box in the
-photo, and choose:</p>
+photo under <strong>In this image</strong>, with about how old they were when it was
+made, such as "about 34" under <strong>Age in 1921</strong>. For someone with no recorded birth it goes by the estimate stored
+by <strong>Tools &gt; Estimate Birth and Death Dates…</strong>, if there is one, and shows a
+range: "probably 13–28". There's no age if the photo's date or their birth
+isn't known well enough. An age you type for someone shows instead.</p>
+<p>Click a name there, or click their box in the photo, and choose:</p>
 <ul>
 <li><strong>Change the box</strong> to move or resize it: drag the box, or its corners, or
 draw a new one beside it. Then <strong>Save</strong>, or <strong>Cancel</strong> to keep the old one.</li>
@@ -533,9 +537,15 @@ the photo was taken are left out, and so are relatives by marriage until
 about two years before the wedding. If the wedding has no date, the couple's
 first child or their ages are used instead. If the photo has no date, the date of an
 event it's attached to is used, or else the lifetimes of the people in it.
-A photo with nobody in it yet has no suggestions unless you choose its
-occasion, so start with that or with the person you're surest of. Paintings and drawings work the same way.</p>
-<p>Four questions help it along. The first two are about the photo, and stay in
+A photo with nobody in it yet has no suggestions unless you choose an
+event it shows, so start with that or with the person you're surest of. Paintings and drawings work the same way.</p>
+<p>Someone with no birth date in the tree can still be placed by their
+<a href="data-model-and-editing.html#estimated-birth-and-death-dates">estimated dates</a>,
+if someone has run <strong>Tools &gt; Estimate Birth and Death Dates…</strong>. The reason
+then says "probably born 1880–1910" in place of an age, unless the range is too
+wide to help. An estimate counts for less than a recorded date, and one that
+doesn't fit the photo moves them down the list. Typing an age helps most here.</p>
+<p>These help it along. The date and the occasion or location are about the photo, and stay in
 the panel from one face to the next:</p>
 <ul>
 <li><strong>When was the image made?</strong> starts with the image's own date, if it has
@@ -544,7 +554,10 @@ one. Type another the way you'd type any date in the app, such as <code>1921</co
 <strong>Save</strong> keeps it as the image's date, with <strong>Undo</strong> in the notice. If only
 the event the image is attached to has a date, that one is filled in, and
 you can save it to the image too.</li>
-<li><strong>What's the occasion?</strong> takes a kind of event, such as "Marriage", or one
+<li><strong>Occasion</strong> or <strong>Location:</strong> choose which of the two you know. An event has a
+place of its own, so there's no need for both. What you picked on the other
+side is kept if you switch back, but only the side you're on counts.</li>
+<li><strong>Occasion</strong> takes a kind of event, such as "Marriage", or one
 event. The family's own events are listed, and typing searches every event
 in the tree. It starts with the event the photo is attached to, if there's
 just one.<ul>
@@ -554,6 +567,17 @@ first, and their families are suggested too.</li>
 whoever took part comes first.</li>
 <li>Once you've chosen one event, <strong>Add the image to this event</strong> puts the
 photo on that event's own page, with <strong>Undo</strong> in the notice.</li>
+<li>The event's place shows underneath. If it has none, <strong>Open the event</strong>
+takes you there to add it.</li>
+</ul>
+</li>
+<li><strong>Location</strong> is for a photo with no event, such as "Grandma's farm". Type to
+search the places in the tree. People who had an event there, or anywhere
+inside it, move up the list. It starts with the place the photo is on, if
+it's on one and not on an event.<ul>
+<li><strong>Add the image to this place</strong> puts the photo on that place's own page,
+with <strong>Undo</strong> in the notice. It isn't offered for a photo that's already on
+an event.</li>
 </ul>
 </li>
 <li><strong>How old are they in the image?</strong> is typed the same way: <code>35</code>, <code>about 35</code>,
@@ -562,10 +586,10 @@ photo on that event's own page, with <strong>Undo</strong> in the notice.</li>
 other. People whose gender is recorded as unknown or other stay in the list,
 after the sure matches. <strong>Unknown</strong> leaves everyone in.</li>
 </ul>
-<p>The list changes as you answer. The date, the occasion and the ages also help with the
+<p>The list changes as you answer. The date, the occasion or location, and the ages also help with the
 next faces until you close the photo. The ages are never saved, the date
-is only when you press <strong>Save</strong>, and the occasion only when you add the photo
-to the event. The gender is saved only if you go on to add a
+is only when you press <strong>Save</strong>, and the occasion or location only when you add
+the photo to it. The gender is saved only if you go on to add a
 new person, where you can still change it.</p>
 <p><strong>If you can't name someone yet,</strong> give their age or gender and choose <strong>Name
 later</strong>. Their box stays, dashed, and they're listed under <strong>To name later</strong>;
