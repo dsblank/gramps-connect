@@ -32,6 +32,13 @@ own.
 ![A yellow box around the man's face, and the Who is this? panel beside it listing eight likely people: seven of Victoria's children, each with a birth year, and her husband Albert](img/who-is-this-likely.jpg)
 *One name in, and her family is on the list, each with a reason.*
 
+The family is the first clue, and the biggest. There are 4,677 people in
+this tree, but people tend to be photographed with their relatives. So once
+someone is named, the suggestions come from their close family: parents,
+children, partners, brothers and sisters first, then out as far as first
+cousins and in-laws. The closer someone is to the people already
+named, the higher they go on the list, and every name you add sharpens it.
+
 ## Question your suspects
 
 He's a grown man, so we choose **Male** and guess **about 40**. That
@@ -142,7 +149,7 @@ Gramps Connect.
 Even if it had been perfect, we might have left it out. You can see that
 two girls are sisters, that a coat was made over from an older one, or that
 the boy on the end is about to laugh. Noticing is the good part. We'd rather
-the computer did the arithmetic and left the detective work to you.
+the computer kept track of the family and did the arithmetic and left the detective work to you.
 
 ## For fellow detectives
 

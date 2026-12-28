@@ -154,7 +154,20 @@ window.TOUR = {
             1374,
             285
           ],
-          "text": "One name in, and Victoria's family is on the list. Each person comes with a reason, such as Victoria's daughter, born 1840."
+          "text": "One name in, and there's a list of suspects. Each comes with a reason, such as Victoria's daughter, born 1840."
+        },
+        {
+          "img": "likely",
+          "cam": [
+            1200,
+            400,
+            1.6
+          ],
+          "cur": [
+            1374,
+            514
+          ],
+          "text": "The family is the biggest clue. This tree has more than 4,600 people, but the suggestions come only from the close family of whoever you've named, out to first cousins and in-laws. Closest first."
         }
       ]
     },
@@ -448,7 +461,7 @@ window.TOUR = {
             618,
             560
           ],
-          "text": "Gramps Connect never looked at the faces. There's no face recognition here: it does the arithmetic, and the detective work is yours."
+          "text": "Gramps Connect never looked at the faces. There's no face recognition here: it keeps track of the family and does the arithmetic, and the detective work is yours."
         }
       ]
     },
