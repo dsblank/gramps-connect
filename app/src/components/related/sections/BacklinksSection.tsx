@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { GrampsDate } from "@gramps-connect/gramps-date";
 import { getToken } from "../../../auth/auth";
+import { fetchArticlesOfNotes, type ArticleOfNote } from "../../../store/articlesOfNotes";
 import { fetchEventPrincipals, getCachedEventPrincipals } from "../../../store/eventPrincipals";
 import { getBacklinks, type ObjectDetail } from "../../../store/objectDetail";
 import { isEmptyDate } from "../../../store/placeDisplay";
@@ -15,7 +16,7 @@ const TYPE_LABELS: Record<string, string> = {
   person: N_("People"), family: N_("Families"), event: N_("Events"), place: N_("Places"),
   repository: N_("Repositories"), source: N_("Sources"), citation: N_("Citations"),
   media: N_("Media"), note: N_("Notes"), tag: N_("Tags"),
-  story: N_("Stories"), casefile: N_("Case Files"),
+  story: N_("Stories"), blog: N_("Articles"), casefile: N_("Case Files"),
 };
 
 /** Notes that are stories or Evidence Board case files: they link to the
@@ -120,6 +121,36 @@ function useEventPrincipals(eventHandles: string[]): Record<string, string[]> {
   return getCachedEventPrincipals(handles) ?? (loaded?.key === key ? loaded.names : {});
 }
 
+/** The articles among the notes that refer to this record, by note handle.
+ * Empty while loading or if the lookup fails: they're then listed as notes.
+ * An article's note always has a tag, so untagged ones aren't asked about. */
+function useArticles(notes: { handle: string; tag_list?: unknown[] }[]): Map<string, ArticleOfNote> {
+  const key = notes.filter((n) => n.tag_list?.length).map((n) => n.handle).join(",");
+  const [loaded, setLoaded] = useState<{ key: string; articles: Map<string, ArticleOfNote> } | null>(null);
+  useEffect(() => {
+    if (!key) return;
+    const controller = new AbortController();
+    fetchArticlesOfNotes(key.split(","), controller.signal)
+      .then((articles) => setLoaded({ key, articles }))
+      .catch(() => {
+        // Aborted, or the server refused: the notes stay notes.
+      });
+    return () => controller.abort();
+  }, [key]);
+  return loaded?.key === key ? loaded.articles : new Map();
+}
+
+/** The articles' notes, listed as the articles they are the text of. */
+export function withArticles(backlinks: Record<string, unknown[]>, articles: Map<string, ArticleOfNote>): Record<string, unknown[]> {
+  if (!articles.size) return backlinks;
+  const notes = (backlinks.note ?? []) as { handle: string }[];
+  return {
+    ...backlinks,
+    note: notes.filter((n) => !articles.has(n.handle)),
+    blog: notes.flatMap((n) => articles.get(n.handle) ?? []),
+  };
+}
+
 /** What points *at* this object, grouped by referencing type -- the one
  * section every object type gets (see RELATED_CONFIG), since 8 of the 10
  * types have thin-to-nonexistent forward references of their own and this
@@ -128,7 +159,8 @@ function useEventPrincipals(eventHandles: string[]): Record<string, string[]> {
  * which ref-list field or role matched -- see get_backlinks in
  * gramps-web-api's util.py), so these RefRows never show a refMeta badge. */
 export function BacklinksSection({ type: detailType, detail, onNavigate }: SectionProps) {
-  const backlinks = withNoteKinds(getBacklinks(detail));
+  const byKind = withNoteKinds(getBacklinks(detail));
+  const backlinks = withArticles(byKind, useArticles((byKind.note ?? []) as { handle: string; tag_list?: unknown[] }[]));
   const principals = useEventPrincipals(((backlinks.event ?? []) as { handle: string }[]).map((e) => e.handle));
   const types = Object.keys(backlinks).filter((t) => backlinks[t].length > 0);
   if (types.length === 0) return null;
@@ -147,7 +179,7 @@ export function BacklinksSection({ type: detailType, detail, onNavigate }: Secti
                 type === "citation" ? citationLabel(detail, obj)
                 : type === "event" ? eventLabel(obj, principals[obj.handle])
                 : type === "person" ? associationLabel(detail, obj)
-                : type === "story" || type === "casefile" ? summaryLine(type, obj)
+                : type === "story" || type === "casefile" || type === "blog" ? summaryLine(type, obj)
                 : undefined
               }
               refOwner={associationOwner(detailType, detail, type, obj) ?? mediaRefOwner(detailType, detail, type, obj)}

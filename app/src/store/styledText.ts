@@ -80,18 +80,49 @@ export function isBibliographyMarker(paragraph: PmNode): boolean {
   return text === BIBLIOGRAPHY_MARKER;
 }
 
-/** A paragraph `{{map place=<handle>}}` shows the map around that place,
- * with the overlays attached to it. Like the bibliography line, plain text
- * in the note; the place's own coordinates are the only thing it needs. */
-export function mapBlockText(placeHandle: string): string {
-  return `{{map place=${placeHandle}}}`;
+function paragraphText(paragraph: PmNode): string {
+  return (paragraph.content ?? []).map((n) => (n.type === "text" ? n.text ?? "" : "\u0000")).join("").trim();
 }
 
-/** The place a map paragraph names, or null for any other paragraph. */
+/** A paragraph that shows a record from the tree in place of its text:
+ * `{{map: Vienna}}` or `{{card: Anna Smith}}`, all of it a link to the
+ * record. The link is what says which one, so it counts as a reference to
+ * the record and follows it through a merge; the name is only for reading
+ * the note elsewhere. */
+export function recordBlock(kind: "map" | "card", objectClass: string, handle: string, name: string): PmNode {
+  const label = name.replace(/[{}\s]+/g, " ").trim();
+  return {
+    type: "paragraph",
+    content: [{ type: "text", text: `{{${kind}: ${label}}}`, marks: [{ type: "link", attrs: { href: recordLink(objectClass, handle) } }] }],
+  };
+}
+
+function parseRecordBlock(paragraph: PmNode, kind: "map" | "card"): { objectClass: string; handle: string } | null {
+  if (!new RegExp(`^\\{\\{${kind}:[^{}]*\\}\\}$`).test(paragraphText(paragraph))) return null;
+  for (const node of paragraph.content ?? []) {
+    const href = node.marks?.find((m) => m.type === "link")?.attrs?.href;
+    const target = href ? parseGrampsLink(String(href)) : null;
+    if (target) return target;
+  }
+  return null;
+}
+
+/** The place a map paragraph shows, with the overlays attached to it, or
+ * null for any other paragraph. Maps were first written as plain
+ * `{{map place=<handle>}}`; those still work. */
 export function parseMapBlock(paragraph: PmNode): { place: string } | null {
-  const text = (paragraph.content ?? []).map((n) => (n.type === "text" ? n.text ?? "" : "\u0000")).join("").trim();
-  const m = /^\{\{map place=([^\s{}]+)\}\}$/.exec(text);
+  const target = parseRecordBlock(paragraph, "map");
+  if (target) return target.objectClass === "Place" ? { place: target.handle } : null;
+  const m = /^\{\{map place=([^\s{}]+)\}\}$/.exec(paragraphText(paragraph));
   return m ? { place: m[1] } : null;
+}
+
+/** The person or family a card paragraph shows, or null for any other. */
+export function parseCardBlock(paragraph: PmNode): { type: "person" | "family"; handle: string } | null {
+  const target = parseRecordBlock(paragraph, "card");
+  if (target?.objectClass === "Person") return { type: "person", handle: target.handle };
+  if (target?.objectClass === "Family") return { type: "family", handle: target.handle };
+  return null;
 }
 
 export function recordLink(objectClass: string, handle: string): string {

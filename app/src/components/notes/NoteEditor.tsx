@@ -13,7 +13,7 @@ import { parseCoords } from "../../store/visualData";
 import { uploadMediaFile } from "../../store/jobsApi";
 import { prepareImageUploads } from "../../store/imageResize";
 import {
-  BIBLIOGRAPHY_MARKER, docToStyledText, mapBlockText, recordLink, sameStyledText, styledTextToDoc, type StyledText,
+  BIBLIOGRAPHY_MARKER, docToStyledText, recordBlock, recordLink, sameStyledText, styledTextToDoc, type PmNode, type StyledText,
 } from "../../store/styledText";
 import {
   CITATION_VIEW, EVENT_VIEW, FAMILY_VIEW, MEDIA_VIEW, NOTE_VIEW, PERSON_VIEW, PLACE_VIEW, REPOSITORY_VIEW, SOURCE_VIEW,
@@ -47,7 +47,10 @@ const FONT_COLORS = [
   "#0B7285", "#1864AB", "#5F3DC4", "#A61E4D", "#862E9C", "#868E96",
 ];
 
-type Panel = null | "record" | "image" | "map";
+type Panel = null | "record" | "image" | "map" | "card";
+
+/** What a card can show (articleCards.ts). */
+const CARD_TARGETS = LINK_TARGETS.filter((x) => x.value === "person" || x.value === "family");
 
 /** A toolbar button that is a word, not an icon: the toolbar's buttons are
  * square, so a word needs to size itself (and have room either side). */
@@ -165,6 +168,9 @@ function PickerPanel({ editor, panel, onClose }: { editor: Editor; panel: Exclud
   const view = panel === "image" ? MEDIA_VIEW : panel === "map" ? PLACE_VIEW : target.view;
   const type = panel === "image" ? "media" : panel === "map" ? "place" : target.value;
 
+  // The line after it is where typing goes on: a block is a line of its own.
+  const insertBlock = (block: PmNode) => editor.chain().focus().insertContent([block, { type: "paragraph" }]).run();
+
   function pick(item: QueryItem) {
     if (panel === "image") {
       editor.chain().focus().insertGrampsImage(item.handle).run();
@@ -176,9 +182,9 @@ function PickerPanel({ editor, panel, onClose }: { editor: Editor; panel: Exclud
         setError(t("That place's coordinates can't be read, so there is no map to show."));
         return;
       }
-      editor.chain().focus().insertContent({
-        type: "paragraph", content: [{ type: "text", text: mapBlockText(item.handle) }],
-      }).run();
+      insertBlock(recordBlock("map", "Place", item.handle, labelWithoutId(type, item)));
+    } else if (panel === "card") {
+      insertBlock(recordBlock("card", target.objectClass, item.handle, labelWithoutId(type, item)));
     } else {
       const href = recordLink(target.objectClass, item.handle);
       if (editor.state.selection.empty) {
@@ -216,13 +222,13 @@ function PickerPanel({ editor, panel, onClose }: { editor: Editor; panel: Exclud
     <Paper withBorder p="xs" m="xs" radius="sm">
       <Stack gap="xs">
         <Group justify="space-between" wrap="nowrap">
-          <Text size="sm" fw={500}>{panel === "image" ? t("Insert image") : panel === "map" ? t("Insert map of a place") : t("Link to a record")}</Text>
+          <Text size="sm" fw={500}>{panel === "image" ? t("Insert image") : panel === "map" ? t("Insert map of a place") : panel === "card" ? t("Person or family card") : t("Link to a record")}</Text>
           <CloseButton size="sm" onClick={onClose} aria-label={t("Close")} />
         </Group>
-        {panel === "record" ? (
+        {panel === "record" || panel === "card" ? (
           <Select
             size="xs"
-            data={LINK_TARGETS.map((x) => ({ value: x.value, label: t(x.label) }))}
+            data={(panel === "card" ? CARD_TARGETS : LINK_TARGETS).map((x) => ({ value: x.value, label: t(x.label) }))}
             value={targetType}
             onChange={(v) => v && setTargetType(v)}
             allowDeselect={false}
@@ -268,7 +274,7 @@ function WordMenu({ label, children }: { label: string; children: React.ReactNod
   );
 }
 
-function InsertMenu({ editor }: { editor: Editor }) {
+function InsertMenu({ editor, onCard }: { editor: Editor; onCard: () => void }) {
   return (
     <WordMenu label={t("Insert")}>
       <Menu.Item onClick={() => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}>{t("Table")}</Menu.Item>
@@ -276,6 +282,8 @@ function InsertMenu({ editor }: { editor: Editor }) {
       <Menu.Item onClick={() => addCaption(editor)}>{t("Caption")}</Menu.Item>
       <Menu.Item onClick={() => editor.chain().focus().setHorizontalRule().run()}>{t("Dividing line")}</Menu.Item>
       <Menu.Item onClick={() => editor.chain().focus().toggleCodeBlock().run()}>{t("Text as typed (code)")}</Menu.Item>
+      <Menu.Divider />
+      <Menu.Item onClick={onCard}>{t("Person or family card")}</Menu.Item>
     </WordMenu>
   );
 }
@@ -430,7 +438,7 @@ export function NoteEditor({
         </RichTextEditor.ControlsGroup>
         {article && editor && (
           <RichTextEditor.ControlsGroup>
-            <InsertMenu editor={editor} />
+            <InsertMenu editor={editor} onCard={() => setPanel("card")} />
             {editor.isActive("table") && <TableMenu editor={editor} />}
             <RichTextEditor.Control
               active={panel === "map"}
@@ -458,7 +466,7 @@ export function NoteEditor({
           <RichTextEditor.Redo />
         </RichTextEditor.ControlsGroup>
       </RichTextEditor.Toolbar>
-      {editor && panel && <PickerPanel editor={editor} panel={panel} onClose={() => setPanel(null)} />}
+      {editor && panel && <PickerPanel key={panel} editor={editor} panel={panel} onClose={() => setPanel(null)} />}
       <RichTextEditor.Content style={contentStyle} />
     </RichTextEditor>
   );

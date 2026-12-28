@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import type { jsPDF } from "jspdf";
 import { articleTextToDoc } from "../articleMarkdown";
+import type { ArticleCard } from "../articleCards";
 import { breakLines, type Measure } from "../blogPdfLayout";
 import {
   blogPdfFileName,
@@ -161,6 +162,7 @@ function post(extra: Partial<BlogPdfSource> = {}): BlogPdfSource {
     inlineMedia: new Map(),
     inlineBoxes: new Map(),
     maps: new Map(),
+    cards: new Map(),
     cited: citedRecords(doc),
     data,
     ...extra,
@@ -269,6 +271,42 @@ describe("buildBlogPdf", () => {
     expect(pages).toBeGreaterThan(1);
     // Once on each page the table is on.
     expect(drawn.filter((d) => d === "Year").length).toBeGreaterThan(1);
+  });
+
+  it("draws a card with its photo, and nothing private in it", async () => {
+    const line = "{{card: Zoe & Bob}}";
+    const fact = { type: "Marriage", date: "1870", place: "Vienna", private: false, placePrivate: true };
+    const person = (name: string, photo: string, priv = false) => ({ handle: name, name, private: false, facts: [], photo: { handle: photo, private: priv } });
+    const family: ArticleCard = {
+      type: "family", handle: "F1", private: false, people: [person("Zoe", "PA"), person("Bob", "PB", true)], facts: [fact], children: [false, true],
+    };
+    const hidden: ArticleCard = { ...family, type: "person", handle: "I9", private: true, people: [person("Nobody", "PN")] };
+    const doc = articleTextToDoc({
+      string: `${line}\n{{card: Nobody}}\n| Who |\n| --- |\n| ${line} |`,
+      tags: [
+        { name: "link", value: "gramps://Family/handle/F1", ranges: [[0, 19], [55, 74]] },
+        { name: "link", value: "gramps://Person/handle/I9", ranges: [[20, 36]] },
+      ],
+    });
+    const source = post({ doc, cited: [], media: [], cards: new Map([["F1", family], ["I9", hidden]]) });
+    const build = async (includePrivate: boolean) => {
+      const drawn: string[] = [];
+      const loaded: string[] = [];
+      await buildBlogPdf(source, planBlogPdf(source, { includePrivate }), {
+        settings: getDisplaySettings(), paper: "A4", registerFonts: recordingFonts(drawn), loadImage: async (h) => (loaded.push(h), null),
+      });
+      return { text: drawn.join(" "), loaded };
+    };
+    const open = await build(false);
+    expect(open.text).toContain("1870");
+    expect(open.text).toMatch(/Children: +1/);
+    expect(open.text).not.toMatch(/Vienna|Nobody|\{\{/);
+    expect(open.text.match(/Zoe/g)).toHaveLength(2);
+    expect(open.loaded).toEqual(["PA"]);
+    const all = await build(true);
+    expect(all.text).toMatch(/Vienna/);
+    expect(all.text).toMatch(/Nobody/);
+    expect(all.loaded).toEqual(["PA", "PB", "PN"]);
   });
 
   it("refuses a blocked plan", async () => {
