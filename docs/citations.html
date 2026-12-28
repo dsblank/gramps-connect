@@ -299,7 +299,8 @@ pasted text stays on the citation either way.</p>
 <h2 id="choosing-a-template">Choosing a template</h2>
 <h3 id="the-default-display-template">The default display template</h3>
 <p>Preferences &gt; <strong>Citations</strong> &gt; <strong>Default display template</strong> sets the
-template every citation uses unless it or its source chose another. It
+template every citation uses unless it or its source chose another, or
+there is one for its source's repository or kind. It
 only decides how citations are shown: reading a pasted citation tries
 every template. It matches Gramps desktop's own Citation formatter
 preference, which Gramps uses for report endnotes, and <strong>Import from
@@ -364,12 +365,33 @@ default is used and the grey line says which name it couldn't find.</p>
 <p>To choose a template for many sources at once, select them in the
 Sources list and use <strong>Template</strong> in the pane beside it (see
 <a href="data-model-and-editing.html#choosing-a-template-for-many-sources">Choosing a template for many sources</a>).</p>
+<h3 id="a-template-for-one-repository">A template for one repository</h3>
+<p>One website or archive can hold hundreds of sources that should all be
+cited the same way: every newspaper in Chronicling America, say, each a
+source of its own. A tree Owner or Admin can set the template once, for
+the repository.</p>
+<p>Open any citation or source from it, press <strong>Template</strong> on its Formatted
+citation, and choose <strong>All citations from Chronicling America</strong> (your
+repository's name) at the top of the list. Pick a template, then
+<strong>Apply</strong>. Every source from that repository uses it, including sources
+you add later.</p>
+<p>A source or citation that chose its own template keeps it; the dialog
+says so when that's true of the one you're on. To let such a source
+follow its repository, choose <strong>All citations of this source</strong> and the
+first template in the list. When a source has more than one repository,
+the first one counts.</p>
+<p>Preferences &gt; <strong>Citations</strong> &gt; <strong>Templates for repositories</strong> lists the
+repositories that have a template, once there is one. Change a template
+there, or take a repository out with <strong>✕</strong>. Taking it out, or choosing
+<strong>The tree's template</strong> in the dialog, puts its sources back to what
+they used before.</p>
 <h3 id="a-template-for-each-kind-of-source">A template for each kind of source</h3>
 <p>Most of a tree's newspapers are cited the same way, and so are its books
 and its gravestones. Rather than choosing a template for each source,
 Preferences &gt; <strong>Citations</strong> &gt; <strong>Templates for kinds of source</strong> sets one
 for each kind, and every source of that kind uses it unless it, or one of
-its citations, chose another.</p>
+its citations, chose another, or its repository
+<a href="#a-template-for-one-repository">has a template</a>.</p>
 <p>A source's kind is its <strong>media type</strong>: Book, Newspaper, Tombstone,
 Electronic, Film, Manuscript and so on, the list Gramps desktop offers,
 or a name of your own, such as "Probate file". It's set on the source's
@@ -824,8 +846,9 @@ the same list with <code>bibliography()</code>; see
 <li>Pasted text is the citation's <strong>Citation text</strong> attribute.</li>
 <li>A chosen template, or As pasted, is a <strong>Citation template</strong> attribute
 on the Source or Citation.</li>
-<li>The tree's default display template, templates and citation elements
-are part of the tree's Preferences.</li>
+<li>The tree's default display template, templates, citation elements, and
+the templates for repositories and kinds of source are part of the
+tree's Preferences, which Gramps desktop doesn't see.</li>
 </ul>
 <p>Gramps desktop doesn't use them to write its reports, though: its
 reports follow desktop's own Citation formatter preference. The
