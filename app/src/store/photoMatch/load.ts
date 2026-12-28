@@ -30,6 +30,8 @@ export interface PhotoContext {
   date: GrampsDate | null;
   /** Places it belongs to: its own, and its events'. */
   places: string[];
+  /** Those with the photo on their own record. */
+  ownPlaces: { handle: string; title: string }[];
   /** People who have the photo, with no part of it marked as them. */
   attached: string[];
   /** The events it belongs to. */
@@ -41,6 +43,8 @@ interface MediaUser {
   type?: string;
   date?: GrampsDate;
   place?: string;
+  title?: string;
+  name?: { value?: string };
   media_list?: { ref: string; rect?: number[] }[];
 }
 
@@ -63,6 +67,7 @@ export async function loadPhotoContext(token: string, media: string, signal?: Ab
     own: detail?.date ?? null,
     date: [detail?.date, ...events.map((e) => e.date)].find((d) => dateSpan(d)) ?? null,
     places: [...new Set(places)],
+    ownPlaces: (uses.place ?? []).map((p) => ({ handle: p.handle, title: p.title || p.name?.value || "" })),
     attached,
     events: events.map((e) => ({ handle: e.handle, type: e.type ?? "", date: e.date ?? null, place: e.place || null, people: [] })),
   };
@@ -74,12 +79,12 @@ export async function loadEvent(token: string, handle: string, signal?: AbortSig
     type?: string;
     date?: GrampsDate;
     place?: string;
-    extended?: { backlinks?: { person?: { handle: string }[]; family?: { father_handle?: string; mother_handle?: string }[] } };
+    extended?: { place?: { title?: string; name?: { value?: string } }; backlinks?: { person?: { handle: string }[]; family?: { father_handle?: string; mother_handle?: string }[] } };
   } | null;
   if (!detail) return null;
   const { person = [], family = [] } = detail.extended?.backlinks ?? {};
   const people = [...person.map((p) => p.handle), ...family.flatMap((f) => [f.father_handle ?? "", f.mother_handle ?? ""])].filter(Boolean);
-  return { handle, type: detail.type ?? "", date: detail.date ?? null, place: detail.place || null, people: [...new Set(people)] };
+  return { handle, type: detail.type ?? "", date: detail.date ?? null, place: detail.place || null, placeTitle: detail.extended?.place?.title || detail.extended?.place?.name?.value || "", people: [...new Set(people)] };
 }
 
 async function query<T>(token: string, path: string, select: string[], where: string, limit: number, signal?: AbortSignal): Promise<T[]> {
@@ -91,6 +96,21 @@ async function query<T>(token: string, path: string, select: string[], where: st
   });
   if (!res.ok) throw new Error(await parseErrorMessage(res));
   return ((await res.json()) as { items: T[] }).items;
+}
+
+/** Which of `among` are one of `places` or lie inside it, at any depth (a
+ * cemetery in the town chosen): each with the one of `places` it's in. */
+export async function placesWithin(token: string, places: readonly string[], among: readonly string[], signal?: AbortSignal): Promise<Map<string, string>> {
+  const within = new Map(places.map((p) => [p, p]));
+  const others = among.filter((h) => !within.has(h));
+  const chunks: string[][] = [];
+  for (let i = 0; i < others.length; i += CHUNK) chunks.push(others.slice(i, i + CHUNK));
+  const inside = await Promise.all(places.flatMap((place) => chunks.map(async (chunk) => {
+    const rows = await query<{ handle: string }>(token, "places", ["handle"], `handle in ${JSON.stringify(chunk)} and handle in enclosed_by(handle=${JSON.stringify(place)})`, CHUNK, signal);
+    return rows.map((row) => [row.handle, place] as const);
+  })));
+  for (const [handle, place] of inside.flat()) if (!within.has(handle)) within.set(handle, place);
+  return within;
 }
 
 /** One person's family in three circles, nearest first (see CLOSENESS). */

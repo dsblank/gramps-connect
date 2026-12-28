@@ -4,7 +4,7 @@
 // the tree, or start a new person from the typed name.
 // Kept inside the lightbox's own DOM (no portals): the lightbox closes on
 // clicks that land outside the photo, and a portaled dropdown would count.
-import { Box, Button, Divider, Group, Loader, Select, Stack, Text, TextInput, UnstyledButton } from "@mantine/core";
+import { Anchor, Box, Button, Divider, Group, Loader, SegmentedControl, Select, Stack, Text, TextInput, UnstyledButton } from "@mantine/core";
 import { Modifier, type GrampsDate } from "@gramps-connect/gramps-date";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { N_, t } from "../../i18n/i18n";
@@ -12,11 +12,12 @@ import { useListSearch } from "../../store/listSearch";
 import { PERSON_VIEW } from "../../store/views";
 import { AgeTypingHelp, DateTypingHelp } from "../DateInput";
 import { pickerResultLabel } from "../RefPickerField";
-import type { BoxChange, FaceWho } from "../../store/markFace";
-import { formatDisplayDate, parseDisplayDate } from "../../store/placeIndex";
+import type { BoxChange, FaceWho, ImageHolder } from "../../store/markFace";
+import { displayPlaceTitle, formatDisplayDate, parseDisplayDate } from "../../store/placeIndex";
 import { parseAge } from "../../store/photoMatch/ageText";
 import { dateSpan, type AgeRange, type FaceGender, type OtherFace } from "../../store/photoMatch/match";
-import { useLikelyPeople, type Occasion } from "../../store/photoMatch/useLikelyPeople";
+import { useLikelyPeople, type ImageSetting } from "../../store/photoMatch/useLikelyPeople";
+import { LocationSelect } from "./LocationSelect";
 import { eventLabel, OccasionSelect } from "./OccasionSelect";
 
 /** A face with a box that nobody has named yet, with what was said of it. */
@@ -45,7 +46,7 @@ function splitName(name: string): { first: string; surname: string } {
   return { first: words.slice(0, -1).join(" "), surname: words[words.length - 1] };
 }
 
-export function IdentifyPanel({ naming, boxes, chosen, onChoose, editing, changed, onEdit, onSaveBox, onChangeBox, known = [], exclude, media, marked, ages, ageTexts, onAge, unnamed, reopened, onReopen, onLater, onForget, inEvent, onAddToEvent, taken, onTaken, occasion, onOccasion, savedDate, onSaveDate, onPick, onCancel, saveIcon }: {
+export function IdentifyPanel({ naming, boxes, chosen, onChoose, editing, changed, onEdit, onSaveBox, onChangeBox, known = [], exclude, media, marked, ages, ageTexts, onAge, unnamed, reopened, onReopen, onLater, onForget, isOn, onAddTo, onOpenEvent, taken, onTaken, setting, onSetting, savedDate, onSaveDate, onPick, onCancel, saveIcon }: {
   /** A box is drawn: ask who it is. */
   naming: boolean;
   /** Who's in the image already, with a box. */
@@ -82,17 +83,19 @@ export function IdentifyPanel({ naming, boxes, chosen, onChoose, editing, change
   onLater: (face: Pick<UnnamedFace, "age" | "ageText" | "gender">) => void;
   /** Drops the reopened one. */
   onForget: () => void;
-  /** Whether the image is on an event, when that changed since it loaded. */
-  inEvent: (event: string) => boolean | undefined;
-  onAddToEvent: (event: string) => Promise<void>;
+  /** Whether the image is on an event or place, when that changed since it
+   * loaded. */
+  isOn: (handle: string) => boolean | undefined;
+  onAddTo: (cls: ImageHolder, handle: string) => Promise<void>;
+  /** Goes to the event's page; left out where that would lose work. */
+  onOpenEvent?: (event: string) => void;
   /** What was typed for when the image was made; null to show its own
    * date. Saved only by its Save button. */
   taken: string | null;
   onTaken: (text: string) => void;
-  /** What the image was said to show; undefined to go by the event it
-   * belongs to. Not saved. */
-  occasion: Occasion | null | undefined;
-  onOccasion: (occasion: Occasion | null) => void;
+  /** What the image was said to show: an occasion, or a location. */
+  setting: ImageSetting;
+  onSetting: (setting: ImageSetting) => void;
   /** The image's date when it's changed since it was loaded. */
   savedDate?: GrampsDate | null;
   /** Saves the date to the image. */
@@ -111,7 +114,12 @@ export function IdentifyPanel({ naming, boxes, chosen, onChoose, editing, change
   const [adding, setAdding] = useState(false);
   const [savingDate, setSavingDate] = useState(false);
   const knownDate = taken === null && savedDate && dateSpan(savedDate) ? savedDate : undefined;
-  const { title, likely, agesThen, agesHeading, date, own, ready, ranks, events, names, event, suggested, belongsTo } = useLikelyPeople({ media, marked, ages, others: unnamed, age, gender, occasion, taken: takenDate ?? (takenDate === null ? null : knownDate) });
+  const { title, likely, agesThen, agesHeading, date, own, ready, ranks, events, names, event, side, location, suggested, belongsTo, ownEvents } = useLikelyPeople({ media, marked, ages, others: unnamed, age, gender, setting, taken: takenDate ?? (takenDate === null ? null : knownDate) });
+  const isThere = (handle: string) => isOn(handle) ?? belongsTo.includes(handle);
+  // An event says where too: an image on one doesn't go on a place as well,
+  // which would be the same thing twice, and wrong once one is corrected.
+  const onEvent = [...ownEvents, ...(setting.occasion?.kind === "event" ? [setting.occasion.handle] : [])].some(isThere);
+  const holder = event ? { cls: "Event" as const, handle: event.handle } : location ? { cls: "Place" as const, handle: location.handle } : null;
   const shownDate = takenDate === undefined ? knownDate ?? date : takenDate;
   // Offered once the box says something else than the image's record.
   const dateToSave = shownDate && dateSpan(shownDate) && formatDisplayDate(shownDate) !== formatDisplayDate(savedDate === undefined ? own : savedDate) ? shownDate : null;
@@ -210,13 +218,34 @@ export function IdentifyPanel({ naming, boxes, chosen, onChoose, editing, change
               <Button size="compact-xs" variant="light" onClick={() => onTaken(formatDisplayDate(aboutYear(suggested)))}>{t("Use this date")}</Button>
             </Group>
           )}
-          <OccasionSelect
-            events={events}
-            names={names}
-            value={occasion === undefined ? event && { kind: "event", handle: event.handle, label: eventLabel(event, names) } : occasion}
-            onChange={onOccasion}
-          />
-          {event && !(inEvent(event.handle) ?? belongsTo.includes(event.handle)) && (
+          <Stack gap={6}>
+            <SegmentedControl
+              size="xs"
+              fullWidth
+              aria-label={t("What to go by")}
+              data={[{ value: "occasion", label: t("Occasion") }, { value: "location", label: t("Location") }]}
+              value={side}
+              onChange={(v) => onSetting({ ...setting, side: v as ImageSetting["side"] })}
+            />
+            {side === "location" ? (
+              <LocationSelect value={location} onChange={(location) => onSetting({ ...setting, side, location })} />
+            ) : (
+              <OccasionSelect
+                events={events}
+                names={names}
+                value={setting.occasion === undefined ? event && { kind: "event", handle: event.handle, label: eventLabel(event, names) } : setting.occasion}
+                onChange={(occasion) => onSetting({ ...setting, side, occasion })}
+              />
+            )}
+            {event && (
+              <Text size="xs" c="dimmed">
+                {event.place ? `${t("Place")}: ${displayPlaceTitle(event.place, event.date) || event.placeTitle || ""}` : t("This event has no place recorded.")}
+                {!event.place && onOpenEvent && <>{" "}<Anchor component="button" type="button" size="xs" onClick={() => onOpenEvent(event.handle)}>{t("Open the event")}</Anchor></>}
+              </Text>
+            )}
+          </Stack>
+          {holder?.cls === "Place" && onEvent && !isThere(holder.handle) && <Text size="xs" c="dimmed">{t("This image is on an event, which says where it was.")}</Text>}
+          {holder && !isThere(holder.handle) && !(holder.cls === "Place" && onEvent) && (
             <Group>
               <Button
                 size="compact-xs"
@@ -225,10 +254,10 @@ export function IdentifyPanel({ naming, boxes, chosen, onChoose, editing, change
                 rightSection={saveIcon}
                 onClick={() => {
                   setAdding(true);
-                  void onAddToEvent(event.handle).finally(() => setAdding(false));
+                  void onAddTo(holder.cls, holder.handle).finally(() => setAdding(false));
                 }}
               >
-                {t("Add the image to this event")}
+                {holder.cls === "Event" ? t("Add the image to this event") : t("Add the image to this place")}
               </Button>
             </Group>
           )}

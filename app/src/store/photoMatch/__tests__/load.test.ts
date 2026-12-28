@@ -9,7 +9,7 @@ vi.mock("../../objectDetail", async (original) => ({
 }));
 
 import { dateToSdn } from "@gramps-connect/gramps-date";
-import { estimateSpan, loadEvent, loadPeople, loadPhotoContext } from "../load";
+import { estimateSpan, loadEvent, loadPeople, loadPhotoContext, placesWithin } from "../load";
 
 const dated = (year: number) => ({ modifier: 0, quality: 0, calendar: 0, dateval: [0, 0, year, false], text: "", newyear: 0 });
 const estimate = (name: string, year: number) => ({ type: { string: name }, value: String(dateToSdn(0, year, 1, 1)), private: false });
@@ -102,5 +102,15 @@ it("reads the photo's date and place from its event, and who has it unmarked", a
       },
     },
   };
-  expect(await loadPhotoContext("tok", "photo")).toEqual({ title: "picnic.jpg", own: dated(0), date: dated(1921), places: ["ohio"], attached: ["karl"], events: [{ handle: "wedding", type: "Marriage", date: dated(1921), place: "ohio", people: [] }] });
+  expect(await loadPhotoContext("tok", "photo")).toEqual({ title: "picnic.jpg", own: dated(0), date: dated(1921), places: ["ohio"], ownPlaces: [], attached: ["karl"], events: [{ handle: "wedding", type: "Marriage", date: dated(1921), place: "ohio", people: [] }] });
+});
+
+it("finds which places are the one chosen or lie inside it", async () => {
+  const asked: string[] = [];
+  apiFetch.mockImplementation(async (_url: string, init: { body: string }) => {
+    asked.push((JSON.parse(init.body) as { where_expr: string }).where_expr);
+    return new Response(JSON.stringify({ items: [{ handle: "cemetery" }] }), { status: 200 });
+  });
+  expect(await placesWithin("tok", ["dayton"], ["dayton", "cemetery", "paris"])).toEqual(new Map([["dayton", "dayton"], ["cemetery", "dayton"]]));
+  expect(asked).toEqual(['handle in ["cemetery","paris"] and handle in enclosed_by(handle="dayton")']);
 });

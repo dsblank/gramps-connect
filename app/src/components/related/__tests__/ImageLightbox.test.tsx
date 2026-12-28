@@ -112,7 +112,7 @@ describe("a box already there", () => {
   const show = () => {
     const onChangeBox = vi.fn();
     const onAdd = vi.fn();
-    renderWithProviders(<ImageLightbox opened onClose={() => {}} handle="A" identify faces={{ regions: [anna], onAdd, onDate: vi.fn(), onChangeBox, inEvent: () => undefined, onAddToEvent: vi.fn() }} />);
+    renderWithProviders(<ImageLightbox opened onClose={() => {}} handle="A" identify faces={{ regions: [anna], onAdd, onDate: vi.fn(), onChangeBox, isOn: () => undefined, onAddTo: vi.fn() }} />);
     return { onChangeBox, onAdd };
   };
   // The image box measures 100 by 100, so pixels are percents.

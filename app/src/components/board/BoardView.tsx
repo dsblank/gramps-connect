@@ -42,7 +42,7 @@ import { takeLeadMedia } from "../../store/board/leadFromMedia";
 import { ImageLightbox } from "../related/ImageLightbox";
 import { MediaRegionDialog } from "../related/MediaRegionDialog";
 import { subjectsFromBacklinks, subjectsOnBoard, type PhotoSubject } from "../../store/board/faces";
-import { buildBoxChange, buildEventImage, buildFace, faceWhoLabel, regionClass, type BoxChange, type FaceWho } from "../../store/markFace";
+import { buildAddImage, buildBoxChange, buildFace, faceWhoLabel, IMAGE_ADDED, regionClass, type BoxChange, type FaceWho } from "../../store/markFace";
 import { hasPermissions } from "../../auth/auth";
 import { BoardCanvas, type BoardCanvasHandle, type Point } from "./BoardCanvas";
 import { afterClick, inMenuOrDialog, selectedKeys, selectionOf, stickyKey, type BoardSelection } from "./selection";
@@ -1845,14 +1845,14 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
             saveIcon: <TreeMark />,
             onAdd: (rect, who) => addFace(lightbox.media, rect, who),
             onChangeBox: (region, change) => changeFaceBox(lightbox.media, region, change),
-            inEvent: (event) => {
-              const list = working[event]?.media_list as { ref?: string }[] | undefined;
+            isOn: (handle) => {
+              const list = working[handle]?.media_list as { ref?: string }[] | undefined;
               return list?.some((m) => m.ref === lightbox.media);
             },
-            onAddToEvent: async (event) => {
+            onAddTo: async (cls, handle) => {
               const media = lightbox.media;
-              const loaded = await loadIntoBase([{ cls: "Event", handle: event }]);
-              if (loaded[event]) stage(`${t("Image added to the event")}: ${titleOf(event, loaded)}, ${photoTitle(media)}`, (b) => buildEventImage(b, media, event), false, loaded);
+              const loaded = await loadIntoBase([{ cls, handle }]);
+              if (loaded[handle]) stage(`${t(IMAGE_ADDED[cls])}: ${titleOf(handle, loaded)}, ${photoTitle(media)}`, (b) => buildAddImage(b, media, handle), false, loaded);
             },
             date: working[lightbox.media]?.date as GrampsDate | undefined,
             onDate: async (date) => {
