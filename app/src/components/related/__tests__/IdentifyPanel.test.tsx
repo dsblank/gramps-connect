@@ -3,15 +3,17 @@ import { useState } from "react";
 import { beforeEach, expect, it, vi } from "vitest";
 import { fireEvent, renderWithProviders, screen, waitFor } from "../../../testUtils/renderWithProviders";
 import type { Candidate } from "../../../store/photoMatch/match";
-import type { Occasion } from "../../../store/photoMatch/useLikelyPeople";
+import type { ImageSetting } from "../../../store/photoMatch/useLikelyPeople";
 
-const context = vi.hoisted(() => ({ own: null as unknown }));
+const context = vi.hoisted(() => ({ own: null as unknown, places: [] as unknown[], events: [] as unknown[] }));
 const people = vi.hoisted(() => ({ marked: [] as unknown[], candidates: [] as unknown[], families: [] as unknown[], events: [] as unknown[] }));
 vi.mock("../../../auth/auth", async (original) => ({ ...(await original<object>()), getToken: async () => "token" }));
 vi.mock("../../../store/photoMatch/load", () => ({
   loadEvent: async () => ({ handle: "w", type: "Marriage", date: { modifier: 0, quality: 0, calendar: 0, dateval: [0, 0, 1905, false], text: "", newyear: 0 }, place: null, people: ["mary"] }),
-  loadPhotoContext: async () => ({ title: "Berg family picnic", own: context.own, date: { modifier: 0, quality: 0, calendar: 0, dateval: [0, 0, 1921, false], text: "", newyear: 0 }, places: [], attached: [], events: [] }),
+  loadPhotoContext: async () => ({ title: "Berg family picnic", own: context.own, date: { modifier: 0, quality: 0, calendar: 0, dateval: [0, 0, 1921, false], text: "", newyear: 0 }, places: [], ownPlaces: context.places, attached: [], events: context.events }),
   loadPeople: async () => people,
+  // The cemetery is in the town.
+  placesWithin: async (_token: string, places: string[]) => new Map<string, string>([...places.map((p) => [p, p] as const), ...(places.includes("dayton") ? [["cemetery", "dayton"] as const] : [])]),
 }));
 vi.mock("../../../store/relationshipPathsApi", () => ({
   fetchRelationshipPaths: async () => [{ steps: [{ label: "" }, { label: "sister" }] }],
@@ -27,11 +29,11 @@ const person = (handle: string, name: string, born: number, gender = 2): Candida
   handle, name, gender, given: name.split(" ")[0], birth: { min: born, max: born + 1 }, death: null, places: new Set(), kin: new Map([["anna", 1]]),
 });
 const onSaveDate = vi.fn(async () => {});
-function Picker({ onPick, naming = true, ageTexts = NO_AGES }: { onPick: () => void; naming?: boolean; ageTexts?: Map<string, string> }) {
+function Picker({ onPick, naming = true, ageTexts = NO_AGES, start = {} }: { onPick: () => void; naming?: boolean; ageTexts?: Map<string, string>; start?: ImageSetting }) {
   const [taken, setTaken] = useState<string | null>(null);
-  const [occasion, setOccasion] = useState<Occasion | null | undefined>(undefined);
+  const [setting, setSetting] = useState<ImageSetting>(start);
   return (
-    <IdentifyPanel naming={naming} boxes={BOXES} chosen={null} onChoose={() => {}} editing={false} changed={false} onEdit={() => {}} onSaveBox={() => {}} onChangeBox={() => {}} occasion={occasion} onOccasion={setOccasion} exclude={new Set()} media="photo" marked={["anna"]} ages={ageTexts.size ? TYPED : NO_AGES} ageTexts={ageTexts} onAge={() => {}} unnamed={NONE} reopened={null} onReopen={() => {}} onLater={onLater} onForget={() => {}} inEvent={() => undefined} onAddToEvent={onAddToEvent} taken={taken} onTaken={setTaken} onSaveDate={onSaveDate} onPick={onPick} onCancel={() => {}} />
+    <IdentifyPanel naming={naming} boxes={BOXES} chosen={null} onChoose={() => {}} editing={false} changed={false} onEdit={() => {}} onSaveBox={() => {}} onChangeBox={() => {}} setting={setting} onSetting={setSetting} exclude={new Set()} media="photo" marked={["anna"]} ages={ageTexts.size ? TYPED : NO_AGES} ageTexts={ageTexts} onAge={() => {}} unnamed={NONE} reopened={null} onReopen={() => {}} onLater={onLater} onForget={() => {}} isOn={() => undefined} onAddTo={onAddTo} taken={taken} onTaken={setTaken} onSaveDate={onSaveDate} onPick={onPick} onCancel={() => {}} />
   );
 }
 const NO_AGES = new Map();
@@ -39,7 +41,7 @@ const TYPED = new Map([["anna", { min: 28, max: 33 }]]);
 const BOXES = ["anna", "karl", "baby", "ruth"].map((handle) => ({ type: "person", handle, label: handle, rect: [1, 1, 9, 9] }));
 const NONE: [] = [];
 const onLater = vi.fn();
-const onAddToEvent = vi.fn(async () => {});
+const onAddTo = vi.fn(async () => {});
 const open = (onPick = vi.fn()) => {
   renderWithProviders(<Picker onPick={onPick} />);
   return onPick;
@@ -47,6 +49,8 @@ const open = (onPick = vi.fn()) => {
 
 beforeEach(() => {
   context.own = DATE_1921;
+  context.places = [];
+  context.events = [];
   onSaveDate.mockClear();
   people.events = [];
   people.marked = [person("anna", "Anna Berg", 1890)];
@@ -99,7 +103,44 @@ it("puts who took part in the occasion first, and dates the image by it", async 
   expect(screen.getAllByText(/ Berg$/).map((e) => e.textContent)).toEqual(["Mary Berg", "Alma Berg"]);
   expect(screen.getByText("Anna's sister, Marriage, about 18 in 1905")).toBeTruthy();
   fireEvent.click(screen.getByText("Add the image to this event"));
-  expect(onAddToEvent).toHaveBeenCalledWith("w");
+  expect(onAddTo).toHaveBeenCalledWith("Event", "w");
+});
+
+it("goes by a place instead of an occasion, puts who was there first, and adds the image to it", async () => {
+  context.places = [{ handle: "dayton", title: "Dayton, Ohio" }];
+  people.candidates = [person("alma", "Alma Berg", 1890), { ...person("mary", "Mary Berg", 1890), places: new Set(["cemetery"]) }];
+  open();
+  // It's on a place and no event, so it starts there.
+  await waitFor(() => expect((screen.getByRole("textbox", { name: "Where was it?" }) as HTMLInputElement).value).toBe("Dayton, Ohio"));
+  await waitFor(() => expect(screen.getByText(/was in Dayton, Ohio/)).toBeTruthy());
+  expect(screen.getAllByText(/ Berg$/).map((e) => e.textContent)).toEqual(["Mary Berg", "Alma Berg"]);
+  // Already on it.
+  expect(screen.queryByText("Add the image to this place")).toBeNull();
+  // On the other side the place isn't offered, and is still there on return.
+  fireEvent.click(screen.getByText("Occasion"));
+  await waitFor(() => expect(screen.getByRole("textbox", { name: "What's the occasion?" })).toBeTruthy());
+  fireEvent.click(screen.getByText("Location"));
+  await waitFor(() => expect((screen.getByRole("textbox", { name: "Where was it?" }) as HTMLInputElement).value).toBe("Dayton, Ohio"));
+});
+
+it("offers to add the image to a place it isn't on, never to an event as well", async () => {
+  renderWithProviders(<Picker onPick={() => {}} start={{ side: "location", location: { handle: "dayton", label: "Dayton, Ohio" }, occasion: { kind: "event", handle: "w", label: "Wedding" } }} />);
+  fireEvent.click(await screen.findByText("Add the image to this place"));
+  expect(onAddTo).toHaveBeenCalledWith("Place", "dayton");
+  expect(screen.queryByText("Add the image to this event")).toBeNull();
+  await waitFor(() => expect(screen.getByRole("button", { name: "Add the image to this place" }).hasAttribute("data-loading")).toBe(false));
+  // The event picked earlier is kept on its own side, and says it has no place.
+  fireEvent.click(screen.getByText("Occasion"));
+  await waitFor(() => expect(screen.getByText("Add the image to this event")).toBeTruthy());
+  expect(screen.queryByText("Add the image to this place")).toBeNull();
+  expect(screen.getByText(/This event has no place recorded/)).toBeTruthy();
+});
+
+it("doesn't offer to add the image to a place when it's on an event already", async () => {
+  context.events = [{ handle: "w", type: "Marriage", date: null, place: null, people: [] }];
+  renderWithProviders(<Picker onPick={() => {}} start={{ side: "location", location: { handle: "dayton", label: "Dayton, Ohio" } }} />);
+  await waitFor(() => expect(screen.getByText("This image is on an event, which says where it was.")).toBeTruthy());
+  expect(screen.queryByText("Add the image to this place")).toBeNull();
 });
 
 it("asks only about the image until a box is drawn", async () => {

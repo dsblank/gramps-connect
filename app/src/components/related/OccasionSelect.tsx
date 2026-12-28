@@ -60,7 +60,7 @@ export function OccasionSelect({ events, names, value, onChange }: {
   return (
     <Select
       size="xs"
-      label={t("What's the occasion?")}
+      aria-label={t("What's the occasion?")}
       placeholder={t("A kind of event, or one event")}
       searchable
       clearable

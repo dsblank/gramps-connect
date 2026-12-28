@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { applyChanges, ChangeBuilder } from "../board/changes";
 import { photosOf, subjectsFromBacklinks, subjectsOnBoard, type PhotoSubject } from "../board/faces";
 import { makeMainPhoto, removeMediaRef, setMediaRegion } from "../board/links";
-import { buildBoxChange, buildEventImage, buildFace, regionClass } from "../markFace";
+import { buildBoxChange, buildAddImage, buildFace, regionClass } from "../markFace";
 import { blank, type GrampsRecord, type Records } from "../board/records";
 
 const person = (handle: string, first: string, media_list: unknown[] = []) =>
@@ -95,10 +95,10 @@ describe("buildBoxChange", () => {
   });
 });
 
-describe("buildEventImage", () => {
+describe("buildAddImage", () => {
   it("puts the image on the event once, and leaves a region it has alone", () => {
     const event = (media_list: unknown[]) => ({ e: blank<GrampsRecord>("Event", { handle: "e", gramps_id: "E1", media_list }) });
-    const after = (records: Records) => (act(records, (b) => { buildEventImage(b, "M1", "e"); buildEventImage(b, "M1", "e"); }).e.media_list as { ref: string; rect: unknown }[]).map((m) => [m.ref, m.rect]);
+    const after = (records: Records) => (act(records, (b) => { buildAddImage(b, "M1", "e"); buildAddImage(b, "M1", "e"); }).e.media_list as { ref: string; rect: unknown }[]).map((m) => [m.ref, m.rect]);
     expect(after(event([ref("M2")]))).toEqual([["M2", null], ["M1", null]]);
     expect(after(event([ref("M1", [1, 1, 9, 9])]))).toEqual([["M1", [1, 1, 9, 9]]]);
   });
