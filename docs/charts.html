@@ -137,10 +137,37 @@ Tree, Fan and Generations keeps it. Each chart's Color choice is also
 remembered in this browser, so it's still there the next time you open
 Graphs.</p>
 <h2 id="fan-chart">Fan chart</h2>
-<p>A circular "fan" of a person's ancestors.</p>
-<h3 id="shading-by-lifespan">Shading by lifespan</h3>
-<p>An option shades each person's slice by how long they actually lived, so
-long and short lives are visible at a glance.</p>
+<p>A circular "fan" with one person in the center, and a ring for each
+generation of their ancestors or descendants around them. The <strong>Ancestors</strong>
+and <strong>Descendants</strong> buttons beside the chart's name switch between the two.
+Coloring, turning, exporting and the rest work the same in both.</p>
+<h3 id="descendants">Descendants</h3>
+<p>Each person's children fan out from them, and families with many branches
+get more of the circle. Where a line ends, the fan stops, so you can see at
+a glance which branches carried on. The number of descendants shown is
+beside the person's name, above the chart.</p>
+<p>Wives, husbands and partners aren't shown, and the children of all of
+someone's marriages are side by side. The <a href="#generations-chart">Generations
+chart</a> shows them by marriage.</p>
+<p>If cousins married, their children descend from the person in the center
+twice. They appear in both places, but the one further out is grey and stops
+there, so nobody's descendants are drawn or counted twice.</p>
+<h3 id="showing-lifespans">Showing lifespans</h3>
+<p><strong>Show lifespan</strong> makes each person's slice reach from the year they were
+born to the year they died, with the years marked along a line across the
+chart. Long and short lives stand out, and you can see who was alive at the
+same time. Parents and children overlap, since their lives did; point at
+someone to bring their whole slice to the front.</p>
+<ul>
+<li>With <strong>Ancestors</strong>, today is in the center and the years go back as you
+move outward.</li>
+<li>With <strong>Descendants</strong>, the birth of the person in the center comes first
+and the years go forward as you move outward.</li>
+</ul>
+<p>People with no death recorded count as living, and their slices reach
+today, until they pass the <strong>Living age limit</strong> in <strong>Preferences &gt; Living
+People</strong>. Anyone else missing a birth or death date is hatched, because
+their slice can't show real years, and placed roughly where they belong.</p>
 <h3 id="coloring-by-tag-or-attribute">Coloring by tag or attribute</h3>
 <p>The <strong>Color</strong> menu in the status bar can also color each person by
 something recorded about them. <strong>Tag</strong> uses each person's tag color, so
