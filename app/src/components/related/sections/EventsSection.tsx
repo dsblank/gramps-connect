@@ -10,7 +10,7 @@ import { STORAGE_KEYS } from "../../../store/storageKeys";
 import { EVENT_VIEW } from "../../../store/views";
 import { AttachControl } from "../AttachControl";
 import { RefEditDialog } from "../RefEditDialog";
-import { summaryLine } from "../summary";
+import { displayDate, summaryLine } from "../summary";
 import { EstimatedDate, placeEstimates } from "./EstimatedDate";
 import { SectionShell, RefRow } from "./shared";
 import { useSectionOpen } from "../useSectionOpen";
@@ -18,14 +18,17 @@ import type { SectionProps } from "../types";
 import { t } from "../../../i18n/i18n";
 
 import { thisOne, fromThis } from "../../../i18n/typePhrases";
-/** "Description · Place", whichever of them the event has. The place is
- * titled as the display settings say, as of the event's date; until the
- * Places cache can do that (or with automatic titles off), `serverPlace`,
- * the server's own title from the same response. */
-function eventDetails(target: unknown, serverPlace: string | undefined): string {
-  const event = target as { description?: string; place?: string; date?: GrampsDate | null } | null | undefined;
+/** The row's link: "Type: date, place" (#382), with "Type: place" for an
+ * event without a date. The place is titled as the display settings say, as
+ * of the event's date; until the Places cache can do that (or with automatic
+ * titles off), `serverPlace`, the server's own title from the same
+ * response. */
+function eventLabel(target: unknown, serverPlace: string | undefined): string {
+  const event = target as { place?: string; date?: GrampsDate | null } | null | undefined;
+  const summary = summaryLine("event", target);
   const place = event?.place ? displayPlaceTitle(event.place, event.date) ?? serverPlace : "";
-  return [event?.description?.trim(), place].filter(Boolean).join(" · ");
+  if (!place) return summary;
+  return `${summary}${displayDate(event?.date) ? ", " : ": "}${place}`;
 }
 
 /** EventBase.event_ref_list -- shared verbatim by Person and Family (both
@@ -97,7 +100,8 @@ export function EventsSection({ view, detail, onNavigate, onRefetch }: SectionPr
             type="event"
             handle={ref.ref}
             obj={target}
-            details={eventDetails(target, serverPlace)}
+            label={eventLabel(target, serverPlace)}
+            details={(target as { description?: string } | null | undefined)?.description?.trim()}
             refMeta={ref}
             refOwner={{ type: view.key, handle: detail.handle, listField: "event_ref_list", ref: ref.ref }}
             countTarget={target}
