@@ -136,6 +136,10 @@ their own face, from the box you drew.
 ![Alice's page in the tree, with her face from the photo as her portrait, circled in red](img/who-is-this-portrait.jpg)
 *Alice had no portrait this morning.*
 
+It works the other way around, too. If the person in the box isn't in your
+tree yet, **New Person** adds them on the spot. So you can start with the
+photos: box the faces, add the people, and then connect them as a family.
+
 Every step can be undone. If you know the occasion or the place, you can
 give that as a clue as well, and add the photo to that event or place. If a
 photo is part of a bigger question, it can be pinned to an

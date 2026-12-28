@@ -477,6 +477,19 @@ window.TOUR = {
           "text": "Alice had no portrait this morning. Now she has one: her own face, from the box we drew."
         },
         {
+          "img": "victoria",
+          "cam": [
+            1130,
+            290,
+            1.8
+          ],
+          "cur": [
+            1461,
+            217
+          ],
+          "text": "It works the other way around, too. If someone isn't in your tree yet, New Person adds them on the spot. So you can build your tree starting with the photos."
+        },
+        {
           "img": "identify",
           "cam": [
             618,
