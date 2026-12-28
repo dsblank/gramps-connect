@@ -9,7 +9,7 @@ import { addParent, removeChild, FEMALE, MALE, type ParentRole } from "../../../
 import { CircleGlyphButton } from "../../CircleGlyphButton";
 import { SetFieldControl } from "../AttachControl";
 import { PersonPickDialog } from "../PersonPickDialog";
-import { SectionShell, RefRow, PairGroup } from "./shared";
+import { SectionShell, RefRow, PairGroup, FamilyCard } from "./shared";
 import { summaryLine, withGrampsId } from "../summary";
 import type { OnNavigate, SectionProps } from "../types";
 import { t } from "../../../i18n/i18n";
@@ -23,7 +23,7 @@ interface FamilyProfile {
 
 /** One parent-family's father+mother pair, labeled with this child's own
  * frel/mrel within it -- shared by the primary parent family and each
- * "other" one below, rather than duplicating the same RefRow pair twice. */
+ * "other" one below. */
 function ParentFamilyPair({ profileFamily, rawFamily, childHandle, onNavigate, onRefetch }: {
   profileFamily: FamilyProfile;
   rawFamily: { child_ref_list?: RawRef[] } | undefined;
@@ -36,8 +36,8 @@ function ParentFamilyPair({ profileFamily, rawFamily, childHandle, onNavigate, o
   const canEdit = hasPermissions("EditObject");
   if (!father?.handle && !mother?.handle && !canEdit) return null;
   const myRef = rawFamily?.child_ref_list?.find((r) => r.ref === childHandle);
-  // Either parent's "−" takes this person out of the family's children:
-  // a person only refers to their parents through that family.
+  // "−" takes this person out of the family's children: a person only
+  // refers to their parents through that family.
   const onRemove = canEdit ? async () => {
     if (!(await confirmDialog(t("Remove these parents from this person? This takes the person out of the family's children; it doesn't delete the family or the parents.")))) return;
     await removeChild(await getToken(), childHandle, profileFamily.handle);
@@ -46,35 +46,23 @@ function ParentFamilyPair({ profileFamily, rawFamily, childHandle, onNavigate, o
   const missing = (role: ParentRole) => (
     <AddParentButton child={childHandle} role={role} familyHandle={profileFamily.handle} onRefetch={onRefetch} />
   );
+  // Someone with no surname displays as ", Mary".
+  const names = [father, mother].flatMap((p) => (p?.handle ? [p.name_display?.replace(/^[,\s]+/, "") || t("(unnamed person)")] : []));
   return (
-    <PairGroup>
-      {father?.handle && (
-        <RefRow
-          type="family"
-          handle={profileFamily.handle}
-          obj={profileFamily}
-          refMeta={myRef}
-          refOwner={myRef && { type: "family", handle: profileFamily.handle, listField: "child_ref_list", ref: childHandle }}
-          label={father.name_display ? withGrampsId(profileFamily.gramps_id, father.name_display) : undefined}
-          onNavigate={onNavigate}
-          onRemove={onRemove}
-        />
+    <FamilyCard
+      handle={profileFamily.handle}
+      label={withGrampsId(profileFamily.gramps_id, names.join(" & ") || t("Family"))}
+      refMeta={myRef}
+      refOwner={myRef && { type: "family", handle: profileFamily.handle, listField: "child_ref_list", ref: childHandle }}
+      onNavigate={onNavigate}
+      onRemove={onRemove}
+      actions={canEdit && (
+        <>
+          {!father?.handle && missing("father")}
+          {!mother?.handle && missing("mother")}
+        </>
       )}
-      {!father?.handle && canEdit && missing("father")}
-      {mother?.handle && (
-        <RefRow
-          type="family"
-          handle={profileFamily.handle}
-          obj={profileFamily}
-          refMeta={myRef}
-          refOwner={myRef && { type: "family", handle: profileFamily.handle, listField: "child_ref_list", ref: childHandle }}
-          label={mother.name_display ? withGrampsId(profileFamily.gramps_id, mother.name_display) : undefined}
-          onNavigate={onNavigate}
-          onRemove={onRemove}
-        />
-      )}
-      {!mother?.handle && canEdit && missing("mother")}
-    </PairGroup>
+    />
   );
 }
 
@@ -86,8 +74,8 @@ function ParentFamilyPair({ profileFamily, rawFamily, childHandle, onNavigate, o
  * extended.father/mother directly -- no frel/mrel here, that belongs to
  * the family's *children*, not its parents).
  *
- * The person branch's rows navigate to the *family*, not to father/mother
- * as individuals -- Person has no direct reference to either parent at
+ * The person branch's cards (FamilyCard) navigate to the *family*, not to
+ * father/mother as individuals -- Person has no direct reference to either parent at
  * all (there's no father_handle/mother_handle on Person, only
  * parent_family_list); the father/mother fields only exist on Family. So
  * "this person's parents" is really "the family this person is a child

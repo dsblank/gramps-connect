@@ -9,7 +9,7 @@ import { CircleGlyphButton } from "../../CircleGlyphButton";
 import { RecordPicker } from "../../RecordPicker";
 import { pickerResultLabel } from "../../RefPickerField";
 import type { QueryItem } from "../../../store/api";
-import { SectionShell, RefRow } from "./shared";
+import { SectionShell, FamilyCard } from "./shared";
 import { withGrampsId } from "../summary";
 import type { SectionProps } from "../types";
 import { t } from "../../../i18n/i18n";
@@ -226,32 +226,18 @@ export function FamiliesSection({ type, detail, onNavigate, onRefetch }: Section
         const spouse = spouseOf(fam, detail.handle);
         const children = (fam.children ?? []).filter((c) => c.handle);
         return (
-          <div key={fam.handle}>
-            <RefRow
-              type="family"
-              handle={fam.handle}
-              obj={fam}
-              label={spouse ? withGrampsId(fam.gramps_id, t("Partner: %s").replace("%s", spouse.name_display ?? "")) : undefined}
-              onNavigate={onNavigate}
-              onRemove={canEdit ? () => handleClear(fam) : undefined}
-            />
-            {/* The family's children, as Gramps' Relationship view shows
-                them, so "Add a child" shows up here. */}
-            {children.length > 0 && (
-              <Stack gap={0} pl="lg">
-                {children.map((c) => (
-                  <RefRow
-                    key={c.handle}
-                    type="person"
-                    handle={c.handle!}
-                    obj={c}
-                    label={withGrampsId(c.gramps_id, c.name_display ?? "")}
-                    onNavigate={onNavigate}
-                  />
-                ))}
-              </Stack>
-            )}
-          </div>
+          // The children too, as Gramps' Relationship view shows them, so
+          // "Add a child" shows up here.
+          <FamilyCard
+            key={fam.handle}
+            handle={fam.handle}
+            label={spouse
+              ? withGrampsId(fam.gramps_id, t("Partner: %s").replace("%s", spouse.name_display ?? ""))
+              : withGrampsId(fam.gramps_id, t("A family with no partner"))}
+            members={children.map((c) => ({ handle: c.handle!, label: withGrampsId(c.gramps_id, c.name_display ?? "") }))}
+            onNavigate={onNavigate}
+            onRemove={canEdit ? () => handleClear(fam) : undefined}
+          />
         );
       })}
     </SectionShell>

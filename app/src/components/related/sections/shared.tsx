@@ -3,7 +3,7 @@
 // everywhere" or "fix how a row's click target works" a one-file change
 // instead of an 18-file one.
 import type { ReactNode } from "react";
-import { Anchor, Group, Image, Stack, Text, Tooltip, UnstyledButton } from "@mantine/core";
+import { Anchor, Box, Group, Image, Stack, Text, Tooltip, UnstyledButton } from "@mantine/core";
 import { CircleGlyphButton } from "../../CircleGlyphButton";
 import { VIEWS } from "../../../store/views";
 import { summaryLine } from "../summary";
@@ -12,6 +12,7 @@ import { isCurrentPage, useCurrentPage } from "../CurrentPageContext";
 import type { RefMeta } from "../../../store/objectDetail";
 import type { OnNavigate, RefOwner } from "../types";
 import { t } from "../../../i18n/i18n";
+import classes from "./FamilyCard.module.css";
 
 // Anchor's own "rendered as a button" styles default to a flex-centered,
 // full-width control -- overridden back to plain inline text so these read
@@ -200,6 +201,58 @@ export function RefRow({ type, handle, obj, refMeta, refOwner, countTarget, onNa
       {details && <Text size="sm" c="dimmed">{details}</Text>}
       <RefMetaRow refMeta={refMeta} countTarget={countTarget} />
     </Stack>
+  );
+}
+
+/** One family on a person's page (Parents, Families): a single button that
+ * opens the family in the Reference detail pane. The people in it are plain
+ * text, since a click goes to the family and not to any of them; the
+ * family's own page has each of them to click. `actions` sit beside the
+ * button, not in it. */
+export function FamilyCard({ handle, label, members = [], refMeta, refOwner, onNavigate, onRemove, actions }: {
+  handle: string;
+  label: string;
+  /** The children, listed under the label. */
+  members?: { handle: string; label: string }[];
+  refMeta?: RefMeta;
+  refOwner?: RefOwner;
+  onNavigate: OnNavigate;
+  onRemove?: () => void;
+  actions?: ReactNode;
+}) {
+  const current = isCurrentPage(useCurrentPage(), "family", handle);
+  const content = (
+    <Stack gap={2}>
+      <Group gap={4} wrap="nowrap">
+        <TypeIcon type="family" />
+        <Text size="md" fw={current ? 700 : undefined}>{label}</Text>
+      </Group>
+      {members.length > 0 && (
+        <Stack gap={0} pl="lg">
+          {members.map((m) => (
+            <Group key={m.handle} gap={4} wrap="nowrap">
+              <TypeIcon type="person" />
+              <Text size="md">{m.label}</Text>
+            </Group>
+          ))}
+        </Stack>
+      )}
+      <RefMetaRow refMeta={refMeta} />
+    </Stack>
+  );
+  return (
+    <Group gap="xs" align="center" wrap="wrap">
+      {current ? (
+        // Already the family showing in the main table (see RefRow).
+        <Box className={classes.card}>{content}</Box>
+      ) : (
+        <UnstyledButton className={classes.card} onClick={() => onNavigate("family", handle, refMeta, refOwner)}>
+          {content}
+        </UnstyledButton>
+      )}
+      {actions}
+      {onRemove && <CircleGlyphButton glyph="−" label={t("Remove")} onClick={onRemove} size={16} />}
+    </Group>
   );
 }
 
