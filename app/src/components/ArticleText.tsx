@@ -7,6 +7,7 @@ import { Anchor } from "@mantine/core";
 import { articleTextToDoc, footnotesOf, type Footnotes } from "../store/articleMarkdown";
 import { isBibliographyMarker, parseCardBlock, parseMapBlock, type PmNode, type StyledText } from "../store/styledText";
 import { TABLE_LANGUAGE } from "../store/tableCode";
+import { PythonCode, isPython } from "./pythonTokens";
 import { NoteText, renderInlineNode } from "./related/NoteText";
 import { ArticleCardView } from "./ArticleCardView";
 import { ArticleTableView } from "./ArticleTableView";
@@ -128,6 +129,7 @@ function renderBlock(block: PmNode, key: number, context: Context): ReactNode {
     case "codeBlock": {
       const code = (block.content ?? []).map((n) => n.text).join("");
       if (block.attrs?.language === TABLE_LANGUAGE) return <ArticleTableView key={key} code={code} onNavigate={context.onNavigate} />;
+      if (isPython(block.attrs?.language)) return <PythonCode key={key} code={code} />;
       return <pre key={key}><code>{code}</code></pre>;
     }
     case "table": {

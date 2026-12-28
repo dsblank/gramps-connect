@@ -9,8 +9,12 @@ import { Extension, Mark, Node, markInputRule, wrappingInputRule, type CommandPr
 import { BulletList, OrderedList, TaskItem, TaskList } from "@tiptap/extension-list";
 import { Table, TableCell, TableHeader, TableRow } from "@tiptap/extension-table";
 import { TrailingNode } from "@tiptap/extensions";
+import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { Plugin, PluginKey, TextSelection } from "@tiptap/pm/state";
+import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import { looksLikeMarkdown, markdownToDoc } from "../../store/markdownImport";
+import { isPython, pythonPieces } from "../pythonTokens";
+import tokenClasses from "../pythonTokens.module.css";
 
 /** Inline code, allowed together with bold or a link (TipTap's own isn't):
  * it's stored as a font, so any mix can come back from a note. */
@@ -31,6 +35,39 @@ const Code = Mark.create({
   },
   addInputRules() {
     return [markInputRule({ find: /(?:^|[^`])(`([^`]+)`)$/, type: this.type })];
+  },
+});
+
+function pythonColors(doc: ProseMirrorNode): DecorationSet {
+  const out: Decoration[] = [];
+  doc.descendants((node, pos) => {
+    if (node.type.name !== "codeBlock") return !node.isTextblock;
+    if (!isPython(node.attrs.language)) return false;
+    out.push(Decoration.node(pos, pos + node.nodeSize, { class: tokenClasses.python }));
+    let at = pos + 1;
+    for (const { text, className } of pythonPieces(node.textContent)) {
+      if (className) out.push(Decoration.inline(at, at + text.length, { class: className }));
+      at += text.length;
+    }
+    return false;
+  });
+  return DecorationSet.create(doc, out);
+}
+
+/** Colors tables' code and other Python, on screen only: the text itself
+ * stays plain. */
+const PythonColors = Extension.create({
+  name: "pythonColors",
+  addProseMirrorPlugins() {
+    const key = new PluginKey<DecorationSet>("pythonColors");
+    return [new Plugin<DecorationSet>({
+      key,
+      state: {
+        init: (_, state) => pythonColors(state.doc),
+        apply: (tr, colors) => (tr.docChanged ? pythonColors(tr.doc) : colors),
+      },
+      props: { decorations: (state) => key.getState(state) },
+    })];
   },
 });
 
@@ -189,6 +226,7 @@ export function articleExtensions(): Extensions {
     FootnoteDef,
     CellKeys,
     PasteMarkdown,
+    PythonColors,
     // Somewhere to go on writing after a block that has no "after" to click.
     TrailingNode.configure({
       notAfter: ["heading", "bulletList", "orderedList", "taskList", "blockquote", "caption", "footnoteDef"],

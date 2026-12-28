@@ -1,7 +1,7 @@
 // A small, dependency-light code field for editing a Gramplet's `code` --
 // react-simple-code-editor is just a textarea/pre overlay (no language
 // server, no line numbers), paired with Prism's Python grammar for
-// tokenizing. Colors come from PythonCodeEditor.module.css rather than one
+// tokenizing. Colors come from pythonTokens.module.css rather than one
 // of Prism's own bundled themes: those aren't theme-aware (light-on-dark
 // or dark-on-light, not both), and this app already has a `light-dark()`
 // convention (see DataTable.module.css) worth matching instead of adding
@@ -9,8 +9,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Combobox } from "@mantine/core";
 import Editor from "react-simple-code-editor";
-import Prism from "prismjs";
-import "prismjs/components/prism-python";
+import { Prism } from "../components/pythonTokens";
+import tokenClasses from "../components/pythonTokens.module.css";
 import classes from "./PythonCodeEditor.module.css";
 import { GoqlCompletionDropdown, useGoqlCompletion, type GoqlLocator, COMPLETION_Z_INDEX } from "../components/goqlCompletion/useGoqlCompletion";
 import getCaretCoordinates from "textarea-caret";
@@ -71,7 +71,7 @@ export function PythonCodeEditor({
   }, [completion.combobox.dropdownOpened, completion.completions]);
 
   return (
-    <div className={classes.wrapper} style={{ minHeight }}>
+    <div className={`${classes.wrapper} ${tokenClasses.python}`} style={{ minHeight }}>
       <div ref={contentRef} style={{ position: "relative" }}>
         <Editor
           value={value}

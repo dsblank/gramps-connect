@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Anchor, Text } from "@mantine/core";
 import { fetchArticleTableNow, tableNote, type ArticleTable } from "../store/articleTables";
 import { TABLE_EXAMPLE, TableCodeError } from "../store/tableCode";
+import { PythonCode } from "./pythonTokens";
 import type { OnNavigate } from "./related/types";
 import { t } from "../i18n/i18n";
 import classes from "./articleText.module.css";
@@ -39,7 +40,7 @@ export function ArticleTableView({ code, onNavigate }: { code: string; onNavigat
     return (
       <div>
         <Text size="sm" c="dimmed" mt="xs">{t("This table's code can't be read. Write it like this:")}</Text>
-        <pre><code>{TABLE_EXAMPLE}</code></pre>
+        <PythonCode code={TABLE_EXAMPLE} />
         {error.message && <Text size="sm" c="red" ff="monospace">{error.message}</Text>}
       </div>
     );

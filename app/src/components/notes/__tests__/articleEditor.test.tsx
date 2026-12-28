@@ -47,6 +47,15 @@ describe("the article editor", () => {
     expect(stored().trimEnd()).toBe("```table\nfor p in people(): row(p)\n```");
   });
 
+  it("colors a table's code and other Python as it is typed, and stores it plain", () => {
+    const colored = () => [...editor.view.dom.querySelectorAll(".token.keyword, .token.string")].map((e) => e.textContent);
+    open("```table\nfor p in people('x'): row(p)\n```\n```\nfor x in y\n```");
+    expect(colored()).toEqual(["for", "in", "'x'"]);
+    editor.commands.insertContentAt(1, "import a\n");
+    expect(colored()).toEqual(["import", "for", "in", "'x'"]);
+    expect(stored()).toContain("```table\nimport a\nfor p in people('x'): row(p)\n```");
+  });
+
   it("starts blocks from typed signs, but not from dates and birth marks", () => {
     open("");
     type("- one");
