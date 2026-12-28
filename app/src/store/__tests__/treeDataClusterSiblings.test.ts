@@ -32,19 +32,19 @@ function buildFixture(): TreePersonRaw[] {
   const firstHusband: TreePersonRaw = { handle: "X", gramps_id: "X", gender: 1, extended: { families: [fam0] } };
   const a: TreePersonRaw = {
     handle: "A", gramps_id: "A", gender: 0,
-    extended: { primary_parent_family: { father_handle: "F", mother_handle: "M1" }, parent_family_list: [fam1] },
+    extended: { primary_parent_family: { father_handle: "F", mother_handle: "M1" }, parent_families: [fam1] },
   };
   const b: TreePersonRaw = {
     handle: "B", gramps_id: "B", gender: 0,
-    extended: { primary_parent_family: { father_handle: "F", mother_handle: "M1" }, parent_family_list: [fam1] },
+    extended: { primary_parent_family: { father_handle: "F", mother_handle: "M1" }, parent_families: [fam1] },
   };
   const c: TreePersonRaw = {
     handle: "C", gramps_id: "C", gender: 0,
-    extended: { primary_parent_family: { father_handle: "F", mother_handle: "M2" }, parent_family_list: [fam2] },
+    extended: { primary_parent_family: { father_handle: "F", mother_handle: "M2" }, parent_families: [fam2] },
   };
   const d: TreePersonRaw = {
     handle: "D", gramps_id: "D", gender: 0,
-    extended: { primary_parent_family: { father_handle: "X", mother_handle: "M3" }, parent_family_list: [fam0, fam3] },
+    extended: { primary_parent_family: { father_handle: "X", mother_handle: "M3" }, parent_families: [fam0, fam3] },
   };
   return [father, mother1, mother2, mother3, firstHusband, a, b, c, d];
 }
