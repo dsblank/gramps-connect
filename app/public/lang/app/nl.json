@@ -312,6 +312,8 @@
  "Administration": "Administratie",
  "Administrator": "Administrator",
  "After this, saving a person, family or event updates the estimates of the people around them.": "Daarna werkt het opslaan van een persoon, gezin of gebeurtenis de schattingen van de mensen eromheen bij.",
+ "Age around {year}": "Leeftijd rond {year}",
+ "Age in {year}": "Leeftijd in {year}",
  "Ahead of the next template": "Voorsprong op het volgende sjabloon",
  "All citations of this source": "Alle citaten van deze bron",
  "All of them are saved as one change, so Undo, or the History of any of these places, puts every title back.": "Alles wordt als één wijziging opgeslagen, dus ‘Maak ongedaan’, of de Geschiedenis van een van deze plaatsen, zet elke titel terug.",
