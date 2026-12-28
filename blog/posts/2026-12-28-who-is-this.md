@@ -29,7 +29,7 @@ the woman in the bonnet, and we type her name: Queen Victoria.
 Then we box the man standing near her. This time the panel has ideas of its
 own.
 
-![The Who is this? panel for the man's face, listing eight likely people: seven of Victoria's children, each with a birth year, and her husband Albert](img/who-is-this-likely.jpg)
+![A yellow box around the man's face, and the Who is this? panel beside it listing eight likely people: seven of Victoria's children, each with a birth year, and her husband Albert](img/who-is-this-likely.jpg)
 *One name in, and her family is on the list, each with a reason.*
 
 ## Question your suspects
@@ -37,7 +37,7 @@ own.
 He's a grown man, so we choose **Male** and guess **about 40**. That
 narrows it down to seven men.
 
-![The panel with "about 40" and Male filled in, listing seven men: three of Victoria's sons, her husband Albert, two uncles and a grandson](img/who-is-this-seven-men.jpg)
+![The man's face boxed, and the panel with "about 40" and Male filled in, listing seven men: three of Victoria's sons, her husband Albert, two uncles and a grandson](img/who-is-this-seven-men.jpg)
 *Three sons, a husband, two uncles and a grandson.*
 
 Seven, because every one of them was about 40 at some point. We haven't
@@ -50,7 +50,7 @@ said when this was. So we go back to Victoria and guess her age too: about
 We know when Victoria was born, so her age gives us a year. And in that
 year, only one of those seven men was about 40.
 
-![The panel again, with "about 40" and Male. The list now holds one person, circled in red: Albert, Victoria's husband, born 1819](img/who-is-this-one-man.jpg)
+![The man's face boxed, and the panel again with "about 40" and Male. The list now holds one person, circled in red: Albert, Victoria's husband, born 1819](img/who-is-this-one-man.jpg)
 *From seven suspects to one: her husband, Albert.*
 
 ## The case of the baby
@@ -66,7 +66,7 @@ the age, and we move on to the small child standing beside the baby, about
 
 And now the trail goes cold.
 
-![The panel for the small child, about 4. The circled line now reads "The ages suggest about 1854"](img/who-is-this-wrong-turn.jpg)
+![The small child's face boxed, and the panel with "about 4". The circled line now reads "The ages suggest about 1854"](img/who-is-this-wrong-turn.jpg)
 *1854? That's not right.*
 
 With a baby and a four-year-old, the best fit is now 1854, when Leopold was
