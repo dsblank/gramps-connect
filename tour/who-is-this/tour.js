@@ -167,7 +167,7 @@ window.TOUR = {
             1374,
             514
           ],
-          "text": "The family is the biggest clue. This tree has more than 4,600 people, but the suggestions come only from the close family of whoever you've named, out to first cousins and in-laws. Closest first."
+          "text": "The family is the biggest clue. This tree has more than 4,600 people, but the suggestions come from the close family of whoever you've named, out to first cousins and in-laws. Closest first."
         }
       ]
     },
