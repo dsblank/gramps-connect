@@ -324,6 +324,36 @@ any tagged "Report" while articles were called reports.</p>
 <p>At the top of the writing page is a <strong>Show in the blog</strong> box. Tick it to
 make the article a blog post, and clear it to take it back out of the blog
 without deleting anything. The same box is there when you edit.</p>
+<h3 id="a-welcome-page-for-visitors">A welcome page for visitors</h3>
+<p>A relative who opens your tree for the first time may not know where to
+start. An article can greet them: a few words about the family, some
+photos, and links to the people and stories to begin with.</p>
+<p>Write it like any other article. Then, on the Home page, choose <strong>Set
+a welcome page for all</strong> in the <strong>Home Person &amp; Family</strong> card and pick it. You
+need to be an Editor or above. Unlike the home person and family, which are
+your own choice in this browser, the welcome page is the same for everyone
+who uses the tree.</p>
+<p><img src="https://raw.githubusercontent.com/wiki/dsblank/gramps-connect/images/welcome-page.jpg" alt="An example welcome page: a family picture and a short introduction, stories to start with, cards for a few people, a list from the tree, and tips for a first visit" loading="lazy"></p>
+<p>Some ideas for what to put on it:</p>
+<ul>
+<li>a photo and a few sentences about the family</li>
+<li>links to three or four stories or articles (<strong>Link to a record</strong> in the
+toolbar): from the welcome page, they open ready to read</li>
+<li><a href="#showing-a-person-or-family-in-an-article">cards</a> for the people to meet
+first</li>
+<li><a href="#a-table-from-a-saved-filter">a list from the tree</a></li>
+<li>how to find someone, and how to get back to this page</li>
+</ul>
+<p>From then on, anyone with the Guest role sees that article first when they
+open the tree, with an <strong>Explore the family tree</strong> button under it that
+leads to Home. Everyone else still starts at Home. A link that points
+somewhere in particular, such as to one person, still opens there.</p>
+<p><strong>Welcome page</strong> in that card opens it again, for everyone. The pencil
+next to it picks another article, or <strong>No welcome page</strong> to go without one.
+The article itself is kept either way.</p>
+<p>An article marked private, or whose text is, can't be seen by Guests, so
+they start at Home instead. The app tells you when you pick one.</p>
+<p>The article is marked with a tag, <em>Welcome page</em>, so each tree has its own.</p>
 <h3 id="articles-in-the-sources-list">Articles in the Sources list</h3>
 <p>A source tagged "Article" or "Blog" is an article wherever you meet it, not
 only in the Articles list. In the Sources list, or after following a link
@@ -419,6 +449,50 @@ Their name is still in the article's note, though, where anyone who can read
 the note can see it.</p>
 <p>The record lists the article under <strong>Referenced by</strong>, by its title (see
 <a href="data-model-and-editing.html#stories-and-case-files-in-referenced-by">Stories and case files in Referenced by</a>).</p>
+<h3 id="a-table-from-a-saved-filter">A table from a saved filter</h3>
+<p>An article can list records straight from the tree, such as everyone born
+in one town, or the families still missing a source. Save the filter first
+(in the list's <strong>Filters</strong>), or use one of the built-in ones. Then choose
+<strong>Insert → Table from a saved filter</strong>, and pick the kind of record, the
+filter, the columns and how many rows to show at most.</p>
+<p>The columns are the list's own, plus any shared with the tree. They start
+out as the ones your list shows, and appear in the order you pick them. A
+column kept only in your browser isn't offered, since other readers don't
+have it.</p>
+<p>The table is filled in each time the article is opened, so it's always up to
+date, and each reader sees only the records they're allowed to see. A line
+under it says when there are more than it shows. Click a name to open the
+record.</p>
+<p>If the filter is renamed or deleted, or needs something the reader doesn't
+have, such as a home person, the article says the table can't be shown.</p>
+<p>In the PDF, a long table continues on the next page. Without private data,
+rows marked private are left out, and so is any value that comes from a
+private record, or might.</p>
+<h3 id="changing-a-tables-code">Changing a table's code</h3>
+<p>In the editor, a table is a few lines of code, which you can edit. The
+preview follows a moment after you stop typing.</p>
+<pre><code>for person in people(saved_filter("Born in Dornbach"), limit=25):
+    row(person, person.birth.date, person.death.date)
+</code></pre>
+<p>The first line says which records, and <code>row(...)</code> what each row shows:
+<code>person</code> alone is the linked name, and <code>person.birth.date</code> one of their
+details. The words are the same as in a <a href="gramplets.html">Gramplet</a>, but a table's
+code is only read, never run as a program, so it can't change anything.</p>
+<ul>
+<li>The other lists are <code>families</code>, <code>events</code>, <code>places</code>, <code>sources</code>,
+<code>citations</code>, <code>repositories</code>, <code>media</code> and <code>notes</code>.</li>
+<li>Instead of a saved filter, you can write a condition in the
+<a href="search-and-filters.html">query language</a>:
+<code>people("surname == 'Smith'")</code>.</li>
+<li><code>order=["surname", "-birth.date.sortval"]</code> sorts the rows; a <code>-</code> puts the
+last first.</li>
+<li>Without <code>limit</code>, a table shows up to 50 rows. The most is 500.</li>
+<li><code>column("Grandchildren")</code> shows one of the list's columns by its title.</li>
+<li>To name the columns yourself, start with
+<code>set_column_titles("Name", "Born")</code>.</li>
+</ul>
+<p>To type a whole table yourself, start a line with three backticks, the word
+<code>table</code> and a space.</p>
 <h3 id="putting-a-map-in-a-post">Putting a map in a post</h3>
 <p>To show where something happened, click <strong>Map</strong> in the editor's toolbar
 and pick a place; only places with coordinates are listed. A picture of the map around that place, with its pin
