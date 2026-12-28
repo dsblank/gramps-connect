@@ -146,15 +146,15 @@ window.TOUR = {
         {
           "img": "likely",
           "cam": [
-            754,
-            403,
-            1.25
+            950,
+            330,
+            1.35
           ],
           "cur": [
             469,
             174
           ],
-          "text": "Next, the man standing near her. This time, before we type anything, the panel has suggestions."
+          "text": "Next, we box the man standing near her. This time, before we type anything, the panel has suggestions."
         },
         {
           "img": "likely",
@@ -191,15 +191,15 @@ window.TOUR = {
         {
           "img": "seven-men",
           "cam": [
-            1200,
-            380,
-            1.7
+            950,
+            330,
+            1.35
           ],
           "cur": [
             1374,
             235
           ],
-          "text": "Now for what we can see. He's a man, and he looks about 40. Of all Victoria's close family, that leaves seven: the men who lived to be about 40."
+          "text": "Now for what we can see. We choose Male, and guess that he's about 40. Of all Victoria's close family, that leaves seven: the men who lived to be about 40."
         },
         {
           "img": "seven-men",
@@ -213,7 +213,7 @@ window.TOUR = {
             548
           ],
           "click": true,
-          "text": "They span four generations, because we haven't said when this was. Victoria can settle that, so we keep him for later and go back to her."
+          "text": "The seven span four generations, because we haven't said when this was. Victoria can settle that, so we keep him for later and go back to her."
         },
         {
           "img": "her-age",
@@ -244,16 +244,16 @@ window.TOUR = {
         {
           "img": "one-man",
           "cam": [
-            1200,
-            260,
-            2
+            950,
+            330,
+            1.35
           ],
           "cur": [
             1322,
             285
           ],
           "click": true,
-          "text": "In 1856 her sons were still boys, both uncles had died, and her grandson wasn't born yet. Only one man in the family was about 40: her husband, Albert."
+          "text": "Now back to the man. In 1856, Victoria's sons were still boys, both uncles had died, and her grandson wasn't born yet. That leaves one man of about 40: her husband, Albert."
         }
       ]
     },
@@ -331,7 +331,7 @@ window.TOUR = {
             834,
             263
           ],
-          "text": "So we box everyone else, and guess their ages. The boys look about 7, 12 and 15. Each new face makes some years harder to believe."
+          "text": "So we box everyone else and guess their ages: the boys, about 7, 12 and 15, and then the four girls. Each new face makes some years harder to believe."
         },
         {
           "img": "all-faces",
@@ -344,7 +344,7 @@ window.TOUR = {
             1312,
             120
           ],
-          "text": "With all nine boxed, the suggestion settles on 1857, the year when Victoria and Albert's nine children fit best. Only the parents have names so far, but the photo has a date."
+          "text": "With all nine children boxed, the suggestion settles on 1857, the year that fits them best. Only the parents have names so far, but the photo has a date."
         },
         {
           "img": "dated",
@@ -442,6 +442,19 @@ window.TOUR = {
             430
           ],
           "text": "This photo is famous, so we can check. It was taken at Osborne House on the 26th of May, 1857. Beatrice was six weeks old, and all eleven names are right."
+        },
+        {
+          "img": "solved",
+          "cam": [
+            756,
+            403,
+            1
+          ],
+          "cur": [
+            618,
+            560
+          ],
+          "text": "To be fair, we knew the answer, so our guesses were good ones. Yours will be rougher. Treat the suggestions as leads, not proof."
         }
       ]
     },
@@ -487,10 +500,10 @@ window.TOUR = {
             1461,
             217
           ],
-          "text": "It works the other way around, too. If someone isn't in your tree yet, New Person adds them on the spot. So you can build your tree starting with the photos."
+          "text": "It works the other way around, too. If someone isn't in your tree yet, New Person adds them on the spot. So you can start with the photos, and then connect the people as a family."
         },
         {
-          "img": "identify",
+          "img": "solved",
           "cam": [
             618,
             403,
@@ -500,7 +513,7 @@ window.TOUR = {
             618,
             560
           ],
-          "text": "Gramps Connect never looked at the faces. There's no face recognition here: it keeps track of the family and does the arithmetic, and the detective work is yours."
+          "text": "Gramps Connect never looked at the faces. It kept track of the family and did the arithmetic. The detective work was ours, and that's the fun part."
         }
       ]
     },
