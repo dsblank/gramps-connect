@@ -8,7 +8,7 @@ import { RecordPicker } from "../RecordPicker";
 import type { QueryItem } from "../../store/api";
 import {
   buildAncestorTree, buildDescendantTree, buildFamilyClusterTree, computeSpouseHandles, ensureClusterLoaded,
-  fetchBatchAncestorExpansion, fetchPeopleByHandles, fetchPersonExpansion, fetchTreeData, mergeTreeData,
+  fetchBatchExpansion, fetchPeopleByHandles, fetchPersonExpansion, fetchTreeData, mergeTreeData,
   parentPairKey, resolveTreeRoot,
   type FamilyClusterNode, type TreeNode, type TreePersonRaw, type TreeRoot,
 } from "../../store/treeData";
@@ -19,7 +19,10 @@ import { DownloadImageButton } from "./DownloadImageButton";
 import { snapshotHtmlChart } from "../../store/chartExport/htmlToSvg";
 import { FamilyGraphView } from "./FamilyGraphView";
 import { FanChart, type FanChartHandle } from "./FanChart";
-import { DEATH_COLORS, GEN_FILLS, trimTreeToDepth, treeMaxDepth, type FanColorScheme } from "../../charts/fanChart";
+import {
+  DEATH_COLORS, GEN_FILLS, trimTreeToDepth, treeMaxDepth, type FanColorScheme, type FanDirection,
+} from "../../charts/fanChart";
+import { countDescendants, foldRepeatedPeople } from "../../charts/fanDescendants";
 import { findPalette, ORIGINAL_PALETTE_ID, palettesFor, type FanPalette, type PaletteScheme } from "../../charts/fanPalettes";
 import { TreeChart, type TreeChartHandle } from "./TreeChart";
 import { ChartLegend } from "./ChartLegend";
@@ -48,6 +51,8 @@ const BASE_DESC = 2;
 // so it can afford to open deeper up front. "+ Increase depth" (below) is
 // still there for whatever a tree runs past this.
 const FAN_BASE_ANC = 6;
+// The descendants fan opens shallower: large families fill the circle fast.
+const FAN_BASE_DESC = 3;
 // "Decrease depth" (below) never goes below this -- a lone root disc with
 // no parents at all reads as a broken fan rather than a legitimately
 // zoomed-out one, so this keeps at least one generation on screen.
@@ -188,7 +193,14 @@ export function TreeView({ subject }: { subject: VisualSubject | null }) {
   // never discards data: a later increase just re-reveals it, no re-fetch,
   // same as box mode's own collapse/expand. Reset to FAN_BASE_ANC alongside
   // every other per-root state below.
-  const [fanDisplayDepth, setFanDisplayDepth] = useState(FAN_BASE_ANC);
+  const [fanAncestorDepth, setFanAncestorDepth] = useState(FAN_BASE_ANC);
+  const [fanDescendantDepth, setFanDescendantDepth] = useState(FAN_BASE_DESC);
+  // Which way the fan runs. Like chartStyle, kept when the root changes.
+  const [fanDirection, setFanDirection] = useState<FanDirection>("ancestors");
+  const [fanDisplayDepth, setFanDisplayDepth] = fanDirection === "ancestors"
+    ? [fanAncestorDepth, setFanAncestorDepth]
+    : [fanDescendantDepth, setFanDescendantDepth];
+  const fanExpandDirection = fanDirection === "ancestors" ? "ancestor" : "descendant";
   const fanChartRef = useRef<FanChartHandle>(null);
   const treeChartRef = useRef<TreeChartHandle>(null);
   const familyGraphRef = useRef<HTMLDivElement>(null);
@@ -329,7 +341,8 @@ export function TreeView({ subject }: { subject: VisualSubject | null }) {
     setCollapsedDescendant(new Set());
     setExpandingKeys(new Set());
     setExpandCenterHandle(null);
-    setFanDisplayDepth(FAN_BASE_ANC);
+    setFanAncestorDepth(FAN_BASE_ANC);
+    setFanDescendantDepth(FAN_BASE_DESC);
     fetchedExpansionsRef.current = new Set();
     expandingRef.current = new Set();
     setFamilyFocusHandle(null);
@@ -381,8 +394,8 @@ export function TreeView({ subject }: { subject: VisualSubject | null }) {
     // whichever person is currently focused, cluster and immediate children
     // together, so recentering within Family mode never depends on this
     // root-keyed effect refiring at all.
-    const nAnc = chartStyle === "box" ? BASE_ANC : chartStyle === "fan" ? FAN_BASE_ANC : 0;
-    const nDesc = chartStyle === "box" ? BASE_DESC : 0;
+    const nAnc = chartStyle === "box" ? BASE_ANC : chartStyle === "fan" && fanDirection === "ancestors" ? FAN_BASE_ANC : 0;
+    const nDesc = chartStyle === "box" ? BASE_DESC : chartStyle === "fan" && fanDirection === "descendants" ? FAN_BASE_DESC : 0;
     (async () => {
       const t = await getToken();
       const rows = await fetchTreeData(t, root.grampsId, nAnc, nDesc);
@@ -400,7 +413,7 @@ export function TreeView({ subject }: { subject: VisualSubject | null }) {
     return () => {
       cancelled = true;
     };
-  }, [root, chartStyle]);
+  }, [root, chartStyle, fanDirection]);
 
   // Keeps the Family graph's own focus synced to the global root whenever
   // *that* changes (a genuine re-root via navigation/search) -- but a local
@@ -492,8 +505,11 @@ export function TreeView({ subject }: { subject: VisualSubject | null }) {
   // fetched it first.
   const fanTree = useMemo(() => {
     if (!data || !root || chartStyle !== "fan") return null;
+    if (fanDirection === "descendants") {
+      return foldRepeatedPeople(buildDescendantTree(data, root.handle, FAN_BASE_DESC, expandedDescendant, collapsedDescendant));
+    }
     return buildAncestorTree(data, root.handle, FAN_BASE_ANC, expandedAncestor, collapsedAncestor, true);
-  }, [data, root, chartStyle, expandedAncestor, collapsedAncestor]);
+  }, [data, root, chartStyle, fanDirection, expandedAncestor, collapsedAncestor, expandedDescendant, collapsedDescendant]);
 
   // Every currently-loaded fan-mode node with real further ancestors not
   // yet fetched -- what "Increase depth" (below, in the status bar) expands
@@ -519,6 +535,11 @@ export function TreeView({ subject }: { subject: VisualSubject | null }) {
     if (!fanTree) return null;
     return trimTreeToDepth(fanTree, fanDisplayDepth);
   }, [fanTree, fanDisplayDepth]);
+
+  const fanDescendantCount = useMemo(
+    () => (fanDisplayTree && fanDirection === "descendants" ? countDescendants(fanDisplayTree) : null),
+    [fanDisplayTree, fanDirection],
+  );
 
   // Family mode's own ancestor-ward tree: a chain of sibling clusters, one
   // per generation expanded "up" so far -- see buildFamilyClusterTree's own
@@ -969,7 +990,7 @@ export function TreeView({ subject }: { subject: VisualSubject | null }) {
 
   // "Increase depth": grows every currently-loaded fan-mode boundary node at
   // once (fanBoundaryNodes above) in a *single* request
-  // (fetchBatchAncestorExpansion), rather than expandNode's usual one
+  // (fetchBatchExpansion), rather than expandNode's usual one
   // fetchPersonExpansion per node -- box mode's per-node "+" click only
   // ever expands one boundary at a time, but a fan's "Increase depth" can
   // easily be growing dozens at once, and firing that many individual GETs
@@ -986,9 +1007,9 @@ export function TreeView({ subject }: { subject: VisualSubject | null }) {
       setFanDisplayDepth((d) => Math.min(fanActualMaxDepth, d + 1));
       return;
     }
-    const targets = fanBoundaryNodes.filter(({ handle }) => !fetchedExpansionsRef.current.has(`ancestor:${handle}`));
+    const targets = fanBoundaryNodes.filter(({ handle }) => !fetchedExpansionsRef.current.has(`${fanExpandDirection}:${handle}`));
     if (targets.length === 0) return;
-    const keys = targets.map(({ handle }) => `ancestor:${handle}`);
+    const keys = targets.map(({ handle }) => `${fanExpandDirection}:${handle}`);
     keys.forEach((key) => expandingRef.current.add(key));
     setExpandingKeys(new Set(expandingRef.current));
     try {
@@ -996,7 +1017,7 @@ export function TreeView({ subject }: { subject: VisualSubject | null }) {
         .map(({ handle }) => data?.find((p) => p.handle === handle))
         .filter((p): p is TreePersonRaw => !!p);
       const t = await getToken();
-      const rows = await fetchBatchAncestorExpansion(t, people);
+      const rows = await fetchBatchExpansion(t, people, fanExpandDirection);
       setData((prev) => mergeTreeData(prev ?? [], rows));
       setToken(t);
       keys.forEach((key) => fetchedExpansionsRef.current.add(key));
@@ -1011,7 +1032,7 @@ export function TreeView({ subject }: { subject: VisualSubject | null }) {
       keys.forEach((key) => expandingRef.current.delete(key));
       setExpandingKeys(new Set(expandingRef.current));
     }
-    setExpandedAncestor((prev) => {
+    (fanDirection === "ancestors" ? setExpandedAncestor : setExpandedDescendant)((prev) => {
       const next = new Set(prev);
       targets.forEach(({ label }) => next.add(label));
       return next;
@@ -1089,6 +1110,7 @@ export function TreeView({ subject }: { subject: VisualSubject | null }) {
         subject && root ? (
           <Text size="xs" c="dimmed">
             {subject.type === "family" ? `Rooted on ${root.label}` : root.label}
+            {fanDescendantCount !== null && ` · ${fanDescendantCount === 1 ? t("1 descendant shown") : t("{count} descendants shown").replace("{count}", fanDescendantCount.toLocaleString())}`}
           </Text>
         ) : undefined
       }
@@ -1134,6 +1156,17 @@ export function TreeView({ subject }: { subject: VisualSubject | null }) {
                 { value: "relationship", label: t("Relationship") },
               ]}
             />
+            {chartStyle === "fan" && (
+              <SegmentedControl
+                size="xs"
+                value={fanDirection}
+                onChange={(v) => setFanDirection(v as FanDirection)}
+                data={[
+                  { value: "ancestors", label: t("Ancestors") },
+                  { value: "descendants", label: t("Descendants") },
+                ]}
+              />
+            )}
             {chartStyle === "box" && SHOW_MANUAL_EXPAND_TOGGLE && (
               <Switch
                 size="xs"
@@ -1216,7 +1249,7 @@ export function TreeView({ subject }: { subject: VisualSubject | null }) {
                   variant="default"
                   onClick={increaseFanDepth}
                   disabled={!canIncreaseFanDepth}
-                  loading={fanBoundaryNodes.some(({ handle }) => expandingKeys.has(`ancestor:${handle}`))}
+                  loading={fanBoundaryNodes.some(({ handle }) => expandingKeys.has(`${fanExpandDirection}:${handle}`))}
                 >
                   {t("+ Increase depth")}
                 </Button>
@@ -1299,7 +1332,8 @@ export function TreeView({ subject }: { subject: VisualSubject | null }) {
       {chartStyle === "fan" && fanDisplayTree && (
         <FanChart
           ref={fanChartRef}
-          ancestorTree={fanDisplayTree}
+          tree={fanDisplayTree}
+          direction={fanDirection}
           selectedHandle={selectedHandle}
           onSelectPerson={setSelectedHandle}
           sizeByLifespan={sizeByLifespan}

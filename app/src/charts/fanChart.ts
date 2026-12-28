@@ -29,11 +29,12 @@ import "d3-transition";
 import { zoom, zoomIdentity, zoomTransform, type ZoomTransform } from "d3-zoom";
 import type { TreeNode, TreePersonRaw } from "../store/treeData";
 import { lifeEventDate } from "../store/lifeEventDates";
+import { DEFAULT_MAX_AGE, layoutDescendants, lifeSpans, personSpan, yearOf, yearScaleFor } from "./fanDescendants";
 import { setExportCloneHook } from "../store/chartExport/prepareSvg";
 import { gradientColor, NO_DATA_COLOR, textColorOn, type PersonColoring } from "./personColors";
 import { generationColor, type FanPalette } from "./fanPalettes";
 
-const RING = 70;
+export const RING = 70;
 /** The parent-inherited edge's own inset, per generation -- edgeInset's own
  * doc comment on why a flat amount here is enough to guarantee nesting
  * without needing to track/grow anything across levels, and why it doesn't
@@ -188,7 +189,8 @@ export function wedgeLabelLines(
     names = [givenLabel(given, widthPx, nameSize), clipString(surname, widthPx, nameSize)];
   } else if (given) names = [givenLabel(given, widthPx, nameSize)];
   else names = [clipString(surname, widthPx, nameSize)];
-  names = names.filter(Boolean);
+  // Just "…" says nothing.
+  names = names.filter((name) => name && name !== "…");
   if (names.length === 0) return [];
 
   const lines: WedgeLabelLine[] = names.map((text) => ({ text, size: nameSize, kind: "name" }));
@@ -235,6 +237,12 @@ function nameFontSize(depth: number): number {
   return Math.max(NAME_FONT_MIN, NAME_FONT_MAX - depth * NAME_FONT_STEP);
 }
 
+/** The narrowest a wedge in generation `depth` can be and still carry one
+ * line of text (labelBox's radial height, in fixed-width rings). */
+export function minLabelSpan(depth: number): number {
+  return (nameFontSize(depth) + 3) / (RING * (depth + 0.25));
+}
+
 function dateFontSize(depth: number): number {
   return Math.max(DATE_FONT_MIN, nameFontSize(depth) - 1);
 }
@@ -245,7 +253,7 @@ function dateFontSize(depth: number): number {
  * of preserving whatever pan/zoom was already showing. */
 export function treeMaxDepth(node: TreeNode | null | undefined): number {
   if (!node?.children) return 0;
-  return 1 + Math.max(treeMaxDepth(node.children[0]), treeMaxDepth(node.children[1]));
+  return 1 + Math.max(0, ...node.children.map(treeMaxDepth));
 }
 
 /** Clips a fetched ancestor tree down to at most `maxDepth` generations
@@ -302,24 +310,6 @@ function currentYear(): number {
   return new Date().getFullYear();
 }
 
-/** True only for a known person with *both* a parseable birth and death
- * year -- the only case nodeRadii places by real calendar math below.
- * Deliberately narrower than "not still living": a missing death date
- * ordinarily means "presumed still living" for gramps-web's own alive-name-
- * privacy purposes, but that's a separate question from what to draw here,
- * and not one this function answers yet -- see fillFor's own doc comment.
- * For now, anyone missing either date -- including a plausibly-alive person
- * with no recorded death -- falls back to the same fixed-width placeholder
- * an empty {} slot gets, so calendar-anchored mode only ever draws (and
- * only needs verifying against the axis on) wedges backed by two real
- * years. */
-function hasFullLifespan(node: TreeNode | null): boolean {
-  return (
-    extractYear(lifeEventDate(node?.person, "birth")) != null &&
-    extractYear(lifeEventDate(node?.person, "death")) != null
-  );
-}
-
 /** Ported from a Gramps-discourse-contributed fanchart.py's own
  * `outer_radius`/`inner_radius` normalization: rather than a fixed
  * px-per-year constant, the scale is *derived* each render from the
@@ -327,33 +317,33 @@ function hasFullLifespan(node: TreeNode | null): boolean {
  * ancestor's own birth year lands exactly on CHART_MAX_RADIUS -- a 3-
  * generation tree and a 10-generation tree both fill the same logical
  * radius; "Increase depth" loading more/older ancestors just makes every
- * wedge's own scale finer, not the circle bigger. Walks the same
- * hasFullLifespan nodes nodeRadii itself will actually place by calendar
- * math (an unresearched or partially-dated branch can't skew the shared
- * scale), floors the oldest of their birth years to the nearest decade
+ * wedge's own scale finer, not the circle bigger. Goes by everyone with a
+ * birth year (whom nodeRadii places by it), floors the oldest of their birth years to the nearest decade
  * (the reference's own `min_ref_year`) the same way the year-axis ticks
  * below land on round numbers, and never looks back further than
- * MAX_YEARS_BACK regardless of what the data says. Null when nothing
- * loaded yet has a full lifespan to scale by (computeAxisData mirrors this
- * null case the same way it always has). */
-function computeYearScale(ancestorTree: TreeNode | null): { minRefYear: number; pxPerYear: number } | null {
+ * MAX_YEARS_BACK regardless of what the data says. Null when nobody
+ * loaded yet has one. */
+function computeYearScale(tree: TreeNode | null): { minRefYear: number; pxPerYear: number } | null {
   const years: number[] = [];
   const walk = (node: TreeNode | null | undefined): void => {
     if (!node) return;
-    if (hasFullLifespan(node)) years.push(extractYear(lifeEventDate(node.person, "birth"))!);
+    const birth = yearOf(node.person, "birth");
+    if (birth !== null) years.push(birth);
     node.children?.forEach(walk);
   };
-  walk(ancestorTree);
+  walk(tree);
   if (years.length === 0) return null;
   const now = currentYear();
   const oldest = Math.max(now - MAX_YEARS_BACK, Math.min(...years));
   const minRefYear = Math.floor(oldest / 10) * 10;
   const totalYears = Math.max(1, now - minRefYear);
-  return { minRefYear, pxPerYear: CHART_MAX_RADIUS / totalYears };
+  return { minRefYear, pxPerYear: (CHART_MAX_RADIUS - RING) / totalYears };
 }
 
+/** Today is RING from the center: the middle is the root's alone, or
+ * living parents, who also reach today, would cover it and its name. */
 function yearToRadius(year: number, pxPerYear: number): number {
-  return Math.max(0, currentYear() - year) * pxPerYear;
+  return RING + Math.max(0, currentYear() - year) * pxPerYear;
 }
 
 /** "Size by lifespan" mode's radius for one wedge -- computed straight from
@@ -374,20 +364,20 @@ function yearToRadius(year: number, pxPerYear: number): number {
  * descendant -- the descendant stays visible everywhere outside that
  * slice, no artificial narrowing required. `fallbackInnerR` -- the calling
  * child's own outerR, the same "stack from where the descendant left off"
- * fallback fixed mode always uses -- kicks in whenever hasFullLifespan is
- * false: an empty {} placeholder, or a known person missing either date,
- * so this function is never asked to guess at a radius from a single known
- * year. */
+ * fallback fixed mode always uses -- kicks in when there's no birth year:
+ * an empty {} placeholder, or a known person without one. `undated` marks
+ * those, and anyone whose death isn't known (personSpan). */
 function nodeRadii(
   node: TreeNode | null,
   fallbackInnerR: number,
   pxPerYear: number,
-): { innerR: number; outerR: number } {
-  if (!hasFullLifespan(node)) return { innerR: fallbackInnerR, outerR: fallbackInnerR + RING };
-  const outerR = yearToRadius(extractYear(lifeEventDate(node!.person, "birth"))!, pxPerYear);
-  const rawInnerR = yearToRadius(extractYear(lifeEventDate(node!.person, "death"))!, pxPerYear);
-  const innerR = Math.max(0, Math.min(rawInnerR, outerR - MIN_THICKNESS));
-  return { innerR, outerR: Math.max(outerR, innerR + MIN_THICKNESS) };
+  maxAge: number,
+): { innerR: number; outerR: number; undated: boolean } {
+  const span = personSpan(node?.person, maxAge, currentYear());
+  if (!span) return { innerR: fallbackInnerR, outerR: fallbackInnerR + RING, undated: true };
+  const outerR = yearToRadius(span.start, pxPerYear);
+  const innerR = Math.max(0, Math.min(yearToRadius(span.end, pxPerYear), outerR - MIN_THICKNESS));
+  return { innerR, outerR: Math.max(outerR, innerR + MIN_THICKNESS), undated: span.undated };
 }
 
 /** Same birth/death parsing as nodeRadii, for the "Age at death" color
@@ -450,6 +440,12 @@ export interface Wedge {
   drawA1: number;
   innerR: number;
   outerR: number;
+  /** With "Show lifespan": where the next generation's wedges start to cover
+   * this one, which its text stays inside. */
+  labelOuterR?: number;
+  /** With "Show lifespan": drawn hatched, since the radii aren't both real
+   * years. */
+  undated?: boolean;
 }
 
 /** The parent-inherited edge's own inset for one wedge, given its raw
@@ -516,18 +512,23 @@ export function collectWedges(
   a1: number,
   insetSide: "a0" | "a1" | "none",
   fallbackInnerR: number,
-  radiiFor: (node: TreeNode | null, fallbackInnerR: number) => { innerR: number; outerR: number },
+  radiiFor: (node: TreeNode | null, fallbackInnerR: number) => { innerR: number; outerR: number; undated?: boolean },
   applyInset: boolean,
   out: Wedge[],
 ): void {
   const n = node ?? null;
-  const { innerR, outerR } = radiiFor(n, fallbackInnerR);
+  const { innerR, outerR, undated } = radiiFor(n, fallbackInnerR);
   const inset = insetSide === "none" || !applyInset ? 0 : edgeInset(a1 - a0);
   const drawA0 = insetSide === "a0" ? a0 + inset : a0;
   const drawA1 = insetSide === "a1" ? a1 - inset : a1;
-  out.push({ node: n, depth, a0, a1, drawA0, drawA1, innerR, outerR });
+  const wedge: Wedge = { node: n, depth, a0, a1, drawA0, drawA1, innerR, outerR, undated };
+  out.push(wedge);
   const kids = node?.children;
   if (!kids) return;
+  if (applyInset) {
+    const covered = Math.min(...kids.slice(0, 2).map((kid) => radiiFor(kid, outerR).innerR));
+    wedge.labelOuterR = Math.max(innerR, Math.min(outerR, covered));
+  }
   const mid = (drawA0 + drawA1) / 2;
   collectWedges(kids[0], depth + 1, drawA0, mid, "a0", outerR, radiiFor, applyInset, out);
   collectWedges(kids[1], depth + 1, mid, drawA1, "a1", outerR, radiiFor, applyInset, out);
@@ -623,32 +624,31 @@ interface AxisData {
   maxR: number;
   ticks: { x: number; year: number }[];
   tickRadii: number[];
+  /** Where the axis line starts either side of the center. */
+  innerR: number;
 }
 
 /** "Show lifespan" mode's year-axis geometry -- computed once and used
  * twice (renderFanChart draws the reference arcs from it *before* the
- * wedges, so they sit behind them, then the solid axis line/ticks/labels
- * after, so those stay readable on top). Centered on *today* (currentYear),
- * the same r=0 anchor nodeRadii uses -- not the root's own birth year -- so
- * this is a real, exact calendar scale: any wedge's own inner/outer edge
- * lines up with its actual death/birth year read straight off this axis.
- * `maxR` is just CHART_MAX_RADIUS itself now (computeYearScale's own doc
- * comment): by construction the oldest currently-loaded, fully-dated
- * wedge's own outerR lands there, not some looser bound recomputed from
- * `wedges`. */
-function computeAxisData(pxPerYear: number): AxisData {
-  const maxR = CHART_MAX_RADIUS;
-  const totalYears = maxR / pxPerYear;
+ * wedges, so they sit behind them, then the axis line/ticks/labels after,
+ * so those stay readable on top). `yearAtCenter` is today for ancestors
+ * and the root's birth for descendants, which falls `startR` from the
+ * center (yearToRadius), and `yearAtRim` the other end; a
+ * wedge's edges read off it as that person's real birth and death years.
+ * Marks round years, outside the root's own name (`innerR`). */
+function computeAxisData(yearAtCenter: number, yearAtRim: number, startR: number, innerR: number): AxisData {
+  const [first, last] = [Math.min(yearAtCenter, yearAtRim), Math.max(yearAtCenter, yearAtRim)];
+  const pxPerYear = (CHART_MAX_RADIUS - startR) / Math.max(1, last - first);
   const step = niceYearStep(MIN_TICK_SPACING_PX / pxPerYear);
-  const nowYear = currentYear();
-  const ticks: { x: number; year: number }[] = [{ x: 0, year: nowYear }];
+  const ticks: { x: number; year: number }[] = [];
   const tickRadii: number[] = [];
-  for (let i = 1; i * step <= totalYears; i++) {
-    const r = i * step * pxPerYear;
+  for (let year = Math.ceil(first / step) * step; year <= last; year += step) {
+    const r = startR + Math.abs(year - yearAtCenter) * pxPerYear;
+    if (r <= innerR) continue;
     tickRadii.push(r);
-    ticks.push({ x: -r, year: nowYear - i * step }, { x: r, year: nowYear - i * step });
+    ticks.push({ x: -r, year }, { x: r, year });
   }
-  return { maxR, ticks, tickRadii };
+  return { maxR: CHART_MAX_RADIUS, ticks, tickRadii, innerR };
 }
 
 /** Ctrl+Shift+drag rotates in steps of this many degrees. */
@@ -733,7 +733,11 @@ export function resetFanRotation(svg: SVGSVGElement): void {
   fanRotationResetters.get(svg)?.();
 }
 
+export type FanDirection = "ancestors" | "descendants";
+
 export interface FanChartOptions {
+  /** Which way the tree runs out from the root. Defaults to ancestors. */
+  direction?: FanDirection;
   bboxWidth: number;
   bboxHeight: number;
   /** Read off the previous render's SVG (d3-zoom's `zoomTransform`) and
@@ -762,6 +766,9 @@ export interface FanChartOptions {
   /** "Size wedges by lifespan" toggle (TreeView.tsx's own Checkbox) -- see
    * collectWedges' own doc comment on how this reaches the layout. */
   sizeByLifespan: boolean;
+  /** With sizeByLifespan: someone with no death recorded counts
+   * as living until this age (Preferences > Living People). */
+  maxAge?: number;
   /** "Generation"/"Age at death" (TreeView.tsx's own SegmentedControl) --
    * see fillFor/strokeFor below. */
   colorScheme: FanColorScheme;
@@ -790,7 +797,7 @@ export interface FanChartOptions {
   flipLabels?: boolean;
 }
 
-/** Draws the ancestor fan into a fresh SVG sized to bboxWidth/bboxHeight and
+/** Draws the fan of ancestors (or, per `direction`, descendants) into a fresh SVG sized to bboxWidth/bboxHeight and
  * returns it -- the caller (components/visuals/FanChart.tsx) owns inserting
  * and removing it from the DOM, same contract as renderTreeChart. Root sits
  * at the panel's own center as a full disc, with each generation beyond it
@@ -799,9 +806,9 @@ export interface FanChartOptions {
  * comment on why a full circle rather than the more typical half-dome
  * ahnentafel layout. */
 export function renderFanChart(
-  ancestorTree: TreeNode | null,
+  tree: TreeNode | null,
   {
-    bboxWidth, bboxHeight, initialZoom, initialRotation, onRotationChange, onSelectPerson, selectedHandle, sizeByLifespan, colorScheme,
+    bboxWidth, bboxHeight, initialZoom, initialRotation, onRotationChange, onSelectPerson, selectedHandle, direction = "ancestors", maxAge = DEFAULT_MAX_AGE, sizeByLifespan, colorScheme,
     personColoring, palette = null, centerHandle, centerOnSelect, flipLabels = true,
   }: FanChartOptions,
 ): SVGSVGElement {
@@ -946,16 +953,28 @@ export function renderFanChart(
     window.addEventListener("mouseup", onUp);
   });
 
-  const yearScale = sizeByLifespan ? computeYearScale(ancestorTree) : null;
-  const radiiFor: (node: TreeNode | null, fallbackInnerR: number) => { innerR: number; outerR: number } = yearScale
-    ? (n, fallbackInnerR) => nodeRadii(n, fallbackInnerR, yearScale.pxPerYear)
+  const yearScale = sizeByLifespan && direction === "ancestors" ? computeYearScale(tree) : null;
+  const radiiFor: Parameters<typeof collectWedges>[6] = yearScale
+    ? (n, fallbackInnerR) => {
+        const radii = nodeRadii(n, fallbackInnerR, yearScale.pxPerYear, maxAge);
+        // A living root fills the middle too.
+        return n === tree && radii.innerR <= RING ? { ...radii, innerR: 0 } : radii;
+      }
     : (n, fallbackInnerR) => ({ innerR: fallbackInnerR, outerR: fallbackInnerR + RING });
+  const spans = sizeByLifespan && direction === "descendants" && tree
+    ? lifeSpans(tree, maxAge, currentYear())
+    : null;
+  const lifeScale = spans && yearScaleFor(spans, tree!, CHART_MAX_RADIUS);
   const wedges: Wedge[] = [];
-  if (ancestorTree) {
-    collectWedges(ancestorTree, 0, -Math.PI, Math.PI, "none", 0, radiiFor, sizeByLifespan, wedges);
+  if (tree && direction === "descendants") {
+    wedges.push(...layoutDescendants(tree, spans && lifeScale && { spans, scale: lifeScale, minThickness: MIN_THICKNESS }));
+  } else if (tree) {
+    collectWedges(tree, 0, -Math.PI, Math.PI, "none", 0, radiiFor, sizeByLifespan, wedges);
   }
 
-  const axisData = yearScale ? computeAxisData(yearScale.pxPerYear) : null;
+  const axisData = yearScale ? computeAxisData(currentYear(), yearScale.minRefYear, RING, RING)
+    : lifeScale ? computeAxisData(lifeScale.first, lifeScale.last, 0, wedges[0].labelOuterR ?? wedges[0].outerR)
+    : null;
 
   // The reference arcs draw *before* the wedge group below, so they sit
   // behind the wedges (a `<circle>`/`<path>` painted later covers one
@@ -1023,9 +1042,12 @@ export function renderFanChart(
   // matches that same "unresearched" hatch rather than implying their
   // wedge boundary means something it doesn't. Fixed mode is unaffected:
   // its wedges never depend on dates in the first place.
+  const noScale = !yearScale && !lifeScale;
+  const notPlaced = (d: Wedge): boolean => sizeByLifespan && (noScale || !!d.undated);
   const fillFor = (d: Wedge): string => {
     if (!d.node?.person) return "url(#fan-hatch)";
-    if (sizeByLifespan && !hasFullLifespan(d.node)) return "url(#fan-hatch)";
+    if (d.node.listedElsewhere) return NO_SCHEME_DATA;
+    if (notPlaced(d)) return "url(#fan-hatch)";
     if (byPerson) return byPerson.colorFor(d.node.person) ?? NO_SCHEME_DATA;
     if (colorScheme === "death") {
       const age = ageAtDeath(d.node);
@@ -1035,7 +1057,8 @@ export function renderFanChart(
   };
   const strokeBaseFor = (d: Wedge): string => {
     if (!d.node?.person) return "var(--mantine-color-default-border)";
-    if (sizeByLifespan && !hasFullLifespan(d.node)) return "var(--mantine-color-default-border)";
+    if (d.node.listedElsewhere) return darken(NO_SCHEME_DATA);
+    if (notPlaced(d)) return "var(--mantine-color-default-border)";
     if (byPerson) return darken(byPerson.colorFor(d.node.person) ?? NO_SCHEME_DATA);
     if (colorScheme === "death") {
       const age = ageAtDeath(d.node);
@@ -1130,9 +1153,9 @@ export function renderFanChart(
   // arc; a radial stack's height likewise uses the arc a quarter of the
   // way out, since its outer lines narrow toward the center.
   const labelBox = (d: Wedge): { radial: boolean; width: number; height: number } => {
-    const thickness = d.outerR - d.innerR;
+    const thickness = (d.labelOuterR ?? d.outerR) - d.innerR;
     if (d.depth === 0) return { radial: false, width: thickness * 1.6, height: thickness * 1.2 };
-    const span = d.drawA1 - d.drawA0;
+    const span = Math.min(d.drawA1 - d.drawA0, Math.PI);
     const tangential = { radial: false, width: span * (d.innerR + thickness * 0.3) - 6, height: thickness - 6 };
     const radial = { radial: true, width: thickness - 8, height: span * (d.innerR + thickness / 4) - 2 };
     return radial.width > tangential.width ? radial : tangential;
@@ -1157,9 +1180,12 @@ export function renderFanChart(
     if (lines.length === 0) return;
     const total = lines.reduce((sum, l) => sum + l.size * LINE_HEIGHT, 0);
     let y = -total / 2;
-    const midR = (d.innerR + d.outerR) / 2;
+    const midR = (d.innerR + (d.labelOuterR ?? d.outerR)) / 2;
     const thetaDeg = (((d.drawA0 + d.drawA1) / 2) * 180) / Math.PI;
     const curved = d.depth > 0 && !box.radial;
+    // An only child's ring goes all the way round; its text keeps to half.
+    const labelMid = (d.drawA0 + d.drawA1) / 2;
+    const labelHalf = Math.min((d.drawA1 - d.drawA0) / 2, Math.PI / 2);
     // Text follows the fill: black or white, whichever reads better on it.
     // A tag can be any color an editor picked, a palette runs from near
     // white to near black, and even the Original colors include dark rings
@@ -1191,8 +1217,8 @@ export function renderFanChart(
         .append("path")
         .attr("id", id)
         .attr("class", "fan-arc")
-        .attr("data-a0", d.drawA0)
-        .attr("data-a1", d.drawA1)
+        .attr("data-a0", labelMid - labelHalf)
+        .attr("data-a1", labelMid + labelHalf)
         .attr("data-midr", midR)
         .attr("data-offset", offset)
         .attr("data-size", line.size);
@@ -1227,9 +1253,12 @@ export function renderFanChart(
     const axisG = chartContent.append("g").attr("class", "year-axis");
 
     axisG
-      .append("line")
-      .attr("x1", -axisData.maxR)
-      .attr("x2", axisData.maxR)
+      .selectAll("line.axis")
+      .data([-1, 1])
+      .join("line")
+      .attr("class", "axis")
+      .attr("x1", (side) => side * axisData.innerR)
+      .attr("x2", (side) => side * axisData.maxR)
       .attr("y1", 0)
       .attr("y2", 0)
       .attr("stroke", "var(--mantine-color-dimmed)")

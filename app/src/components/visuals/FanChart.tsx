@@ -1,16 +1,19 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { zoomTransform, type ZoomTransform } from "d3-zoom";
 import { ActionIcon, Tooltip } from "@mantine/core";
-import { renderFanChart, resetFanRotation, treeMaxDepth, type FanColorScheme } from "../../charts/fanChart";
+import { renderFanChart, resetFanRotation, treeMaxDepth, type FanColorScheme, type FanDirection } from "../../charts/fanChart";
 import type { PersonColoring } from "../../charts/personColors";
 import { setExportLegend } from "../../store/chartExport/legend";
 import { t } from "../../i18n/i18n";
 import type { TreeNode } from "../../store/treeData";
+import { useDisplaySettings } from "../../store/displaySettings";
 import { useDisplayFormatVersion } from "../../store/placeIndex";
 import type { FanPalette } from "../../charts/fanPalettes";
 
 interface FanChartProps {
-  ancestorTree: TreeNode | null;
+  /** The root and whoever runs out from it, per `direction`. */
+  tree: TreeNode | null;
+  direction: FanDirection;
   selectedHandle: string | null;
   /** A click *selects* -- see TreeChart.tsx's own doc comment on why. */
   onSelectPerson: (handle: string) => void;
@@ -56,7 +59,7 @@ export interface FanChartHandle {
  *  - a fresh *selection* (not just this handle being still-selected across
  *    an unrelated rebuild) asks renderFanChart to animate-center on it. */
 export const FanChart = forwardRef<FanChartHandle, FanChartProps>(function FanChart(
-  { ancestorTree, selectedHandle, onSelectPerson, sizeByLifespan, colorScheme, personColoring, palette = null, flipLabels },
+  { tree, direction, selectedHandle, onSelectPerson, sizeByLifespan, colorScheme, personColoring, palette = null, flipLabels },
   ref,
 ) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -64,6 +67,7 @@ export const FanChart = forwardRef<FanChartHandle, FanChartProps>(function FanCh
   // Wedge dates format per the display settings (lifeEventDates.ts); redraw
   // when those, or the Events cache they read from, change.
   const displayVersion = useDisplayFormatVersion();
+  const { maxAge } = useDisplaySettings().living;
   const zoomRef = useRef<ZoomTransform | null>(null);
   const rotationRef = useRef(0);
   // Mirrors fanChart.ts's own live `rotation` for the compass button only --
@@ -71,6 +75,7 @@ export const FanChart = forwardRef<FanChartHandle, FanChartProps>(function FanCh
   // every mousemove doesn't rebuild the chart.
   const [rotation, setRotation] = useState(0);
   const prevRootHandleRef = useRef<string | null>(null);
+  const prevDirectionRef = useRef(direction);
   const prevMaxDepthRef = useRef(0);
   const prevSelectedHandleRef = useRef<string | null>(null);
   const prevSizeByLifespanRef = useRef(sizeByLifespan);
@@ -102,13 +107,14 @@ export const FanChart = forwardRef<FanChartHandle, FanChartProps>(function FanCh
       if (rotationAttr !== null) rotationRef.current = Number(rotationAttr);
     }
 
-    const rootHandle = ancestorTree?.person?.handle ?? null;
-    const maxDepth = treeMaxDepth(ancestorTree);
-    const rootChanged = rootHandle !== prevRootHandleRef.current;
+    const rootHandle = tree?.person?.handle ?? null;
+    const maxDepth = treeMaxDepth(tree);
+    const rootChanged = rootHandle !== prevRootHandleRef.current || direction !== prevDirectionRef.current;
     const depthGrew = maxDepth > prevMaxDepthRef.current;
     const lifespanModeFlipped = sizeByLifespan !== prevSizeByLifespanRef.current;
     const justSelected = selectedHandle !== null && selectedHandle !== prevSelectedHandleRef.current;
     prevRootHandleRef.current = rootHandle;
+    prevDirectionRef.current = direction;
     prevMaxDepthRef.current = maxDepth;
     prevSizeByLifespanRef.current = sizeByLifespan;
     prevSelectedHandleRef.current = selectedHandle;
@@ -118,7 +124,8 @@ export const FanChart = forwardRef<FanChartHandle, FanChartProps>(function FanCh
     // geometry change of the two.
     const shouldFit = rootChanged || depthGrew || lifespanModeFlipped;
 
-    const svg = renderFanChart(ancestorTree, {
+    const svg = renderFanChart(tree, {
+      direction,
       bboxWidth: size.width,
       bboxHeight: size.height,
       initialZoom: shouldFit ? null : zoomRef.current,
@@ -130,6 +137,7 @@ export const FanChart = forwardRef<FanChartHandle, FanChartProps>(function FanCh
       selectedHandle,
       onSelectPerson,
       sizeByLifespan,
+      maxAge,
       colorScheme,
       personColoring,
       palette,
@@ -139,7 +147,7 @@ export const FanChart = forwardRef<FanChartHandle, FanChartProps>(function FanCh
     });
     setExportLegend(svg, personColoring?.legend);
     container.replaceChildren(svg);
-  }, [ancestorTree, size.width, size.height, selectedHandle, onSelectPerson, sizeByLifespan, colorScheme, personColoring, palette, flipLabels, displayVersion]);
+  }, [tree, direction, size.width, size.height, selectedHandle, onSelectPerson, sizeByLifespan, maxAge, colorScheme, personColoring, palette, flipLabels, displayVersion]);
 
   const wrapped = ((rotation % 360) + 360) % 360;
   const rotated = wrapped > 0.01 && wrapped < 359.99;
