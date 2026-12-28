@@ -30,6 +30,8 @@ import {
 } from "./citationBibliography";
 import type { DisplaySettings } from "./displaySettings";
 import { articleDoc, footnotesOf, isMarkdownArticle } from "./articleMarkdown";
+import { fetchArticleTable, publicTable, tableNote, type ArticleTable } from "./articleTables";
+import { TABLE_LANGUAGE } from "./tableCode";
 import { cardLines, cardTitle, fetchArticleCard, publicCard, type ArticleCard } from "./articleCards";
 import { cssColor, isBibliographyMarker, isSafeExternalUrl, parseCardBlock, parseGrampsLink, parseMapBlock, type PmNode, type StyledText } from "./styledText";
 import { BLOG_VIEW, MEDIA_VIEW } from "./views";
@@ -80,6 +82,8 @@ export interface BlogPdfSource {
   maps: Map<string, { title: string; private: boolean; picture: PostMapPicture | null }>;
   /** Each person or family a card shows, by handle. */
   cards: Map<string, ArticleCard>;
+  /** What each table written as code shows, by its code. */
+  tables: Map<string, ArticleTable>;
   /** The Citations and Sources the text links to, in order. */
   cited: CitedRecord[];
   data: BibliographyData;
@@ -151,6 +155,19 @@ function cardsIn(doc: PmNode): { type: ArticleCard["type"]; handle: string }[] {
   return [...out.values()];
 }
 
+const codeOf = (node: PmNode) => (node.content ?? []).map((n) => n.text ?? "").join("");
+
+/** The code of the tables the text shows. */
+function tablesIn(doc: PmNode): string[] {
+  const out = new Set<string>();
+  const walk = (node: PmNode) => {
+    if (node.type === "codeBlock" && node.attrs?.language === TABLE_LANGUAGE) out.add(codeOf(node));
+    node.content?.forEach(walk);
+  };
+  walk(doc);
+  return [...out];
+}
+
 /** The records the text cites, in order of first mention. */
 export function citedRecords(doc: PmNode): CitedRecord[] {
   const seen = new Set<string>();
@@ -173,6 +190,7 @@ export function blogSourceFromDetail(
   inlineBoxes: Map<string, number[]> = new Map(),
   maps: BlogPdfSource["maps"] = new Map(),
   cards: BlogPdfSource["cards"] = new Map(),
+  tables: BlogPdfSource["tables"] = new Map(),
 ): BlogPdfSource {
   const notes = (detail.extended?.notes as { text?: StyledText; private?: boolean }[] | undefined) ?? [];
   const note = notes[0];
@@ -195,6 +213,7 @@ export function blogSourceFromDetail(
     inlineBoxes,
     maps,
     cards,
+    tables,
     cited: citedRecords(doc),
     data,
   };
@@ -235,7 +254,13 @@ export async function gatherBlogPdf(handle: string, signal?: AbortSignal): Promi
     const card = await fetchArticleCard(token, type, record);
     if (card) cards.set(record, card);
   }));
-  return blogSourceFromDetail(detail, data, inlineMedia, inlineBoxes, maps, cards);
+  const tables: BlogPdfSource["tables"] = new Map();
+  await Promise.all(tablesIn(doc).map(async (code) => {
+    // One that can't be filled in is left out, like a map or card.
+    const table = await fetchArticleTable(token, code).catch(() => null);
+    if (table) tables.set(code, table);
+  }));
+  return blogSourceFromDetail(detail, data, inlineMedia, inlineBoxes, maps, cards, tables);
 }
 
 // --- step 2: plan ------------------------------------------------------------
@@ -254,6 +279,8 @@ export interface BlogPdfPlan {
   maps: Set<string>;
   /** The cards written out, without what's left out of them. */
   cards: Map<string, ArticleCard>;
+  /** The tables written as code, likewise. */
+  tables: Map<string, ArticleTable>;
   /** The citations and sources kept; a left-out one gets no mark. */
   data: BibliographyData;
   photosLeftOut: number;
@@ -285,6 +312,7 @@ export function planBlogPdf(source: BlogPdfSource, options: BlogPdfOptions): Blo
       const shown = keep ? card : publicCard(card);
       return shown ? [[h, shown] as const] : [];
     })),
+    tables: new Map([...source.tables].map(([key, table]) => [key, keep ? table : publicTable(table)])),
     data: { citations, sources },
     photosLeftOut: source.media.length - media.length + new Set(imagesInText.filter((h) => !inline.includes(h))).size,
     sourcesLeftOut: source.cited.filter((c) => known(c) && !shown(c)).length,
@@ -461,6 +489,15 @@ export interface BuiltBlogPdf {
   fileName: string;
   /** Images that couldn't be fetched or decoded, and so were left out. */
   failedImages: number;
+}
+
+/** A table from the tree as one written in the article. */
+function tableNode(table: ArticleTable): PmNode {
+  const row = (type: string, texts: string[]): PmNode => ({
+    type: "tableRow",
+    content: texts.map((text) => ({ type, content: [{ type: "paragraph", ...(text ? { content: [{ type: "text", text }] } : {}) }] })),
+  });
+  return { type: "table", content: [row("tableHeader", table.columns), ...table.rows.map((r) => row("tableCell", r.cells.map((c) => c.text)))] };
 }
 
 /** Step 3: the PDF. */
@@ -971,9 +1008,20 @@ export async function buildBlogPdf(source: BlogPdfSource, plan: BlogPdfPlan, opt
         case "taskList":
           list(node, x0, columnWidth);
           break;
-        case "codeBlock":
-          codeBlock((node.content ?? []).map((n) => n.text ?? "").join(""), x0, columnWidth);
+        case "codeBlock": {
+          if (node.attrs?.language !== TABLE_LANGUAGE) {
+            codeBlock(codeOf(node), x0, columnWidth);
+            break;
+          }
+          const table = plan.tables.get(codeOf(node));
+          if (table) {
+            tableBlock(tableNode(table), x0, columnWidth);
+            const note = tableNote(table);
+            if (note) paragraph([{ text: note, style: { size: 9, color: DIM_COLOR } }], 9, x0, columnWidth);
+            y += 1;
+          }
           break;
+        }
         case "table":
           tableBlock(node, x0, columnWidth);
           break;

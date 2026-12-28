@@ -1,0 +1,40 @@
+/* Prism's Python grammar token classes -- light-dark() throughout (see
+   this app's own convention, e.g. DataTable.module.css) rather than one
+   of Prism's bundled themes, which only ever style one direction. */
+.python :global(.token.comment) {
+  color: light-dark(var(--mantine-color-gray-6), var(--mantine-color-gray-5));
+  font-style: italic;
+}
+
+.python :global(.token.string),
+.python :global(.token.triple-quoted-string) {
+  color: light-dark(var(--mantine-color-green-8), var(--mantine-color-green-4));
+}
+
+.python :global(.token.keyword) {
+  color: light-dark(var(--mantine-color-grape-8), var(--mantine-color-grape-4));
+  font-weight: 600;
+}
+
+.python :global(.token.boolean),
+.python :global(.token.number) {
+  color: light-dark(var(--mantine-color-orange-8), var(--mantine-color-orange-4));
+}
+
+.python :global(.token.function) {
+  color: light-dark(var(--mantine-color-blue-8), var(--mantine-color-blue-4));
+}
+
+.python :global(.token.class-name),
+.python :global(.token.builtin) {
+  color: light-dark(var(--mantine-color-teal-8), var(--mantine-color-teal-4));
+}
+
+.python :global(.token.decorator),
+.python :global(.token.punctuation) {
+  color: light-dark(var(--mantine-color-gray-7), var(--mantine-color-gray-4));
+}
+
+.python :global(.token.operator) {
+  color: light-dark(var(--mantine-color-pink-8), var(--mantine-color-pink-4));
+}

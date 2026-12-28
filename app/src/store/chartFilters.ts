@@ -15,6 +15,8 @@ import { PERSON_VIEW } from "./views";
 export interface ChartFilter {
   id: string;
   name: string;
+  /** The filter's own Media record; absent for a built-in one. */
+  handle?: string;
   /** The compiled GOQL, or null when it can't be compiled right now. */
   whereExpr: string | null;
   /** Why it can't be compiled (a missing rule, a filter that uses itself). */
@@ -39,7 +41,7 @@ export async function loadChartFilters(token: string, namespace: GqlFilterNamesp
     .map((f) => {
       const preset = compiled.get(SAVED_FILTER_PRESET_PREFIX + f.id);
       const error = preset ? (preset.unavailableReason ?? null) : "couldn't be compiled";
-      return { id: f.id, name: f.name, whereExpr: error ? null : preset!.expr, error };
+      return { id: f.id, name: f.name, handle: f.handle, whereExpr: error ? null : preset!.expr, error };
     })
     .sort((a, b) => a.name.localeCompare(b.name));
 }

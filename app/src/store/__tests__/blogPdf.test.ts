@@ -163,6 +163,7 @@ function post(extra: Partial<BlogPdfSource> = {}): BlogPdfSource {
     inlineBoxes: new Map(),
     maps: new Map(),
     cards: new Map(),
+    tables: new Map(),
     cited: citedRecords(doc),
     data,
     ...extra,
@@ -307,6 +308,33 @@ describe("buildBlogPdf", () => {
     expect(all.text).toMatch(/Vienna/);
     expect(all.text).toMatch(/Nobody/);
     expect(all.loaded).toEqual(["PA", "PB", "PN"]);
+  });
+
+  it("writes a table from the tree, without what's private in it", async () => {
+    const code = "for p in people(limit=3):\n    row(p, p.birth.date)";
+    const cell = (text: string, priv = false) => ({ text, private: priv });
+    const table = {
+      view: "person", linked: [0], columns: ["Name", "Birth"], total: 9, privateTotal: 2,
+      rows: [
+        { handle: "1", private: false, cells: [cell("Zoe"), cell("1850", true)] },
+        { handle: "2", private: true, cells: [cell("Hidden"), cell("1851")] },
+        { handle: "3", private: false, cells: [cell("Karl"), cell("1852")] },
+      ],
+    };
+    const doc = articleTextToDoc({ string: `\`\`\`table\n${code}\n\`\`\`` });
+    const source = post({ doc, cited: [], media: [], tables: new Map([[code, table]]) });
+    const drawn = async (includePrivate: boolean) => {
+      const out: string[] = [];
+      await buildBlogPdf(source, planBlogPdf(source, { includePrivate }), {
+        settings: getDisplaySettings(), paper: "A4", loadImage: async () => null, registerFonts: recordingFonts(out),
+      });
+      return out.join(" ").replace(/ +/g, " ");
+    };
+    const open = await drawn(false);
+    for (const word of ["Name", "Birth", "Zoe", "Karl", "1852", "first 2 of 7"]) expect(open).toContain(word);
+    expect(open).not.toMatch(/Hidden|1850|1851|people/);
+    const all = await drawn(true);
+    for (const word of ["Hidden", "1850", "first 3 of 9"]) expect(all).toContain(word);
   });
 
   it("refuses a blocked plan", async () => {
