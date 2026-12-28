@@ -23,6 +23,7 @@ import {
   type AnniversaryItem, type AnniversaryWindow,
 } from "../store/upcomingAnniversaries";
 import { BlogPostView } from "./BlogPostView";
+import { WelcomeControl } from "./WelcomeControl";
 import { CircleGlyphButton } from "./CircleGlyphButton";
 import { RecordPicker } from "./RecordPicker";
 import { personLabel, pickerResultLabel } from "./RefPickerField";
@@ -251,6 +252,7 @@ function TreeHome() {
           <Stack gap="lg">
             <Panel title={t("Home Person & Family")}>
               <Stack gap="sm">
+                <WelcomeControl />
                 <HomePersonContent
                   homePerson={homePerson}
                   onChange={(person) => setHomePerson(person)}
@@ -692,8 +694,8 @@ function HomePersonContent({
       ) : (
         <CircleGlyphButton
           glyph="+"
-          label={t("Set home person")}
-          textLabel={t("Set home person")}
+          label={t("Set a personal home person")}
+          textLabel={t("Set a personal home person")}
           onClick={() => setOpened(true)}
         />
       )}
@@ -808,8 +810,8 @@ function HomeFamilyContent({ homePersonHandle }: { homePersonHandle: string | nu
       ) : (
         <CircleGlyphButton
           glyph="+"
-          label={t("Set home family")}
-          textLabel={t("Set home family")}
+          label={t("Set a personal home family")}
+          textLabel={t("Set a personal home family")}
           onClick={() => setOpened(true)}
         />
       )}

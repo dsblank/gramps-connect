@@ -131,6 +131,10 @@ export function isHomeKey(key: string): boolean {
   return key === HOME_KEY;
 }
 
+/** The tree's welcome article (WelcomeView.tsx), the first page a Guest sees;
+ * a page like Home, naming no article: the tree has at most one. */
+export const WELCOME_KEY = "welcome";
+
 /** The Evidence Board (components/board/BoardView.tsx): a page of its own
  * like a visual, with no ViewConfig/store, but carrying the case it shows
  * instead of a subject: "#/board/<case-file Note handle>", or
@@ -151,7 +155,14 @@ export function isNewBoardHandle(handle: string): boolean {
  * with no ViewStore to select a row in or wait on (useHistorySync.ts) and
  * no per-view load to kick off (App.tsx's ensureLoaded effect). */
 export function isStorelessKey(key: string): boolean {
-  return isVisualKey(key) || isHomeKey(key) || isBoardKey(key);
+  return isVisualKey(key) || isHomeKey(key) || key === WELCOME_KEY || isBoardKey(key);
+}
+
+/** Whether the address names a page at all, rather than only the app or a
+ * tree ("", "#/", "#/t/<treeId>"). */
+export function namesPage(hash: string = window.location.hash): boolean {
+  const parts = hash.slice(1).split("/").filter(Boolean);
+  return parts.length > (parts[0] === TREE_SEGMENT ? 2 : 0);
 }
 
 /** Parses "#/<viewKey>", "#/<viewKey>/<handle>", "#/home", or a visual's
@@ -182,6 +193,7 @@ export function parseHash(hash: string = window.location.hash): HashRoute {
   if (!viewKey || isHomeKey(viewKey)) {
     return { viewKey: HOME_KEY, handle: null, subject: null, treeId };
   }
+  if (viewKey === WELCOME_KEY) return { viewKey, handle: null, subject: null, treeId };
   if (isBoardKey(viewKey)) {
     // A board always names its case; a bare "#/board" starts a new one.
     return { viewKey, handle: handle || `new-${Date.now().toString(36)}`, subject: null, treeId };
