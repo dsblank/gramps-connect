@@ -16,7 +16,7 @@ it("says about how old someone marked was, as a range by an estimated birth", ()
   const in1921 = { year: 1921, width: 1 };
   const est = (min: number, max: number, open = false): Span => ({ min, max, estimated: true, open });
   expect(markedAge({ min: 1887, max: 1888 }, in1921, 110)).toBe("about 34");
-  expect(markedAge({ min: 1887, max: 1888 }, { year: 1921, width: 6 }, 110)).toBe("about 34 around 1921");
+  expect(markedAge({ min: 1887, max: 1888 }, { year: 1921, width: 6 }, 110)).toBe("about 34");
   expect(markedAge({ min: 1887, max: 1888 }, { year: 1921, width: 30 }, 110)).toBe("");
   expect(markedAge({ min: 1930, max: 1931 }, in1921, 110)).toBe("born 1930");
   expect(markedAge(est(1893.2, 1908.7), in1921, 110)).toBe("probably 13–28");

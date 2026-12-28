@@ -71,6 +71,7 @@ it("says about how old everyone marked was, unless an age was typed or nothing's
   await waitFor(() => expect(screen.getByRole("button", { name: "anna about 31" })).toBeTruthy());
   expect(screen.getByRole("button", { name: "baby born 1921" })).toBeTruthy();
   expect(screen.getByRole("button", { name: "karl probably 31–41" })).toBeTruthy();
+  expect(screen.getByText("Age in 1921")).toBeTruthy();
   expect(screen.getByRole("button", { name: "ruth" })).toBeTruthy();
   unmount();
   renderWithProviders(<Picker onPick={() => {}} naming={false} ageTexts={new Map([["anna", "about 30"]])} />);

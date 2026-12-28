@@ -114,7 +114,7 @@ export function IdentifyPanel({ naming, boxes, chosen, onChoose, editing, change
   const [adding, setAdding] = useState(false);
   const [savingDate, setSavingDate] = useState(false);
   const knownDate = taken === null && savedDate && dateSpan(savedDate) ? savedDate : undefined;
-  const { title, likely, agesThen, date, own, ready, ranks, events, names, event, side, location, suggested, belongsTo, ownEvents } = useLikelyPeople({ media, marked, ages, others: unnamed, age, gender, setting, taken: takenDate ?? (takenDate === null ? null : knownDate) });
+  const { title, likely, agesThen, agesHeading, date, own, ready, ranks, events, names, event, side, location, suggested, belongsTo, ownEvents } = useLikelyPeople({ media, marked, ages, others: unnamed, age, gender, setting, taken: takenDate ?? (takenDate === null ? null : knownDate) });
   const isThere = (handle: string) => isOn(handle) ?? belongsTo.includes(handle);
   // An event says where too: an image on one doesn't go on a place as well,
   // which would be the same thing twice, and wrong once one is corrected.
@@ -284,6 +284,7 @@ export function IdentifyPanel({ naming, boxes, chosen, onChoose, editing, change
             <Stack gap={2} mt="xs" role="group" aria-label={t("In this image")}>
               <Text size="sm" fw={600}>{t("In this image")}</Text>
               <Text size="xs" c="dimmed">{t("Click a name, or a box in the image, to change it.")}</Text>
+              {boxes.some((b) => !ages.has(b.handle) && agesThen.get(b.handle)) && <Text size="xs" c="dimmed" ta="right" px={6}>{agesHeading}</Text>}
               {boxes.map((b) => (
                 <Box key={`${b.type}-${b.handle}`} px={6} py={3} style={{ borderRadius: "var(--mantine-radius-sm)", background: "var(--mantine-color-default-hover)" }}>
                   <UnstyledButton w="100%" aria-expanded={b.handle === chosen} onClick={() => onChoose(b.handle === chosen ? null : b.handle)}>

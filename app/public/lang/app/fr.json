@@ -313,6 +313,8 @@
  "Administration": "Administration",
  "Administrator": "Administrateur",
  "After this, saving a person, family or event updates the estimates of the people around them.": "Ensuite, enregistrer une personne, une famille ou un événement met à jour les estimations des personnes de leur entourage.",
+ "Age around {year}": "Âge vers {year}",
+ "Age in {year}": "Âge en {year}",
  "Ahead of the next template": "Avance sur le modèle suivant",
  "All citations of this source": "Toutes les citations de cette source",
  "All of them are saved as one change, so Undo, or the History of any of these places, puts every title back.": "Ils sont tous enregistrés en une seule modification : Annuler, ou l'Historique de n'importe lequel de ces lieux, rétablit tous les titres.",
