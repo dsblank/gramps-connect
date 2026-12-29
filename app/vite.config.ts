@@ -8,7 +8,7 @@ import react from "@vitejs/plugin-react";
 // own dependencies, so the dev server restarts itself on a version bump
 // instead of reporting whatever version it started with until restarted
 // by hand.
-import { version } from "./package.json";
+import pkg from "./package.json" with { type: "json" };
 import { fileURLToPath } from "node:url";
 
 export default defineConfig({
@@ -21,7 +21,7 @@ export default defineConfig({
   resolve: { conditions: ["source", ...defaultClientConditions] },
   ssr: { resolve: { conditions: ["source", ...defaultServerConditions] } },
   define: {
-    __APP_VERSION__: JSON.stringify(version),
+    __APP_VERSION__: JSON.stringify(pkg.version),
     // The repo's own gramplet-store/, which the dev server's Gramplet Store
     // reads instead of the published one (grampletStore.ts). Unused, and
     // dropped, in a production build.
