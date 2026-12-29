@@ -43,19 +43,27 @@ const LINE_H = 24;
  * `from` and `to` the same person -- the Home person selected -- it says
  * so, keeping the line in place. */
 export function RelationshipBetween({
-  from, to, revision, chart = "window", delayMs = 0, menu,
+  from, to, revision, chart = "window", delayMs = 0, shortNames = false, menu,
 }: {
   from: string;
   to: string;
   revision: number;
   chart?: "window" | "always";
   delayMs?: number;
+  /** "George VI Windsor is Elizabeth II's father." */
+  shortNames?: boolean;
   /** Changes to the chart's person menus (ObjectMenu). */
   menu?: PersonMenuOptions;
 }) {
   const state = useRelationshipPaths(from, to, { revision, delayMs });
   const people = usePeople([from, to]);
-  const name = (h: string) => people.get(h)?.name || t("(unknown)");
+  // `from` by given name alone, unless `to` has the same one.
+  const sameGiven = people.get(from)?.shortGiven === people.get(to)?.shortGiven;
+  const name = (h: string) => {
+    const person = people.get(h);
+    const short = shortNames && (h === from && !sameGiven ? person?.shortGiven : person?.shortFull);
+    return short || person?.name || t("(unknown)");
+  };
 
   let sentence: ReactNode;
   let plain: string;

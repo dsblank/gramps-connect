@@ -26,6 +26,7 @@ const home = vi.hoisted(() => ({ handle: "H" as string | null }));
 vi.mock("../../../store/homePersonPreference", () => ({ getHomePersonHandle: () => home.handle }));
 
 import { SelectionDetailView } from "../SelectionDetailView";
+import { setViewMode } from "../../../store/viewMode";
 
 const PEOPLE = { key: "person" } as ViewConfig;
 const FAMILIES = { key: "family" } as ViewConfig;
@@ -61,6 +62,20 @@ describe("SelectionDetailView's relationship sentence", () => {
     home.handle = "H";
     render(PEOPLE, ["H"]);
     expect(screen.getByTestId("between").textContent).toBe("H->H wait 300");
+  });
+
+  it("leaves it to the page itself for one person in Viewer mode", () => {
+    home.handle = "H";
+    setViewMode("simple");
+    try {
+      const one = render(PEOPLE, ["X"]);
+      expect(screen.queryByTestId("between")).toBeNull();
+      one.unmount();
+      render(PEOPLE, ["A", "B"]);
+      expect(screen.getByTestId("between").textContent).toBe("A->B wait 0");
+    } finally {
+      setViewMode("full");
+    }
   });
 
   it("says nothing with no Home person, or off People", () => {

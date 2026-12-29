@@ -1,3 +1,4 @@
+import { setStartingViewMode, useViewMode } from "./store/viewMode";
 import {
   type PointerEvent as ReactPointerEvent,
   useCallback,
@@ -15,7 +16,7 @@ import { HOME_KEY, WELCOME_KEY, isBoardKey, isStorelessKey, isVisualKey, setRout
 import { BoardView } from "./components/board/BoardView";
 import { startTreeColumnsSync } from "./store/treeColumnMedia";
 import { loadLinkedPerson } from "./store/homePersonPreference";
-import { getAuthSnapshot, getCurrentUsername, getToken, getTreeId, subscribe as subscribeAuth } from "./auth/auth";
+import { getAuthSnapshot, getCurrentUsername, getToken, getTreeId, hasPermissions, subscribe as subscribeAuth } from "./auth/auth";
 import { loadDisplaySettings } from "./store/displaySettings";
 import { loadNameGroupMappings, watchNameGroupMappings } from "./store/nameGroups";
 import { dateLocaleCode } from "./store/placeIndex";
@@ -335,6 +336,13 @@ function AuthenticatedApp() {
   // stacked vs. side-by-side -- and only one is ever mounted at a time.
   // State owned by MenuBar itself would vanish (mid-edit!) on a resize that
   // crosses STACKED_QUERY's breakpoint; state owned here survives it.
+  // Before the first draw, so nobody sees the other view flash by.
+  useState(() => setStartingViewMode(hasPermissions("AddObject")));
+  // Again once the token is certain to be here (it may have expired).
+  useEffect(() => {
+    getToken().then(() => setStartingViewMode(hasPermissions("AddObject"))).catch(() => {});
+  }, []);
+  const viewMode = useViewMode();
   const draftStack = useDraftStack();
   const mediaDrop = useMediaDrop(draftStack, activeKey);
   // #/map and #/timeline are pages in their own right rather than VIEWS
@@ -509,7 +517,9 @@ function AuthenticatedApp() {
 
   return (
     <DraftStackContext.Provider value={draftStack}>
+      {/* A new mode redraws everything inside, names and IDs included. */}
       <AppShell
+        key={viewMode}
         header={{ height: stacked ? HEADER_HEIGHT_STACKED : HEADER_HEIGHT }}
         // breakpoint 0 on both = never let AppShell switch them into its own
         // "mobile" mode, where a navbar/aside becomes 100% wide, drops its
@@ -518,7 +528,7 @@ function AuthenticatedApp() {
         // aside painted over the whole of Main. Narrow is handled by
         // `stacked` below instead -- the icon rail just stays a rail, and
         // the aside is dropped rather than overlaid.
-        navbar={{ width: NAVBAR_WIDTH, breakpoint: 0 }}
+        navbar={{ width: viewMode === "simple" ? NAVBAR_WIDTH + 20 : NAVBAR_WIDTH, breakpoint: 0 }}
         // No aside on a visual page either: a map of every place at once
         // isn't another way of looking at one selected record, so there's
         // nothing for the detail panes to show beside it, and the plot wants
@@ -664,7 +674,7 @@ function AuthenticatedApp() {
                   10-type map pyodideWorker.ts's filter()/get_object()
                   bridge already keys off of -- reused here rather than a
                   second, separately-maintained list of the same 10 keys. */}
-              {view.key in OBJECT_QUERY_ENDPOINTS && <PyodidePocPanel viewKey={view.key} />}
+              {viewMode === "full" && view.key in OBJECT_QUERY_ENDPOINTS && <PyodidePocPanel viewKey={view.key} />}
             </Box>
           )}
           {/* Stacked layout only -- the same panes the aside holds when

@@ -76,6 +76,10 @@ const DEFS = {
   hiddenBuiltinFilters: { key: `${P}hiddenBuiltinFilters`, tag: "setting" },
   // The icon rail's order and hidden icons (sidebarLayout.ts).
   sidebarLayout: { key: `${P}sidebarLayout`, tag: "setting" },
+  // Viewer or Researcher mode, once chosen, and Viewer mode's own icon rail
+  // (viewMode.ts).
+  viewMode: { key: `${P}viewMode`, tag: "setting" },
+  simpleSidebarLayout: { key: `${P}simpleSidebarLayout`, tag: "setting" },
   // localStorage, excluded
   visited: { key: `${P}visited`, tag: "excluded" },
   // A copy of each tree's shared columns (columnSettings.ts), refetched.

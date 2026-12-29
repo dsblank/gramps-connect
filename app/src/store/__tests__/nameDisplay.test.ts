@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDisplayName, formatName, nameSortKeys, type RawName } from "../nameDisplay";
+import { formatDisplayName, formatName, nameSortKeys, type RawName, shortFullName, shortGivenName } from "../nameDisplay";
 // Expected values are Gramps' own output for each name and format: see the
 // fixture's _source.
 import fixture from "./nameDisplay.fixture.json";
@@ -66,5 +66,19 @@ describe("nameSortKeys", () => {
   it("treats upper-case codes like lower-case ones and ignores %%", () => {
     expect(nameSortKeys("%L, %f")).toEqual(["surname", "given_name"]);
     expect(nameSortKeys("%%l %f")).toEqual(["given_name", "surname"]);
+  });
+});
+
+describe("short names, for a sentence", () => {
+  const name = (first_name: string, surname: string, call = "") => ({ first_name, call, surname_list: [{ surname, primary: true }] });
+  it.each([
+    [name("Elizabeth II Alexandra Mary", "Windsor"), "Elizabeth II", "Elizabeth II Windsor"],
+    [name("Anna Maria", "Miller"), "Anna", "Anna Miller"],
+    [name("Anna Maria", "Miller", "Maria"), "Maria", "Maria Miller"],
+    [name("Mary", ""), "Mary", "Mary"],
+    [name("", "Miller"), "", ""],
+  ])("%#", (n, given, full) => {
+    expect(shortGivenName(n)).toBe(given);
+    expect(shortFullName(n)).toBe(full);
   });
 });

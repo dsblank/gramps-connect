@@ -13,9 +13,11 @@ import {
   saveSidebarLayout,
   subscribeSidebarLayout,
 } from "../store/sidebarLayout";
+import { useViewMode, viewLabel } from "../store/viewMode";
 import { t } from "../i18n/i18n";
 
 export function SidebarSettings() {
+  useViewMode();
   const layout = useSyncExternalStore(subscribeSidebarLayout, loadSidebarLayout);
   const views = sidebarViews(layout);
   const keys = views.map((v) => v.key);
@@ -54,10 +56,10 @@ export function SidebarSettings() {
                   size="xs"
                   checked={shown}
                   onChange={(e) => setShown(view.key, e.currentTarget.checked)}
-                  aria-label={t("Show {name}").replace("{name}", t(view.label))}
+                  aria-label={t("Show {name}").replace("{name}", t(viewLabel(view)))}
                 />
                 <Image src={view.icon} alt="" w={20} h={20} style={{ opacity: shown ? 1 : 0.4 }} />
-                <Text size="sm" c={shown ? undefined : "dimmed"}>{t(view.label)}</Text>
+                <Text size="sm" c={shown ? undefined : "dimmed"}>{t(viewLabel(view))}</Text>
               </Group>
             );
           }}

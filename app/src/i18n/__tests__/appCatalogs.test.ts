@@ -24,7 +24,7 @@ describe("the app's own translation catalogs", async () => {
     [...strings.keys()].filter((s) => !desktop.has(s) && !(story.has(s) && editorLanguage([lang])));
 
   it("finds the story editor's words", () => {
-    for (const s of ["Photos", "Title, language and map", "Upload photo"]) expect(story, s).toContain(s);
+    for (const s of ["Add slide", "Title, language and map", "Upload photo"]) expect(story, s).toContain(s);
   });
 
   it("the English template (en.json) lists exactly the text there is to translate", () => {

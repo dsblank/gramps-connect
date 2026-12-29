@@ -13,8 +13,8 @@ vi.mock("../../../store/relationshipPathsApi", () => ({
 vi.mock("../../../pyodidePoc/RelationshipChart", () => ({
   usePeople: () =>
     new Map([
-      ["H", { name: "Home, Hal", birth: null, death: null }],
-      ["X", { name: "Cousin, Xena", birth: null, death: null }],
+      ["H", { name: "Home, Hal", shortGiven: "Hal", shortFull: "Hal Home", birth: null, death: null }],
+      ["X", { name: "Cousin, Xena", shortGiven: "Xena", shortFull: "Xena Cousin", birth: null, death: null }],
     ]),
   RelationshipChart: ({ paths }: { paths: unknown[] }) => <div data-testid="chart">{paths.length} paths</div>,
 }));
@@ -49,6 +49,12 @@ describe("RelationshipBetween", () => {
     fireEvent.click(screen.getByText("Graph"));
     expect(opened).toEqual([["H", "X"]]);
     expect(screen.queryByTestId("chart")).toBeNull();
+  });
+
+  it("uses short names when asked", () => {
+    hook.state = { status: "done", paths: [COUSIN] };
+    renderWithProviders(<RelationshipBetween from="H" to="X" revision={0} shortNames />);
+    expect(screen.getByText(/is Hal's/).textContent).toBe("Xena Cousin is Hal's first cousin.");
   });
 
   it("draws the chart below, with no Graph, when always open", () => {

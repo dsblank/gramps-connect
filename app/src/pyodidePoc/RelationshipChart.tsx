@@ -21,6 +21,7 @@ import { formatDisplayDate } from "../store/placeIndex";
 import { getViewStore } from "../store/registry";
 import type { PathLink, PathNode, PathStep, RelationshipPath } from "../store/relationshipPath";
 import { fetchPage } from "../store/api";
+import { shortFullName, shortGivenName, type RawName } from "../store/nameDisplay";
 import { displayName, PERSON_VIEW } from "../store/views";
 import { ObjectMenu, type PersonMenuOptions } from "./ObjectCellButton";
 
@@ -35,6 +36,9 @@ const PAD = 8;
 
 export interface PersonInfo {
   name: string;
+  /** For a sentence (nameDisplay.ts): "" where no given name is recorded. */
+  shortGiven?: string;
+  shortFull?: string;
   birth: GrampsDate | null;
   death: GrampsDate | null;
 }
@@ -59,7 +63,8 @@ function yearOf(date: GrampsDate | null): string {
 const INFO_COLUMNS = ["primary_name", "birth_date", "death_date"];
 
 function toInfo(row: unknown[]): PersonInfo {
-  return { name: displayName(row[0]), birth: parseDate(row[1]), death: parseDate(row[2]) };
+  const raw = (typeof row[0] === "string" && row[0] ? JSON.parse(row[0]) : row[0]) as RawName | null;
+  return { name: displayName(row[0]), shortGiven: raw ? shortGivenName(raw) : "", shortFull: raw ? shortFullName(raw) : "", birth: parseDate(row[1]), death: parseDate(row[2]) };
 }
 
 /** The same three columns for people the People cache doesn't hold, from
@@ -133,7 +138,7 @@ function sameInfo(a: Map<string, PersonInfo>, b: Map<string, PersonInfo>): boole
   if (a.size !== b.size) return false;
   for (const [h, info] of b) {
     const other = a.get(h);
-    if (!other || other.name !== info.name || JSON.stringify(other.birth) !== JSON.stringify(info.birth) || JSON.stringify(other.death) !== JSON.stringify(info.death)) return false;
+    if (!other || other.name !== info.name || other.shortGiven !== info.shortGiven || other.shortFull !== info.shortFull || JSON.stringify(other.birth) !== JSON.stringify(info.birth) || JSON.stringify(other.death) !== JSON.stringify(info.death)) return false;
   }
   return true;
 }

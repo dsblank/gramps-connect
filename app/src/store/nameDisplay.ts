@@ -8,6 +8,7 @@
 // tree's format for that name, as desktop's NameDisplay.display_name does.
 // Server-formatted names (a profile's name_display) are asked for in the
 // tree's format: nameFormatParam() -- the server ignores display_as then.
+import { isSimpleView } from "./viewMode";
 import { BUILTIN_NAME_FORMATS, DEFAULT_NAME_FORMAT, getDisplaySettings, getLoadedCustomNameFormats } from "./displaySettings";
 
 interface RawSurname {
@@ -165,7 +166,24 @@ export function nameFormatFor(name: RawName): string {
 export function formatDisplayName(name: RawName | string | null | undefined): string {
   if (!name) return "";
   const parsed = typeof name === "string" ? (JSON.parse(name) as RawName) : name;
-  return formatName(parsed, nameFormatFor(parsed));
+  const text = formatName(parsed, nameFormatFor(parsed));
+  return isSimpleView() ? text.replace(/^, /, "") : text;
+}
+
+/** What someone is called in a sentence: their call name, or else their
+ * first given name with any number after it ("George VI"). "" when neither
+ * is recorded. */
+export function shortGivenName(name: RawName): string {
+  const call = name.call?.trim();
+  if (call) return call;
+  const [first = "", second = ""] = (name.first_name ?? "").trim().split(/\s+/u);
+  return /^[IVX]+$/.test(second) ? `${first} ${second}` : first;
+}
+
+/** shortGivenName() with their own surname: "George VI Windsor". */
+export function shortFullName(name: RawName): string {
+  const given = shortGivenName(name);
+  return given && cleanup(`${given} ${formatName(name, "%m") || formatName(name, "%l")}`);
 }
 
 /** gramps-web-api's `name_format` query arg, so names the server formats

@@ -17,6 +17,7 @@ import { getHomePersonHandle, setHomePersonHandle } from "../store/homePersonPre
 import { resolveHomeFamily, setHomeFamilyHandle } from "../store/homeFamilyPreference";
 import { formatHash } from "../hash";
 import { FAMILY_VIEW, PERSON_VIEW, type ViewConfig } from "../store/views";
+import { useViewMode, viewLabel } from "../store/viewMode";
 import { t } from "../i18n/i18n";
 import { FilterPickerDialog } from "./FilterPickerDialog";
 import { ColumnSettingsDialog } from "./ColumnSettingsDialog";
@@ -36,6 +37,7 @@ import { setPlaceListMode, usePlaceListMode, type PlaceListMode } from "../store
  * here too; it now lives beside RelatedPanel's own Edit/Delete/etc row
  * instead (see related/AddButton.tsx's own doc comment for why). */
 export function ListHeader({ view }: { view: ViewConfig }) {
+  const simple = useViewMode() === "simple";
   const [filtersOpen, setFiltersOpen] = useState(false);
   // A rule from the selection pane's "Filter by relatives"
   // (filterPickerRequests.ts): opens the dialog, which adds it.
@@ -99,8 +101,9 @@ export function ListHeader({ view }: { view: ViewConfig }) {
   return (
     <Group justify="space-between" mb="sm" wrap="nowrap">
       <Group gap="xs" wrap="nowrap" style={{ flex: 1, minWidth: 0 }}>
-        <Title order={4} style={{ flexShrink: 0 }}>{t(view.label)}</Title>
-        {namespace && (
+        <Title order={4} style={{ flexShrink: 0 }}>{t(viewLabel(view))}</Title>
+        {/* A filter that's on stays visible, so it can be cleared. */}
+        {namespace && (!simple || activeCount > 0) && (
           <Button
             size="xs"
             variant={activeCount > 0 ? "light" : "subtle"}
@@ -122,12 +125,12 @@ export function ListHeader({ view }: { view: ViewConfig }) {
         )}
       </Group>
       <Group gap={4} wrap="nowrap" style={{ flexShrink: 0 }}>
-        {view.key === "person" && <HomePersonButton />}
+        {view.key === "person" && !simple && <HomePersonButton />}
         {view.key === "family" && <HomeFamilyButton />}
         {view.key === "media" && <MediaModeSwitch />}
         {view.key === "place" && <PlaceModeSwitch />}
         {/* Columns are the table's; the folders and tree modes have none. */}
-        {goqlNamespaceForEndpoint(view.endpoint) && !(view.key === "media" && mediaMode === "folders") && !(view.key === "place" && placeMode === "tree") && (
+        {!simple && goqlNamespaceForEndpoint(view.endpoint) && !(view.key === "media" && mediaMode === "folders") && !(view.key === "place" && placeMode === "tree") && (
           <ColumnsButton onClick={() => setColumnsOpen(true)} />
         )}
       </Group>

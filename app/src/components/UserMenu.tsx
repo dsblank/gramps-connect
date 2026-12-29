@@ -1,3 +1,4 @@
+import { setViewMode, useViewMode } from "../store/viewMode";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Avatar, Menu } from "@mantine/core";
 import { getApiKey, getCurrentUsername, hasPermissions, logout } from "../auth/auth";
@@ -20,6 +21,7 @@ import { colorForUsername, initialsFor } from "../store/userAvatar";
  * Preferences' tree tab. */
 export function UserMenu({ treeName }: { treeName: string | null }) {
   const username = getCurrentUsername();
+  const viewMode = useViewMode();
   // Re-renders once the own user's full name resolves (userDirectory.ts's
   // fetchOwnUser -- always available, no permission needed) so the avatar's
   // initials upgrade from the raw username without fetching anything here.
@@ -75,6 +77,18 @@ export function UserMenu({ treeName }: { treeName: string | null }) {
           >
             {t("Preferences")}
           </Menu.Item>
+          <Menu.Divider />
+          {([["simple", t("Viewer mode")], ["full", t("Researcher mode")]] as const).map(([mode, label]) => (
+            <Menu.Item
+              key={mode}
+              role="menuitemradio"
+              aria-checked={viewMode === mode}
+              rightSection={viewMode === mode ? "✓" : undefined}
+              onClick={() => setViewMode(mode)}
+            >
+              {label}
+            </Menu.Item>
+          ))}
           <Menu.Divider />
           {hasPermissions("EditOwnUser") && (
             <Menu.Item onClick={() => setProfileOpened(true)}>{t("Profile")}</Menu.Item>

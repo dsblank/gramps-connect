@@ -1,8 +1,9 @@
 import { useSyncExternalStore } from "react";
-import { Divider, ScrollArea, Stack, Tooltip, UnstyledButton, Image } from "@mantine/core";
+import { Divider, ScrollArea, Stack, Text, Tooltip, UnstyledButton, Image } from "@mantine/core";
 import { HOME_KEY } from "../hash";
 import { VIEWS, type ViewConfig } from "../store/views";
 import { isGuest } from "../auth/auth";
+import { inViewMode, useViewMode, viewLabel } from "../store/viewMode";
 import { isDefaultOrder, loadSidebarLayout, orderedKeys, subscribeSidebarLayout, type SidebarLayout } from "../store/sidebarLayout";
 import iconHome from "../assets/icons/gramps-home.svg";
 import classes from "./Sidebar.module.css";
@@ -18,22 +19,28 @@ interface SidebarProps {
  * messaged and can't message anyone (see auth.ts's isGuest() and
  * knownUsers.ts), so Discussions isn't offered to them at all. */
 export function sidebarViews(layout: SidebarLayout): ViewConfig[] {
-  const available = isGuest() ? VIEWS.filter((view) => view.key !== "topics") : VIEWS;
+  const available = inViewMode(isGuest() ? VIEWS.filter((view) => view.key !== "topics") : VIEWS);
   const byKey = new Map(available.map((v) => [v.key, v]));
   return orderedKeys(available.map((v) => v.key), layout).map((k) => byKey.get(k)!);
 }
 
 function RailButton({ label, icon, active, onClick }: { label: string; icon: string; active: boolean; onClick: () => void }) {
+  // Viewer mode's few icons have their names under them.
+  const named = useViewMode() === "simple";
   return (
-    <Tooltip label={label} position="right" withArrow openDelay={300}>
+    <Tooltip label={label} position="right" withArrow openDelay={300} disabled={named}>
       <UnstyledButton
         className={classes.item}
+        style={named ? { width: 76, height: 64 } : undefined}
         data-active={active || undefined}
         onClick={onClick}
         aria-label={label}
         aria-current={active}
       >
-        <Image src={icon} alt="" w={32} h={32} />
+        <Stack gap={2} align="center">
+          <Image src={icon} alt="" w={32} h={32} />
+          {named && <Text size="xs" lh={1.1}>{label}</Text>}
+        </Stack>
       </UnstyledButton>
     </Tooltip>
   );
@@ -52,6 +59,7 @@ function RailButton({ label, icon, active, onClick }: { label: string; icon: str
  * scrollbar (Mantine's own, not a native one), so it costs the 68px rail
  * no width. */
 export function Sidebar({ activeKey, onSelect }: SidebarProps) {
+  useViewMode();
   const layout = useSyncExternalStore(subscribeSidebarLayout, loadSidebarLayout);
   const all = sidebarViews(layout);
   const views = all.filter((v) => !layout.hidden.includes(v.key));
@@ -73,7 +81,7 @@ export function Sidebar({ activeKey, onSelect }: SidebarProps) {
             <div key={view.key}>
               {dividers && view.sidebarSeparatorBefore && <Divider my="xs" />}
               <RailButton
-                label={t(view.label)}
+                label={t(viewLabel(view))}
                 icon={view.icon}
                 active={view.key === activeKey}
                 onClick={() => onSelect(view.key)}

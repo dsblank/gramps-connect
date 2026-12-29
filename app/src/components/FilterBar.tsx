@@ -12,6 +12,7 @@ import { t } from "../i18n/i18n";
 import { logActivity } from "../store/activityLog";
 import { goqlNamespaceForEndpoint } from "../store/goqlCompletion";
 import { expandColumnRefs } from "../store/goqlColumnRefs";
+import { useViewMode } from "../store/viewMode";
 import { GoqlCompletionDropdown, useGoqlCompletion, COMPLETION_Z_INDEX } from "./goqlCompletion/useGoqlCompletion";
 import { LIST_ENV_NAMES } from "../store/goqlEnvNames";
 
@@ -34,6 +35,7 @@ export function FilterBar({ view }: FilterBarProps) {
   // Defaults to the plain-text mode -- every view's everyday search is
   // simpler than the query language, which stays an opt-in escape hatch
   // (see ViewConfig.simpleSearch).
+  const simple = useViewMode() === "simple";
   const [useGoql, setUseGoqlState] = useState(() => getSearchState(view.key).useGoql);
   // Whether `input` currently matches what's actually applied to the view --
   // drives the box's "unapplied" highlight, below. Set explicitly at each
@@ -207,7 +209,7 @@ export function FilterBar({ view }: FilterBarProps) {
   return (
     <Stack gap={4} mb="sm">
       <Group gap="xs" wrap="nowrap">
-        <Text size="sm" ff="monospace" c="dimmed">{t("Search:")}</Text>
+        {!simple && <Text size="sm" ff="monospace" c="dimmed">{t("Search:")}</Text>}
         <Combobox
           store={completion.combobox}
           onOptionSubmit={completion.accept}
@@ -221,14 +223,14 @@ export function FilterBar({ view }: FilterBarProps) {
           ref={inputRef}
           id="where-expr"
           size="sm"
-          ff="monospace"
+          ff={simple ? undefined : "monospace"}
           style={{ flex: 1 }}
           value={input}
           autoComplete="off"
           spellCheck={false}
           placeholder={
             view.simpleSearch && !useGoql
-              ? t(view.simpleSearch.placeholder)
+              ? (simple ? t("Search by name…") : t(view.simpleSearch.placeholder))
               : [view.wherePlaceholder, goqlNamespace && t("<Tab> completes")].filter(Boolean).join(" · ")
           }
           disabled={applying}
@@ -267,7 +269,7 @@ export function FilterBar({ view }: FilterBarProps) {
         </Combobox.Target>
         <GoqlCompletionDropdown completions={completion.completions} />
         </Combobox>
-        {view.simpleSearch && (
+        {view.simpleSearch && (!simple || useGoql) && (
           <Tooltip label={t("Use Gramps Object Query Language")} withArrow>
             <Checkbox
               size="sm"
@@ -300,7 +302,7 @@ export function FilterBar({ view }: FilterBarProps) {
             />
           </Tooltip>
         )}
-        {help && (
+        {help && !simple && (
           <InfoButton label={t("How to search {list}").replace("{list}", t(view.label))} onClick={() => setHelpOpen(true)} />
         )}
       </Group>

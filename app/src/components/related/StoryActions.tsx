@@ -15,8 +15,12 @@ import { t } from "../../i18n/i18n";
  * missing the couple of fields that make it recognizably a StorySpec, so
  * the Present button can disable itself instead of crashing the panel. */
 function parseSpec(detail: ObjectDetail): StorySpec | null {
+  return parseStorySpec(detail.text as StyledText | undefined);
+}
+
+export function parseStorySpec(styled: StyledText | undefined): StorySpec | null {
   // Through its links, so a merged event or photo is the one kept.
-  const text = recordLinkedJson(detail.text as StyledText | undefined);
+  const text = recordLinkedJson(styled);
   try {
     const spec = JSON.parse(text);
     if (spec && typeof spec.title === "string" && Array.isArray(spec.points)) return spec as StorySpec;

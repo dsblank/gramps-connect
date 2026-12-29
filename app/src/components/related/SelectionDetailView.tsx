@@ -13,6 +13,7 @@ import { BulkPlaceTitlesButton } from "./BulkPlaceTitlesButton";
 import { FilterByRelativesButton } from "./FilterByRelativesButton";
 import { RelationshipBetween } from "./RelationshipBetween";
 import { getHomePersonHandle } from "../../store/homePersonPreference";
+import { useViewMode } from "../../store/viewMode";
 
 /** AsideSplit.tsx's top-pane mount whenever 1 or 2 rows are selected --
  * covers both the plain single-selection case and the 2-selected split
@@ -58,10 +59,12 @@ export function SelectionDetailView({
   // searches where it stops). Always just below the buttons -- the
   // shared row for two, the panel's own row for one -- so they stay put.
   const home = getHomePersonHandle();
+  // Viewer mode has the whole chart on the page instead (HowRelated.tsx).
+  const simple = useViewMode() === "simple";
   const sentence =
     view.key !== "person" ? null : isSplit ? (
       <RelationshipBetween from={handles[0]} to={handles[1]!} revision={revision} />
-    ) : home ? (
+    ) : home && !simple ? (
       <RelationshipBetween from={home} to={handles[0]} revision={revision} delayMs={300} />
     ) : null;
 

@@ -2,6 +2,7 @@
 // keeping these in one place is what makes "add a private-flag badge
 // everywhere" or "fix how a row's click target works" a one-file change
 // instead of an 18-file one.
+import { useSimplePage } from "../SimplePageContext";
 import type { ReactNode } from "react";
 import { Anchor, Box, Group, Image, Stack, Text, Tooltip, UnstyledButton } from "@mantine/core";
 import { CardButton } from "../../CardButton";
@@ -166,6 +167,7 @@ export function RefRow({ type, handle, obj, refMeta, refOwner, countTarget, onNa
    * caller the same way AttachControl gates itself. */
   onRemove?: () => void;
 }) {
+  const simplePage = useSimplePage();
   const currentPage = useCurrentPage();
   const text = label ?? summaryLine(type, obj);
 
@@ -194,9 +196,9 @@ export function RefRow({ type, handle, obj, refMeta, refOwner, countTarget, onNa
           </Anchor>
         )}
         {extra}
-        {onEdit && <CircleGlyphButton glyph="🔗" label={t("Edit relationship")} onClick={onEdit} size={16} />}
-        {onEditRegion && <CircleGlyphButton glyph="✂" label={t("Select region")} onClick={onEditRegion} size={16} />}
-        {onRemove && <CircleGlyphButton glyph="−" label={t("Remove")} onClick={onRemove} size={16} />}
+        {onEdit && !simplePage && <CircleGlyphButton glyph="🔗" label={t("Edit relationship")} onClick={onEdit} size={16} />}
+        {onEditRegion && !simplePage && <CircleGlyphButton glyph="✂" label={t("Select region")} onClick={onEditRegion} size={16} />}
+        {onRemove && !simplePage && <CircleGlyphButton glyph="−" label={t("Remove")} onClick={onRemove} size={16} />}
       </Group>
       {details && <Text size="sm" c="dimmed">{details}</Text>}
       <RefMetaRow refMeta={refMeta} countTarget={countTarget} />
@@ -220,6 +222,7 @@ export function FamilyCard({ handle, label, members = [], refMeta, refOwner, onN
   onRemove?: () => void;
   actions?: ReactNode;
 }) {
+  const simplePage = useSimplePage();
   const current = isCurrentPage(useCurrentPage(), "family", handle);
   const content = (
     <Stack gap={2}>
@@ -251,7 +254,7 @@ export function FamilyCard({ handle, label, members = [], refMeta, refOwner, onN
         </CardButton>
       )}
       {actions}
-      {onRemove && <CircleGlyphButton glyph="−" label={t("Remove")} onClick={onRemove} size={16} />}
+      {onRemove && !simplePage && <CircleGlyphButton glyph="−" label={t("Remove")} onClick={onRemove} size={16} />}
     </Group>
   );
 }

@@ -9,6 +9,7 @@
 // generically for every type, while a rich `profile` builder only exists
 // for a handful of types (Person/Family/Place/Event), so summary building
 // this way works uniformly across all 10.
+import { isSimpleView } from "../../store/viewMode";
 import type { GrampsDate } from "@gramps-connect/gramps-date";
 import { displayPlaceTitle, formatDisplayDate } from "../../store/placeIndex";
 import { formatDisplayName } from "../../store/nameDisplay";
@@ -124,6 +125,8 @@ export function summaryText(type: string, obj: any): string {
  * is the one type with no gramps_id at all (gramps/gen/lib/tag.py), so `id`
  * is optional here rather than assumed present. */
 export function withGrampsId(id: string | undefined, text: string): string {
+  // Viewer mode: no ID, and no comma where a surname is missing.
+  if (text && isSimpleView()) return text.replace(/(^|: ), /g, "$1");
   if (!id) return text;
   return text ? `[${id}] ${text}` : `[${id}]`;
 }
