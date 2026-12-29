@@ -110,6 +110,39 @@ edited in the app. Set them in the server's environment variables or
 config file (see <a href="installing.html">Installing</a> and <a href="deploying.html">Deploying</a>).</p>
 <p>gramps-web-api is phasing out settings stored in its database. If any are
 still there, Help → System Information lists them with a warning.</p>
+<h2 id="viewer-mode-and-researcher-mode">Viewer mode and Researcher mode</h2>
+<p>Gramps Connect can show less or more of itself. <strong>Viewer mode</strong> is for
+relatives who came to look around and read. <strong>Researcher mode</strong> is the
+whole app. Switch between them in the user menu (your initials, top
+right); a tick marks the one you're in.</p>
+<h3 id="where-you-start">Where you start</h3>
+<p>Guests and Members start in Viewer mode, and everyone else in Researcher
+mode. Anyone can switch at any time, and this browser remembers your
+choice.</p>
+<p>The mode only tidies the screen. What you're allowed to see and change
+still depends on your role, and a link to something Viewer mode leaves out
+still opens it.</p>
+<h3 id="what-viewer-mode-shows">What Viewer mode shows</h3>
+<ul>
+<li>The sidebar has People, Families, Photos, Discussions, Stories and
+Articles, with their names under the icons. Guests don't have
+Discussions.</li>
+<li>Lists have a plain search box. Filters, column settings and Gramplets
+are left out.</li>
+<li>A record's page shows the parts most people come for, without Gramps
+IDs. <strong>Show more</strong> at the bottom brings back the rest.</li>
+<li>If your role lets you, you can still add people and photos, and edit.</li>
+</ul>
+<h3 id="how-youre-related">How you're related</h3>
+<p>In Viewer mode, a person's page starts with how they're related to you: a
+sentence such as "George VI Windsor is Elizabeth II's father", and the
+<a href="charts.html#relationship-chart">Relationship chart</a> below it.</p>
+<p>For this, Gramps Connect has to know who you are. If it doesn't, the page
+has a <strong>Which person is you?</strong> button: search for your name and select
+yourself. That makes you your
+<a href="search-and-filters.html#the-home-person">home person</a> in this browser. A tree's
+owner can do this for you by
+<a href="#linking-a-user-to-a-person">linking your account to a person</a>.</p>
 <h2 id="preferences">Preferences</h2>
 <p><strong>Preferences</strong> is the first item in the user menu, for everyone. It has
 two tabs. <strong>General</strong> holds your own choices, just for you in this
@@ -268,7 +301,8 @@ Events and the rest) are under <strong>View → Lists</strong>, and Output, Stor
 Articles and the app's other lists follow below it.
 <strong>Reset sidebar</strong> puts every icon back, in the usual order.</p>
 <p>The choice is yours, in this browser, and it's the same for every tree you
-open. Home always stays at the top of the sidebar, and it no longer scrolls
+open. <a href="#viewer-mode-and-researcher-mode">Viewer mode and Researcher mode</a>
+each keep their own arrangement. Home always stays at the top of the sidebar, and it no longer scrolls
 away when the window is too short for all the icons.</p>
 <h3 id="exporting-importing-and-resetting-your-settings">Exporting, importing and resetting your settings</h3>
 <p><strong>General → Import &amp; export</strong> has three buttons. <strong>Export settings</strong>
