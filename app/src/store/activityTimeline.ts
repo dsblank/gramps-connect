@@ -109,6 +109,44 @@ export function collapseRuns(items: TimelineItem[], minRun = 3): TimelineRow[] {
   return rows;
 }
 
+/** Identifies what a step was, leaving out when it happened: two steps with
+ * the same key read the same in a list. */
+function stepKey(entry: TimelineEntry): string {
+  const parts = (): unknown[] => {
+    switch (entry.kind) {
+      case "route":
+        return [entry.viewKey, entry.handle ?? null, entry.subject?.type ?? null, entry.subject?.handle ?? null];
+      case "edit": {
+        const first = entry.changes[0];
+        return [entry.undo, first?.op, first?.type, first?.handle, entry.changes.length];
+      }
+      case "external":
+        return [entry.site, entry.terms, entry.url];
+      case "search":
+        return [entry.viewKey, entry.text, entry.useGoql];
+      case "searchAll":
+        return [entry.query, entry.type];
+      case "filter":
+        return [entry.viewKey, entry.summary, entry.whereExpr];
+      case "relationship":
+        return [entry.from, entry.to];
+      case "report":
+        return [entry.name, entry.desc];
+      case "gramplet":
+        return [entry.id];
+      default:
+        return [];
+    }
+  };
+  return JSON.stringify([entry.kind, ...parts()]);
+}
+
+/** Drops each step that repeats the one before it in the list, so of a
+ * back-to-back run only the first stays: the newest, given newest first. */
+export function dropRepeats<T extends TimelineEntry>(entries: T[]): T[] {
+  return entries.filter((entry, i) => i === 0 || stepKey(entry) !== stepKey(entries[i - 1]));
+}
+
 /** "45 s", "12 min", "1 h 5 min". */
 export function formatDuration(seconds: number): string {
   if (seconds < 60) return `${Math.round(seconds)} s`;
