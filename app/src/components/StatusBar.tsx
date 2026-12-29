@@ -36,7 +36,8 @@ const LIVE_SYNC_TEXT: Record<LiveSyncStatus, string> = {
 function listCountText(key: ViewConfig["key"], snapshot: ViewSnapshot): string {
   const { loadedCount, totalCount, status } = snapshot;
   if (status === "loading" && totalCount === 0) return t("loading…");
-  if (loadedCount < totalCount) {
+  // A list that loads on demand isn't on its way to all of them.
+  if (loadedCount < totalCount && !getViewStore(key).loadsOnDemand()) {
     return t("loaded {loaded} / {total}")
       .replace("{loaded}", loadedCount.toLocaleString())
       .replace("{total}", totalCount.toLocaleString());

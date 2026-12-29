@@ -56,17 +56,19 @@ export function setViewMode(mode: ViewMode): void {
   listeners.forEach((l) => l());
 }
 
-function subscribe(listener: () => void): () => void {
+export function subscribeViewMode(listener: () => void): () => void {
   listeners.add(listener);
-  window.addEventListener("storage", listener);
+  // registry.ts subscribes on import, which tests do without a window.
+  const target = typeof window === "undefined" ? null : window;
+  target?.addEventListener("storage", listener);
   return () => {
     listeners.delete(listener);
-    window.removeEventListener("storage", listener);
+    target?.removeEventListener("storage", listener);
   };
 }
 
 export function useViewMode(): ViewMode {
-  return useSyncExternalStore(subscribe, getViewMode);
+  return useSyncExternalStore(subscribeViewMode, getViewMode);
 }
 
 /** The lists Viewer mode offers in the sidebar and the View menu. */

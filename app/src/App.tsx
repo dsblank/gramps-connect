@@ -33,8 +33,10 @@ import { ActiveUsers } from "./components/ActiveUsers";
 import { HistoryNav } from "./components/HistoryNav";
 import { FilterBar } from "./components/FilterBar";
 import { ListHeader } from "./components/ListHeader";
+import { CardList } from "./components/CardList";
 import { DataTable } from "./components/DataTable";
 import { MediaFolders } from "./components/MediaFolders";
+import { useShowsCards } from "./store/listLayout";
 import { useMediaListMode } from "./store/mediaListMode";
 import { PlacesTree } from "./components/PlacesTree";
 import { usePlaceListMode } from "./store/placeListMode";
@@ -373,6 +375,7 @@ function AuthenticatedApp() {
   // record's whole detail fetch just to unmount it a tick later.
   const stacked = useMediaQuery(STACKED_QUERY, false, { getInitialValueInEffect: false });
   const mediaListMode = useMediaListMode();
+  const showsCards = useShowsCards(view?.key);
   const placeListMode = usePlaceListMode();
 
   // Drag-to-resize for the Main/Aside divider, one width per view.key (see
@@ -665,7 +668,9 @@ function AuthenticatedApp() {
                 ? <MediaFolders key={`folders-${view.key}`} view={view} />
                 : view.key === "place" && placeListMode === "tree"
                   ? <PlacesTree key={`tree-${view.key}`} view={view} />
-                  : <DataTable key={`table-${view.key}`} view={view} />}
+                  : showsCards
+                    ? <CardList key={`cards-${view.key}`} view={view} />
+                    : <DataTable key={`table-${view.key}`} view={view} />}
               {/* Pyodide add-on PoC, see pyodidePoc/ -- every real Gramps
                   object-type list (not the synthetic generated/messages/
                   story views layered on Media/Note), since a Gramplet

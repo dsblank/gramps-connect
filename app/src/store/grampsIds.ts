@@ -70,6 +70,26 @@ export function highestNumber(template: string, ids: Iterable<unknown>): number 
   return highest;
 }
 
+/** The Gramps IDs a type's highest number is looked for in: its cached
+ * ones, or for a list that loads only the rows someone gets to (Viewer
+ * mode's People and Families) every one on the server. */
+async function knownIds(token: string, type: IdType): Promise<unknown[]> {
+  const store = getViewStore(type);
+  await store.ensureLoaded().catch(() => {});
+  if (!store.isMissingRows()) return store.readColumns(["gramps_id"]).map((row) => row[0]);
+  const columns = store.view.columns.filter((c) => c.key === "gramps_id");
+  const ids: unknown[] = [];
+  let after: string | null = null;
+  do {
+    const { page }: Awaited<ReturnType<typeof fetchPage>> = await fetchPage(
+      store.view, token, after, false, null, [{ column: "gramps_id", direction: "asc" }], undefined, columns,
+    );
+    ids.push(...page.items.map((item) => item.gramps_id));
+    after = page.next_after;
+  } while (after !== null);
+  return ids;
+}
+
 async function existsOnServer(token: string, type: IdType, id: string): Promise<boolean> {
   const view = getViewStore(type).view;
   const literal = JSON.stringify(id);
@@ -123,10 +143,8 @@ export async function assignGrampsIds(
     }
 
     if (!next.has(type)) {
-      const store = getViewStore(type);
-      await store.ensureLoaded().catch(() => {});
       // Same batch's own IDs aren't in the cache yet; `next` covers those.
-      next.set(type, highestNumber(template, store.readColumns(["gramps_id"]).map((row) => row[0])) + 1);
+      next.set(type, highestNumber(template, await knownIds(token, type)) + 1);
     }
 
     let n = next.get(type)!;

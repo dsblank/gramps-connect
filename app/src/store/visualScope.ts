@@ -76,6 +76,37 @@ export function storesNeededFor(subject: VisualSubject | null): string[] {
  * call repeatedly -- ensureLoaded is a no-op once a store is loaded. */
 export async function loadScopeStores(subject: VisualSubject | null): Promise<void> {
   await Promise.all(storesNeededFor(subject).map((key) => getViewStore(key).ensureLoaded()));
+  if (subject?.type === "person") await fetchMissing("person", subject.handle);
+  if (subject?.type === "family") {
+    await fetchMissing("family", subject.handle);
+    const row = scopeRow("family", subject.handle);
+    const parents = (row ?? []).slice(-2).filter((handle): handle is string => typeof handle === "string" && handle !== "");
+    await Promise.all(parents.map((handle) => fetchMissing("person", handle)));
+  }
+}
+
+const SCOPE_COLUMNS = {
+  person: ["primary_name", "event_refs"],
+  family: ["father_name", "mother_name", "event_refs", "father_handle", "mother_handle"],
+};
+
+/** Subjects' rows that their list doesn't hold, by type and handle: in
+ * Viewer mode People and Families load only as far as someone pages
+ * (ViewStore.isMissingRows()), and a subject can be anywhere in them. */
+const fetchedRows = new Map<string, unknown[]>();
+
+async function fetchMissing(type: keyof typeof SCOPE_COLUMNS, handle: string): Promise<void> {
+  const store = getViewStore(type);
+  if (!store.isMissingRows()) return;
+  const row = await store.readOrFetchRow(handle, SCOPE_COLUMNS[type]);
+  if (row) fetchedRows.set(`${type}:${handle}`, row);
+  else fetchedRows.delete(`${type}:${handle}`);
+}
+
+function scopeRow(type: keyof typeof SCOPE_COLUMNS, handle: string): unknown[] | null {
+  const store = getViewStore(type);
+  return store.readRowByHandle(handle, SCOPE_COLUMNS[type], { unfiltered: true })
+    ?? (store.isMissingRows() ? fetchedRows.get(`${type}:${handle}`) ?? null : null);
 }
 
 /** The scope for `subject`, or null when it can't be resolved yet or at all
@@ -101,9 +132,7 @@ export function resolveScope(subject: VisualSubject, data: VisualData): Resolved
  * disagree about what counts as theirs. `family_list` is cached against
  * widening this later without a second forced refetch. */
 function resolvePerson(subject: VisualSubject, data: VisualData): ResolvedScope | null {
-  const row = getViewStore("person").readRowByHandle(subject.handle, [
-    "primary_name", "event_refs",
-  ], { unfiltered: true });
+  const row = scopeRow("person", subject.handle);
   if (!row) return null;
   const [name, eventRefs] = row as [string | null, string | null];
   const eventHandles = new Set(parseHandleList(eventRefs));
@@ -128,9 +157,7 @@ function resolvePerson(subject: VisualSubject, data: VisualData): ResolvedScope 
  * same principle the person scope follows: this is the couple's record, and
  * each child has a button of their own. */
 function resolveFamily(subject: VisualSubject, data: VisualData): ResolvedScope | null {
-  const row = getViewStore("family").readRowByHandle(subject.handle, [
-    "father_name", "mother_name", "event_refs", "father_handle", "mother_handle",
-  ], { unfiltered: true });
+  const row = scopeRow("family", subject.handle);
   if (!row) return null;
   const [fatherJson, motherJson, eventRefs, fatherHandle, motherHandle] = row as [
     string | null, string | null, string | null, string | null, string | null,
@@ -144,14 +171,13 @@ function resolveFamily(subject: VisualSubject, data: VisualData): ResolvedScope 
   // as a whole -- they belong to neither parent alone.
   const contributor = new Map([...eventHandles].map((handle) => [handle, label]));
 
-  const personStore = getViewStore("person");
   for (const [parent, parentName] of [
     [fatherHandle, formatDisplayName(fatherJson)], [motherHandle, formatDisplayName(motherJson)],
   ] as const) {
     if (!parent) continue;
-    const parentRow = personStore.readRowByHandle(parent, ["event_refs"], { unfiltered: true });
+    const parentRow = scopeRow("person", parent);
     if (!parentRow) continue;
-    for (const handle of parseHandleList(parentRow[0] as string | null)) {
+    for (const handle of parseHandleList(parentRow[1] as string | null)) {
       eventHandles.add(handle);
       // First contributor wins, so an event already claimed by the family
       // (or by the other parent, for a shared one) keeps that attribution

@@ -19,9 +19,9 @@ vi.mock("../registry", () => ({
   },
 }));
 
-import { fetchPage } from "../api";
+import { fetchByHandle, fetchPage } from "../api";
 import { ViewStore } from "../viewStore";
-import { resolveScope, storesNeededFor } from "../visualScope";
+import { loadScopeStores, resolveScope, storesNeededFor } from "../visualScope";
 import { EMPTY_VISUAL_DATA, type VisualData } from "../visualData";
 
 let sqlPromise: Promise<SqlJsStatic> | null = null;
@@ -235,5 +235,41 @@ describe("resolveScope against an unloaded store", () => {
     stores.set("__unloaded", empty);
     expect(empty.readRowByHandle("e1", ["event_type"])).toBeNull();
     stores.delete("__unloaded");
+  });
+});
+
+describe("a subject its list hasn't loaded (Viewer mode)", () => {
+  it("is fetched by itself, a family with both its parents", async () => {
+    const person = (handle: string, ...events: string[]) => ({
+      handle, primary_name: name(handle, "Far"), event_ref_list: eventRefs(...events),
+    });
+    const items: Record<string, SeedItem> = {
+      far1: person("far1", "x1"),
+      far2: person("far2", "x2"),
+      farFam: {
+        handle: "farFam", father_name: name("far1", "Far"), mother_name: name("far2", "Far"),
+        event_ref_list: eventRefs("x3"), father_handle: "far1", mother_handle: "far2",
+      },
+    };
+    // The query names a family's columns by their keys.
+    const wire = (item: SeedItem) => ({ ...item, event_refs: item.event_ref_list });
+    vi.mocked(fetchByHandle).mockImplementation(async (_view, _token, handle) => (items[handle] ? wire(items[handle]) : null));
+    for (const view of [PERSON_VIEW, FAMILY_VIEW]) {
+      vi.mocked(fetchPage).mockResolvedValueOnce({ page: { items: [{ handle: "first" }], next_after: "first" }, totalCount: 5000 });
+      const store = new ViewStore(view, getSql);
+      store.setLoadOnDemand(true);
+      await store.runQuery(null, false);
+      stores.set(view.key, store);
+    }
+    const subject = { type: "family", handle: "farFam" } as const;
+    expect(resolveScope(subject, EMPTY_VISUAL_DATA)).toBeNull();
+    await loadScopeStores(subject);
+    expect([...resolveScope(subject, EMPTY_VISUAL_DATA)!.eventHandles].sort()).toEqual(["x1", "x2", "x3"]);
+    const alone = { type: "person", handle: "far2" } as const;
+    await loadScopeStores(alone);
+    expect([...resolveScope(alone, EMPTY_VISUAL_DATA)!.eventHandles]).toEqual(["x2"]);
+    const nobody = { type: "person", handle: "gone" } as const;
+    await loadScopeStores(nobody);
+    expect(resolveScope(nobody, EMPTY_VISUAL_DATA)).toBeNull();
   });
 });
