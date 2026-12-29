@@ -1,17 +1,14 @@
 import { useEffect, useState } from "react";
 import { Button, Group, Stack, Text } from "@mantine/core";
-import { notifications } from "@mantine/notifications";
-import type { GrampsDate } from "@gramps-connect/gramps-date";
 import { t } from "../../../i18n/i18n";
 import { canChangeData } from "../../../pyodidePoc/grampletCommit";
-import { saveImageDate, undoImageDate } from "../../../store/imageDate";
 import { useDisplaySettings } from "../../../store/displaySettings";
 import { isFirm, type Limit } from "../../../store/photoMatch/imageFacts";
 import { loadImageFacts, markedPeople, type LoadedFacts } from "../../../store/photoMatch/loadImageFacts";
 import { displayPlaceTitle, formatDisplayDate, useDisplayFormatVersion } from "../../../store/placeIndex";
-import { showUndo } from "../undoNotice";
 import { summaryText } from "../summary";
 import type { SectionProps } from "../types";
+import { useSaveImageDate } from "../useSaveImageDate";
 import { RefRow, SectionShell } from "./shared";
 
 /** Past this many years a likely date says why it's so wide. */
@@ -42,7 +39,7 @@ export function ImageFactsSection({ detail, onNavigate, onRefetch }: SectionProp
   useDisplayFormatVersion();
   const { maxAge } = useDisplaySettings().living;
   const [facts, setFacts] = useState<LoadedFacts | null>(null);
-  const [saving, setSaving] = useState(false);
+  const { saving, save } = useSaveImageDate(detail.handle, onRefetch);
   // `detail` is a new object after each refetch, which is when to look again.
   useEffect(() => {
     setFacts(null);
@@ -66,24 +63,6 @@ export function ImageFactsSection({ detail, onNavigate, onRefetch }: SectionProp
   // "Smith, Anna; Smith, Karl": names have commas of their own.
   const who = (handles: string[]) => handles.map((h) => names.get(h)).filter(Boolean).join("; ");
 
-  async function useDate(date: GrampsDate) {
-    setSaving(true);
-    try {
-      const { saved } = await saveImageDate(detail.handle, date);
-      onRefetch?.();
-      if (saved) {
-        showUndo(`${t("Image dated")}: ${formatDisplayDate(date)}`, async () => {
-          await undoImageDate(saved);
-          onRefetch?.();
-        });
-      }
-    } catch (err) {
-      notifications.show({ color: "red", title: t("Not saved"), message: err instanceof Error ? err.message : String(err) });
-    } finally {
-      setSaving(false);
-    }
-  }
-
   return (
     <SectionShell label={t("What the image tells us")}>
       {(likely || limits.length > 0) && (
@@ -92,7 +71,7 @@ export function ImageFactsSection({ detail, onNavigate, onRefetch }: SectionProp
             <Group gap="sm">
               <Text size="md"><Text span fw={500}>{t("Likely date")}:</Text> {formatDisplayDate(likely)}</Text>
               {canChangeData() && (
-                <Button size="compact-xs" variant="default" loading={saving} onClick={() => void useDate(likely)}>{t("Use this date")}</Button>
+                <Button size="compact-xs" variant="default" loading={saving} onClick={() => void save(likely)}>{t("Use this date")}</Button>
               )}
             </Group>
           )}
