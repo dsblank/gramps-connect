@@ -2140,6 +2140,7 @@
  "Remove {item} from this event? This does not delete the person themselves.": "Remove {item} from this event? This does not delete the person themselves.",
  "Remove {item} from this place? This does not delete the overlay file itself.": "Remove {item} from this place? This does not delete the overlay file itself.",
  "Remove {item} from this source? This does not delete the repository itself.": "Remove {item} from this source? This does not delete the repository itself.",
+ "Remove {item} {from}?": "Remove {item} {from}?",
  "Remove {item} {from}? This does not delete the citation itself.": "Remove {item} {from}? This does not delete the citation itself.",
  "Remove {item} {from}? This does not delete the discussion itself.": "Remove {item} {from}? This does not delete the discussion itself.",
  "Remove {item} {from}? This does not delete the event itself.": "Remove {item} {from}? This does not delete the event itself.",
