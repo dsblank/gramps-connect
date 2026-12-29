@@ -30,6 +30,9 @@ const HEADING_COLUMNS: Record<string, string[]> = {
   family: ["father_name", "mother_name"],
 };
 
+/** Space left beside a card that was scrolled to, for its ring. */
+const SCROLL_MARGIN = 4;
+
 const PHOTO_SIZE = 56;
 /** Smaller where a card has two, each beside its name. */
 const PARTNER_PHOTO_SIZE = 40;
@@ -122,6 +125,9 @@ export function CardList({ view }: { view: ViewConfig }) {
   const { selectedIndex, selectedHandle, whereExpr, pickerExpr, totalCount, loadedCount, revision } = snapshot;
   const [page, setPage] = useState(() => selectionPage() ?? 0);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+  // The selected card still has to be scrolled to (see below).
+  const revealing = useRef(selectionPage() !== null);
 
   /** The page the selected record is on; null when it's too far down. */
   function selectionPage(): number | null {
@@ -149,8 +155,13 @@ export function CardList({ view }: { view: ViewConfig }) {
     lastOrder.current = order;
     const hadIt = selectedHandle !== null && lastSelected.current.includes(selectedHandle);
     lastSelected.current = snapshot.selectedHandles;
-    if (startsOver) setPage(0);
-    else if (changed || !hadIt) setPage((current) => selectionPage() ?? (changed ? 0 : current));
+    if (startsOver) {
+      revealing.current = false;
+      setPage(0);
+    } else if (changed || !hadIt) {
+      revealing.current = selectionPage() !== null;
+      setPage((current) => selectionPage() ?? (changed ? 0 : current));
+    }
   }, [search, order, selectedHandle, snapshot.selectedHandles]);
 
   const pageCount = Math.max(1, Math.ceil(totalCount / CARDS_PER_PAGE));
@@ -172,6 +183,23 @@ export function CardList({ view }: { view: ViewConfig }) {
     () => (count > 0 ? store.getRows(first, count) : []),
     [store, first, count, loadedCount, revision, settingsVersion],
   );
+
+  // Scrolls a newly selected card into view: after a link, say, it can be
+  // below the fold of its page. Until every card above it has loaded, they
+  // can still grow and push it down. Only the cards scroll, not the window:
+  // on a phone the link that was followed is further down.
+  useEffect(() => {
+    if (!revealing.current || selectedIndex === null) return;
+    const card = gridRef.current?.children[selectedIndex - first];
+    const pane = scrollRef.current;
+    if (!card || !pane) return;
+    const { top, bottom } = card.getBoundingClientRect();
+    const view = pane.getBoundingClientRect();
+    if (top < view.top) pane.scrollTop -= view.top - top + SCROLL_MARGIN;
+    else if (bottom > view.bottom) pane.scrollTop += bottom - view.bottom + SCROLL_MARGIN;
+    if (rows.slice(0, selectedIndex - first + 1).every(Boolean) && rows.length > selectedIndex - first) revealing.current = false;
+  }, [rows, first, selectedIndex, selectedHandle]);
+
   const valueOf = (row: unknown[], key: string) => row[indexByKey.get(key) ?? -1];
   const handleOf = (row: unknown[]) => String(valueOf(row, "handle"));
   // A record's handle and when the row it's shown in last changed.
@@ -270,7 +298,7 @@ export function CardList({ view }: { view: ViewConfig }) {
         {totalCount === 0 && snapshot.status === "ready" && (
           <Text size="sm" c="dimmed">{t("No matches")}</Text>
         )}
-        <div className={classes.grid}>
+        <div className={classes.grid} ref={gridRef}>
           {Array.from({ length: count }, (_, i) => renderCard(rows[i], first + i))}
         </div>
       </div>
@@ -287,7 +315,10 @@ export function CardList({ view }: { view: ViewConfig }) {
               page={shownPage + 1}
               pageCount={pageCount}
               showLast={!store.loadsOnDemand() || totalCount <= Math.max(loadedCount, FOLLOW_ROWS)}
-              onChange={(next) => setPage(next - 1)}
+              onChange={(next) => {
+                revealing.current = false;
+                setPage(next - 1);
+              }}
             />
           )}
         </div>
