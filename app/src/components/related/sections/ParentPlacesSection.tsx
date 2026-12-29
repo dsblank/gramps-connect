@@ -36,9 +36,8 @@ type Row = { ref: RawRef; target: unknown };
  * alongside them; each row can be removed, given a date (a PlaceRef's own
  * "enclosed by this place during ..." range) and, with more than one,
  * dragged by its grip (SortableList.tsx) to reorder -- the first undated
- * one is what titles are built from. Neither
- * place editor shows placeref_list at all, so this section is also the
- * only place the hierarchy is ever visible. */
+ * one is what titles are built from. The place editors list, add, reorder
+ * and remove enclosing places too; dates and "between" are only here. */
 export function ParentPlacesSection({ detail, onNavigate, onRefetch }: SectionProps) {
   const order = useOptimisticOrder<Row>(zipRefs(detail.placeref_list, detail.extended?.places), detail);
   const rows = order.rows;
