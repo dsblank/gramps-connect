@@ -135,6 +135,24 @@ export function displayServerDate(text: string): string {
   }
 }
 
+/** The event itself, for working with its date; null when there's none.
+ * Until the Events cache can answer, its date is read from the server's
+ * text. */
+export function lifeEvent(obj: ObjectWithEvents | null | undefined, which: Which): { date: GrampsDate | null } | null {
+  if (!obj) return null;
+  const event = resolveEvent(obj, which);
+  if (event === "none") return null;
+  if (event) return { date: event.date };
+  const text = obj.profile?.[which]?.date;
+  if (!text) return which === "death" && (obj.death_ref_index ?? -1) >= 0 ? { date: null } : null;
+  try {
+    const date = parseDate(text, { locale: "en" });
+    return { date: date.text ? parseDisplayDate(text) : date };
+  } catch {
+    return { date: null };
+  }
+}
+
 /** A person's birth/death or a family's marriage date as display text, ""
  * when there's none. */
 export function lifeEventDate(obj: ObjectWithEvents | null | undefined, which: Which): string {

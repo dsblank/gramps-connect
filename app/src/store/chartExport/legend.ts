@@ -78,6 +78,7 @@ export function drawLegend(svg: SVGSVGElement, layout: LegendLayout, left: numbe
     rect.setAttribute("height", String(SWATCH));
     rect.setAttribute("rx", "3");
     rect.setAttribute("fill", item.entry.color);
+    if (item.entry.opacity != null) rect.setAttribute("opacity", String(item.entry.opacity));
     rect.setAttribute("stroke", "rgba(0, 0, 0, 0.15)");
     g.appendChild(rect);
     const text = document.createElementNS(SVG_NS, "text");

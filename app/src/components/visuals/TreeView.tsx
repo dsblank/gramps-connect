@@ -26,6 +26,8 @@ import { countDescendants, foldRepeatedPeople } from "../../charts/fanDescendant
 import { findPalette, ORIGINAL_PALETTE_ID, palettesFor, type FanPalette, type PaletteScheme } from "../../charts/fanPalettes";
 import { TreeChart, type TreeChartHandle } from "./TreeChart";
 import { ChartLegend } from "./ChartLegend";
+import { useAliveYears } from "./useAliveYears";
+import { YearSpanControl } from "./YearSpanControl";
 import { ChartGoqlInput } from "./ChartGoqlInput";
 import { fetchMatchingHandles, loadChartFilters, type ChartFilter } from "../../store/chartFilters";
 import { loadChartColorPreference, saveChartColorPreference } from "../../store/chartColorPreference";
@@ -754,6 +756,20 @@ export function TreeView({ subject }: { subject: VisualSubject | null }) {
     }
     return [...seen.values()];
   }, [chartStyle, fanDisplayTree, trees, familyAncestorCluster, familyDescendantTree, spouseClustersByHandle]);
+  // "Show who was alive", in every chart but Relationship.
+  // Generations also names each child's other parent ("with Jane Smith").
+  const alivePeople = useMemo(() => {
+    if (chartStyle !== "family" || !familyDescendantTree) return chartPeople;
+    const people = new Map(chartPeople.map((p) => [p.handle, p]));
+    const walk = (n: TreeNode) => {
+      const partner = n.familySpouseHandle ? getLoadedPerson(n.familySpouseHandle) : undefined;
+      if (partner) people.set(partner.handle, partner);
+      n.children?.forEach(walk);
+    };
+    walk(familyDescendantTree);
+    return [...people.values()];
+  }, [chartStyle, chartPeople, familyDescendantTree, getLoadedPerson]);
+  const alive = useAliveYears(alivePeople, root?.handle ?? null);
   const chartAttributeTypes = useMemo(() => attributeTypesIn(chartPeople), [chartPeople]);
   const effectiveAttributeType =
     colorAttributeType && chartAttributeTypes.some((a) => a.type === colorAttributeType)
@@ -1144,7 +1160,7 @@ export function TreeView({ subject }: { subject: VisualSubject | null }) {
       }
       toolbar={
         subject && root ? (
-          <Group gap="sm" wrap="nowrap">
+          <Group gap="sm" wrap="wrap">
             <SegmentedControl
               size="xs"
               value={chartStyle}
@@ -1179,6 +1195,20 @@ export function TreeView({ subject }: { subject: VisualSubject | null }) {
                 }}
               />
             )}
+            {chartStyle !== "relationship" && (
+              <YearSpanControl
+                label={t("Show who was alive")}
+                on={alive.on}
+                onToggle={alive.setOn}
+                span={alive.span}
+                onPick={alive.pick}
+                onDrag={alive.pick}
+                bounds={alive.bounds}
+                changes={alive.changes}
+                previousLabel={t("Previous birth or death")}
+                nextLabel={t("Next birth or death")}
+              />
+            )}
           </Group>
         ) : undefined
       }
@@ -1197,7 +1227,7 @@ export function TreeView({ subject }: { subject: VisualSubject | null }) {
         ) : chartStyle === "fan" ? (
           fanTree ? (
             <ChartStatus
-              above={<>{personColoring && <ChartLegend entries={personColoring.legend} />}{filterNote}</>}
+              above={<>{alive.on && <ChartLegend entries={alive.legend} />}{personColoring && <ChartLegend entries={personColoring.legend} />}{filterNote}</>}
               hint={t("drag to pan · scroll to zoom · click a wedge for details · ctrl+drag to rotate (add shift for 15° steps)")}
             >
                 <Text size="xs" c="dimmed">{t("Color:")}</Text>
@@ -1262,7 +1292,7 @@ export function TreeView({ subject }: { subject: VisualSubject | null }) {
         ) : chartStyle === "family" ? (
           familyAncestorCluster ? (
             <ChartStatus
-              above={<>{personColoring && <ChartLegend entries={personColoring.legend} />}{filterNote}</>}
+              above={<>{alive.on && <ChartLegend entries={alive.legend} />}{personColoring && <ChartLegend entries={personColoring.legend} />}{filterNote}</>}
               hint={t('drag to pan · click a person for details · "+" reveals parents/siblings (up) or children (down) · "−" collapses a revealed branch back down (no data is lost -- "+" brings it right back)')}
             >
                 <Text size="xs" c="dimmed">{t("Color:")}</Text>
@@ -1289,14 +1319,14 @@ export function TreeView({ subject }: { subject: VisualSubject | null }) {
                   onChange={(e) => setFamilyCompact(e.currentTarget.checked)}
                 />
                 <DownloadImageButton
-                  getSvg={() => snapshotHtmlChart(familyGraphRef.current, { legend: personColoring?.legend })}
+                  getSvg={() => snapshotHtmlChart(familyGraphRef.current, { legend: [...alive.legend, ...(personColoring?.legend ?? [])] })}
                   filename={`generations-${(root?.label ?? "tree").replace(/[^\p{L}\p{N}]+/gu, "-")}`}
                 />
             </ChartStatus>
           ) : undefined
         ) : trees ? (
           <ChartStatus
-            above={<>{personColoring && <ChartLegend entries={personColoring.legend} />}{filterNote}</>}
+            above={<>{alive.on && <ChartLegend entries={alive.legend} />}{personColoring && <ChartLegend entries={personColoring.legend} />}{filterNote}</>}
             hint={manualExpandOnly
               ? t("drag to pan · scroll to zoom · click a person for details · click + to reveal more, − to fold back")
               : t("drag to pan · scroll to zoom · click a person for details · pan toward the edges to reveal more, or click + (− folds back)")}
@@ -1341,6 +1371,8 @@ export function TreeView({ subject }: { subject: VisualSubject | null }) {
           personColoring={personColoring}
           palette={fanPalette}
           flipLabels={fanFlipLabels}
+          aliveLooks={alive.looks}
+          aliveLegend={alive.legend}
         />
       )}
       {chartStyle === "family" && familyAncestorCluster && (
@@ -1364,6 +1396,7 @@ export function TreeView({ subject }: { subject: VisualSubject | null }) {
           onSelectedHidden={() => setSelectedHandle(null)}
           compact={familyCompact}
           personColoring={personColoring}
+          aliveLooks={alive.looks}
           exportRootRef={familyGraphRef}
         />
       )}
@@ -1381,6 +1414,8 @@ export function TreeView({ subject }: { subject: VisualSubject | null }) {
           autoExpandEnabled={!manualExpandOnly}
           expandCenterHandle={expandCenterHandle}
           personColoring={personColoring}
+          aliveLooks={alive.looks}
+          aliveLegend={alive.legend}
         />
       )}
       {selectedPerson && chartStyle !== "relationship" && (

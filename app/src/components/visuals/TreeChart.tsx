@@ -3,7 +3,8 @@ import { useComputedColorScheme } from "@mantine/core";
 import { zoomTransform, type ZoomTransform } from "d3-zoom";
 import { renderTreeChart } from "../../charts/treeChart";
 import type { TreeNode } from "../../store/treeData";
-import type { PersonColoring } from "../../charts/personColors";
+import type { LegendEntry, PersonColoring } from "../../charts/personColors";
+import { applyAliveLooks, type AliveLook } from "../../charts/aliveYears";
 import { setExportLegend } from "../../store/chartExport/legend";
 import { useDisplayFormatVersion } from "../../store/placeIndex";
 
@@ -61,6 +62,10 @@ interface TreeChartProps {
   expandCenterHandle: string | null;
   /** "Color by tag/attribute" (charts/personColors.ts); null for gender. */
   personColoring?: PersonColoring | null;
+  /** "Show who was alive" (charts/aliveYears.ts): how each person looks,
+   * and its lines in an exported picture's legend. */
+  aliveLooks?: ReadonlyMap<string, AliveLook> | null;
+  aliveLegend?: readonly LegendEntry[];
 }
 
 /** Same escape hatch as FanChart.tsx's own FanChartHandle -- the live
@@ -79,7 +84,7 @@ export interface TreeChartHandle {
  * `dark` (see its own `seriesColor(dark)`). */
 export const TreeChart = forwardRef<TreeChartHandle, TreeChartProps>(function TreeChart({
   ancestorTree, descendantTree, selectedHandle, onSelectPerson, token, onExpand, onCollapse, expandingKeys,
-  autoExpandEnabled, expandCenterHandle, personColoring,
+  autoExpandEnabled, expandCenterHandle, personColoring, aliveLooks, aliveLegend,
 }, ref) {
   const containerRef = useRef<HTMLDivElement>(null);
   useImperativeHandle(ref, () => ({
@@ -148,7 +153,6 @@ export const TreeChart = forwardRef<TreeChartHandle, TreeChartProps>(function Tr
       centerOnSelect: centerHandle !== null,
       personColoring,
     });
-    setExportLegend(svg, personColoring?.legend);
     container.replaceChildren(svg);
 
     // Auto-expand-on-reveal: watches every boundary marker
@@ -196,6 +200,19 @@ export const TreeChart = forwardRef<TreeChartHandle, TreeChartProps>(function Tr
 
     return () => io.disconnect();
   }, [
+    ancestorTree, descendantTree, size.width, size.height, selectedHandle, onSelectPerson, dark, token, onExpand,
+    onCollapse, expandingKeys, autoExpandEnabled, expandCenterHandle, displayVersion, personColoring,
+  ]);
+
+  // After the drawing effect, so it also covers a chart just redrawn: that
+  // one's dependencies are repeated here. On its own, a change of years
+  // only fades people.
+  useEffect(() => {
+    const svg = containerRef.current?.querySelector("svg");
+    if (!svg) return;
+    applyAliveLooks(svg, aliveLooks);
+    setExportLegend(svg, [...(aliveLegend ?? []), ...(personColoring?.legend ?? [])]);
+  }, [aliveLooks, aliveLegend, 
     ancestorTree, descendantTree, size.width, size.height, selectedHandle, onSelectPerson, dark, token, onExpand,
     onCollapse, expandingKeys, autoExpandEnabled, expandCenterHandle, displayVersion, personColoring,
   ]);

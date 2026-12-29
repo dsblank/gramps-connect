@@ -10,7 +10,7 @@
 // and below it; a click opens the place's details card (the same card as
 // the other charts, ChartChrome.tsx); a double-click makes it the root.
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ActionIcon, Badge, Box, Button, Group, RangeSlider, Stack, Switch, Text, Tooltip } from "@mantine/core";
+import { Badge, Box, Button, Group, Stack, Text } from "@mantine/core";
 import { select } from "d3-selection";
 import "d3-transition";
 import { zoom, zoomIdentity, type ZoomBehavior, type ZoomTransform } from "d3-zoom";
@@ -35,6 +35,7 @@ import { MAP_PIN_COLOR, usePlaceMapPicture } from "../MapPicture";
 import { ChartDetailsCard, ChartStatus } from "./ChartChrome";
 import { DownloadImageButton } from "./DownloadImageButton";
 import { VisualFrame } from "./VisualFrame";
+import { YearSpanControl, yearSpanText } from "./YearSpanControl";
 
 /** Zoomed out further than this, cards turn compact (one line). */
 const COMPACT_BELOW = 0.42;
@@ -71,7 +72,6 @@ export function PlacesInTimeView({ subject }: { subject: VisualSubject }) {
   }, [complete, thisYear]);
   const [spanOn, setSpanOn] = useState(false);
   const [chosenSpan, setChosenSpan] = useState<[number, number] | null>(null);
-  const [dragSpan, setDragSpan] = useState<[number, number] | null>(null);
   const defaultYear = Math.max(yearBounds[0], Math.min(1900, yearBounds[1]));
   const span: [number, number] = chosenSpan ?? [defaultYear, defaultYear];
   const years = spanOn ? span : null;
@@ -221,15 +221,7 @@ export function PlacesInTimeView({ subject }: { subject: VisualSubject }) {
     setInsideLimit((m) => new Map(m).set(card.handle, (m.get(card.handle) ?? MAX_INSIDE) + MORE_STEP));
   };
 
-  // ◀ ▶: the previous or next year something shown here changes.
-  const step = (dir: -1 | 1) => {
-    const at = dir < 0 ? span[0] : span[1];
-    const y = dir < 0 ? [...ticks].reverse().find((v) => v < at) : ticks.find((v) => v > at);
-    if (y !== undefined) pickSpan([y, y]);
-  };
-  const shownSpan = dragSpan ?? span;
-  const spanText = shownSpan[0] === shownSpan[1] ? String(shownSpan[0]) : `${shownSpan[0]}–${shownSpan[1]}`;
-  const yearsText = spanOn ? spanText : "";
+  const yearsText = spanOn ? yearSpanText(span) : "";
 
   const rootCard = layout?.byKey.get(root);
   const notFound = !!index && !rootCard;
@@ -244,35 +236,18 @@ export function PlacesInTimeView({ subject }: { subject: VisualSubject }) {
       error={null}
       empty={notFound ? <Text size="sm" c="dimmed" ta="center">{t("This place isn't in the tree.")}</Text> : undefined}
       toolbar={
-        <Group gap="md" wrap="nowrap" style={{ flex: 1 }}>
-          <Switch size="xs" label={t("Select time span")} checked={spanOn} onChange={(e) => setSpanOn(e.currentTarget.checked)} />
-          <Tooltip label={t("Previous change")} withArrow>
-            <ActionIcon variant="default" size="sm" onClick={() => step(-1)} aria-label={t("Previous change")}>◀</ActionIcon>
-          </Tooltip>
-          <Box style={{ flex: 1, minWidth: 160, opacity: spanOn ? 1 : 0.5 }}>
-            <RangeSlider
-              size="xs"
-              min={yearBounds[0]}
-              max={yearBounds[1]}
-              minRange={0}
-              value={shownSpan}
-              onChange={setDragSpan}
-              onChangeEnd={(v) => {
-                setDragSpan(null);
-                pickSpan(v);
-              }}
-              label={null}
-              marks={ticks.filter((y) => y >= yearBounds[0] && y <= yearBounds[1]).map((value) => ({ value }))}
-              aria-label={t("Time span")}
-            />
-          </Box>
-          <Tooltip label={t("Next change")} withArrow>
-            <ActionIcon variant="default" size="sm" onClick={() => step(1)} aria-label={t("Next change")}>▶</ActionIcon>
-          </Tooltip>
-          <Text size="xs" fw={600} c={spanOn ? undefined : "dimmed"} style={{ fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap", minWidth: "6.5em" }}>
-            {spanOn ? spanText : t("Any date")}
-          </Text>
-        </Group>
+        <YearSpanControl
+          label={t("Select time span")}
+          on={spanOn}
+          onToggle={setSpanOn}
+          span={span}
+          onPick={pickSpan}
+          bounds={yearBounds}
+          changes={ticks}
+          previousLabel={t("Previous change")}
+          nextLabel={t("Next change")}
+          offText={t("Any date")}
+        />
       }
       status={
         <ChartStatus

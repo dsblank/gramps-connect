@@ -21,6 +21,7 @@ import {
 } from "react";
 import { ActionIcon, Avatar, Badge, Divider, Group, Paper, Stack, Text } from "@mantine/core";
 import { NO_DATA_COLOR, type PersonColoring } from "../../charts/personColors";
+import { VEIL, type AliveLook } from "../../charts/aliveYears";
 import {
   groupChildrenByFamily, groupSiblingsByParents, personThumbnailUrl,
   type ClusterSibling, type FamilyClusterNode, type SiblingGroup, type TreeNode, type TreePersonRaw,
@@ -416,17 +417,19 @@ interface FamilySquareCardProps {
   compact?: boolean;
   /** See SharedProps' own doc comment. */
   personColoring?: PersonColoring | null;
+  aliveLooks?: ReadonlyMap<string, AliveLook> | null;
 }
 
 function FamilySquareCard({
   person, token, selected, highlighted, relationText, onSelect, onExpand, canExpand, expanding,
-  onCollapse, canCollapse, expandDirection, cardRef, pulse, compact, personColoring,
+  onCollapse, canCollapse, expandDirection, cardRef, pulse, compact, personColoring, aliveLooks,
 }: FamilySquareCardProps) {
   // Date badges follow the display settings (lifeEventDates.ts).
   useDisplayFormatVersion();
   const name = [person.profile?.name_given, person.profile?.name_surname].filter(Boolean).join(" ") || t("(unnamed person)");
   const image = useApiImageSrc(!compact && token ? personThumbnailUrl(token, person, 100) : null);
   const thumb = image.src;
+  const veil = VEIL[aliveLooks?.get(person.handle) ?? "alive"];
   return (
     <Paper
       ref={cardRef}
@@ -496,6 +499,14 @@ function FamilySquareCard({
           {relationText && <Badge size="xs" variant="light" color="gray">{relationText}</Badge>}
         </Stack>
       )}
+      {veil > 0 && (
+        <div
+          style={{
+            position: "absolute", inset: 0, borderRadius: "var(--mantine-radius-sm)",
+            background: "var(--mantine-color-body)", opacity: veil, pointerEvents: "none",
+          }}
+        />
+      )}
       {canExpand && onExpand && (
         <ExpandMarker position={expandDirection === "up" ? "top" : "bottom"} onClick={onExpand} expanding={expanding} />
       )}
@@ -562,6 +573,9 @@ interface SharedProps {
   /** "Color by tag/attribute/filter" (charts/personColors.ts): every card
    * gets a colored bar on its left edge; null leaves cards plain. */
   personColoring: PersonColoring | null;
+  /** "Show who was alive" (charts/aliveYears.ts): fades each card to match;
+   * null leaves them as they are. */
+  aliveLooks?: ReadonlyMap<string, AliveLook> | null;
   /** Everyone who already has a card in this render: filled in before the
    * walk with the main graph (ancestor clusters and descendants), then by
    * spouseClusterInfos as it places each spouse -- so "Show spouses" never
@@ -612,7 +626,7 @@ function SiblingGroupBox({
                 onSelect={() => shared.onSelectPerson(sib.person.handle)}
                 cardRef={shared.getCardRef(sib.person.handle)}
                 pulse={shared.pulsingHandle === sib.person.handle}
-                personColoring={shared.personColoring}
+                personColoring={shared.personColoring} aliveLooks={shared.aliveLooks}
                 compact
               />
             ))}
@@ -630,7 +644,7 @@ function SiblingGroupBox({
                 onSelect={() => shared.onSelectPerson(sib.person.handle)}
                 cardRef={shared.getCardRef(sib.person.handle)}
                 pulse={shared.pulsingHandle === sib.person.handle}
-                personColoring={shared.personColoring}
+                personColoring={shared.personColoring} aliveLooks={shared.aliveLooks}
               />
             ))}
           </Group>
@@ -649,11 +663,11 @@ function SiblingGroupBox({
  * these children's other parent is, when that parent has no card of their
  * own on the graph (spouses not expanded), so the line from one parent
  * down to the box doesn't leave the other one a mystery. */
-function OtherParentCaption({ person }: { person: TreePersonRaw }) {
+function OtherParentCaption({ person, look = "alive" }: { person: TreePersonRaw; look?: AliveLook }) {
   useDisplayFormatVersion();
   const name = [person.profile?.name_given, person.profile?.name_surname].filter(Boolean).join(" ") || t("(unnamed person)");
   return (
-    <Group gap={4} mb={8} justify="center" wrap="wrap">
+    <Group gap={4} mb={8} justify="center" wrap="wrap" style={{ opacity: 1 - VEIL[look] }}>
       <Text size="xs" c="dimmed">{t("with")}</Text>
       <Text size="xs" fw={500}>{name}</Text>
       {personDateBadges(person)}
@@ -684,7 +698,7 @@ function ChildrenGroupBox({
       ref={shared.getBoxRef(boxKey)}
       style={{ border: "1px dashed var(--mantine-color-default-border)", borderRadius: 10, padding: 10 }}
     >
-      {otherParent && <OtherParentCaption person={otherParent} />}
+      {otherParent && <OtherParentCaption person={otherParent} look={shared.aliveLooks?.get(otherParent.handle)} />}
       {shared.compact ? (
         <Stack gap="xs">
           {cards.map((child) => (child.person ? (
@@ -703,7 +717,7 @@ function ChildrenGroupBox({
               expandDirection="down"
               cardRef={shared.getCardRef(child.person.handle)}
               pulse={shared.pulsingHandle === child.person.handle}
-              personColoring={shared.personColoring}
+              personColoring={shared.personColoring} aliveLooks={shared.aliveLooks}
               compact
             />
           ) : null))}
@@ -726,7 +740,7 @@ function ChildrenGroupBox({
               expandDirection="down"
               cardRef={shared.getCardRef(child.person.handle)}
               pulse={shared.pulsingHandle === child.person.handle}
-              personColoring={shared.personColoring}
+              personColoring={shared.personColoring} aliveLooks={shared.aliveLooks}
             />
           ) : null))}
         </Group>
@@ -1183,7 +1197,7 @@ export function FamilyGraphView({
   const sharedProps: SharedProps = {
     token: shared.token, selectedHandle: shared.selectedHandle, onSelectPerson: shared.onSelectPerson,
     getCardRef, getCardNode, pulsingHandle, spouseClustersByHandle: shared.spouseClustersByHandle, getPerson: shared.getPerson,
-    compact: shared.compact, getBoxRef, getBoxNode, personColoring: shared.personColoring,
+    compact: shared.compact, getBoxRef, getBoxNode, personColoring: shared.personColoring, aliveLooks: shared.aliveLooks,
     placedHandles: ancestorCluster ? mainGraphHandles(ancestorCluster, descendantTree) : new Set(),
   };
   const rows = new Map<number, ReactNode[]>();

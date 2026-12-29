@@ -139,7 +139,7 @@ describe("renderFanChart, descendants", () => {
   const options = {
     bboxWidth: 800, bboxHeight: 600, direction: "descendants" as const, colorScheme: "gen" as const,
   };
-  const fills = (svg: SVGSVGElement) => [...svg.querySelectorAll("g.wedge > path")].map((p) => p.getAttribute("fill"));
+  const fills = (svg: SVGSVGElement) => [...svg.querySelectorAll("g.wedge > path:not([data-alive-veil])")].map((p) => p.getAttribute("fill"));
 
   it("hatches only people without the dates to place them", () => {
     const root = who("root", "1900-1980", [who("alive", "1990"), who("undated")]);
@@ -179,7 +179,7 @@ describe("Show lifespan, ancestors", () => {
     const born = String(new Date().getFullYear() - 40);
     const svg = renderFanChart(who("root", born, [who("father", "1900-1980"), {}]), options);
     expect(data(svg)[0]).toMatchObject({ innerR: 0, undated: false });
-    expect(svg.querySelector("g.wedge > path")!.getAttribute("fill")).not.toBe("url(#fan-hatch)");
+    expect(svg.querySelector("g.wedge > path:not([data-alive-veil])")!.getAttribute("fill")).not.toBe("url(#fan-hatch)");
   });
 
   it("leaves the middle, with the name, to a root whose parents are living too", () => {
