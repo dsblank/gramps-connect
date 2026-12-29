@@ -2,7 +2,8 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "re
 import { zoomTransform, type ZoomTransform } from "d3-zoom";
 import { ActionIcon, Tooltip } from "@mantine/core";
 import { renderFanChart, resetFanRotation, treeMaxDepth, type FanColorScheme, type FanDirection } from "../../charts/fanChart";
-import type { PersonColoring } from "../../charts/personColors";
+import type { LegendEntry, PersonColoring } from "../../charts/personColors";
+import { applyAliveLooks, type AliveLook } from "../../charts/aliveYears";
 import { setExportLegend } from "../../store/chartExport/legend";
 import { t } from "../../i18n/i18n";
 import type { TreeNode } from "../../store/treeData";
@@ -24,6 +25,10 @@ interface FanChartProps {
   colorScheme: FanColorScheme;
   /** For the "tag"/"attribute" schemes (charts/personColors.ts). */
   personColoring?: PersonColoring | null;
+  /** "Show who was alive" (charts/aliveYears.ts): how each person looks,
+   * and its lines in an exported picture's legend. */
+  aliveLooks?: ReadonlyMap<string, AliveLook> | null;
+  aliveLegend?: readonly LegendEntry[];
   /** TreeView.tsx's own "Palette" choice for the "gen"/"death" schemes
    * (charts/fanPalettes.ts); null for Original. */
   palette?: FanPalette | null;
@@ -59,7 +64,7 @@ export interface FanChartHandle {
  *  - a fresh *selection* (not just this handle being still-selected across
  *    an unrelated rebuild) asks renderFanChart to animate-center on it. */
 export const FanChart = forwardRef<FanChartHandle, FanChartProps>(function FanChart(
-  { tree, direction, selectedHandle, onSelectPerson, sizeByLifespan, colorScheme, personColoring, palette = null, flipLabels },
+  { tree, direction, selectedHandle, onSelectPerson, sizeByLifespan, colorScheme, personColoring, palette = null, flipLabels, aliveLooks, aliveLegend },
   ref,
 ) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -145,9 +150,18 @@ export const FanChart = forwardRef<FanChartHandle, FanChartProps>(function FanCh
       centerHandle: selectedHandle,
       centerOnSelect: justSelected && !shouldFit,
     });
-    setExportLegend(svg, personColoring?.legend);
     container.replaceChildren(svg);
   }, [tree, direction, size.width, size.height, selectedHandle, onSelectPerson, sizeByLifespan, maxAge, colorScheme, personColoring, palette, flipLabels, displayVersion]);
+
+  // After the drawing effect, so it also covers a chart just redrawn: that
+  // one's dependencies are repeated here. On its own, a change of years
+  // only fades people.
+  useEffect(() => {
+    const svg = containerRef.current?.querySelector("svg");
+    if (!svg) return;
+    applyAliveLooks(svg, aliveLooks);
+    setExportLegend(svg, [...(aliveLegend ?? []), ...(personColoring?.legend ?? [])]);
+  }, [aliveLooks, aliveLegend, tree, direction, size.width, size.height, selectedHandle, onSelectPerson, sizeByLifespan, maxAge, colorScheme, personColoring, palette, flipLabels, displayVersion]);
 
   const wrapped = ((rotation % 360) + 360) % 360;
   const rotated = wrapped > 0.01 && wrapped < 359.99;

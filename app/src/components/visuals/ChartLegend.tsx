@@ -13,7 +13,7 @@ export function ChartLegend({ entries }: { entries: LegendEntry[] }) {
           <Box
             w={12}
             h={12}
-            style={{ borderRadius: 3, backgroundColor: e.color, flexShrink: 0, border: "1px solid rgba(0, 0, 0, 0.15)" }}
+            style={{ borderRadius: 3, backgroundColor: e.color, opacity: e.opacity, flexShrink: 0, border: "1px solid rgba(0, 0, 0, 0.15)" }}
           />
           <Text size="xs">{e.label}</Text>
           {e.count != null && <Text size="xs" c="dimmed">{e.count}</Text>}

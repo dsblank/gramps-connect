@@ -356,6 +356,20 @@ function treeChartCore(
     .attr("fill", "var(--mantine-color-dimmed)")
     .text((d) => clipString(`†${lifeEventDate(d.data.person, "death")}`, textWidth(d)));
 
+  // The veil that fades someone (aliveYears.ts), over the box and the bar
+  // on its left edge but under the +/− markers.
+  withPerson
+    .append("rect")
+    .attr("data-alive-veil", (d) => d.data.person!.handle)
+    .attr("display", "none")
+    .attr("x", -BOX_WIDTH / 2 - 4)
+    .attr("y", -BOX_HEIGHT / 2)
+    .attr("width", BOX_WIDTH + 4)
+    .attr("height", BOX_HEIGHT)
+    .attr("rx", 8)
+    .attr("fill", "var(--mantine-color-body)")
+    .attr("pointer-events", "none");
+
   // Boundary marker: an IntersectionObserver target *and* a click target on
   // any box at the edge of the loaded tree with further known ancestors/
   // descendants (TreeNode.hasMore, set by treeData.ts's own recursion

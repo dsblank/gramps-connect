@@ -58,6 +58,16 @@ describe("FamilyGraphView", () => {
     expect(screen.getByText("Jane Brown")).toBeTruthy();
   });
 
+  it("fades cards and the other parent's name by who was alive", () => {
+    const looks = new Map([["P", "alive"], ["M", "maybe"], ["C", "not"]] as const);
+    const { container } = renderWithProviders(<FamilyGraphView {...props([father, mother, child], { aliveLooks: looks })} />);
+    const veil = (handle: string) =>
+      [...container.querySelectorAll<HTMLElement>(`[data-person-handle="${handle}"] > div`)].find((el) => el.style.opacity)?.style.opacity;
+    expect(veil("P")).toBeUndefined();
+    expect(Number(veil("C"))).toBeGreaterThan(0.5);
+    expect(screen.getByText("with").parentElement!.style.opacity).toBe("0.5");
+  });
+
   it("shows no caption while the other parent isn't loaded", () => {
     renderWithProviders(<FamilyGraphView {...props([father, child])} />);
     expect(screen.queryByText("with")).toBeNull();

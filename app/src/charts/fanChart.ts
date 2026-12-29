@@ -1230,6 +1230,14 @@ export function renderFanChart(
         .text(line.text);
     }
   });
+  // The veil that fades someone (aliveYears.ts), over their name too.
+  withPerson
+    .append("path")
+    .attr("data-alive-veil", (d) => d.node!.person!.handle)
+    .attr("display", "none")
+    .attr("d", (d) => arcGen(d))
+    .attr("fill", "var(--mantine-color-body)")
+    .attr("pointer-events", "none");
   orientFanLabels(svg.node()!, rotation);
   // An export drawn upright (or otherwise turned) re-points its copy's
   // labels for that rotation, not the one on screen.

@@ -40,6 +40,8 @@ export interface TagInfo {
 
 export interface LegendEntry {
   color: string;
+  /** The swatch's, for a look that's faded rather than colored; default 1. */
+  opacity?: number;
   label: string;
   /** People in the chart with this color; absent for a gradient's end
    * labels, which don't stand for a group. */
