@@ -234,6 +234,34 @@ describe("CardList", () => {
     expect(fake.fetchPersonPictures).toHaveBeenCalledTimes(2);
   });
 
+  it("scrolls to a card selected from elsewhere, once those above it have loaded, but not when turning pages", async () => {
+    // Ten to a screen, 100px each, in a pane 1000px high.
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      const grid = this.parentElement;
+      const pane = grid?.parentElement;
+      if (!this.matches("[class*=card]") || !grid || !pane) return { top: 0, bottom: 1000 } as DOMRect;
+      const top = [...grid.children].indexOf(this) * 100 - pane.scrollTop;
+      return { top, bottom: top + 100 } as DOMRect;
+    });
+    const all = fake.rows;
+    const { container } = renderWithProviders(<CardList view={SOURCE_VIEW} />);
+    const pane = container.querySelector("[class*=scroll]")!;
+    expect(pane.scrollTop).toBe(0);
+    fake.rows = all.slice(0, 30);
+    act(() => setSnapshot({ selectedHandle: "h44", selectedIndex: 44, revision: 1 }));
+    expect(screen.getByText("25–48 of 60")).toBeTruthy();
+    expect(pane.scrollTop).toBe(1104);
+    // The rest arrive: looked at again, then left alone.
+    pane.scrollTop = 0;
+    fake.rows = all;
+    act(() => setSnapshot({ revision: 2 }));
+    expect(pane.scrollTop).toBe(1104);
+    pane.scrollTop = 300;
+    act(() => setSnapshot({ revision: 3 }));
+    expect(pane.scrollTop).toBe(300);
+    vi.restoreAllMocks();
+  });
+
   it("shows a story's image, and no empty tile for one without", async () => {
     fake.rows = ["s1", "s2"].map((h) => rowOf(STORY_VIEW, { title: JSON.stringify({ title: `Story ${h}` }), change: 1 }, h));
     fake.snapshot = { ...fake.snapshot, loadedCount: 2, totalCount: 2 };
