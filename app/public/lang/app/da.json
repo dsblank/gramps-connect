@@ -2764,6 +2764,7 @@
  "This case was saved elsewhere since your last visit, so its saved layout is shown.": "Denne sag er gemt et andet sted siden dit sidste besøg, så dens gemte layout vises.",
  "This change can't be found in the tree's History anymore.": "Denne ændring kan ikke længere findes i slægtsbogens Historik.",
  "This change covered {count} records. Undo puts all of them back as they were before it, not only this one.": "Denne ændring omfattede {count} poster. Fortryd sætter dem alle tilbage, som de var før den, ikke kun denne.",
+ "This changes how titles are shown, not the titles saved on each place. Searching by county uses the saved ones. To update them, select two or more places in the Places list, then choose Titles at the top right.": "Dette ændrer, hvordan titler vises, ikke de titler, der er gemt på hvert sted. Søgning efter amt bruger de gemte titler. For at opdatere dem skal du vælge to eller flere steder på listen Steder og derefter vælge Titler øverst til højre.",
  "This citation": "Denne kildehenvisning",
  "This citation has its own, so it stays as it is.": "Denne kildehenvisning har sin egen, så den forbliver, som den er.",
  "This citation has no pasted text. Add it with Paste its text.": "Denne kildehenvisning har ingen indsat tekst. Tilføj den med Indsæt dens tekst.",

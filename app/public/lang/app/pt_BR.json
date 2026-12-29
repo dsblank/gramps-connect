@@ -2764,6 +2764,7 @@
  "This case was saved elsewhere since your last visit, so its saved layout is shown.": "Este caso foi salvo em outro lugar depois da sua última visita, então a disposição salva é mostrada.",
  "This change can't be found in the tree's History anymore.": "Esta alteração não está mais no Histórico da árvore.",
  "This change covered {count} records. Undo puts all of them back as they were before it, not only this one.": "Esta alteração abrangeu {count} registros. Desfazer traz todos de volta a como eram antes dela, e não só este.",
+ "This changes how titles are shown, not the titles saved on each place. Searching by county uses the saved ones. To update them, select two or more places in the Places list, then choose Titles at the top right.": "Isto muda como os títulos são mostrados, não os títulos salvos em cada lugar. A busca por município usa os salvos. Para atualizá-los, selecione dois ou mais lugares na lista Lugares e escolha Títulos no canto superior direito.",
  "This citation": "Esta citação",
  "This citation has its own, so it stays as it is.": "Esta citação tem o seu próprio, então fica como está.",
  "This citation has no pasted text. Add it with Paste its text.": "Esta citação não tem texto colado. Adicione-o com Colar o texto dela.",

@@ -2685,6 +2685,7 @@
  "This case was saved elsewhere since your last visit, so its saved layout is shown.": "Dieser Fall wurde seit deinem letzten Besuch anderswo gespeichert, daher wird seine gespeicherte Anordnung gezeigt.",
  "This change can't be found in the tree's History anymore.": "Diese Änderung ist im Verlauf des Stammbaums nicht mehr zu finden.",
  "This change covered {count} records. Undo puts all of them back as they were before it, not only this one.": "Diese Änderung umfasste {count} Datensätze. Rückgängig setzt alle auf den Stand vor der Änderung zurück, nicht nur diesen.",
+ "This changes how titles are shown, not the titles saved on each place. Searching by county uses the saved ones. To update them, select two or more places in the Places list, then choose Titles at the top right.": "Das ändert, wie Titel angezeigt werden, nicht die bei jedem Ort gespeicherten Titel. Die Suche nach einem Landkreis nutzt die gespeicherten. Um sie zu aktualisieren, wählen Sie in der Liste Orte mindestens zwei Orte aus und dann oben rechts Titel.",
  "This citation": "Diese Fundstelle",
  "This citation has its own, so it stays as it is.": "Diese Fundstelle hat eine eigene und bleibt daher, wie sie ist.",
  "This citation has no pasted text. Add it with Paste its text.": "Diese Fundstelle hat keinen eingefügten Text. Füge ihn mit „Text der Fundstelle einfügen“ hinzu.",
