@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ActivityEntry } from "../activityLog";
 import type { EditEntry } from "../activityEdits";
-import { buildSessions, collapseRuns, formatDuration, SESSION_GAP_SECONDS } from "../activityTimeline";
+import { buildSessions, collapseRuns, dropRepeats, formatDuration, SESSION_GAP_SECONDS } from "../activityTimeline";
 
 const open = (handle: string, at: number, viewKey = "person"): ActivityEntry => ({ kind: "route", viewKey, handle, at });
 const edit = (handle: string, at: number, txId = at): EditEntry => ({
@@ -79,6 +79,24 @@ describe("collapseRuns", () => {
     const search: ActivityEntry = { kind: "searchAll", query: "x", type: null, at: 1 };
     const list: ActivityEntry = { kind: "route", viewKey: "person", at: 2 };
     expect(collapseRuns(items(search, search, search, list, list, list)).every((r) => r.kind === "item")).toBe(true);
+  });
+});
+
+describe("dropRepeats", () => {
+  const list = (viewKey: string, at: number): ActivityEntry => ({ kind: "route", viewKey, at });
+  const search = (query: string, at: number): ActivityEntry => ({ kind: "searchAll", query, type: null, at });
+
+  it("keeps the newest of each back-to-back run", () => {
+    const kept = dropRepeats([search("x", 6), search("x", 5), list("person", 4), list("person", 3), edit("A", 2), edit("A", 1)]);
+    expect(kept.map((e) => e.at)).toEqual([6, 4, 2]);
+  });
+
+  it("keeps a step repeated after something else", () => {
+    expect(dropRepeats([list("person", 3), list("place", 2), list("person", 1)])).toHaveLength(3);
+  });
+
+  it("keeps steps of one kind that differ", () => {
+    expect(dropRepeats([search("x", 4), search("y", 3), edit("A", 2), edit("B", 1)])).toHaveLength(4);
   });
 });
 

@@ -5,7 +5,7 @@ import { formatHash, isVisualKey, type VisualKey } from "../../hash";
 import { clearActivity, getActivity, getActivityVersion, subscribeActivity, type ActivityEntry } from "../../store/activityLog";
 import { fetchOwnEdits, type EditEntry } from "../../store/activityEdits";
 import {
-  buildSessions, collapseRuns, formatDuration, isHidden, type Session, type TimelineEntry, type TimelineItem, type TimelineRow,
+  buildSessions, collapseRuns, dropRepeats, formatDuration, isHidden, type Session, type TimelineEntry, type TimelineItem, type TimelineRow,
 } from "../../store/activityTimeline";
 import { fetchRecords, recordLabel } from "../../store/homeStats";
 import { ageGroupOf } from "../../store/ageGroups";
@@ -403,19 +403,22 @@ function isRecordOpen(entry: TimelineEntry): boolean {
 
 /** The Home page's Recent activity card body: the newest `limit` steps
  * other than opening a record (the Recently visited card beside it has
- * those), each a link back to it. Edits are read only as far back as those
+ * those), each a link back to it. A step repeated back to back shows once,
+ * at its latest time. Edits are read only as far back as those
  * steps reach (a week when there are none), so the card stays one small
  * read. */
 export function RecentActivityRows({ limit, timeAgo }: { limit: number; timeAgo: (unix: number) => string }) {
   const log = useActivityLog();
-  const visible = log.filter((e) => !isHidden(e) && !isRecordOpen(e));
+  // Newest first, repeats dropped, so `limit` counts rows and not steps.
+  const visible = dropRepeats(log.filter((e) => !isHidden(e) && !isRecordOpen(e)).reverse());
   const after = visible.length >= limit
-    ? visible[visible.length - limit].at
+    ? visible[limit - 1].at
     : Math.floor(Date.now() / 1000) - 7 * 24 * 3600;
   const { edits, loading } = useOwnEdits(after);
   const items = useMemo(
-    () => buildSessions(log, edits).flatMap((s) => s.items).map((it) => it.entry)
-      .filter((e) => !isRecordOpen(e)).slice(0, limit),
+    () => dropRepeats(
+      buildSessions(log, edits).flatMap((s) => s.items).map((it) => it.entry).filter((e) => !isRecordOpen(e)),
+    ).slice(0, limit),
     [log, edits, limit],
   );
   const { labels } = useRecordLabels(items);
