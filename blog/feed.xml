@@ -5,8 +5,169 @@
   <link href="https://dsblank.github.io/gramps-connect/blog/"/>
   <link rel="self" href="https://dsblank.github.io/gramps-connect/blog/feed.xml"/>
   <id>https://dsblank.github.io/gramps-connect/blog/</id>
-  <updated>2026-12-28T00:00:00Z</updated>
+  <updated>2026-12-29T00:00:00Z</updated>
   <author><name>Gramps Connect</name></author>
+  <entry>
+    <title>👓 Viewer mode and Researcher mode</title>
+    <link href="https://dsblank.github.io/gramps-connect/blog/viewer-mode.html"/>
+    <id>https://dsblank.github.io/gramps-connect/blog/viewer-mode.html</id>
+    <updated>2026-12-29T00:00:00Z</updated>
+    <author><name>Doug Blank</name></author>
+    <media:thumbnail url="https://dsblank.github.io/gramps-connect/blog/img/modes-viewer.jpg"/>
+    <summary>Gramps Connect used to show everyone the genealogist&#x27;s screen, and two forum threads explained why that puts people off. Now there are two modes. Viewer mode swaps rows and columns for cards with faces on them, and a first visit to a big tree is much lighter work.</summary>
+    <content type="html">&lt;p&gt;When we designed Gramps Connect, we mirrored some of the original Gramps on
+purpose. Many genealogists have used Gramps for years, and we wanted those moving
+over to feel at home: the same kinds of records, in lists with rows and columns,
+with filters and Gramps IDs where they&amp;rsquo;d expect them.&lt;/p&gt;
+&lt;p&gt;Here is the Gramps desktop app, with Queen Victoria selected:&lt;/p&gt;
+&lt;figure&gt;&lt;img alt=&quot;The Gramps desktop app: a sidebar of record types, a table of eleven people named Hanover with their IDs, genders, birth and death dates, and a panel of filters on the right&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/modes-gramps.jpg&quot; /&gt;&lt;figcaption&gt;Gramps, on the desktop.&lt;/figcaption&gt;&lt;/figure&gt;
+&lt;p&gt;And here she is in Gramps Connect:&lt;/p&gt;
+&lt;figure&gt;&lt;img alt=&quot;The People list as a table of names, births and deaths, with a column of eleven unlabeled icons on the left. On the right is Queen Victoria&#x27;s page: Gramps IDs in brackets, events, citations and many small buttons&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/modes-researcher.jpg&quot; /&gt;&lt;figcaption&gt;Gramps Connect, as everyone used to see it.&lt;/figcaption&gt;&lt;/figure&gt;
+&lt;p&gt;But when you borrow what&amp;rsquo;s familiar, you also take on its baggage. Two threads
+on the Gramps forum showed us how much. Neither was about Gramps Connect, but both
+described a problem it had inherited.&lt;/p&gt;
+&lt;h2&gt;&amp;ldquo;From the 90s&amp;rdquo;&lt;/h2&gt;
+&lt;p&gt;The first was about a review. Mark Millican had
+&lt;a href=&quot;https://gramps.discourse.group/t/genealogy-and-family-tree-software-16-platforms-reviewed-and-ranked-late-2026-update/10337&quot;&gt;ranked 16 genealogy programs&lt;/a&gt;,
+and gave the Gramps desktop app full marks for privacy and for cost. For ease
+of use, it got 5 out of 15. In the discussion that followed, bryndin, who has
+used Gramps for years, was blunter: the design is &amp;ldquo;from the 90s&amp;rdquo;. A later post
+&lt;a href=&quot;https://gramps.discourse.group/t/genealogy-and-family-tree-software-16-platforms-reviewed-and-ranked-late-2026-update/10337/11&quot;&gt;explained what that meant&lt;/a&gt;.
+Older programs expect you to know where things are kept and how to get there.
+Newer ones let you search, and bring what you need to you.&lt;/p&gt;
+&lt;p&gt;That was said of Gramps, but it fits the picture above just as well. Rows, columns, headers to
+click: it looks like a database.&lt;/p&gt;
+&lt;h2&gt;Two audiences&lt;/h2&gt;
+&lt;p&gt;The second was
+&lt;a href=&quot;https://gramps.discourse.group/t/beyond-the-family-tree-using-gramps-web-as-a-platform-for-narrative-family-history/10432&quot;&gt;a thoughtful post by Engelbert Hanzal&lt;/a&gt;,
+who keeps a tree of more than 1,700 people in Gramps Web. A family tree,
+Engelbert says, really has two audiences: those who enjoy genealogy, and those
+who &amp;ldquo;are simply curious about their ancestors&amp;rdquo;. The second group is probably much
+the larger one. And for them:&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;even a well-organised genealogical database can be somewhat intimidating.
+They may not know where to start, what to look for or how to discover some
+of the more interesting material hidden within the database.&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;One of the suggestions was a simpler experience for visitors that still lets
+them reach everything underneath.&lt;/p&gt;
+&lt;p&gt;Put the two together, and the trouble is plain. We had one screen for two kinds
+of people, and we had designed it for only one of them: the genealogist who
+already knew Gramps. That screen is still right for them. Everyone else needed
+another.&lt;/p&gt;
+&lt;h2&gt;One tree, two modes&lt;/h2&gt;
+&lt;p&gt;So Gramps Connect now has two modes. This is the same tree, the same search and
+the same person as before:&lt;/p&gt;
+&lt;figure&gt;&lt;img alt=&quot;The People list as cards, each with a portrait, a name, a birth and a death. The sidebar has seven labeled icons. On the right, Queen Victoria&#x27;s page opens with the sentence &amp;quot;Victoria Hanover is Elizabeth II&#x27;s second great grandmother&amp;quot; and a chart of the five generations between them&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/modes-viewer.jpg&quot; /&gt;&lt;figcaption&gt;Viewer mode: here&amp;rsquo;s the family.&lt;/figcaption&gt;&lt;/figure&gt;
+&lt;h3&gt;Viewer mode&lt;/h3&gt;
+&lt;p&gt;&lt;strong&gt;Viewer mode&lt;/strong&gt; is for people who came to look around and read.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Cards in place of rows.&lt;/strong&gt; Each person has a card with their photo, name
+  and dates. Families show both partners, and stories and articles show their
+  first picture.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;One plain search box.&lt;/strong&gt; Type a name, and the cards narrow to match.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;How you&amp;rsquo;re related, first.&lt;/strong&gt; Tell Gramps Connect which person is you, and
+  each person&amp;rsquo;s page opens with a sentence and a small chart that connect the
+  two of you.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Less of everything else.&lt;/strong&gt; The sidebar has the few places a visitor would
+  go, with their names written under them. Gramps IDs, filters and most of the
+  menus are out of the way.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Nothing is locked away. &lt;strong&gt;Show more&lt;/strong&gt; at the bottom of a page brings back the
+rest of it, and anyone allowed to add photos or fix a date still can.&lt;/p&gt;
+&lt;h3&gt;Researcher mode&lt;/h3&gt;
+&lt;p&gt;&lt;strong&gt;Researcher mode&lt;/strong&gt; is all of Gramps Connect, and it works as it always has.
+If you like your table, with your own columns, filters and Gramplets, it&amp;rsquo;s
+still there.&lt;/p&gt;
+&lt;p&gt;If you&amp;rsquo;d like cards there too, you can have them. In &lt;strong&gt;Preferences → General →
+Appearance&lt;/strong&gt;, set &lt;strong&gt;Lists&lt;/strong&gt; to &lt;strong&gt;Cards&lt;/strong&gt;. Events and places get cards as well,
+and each event&amp;rsquo;s card names the people it&amp;rsquo;s about.&lt;/p&gt;
+&lt;h3&gt;Who gets which?&lt;/h3&gt;
+&lt;p&gt;Guests and Members, who can look but not edit, start in Viewer mode. Everyone
+else starts in Researcher mode. That&amp;rsquo;s only where you start: anyone can switch
+at any time from the menu under their initials, and the choice is remembered.&lt;/p&gt;
+&lt;figure&gt;&lt;img alt=&quot;The menu under the user&#x27;s initials, with Viewer mode, and Researcher mode ticked&quot; src=&quot;https://dsblank.github.io/gramps-connect/blog/img/modes-menu.jpg&quot; /&gt;&lt;figcaption&gt;Switch whenever you like.&lt;/figcaption&gt;&lt;/figure&gt;
+&lt;p&gt;The mode only changes what&amp;rsquo;s on the screen. What someone may see or change
+still depends on the role you gave them.&lt;/p&gt;
+&lt;h2&gt;It&amp;rsquo;s faster, too&lt;/h2&gt;
+&lt;p&gt;Researcher mode was already careful about what it asks for. Think of a research
+trip to an archive. You don&amp;rsquo;t ask for every box on every person. You ask for the
+index, and you copy it down so you won&amp;rsquo;t have to make the trip again.&lt;/p&gt;
+&lt;p&gt;The table works the same way. It asks only for what&amp;rsquo;s in its columns, such as
+names and dates, and leaves the notes, sources and photos until you open
+someone&amp;rsquo;s page. You can start work while the rest of the index is still
+arriving. Then your browser keeps the copy. When you come back, it checks
+whether anything in that list has changed, and if nothing has, it opens your copy
+without asking for the list again.&lt;/p&gt;
+&lt;p&gt;For a researcher, that&amp;rsquo;s a good bargain: one longer first visit, and quick ones
+after that. But a cousin who drops in to find one grandmother doesn&amp;rsquo;t need the
+whole index. They need a page of it.&lt;/p&gt;
+&lt;p&gt;That&amp;rsquo;s what cards make possible. In Viewer mode, People and Families ask for just
+the start of the list, and for more as you turn the pages. Here is a first visit
+to a test tree of 101,518 people, with the server on the same computer:&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;&lt;/th&gt;
+&lt;th&gt;Table: the whole index&lt;/th&gt;
+&lt;th&gt;Cards: the first pages&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;strong&gt;Requests to the server&lt;/strong&gt;&lt;/td&gt;
+&lt;td&gt;102&lt;/td&gt;
+&lt;td&gt;1&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;strong&gt;Data sent&lt;/strong&gt;&lt;/td&gt;
+&lt;td&gt;90 MB&lt;/td&gt;
+&lt;td&gt;0.7 MB&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;strong&gt;Time to finish&lt;/strong&gt;&lt;/td&gt;
+&lt;td&gt;37 seconds&lt;/td&gt;
+&lt;td&gt;0.6 seconds&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;Most trees are far smaller, and the difference shrinks with them: up to a
+thousand people, the whole index was always a single request. It matters most when
+a big tree lives on a small server, such as a home server running
+&lt;a href=&quot;https://dsblank.github.io/gramps-connect/blog/tiny-host.html&quot;&gt;tiny-host&lt;/a&gt; or an inexpensive rented one. Think of a dozen
+cousins all opening your link for the first time after a family reunion.&lt;/p&gt;
+&lt;h2&gt;What&amp;rsquo;s next&lt;/h2&gt;
+&lt;p&gt;Viewer mode is new, and I&amp;rsquo;d like to know how your relatives get on with it. If
+they stop at some point and ask you what to do, that&amp;rsquo;s exactly what I want to
+hear about.&lt;/p&gt;
+&lt;p&gt;And it may turn out that researchers like the cards, too. We made them with
+visitors in mind, but a face is easier to find than a row, whoever is looking. If
+you try them in Researcher mode, tell us whether you stayed or went back to your
+table.&lt;/p&gt;
+&lt;p&gt;My thanks to Mark, bryndin and Engelbert for taking the time to write down
+what they saw.&lt;/p&gt;
+&lt;aside class=&quot;support&quot;&gt;
+&lt;p&gt;&lt;strong&gt;Support Gramps Connect.&lt;/strong&gt; It&#x27;s free and open source, and stays that way. If it&#x27;s useful to you or your family, you can help pay for its development.&lt;/p&gt;
+&lt;p class=&quot;buttons&quot;&gt;&lt;a class=&quot;ko-fi&quot; href=&quot;https://ko-fi.com/dsblank&quot;&gt;Give on Ko-fi&lt;/a&gt; &lt;a class=&quot;sponsors&quot; href=&quot;https://github.com/sponsors/dsblank&quot;&gt;Sponsor on GitHub&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;Ko-fi takes a card or PayPal and needs no account. GitHub Sponsors is for people who already have a GitHub account.&lt;/p&gt;
+&lt;/aside&gt;
+&lt;h2&gt;Try it&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href=&quot;https://dsblank.github.io/gramps-connect/tour/viewer-mode/&quot;&gt;Take the tour&lt;/a&gt; to see both modes in a few minutes.&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://github.com/dsblank/gramps-connect/releases/latest&quot;&gt;Download Gramps Connect&lt;/a&gt;
+  for Windows, macOS or Linux, open the menu under your initials, and choose
+  &lt;strong&gt;Viewer mode&lt;/strong&gt;.&lt;/li&gt;
+&lt;li&gt;Sharing a tree with your family? Give your visitors a front door as well:
+  a &lt;a href=&quot;https://dsblank.github.io/gramps-connect/docs/stories-and-photos.html#a-welcome-page-for-visitors&quot;&gt;welcome page&lt;/a&gt; with a few words from you and links to the
+  best stories.&lt;/li&gt;
+&lt;li&gt;In the documentation:
+  &lt;a href=&quot;https://dsblank.github.io/gramps-connect/docs/administration-and-settings.html#viewer-mode-and-researcher-mode&quot;&gt;Viewer mode and Researcher mode&lt;/a&gt;
+  and
+  &lt;a href=&quot;https://dsblank.github.io/gramps-connect/docs/search-and-filters.html#lists-as-cards&quot;&gt;Lists as cards&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;Tell us how it went on the
+  &lt;a href=&quot;https://gramps.discourse.group/c/gramps-connect/35&quot;&gt;Gramps Discourse forum&lt;/a&gt;.&lt;/li&gt;
+&lt;/ul&gt;</content>
+  </entry>
   <entry>
     <title>🕵️ Who is this? Be your own photo detective</title>
     <link href="https://dsblank.github.io/gramps-connect/blog/who-is-this.html"/>

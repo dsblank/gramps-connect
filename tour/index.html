@@ -84,7 +84,7 @@
 <script>
 // The tours, in the order listed. Each is a folder here holding its tour.js (see README.md);
 // its title, description, number of parts and thumbnail are all read from that file.
-const TOURS = ["overview", "getting-started", "evidence-board", "who-is-this"];
+const TOURS = ["overview", "getting-started", "evidence-board", "who-is-this", "viewer-mode"];
 
 const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -106,7 +106,8 @@ function load(name) {
     if (!t) continue;
     const href = "play.html?tour=" + name;
     const first = t.scenes.flatMap(s => s.steps).find(st => st.img);
-    const thumb = first ? `${t.img || "img"}/${first.img}.jpg` : "";
+    const shot = t.thumbnail || first?.img;
+    const thumb = shot ? `${t.img || "img"}/${shot}.jpg` : "";
     const li = document.createElement("li");
     li.innerHTML = `<div class="text"><h2><a href="${href}">${esc(t.title || name)}</a></h2>` +
       `<p class="meta">${t.scenes.length} parts</p>` +

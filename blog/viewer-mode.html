@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>👓 Viewer mode and Researcher mode · Gramps Connect</title>
+<meta name="description" content="Gramps Connect used to show everyone the genealogist&#x27;s screen, and two forum threads explained why that puts people off. Now there are two modes. Viewer mode swaps rows and columns for cards with faces on them, and a first visit to a big tree is much lighter work.">
+<meta property="og:site_name" content="Gramps Connect">
+<meta property="og:type" content="article">
+<meta property="og:title" content="👓 Viewer mode and Researcher mode">
+<meta property="og:description" content="Gramps Connect used to show everyone the genealogist&#x27;s screen, and two forum threads explained why that puts people off. Now there are two modes. Viewer mode swaps rows and columns for cards with faces on them, and a first visit to a big tree is much lighter work.">
+<meta property="og:url" content="https://dsblank.github.io/gramps-connect/blog/viewer-mode.html">
+<meta property="og:image" content="https://dsblank.github.io/gramps-connect/blog/img/modes-viewer.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://dsblank.github.io/gramps-connect/blog/viewer-mode.html">
+<link rel="icon" href="../app/public/favicon-32.png">
+<link rel="stylesheet" href="../app/src/design/tokens.css">
+<link rel="alternate" type="application/atom+xml" title="Gramps Connect blog" href="feed.xml">
+<style>
+  /* Page colors and fonts come from the app's design tokens
+     (app/src/design/tokens.css, linked above), so this page matches the
+     app; the names below are just this page's shorthand for them. */
+  :root {
+    --bg: var(--gc-surface); --bg-alt: var(--gc-surface-alt); --fg: var(--gc-text);
+    --muted: var(--gc-text-muted); --border: var(--gc-border);
+    --accent: var(--gc-link); --accent-bg: var(--gc-accent); --accent-fg: var(--gc-on-accent);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.65 var(--gc-font-body);
+  }
+  a { color: var(--accent); }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+  nav { display: flex; align-items: center; gap: 16px; padding: 20px 0;
+        border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  nav .home { display: flex; align-items: center; gap: 8px; font-weight: 700;
+              color: var(--fg); text-decoration: none; margin-right: auto; }
+  nav .home img { width: 28px; height: 28px; }
+  nav a { text-decoration: none; }
+  h1 { font-size: 2rem; line-height: 1.25; margin: 40px 0 8px; }
+  .meta { color: var(--muted); font-size: 0.95rem; margin: 0 0 32px; }
+  .post-list { list-style: none; padding: 0; margin: 0 0 48px; }
+  .post-list li { padding: 24px 0; border-bottom: 1px solid var(--border);
+                  display: flex; gap: 20px; align-items: flex-start; }
+  .post-list .text { flex: 1; min-width: 0; }
+  .post-list .thumb { flex: none; width: 168px; aspect-ratio: 4 / 3;
+                      border: 1px solid var(--border); border-radius: 8px;
+                      overflow: hidden; background: var(--bg-alt); }
+  .post-list .thumb img { display: block; width: 100%; height: 100%;
+                          object-fit: cover; object-position: top left; }
+  @media (max-width: 560px) {
+    .post-list li { flex-direction: column-reverse; gap: 12px; }
+    .post-list .thumb { width: 100%; aspect-ratio: 2 / 1; }
+  }
+  .post-list h2 { font-size: 1.35rem; margin: 0 0 4px; }
+  .post-list h2 a { color: var(--fg); text-decoration: none; }
+  .post-list h2 a:hover { color: var(--accent); }
+  .post-list p { margin: 6px 0 0; }
+  .post-list .meta { margin: 0; }
+  article { margin-bottom: 48px; }
+  article h2 { font-size: 1.4rem; margin: 36px 0 8px; }
+  article h3 { font-size: 1.15rem; margin: 28px 0 8px; }
+  article img { max-width: 100%; height: auto; border: 1px solid var(--border);
+                border-radius: 8px; }
+  article figure { margin: 24px 0; }
+  article figure img { display: block; }
+  article figcaption { margin-top: 6px; color: var(--muted); font-size: 0.92rem;
+                       text-align: center; }
+  article pre { position: relative; background: var(--bg-alt);
+                border: 1px solid var(--border); border-radius: 6px;
+                padding: 12px 44px 12px 16px; white-space: pre-wrap;
+                overflow-wrap: anywhere; }
+  article pre .copy { position: absolute; top: 6px; right: 6px;
+                      display: flex; padding: 5px; border-radius: 5px;
+                      border: 1px solid var(--border); background: var(--bg);
+                      color: var(--muted); cursor: pointer; opacity: 0.7; }
+  article pre:hover .copy, article pre .copy:focus-visible { opacity: 1; }
+  article pre .copy:hover { color: var(--fg); }
+  article pre .copy.done { color: var(--accent); opacity: 1; }
+  article pre .copy svg { width: 16px; height: 16px; }
+  article code { font-size: 0.92em; }
+  /* Code colors (Pygments classes from codehilite), from the app's chart
+     colors so they follow its light and dark themes. */
+  .codehilite .c, .codehilite .c1, .codehilite .cm, .codehilite .ch
+    { color: var(--muted); font-style: italic; }
+  .codehilite .k, .codehilite .kc, .codehilite .kd, .codehilite .kn,
+  .codehilite .ow { color: var(--gc-series-7); }
+  .codehilite .s, .codehilite .s1, .codehilite .s2, .codehilite .sa,
+  .codehilite .se, .codehilite .si, .codehilite .sd { color: var(--gc-series-6); }
+  .codehilite .m, .codehilite .mi, .codehilite .mf { color: var(--gc-series-2); }
+  .codehilite .nb, .codehilite .bp, .codehilite .nf, .codehilite .fm
+    { color: var(--gc-series-1); }
+  .codehilite .nt { color: var(--gc-series-1); }
+  article table { border-collapse: collapse; margin: 16px 0; }
+  article th, article td { padding: 5px 14px 5px 0;
+                           border-bottom: 1px solid var(--border); }
+  article th { text-align: left; }
+  article th:last-child, article td:last-child { padding-right: 0; }
+  article blockquote { margin: 16px 0; padding: 0 16px; color: var(--muted);
+                       border-left: 3px solid var(--border); }
+  article img.zoomable { cursor: zoom-in; }
+  /* Sized by the picture alone: the caption wraps to the picture's width
+     (width 0, min-width 100%) and the picture leaves room for it, so the
+     window never needs a scrollbar, whatever the browser's fonts. */
+  dialog.lightbox { padding: 0; border: 0; background: transparent;
+                    max-width: 100vw; max-height: 100vh; overflow: hidden; }
+  dialog.lightbox::backdrop { background: rgba(0, 0, 0, 0.85); }
+  dialog.lightbox img { display: block; max-width: 96vw;
+                        max-height: calc(96vh - 4.5em);
+                        width: auto; height: auto; cursor: zoom-out;
+                        border-radius: 6px; }
+  dialog.lightbox p { margin: 8px 0 0; width: 0; min-width: 100%;
+                      color: #e6e8eb; font-size: 0.92rem; text-align: center; }
+  .support { margin: 40px 0 0; padding: 16px 20px; border: 1px solid var(--border);
+             border-radius: 8px; background: var(--bg-alt); }
+  .support p { margin: 0 0 12px; }
+  .support p:last-child { margin-bottom: 0; }
+  .support .buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+  .support .buttons a { display: inline-block; padding: 7px 14px; border-radius: 6px;
+                        color: #fff; font-weight: 600; text-decoration: none; }
+  .support .buttons a:hover { filter: brightness(1.08); }
+  .support .ko-fi { background: #c0392b; }
+  .support .sponsors { background: #b5397f; }
+  .back { margin: 0 0 48px; }
+  footer { padding: 32px 0 48px; border-top: 1px solid var(--border);
+           color: var(--muted); font-size: 0.9rem; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <a class="home" href="../"><img src="../app/src/assets/icons/gramps-connect-logo.svg" alt="">Gramps Connect</a>
+  <a href="./">Blog</a>
+  <a href="../tour/">Tours</a>
+  <a href="../docs/">Documentation</a>
+  <a href="feed.xml">Feed</a>
+</nav>
+<article>
+<h1>👓 Viewer mode and Researcher mode</h1>
+<p class="meta"><time datetime="2026-12-29">December 29, 2026</time> · Doug Blank</p>
+<p>When we designed Gramps Connect, we mirrored some of the original Gramps on
+purpose. Many genealogists have used Gramps for years, and we wanted those moving
+over to feel at home: the same kinds of records, in lists with rows and columns,
+with filters and Gramps IDs where they&rsquo;d expect them.</p>
+<p>Here is the Gramps desktop app, with Queen Victoria selected:</p>
+<figure><img alt="The Gramps desktop app: a sidebar of record types, a table of eleven people named Hanover with their IDs, genders, birth and death dates, and a panel of filters on the right" src="img/modes-gramps.jpg" /><figcaption>Gramps, on the desktop.</figcaption></figure>
+<p>And here she is in Gramps Connect:</p>
+<figure><img alt="The People list as a table of names, births and deaths, with a column of eleven unlabeled icons on the left. On the right is Queen Victoria's page: Gramps IDs in brackets, events, citations and many small buttons" src="img/modes-researcher.jpg" /><figcaption>Gramps Connect, as everyone used to see it.</figcaption></figure>
+<p>But when you borrow what&rsquo;s familiar, you also take on its baggage. Two threads
+on the Gramps forum showed us how much. Neither was about Gramps Connect, but both
+described a problem it had inherited.</p>
+<h2>&ldquo;From the 90s&rdquo;</h2>
+<p>The first was about a review. Mark Millican had
+<a href="https://gramps.discourse.group/t/genealogy-and-family-tree-software-16-platforms-reviewed-and-ranked-late-2026-update/10337">ranked 16 genealogy programs</a>,
+and gave the Gramps desktop app full marks for privacy and for cost. For ease
+of use, it got 5 out of 15. In the discussion that followed, bryndin, who has
+used Gramps for years, was blunter: the design is &ldquo;from the 90s&rdquo;. A later post
+<a href="https://gramps.discourse.group/t/genealogy-and-family-tree-software-16-platforms-reviewed-and-ranked-late-2026-update/10337/11">explained what that meant</a>.
+Older programs expect you to know where things are kept and how to get there.
+Newer ones let you search, and bring what you need to you.</p>
+<p>That was said of Gramps, but it fits the picture above just as well. Rows, columns, headers to
+click: it looks like a database.</p>
+<h2>Two audiences</h2>
+<p>The second was
+<a href="https://gramps.discourse.group/t/beyond-the-family-tree-using-gramps-web-as-a-platform-for-narrative-family-history/10432">a thoughtful post by Engelbert Hanzal</a>,
+who keeps a tree of more than 1,700 people in Gramps Web. A family tree,
+Engelbert says, really has two audiences: those who enjoy genealogy, and those
+who &ldquo;are simply curious about their ancestors&rdquo;. The second group is probably much
+the larger one. And for them:</p>
+<blockquote>
+<p>even a well-organised genealogical database can be somewhat intimidating.
+They may not know where to start, what to look for or how to discover some
+of the more interesting material hidden within the database.</p>
+</blockquote>
+<p>One of the suggestions was a simpler experience for visitors that still lets
+them reach everything underneath.</p>
+<p>Put the two together, and the trouble is plain. We had one screen for two kinds
+of people, and we had designed it for only one of them: the genealogist who
+already knew Gramps. That screen is still right for them. Everyone else needed
+another.</p>
+<h2>One tree, two modes</h2>
+<p>So Gramps Connect now has two modes. This is the same tree, the same search and
+the same person as before:</p>
+<figure><img alt="The People list as cards, each with a portrait, a name, a birth and a death. The sidebar has seven labeled icons. On the right, Queen Victoria's page opens with the sentence &quot;Victoria Hanover is Elizabeth II's second great grandmother&quot; and a chart of the five generations between them" src="img/modes-viewer.jpg" /><figcaption>Viewer mode: here&rsquo;s the family.</figcaption></figure>
+<h3>Viewer mode</h3>
+<p><strong>Viewer mode</strong> is for people who came to look around and read.</p>
+<ul>
+<li><strong>Cards in place of rows.</strong> Each person has a card with their photo, name
+  and dates. Families show both partners, and stories and articles show their
+  first picture.</li>
+<li><strong>One plain search box.</strong> Type a name, and the cards narrow to match.</li>
+<li><strong>How you&rsquo;re related, first.</strong> Tell Gramps Connect which person is you, and
+  each person&rsquo;s page opens with a sentence and a small chart that connect the
+  two of you.</li>
+<li><strong>Less of everything else.</strong> The sidebar has the few places a visitor would
+  go, with their names written under them. Gramps IDs, filters and most of the
+  menus are out of the way.</li>
+</ul>
+<p>Nothing is locked away. <strong>Show more</strong> at the bottom of a page brings back the
+rest of it, and anyone allowed to add photos or fix a date still can.</p>
+<h3>Researcher mode</h3>
+<p><strong>Researcher mode</strong> is all of Gramps Connect, and it works as it always has.
+If you like your table, with your own columns, filters and Gramplets, it&rsquo;s
+still there.</p>
+<p>If you&rsquo;d like cards there too, you can have them. In <strong>Preferences → General →
+Appearance</strong>, set <strong>Lists</strong> to <strong>Cards</strong>. Events and places get cards as well,
+and each event&rsquo;s card names the people it&rsquo;s about.</p>
+<h3>Who gets which?</h3>
+<p>Guests and Members, who can look but not edit, start in Viewer mode. Everyone
+else starts in Researcher mode. That&rsquo;s only where you start: anyone can switch
+at any time from the menu under their initials, and the choice is remembered.</p>
+<figure><img alt="The menu under the user's initials, with Viewer mode, and Researcher mode ticked" src="img/modes-menu.jpg" /><figcaption>Switch whenever you like.</figcaption></figure>
+<p>The mode only changes what&rsquo;s on the screen. What someone may see or change
+still depends on the role you gave them.</p>
+<h2>It&rsquo;s faster, too</h2>
+<p>Researcher mode was already careful about what it asks for. Think of a research
+trip to an archive. You don&rsquo;t ask for every box on every person. You ask for the
+index, and you copy it down so you won&rsquo;t have to make the trip again.</p>
+<p>The table works the same way. It asks only for what&rsquo;s in its columns, such as
+names and dates, and leaves the notes, sources and photos until you open
+someone&rsquo;s page. You can start work while the rest of the index is still
+arriving. Then your browser keeps the copy. When you come back, it checks
+whether anything in that list has changed, and if nothing has, it opens your copy
+without asking for the list again.</p>
+<p>For a researcher, that&rsquo;s a good bargain: one longer first visit, and quick ones
+after that. But a cousin who drops in to find one grandmother doesn&rsquo;t need the
+whole index. They need a page of it.</p>
+<p>That&rsquo;s what cards make possible. In Viewer mode, People and Families ask for just
+the start of the list, and for more as you turn the pages. Here is a first visit
+to a test tree of 101,518 people, with the server on the same computer:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Table: the whole index</th>
+<th>Cards: the first pages</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Requests to the server</strong></td>
+<td>102</td>
+<td>1</td>
+</tr>
+<tr>
+<td><strong>Data sent</strong></td>
+<td>90 MB</td>
+<td>0.7 MB</td>
+</tr>
+<tr>
+<td><strong>Time to finish</strong></td>
+<td>37 seconds</td>
+<td>0.6 seconds</td>
+</tr>
+</tbody>
+</table>
+<p>Most trees are far smaller, and the difference shrinks with them: up to a
+thousand people, the whole index was always a single request. It matters most when
+a big tree lives on a small server, such as a home server running
+<a href="tiny-host.html">tiny-host</a> or an inexpensive rented one. Think of a dozen
+cousins all opening your link for the first time after a family reunion.</p>
+<h2>What&rsquo;s next</h2>
+<p>Viewer mode is new, and I&rsquo;d like to know how your relatives get on with it. If
+they stop at some point and ask you what to do, that&rsquo;s exactly what I want to
+hear about.</p>
+<p>And it may turn out that researchers like the cards, too. We made them with
+visitors in mind, but a face is easier to find than a row, whoever is looking. If
+you try them in Researcher mode, tell us whether you stayed or went back to your
+table.</p>
+<p>My thanks to Mark, bryndin and Engelbert for taking the time to write down
+what they saw.</p>
+<aside class="support">
+<p><strong>Support Gramps Connect.</strong> It's free and open source, and stays that way. If it's useful to you or your family, you can help pay for its development.</p>
+<p class="buttons"><a class="ko-fi" href="https://ko-fi.com/dsblank">Give on Ko-fi</a> <a class="sponsors" href="https://github.com/sponsors/dsblank">Sponsor on GitHub</a></p>
+<p>Ko-fi takes a card or PayPal and needs no account. GitHub Sponsors is for people who already have a GitHub account.</p>
+</aside>
+<h2>Try it</h2>
+<ul>
+<li><a href="../tour/viewer-mode/">Take the tour</a> to see both modes in a few minutes.</li>
+<li><a href="https://github.com/dsblank/gramps-connect/releases/latest">Download Gramps Connect</a>
+  for Windows, macOS or Linux, open the menu under your initials, and choose
+  <strong>Viewer mode</strong>.</li>
+<li>Sharing a tree with your family? Give your visitors a front door as well:
+  a <a href="https://dsblank.github.io/gramps-connect/docs/stories-and-photos.html#a-welcome-page-for-visitors">welcome page</a> with a few words from you and links to the
+  best stories.</li>
+<li>In the documentation:
+  <a href="https://dsblank.github.io/gramps-connect/docs/administration-and-settings.html#viewer-mode-and-researcher-mode">Viewer mode and Researcher mode</a>
+  and
+  <a href="https://dsblank.github.io/gramps-connect/docs/search-and-filters.html#lists-as-cards">Lists as cards</a>.</li>
+<li>Tell us how it went on the
+  <a href="https://gramps.discourse.group/c/gramps-connect/35">Gramps Discourse forum</a>.</li>
+</ul>
+</article>
+<p class="back"><a href="./">&larr; All posts</a></p>
+<footer>
+  <!-- Generated by scripts/build-blog.py from blog/posts/; edit the .md, not this file. -->
+  Gramps Connect is free software under the AGPL-3.0-or-later licence.
+</footer>
+</div>
+<script>
+(function () {
+  var box = document.createElement("dialog");
+  box.className = "lightbox";
+  box.innerHTML = "<img alt=''><p></p>";
+  document.body.appendChild(box);
+  var big = box.querySelector("img"), caption = box.querySelector("p");
+  box.addEventListener("click", function () { box.close(); });
+  function setup(img) {
+    if (img.naturalWidth <= img.clientWidth + 1) return;
+    img.classList.add("zoomable");
+    img.addEventListener("click", function () {
+      if (!img.classList.contains("zoomable")) return;
+      big.src = img.currentSrc || img.src;
+      big.alt = img.alt;
+      var fig = img.closest("figure");
+      var cap = fig && fig.querySelector("figcaption");
+      caption.textContent = cap ? cap.textContent : "";
+      caption.hidden = !cap;
+      box.showModal();
+    });
+  }
+  document.querySelectorAll("article img").forEach(function (img) {
+    if (img.complete) setup(img);
+    else img.addEventListener("load", function () { setup(img); });
+  });
+
+  var svg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  var COPY = svg + '<rect x="9" y="9" width="12" height="12" rx="2"/>' +
+    '<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+  var DONE = svg + '<path d="M20 6 9 17l-5-5"/></svg>';
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext)
+      return navigator.clipboard.writeText(text);
+    var area = document.createElement("textarea");
+    area.value = text;
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    var ok = document.execCommand("copy");
+    area.remove();
+    return ok ? Promise.resolve() : Promise.reject();
+  }
+  document.querySelectorAll("article pre").forEach(function (pre) {
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "copy";
+    button.title = "Copy";
+    button.setAttribute("aria-label", "Copy");
+    button.innerHTML = COPY;
+    button.addEventListener("click", function () {
+      var code = pre.querySelector("code") || pre;
+      copyText(code.textContent).then(function () {
+        button.innerHTML = DONE;
+        button.classList.add("done");
+        button.title = "Copied";
+        setTimeout(function () {
+          button.innerHTML = COPY;
+          button.classList.remove("done");
+          button.title = "Copy";
+        }, 1500);
+      });
+    });
+    pre.appendChild(button);
+  });
+})();
+</script>
+</body>
+</html>

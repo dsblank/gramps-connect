@@ -19,6 +19,7 @@ republishes them.
 | `getting-started/` | <https://dsblank.github.io/gramps-connect/tour/getting-started/> | The first ten minutes with the desktop app, on a new computer: opening a tree kept in Gramps, and starting from nothing. Screenshots are 1456 × 820. |
 | `evidence-board/` | <https://dsblank.github.io/gramps-connect/tour/evidence-board/> | The Evidence Board: case files, cards and yarn, loose ends and Save, Got a lead?. Screenshots are 1500 × 950, from the blog's Evidence Board post; the yarn menu, Save dialog and Got a lead? frames are that post's close-ups pasted back onto a full screenshot. |
 | `who-is-this/` | <https://dsblank.github.io/gramps-connect/tour/who-is-this/> | Identifying the people in an old photo from one known face and everyone's age. Screenshots are 1512 × 807, of a photo from Wikimedia Commons in the Royal Family test tree. |
+| `viewer-mode/` | <https://dsblank.github.io/gramps-connect/tour/viewer-mode/> | Viewer mode and Researcher mode, and lists as cards. Screenshots are 1512 × 820, of the Royal Family test tree. |
 
 Links and the `icon` and `logo` paths in a tour are relative to `tour/`,
 where the player is, not to the tour's own folder; so `./` is the tours'
@@ -54,6 +55,7 @@ after `window.TOUR =` is plain JSON.
 | `kicker`, `heading`, `intro` | The small label, the heading and the paragraph at the top of the narration column. |
 | `screen` | `[width, height]` of every screenshot, in pixels. |
 | `img` | Folder of the screenshots, relative to `tour/`. Default `img`. |
+| `thumbnail` | Screenshot shown for the tour on the home page, without `.jpg`. Default: the first one in the tour. |
 | `address` | Shown in the window's address bar, followed by each scene's `path`. |
 | `typeAt` | Default `[x, y]` for typed text (see `type` below). |
 | `labels` | The player's button labels and screen-reader text. `{scene}` in `jumpTo` is replaced with a scene's title; `allTours` is the link back to the home page. |
