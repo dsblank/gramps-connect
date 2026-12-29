@@ -157,6 +157,16 @@ export function nestedDraftLabel(draft: DraftEntry): string {
   }
 }
 
+/** Swaps what a required reference points at, such as a citation's source:
+ * in the edit form (RefSlot) and in the side panel (SetFieldControl). */
+export function ChangeButton({ onClick, label }: { onClick: () => void; label?: string }) {
+  return (
+    <Button size="compact-xs" variant="light" onClick={onClick} aria-label={label} style={{ flexShrink: 0 }}>
+      {t("Change…")}
+    </Button>
+  );
+}
+
 interface OccupiedRefRowProps {
   label: string;
   /** True for a not-yet-saved draft, false for an already-existing pick --
@@ -168,7 +178,9 @@ interface OccupiedRefRowProps {
   /** Omitted (not just a no-op) for a reference field with no `nestedType`
    * -- i.e. no create/edit dialog of its own to nest at all. */
   onEdit?: () => void;
-  onRemove: () => void;
+  /** Omitted for a required field's pick, which gets "Change…" (through
+   * `extra`) instead: it can be swapped but not left empty. */
+  onRemove?: () => void;
   /** "Remove" for a new draft or a plain existing pick; "Cancel edit" while
    * an existing pick's own nested edit draft is in progress -- same nuance
    * ReferenceField already drew before this was generalized. */
@@ -205,7 +217,7 @@ export function OccupiedRefRow({ label, isNew, onEdit, onRemove, removeLabel, ex
       <Text size="sm" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{label}</Text>
       {extra}
       {onEdit && <CircleGlyphButton glyph="✎" label={t("Edit")} onClick={onEdit} size={16} />}
-      <CircleGlyphButton glyph="−" label={removeLabel} onClick={onRemove} size={16} />
+      {onRemove && <CircleGlyphButton glyph="−" label={removeLabel} onClick={onRemove} size={16} />}
     </Group>
   );
 }
@@ -223,6 +235,8 @@ interface SearchOrCreateProps {
   /** e.g. "Person"/"Place"/"Source" -- used in both the "+ New X" button and
    * the search-results bridge's "create new X" copy. */
   createLabel?: string;
+  /** Starts at the search box, skipping the two buttons. */
+  startSearching?: boolean;
 }
 
 /** States 1 and 2 of the shared anatomy: empty (two equal-weight buttons) or
@@ -232,9 +246,9 @@ interface SearchOrCreateProps {
  * about what "occupied" looks like once something's picked -- see
  * OccupiedRefRow and RefSlot for that. */
 export function SearchOrCreate({
-  view, searchField, buildExpr, renderLabel, placeholder, onPick, onOpenNew, createLabel,
+  view, searchField, buildExpr, renderLabel, placeholder, onPick, onOpenNew, createLabel, startSearching = false,
 }: SearchOrCreateProps) {
-  const [searching, setSearching] = useState(false);
+  const [searching, setSearching] = useState(startSearching);
 
   if (searching) {
     return (
@@ -296,11 +310,14 @@ interface RefSlotProps extends SearchOrCreateProps {
  * Citation's Source -- generalized from what were three separate
  * implementations (ParentSlot, ReferenceField) into one. Three states:
  * a nested draft in progress (new or edit), an existing pick, or empty
- * (SearchOrCreate). */
+ * (SearchOrCreate). A `required` field's pick has "Change…" rather than a
+ * "−": the picker opens under it, and it stays until another is chosen. */
 export function RefSlot({
   label, required, handle, pickedLabel, onRemovePicked, onOpenEdit, nestedDraft, onReopenNested, onCancelNested,
   ...searchOrCreate
 }: RefSlotProps) {
+  const [changing, setChanging] = useState(false);
+
   if (nestedDraft) {
     return (
       <Stack gap={4}>
@@ -320,7 +337,33 @@ export function RefSlot({
     return (
       <Stack gap={4}>
         <Text size="sm" fw={500}>{label}</Text>
-        <OccupiedRefRow label={pickedLabel} isNew={false} onEdit={onOpenEdit} onRemove={onRemovePicked} removeLabel="Remove" />
+        <OccupiedRefRow
+          label={pickedLabel}
+          isNew={false}
+          onEdit={onOpenEdit}
+          onRemove={required ? undefined : onRemovePicked}
+          removeLabel={t("Remove")}
+          extra={required && !changing && <ChangeButton onClick={() => setChanging(true)} />}
+        />
+        {required && changing && (
+          <>
+            <SearchOrCreate
+              {...searchOrCreate}
+              startSearching
+              onPick={(item) => {
+                setChanging(false);
+                searchOrCreate.onPick(item);
+              }}
+              onOpenNew={searchOrCreate.onOpenNew && (() => {
+                setChanging(false);
+                searchOrCreate.onOpenNew?.();
+              })}
+            />
+            <Group>
+              <Button variant="default" size="xs" onClick={() => setChanging(false)}>{t("Keep original")}</Button>
+            </Group>
+          </>
+        )}
       </Stack>
     );
   }
@@ -480,7 +523,7 @@ export function RefListField({
         isNew={false}
         onEdit={() => onOpenEditDraft(refHandle)}
         onRemove={() => onRemoveExisting(refHandle)}
-        removeLabel="Remove"
+        removeLabel={t("Remove")}
         grip={grip}
       />
     );
@@ -590,7 +633,7 @@ export function MediaListField({ label, refs, labels, onAddExisting, onAdded, on
             label={labels[refs[i]] ?? refs[i]}
             isNew={false}
             onRemove={() => onRemove(refs[i])}
-            removeLabel="Remove"
+            removeLabel={t("Remove")}
             grip={grip}
           />
         )}
@@ -724,7 +767,7 @@ export function EventsField({
             isNew={false}
             onEdit={() => onOpenEditDraft(ref.ref)}
             onRemove={() => onRemove(ref.ref)}
-            removeLabel="Remove"
+            removeLabel={t("Remove")}
           />
         );
       })}
