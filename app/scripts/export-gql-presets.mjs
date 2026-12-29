@@ -14,10 +14,11 @@
 //
 //   node app/scripts/export-gql-presets.mjs
 //
-// `gqlFilterPresets.ts` has no imports of its own (confirmed: it's plain
-// data -- type aliases/interfaces and one literal array), so a bundle-free
-// esbuild transform plus a data: URL import is enough to load it in plain
-// Node with no project build step, no vitest, no ts-node/tsx dependency.
+// `gqlFilterPresets.ts` is plain data; all it imports is N_, which marks a
+// string for translation and returns it unchanged. That's stood in for
+// below, because the real i18n.ts brings in much of the app and only runs
+// in a browser. esbuild plus a data: URL import then loads the result in
+// plain Node.
 import esbuild from "esbuild";
 import { mkdir, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
@@ -29,9 +30,18 @@ const srcPath = path.join(appDir, "src/data/gqlFilterPresets.ts");
 const outDir = path.join(repoRoot, "tests/gql_presets");
 const outPath = path.join(outDir, "gql_presets.generated.json");
 
+const i18nStandIn = {
+  name: "i18n-stand-in",
+  setup(build) {
+    build.onResolve({ filter: /\/i18n$/ }, () => ({ path: "i18n", namespace: "stand-in" }));
+    build.onLoad({ filter: /.*/, namespace: "stand-in" }, () => ({ contents: "export const N_ = (text) => text;" }));
+  },
+};
+
 const result = await esbuild.build({
   entryPoints: [srcPath],
-  bundle: false,
+  bundle: true,
+  plugins: [i18nStandIn],
   write: false,
   format: "esm",
   platform: "node",
