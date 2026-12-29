@@ -4,7 +4,7 @@ import { getToken, hasPermissions } from "../../auth/auth";
 import { attachRefListEntry, setRefField, type RefListEntry } from "../../store/refListApi";
 import { CircleGlyphButton } from "../CircleGlyphButton";
 import { RecordPicker, type ExtraCreateAction } from "../RecordPicker";
-import { pickerResultLabel } from "../RefPickerField";
+import { ChangeButton, pickerResultLabel } from "../RefPickerField";
 import type { QueryItem } from "../../store/api";
 import type { ViewConfig } from "../../store/views";
 import { DRAFT_TYPE_LABELS, type DraftType, type UseDraftStack } from "../../store/draftStack";
@@ -313,18 +313,22 @@ interface SetFieldControlProps {
   /** For `createType`: fields the new record starts with, e.g. a mother's
    * gender. */
   createData?: Record<string, unknown>;
+  /** For a field that's already set and can't be empty (Citation's source):
+   * a "Change…" button in place of the "+". The field keeps `current`
+   * until another record is chosen. `title` names the button and dialog. */
+  change?: { current: string; title: string };
 }
 
 /** AttachControl's counterpart for a *singular* ref field (Family's
  * father_handle/mother_handle, Event's place, Citation's source_handle)
  * instead of a list -- same "+" trigger -> Modal -> RecordPicker shape, but
  * picking an item calls setRefField (refListApi.ts) to overwrite the whole
- * field rather than attachRefListEntry's append. Only ever rendered for an
- * *empty* slot -- an occupied one shows a plain RefRow (with its own "−" to
- * clear, where the field isn't required) instead of this control, same as
+ * field rather than attachRefListEntry's append. Rendered for an *empty*
+ * slot, or with `change` for one that must stay filled. Any other occupied
+ * slot shows a plain RefRow with its own "−" to clear it instead, same as
  * every list section shows existing rows above its own AttachControl. */
 export function SetFieldControl({
-  targetView, targetHandle, pickerView, field, itemLabel, onSet, iconOnly, createType, createData,
+  targetView, targetHandle, pickerView, field, itemLabel, onSet, iconOnly, createType, createData, change,
 }: SetFieldControlProps) {
   const [opened, setOpened] = useState(false);
   const draftStack = useDraftStackContext();
@@ -338,6 +342,7 @@ export function SetFieldControl({
 
   async function handlePick(item: QueryItem) {
     setOpened(false);
+    if (item.handle === change?.current) return;
     const token = await getToken();
     await setRefField(token, targetView, targetHandle, field, item.handle);
     onSet();
@@ -345,13 +350,17 @@ export function SetFieldControl({
 
   return (
     <>
-      <CircleGlyphButton
-        glyph="+"
-        label={iconOnly ? attachWords(itemLabel).add : attachWords(itemLabel).set}
-        textLabel={iconOnly ? undefined : attachWords(itemLabel).add}
-        onClick={() => setOpened(true)}
-      />
-      <Modal opened={opened} onClose={() => setOpened(false)} title={attachWords(itemLabel).setting} size="sm">
+      {change ? (
+        <ChangeButton label={change.title} onClick={() => setOpened(true)} />
+      ) : (
+        <CircleGlyphButton
+          glyph="+"
+          label={iconOnly ? attachWords(itemLabel).add : attachWords(itemLabel).set}
+          textLabel={iconOnly ? undefined : attachWords(itemLabel).add}
+          onClick={() => setOpened(true)}
+        />
+      )}
+      <Modal opened={opened} onClose={() => setOpened(false)} title={change?.title ?? attachWords(itemLabel).setting} size="sm">
         <RecordPicker
           view={pickerView}
           searchField="gramps_id"

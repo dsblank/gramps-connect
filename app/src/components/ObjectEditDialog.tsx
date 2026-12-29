@@ -757,7 +757,8 @@ export function ObjectEditDialog({
         const pickedItem = handle ? pickedItems[handle] : undefined;
         return (
           <RefSlot
-            key={f.key}
+            // A new session starts with its picker closed.
+            key={`${f.key}-${draft.session}`}
             label={t(f.label)}
             required={f.required}
             handle={handle}

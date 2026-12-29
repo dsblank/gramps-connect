@@ -128,6 +128,10 @@ export interface DraftEntry {
    * dialog clear that field back out on its parent, and lets saveAll()
    * order the array so this draft precedes the parent that references it. */
   openedFrom?: { handle: string; field: string };
+  /** For a "new" draft opened from a single reference field that already
+   * held something (a citation's source, being changed): the handle it
+   * took the place of, put back if this draft is abandoned. */
+  replaced?: string;
   /** For a top-level "new" draft opened from a Related Pane "+" (see
    * AttachControl.tsx): links the just-created object to the record it was
    * created from, run by saveAll() once the object itself is saved. A
@@ -372,8 +376,9 @@ export interface UseDraftStack {
   setPendingNameGroup: (handle: string, surname: string, group: string | null | undefined) => void;
   /** Discards a draft and, recursively, every draft opened from it (marks
    * them inactive and hides them); if it was itself a "new" draft opened
-   * from a parent field, also clears that field back out -- there's nothing
-   * left to reference once an unsaved draft is abandoned. An "edit" draft
+   * from a parent field, also clears that field back out (or puts back what
+   * it held before, see DraftEntry.replaced) -- there's nothing left to
+   * reference once an unsaved draft is abandoned. An "edit" draft
    * with `openedFrom` (Place's nested "✎ Edit", see ObjectEditDialog.tsx)
    * leaves the parent's field alone instead: it already points at the real,
    * untouched-on-server object, so closing just discards whatever local
@@ -404,7 +409,9 @@ export function useDraftStack(): UseDraftStack {
       openedFrom, afterSave: options?.afterSave, active: true, extraCreate: [], extraUpdate: [], session: 0,
     };
     setStack((prev) => {
-      const next = [...prev, entry];
+      // Only a plain handle: a list field's entries are its editor's to undo.
+      const held = openedFrom && prev.find((d) => d.handle === openedFrom.handle)?.data[openedFrom.field];
+      const next = [...prev, typeof held === "string" && held ? { ...entry, replaced: held } : entry];
       if (!openedFrom) return next;
       return next.map((d) =>
         d.handle === openedFrom.handle ? { ...d, data: { ...d.data, [openedFrom.field]: handle } } : d
@@ -503,7 +510,7 @@ export function useDraftStack(): UseDraftStack {
       return prev.map((d) => {
         if (toDeactivate.has(d.handle)) return { ...d, active: false };
         if (closed?.mode === "new" && closed.openedFrom && d.handle === closed.openedFrom.handle) {
-          return { ...d, data: { ...d.data, [closed.openedFrom.field]: null } };
+          return { ...d, data: { ...d.data, [closed.openedFrom.field]: closed.replaced ?? null } };
         }
         return d;
       });
