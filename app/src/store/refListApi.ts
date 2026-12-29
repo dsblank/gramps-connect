@@ -53,6 +53,27 @@ export async function appendListItem(
   await updateObject(token, view, objectHandle, obj);
 }
 
+/** Removes one item equal to `item` from any list field of `objectHandle`,
+ * for items with no handle to find them by (attribute_list). `item` is as
+ * the server sent it, which writes keys in a fixed order, so equal items
+ * have equal JSON. Refused if there's none: the list has changed since it
+ * was shown, and going by position could remove a different one. */
+export async function removeListItem(
+  token: string,
+  view: ViewConfig,
+  objectHandle: string,
+  listField: string,
+  item: unknown
+): Promise<void> {
+  const obj = await fetchPlainObject(token, view, objectHandle);
+  const list = (obj[listField] as unknown[] | undefined) ?? [];
+  const wanted = JSON.stringify(item);
+  const index = list.findIndex((entry) => JSON.stringify(entry) === wanted);
+  if (index < 0) throw new Error(t("This list was changed by someone else. Reload it and try again."));
+  obj[listField] = list.filter((_, i) => i !== index);
+  await updateObject(token, view, objectHandle, obj);
+}
+
 /** attachRefListEntry for several entries at once -- one PUT, so one
  * transaction, e.g. every file of a multi-file upload. */
 export async function attachRefListEntries(

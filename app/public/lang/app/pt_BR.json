@@ -2147,6 +2147,7 @@
  "Remove {item} from this event? This does not delete the person themselves.": "Remover {item} deste evento? A pessoa em si não é excluída.",
  "Remove {item} from this place? This does not delete the overlay file itself.": "Remover {item} deste lugar? O arquivo da sobreposição em si não é excluído.",
  "Remove {item} from this source? This does not delete the repository itself.": "Remover {item} desta fonte? O repositório em si não é excluído.",
+ "Remove {item} {from}?": "Remover {item} {from}?",
  "Remove {item} {from}? This does not delete the citation itself.": "Remover {item} {from}? A citação em si não é excluída.",
  "Remove {item} {from}? This does not delete the discussion itself.": "Remover {item} {from}? A discussão em si não é excluída.",
  "Remove {item} {from}? This does not delete the event itself.": "Remover {item} {from}? O evento em si não é excluído.",

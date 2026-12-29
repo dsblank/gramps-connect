@@ -7,7 +7,10 @@ import { SOURCE_VIEW } from "../../../store/views";
 
 const auth = vi.hoisted(() => ({ canEdit: true }));
 vi.mock("../../../auth/auth", () => ({ getToken: async () => "tok", hasPermissions: () => auth.canEdit, getTreeId: () => null, getCurrentUsername: () => null }));
-const api = vi.hoisted(() => ({ calls: [] as { url: string; method: string; body: any }[], putStatus: 200 }));
+const shown = vi.hoisted(() => vi.fn());
+vi.mock("@mantine/notifications", async (original) => ({ ...(await original<object>()), notifications: { show: shown } }));
+const FILM = { _class: "SrcAttribute", type: "Film", value: "12", private: true };
+const api = vi.hoisted(() => ({ calls: [] as { url: string; method: string; body: any }[], putStatus: 200, stored: [] as unknown[] }));
 vi.mock("../../../store/apiFetch", () => ({
   apiFetch: async (url: string, init: RequestInit = {}) => {
     const body = init.body ? JSON.parse(String(init.body)) : undefined;
@@ -16,12 +19,14 @@ vi.mock("../../../store/apiFetch", () => ({
     if (url.includes("/types/custom/")) return Response.json({ source_attribute_types: ["Source type"] });
     if (url.includes("/query/")) return Response.json({ items: ["Original", "Derivative", "Original"].map((value, i) => ({ handle: `S${i}`, value })), next_after: null });
     if (init.method === "PUT") return api.putStatus === 200 ? Response.json([]) : Response.json({ error: { message: "No room" } }, { status: api.putStatus });
-    return Response.json({ handle: "S1", title: "A book", attribute_list: [{ _class: "SrcAttribute", type: "Film", value: "12", private: true }] });
+    return Response.json({ handle: "S1", title: "A book", attribute_list: api.stored });
   },
 }));
 
 import { forgetAttributeValues } from "../../../store/attributeValues";
 import { AttributesSection } from "../sections/AttributesSection";
+import { SimplePageContext } from "../SimplePageContext";
+import { getConfirmDialogRequest, resolveConfirmDialog } from "../../../store/confirmDialog";
 
 const detail = (attribute_list: unknown[] = []) => ({ handle: "S1", attribute_list }) as unknown as ObjectDetail;
 const onRefetch = vi.fn();
@@ -34,6 +39,8 @@ beforeEach(() => {
   auth.canEdit = true;
   api.calls = [];
   api.putStatus = 200;
+  api.stored = [FILM];
+  shown.mockReset();
   onRefetch.mockReset();
   forgetAttributeValues();
 });
@@ -78,14 +85,61 @@ describe("AttributesSection", () => {
     expect(onRefetch).not.toHaveBeenCalled();
   });
 
-  it("offers nothing to add without edit rights", () => {
+  it("removes just the one attribute, after asking", async () => {
+    const shelf = { ...FILM, type: "Shelf", value: "$& 7" };
+    api.stored = [FILM, shelf, FILM];
+    const user = userEvent.setup();
+    show(detail([shelf]));
+    const remove = screen.getByRole("button", { name: "Remove Shelf" });
+    await user.click(remove);
+    expect(getConfirmDialogRequest()?.message).toBe("Remove Shelf: $& 7 from this source?");
+    resolveConfirmDialog(false);
+    await user.click(remove);
+    expect(puts()).toHaveLength(0);
+    resolveConfirmDialog(true);
+    await waitFor(() => expect(onRefetch).toHaveBeenCalledOnce());
+    expect(puts()).toHaveLength(1);
+    expect(puts()[0].body).toMatchObject({ title: "A book", attribute_list: [FILM, FILM] });
+  });
+
+  it("removes one of two that are the same", async () => {
+    api.stored = [FILM, FILM];
+    const user = userEvent.setup();
+    show(detail([FILM]));
+    await user.click(screen.getByRole("button", { name: "Remove Film" }));
+    resolveConfirmDialog(true);
+    await waitFor(() => expect(onRefetch).toHaveBeenCalledOnce());
+    expect(puts()[0].body.attribute_list).toEqual([FILM]);
+  });
+
+  it("removes nothing if the attribute has changed since it was shown", async () => {
+    const user = userEvent.setup();
+    show(detail([{ ...FILM, value: "11" }]));
+    await user.click(screen.getByRole("button", { name: "Remove Film" }));
+    resolveConfirmDialog(true);
+    await waitFor(() => expect(shown).toHaveBeenCalledOnce());
+    expect(shown.mock.calls[0][0].message).toMatch(/changed by someone else/);
+    expect(puts()).toHaveLength(0);
+  });
+
+  it("has no remove button on Viewer mode's shorter page", () => {
+    renderWithProviders(
+      <SimplePageContext.Provider value={true}>
+        <AttributesSection type="source" view={SOURCE_VIEW} detail={detail([FILM])} onNavigate={vi.fn()} />
+      </SimplePageContext.Provider>
+    );
+    expect(screen.getByText("Film:")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Remove Film" })).toBeNull();
+  });
+
+  it("offers nothing to add or remove without edit rights", () => {
     auth.canEdit = false;
     const { unmount } = show();
     expect(screen.queryByText("Attributes")).toBeNull();
     unmount();
     show(detail([{ type: "Film", value: "12" }]));
     expect(screen.getByText("Film:")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Add attribute" })).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
   });
 
   it("leaves out estimated birth and death dates, which are listed with the events", () => {
