@@ -530,6 +530,46 @@ source, an event, ...), and any other kind of record works the same way
 in the brackets. After <code>for p in backlinks['Person']</code>, <code>p.</code> offers a
 person's fields, and so does <code>backlinks['Person'].</code>, which reads one of
 them.</p>
+<h2 id="lists-as-cards">Lists as cards</h2>
+<p>Lists can show <strong>cards</strong> in place of rows and columns: a page of 24 people,
+families, events or other records, each with its name and main details. In
+<a href="administration-and-settings.html#viewer-mode-and-researcher-mode">Viewer mode</a>
+lists are always cards. In Researcher mode they're tables unless you choose
+otherwise: go to <strong>Preferences → General → Appearance</strong> and set <strong>Lists</strong> to
+<strong>Cards</strong>. The choice is remembered in this browser.</p>
+<p>Click a card to see its details beside the list. The search box narrows the
+cards just as it does the table. The Media list's folders and the Places
+list's hierarchy keep their own look.</p>
+<h3 id="what-a-card-shows">What a card shows</h3>
+<p>A card shows the list's own <a href="#a-lists-columns">columns</a>, in the same order,
+and leaves out the empty ones. Some cards add more:</p>
+<ul>
+<li><strong>People</strong> and <strong>Families</strong> have a photo of each person. Someone without
+one has a figure instead, its shirt colored by gender. Point at it to see
+the gender in words.</li>
+<li><strong>Events</strong> name the people the event is about: the main person, or both
+partners for a wedding. If there are more than three, the card says how
+many more.</li>
+<li><strong>Stories</strong> and <strong>Articles</strong> show their first image, if they have one.</li>
+<li><strong>Media</strong> shows a small picture of each photo, video or PDF.</li>
+</ul>
+<h3 id="sorting-cards">Sorting cards</h3>
+<p><strong>Sort by</strong>, above the search box, picks the column the cards are sorted
+by, and the arrow beside it reverses the order. The same columns sort as in
+the table, and <a href="#sorting-big-lists">big lists</a> have the same limits: a
+column that can't sort the list right now is grayed out.</p>
+<h3 id="getting-to-the-end-of-a-long-list">Getting to the end of a long list</h3>
+<p>Use the page buttons below the cards to move through the list. In Viewer
+mode, People and Families load only as far as you look, so that a big tree
+opens quickly. With more than 5,000 records, those two lists have no button
+for the last page. Reverse the order instead: the end of the list is then
+page 1. To find someone in particular, searching is quicker still.</p>
+<h3 id="selecting-several-cards">Selecting several cards</h3>
+<p>Ctrl+click (Cmd on a Mac) adds a card to the selection or takes it out, and
+Shift+click selects every card between the last one you clicked and this
+one. Ctrl+A (Cmd+A) selects everything the list shows, on every page. The
+pane beside the list then works on all of them, as it does for
+<a href="data-model-and-editing.html#selecting-several-records">rows of a table</a>.</p>
 <h2 id="a-lists-columns">A list's columns</h2>
 <p>The gear at the far right of a list's title row opens its Columns dialog.
 Which columns a list shows, their order and which are hidden are saved in
@@ -695,7 +735,8 @@ shows them. The same works in a search, e.g.
 attribute's fields after <code>['Occupation'].</code>.</p>
 <h3 id="sorting-a-list">Sorting a list</h3>
 <p>Click any column's header to sort the list by it, and click again to
-reverse the order. That works for your own columns too.</p>
+reverse the order. That works for your own columns too. A list shown as
+cards has a <a href="#sorting-cards">**Sort by** menu</a> instead.</p>
 <p>Dates sort by date. Events with no date, and people with no birth or
 death event, come first in ascending order. Names sort the way the People
 list's Name column does: by surname then given name, or the other way
