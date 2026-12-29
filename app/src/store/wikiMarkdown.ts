@@ -88,6 +88,7 @@ export function renderWikiMarkdown(markdown: string): string {
   });
   const html = marked.parse(markBannerEnglish(markdown), { async: false }) as string;
   const fragment = DOMPurify.sanitize(html, { ADD_ATTR: ["target"], RETURN_DOM_FRAGMENT: true });
+  if (!fragment) return ""; // nothing to show
 
   // Same "-1", "-2", ... de-duplication GitHub applies to repeated headings.
   const seen = new Map<string, number>();
