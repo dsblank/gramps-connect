@@ -96,11 +96,11 @@ function applyMarks(content: ReactNode, marks: PmMark[] | undefined, onNavigate:
 
 /** One piece of a line: text with its formatting, or a picture. Shared with
  * an article's own blocks (ArticleText.tsx). */
-export function renderInlineNode(node: PmNode, onNavigate: OnNavigate, key: number): ReactNode {
+export function renderInlineNode(node: PmNode, onNavigate: OnNavigate, key: number, imageMaxHeight?: number): ReactNode {
   if (node.type === "grampsImage") {
     // Clickable like any other link: it opens the Media record.
     const marks = [...(node.marks ?? []), { type: "link", attrs: { href: String(node.attrs?.link ?? "") } }];
-    return applyMarks(<InlineMediaImage handle={String(node.attrs?.handle ?? "")} owner={(node.attrs?.ref as BoxOwner | null | undefined) ?? null} />, marks, onNavigate, key);
+    return applyMarks(<InlineMediaImage handle={String(node.attrs?.handle ?? "")} owner={(node.attrs?.ref as BoxOwner | null | undefined) ?? null} maxHeight={imageMaxHeight} />, marks, onNavigate, key);
   }
   if (!node.marks?.length) return <span key={key}>{node.text}</span>;
   return applyMarks(node.text, node.marks, onNavigate, key);
@@ -114,16 +114,23 @@ export function renderInlineNode(node: PmNode, onNavigate: OnNavigate, key: numb
  * read-only editor, since a list can show many notes at once. Lines stay
  * lines (`white-space: pre-wrap`); a preformatted note (Gramps' note
  * format 1) is shown in a monospace font, as Gramps does. */
-export function NoteText({ text, onNavigate, preformatted = false, postBlocks = false }: {
+export function NoteText({ text, onNavigate, preformatted = false, postBlocks = false, maxLines, imageMaxHeight }: {
   text: StyledText;
   onNavigate: OnNavigate;
   preformatted?: boolean;
   /** A blog post or article, whose text can hold blocks (a list of sources). */
   postBlocks?: boolean;
+  /** Draw only this many of the note's own lines, with "…" if there is more
+   * text after them. A long line that wraps still counts once. */
+  maxLines?: number;
+  /** For pictures in the text; InlineMediaImage's own default otherwise. */
+  imageMaxHeight?: number;
 }) {
-  const doc = styledTextToDoc(text);
+  const paragraphs = styledTextToDoc(text).content ?? [];
+  const shown = maxLines === undefined ? paragraphs : paragraphs.slice(0, maxLines);
+  const hasMore = paragraphs.slice(shown.length).some((para) => para.content?.some((node) => node.type !== "text" || node.text?.trim()));
   const lines: ReactNode[] = [];
-  (doc.content ?? []).forEach((para: PmNode, i: number) => {
+  shown.forEach((para: PmNode, i: number) => {
     if (i > 0) lines.push("\n");
     if (postBlocks && isBibliographyMarker(para)) {
       lines.push(<em key={i * 100000} style={{ opacity: 0.6 }}>{t("The sources are listed here in the PDF.")}</em>);
@@ -135,9 +142,10 @@ export function NoteText({ text, onNavigate, preformatted = false, postBlocks = 
       return;
     }
     (para.content ?? []).forEach((node, j) => {
-      lines.push(renderInlineNode(node, onNavigate, i * 100000 + j));
+      lines.push(renderInlineNode(node, onNavigate, i * 100000 + j, imageMaxHeight));
     });
   });
+  if (hasMore) lines.push("…");
   return (
     <span style={{ whiteSpace: preformatted ? "pre" : "pre-wrap", fontFamily: preformatted ? "monospace" : undefined, overflowX: preformatted ? "auto" : undefined, display: preformatted ? "block" : undefined }}>
       {lines}
