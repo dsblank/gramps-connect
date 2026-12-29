@@ -1,0 +1,95 @@
+/* Fills what the search box leaves of the list pane, like DataTable's
+   .tableWrapper: the cards scroll, the page buttons stay below them. */
+.pane {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  /* Room for the selected card's ring. */
+  padding: 3px;
+}
+
+/* The stacked layout, as in DataTable.module.css: the details are below, so
+   the cards mustn't push them out of reach. */
+@media (max-width: 48em) {
+  .scroll {
+    flex: none;
+    height: 45dvh;
+    min-height: 200px;
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr));
+  gap: var(--gc-spacing-xs);
+}
+
+/* The TileBrowser tile's look: a border, and an accent ring when selected. */
+.card {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gc-spacing-xs);
+  min-width: 0;
+  min-height: 74px;
+  padding: 8px;
+  border: 1px solid var(--gc-border);
+  border-radius: var(--gc-radius-md);
+  background: var(--gc-surface);
+  overflow-wrap: anywhere;
+}
+
+.card:hover {
+  background: var(--gc-accent-tint-hover);
+}
+
+.card[data-selected] {
+  border-color: var(--gc-accent);
+  box-shadow: 0 0 0 2px var(--gc-accent);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+.partner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.partner + .partner {
+  margin-top: 4px;
+}
+
+.photo {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--gc-radius-sm);
+  background: var(--gc-surface-alt);
+  overflow: hidden;
+}
+
+.figure {
+  width: 60%;
+  opacity: 0.85;
+}
+
+.footer {
+  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gc-spacing-xs);
+  padding-top: var(--gc-spacing-sm);
+}

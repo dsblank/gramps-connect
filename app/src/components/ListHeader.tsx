@@ -20,8 +20,10 @@ import { FAMILY_VIEW, PERSON_VIEW, type ViewConfig } from "../store/views";
 import { useViewMode, viewLabel } from "../store/viewMode";
 import { t } from "../i18n/i18n";
 import { FilterPickerDialog } from "./FilterPickerDialog";
+import { CardSort } from "./CardSort";
 import { ColumnSettingsDialog } from "./ColumnSettingsDialog";
 import { goqlNamespaceForEndpoint } from "../store/goqlCompletion";
+import { useShowsCards } from "../store/listLayout";
 import { setMediaListMode, useMediaListMode, type MediaListMode } from "../store/mediaListMode";
 import { setPlaceListMode, usePlaceListMode, type PlaceListMode } from "../store/placeListMode";
 
@@ -32,7 +34,7 @@ import { setPlaceListMode, usePlaceListMode, type PlaceListMode } from "../store
  * (see gqlFilterPresets.ts's namespaceForViewKey). People and
  * Families also get a "Go to home person/family" button at the far right
  * (HomePersonButton, HomeFamilyButton below),
- * and every list a gear after it for its Columns dialog.
+ * a list of cards what it's sorted by (CardSort.tsx), and every list a gear after it for its Columns dialog.
  * The per-type "Add a new person"/"Start a discussion" action used to live
  * here too; it now lives beside RelatedPanel's own Edit/Delete/etc row
  * instead (see related/AddButton.tsx's own doc comment for why). */
@@ -57,6 +59,7 @@ export function ListHeader({ view }: { view: ViewConfig }) {
   const namespace = namespaceForViewKey(view.key);
   const mediaMode = useMediaListMode();
   const placeMode = usePlaceListMode();
+  const showsCards = useShowsCards(view.key);
   // The tree last applied (filterPickerState.ts), only while a filter is
   // applied: a clear from elsewhere (a person link, an Activity step)
   // leaves the stored tree behind. Following pickerExpr re-renders this
@@ -125,6 +128,7 @@ export function ListHeader({ view }: { view: ViewConfig }) {
         )}
       </Group>
       <Group gap={4} wrap="nowrap" style={{ flexShrink: 0 }}>
+        {showsCards && <CardSort view={view} />}
         {view.key === "person" && !simple && <HomePersonButton />}
         {view.key === "family" && <HomeFamilyButton />}
         {view.key === "media" && <MediaModeSwitch />}

@@ -1,6 +1,6 @@
 import { ownsArrowKeys } from "./ownArrowKeys";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
-import { noteMultiSelectUsed, noteRowHintShown, rowHintWanted } from "../store/rowHint";
+import { noteRowHintShown, rowHintWanted } from "../store/rowHint";
 import { Tooltip } from "@mantine/core";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useViewStore } from "../hooks/useViewStore";
@@ -11,6 +11,7 @@ import { columnSort, headerSortColumn } from "../store/columnSort";
 import { layoutColumns, useColumnSettingsVersion } from "../store/columnSettings";
 import { useDisplayFormatVersion } from "../store/placeIndex";
 import { t } from "../i18n/i18n";
+import { preventTextSelection, selectByClick, useSelectAllKey } from "./listSelection";
 import classes from "./DataTable.module.css";
 
 // Virtualized scroll: the scroll container's inner spacer is sized to
@@ -188,22 +189,7 @@ export function DataTable({ view }: DataTableProps) {
     };
   }, [store, snapshot.selectedIndex, snapshot.totalCount]);
 
-  // Ctrl/Cmd+A selects every row the list shows (its search/filter
-  // included) -- ViewStore.selectAll() waits for the background fill
-  // first. Same "not while typing" rule as the arrow keys above, so the
-  // search box keeps its own select-all, and not inside a dialog either.
-  useEffect(() => {
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key.toLowerCase() !== "a" || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return;
-      const target = e.target as HTMLElement | null;
-      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
-      if (target?.closest?.("[role='dialog']")) return;
-      e.preventDefault();
-      void store.selectAll();
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [store]);
+  useSelectAllKey(store);
 
   // Highlight lookup -- a Set rather than selectedIndices.includes() per
   // rendered row, which is a scan of the whole selection each time (fine
@@ -350,21 +336,9 @@ export function DataTable({ view }: DataTableProps) {
               key={item.key}
               className={classes.row}
               data-selected={selectedIndexSet.has(item.index) || undefined}
-              // Shift+click's native browser behavior (extending a text
-              // selection across everything between the last click and
-              // this one) fires on mousedown, before our own onClick below
-              // ever runs -- preventDefault has to happen here, on
-              // mousedown, to stop it; doing it in onClick instead is too
-              // late, the text selection has already happened by then.
-              onMouseDown={(e) => {
-                if (e.shiftKey) e.preventDefault();
-              }}
+              onMouseDown={preventTextSelection}
               onClick={(e) => {
-                if (!rawRow) return;
-                if (e.shiftKey || e.ctrlKey || e.metaKey) noteMultiSelectUsed();
-                if (e.shiftKey) store.selectRange(item.index);
-                else if (e.ctrlKey || e.metaKey) store.toggleSelect(item.index);
-                else store.select(item.index);
+                if (rawRow) selectByClick(store, item.index, e);
               }}
               style={{
                 ...gridStyle,

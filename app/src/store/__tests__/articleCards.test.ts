@@ -11,7 +11,7 @@ vi.mock("../apiFetch", async (original) => ({
   },
 }));
 
-import { cardLines, cardTitle, fetchArticleCard, publicCard } from "../articleCards";
+import { cardLines, cardTitle, fetchArticleCard, fetchArticlePictures, fetchStoryPictures, publicCard } from "../articleCards";
 
 const date = (year: number) => ({ _class: "Date", calendar: 0, modifier: 0, quality: 0, dateval: [0, 0, year, false], text: "", sortval: year * 366, newyear: 0, year });
 const event = (handle: string, type: string, year: number, place = "", priv = false) => ({ handle, type, date: date(year), place, private: priv });
@@ -71,5 +71,38 @@ describe("publicCard", () => {
     expect(cardLines(family)).toEqual(["Marriage: 1875", "Children: 1"]);
     expect(cardLines(publicCard((await fetchArticleCard("tok", "person", "I1"))!)!)).toEqual(["Birth: 1853", "Burial: 1920"]);
     expect(publicCard((await fetchArticleCard("tok", "person", "I2"))!)).toBeNull();
+  });
+});
+
+describe("pictures for the Stories and Articles cards", () => {
+  const link = (handle: string, start: number, end = start + 1) => ({ name: "link", value: `gramps://Media/handle/${handle}`, ranges: [[start, end]] });
+
+  it("takes a story's first image, skipping other files and hidden photos", async () => {
+    const story = (handle: string, points: unknown) => ({ handle, text: { string: JSON.stringify({ title: "T", points }), tags: [] } });
+    records.notes = [
+      story("S1", [{ text: "opening" }, { mediaRef: "HIDDEN", moreMediaRefs: ["DOC", "PIC"] }]),
+      story("S2", [{ eventRef: "E" }]),
+      { handle: "S3", text: { string: "not a story" } },
+    ];
+    const pictures = await fetchStoryPictures("tok", ["S1", "S2", "S3"]);
+    expect(pictures.get("S1")?.photo?.handle).toBe("PIC");
+    expect(pictures.get("S2")?.photo).toBeNull();
+    expect(pictures.get("S3")?.photo).toBeNull();
+    expect(asked).toEqual(["notes", "media"]);
+  });
+
+  it("takes an article's lead image, else the first picture in its text", async () => {
+    records.media.push({ handle: "PIC2", mime: "image/png" });
+    records.sources = [
+      { handle: "A1", media_list: [{ ref: "PIC", rect: [1, 2, 3, 4] }], note_list: ["N1"] },
+      { handle: "A2", media_list: [], note_list: ["N1"] },
+      { handle: "A3", media_list: [] },
+    ];
+    // A link to a photo comes first, then an emoji, then two pictures.
+    records.notes = [{ handle: "N1", text: { string: "see \u{1F600} \uFFFC \uFFFC", tags: [link("PIC", 8), link("PIC2", 6), link("PIC", 0, 3)] } }];
+    const pictures = await fetchArticlePictures("tok", ["A1", "A2", "A3"]);
+    expect(pictures.get("A1")?.photo).toMatchObject({ handle: "PIC", rect: [1, 2, 3, 4] });
+    expect(pictures.get("A2")?.photo?.handle).toBe("PIC2");
+    expect(pictures.get("A3")?.photo).toBeNull();
   });
 });

@@ -249,6 +249,30 @@ export class ViewStore {
    * triggers during one fill coalesce into a single follow-up requery. */
   private hasPendingRequery = false;
   private pendingRequeryCursor: number | undefined;
+  /** Load only the rows someone gets to, not the whole list: Viewer mode's
+   * People and Families (registry.ts), shown a page of cards at a time. Off
+   * for every other list, and in Researcher mode: the table scrolls to any
+   * row, so there the background fill always runs to the end. While on, the
+   * list may hold just the first rows of the result for as long as it's
+   * open (see holdsPart()), so anything that needs a particular record, or
+   * all of them, has to ask the server: readOrFetchRow(),
+   * isMissingRows(). */
+  private onDemand = false;
+  /** How many rows ensureRows() has asked for; the fill stops once it has
+   * them. Back to 0 with each new search or sort. */
+  private wantedRows = 0;
+  /** Whether `db` holds the result's last row, so there's no more to load. */
+  private reachedEnd = false;
+  /** The order `db`'s rows were fetched in. Not `orderBy`: a new sort sets
+   * that before its rows arrive, or fail to. */
+  private rowsOrder: OrderBy[] = [];
+  /** For a list to be saved once whole: the server's state from before its
+   * first page was fetched (see runQuery()), kept while the fill is stopped
+   * short. */
+  private heldServerState: ReturnType<typeof fetchServerState> | null = null;
+  /** A resumed fill failed, and one requery has been tried for it. */
+  private resumeFailed = false;
+  private totalTimer: ReturnType<typeof setTimeout> | null = null;
   private listeners = new Set<() => void>();
   private snapshot: ViewSnapshot;
 
@@ -325,6 +349,148 @@ export class ViewStore {
     for (const listener of this.listeners) listener();
   }
 
+  /** See `onDemand`. Turned off (Researcher mode), a list that stopped short
+   * loads the rest. */
+  setLoadOnDemand(on: boolean): void {
+    if (on === this.onDemand) return;
+    this.onDemand = on;
+    this.resumeIfWanted();
+    this.emit();
+  }
+
+  loadsOnDemand(): boolean {
+    return this.onDemand;
+  }
+
+  /** Asks for the first `count` rows, on a list that loads on demand; every
+   * other list is loading all of them anyway. Safe to call on each render. */
+  ensureRows(count: number): void {
+    if (!this.onDemand) return;
+    this.wantedRows = Math.max(this.wantedRows, count);
+    this.resumeIfWanted();
+  }
+
+  /** Whether an `unfiltered` read here may lack records the tree has because
+   * this list loads on demand. */
+  isMissingRows(): boolean {
+    return this.onDemand && (!this.reachedEnd || this.whereExpr !== null || this.pickerExpr !== null);
+  }
+
+  /** On demand, and stopped (or still) short of the whole result. */
+  private holdsPart(): boolean {
+    return this.onDemand && this.db !== null && !this.reachedEnd;
+  }
+
+  private wantsRowsPast(count: number): boolean {
+    return !this.onDemand || count < this.wantedRows;
+  }
+
+  private countRows(db: Database): number {
+    return Number(db.exec(`SELECT COUNT(*) FROM ${this.view.key};`)[0]?.values[0]?.[0] ?? 0);
+  }
+
+  /** Starts the stopped fill again if more rows are wanted. Not while a
+   * query's first page is on its way: its own fill reads `wantedRows`. */
+  private resumeIfWanted(): void {
+    if (!this.db || this.reachedEnd || this.backgroundFillActive || this.status === "loading") return;
+    if (this.wantsRowsPast(this.loadedCount)) void this.resumeFill();
+  }
+
+  /** Goes on where a stopped fill left off. Starts after the last row
+   * cached *now*, not after the last one fetched: live sync keeps the
+   * cached rows the first N of the server's order while the fill is
+   * stopped, and may have moved or deleted the one it stopped at. */
+  private async resumeFill(): Promise<void> {
+    const db = this.db;
+    if (!db) return;
+    const generation = this.queryGeneration;
+    this.backgroundFillActive = true;
+    let lastEmitAt = 0;
+    try {
+      while (!this.reachedEnd && this.wantsRowsPast(this.loadedCount)) {
+        const last = db.exec(`SELECT handle FROM ${this.view.key} ORDER BY rowid DESC LIMIT 1;`)[0]?.values[0]?.[0];
+        const { page } = await fetchPage(
+          this.view, await getToken(), (last as string | undefined) ?? null, false,
+          this.combinedFilter(this.whereExpr, this.pickerExpr), this.rowsOrder,
+        );
+        // Superseded: that query owns backgroundFillActive now, and has
+        // closed `db` or will.
+        if (generation !== this.queryGeneration) return;
+        const before = this.countRows(db);
+        // Replacing, as live sync may have added one of these meanwhile.
+        const stmt = db.prepare(upsertSql(this.view));
+        try {
+          this.insertPage(db, stmt, page.items);
+        } finally {
+          stmt.free();
+        }
+        this.mirrorToUnfiltered(page.items);
+        this.loadedCount = this.countRows(db);
+        this.totalCount = Math.max(this.totalCount, this.loadedCount);
+        this.resumeFailed = false;
+        // A record selected from further down than was loaded may have its
+        // row now, a place or two from where the server last counted it.
+        if (this.selectedHandles.length === 1) {
+          const index = this.getIndexForHandle(this.selectedHandles[0]);
+          if (index !== null) {
+            this.selectedIndex = index;
+            this.selectedIndices = [index];
+          }
+        }
+        if (page.next_after === null) {
+          this.reachedEnd = true;
+          this.totalCount = this.loadedCount;
+        } else if (this.loadedCount <= before) {
+          break; // nothing new: asking again would get the same page
+        }
+        const now = Date.now();
+        if (this.reachedEnd || !this.wantsRowsPast(this.loadedCount) || now - lastEmitAt >= 150) {
+          lastEmitAt = now;
+          this.emit();
+        }
+      }
+      const held = this.heldServerState;
+      if (this.reachedEnd && held) {
+        this.heldServerState = null;
+        const server = await held;
+        if (generation !== this.queryGeneration) return;
+        if (server) {
+          writeCacheMeta(db, this.view, server, this.loadedCount);
+          await saveToOpfs(this.view.opfsFilename, db.export());
+        }
+      }
+    } catch (err) {
+      console.error(`[${this.view.label}] loading more rows failed`, err);
+      // The row it continues after may be gone from the server, unknown to
+      // someone without live sync (Guests): fetch the list afresh, once.
+      if (generation === this.queryGeneration && !this.resumeFailed) {
+        this.resumeFailed = true;
+        this.hasPendingRequery = true;
+      }
+    }
+    if (generation === this.queryGeneration) this.settleBackgroundFill();
+  }
+
+  /** Counts the list again on the server, shortly: with only part of it
+   * here, a live change to a record that isn't doesn't say whether the list
+   * got longer or shorter. */
+  private refreshTotalSoon(): void {
+    if (this.totalTimer) return;
+    this.totalTimer = setTimeout(() => {
+      this.totalTimer = null;
+      const generation = this.queryGeneration;
+      void (async () => {
+        const { totalCount } = await fetchPage(
+          this.view, await getToken(), null, true, this.combinedFilter(this.whereExpr, this.pickerExpr),
+          defaultOrderBy(this.view), 1, [],
+        );
+        if (totalCount === null || generation !== this.queryGeneration || !this.holdsPart()) return;
+        this.totalCount = Math.max(totalCount, this.loadedCount);
+        this.emit();
+      })().catch((err) => console.error(`[${this.view.label}] recounting failed`, err));
+    }, 100);
+  }
+
   getRowState(index: number): RowState {
     if (!this.db) return "unloaded";
     return index < this.loadedCount ? "loaded" : "loading";
@@ -387,7 +553,12 @@ export class ViewStore {
     const lo = Math.min(anchor, index);
     const hi = Math.max(anchor, index);
     const handles = this.getHandlesInRange(lo, hi - lo + 1);
-    if (handles.length !== hi - lo + 1) return;
+    if (handles.length !== hi - lo + 1) {
+      // On a list that loads on demand the anchor can be a record from
+      // further down than what's loaded (a link): start from this one.
+      if (this.holdsPart()) this.select(index);
+      return;
+    }
     this.selectedHandles = handles;
     this.selectedIndices = handles.map((_, i) => lo + i);
     // The just-clicked endpoint, not necessarily the last array element
@@ -409,7 +580,7 @@ export class ViewStore {
    * "all"). */
   async selectAll(): Promise<void> {
     const generation = this.queryGeneration;
-    if (this.backgroundFillActive) {
+    if (this.backgroundFillActive || this.holdsPart()) {
       this.selectingAll = true;
       this.emit();
     }
@@ -421,7 +592,8 @@ export class ViewStore {
         this.emit();
       }
     }
-    if (!this.db || generation !== this.queryGeneration) return;
+    // Still short: loading the rest failed, and part of the list isn't "all".
+    if (!this.db || generation !== this.queryGeneration || this.holdsPart()) return;
     const handles = this.getHandlesInRange(0, this.loadedCount);
     if (handles.length === 0) return;
     this.selectedHandles = handles;
@@ -1016,6 +1188,22 @@ export class ViewStore {
     return res[0]?.values[0] ?? null;
   }
 
+  /** One record's columns, in the cache's stored form: from the cache (the
+   * whole tree's copy, whatever the list is filtered to), else from the
+   * server, since a list still filling, or loading on demand, may not have
+   * it. Null only when the record doesn't exist. */
+  async readOrFetchRow(handle: string, columnKeys: string[]): Promise<unknown[] | null> {
+    await this.ensureLoaded();
+    const row = this.readRowByHandle(handle, columnKeys, { unfiltered: true });
+    if (row) return row;
+    const item = await fetchByHandle(this.view, await getToken(), handle);
+    if (!item) return null;
+    return columnKeys.map((key) => {
+      const column = this.view.columns.find((c) => c.key === key);
+      return column?.toSql ? column.toSql(item[key], item) : item[key] ?? null;
+    });
+  }
+
   /** Cached rows for `handles`, keyed by handle, each as `{ column key:
    * value, handle }` -- the same shape a /query/ result item has, so
    * labels built for query results (RefPickerField.tsx's
@@ -1181,6 +1369,7 @@ export class ViewStore {
         if (!dependents) advanceCursor();
         this.db = db;
         this.totalCount = this.loadedCount = Number(db.exec(`SELECT COUNT(*) FROM ${this.view.key};`)[0].values[0][0]);
+        this.reachedEnd = true; // only whole lists are saved
         this.whereExpr = this.wantedWhereExpr = null;
         this.pickerExpr = this.wantedPickerExpr = null;
         this.resetOrder();
@@ -1340,6 +1529,7 @@ export class ViewStore {
     const preserve = options?.preserveDisplayUntilCaughtUp ?? false;
     const previousLoadedCount = this.loadedCount;
     const myGeneration = ++this.queryGeneration;
+    if (!preserve) this.wantedRows = 0;
     // Captured once per call, not read fresh off `this.orderBy` later --
     // a setSort() during this query's background fill bumps
     // queryGeneration and starts its own runQuery, so this one's own
@@ -1391,6 +1581,7 @@ export class ViewStore {
       this.status = "error";
       this.error = err.message ?? String(err);
       this.emit();
+      this.settleSupersededFill();
       throw err;
     }
 
@@ -1416,6 +1607,7 @@ export class ViewStore {
       this.status = "error";
       this.error = err.message ?? String(err);
       this.emit();
+      this.settleSupersededFill();
       throw err;
     }
     if (myGeneration !== this.queryGeneration) {
@@ -1465,6 +1657,9 @@ export class ViewStore {
       this.whereExpr = whereExpr;
       this.pickerExpr = newPickerExpr;
       this.loadedCount = loadedSoFar;
+      this.reachedEnd = after === null;
+      this.rowsOrder = orderBy;
+      this.heldServerState = null;
       this.status = "ready";
       if (options?.pendingSelection) {
         // Already known correct for these exact new rows (see this
@@ -1488,13 +1683,15 @@ export class ViewStore {
       }
     };
 
+    // Before the emit below: a listener asking for more rows (ensureRows())
+    // must find this fill, not start another.
+    this.backgroundFillActive = true;
     if (!preserve || loadedSoFar >= previousLoadedCount || after === null) {
       swapIn();
       this.emit();
     }
     if (!newIsUnfiltered) this.mirrorToUnfiltered(first.page.items);
 
-    this.backgroundFillActive = true;
     // Throttles the emit() below to at most once every 150ms while pages
     // keep landing back-to-back (a local, already-cached fetchPage() can
     // resolve near-instantly, one page after another) -- every subscriber
@@ -1511,6 +1708,17 @@ export class ViewStore {
     let lastFillEmitAt = 0;
     (async () => {
       while (after !== null) {
+        // On demand, and there's enough for now: stop here, unsaved, until
+        // resumeFill(). Counted from the rows themselves, which live sync
+        // may have added to or removed from while this was walking.
+        if (swapped && !this.wantsRowsPast(loadedSoFar)) {
+          stmt.free();
+          this.loadedCount = this.countRows(newDb);
+          this.heldServerState = serverStateAtStart as typeof this.heldServerState;
+          this.emit();
+          this.settleBackgroundFill();
+          return;
+        }
         const { page } = await fetchPage(this.view, await getToken(), after, false, this.combinedFilter(whereExpr, newPickerExpr), orderBy);
         if (myGeneration !== this.queryGeneration) {
           stmt.free();
@@ -1530,6 +1738,7 @@ export class ViewStore {
         after = page.next_after;
         if (swapped) {
           this.loadedCount = loadedSoFar;
+          this.reachedEnd = after === null;
         } else if (loadedSoFar >= previousLoadedCount || after === null) {
           swapIn();
         } else {
@@ -1655,6 +1864,13 @@ export class ViewStore {
     for (const resolve of waiters) resolve();
   }
 
+  /** A fill that a newer query stopped leaves backgroundFillActive to that
+   * query. When that one fails before it has a fill of its own, nothing else
+   * would clear it, and every later requeryDebounced() would wait for good. */
+  private settleSupersededFill(): void {
+    if (this.backgroundFillActive) this.settleBackgroundFill();
+  }
+
   /** whenFullyLoaded()'s callers, waiting on the fill in flight. */
   private fillSettledWaiters: (() => void)[] = [];
 
@@ -1670,6 +1886,7 @@ export class ViewStore {
    * view's list. */
   async whenFullyLoaded(): Promise<void> {
     await this.ensureLoaded();
+    this.ensureRows(Infinity);
     while (this.backgroundFillActive) {
       await new Promise<void>((resolve) => this.fillSettledWaiters.push(resolve));
     }
@@ -1689,11 +1906,12 @@ export class ViewStore {
    * path a filter change already takes, not a new one, and for the same
    * reason: DataTable's virtualizer keys off loadedCount/totalCount
    * either way, so this transition is exactly as jitter-free as applying
-   * a filter already is). */
-  setSort(column: string): Promise<void> {
+   * a filter already is). `wanted` sets the direction outright, for the
+   * cards' "Sort by", where the column and its direction are two controls. */
+  setSort(column: string, wanted?: OrderBy["direction"]): Promise<void> {
     const current = this.orderBy[0];
-    const direction: "asc" | "desc" =
-      current?.column === column && current.direction === "asc" ? "desc" : "asc";
+    const direction: OrderBy["direction"] =
+      wanted ?? (current?.column === column && current.direction === "asc" ? "desc" : "asc");
     // Every key of the column's sort -- its own (People's Name: the name
     // format's parts), its thenBy, then the default order as tiebreak --
     // at the clicked direction, so reversing "Surname" also reverses the
@@ -2006,7 +2224,10 @@ export class ViewStore {
     const existed = (this.db.exec(`SELECT 1 FROM ${this.view.key} WHERE handle = ?;`, [notification.handle])[0]?.values.length ?? 0) > 0;
 
     if (notification.op === "DELETE") {
-      if (!existed) return;
+      if (!existed) {
+        if (this.holdsPart()) this.forgetFarRows([notification.handle]);
+        return;
+      }
       this.db.run(`DELETE FROM ${this.view.key} WHERE handle = ?;`, [notification.handle]);
       this.loadedCount -= 1;
       this.totalCount -= 1;
@@ -2015,6 +2236,11 @@ export class ViewStore {
       const item = await fetchByHandle(this.view, token, notification.handle);
       if (!item) return; // deleted again before the refetch landed
       const rank = await this.globalRankOfItem(item, token);
+      // Selected, but further down than what's loaded: reconcileSelection()
+      // below keeps it, at this position.
+      if (this.holdsPart() && rank >= this.loadedCount) {
+        this.selectedIndices = this.selectedIndices.map((old, i) => (this.selectedHandles[i] === notification.handle ? rank : old));
+      }
 
       if (existed) {
         if (rank < this.loadedCount) {
@@ -2035,19 +2261,45 @@ export class ViewStore {
         stmt.free();
         this.repositionRow(notification.handle, rank);
         this.loadedCount += 1;
-        this.totalCount += 1;
+        this.countAdded();
       } else {
         // Belongs further down than what's loaded so far -- same
         // reasoning as the eviction branch above, minus the eviction (it
         // was never inserted locally to begin with). totalCount still
         // grows: the row is real, just not locally cached yet.
-        this.totalCount += 1;
+        this.countAdded();
       }
     }
 
     if (notification.handle === this.selectedHandle) {
       this.selectedRevision += 1;
     }
+    this.reconcileSelection();
+    this.emit();
+  }
+
+  /** A live change named a record that isn't cached. With the whole list
+   * loaded that makes it a new one; with part of it, it may as well be one
+   * further down that was edited. */
+  private countAdded(): void {
+    if (this.holdsPart()) {
+      this.totalCount = Math.max(this.totalCount, this.loadedCount);
+      this.refreshTotalSoon();
+    } else {
+      this.totalCount += 1;
+    }
+  }
+
+  /** Deleted records that may be further down than what's loaded: recounts
+   * the list, and drops the selection from any of them (which
+   * reconcileSelection() can't tell from one that just isn't loaded). */
+  private forgetFarRows(handles: string[]): void {
+    this.refreshTotalSoon();
+    const gone = new Set(handles);
+    if (!this.selectedHandles.some((h) => gone.has(h))) return;
+    const kept = this.selectedHandles.map((h, i) => ({ h, i: this.selectedIndices[i] })).filter(({ h }) => !gone.has(h));
+    this.selectedHandles = kept.map(({ h }) => h);
+    this.selectedIndices = kept.map(({ i }) => i);
     this.reconcileSelection();
     this.emit();
   }
@@ -2079,6 +2331,7 @@ export class ViewStore {
     }
     stmt.free();
     this.db.run("COMMIT;");
+    if (this.holdsPart() && removed < handles.length) this.forgetFarRows(handles);
     if (removed === 0) return;
     this.loadedCount -= removed;
     this.totalCount -= removed;
@@ -2107,11 +2360,12 @@ export class ViewStore {
     // Also skipped under a sort the user clicked: the cache is stamped as
     // being in the default order (schemaSignature), so rows in any other
     // order would reload silently mis-sorted.
-    if (!this.db || this.whereExpr !== null || this.pickerExpr !== null || !this.isDefaultOrder()) return;
+    // And while only part of the list is here: it would load as the whole.
+    if (!this.db || this.whereExpr !== null || this.pickerExpr !== null || !this.isDefaultOrder() || this.holdsPart()) return;
     if (this.persistLiveTimer) clearTimeout(this.persistLiveTimer);
     this.persistLiveTimer = setTimeout(() => {
       this.persistLiveTimer = null;
-      if (!this.db || this.whereExpr !== null || this.pickerExpr !== null) return;
+      if (!this.db || this.whereExpr !== null || this.pickerExpr !== null || this.holdsPart()) return;
       updateCachedCursor(this.db, cursor);
       saveToOpfs(this.view.opfsFilename, this.db.export()).catch((err) => {
         console.error(`[${this.view.label}] live-sync persist failed`, err);
@@ -2186,14 +2440,21 @@ export class ViewStore {
    * selected. Drops the selection to "none" if the handle no longer
    * exists in the cache at all -- e.g. the selected row itself was just
    * live-deleted, or its own edit moved it beyond what's currently loaded
-   * (applyLiveChange()'s eviction branch). */
+   * (applyLiveChange()'s eviction branch) -- except on a list that loads on
+   * demand, where a selected record further down than what's loaded is
+   * ordinary (a link to someone late in the alphabet) and stays. */
   private reconcileSelection(): void {
     // Re-derive every selected handle's index (dropping any that no longer
     // exist in the cache at all -- e.g. live-deleted) rather than only the
     // anchor's, since an unrelated row's INSERT/DELETE/reposition can shift
     // every other selected row's position too.
+    const partial = this.holdsPart();
     const survivors = this.selectedHandles
-      .map((h) => ({ h, i: this.indexOfSelected(h) }))
+      .map((h, n) => {
+        const i = this.indexOfSelected(h);
+        const old = this.selectedIndices[n];
+        return { h, i: i === null && partial && old >= this.loadedCount ? old : i };
+      })
       .filter((e): e is { h: string; i: number } => e.i !== null);
     this.selectedPositions = null;
     this.selectedHandles = survivors.map((e) => e.h);

@@ -28,6 +28,7 @@ import {
 import { canAuthorGramplets } from "../pyodidePoc/grampletMedia";
 import { hasPermissions } from "../auth/auth";
 import { confirmDialog, confirmShowing } from "../store/confirmDialog";
+import { setListLayout, useListLayout, type ListLayout } from "../store/listLayout";
 import { isNewsCheckEnabled, setNewsCheckEnabled } from "../store/newsCheck";
 
 const BLOCKER_MESSAGES: Record<NotificationBlocker, string> = {
@@ -125,6 +126,27 @@ function ColorSchemeToggle() {
       {colorScheme === "auto" && (
         <Text size="xs" c="dimmed">{t("Follows your computer's light or dark setting.")}</Text>
       )}
+    </Stack>
+  );
+}
+
+/** Researcher mode's lists as tables or cards (store/listLayout.ts). */
+function ListLayoutToggle() {
+  const layout = useListLayout();
+  return (
+    <Stack gap={4}>
+      <Text size="sm" fw={500}>{t("Lists")}</Text>
+      <SegmentedControl
+        w={300}
+        aria-label={t("Lists")}
+        value={layout}
+        onChange={(value) => setListLayout(value as ListLayout)}
+        data={[
+          { label: t("Table"), value: "table" },
+          { label: t("Cards"), value: "cards" },
+        ]}
+      />
+      <Text size="xs" c="dimmed">{t("How lists look in Researcher mode. Viewer mode always shows cards.")}</Text>
     </Stack>
   );
 }
@@ -300,7 +322,12 @@ export function PreferencesDialog({ opened, onClose, initialTab, treeName }: Pre
               </Text>
               <ScrollArea type="auto" offsetScrollbars style={{ flex: 1, minHeight: 0 }}>
                 <Stack gap="md">
-                  {generalTab === "appearance" && <ColorSchemeToggle />}
+                  {generalTab === "appearance" && (
+                    <>
+                      <ColorSchemeToggle />
+                      <ListLayoutToggle />
+                    </>
+                  )}
                   {generalTab === "language" && <LanguagePicker onSendingChange={setSending} />}
                   {generalTab === "notifications" && (
                     <>

@@ -852,21 +852,8 @@ export interface TreeRoot {
   label: string;
 }
 
-/** One record's columns, in the cache's stored form: from the view's
- * cache (the whole tree's copy, whatever its list is filtered to), else
- * from the server -- a cache still filling in may not have it yet. Null
- * only when the record doesn't exist. */
-async function readOrFetchRow(viewKey: string, handle: string, columnKeys: string[]): Promise<unknown[] | null> {
-  const store = getViewStore(viewKey);
-  await store.ensureLoaded();
-  const row = store.readRowByHandle(handle, columnKeys, { unfiltered: true });
-  if (row) return row;
-  const item = await fetchByHandle(store.view, await getToken(), handle);
-  if (!item) return null;
-  return columnKeys.map((key) => {
-    const column = store.view.columns.find((c) => c.key === key);
-    return column?.toSql ? column.toSql(item[key], item) : item[key] ?? null;
-  });
+function readOrFetchRow(viewKey: string, handle: string, columnKeys: string[]): Promise<unknown[] | null> {
+  return getViewStore(viewKey).readOrFetchRow(handle, columnKeys);
 }
 
 async function personRoot(handle: string): Promise<TreeRoot | null> {

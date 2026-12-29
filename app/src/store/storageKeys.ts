@@ -65,6 +65,8 @@ const DEFS = {
   // which folders are expanded (mediaListMode.ts).
   mediaListMode: { key: `${P}mediaListMode`, tag: "setting" },
   mediaFolderState: { key: `${P}mediaFolderState`, tag: "setting" },
+  // Researcher mode's lists as tables or cards (listLayout.ts).
+  listLayout: { key: `${P}listLayout`, tag: "setting" },
   // Places list as a table or as a tree, and per tree the open place and
   // which places are expanded (placeListMode.ts).
   placeListMode: { key: `${P}placeListMode`, tag: "setting" },

@@ -2,17 +2,25 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const cachedIds: Record<string, string[]> = {};
 const onServer = new Set<string>();
+let missingRows = false;
 let templates: Record<string, string> = {};
 
 vi.mock("../registry", () => ({
   getViewStore: (type: string) => ({
-    view: { key: type, orderBy: [] },
+    view: { key: type, orderBy: [], columns: [{ key: "gramps_id" }] },
     ensureLoaded: async () => {},
+    isMissingRows: () => missingRows,
     readColumns: () => (cachedIds[type] ?? []).map((id) => [id]),
   }),
 }));
 vi.mock("../api", () => ({
-  fetchPage: vi.fn(async (_view: unknown, _token: string, _after: unknown, _count: boolean, where: string) => {
+  fetchPage: vi.fn(async (_view: unknown, _token: string, after: string | null, _count: boolean, where: string | null) => {
+    if (where === null) {
+      const ids = [...onServer];
+      const start = after === null ? 0 : ids.indexOf(after) + 1;
+      const items = ids.slice(start, start + 2).map((id) => ({ handle: id, gramps_id: id }));
+      return { page: { items, next_after: start + 2 < ids.length ? items[1].handle : null }, totalCount: null };
+    }
     const id = JSON.parse(where.replace(/^gramps_id == /, ""));
     return { page: { items: [] }, totalCount: onServer.has(id) ? 1 : 0 };
   }),
@@ -66,6 +74,19 @@ describe("assignGrampsIds", () => {
     onServer.add("N0004").add("N0005");
     const { objects } = await assignGrampsIds("t", [{ _class: "Note", handle: "a" }]);
     expect(objects[0].gramps_id).toBe("N0006");
+  });
+
+  it("looks past a list that holds only its first rows", async () => {
+    templates = { person: "I%04d" };
+    cachedIds.person = ["I0001"];
+    for (const n of [1, 2, 3, 900, 5]) onServer.add(formatGrampsId("I%04d", n));
+    missingRows = true;
+    try {
+      const { objects } = await assignGrampsIds("t", [{ _class: "Person", handle: "a" }]);
+      expect(objects[0].gramps_id).toBe("I0901");
+    } finally {
+      missingRows = false;
+    }
   });
 
   it("leaves everything alone with no templates", async () => {

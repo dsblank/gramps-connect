@@ -10,6 +10,8 @@ import type { GrampsDate } from "@gramps-connect/gramps-date";
 import { parseErrorMessage } from "./api";
 import { apiFetch } from "./apiFetch";
 import { displayPlaceTitle } from "./placeIndex";
+import { pointPhotos } from "./storyBuilder";
+import { IMAGE_PLACEHOLDER, MEDIA_LINK_RE, type StyledText } from "./styledText";
 
 export interface CardPhoto {
   handle: string;
@@ -107,6 +109,77 @@ function toFact({ ref, event }: { ref: Raw; event: Raw }, places: Map<string, Ra
 const PERSON_PARAMS = "extend=event_ref_list&keys=handle,private,primary_name,media_list,event_ref_list,birth_ref_index,death_ref_index,extended";
 const FAMILY_PARAMS = "extend=event_ref_list,child_ref_list&keys=handle,private,father_handle,mother_handle,event_ref_list,child_ref_list,extended";
 
+const mediaOf = (person: Raw) => (person.media_list ?? []) as Raw[];
+
+/** A person's photo: the first image in their media, `media` holding the
+ * ones this user can see. */
+function firstImage(person: Raw, media: Map<string, Raw>): CardPhoto | null {
+  const photo = mediaOf(person).find((m) => String(media.get(m.ref)?.mime ?? "").startsWith("image/"));
+  return photo
+    ? { handle: photo.ref, rect: photo.rect?.length === 4 ? photo.rect : undefined, private: Boolean(photo.private || media.get(photo.ref)?.private) }
+    : null;
+}
+
+/** The picture on a list's card: a photo, or for a person without one a
+ * figure by their gender (PersonFigure.tsx). */
+export interface CardPicture {
+  photo: CardPhoto | null;
+  gender?: number;
+}
+
+/** The pictures of several people, by the person's handle; none for someone
+ * who's gone or can't be seen. Two requests however many people there are. */
+export async function fetchPersonPictures(token: string, handles: string[]): Promise<Map<string, CardPicture>> {
+  const people = await fetchMany(token, "people", handles, "keys=handle,gender,media_list");
+  const media = await fetchMany(token, "media", [...people.values()].flatMap(mediaOf).map((m) => m.ref), "keys=handle,mime,private");
+  return new Map([...people].map(([handle, person]) => [handle, { photo: firstImage(person, media), gender: person.gender ?? 2 }]));
+}
+
+/** The first of each record's `refs` that's an image this user can see. */
+async function firstImages(token: string, refs: Map<string, Raw[]>): Promise<Map<string, CardPicture>> {
+  const media = await fetchMany(token, "media", [...refs.values()].flat().map((m) => m.ref), "keys=handle,mime,private");
+  return new Map([...refs].map(([handle, media_list]) => [handle, { photo: firstImage({ media_list }, media) }]));
+}
+
+/** Each story's first image, from its opening card on. */
+export async function fetchStoryPictures(token: string, handles: string[]): Promise<Map<string, CardPicture>> {
+  const notes = await fetchMany(token, "notes", handles, "keys=handle,text");
+  return firstImages(token, new Map([...notes].map(([handle, note]) => {
+    let points: unknown;
+    try {
+      points = JSON.parse(note.text?.string ?? "")?.points;
+    } catch {
+      // Not a story after all: no picture.
+    }
+    const photos = Array.isArray(points) ? points.filter(Boolean).flatMap(pointPhotos) : [];
+    return [handle, photos.map((ref) => ({ ref }))];
+  })));
+}
+
+/** Each article's lead image (its source's first, BlogPostView.tsx), or
+ * else the first picture in its text. */
+export async function fetchArticlePictures(token: string, handles: string[]): Promise<Map<string, CardPicture>> {
+  const sources = await fetchMany(token, "sources", handles, "keys=handle,media_list,note_list");
+  const textOf = (source: Raw) => (source.note_list ?? [])[0] as string | undefined;
+  const notes = await fetchMany(token, "notes", [...sources.values()].flatMap((s) => textOf(s) ?? []), "keys=handle,text");
+  return firstImages(token, new Map([...sources].map(([handle, source]) =>
+    [handle, [...mediaOf(source), ...picturesIn(notes.get(textOf(source) ?? "")?.text)]])));
+}
+
+/** The pictures in a note's text, in order (not its links to photos). */
+function picturesIn(text: StyledText | undefined): Raw[] {
+  // Gramps counts characters, where a string's own index counts an emoji
+  // as two.
+  const characters = [...(text?.string ?? "")];
+  return (text?.tags ?? [])
+    .flatMap((tag) => {
+      const ref = MEDIA_LINK_RE.exec(String(tag.value))?.[1];
+      return ref ? tag.ranges.map(([start]) => ({ ref, start })) : [];
+    })
+    .filter(({ start }) => characters[start] === IMAGE_PLACEHOLDER)
+    .sort((a, b) => a.start - b.start);
+}
+
 /** The card's record as it is now, or null when it's gone, can't be seen,
  * or couldn't be read (the card is then left out). */
 export async function fetchArticleCard(token: string, type: ArticleCard["type"], handle: string): Promise<ArticleCard | null> {
@@ -120,7 +193,6 @@ export async function fetchArticleCard(token: string, type: ArticleCard["type"],
 
     const lives = people.map(lifeEvents);
     const marriage = family ? marriageEvents(family) : [];
-    const mediaOf = (person: Raw) => (person.media_list ?? []) as Raw[];
     const [places, media] = await Promise.all([
       fetchMany(token, "places", [...lives.flat(), ...marriage].map((e) => e.event.place).filter(Boolean), "keys=handle,title,name,private"),
       fetchMany(token, "media", people.flatMap(mediaOf).map((m) => m.ref), "keys=handle,mime,private"),
@@ -131,12 +203,12 @@ export async function fetchArticleCard(token: string, type: ArticleCard["type"],
       handle,
       private: Boolean((family ?? people[0]).private),
       people: people.map((person, i) => {
-        const photo = mediaOf(person).find((m) => String(media.get(m.ref)?.mime ?? "").startsWith("image/"));
+        const photo = firstImage(person, media);
         return {
           handle: person.handle,
           name: personName(person),
           private: Boolean(person.private),
-          photo: photo ? { handle: photo.ref, rect: photo.rect?.length === 4 ? photo.rect : undefined, private: Boolean(photo.private || media.get(photo.ref)?.private) } : null,
+          photo,
           facts: lives[i].map((e) => toFact(e, places)),
         };
       }),
