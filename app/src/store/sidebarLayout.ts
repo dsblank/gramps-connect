@@ -8,6 +8,12 @@
 // app gains later, missing from a stored order, goes back in after the one
 // it follows by default, so it shows up rather than staying out of sight.
 import { STORAGE_KEYS } from "./storageKeys";
+import { isSimpleView } from "./viewMode";
+
+/** Viewer mode keeps an arrangement of its own. */
+function storageKey(): string {
+  return isSimpleView() ? STORAGE_KEYS.simpleSidebarLayout : STORAGE_KEYS.sidebarLayout;
+}
 
 export interface SidebarLayout {
   /** View keys, in rail order; empty for the default order. */
@@ -22,7 +28,7 @@ let cached: { raw: string | null; layout: SidebarLayout } | null = null;
 
 function readRaw(): string | null {
   try {
-    return localStorage.getItem(STORAGE_KEYS.sidebarLayout);
+    return localStorage.getItem(storageKey());
   } catch {
     return null;
   }
@@ -49,8 +55,8 @@ export function loadSidebarLayout(): SidebarLayout {
 
 export function saveSidebarLayout(layout: SidebarLayout): void {
   try {
-    if (layout.order.length === 0 && layout.hidden.length === 0) localStorage.removeItem(STORAGE_KEYS.sidebarLayout);
-    else localStorage.setItem(STORAGE_KEYS.sidebarLayout, JSON.stringify(layout));
+    if (layout.order.length === 0 && layout.hidden.length === 0) localStorage.removeItem(storageKey());
+    else localStorage.setItem(storageKey(), JSON.stringify(layout));
   } catch {
     // Private window or storage blocked: the choice just isn't remembered.
   }
@@ -61,7 +67,7 @@ export function saveSidebarLayout(layout: SidebarLayout): void {
 export function subscribeSidebarLayout(listener: () => void): () => void {
   listeners.add(listener);
   const onStorage = (e: StorageEvent) => {
-    if (e.key === null || e.key === STORAGE_KEYS.sidebarLayout) listener();
+    if (e.key === null || e.key === storageKey()) listener();
   };
   window.addEventListener("storage", onStorage);
   return () => {

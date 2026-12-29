@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { Alert, Badge, Box, Button, Group, Loader, ScrollArea, Stack, Text, Title, Tooltip, UnstyledButton } from "@mantine/core";
+import { Alert, Anchor, Badge, Box, Button, Group, Loader, ScrollArea, Stack, Text, Title, Tooltip, UnstyledButton } from "@mantine/core";
 import { getToken } from "../auth/auth";
 import { BOARD_KEY, formatHash } from "../hash";
 import { canChangeData } from "../pyodidePoc/grampletCommit";
@@ -49,6 +49,10 @@ import { recordLinkedJson, type StyledText } from "../store/styledText";
 import { CaseFileSection } from "./related/CaseFileSection";
 import { getTopicActivityVersion, openTopicWindow, subscribeTopicActivity } from "../store/topicWindows";
 import { StoryActions } from "./related/StoryActions";
+import { SimplePageContext } from "./related/SimplePageContext";
+import { HowRelated } from "./related/HowRelated";
+import { ReadAbout } from "./related/ReadAbout";
+import { simpleSections, useViewMode } from "../store/viewMode";
 import { BlogActions, isArticleSource } from "./related/BlogActions";
 import { isCurrentPage, useCurrentPage } from "./related/CurrentPageContext";
 import type { OnNavigate, OnViewGallery } from "./related/types";
@@ -462,6 +466,9 @@ export function RelatedPanel({
   // be up to POLL_INTERVAL_MS away), so without this, the just-made change
   // stays stale in this panel's own display until that next poll tick.
   const [refetchNonce, setRefetchNonce] = useState(0);
+  const viewMode = useViewMode();
+  // The record whose "Show more" is on.
+  const [moreFor, setMoreFor] = useState<string | null>(null);
   // topicWindows.ts's activity counter, global across every discussion --
   // a Topic can be edited/linked/unlinked from here (this panel, the
   // "topics" management page) *or* from its own FloatingTopicWindow, two
@@ -638,7 +645,11 @@ export function RelatedPanel({
   }
 
   const { detail } = state;
-  const sections = RELATED_CONFIG[view.key] ?? [];
+  const allSections = RELATED_CONFIG[view.key] ?? [];
+  // Viewer mode shows the parts most people come for, the rest on request.
+  const few = viewMode === "simple" ? simpleSections(view.key) : undefined;
+  const simple = few !== undefined && moreFor !== handle;
+  const sections = simple ? few : allSections;
   // A Source tagged Article or Blog is read and edited as an article as well.
   const articleSource = view.key === "blog" || (view.key === "source" && isArticleSource(detail));
 
@@ -659,7 +670,7 @@ export function RelatedPanel({
           {view.key === "topics" && (
             <EditTopicButton detail={detail} onSaved={() => setRefetchNonce((n) => n + 1)} />
           )}
-          {view.key === "media" && canChangeData() && (
+          {view.key === "media" && !simple && canChangeData() && (
             <Tooltip label={t("A new Evidence Board, with a few questions that turn this file into records that cite it.")} multiline w={260} withArrow>
               <Button size="xs" variant="default" onClick={() => startLeadFromMedia(detail.handle)}>
                 {t("Got a lead?")}
@@ -681,17 +692,17 @@ export function RelatedPanel({
               label={articleSource ? t("Edit as a source") : undefined}
             />
           )}
-          {draftStack && <DuplicateButton view={view} detail={detail} draftStack={draftStack} />}
-          {view.key === "media" && (
+          {!simple && draftStack && <DuplicateButton view={view} detail={detail} draftStack={draftStack} />}
+          {view.key === "media" && <MediaEditButton detail={detail} onSaved={() => setRefetchNonce((n) => n + 1)} />}
+          {view.key === "media" && !simple && (
             <>
-              <MediaEditButton detail={detail} onSaved={() => setRefetchNonce((n) => n + 1)} />
               <MediaKmlEditButton detail={detail} onSaved={() => setRefetchNonce((n) => n + 1)} />
               <MakeOverlayButton detail={detail} onSaved={() => setRefetchNonce((n) => n + 1)} />
               <MediaGrampletEditButton detail={detail} onSaved={() => setRefetchNonce((n) => n + 1)} />
             </>
           )}
-          <FilterByRelativesButton view={view} handles={[detail.handle]} />
-          <DeleteButton view={view} detail={detail} />
+          {!simple && <FilterByRelativesButton view={view} handles={[detail.handle]} />}
+          {!simple && <DeleteButton view={view} detail={detail} />}
           <DiscussButton view={view} detail={detail} onAttached={() => setRefetchNonce((n) => n + 1)} />
         </Group>
       )}
@@ -725,8 +736,10 @@ export function RelatedPanel({
       )}
       {view.key === "story" && <StoryActions detail={detail} />}
       {articleSource && <BlogActions detail={detail} onNavigate={onNavigate} />}
-      <HistoryButton view={view} detail={detail} />
-      <DetailFields type={view.key} detail={detail} />
+      {view.key === "person" && simple && actions && <HowRelated handle={detail.handle} revision={revision} />}
+      {view.key === "person" && <ReadAbout key={detail.handle} detail={detail} onNavigate={onNavigate} />}
+      {!simple && <HistoryButton view={view} detail={detail} />}
+      {!simple && <DetailFields type={view.key} detail={detail} />}
       {view.key === "media" && <MediaMissingNotice detail={detail} />}
       {/* A Topic's body is bespoke, not SECTION_COMPONENTS-driven (see
           RELATED_CONFIG.topics' own doc comment): the actual chat thread
@@ -745,6 +758,7 @@ export function RelatedPanel({
         </>
       )}
       {view.key === "casefile" && <CaseFileSection detail={detail} onNavigate={onNavigate} />}
+      <SimplePageContext.Provider value={simple}>
       {sections.map((section) => {
         const Section = SECTION_COMPONENTS[section];
         return (
@@ -759,6 +773,12 @@ export function RelatedPanel({
           />
         );
       })}
+      </SimplePageContext.Provider>
+      {few && (
+        <Anchor component="button" type="button" size="sm" ta="left" onClick={() => setMoreFor(simple ? handle : null)}>
+          {simple ? t("Show more") : t("Show less")}
+        </Anchor>
+      )}
     </Stack>
   );
 

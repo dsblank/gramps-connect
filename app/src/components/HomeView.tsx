@@ -1,3 +1,4 @@
+import { useViewMode } from "../store/viewMode";
 import { useEffect, useState, type ReactNode } from "react";
 import { ActionIcon, Alert, Anchor, Box, Button, Checkbox, Group, Image, Loader, Modal, Paper, SimpleGrid, Stack, Text, Title } from "@mantine/core";
 import { getToken, getTreeId, hasPermissions, isGuest } from "../auth/auth";
@@ -170,6 +171,7 @@ function StartChoice({ label, description, onClick }: { label: string; descripti
 
 function TreeHome() {
   const guest = isGuest();
+  const simple = useViewMode() === "simple";
   const [stage, setStage] = useState<Stage>("loading");
   const [error, setError] = useState("");
   const [counts, setCounts] = useState<Record<string, number>>({});
@@ -261,7 +263,7 @@ function TreeHome() {
               </Stack>
             </Panel>
 
-            <Panel title={t("Statistics")}>
+            {!simple && <Panel title={t("Statistics")}>
               <Stack gap={6}>
                 {STAT_VIEWS.map((v) => (
                   <Group key={v.key} justify="space-between" wrap="nowrap">
@@ -275,7 +277,7 @@ function TreeHome() {
                   </Group>
                 ))}
               </Stack>
-            </Panel>
+            </Panel>}
 
             <Panel title={t("Recently visited")}>
               {visited.length === 0 ? (
@@ -328,7 +330,7 @@ function TreeHome() {
               </Anchor>
             </Panel>}
 
-            <Panel title={t("Change Log")}>
+            {!simple && <Panel title={t("Change Log")}>
               {recent.length === 0 ? (
                 <Text c="dimmed">{t("Nothing changed yet.")}</Text>
               ) : (
@@ -337,7 +339,7 @@ function TreeHome() {
               <Anchor component="a" href={formatHash({ viewKey: "changed" })} mt="sm" display="inline-block">
                 {t("See all changes")}
               </Anchor>
-            </Panel>
+            </Panel>}
 
             <AnniversaryCard />
           </Stack>
@@ -590,6 +592,9 @@ function AnniversaryCard() {
  * links to the person (or family) rather than the event itself. */
 function AnniversaryRows({ items }: { items: AnniversaryItem[] }) {
   const thumbs = useThumbs(items.map((item) => ({ type: item.viewKey, handle: item.handle })));
+  // Viewer mode: no comma where a surname is missing (nameDisplay.ts).
+  const simple = useViewMode() === "simple";
+  const who = (item: AnniversaryItem) => (simple ? item.who?.replace(/(^|& ), /g, "$1") : item.who);
   return (
     <Stack gap="xs">
       {items.map((item) => (
@@ -606,7 +611,7 @@ function AnniversaryRows({ items }: { items: AnniversaryItem[] }) {
               thumb={thumbs.get(`${item.viewKey}:${item.handle}`) ?? null}
             />
             <Stack gap={0} style={{ flex: 1, minWidth: 0 }}>
-              <Text truncate>{item.who ? `${item.typeLabel} — ${item.who}` : item.typeLabel}</Text>
+              <Text truncate>{item.who ? `${item.typeLabel} — ${who(item)}` : item.typeLabel}</Text>
               <Text size="xs" c="dimmed" truncate>
                 {item.years === null ? item.dateLabel : `${item.dateLabel} · ${formatYears(item.years)}`}
               </Text>

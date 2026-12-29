@@ -1,3 +1,4 @@
+import { useSimplePage } from "../SimplePageContext";
 import { useState } from "react";
 import { getToken, hasPermissions } from "../../../auth/auth";
 import { confirmDialog } from "../../../store/confirmDialog";
@@ -113,6 +114,7 @@ function AddStoryControl({ view, detail, onAttached }: { view: SectionProps["vie
  * "topics" rather than "note" -- otherwise a click lands on the general
  * Notes view instead of that Topic's own chat page. */
 export function NotesSection({ view, detail, onNavigate, onRefetch }: SectionProps) {
+  const simplePage = useSimplePage() && view.key === "person";
   const rows = zipHandles<RawNote>(detail.note_list, detail.extended?.notes);
   const isTopic = (target: RawNote) => target?.type === TOPIC_TYPE;
   const isStory = (target: RawNote) => target?.type === STORY_TYPE;
@@ -244,7 +246,8 @@ export function NotesSection({ view, detail, onNavigate, onRefetch }: SectionPro
           />
         </SectionShell>
       )}
-      {(storyRows.length > 0 || canAddStory) && (
+      {/* On Viewer mode's page, "Read about" lists them. */}
+      {!simplePage && (storyRows.length > 0 || canAddStory) && (
         <SectionShell
           label={t("Stories")}
           action={canAddStory && (

@@ -49,6 +49,7 @@ import { confirmDialog } from "../store/confirmDialog";
 
 import { canChangeData } from "../pyodidePoc/grampletCommit";
 import { newTitle } from "../i18n/typePhrases";
+import { inViewMode, useViewMode, viewLabel } from "../store/viewMode";
 // pyodidePoc/ pulls in prismjs/react-simple-code-editor -- lazy since a
 // session that never opens "New Gramplet…" never fetches either.
 // GRAMPLET_AUTHOR_PERMISSION below is a plain string constant from the same
@@ -300,14 +301,15 @@ interface MenuBarProps {
 /** The rail's views split at Output: the ordinary Gramps lists (People to
  * Tags) before it, the app's own lists from Output down. */
 function viewGroups(): { gramps: ViewConfig[]; appViews: ViewConfig[] } {
-  const available = isGuest() ? VIEWS.filter((view) => view.key !== "topics") : VIEWS;
-  const at = available.indexOf(GENERATED_VIEW);
-  return { gramps: available.slice(0, at), appViews: available.slice(at) };
+  const available = inViewMode(isGuest() ? VIEWS.filter((view) => view.key !== "topics") : VIEWS);
+  const gramps = VIEWS.slice(0, VIEWS.indexOf(GENERATED_VIEW));
+  return { gramps: available.filter((v) => gramps.includes(v)), appViews: available.filter((v) => !gramps.includes(v)) };
 }
 
 const NO_GRAMPLETS: Gramplet[] = [];
 
 export function MenuBar({ draftStack, onTreeRenamed }: MenuBarProps) {
+  const simple = useViewMode() === "simple";
   const { gramps, appViews } = viewGroups();
   const [importOpened, setImportOpened] = useState(false);
   const [importMediaOpened, setImportMediaOpened] = useState(false);
@@ -430,7 +432,7 @@ export function MenuBar({ draftStack, onTreeRenamed }: MenuBarProps) {
           happens when it doesn't fit -- App.tsx's narrow header gives it a
           row of its own that scrolls sideways. */}
       <Group gap={2} wrap="nowrap">
-        <AppMenu
+        {!simple && <AppMenu
           label={t("Family Trees")}
           items={[
             {
@@ -468,8 +470,8 @@ export function MenuBar({ draftStack, onTreeRenamed }: MenuBarProps) {
               danger: true,
             },
           ]}
-        />
-        <AppMenu
+        />}
+        {(!simple || hasPermissions(PERM_ADD_OBJ)) && <AppMenu
           label={t("Add")}
           // "story" is in EDITABLE_TYPES only so EditButton.tsx's shared
           // eligibility check offers Edit on an existing story note (see
@@ -479,7 +481,7 @@ export function MenuBar({ draftStack, onTreeRenamed }: MenuBarProps) {
           // flow (NotesSection.tsx's AddStoryControl, via
           // storyApi.ts's generatePersonStory).
           items={[
-            ...EDITABLE_TYPES.filter((type) => type !== "story").map((type) => ({
+            ...EDITABLE_TYPES.filter((type) => type !== "story" && (!simple || type === "person")).map((type) => ({
               label: `${newTitle(type)}…`,
               // Family alone needs EditObject too -- families.py's
               // FamiliesResource.post() checks both, because adding a
@@ -493,9 +495,9 @@ export function MenuBar({ draftStack, onTreeRenamed }: MenuBarProps) {
             })),
             // Media has no create dialog: a new one always starts from a
             // file, so this opens the file picker instead (store/addMedia.ts).
-            { label: t("Add Media…"), perm: PERM_ADD_OBJ, onClick: pickAndAddMedia },
+            { label: simple ? t("Add a photo…") : t("Add Media…"), perm: PERM_ADD_OBJ, onClick: pickAndAddMedia },
           ]}
-        />
+        />}
         {/* None needs a permission: Map/Timeline read data the app already
             has cached locally, and Graphs' per-open fetch needs nothing
             beyond being logged in, same as opening any other table. Each is
@@ -516,10 +518,10 @@ export function MenuBar({ draftStack, onTreeRenamed }: MenuBarProps) {
             { label: N_("Visited"), onClick: () => goTo("visited") },
             // The same server index as Search all, listed newest change
             // first instead of by a query (ChangedView.tsx).
-            { label: N_("Change Log"), onClick: () => goTo("changed") },
+            ...(simple ? [] : [{ label: N_("Change Log"), onClick: () => goTo("changed") }]),
             // Deleted records, to restore (TrashView.tsx), which takes the
             // same permissions as undoing any change.
-            ...(canChangeData() ? [{ label: N_("Trash"), onClick: () => goTo("trash") }] : []),
+            ...(canChangeData() && !simple ? [{ label: N_("Trash"), onClick: () => goTo("trash") }] : []),
             // "all": unscoped, unlike a record's own Map/Timeline buttons
             // (VisualButtons.tsx), which open these on just that record.
             { label: N_("Map all"), onClick: () => goTo("map"), separatorBefore: true },
@@ -534,18 +536,20 @@ export function MenuBar({ draftStack, onTreeRenamed }: MenuBarProps) {
             // the Gramps lists first, in a submenu, then the app's own
             // (Output and the rest) from Output down. Discussions is left
             // out for Guests, matching the rail (Sidebar.tsx).
-            {
-              label: N_("Lists"),
-              separatorBefore: true,
-              children: gramps.map((view) => ({ label: view.label, onClick: () => goTo(view.key) })),
-            },
+            ...(simple
+              ? gramps.map((view, i) => ({ label: viewLabel(view), separatorBefore: i === 0, onClick: () => goTo(view.key) }))
+              : [{
+                  label: N_("Lists"),
+                  separatorBefore: true,
+                  children: gramps.map((view) => ({ label: view.label, onClick: () => goTo(view.key) })),
+                }]),
             ...appViews.map((view) => ({ label: view.label, onClick: () => goTo(view.key) })),
           ]}
         />
         {/* Per-tree maintenance actions, all ROLE_OWNER-level -- distinct
             from UserMenu.tsx's Administration dialog, which is scoped to
             ROLE_ADMIN (site-wide) capabilities only. See toolsApi.ts. */}
-        <AppMenu
+        {!simple && <><AppMenu
           label={t("Tools")}
           items={[
             // Local to this browser, so offered to everyone -- unlike the
@@ -653,7 +657,7 @@ export function MenuBar({ draftStack, onTreeRenamed }: MenuBarProps) {
           label={t("Reports")}
           items={reportMenuItems(reports, setReportId)}
           onOpen={() => setReportsRequested(true)}
-        />
+        /></>}
         {/* Documentation, System Information, Researcher and About need no
             permission to open: Documentation and About are prose about the
             app itself, the same for every reader, and someone with the
