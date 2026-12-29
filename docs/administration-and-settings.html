@@ -89,7 +89,65 @@ the Help menu.</p>
 <p>The <strong>My Tree</strong> tab shows the tree's name and its usage against any
 configured people and media quotas.</p>
 <h3 id="users">Users</h3>
-<p>The <strong>Users</strong> tab manages the accounts on that tree.</p>
+<p>The <strong>Users</strong> tab manages the accounts on that tree. People can't sign
+themselves up in Gramps Connect: an owner adds each account.</p>
+<ul>
+<li><strong>Add user</strong> creates an account. Choose a username, a password and a
+role, and pass the username and password on to that person.</li>
+<li>The <strong>Role</strong> dropdown beside each user changes what they can do.</li>
+<li><strong>Edit</strong> changes their username, full name or email. It can also send
+them a password reset email, if the server is
+<a href="installing.html">set up to send email</a>.</li>
+<li><strong>Delete</strong> removes the account. This can't be undone. To keep someone
+out but keep their account, set their role to <strong>Disabled</strong> instead.</li>
+</ul>
+<h3 id="what-each-role-can-do">What each role can do</h3>
+<p>Each role can do everything the one above it can, and more:</p>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>What they can do</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Guest</strong></td>
+<td>Look at everything that isn't marked private</td>
+</tr>
+<tr>
+<td><strong>Member</strong></td>
+<td>Also see private records, Discussions and the tree's History</td>
+</tr>
+<tr>
+<td><strong>Contributor</strong></td>
+<td>Also add new records and photos, and write in Discussions</td>
+</tr>
+<tr>
+<td><strong>Editor</strong></td>
+<td>Also change, connect, merge and delete records, write stories, and undo changes</td>
+</tr>
+<tr>
+<td><strong>Owner</strong></td>
+<td>Also manage the tree's users and settings, import files, and delete many records at once</td>
+</tr>
+<tr>
+<td><strong>Administrator</strong></td>
+<td>Also manage every tree on the server and its users</td>
+</tr>
+</tbody></table>
+<p>Two more settings in the same dropdown keep someone from signing in:
+<strong>Disabled</strong>, and <strong>Unconfirmed</strong>, for an account whose email address
+hasn't been confirmed yet.</p>
+<p>For relatives who only want to look around, choose Guest or Member. For
+someone who will work on the tree, Editor is usually the best choice. A
+Contributor can add a person, but can't add a family or connect the new
+person to people already in the tree, because that changes existing
+records.</p>
+<h3 id="what-guests-cant-see">What Guests can't see</h3>
+<p>Guests see everything except what is marked private. Nothing is private
+until someone marks it, <strong>not even living people</strong>. Before you give anyone
+a Guest account, mark what they shouldn't see. You can do that
+<a href="data-model-and-editing.html#making-many-records-private-or-public">for many records at once</a>.</p>
 <h3 id="linking-a-user-to-a-person">Linking a user to a person</h3>
 <p><strong>Edit</strong> on a user in the <strong>Users</strong> tab has <strong>Person in the tree</strong>: choose
 the person that user is in the tree. That person becomes their

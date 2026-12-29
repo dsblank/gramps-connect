@@ -462,7 +462,9 @@ otherwise the first visitor creates it, as described above</li>
 Family Trees…</strong>: click <strong>New…</strong>, name the tree, <strong>Create</strong>, then <strong>Select
 Family Tree</strong> to open it. From there, <strong>Family Trees → Import</strong> loads a
 GEDCOM or Gramps file, and <strong>Administration</strong> invites other people.</p>
-<p><code>role</code> values, for anyone scripting the API (<code>gramps_webapi.auth.const</code>):</p>
+<p><a href="administration-and-settings.html#what-each-role-can-do">What each role can do</a>
+explains the roles. These are their <code>role</code> values, for anyone scripting
+the API (<code>gramps_webapi.auth.const</code>):</p>
 <table>
 <thead>
 <tr>
@@ -494,12 +496,12 @@ GEDCOM or Gramps file, and <strong>Administration</strong> invites other people.
 <tr>
 <td>MEMBER</td>
 <td>1</td>
-<td>Read access</td>
+<td>Read access, including private records</td>
 </tr>
 <tr>
 <td>GUEST</td>
 <td>0</td>
-<td>Minimal read access</td>
+<td>Read access, without private records</td>
 </tr>
 </tbody></table>
 <h2 id="importing-data-eg-examplegramps-with-media">Importing data (e.g. <code>example.gramps</code>, with media)</h2>
