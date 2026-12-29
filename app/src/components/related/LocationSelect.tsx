@@ -5,13 +5,14 @@ import { Loader, Select } from "@mantine/core";
 import { useState } from "react";
 import { t } from "../../i18n/i18n";
 import { useListSearch } from "../../store/listSearch";
-import { displayPlaceTitle } from "../../store/placeIndex";
+import { displayPlaceTitle, useDisplayFormatVersion } from "../../store/placeIndex";
 import type { ImagePlace } from "../../store/photoMatch/useLikelyPeople";
 import { PLACE_VIEW } from "../../store/views";
 import { pickerResultLabel } from "../RefPickerField";
 
 export function LocationSelect({ value, onChange }: { value: ImagePlace | null; onChange: (value: ImagePlace | null) => void }) {
   const [query, setQuery] = useState("");
+  useDisplayFormatVersion();
   // Choosing one puts its label in the box, which isn't a search.
   const q = query === value?.label ? "" : query.trim();
   const { items, loading } = useListSearch(PLACE_VIEW, q);

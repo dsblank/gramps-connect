@@ -5,6 +5,7 @@ import { getToken } from "../auth/auth";
 import { getRecentHandles, recordPick, RECENT_LIMIT } from "../store/recentPicks";
 import { searchList } from "../store/listSearch";
 import { useNameGroupsVersion } from "../store/nameGroups";
+import { useDisplayFormatVersion } from "../store/placeIndex";
 import type { ViewConfig } from "../store/views";
 import { CircleGlyphButton } from "./CircleGlyphButton";
 import { withGrampsId } from "./related/summary";
@@ -97,6 +98,8 @@ export function RecordPicker({
 }: RecordPickerProps) {
   const [query, setQuery] = useState("");
   const nameGroupsVersion = useNameGroupsVersion();
+  // Automatic place titles in the labels arrive with the Places cache.
+  useDisplayFormatVersion();
   const [results, setResults] = useState<QueryItem[]>([]);
   const [totalCount, setTotalCount] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);

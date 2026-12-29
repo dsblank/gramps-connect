@@ -25,6 +25,7 @@ import { ReindexDialog } from "../ReindexDialog";
 import { TreeMark } from "./TreeMark";
 import { FactsSection, SourceTypeField } from "./FactsSection";
 import { useListSearch } from "../../store/listSearch";
+import { displayPlaceTitle, useDisplayFormatVersion } from "../../store/placeIndex";
 import { PLACE_VIEW } from "../../store/views";
 import { pickerResultLabel } from "../RefPickerField";
 import { GAP_FILLS } from "../../store/board/links";
@@ -81,11 +82,14 @@ export function EventPlacePicker({ value, all, readOnly, onPick, onNew }: {
   onNew: (name: string) => void;
 }) {
   const [query, setQuery] = useState("");
+  useDisplayFormatVersion();
+  // The automatic title when those are on, as in the search results.
+  const placeName = (h: string) => displayPlaceTitle(h) || titleOf(h, all);
   const [focused, setFocused] = useState(false);
   // A place picked from the tree isn't among the board's records yet, so
   // its name comes from the search result it was picked from.
   const [picked, setPicked] = useState<{ handle: string; label: string } | null>(null);
-  const currentLabel = value ? titleOf(value, all) || (picked?.handle === value ? picked.label : "") || t("Place") : "";
+  const currentLabel = value ? placeName(value) || (picked?.handle === value ? picked.label : "") || t("Place") : "";
   // The Places list's own search, as in every other picker.
   const { items, loading } = useListSearch(PLACE_VIEW, query, { enabled: focused && query.trim() !== currentLabel });
   const found = items.map((item) => ({ value: item.handle, label: pickerResultLabel("place", item) }));
@@ -93,7 +97,7 @@ export function EventPlacePicker({ value, all, readOnly, onPick, onNew }: {
   const lower = q.toLowerCase();
   const known = Object.values(all)
     .filter((r) => r._class === "Place")
-    .map((r) => ({ value: r.handle, label: titleOf(r.handle, all) || t("Place") }));
+    .map((r) => ({ value: r.handle, label: placeName(r.handle) || t("Place") }));
   const seen = new Set<string>();
   const data: { value: string; label: string }[] = [];
   const add = (o: { value: string; label: string }) => {
