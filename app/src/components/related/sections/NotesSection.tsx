@@ -2,6 +2,7 @@ import { useSimplePage } from "../SimplePageContext";
 import { useState } from "react";
 import { getToken, hasPermissions } from "../../../auth/auth";
 import { confirmDialog } from "../../../store/confirmDialog";
+import { Box, Stack, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { detachRefListEntry, moveRefListEntry } from "../../../store/refListApi";
 import { SortableList, useOptimisticOrder } from "../../SortableList";
@@ -9,12 +10,15 @@ import { generateStory, STORY_SOURCE_VIEWS, STORY_TYPE } from "../../../store/st
 import type { StoryOptions, StorySpec } from "../../../store/storyBuilder";
 import { TOPIC_TYPE } from "../../../store/topicsApi";
 import { openTopicWindow } from "../../../store/topicWindows";
+import { isSimpleView } from "../../../store/viewMode";
 import { NOTE_VIEW } from "../../../store/views";
 import { StoryView } from "../../StoryView";
 import { AttachControl } from "../AttachControl";
 import { CircleGlyphButton } from "../../CircleGlyphButton";
 import { StoryOptionsDialog } from "../StoryOptionsDialog";
-import { summaryLine } from "../summary";
+import { NoteText } from "../NoteText";
+import { summaryLine, withGrampsId } from "../summary";
+import type { StyledText } from "../../../store/styledText";
 import { SectionShell, RefRow, zipHandles } from "./shared";
 import type { SectionProps } from "../types";
 import { t } from "../../../i18n/i18n";
@@ -30,7 +34,30 @@ interface RawNote {
   // -- confirmed by fetching a person with extend=all and inspecting
   // extended.notes.
   type?: string;
-  text?: { string?: string };
+  text?: StyledText;
+  gramps_id?: string;
+  /** 1 is Gramps' "Preformatted". */
+  format?: number;
+}
+
+/** How much of a citation's note is shown under its link. */
+const PREVIEW_LINES = 20;
+const PREVIEW_IMAGE_HEIGHT = 160;
+
+/** The start of a note's text, for a citation's Notes list, where the note
+ * is usually the transcription being cited. Cut twice: NoteText stops after
+ * PREVIEW_LINES of the note's own lines, and lineClamp after as many lines
+ * on screen, so one long paragraph can't fill the panel. A preformatted
+ * note doesn't wrap, so the first cut is enough for it (and lineClamp
+ * wouldn't work on its scrolling block). */
+function NotePreview({ note, onNavigate }: { note: RawNote; onNavigate: SectionProps["onNavigate"] }) {
+  if (!note.text) return null;
+  const preformatted = note.format === 1;
+  const text = (
+    <NoteText text={note.text} onNavigate={onNavigate} preformatted={preformatted} maxLines={PREVIEW_LINES} imageMaxHeight={PREVIEW_IMAGE_HEIGHT} />
+  );
+  if (preformatted) return <Box>{text}</Box>;
+  return <Text component="div" size="md" lineClamp={PREVIEW_LINES} style={{ overflowWrap: "anywhere" }}>{text}</Text>;
 }
 
 /** "+ Add a story" -- the Stories section's own generate-and-attach
@@ -203,15 +230,26 @@ export function NotesSection({ view, detail, onNavigate, onRefetch }: SectionPro
             gap="var(--mantine-spacing-sm)"
             renderItem={(i, grip) => {
               const { handle, target } = noteRows[i];
-              return (
+              const preview = view.key === "citation" && !!target?.text?.string?.trim();
+              const row = (
                 <RefRow
                   type="note"
                   handle={handle}
                   obj={target}
+                  // The text is right below, so the link is just the ID
+                  // ("Note" in Viewer mode, which shows no IDs).
+                  label={preview ? (!isSimpleView() && withGrampsId(target.gramps_id, "")) || t("Note") : undefined}
                   grip={grip}
                   onNavigate={onNavigate}
                   onRemove={canAttach ? () => handleRemove(handle, target, "note") : undefined}
                 />
+              );
+              if (!preview) return row;
+              return (
+                <Stack gap={2}>
+                  {row}
+                  <NotePreview note={target} onNavigate={onNavigate} />
+                </Stack>
               );
             }}
           />
