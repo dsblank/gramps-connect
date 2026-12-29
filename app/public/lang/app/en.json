@@ -2766,6 +2766,7 @@
  "This case was saved elsewhere since your last visit, so its saved layout is shown.": "This case was saved elsewhere since your last visit, so its saved layout is shown.",
  "This change can't be found in the tree's History anymore.": "This change can't be found in the tree's History anymore.",
  "This change covered {count} records. Undo puts all of them back as they were before it, not only this one.": "This change covered {count} records. Undo puts all of them back as they were before it, not only this one.",
+ "This changes how titles are shown, not the titles saved on each place. Searching by county uses the saved ones. To update them, select two or more places in the Places list, then choose Titles at the top right.": "This changes how titles are shown, not the titles saved on each place. Searching by county uses the saved ones. To update them, select two or more places in the Places list, then choose Titles at the top right.",
  "This citation": "This citation",
  "This citation has its own, so it stays as it is.": "This citation has its own, so it stays as it is.",
  "This citation has no pasted text. Add it with Paste its text.": "This citation has no pasted text. Add it with Paste its text.",

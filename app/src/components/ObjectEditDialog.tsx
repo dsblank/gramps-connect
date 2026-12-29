@@ -14,7 +14,6 @@ import {
   MediaListField, moveItem, RefListField, RefSlot, cancelledNewDraftHandles, findEditDraft, newDraftsByHandle,
   openNewListItemPatch, pickerResultLabel,
 } from "./RefPickerField";
-import { withGrampsId } from "./related/summary";
 import {
   AttributeListField, AddressListField, UrlListField, type Attribute, type AttributeOwner, type Address, type Url,
 } from "./EmbeddedListFields";
@@ -32,6 +31,7 @@ import { GrampsTypeInput } from "./GrampsTypeInput";
 import type { GrampsTypeKind } from "../store/grampsTypes";
 import { PlaceAltNamesField, type PlaceNameItem } from "./PlaceAltNamesField";
 import { PlaceLocationsField, type PlaceLocation } from "./PlaceLocationsField";
+import { useDisplayFormatVersion } from "../store/placeIndex";
 import type { StorySpec } from "../store/storyBuilder";
 import type { ViewConfig } from "../store/views";
 import { t, N_ } from "../i18n/i18n";
@@ -345,6 +345,10 @@ export function ObjectEditDialog({
   const [startedOnMap] = useState(() => draft.type === "place" && draft.mode === "new" && Boolean(draft.data.lat));
   const [showDetails, setShowDetails] = useState(startedOnMap);
   const [pickedLabels, setPickedLabels] = useState<Record<string, string>>({});
+  // The same picks as rows, for the single `reference` fields, which work
+  // out their label at each render (see that field's own case below).
+  const [pickedItems, setPickedItems] = useState<Record<string, QueryItem>>({});
+  useDisplayFormatVersion();
   const labelTried = useRef(new Set<string>());
   // Whether a brand-new Place draft has moved past the "how do you want to
   // add this place?" choice (see showPlaceChoice below) by picking "Add
@@ -368,6 +372,7 @@ export function ObjectEditDialog({
     sessionRef.current = draft.session;
     setShowDetails(false);
     setPickedLabels({});
+    setPickedItems({});
     labelTried.current.clear();
     setManualChosen(false);
   }, [draft.session]);
@@ -393,9 +398,8 @@ export function ObjectEditDialog({
   // genuinely empty one. A new draft can arrive with a value set too
   // (a pasted citation's existing source), so this runs for both modes;
   // `labelTried` keeps a handle that finds nothing from being fetched again
-  // on every keystroke. Each field kind labels its results differently
-  // (a `reference` field's own `refField` column vs. `pickerResultLabel`'s
-  // per-type convention for a list), so this collects `{handle, view,
+  // on every keystroke. Fields point at different types, each with its own
+  // label (pickerResultLabel), so this collects `{handle, view,
   // label}` triples up front and fetches them all the same way.
   useEffect(() => {
     if (draft.status !== "ready" || !spec) return;
@@ -411,10 +415,7 @@ export function ObjectEditDialog({
     }
     for (const f of allFields(draft.type)) {
       if (f.kind === "reference") {
-        maybeAdd(draft.data[f.key] as string | undefined, f.refView, (item) => {
-          const text = (item[f.refField] as string | undefined) ?? "";
-          return withGrampsId(item.gramps_id as string | undefined, text);
-        });
+        maybeAdd(draft.data[f.key] as string | undefined, f.refView, (item) => pickerResultLabel(f.refView.key, item));
       } else if (f.kind === "refList") {
         for (const e of refListEntries(draft.data, f)) maybeAdd(entryHandle(e), f.refView, (item) => pickerResultLabel(f.refType, item));
       } else if (f.kind === "mediaList") {
@@ -428,7 +429,10 @@ export function ObjectEditDialog({
       for (const { handle, view, label } of pending) {
         const { page } = await fetchPage(view, token, null, false, `handle == "${handle}"`);
         const item = page.items[0];
-        if (item) setPickedLabels((prev) => ({ ...prev, [handle]: label(item) }));
+        if (item) {
+          setPickedItems((prev) => ({ ...prev, [handle]: item }));
+          setPickedLabels((prev) => ({ ...prev, [handle]: label(item) }));
+        }
       }
     })();
     // pickedLabels deliberately excluded -- see FamilyEditDialog.tsx's
@@ -748,18 +752,22 @@ export function ObjectEditDialog({
       case "reference": {
         const handle = (draft.data[f.key] as string | undefined) ?? null;
         const nestedDraft = f.nestedType ? findNestedDraft(f.key) : undefined;
+        // Labelled on each render, not when picked: a place's automatic
+        // title may only be known once the Places cache has loaded.
+        const pickedItem = handle ? pickedItems[handle] : undefined;
         return (
           <RefSlot
             key={f.key}
             label={t(f.label)}
             required={f.required}
             handle={handle}
-            pickedLabel={handle ? (pickedLabels[handle] ?? null) : null}
+            pickedLabel={pickedItem ? pickerResultLabel(f.refView.key, pickedItem) : null}
+            renderLabel={(item) => pickerResultLabel(f.refView.key, item)}
             onPick={(item) => {
-              const text = (item[f.refField] as string | undefined) ?? "";
+              setPickedItems((prev) => ({ ...prev, [item.handle]: item }));
               setPickedLabels((prev) => ({
                 ...prev,
-                [item.handle]: withGrampsId(item.gramps_id as string | undefined, text),
+                [item.handle]: pickerResultLabel(f.refView.key, item),
               }));
               onChange({ [f.key]: item.handle });
             }}

@@ -15,6 +15,7 @@ import { EVENT_VIEW, MEDIA_VIEW, formatEventType, displayName } from "../store/v
 import type { QueryItem } from "../store/api";
 import type { DraftEntry, DraftType } from "../store/draftStack";
 import type { ViewConfig } from "../store/views";
+import { displayPlaceTitle, placeDataTitle } from "../store/placeIndex";
 import { t } from "../i18n/i18n";
 
 import { plusNew } from "../i18n/typePhrases";
@@ -91,9 +92,12 @@ export function pickerResultLabel(type: string, item: QueryItem): string {
     case "repository":
       return withGrampsId(id, (item.name as string | undefined) || t("(untitled)"));
     case "place":
-      // The stored title is empty for every place left to desktop's
-      // automatic titles; the place's own name is what's populated then.
-      return withGrampsId(id, (item.title as string | undefined) || placeNameOf(item) || t("(untitled)"));
+      // The automatic title when those are on, so places of the same name
+      // can be told apart by what they're in. Otherwise (or until the
+      // Places cache has loaded) the stored title, which is empty for every
+      // place left to desktop's automatic titles; the place's own name is
+      // what's populated then.
+      return withGrampsId(id, displayPlaceTitle(item.handle) || (item.title as string | undefined) || placeNameOf(item) || t("(untitled)"));
     case "source":
       return withGrampsId(id, (item.title as string | undefined) || t("(untitled)"));
     case "family": {
@@ -142,8 +146,10 @@ export function nestedDraftLabel(draft: DraftEntry): string {
       const desc = draft.data.description as string | undefined;
       return withGrampsId(grampsId, [eventType, desc].filter(Boolean).join(": ") || "(new event)");
     }
+    case "place":
+      return withGrampsId(grampsId, placeDataTitle(draft.data) || t("(unnamed)"));
     default: {
-      // place / source, and anything else that names itself the same way.
+      // source, and anything else that names itself the same way.
       const name = (draft.data.name ?? {}) as Record<string, unknown>;
       const value = (name.value as string | undefined) ?? (draft.data.title as string | undefined) ?? "";
       return withGrampsId(grampsId, value || t("(unnamed)"));

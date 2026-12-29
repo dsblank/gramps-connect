@@ -320,6 +320,7 @@ export function DisplaySettingsPanel({
         <>
           <Switch
             label={t("Enable automatic place title generation")}
+            description={t("This changes how titles are shown, not the titles saved on each place. Searching by county uses the saved ones. To update them, select two or more places in the Places list, then choose Titles at the top right.")}
             disabled={!canEdit}
             checked={draft.place.auto}
             onChange={(e) => {

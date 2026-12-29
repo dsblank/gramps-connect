@@ -2685,6 +2685,7 @@
  "This case was saved elsewhere since your last visit, so its saved layout is shown.": "Ce dossier a été enregistré ailleurs depuis votre dernière visite, sa disposition enregistrée est donc affichée.",
  "This change can't be found in the tree's History anymore.": "Cette modification est introuvable dans l'Historique de l'arbre.",
  "This change covered {count} records. Undo puts all of them back as they were before it, not only this one.": "Cette modification portait sur {count} enregistrements. Annuler les remet tous dans leur état d'avant, pas seulement celui-ci.",
+ "This changes how titles are shown, not the titles saved on each place. Searching by county uses the saved ones. To update them, select two or more places in the Places list, then choose Titles at the top right.": "Cela change l'affichage des titres, pas les titres enregistrés pour chaque lieu. La recherche par département utilise les titres enregistrés. Pour les mettre à jour, sélectionnez au moins deux lieux dans la liste Lieux, puis choisissez Titres en haut à droite.",
  "This citation": "Cette citation",
  "This citation has its own, so it stays as it is.": "Cette citation a le sien, elle reste donc telle quelle.",
  "This citation has no pasted text. Add it with Paste its text.": "Cette citation n'a pas de texte collé. Ajoutez-le avec Coller son texte.",

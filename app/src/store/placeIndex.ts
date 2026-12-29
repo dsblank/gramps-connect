@@ -185,6 +185,15 @@ export function draftPlaceTitle(data: Record<string, unknown>, overrides?: Map<s
   return formatPlace(lookup, DRAFT_KEY, fmt) ?? bare;
 }
 
+/** What to call a place given its raw JSON (an editor's draft, or a fetched
+ * place), as the place pickers would (pickerResultLabel): the automatic
+ * title when those are on and its enclosing places are known, else its
+ * stored title, else its name. "" when it has none of them. */
+export function placeDataTitle(data: Record<string, unknown>): string {
+  const auto = getDisplaySettings().place.auto ? draftPlaceTitle(data) : null;
+  return auto || (data.title as string | undefined) || (data.name as PlaceNameJson | null | undefined)?.value || "";
+}
+
 // A key no real handle can be, so the draft wins over the place's own
 // (saved, possibly stale) cache entry.
 const DRAFT_KEY = "\u0000draft";

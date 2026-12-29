@@ -2,9 +2,11 @@ import { useEffect, useState } from "react";
 import { Anchor, Button, Group, Stack, Text } from "@mantine/core";
 import { getToken } from "../auth/auth";
 import { createHandle, fetchPlainObject, updateObject } from "../store/objectsApi";
+import { placeDataTitle, useDisplayFormatVersion } from "../store/placeIndex";
 import { PLACE_VIEW } from "../store/views";
 import { RecordPicker } from "./RecordPicker";
 import { PlaceEditDialog } from "./PlaceEditDialog";
+import { pickerResultLabel } from "./RefPickerField";
 import { CircleGlyphButton } from "./CircleGlyphButton";
 import { t } from "../i18n/i18n";
 
@@ -65,25 +67,22 @@ export function EventPlaceField({ label, id, value, onChange }: EventPlaceFieldP
   const [searching, setSearching] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [existingData, setExistingData] = useState<Record<string, unknown> | null>(null);
-  const [existingLabel, setExistingLabel] = useState<string | null>(null);
+  // The label is the automatic title when those are on.
+  useDisplayFormatVersion();
 
-  // Fetches the full dict (to seed "✎ Edit" from) and a display label for
-  // an already-saved place, once per handle -- not needed for a "+ New
+  // Fetches the full dict (to seed "✎ Edit" and the label from) for an
+  // already-saved place, once per handle -- not needed for a "+ New
   // Place" still in progress (pendingData already has everything locally).
   useEffect(() => {
     if (!value || value.pendingData) {
       setExistingData(null);
-      setExistingLabel(null);
       return;
     }
     let cancelled = false;
     (async () => {
       const token = await getToken();
       const data = await fetchPlainObject(token, PLACE_VIEW, value.handle);
-      if (cancelled) return;
-      setExistingData(data);
-      const name = (data.name ?? {}) as Record<string, unknown>;
-      setExistingLabel((name.value as string | undefined) ?? (data.title as string | undefined) ?? t("(unnamed)"));
+      if (!cancelled) setExistingData(data);
     })();
     return () => {
       cancelled = true;
@@ -98,15 +97,11 @@ export function EventPlaceField({ label, id, value, onChange }: EventPlaceFieldP
     // Saving can add to it (an outline, pendingOutline.ts), which editing it
     // again must keep.
     setExistingData(await fetchPlainObject(token, PLACE_VIEW, handle));
-    const name = (existingData.name ?? {}) as Record<string, unknown>;
-    setExistingLabel((name.value as string | undefined) ?? (existingData.title as string | undefined) ?? t("(unnamed)"));
     setDialogOpen(false);
   }
 
-  const pendingTitle = value?.pendingData
-    ? (((value.pendingData.name as Record<string, unknown> | undefined)?.value as string | undefined) ??
-        (value.pendingData.title as string | undefined) ?? t("(unnamed)"))
-    : null;
+  const placeData = value?.pendingData ?? existingData;
+  const placeLabel = placeData ? placeDataTitle(placeData) || t("(unnamed)") : "…";
 
   return (
     <Stack gap={4}>
@@ -114,7 +109,7 @@ export function EventPlaceField({ label, id, value, onChange }: EventPlaceFieldP
       {value ? (
         <Group gap="xs">
           <Anchor component="button" type="button" size="sm" onClick={() => setDialogOpen(true)}>
-            {pendingTitle ?? existingLabel ?? "…"}
+            {placeLabel}
           </Anchor>
           <CircleGlyphButton glyph="−" label={t("Remove")} onClick={() => onChange(null)} size={16} />
         </Group>
@@ -123,6 +118,7 @@ export function EventPlaceField({ label, id, value, onChange }: EventPlaceFieldP
           view={PLACE_VIEW}
           searchField="title"
           placeholder={t("Search by title…")}
+          renderLabel={(item) => pickerResultLabel("place", item)}
           onPick={(item) => {
             setSearching(false);
             onChange({ handle: item.handle });
