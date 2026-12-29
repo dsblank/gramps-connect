@@ -86,11 +86,13 @@
     "@types/react-dom": "^18.3.1",
     "@types/sql.js": "^1.4.11",
     "@types/textarea-caret": "^3.0.4",
-    "@vitejs/plugin-react": "^4.3.4",
+    "@vitejs/plugin-react": "^6.4.0",
+    "esbuild": "^0.28.2",
     "jsdom": "^29.1.1",
     "ts-morph": "^28.0.0",
     "typescript": "^7.0.2",
-    "vite": "^5.4.11",
-    "vitest": "^2.1.8"
+    "vite": "^8.4.6",
+    "vite-node": "^6.0.0",
+    "vitest": "^4.1.12"
   }
 }
