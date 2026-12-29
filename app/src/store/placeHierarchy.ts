@@ -73,15 +73,18 @@ function checkEntry(refs: RawPlaceRef[], index: number, expectedRef: string): vo
  * it -- making it an enclosing place of `place` would then close a loop
  * (A inside B inside A), which Gramps' own place editor also refuses. Walks
  * `candidate`'s ancestors (every enclosing place, every level, not just the
- * first), one GET per place, bounded by MAX_DEPTH. */
-export async function wouldCreateCycle(token: string, placeHandle: string, candidate: string): Promise<boolean> {
+ * first), one GET per place, bounded by MAX_DEPTH. `pending` holds places
+ * as they stand in open editors, read instead of the saved ones. */
+export async function wouldCreateCycle(
+  token: string, placeHandle: string, candidate: string, pending?: Map<string, Record<string, unknown>>
+): Promise<boolean> {
   if (candidate === placeHandle) return true;
   const seen = new Set<string>([candidate]);
   let frontier = [candidate];
   for (let depth = 0; depth < MAX_DEPTH && frontier.length > 0; depth++) {
     const next: string[] = [];
     for (const handle of frontier) {
-      const place = await fetchPlainObject(token, PLACE_VIEW, handle);
+      const place = pending?.get(handle) ?? await fetchPlainObject(token, PLACE_VIEW, handle);
       for (const ref of refsOf(place)) {
         if (ref.ref === placeHandle) return true;
         if (!seen.has(ref.ref)) {
@@ -95,7 +98,7 @@ export async function wouldCreateCycle(token: string, placeHandle: string, candi
   return false;
 }
 
-const CYCLE_MESSAGE = t("That place is this place itself, or is already inside it -- it can't also enclose it.");
+export const CYCLE_MESSAGE = t("That place is this place itself, or is already inside it -- it can't also enclose it.");
 
 function requery(): void {
   getViewStore("place").requeryDebounced();

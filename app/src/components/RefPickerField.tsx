@@ -472,11 +472,18 @@ interface RefListFieldProps {
   newDraftsByHandle: Map<string, DraftEntry>;
   findEditDraft: (refHandle: string) => DraftEntry | undefined;
   onAddExisting: (item: QueryItem) => void;
-  onAddNew: () => void;
-  onRemoveExisting: (handle: string) => void;
-  onOpenEditDraft: (refHandle: string) => void;
-  onReopenDraft: (draftHandle: string) => void;
-  onCancelDraft: (draftHandle: string) => void;
+  /** These four are omitted by an editor outside the draft stack, which
+   * can only pick existing records (EnclosingPlacesField). */
+  onAddNew?: () => void;
+  /** `index` (into `refs`) says which entry, for a list that can hold the
+   * same record twice; undefined with `displayOrder`. */
+  onRemoveExisting: (handle: string, index?: number) => void;
+  onOpenEditDraft?: (refHandle: string) => void;
+  onReopenDraft?: (draftHandle: string) => void;
+  onCancelDraft?: (draftHandle: string) => void;
+  /** Dimmed text after the entry at `index`, e.g. a PlaceRef's dates.
+   * Ignored with `displayOrder`. */
+  rowNote?: (index: number) => string;
   view: ViewConfig;
   searchField: string;
   buildExpr?: (term: string) => string | null;
@@ -496,12 +503,14 @@ interface RefListFieldProps {
 export function RefListField({
   label, refs, labels, newDraftsByHandle: newDrafts, findEditDraft: findEdit, onAddExisting, onAddNew,
   onRemoveExisting, onOpenEditDraft, onReopenDraft, onCancelDraft, view, searchField, buildExpr, renderLabel,
-  placeholder, createLabel, displayOrder, onMove,
+  placeholder, createLabel, displayOrder, onMove, rowNote,
 }: RefListFieldProps) {
   const pickedHandles = new Set(refs);
   const shown = displayOrder ? displayOrder(refs) : refs;
 
-  function row(refHandle: string, grip?: ReactNode) {
+  function row(refHandle: string, index?: number, grip?: ReactNode) {
+    const note = index === undefined ? "" : rowNote?.(index);
+    const extra = note ? <Text size="xs" c="dimmed" style={{ flexShrink: 0 }}>{note}</Text> : undefined;
     const nestedDraft = newDrafts.get(refHandle) ?? findEdit(refHandle);
     if (nestedDraft) {
       return (
@@ -509,9 +518,10 @@ export function RefListField({
           key={refHandle}
           label={nestedDraftLabel(nestedDraft)}
           isNew={nestedDraft.mode === "new"}
-          onEdit={() => onReopenDraft(nestedDraft.handle)}
-          onRemove={() => onCancelDraft(nestedDraft.handle)}
+          onEdit={() => onReopenDraft?.(nestedDraft.handle)}
+          onRemove={() => onCancelDraft?.(nestedDraft.handle)}
           removeLabel={nestedDraft.mode === "new" ? t("Remove") : t("Cancel edit")}
+          extra={extra}
           grip={grip}
         />
       );
@@ -521,9 +531,10 @@ export function RefListField({
         key={refHandle}
         label={labels[refHandle] ?? refHandle}
         isNew={false}
-        onEdit={() => onOpenEditDraft(refHandle)}
-        onRemove={() => onRemoveExisting(refHandle)}
+        onEdit={onOpenEditDraft && (() => onOpenEditDraft(refHandle))}
+        onRemove={() => onRemoveExisting(refHandle, index)}
         removeLabel={t("Remove")}
+        extra={extra}
         grip={grip}
       />
     );
@@ -534,9 +545,9 @@ export function RefListField({
       <Text size="sm" fw={500}>{label}</Text>
       {refs.length === 0 && <Text size="xs" c="dimmed">No {label.toLowerCase()}</Text>}
       {onMove && !displayOrder ? (
-        <SortableList keys={refs} onMove={onMove} gap={4} renderItem={(i, grip) => row(refs[i], grip)} />
+        <SortableList keys={refs} onMove={onMove} gap={4} renderItem={(i, grip) => row(refs[i], i, grip)} />
       ) : (
-        shown.map((refHandle) => row(refHandle))
+        shown.map((refHandle, i) => row(refHandle, displayOrder ? undefined : i))
       )}
       <SearchOrCreate
         view={view}
