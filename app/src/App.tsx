@@ -465,7 +465,7 @@ function AuthenticatedApp() {
         {treeName && (
           <>
             {": "}
-            <span style={{ fontWeight: 400 }}>{treeName}</span>
+            <span style={{ color: "var(--mantine-color-anchor)" }}>{treeName}</span>
           </>
         )}
       </Title>
