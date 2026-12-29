@@ -31,7 +31,8 @@ import { GrampsTypeInput } from "./GrampsTypeInput";
 import type { GrampsTypeKind } from "../store/grampsTypes";
 import { PlaceAltNamesField, type PlaceNameItem } from "./PlaceAltNamesField";
 import { PlaceLocationsField, type PlaceLocation } from "./PlaceLocationsField";
-import { useDisplayFormatVersion } from "../store/placeIndex";
+import { formatDisplayDate, useDisplayFormatVersion } from "../store/placeIndex";
+import { useEnclosingPlaceCheck } from "./useEnclosingPlaceCheck";
 import type { StorySpec } from "../store/storyBuilder";
 import type { ViewConfig } from "../store/views";
 import { t, N_ } from "../i18n/i18n";
@@ -191,6 +192,12 @@ const FIELD_SPECS: Partial<Record<DraftType, { quick: FieldSpec[]; details: Fiel
     details: [
       { kind: "wikidataLookup" },
       { kind: "grampsType", key: "place_type", label: N_("Type"), typeKind: "place_types" },
+      // Dates on these, and adding a level between two, are the side
+      // panel's (ParentPlacesSection.tsx).
+      {
+        kind: "refList", key: "placeref_list", label: N_("Enclosing places"), refView: PLACE_VIEW, refType: "place",
+        searchField: "title", createLabel: "Place", wrap: (handle) => ({ _class: "PlaceRef", ref: handle }),
+      },
       { kind: "placeNameDate", label: N_("Date") },
       { kind: "placeNameLang", label: N_("Language") },
       { kind: "placeAltNames" },
@@ -357,6 +364,18 @@ export function ObjectEditDialog({
   // needing this flag). Irrelevant for every other DraftType and for an
   // "edit" Place, both of which never show the choice screen to begin with.
   const [manualChosen, setManualChosen] = useState(false);
+  const { checking, canEnclose } = useEnclosingPlaceCheck();
+  // As it is when that check finishes, not when it started.
+  const latestData = useRef(draft.data);
+  latestData.current = draft.data;
+  // Other places being created or edited alongside this one.
+  const pendingPlaces = new Map(
+    draft.type === "place"
+      ? stack
+        .filter((d) => d.type === "place" && d.active && d.status === "ready" && d.handle !== draft.handle)
+        .map((d) => [d.handle, d.data] as const)
+      : []
+  );
 
   // This dialog stays mounted (same `key={draft.handle}`) across a Cancel
   // and a later re-Edit of the *same* object -- draftStack.ts's
@@ -622,7 +641,7 @@ export function ObjectEditDialog({
         );
       case "placeName":
         // Name plus the stored Title (with its own/built choice) -- see PlaceTitleFields.
-        return <PlaceTitleFields key={`placeName-${draft.session}`} data={draft.data} onChange={onChange} />;
+        return <PlaceTitleFields key={`placeName-${draft.session}`} data={draft.data} onChange={onChange} pending={pendingPlaces} />;
       case "placeNameDate": {
         const name = (draft.data.name ?? {}) as Record<string, unknown>;
         const value = (name.date as GrampsDate | undefined) ?? null;
@@ -843,9 +862,16 @@ export function ObjectEditDialog({
             labels={pickedLabels}
             newDraftsByHandle={newDraftsByHandle(stack, draft.handle, f.refType, fieldPrefix)}
             findEditDraft={(h) => findEditDraft(stack, draft.handle, editFieldPrefix, h)}
-            onAddExisting={(item) => {
+            rowNote={f.key === "placeref_list" ? (i) => formatDisplayDate((entries[i] as { date?: GrampsDate }).date) : undefined}
+            onAddExisting={async (item) => {
+              // Nothing can be inside a new place, except one being edited
+              // alongside it.
+              if (f.key === "placeref_list" && (draft.mode === "edit" || pendingPlaces.size > 0)
+                && !(await canEnclose(draft.handle, item.handle, pendingPlaces))) return;
               setPickedLabels((prev) => ({ ...prev, [item.handle]: pickerResultLabel(f.refType, item) }));
-              onChange({ [f.key]: [...entries, wrapEntry(f, item.handle)] });
+              const now = refListEntries(latestData.current, f);
+              if (now.some((e) => entryHandle(e) === item.handle)) return;
+              onChange({ [f.key]: [...now, wrapEntry(f, item.handle)] });
             }}
             onAddNew={() => {
               const patch = openNewListItemPatch(onOpenDraft, f.refType, fieldPrefix, f.key, refs);
@@ -853,8 +879,15 @@ export function ObjectEditDialog({
               const added = handles[handles.length - 1];
               onChange({ ...patch, [f.key]: [...entries, wrapEntry(f, added)] });
             }}
-            onRemoveExisting={(h) => onChange({ [f.key]: entries.filter((e) => entryHandle(e) !== h) })}
-            onOpenEditDraft={(h) => onOpenEditDraft(f.refType, h, `${editFieldPrefix}${h}`)}
+            onRemoveExisting={(h, index) => onChange({
+              [f.key]: entries.filter((e, i) => (index === undefined ? entryHandle(e) !== h : i !== index)),
+            })}
+            onOpenEditDraft={(h) => {
+              // Already open from another editor (two enclosing places in
+              // the same state): opening it afresh would drop its changes.
+              if (stack.some((d) => d.active && d.handle === h)) onShowDraft(h);
+              else onOpenEditDraft(f.refType, h, `${editFieldPrefix}${h}`);
+            }}
             onReopenDraft={onShowDraft}
             onCancelDraft={onCloseDraft}
             view={f.refView}
@@ -937,7 +970,7 @@ export function ObjectEditDialog({
           <Button variant="default" onClick={onCancel} disabled={saving}>
             {t("Cancel")}
           </Button>
-          <Button onClick={onPrimary} loading={saving} disabled={missingRequired || invalidStory}>
+          <Button onClick={onPrimary} loading={saving} disabled={missingRequired || invalidStory || checking}>
             {primaryLabel}
           </Button>
         </DialogActions>

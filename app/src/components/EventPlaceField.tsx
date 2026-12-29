@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Anchor, Button, Group, Stack, Text } from "@mantine/core";
 import { getToken } from "../auth/auth";
 import { createHandle, fetchPlainObject, updateObject } from "../store/objectsApi";
 import { placeDataTitle, useDisplayFormatVersion } from "../store/placeIndex";
+import { prepareTitlesBelow } from "../store/placeTitlesBelow";
 import { PLACE_VIEW } from "../store/views";
 import { RecordPicker } from "./RecordPicker";
 import { PlaceEditDialog } from "./PlaceEditDialog";
@@ -67,6 +68,8 @@ export function EventPlaceField({ label, id, value, onChange }: EventPlaceFieldP
   const [searching, setSearching] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [existingData, setExistingData] = useState<Record<string, unknown> | null>(null);
+  // existingData as loaded, for the titles of the places inside it.
+  const loadedData = useRef<Record<string, unknown> | null>(null);
   // The label is the automatic title when those are on.
   useDisplayFormatVersion();
 
@@ -82,7 +85,9 @@ export function EventPlaceField({ label, id, value, onChange }: EventPlaceFieldP
     (async () => {
       const token = await getToken();
       const data = await fetchPlainObject(token, PLACE_VIEW, value.handle);
-      if (!cancelled) setExistingData(data);
+      if (cancelled) return;
+      loadedData.current = data;
+      setExistingData(data);
     })();
     return () => {
       cancelled = true;
@@ -93,10 +98,13 @@ export function EventPlaceField({ label, id, value, onChange }: EventPlaceFieldP
     if (!existingData) return;
     const token = await getToken();
     const handle = existingData.handle as string;
+    const afterSave = await prepareTitlesBelow([{ handle, before: loadedData.current ?? existingData, after: existingData }]);
     await updateObject(token, PLACE_VIEW, handle, existingData);
+    await afterSave();
     // Saving can add to it (an outline, pendingOutline.ts), which editing it
     // again must keep.
-    setExistingData(await fetchPlainObject(token, PLACE_VIEW, handle));
+    loadedData.current = await fetchPlainObject(token, PLACE_VIEW, handle);
+    setExistingData(loadedData.current);
     setDialogOpen(false);
   }
 

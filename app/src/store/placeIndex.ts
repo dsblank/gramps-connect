@@ -282,10 +282,10 @@ export function addFetchedPlace(handle: string, data: Record<string, unknown> | 
  * the bare name, or what draftPlaceTitle builds -- rather than hand-edited.
  * Typing a new name only rebuilds a following title, so a custom one isn't
  * overwritten. */
-export function placeTitleFollowsName(data: Record<string, unknown>): boolean {
+export function placeTitleFollowsName(data: Record<string, unknown>, overrides?: Map<string, Record<string, unknown>>): boolean {
   const title = ((data.title as string | undefined) ?? "").trim();
   const name = (((data.name ?? {}) as { value?: string }).value ?? "").trim();
-  return title === "" || title === name || title === (draftPlaceTitle(data) ?? "").trim();
+  return title === "" || title === name || title === (draftPlaceTitle(data, overrides) ?? "").trim();
 }
 
 /** A good place to show formats on: the one with the deepest hierarchy,
