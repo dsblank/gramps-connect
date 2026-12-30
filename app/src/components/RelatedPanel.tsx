@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Alert, Anchor, Badge, Box, Button, Group, Loader, ScrollArea, Stack, Text, Title, Tooltip, UnstyledButton } from "@mantine/core";
 import { getToken } from "../auth/auth";
 import { BOARD_KEY, formatHash } from "../hash";
@@ -654,6 +654,9 @@ export function RelatedPanel({
   // A Source tagged Article or Blog is read and edited as an article as well.
   const articleSource = view.key === "blog" || (view.key === "source" && isArticleSource(detail));
 
+  // Their life in a few sentences: first in Viewer mode, else above Events.
+  const brief = view.key === "person" && actions && <LifeInBrief key={`brief-${detail.handle}`} detail={detail} onNavigate={onNavigate} />;
+
   const body = (
     <Stack gap="md" p="md">
       {/* The header's action slot, above the title rather than beside it:
@@ -737,8 +740,8 @@ export function RelatedPanel({
       )}
       {view.key === "story" && <StoryActions detail={detail} />}
       {articleSource && <BlogActions detail={detail} onNavigate={onNavigate} />}
-      {/* Stays when "Show more" brings back the rest. */}
-      {view.key === "person" && few && actions && <LifeInBrief key={`brief-${detail.handle}`} detail={detail} onNavigate={onNavigate} />}
+      {/* First in Viewer mode, also when "Show more" brings back the rest. */}
+      {few && brief}
       {view.key === "person" && simple && actions && <HowRelated handle={detail.handle} revision={revision} />}
       {view.key === "person" && <ReadAbout key={detail.handle} detail={detail} onNavigate={onNavigate} />}
       {!simple && <HistoryButton view={view} detail={detail} />}
@@ -765,15 +768,17 @@ export function RelatedPanel({
       {sections.map((section) => {
         const Section = SECTION_COMPONENTS[section];
         return (
-          <Section
-            key={section}
-            type={view.key}
-            view={view}
-            detail={detail}
-            onNavigate={onNavigate}
-            onViewGallery={onViewGallery}
-            onRefetch={() => setRefetchNonce((n) => n + 1)}
-          />
+          <Fragment key={section}>
+            {section === "events" && !few && brief}
+            <Section
+              type={view.key}
+              view={view}
+              detail={detail}
+              onNavigate={onNavigate}
+              onViewGallery={onViewGallery}
+              onRefetch={() => setRefetchNonce((n) => n + 1)}
+            />
+          </Fragment>
         );
       })}
       </SimplePageContext.Provider>
