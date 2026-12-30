@@ -6,7 +6,7 @@ import { Fragment, useEffect, useMemo, useState, useSyncExternalStore, type Reac
 import { Paper, Skeleton, Text } from "@mantine/core";
 import { getI18nSnapshot, subscribe as subscribeI18n, t } from "../../i18n/i18n";
 import { getDisplaySettings } from "../../store/displaySettings";
-import { grampsSentence, grampsSentencesReady, isEnglish, loadGrampsSentences } from "../../store/grampsSentences";
+import { grampsSentence, grampsSentencesReady, isEnglish, loadGrampsSentences, yearsStandAlone } from "../../store/grampsSentences";
 import { yesterday } from "../../store/lifeEstimate/facts";
 import { lifeInBrief, type LifeRecords, type Part, type Sentence } from "../../store/lifeInBrief";
 import { loadLifeRecords } from "../../store/lifeInBriefApi";
@@ -89,7 +89,7 @@ export function LifeInBrief({ detail, onNavigate }: { detail: ObjectDetail; onNa
     return () => controller.abort();
   }, [detail]);
 
-  const sentences = useMemo(() => (records ? lifeInBrief(records, yesterday() + 1, maxAge) : []), [records, maxAge]);
+  const sentences = useMemo(() => (records ? lifeInBrief(records, yesterday() + 1, maxAge, yearsStandAlone(lang)) : []), [records, maxAge, lang]);
   const needed = useMemo(() => sentences.filter((s) => s.gramps).map((s) => s.english), [sentences]);
   // The words last asked for, whether or not they came.
   const [asked, setAsked] = useState<unknown>(null);

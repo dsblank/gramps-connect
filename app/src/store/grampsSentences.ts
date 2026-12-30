@@ -11,6 +11,11 @@ const translated = new Map<string, Map<string, string | null>>();
 
 export const isEnglish = (lang: string): boolean => lang === "en" || lang.startsWith("en_");
 
+/** Gramps' German puts "im" before a year alone ("im 1811"), which only
+ * suits a month. The wording for "about 1811" has no word there, and reads
+ * right: "wurde 1811 in Berlin geboren". */
+export const yearsStandAlone = (lang: string): boolean => lang.startsWith("de");
+
 export function grampsSentence(english: string, lang: string): string | null {
   return isEnglish(lang) ? english : translated.get(lang)?.get(english) ?? null;
 }

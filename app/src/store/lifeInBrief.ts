@@ -86,8 +86,9 @@ function usable(date: GrampsDate | null | undefined): date is GrampsDate {
 }
 
 /** Gramps says "on 27 May 1811", "in May 1811" and "about 1811". */
-function dateForm(date: GrampsDate): "full" | "partial" | "modified" {
+function dateForm(date: GrampsDate, bareYears: boolean): "full" | "partial" | "modified" {
   if (date.modifier !== Modifier.NONE || date.quality) return "modified";
+  if (bareYears && !date.dateval[1]) return "modified";
   return date.dateval[0] ? "full" : "partial";
 }
 
@@ -141,11 +142,11 @@ export function ageAt(birth: GrampsDate | null | undefined, then: GrampsDate | n
 
 /** " in %(place)s" and " on %(date)s", and what goes in them. `names` are
  * the sentence's own names for the date in each form. */
-function whenAndWhere(event: BriefEvent | undefined, names: Record<"full" | "partial" | "modified", string>, placeName: string) {
+function whenAndWhereIn(bareYears: boolean, event: BriefEvent | undefined, names: Record<"full" | "partial" | "modified", string>, placeName: string) {
   const parts: Record<string, Part> = {};
   let text = "";
   if (event && usable(event.date)) {
-    const form = dateForm(event.date);
+    const form = dateForm(event.date, bareYears);
     text += `${{ full: " on", partial: " in", modified: "" }[form]} %(${names[form]})s`;
     parts[names[form]] = { kind: "date", event: event.handle, date: event.date };
   }
@@ -159,7 +160,10 @@ function whenAndWhere(event: BriefEvent | undefined, names: Record<"full" | "par
 /** The sort value a marriage goes by; without a date, after the others. */
 const sortval = (event: BriefEvent | undefined) => (usable(event?.date) && event.date.sortval) || Infinity;
 
-export function lifeInBrief({ person, parentFamilies, families, people, events }: LifeRecords, today: number, maxAge: number): Sentence[] {
+/** `bareYears`: a year alone takes no "in" (grampsSentences.ts's
+ * yearsStandAlone). */
+export function lifeInBrief({ person, parentFamilies, families, people, events }: LifeRecords, today: number, maxAge: number, bareYears = false): Sentence[] {
+  const whenAndWhere = whenAndWhereIn.bind(null, bareYears);
   const out: Sentence[] = [];
   const { gender } = person;
   const pronoun = pick(gender, "He", "She", "This person");

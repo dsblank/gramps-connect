@@ -93,6 +93,13 @@ describe("lifeInBrief", () => {
     expect(at(day(1811, 0, 0, Modifier.ABOUT))).toBe("%(male_name)s was born %(modified_date)s.");
   });
 
+  it("can leave a year alone without an 'in', as German needs", () => {
+    const events = new Map(records().events).set("b", { handle: "b", type: "Birth", date: day(1811) }).set("d", { handle: "d", type: "Death", date: day(1877, 8) });
+    const told = english(lifeInBrief(records({ events }), TODAY, 110, true));
+    expect(told[0]).toBe("%(male_name)s was born %(modified_date)s.");
+    expect(told.find((s) => s.includes("died"))).toBe("He died in %(month_year)s at the age of %(age)s.");
+  });
+
   it("puts marriages in order, and says 'also' for the later ones", () => {
     const second: BriefFamily = { handle: "G", type: "Married", father_handle: "P", mother_handle: "MO", child_ref_list: [{ ref: "c3" }] };
     const told = english(brief({ families: [second, FAMILY], parentFamilies: [] }));
