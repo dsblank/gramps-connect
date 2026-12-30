@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FocusEvent, type KeyboardEvent } from "react";
 import { Button, Card, Divider, Group, Loader, NavLink, ScrollArea, Stack, Text, TextInput } from "@mantine/core";
 import { fetchPage, type QueryItem } from "../store/api";
 import { getToken } from "../auth/auth";
@@ -75,6 +75,10 @@ interface RecordPickerProps {
    * e.g. MapOverlaysSection.tsx's "Upload map file" next to "draw a new
    * one". Ignored without `onCreateNew`. */
   extraCreateActions?: ExtraCreateAction[];
+  /** For a picker shown inside a form rather than in a dialog of its own:
+   * Escape in it calls this (to put the picker away) and goes no further,
+   * so the dialog around the form stays as it is. */
+  onEscape?: () => void;
 }
 
 export interface ExtraCreateAction {
@@ -94,7 +98,7 @@ export interface ExtraCreateAction {
  * to pick from the moment this opens. */
 export function RecordPicker({
   view, searchField, placeholder, onPick, buildExpr, renderLabel, confirmWithButton, createLabel, onCreateNew,
-  extraCreateActions, createButtonLabel,
+  extraCreateActions, createButtonLabel, onEscape,
 }: RecordPickerProps) {
   const [query, setQuery] = useState("");
   const nameGroupsVersion = useNameGroupsVersion();
@@ -214,8 +218,20 @@ export function RecordPicker({
     />
   );
 
+  // Mantine's Modal hears Escape on the window before anything inside it
+  // does, and only leaves it alone when the focused element itself carries
+  // this attribute, so each one gets it as the focus arrives.
+  const escapeProps = onEscape && {
+    onFocusCapture: (e: FocusEvent<HTMLElement>) => e.target.setAttribute("data-mantine-stop-propagation", "true"),
+    onKeyDown: (e: KeyboardEvent<HTMLElement>) => {
+      if (e.key !== "Escape" || e.nativeEvent.isComposing) return;
+      e.stopPropagation();
+      onEscape();
+    },
+  };
+
   return (
-    <Stack gap="xs">
+    <Stack gap="xs" {...escapeProps}>
       {/* Creating new leads, search-for-existing follows -- only when
           there's actually a create option (onCreateNew); a plain
           attach-existing picker (every AttachControl.tsx caller besides
