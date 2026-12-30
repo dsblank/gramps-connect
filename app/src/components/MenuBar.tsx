@@ -519,6 +519,9 @@ export function MenuBar({ draftStack, onTreeRenamed }: MenuBarProps) {
             // The same server index as Search all, listed newest change
             // first instead of by a query (ChangedView.tsx).
             ...(simple ? [] : [{ label: N_("Change Log"), onClick: () => goTo("changed") }]),
+            // What Contributors added and nobody has connected yet
+            // (UnconnectedView.tsx): for whoever can connect it.
+            ...(canChangeData() && !simple ? [{ label: N_("Needs connecting"), onClick: () => goTo("unconnected") }] : []),
             // Deleted records, to restore (TrashView.tsx), which takes the
             // same permissions as undoing any change.
             ...(canChangeData() && !simple ? [{ label: N_("Trash"), onClick: () => goTo("trash") }] : []),
