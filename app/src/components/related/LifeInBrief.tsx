@@ -1,6 +1,7 @@
-// Viewer mode: "About Frederick", their life in a few sentences near the top
-// of their page. Written from the records each time (store/lifeInBrief.ts);
-// each person, place, date and family in it opens the record it came from.
+// Viewer mode: "About Frederick", their life in a few sentences at the top
+// of their page, above how they're related to the reader. Written from the
+// records each time (store/lifeInBrief.ts); each person, place, date and
+// family in it opens the record it came from.
 import { Fragment, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Paper, Text } from "@mantine/core";
 import { getI18nSnapshot, subscribe as subscribeI18n, t } from "../../i18n/i18n";

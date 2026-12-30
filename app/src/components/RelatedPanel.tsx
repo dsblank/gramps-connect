@@ -737,9 +737,9 @@ export function RelatedPanel({
       )}
       {view.key === "story" && <StoryActions detail={detail} />}
       {articleSource && <BlogActions detail={detail} onNavigate={onNavigate} />}
-      {view.key === "person" && simple && actions && <HowRelated handle={detail.handle} revision={revision} />}
       {/* Stays when "Show more" brings back the rest. */}
       {view.key === "person" && few && actions && <LifeInBrief key={`brief-${detail.handle}`} detail={detail} onNavigate={onNavigate} />}
+      {view.key === "person" && simple && actions && <HowRelated handle={detail.handle} revision={revision} />}
       {view.key === "person" && <ReadAbout key={detail.handle} detail={detail} onNavigate={onNavigate} />}
       {!simple && <HistoryButton view={view} detail={detail} />}
       {!simple && <DetailFields type={view.key} detail={detail} />}
