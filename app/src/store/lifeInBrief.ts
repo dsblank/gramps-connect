@@ -20,6 +20,7 @@ export interface BriefEvent {
   type?: string;
   date?: GrampsDate | null;
   place?: string;
+  description?: string;
 }
 export interface BriefPerson {
   handle: string;
@@ -44,7 +45,7 @@ export interface LifeRecords {
   families: BriefFamily[];
   /** Parents and partners. */
   people: ReadonlyMap<string, BriefPerson>;
-  /** The person's events, their marriages, their parents' births and deaths. */
+  /** The person's events, their families', their parents' births and deaths. */
   events: ReadonlyMap<string, BriefEvent>;
 }
 
@@ -54,7 +55,14 @@ export type Part =
   | { kind: "person"; handle: string; name: string }
   | { kind: "date"; event: string; date: GrampsDate }
   | { kind: "place"; handle: string; date?: GrampsDate | null; event: string }
-  | { kind: "age"; years: number; about: boolean };
+  | { kind: "age"; years: number; about: boolean }
+  /** Things with when each was recorded in brackets: "farmer (1860, 1870)". */
+  | { kind: "list"; items: ListItem[]; more: number };
+
+export interface ListItem {
+  what: Exclude<Part, { kind: "list" }>;
+  when: { event: string; date: GrampsDate }[];
+}
 
 export interface Sentence {
   english: string;
@@ -68,6 +76,11 @@ export interface Sentence {
 const DAYS_IN_YEAR = 365.2425;
 const NOT_BY_BIRTH = new Set(["Adopted", "Stepchild", "Sponsored", "Foster", "None"]);
 const AFTER_DEATH = new Set(["Burial", "Cremation"]);
+const HOMES = new Set(["Residence", "Census"]);
+/** More than this many places or occupations are only counted. */
+const MOST_LISTED = 5;
+/** Longer than this, an occupation is a story about it. */
+const LONGEST_OCCUPATION = 60;
 const MARRIAGES = ["Marriage", "Alternate Marriage"];
 
 const MALE = 1, FEMALE = 0;
@@ -155,6 +168,58 @@ function whenAndWhereIn(bareYears: boolean, event: BriefEvent | undefined, names
     parts[placeName] = { kind: "place", handle: event.place, date: event.date, event: event.handle };
   }
   return { text, parts };
+}
+
+/** A date's year or years, keeping "about", "before" and so on. */
+function yearsOnly(date: GrampsDate): GrampsDate {
+  const [, , year, slash, , , ...stop] = date.dateval;
+  // A compound date's second half: [day, month, year, slash].
+  const dateval = (stop.length ? [0, 0, year, slash, 0, 0, ...stop] : [0, 0, year, slash]) as GrampsDate["dateval"];
+  return { ...date, dateval };
+}
+
+/** The same thing recorded several times is listed once, with each year. */
+function listOf(found: { key: string; what: ListItem["what"]; event?: BriefEvent }[]): Part | null {
+  const items = new Map<string, ListItem & { from: number }>();
+  for (const { key, what, event } of [...found].sort((a, b) => (sortval(a.event) === sortval(b.event) ? 0 : sortval(a.event) - sortval(b.event)))) {
+    const item = items.get(key) ?? { what, when: [], from: sortval(event) };
+    items.set(key, item);
+    if (!event || !usable(event.date)) continue;
+    const date = yearsOnly(event.date);
+    if (!item.when.some((w) => String(w.date.dateval) === String(date.dateval) && w.date.modifier === date.modifier)) item.when.push({ event: event.handle, date });
+  }
+  const all = [...items.values()].map(({ what, when }) => ({ what, when }));
+  return all.length ? { kind: "list", items: all.slice(0, MOST_LISTED), more: Math.max(0, all.length - MOST_LISTED) } : null;
+}
+
+/** Where they lived and what they did. Not for someone who may be living. */
+function homesAndWork(person: BriefPerson, families: BriefFamily[], events: LifeRecords["events"]): Sentence[] {
+  const out: Sentence[] = [];
+  const own = (person.event_ref_list ?? []).filter((r) => (r.role ?? "Primary") === "Primary").flatMap(({ ref }) => events.get(ref) ?? []);
+  const shared = families.flatMap((f) => (f.event_ref_list ?? []).flatMap(({ ref }) => events.get(ref) ?? []));
+  const places = listOf([...own, ...shared].filter((e) => e.place && HOMES.has(e.type ?? "")).map((event) => ({
+    key: event.place!, event, what: { kind: "place", handle: event.place!, date: event.date, event: event.handle },
+  })));
+  if (places) {
+    out.push({
+      english: pick(person.gender, N_("He lived in {places}."), N_("She lived in {places}."), N_("This person lived in {places}.")),
+      gramps: false, parts: { places },
+    });
+  }
+  const jobs = [
+    ...own.filter((e) => e.type === "Occupation").map((event) => ({ text: event.description, event })),
+    ...((person.attribute_list ?? []) as { type?: unknown; value?: string }[]).filter((a) => a.type === "Occupation").map((a) => ({ text: a.value, event: undefined })),
+  ].map(({ text, event }) => ({ text: (text ?? "").trim().replace(/[.,;\s]+$/, ""), event }));
+  const occupations = listOf(jobs.filter(({ text }) => text && text.length <= LONGEST_OCCUPATION).map(({ text, event }) => ({
+    key: text.toLowerCase(), event, what: { kind: "text", text },
+  })));
+  if (occupations) {
+    out.push({
+      english: pick(person.gender, N_("His occupation was recorded as {occupations}."), N_("Her occupation was recorded as {occupations}."), N_("This person's occupation was recorded as {occupations}.")),
+      gramps: false, parts: { occupations },
+    });
+  }
+  return out;
 }
 
 /** The sort value a marriage goes by; without a date, after the others. */
@@ -268,6 +333,8 @@ export function lifeInBrief({ person, parentFamilies, families, people, events }
       });
     }
   }
+
+  if (died) out.push(...homesAndWork(person, families, events));
 
   if (out.length) named = true;
   const death = eventAt(person, person.death_ref_index, events);

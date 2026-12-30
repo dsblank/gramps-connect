@@ -7,7 +7,7 @@ import type { ObjectDetail } from "./objectDetail";
 import { fetchObjectsByHandle } from "./objectsByHandle";
 
 const PERSON_KEYS = ["handle", "gender", "primary_name", "event_ref_list", "birth_ref_index", "death_ref_index", "attribute_list"];
-const EVENT_KEYS = ["handle", "type", "date", "place"];
+const EVENT_KEYS = ["handle", "type", "date", "place", "description"];
 
 const present = <T extends { handle?: string }>(list: unknown): T[] => ((list as (T | null)[] | undefined) ?? []).filter((x): x is T => !!x?.handle);
 

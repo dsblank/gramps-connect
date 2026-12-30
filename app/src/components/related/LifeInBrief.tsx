@@ -63,6 +63,18 @@ function wordingOf({ english, gramps, parts }: Sentence, lang: string): string |
   return text === english && !isEnglish(lang) ? null : text;
 }
 
+/** "A, B and C" as the language joins them. */
+function listed(items: ReactNode[], lang: string): ReactNode {
+  const places = items.map((_, i) => String(i));
+  let pieces: { type: string; value: string }[];
+  try {
+    pieces = new Intl.ListFormat(lang.replace("_", "-"), { type: "conjunction" }).formatToParts(places);
+  } catch {
+    pieces = places.flatMap((value, i) => [...(i ? [{ type: "literal", value: ", " }] : []), { type: "element", value }]);
+  }
+  return pieces.map((p, i) => <Fragment key={i}>{p.type === "element" ? items[Number(p.value)] : p.value}</Fragment>);
+}
+
 /** About how many letters the paragraph will have, from what the page already
  * knows, so its place can be held while the rest loads. */
 export function expectedLength(detail: ObjectDetail): number {
@@ -71,7 +83,8 @@ export function expectedLength(detail: ObjectDetail): number {
   const families = ((detail.extended?.families ?? []) as ({ child_ref_list?: unknown[] } | null)[]).filter(Boolean);
   const parents = (detail.extended?.parent_families ?? []).some(Boolean);
   const told = (has("Birth") || has("Baptism") || has("Christening") ? 75 : 0) + (parents ? 100 : 0) + (has("Death") ? 75 : 0) + (has("Burial") ? 60 : 0);
-  return told + families.reduce((sum, f) => sum + 60 + (f?.child_ref_list?.length ? 28 : 0), 0);
+  const homes = own.some((e) => e?.type === "Residence" || e?.type === "Census") ? 80 : 0;
+  return told + homes + (has("Occupation") ? 60 : 0) + families.reduce((sum, f) => sum + 60 + (f?.child_ref_list?.length ? 28 : 0), 0);
 }
 
 export function LifeInBrief({ detail, onNavigate }: { detail: ObjectDetail; onNavigate: OnNavigate }) {
@@ -135,6 +148,15 @@ export function LifeInBrief({ detail, onNavigate }: { detail: ObjectDetail; onNa
       case "person": return link("person", part.handle, part.name);
       case "date": return link("event", part.event, prefixed(formatDisplayDate(part.date)));
       case "age": return ageText(part.years, part.about, lang);
+      case "list": return listed([
+        ...part.items.map(({ what, when }) => (
+          <>
+            {show(what)}
+            {when.length > 0 && <> ({when.map(({ event, date }, i) => <Fragment key={event}>{i > 0 && ", "}{link("event", event, formatDisplayDate(date))}</Fragment>)})</>}
+          </>
+        )),
+        ...(part.more ? [t("{count} more").replace("{count}", String(part.more))] : []),
+      ], lang);
       case "place": {
         const server = places.get(part.event);
         const full = displayPlaceTitle(part.handle, part.date) ?? server?.place;

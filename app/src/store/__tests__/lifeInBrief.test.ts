@@ -126,6 +126,41 @@ describe("lifeInBrief", () => {
     expect(starts("Baptism", [event("b")])).toContain("was born");
   });
 
+  describe("homes and work", () => {
+    const more: BriefEvent[] = [
+      { handle: "r2", type: "Census", date: day(1870, 6, 1), place: "township" },
+      { handle: "r1", type: "Residence", date: day(1860), place: "township" },
+      { handle: "o1", type: "Occupation", date: day(1860), description: "Farmer." },
+      { handle: "o2", type: "Occupation", date: day(1870), description: "farmer" },
+      { handle: "o3", type: "Occupation", description: "x".repeat(80) },
+    ];
+    const withMore = (first: BriefEvent[]) => {
+      const events = new Map([...EVENTS, ...first, ...more].map((e) => [e.handle, e]));
+      return brief({ person: someone("P", "Fred", "Scott", 1, [...first, ...more]), events, families: [], parentFamilies: [] });
+    };
+
+    it("lists each once, with every year it was recorded", () => {
+      const told = withMore([event("b"), event("d")]);
+      expect(english(told)).toEqual([
+        "%(male_name)s was born on %(birth_date)s in %(birth_place)s.",
+        "He lived in {places}.",
+        "His occupation was recorded as {occupations}.",
+        "He died on %(death_date)s in %(death_place)s at the age of %(age)s.",
+      ]);
+      const { places } = told[1].parts;
+      const { occupations } = told[2].parts;
+      if (places.kind !== "list" || occupations.kind !== "list") throw new Error("not lists");
+      expect(places.items).toHaveLength(1);
+      expect(places.items[0].when.map((w) => [w.event, w.date.dateval.slice(0, 3)])).toEqual([["r1", [0, 0, 1860]], ["r2", [0, 0, 1870]]]);
+      expect(occupations.items.map((i) => i.what)).toEqual([{ kind: "text", text: "Farmer" }]);
+      expect(occupations.items[0].when).toHaveLength(2);
+    });
+
+    it("leaves them out for someone who may be living", () => {
+      expect(english(withMore([{ ...event("b"), handle: "b9", date: day(1990) }]))).toEqual(["%(male_name)s was born in %(month_year)s in %(birth_place)s."]);
+    });
+  });
+
   it("drops a comma typed into a name", () => {
     expect(brief({ person: someone("P", "Munderic,", "", 1, [event("b")]) })[0].parts.male_name).toEqual({ kind: "text", text: "Munderic" });
   });
