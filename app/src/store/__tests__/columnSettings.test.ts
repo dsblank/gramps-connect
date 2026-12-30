@@ -328,6 +328,13 @@ describe("structuredValueError", () => {
     expect(structuredValueError("Person", "address_list[0]")).toMatch(/several values.*address_list\[0\]\./);
   });
 
+  it("refuses a whole attribute picked by its type, suggesting its value", () => {
+    for (const expr of [`attribute_list["_FSFTID"]`, `attribute_list['Father Age']`, `birth.attribute_list["a.b [1]"]`]) {
+      expect(structuredValueError("Person", expr)).toBe(`${expr} holds several values. Pick one, such as ${expr}.value.`);
+      expect(structuredValueError("Person", `${expr}.value`)).toBeNull();
+    }
+  });
+
   it("leaves paths the vocabulary doesn't know to the server", () => {
     expect(structuredValueError("Person", "no_such_field")).toBeNull();
   });

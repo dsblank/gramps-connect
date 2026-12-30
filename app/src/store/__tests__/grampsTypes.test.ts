@@ -26,6 +26,12 @@ describe("typeChoices", () => {
     expect(nameOf("Count")).toBe("Count");
     expect(nameOf("")).toBe("");
   });
+
+  it("lists attribute types by name, Unknown last", () => {
+    const builtIn = ["Caste", "Nickname", "Age", "_FSFTID", "Unknown"];
+    expect(typeChoices({ builtIn, custom: [], alphabetical: true }).builtIn)
+      .toEqual(["Age", "Caste", "FamilySearch ID", "Nickname", "Unknown"]);
+  });
 });
 
 describe("typeChoices in another language", () => {
@@ -38,6 +44,10 @@ describe("typeChoices in another language", () => {
   afterAll(async () => {
     await setLanguage("en");
     vi.unstubAllGlobals();
+  });
+
+  it("sorts by the translated name", () => {
+    expect(typeChoices({ ...options, alphabetical: true }).builtIn).toEqual(["Amt", "City", "Land", "Unknown"]);
   });
 
   it("shows translations and stores English", () => {
