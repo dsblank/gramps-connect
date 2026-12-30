@@ -305,6 +305,11 @@ export function TreeView({ subject }: { subject: VisualSubject | null }) {
   // otherwise independent -- switching chart styles back and forth doesn't
   // reset it, same as this file's other per-style expansion state.
   const [familyFocusHandle, setFamilyFocusHandle] = useState<string | null>(null);
+  // That person's name, once they're someone other than `root`.
+  const [familyRoot, setFamilyRoot] = useState<TreeRoot | null>(null);
+  // Who the chart showing is actually centered on.
+  const shownRootHandle = chartStyle === "family" ? familyFocusHandle : (root?.handle ?? null);
+  const shownRootLabel = (familyRoot && familyRoot.handle === shownRootHandle ? familyRoot : root)?.label;
 
   // The Family graph's own "Show spouses" state: person handles whose
   // spouse(s) are now shown, each as their own full sibling-group cluster
@@ -424,6 +429,21 @@ export function TreeView({ subject }: { subject: VisualSubject | null }) {
   useEffect(() => {
     setFamilyFocusHandle(root?.handle ?? null);
   }, [root?.handle]);
+
+  useEffect(() => {
+    if (!familyFocusHandle || familyFocusHandle === root?.handle) return;
+    let cancelled = false;
+    resolveTreeRoot({ type: "person", handle: familyFocusHandle })
+      .then((r) => {
+        if (!cancelled) setFamilyRoot(r);
+      })
+      .catch(() => {
+        // The heading keeps the name it had.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [familyFocusHandle, root?.handle]);
 
   // A fresh focus (global re-root, or a local `focusFamilyOn`) makes
   // whatever was expanded under the old one meaningless, same as every
@@ -769,7 +789,7 @@ export function TreeView({ subject }: { subject: VisualSubject | null }) {
     walk(familyDescendantTree);
     return [...people.values()];
   }, [chartStyle, chartPeople, familyDescendantTree, getLoadedPerson]);
-  const alive = useAliveYears(alivePeople, root?.handle ?? null);
+  const alive = useAliveYears(alivePeople, shownRootHandle);
   const chartAttributeTypes = useMemo(() => attributeTypesIn(chartPeople), [chartPeople]);
   const effectiveAttributeType =
     colorAttributeType && chartAttributeTypes.some((a) => a.type === colorAttributeType)
@@ -1125,7 +1145,7 @@ export function TreeView({ subject }: { subject: VisualSubject | null }) {
       scope={
         subject && root ? (
           <Text size="xs" c="dimmed">
-            {subject.type === "family" ? `Rooted on ${root.label}` : root.label}
+            {subject.type === "family" ? `Rooted on ${shownRootLabel}` : shownRootLabel}
             {fanDescendantCount !== null && ` · ${fanDescendantCount === 1 ? t("1 descendant shown") : t("{count} descendants shown").replace("{count}", fanDescendantCount.toLocaleString())}`}
           </Text>
         ) : undefined
@@ -1320,7 +1340,7 @@ export function TreeView({ subject }: { subject: VisualSubject | null }) {
                 />
                 <DownloadImageButton
                   getSvg={() => snapshotHtmlChart(familyGraphRef.current, { legend: [...alive.legend, ...(personColoring?.legend ?? [])] })}
-                  filename={`generations-${(root?.label ?? "tree").replace(/[^\p{L}\p{N}]+/gu, "-")}`}
+                  filename={`generations-${(shownRootLabel ?? "tree").replace(/[^\p{L}\p{N}]+/gu, "-")}`}
                 />
             </ChartStatus>
           ) : undefined

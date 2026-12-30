@@ -23,10 +23,15 @@ export interface AliveYears {
 }
 
 /** `people` is everyone in the chart. Until years are picked, they're the
- * ones `rootHandle` lived. */
+ * ones `rootHandle` lived; a new root forgets the years picked. */
 export function useAliveYears(people: readonly TreePersonRaw[], rootHandle: string | null): AliveYears {
   const [on, setOn] = useState(false);
   const [picked, pick] = useState<YearSpan | null>(null);
+  const [pickedFor, setPickedFor] = useState(rootHandle);
+  if (pickedFor !== rootHandle) {
+    setPickedFor(rootHandle);
+    pick(null);
+  }
   const { maxAge } = useDisplaySettings().living;
   // Event dates may still be loading when the chart first shows.
   const datesVersion = useDisplayFormatVersion();
