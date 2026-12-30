@@ -51,6 +51,7 @@ import { getTopicActivityVersion, openTopicWindow, subscribeTopicActivity } from
 import { StoryActions } from "./related/StoryActions";
 import { SimplePageContext } from "./related/SimplePageContext";
 import { HowRelated } from "./related/HowRelated";
+import { LifeInBrief } from "./related/LifeInBrief";
 import { ReadAbout } from "./related/ReadAbout";
 import { simpleSections, useViewMode } from "../store/viewMode";
 import { BlogActions, isArticleSource } from "./related/BlogActions";
@@ -737,6 +738,8 @@ export function RelatedPanel({
       {view.key === "story" && <StoryActions detail={detail} />}
       {articleSource && <BlogActions detail={detail} onNavigate={onNavigate} />}
       {view.key === "person" && simple && actions && <HowRelated handle={detail.handle} revision={revision} />}
+      {/* Stays when "Show more" brings back the rest. */}
+      {view.key === "person" && few && actions && <LifeInBrief key={`brief-${detail.handle}`} detail={detail} onNavigate={onNavigate} />}
       {view.key === "person" && <ReadAbout key={detail.handle} detail={detail} onNavigate={onNavigate} />}
       {!simple && <HistoryButton view={view} detail={detail} />}
       {!simple && <DetailFields type={view.key} detail={detail} />}

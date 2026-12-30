@@ -1,0 +1,22 @@
+/* Many links in a few lines: they read as text until pointed at. */
+.link {
+  display: inline;
+  width: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--mantine-color-dimmed);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.link:hover,
+.link:focus-visible {
+  color: var(--mantine-color-anchor);
+  text-decoration-color: currentColor;
+}

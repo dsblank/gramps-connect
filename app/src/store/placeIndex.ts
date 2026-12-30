@@ -15,7 +15,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import { formatDate, isLocaleRegistered, loadLocale, parseDate, resolveLocaleCode, type GrampsDate } from "@gramps-connect/gramps-date";
 import { getI18nSnapshot, subscribe as subscribeI18n } from "../i18n/i18n";
 import type { ViewStore } from "./viewStore";
-import { PLACE_TYPE_VALUES, formatPlace, locationList, type PlaceNameJson, type PlaceRecord } from "./placeDisplay";
+import { PLACE_TYPE_VALUES, formatPlace, isEmptyDate, locationList, type PlaceNameJson, type PlaceRecord } from "./placeDisplay";
 import { getDisplaySettings, grampsFormatFor, loadDisplaySettings, subscribeDisplaySettings, type PlaceFormatDef } from "./displaySettings";
 
 // The Places ViewStore, handed in by registry.ts as it creates the stores
@@ -146,6 +146,22 @@ export function displayPlaceTitle(handle: string | null | undefined, date?: Gram
   const title = formatPlace((h) => places.get(h), handle, fmt, date);
   titleCache.set(key, title);
   return title;
+}
+
+const WIDER_TYPES = new Set([PLACE_TYPE_VALUES.State, PLACE_TYPE_VALUES.Province, PLACE_TYPE_VALUES.Region]);
+
+/** A place in a sentence: its own name and its state, province or region,
+ * or else its country ("Butler, Pennsylvania"), as of the event's date. Null
+ * while the Places cache has no complete hierarchy yet. */
+export function shortPlaceTitle(handle: string, date?: GrampsDate | null): string | null {
+  const places = completePlaceIndex()?.places;
+  const settings = getDisplaySettings().place;
+  const lang = (settings.formats[settings.active] ?? settings.formats[0])?.language ?? "";
+  const levels = places && locationList((h) => places.get(h), handle, date && !isEmptyDate(date) ? date : null, lang);
+  if (!levels) return null;
+  const [[name], ...above] = levels;
+  const wider = (above.find(([, type]) => WIDER_TYPES.has(type)) ?? above[above.length - 1])?.[0];
+  return wider && wider !== name ? `${name}, ${wider}` : name;
 }
 
 /** For the Display settings editor's live example: format with a draft
