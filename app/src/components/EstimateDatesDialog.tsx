@@ -7,7 +7,7 @@ import { Alert, Button, Group, Loader, Modal, Progress, Stack, Text } from "@man
 import { ESTIMATE_MESSAGE, REMOVE_ESTIMATES_MESSAGE } from "../store/lifeEstimate/messages";
 import { estimatesStored, MAX_PEOPLE_ON_SAVE } from "../store/lifeEstimate/onSave";
 import { fetchLivingSettings } from "../store/displaySettings";
-import { loadFacts, planEstimates, storeEstimates, type EstimatePlan, type Targets, type TreeFacts } from "../store/lifeEstimate/tree";
+import { BATCH, loadFacts, planEstimates, storeEstimates, type EstimatePlan, type Targets, type TreeFacts } from "../store/lifeEstimate/tree";
 import { t } from "../i18n/i18n";
 
 type Stage =
@@ -94,6 +94,9 @@ export function EstimateDatesDialog({ onClose }: { onClose: () => void }) {
               </Text>
               <Button size="xs" variant="default" onClick={() => stop.current?.abort()}>{t("Stop")}</Button>
             </Group>
+            {stage.total > BATCH && (
+              <Text size="sm" c="dimmed">{count(t("This is done {count} people at a time. Each group can take half a minute or more."), BATCH)}</Text>
+            )}
           </>
         )}
         {stage.at === "saved" && (
