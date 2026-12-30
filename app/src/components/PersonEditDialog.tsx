@@ -22,6 +22,7 @@ import {
   EventsField, MediaListField, moveItem, OccupiedRefRow, RefListField, SearchOrCreate, cancelledNewDraftHandles, findEditDraft,
   nestedDraftLabel, newDraftsByHandle, openNewListItemPatch, personLabel, pickerResultLabel, type EventRefLite,
 } from "./RefPickerField";
+import { useGenderGuess } from "../store/genderGuess";
 import { DialogActions } from "./DialogActions";
 
 // Person.{FEMALE,MALE,UNKNOWN,OTHER} (gramps/gen/lib/person.py) -- gender is
@@ -543,6 +544,14 @@ export function PersonEditDialog({
   const surnameList = (name.surname_list as Record<string, unknown>[] | undefined) ?? [];
   const surname = (surnameList[0]?.surname as string | undefined) ?? "";
   const gender = String(draft.data.gender ?? 2);
+  // Not for the name a copy of someone starts with, only one typed here.
+  const startingGiven = useRef(givenName);
+  const genderGuess = useGenderGuess({
+    given: givenName === startingGiven.current ? "" : givenName,
+    gender: Number(gender),
+    enabled: draft.mode === "new" && opened,
+    onGuess: (guess) => onChange({ gender: guess }),
+  });
   const alternateNames = (draft.data.alternate_names as Record<string, unknown>[] | undefined) ?? [];
 
   /** Patches one field of primary_name, preserving every other field --
@@ -706,7 +715,9 @@ export function PersonEditDialog({
           label={t("Gender")}
           data={GENDER_OPTIONS.map((o) => ({ ...o, label: t(o.label) }))}
           value={gender}
-          onChange={(next) => onChange({ gender: Number(next ?? 2) })}
+          description={genderGuess.guessedFrom && t("Guessed from other people named {name}").replace("{name}", genderGuess.guessedFrom)}
+          inputWrapperOrder={["label", "input", "description", "error"]}
+          onChange={(next) => { genderGuess.chosen(); onChange({ gender: Number(next ?? 2) }); }}
           allowDeselect={false}
           comboboxProps={{ withinPortal: true }}
         />

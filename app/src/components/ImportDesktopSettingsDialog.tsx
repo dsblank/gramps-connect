@@ -1,3 +1,4 @@
+import { SURNAME_GUESSING } from "../store/surnameGuessing";
 import { useEffect, useMemo, useState } from "react";
 import { Alert, Badge, Button, Checkbox, FileInput, Group, Modal, Select, Stack, Table, Text } from "@mantine/core";
 import { availableLocales, loadLocale, type DateFormat } from "@gramps-connect/gramps-date";
@@ -32,6 +33,7 @@ interface ImportDesktopSettingsDialogProps {
 const ROW_LABELS: Record<ImportKey, string> = {
   date: N_("Date format"),
   name: N_("Name format"),
+  surnames: N_("Surname guessing"),
   placeAuto: N_("Automatic place titles"),
   placeFormats: N_("Place formats"),
   placeActive: N_("Place format in use"),
@@ -149,6 +151,8 @@ export function ImportDesktopSettingsDialog({ opened, onClose, current, customNa
         const known = [...BUILTIN_NAME_FORMATS, ...customNameFormats].find((opt) => opt.format === s.name.format);
         return known ? t(known.name) : s.name.format;
       }
+      case "surnames":
+        return t(SURNAME_GUESSING.find((o) => o.value === s.name.surnames)!.label);
       case "placeAuto":
         return s.place.auto ? t("On") : t("Off");
       case "placeFormats":

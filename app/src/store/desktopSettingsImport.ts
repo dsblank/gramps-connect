@@ -24,6 +24,7 @@ import {
 } from "./displaySettings";
 
 import { N_ } from "../i18n/i18n";
+import { GRAMPS_SURNAME_GUESSING } from "./surnameGuessing";
 import { isValidLiving, type LivingSettings } from "./lifeEstimate/limits";
 // -- gramps.ini --
 
@@ -178,7 +179,7 @@ const DESKTOP_ID_KEYS: Record<IdType, string> = {
   note: "nprefix",
 };
 
-export type ImportKey = "date" | "name" | "placeAuto" | "placeFormats" | "placeActive" | "ids" | "livingAge" | "siblingGap" | "minGeneration" | "avgGeneration" | "aboutRange" | "citation";
+export type ImportKey = "date" | "name" | "surnames" | "placeAuto" | "placeFormats" | "placeActive" | "ids" | "livingAge" | "siblingGap" | "minGeneration" | "avgGeneration" | "aboutRange" | "citation";
 
 export interface ImportItem {
   key: ImportKey;
@@ -265,7 +266,21 @@ export function buildImportItems(input: ImportInput): ImportItem[] {
       usable: format !== null,
       reason,
       isDefault: nameValue.isDefault,
-      apply: (s) => (format === null ? s : { ...s, name: { format } }),
+      apply: (s) => (format === null ? s : { ...s, name: { ...s.name, format } }),
+    });
+  }
+
+  const surnameValue = ini.get("behavior.surname-guessing");
+  const surnameNumber = intValue(surnameValue);
+  if (surnameValue && surnameNumber !== null) {
+    const surnames = GRAMPS_SURNAME_GUESSING[surnameNumber];
+    items.push({
+      key: "surnames",
+      desktop: `#${surnameNumber}`,
+      usable: !!surnames,
+      reason: surnames ? undefined : N_("Out of range"),
+      isDefault: surnameValue.isDefault,
+      apply: (s) => (surnames ? { ...s, name: { ...s.name, surnames } } : s),
     });
   }
 

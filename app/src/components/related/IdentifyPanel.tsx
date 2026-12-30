@@ -14,6 +14,8 @@ import { AgeTypingHelp, DateTypingHelp } from "../DateInput";
 import { pickerResultLabel } from "../RefPickerField";
 import type { BoxChange, FaceWho, ImageHolder } from "../../store/markFace";
 import { displayPlaceTitle, formatDisplayDate, parseDisplayDate } from "../../store/placeIndex";
+import { UNKNOWN, useGenderGuess } from "../../store/genderGuess";
+import { FEMALE, MALE } from "../../store/familyLinks";
 import { parseAge } from "../../store/photoMatch/ageText";
 import { dateSpan, type AgeRange, type FaceGender, type OtherFace } from "../../store/photoMatch/match";
 import { useLikelyPeople, type ImageSetting } from "../../store/photoMatch/useLikelyPeople";
@@ -125,11 +127,18 @@ export function IdentifyPanel({ naming, boxes, chosen, onChoose, editing, change
   // Offered once the box says something else than the image's record.
   const dateToSave = shownDate && dateSpan(shownDate) && formatDisplayDate(shownDate) !== formatDisplayDate(savedDate === undefined ? own : savedDate) ? shownDate : null;
   const [draft, setDraft] = useState<{ first: string; surname: string } | null>(null);
+  const genderGuess = useGenderGuess({
+    given: draft?.first ?? "",
+    gender: gender === "M" ? MALE : gender === "F" ? FEMALE : UNKNOWN,
+    enabled: draft !== null,
+    onGuess: (guess) => setGender(guess === MALE ? "M" : guess === FEMALE ? "F" : "U"),
+  });
   // Each face starts afresh, or from what was said of it.
   useEffect(() => {
     setQuery("");
     setAgeText(reopened?.ageText ?? "");
     setGender(reopened?.gender ?? "U");
+    genderGuess.restart();
     setDraft(null);
   }, [naming, reopened?.id]);
   // The People list's own search, as in every other picker.
@@ -175,7 +184,9 @@ export function IdentifyPanel({ naming, boxes, chosen, onChoose, editing, change
       value={gender}
       allowDeselect={false}
       comboboxProps={{ withinPortal: false }}
-      onChange={(v) => v && setGender(v as FaceGender)}
+      description={draft && genderGuess.guessedFrom && t("Guessed from other people named {name}").replace("{name}", genderGuess.guessedFrom)}
+      inputWrapperOrder={["label", "input", "description", "error"]}
+      onChange={(v) => { if (v) { genderGuess.chosen(); setGender(v as FaceGender); } }}
     />
   );
 
@@ -336,7 +347,11 @@ export function IdentifyPanel({ naming, boxes, chosen, onChoose, editing, change
           <TextInput size="xs" label={t("Surname")} value={draft.surname} onChange={(e) => setDraft({ ...draft, surname: e.currentTarget.value })} />
           {genderSelect}
           <Group justify="flex-end" gap="xs">
-            <Button size="xs" variant="default" onClick={() => setDraft(null)}>{t("Back")}</Button>
+            <Button size="xs" variant="default" onClick={() => {
+              // A guess was about the name, not about the face.
+              if (genderGuess.guessedFrom) { setGender("U"); genderGuess.restart(); }
+              setDraft(null);
+            }}>{t("Back")}</Button>
             <Button size="xs" disabled={!draft.first.trim() && !draft.surname.trim()} rightSection={saveIcon} onClick={() => onPick({ first: draft.first.trim(), surname: draft.surname.trim(), gender }, typedAge)}>
               {t("Add")}
             </Button>

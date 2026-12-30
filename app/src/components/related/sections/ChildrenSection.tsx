@@ -5,6 +5,7 @@ import { zipRefs, type RawRef } from "../../../store/objectDetail";
 import { notifications } from "@mantine/notifications";
 import { detachRefListEntry, moveRefListEntry } from "../../../store/refListApi";
 import { SortableList, useOptimisticOrder } from "../../SortableList";
+import { loadChildName } from "../../../store/surnameGuess";
 import { PERSON_VIEW } from "../../../store/views";
 import { AttachControl } from "../AttachControl";
 import { RefEditDialog } from "../RefEditDialog";
@@ -74,6 +75,7 @@ export function ChildrenSection({ view, detail, onNavigate, onRefetch }: Section
           buildEntry={(handle) => ({ _class: "ChildRef", ref: handle, frel: "Birth", mrel: "Birth" })}
           itemLabel="a child"
           createType="person"
+          startName={() => loadChildName({ father: detail.father_handle as string | undefined, mother: detail.mother_handle as string | undefined })}
           onAttached={() => onRefetch?.()}
         />
       )}

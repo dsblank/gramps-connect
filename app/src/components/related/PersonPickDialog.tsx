@@ -5,7 +5,7 @@ import { RecordPicker } from "../RecordPicker";
 import { pickerResultLabel } from "../RefPickerField";
 import { PERSON_VIEW } from "../../store/views";
 import { useDraftStackContext } from "../../store/draftStackContext";
-import { createViaDraft } from "./AttachControl";
+import { createViaDraft, type StartName } from "./AttachControl";
 import { t } from "../../i18n/i18n";
 
 /** Someone already in the tree, or a new person: the one dialog behind the
@@ -14,7 +14,7 @@ import { t } from "../../i18n/i18n";
  * editor (starting from `createData`, e.g. a father's gender) and runs it
  * once that's saved. `children` goes above the search, e.g. which family
  * a child joins. */
-export function PersonPickDialog({ opened, onClose, title, createData, onChosen, exclude, children }: {
+export function PersonPickDialog({ opened, onClose, title, createData, startName, onChosen, exclude, children }: {
   opened: boolean;
   /** Left out of the search: the person being given a father, say, and
    * anyone who couldn't sensibly be chosen (a partner offered as a child). */
@@ -22,6 +22,8 @@ export function PersonPickDialog({ opened, onClose, title, createData, onChosen,
   onClose: () => void;
   title: string;
   createData?: Record<string, unknown>;
+  /** The surname that new person starts with. */
+  startName?: StartName;
   onChosen: (handle: string) => Promise<void>;
   children?: ReactNode;
 }) {
@@ -36,7 +38,7 @@ export function PersonPickDialog({ opened, onClose, title, createData, onChosen,
       ? (term: string) => [base?.(term), ...left.map((h) => `handle != "${h}"`)].filter(Boolean).map((c) => `(${c})`).join(" and ")
       : base;
   }, [base, excludeKey]);
-  const createNew = createViaDraft(draftStack, "person", createData ? () => createData : undefined, "person", onChosen);
+  const createNew = createViaDraft(draftStack, "person", createData ? () => createData : undefined, "person", onChosen, startName);
 
   async function pick(handle: string) {
     setBusy(true);

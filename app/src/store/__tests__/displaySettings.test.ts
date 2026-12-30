@@ -38,13 +38,13 @@ describe("normalizeDisplaySettings", () => {
     const custom = { name: "City", levels: "0", language: "de", street: 2, reverse: true };
     const settings = normalizeDisplaySettings({
       date: { format: DateFormat.ISO },
-      name: { format: "%l, %f" },
+      name: { format: "%l, %f", surnames: "none" },
       place: { auto: false, active: 1, formats: [FULL_PLACE_FORMAT, custom] },
     });
     expect(settings).toEqual({
       version: 1,
       date: { format: DateFormat.ISO, byLanguage: {}, aboutRange: 50 },
-      name: { format: "%l, %f" },
+      name: { format: "%l, %f", surnames: "none" },
       place: { auto: false, active: 1, formats: [FULL_PLACE_FORMAT, custom] },
       ids: DEFAULT_DISPLAY_SETTINGS.ids,
       living: { maxAge: 110, maxSiblingGap: 34, minGeneration: 14, avgGeneration: 20 },
@@ -88,11 +88,11 @@ describe("normalizeDisplaySettings", () => {
   it("falls back per field on bad values", () => {
     const settings = normalizeDisplaySettings({
       date: { format: 42 },
-      name: { format: "<script>" },
+      name: { format: "<script>", surnames: "icelandic" },
       place: { auto: "yes", active: 7, formats: [FULL_PLACE_FORMAT, { name: 3 }, { name: "A", levels: ":", street: 9 }] },
     });
     expect(settings.date.format).toBe(DEFAULT_DISPLAY_SETTINGS.date.format);
-    expect(settings.name.format).toBe("");
+    expect(settings.name).toEqual({ format: "", surnames: "father" });
     expect(settings.place.auto).toBe(true);
     // The malformed entry is dropped, street clamps to 0, and the
     // out-of-range active index falls back to Full.

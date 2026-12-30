@@ -181,6 +181,15 @@ describe("buildImportItems / applyImport", () => {
     expect(items.some((i) => i.key === "placeFormats")).toBe(false);
   });
 
+  it("brings in surname guessing, with the Icelandic style as the None it acts as", () => {
+    const after = (n: number) => {
+      const items = buildImportItems({ ini: parseGrampsIni(`[behavior]\nsurname-guessing=${n}\n`), placeFormats: null, desktopLanguage: "en", customNameFormats: [], dateFormatLabel: String });
+      return applyImport(DEFAULT_DISPLAY_SETTINGS, items, new Set(["surnames"])).name;
+    };
+    expect([0, 1, 2, 3, 9].map((n) => after(n).surnames)).toEqual(["father", "none", "combined", "none", "father"]);
+    expect(after(1).format).toBe(DEFAULT_DISPLAY_SETTINGS.name.format);
+  });
+
   it("resolves a negative name format against the tree's custom formats", () => {
     const ini = parseGrampsIni("[preferences]\nname-format=-1\n");
     const custom: CustomNameFormat[] = [{ number: -1, name: "Mine", format: "%L, %f", original: "SURNAME, given", usable: true, active: true }];
