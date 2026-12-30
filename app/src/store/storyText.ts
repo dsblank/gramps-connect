@@ -4,13 +4,8 @@
 // then belongs to the story, so a hand-edit in StoryEditor sticks and is
 // never regenerated over. Nothing here is read at presentation time.
 //
-// Not translated. These are templated sentences, not fixed strings, so
-// t() can't reach them the way it reaches a label -- Gramps' own
-// narrator.py solves that with one gettext'd sentence per (event type x
-// date modifier x place) combination, which is a much bigger commitment
-// than this pilot has earned. Until then a non-English tree gets English
-// seed text that the author can edit into their own words, rather than an
-// empty card.
+// The English wording is here. storyWords.ts has the other languages', and
+// is what storyBuilder.ts calls.
 
 /** Third-person verb phrase for a one-person event, keyed by the display
  * type string formatEventType() produces (views.ts's EVENT_TYPE_LABELS).
@@ -86,6 +81,10 @@ export interface Moment {
    * set when the moment is a relative's rather than the story subject's
    * own, so the sentence says who this is instead of naming a stranger. */
   relation?: string;
+  /** The same as one word ("father", "parents"), for other languages. */
+  kin?: string;
+  /** Gramps' Person.gender, for one subject: many languages' verbs go by it. */
+  gender?: number;
   /** Whether `type` is one of Gramps' own event types (views.ts's
    * isStandardEventType). Only those are put in sentence case mid-sentence
    * ("Cause of death of …"); a custom type is the author's own wording,
@@ -230,14 +229,14 @@ function sentenceCaseType(type: string): string {
 
 /** `text` with its first letter capitalized, for an event description
  * that becomes a sentence of its own ("assassinated by …"). */
-function capitalizeFirst(text: string): string {
+export function capitalizeFirst(text: string): string {
   return text.replace(/^\p{Ll}/u, (c) => c.toUpperCase());
 }
 
 /** Ends `text` with a full stop unless it already ends in some sentence
  * punctuation of its own -- so an author's description that reads "Second
  * son." isn't given a second period, and one that reads "Second son" is. */
-function ensureSentence(text: string): string {
+export function ensureSentence(text: string): string {
   const trimmed = text.trim();
   if (!trimmed) return "";
   return /[.!?…]$/.test(trimmed) ? trimmed : `${trimmed}.`;
