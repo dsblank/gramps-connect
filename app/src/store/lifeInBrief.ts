@@ -182,7 +182,17 @@ export function lifeInBrief({ person, parentFamilies, families, people, events }
 
   const birth = eventAt(person, person.birth_ref_index, events);
   const born = whenAndWhere(birth, { full: "birth_date", partial: "month_year", modified: "modified_date" }, "birth_place");
-  if (born.text) gramps(`${subject(nameKey(gender), born.parts)} was born${born.text}.`, born.parts);
+  if (born.text) {
+    gramps(`${subject(nameKey(gender), born.parts)} was born${born.text}.`, born.parts);
+  } else {
+    // Often all an old church register has.
+    const baptism = ownEvent(person, new Set(["Baptism"]), events);
+    const christening = baptism ? undefined : ownEvent(person, new Set(["Christening"]), events);
+    const { text, parts } = baptism
+      ? whenAndWhere(baptism, { full: "baptism_date", partial: "month_year", modified: "modified_date" }, "baptism_place")
+      : whenAndWhere(christening, { full: "christening_date", partial: "month_year", modified: "modified_date" }, "christening_place");
+    if (text) gramps(`${subject(nameKey(gender), parts)} was ${baptism ? "baptized" : "christened"}${text}%(endnotes)s.`, parts);
+  }
 
   // Parents by birth: a stepfather isn't who someone is the son of.
   const parents = parentFamilies.map((family) => {

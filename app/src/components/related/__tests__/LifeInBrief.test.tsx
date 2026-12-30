@@ -45,6 +45,21 @@ describe("LifeInBrief", () => {
     expect(onNavigate.mock.calls).toEqual([["event", "b"], ["place", "PL"], ["person", "W"], ["family", "F"]]);
   });
 
+  it("holds its place while it loads, and gives it up if it can't", async () => {
+    let refuse = (_: Error) => {};
+    fetchObjects.mockImplementation(() => new Promise((_, reject) => { refuse = reject; }));
+    const { container } = renderWithProviders(<LifeInBrief detail={DETAIL} onNavigate={vi.fn()} />);
+    expect(container.querySelector("[aria-busy]")).not.toBeNull();
+    await waitFor(() => expect(fetchObjects).toHaveBeenCalled());
+    refuse(new Error("no"));
+    await waitFor(() => expect(screen.queryByText("About Frederick")).toBeNull());
+  });
+
+  it("holds no place for someone with nothing to tell", () => {
+    renderWithProviders(<LifeInBrief detail={{ ...DETAIL, extended: {} }} onNavigate={vi.fn()} />);
+    expect(screen.queryByText("About Frederick")).toBeNull();
+  });
+
   it("goes by the translation's word order, and leaves out what has none", async () => {
     fetchTranslations.mockImplementation(async (strings: string[]) =>
       strings.includes("He married %(spouse)s%(endnotes)s.") ? { "He married %(spouse)s%(endnotes)s.": "Er heiratete %(spouse)s%(endnotes)s." } : {});

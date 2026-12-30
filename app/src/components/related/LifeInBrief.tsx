@@ -3,12 +3,13 @@
 // each time (store/lifeInBrief.ts); each person, place, date and family in
 // it opens the record it came from.
 import { Fragment, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
-import { Paper, Text } from "@mantine/core";
+import { Paper, Skeleton, Text } from "@mantine/core";
 import { getI18nSnapshot, subscribe as subscribeI18n, t } from "../../i18n/i18n";
 import { getDisplaySettings } from "../../store/displaySettings";
+import { grampsSentence, grampsSentencesReady, isEnglish, loadGrampsSentences } from "../../store/grampsSentences";
 import { yesterday } from "../../store/lifeEstimate/facts";
 import { lifeInBrief, type LifeRecords, type Part, type Sentence } from "../../store/lifeInBrief";
-import { grampsSentence, isEnglish, loadGrampsSentences, loadLifeRecords } from "../../store/lifeInBriefApi";
+import { loadLifeRecords } from "../../store/lifeInBriefApi";
 import { shortGivenName, type RawName } from "../../store/nameDisplay";
 import type { ObjectDetail } from "../../store/objectDetail";
 import { displayPlaceTitle, formatDisplayDate, shortPlaceTitle, useDisplayFormatVersion } from "../../store/placeIndex";
@@ -62,40 +63,66 @@ function wordingOf({ english, gramps, parts }: Sentence, lang: string): string |
   return text === english && !isEnglish(lang) ? null : text;
 }
 
+/** About how many letters the paragraph will have, from what the page already
+ * knows, so its place can be held while the rest loads. */
+export function expectedLength(detail: ObjectDetail): number {
+  const own = (detail.extended?.events ?? []) as ({ type?: string } | null)[];
+  const has = (type: string) => own.some((e) => e?.type === type);
+  const families = ((detail.extended?.families ?? []) as ({ child_ref_list?: unknown[] } | null)[]).filter(Boolean);
+  const parents = (detail.extended?.parent_families ?? []).some(Boolean);
+  const told = (has("Birth") || has("Baptism") || has("Christening") ? 75 : 0) + (parents ? 100 : 0) + (has("Death") ? 75 : 0) + (has("Burial") ? 60 : 0);
+  return told + families.reduce((sum, f) => sum + 60 + (f?.child_ref_list?.length ? 28 : 0), 0);
+}
+
 export function LifeInBrief({ detail, onNavigate }: { detail: ObjectDetail; onNavigate: OnNavigate }) {
   const { lang } = useSyncExternalStore(subscribeI18n, getI18nSnapshot);
   useDisplayFormatVersion();
   const { maxAge } = getDisplaySettings().living;
   const [records, setRecords] = useState<LifeRecords | null>(null);
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
     loadLifeRecords(detail, controller.signal)
       .then((loaded) => { if (!controller.signal.aborted) setRecords(loaded); })
-      .catch(() => {
-        // Aborted, or the server refused: the page has the same facts below.
-      });
+      // Refused by the server: the page has the same facts below.
+      .catch(() => { if (!controller.signal.aborted) setFailed(true); });
     return () => controller.abort();
   }, [detail]);
 
   const sentences = useMemo(() => (records ? lifeInBrief(records, yesterday() + 1, maxAge) : []), [records, maxAge]);
-  const [wordsFor, setWordsFor] = useState<unknown>(null);
+  const needed = useMemo(() => sentences.filter((s) => s.gramps).map((s) => s.english), [sentences]);
+  // The words last asked for, whether or not they came.
+  const [asked, setAsked] = useState<unknown>(null);
   useEffect(() => {
+    if (grampsSentencesReady(needed, lang)) return;
     let cancelled = false;
-    loadGrampsSentences(sentences.filter((s) => s.gramps).map((s) => s.english))
+    loadGrampsSentences(needed)
       .catch(() => {})
-      .finally(() => { if (!cancelled) setWordsFor([sentences, lang]); });
+      .finally(() => { if (!cancelled) setAsked(needed); });
     return () => {
       cancelled = true;
     };
-  }, [sentences, lang]);
+  }, [needed, lang]);
   const places = useMemo(() => serverPlaces(detail), [detail]);
 
-  // Until its words are here, nothing: not a sentence in two languages.
-  const ready = Array.isArray(wordsFor) && wordsFor[0] === sentences && wordsFor[1] === lang;
-  const shown = ready ? sentences.flatMap((s) => {
+  const name = shortGivenName((detail.primary_name as RawName | undefined) ?? {});
+  const heading = <Text fw={600} mb={6}>{name ? t("About {name}").replace("{name}", name) : t("About this person")}</Text>;
+
+  // Until its words are here, only its place: not a sentence in two languages.
+  if ((!records && !failed) || !(grampsSentencesReady(needed, lang) || asked === needed)) {
+    const length = expectedLength(detail);
+    if (!length) return null;
+    return (
+      <Paper withBorder p="sm" radius="md" aria-busy="true">
+        {heading}
+        <Skeleton><Text aria-hidden="true">{"words ".repeat(Math.round(length / 6))}</Text></Skeleton>
+      </Paper>
+    );
+  }
+  const shown = sentences.flatMap((s) => {
     const wording = wordingOf(s, lang);
     return wording ? [{ s, wording }] : [];
-  }) : [];
+  });
   if (shown.length === 0) return null;
 
   const link = (type: string, handle: string, text: ReactNode, title?: string) => (
@@ -123,10 +150,9 @@ export function LifeInBrief({ detail, onNavigate }: { detail: ObjectDetail; onNa
       return <Fragment key={i}>{name === null ? piece : s.parts[name] ? show(s.parts[name]) : ""}</Fragment>;
     });
 
-  const name = shortGivenName((detail.primary_name as RawName | undefined) ?? {});
   return (
     <Paper withBorder p="sm" radius="md">
-      <Text fw={600} mb={6}>{name ? t("About {name}").replace("{name}", name) : t("About this person")}</Text>
+      {heading}
       <Text>
         {shown.map((item, i) => (
           <Fragment key={i}>

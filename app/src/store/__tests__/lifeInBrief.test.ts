@@ -109,6 +109,16 @@ describe("lifeInBrief", () => {
     expect(english(brief({ families }))[2]).toBe("{partner} is recorded as a partner.");
   });
 
+  it("starts with a baptism or christening when there's no birth", () => {
+    const starts = (type: string, own: BriefEvent[] = []) => {
+      const baptism = { handle: "x", type, date: day(1811, 6, 2), place: "church" };
+      return english(brief({ person: someone("P", "Fred", "Scott", 1, [...own, baptism]), events: new Map(records().events).set("x", baptism) }))[0];
+    };
+    expect(starts("Baptism")).toBe("%(male_name)s was baptized on %(baptism_date)s in %(baptism_place)s%(endnotes)s.");
+    expect(starts("Christening")).toBe("%(male_name)s was christened on %(christening_date)s in %(christening_place)s%(endnotes)s.");
+    expect(starts("Baptism", [event("b")])).toContain("was born");
+  });
+
   it("drops a comma typed into a name", () => {
     expect(brief({ person: someone("P", "Munderic,", "", 1, [event("b")]) })[0].parts.male_name).toEqual({ kind: "text", text: "Munderic" });
   });
