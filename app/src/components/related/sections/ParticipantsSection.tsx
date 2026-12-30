@@ -9,6 +9,7 @@ import { RecordPicker } from "../../RecordPicker";
 import { pickerResultLabel } from "../../RefPickerField";
 import type { QueryItem } from "../../../store/api";
 import { RefEditDialog } from "../RefEditDialog";
+import { withAttributes } from "../participantAttributes";
 import { summaryLine } from "../summary";
 import { SectionShell, RefRow } from "./shared";
 import type { SectionProps } from "../types";
@@ -99,11 +100,15 @@ function AddParticipantControl({ pickerView, eventHandle, itemLabel, shortLabel,
  * *participant's own* event_ref_list, not this Event -- the reverse of
  * every other section's onEdit wiring, where `detail` already is the
  * record owning the ref. Add/remove (AddParticipantControl above,
- * detachRefListEntry below) follow the same reverse direction. */
+ * detachRefListEntry below) follow the same reverse direction.
+ *
+ * Under each name is what's recorded about their part in the event (age,
+ * occupation, ...), and people entered from a form are in the form's order
+ * (participantAttributes.ts). */
 export function ParticipantsSection({ detail, onNavigate, onRefetch }: SectionProps) {
   const participants = (detail.profile as any)?.participants;
-  const people = (participants?.people as { person: { handle: string }; role: string }[] | undefined) ?? [];
-  const families = (participants?.families as { family: { handle: string }; role: string }[] | undefined) ?? [];
+  const people = withAttributes(detail, "person", ((participants?.people as { person: { handle: string }; role: string }[] | undefined) ?? []).map((p) => ({ ...p, handle: p.person.handle })));
+  const families = withAttributes(detail, "family", ((participants?.families as { family: { handle: string }; role: string }[] | undefined) ?? []).map((p) => ({ ...p, handle: p.family.handle })));
   const [editing, setEditing] = useState<EditingParticipant | null>(null);
   const canEdit = hasPermissions("EditObject");
   if (people.length === 0 && families.length === 0 && !canEdit) return null;
@@ -138,12 +143,13 @@ export function ParticipantsSection({ detail, onNavigate, onRefetch }: SectionPr
         </>
       )}
     >
-      {people.map(({ person, role }) => (
+      {people.map(({ person, role, attributes }, i) => (
         <RefRow
-          key={person.handle}
+          key={`${person.handle} ${i}`}
           type="person"
           handle={person.handle}
           obj={person}
+          details={attributes}
           refMeta={{ role }}
           refOwner={{ type: "person", handle: person.handle, listField: "event_ref_list", ref: detail.handle }}
           onNavigate={onNavigate}
@@ -151,12 +157,13 @@ export function ParticipantsSection({ detail, onNavigate, onRefetch }: SectionPr
           onRemove={canEdit ? () => handleRemove(PERSON_VIEW, person.handle, person) : undefined}
         />
       ))}
-      {families.map(({ family, role }) => (
+      {families.map(({ family, role, attributes }, i) => (
         <RefRow
-          key={family.handle}
+          key={`${family.handle} ${i}`}
           type="family"
           handle={family.handle}
           obj={family}
+          details={attributes}
           refMeta={{ role }}
           refOwner={{ type: "family", handle: family.handle, listField: "event_ref_list", ref: detail.handle }}
           onNavigate={onNavigate}
