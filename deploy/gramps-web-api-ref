@@ -23,13 +23,8 @@
 
 master
 
-# PRs #1244 and #1224 in one commit, because they conflict with each other
-# (gramps_webapi/api/resources/filters.py). It is the branch gc-combined of
-# dsblank/gramps-web-api:
-#   - #1244: export filters sent with the request (person_rules, event_rules,
-#     note_rules, place_rules), for gramps-connect #347 and #61.
-#   - #1224: GOQL ancestors(...), descendants(...), spouses_of(...),
-#     siblings_of(...), enclosed_by(...) and encloses(...) (needs GOQL
-#     0.5.27).
-# Once one of them is merged, list the other PR's own head here instead.
-0c3162466ad6bcb6e4424f2533950570bdb671cb
+# PR #1244: export filters sent with the request (person_rules, event_rules,
+# note_rules, place_rules), for gramps-connect #347 and #61. Remove this line
+# once it is merged to master, and master too once a release has it and
+# #1224 (GOQL ancestors(...) and the like, merged after 3.27.4).
+ea8440040bd40e783a3104fd31d0040202f1242d
