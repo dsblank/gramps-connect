@@ -82,3 +82,16 @@ describe("short names, for a sentence", () => {
     expect(shortFullName(n)).toBe(full);
   });
 });
+
+describe("shortGivenName with a nickname", () => {
+  const fred: RawName = { first_name: "Frederick F", call: "Frederick", surname_list: [{ surname: "Scott", primary: true }] };
+
+  it("goes by the nickname before the call name", () => {
+    expect(shortGivenName({ ...fred, nick: "Fred" })).toBe("Fred");
+    expect(shortFullName({ ...fred, nick: "Big Louie" })).toBe("Big Louie Scott");
+  });
+
+  it.each(["The Peacemaker", "der Große", "l'Ancien"])("doesn't call anyone %s", (nick) => {
+    expect(shortGivenName({ ...fred, nick })).toBe("Frederick");
+  });
+});
