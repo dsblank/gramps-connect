@@ -10,7 +10,7 @@ import {
 import { TOPICS_VIEW } from "../store/views";
 import { CircleGlyphButton } from "./CircleGlyphButton";
 import { LinkObjectControl } from "./related/LinkObjectControl";
-import { TopicLinksSection } from "./related/TopicLinksSection";
+import { TopicLinksSection, unlinkedAbout } from "./related/TopicLinksSection";
 import { TopicThread } from "./related/TopicThread";
 import { t } from "../i18n/i18n";
 
@@ -67,7 +67,7 @@ export function FloatingTopicWindow({ handle, minimized, rightOffset }: { handle
   const spec = state.status === "ready" ? parseTopicSpec((state.detail.text as { string?: string } | undefined)?.string) : null;
   const title = spec?.title ?? t("Discussion");
   const linkCount = state.status === "ready"
-    ? Object.values(getBacklinks(state.detail)).reduce((n, items) => n + items.length, 0)
+    ? Object.values(getBacklinks(state.detail)).reduce((n, items) => n + items.length, unlinkedAbout(state.detail).length)
     : 0;
 
   return (

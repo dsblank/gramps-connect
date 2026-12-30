@@ -22,6 +22,7 @@ import { t } from "../i18n/i18n";
 import { loadFromOpfs, saveToOpfs, clearOpfs } from "./opfs";
 import { fetchServerState, isCacheStale, updateCachedCursor, writeCacheMeta } from "./cacheMeta";
 import { createTableSql, insertSql, upsertSql, updateSql, toRowValues, toUpdateRowValues } from "./sql";
+import { fetchTopicsByActivity, sortsByTopicActivity } from "./topicOrder";
 import { defaultOrderBy, SORT_ROW_LIMIT, type ColumnConfig, type OrderBy, type ViewConfig } from "./views";
 import { loadDisplaySettings, subscribeDisplaySettings } from "./displaySettings";
 import type { TreeChangeNotification } from "./historyPoll";
@@ -908,6 +909,11 @@ export class ViewStore {
     // match), which would otherwise silently reselect whatever row lands at
     // that position instead of recognizing the record dropped out of view.
     const activeFilter = this.combinedFilter(whereExpr, pickerExpr);
+    if (sortsByTopicActivity(this.view, this.orderBy)) {
+      const items = await fetchTopicsByActivity(token, activeFilter, this.orderBy[0].direction);
+      const index = items.findIndex((i) => i.handle === handle);
+      return index === -1 ? null : index;
+    }
     if (activeFilter) {
       const { totalCount } = await fetchPage(
         this.view, token, null, true, `(${activeFilter}) and (handle == "${handle}")`, this.orderBy, 1,
@@ -1591,9 +1597,16 @@ export class ViewStore {
     const stmt = newDb.prepare(insertSql(this.view));
 
     let after: string | null = null;
-    let first;
+    let first: Awaited<ReturnType<typeof fetchPage>>;
     try {
-      first = await fetchPage(this.view, token, after, true, this.combinedFilter(whereExpr, newPickerExpr), orderBy);
+      const filter = this.combinedFilter(whereExpr, newPickerExpr);
+      if (sortsByTopicActivity(this.view, orderBy)) {
+        // The whole list as one page (see topicOrder.ts).
+        const items = await fetchTopicsByActivity(token, filter, orderBy[0].direction);
+        first = { page: { items, next_after: null }, totalCount: items.length };
+      } else {
+        first = await fetchPage(this.view, token, after, true, filter, orderBy);
+      }
     } catch (err: any) {
       stmt.free();
       newDb.close();

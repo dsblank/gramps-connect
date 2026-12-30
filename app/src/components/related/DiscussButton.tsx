@@ -2,8 +2,9 @@ import { useState } from "react";
 import { Alert, Button, Divider, Modal, NavLink, Stack, Text, Textarea, TextInput } from "@mantine/core";
 import { getToken, hasPermissions } from "../../auth/auth";
 import { attachNoteToObject } from "../../store/notesApi";
-import { createTopic, parseTopicSpec, TOPIC_TYPE, type TopicSpec } from "../../store/topicsApi";
-import { openTopicWindow } from "../../store/topicWindows";
+import { useTopicsAbout } from "../../store/topicAbout";
+import { createTopic, parseTopicSpec, topicAbout, TOPIC_TYPE, type TopicSpec } from "../../store/topicsApi";
+import { bumpTopicActivity, openTopicWindow } from "../../store/topicWindows";
 import type { ObjectDetail } from "../../store/objectDetail";
 import type { ViewConfig } from "../../store/views";
 import { RELATED_CONFIG } from "./config";
@@ -43,14 +44,11 @@ function joinRowDescription(spec: TopicSpec): string | undefined {
  * choice: join one of those, or start a new one alongside them (a record
  * can reasonably have more than one live discussion -- e.g. a general one
  * and a narrower research question). With none yet, it skips straight to
- * the "start a new one" form. Reading and *joining* an existing topic needs
- * no permission check here at all (topicsApi.ts's postTopicMessage is
- * AddObject-only, enforced server-side when the thread itself is used, not
- * gated by this button) -- only *starting* a new one (creating the topic
- * and attaching it to this record) needs AddObject+EditObject, same gate
- * the old MessageButton had for its own create-and-attach step. So a
- * Contributor without EditObject can't start a fresh discussion here, but
- * can always join one someone else already started. */
+ * the "start a new one" form. Joining needs no permission check here
+ * (posting is checked where the thread itself is shown); starting one needs
+ * AddObject. With EditObject too, the new topic is added to this record's
+ * note_list. Without it (a Contributor), the topic names the record in its
+ * own note instead (TopicSpec.about), and is found through topicAbout.ts. */
 export function DiscussButton({
   view, detail, onAttached,
 }: {
@@ -67,11 +65,12 @@ export function DiscussButton({
   const [error, setError] = useState<string | null>(null);
 
   const eligible = RELATED_CONFIG[view.key]?.includes("notes") ?? false;
-  const canStartNew = hasPermissions("AddObject", "EditObject");
+  const canStartNew = hasPermissions("AddObject");
 
-  const existingTopics = zipHandles<RawTopicNote>(detail.note_list, detail.extended?.notes)
+  const linkedTopics = zipHandles<RawTopicNote>(detail.note_list, detail.extended?.notes)
     .filter(({ target }) => target?.type === TOPIC_TYPE)
     .map(({ handle, target }) => ({ handle, spec: parseTopicSpec(target.text?.string) }));
+  const existingTopics = [...linkedTopics, ...useTopicsAbout(view, detail.handle, linkedTopics.map(({ handle }) => handle))];
 
   if (!eligible || (existingTopics.length === 0 && !canStartNew)) return null;
 
@@ -95,8 +94,13 @@ export function DiscussButton({
     setError(null);
     try {
       const token = await getToken();
-      const topicHandle = await createTopic(token, title.trim(), description.trim() || undefined, participants);
-      await attachNoteToObject(token, view, detail.handle, topicHandle);
+      const canLink = hasPermissions("EditObject");
+      const topicHandle = await createTopic(
+        token, title.trim(), description.trim() || undefined, participants, undefined,
+        canLink ? undefined : [topicAbout(view, detail.handle)],
+      );
+      if (canLink) await attachNoteToObject(token, view, detail.handle, topicHandle);
+      bumpTopicActivity();
       onAttached();
       openTopicWindow(topicHandle);
       setOpened(false);

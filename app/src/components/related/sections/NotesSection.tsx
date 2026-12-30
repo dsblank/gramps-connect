@@ -8,8 +8,9 @@ import { detachRefListEntry, moveRefListEntry } from "../../../store/refListApi"
 import { SortableList, useOptimisticOrder } from "../../SortableList";
 import { generateStory, STORY_SOURCE_VIEWS, STORY_TYPE } from "../../../store/storyApi";
 import type { StoryOptions, StorySpec } from "../../../store/storyBuilder";
-import { TOPIC_TYPE } from "../../../store/topicsApi";
-import { openTopicWindow } from "../../../store/topicWindows";
+import { useTopicsAbout } from "../../../store/topicAbout";
+import { removeTopicAbout, TOPIC_TYPE } from "../../../store/topicsApi";
+import { bumpTopicActivity, openTopicWindow } from "../../../store/topicWindows";
 import { isSimpleView } from "../../../store/viewMode";
 import { NOTE_VIEW } from "../../../store/views";
 import { StoryView } from "../../StoryView";
@@ -153,6 +154,9 @@ export function NotesSection({ view, detail, onNavigate, onRefetch }: SectionPro
   const noteRows = noteOrder.rows;
   const topicRows = topicOrder.rows;
   const storyRows = storyOrder.rows;
+  // Started by someone who couldn't add them to this record's note_list, so
+  // they aren't in it and have no place in its order: listed after the rest.
+  const aboutRows = useTopicsAbout(view, detail.handle, topicRows.map((r) => r.handle));
   const [moving, setMoving] = useState(false);
   // "+ Add a story" only offered where there's a seeding rule -- same
   // reasoning AddStoryControl's own internal gate has, kept here too so the
@@ -174,7 +178,14 @@ export function NotesSection({ view, detail, onNavigate, onRefetch }: SectionPro
     const summary = summaryLine(kind, target) || thisOne(kind);
     if (!(await confirmDialog((kind === "topics" ? t("Remove {item} {from}? This does not delete the discussion itself.") : kind === "story" ? t("Remove {item} {from}? This does not delete the story itself.") : t("Remove {item} {from}? This does not delete the note itself.")).replace("{item}", summary).replace("{from}", fromThis(view.key))))) return;
     const token = await getToken();
-    await detachRefListEntry(token, view, detail.handle, "note_list", handle);
+    if ((detail.note_list as string[] | undefined)?.includes(handle)) {
+      await detachRefListEntry(token, view, detail.handle, "note_list", handle);
+    }
+    if (kind === "topics") {
+      // It may name this record as well (TopicSpec.about).
+      await removeTopicAbout(token, handle, view, detail.handle);
+      bumpTopicActivity();
+    }
     onRefetch?.();
   }
 
@@ -255,7 +266,7 @@ export function NotesSection({ view, detail, onNavigate, onRefetch }: SectionPro
           />
         </SectionShell>
       )}
-      {topicRows.length > 0 && (
+      {(topicRows.length > 0 || aboutRows.length > 0) && (
         <SectionShell label={t("Discussions")}>
           <SortableList
             keys={topicRows.map((r) => r.handle)}
@@ -282,6 +293,21 @@ export function NotesSection({ view, detail, onNavigate, onRefetch }: SectionPro
               );
             }}
           />
+          {aboutRows.map(({ handle, spec }) => {
+            const target: RawNote = { type: TOPIC_TYPE, text: { string: JSON.stringify(spec), tags: [] } };
+            return (
+              <RefRow
+                key={handle}
+                type="topics"
+                handle={handle}
+                obj={target}
+                label={summaryLine("topics", target)}
+                onNavigate={onNavigate}
+                onClick={() => openTopicWindow(handle)}
+                onRemove={canAttach ? () => handleRemove(handle, target, "topics") : undefined}
+              />
+            );
+          })}
         </SectionShell>
       )}
       {/* On Viewer mode's page, "Read about" lists them. */}

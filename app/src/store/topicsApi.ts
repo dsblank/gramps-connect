@@ -10,7 +10,7 @@ import { API_BASE } from "../config";
 import { fetchPage, PAGE_SIZE, parseErrorMessage } from "./api";
 import { deleteObject } from "./objectsApi";
 import { formatTopicMessageText, parseTopicMessageText, buildTopicMessageExpr } from "./topicText";
-import { TOPICS_VIEW, TOPIC_MESSAGES_VIEW } from "./views";
+import { TOPICS_VIEW, TOPIC_MESSAGES_VIEW, type ViewConfig } from "./views";
 import { apiFetch } from "./apiFetch";
 
 import { t } from "../i18n/i18n";
@@ -31,6 +31,27 @@ export interface TopicSpec {
   /** The Evidence Board case file this topic discusses (its note handle):
    * the board's "Discuss this case" finds the topic by it. */
   caseFile?: string;
+  /** Records this topic is about, when whoever started it couldn't add it
+   * to their note_list (that needs EditObject): a Contributor's
+   * discussions. topicAbout.ts finds them from the record's side. */
+  about?: TopicAbout[];
+}
+
+export interface TopicAbout {
+  /** The record's table ("person", "media", ...). */
+  type: string;
+  handle: string;
+}
+
+/** `handle` as TopicSpec.about names it: by its table, so an article is a
+ * source and an Output file is media, whichever list it was opened from. */
+export function topicAbout(view: ViewConfig, handle: string): TopicAbout {
+  return { type: view.table ?? view.key, handle };
+}
+
+export function isAbout(spec: TopicSpec, view: ViewConfig, handle: string): boolean {
+  const { type } = topicAbout(view, handle);
+  return spec.about?.some((a) => a.type === type && a.handle === handle) ?? false;
 }
 
 function addedHandle(trans: { type: string; handle: string }[]): string {
@@ -63,11 +84,12 @@ export function parseTopicSpec(raw: string | null | undefined): TopicSpec {
  * `title` stays the *only* key for a caller that gives neither -- what
  * openOrCreateUserTopic's own dedup fragment (`JSON.stringify({title})`)
  * assumes it can match exactly. */
-export async function createTopic(token: string, title: string, description?: string, participants?: string[], caseFile?: string): Promise<string> {
+export async function createTopic(token: string, title: string, description?: string, participants?: string[], caseFile?: string, about?: TopicAbout[]): Promise<string> {
   const spec: TopicSpec = { title };
   if (description) spec.description = description;
   if (participants && participants.length > 0) spec.participants = participants;
   if (caseFile) spec.caseFile = caseFile;
+  if (about && about.length > 0) spec.about = about;
   const res = await apiFetch(`${API_BASE}/api/notes/`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
@@ -91,9 +113,11 @@ export async function updateTopic(token: string, handle: string, spec: TopicSpec
   if (!getRes.ok) throw new Error(await parseErrorMessage(getRes));
   const obj = await getRes.json();
   // Keeps what the edit form doesn't know about (the case file a board
-  // discussion belongs to).
+  // discussion belongs to, the records a Contributor's is about).
   const before = parseTopicSpec(obj.text?.string);
-  const kept: TopicSpec = before.caseFile && spec.caseFile === undefined ? { ...spec, caseFile: before.caseFile } : spec;
+  const kept: TopicSpec = { ...spec };
+  if (before.caseFile && spec.caseFile === undefined) kept.caseFile = before.caseFile;
+  if (before.about && spec.about === undefined) kept.about = before.about;
   obj.text = { string: JSON.stringify(kept) };
   const putRes = await apiFetch(`${API_BASE}/api/notes/${encodeURIComponent(handle)}`, {
     method: "PUT",
@@ -101,6 +125,19 @@ export async function updateTopic(token: string, handle: string, spec: TopicSpec
     body: JSON.stringify(obj),
   });
   if (!putRes.ok) throw new Error(await parseErrorMessage(putRes));
+}
+
+/** Takes a record off the ones a topic says it's about (TopicSpec.about).
+ * Requires EditObject; writes nothing when it isn't one of them. */
+export async function removeTopicAbout(token: string, topicHandle: string, view: ViewConfig, handle: string): Promise<void> {
+  const res = await apiFetch(`${API_BASE}/api/notes/${encodeURIComponent(topicHandle)}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) throw new Error(await parseErrorMessage(res));
+  const spec = parseTopicSpec((await res.json()).text?.string);
+  if (!isAbout(spec, view, handle)) return;
+  const { type } = topicAbout(view, handle);
+  await updateTopic(token, topicHandle, { ...spec, about: spec.about!.filter((a) => a.type !== type || a.handle !== handle) });
 }
 
 /** Creates a standalone Note typed "topic-message", addressed to
@@ -145,33 +182,6 @@ export async function updateTopicMessage(
     body: JSON.stringify(obj),
   });
   if (!putRes.ok) throw new Error(await parseErrorMessage(putRes));
-}
-
-/** Re-PUTs a topic Note's own current content unchanged, purely to bump its
- * `change` timestamp -- called by TopicThread.tsx's send() after posting a
- * new topic-message, since the message itself is a separate Note that
- * doesn't touch the topic's own `change` on its own. Without this, the
- * TOPICS_VIEW "Discussions" list (sorted newest-`change`-first) wouldn't
- * move a topic to the top just because someone posted in it -- only an
- * actual edit via updateTopic (EditTopicButton.tsx) would. Best-effort: a
- * caller that only holds AddObject (not EditObject) can post a message but
- * can't PUT the topic note, so failures here are swallowed rather than
- * surfaced -- the message itself still sent successfully either way. */
-export async function touchTopic(token: string, handle: string): Promise<void> {
-  try {
-    const getRes = await apiFetch(`${API_BASE}/api/notes/${encodeURIComponent(handle)}`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    if (!getRes.ok) return;
-    const obj = await getRes.json();
-    await apiFetch(`${API_BASE}/api/notes/${encodeURIComponent(handle)}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify(obj),
-    });
-  } catch {
-    // best-effort -- see doc comment above
-  }
 }
 
 export interface TopicChatMessage {
