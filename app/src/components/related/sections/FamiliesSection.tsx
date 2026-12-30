@@ -16,7 +16,8 @@ import { t } from "../../../i18n/i18n";
 import { useDraftStackContext } from "../../../store/draftStackContext";
 import { createViaDraft } from "../AttachControl";
 import { PersonPickDialog } from "../PersonPickDialog";
-import { addChild, addPartner } from "../../../store/familyLinks";
+import { loadChildName } from "../../../store/surnameGuess";
+import { addChild, addPartner, FEMALE } from "../../../store/familyLinks";
 
 /** Person.family_list -- families this person is a spouse/parent in (as
  * opposed to ParentsSection's parent_family_list, families they're a
@@ -56,7 +57,7 @@ function AddFamilyControl({ personHandle, gender, families, parents, onAdded }: 
   gender: number | undefined;
   /** This person's own families, for which one a child joins, with the
    * partner and children in each. */
-  families: { handle: string; label: string; partner?: string; children: string[] }[];
+  families: { handle: string; label: string; father?: string; mother?: string; partner?: string; children: string[] }[];
   onAdded: () => void;
 }) {
   const [opened, setOpened] = useState(false);
@@ -127,6 +128,8 @@ function AddFamilyControl({ personHandle, gender, families, parents, onAdded }: 
         onClose={() => setAdding(null)}
         title={t("Adding a child")}
         exclude={[personHandle, ...parents, ...partners]}
+        // In no family yet, they're this person's alone, as addChild() has it.
+        startName={() => loadChildName(families.find((f) => f.handle === childFamily) ?? (gender === FEMALE ? { mother: personHandle } : { father: personHandle }))}
         onChosen={async (child) => {
           await addChild(await getToken(), child, childFamily || null, personHandle, gender);
           onAdded();
@@ -214,6 +217,8 @@ export function FamiliesSection({ type, detail, onNavigate, onRefetch }: Section
           return {
             handle: fam.handle,
             label: spouse?.name_display || withGrampsId(fam.gramps_id, t("A family with no partner")),
+            father: fam.father?.handle,
+            mother: fam.mother?.handle,
             partner: spouse?.handle,
             children: (fam.children ?? []).flatMap((c) => (c.handle ? [c.handle] : [])),
           };

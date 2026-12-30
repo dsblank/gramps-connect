@@ -118,7 +118,7 @@ export function EditDialogs({ draftStack }: EditDialogsProps) {
               opened={opened}
               stack={stack}
               onChange={(patch) => updateDraft(handle, patch)}
-              onOpenDraft={(type, field) => openDraft(type, { handle, field })}
+              onOpenDraft={(type, field, options) => openDraft(type, { handle, field }, options)}
               onOpenEditDraft={(type, targetHandle, field) => openEditDraft(type, targetHandle, { handle, field })}
               onShowDraft={showDraft}
               onCloseDraft={closeDraft}

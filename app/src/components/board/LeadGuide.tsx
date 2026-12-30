@@ -3,6 +3,8 @@
 // step stages). It lives in the sidebar, a step at a time; every answer
 // becomes loose ends and cards on the board at once, so stopping halfway
 // loses nothing and the rest can be done by hand.
+import { FEMALE, MALE } from "../../store/familyLinks";
+import { UNKNOWN, useGenderGuess } from "../../store/genderGuess";
 import { Autocomplete, Badge, Box, Button, UnstyledButton, Chip, FileButton, Group, Loader, Paper, Select, Stack, Text, TextInput } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { useEffect, useState } from "react";
@@ -310,6 +312,12 @@ function RelateRow({ choices, all, onRelate, onNotSure }: {
 function NewPersonForm({ onAdd }: { onAdd: (f: { first: string; surname: string; gender: "F" | "M" | "U" }) => void }) {
   const [f, setF] = useState({ first: "", surname: "", gender: "U" as "F" | "M" | "U" });
   const ok = !!(f.first.trim() || f.surname.trim());
+  const genderGuess = useGenderGuess({
+    given: f.first,
+    gender: f.gender === "M" ? MALE : f.gender === "F" ? FEMALE : UNKNOWN,
+    enabled: true,
+    onGuess: (guess) => setF((now) => ({ ...now, gender: guess === MALE ? "M" : guess === FEMALE ? "F" : "U" })),
+  });
   return (
     <Stack gap={4}>
       <Text size="xs" fw={600} c="dimmed" tt="uppercase">{t("Someone not in your tree yet")}</Text>
@@ -318,13 +326,15 @@ function NewPersonForm({ onAdd }: { onAdd: (f: { first: string; surname: string;
         <TextInput size="xs" label={t("Surname")} placeholder={t("if known")} value={f.surname} onChange={(e) => setF({ ...f, surname: e.currentTarget.value })} />
       </Group>
       <Group gap="xs" align="flex-end">
-        <Select size="xs" label={t("Sex")} w={110} allowDeselect={false} value={f.gender} onChange={(v) => v && setF({ ...f, gender: v as "F" | "M" | "U" })}
+        <Select size="xs" label={t("Sex")} w={110} allowDeselect={false} value={f.gender} onChange={(v) => { if (v) { genderGuess.chosen(); setF({ ...f, gender: v as "F" | "M" | "U" }); } }}
           data={[{ value: "F", label: t("Female") }, { value: "M", label: t("Male") }, { value: "U", label: t("Unknown") }]} />
         <Button size="xs" variant="light" disabled={!ok} rightSection={<TreeMark />} onClick={() => {
           onAdd({ first: f.first.trim(), surname: f.surname.trim(), gender: f.gender });
           setF({ first: "", surname: "", gender: "U" });
+          genderGuess.restart();
         }}>{t("Add")}</Button>
       </Group>
+      {genderGuess.guessedFrom && <Text size="xs" c="dimmed">{t("Guessed from other people named {name}").replace("{name}", genderGuess.guessedFrom)}</Text>}
     </Stack>
   );
 }

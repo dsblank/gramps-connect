@@ -26,6 +26,7 @@ import {
   loadDisplaySettings,
   saveDisplaySettings,
 } from "../store/displaySettings";
+import { SURNAME_GUESSING, type SurnameGuessing } from "../store/surnameGuessing";
 import { DEFAULT_LIVING, isValidLiving, LIVING_KEYS, LIVING_RANGES, type LivingSettings } from "../store/lifeEstimate/limits";
 import { CitationTemplateSettings } from "./CitationTemplateSettings";
 import { t, N_ } from "../i18n/i18n";
@@ -309,9 +310,18 @@ export function DisplaySettingsPanel({
             value={selectedName?.value ?? "stored"}
             onChange={(value) => {
               const opt = nameSelectData.find((o) => o.value === value);
-              if (opt) update((d) => ({ ...d, name: { format: opt.format } }));
+              if (opt) update((d) => ({ ...d, name: { ...d.name, format: opt.format } }));
             }}
             data={nameSelectData.map(({ value, label, disabled }) => ({ value, label, disabled }))}
+          />
+          <Select
+            label={t("Surname guessing")}
+            description={t("The surname a new child starts with, or a new parent added to a child. You can change it before saving.")}
+            disabled={!canEdit}
+            allowDeselect={false}
+            value={draft.name.surnames}
+            onChange={(value) => value && update((d) => ({ ...d, name: { ...d.name, surnames: value as SurnameGuessing } }))}
+            data={SURNAME_GUESSING.map(({ value, label }) => ({ value, label: t(label) }))}
           />
         </>
       )}

@@ -6,6 +6,7 @@ import type { RawRef } from "../../../store/objectDetail";
 import { setRefField } from "../../../store/refListApi";
 import { PERSON_VIEW } from "../../../store/views";
 import { addParent, removeChild, FEMALE, MALE, type ParentRole } from "../../../store/familyLinks";
+import { loadParentName } from "../../../store/surnameGuess";
 import { CircleGlyphButton } from "../../CircleGlyphButton";
 import { SetFieldControl } from "../AttachControl";
 import { PersonPickDialog } from "../PersonPickDialog";
@@ -103,6 +104,7 @@ export function ParentsSection({ type, view, detail, onNavigate, onRefetch }: Se
       onRefetch?.();
     }
 
+    const children = ((detail.child_ref_list as RawRef[] | undefined) ?? []).map((r) => r.ref);
     return (
       <SectionShell label={t("Parents")}>
         <PairGroup>
@@ -123,6 +125,7 @@ export function ParentsSection({ type, view, detail, onNavigate, onRefetch }: Se
               itemLabel="a father"
               createType="person"
               createData={{ gender: MALE }}
+              startName={() => loadParentName("father", children)}
               onSet={() => onRefetch?.()}
             />
           ) : null}
@@ -143,6 +146,7 @@ export function ParentsSection({ type, view, detail, onNavigate, onRefetch }: Se
               itemLabel="a mother"
               createType="person"
               createData={{ gender: FEMALE }}
+              startName={() => loadParentName("mother", children)}
               onSet={() => onRefetch?.()}
             />
           ) : null}
@@ -209,6 +213,7 @@ function AddParentButton({ child, role, familyHandle, onRefetch }: {
         title={role === "father" ? t("Adding a father") : t("Adding a mother")}
         exclude={[child]}
         createData={{ gender: role === "father" ? MALE : FEMALE }}
+        startName={() => loadParentName(role, [child])}
         onChosen={async (parent) => {
           await addParent(await getToken(), child, role, parent, familyHandle);
           onRefetch?.();

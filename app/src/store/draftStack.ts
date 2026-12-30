@@ -21,6 +21,7 @@ import { saveTagDraft, withoutMoveMarker } from "./tagOrder";
 import { prepareTitlesBelow } from "./placeTitlesBelow";
 import { withoutEstimates } from "./lifeEstimate/attributes";
 import { createHandle, createObjects, fetchPlainObject, updateObject } from "./objectsApi";
+import { withStartingName, type StartingName } from "./surnameGuess";
 import { recordPick } from "./recentPicks";
 import {
   CITATION_VIEW, EVENT_VIEW, FAMILY_VIEW, NOTE_VIEW, PERSON_VIEW, PLACE_VIEW, REPOSITORY_VIEW, SOURCE_VIEW,
@@ -326,6 +327,9 @@ export interface OpenDraftOptions {
   /** Merged over the type's default blank data, e.g. a new Tag's name. */
   data?: Record<string, unknown>;
   afterSave?: AfterSave;
+  /** A new relative's guessed surname, put in when it arrives: the dialog
+   * opens without waiting for it. */
+  startName?: Promise<StartingName | null>;
 }
 
 export interface SavedDraft {
@@ -418,6 +422,13 @@ export function useDraftStack(): UseDraftStack {
       );
     });
     setOpenHandles((prev) => [...prev, handle]);
+    // Without a guess the surname is just left empty.
+    options?.startName?.catch(() => null).then((start) => {
+      if (!start) return;
+      setStack((prev) => prev.map((d) => (d.handle === handle
+        ? { ...d, data: { ...d.data, primary_name: withStartingName(d.data.primary_name as Record<string, unknown> | undefined, start) } }
+        : d)));
+    });
     return handle;
   }
 

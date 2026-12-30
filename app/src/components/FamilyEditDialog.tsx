@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTagOrder } from "../hooks/useTagOrder";
 import { Alert, Anchor, Button, Collapse, Group, Loader, Modal, Select, Stack, Switch, Text, TextInput } from "@mantine/core";
 import { getToken } from "../auth/auth";
-import { createHandle } from "../store/objectsApi";
+import { createHandle, fetchPlainObject } from "../store/objectsApi";
 import { AttributeListField, type Attribute } from "./EmbeddedListFields";
 import { fetchPage, type QueryItem } from "../store/api";
 import { CITATION_VIEW, EVENT_VIEW, MEDIA_VIEW, NOTE_VIEW, PERSON_VIEW, TAG_VIEW } from "../store/views";
@@ -13,7 +13,9 @@ import {
   findEditDraft, nestedDraftLabel, newDraftsByHandle, openNewListItemPatch, personLabel, pickerResultLabel,
   type EventRefLite,
 } from "./RefPickerField";
-import type { DraftEntry, DraftType } from "../store/draftStack";
+import { FEMALE, MALE } from "../store/familyLinks";
+import { loadChildName, loadParentName, type NamedPerson } from "../store/surnameGuess";
+import type { DraftEntry, DraftType, OpenDraftOptions } from "../store/draftStack";
 import { SortableList } from "./SortableList";
 import { t } from "../i18n/i18n";
 import { DialogActions } from "./DialogActions";
@@ -203,7 +205,7 @@ interface FamilyEditDialogProps {
    * NEW_CHILD_FIELD_PREFIX and friends above). Returns the new draft's
    * handle synchronously (openDraft's own return value). Same shape as
    * ObjectEditDialog.tsx/PersonEditDialog.tsx's own `onOpenDraft`. */
-  onOpenDraft: (type: DraftType, field: string) => string;
+  onOpenDraft: (type: DraftType, field: string, options?: OpenDraftOptions) => string;
   /** Spawns a nested "edit" draft for an already-picked list entry. */
   onOpenEditDraft: (type: DraftType, handle: string, field: string) => void;
   onShowDraft: (handle: string) => void;
@@ -423,9 +425,18 @@ export function FamilyEditDialog({
     );
   }
 
+  /** A relative as they are here: from their own open dialog, saved or
+   * not, else from the server. */
+  async function relative(handle: string): Promise<NamedPerson | null> {
+    const open = stack.find((d) => d.active && d.handle === handle && d.status === "ready");
+    return open ? open.data : fetchPlainObject(await getToken(), PERSON_VIEW, handle);
+  }
+
   function handleAddNewChildPerson(frel: string, mrel: string) {
     const field = `${NEW_CHILD_FIELD_PREFIX}${createHandle()}`;
-    const handle = onOpenDraft("person", field);
+    const handle = onOpenDraft("person", field, {
+      startName: loadChildName({ father: draft.data.father_handle as string | null, mother: draft.data.mother_handle as string | null }, relative),
+    });
     // openDraft's own effect just wrote {[field]: handle} onto this Family
     // draft's data (its normal single-field behavior) -- undefined here
     // instead of using that value directly (already have `handle`, straight
@@ -515,7 +526,10 @@ export function FamilyEditDialog({
       nestedDraft,
       onReopenNested: () => nestedDraft && onShowDraft(nestedDraft.handle),
       onCancelNested: () => nestedDraft && onCloseDraft(nestedDraft.handle),
-      onOpenNew: () => onOpenDraft("person", field),
+      onOpenNew: () => onOpenDraft("person", field, {
+        data: { gender: field === "father_handle" ? MALE : FEMALE },
+        startName: loadParentName(field === "father_handle" ? "father" : "mother", childRefs.map((r) => r.ref), relative),
+      }),
       onOpenEdit: handle ? () => onOpenEditDraft("person", handle, field) : undefined,
       onPick: (item: QueryItem) => {
         setPickedLabels((prev) => ({ ...prev, [item.handle]: personLabel(item) }));

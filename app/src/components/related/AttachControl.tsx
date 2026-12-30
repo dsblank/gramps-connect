@@ -1,3 +1,4 @@
+import type { StartingName } from "../../store/surnameGuess";
 import { useState } from "react";
 import { Modal } from "@mantine/core";
 import { getToken, hasPermissions } from "../../auth/auth";
@@ -93,6 +94,9 @@ export function attachWords(itemLabel: string): { add: string; adding: string; s
 
 const PERM_ADD_OBJ = "AddObject";
 
+/** Looks up the surname a new relative starts with (surnameGuess.ts). */
+export type StartName = () => Promise<StartingName | null>;
+
 /** The picker's "Create <type>" for a `createType`: opens a top-level New
  * <type> dialog, and saving it also runs `link` with the new handle
  * (draftStack.ts's DraftEntry.afterSave). Undefined -- no Create option --
@@ -103,11 +107,13 @@ export function createViaDraft(
   createData: ((query: string) => Record<string, unknown>) | undefined,
   targetLabel: string,
   link: (handle: string) => Promise<void>,
+  startName?: StartName,
 ): ((query: string) => void) | undefined {
   if (!createType || !draftStack || !hasPermissions(PERM_ADD_OBJ)) return undefined;
   return (query) => {
     draftStack.openDraft(createType, undefined, {
       data: createData?.(query),
+      startName: startName?.(),
       afterSave: { run: link, failureTitle: t("Saved, but couldn't add it {to}.").replace("{to}", toThis(targetLabel)) },
     });
   };
@@ -181,6 +187,8 @@ interface AttachControlProps {
   /** For `createType`: fields the new record starts with, from the text
    * typed in the search box -- e.g. a Tag's name. */
   createData?: (query: string) => Record<string, unknown>;
+  /** For creating a person: their guessed surname. */
+  startName?: StartName;
   /** RecordPicker.tsx's own `createButtonLabel`, e.g. "Upload files". */
   createButtonLabel?: string;
   /** Replaces appending to `targetHandle`'s `listField`, for both a picked
@@ -220,7 +228,7 @@ interface AttachControlProps {
  * SetFieldControl below for the singular-ref-field counterpart. */
 export function AttachControl({
   targetView, targetHandle, pickerView, listField, buildEntry, itemLabel, onAttached,
-  buildExpr, onPick, onCreateNew, createLabel, extraCreateActions, createType, createData, createButtonLabel, attach,
+  buildExpr, onPick, onCreateNew, createLabel, extraCreateActions, createType, createData, startName, createButtonLabel, attach,
 }: AttachControlProps) {
   const [opened, setOpened] = useState(false);
   const draftStack = useDraftStackContext();
@@ -237,6 +245,7 @@ export function AttachControl({
       }
       onAttached?.();
     },
+    startName,
   );
 
   async function defaultPick(item: QueryItem) {
@@ -313,6 +322,8 @@ interface SetFieldControlProps {
   /** For `createType`: fields the new record starts with, e.g. a mother's
    * gender. */
   createData?: Record<string, unknown>;
+  /** For creating a person: their guessed surname. */
+  startName?: StartName;
   /** For a field that's already set and can't be empty (Citation's source):
    * a "Change…" button in place of the "+". The field keeps `current`
    * until another record is chosen. `title` names the button and dialog. */
@@ -328,7 +339,7 @@ interface SetFieldControlProps {
  * slot shows a plain RefRow with its own "−" to clear it instead, same as
  * every list section shows existing rows above its own AttachControl. */
 export function SetFieldControl({
-  targetView, targetHandle, pickerView, field, itemLabel, onSet, iconOnly, createType, createData, change,
+  targetView, targetHandle, pickerView, field, itemLabel, onSet, iconOnly, createType, createData, startName, change,
 }: SetFieldControlProps) {
   const [opened, setOpened] = useState(false);
   const draftStack = useDraftStackContext();
@@ -338,7 +349,7 @@ export function SetFieldControl({
     const token = await getToken();
     await setRefField(token, targetView, targetHandle, field, handle);
     onSet();
-  });
+  }, startName);
 
   async function handlePick(item: QueryItem) {
     setOpened(false);

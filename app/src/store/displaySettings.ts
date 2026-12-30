@@ -25,6 +25,7 @@ import { apiFetch } from "./apiFetch";
 import { ENHANCED_TEMPLATE, LEGACY_TEMPLATE, parseTemplate, SITE_TEMPLATES, STARTER_TEMPLATES } from "./citationTemplateSyntax";
 
 import { N_, t } from "../i18n/i18n";
+import { DEFAULT_SURNAME_GUESSING, isSurnameGuessing, type SurnameGuessing } from "./surnameGuessing";
 import { DEFAULT_LIVING, normalizeLiving, type LivingSettings } from "./lifeEstimate/limits";
 /** One entry of Gramps' place_formats.xml (gen/display/place.py's
  * PlaceFormat). `levels` is desktop's slice syntax ("1:", ":-1", "p" offsets
@@ -62,8 +63,9 @@ export interface DisplaySettings {
   /** A Gramps name format *string* ("%f %l %s"): applied client-side by
    * nameDisplay.ts, and sent as gramps-web-api's `name_format` request arg
    * (a string, not a format number) for names the server formats. ""
-   * means Default, DEFAULT_NAME_FORMAT. */
-  name: { format: string };
+   * means Default, DEFAULT_NAME_FORMAT. `surnames` is what a new child or
+   * parent's surname starts as (surnameGuess.ts). */
+  name: { format: string; surnames: SurnameGuessing };
   place: {
     /** Desktop's preferences.place-auto: true formats places from their
      * hierarchy, false shows each place's stored `title`. */
@@ -398,7 +400,7 @@ export const DEFAULT_NAME_FORMAT = "%l, %f %s";
 export const DEFAULT_DISPLAY_SETTINGS: DisplaySettings = {
   version: 1,
   date: { format: DateFormat.DAY_SHORT_MONTH_YEAR, byLanguage: {}, aboutRange: DEFAULT_DATE_ABOUT_RANGE },
-  name: { format: "" },
+  name: { format: "", surnames: DEFAULT_SURNAME_GUESSING },
   place: { auto: true, active: 0, formats: [FULL_PLACE_FORMAT] },
   ids: Object.fromEntries(ID_TYPES.map((type) => [type, ""])) as Record<IdType, string>,
   living: DEFAULT_LIVING,
@@ -487,7 +489,10 @@ export function normalizeDisplaySettings(raw: unknown): DisplaySettings {
   };
 
   const nameFormat = r.name?.format;
-  const name = { format: typeof nameFormat === "string" && isValidNameFormat(nameFormat) ? nameFormat : d.name.format };
+  const name = {
+    format: typeof nameFormat === "string" && isValidNameFormat(nameFormat) ? nameFormat : d.name.format,
+    surnames: isSurnameGuessing(r.name?.surnames) ? r.name.surnames : d.name.surnames,
+  };
 
   const custom = Array.isArray(r.place?.formats)
     ? (r.place.formats as unknown[]).map(normalizePlaceFormat).filter((f): f is PlaceFormatDef => !!f)

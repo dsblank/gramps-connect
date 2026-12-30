@@ -7,7 +7,7 @@ describe("grampletGrampsSettings", () => {
     const settings = {
       ...DEFAULT_DISPLAY_SETTINGS,
       living: { maxAge: 95, maxSiblingGap: 25, minGeneration: 15, avgGeneration: 28 },
-      name: { format: "%f %l" },
+      name: { format: "%f %l", surnames: "father" as const },
       place: { ...DEFAULT_DISPLAY_SETTINGS.place, auto: false, active: 0 },
     };
     const out = grampletGrampsSettings(settings, []);
