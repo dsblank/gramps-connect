@@ -125,6 +125,17 @@ research question, say). Either way it pops open a floating window; the
 record's own <strong>Discussions</strong> section (alongside its Notes and Stories)
 also lists every discussion linked to it, so it's easy to get back to any
 of them without remembering to click Discuss.</p>
+<h3 id="who-can-start-one">Who can start one</h3>
+<p>Anyone who can add to the tree can start a discussion about a record:
+Contributors, Editors and Owners. It's an easy way for a relative to share a
+memory or ask a question about someone, and leave the changes to the tree to
+an Editor. Members can read discussions, but not post in them.</p>
+<p>A Contributor can't change the record itself, so their discussion notes down
+which record it's about instead. It shows in the record's <strong>Discussions</strong>
+section and in the discussion's own <strong>Linked objects</strong> like any other, but at
+the end of the list. If that record is later merged into another one, the
+discussion doesn't move with it, so an Editor should link it to the merged
+record.</p>
 <p>Messaging someone directly works the same way: click their avatar in the
 active-users list to open (or start) a private discussion between just the
 two of you, as a floating window. It won't show up linked to any record,
@@ -149,10 +160,10 @@ that same discussion afterward.</p>
 discussion, whether or not it's linked to anything — selecting one opens
 its own management page (not the floating window) with its title,
 description, and a <strong>View</strong> button that opens the discussion itself. The list is sorted newest
-first by its <strong>Last changed</strong> column, and posting a new message bumps its
-own discussion back to the top of that list too, not just an actual
-rename or description edit — so the list doubles as an at-a-glance view
-of which conversations have recent activity. Use the list's <strong>Start a
+first by its <strong>Last changed</strong> column, which counts new messages as well as
+edits to the discussion. A new message moves its discussion to the top,
+whoever posted it, so the list shows at a glance which conversations have
+recent activity. Use the list's <strong>Start a
 discussion</strong> button to start one from scratch — give it a title and,
 optionally, a description of what it's for — and its own <strong>Link an
 object</strong> control to pull in the specific People, Sources, Citations,
@@ -203,7 +214,9 @@ the same list its ordinary notes live in — so there's nothing proprietary
 underneath a discussion's links; a discussion (and what it's linked to) is
 exactly as portable as the rest of the tree if opened in Gramps Desktop or
 gramps-web, just as a plain note with a JSON-looking body and a
-title-like tag if you go looking for it there.</p>
+title-like tag if you go looking for it there. A discussion started by a
+Contributor holds the record's type and handle in its own JSON instead, so
+Gramps itself doesn't show that link.</p>
 <p>Every discussion and message note is marked <code>private</code> so it stays hidden
 from Guest-role accounts, the same flag an ordinary sensitive note would
 use. Because of that, Discussions doesn't appear anywhere for a Guest-role
@@ -215,12 +228,9 @@ non-Guest role) can still read one via the API if they went looking — a
 one-on-one discussion is just an ordinary discussion with a
 private-feeling name, not a cryptographic guarantee, and neither is an
 invited-participants list. Posting a message only ever requires permission
-to add new objects to the tree; linking a discussion to an existing record
-(or starting a new discussion about one via its own Discuss button) needs
-edit permission too, the same as attaching any other reference to a
-record — which is also why Discuss always offers <em>joining</em> an existing
-discussion (no extra permission needed) even for someone who can't
-<em>start</em> a new one.</p>
+to add new objects to the tree, and so does starting a discussion about a
+record. Linking an existing discussion to another record needs edit
+permission too, the same as attaching any other reference to a record.</p>
 </article>
 <footer><a href="https://github.com/dsblank/gramps-connect/wiki/Messaging">GitHub Wiki</a></footer>
 </main>
