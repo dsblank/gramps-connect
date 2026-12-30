@@ -463,6 +463,22 @@ name format, since the server's search can't be asked for another one.
 Bookmarks and Visited follow yours. The people themselves
 still follow your format.</li>
 </ul>
+<h3 id="surname-guessing">Surname guessing</h3>
+<p>When you add a new child to a family, or a new parent to a child, the new
+person's surname is filled in for you. <strong>Surname guessing</strong>, under
+<strong>Names</strong>, says how, with the same choices as Gramps desktop:</p>
+<ul>
+<li><strong>Father's surname</strong> (the default): a child gets the father's surnames,
+and a new father gets the child's. A new mother's is left empty.</li>
+<li><strong>Combination of mother's and father's surname</strong>: a child gets the
+father's first surname followed by the mother's first. A new father gets
+the child's first surname, and a new mother the child's last.</li>
+<li><strong>None</strong>: surnames start empty.</li>
+</ul>
+<p>Patronymics aren't handed down. A partner's surname is never guessed. The
+surname is only a start: change or clear it before you save. Gramps
+desktop's "Icelandic style" isn't offered, since it leaves the surname
+empty there too.</p>
 <h3 id="sorting-people-by-the-name-format">Sorting people by the name format</h3>
 <p>The People list sorts by the name format too, as Gramps desktop does. With
 "Surname, Given Suffix" it sorts by surname, then given name. With "Given"
@@ -612,8 +628,8 @@ pasted citation is split without asking.</li>
 <a href="citations.html">Citations</a> page.</p>
 <h3 id="importing-settings-from-gramps-desktop">Importing settings from Gramps desktop</h3>
 <p>The <strong>Import</strong> tab of the tree's settings, through <strong>Import from Gramps
-desktop…</strong>, copies the same settings, ID formats, living age limit, "about" date
-range and citation formatter included, from Gramps on your computer:</p>
+desktop…</strong>, copies the same settings, ID formats, surname guessing, living age limit,
+"about" date range and citation formatter included, from Gramps on your computer:</p>
 <ol>
 <li>Choose its <code>gramps.ini</code> (Linux and macOS: <code>~/.config/gramps/gramps60/</code>;
 Windows: <code>%APPDATA%\gramps\gramps60\</code>).</li>
