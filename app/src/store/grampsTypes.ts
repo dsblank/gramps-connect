@@ -10,8 +10,9 @@
 import { useEffect, useState } from "react";
 import { getToken } from "../auth/auth";
 import { API_BASE } from "../config";
-import { t } from "../i18n/i18n";
+import { getI18nSnapshot, t } from "../i18n/i18n";
 import { apiFetch } from "./apiFetch";
+import { attributeTypeLabel, FAMILYSEARCH_ID } from "./familySearch";
 import { isEstimate } from "./lifeEstimate/attributes";
 
 /** A /api/types/default/ list. */
@@ -66,10 +67,15 @@ function load(): { defaults: Promise<TypeLists>; custom: Promise<TypeLists> } {
 }
 
 export interface TypeOptions {
-  /** Gramps' built-in names, "Unknown" last. */
+  /** Gramps' built-in names, "Unknown" last. For a person's attributes, also
+   * the FamilySearch ID, which isn't built in but has a set name. */
   builtIn: string[];
   /** Custom types already used in this tree, not repeating a built-in. */
   custom: string[];
+  /** List the built-ins alphabetically, as shown, rather than in Gramps' own
+   * order: attributes, whose order there says nothing (a place's or event's
+   * starts with the ones used most). */
+  alphabetical?: boolean;
 }
 
 const EMPTY: TypeOptions = { builtIn: [], custom: [] };
@@ -85,12 +91,13 @@ export function useGrampsTypeOptions(kind: GrampsTypeKind, customKind: CustomTyp
     void Promise.all([d, c]).then(([dl, cl]) => {
       if (cancelled) return;
       const all = dl[kind] ?? [];
-      const builtIn = [...all.filter((n) => n !== "Unknown"), ...all.filter((n) => n === "Unknown")];
+      const extra = customKind === "person_attribute_types" ? [FAMILYSEARCH_ID] : [];
+      const builtIn = [...all.filter((n) => n !== "Unknown"), ...extra, ...all.filter((n) => n === "Unknown")];
       const known = new Set(builtIn.map((n) => n.toLowerCase()));
       const customNames = [...new Set(cl[customKind] ?? [])]
         .filter((n) => n.trim() !== "" && !isEstimate({ type: n }) && !known.has(n.toLowerCase()))
         .sort((a, b) => a.localeCompare(b));
-      setOptions({ builtIn, custom: customNames });
+      setOptions({ builtIn, custom: customNames, alphabetical: kind === "attribute_types" });
     });
     return () => {
       cancelled = true;
@@ -120,7 +127,7 @@ export function typeChoices(options: TypeOptions): TypeChoices {
   const labels = new Map<string, string>(); // stored name -> label
   const names = new Map<string, string>(); // folded label -> stored name
   for (const name of options.builtIn) {
-    let label = t(name);
+    let label = name === FAMILYSEARCH_ID ? attributeTypeLabel(name) : t(name);
     // Some languages have one word for two types (Spanish "Distrito" is both
     // District and Borough), and a list can't hold the same text twice.
     if (names.has(fold(label))) label = `${label} (${name})`;
@@ -133,8 +140,14 @@ export function typeChoices(options: TypeOptions): TypeChoices {
   for (const name of [...options.builtIn, ...custom]) {
     if (!names.has(fold(name))) names.set(fold(name), name);
   }
+  let builtIn = options.builtIn;
+  if (options.alphabetical) {
+    const lang = getI18nSnapshot().lang.split(/[^a-z]/i)[0];
+    const last = (name: string) => Number(name === "Unknown");
+    builtIn = [...builtIn].sort((a, b) => last(a) - last(b) || labels.get(a)!.localeCompare(labels.get(b)!, lang));
+  }
   return {
-    builtIn: options.builtIn.map((name) => labels.get(name)!),
+    builtIn: builtIn.map((name) => labels.get(name)!),
     custom,
     labelOf: (name) => labels.get(name) ?? name,
     nameOf: (text) => names.get(fold(text)) ?? text,

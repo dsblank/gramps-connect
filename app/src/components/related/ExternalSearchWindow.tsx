@@ -47,6 +47,7 @@ import {
   subscribeExternalSearchWindow,
 } from "../../store/externalSearchWindow";
 import { FloatingWindow } from "../FloatingWindow";
+import { FamilySearchLinks } from "./FamilySearchLinks";
 import { STORAGE_KEYS } from "../../store/storageKeys";
 import { logActivity } from "../../store/activityLog";
 
@@ -165,6 +166,8 @@ function ExternalSearchContent({ detail, initialTerms }: { detail: ObjectDetail;
           ))}
         </SimpleGrid>
       )}
+      {/* The board passes its own terms, and may hold unsaved changes. */}
+      <FamilySearchLinks detail={detail} follow={!initialTerms} />
       <Stack gap={2}>
         {visibleSites(prefs).map((site) => (
           <SiteLink key={site.key} site={site} terms={terms} />

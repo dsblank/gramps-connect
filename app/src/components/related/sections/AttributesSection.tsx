@@ -1,4 +1,5 @@
-import { Group, Text } from "@mantine/core";
+import type { MouseEvent } from "react";
+import { Button, Group, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { SectionShell } from "./shared";
 import type { SectionProps } from "../types";
@@ -9,6 +10,8 @@ import type { AttributeOwner } from "../../../store/attributeValues";
 import { AddAttributeControl } from "../AddAttributeControl";
 import { CircleGlyphButton } from "../../CircleGlyphButton";
 import { useSimplePage } from "../SimplePageContext";
+import { attributeTypeLabel, profileIdOf, profileUrl } from "../../../store/familySearch";
+import { logProfileOpened } from "../FamilySearchLinks";
 import { isEstimate } from "../../../store/lifeEstimate/attributes";
 import { t } from "../../../i18n/i18n";
 import { fromThis } from "../../../i18n/typePhrases";
@@ -34,7 +37,7 @@ export function AttributesSection({ type, view, detail, onRefetch }: SectionProp
 
   async function handleRemove(attr: Attribute) {
     // A function, so a "$" in the value isn't read as a replacement pattern.
-    const message = t("Remove {item} {from}?").replace("{from}", fromThis(owner)).replace("{item}", () => `${attr.type}: ${attr.value}`);
+    const message = t("Remove {item} {from}?").replace("{from}", fromThis(owner)).replace("{item}", () => `${attributeTypeLabel(attr.type)}: ${attr.value}`);
     if (!(await confirmDialog(message))) return;
     try {
       await removeListItem(await getToken(), view, detail.handle, "attribute_list", attr);
@@ -51,14 +54,38 @@ export function AttributesSection({ type, view, detail, onRefetch }: SectionProp
     >
       {attrs.map((attr, i) => (
         <Group key={i} gap={6}>
-          <Text size="md" fw={500}>{attr.type}:</Text>
+          <Text size="md" fw={500}>{attributeTypeLabel(attr.type)}:</Text>
           <Text size="md">{attr.value}</Text>
           {attr.private && <Text component="span" size="sm">🔒</Text>}
+          <OpenSiteButton attr={attr} />
           {canEdit && !simplePage && (
-            <CircleGlyphButton glyph="−" label={t("Remove {item}").replace("{item}", () => attr.type)} onClick={() => handleRemove(attr)} size={16} />
+            <CircleGlyphButton glyph="−" label={t("Remove {item}").replace("{item}", () => attributeTypeLabel(attr.type))} onClick={() => handleRemove(attr)} size={16} />
           )}
         </Group>
       ))}
     </SectionShell>
+  );
+}
+
+/** Opens the page an attribute's value is the ID of, on a website that has
+ * one. Here rather than at the top of the record's page, so that other sites
+ * can be added without crowding it. */
+function OpenSiteButton({ attr }: { attr: Attribute }) {
+  const id = profileIdOf([attr]);
+  if (!id) return null;
+  const url = profileUrl(id);
+  return (
+    <Button
+      component="a"
+      size="compact-xs"
+      variant="light"
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={() => logProfileOpened(id, url)}
+      onAuxClick={(e: MouseEvent) => { if (e.button === 1) logProfileOpened(id, url); }}
+    >
+      {t("Open in FamilySearch")}
+    </Button>
   );
 }

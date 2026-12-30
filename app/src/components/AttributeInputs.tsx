@@ -4,6 +4,7 @@ import { useState } from "react";
 import { GrampsTypeInput, showAllWhenChosen } from "./GrampsTypeInput";
 import { SelectOrEnter } from "./SelectOrEnter";
 import { useAttributeValues, type AttributeOwner } from "../store/attributeValues";
+import { FAMILYSEARCH_ID } from "../store/familySearch";
 import { t } from "../i18n/i18n";
 
 interface FieldProps {
@@ -35,10 +36,11 @@ export function AttributeTypeInput({ owner, label, ...props }: FieldProps) {
   );
 }
 
-/** Any text, with the values already used for `type` to pick from. */
+/** Any text, with the values already used for `type` to pick from -- except
+ * FamilySearch IDs, where those are other people's. */
 export function AttributeValueInput({ owner, type, label, ...props }: FieldProps & { type: string }) {
   const [visited, setVisited] = useState(false);
-  const values = useAttributeValues(owner, type, visited);
+  const values = useAttributeValues(owner, type, visited && type !== FAMILYSEARCH_ID);
   return (
     <SelectOrEnter
       label={label}
