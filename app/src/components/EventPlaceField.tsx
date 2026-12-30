@@ -6,6 +6,7 @@ import { placeDataTitle, useDisplayFormatVersion } from "../store/placeIndex";
 import { prepareTitlesBelow } from "../store/placeTitlesBelow";
 import { PLACE_VIEW } from "../store/views";
 import { RecordPicker } from "./RecordPicker";
+import { useInlineSearch } from "./useInlineSearch";
 import { PlaceEditDialog } from "./PlaceEditDialog";
 import { pickerResultLabel } from "./RefPickerField";
 import { CircleGlyphButton } from "./CircleGlyphButton";
@@ -65,7 +66,7 @@ interface EventPlaceFieldProps {
  * only, no data loss) gap rather than lifting this component's state up to
  * avoid it. */
 export function EventPlaceField({ label, id, value, onChange }: EventPlaceFieldProps) {
-  const [searching, setSearching] = useState(false);
+  const search = useInlineSearch();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [existingData, setExistingData] = useState<Record<string, unknown> | null>(null);
   // existingData as loaded, for the titles of the places inside it.
@@ -121,20 +122,21 @@ export function EventPlaceField({ label, id, value, onChange }: EventPlaceFieldP
           </Anchor>
           <CircleGlyphButton glyph="−" label={t("Remove")} onClick={() => onChange(null)} size={16} />
         </Group>
-      ) : searching ? (
+      ) : search.searching ? (
         <RecordPicker
           view={PLACE_VIEW}
           searchField="title"
           placeholder={t("Search by title…")}
           renderLabel={(item) => pickerResultLabel("place", item)}
           onPick={(item) => {
-            setSearching(false);
+            search.close();
             onChange({ handle: item.handle });
           }}
+          onEscape={search.cancel}
         />
       ) : (
         <Group gap="xs">
-          <Button variant="default" size="xs" onClick={() => setSearching(true)}>
+          <Button ref={search.buttonRef} variant="default" size="xs" onClick={search.open}>
             {t("Select existing…")}
           </Button>
           <Button

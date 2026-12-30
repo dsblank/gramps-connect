@@ -11,6 +11,7 @@ import { prepareImageUploads } from "../../store/imageResize";
 import { MEDIA_VIEW } from "../../store/views";
 import { pickerResultLabel } from "../RefPickerField";
 import { RecordPicker } from "../RecordPicker";
+import { useInlineSearch } from "../useInlineSearch";
 import { MediaThumbnail } from "../related/MediaThumbnail";
 import { SortableList } from "../SortableList";
 import { t } from "../../i18n/i18n";
@@ -41,7 +42,7 @@ export function StoryPhotosField({ photos, info, onChange, onAdd, onPicked }: {
   onPicked: (item: QueryItem) => void;
 }) {
   const { editor: s, say } = storyWords();
-  const [searching, setSearching] = useState(false);
+  const search = useInlineSearch();
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -78,13 +79,13 @@ export function StoryPhotosField({ photos, info, onChange, onAdd, onPicked }: {
         <Text size="sm" fw={500}>{s.photos}</Text>
         <Group gap="xs">
           {uploading && <Loader size="xs" />}
-          <Button variant="default" size="xs" onClick={() => setSearching((open) => !open)}>{say("Select existing…")}</Button>
+          <Button ref={search.buttonRef} variant="default" size="xs" onClick={search.searching ? search.close : search.open}>{say("Select existing…")}</Button>
           <FileButton onChange={(files) => void upload(files)} accept="image/*" multiple>
             {(props) => <Button variant="default" size="xs" disabled={uploading} {...props}>+ {say("Upload photo")}</Button>}
           </FileButton>
         </Group>
       </Group>
-      {searching && (
+      {search.searching && (
         <RecordPicker
           view={MEDIA_VIEW}
           searchField="desc"
@@ -92,10 +93,11 @@ export function StoryPhotosField({ photos, info, onChange, onAdd, onPicked }: {
           renderLabel={(item) => pickerResultLabel("media", item)}
           placeholder={MEDIA_VIEW.simpleSearch?.placeholder ?? t("Search…")}
           onPick={(item) => {
-            setSearching(false);
+            search.close();
             onPicked(item);
             onAdd([item.handle]);
           }}
+          onEscape={search.cancel}
         />
       )}
       {error && <Text size="xs" c="red" role="alert">{error}</Text>}

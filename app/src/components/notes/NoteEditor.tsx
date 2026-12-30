@@ -259,6 +259,10 @@ function PickerPanel({ editor, panel, onClose }: { editor: Editor; panel: Exclud
           renderLabel={(item) => pickerResultLabel(type, item)}
           placeholder={view.simpleSearch?.placeholder ?? t("Search…")}
           onPick={pick}
+          onEscape={() => {
+            onClose();
+            editor.commands.focus();
+          }}
         />}
         {error && <Text size="xs" c="red">{error}</Text>}
       </Stack>

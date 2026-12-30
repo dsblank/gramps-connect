@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState, type ReactNode, type Ref } from "react";
 import { Button, Group, Select, Stack, Text } from "@mantine/core";
 import { FileButton } from "@mantine/core";
 import { getToken } from "../auth/auth";
@@ -8,6 +8,7 @@ import { prepareImageUploads } from "../store/imageResize";
 import { CircleGlyphButton } from "./CircleGlyphButton";
 import { SortableList } from "./SortableList";
 import { RecordPicker } from "./RecordPicker";
+import { useInlineSearch } from "./useInlineSearch";
 import { withGrampsId } from "./related/summary";
 import { lifeYears } from "../store/lifeYears";
 import { EVENT_ROLE_OPTIONS } from "./related/RefEditDialog";
@@ -159,9 +160,13 @@ export function nestedDraftLabel(draft: DraftEntry): string {
 
 /** Swaps what a required reference points at, such as a citation's source:
  * in the edit form (RefSlot) and in the side panel (SetFieldControl). */
-export function ChangeButton({ onClick, label }: { onClick: () => void; label?: string }) {
+export function ChangeButton({ onClick, label, buttonRef }: {
+  onClick: () => void;
+  label?: string;
+  buttonRef?: Ref<HTMLButtonElement>;
+}) {
   return (
-    <Button size="compact-xs" variant="light" onClick={onClick} aria-label={label} style={{ flexShrink: 0 }}>
+    <Button ref={buttonRef} size="compact-xs" variant="light" onClick={onClick} aria-label={label} style={{ flexShrink: 0 }}>
       {t("Change…")}
     </Button>
   );
@@ -237,6 +242,9 @@ interface SearchOrCreateProps {
   createLabel?: string;
   /** Starts at the search box, skipping the two buttons. */
   startSearching?: boolean;
+  /** Escape in the search box, for a caller that shows this only while
+   * searching; otherwise the two buttons come back. */
+  onCancelSearch?: () => void;
 }
 
 /** States 1 and 2 of the shared anatomy: empty (two equal-weight buttons) or
@@ -247,10 +255,11 @@ interface SearchOrCreateProps {
  * OccupiedRefRow and RefSlot for that. */
 export function SearchOrCreate({
   view, searchField, buildExpr, renderLabel, placeholder, onPick, onOpenNew, createLabel, startSearching = false,
+  onCancelSearch,
 }: SearchOrCreateProps) {
-  const [searching, setSearching] = useState(startSearching);
+  const search = useInlineSearch(startSearching);
 
-  if (searching) {
+  if (search.searching) {
     return (
       <RecordPicker
         view={view}
@@ -259,14 +268,15 @@ export function SearchOrCreate({
         renderLabel={renderLabel}
         placeholder={placeholder ?? `Search by ${searchField}…`}
         onPick={(item) => {
-          setSearching(false);
+          search.close();
           onPick(item);
         }}
+        onEscape={onCancelSearch ?? search.cancel}
         createLabel={createLabel}
         onCreateNew={
           onOpenNew
             ? () => {
-                setSearching(false);
+                search.close();
                 onOpenNew();
               }
             : undefined
@@ -276,7 +286,7 @@ export function SearchOrCreate({
   }
   return (
     <Group gap="xs">
-      <Button variant="default" size="xs" onClick={() => setSearching(true)}>
+      <Button ref={search.buttonRef} variant="default" size="xs" onClick={search.open}>
         {t("Select existing…")}
       </Button>
       {onOpenNew && (
@@ -316,7 +326,7 @@ export function RefSlot({
   label, required, handle, pickedLabel, onRemovePicked, onOpenEdit, nestedDraft, onReopenNested, onCancelNested,
   ...searchOrCreate
 }: RefSlotProps) {
-  const [changing, setChanging] = useState(false);
+  const change = useInlineSearch();
 
   if (nestedDraft) {
     return (
@@ -343,24 +353,25 @@ export function RefSlot({
           onEdit={onOpenEdit}
           onRemove={required ? undefined : onRemovePicked}
           removeLabel={t("Remove")}
-          extra={required && !changing && <ChangeButton onClick={() => setChanging(true)} />}
+          extra={required && !change.searching && <ChangeButton buttonRef={change.buttonRef} onClick={change.open} />}
         />
-        {required && changing && (
+        {required && change.searching && (
           <>
             <SearchOrCreate
               {...searchOrCreate}
               startSearching
               onPick={(item) => {
-                setChanging(false);
+                change.close();
                 searchOrCreate.onPick(item);
               }}
+              onCancelSearch={change.cancel}
               onOpenNew={searchOrCreate.onOpenNew && (() => {
-                setChanging(false);
+                change.close();
                 searchOrCreate.onOpenNew?.();
               })}
             />
             <Group>
-              <Button variant="default" size="xs" onClick={() => setChanging(false)}>{t("Keep original")}</Button>
+              <Button variant="default" size="xs" onClick={change.close}>{t("Keep original")}</Button>
             </Group>
           </>
         )}
@@ -609,7 +620,7 @@ interface MediaListFieldProps {
  * usual nested-dialog trigger for a plain file picker, since a file is
  * the thing being created here, not a form. */
 export function MediaListField({ label, refs, labels, onAddExisting, onAdded, onRemove, onMove, orderHint }: MediaListFieldProps) {
-  const [searching, setSearching] = useState(false);
+  const search = useInlineSearch();
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const pickedHandles = new Set(refs);
@@ -652,7 +663,7 @@ export function MediaListField({ label, refs, labels, onAddExisting, onAdded, on
       {refs.length > 1 && orderHint !== "" && (
         <Text size="xs" c="dimmed">{orderHint ?? t("The first one is the picture shown for this record.")}</Text>
       )}
-      {searching ? (
+      {search.searching ? (
         <RecordPicker
           view={MEDIA_VIEW}
           searchField="gramps_id"
@@ -660,13 +671,14 @@ export function MediaListField({ label, refs, labels, onAddExisting, onAdded, on
           renderLabel={(item) => pickerResultLabel("media", item)}
           placeholder={MEDIA_VIEW.simpleSearch?.placeholder ?? "Search…"}
           onPick={(item) => {
-            setSearching(false);
+            search.close();
             if (!pickedHandles.has(item.handle)) onAddExisting(item);
           }}
+          onEscape={search.cancel}
         />
       ) : (
         <Group gap="xs">
-          <Button variant="default" size="xs" onClick={() => setSearching(true)}>
+          <Button ref={search.buttonRef} variant="default" size="xs" onClick={search.open}>
             {t("Select existing…")}
           </Button>
           <FileButton onChange={handleFile}>
