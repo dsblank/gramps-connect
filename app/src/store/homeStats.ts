@@ -9,6 +9,7 @@ import { API_BASE } from "../config";
 import { fetchPage, parseErrorMessage, type QueryItem } from "./api";
 import { countsFromMetadata } from "./cacheMeta";
 import { fetchMetadata } from "./metadataApi";
+import { fetchTopicsByActivity } from "./topicOrder";
 import { VIEWS, TOPICS_VIEW, STORY_VIEW, BLOG_VIEW, BLOG_PUBLISHED_FILTER, formatChange, type ViewConfig } from "./views";
 import { getI18nSnapshot, t } from "../i18n/i18n";
 import { apiFetch } from "./apiFetch";
@@ -252,13 +253,11 @@ export interface TopicItem {
  * carries its own title, so there's no per-row backlink GET needed to
  * resolve "what is this about" the way an untitled board message needed,
  * and no done/open state left to filter on (that concept was dropped along
- * with board messages -- see the Topics plan). */
+ * with board messages -- see the Topics plan). Sorted by the latest
+ * message, as the Discussions list is (topicOrder.ts). */
 export async function fetchRecentTopics(token: string, limit: number): Promise<TopicItem[]> {
-  const { page } = await fetchPage(
-    TOPICS_VIEW, token, null, false, combinedFilter(TOPICS_VIEW),
-    [{ column: "change", direction: "desc" }], limit
-  );
-  return page.items.map((item) => ({
+  const items = await fetchTopicsByActivity(token, combinedFilter(TOPICS_VIEW));
+  return items.slice(0, limit).map((item) => ({
     handle: item.handle,
     grampsId: typeof item.gramps_id === "string" ? item.gramps_id : "",
     title: cellText(TOPICS_VIEW, item, "title"),

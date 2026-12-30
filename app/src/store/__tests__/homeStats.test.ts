@@ -127,9 +127,10 @@ describe("fetchRecentlyChanged", () => {
 describe("fetchRecentTopics", () => {
   it("reads each note's title out of its JSON-stringified TopicSpec", async () => {
     vi.mocked(fetchPage).mockReset();
-    vi.mocked(fetchPage).mockResolvedValueOnce(
-      page([{ handle: "N2", gramps_id: "N0002", title: JSON.stringify({ title: "Smith family origins" }), change: 900 }])
-    );
+    // The discussions, then their messages (none).
+    vi.mocked(fetchPage).mockImplementation(async (view) => page(view.key === "topics"
+      ? [{ handle: "N2", gramps_id: "N0002", title: JSON.stringify({ title: "Smith family origins" }), change: 900 }]
+      : []));
 
     const result = await fetchRecentTopics("tok", 5);
 
@@ -140,11 +141,11 @@ describe("fetchRecentTopics", () => {
 
   it("sends TOPICS_VIEW's own baseFilter -- fetchPage() sends exactly the where_expr it's given, with no idea TOPICS_VIEW carries a fixed baseFilter the way a ViewStore's combinedFilter() would apply automatically", async () => {
     vi.mocked(fetchPage).mockReset();
-    vi.mocked(fetchPage).mockResolvedValueOnce(page([]));
+    vi.mocked(fetchPage).mockResolvedValue(page([]));
 
     await fetchRecentTopics("tok", 5);
 
-    const call = vi.mocked(fetchPage).mock.calls[0];
+    const call = vi.mocked(fetchPage).mock.calls.find(([view]) => view.key === "topics")!;
     expect(call[4]).toBe("type == 'topic'");
   });
 });

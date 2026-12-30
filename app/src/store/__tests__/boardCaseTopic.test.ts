@@ -13,7 +13,8 @@ vi.mock("../apiFetch", async (importOriginal) => ({
 }));
 
 import { caseTopicFragment } from "../board/caseTopic";
-import { createTopic, updateTopic } from "../topicsApi";
+import { createTopic, removeTopicAbout, updateTopic } from "../topicsApi";
+import { PERSON_VIEW } from "../views";
 
 beforeEach(() => {
   calls.length = 0;
@@ -31,5 +32,14 @@ describe("a case's discussion", () => {
     stored.text = JSON.stringify({ title: "Old", caseFile: "case1" });
     await updateTopic("tok", "T1", { title: "New title" });
     expect(JSON.parse(stored.text)).toEqual({ title: "New title", caseFile: "case1" });
+  });
+
+  it("keeps the records it's about through an edit, until one is taken off", async () => {
+    const about = [{ type: "person", handle: "P1" }, { type: "source", handle: "S1" }];
+    stored.text = JSON.stringify({ title: "Old", about });
+    await updateTopic("tok", "T1", { title: "New title" });
+    expect(JSON.parse(stored.text)).toEqual({ title: "New title", about });
+    await removeTopicAbout("tok", "T1", PERSON_VIEW, "P1");
+    expect(JSON.parse(stored.text)).toEqual({ title: "New title", about: [{ type: "source", handle: "S1" }] });
   });
 });
