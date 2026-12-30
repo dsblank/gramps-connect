@@ -1,5 +1,5 @@
 // Viewer mode: how the person on the page is related to the Home person, as
-// a sentence and the Relationship chart, open at the top of their page. With
+// a sentence and the Relationship chart, open near the top of their page. With
 // no Home person, it asks which person the reader is.
 import { useEffect, useState } from "react";
 import { Button, Group, Modal, Paper, Text } from "@mantine/core";
