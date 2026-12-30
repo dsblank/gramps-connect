@@ -45,6 +45,42 @@ describe("LifeInBrief", () => {
     expect(onNavigate.mock.calls).toEqual([["event", "b"], ["place", "PL"], ["person", "W"], ["family", "F"]]);
   });
 
+  it("lists homes with the years they were recorded", async () => {
+    const events = [
+      { handle: "d", type: "Death" },
+      { handle: "r1", type: "Residence", date: makeDate({ start: [0, 0, 1860] }), place: "A" },
+      { handle: "r2", type: "Census", date: makeDate({ start: [1, 6, 1870] }), place: "A" },
+      { handle: "r3", type: "Residence", place: "B" },
+    ];
+    const detail = {
+      ...DETAIL, birth_ref_index: -1, death_ref_index: 0,
+      event_ref_list: events.map((e) => ({ ref: e.handle, role: "Primary" })),
+      extended: { events, families: [], parent_families: [] },
+      profile: { events: [{}, { place_name: "Johnson Township" }, { place_name: "Johnson Township" }, { place_name: "Clinton" }] },
+    } as unknown as ObjectDetail;
+    const user = userEvent.setup();
+    const onNavigate = vi.fn();
+    const { container } = renderWithProviders(<LifeInBrief detail={detail} onNavigate={onNavigate} />);
+    await waitFor(() => expect(container).toHaveTextContent("He lived in Johnson Township (1860, 1870) and Clinton."));
+    await user.click(screen.getByRole("button", { name: "1870" }));
+    expect(onNavigate).toHaveBeenCalledWith("event", "r2");
+  });
+
+  it("holds its place while it loads, and gives it up if it can't", async () => {
+    let refuse = (_: Error) => {};
+    fetchObjects.mockImplementation(() => new Promise((_, reject) => { refuse = reject; }));
+    const { container } = renderWithProviders(<LifeInBrief detail={DETAIL} onNavigate={vi.fn()} />);
+    expect(container.querySelector("[aria-busy]")).not.toBeNull();
+    await waitFor(() => expect(fetchObjects).toHaveBeenCalled());
+    refuse(new Error("no"));
+    await waitFor(() => expect(screen.queryByText("About Frederick")).toBeNull());
+  });
+
+  it("holds no place for someone with nothing to tell", () => {
+    renderWithProviders(<LifeInBrief detail={{ ...DETAIL, extended: {} }} onNavigate={vi.fn()} />);
+    expect(screen.queryByText("About Frederick")).toBeNull();
+  });
+
   it("goes by the translation's word order, and leaves out what has none", async () => {
     fetchTranslations.mockImplementation(async (strings: string[]) =>
       strings.includes("He married %(spouse)s%(endnotes)s.") ? { "He married %(spouse)s%(endnotes)s.": "Er heiratete %(spouse)s%(endnotes)s." } : {});
