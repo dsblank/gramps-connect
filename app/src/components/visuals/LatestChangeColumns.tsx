@@ -93,14 +93,50 @@ export function DateTimeColumn({ label, unix }: { label: string; unix: number })
   );
 }
 
+export interface Who {
+  username: string | null;
+  fullName: string | null;
+}
+
+/** One labeled person column: who made a change. `who` is undefined while
+ * it's being looked up. Shared with View > Needs connecting's Added by. */
+export function WhoColumn({ label, who }: { label: string; who: Who | "none" | "error" | undefined }) {
+  // displayName() resolves once the user directory finishes loading.
+  useSyncExternalStore(subscribeUserDirectory, getUserDirectoryVersion);
+  const known = who && typeof who === "object" ? who : null;
+  const name = known?.username ? nameFor(known.username, known.fullName) : null;
+  return (
+    <Stack gap={2} w={170}>
+      <ColumnLabel>{label}</ColumnLabel>
+      {known ? (
+        <Group gap="xs" wrap="nowrap">
+          <Avatar
+            radius="xl"
+            size="sm"
+            color={known.username ? colorForUsername(known.username) : undefined}
+            variant="filled"
+          >
+            {name ? initialsFor(name) : "?"}
+          </Avatar>
+          <Text size="sm" truncate>
+            {name ?? t("Unknown user")}
+          </Text>
+        </Group>
+      ) : (
+        <Text size="sm" c="dimmed">
+          {who === "none" ? t("Not recorded") : who === "error" ? "—" : "…"}
+        </Text>
+      )}
+    </Stack>
+  );
+}
+
 /** View > Change Log's right-hand columns for one record: When (full date and
  * time, plus how long ago), Who (from the record's newest history entry),
  * and What (Added/Updated, which fields, how many changes in all). The
  * history lookup is one small request per row, made as the row appears --
  * the same per-row cost as the result cards' thumbnails. */
 export function LatestChangeColumns({ hit }: { hit: SearchHit }) {
-  // displayName() resolves once the user directory finishes loading.
-  useSyncExternalStore(subscribeUserDirectory, getUserDirectoryVersion);
   const objClass = VIEW_KEY_TO_OBJ_CLASS[hit.object_type];
   const changeUnix = Number(hit.object.change ?? 0);
   const key = `${hit.object_type}:${hit.handle}:${changeUnix}`;
@@ -126,33 +162,11 @@ export function LatestChangeColumns({ hit }: { hit: SearchHit }) {
   }, [objClass, hit.handle, key]);
 
   const latest = loaded && typeof loaded === "object" ? loaded : null;
-  const who = latest?.username ? nameFor(latest.username, latest.fullName) : null;
 
   return (
     <Group gap="xl" align="flex-start" wrap="nowrap" style={{ flex: "none" }}>
       <DateTimeColumn label={t("When")} unix={changeUnix} />
-      <Stack gap={2} w={170}>
-        <ColumnLabel>{t("Who")}</ColumnLabel>
-        {latest ? (
-          <Group gap="xs" wrap="nowrap">
-            <Avatar
-              radius="xl"
-              size="sm"
-              color={latest.username ? colorForUsername(latest.username) : undefined}
-              variant="filled"
-            >
-              {who ? initialsFor(who) : "?"}
-            </Avatar>
-            <Text size="sm" truncate>
-              {who ?? t("Unknown user")}
-            </Text>
-          </Group>
-        ) : (
-          <Text size="sm" c="dimmed">
-            {loaded === "none" ? t("Not recorded") : loaded === "error" ? "—" : "…"}
-          </Text>
-        )}
-      </Stack>
+      <WhoColumn label={t("Who")} who={latest ?? (loaded as "none" | "error" | undefined)} />
       <Stack gap={4} w={220}>
         <ColumnLabel>{t("What")}</ColumnLabel>
         {latest ? (

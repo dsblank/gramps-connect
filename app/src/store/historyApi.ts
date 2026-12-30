@@ -98,3 +98,15 @@ export async function fetchObjectHistory(
   const count = Number(res.headers.get("X-Total-Count") ?? changes.length);
   return { changes, count };
 }
+
+/** The change that added a record, or null when the history doesn't go back
+ * that far (it was imported, or added in desktop Gramps). */
+export async function fetchObjectAdded(token: string, objClass: string, objHandle: string): Promise<ObjectChange | null> {
+  const params = new URLSearchParams({ sort: "id", page: "1", pagesize: "1" });
+  const res = await apiFetch(`${API_BASE}/api/transactions/history/objects/${objClass}/${objHandle}?${params}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) throw new Error(`object history fetch failed: ${res.status}`);
+  const [first]: ObjectChange[] = await res.json();
+  return first?.trans_type === 0 ? first : null;
+}

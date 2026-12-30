@@ -114,8 +114,9 @@ function formatSubject(subject: VisualSubject): string {
  * listed newest-change first, and takes none either; nor does Visited
  * (VisitedView.tsx), the records this user opened, kept in the browser,
  * or Bookmarks (BookmarksView.tsx), the tree's shared Gramps bookmarks, or
- * Trash (TrashView.tsx), the deleted records its history can bring back. */
-export const VISUAL_KEYS = ["map", "timeline", "tree", "search", "changed", "visited", "bookmarks", "trash"] as const;
+ * Trash (TrashView.tsx), the deleted records its history can bring back, or
+ * Needs connecting (UnconnectedView.tsx), the ones nothing points to. */
+export const VISUAL_KEYS = ["map", "timeline", "tree", "search", "changed", "visited", "bookmarks", "trash", "unconnected"] as const;
 export type VisualKey = (typeof VISUAL_KEYS)[number];
 
 export function isVisualKey(key: string): key is VisualKey {
