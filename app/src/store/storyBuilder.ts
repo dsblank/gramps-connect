@@ -11,7 +11,9 @@
 // obvious next two, and should need no more than a third rule.
 import { API_BASE } from "../config";
 import { zipRefs, type ObjectDetail, type RawRef } from "./objectDetail";
-import { describeMoment, isBookkeepingEvent, isSubjectRole, joinNames, storyPhotoCaption, storyPhotoCredit } from "./storyText";
+import { isBookkeepingEvent, isSubjectRole, joinNames, storyPhotoCaption, storyPhotoCredit } from "./storyText";
+import { describeMoment, lifeSpanText, loadStoryWords, storyLanguage, storyOpening, storyTitle, unnamedFamily } from "./storyWords";
+import { getI18nSnapshot } from "../i18n/i18n";
 import { isStandardEventType } from "./views";
 import type { VisualData } from "./visualData";
 import { apiFetch } from "./apiFetch";
@@ -152,12 +154,25 @@ function possessive(person: RawPerson | undefined): string {
   return person?.gender === 1 ? "His" : person?.gender === 0 ? "Her" : "Their";
 }
 
+/** Who a moment is about, beyond their names (see Moment's own fields). */
+interface About {
+  relation?: string;
+  kin?: string;
+  gender?: number;
+}
+
 /** "His father", "Their daughter": how `relative` is related to the story
  * subject whose possessive is `owner`. */
-function relationPhrase(owner: string, kin: Kin, relative: RawPerson): string {
+function related(owner: string, kin: Kin, relative: RawPerson): About {
   const [female, male, other] = KIN_WORDS[kin];
   const word = relative.gender === 0 ? female : relative.gender === 1 ? male : other;
-  return `${owner} ${word}`;
+  return { relation: `${owner} ${word}`, kin: word };
+}
+
+/** The language to note in a story: only when the app isn't in English,
+ * which is what an unmarked one is taken to be. */
+function languageOf(): { language?: string } {
+  return getI18nSnapshot().lang === "en" ? {} : { language: storyLanguageTag(storyLanguage()) };
 }
 
 /** A raw Family, extend=all'd -- resolves father/mother/children one hop
@@ -326,7 +341,7 @@ function draftFromEvent(
   subjects: string[],
   visualData: VisualData,
   media: { event?: MediaRefLike[]; subjects?: MediaRefLike[][] },
-  relation?: string,
+  about: About = {},
 ): Draft | null {
   const record = visualData.eventsByHandle.get(eventRef);
   if (!record) return null;
@@ -342,7 +357,7 @@ function draftFromEvent(
     placeTitle: record.placeTitle,
     description: record.description,
     role,
-    relation,
+    ...about,
     standardType: isStandardEventType(record.type),
   });
   return {
@@ -370,10 +385,6 @@ async function assemblePoints(token: string, drafts: Draft[]): Promise<StoryPoin
   return ordered.map((d) => d.point);
 }
 
-function momentCount(n: number): string {
-  return `${n} moment${n === 1 ? "" : "s"}`;
-}
-
 /** One point per event on `detail`, plus a leading point for the opening
  * card -- a point is a reference plus (when one was found) a photo plus a
  * seeded title and text; place, date, and coordinates are resolved from the
@@ -393,6 +404,7 @@ export async function buildPersonStory(
   const subject = detail as RawPerson;
   const name = personDisplayName(subject) || personName;
   const owner = possessive(subject);
+  await loadStoryWords();
 
   const seen = new Set<string>();
   const rows = zipRefs<{ media_list?: MediaRefLike[] }>(detail.event_ref_list, detail.extended?.events);
@@ -400,7 +412,7 @@ export async function buildPersonStory(
   for (const { ref, target } of rows) {
     const draft = draftFromEvent(ref.ref, ref.role, [name], visualData, {
       event: target?.media_list ?? [],
-    });
+    }, { gender: subject.gender });
     if (draft) {
       seen.add(ref.ref);
       drafts.push(draft);
@@ -432,15 +444,15 @@ export async function buildPersonStory(
         const draft = draftFromEvent(ref.ref, ref.role, spouseNames, visualData, {
           event: target?.media_list ?? [],
           subjects: spouses.map((s) => s.media_list ?? []),
-        }, asChild && spouseNames.length > 1 ? `${owner} parents` : undefined);
+        }, asChild && spouseNames.length > 1 ? { relation: `${owner} parents`, kin: "parents" } : {});
         if (!draft) continue;
         seen.add(ref.ref);
         drafts.push(draft);
       }
-      const relationOf = (member: RawPerson): string => {
+      const relationOf = (member: RawPerson): About => {
         const isSpouse = spouses.includes(member);
         const kin: Kin = asChild ? (isSpouse ? "parent" : "sibling") : (isSpouse ? "spouse" : "child");
-        return relationPhrase(owner, kin, member);
+        return related(owner, kin, member);
       };
       const others = [...spouses, ...children].filter((p) => p.handle !== detail.handle);
       drafts.push(...draftMemberMoments(others, visualData, seen, relationOf));
@@ -457,15 +469,15 @@ export async function buildPersonStory(
   const portrait = zipRefs<{ mime?: string }>(detail.media_list, detail.extended?.media)
     .find((row) => row.target?.mime?.startsWith("image/"));
 
-  const title = `The Story of ${name}`;
+  const title = storyTitle(name);
   const span = lifespan(rows.map(({ ref }) => ref), visualData);
   const introPoint: StoryPoint = {
     mediaRef: portrait?.ref.ref,
     title,
-    text: `${momentCount(points.length)} from the life of ${name}${span ? ` (${span})` : ""}.`,
+    text: storyOpening(points.length, name, { span }),
   };
 
-  return { title, points: [introPoint, ...points] };
+  return { title, ...languageOf(), points: [introPoint, ...points] };
 }
 
 /** "1895–1952", "born 1895", "died 1952", or "" -- from the person's own
@@ -480,10 +492,7 @@ function lifespan(refs: RawRef[], visualData: VisualData): string {
     if (record.type === "Birth" && born === null) born = Math.floor(record.year);
     if (record.type === "Death" && died === null) died = Math.floor(record.year);
   }
-  if (born !== null && died !== null) return `${born}–${died}`;
-  if (born !== null) return `born ${born}`;
-  if (died !== null) return `died ${died}`;
-  return "";
+  return lifeSpanText(born, died);
 }
 
 /** The events a spouse or a child contributes to their family's story.
@@ -506,12 +515,12 @@ function draftMemberMoments(
   seen: Set<string>,
   /** How each member is related to the story's subject ("His father"),
    * or undefined for one the sentence should simply name. */
-  relationOf?: (member: RawPerson) => string | undefined,
+  relationOf?: (member: RawPerson) => About | undefined,
 ): Draft[] {
   const drafts: Draft[] = [];
   for (const member of members) {
     const name = personDisplayName(member);
-    const relation = relationOf?.(member);
+    const about = { gender: member.gender, ...relationOf?.(member) };
     for (const ref of member.event_ref_list ?? []) {
       if (seen.has(ref.ref)) continue;
       if (!isSubjectRole(ref.role)) continue;
@@ -519,7 +528,7 @@ function draftMemberMoments(
       if (!record || !VITAL_TYPES.has(record.type)) continue;
       const draft = draftFromEvent(ref.ref, ref.role, name ? [name] : [], visualData, {
         subjects: [member.media_list ?? []],
-      }, relation);
+      }, about);
       if (!draft) continue;
       seen.add(ref.ref);
       drafts.push(draft);
@@ -559,7 +568,8 @@ export async function buildFamilyStory(
   const spouseNames = spouses.map(personDisplayName).filter(Boolean);
   // "(this family)" rather than "(unnamed)": a Family with neither parent
   // set still has children whose story this is.
-  const coupleLabel = joinNames(spouseNames) || "this family";
+  const coupleLabel = joinNames(spouseNames) || unnamedFamily();
+  await loadStoryWords();
 
   const seen = new Set<string>();
   const drafts: Draft[] = [];
@@ -583,7 +593,7 @@ export async function buildFamilyStory(
     ? [...spouses, ...children].filter((p) => !excluded.has(p.handle!))
     : [...spouses, ...children];
   // The couple are named as themselves; a child as "Their son, ...".
-  const relationOf = (member: RawPerson) => (spouses.includes(member) ? undefined : relationPhrase("Their", "child", member));
+  const relationOf = (member: RawPerson) => (spouses.includes(member) ? undefined : related("Their", "child", member));
   drafts.push(...draftMemberMoments(included, visualData, seen, relationOf));
 
   if (drafts.length === 0) return null;
@@ -598,15 +608,12 @@ export async function buildFamilyStory(
     .find((row) => row.target?.mime?.startsWith("image/"))?.ref.ref;
   const parentPhoto = spouses.find((s) => (s.media_list ?? []).length > 0)?.media_list?.[0]?.ref;
 
-  const childClause = children.length > 0
-    ? ` and their ${children.length === 1 ? "child" : `${children.length} children`}`
-    : "";
-  const title = `The Story of ${coupleLabel}`;
+  const title = storyTitle(coupleLabel);
   const introPoint: StoryPoint = {
     mediaRef: familyPhoto ?? parentPhoto,
     title,
-    text: `${momentCount(points.length)} from the life of ${coupleLabel}${childClause}.`,
+    text: storyOpening(points.length, coupleLabel, { children: children.length }),
   };
 
-  return { title, points: [introPoint, ...points] };
+  return { title, ...languageOf(), points: [introPoint, ...points] };
 }
