@@ -719,6 +719,11 @@ function nodeShape(node: FieldNode): "value" | "readable" | "structured" {
 
 const PLAIN_PATH_RE = /^[A-Za-z_][A-Za-z0-9_]*(?:\[[0-9]+\])*(?:\.[A-Za-z_][A-Za-z0-9_]*(?:\[[0-9]+\])*)*$/;
 
+/** A list's entry picked by its type, `attribute_list["Nickname"]`, has the
+ * same shape as one picked by number. */
+const byNumber = (text: string) =>
+  text.replace(/([A-Za-z0-9_]*_list)\[(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')\]/g, "$1[0]");
+
 /** A path, or one entry of a list comprehension read on like one
  * (`[a.value for a in attribute_list if ...][0]`): something whose value's
  * shape the vocabulary can tell, unlike a count. */
@@ -731,8 +736,9 @@ function isValuePath(text: string): boolean {
  * vocabulary can't tell, which the server's own check on Save settles). */
 export function structuredValueError(namespace: string, expr: string): string | null {
   const text = expr.trim();
-  if (!isValuePath(text)) return null; // len(...)/count(...): a number
-  const resolved = resolveGoqlPath(namespace, text);
+  const path = byNumber(text);
+  if (!isValuePath(path)) return null; // len(...)/count(...): a number
+  const resolved = resolveGoqlPath(namespace, path);
   if (!resolved) return null;
   if (resolved.kind === "record") {
     return `${text} is a whole record. Pick one of its fields, such as ${text}.gramps_id.`;
@@ -742,7 +748,9 @@ export function structuredValueError(namespace: string, expr: string): string | 
   if (resolved.node.items || (Array.isArray(resolved.node.type) ? resolved.node.type : [resolved.node.type]).includes("array")) {
     return `${text} is a list. Pick one item, such as ${text}[0], or count them with len(${text}).`;
   }
-  const field = Object.entries(resolved.node.fields ?? {}).find(([, node]) => nodeShape(node) !== "structured")?.[0];
+  const fields = resolved.node.fields ?? {};
+  // An attribute's own value, before whether it's private.
+  const field = "value" in fields ? "value" : Object.entries(fields).find(([, node]) => nodeShape(node) !== "structured")?.[0];
   return field
     ? `${text} holds several values. Pick one, such as ${text}.${field}.`
     : `${text} holds several values. Pick one of its fields.`;
