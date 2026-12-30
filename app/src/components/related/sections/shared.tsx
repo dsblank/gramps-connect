@@ -134,7 +134,8 @@ export function RefRow({ type, handle, obj, refMeta, refOwner, countTarget, onNa
    * both family members, or EventsSection adding the event's place). */
   label?: string;
   /** A dimmed line of plain text under the label, for what tells similar
-   * rows apart (EventsSection's description). */
+   * rows apart (EventsSection's description, ParticipantsSection's
+   * attributes). */
   details?: string;
   /** SortableList.tsx's drag grip, rendered first in the row -- set by
    * sections whose list order matters (Media, Children, Enclosing places). */
