@@ -52,9 +52,9 @@ describe("a person's life in a few sentences", () => {
     expect(await pageFrom(false)).not.toContain("BRIEF");
   });
 
-  it("is just above Events on a family's page in Researcher mode", async () => {
+  it("is just above Parents on a family's page in Researcher mode", async () => {
     mode.now = "full";
-    expect(await pageFrom(true, FAMILY_VIEW)).toContain("COUPLE[events]");
+    expect(await pageFrom(true, FAMILY_VIEW)).toContain("COUPLE[parents]");
   });
 
   it("comes first on a family's page in Viewer mode", async () => {

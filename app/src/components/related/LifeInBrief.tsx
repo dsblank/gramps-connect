@@ -1,5 +1,5 @@
 // "About Frederick": their life in a few sentences on their page, first in
-// Viewer mode and above Events in Researcher mode. Written from the records
+// Viewer mode and above the first section in Researcher mode. Written from the records
 // each time (store/lifeInBrief.ts); each person, place, date and family in
 // it opens the record it came from. A family's page has the same about the
 // couple (store/familyInBrief.ts).

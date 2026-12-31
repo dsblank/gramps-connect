@@ -655,7 +655,7 @@ export function RelatedPanel({
   const articleSource = view.key === "blog" || (view.key === "source" && isArticleSource(detail));
 
   // A person's or couple's life in a few sentences: first in Viewer mode, else
-  // above Events.
+  // above the first section.
   const Brief = view.key === "person" ? LifeInBrief : view.key === "family" ? FamilyInBrief : null;
   const brief = Brief && actions && <Brief key={`brief-${detail.handle}`} detail={detail} onNavigate={onNavigate} />;
 
@@ -767,11 +767,11 @@ export function RelatedPanel({
       )}
       {view.key === "casefile" && <CaseFileSection detail={detail} onNavigate={onNavigate} />}
       <SimplePageContext.Provider value={simple}>
-      {sections.map((section) => {
+      {sections.map((section, i) => {
         const Section = SECTION_COMPONENTS[section];
         return (
           <Fragment key={section}>
-            {section === "events" && !few && brief}
+            {i === 0 && !few && brief}
             <Section
               type={view.key}
               view={view}
