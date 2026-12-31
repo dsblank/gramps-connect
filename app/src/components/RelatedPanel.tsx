@@ -658,6 +658,8 @@ export function RelatedPanel({
   // above the first section.
   const Brief = view.key === "person" ? LifeInBrief : view.key === "family" ? FamilyInBrief : null;
   const brief = Brief && actions && <Brief key={`brief-${detail.handle}`} detail={detail} onNavigate={onNavigate} />;
+  // Always below the paragraph.
+  const readAbout = view.key === "person" && <ReadAbout key={`read-${detail.handle}`} detail={detail} onNavigate={onNavigate} />;
 
   const body = (
     <Stack gap="md" p="md">
@@ -745,7 +747,7 @@ export function RelatedPanel({
       {/* First in Viewer mode, also when "Show more" brings back the rest. */}
       {few && brief}
       {view.key === "person" && simple && actions && <HowRelated handle={detail.handle} revision={revision} />}
-      {view.key === "person" && <ReadAbout key={detail.handle} detail={detail} onNavigate={onNavigate} />}
+      {few && readAbout}
       {!simple && <HistoryButton view={view} detail={detail} />}
       {!simple && <DetailFields type={view.key} detail={detail} />}
       {view.key === "media" && <MediaMissingNotice detail={detail} />}
@@ -772,6 +774,7 @@ export function RelatedPanel({
         return (
           <Fragment key={section}>
             {i === 0 && !few && brief}
+            {i === 0 && !few && readAbout}
             <Section
               type={view.key}
               view={view}
