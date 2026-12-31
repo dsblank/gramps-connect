@@ -6,6 +6,10 @@ import { parseErrorMessage } from "./api";
 import { desktopFetch } from "./desktopTrees";
 import type { SettingsFile } from "./localSettings";
 
+/** The hosts to choose from in the Move to a Host dialog. Any other can be
+ * entered there by its address. */
+export const KNOWN_HOSTS = ["https://gramps-connect.duckdns.org"];
+
 export interface HostingPlan {
   id: string;
   name: string;

@@ -8,6 +8,7 @@ vi.mock("../../store/desktopTrees", () => ({ desktopFetch: vi.fn() }));
 vi.mock("../../store/confirmDialog", () => ({ confirmDialog: vi.fn(async () => true) }));
 
 import { desktopFetch } from "../../store/desktopTrees";
+import { KNOWN_HOSTS } from "../../store/treeMoves";
 import { HostedBanner } from "../HostedBanner";
 import { MoveToHostDialog } from "../MoveToHostDialog";
 
@@ -22,6 +23,9 @@ const SAVED = { host: "https://h.example", username: "me", tree_id: "t2", stage:
 
 let status: Record<string, unknown>;
 let onPost: (action: string, body: any) => void;
+
+// jsdom has no scrolling, which a Mantine Select uses when it opens.
+Element.prototype.scrollIntoView ??= () => {};
 
 beforeEach(() => {
   status = { ...EMPTY };
@@ -45,7 +49,10 @@ describe("MoveToHostDialog", () => {
       if (action === "start") status = { ...EMPTY, busy: true, action: "start", progress: { stage: "media", done: 3, total: 10 } };
     };
     open();
+    await user.click(await screen.findByRole("textbox", { name: "Host" }));
+    await user.click(await screen.findByRole("option", { name: "Another host", hidden: true }));
     await user.type(await screen.findByLabelText("Address of the host"), "https://h.example{Enter}");
+    expect(sent.look).toEqual({ host: "https://h.example" });
     expect(await screen.findByText("Our tree: 2,000 people, 10 media files (2.5 MB)")).toBeTruthy();
     expect(screen.getAllByText("Smallest that fits")).toHaveLength(1);
     expect(screen.getByText("Up to 5,000 people and 5 GB of media")).toBeTruthy();
@@ -60,6 +67,17 @@ describe("MoveToHostDialog", () => {
     expect(await screen.findByText("3 of 10 files")).toBeTruthy();
     expect(sent.start).toMatchObject({ host: "https://h.example", code: "abc", username: "me", password: "short-no-more" });
     expect(sent.start.settings.format).toBe("gramps-connect-settings");
+  });
+
+  it("offers the known host without typing its address", async () => {
+    const user = userEvent.setup();
+    let asked: any;
+    onPost = (_action, body) => (asked = body);
+    open();
+    expect((await screen.findByRole<HTMLInputElement>("textbox", { name: "Host" })).value).toBe(KNOWN_HOSTS[0]);
+    expect(screen.queryByLabelText("Address of the host")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    await waitFor(() => expect(asked).toEqual({ host: KNOWN_HOSTS[0] }));
   });
 
   it("lets another code be tried when the tree is too big for the plan", async () => {

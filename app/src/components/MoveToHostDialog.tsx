@@ -1,16 +1,19 @@
 import { type FormEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import {
-  Alert, Badge, Button, Card, Checkbox, Group, List, Loader, Modal, PasswordInput, Progress, Stack, Text, TextInput,
+  Alert, Badge, Button, Card, Checkbox, Group, List, Loader, Modal, PasswordInput, Progress, Select, Stack, Text, TextInput,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { confirmDialog } from "../store/confirmDialog";
 import { downloadLocalSettings } from "../store/downloadLocalSettings";
 import { exportLocalSettings } from "../store/localSettings";
 import {
-  type HostingPlan, type MoveStatus,
+  type HostingPlan, type MoveStatus, KNOWN_HOSTS,
   checkCode, fetchMoveStatus, forgetMove, hostedTreeUrl, lookAtHost, resumeMove, startMove, stopMove,
 } from "../store/treeMoves";
 import { t, N_ } from "../i18n/i18n";
+
+/** The choice that lets an address be entered. */
+const OTHER_HOST = "other";
 
 const POLL_MS = 1000;
 const POLL_CLOSED_MS = 5000;
@@ -92,7 +95,8 @@ export function MoveToHostDialog({ opened, onClose }: { opened: boolean; onClose
   const [status, setStatus] = useState<MoveStatus | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const [lostContact, setLostContact] = useState(false);
-  const [host, setHost] = useState("");
+  const [chosenHost, setChosenHost] = useState(KNOWN_HOSTS[0]);
+  const [ownHost, setOwnHost] = useState("");
   const [code, setCode] = useState("");
   const [account, setAccount] = useState({ full_name: "", email: "", username: "", password: "" });
   const [bringSettings, setBringSettings] = useState(true);
@@ -246,22 +250,34 @@ export function MoveToHostDialog({ opened, onClose }: { opened: boolean; onClose
       </form>
     );
   } else if (!look) {
+    const host = chosenHost === OTHER_HOST ? ownHost.trim() : chosenHost;
     content = (
-      <form onSubmit={submit(() => lookAtHost(host.trim()))}>
+      <form onSubmit={submit(() => lookAtHost(host))}>
         <Stack gap="md">
           <Text size="sm">
             {t("Copies this family tree to a hosting service, so that your family can use it from anywhere. The tree on this computer stays as it is.")}
           </Text>
-          <TextInput
-            autoFocus // this may appear after the dialog has opened
-            data-autofocus
-            label={t("Address of the host")}
-            placeholder="https://"
-            value={host}
-            onChange={(event) => setHost(event.currentTarget.value)}
+          <Select
+            label={t("Host")}
+            allowDeselect={false}
+            value={chosenHost}
+            onChange={(value) => value && setChosenHost(value)}
+            data={[
+              ...KNOWN_HOSTS.map((url) => ({ value: url, label: url })),
+              { value: OTHER_HOST, label: t("Another host") },
+            ]}
           />
+          {chosenHost === OTHER_HOST && (
+            <TextInput
+              autoFocus
+              label={t("Address of the host")}
+              placeholder="https://"
+              value={ownHost}
+              onChange={(event) => setOwnHost(event.currentTarget.value)}
+            />
+          )}
           <Group justify="flex-end">
-            <Button type="submit" disabled={!host.trim()} loading={busy}>{t("Continue")}</Button>
+            <Button type="submit" disabled={!host} loading={busy}>{t("Continue")}</Button>
           </Group>
         </Stack>
       </form>
