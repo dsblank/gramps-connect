@@ -112,6 +112,15 @@ describe("systemInfoLines", () => {
     expect(deprecationWarnings(metadata).map((d) => d.option)).toEqual(["TREE", "SEARCH_INDEX_DIR"]);
   });
 
+  it("leaves out the missing task queue, but keeps other warnings", () => {
+    const metadata: Metadata = {
+      ...FULL,
+      deprecations: [{ option: "CELERY_CONFIG", replacement: "" }, { option: "TREE", replacement: "GRAMPSWEB_TREE" }],
+    };
+    expect(deprecationWarnings(metadata).map((d) => d.option)).toEqual(["TREE"]);
+    expect(systemInfoLines(metadata, "0.1.0", "fr").join("\n")).not.toContain("CELERY_CONFIG");
+  });
+
   it("has no warnings when the server sends none, or doesn't show them to this user", () => {
     expect(deprecationWarnings({ ...FULL, deprecations: [] })).toEqual([]);
     expect(deprecationWarnings(FULL)).toEqual([]);
