@@ -52,6 +52,8 @@ RETRY_WAITS = (1, 3, 10, 30)
 # this move's own that was still running when the person stopped it.
 BUSY_SECONDS = 60 * 60
 BUSY_WAIT = 3
+# The server keeps at most 64 KB of preferences per tree.
+CONFIG_BYTES = 60 * 1024
 
 # Gramps XML element -> Gramps Web API's name for the records
 XML_KINDS = {
@@ -87,6 +89,20 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
+def _certificates(ca_file: str | None) -> ssl.SSLContext:
+    """The system's certificates, plus certifi's: a packaged Python doesn't
+    always find the system's (macOS, some Linux)."""
+    context = ssl.create_default_context(cafile=ca_file)
+    if ca_file is None:
+        try:
+            import certifi
+
+            context.load_verify_locations(certifi.where())
+        except (ImportError, OSError):
+            pass
+    return context
+
+
 def check_address(url: str) -> str:
     """Return the address without a trailing slash. Passwords and family data
     may only travel encrypted, except within this computer."""
@@ -115,18 +131,24 @@ class _Upload:
 class Server:
     """One Gramps Web API server, signed in to one tree."""
 
-    def __init__(self, base: str, label: str, stop: threading.Event, ca_file: str | None = None) -> None:
-        self.base, self.label, self.stop = check_address(base), label, stop
+    def __init__(self, base: str, label: str, stop: threading.Event, ca_file: str | None = None,
+                 own: Callable[[], str] | None = None) -> None:
+        """`own` makes sign-in tokens, for the program's own server: it needs
+        no password, and may be at any address of this computer."""
+        self.base = base.rstrip("/") if own else check_address(base)
+        self.label, self.stop, self._own = label, stop, own
         handlers: list[Any] = [_NoRedirect()]
         if self.base.startswith("https"):
             handlers.append(
-                urllib.request.HTTPSHandler(context=ssl.create_default_context(cafile=ca_file))
+                urllib.request.HTTPSHandler(context=_certificates(ca_file))
             )
         self._opener = urllib.request.build_opener(*handlers)
         self._access: str | None = None
         self._refresh: str | None = None
         self._credentials: dict[str, str] | None = None
         self._signed_in_at = 0.0
+        if own:
+            self._access = own()
 
     # -- requests ---------------------------------------------------------
 
@@ -247,14 +269,13 @@ class Server:
     def sign_in(self, username: str, password: str) -> None:
         self._credentials = {"username": username, "password": password}
         tokens = self.json("POST", "/api/token/", self._credentials, signed_in=False, repeat=True)
-        self.use_tokens(tokens["access_token"], tokens.get("refresh_token"))
+        self._access, self._refresh = tokens["access_token"], tokens.get("refresh_token")
         self._signed_in_at = time.monotonic()
 
-    def use_tokens(self, access: str, refresh: str | None) -> None:
-        """Use a session that exists already (the app's own)."""
-        self._access, self._refresh = access, refresh
-
     def _renew(self) -> None:
+        if self._own:
+            self._access = self._own()
+            return
         if self._refresh:
             self._access = self._refresh
             try:
@@ -368,6 +389,10 @@ class Move:
     def __init__(self, source: Server, host: Server, state: State, on_progress: Progress | None = None) -> None:
         self.source, self.host, self.state = source, host, state
         self.on_progress = on_progress or (lambda stage, done, total: None)
+        # The person's own settings from their browser (localSettings.ts's
+        # file), and afterwards whether they were too big to send.
+        self.browser_settings: dict | None = None
+        self.settings_too_big = False
 
     # -- before anything is created ---------------------------------------
 
@@ -500,7 +525,12 @@ class Move:
         data = self.state.data
         if data["host"] != self.host.base or data["source_tree"] != size["id"]:
             raise MoveError("other_move", f"{self.state.path} belongs to another move.")
-        self.host.sign_in(data["username"], password)
+        try:
+            self.host.sign_in(data["username"], password)
+        except MoveError as exc:
+            if exc.status == 403:
+                raise MoveError("wrong_password", "This password isn't right.") from None
+            raise
         if self.host.json("GET", "/api/trees/-")["id"] != data["tree_id"]:
             raise MoveError("other_tree", "This account now belongs to another family tree at the host.")
 
@@ -569,7 +599,20 @@ class Move:
 
     def _send_settings(self) -> None:
         self.on_progress("settings", 0, 0)
-        settings = self.source.json("GET", "/api/trees/-/config")
+        settings = dict(self.source.json("GET", "/api/trees/-/config") or {})
+        # never pass on someone's from an earlier move
+        settings.pop("movedSettings", None)
+        if self.browser_settings:
+            # They wait among the tree's preferences until this person signs
+            # in there, when the app offers them (MovedSettingsOffer.tsx).
+            # Some are kept per tree, by its id.
+            data = self.state.data
+            text = json.dumps(self.browser_settings).replace(data["source_tree"], data["tree_id"])
+            with_mine = {**settings, "movedSettings": {"username": data["username"], "file": json.loads(text)}}
+            if len(json.dumps(with_mine).encode()) <= CONFIG_BYTES:
+                settings = with_mine
+            else:
+                self.settings_too_big = True
         if settings:
             self.host.json("PUT", "/api/trees/-/config", settings, repeat=True)
         there = {(g["surname"], g["group"]) for g in self.host.json("GET", "/api/name-groups/")}

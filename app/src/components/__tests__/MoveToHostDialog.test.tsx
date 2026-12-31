@@ -1,0 +1,125 @@
+// @vitest-environment jsdom
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import userEvent from "@testing-library/user-event";
+import { renderWithProviders, screen, waitFor } from "../../testUtils/renderWithProviders";
+
+vi.mock("../../auth/auth", () => ({ hasPermissions: vi.fn(() => true), getToken: vi.fn(async () => "tok") }));
+vi.mock("../../store/desktopTrees", () => ({ desktopFetch: vi.fn() }));
+vi.mock("../../store/confirmDialog", () => ({ confirmDialog: vi.fn(async () => true) }));
+
+import { desktopFetch } from "../../store/desktopTrees";
+import { HostedBanner } from "../HostedBanner";
+import { MoveToHostDialog } from "../MoveToHostDialog";
+
+const EMPTY = { hosted: null, busy: false, other: false, action: null, look: null, plan: null, progress: null, error: null, saved: null };
+const plan = (id: string, people: number) => ({ id, name: id, description: "", max_people: people, max_media_bytes: 5e9, price: null });
+const LOOK = {
+  host: "https://h.example", name: "A host", min_password_length: 8, plans: [plan("Small", 100), plan("Large", 5000)],
+  smallest: "Large", version_problem: null,
+  size: { id: "t1", name: "Our tree", people: 2000, media: 10, media_bytes: 2_500_000 },
+};
+const SAVED = { host: "https://h.example", username: "me", tree_id: "t2", stage: "done", done_at: 1, media_problems: [], settings_too_big: false };
+
+let status: Record<string, unknown>;
+let onPost: (action: string, body: any) => void;
+
+beforeEach(() => {
+  status = { ...EMPTY };
+  onPost = () => {};
+  vi.mocked(desktopFetch).mockReset().mockImplementation(async (path: string, init?: RequestInit) => {
+    if (init?.method === "POST") onPost(path.replace("/move/", ""), JSON.parse(String(init.body)));
+    return new Response(JSON.stringify(status), { status: 200 });
+  });
+});
+
+const open = () => renderWithProviders(<MoveToHostDialog opened onClose={() => {}} />);
+
+describe("MoveToHostDialog", () => {
+  it("goes from the address to the move", async () => {
+    const user = userEvent.setup();
+    const sent: Record<string, any> = {};
+    onPost = (action, body) => {
+      sent[action] = body;
+      if (action === "look") status = { ...EMPTY, look: LOOK };
+      if (action === "code") status = { ...status, plan: { ...LOOK.plans[1], fits: true } };
+      if (action === "start") status = { ...EMPTY, busy: true, action: "start", progress: { stage: "media", done: 3, total: 10 } };
+    };
+    open();
+    await user.type(await screen.findByLabelText("Address of the host"), "https://h.example{Enter}");
+    expect(await screen.findByText("Our tree: 2,000 people, 10 media files (2.5 MB)")).toBeTruthy();
+    expect(screen.getAllByText("Smallest that fits")).toHaveLength(1);
+    expect(screen.getByText("Up to 5,000 people and 5 GB of media")).toBeTruthy();
+    await user.type(screen.getByLabelText("Your code"), "abc{Enter}");
+    await user.type(await screen.findByLabelText("Your name"), "Me");
+    await user.type(screen.getByLabelText("Email"), "me@example.com");
+    await user.type(screen.getByLabelText("Username"), "me");
+    await user.type(screen.getByLabelText("Password"), "short");
+    expect(screen.getByRole("button", { name: "Move" }).hasAttribute("disabled")).toBe(true);
+    await user.type(screen.getByLabelText("Password"), "-no-more");
+    await user.click(screen.getByRole("button", { name: "Move" }));
+    expect(await screen.findByText("3 of 10 files")).toBeTruthy();
+    expect(sent.start).toMatchObject({ host: "https://h.example", code: "abc", username: "me", password: "short-no-more" });
+    expect(sent.start.settings.format).toBe("gramps-connect-settings");
+  });
+
+  it("lets another code be tried when the tree is too big for the plan", async () => {
+    const user = userEvent.setup();
+    onPost = () => {
+      status = { ...status, plan: { ...LOOK.plans[0], fits: false } };
+    };
+    status = { ...EMPTY, look: LOOK };
+    open();
+    await user.type(await screen.findByLabelText("Your code"), "abc{Enter}");
+    expect(await screen.findByText("This family tree is too big for this plan.")).toBeTruthy();
+    expect(screen.getByLabelText("Your code")).toBeTruthy();
+    expect(screen.queryByLabelText("Your name")).toBeNull();
+  });
+
+  it("carries on with an unfinished move", async () => {
+    const user = userEvent.setup();
+    let resumed: any;
+    onPost = (_action, body) => (resumed = body);
+    status = { ...EMPTY, saved: { ...SAVED, stage: "records_sent" }, error: { code: "wrong_password", message: "x" } };
+    open();
+    expect(await screen.findByText("This password isn't right.")).toBeTruthy();
+    await user.type(screen.getByLabelText("Password for me at the host"), "pw");
+    await user.click(screen.getByRole("button", { name: "Carry on" }));
+    await waitFor(() => expect(resumed.password).toBe("pw"));
+  });
+
+  it("says when a move ends after the dialog was closed", async () => {
+    status = { ...EMPTY, busy: true, action: "resume", progress: { stage: "media", done: 3, total: 10 }, saved: { ...SAVED, stage: "settings_sent" } };
+    const { rerender } = open();
+    expect(await screen.findByText("3 of 10 files")).toBeTruthy();
+    vi.useFakeTimers();
+    try {
+      rerender(<MoveToHostDialog opened={false} onClose={() => {}} />);
+      status = { ...EMPTY, saved: SAVED };
+      await vi.advanceTimersByTimeAsync(6000);
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(await screen.findByText("This family tree has been copied to https://h.example. Sign in there as me.")).toBeTruthy();
+  });
+
+  it("says plainly when the app doesn't answer, and recovers", async () => {
+    status = { ...EMPTY, busy: true, action: "start", progress: { stage: "media", done: 3, total: 10 } };
+    open();
+    expect(await screen.findByText("3 of 10 files")).toBeTruthy();
+    vi.mocked(desktopFetch).mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    expect(await screen.findByText(/^Gramps Connect isn't answering/, {}, { timeout: 3000 })).toBeTruthy();
+    expect(screen.queryByText("Failed to fetch")).toBeNull();
+    await waitFor(() => expect(screen.queryByText(/isn't answering/)).toBeNull(), { timeout: 3000 });
+  });
+
+  it("names the files that didn't arrive, and the banner appears", async () => {
+    status = {
+      ...EMPTY, hosted: { host: SAVED.host, tree_id: "t2", done_at: 1 },
+      saved: { ...SAVED, media_problems: [{ handle: "m", gramps_id: "O1", path: "a.jpg", problem: "gone" }] },
+    };
+    renderWithProviders(<><HostedBanner /><MoveToHostDialog opened onClose={() => {}} /></>);
+    expect(await screen.findByText("O1: a.jpg")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Open my hosted tree" }).getAttribute("href")).toBe("https://h.example/#/t/t2/home");
+    expect(screen.getByText("https://h.example")).toBeTruthy();
+  });
+});

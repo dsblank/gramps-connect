@@ -87,7 +87,8 @@ export interface GrampsTreeListing {
   linked: Record<string, { db_path: string; media_path: string }>;
 }
 
-async function desktopFetch(path: string, init: RequestInit = {}, options?: ApiFetchOptions): Promise<Response> {
+/** A request to the desktop app's own endpoints. */
+export async function desktopFetch(path: string, init: RequestInit = {}, options?: ApiFetchOptions): Promise<Response> {
   const token = await getToken();
   return apiFetch(
     `${API_BASE}/api/desktop${path}`,

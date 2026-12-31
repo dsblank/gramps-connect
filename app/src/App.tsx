@@ -28,6 +28,8 @@ import { HomeView } from "./components/HomeView";
 import { WelcomeView } from "./components/WelcomeView";
 import { MenuBar } from "./components/MenuBar";
 import { UserMenu } from "./components/UserMenu";
+import { HostedBanner } from "./components/HostedBanner";
+import { MovedSettingsOffer } from "./components/MovedSettingsOffer";
 import { GrampsTreeStatus } from "./components/GrampsTreeStatus";
 import { ActiveUsers } from "./components/ActiveUsers";
 import { AppHeader, HEADER_ROW_HEIGHT, HEADER_TWO_ROW_HEIGHT } from "./components/AppHeader";
@@ -547,6 +549,7 @@ function AuthenticatedApp() {
         </AppShell.Navbar>
 
         <AppShell.Main>
+          <MovedSettingsOffer />
           {/* A visual page instead of the table and its panes -- one plot,
               the height of the window (see visualHeight above), with the
               footer below it as usual. Mounted only while it's the active
@@ -585,6 +588,7 @@ function AuthenticatedApp() {
               its frame, it's ordinary flowing text and lists, so it's sized
               to its content and Main scrolls past it like it already does
               for the stacked detail panes below. */}
+          {isHome && <HostedBanner />}
           {isHome && <HomeView />}
           {isWelcome && <WelcomeView />}
           {/* The Evidence Board: one case file's board, the height of the
