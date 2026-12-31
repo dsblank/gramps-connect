@@ -120,9 +120,15 @@ export function systemInfoLines(metadata: Metadata, appVersion: string, displayL
 }
 
 /** The deprecated server settings to warn about -- empty both when there
- * are none and when this user isn't shown them. */
+ * are none and when this user isn't shown them.
+ *
+ * CELERY_CONFIG is left out: the server reports it when no task queue is
+ * set up, which is how the desktop app normally runs, not something to
+ * fix. The "task queue: false" line already says so in a bug report. */
 export function deprecationWarnings(metadata: Metadata): Deprecation[] {
-  return Array.isArray(metadata.deprecations) ? metadata.deprecations.filter((d) => d?.option) : [];
+  return Array.isArray(metadata.deprecations)
+    ? metadata.deprecations.filter((d) => d?.option && d.option !== "CELERY_CONFIG")
+    : [];
 }
 
 function formatBytes(bytes: number): string {
