@@ -8,12 +8,14 @@
 // English, so what's built here has to match Gramps' to the letter. The rest
 // are ours, with {name} placeholders instead of %(name)s.
 //
+// A family's paragraph is in familyInBrief.ts, which uses the parts here.
+//
 // Pure module (no network, no DOM).
 import { gregorianYmd, Modifier, type GrampsDate } from "@gramps-connect/gramps-date";
 import { N_ } from "../i18n/marker";
 import { storedOn } from "./lifeEstimate/attributes";
 import { dateDays, type Days } from "./lifeEstimate/estimate";
-import { shortFullName, type RawName } from "./nameDisplay";
+import { shortFullName, shortGivenName, type RawName } from "./nameDisplay";
 
 export interface BriefEvent {
   handle: string;
@@ -55,7 +57,7 @@ export type Part =
   | { kind: "person"; handle: string; name: string }
   | { kind: "date"; event: string; date: GrampsDate }
   | { kind: "place"; handle: string; date?: GrampsDate | null; event: string }
-  | { kind: "age"; years: number; about: boolean }
+  | { kind: "age"; years: number; about: boolean; /** "31 years", in English too. */ words?: boolean }
   /** Things with when each was recorded in brackets: "farmer (1860, 1870)". */
   | { kind: "list"; items: ListItem[]; more: number };
 
@@ -76,41 +78,43 @@ export interface Sentence {
 const DAYS_IN_YEAR = 365.2425;
 const NOT_BY_BIRTH = new Set(["Adopted", "Stepchild", "Sponsored", "Foster", "None"]);
 const AFTER_DEATH = new Set(["Burial", "Cremation"]);
-const HOMES = new Set(["Residence", "Census"]);
+export const HOMES = new Set(["Residence", "Census"]);
 /** More than this many places or occupations are only counted. */
 const MOST_LISTED = 5;
 /** Longer than this, an occupation is a story about it. */
 const LONGEST_OCCUPATION = 60;
-const MARRIAGES = ["Marriage", "Alternate Marriage"];
+export const MARRIAGES = ["Marriage", "Alternate Marriage"];
 
-const MALE = 1, FEMALE = 0;
+export const MALE = 1, FEMALE = 0;
 const pick = <T,>(gender: number | undefined, male: T, female: T, unknown: T): T =>
   gender === MALE ? male : gender === FEMALE ? female : unknown;
 
 /** Their name in a sentence, without commas left at its ends ("Munderic,"). */
-const nameOf = (who: BriefPerson | undefined) => shortFullName(who?.primary_name ?? {}).replace(/^[,\s]+|[,\s]+$/g, "");
+export const nameOf = (who: BriefPerson | undefined) => trimmed(shortFullName(who?.primary_name ?? {}));
+export const givenNameOf = (who: BriefPerson | undefined) => trimmed(shortGivenName(who?.primary_name ?? {}));
+const trimmed = (name: string) => name.replace(/^[,\s]+|[,\s]+$/g, "");
 
 /** The placeholder Gramps' sentences have for the person's name. */
 const nameKey = (gender: number | undefined) => pick(gender, "male_name", "female_name", "unknown_gender_name");
 
 /** A date someone can read as one: not empty, not just text. */
-function usable(date: GrampsDate | null | undefined): date is GrampsDate {
+export function usable(date: GrampsDate | null | undefined): date is GrampsDate {
   return !!date && date.modifier !== Modifier.TEXTONLY && (date.dateval?.[2] ?? 0) !== 0;
 }
 
 /** Gramps says "on 27 May 1811", "in May 1811" and "about 1811". */
-function dateForm(date: GrampsDate, bareYears: boolean): "full" | "partial" | "modified" {
+export function dateForm(date: GrampsDate, bareYears: boolean): "full" | "partial" | "modified" {
   if (date.modifier !== Modifier.NONE || date.quality) return "modified";
   if (bareYears && !date.dateval[1]) return "modified";
   return date.dateval[0] ? "full" : "partial";
 }
 
-function eventAt(who: BriefPerson, index: number | undefined, events: LifeRecords["events"]): BriefEvent | undefined {
+export function eventAt(who: BriefPerson, index: number | undefined, events: LifeRecords["events"]): BriefEvent | undefined {
   const ref = index !== undefined && index >= 0 ? who.event_ref_list?.[index]?.ref : undefined;
   return ref ? events.get(ref) : undefined;
 }
 
-function ownEvent(who: BriefPerson, types: ReadonlySet<string>, events: LifeRecords["events"]): BriefEvent | undefined {
+export function ownEvent(who: BriefPerson, types: ReadonlySet<string>, events: LifeRecords["events"]): BriefEvent | undefined {
   for (const { ref, role } of who.event_ref_list ?? []) {
     const event = events.get(ref);
     if (event && types.has(event.type ?? "") && (role ?? "Primary") === "Primary") return event;
@@ -171,7 +175,7 @@ function whenAndWhereIn(bareYears: boolean, event: BriefEvent | undefined, names
 }
 
 /** A date's year or years, keeping "about", "before" and so on. */
-function yearsOnly(date: GrampsDate): GrampsDate {
+export function yearsOnly(date: GrampsDate): GrampsDate {
   const [, , year, slash, , , ...stop] = date.dateval;
   // A compound date's second half: [day, month, year, slash].
   const dateval = (stop.length ? [0, 0, year, slash, 0, 0, ...stop] : [0, 0, year, slash]) as GrampsDate["dateval"];
@@ -179,7 +183,7 @@ function yearsOnly(date: GrampsDate): GrampsDate {
 }
 
 /** The same thing recorded several times is listed once, with each year. */
-function listOf(found: { key: string; what: ListItem["what"]; event?: BriefEvent }[]): Part | null {
+export function listOf(found: { key: string; what: ListItem["what"]; event?: BriefEvent }[]): Part | null {
   const items = new Map<string, ListItem & { from: number }>();
   for (const { key, what, event } of [...found].sort((a, b) => (sortval(a.event) === sortval(b.event) ? 0 : sortval(a.event) - sortval(b.event)))) {
     const item = items.get(key) ?? { what, when: [], from: sortval(event) };
