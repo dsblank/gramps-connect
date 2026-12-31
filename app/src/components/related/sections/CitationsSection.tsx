@@ -6,7 +6,6 @@ import { confirmDialog } from "../../../store/confirmDialog";
 import { attachRefListEntry, detachRefListEntry } from "../../../store/refListApi";
 import { fetchCitationsWithSources, getCachedCitations, type CitationWithSource } from "../../../store/citationsApi";
 import { isEmptyDate } from "../../../store/placeDisplay";
-import { STORAGE_KEYS } from "../../../store/storageKeys";
 import { CITATION_VIEW } from "../../../store/views";
 import { compareCitations, compareSources, type CitationSortKey } from "../../../store/citationSort";
 import { AttachControl } from "../AttachControl";
@@ -14,7 +13,7 @@ import { CitationPasteDialog } from "../CitationPasteDialog";
 import { collectCitations, type CollectedCitation, type CitationVia } from "../citationSources";
 import { displayDate, summaryLine } from "../summary";
 import { SectionShell, RefRow, LINK_STYLE } from "./shared";
-import { useSectionOpen } from "../useSectionOpen";
+import { useSection } from "../useSection";
 import type { OnNavigate, SectionProps } from "../types";
 import { t } from "../../../i18n/i18n";
 
@@ -163,7 +162,7 @@ function AlsoAtLine({ repositories, onNavigate }: { repositories: { name: string
  * The record's own detail request only carries citations without their
  * source, so showing them takes one more request. The section therefore
  * starts closed with just a count (worked out from data already loaded),
- * fetches only while open, and remembers open/closed per browser. "−"
+ * fetches only while open, and remembers open/closed (useSection.ts). "−"
  * removes only the record's own citations; one on an event belongs to that
  * event and is removed from its page. */
 export function CitationsSection({ view, detail, onNavigate, onRefetch }: SectionProps) {
@@ -173,7 +172,8 @@ export function CitationsSection({ view, detail, onNavigate, onRefetch }: Sectio
   const canAttach = hasPermissions("EditObject");
   const canCreate = canAttach && hasPermissions("AddObject");
   const [pasting, setPasting] = useState(false);
-  const [open, setOpen] = useSectionOpen(STORAGE_KEYS.citationsSectionOpen, false);
+  const section = useSection(view.key, "citations", false);
+  const { open } = section;
   const [citations, setCitations] = useState<CitationWithSource[] | null>(() => getCachedCitations(handles, true) ?? null);
   const [error, setError] = useState<string | null>(null);
   const [retry, setRetry] = useState(0);
@@ -205,7 +205,7 @@ export function CitationsSection({ view, detail, onNavigate, onRefetch }: Sectio
   if (collected.length === 0 && !canAttach) return null;
 
   function attached() {
-    if (!open) setOpen(true);
+    section.show();
     onRefetch?.();
   }
 
@@ -278,10 +278,7 @@ export function CitationsSection({ view, detail, onNavigate, onRefetch }: Sectio
   return (
     <SectionShell
       label={t("Citations")}
-      // Nothing to show or hide: a plain label (with just the "+").
-      open={open}
-      onToggle={collected.length > 0 ? () => setOpen(!open) : undefined}
-      count={collected.length}
+      {...section.shell(collected.length)}
       action={canAttach && (
         <>
           <AttachControl

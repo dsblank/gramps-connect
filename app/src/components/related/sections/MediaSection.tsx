@@ -16,6 +16,7 @@ import { MediaRegionDialog } from "../MediaRegionDialog";
 import { MediaThumbnail } from "../MediaThumbnail";
 import { lightboxHandles } from "../mediaPreviewKind";
 import { summaryLine } from "../summary";
+import { useSection } from "../useSection";
 import { SectionShell, RefRow } from "./shared";
 import type { SectionProps } from "../types";
 import { t } from "../../../i18n/i18n";
@@ -45,6 +46,7 @@ import { thisOne, fromThis } from "../../../i18n/typePhrases";
  * Rows carry their real media_list index since a place's overlays are
  * filtered out of the visible list. */
 export function MediaSection({ view, detail, onNavigate, onRefetch }: SectionProps) {
+  const section = useSection(view.key, "media");
   // A Place's own KML overlays get their own dedicated MapOverlaysSection.tsx
   // instead -- filtered out here so a place's attached map overlay doesn't
   // also show up a second time in this plain gallery (where it'd render as
@@ -129,11 +131,17 @@ export function MediaSection({ view, detail, onNavigate, onRefetch }: SectionPro
         message: `${err.message ?? String(err)}. ${t("Find it in the Media list and use + to add it here.")}`,
       });
     }
+    added();
+  }
+
+  function added() {
+    section.show();
     onRefetch?.();
   }
 
   return (
     <SectionShell
+      {...section.shell(rows.length)}
       label={t("Media")}
       action={canAttach && (
         <AttachControl
@@ -146,7 +154,7 @@ export function MediaSection({ view, detail, onNavigate, onRefetch }: SectionPro
           createLabel="media"
           createButtonLabel={t("Upload files")}
           onCreateNew={hasPermissions("AddObject") ? () => openFilePicker((files) => void uploadAndAttach(files)) : undefined}
-          onAttached={() => onRefetch?.()}
+          onAttached={added}
         />
       )}
     >

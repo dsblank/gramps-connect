@@ -16,6 +16,7 @@ import { DateInput } from "../../DateInput";
 import { RecordPicker } from "../../RecordPicker";
 import { pickerResultLabel } from "../../RefPickerField";
 import { summaryLine } from "../summary";
+import { useSection } from "../useSection";
 import { SectionShell, RefRow, LINK_STYLE } from "./shared";
 import type { OnNavigate } from "../types";
 import type { SectionProps } from "../types";
@@ -38,7 +39,8 @@ type Row = { ref: RawRef; target: unknown };
  * dragged by its grip (SortableList.tsx) to reorder -- the first undated
  * one is what titles are built from. The place editors list, add, reorder
  * and remove enclosing places too; dates and "between" are only here. */
-export function ParentPlacesSection({ detail, onNavigate, onRefetch }: SectionProps) {
+export function ParentPlacesSection({ view, detail, onNavigate, onRefetch }: SectionProps) {
+  const section = useSection(view.key, "parentPlaces");
   const order = useOptimisticOrder<Row>(zipRefs(detail.placeref_list, detail.extended?.places), detail);
   const rows = order.rows;
   const canEdit = hasPermissions("EditObject");
@@ -58,6 +60,7 @@ export function ParentPlacesSection({ detail, onNavigate, onRefetch }: SectionPr
       const token = await getToken();
       if (insertAt == null || between == null) await addEnclosingPlace(token, detail.handle, handle);
       else await insertEnclosingLevel(token, detail.handle, insertAt, between, handle);
+      section.show();
       onRefetch?.();
     })?.("");
   }
@@ -101,9 +104,41 @@ export function ParentPlacesSection({ detail, onNavigate, onRefetch }: SectionPr
     <PlaceHierarchyTree detail={detail} onNavigate={onNavigate} />
     <SectionShell
       label={t("Enclosing places")}
+      {...section.shell(rows.length)}
       action={canEdit && (
         <CircleGlyphButton glyph="+" label={t("Add an enclosing place")} onClick={() => setAdding(true)} />
       )}
+      dialogs={<>
+        {adding && (
+          <AddEnclosingPlaceDialog
+            rows={rows}
+            busy={busy}
+            onClose={() => setAdding(false)}
+            onCreate={canCreate ? handleCreate : undefined}
+            onAdd={async (picked, insertAt) => {
+              await run((token) =>
+                insertAt == null
+                  ? addEnclosingPlace(token, detail.handle, picked)
+                  : insertEnclosingLevel(token, detail.handle, insertAt, rows[insertAt].ref.ref, picked)
+              );
+              section.show();
+              setAdding(false);
+            }}
+          />
+        )}
+        {datingIndex != null && rows[datingIndex] && (
+          <EnclosingDateDialog
+            row={rows[datingIndex]}
+            busy={busy}
+            onClose={() => setDatingIndex(null)}
+            onSave={async (date) => {
+              const index = datingIndex;
+              await run((token) => setEnclosingPlaceDate(token, detail.handle, index, rows[index].ref.ref, date));
+              setDatingIndex(null);
+            }}
+          />
+        )}
+      </>}
     >
       <SortableList
         keys={rows.map((row) => row.ref.ref)}
@@ -132,34 +167,6 @@ export function ParentPlacesSection({ detail, onNavigate, onRefetch }: SectionPr
         <Text size="xs" c="dimmed">
           {t("Titles use the first enclosing place whose date fits (an undated one always fits).")}
         </Text>
-      )}
-      {adding && (
-        <AddEnclosingPlaceDialog
-          rows={rows}
-          busy={busy}
-          onClose={() => setAdding(false)}
-          onCreate={canCreate ? handleCreate : undefined}
-          onAdd={async (picked, insertAt) => {
-            await run((token) =>
-              insertAt == null
-                ? addEnclosingPlace(token, detail.handle, picked)
-                : insertEnclosingLevel(token, detail.handle, insertAt, rows[insertAt].ref.ref, picked)
-            );
-            setAdding(false);
-          }}
-        />
-      )}
-      {datingIndex != null && rows[datingIndex] && (
-        <EnclosingDateDialog
-          row={rows[datingIndex]}
-          busy={busy}
-          onClose={() => setDatingIndex(null)}
-          onSave={async (date) => {
-            const index = datingIndex;
-            await run((token) => setEnclosingPlaceDate(token, detail.handle, index, rows[index].ref.ref, date));
-            setDatingIndex(null);
-          }}
-        />
       )}
     </SectionShell>
     </>
@@ -190,6 +197,7 @@ type ProfilePlace = { gramps_id?: string; name?: string; type?: string };
  * query, only when actually clicked). */
 function PlaceHierarchyTree({ detail, onNavigate }: { detail: SectionProps["detail"]; onNavigate: OnNavigate }) {
   const chain = ((detail.profile?.parent_places as ProfilePlace[] | undefined) ?? []);
+  const section = useSection("place", "placeHierarchy");
   const [busyId, setBusyId] = useState<string | null>(null);
   if (chain.length < 2) return null;
   const firstParentHandle = (detail.placeref_list as RawRef[] | undefined)?.[0]?.ref;
@@ -227,7 +235,7 @@ function PlaceHierarchyTree({ detail, onNavigate }: { detail: SectionProps["deta
   ];
 
   return (
-    <SectionShell label={t("Place hierarchy")}>
+    <SectionShell label={t("Place hierarchy")} {...section.shell(true)}>
       <Stack gap={TREE_ROW_GAP}>
         {rows.map(({ entry, nearestIndex }, depth) => (
           <Group

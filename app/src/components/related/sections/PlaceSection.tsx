@@ -4,6 +4,7 @@ import { setRefField } from "../../../store/refListApi";
 import { PLACE_VIEW } from "../../../store/views";
 import { SetFieldControl } from "../AttachControl";
 import { summaryLine } from "../summary";
+import { useSection } from "../useSection";
 import { SectionShell, RefRow } from "./shared";
 import type { SectionProps } from "../types";
 import { t } from "../../../i18n/i18n";
@@ -23,6 +24,7 @@ import { thisOne } from "../../../i18n/typePhrases";
  * own field config, so clearing it is a legitimate state, not just a
  * fix-up for malformed data. */
 export function PlaceSection({ view, detail, onNavigate, onRefetch }: SectionProps) {
+  const section = useSection(view.key, "place");
   const place = detail.extended?.place as { handle?: string } | undefined;
   const canEdit = hasPermissions("EditObject");
   if (!place?.handle && !canEdit) return null;
@@ -35,8 +37,14 @@ export function PlaceSection({ view, detail, onNavigate, onRefetch }: SectionPro
     onRefetch?.();
   }
 
+  function added() {
+    section.show();
+    onRefetch?.();
+  }
+
   return (
     <SectionShell
+      {...section.shell(!!place?.handle)}
       label={t("Place")}
       action={!place?.handle && (
         <SetFieldControl
@@ -46,7 +54,7 @@ export function PlaceSection({ view, detail, onNavigate, onRefetch }: SectionPro
           field="place"
           itemLabel="a place"
           createType="place"
-          onSet={() => onRefetch?.()}
+          onSet={added}
           iconOnly
         />
       )}

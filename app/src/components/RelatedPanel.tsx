@@ -760,7 +760,7 @@ export function RelatedPanel({
       {view.key === "topics" && (
         <>
           <LinkObjectControl topicHandle={detail.handle} onLinked={() => setRefetchNonce((n) => n + 1)} />
-          <TopicLinksSection detail={detail} onNavigate={onNavigate} onRefetch={() => setRefetchNonce((n) => n + 1)} />
+          <TopicLinksSection collapsible detail={detail} onNavigate={onNavigate} onRefetch={() => setRefetchNonce((n) => n + 1)} />
         </>
       )}
       {view.key === "casefile" && <CaseFileSection detail={detail} onNavigate={onNavigate} />}

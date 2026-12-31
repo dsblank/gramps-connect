@@ -22,12 +22,12 @@ import { t } from "../../../i18n/i18n";
 // wants the exact same look for its own onNavigate-driven rows.
 export const LINK_STYLE = { display: "inline", width: "auto", textAlign: "left" } as const;
 
-/** A label over its children. Normally static, with no item count (the list
- * underneath is always visible). A section whose list costs a request to
- * show (CitationsSection) or can get long (EventsSection) passes `onToggle`
- * instead (see useSectionOpen.ts): the label becomes a chevron toggle with
- * `count` after it, and the children aren't rendered at all while closed,
- * so a closed section costs nothing.
+/** A label over its children. The pane's sections pass useSection.ts's
+ * `shell()`: with something to show, the label is a chevron toggle with
+ * `count` after it, and the children aren't rendered at all while closed.
+ * So a dialog that something on the label's row opens goes in `dialogs`,
+ * not among the children. Without `onToggle` (a dialog's own sections, or
+ * nothing to show) the label is plain and the children always visible.
  *
  * `action` sits on the label's own row, right after it (not right-aligned:
  * on a wide pane that would strand it far from the label it belongs to) --
@@ -38,10 +38,12 @@ export const LINK_STYLE = { display: "inline", width: "auto", textAlign: "left" 
  * wording survives as that "+"'s own tooltip/aria-label. Children are
  * optional -- a section with nothing to list and only an `action` renders
  * as just its header row, no empty body spacing under it. */
-export function SectionShell({ label, action, children, open, onToggle, count }: {
+export function SectionShell({ label, action, children, dialogs, open, onToggle, count }: {
   label: string;
   action?: ReactNode;
   children?: ReactNode;
+  /** Rendered whether open or closed. */
+  dialogs?: ReactNode;
   /** With `onToggle`: whether the body is shown. */
   open?: boolean;
   onToggle?: () => void;
@@ -66,6 +68,7 @@ export function SectionShell({ label, action, children, open, onToggle, count }:
         {action}
       </Group>
       {shown && hasContent(children) && <Stack gap="sm" pl="md" pt={4}>{children}</Stack>}
+      {dialogs}
     </div>
   );
 }

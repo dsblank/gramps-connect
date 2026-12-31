@@ -1,4 +1,5 @@
 import { Group, Text } from "@mantine/core";
+import { useSection } from "../useSection";
 import { SectionShell } from "./shared";
 import { displayDate } from "../summary";
 import type { SectionProps } from "../types";
@@ -29,11 +30,12 @@ interface LdsOrd {
  * aren't surfaced here as links -- same scope AttributesSection/
  * AddressesSection already settled for other inline-structured-data
  * sections; not worth a per-entry fetch for how rarely this is populated. */
-export function LdsOrdinancesSection({ detail }: SectionProps) {
+export function LdsOrdinancesSection({ view, detail }: SectionProps) {
+  const section = useSection(view.key, "ldsOrdinances");
   const ords = (detail.lds_ord_list as LdsOrd[] | undefined) ?? [];
   if (ords.length === 0) return null;
   return (
-    <SectionShell label={t("LDS Ordinances")}>
+    <SectionShell label={t("LDS Ordinances")} {...section.shell(ords.length)}>
       {ords.map((ord, i) => {
         const parts = [displayDate(ord.date), ord.temple, STATUS_LABELS[ord.status] && t(STATUS_LABELS[ord.status])].filter(Boolean);
         return (

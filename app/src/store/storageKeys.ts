@@ -59,6 +59,10 @@ const DEFS = {
   // Superseded by newsCheck; still read so an old "off" carries over.
   grampletStoreCheck: { key: `${P}grampletStoreCheck`, tag: "setting" },
   newsCheck: { key: `${P}newsCheck`, tag: "setting" },
+  // Sections of the pane beside a list, open or closed, per list
+  // (related/useSection.ts).
+  sectionOpen: { key: `${P}sectionOpen:`, prefix: true, tag: "setting" },
+  // Superseded by sectionOpen; still read so an old choice carries over.
   citationsSectionOpen: { key: `${P}citationsSectionOpen`, tag: "setting" },
   eventsSectionOpen: { key: `${P}eventsSectionOpen`, tag: "setting" },
   imageDetailsSectionOpen: { key: `${P}imageDetailsSectionOpen`, tag: "setting" },
@@ -119,6 +123,7 @@ export const STORAGE_KEYS = Object.fromEntries(
 ) as Record<ExactName, string>;
 
 export const viewGrampletPanelCollapsedKey = (viewKey: string) => `${DEFS.viewGrampletPanelCollapsed.key}${viewKey}`;
+export const sectionOpenKey = (viewKey: string, section: string) => `${DEFS.sectionOpen.key}${viewKey}:${section}`;
 export const viewGrampletWindowGeometryKey = (grampletId: string) =>
   `${DEFS.viewGrampletWindowGeometry.key}${grampletId}`;
 export const grampletWindowGeometryKey = (grampletId: string) => `${DEFS.grampletWindowGeometry.key}${grampletId}`;

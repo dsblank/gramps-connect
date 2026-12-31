@@ -24,6 +24,7 @@ import {
   type RepositoryFields,
   type SourceFields,
 } from "../../../store/citationFormat";
+import { useSection } from "../useSection";
 import { SectionShell } from "./shared";
 import { CitationLinesView, CopyCitationButton, plainLines } from "../CitationLines";
 import { CitationFormatDialog, type FormatScope } from "../CitationFormatDialog";
@@ -69,6 +70,7 @@ async function setRecordAttribute(view: ViewConfig, handle: string, type: string
  * Gramps' report endnotes print them; on a Source, just the source line.
  * Editors paste text and pick the format here; Copy copies what's shown. */
 export function FormattedCitationSection({ type, view, detail, onRefetch }: SectionProps) {
+  const section = useSection(view.key, "formatted");
   const settings = useDisplaySettings();
   useDisplayFormatVersion(); // dates follow the tree's date format
   // The pasted text, split into parts again, while its dialog is open.
@@ -196,6 +198,7 @@ export function FormattedCitationSection({ type, view, detail, onRefetch }: Sect
 
   return (
     <SectionShell
+      {...section.shell(shown.length > 0 || loading || (!pasted && !!templated.error))}
       label={type === "citation" ? t("Formatted citation") : t("Formatted source")}
       action={
         <Group gap={4}>
@@ -237,6 +240,47 @@ export function FormattedCitationSection({ type, view, detail, onRefetch }: Sect
           )}
         </Group>
       }
+      dialogs={<>
+        {choosing && source?.handle && (
+          <CitationFormatDialog
+            settings={settings}
+            isCitation={type === "citation"}
+            source={source}
+            citationHandle={type === "citation" ? detail.handle : undefined}
+            citationFields={citationFields}
+            sourceAsks={sourceAsks}
+            citationAsks={citationAsks}
+            pastedText={pastedText}
+            onCancel={() => setChoosing(false)}
+            onApply={async (scope, name) => {
+              await chooseFormat(scope, name);
+              setChoosing(false);
+            }}
+          />
+        )}
+        <DocumentationDialog opened={helpOpen} onClose={() => setHelpOpen(false)} initialPage="Citations" />
+        {reopened && (
+          <CitationPasteDialog
+            opened
+            title={pastedText ? t("Edit pasted text") : t("Paste its text")}
+            initial={reopened}
+            onClose={() => setReopened(null)}
+            onSave={async (text, parts, existing, repository) => {
+              const message = t("Split a pasted citation into elements");
+              const transaction = await saveReopened(detail.handle, text, parts, reopened.found, existing, message, repository);
+              onRefetch?.();
+              showUndoNotice({
+                message: t("Saved the citation's elements."),
+                transaction,
+                undoMessage: `${t("Undo")}: ${message}`,
+                undoneMessage: t("Undone."),
+                conflictMessage: t("Couldn't undo: this citation was changed since."),
+                onUndone: () => onRefetch?.(),
+              });
+            }}
+          />
+        )}
+      </>}
     >
       {shown.length > 0 && <CitationLinesView lines={shown} />}
       {loading && <Loader size="xs" />}
@@ -260,45 +304,6 @@ export function FormattedCitationSection({ type, view, detail, onRefetch }: Sect
           version={`${detail.change}:${source.change}`}
           onUseForCitation={(name) => chooseFormat("citation", name)}
           onChanged={() => onRefetch?.()}
-        />
-      )}
-      {choosing && source?.handle && (
-        <CitationFormatDialog
-          settings={settings}
-          isCitation={type === "citation"}
-          source={source}
-          citationHandle={type === "citation" ? detail.handle : undefined}
-          citationFields={citationFields}
-          sourceAsks={sourceAsks}
-          citationAsks={citationAsks}
-          pastedText={pastedText}
-          onCancel={() => setChoosing(false)}
-          onApply={async (scope, name) => {
-            await chooseFormat(scope, name);
-            setChoosing(false);
-          }}
-        />
-      )}
-      <DocumentationDialog opened={helpOpen} onClose={() => setHelpOpen(false)} initialPage="Citations" />
-      {reopened && (
-        <CitationPasteDialog
-          opened
-          title={pastedText ? t("Edit pasted text") : t("Paste its text")}
-          initial={reopened}
-          onClose={() => setReopened(null)}
-          onSave={async (text, parts, existing, repository) => {
-            const message = t("Split a pasted citation into elements");
-            const transaction = await saveReopened(detail.handle, text, parts, reopened.found, existing, message, repository);
-            onRefetch?.();
-            showUndoNotice({
-              message: t("Saved the citation's elements."),
-              transaction,
-              undoMessage: `${t("Undo")}: ${message}`,
-              undoneMessage: t("Undone."),
-              conflictMessage: t("Couldn't undo: this citation was changed since."),
-              onUndone: () => onRefetch?.(),
-            });
-          }}
         />
       )}
     </SectionShell>

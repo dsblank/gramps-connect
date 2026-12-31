@@ -10,6 +10,7 @@ import { loadParentName } from "../../../store/surnameGuess";
 import { CircleGlyphButton } from "../../CircleGlyphButton";
 import { SetFieldControl } from "../AttachControl";
 import { PersonPickDialog } from "../PersonPickDialog";
+import { useSection } from "../useSection";
 import { SectionShell, RefRow, PairGroup, FamilyCard } from "./shared";
 import { summaryLine, withGrampsId } from "../summary";
 import type { OnNavigate, SectionProps } from "../types";
@@ -88,6 +89,12 @@ function ParentFamilyPair({ profileFamily, rawFamily, childHandle, onNavigate, o
  * so drilling into a specific parent as an individual is a real "go
  * deeper" step, not a circular one. */
 export function ParentsSection({ type, view, detail, onNavigate, onRefetch }: SectionProps) {
+  const section = useSection(type, "parents");
+  function added() {
+    section.show();
+    onRefetch?.();
+  }
+
   if (type === "family") {
     // `{}` rather than absent when a family has no father/mother -- see
     // PlaceSection's doc comment on this gramps-web-api convention.
@@ -106,7 +113,7 @@ export function ParentsSection({ type, view, detail, onNavigate, onRefetch }: Se
 
     const children = ((detail.child_ref_list as RawRef[] | undefined) ?? []).map((r) => r.ref);
     return (
-      <SectionShell label={t("Parents")}>
+      <SectionShell label={t("Parents")} {...section.shell(!!(father?.handle || mother?.handle))}>
         <PairGroup>
           {father?.handle ? (
             <RefRow
@@ -126,7 +133,7 @@ export function ParentsSection({ type, view, detail, onNavigate, onRefetch }: Se
               createType="person"
               createData={{ gender: MALE }}
               startName={() => loadParentName("father", children)}
-              onSet={() => onRefetch?.()}
+              onSet={added}
             />
           ) : null}
           {mother?.handle ? (
@@ -147,7 +154,7 @@ export function ParentsSection({ type, view, detail, onNavigate, onRefetch }: Se
               createType="person"
               createData={{ gender: FEMALE }}
               startName={() => loadParentName("mother", children)}
-              onSet={() => onRefetch?.()}
+              onSet={added}
             />
           ) : null}
         </PairGroup>
@@ -164,7 +171,7 @@ export function ParentsSection({ type, view, detail, onNavigate, onRefetch }: Se
   const primaryHandle = primary?.handle;
   const hasPrimary = !!primaryHandle && (canEdit || !!(primary?.father?.handle || primary?.mother?.handle));
   if (!hasPrimary && others.length === 0) {
-    return canEdit ? <NoParentsYet child={detail.handle} onRefetch={onRefetch} /> : null;
+    return canEdit ? <NoParentsYet child={detail.handle} onRefetch={added} /> : null;
   }
 
   const rawPrimary = detail.extended?.primary_parent_family as { child_ref_list?: RawRef[] } | undefined;
@@ -174,7 +181,7 @@ export function ParentsSection({ type, view, detail, onNavigate, onRefetch }: Se
   const rawParentFamilies = (detail.extended?.parent_families as ({ handle: string; child_ref_list?: RawRef[] })[] | undefined) ?? [];
 
   return (
-    <SectionShell label={t("Parents")}>
+    <SectionShell label={t("Parents")} {...section.shell(true)}>
       <Stack gap="md">
         {hasPrimary && primary && (
           <ParentFamilyPair profileFamily={primary} rawFamily={rawPrimary} childHandle={detail.handle} onNavigate={onNavigate} onRefetch={onRefetch} />

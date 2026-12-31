@@ -20,6 +20,7 @@ import { StoryOptionsDialog } from "../StoryOptionsDialog";
 import { NoteText } from "../NoteText";
 import { summaryLine, withGrampsId } from "../summary";
 import type { StyledText } from "../../../store/styledText";
+import { useSection } from "../useSection";
 import { SectionShell, RefRow, zipHandles } from "./shared";
 import type { SectionProps } from "../types";
 import { t } from "../../../i18n/i18n";
@@ -142,6 +143,9 @@ function AddStoryControl({ view, detail, onAttached }: { view: SectionProps["vie
  * "topics" rather than "note" -- otherwise a click lands on the general
  * Notes view instead of that Topic's own chat page. */
 export function NotesSection({ view, detail, onNavigate, onRefetch }: SectionProps) {
+  const notesSection = useSection(view.key, "notes");
+  const discussionsSection = useSection(view.key, "discussions");
+  const storiesSection = useSection(view.key, "stories");
   const simplePage = useSimplePage() && view.key === "person";
   const rows = zipHandles<RawNote>(detail.note_list, detail.extended?.notes);
   const isTopic = (target: RawNote) => target?.type === TOPIC_TYPE;
@@ -222,6 +226,7 @@ export function NotesSection({ view, detail, onNavigate, onRefetch }: SectionPro
       {(noteRows.length > 0 || canAttach) && (
         <SectionShell
           label={t("Notes")}
+          {...notesSection.shell(noteRows.length)}
           action={canAttach && (
             <AttachControl
               targetView={view}
@@ -230,7 +235,10 @@ export function NotesSection({ view, detail, onNavigate, onRefetch }: SectionPro
               listField="note_list"
               itemLabel="a note"
               createType="note"
-              onAttached={() => onRefetch?.()}
+              onAttached={() => {
+                notesSection.show();
+                onRefetch?.();
+              }}
             />
           )}
         >
@@ -267,7 +275,7 @@ export function NotesSection({ view, detail, onNavigate, onRefetch }: SectionPro
         </SectionShell>
       )}
       {(topicRows.length > 0 || aboutRows.length > 0) && (
-        <SectionShell label={t("Discussions")}>
+        <SectionShell label={t("Discussions")} {...discussionsSection.shell(topicRows.length + aboutRows.length)}>
           <SortableList
             keys={topicRows.map((r) => r.handle)}
             onMove={(from, to) => handleMove(topicOrder, from, to)}
@@ -314,8 +322,16 @@ export function NotesSection({ view, detail, onNavigate, onRefetch }: SectionPro
       {!simplePage && (storyRows.length > 0 || canAddStory) && (
         <SectionShell
           label={t("Stories")}
+          {...storiesSection.shell(storyRows.length)}
           action={canAddStory && (
-            <AddStoryControl view={view} detail={detail} onAttached={() => onRefetch?.()} />
+            <AddStoryControl
+              view={view}
+              detail={detail}
+              onAttached={() => {
+                storiesSection.show();
+                onRefetch?.();
+              }}
+            />
           )}
         >
           <SortableList

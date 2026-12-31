@@ -9,6 +9,7 @@ import { displayPlaceTitle, formatDisplayDate, useDisplayFormatVersion } from ".
 import { summaryText } from "../summary";
 import type { SectionProps } from "../types";
 import { useSaveImageDate } from "../useSaveImageDate";
+import { useSection } from "../useSection";
 import { RefRow, SectionShell } from "./shared";
 
 /** Past this many years a likely date says why it's so wide. */
@@ -35,7 +36,8 @@ function limitText({ year, person: { name }, because, date }: Limit, side: "befo
  * made, where, and what it might show, each with why
  * (store/photoMatch/imageFacts.ts). Nothing until someone is marked, or
  * when their records have nothing to say. */
-export function ImageFactsSection({ detail, onNavigate, onRefetch }: SectionProps) {
+export function ImageFactsSection({ view, detail, onNavigate, onRefetch }: SectionProps) {
+  const section = useSection(view.key, "imageFacts");
   useDisplayFormatVersion();
   const { maxAge } = useDisplaySettings().living;
   const [facts, setFacts] = useState<LoadedFacts | null>(null);
@@ -64,7 +66,7 @@ export function ImageFactsSection({ detail, onNavigate, onRefetch }: SectionProp
   const who = (handles: string[]) => handles.map((h) => names.get(h)).filter(Boolean).join("; ");
 
   return (
-    <SectionShell label={t("What the image tells us")}>
+    <SectionShell label={t("What the image tells us")} {...section.shell(true)}>
       {(likely || limits.length > 0) && (
         <Stack gap={2}>
           {likely && (

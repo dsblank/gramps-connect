@@ -14,6 +14,7 @@ import { CircleGlyphButton } from "../../CircleGlyphButton";
 import { RecordPicker } from "../../RecordPicker";
 import { pickerResultLabel } from "../../RefPickerField";
 import { CompareModal } from "../CompareModal";
+import { useSection } from "../useSection";
 import { SectionShell, RefRow } from "./shared";
 import type { SectionProps } from "../types";
 import { t } from "../../../i18n/i18n";
@@ -55,6 +56,7 @@ function imageOnlyExpr(selfHandle: string): (term: string) => string | null {
  * enforced here too in case a future config change adds it elsewhere by
  * mistake. */
 export function ComparisonsSection({ type, detail, onNavigate, onRefetch }: SectionProps) {
+  const section = useSection(type, "comparisons");
   const targets = type === "media" || type === "generated" ? comparisonTargets(detail.attribute_list) : [];
   const [targetObjs, setTargetObjs] = useState<Record<string, MediaSummary>>({});
   const [pickerOpened, setPickerOpened] = useState(false);
@@ -63,7 +65,7 @@ export function ComparisonsSection({ type, detail, onNavigate, onRefetch }: Sect
   const targetsKey = targets.join(",");
 
   useEffect(() => {
-    if (targets.length === 0) return;
+    if (!section.open || targets.length === 0) return;
     let cancelled = false;
     (async () => {
       const token = await getToken();
@@ -83,7 +85,7 @@ export function ComparisonsSection({ type, detail, onNavigate, onRefetch }: Sect
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [targetsKey]);
+  }, [targetsKey, section.open]);
 
   if (type !== "media" && type !== "generated") return null;
   if (targets.length === 0 && !canEdit) return null;
@@ -92,7 +94,7 @@ export function ComparisonsSection({ type, detail, onNavigate, onRefetch }: Sect
     setPickerOpened(false);
     const token = await getToken();
     await attachComparison(token, detail.handle, item.handle);
-    onRefetch?.();
+    added();
   }
 
   // "+" > Upload image: the file becomes a new Media record, then the two
@@ -114,7 +116,7 @@ export function ComparisonsSection({ type, detail, onNavigate, onRefetch }: Sect
         message: `${err.message ?? String(err)}. ${t("Find it in the Media list and use + to add it here.")}`,
       });
     }
-    onRefetch?.();
+    added();
   }
 
   async function handleRemove(targetHandle: string) {
@@ -124,8 +126,14 @@ export function ComparisonsSection({ type, detail, onNavigate, onRefetch }: Sect
     onRefetch?.();
   }
 
+  function added() {
+    section.show();
+    onRefetch?.();
+  }
+
   return (
     <SectionShell
+      {...section.shell(targets.length)}
       label={t("Comparisons")}
       action={canEdit && (
         <>

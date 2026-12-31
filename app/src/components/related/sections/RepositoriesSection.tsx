@@ -9,6 +9,7 @@ import { AttachControl } from "../AttachControl";
 import { RefEditDialog } from "../RefEditDialog";
 import { SortableList, useOptimisticOrder } from "../../SortableList";
 import { summaryLine } from "../summary";
+import { useSection } from "../useSection";
 import { SectionShell, RefRow } from "./shared";
 import type { SectionProps } from "../types";
 import { t } from "../../../i18n/i18n";
@@ -27,6 +28,7 @@ import { thisOne } from "../../../i18n/typePhrases";
  * PUT per drop via moveRefListEntry: one undoable transaction, keeping
  * each RepoRef's call number and media type. */
 export function RepositoriesSection({ view, detail, onNavigate, onRefetch }: SectionProps) {
+  const section = useSection(view.key, "repositories");
   const order = useOptimisticOrder(zipRefs(detail.reporef_list, detail.extended?.repositories), detail);
   const rows = order.rows;
   const [editingRef, setEditingRef] = useState<RawRef | null>(null);
@@ -63,8 +65,14 @@ export function RepositoriesSection({ view, detail, onNavigate, onRefetch }: Sec
     }
   }
 
+  function added() {
+    section.show();
+    onRefetch?.();
+  }
+
   return (
     <SectionShell
+      {...section.shell(rows.length)}
       label={t("Repositories")}
       action={canEdit && (
         <AttachControl
@@ -75,7 +83,7 @@ export function RepositoriesSection({ view, detail, onNavigate, onRefetch }: Sec
           buildEntry={(handle) => ({ _class: "RepoRef", ref: handle, call_number: "", media_type: "" })}
           itemLabel="a repository"
           createType="repository"
-          onAttached={() => onRefetch?.()}
+          onAttached={added}
         />
       )}
     >

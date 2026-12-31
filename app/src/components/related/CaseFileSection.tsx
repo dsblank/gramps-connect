@@ -7,6 +7,7 @@ import { GRAMPS_CLASSES, type GrampsClass } from "../../store/board/records";
 import { titleOf } from "../../store/board/view";
 import { recordLinkedJson, type StyledText } from "../../store/styledText";
 import { VIEWS } from "../../store/views";
+import { useSection } from "./useSection";
 import { RefRow, SectionShell } from "./sections/shared";
 import { withGrampsId } from "./summary";
 import type { OnNavigate } from "./types";
@@ -37,6 +38,8 @@ type State =
  * (maybe private) is only counted. Shows the saved case, never this
  * browser's unsaved loose ends. */
 export function CaseFileSection({ detail, onNavigate }: { detail: ObjectDetail; onNavigate: OnNavigate }) {
+  const boardSection = useSection("casefile", "board");
+  const stickiesSection = useSection("casefile", "stickies");
   // Through its links, so a merged record's card shows the one kept.
   const text = recordLinkedJson(detail.text as StyledText | undefined);
   const noteChange = typeof detail.change === "number" ? detail.change : 0;
@@ -67,7 +70,7 @@ export function CaseFileSection({ detail, onNavigate }: { detail: ObjectDetail; 
 
   return (
     <>
-      <SectionShell label={t("On the board")} count={count}>
+      <SectionShell label={t("On the board")} {...boardSection.shell(count)}>
         {count === 0 && <Text size="sm" c="dimmed">{t("Nothing is pinned on this board yet.")}</Text>}
         {byClass.map(([cls, cards]) => (
           <div key={cls}>
@@ -111,7 +114,7 @@ export function CaseFileSection({ detail, onNavigate }: { detail: ObjectDetail; 
         )}
       </SectionShell>
       {file.stickies.length > 0 && (
-        <SectionShell label={t("Sticky notes")} count={file.stickies.length}>
+        <SectionShell label={t("Sticky notes")} {...stickiesSection.shell(file.stickies.length)}>
           {file.stickies.map((s) => (
             <Paper key={s.id} p="xs" withBorder style={{ background: "var(--mantine-color-yellow-light)", whiteSpace: "pre-wrap" }}>
               <Text size="sm">{s.text || t("(empty)")}</Text>

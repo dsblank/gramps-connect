@@ -43,7 +43,8 @@ function show(detail: ObjectDetail) {
   return renderWithProviders(<ParticipantsSection type="event" view={EVENT_VIEW} detail={detail} onNavigate={vi.fn()} />);
 }
 
-const names = () => screen.getAllByRole("button").map((b) => b.textContent);
+// Without the section's own toggle.
+const names = () => screen.getAllByRole("button").filter((b) => !b.hasAttribute("aria-expanded")).map((b) => b.textContent);
 
 describe("ParticipantsSection", () => {
   it("shows each participant's attributes for this event, and nothing for one without", () => {
