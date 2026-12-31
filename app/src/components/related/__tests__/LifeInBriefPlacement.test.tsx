@@ -58,12 +58,13 @@ describe("a person's life in a few sentences", () => {
 
   it("is just above Parents on a family's page in Researcher mode", async () => {
     mode.now = "full";
-    expect(await pageFrom(true, FAMILY_VIEW)).toContain("COUPLE[parents]");
+    expect(await pageFrom(true, FAMILY_VIEW)).toContain("COUPLEREAD[parents]");
   });
 
   it("comes first on a family's page in Viewer mode", async () => {
     mode.now = "simple";
     const text = await pageFrom(true, FAMILY_VIEW);
+    expect(text).toContain("COUPLEREAD");
     expect(text.split("COUPLE")).toHaveLength(2);
     expect(text.indexOf("COUPLE")).toBeLessThan(text.indexOf("[parents]"));
   });

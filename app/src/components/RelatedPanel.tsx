@@ -659,7 +659,7 @@ export function RelatedPanel({
   const Brief = view.key === "person" ? LifeInBrief : view.key === "family" ? FamilyInBrief : null;
   const brief = Brief && actions && <Brief key={`brief-${detail.handle}`} detail={detail} onNavigate={onNavigate} />;
   // Always below the paragraph.
-  const readAbout = view.key === "person" && <ReadAbout key={`read-${detail.handle}`} detail={detail} onNavigate={onNavigate} />;
+  const readAbout = (view.key === "person" || view.key === "family") && <ReadAbout key={`read-${detail.handle}`} detail={detail} onNavigate={onNavigate} />;
 
   const body = (
     <Stack gap="md" p="md">

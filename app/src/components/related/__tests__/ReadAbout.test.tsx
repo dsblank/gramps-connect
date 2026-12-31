@@ -27,6 +27,13 @@ describe("ReadAbout", () => {
     expect(screen.getAllByText("Anna's story")).toHaveLength(1);
   });
 
+  it("lists a family's under Read more", async () => {
+    const { primary_name: _none, ...family } = person([story("S", "Their story")]) as Record<string, unknown>;
+    renderWithProviders(<ReadAbout detail={family as unknown as ObjectDetail} onNavigate={() => {}} />);
+    expect(screen.getByText("Read more")).toBeInTheDocument();
+    expect(screen.getByText("Their story")).toBeInTheDocument();
+  });
+
   it("shows nothing when there's nothing to read", () => {
     renderWithProviders(<ReadAbout detail={person([{ handle: "N", type: "General" }])} onNavigate={() => {}} />);
     expect(screen.queryByText(/Read/)).toBeNull();
