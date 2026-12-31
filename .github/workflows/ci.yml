@@ -64,3 +64,6 @@ jobs:
       - name: Build app/
         run: npm run build -w app
 
+      # Only a production build minifies the CSS, so nothing above sees it.
+      - name: Check the built CSS
+        run: node app/scripts/check-built-css.mjs

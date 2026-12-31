@@ -29,7 +29,15 @@ export default defineConfig({
   },
   // The browsers Vite 5 built for. Vite 8's own default leaves out older
   // ones, such as Safari before 16.4, that people may still have.
-  build: { target: ["es2020", "edge88", "firefox78", "chrome87", "safari14"] },
+  build: {
+    target: ["es2020", "edge88", "firefox78", "chrome87", "safari14"],
+    // Not Vite 8's default, Lightning CSS: for the browsers above it rewrites
+    // light-dark() into variables that only it defines, and only where it
+    // sees a plain `color-scheme: light dark`. Mantine sets color-scheme
+    // through a variable, so every light-dark() color was lost (#425).
+    // scripts/check-built-css.mjs checks this in CI.
+    cssMinify: "esbuild",
+  },
   // Default worker output format ("iife") can't code-split -- pyodideWorker.ts
   // (PoC, see src/pyodidePoc/) imports "pyodide", whose loader dynamically
   // imports Node builtins that Vite splits into their own externalized
