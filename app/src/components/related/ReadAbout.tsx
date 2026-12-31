@@ -1,6 +1,7 @@
-// "Read about Anna": the stories and articles a person is in, near the top
-// of their page. The same ones are under Notes and Referenced by, where a
-// relative wouldn't think to look.
+// "Read about Anna": the stories and articles a person or family is in, below
+// the few sentences about them. The same ones are under Notes and Referenced
+// by, where a relative wouldn't think to look. A family's says "Read more",
+// right under a title with both names.
 import { useEffect, useState } from "react";
 import { Anchor, Group, Image, Paper, Stack, Text } from "@mantine/core";
 import iconStory from "../../assets/icons/story-book.svg";

@@ -78,7 +78,9 @@ export function HomeView() {
 function NoTreeYet() {
   const [manageOpened, setManageOpened] = useState(false);
   return (
-    <Box p="md">
+    // No side padding of its own: the heading lines up with the tree's name
+    // in the top bar, like a list's name does.
+    <Box py="md">
       <Title order={2} mb="md">{t("Home")}</Title>
       <Paper withBorder p="lg" radius="md" maw={560}>
         <Stack gap="sm" align="flex-start">
@@ -232,7 +234,9 @@ function TreeHome() {
   }, []);
 
   return (
-    <Box p="md">
+    // No side padding of its own: the heading lines up with the tree's name
+    // in the top bar, like a list's name does.
+    <Box py="md">
       <Title order={2} mb="md">{t("Home")}</Title>
 
       {stage === "loading" && (
