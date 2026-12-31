@@ -7,7 +7,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { AppShell, Box, Center, Group, Image, Loader, Stack, Title } from "@mantine/core";
+import { AppShell, Box, Center, Loader } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 import { EVENT_VIEW, PLACE_VIEW, VIEWS, type ViewConfig } from "./store/views";
@@ -30,7 +30,7 @@ import { MenuBar } from "./components/MenuBar";
 import { UserMenu } from "./components/UserMenu";
 import { GrampsTreeStatus } from "./components/GrampsTreeStatus";
 import { ActiveUsers } from "./components/ActiveUsers";
-import { HistoryNav } from "./components/HistoryNav";
+import { AppHeader, HEADER_ROW_HEIGHT, HEADER_TWO_ROW_HEIGHT } from "./components/AppHeader";
 import { FilterBar } from "./components/FilterBar";
 import { ListHeader } from "./components/ListHeader";
 import { CardList } from "./components/CardList";
@@ -84,7 +84,6 @@ import { showGrampletStoreNewsToast } from "./pyodidePoc/GrampletStoreNewsToast"
 import { ExternalSearchWindow } from "./components/related/ExternalSearchWindow";
 import { RelationshipWindow } from "./components/related/RelationshipWindow";
 import { OBJECT_QUERY_ENDPOINTS } from "./pyodidePoc/objectEndpoints";
-import logo from "./assets/icons/gramps-connect-logo.svg";
 import { STORAGE_KEYS } from "./store/storageKeys";
 import { openPendingGrampsWebLink } from "./grampsWebLinks";
 import { HeaderSearch } from "./components/HeaderSearch";
@@ -196,12 +195,6 @@ function onRemoteNoteChange(notification: TreeChangeNotification) {
  * carries the same 48em in its own @media block -- keep the two in sync. */
 const STACKED_QUERY = "(max-width: 48em)";
 
-/** One header row, or two with the menu bar on its own. AppShell needs the
- * height as a number either way -- it's what Main, the navbar and the
- * aside are all offset by -- so the header can't just grow to fit its
- * content. */
-const HEADER_HEIGHT = 56;
-const HEADER_HEIGHT_STACKED = 96;
 const FOOTER_HEIGHT = 36;
 const NAVBAR_WIDTH = 68;
 
@@ -334,11 +327,6 @@ function AuthenticatedApp() {
       .then(openPendingGrampsWebLink)
       .catch((err) => console.error("failed to open linked record", err));
   }, []);
-  // Lifted above MenuBar (rather than MenuBar calling this itself) because
-  // the header below swaps between two MenuBar instances on resize --
-  // stacked vs. side-by-side -- and only one is ever mounted at a time.
-  // State owned by MenuBar itself would vanish (mid-edit!) on a resize that
-  // crosses STACKED_QUERY's breakpoint; state owned here survives it.
   // Before the first draw, so nobody sees the other view flash by.
   useState(() => setStartingViewMode(hasPermissions("AddObject")));
   // Again once the token is certain to be here (it may have expired).
@@ -375,6 +363,11 @@ function AuthenticatedApp() {
   // mount AsideSplit in the aside -- that flash would fire the selected
   // record's whole detail fetch just to unmount it a tick later.
   const stacked = useMediaQuery(STACKED_QUERY, false, { getInitialValueInEffect: false });
+  // Two header rows when the window is narrow, and also whenever the top bar
+  // doesn't fit on one -- see AppHeader.tsx.
+  const [headerFits, setHeaderFits] = useState(true);
+  const twoRows = stacked || !headerFits;
+  const headerHeight = twoRows ? HEADER_TWO_ROW_HEIGHT : HEADER_ROW_HEIGHT;
   const mediaListMode = useMediaListMode();
   const showsCards = useShowsCards(view?.key);
   const placeListMode = usePlaceListMode();
@@ -456,25 +449,8 @@ function AuthenticatedApp() {
   // Main (so inside this height, with its own md margin above) when there
   // isn't.
   const visualHeight = stacked
-    ? `calc(100dvh - ${HEADER_HEIGHT_STACKED + FOOTER_HEIGHT}px - var(--mantine-spacing-md) * 3)`
-    : `calc(100dvh - ${HEADER_HEIGHT + FOOTER_HEIGHT}px - var(--mantine-spacing-md) * 2)`;
-
-  // Same left-hand block in both header layouts below, differing only in
-  // what sits next to it.
-  const wordmark = (
-    <Group gap="xs" wrap="nowrap">
-      <Image src={logo} alt="" w={32} h={32} />
-      <Title order={4} fw={600}>
-        {t("Gramps Connect")}
-        {treeName && (
-          <>
-            {": "}
-            <span style={{ color: "var(--mantine-color-anchor)" }}>{treeName}</span>
-          </>
-        )}
-      </Title>
-    </Group>
-  );
+    ? `calc(100dvh - ${headerHeight + FOOTER_HEIGHT}px - var(--mantine-spacing-md) * 3)`
+    : `calc(100dvh - ${headerHeight + FOOTER_HEIGHT}px - var(--mantine-spacing-md) * 2)`;
 
   // Lazy per-view load, same as the original spike's ensureViewLoaded()
   // call in selectView() -- a no-op if this view was already loaded
@@ -524,7 +500,7 @@ function AuthenticatedApp() {
       {/* A new mode redraws everything inside, names and IDs included. */}
       <AppShell
         key={viewMode}
-        header={{ height: stacked ? HEADER_HEIGHT_STACKED : HEADER_HEIGHT }}
+        header={{ height: headerHeight }}
         // breakpoint 0 on both = never let AppShell switch them into its own
         // "mobile" mode, where a navbar/aside becomes 100% wide, drops its
         // Main offset, and so covers the content outright (position: fixed).
@@ -548,50 +524,20 @@ function AuthenticatedApp() {
         padding="md"
       >
         <AppShell.Header>
-          {stacked ? (
-            // Two rows. Side by side, the wordmark + seven menus + avatar
-            // stop fitting somewhere around 650px, and a Group answers that
-            // by wrapping -- straight down through the header's fixed height
-            // and behind the search box below it. Give the bar a row of its
-            // own instead (HEADER_HEIGHT_STACKED covers both).
-            <Stack gap={0} h="100%">
-              <Group h={HEADER_HEIGHT} px="md" justify="space-between" wrap="nowrap">
-                {/* Back/Forward beside the wordmark rather than on the menu
-                    row below, which scrolls sideways and could hide them. */}
-                <Group gap="sm" wrap="nowrap">
-                  {wordmark}
-                  <HistoryNav />
-                </Group>
-                <Group gap="xs" wrap="nowrap">
-                  <GrampsTreeStatus />
-                  <ActiveUsers />
-                  <UserMenu treeName={treeName} />
-                </Group>
-              </Group>
-              {/* Seven menus still outgrow a phone-width row, so that row
-                  scrolls sideways -- MenuBar itself never wraps. */}
-              <Box
-                px="md"
-                style={{ flex: 1, minHeight: 0, display: "flex", alignItems: "center", overflowX: "auto" }}
-              >
-                <MenuBar draftStack={draftStack} onTreeRenamed={refreshTreeName} />
-              </Box>
-            </Stack>
-          ) : (
-            <Group h="100%" px="md" justify="space-between" wrap="nowrap">
-              <Group gap="lg" wrap="nowrap">
-                {wordmark}
-                <HistoryNav />
-                <MenuBar draftStack={draftStack} onTreeRenamed={refreshTreeName} />
-              </Group>
-              <Group gap="xs" wrap="nowrap">
-                {activeKey !== "search" && <HeaderSearch />}
+          <AppHeader
+            treeName={treeName}
+            twoRows={twoRows}
+            onFitsChange={setHeaderFits}
+            menus={<MenuBar draftStack={draftStack} onTreeRenamed={refreshTreeName} />}
+            right={
+              <>
+                {!stacked && activeKey !== "search" && <HeaderSearch />}
                 <GrampsTreeStatus />
                 <ActiveUsers />
                 <UserMenu treeName={treeName} />
-              </Group>
-            </Group>
-          )}
+              </>
+            }
+          />
         </AppShell.Header>
 
         <AppShell.Navbar>
@@ -709,13 +655,13 @@ function AuthenticatedApp() {
           {stacked && (
             <Box
               style={{
-                height: FOOTER_HEIGHT,
+                minHeight: FOOTER_HEIGHT,
                 marginTop: "var(--mantine-spacing-md)",
                 marginInline: "calc(var(--mantine-spacing-md) * -1)",
                 borderTop: "1px solid var(--mantine-color-default-border)",
               }}
             >
-              <StatusBar view={statusView} liveSyncStatus={liveSyncStatus} />
+              <StatusBar view={statusView} liveSyncStatus={liveSyncStatus} flow />
             </Box>
           )}
         </AppShell.Main>
@@ -774,8 +720,8 @@ function AuthenticatedApp() {
           </AppShell.Footer>
         )}
       </AppShell>
-      {/* Lives outside AppShell, not inside either MenuBar instance --
-          see draftStack's doc comment above for why. */}
+      {/* Outside AppShell, which starts over when the view mode changes
+          (its key above): an edit in progress has to survive that. */}
       <EditDialogs draftStack={draftStack} />
       <MediaDropOverlay {...mediaDrop} />
       {/* Floating chat windows, outside AppShell for the same reason

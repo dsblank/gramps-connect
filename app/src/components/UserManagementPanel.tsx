@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Alert, Badge, Button, Group, Modal, PasswordInput, Select, Stack, Table, Text, TextInput } from "@mantine/core";
+import { Alert, Badge, Button, Group, Modal, Select, Stack, Table, Text, TextInput } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import {
   getCurrentUsername,
@@ -25,6 +25,7 @@ import {
   ROLE_LABELS, type AdminUser, type Tree,
   createUser, deleteUser, fetchAllUsers, fetchTrees, triggerPasswordReset, updateUser,
 } from "../store/adminApi";
+import { PasswordField } from "./PasswordField";
 import { N_, t } from "../i18n/i18n";
 import type { QueryItem } from "../store/api";
 import { fetchHomePerson } from "../store/homeStats";
@@ -540,7 +541,7 @@ function NewUserForm({
       <TextInput label={t("Username")} value={name} onChange={(e) => setName(e.currentTarget.value)} />
       <TextInput label={t("Full Name")} value={fullName} onChange={(e) => setFullName(e.currentTarget.value)} />
       <TextInput label={t("Email")} type="email" value={email} onChange={(e) => setEmail(e.currentTarget.value)} />
-      <PasswordInput label={t("Password")} value={password} onChange={(e) => setPassword(e.currentTarget.value)} />
+      <PasswordField label={t("Password")} value={password} onChange={(e) => setPassword(e.currentTarget.value)} />
       <Select
         label={t("Role")}
         data={ROLE_OPTIONS.filter((opt) => Number(opt.value) < 5 || hasPermissions("MakeAdmin"))}

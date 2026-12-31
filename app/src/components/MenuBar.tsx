@@ -429,8 +429,8 @@ export function MenuBar({ draftStack, onTreeRenamed }: MenuBarProps) {
       {/* Never wraps: the header it sits in has a fixed height, so a
           second line would render straight through the bottom of it and
           end up behind the search box. Whoever places the bar decides what
-          happens when it doesn't fit -- App.tsx's narrow header gives it a
-          row of its own that scrolls sideways. */}
+          happens when it doesn't fit -- AppHeader.tsx gives it a row of its
+          own that scrolls sideways. */}
       <Group gap={2} wrap="nowrap">
         {!simple && <AppMenu
           label={t("Family Trees")}
