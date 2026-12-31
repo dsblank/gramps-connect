@@ -11,7 +11,7 @@ import {
   checkCode, checkEmailCode, fetchHosts, fetchMoveStatus, forgetMove, hostedTreeUrl, lookAtHost, requestTrial, resumeMove, sendEmailCode, startMove, stopMove,
 } from "../store/treeMoves";
 import { t, N_ } from "../i18n/i18n";
-import { intlLocale } from "../store/upcomingAnniversaries";
+import { intlLocale, longDate } from "../store/upcomingAnniversaries";
 
 /** The choice that lets an address be entered. */
 const OTHER_HOST = "other";
@@ -87,10 +87,6 @@ function prices(plan: HostingPlan): string {
   return year
     ? t("{month} a month, or {year} a year").replace("{month}", month).replace("{year}", year)
     : t("{month} a month").replace("{month}", month);
-}
-
-function longDate(iso: string): string {
-  return new Date(iso).toLocaleDateString(intlLocale(), { dateStyle: "long" });
 }
 
 function PlanCard({ plan, badge, children }: { plan: HostingPlan; badge?: ReactNode; children?: ReactNode }) {

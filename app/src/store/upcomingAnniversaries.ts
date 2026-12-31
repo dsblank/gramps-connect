@@ -297,6 +297,11 @@ export function intlLocale(): string {
   return getI18nSnapshot().lang.replace(/_/g, "-");
 }
 
+/** A moment (ISO) as a date written out: "14 January 2027". */
+export function longDate(iso: string): string {
+  return new Date(iso).toLocaleDateString(intlLocale(), { dateStyle: "long" });
+}
+
 /** "today" / "tomorrow" / "in 5 days" / "yesterday" / "5 days ago", in the
  * UI language. */
 export function formatDaysUntil(days: number): string {

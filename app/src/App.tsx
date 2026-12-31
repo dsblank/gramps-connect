@@ -29,6 +29,7 @@ import { WelcomeView } from "./components/WelcomeView";
 import { MenuBar } from "./components/MenuBar";
 import { UserMenu } from "./components/UserMenu";
 import { HostedBanner } from "./components/HostedBanner";
+import { HostedPlanNotice } from "./components/HostedPlanNotice";
 import { MovedSettingsOffer } from "./components/MovedSettingsOffer";
 import { GrampsTreeStatus } from "./components/GrampsTreeStatus";
 import { ActiveUsers } from "./components/ActiveUsers";
@@ -589,6 +590,7 @@ function AuthenticatedApp() {
               to its content and Main scrolls past it like it already does
               for the stacked detail panes below. */}
           {isHome && <HostedBanner />}
+          {isHome && <HostedPlanNotice />}
           {isHome && <HomeView />}
           {isWelcome && <WelcomeView />}
           {/* The Evidence Board: one case file's board, the height of the

@@ -32,7 +32,12 @@ export async function login(username: string, password: string): Promise<{ acces
     body: JSON.stringify({ username, password }),
   });
   if (!res.ok) {
-    throw new Error(`login failed: ${res.status} ${await res.text()}`);
+    const message = await parseErrorMessage(res);
+    if (message === "This tree is temporarily disabled") {
+      throw new Error(t("This family tree is switched off at the moment. Ask its owner, or whoever runs this server."));
+    }
+    if (message === "Invalid username or password") throw new Error(t("The username or password isn't right."));
+    throw new Error(message || `${t("Sign in")}: ${res.status}`);
   }
   const { access_token, refresh_token } = await res.json();
   return { accessToken: access_token as string, refreshToken: refresh_token as string };
