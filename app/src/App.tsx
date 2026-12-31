@@ -334,6 +334,7 @@ function AuthenticatedApp() {
     getToken().then(() => setStartingViewMode(hasPermissions("AddObject"))).catch(() => {});
   }, []);
   const viewMode = useViewMode();
+  const railWidth = viewMode === "simple" ? NAVBAR_WIDTH + 20 : NAVBAR_WIDTH;
   const draftStack = useDraftStack();
   const mediaDrop = useMediaDrop(draftStack, activeKey);
   // #/map and #/timeline are pages in their own right rather than VIEWS
@@ -508,7 +509,7 @@ function AuthenticatedApp() {
         // aside painted over the whole of Main. Narrow is handled by
         // `stacked` below instead -- the icon rail just stays a rail, and
         // the aside is dropped rather than overlaid.
-        navbar={{ width: viewMode === "simple" ? NAVBAR_WIDTH + 20 : NAVBAR_WIDTH, breakpoint: 0 }}
+        navbar={{ width: railWidth, breakpoint: 0 }}
         // No aside on a visual page either: a map of every place at once
         // isn't another way of looking at one selected record, so there's
         // nothing for the detail panes to show beside it, and the plot wants
@@ -526,6 +527,7 @@ function AuthenticatedApp() {
         <AppShell.Header>
           <AppHeader
             treeName={treeName}
+            railWidth={railWidth}
             twoRows={twoRows}
             onFitsChange={setHeaderFits}
             menus={<MenuBar draftStack={draftStack} onTreeRenamed={refreshTreeName} />}

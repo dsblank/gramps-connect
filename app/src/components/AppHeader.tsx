@@ -11,6 +11,8 @@ import { HistoryNav } from "./HistoryNav";
 export const HEADER_ROW_HEIGHT = 56;
 export const HEADER_TWO_ROW_HEIGHT = 96;
 
+/** The same as AppShell's own padding ("md"): the tree's name starts where a
+ * list's name does below it. */
 const PADDING = 16;
 const COLUMN_GAP = 20;
 const BRAND_GAP = 10;
@@ -20,7 +22,8 @@ const MIN_NAME_WIDTH = 160;
 
 export interface HeaderWidths {
   header: number;
-  logo: number;
+  /** The icon rail below, which the logo is centered over. */
+  rail: number;
   /** The tree name in full, however much of it is showing. */
   name: number;
   history: number;
@@ -32,12 +35,13 @@ export interface HeaderWidths {
 /** Whether everything fits side by side. Every width is the same in both
  * layouts, so the answer can't flip back and forth. */
 export function fitsOneRow(w: HeaderWidths): boolean {
-  const brand = w.logo + BRAND_GAP + Math.min(w.name, MIN_NAME_WIDTH) + BRAND_GAP + w.history;
-  return PADDING * 2 + brand + COLUMN_GAP + w.menus + COLUMN_GAP + w.right <= w.header;
+  const brand = w.rail + PADDING + Math.min(w.name, MIN_NAME_WIDTH) + BRAND_GAP + w.history;
+  return brand + COLUMN_GAP + w.menus + COLUMN_GAP + w.right + PADDING <= w.header;
 }
 
 interface AppHeaderProps {
   treeName: string | null;
+  railWidth: number;
   twoRows: boolean;
   /** Told whenever the contents start or stop fitting on one row. How wide
    * they are depends on the language, the tree and who's signed in, so no
@@ -49,10 +53,9 @@ interface AppHeaderProps {
 
 /** The top bar. The same elements in both layouts, only placed differently,
  * so a dialog opened from a menu stays open when the layout changes. */
-export function AppHeader({ treeName, twoRows, onFitsChange, menus, right }: AppHeaderProps) {
+export function AppHeader({ treeName, railWidth, twoRows, onFitsChange, menus, right }: AppHeaderProps) {
   const [aboutOpened, setAboutOpened] = useState(false);
   const headerRef = useRef<HTMLDivElement>(null);
-  const logoRef = useRef<HTMLButtonElement>(null);
   const nameRef = useRef<HTMLHeadingElement>(null);
   const historyRef = useRef<HTMLDivElement>(null);
   const menusRef = useRef<HTMLDivElement>(null);
@@ -65,7 +68,7 @@ export function AppHeader({ treeName, twoRows, onFitsChange, menus, right }: App
       onFitsChange(
         fitsOneRow({
           header: headerRef.current!.offsetWidth,
-          logo: logoRef.current!.offsetWidth,
+          rail: railWidth,
           name: nameRef.current!.scrollWidth,
           history: historyRef.current!.offsetWidth,
           menus: menusRef.current!.offsetWidth,
@@ -77,7 +80,7 @@ export function AppHeader({ treeName, twoRows, onFitsChange, menus, right }: App
     for (const ref of [headerRef, nameRef, historyRef, menusRef, rightRef]) observer.observe(ref.current!);
     return () => observer.disconnect();
     // `name`: a new name that is also cut short doesn't resize anything.
-  }, [name, onFitsChange]);
+  }, [name, railWidth, onFitsChange]);
 
   return (
     <>
@@ -87,7 +90,7 @@ export function AppHeader({ treeName, twoRows, onFitsChange, menus, right }: App
         style={{
           display: "grid",
           alignItems: "center",
-          paddingInline: PADDING,
+          paddingRight: PADDING,
           columnGap: COLUMN_GAP,
           ...(twoRows
             ? {
@@ -103,16 +106,17 @@ export function AppHeader({ treeName, twoRows, onFitsChange, menus, right }: App
         }}
       >
         <Group gap={BRAND_GAP} wrap="nowrap" style={{ gridArea: "brand", minWidth: 0 }}>
-          <Tooltip label={t("Gramps Connect")} openDelay={400}>
-            <UnstyledButton
-              ref={logoRef}
-              onClick={() => setAboutOpened(true)}
-              aria-label={t("About Gramps Connect")}
-              style={{ flex: "none" }}
-            >
-              <Image src={logo} alt="" w={32} h={32} />
-            </UnstyledButton>
-          </Tooltip>
+          <Box w={railWidth} style={{ flex: "none", display: "flex", justifyContent: "center", marginRight: PADDING - BRAND_GAP }}>
+            <Tooltip label={t("Gramps Connect")} openDelay={400}>
+              <UnstyledButton
+                onClick={() => setAboutOpened(true)}
+                aria-label={t("About Gramps Connect")}
+                style={{ flex: "none" }}
+              >
+                <Image src={logo} alt="" w={32} h={32} />
+              </UnstyledButton>
+            </Tooltip>
+          </Box>
           <Title
             ref={nameRef}
             order={4}
@@ -128,7 +132,7 @@ export function AppHeader({ treeName, twoRows, onFitsChange, menus, right }: App
         </Group>
         {/* On a phone the menus outgrow even a row of their own, so that row
             scrolls sideways. */}
-        <Box style={{ gridArea: "menus", minWidth: 0, overflowX: twoRows ? "auto" : undefined }}>
+        <Box style={{ gridArea: "menus", minWidth: 0, paddingLeft: twoRows ? PADDING : 0, overflowX: twoRows ? "auto" : undefined }}>
           <Box ref={menusRef} w="max-content">
             {menus}
           </Box>
