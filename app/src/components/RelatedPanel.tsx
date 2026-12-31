@@ -51,7 +51,7 @@ import { getTopicActivityVersion, openTopicWindow, subscribeTopicActivity } from
 import { StoryActions } from "./related/StoryActions";
 import { SimplePageContext } from "./related/SimplePageContext";
 import { HowRelated } from "./related/HowRelated";
-import { LifeInBrief } from "./related/LifeInBrief";
+import { FamilyInBrief, LifeInBrief } from "./related/LifeInBrief";
 import { ReadAbout } from "./related/ReadAbout";
 import { simpleSections, useViewMode } from "../store/viewMode";
 import { BlogActions, isArticleSource } from "./related/BlogActions";
@@ -654,8 +654,10 @@ export function RelatedPanel({
   // A Source tagged Article or Blog is read and edited as an article as well.
   const articleSource = view.key === "blog" || (view.key === "source" && isArticleSource(detail));
 
-  // Their life in a few sentences: first in Viewer mode, else above Events.
-  const brief = view.key === "person" && actions && <LifeInBrief key={`brief-${detail.handle}`} detail={detail} onNavigate={onNavigate} />;
+  // A person's or couple's life in a few sentences: first in Viewer mode, else
+  // above the first section.
+  const Brief = view.key === "person" ? LifeInBrief : view.key === "family" ? FamilyInBrief : null;
+  const brief = Brief && actions && <Brief key={`brief-${detail.handle}`} detail={detail} onNavigate={onNavigate} />;
 
   const body = (
     <Stack gap="md" p="md">
@@ -765,11 +767,11 @@ export function RelatedPanel({
       )}
       {view.key === "casefile" && <CaseFileSection detail={detail} onNavigate={onNavigate} />}
       <SimplePageContext.Provider value={simple}>
-      {sections.map((section) => {
+      {sections.map((section, i) => {
         const Section = SECTION_COMPONENTS[section];
         return (
           <Fragment key={section}>
-            {section === "events" && !few && brief}
+            {i === 0 && !few && brief}
             <Section
               type={view.key}
               view={view}

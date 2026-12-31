@@ -1,15 +1,17 @@
 // "About Frederick": their life in a few sentences on their page, first in
-// Viewer mode and above Events in Researcher mode. Written from the records
+// Viewer mode and above the first section in Researcher mode. Written from the records
 // each time (store/lifeInBrief.ts); each person, place, date and family in
-// it opens the record it came from.
+// it opens the record it came from. A family's page has the same about the
+// couple (store/familyInBrief.ts).
 import { Fragment, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Paper, Skeleton, Text } from "@mantine/core";
 import { getI18nSnapshot, subscribe as subscribeI18n, t } from "../../i18n/i18n";
 import { getDisplaySettings } from "../../store/displaySettings";
 import { grampsSentence, grampsSentencesReady, isEnglish, loadGrampsSentences, yearsStandAlone } from "../../store/grampsSentences";
 import { yesterday } from "../../store/lifeEstimate/facts";
+import { coupleNames, familyInBrief, type FamilyRecords } from "../../store/familyInBrief";
 import { lifeInBrief, type LifeRecords, type Part, type Sentence } from "../../store/lifeInBrief";
-import { loadLifeRecords } from "../../store/lifeInBriefApi";
+import { loadFamilyRecords, loadLifeRecords } from "../../store/lifeInBriefApi";
 import { shortGivenName, type RawName } from "../../store/nameDisplay";
 import type { ObjectDetail } from "../../store/objectDetail";
 import { displayPlaceTitle, formatDisplayDate, shortPlaceTitle, useDisplayFormatVersion } from "../../store/placeIndex";
@@ -47,8 +49,8 @@ export function hebrewPrefixed(word: string): string {
 }
 
 /** "66", or "66 Jahre" where the sentence needs the word. */
-function ageText(years: number, about: boolean, lang: string): string {
-  if (isEnglish(lang)) return about ? `about ${years}` : String(years);
+function ageText(years: number, about: boolean, lang: string, words = false): string {
+  if (isEnglish(lang) && !words) return about ? `about ${years}` : String(years);
   return (about ? t("about {count} years") : t("{count} years")).replace("{count}", String(years));
 }
 
@@ -87,22 +89,66 @@ export function expectedLength(detail: ObjectDetail): number {
   return told + homes + (has("Occupation") ? 60 : 0) + families.reduce((sum, f) => sum + 60 + (f?.child_ref_list?.length ? 28 : 0), 0);
 }
 
-export function LifeInBrief({ detail, onNavigate }: { detail: ObjectDetail; onNavigate: OnNavigate }) {
+function expectedFamilyLength(detail: ObjectDetail): number {
+  if (!detail.father_handle || !detail.mother_handle) return 0;
+  const children = (detail.child_ref_list as unknown[] | undefined)?.length ?? 0;
+  const events = (detail.event_ref_list as unknown[] | undefined)?.length ?? 0;
+  return 60 + (events ? 120 : 0) + (children ? 28 + 16 * Math.min(children, 12) : 0);
+}
+
+/** What differs between a person's paragraph and a family's. */
+interface About<R> {
+  load: (detail: ObjectDetail, signal: AbortSignal) => Promise<R>;
+  tell: (records: R, today: number, maxAge: number, bareYears: boolean) => Sentence[];
+  /** Null while it isn't known yet. */
+  title: (detail: ObjectDetail, records: R | null) => string | null;
+  length: (detail: ObjectDetail) => number;
+}
+
+const PERSON: About<LifeRecords> = {
+  load: loadLifeRecords,
+  tell: lifeInBrief,
+  title: (detail) => {
+    const name = shortGivenName((detail.primary_name as RawName | undefined) ?? {});
+    return name ? t("About {name}").replace("{name}", name) : t("About this person");
+  },
+  length: expectedLength,
+};
+
+const FAMILY: About<FamilyRecords> = {
+  load: loadFamilyRecords,
+  tell: familyInBrief,
+  title: (_, records) => {
+    const names = records && coupleNames(records);
+    return names && t("About {father} and {mother}").replace(/\{(father|mother)\}/g, (_match, who: "father" | "mother") => names[who]);
+  },
+  length: expectedFamilyLength,
+};
+
+interface Props {
+  detail: ObjectDetail;
+  onNavigate: OnNavigate;
+}
+
+export const LifeInBrief = (props: Props) => <InBrief about={PERSON} {...props} />;
+export const FamilyInBrief = (props: Props) => <InBrief about={FAMILY} {...props} />;
+
+function InBrief<R>({ about, detail, onNavigate }: Props & { about: About<R> }) {
   const { lang } = useSyncExternalStore(subscribeI18n, getI18nSnapshot);
   useDisplayFormatVersion();
   const { maxAge } = getDisplaySettings().living;
-  const [records, setRecords] = useState<LifeRecords | null>(null);
+  const [records, setRecords] = useState<R | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
-    loadLifeRecords(detail, controller.signal)
+    about.load(detail, controller.signal)
       .then((loaded) => { if (!controller.signal.aborted) setRecords(loaded); })
       // Refused by the server: the page has the same facts below.
       .catch(() => { if (!controller.signal.aborted) setFailed(true); });
     return () => controller.abort();
-  }, [detail]);
+  }, [about, detail]);
 
-  const sentences = useMemo(() => (records ? lifeInBrief(records, yesterday() + 1, maxAge, yearsStandAlone(lang)) : []), [records, maxAge, lang]);
+  const sentences = useMemo(() => (records ? about.tell(records, yesterday() + 1, maxAge, yearsStandAlone(lang)) : []), [about, records, maxAge, lang]);
   const needed = useMemo(() => sentences.filter((s) => s.gramps).map((s) => s.english), [sentences]);
   // The words last asked for, whether or not they came.
   const [asked, setAsked] = useState<unknown>(null);
@@ -118,12 +164,14 @@ export function LifeInBrief({ detail, onNavigate }: { detail: ObjectDetail; onNa
   }, [needed, lang]);
   const places = useMemo(() => serverPlaces(detail), [detail]);
 
-  const name = shortGivenName((detail.primary_name as RawName | undefined) ?? {});
-  const heading = <Text fw={600} mb={6}>{name ? t("About {name}").replace("{name}", name) : t("About this person")}</Text>;
+  const title = about.title(detail, records);
+  const heading = title === null
+    ? <Skeleton w="40%" mb={6}><Text aria-hidden="true">…</Text></Skeleton>
+    : <Text fw={600} mb={6}>{title}</Text>;
 
   // Until its words are here, only its place: not a sentence in two languages.
   if ((!records && !failed) || !(grampsSentencesReady(needed, lang) || asked === needed)) {
-    const length = expectedLength(detail);
+    const length = about.length(detail);
     if (!length) return null;
     return (
       <Paper withBorder p="sm" radius="md" aria-busy="true">
@@ -147,7 +195,7 @@ export function LifeInBrief({ detail, onNavigate }: { detail: ObjectDetail; onNa
       case "text": return part.text;
       case "person": return link("person", part.handle, part.name);
       case "date": return link("event", part.event, prefixed(formatDisplayDate(part.date)));
-      case "age": return ageText(part.years, part.about, lang);
+      case "age": return ageText(part.years, part.about, lang, part.words);
       case "list": return listed([
         ...part.items.map(({ what, when }) => (
           <>
