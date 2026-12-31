@@ -7,6 +7,7 @@ import { Anchor } from "@mantine/core";
 import { articleTextToDoc, footnotesOf, type Footnotes } from "../store/articleMarkdown";
 import { isBibliographyMarker, parseCardBlock, parseMapBlock, type PmNode, type StyledText } from "../store/styledText";
 import { TABLE_LANGUAGE } from "../store/tableCode";
+import { linkWebAddresses } from "../store/webAddresses";
 import { PythonCode, isPython } from "./pythonTokens";
 import { NoteText, renderInlineNode } from "./related/NoteText";
 import { ArticleCardView } from "./ArticleCardView";
@@ -64,7 +65,7 @@ interface Context {
 }
 
 function renderInline(content: PmNode[] | undefined, context: Context): ReactNode[] {
-  return (content ?? []).map((node, i) => {
+  return linkWebAddresses(content ?? []).map((node, i) => {
     if (node.type === "hardBreak") return <br key={i} />;
     if (node.type === "footnoteRef") {
       const number = context.footnotes.numbers.get(String(node.attrs?.label ?? "")) ?? 0;

@@ -104,6 +104,20 @@ describe("NoteEditor preformatted", () => {
 });
 
 describe("NoteText", () => {
+  it("makes a web address written out in the text a link", async () => {
+    const onRowClick = vi.fn();
+    renderWithProviders(
+      <div onClick={onRowClick}>
+        <NoteText text={{ string: "👪 See https://example.org/a?b=1.\nmore", tags: [] }} onNavigate={vi.fn()} />
+      </div>
+    );
+    const link = screen.getByRole("link", { name: "https://example.org/a?b=1" });
+    expect(link.getAttribute("href")).toBe("https://example.org/a?b=1");
+    expect(link.getAttribute("target")).toBe("_blank");
+    await userEvent.setup().click(link);
+    expect(onRowClick).not.toHaveBeenCalled();
+  });
+
   it("renders Gramps formatting and record links", async () => {
     const onNavigate = vi.fn();
     const { container } = renderWithProviders(
