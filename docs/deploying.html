@@ -269,9 +269,14 @@ Until you do, whoever opens the page first can take that role.</p>
 the package installs it, and removing the app removes it again; a Docker
 you already had is used and left alone.</p>
 <p>YunoHost's own backups include all of Gramps Connect's trees, accounts
-and photos, and restoring one brings them back as they were. To update
-to a newer package, run
-<code>sudo yunohost app upgrade gramps_connect -u https://github.com/dsblank/gramps_connect_ynh</code>.</p>
+and photos, and restoring one brings them back as they were.</p>
+<p>The package moves to the newest Gramps Connect release about once a week,
+but your server stays on the version it has until you upgrade it. Make a
+full backup first: the safety backup YunoHost makes by itself before an
+upgrade leaves out your trees, accounts and photos. From a terminal:</p>
+<pre><code>sudo yunohost backup create --apps gramps_connect
+sudo yunohost app upgrade gramps_connect -u https://github.com/dsblank/gramps_connect_ynh
+</code></pre>
 <p>Password resets and invitations by email go out through YunoHost's own
 mail server, from an address like <code>gramps_connect@family.example.com</code>,
 with nothing to set up.</p>
