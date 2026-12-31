@@ -4,7 +4,7 @@ import { render, screen } from "@testing-library/react";
 import { MantineProvider } from "@mantine/core";
 import { AppHeader, fitsOneRow } from "../AppHeader";
 
-const french = { logo: 32, name: 65, history: 58, menus: 590, right: 240 };
+const french = { rail: 68, name: 65, history: 58, menus: 590, right: 240 };
 
 describe("fitsOneRow", () => {
   it("needs two rows for the French menus in a 1021 px window", () => {
@@ -22,7 +22,7 @@ describe("AppHeader", () => {
 
   const header = (treeName: string | null, twoRows: boolean, onFitsChange = vi.fn()) => (
     <MantineProvider>
-      <AppHeader treeName={treeName} twoRows={twoRows} onFitsChange={onFitsChange} menus={<input aria-label="menus" />} right={null} />
+      <AppHeader treeName={treeName} railWidth={68} twoRows={twoRows} onFitsChange={onFitsChange} menus={<input aria-label="menus" />} right={null} />
     </MantineProvider>
   );
 
