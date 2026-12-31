@@ -388,16 +388,38 @@ class Move:
         )["plan"]
 
     def tree_size(self) -> dict:
-        """The source tree's name, id, people and media bytes (None: unknown)."""
+        """The source tree's name, id, people and media bytes."""
         tree = self.source.json("GET", "/api/trees/-")
         counts = self.source.json("GET", "/api/metadata/")["object_counts"]
+        media_bytes = tree.get("usage_media")
+        if media_bytes is None:  # the server only notes it after some jobs
+            media_bytes = self._measure_media()
         return {
             "id": tree["id"],
             "name": tree["name"],
             "people": counts["people"],
             "media": counts["media"],
-            "media_bytes": tree.get("usage_media"),
+            "media_bytes": media_bytes,
         }
+
+    def _measure_media(self) -> int:
+        """Add up the media files' sizes, each file once, without fetching them."""
+        rows = self.source.json("GET", "/api/media/?keys=handle,checksum")
+        total = 0
+        for handle in {row["checksum"] or row["handle"]: row["handle"] for row in rows}.values():
+            try:
+                with self.source.send("HEAD", f"/api/media/{quote(handle)}/file", repeat=True) as response:
+                    total += int(response.headers.get("Content-Length") or 0)
+            except MoveError as exc:
+                if exc.status != 404:  # a missing file takes no room
+                    raise
+        return total
+
+    @classmethod
+    def smallest_plan(cls, plans: list[dict], size: dict) -> dict | None:
+        """The smallest plan this tree fits in, or None if it fits in none."""
+        fitting = [plan for plan in plans if cls.plan_problem(plan, size) is None]
+        return min(fitting, key=lambda plan: (plan["max_people"], plan["max_media_bytes"]), default=None)
 
     def version_problem(self, info: dict) -> str | None:
         """Why the host's Gramps can't hold this tree, or None if it can.
@@ -432,7 +454,7 @@ class Move:
         """Why this tree doesn't fit in the plan, or None if it does."""
         if size["people"] > plan["max_people"]:
             return f"This tree has {size['people']:,} people. The plan allows {plan['max_people']:,}."
-        if (size["media_bytes"] or 0) > plan["max_media_bytes"]:
+        if size["media_bytes"] > plan["max_media_bytes"]:
             return (
                 f"This tree's media files take {size['media_bytes'] / 1e6:,.0f} MB. "
                 f"The plan allows {plan['max_media_bytes'] / 1e6:,.0f} MB."
@@ -688,8 +710,8 @@ def main(argv: list[str] | None = None) -> int:
         state = State(args.state or os.path.join(
             os.path.expanduser("~"), ".gramps-connect-desktop", "moves", name + ".json"))
         move = Move(source, host, state, _show)
-        media = "" if size["media_bytes"] is None else f" ({size['media_bytes'] / 1e6:,.0f} MB)"
-        print(f"{size['name']}: {size['people']:,} people, {size['media']:,} media files{media}")
+        print(f"{size['name']}: {size['people']:,} people, {size['media']:,} media files "
+              f"({size['media_bytes'] / 1e6:,.0f} MB)")
         if state.data:
             print(f"Carrying on with the move to {state.data['host']} as {state.data['username']}.")
             move.resume(size, _ask("Your password at the host", env.get("MOVE_HOST_PASSWORD"), secret=True))
@@ -698,6 +720,10 @@ def main(argv: list[str] | None = None) -> int:
             problem = move.version_problem(info)
             if problem:
                 raise MoveError("version", problem)
+            if info["plans"]:
+                smallest = move.smallest_plan(info["plans"], size)
+                print(f"The smallest plan that fits: {smallest['name']}" if smallest
+                      else "This tree is too big for every plan listed here.")
             code = _ask("Your code", env.get("MOVE_CODE"))
             plan = move.check_code(code)
             print(f"{info['name']}, {plan['name']}: up to {plan['max_people']:,} people "

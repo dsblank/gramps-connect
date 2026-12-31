@@ -52,9 +52,10 @@ class Fake:
                 self.send_response(status)
                 self.send_header("Content-Length", str(len(data)))
                 self.end_headers()
-                self.wfile.write(data)
+                if self.command != "HEAD":
+                    self.wfile.write(data)
 
-            do_GET = do_POST = do_PUT = handle_any
+            do_HEAD = do_GET = do_POST = do_PUT = handle_any
 
             def log_message(self, *args):
                 pass
@@ -286,7 +287,36 @@ def test_plan_limits():
     size = {"people": 11, "media_bytes": 5}
     assert "11 people" in Move.plan_problem(PLAN, size)
     assert "media files" in Move.plan_problem(PLAN, {"people": 1, "media_bytes": 20_000})
-    assert Move.plan_problem(PLAN, {"people": 10, "media_bytes": None}) is None
+    assert Move.plan_problem(PLAN, {"people": 10, "media_bytes": 10_000}) is None
+
+
+@pytest.mark.parametrize(
+    "people, media_bytes, name",
+    [(400, 10, "Family"), (501, 10, "Clan"), (400, 2_000, "Clan"), (9_000, 10, None), (1, 9_000, None)],
+)
+def test_smallest_plan(people, media_bytes, name):
+    plans = [
+        {"name": "Clan", "max_people": 2500, "max_media_bytes": 5_000},
+        {"name": "Family", "max_people": 500, "max_media_bytes": 1_000},
+    ]
+    plan = Move.smallest_plan(plans, {"people": people, "media_bytes": media_bytes})
+    assert (plan and plan["name"]) == name
+
+
+def test_media_is_measured_when_the_server_does_not_know(move):
+    real = move.here.answer
+
+    def unknown(method, path, full, body):
+        status, answer = real(method, path, full, body)
+        if path == "/api/trees/-":
+            answer["usage_media"] = None
+        return status, answer
+
+    move.here.answer = unknown
+    del move.here.files["m2"]
+    move.here.media[3]["checksum"] = move.here.media[4]["checksum"]  # one file, two records
+    size = move(start=False).tree_size()
+    assert size["media_bytes"] == sum(len(FILES[h]) for h in ("m0", "m1", "m4", "m5"))
 
 
 def test_file_changed_since_its_checksum_and_file_missing_here(move):
