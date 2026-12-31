@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-// Where a person's or family's page has its few sentences, in each mode.
+// Where a person's or family's page has its few sentences, and "Read about"
+// below them, in each mode.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderWithProviders, screen } from "../../../testUtils/renderWithProviders";
 
@@ -13,6 +14,7 @@ vi.mock("../../../store/viewMode", async (original) => ({
   ...(await original<object>()), useViewMode: () => mode.now, getViewMode: () => mode.now, isSimpleView: () => mode.now === "simple",
 }));
 vi.mock("../LifeInBrief", () => ({ LifeInBrief: () => <div>BRIEF</div>, FamilyInBrief: () => <div>COUPLE</div> }));
+vi.mock("../ReadAbout", () => ({ ReadAbout: () => <div>READ</div> }));
 vi.mock("../HowRelated", () => ({ HowRelated: () => <div>RELATED</div> }));
 vi.mock("../sections", async (original) => {
   const { SECTION_COMPONENTS } = await original<{ SECTION_COMPONENTS: Record<string, unknown> }>();
@@ -33,18 +35,20 @@ describe("a person's life in a few sentences", () => {
   beforeEach(() => vi.stubGlobal("fetch", vi.fn(async () => new Response("{}"))));
   afterEach(() => vi.unstubAllGlobals());
 
-  it("is just above Events in Researcher mode, once", async () => {
+  it("is just above Read about and Events in Researcher mode, once", async () => {
     mode.now = "full";
     const text = await pageFrom();
-    expect(text).toContain("BRIEF[events]");
+    expect(text).toContain("BRIEFREAD[events]");
     expect(text.split("BRIEF")).toHaveLength(2);
+    expect(text.split("READ")).toHaveLength(2);
   });
 
   it("comes first in Viewer mode, once", async () => {
     mode.now = "simple";
     const text = await pageFrom();
-    expect(text).toContain("BRIEFRELATED");
+    expect(text).toContain("BRIEFRELATEDREAD");
     expect(text.split("BRIEF")).toHaveLength(2);
+    expect(text.split("READ")).toHaveLength(2);
   });
 
   it("is left out where two people are side by side", async () => {
