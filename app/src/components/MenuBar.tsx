@@ -16,7 +16,9 @@ import { subscribeMediaCheckRequests } from "../store/mediaCheckOpener";
 import { ConfirmTaskDialog } from "./ConfirmTaskDialog";
 import { RestoreBackupDialog } from "./RestoreBackupDialog";
 import { MakeBackupDialog } from "./MakeBackupDialog";
+import { ManagePaymentsDialog } from "./ManagePaymentsDialog";
 import { MoveToHostDialog } from "./MoveToHostDialog";
+import { getHostedPlan, loadHostedPlan, subscribeHostedPlan } from "../store/hostedPlan";
 import { isDesktopServer } from "../store/desktopTrees";
 import { checkRepairDatabase, upgradeSchema } from "../store/toolsApi";
 import { SystemInfoDialog } from "./SystemInfoDialog";
@@ -352,6 +354,12 @@ export function MenuBar({ draftStack, onTreeRenamed }: MenuBarProps) {
   const [restoreOpened, setRestoreOpened] = useState(false);
   const [backupOpened, setBackupOpened] = useState(false);
   const [moveOpened, setMoveOpened] = useState(false);
+  // Manage payments… exists only for the owner of a tree at a host.
+  const hostedPlan = useSyncExternalStore(subscribeHostedPlan, getHostedPlan);
+  const [paymentsOpened, setPaymentsOpened] = useState(false);
+  useEffect(() => {
+    if (!getHostedPlan() && hasPermissions("EditTree")) loadHostedPlan().catch(() => {});
+  }, []);
   // Move to a Host… exists only in the desktop app.
   const [isDesktop, setIsDesktop] = useState(false);
   useEffect(() => {
@@ -484,6 +492,13 @@ export function MenuBar({ draftStack, onTreeRenamed }: MenuBarProps) {
                   perm: PERM_ADD_TREE,
                   separatorBefore: true,
                   onClick: () => setMoveOpened(true),
+                }]
+              : []),
+            ...(hostedPlan?.payments
+              ? [{
+                  label: N_("Manage payments…"),
+                  separatorBefore: true,
+                  onClick: () => setPaymentsOpened(true),
                 }]
               : []),
           ]}
@@ -769,6 +784,9 @@ export function MenuBar({ draftStack, onTreeRenamed }: MenuBarProps) {
         run={upgradeSchema}
       />
       <MakeBackupDialog opened={backupOpened} onClose={() => setBackupOpened(false)} />
+      {hostedPlan?.payments && (
+        <ManagePaymentsDialog hosted={hostedPlan} opened={paymentsOpened} onClose={() => setPaymentsOpened(false)} />
+      )}
       {isDesktop && <MoveToHostDialog opened={moveOpened} onClose={() => setMoveOpened(false)} />}
       <RestoreBackupDialog opened={restoreOpened} onClose={() => setRestoreOpened(false)} />
       <ReportDialog reportId={reportId} onClose={() => setReportId(null)} />

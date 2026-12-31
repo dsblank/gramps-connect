@@ -1,17 +1,18 @@
 import { type FormEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import {
-  Alert, Badge, Button, Card, Checkbox, Group, List, Loader, Modal, PasswordInput, Progress, Select, Stack, Text, TextInput,
+  Alert, Badge, Button, Checkbox, Group, List, Loader, Modal, PasswordInput, Progress, Select, Stack, Text, TextInput,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { confirmDialog } from "../store/confirmDialog";
 import { downloadLocalSettings } from "../store/downloadLocalSettings";
 import { exportLocalSettings } from "../store/localSettings";
 import {
-  type HostingPlan, type MoveStatus, type PlanPrice, KNOWN_HOSTS,
+  type MoveStatus, KNOWN_HOSTS,
   checkCode, checkEmailCode, fetchHosts, fetchMoveStatus, forgetMove, hostedTreeUrl, lookAtHost, requestTrial, resumeMove, sendEmailCode, startMove, stopMove,
 } from "../store/treeMoves";
+import { PlanCard, mediaSize } from "./PlanCard";
 import { t, N_ } from "../i18n/i18n";
-import { intlLocale, longDate } from "../store/upcomingAnniversaries";
+import { longDate } from "../store/upcomingAnniversaries";
 
 /** The choice that lets an address be entered. */
 const OTHER_HOST = "other";
@@ -58,50 +59,6 @@ function copiedText(saved: { host: string; username: string }): string {
   return t("This family tree has been copied to {host}. Sign in there as {username}.")
     .replace("{host}", saved.host)
     .replace("{username}", saved.username);
-}
-
-/** In the round numbers plans are made of (1 GB is 1000 MB). */
-function mediaSize(bytes: number): string {
-  const gb = bytes >= 1e9;
-  const amount = (bytes / (gb ? 1e9 : 1e6)).toLocaleString(undefined, { maximumFractionDigits: 1 });
-  return `${amount} ${gb ? "GB" : "MB"}`;
-}
-
-function limits(plan: HostingPlan): string {
-  return t("Up to {people} people and {size} of media")
-    .replace("{people}", plan.max_people.toLocaleString())
-    .replace("{size}", mediaSize(plan.max_media_bytes));
-}
-
-function money({ amount, currency }: PlanPrice): string {
-  try {
-    return new Intl.NumberFormat(intlLocale(), { style: "currency", currency }).format(Number(amount));
-  } catch {
-    return `${amount} ${currency}`;
-  }
-}
-
-function prices(plan: HostingPlan): string {
-  const [month, year] = (plan.prices ?? (plan.price ? [plan.price] : [])).map(money);
-  if (!month) return "";
-  return year
-    ? t("{month} a month, or {year} a year").replace("{month}", month).replace("{year}", year)
-    : t("{month} a month").replace("{month}", month);
-}
-
-function PlanCard({ plan, badge, children }: { plan: HostingPlan; badge?: ReactNode; children?: ReactNode }) {
-  return (
-    <Card withBorder padding="sm">
-      <Group justify="space-between" wrap="nowrap">
-        <Text size="sm" fw={500}>{plan.name}</Text>
-        {badge}
-      </Group>
-      {plan.description && <Text size="sm">{plan.description}</Text>}
-      <Text size="sm" c="dimmed">{limits(plan)}</Text>
-      {plan.price && <Text size="sm">{prices(plan)}</Text>}
-      {children}
-    </Card>
-  );
 }
 
 function mySettings(include: boolean) {
