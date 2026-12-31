@@ -3,6 +3,7 @@ import { formatChange, formatChangeTitle } from "../../../store/views";
 import type { StyledText } from "../../../store/styledText";
 import { ArticleText } from "../../ArticleText";
 import { isMarkdownArticle } from "../../../store/articleMarkdown";
+import { useSection } from "../useSection";
 import { SectionShell } from "./shared";
 import type { SectionProps } from "../types";
 import { t } from "../../../i18n/i18n";
@@ -20,13 +21,14 @@ interface PostNote {
  * text), so a post's pane isn't just the Source with its Note as one more
  * row further down. The body is the Source's first attached Note, the one
  * the post's View, Edit and PDF read too. */
-export function PostTextSection({ detail, onNavigate }: SectionProps) {
+export function PostTextSection({ view, detail, onNavigate }: SectionProps) {
+  const section = useSection(view.key, "postText");
   const notes = (detail.extended?.notes as PostNote[] | undefined) ?? [];
   const note = notes[0];
   const handle = (detail.note_list as string[] | undefined)?.[0] ?? note?.handle;
   if (!note?.text?.string || !handle) return null;
   return (
-    <SectionShell label={t("Text")}>
+    <SectionShell label={t("Text")} {...section.shell(true)}>
       <Group gap="xs" c="dimmed" mb={4}>
         <Anchor component="button" type="button" size="sm" onClick={() => onNavigate("note", handle)}>
           {[note.gramps_id ? `[${note.gramps_id}]` : "", t("Note")].filter(Boolean).join(" ")}

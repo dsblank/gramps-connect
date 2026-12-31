@@ -6,6 +6,7 @@ import { detachRefListEntry } from "../../store/refListApi";
 import { parseTopicSpec, removeTopicAbout, type TopicAbout } from "../../store/topicsApi";
 import { bumpTopicActivity } from "../../store/topicWindows";
 import { VIEWS } from "../../store/views";
+import { useSection } from "./useSection";
 import { SectionShell, RefRow } from "./sections/shared";
 import type { OnNavigate } from "./types";
 import { t, N_ } from "../../i18n/i18n";
@@ -66,8 +67,12 @@ function useAboutRecords(detail: ObjectDetail): { type: string; record: ObjectDe
  * FloatingTopicWindow.tsx's collapsible section for the same discussion --
  * see LinkObjectControl.tsx's own doc comment for why `onRefetch` alone
  * (each mounting's own local refetch) isn't enough to keep the other one
- * in sync, and bumpTopicActivity() is. */
-export function TopicLinksSection({ detail, onNavigate, onRefetch }: { detail: ObjectDetail; onNavigate: OnNavigate; onRefetch: () => void }) {
+ * in sync, and bumpTopicActivity() is. `collapsible` on the management
+ * page; the floating window has its own toggle around the whole thing. */
+export function TopicLinksSection({ detail, onNavigate, onRefetch, collapsible }: {
+  detail: ObjectDetail; onNavigate: OnNavigate; onRefetch: () => void; collapsible?: boolean;
+}) {
+  const section = useSection("topics", "links");
   const [error, setError] = useState<string | null>(null);
   const backlinks = { ...getBacklinks(detail) };
   for (const { type, record } of useAboutRecords(detail)) {
@@ -75,6 +80,7 @@ export function TopicLinksSection({ detail, onNavigate, onRefetch }: { detail: O
     if (!listed.some((o) => o.handle === record.handle)) backlinks[type] = [...listed, record];
   }
   const types = Object.keys(backlinks).filter((type) => backlinks[type].length > 0);
+  const total = types.reduce((sum, type) => sum + backlinks[type].length, 0);
   const canRemove = hasPermissions("EditObject");
 
   async function handleRemove(type: string, handle: string) {
@@ -96,7 +102,7 @@ export function TopicLinksSection({ detail, onNavigate, onRefetch }: { detail: O
   }
 
   return (
-    <SectionShell label={t("Linked objects")}>
+    <SectionShell label={t("Linked objects")} {...(collapsible ? section.shell(total) : {})}>
       {types.length === 0 && <Alert color="gray">{t("Nothing linked to this discussion yet.")}</Alert>}
       {types.map((type) => (
         <div key={type}>

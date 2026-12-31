@@ -139,7 +139,8 @@ describe("AttributesSection", () => {
     unmount();
     show(detail([{ type: "Film", value: "12" }]));
     expect(screen.getByText("Film:")).toBeInTheDocument();
-    expect(screen.queryByRole("button")).toBeNull();
+    // Only the section's own toggle.
+    expect(screen.getAllByRole("button").map((b) => b.getAttribute("aria-expanded"))).toEqual(["true"]);
   });
 
   it("leaves out estimated birth and death dates, which are listed with the events", () => {

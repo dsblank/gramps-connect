@@ -10,6 +10,7 @@ import { PERSON_VIEW } from "../../../store/views";
 import { AttachControl } from "../AttachControl";
 import { RefEditDialog } from "../RefEditDialog";
 import { summaryLine } from "../summary";
+import { useSection } from "../useSection";
 import { SectionShell, RefRow } from "./shared";
 import type { SectionProps } from "../types";
 import { t } from "../../../i18n/i18n";
@@ -27,6 +28,7 @@ import { thisOne } from "../../../i18n/typePhrases";
  * ↑/↓ -- one PUT per drop via moveRefListEntry, so each is one
  * undoable transaction and keeps the ChildRef's frel/mrel/citations. */
 export function ChildrenSection({ view, detail, onNavigate, onRefetch }: SectionProps) {
+  const section = useSection(view.key, "children");
   const order = useOptimisticOrder(zipRefs(detail.child_ref_list, detail.extended?.children), detail);
   const rows = order.rows;
   const [editingRef, setEditingRef] = useState<RawRef | null>(null);
@@ -63,8 +65,14 @@ export function ChildrenSection({ view, detail, onNavigate, onRefetch }: Section
     }
   }
 
+  function added() {
+    section.show();
+    onRefetch?.();
+  }
+
   return (
     <SectionShell
+      {...section.shell(rows.length)}
       label={t("Children")}
       action={canEdit && (
         <AttachControl
@@ -76,7 +84,7 @@ export function ChildrenSection({ view, detail, onNavigate, onRefetch }: Section
           itemLabel="a child"
           createType="person"
           startName={() => loadChildName({ father: detail.father_handle as string | undefined, mother: detail.mother_handle as string | undefined })}
-          onAttached={() => onRefetch?.()}
+          onAttached={added}
         />
       )}
     >

@@ -6,14 +6,13 @@ import { sortByEventDate } from "../../../store/eventOrder";
 import { zipRefs, type RawRef } from "../../../store/objectDetail";
 import { displayPlaceTitle } from "../../../store/placeIndex";
 import { detachRefListEntry } from "../../../store/refListApi";
-import { STORAGE_KEYS } from "../../../store/storageKeys";
 import { EVENT_VIEW } from "../../../store/views";
 import { AttachControl } from "../AttachControl";
 import { RefEditDialog } from "../RefEditDialog";
 import { displayDate, summaryLine } from "../summary";
 import { EstimatedDate, placeEstimates } from "./EstimatedDate";
 import { SectionShell, RefRow } from "./shared";
-import { useSectionOpen } from "../useSectionOpen";
+import { useSection } from "../useSection";
 import type { SectionProps } from "../types";
 import { t } from "../../../i18n/i18n";
 
@@ -47,7 +46,7 @@ function eventLabel(target: unknown, serverPlace: string | undefined): string {
  * A person's estimated birth or death is listed where the missing event
  * would be, or under the event if it's there without a date.
  *
- * Collapsible, starting open; open/closed is remembered per browser. */
+ */
 export function EventsSection({ view, detail, onNavigate, onRefetch }: SectionProps) {
   // The profile's events are in stored order too: matched up before sorting.
   const profiles = detail.profile?.events as { place?: string }[] | undefined;
@@ -55,7 +54,7 @@ export function EventsSection({ view, detail, onNavigate, onRefetch }: SectionPr
     zipRefs(detail.event_ref_list, detail.extended?.events).map((row, i) => ({ ...row, serverPlace: profiles?.[i]?.place })),
   );
   const canEdit = hasPermissions("EditObject");
-  const [open, setOpen] = useSectionOpen(STORAGE_KEYS.eventsSectionOpen, true);
+  const section = useSection(view.key, "events");
   const [editingRef, setEditingRef] = useState<RawRef | null>(null);
   const estimates = view.key === "person" ? placeEstimates(detail, rows) : [];
   if (rows.length === 0 && estimates.length === 0 && !canEdit) return null;
@@ -72,9 +71,8 @@ export function EventsSection({ view, detail, onNavigate, onRefetch }: SectionPr
   return (
     <SectionShell
       label={t("Events")}
-      open={open}
-      // Nothing to show or hide: a plain label (with just the "+").
-      onToggle={rows.length + estimates.length > 0 ? () => setOpen(!open) : undefined}
+      // Estimates aren't events, so they aren't counted.
+      {...section.shell(rows.length + estimates.length > 0)}
       count={rows.length}
       action={canEdit && (
         <AttachControl
@@ -87,7 +85,7 @@ export function EventsSection({ view, detail, onNavigate, onRefetch }: SectionPr
           itemLabel="an event"
           createType="event"
           onAttached={() => {
-            if (!open) setOpen(true);
+            section.show();
             onRefetch?.();
           }}
         />

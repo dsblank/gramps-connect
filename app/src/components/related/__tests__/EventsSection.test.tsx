@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { renderWithProviders, screen } from "../../../testUtils/renderWithProviders";
 import type { ObjectDetail } from "../../../store/objectDetail";
 import { PERSON_VIEW } from "../../../store/views";
-import { STORAGE_KEYS } from "../../../store/storageKeys";
+import { sectionOpenKey } from "../../../store/storageKeys";
 
 vi.mock("../../../auth/auth", () => ({ getToken: async () => "tok", hasPermissions: () => false }));
 const displayPlaceTitle = vi.hoisted(() => vi.fn((): string | null => null));
@@ -76,7 +76,7 @@ describe("EventsSection", () => {
 
     await user.click(heading());
     expect(screen.queryByText(/^Residence/)).toBeNull();
-    expect(localStorage.getItem(STORAGE_KEYS.eventsSectionOpen)).toBe("0");
+    expect(localStorage.getItem(sectionOpenKey("person", "events"))).toBe("0");
 
     unmount();
     show();

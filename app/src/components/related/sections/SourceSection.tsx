@@ -2,6 +2,7 @@ import { hasPermissions } from "../../../auth/auth";
 import { SOURCE_VIEW } from "../../../store/views";
 import { SetFieldControl } from "../AttachControl";
 import { useSimplePage } from "../SimplePageContext";
+import { useSection } from "../useSection";
 import { SectionShell, RefRow } from "./shared";
 import type { SectionProps } from "../types";
 import { t } from "../../../i18n/i18n";
@@ -15,6 +16,7 @@ import { t } from "../../../i18n/i18n";
  * meaningless (`required: true` in ObjectEditDialog.tsx's field config), so
  * the old one stays until another is chosen. */
 export function SourceSection({ view, detail, onNavigate, onRefetch }: SectionProps) {
+  const section = useSection(view.key, "source");
   const source = detail.extended?.source as { handle?: string } | undefined;
   const canEdit = hasPermissions("EditObject");
   const simplePage = useSimplePage();
@@ -28,14 +30,17 @@ export function SourceSection({ view, detail, onNavigate, onRefetch }: SectionPr
       field="source_handle"
       itemLabel="a source"
       createType="source"
-      onSet={() => onRefetch?.()}
+      onSet={() => {
+        section.show();
+        onRefetch?.();
+      }}
       iconOnly
       change={change}
     />
   );
 
   return (
-    <SectionShell label={t("Source")} action={!source?.handle && control()}>
+    <SectionShell label={t("Source")} {...section.shell(!!source?.handle)} action={!source?.handle && control()}>
       {source?.handle && (
         <RefRow
           type="source"

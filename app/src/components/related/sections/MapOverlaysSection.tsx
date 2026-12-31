@@ -13,6 +13,7 @@ import { useOverlayTagHandle } from "../../../hooks/useOverlayTagHandle";
 import { MEDIA_VIEW, PLACE_VIEW } from "../../../store/views";
 import { summaryLine } from "../summary";
 import { AttachControl } from "../AttachControl";
+import { useSection } from "../useSection";
 import { SectionShell, RefRow } from "./shared";
 import type { SectionProps } from "../types";
 import type { QueryItem } from "../../../store/api";
@@ -51,7 +52,8 @@ function overlayOnlyExpr(term: string): string | null {
  * shapes is left to the Details Pane (RefRow's own click-through to the
  * Media object's detail, where MediaKmlEditButton.tsx already lives) rather
  * than a second "Edit" trigger duplicated here. */
-export function MapOverlaysSection({ detail, onNavigate, onRefetch }: SectionProps) {
+export function MapOverlaysSection({ view, detail, onNavigate, onRefetch }: SectionProps) {
+  const section = useSection(view.key, "mapOverlays");
   const overlayTag = useOverlayTagHandle() ?? null;
   const rows = zipRefs<{ mime?: string; desc?: string; path?: string; tag_list?: string[] }>(detail.media_list, detail.extended?.media)
     .filter(({ target }) => isOverlay(target, overlayTag));
@@ -111,7 +113,7 @@ export function MapOverlaysSection({ detail, onNavigate, onRefetch }: SectionPro
         message: `${result.picturesLeftOut.join(", ")}: ${t("The new overlay has only the file's shapes. To show a picture on the map, add it to your media and place it in the map overlay editor.")}`,
       });
     }
-    if (result.overlays > 0 || result.empty.length > 0) onRefetch?.();
+    if (result.overlays > 0 || result.empty.length > 0) added();
   }
 
   /** AttachControl's own `onPick` override -- a map overlay can be attached
@@ -123,11 +125,17 @@ export function MapOverlaysSection({ detail, onNavigate, onRefetch }: SectionPro
     const attached = await attachExistingOverlay(detail.handle, item.handle);
     if (!attached) return; // already here
     if (attached.located) notifications.show({ color: "green", title: t("Map overlay added"), message: t("Coordinates were filled in from the overlay.") });
+    added();
+  }
+
+  function added() {
+    section.show();
     onRefetch?.();
   }
 
   return (
     <SectionShell
+      {...section.shell(rows.length)}
       label={t("Map overlays")}
       action={canAttach && (
         <AttachControl
@@ -155,6 +163,42 @@ export function MapOverlaysSection({ detail, onNavigate, onRefetch }: SectionPro
           }] : undefined}
         />
       )}
+      dialogs={<>
+        {adding && (
+          <Suspense
+            fallback={
+              <Box style={{ position: "fixed", inset: 0, zIndex: 300 }}>
+                <Loader size="sm" style={{ position: "absolute", top: "50%", left: "50%" }} />
+              </Box>
+            }
+          >
+            <MapItemEditorDialog
+              target={{ kind: "new", place }}
+              onClose={() => { setAdding(false); added(); }}
+            />
+          </Suspense>
+        )}
+        {addingOutline && (
+          <Suspense fallback={null}>
+            <FindOutlineDialog
+              place={detail}
+              overlays={rows.map(({ ref, target }) => ({ handle: ref.ref, desc: target?.desc ?? "" }))}
+              onClose={() => setAddingOutline(false)}
+              onChanged={added}
+            />
+          </Suspense>
+        )}
+        {addingParcel && (
+          <Suspense fallback={null}>
+            <LandParcelDialog
+              place={detail}
+              overlays={rows.map(({ ref }) => ref.ref)}
+              onClose={() => setAddingParcel(false)}
+              onChanged={added}
+            />
+          </Suspense>
+        )}
+      </>}
     >
       {rows.map(({ ref, target }) => (
         <RefRow
@@ -167,40 +211,6 @@ export function MapOverlaysSection({ detail, onNavigate, onRefetch }: SectionPro
           onRemove={canAttach ? () => handleRemove(ref.ref, target) : undefined}
         />
       ))}
-      {adding && (
-        <Suspense
-          fallback={
-            <Box style={{ position: "fixed", inset: 0, zIndex: 300 }}>
-              <Loader size="sm" style={{ position: "absolute", top: "50%", left: "50%" }} />
-            </Box>
-          }
-        >
-          <MapItemEditorDialog
-            target={{ kind: "new", place }}
-            onClose={() => { setAdding(false); onRefetch?.(); }}
-          />
-        </Suspense>
-      )}
-      {addingOutline && (
-        <Suspense fallback={null}>
-          <FindOutlineDialog
-            place={detail}
-            overlays={rows.map(({ ref, target }) => ({ handle: ref.ref, desc: target?.desc ?? "" }))}
-            onClose={() => setAddingOutline(false)}
-            onChanged={() => onRefetch?.()}
-          />
-        </Suspense>
-      )}
-      {addingParcel && (
-        <Suspense fallback={null}>
-          <LandParcelDialog
-            place={detail}
-            overlays={rows.map(({ ref }) => ref.ref)}
-            onClose={() => setAddingParcel(false)}
-            onChanged={() => onRefetch?.()}
-          />
-        </Suspense>
-      )}
     </SectionShell>
   );
 }

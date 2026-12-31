@@ -5,6 +5,7 @@ import { detachRefListEntry } from "../../../store/refListApi";
 import { TAG_VIEW } from "../../../store/views";
 import { AttachControl } from "../AttachControl";
 import { CircleGlyphButton } from "../../CircleGlyphButton";
+import { useSection } from "../useSection";
 import { SectionShell, zipHandles } from "./shared";
 import { gtkColorToCss, readableTextOn } from "../color";
 import { orderTagHandles } from "../../../store/tagOrder";
@@ -22,6 +23,7 @@ import { fromThis } from "../../../i18n/typePhrases";
  * CircleGlyphButton inside the badge's rightSection rather than RefRow's
  * "−", since there's no RefRow here to hang it off. */
 export function TagsSection({ view, detail, onNavigate, onRefetch }: SectionProps) {
+  const section = useSection(view.key, "tags");
   const stored = zipHandles<{ handle: string; name: string; color?: string; priority?: number }>(
     detail.tag_list, detail.extended?.tags
   );
@@ -42,12 +44,18 @@ export function TagsSection({ view, detail, onNavigate, onRefetch }: SectionProp
     onRefetch?.();
   }
 
+  function added() {
+    section.show();
+    onRefetch?.();
+  }
+
   return (
     <SectionShell
+      {...section.shell(rows.length)}
       label={t("Tags")}
       action={
         <>
-          {rows.map(({ handle, target }) => {
+          {section.open && rows.map(({ handle, target }) => {
             const css = gtkColorToCss(target?.color);
             return (
               <Badge
@@ -87,7 +95,7 @@ export function TagsSection({ view, detail, onNavigate, onRefetch }: SectionProp
               itemLabel="a tag"
               createType="tag"
               createData={(query) => (query ? { name: query } : {})}
-              onAttached={() => onRefetch?.()}
+              onAttached={added}
             />
           )}
         </>

@@ -6,10 +6,9 @@ import { canChangeData } from "../../../pyodidePoc/grampletCommit";
 import { fetchImageDetails, type ImageDetails } from "../../../store/imageDetails";
 import { formatFileSize } from "../../../store/imageResize";
 import { formatDisplayDate, useDisplayFormatVersion } from "../../../store/placeIndex";
-import { STORAGE_KEYS } from "../../../store/storageKeys";
 import type { SectionProps } from "../types";
 import { useSaveImageDate } from "../useSaveImageDate";
-import { useSectionOpen } from "../useSectionOpen";
+import { useSection } from "../useSection";
 import { SectionShell } from "./shared";
 
 function Row({ label, value }: { label: string; value: string }) {
@@ -89,13 +88,13 @@ function Details({ details, detail, onRefetch }: { details: ImageDetails } & Pic
 /** What the camera, scanner or photo program saved inside the image file
  * (store/imageDetails.ts). Closed until asked for: it's read from the
  * original file, which has to be downloaded. */
-export function ImageDetailsSection({ detail, onRefetch }: SectionProps) {
-  const [open, setOpen] = useSectionOpen(STORAGE_KEYS.imageDetailsSectionOpen, false);
+export function ImageDetailsSection({ view, detail, onRefetch }: SectionProps) {
+  const section = useSection(view.key, "imageDetails", false);
   const [details, setDetails] = useState<ImageDetails | null>(null);
   const [error, setError] = useState<string | null>(null);
   const mime = String(detail.mime ?? "");
   const readable = mime.startsWith("image/") && mime !== "image/svg+xml";
-  const wanted = open && readable;
+  const wanted = section.open && readable;
 
   // The checksum, not `detail`: tagging the record doesn't change its file.
   useEffect(() => {
@@ -112,7 +111,7 @@ export function ImageDetailsSection({ detail, onRefetch }: SectionProps) {
 
   if (!readable) return null;
   return (
-    <SectionShell label={t("Image details")} open={open} onToggle={() => setOpen(!open)}>
+    <SectionShell label={t("Image details")} {...section.shell(true)}>
       {error ? <Text size="sm" c="red">{error}</Text> : details ? <Details key={detail.handle} details={details} detail={detail} onRefetch={onRefetch} /> : <Loader size="sm" />}
     </SectionShell>
   );

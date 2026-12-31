@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { renderWithProviders, screen } from "../../../testUtils/renderWithProviders";
 import type { ObjectDetail } from "../../../store/objectDetail";
 import { PERSON_VIEW } from "../../../store/views";
-import { STORAGE_KEYS } from "../../../store/storageKeys";
+import { sectionOpenKey } from "../../../store/storageKeys";
 
 const apiFetch = vi.hoisted(() => vi.fn());
 vi.mock("../../../store/apiFetch", () => ({ apiFetch }));
@@ -93,11 +93,11 @@ describe("CitationsSection", () => {
     await user.click(screen.getByRole("button", { name: /^Birth/ }));
     expect(onNavigate).toHaveBeenCalledWith("event", "E1");
 
-    expect(localStorage.getItem(STORAGE_KEYS.citationsSectionOpen)).toBe("1");
+    expect(localStorage.getItem(sectionOpenKey("person", "citations"))).toBe("1");
   });
 
   it("puts each repository above its sources, and sources without one under (no repository)", async () => {
-    localStorage.setItem(STORAGE_KEYS.citationsSectionOpen, "1");
+    localStorage.setItem(sectionOpenKey("person", "citations"), "1");
     const user = userEvent.setup();
     const onNavigate = vi.fn();
     renderWithProviders(
@@ -114,7 +114,7 @@ describe("CitationsSection", () => {
   });
 
   it("names a source's other repositories under it, skipping ones it can't see, with one more request", async () => {
-    localStorage.setItem(STORAGE_KEYS.citationsSectionOpen, "1");
+    localStorage.setItem(sectionOpenKey("person", "citations"), "1");
     // R1 twice (two call numbers); R9 private or deleted.
     REPOSITORIES = { S1: ["County Archive", ["R1", "R2", "R1", "R9", "R3"]], S2: null };
     const user = userEvent.setup();
@@ -134,7 +134,7 @@ describe("CitationsSection", () => {
   });
 
   it("shows no repository headings when no source has a repository", async () => {
-    localStorage.setItem(STORAGE_KEYS.citationsSectionOpen, "1");
+    localStorage.setItem(sectionOpenKey("person", "citations"), "1");
     REPOSITORIES = { S1: null, S2: null };
     // (C2 + C3: a citation set no earlier test cached.)
     renderWithProviders(
@@ -145,7 +145,7 @@ describe("CitationsSection", () => {
   });
 
   it("reuses the cached result when the same citations are shown again", async () => {
-    localStorage.setItem(STORAGE_KEYS.citationsSectionOpen, "1");
+    localStorage.setItem(sectionOpenKey("person", "citations"), "1");
     const detail = personWith({ own: ["C2"], event: [] });
     const { unmount } = renderWithProviders(
       <CitationsSection type="person" view={PERSON_VIEW} detail={detail} onNavigate={vi.fn()} />,

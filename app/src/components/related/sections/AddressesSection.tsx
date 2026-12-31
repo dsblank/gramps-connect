@@ -1,4 +1,5 @@
 import { Stack, Text } from "@mantine/core";
+import { useSection } from "../useSection";
 import { SectionShell } from "./shared";
 import { displayDate } from "../summary";
 import type { SectionProps } from "../types";
@@ -23,11 +24,12 @@ function formatAddress(a: Address): string {
 
 /** AddressBase.address_list (Person, Repository) -- inline structured data,
  * not a reference to another Gramps object. Not clickable. */
-export function AddressesSection({ detail }: SectionProps) {
+export function AddressesSection({ view, detail }: SectionProps) {
+  const section = useSection(view.key, "addresses");
   const addresses = (detail.address_list as Address[] | undefined) ?? [];
   if (addresses.length === 0) return null;
   return (
-    <SectionShell label={t("Addresses")}>
+    <SectionShell label={t("Addresses")} {...section.shell(addresses.length)}>
       {addresses.map((addr, i) => (
         <Stack key={i} gap={0}>
           <Text size="md">{formatAddress(addr)}{addr.private ? " 🔒" : ""}</Text>

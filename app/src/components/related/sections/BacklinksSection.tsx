@@ -6,6 +6,7 @@ import { fetchEventPrincipals, getCachedEventPrincipals } from "../../../store/e
 import { getBacklinks, type ObjectDetail } from "../../../store/objectDetail";
 import { isEmptyDate } from "../../../store/placeDisplay";
 import { displayDate, summaryLine, summaryText, withGrampsId } from "../summary";
+import { useSection } from "../useSection";
 import { SectionShell, RefRow } from "./shared";
 import type { RefOwner, SectionProps } from "../types";
 import { t, N_ } from "../../../i18n/i18n";
@@ -158,15 +159,16 @@ export function withArticles(backlinks: Record<string, unknown[]>, articles: Map
  * backlinks carry no per-item ref metadata (there's no way to recover
  * which ref-list field or role matched -- see get_backlinks in
  * gramps-web-api's util.py), so these RefRows never show a refMeta badge. */
-export function BacklinksSection({ type: detailType, detail, onNavigate }: SectionProps) {
+export function BacklinksSection({ type: detailType, view, detail, onNavigate }: SectionProps) {
+  const section = useSection(view.key, "backlinks");
   const byKind = withNoteKinds(getBacklinks(detail));
   const backlinks = withArticles(byKind, useArticles((byKind.note ?? []) as { handle: string; tag_list?: unknown[] }[]));
-  const principals = useEventPrincipals(((backlinks.event ?? []) as { handle: string }[]).map((e) => e.handle));
+  const principals = useEventPrincipals(((section.open && backlinks.event || []) as { handle: string }[]).map((e) => e.handle));
   const types = Object.keys(backlinks).filter((t) => backlinks[t].length > 0);
   if (types.length === 0) return null;
   const total = types.reduce((sum, t) => sum + backlinks[t].length, 0);
   return (
-    <SectionShell label={t("Referenced by")}>
+    <SectionShell label={t("Referenced by")} {...section.shell(total)}>
       {types.map((type) => (
         <div key={type}>
           <div style={{ fontWeight: 500, fontSize: "var(--mantine-font-size-sm)", opacity: 0.7 }}>

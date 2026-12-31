@@ -11,6 +11,7 @@ import type { QueryItem } from "../../../store/api";
 import { RefEditDialog } from "../RefEditDialog";
 import { withAttributes } from "../participantAttributes";
 import { summaryLine } from "../summary";
+import { useSection } from "../useSection";
 import { SectionShell, RefRow } from "./shared";
 import type { SectionProps } from "../types";
 import { t } from "../../../i18n/i18n";
@@ -105,7 +106,8 @@ function AddParticipantControl({ pickerView, eventHandle, itemLabel, shortLabel,
  * Under each name is what's recorded about their part in the event (age,
  * occupation, ...), and people entered from a form are in the form's order
  * (participantAttributes.ts). */
-export function ParticipantsSection({ detail, onNavigate, onRefetch }: SectionProps) {
+export function ParticipantsSection({ view: ownView, detail, onNavigate, onRefetch }: SectionProps) {
+  const section = useSection(ownView.key, "participants");
   const participants = (detail.profile as any)?.participants;
   const people = withAttributes(detail, "person", ((participants?.people as { person: { handle: string }; role: string }[] | undefined) ?? []).map((p) => ({ ...p, handle: p.person.handle })));
   const families = withAttributes(detail, "family", ((participants?.families as { family: { handle: string }; role: string }[] | undefined) ?? []).map((p) => ({ ...p, handle: p.family.handle })));
@@ -121,8 +123,14 @@ export function ParticipantsSection({ detail, onNavigate, onRefetch }: SectionPr
     onRefetch?.();
   }
 
+  function added() {
+    section.show();
+    onRefetch?.();
+  }
+
   return (
     <SectionShell
+      {...section.shell(people.length + families.length)}
       label={t("Participants")}
       action={canEdit && (
         <>
@@ -131,14 +139,14 @@ export function ParticipantsSection({ detail, onNavigate, onRefetch }: SectionPr
             eventHandle={detail.handle}
             itemLabel="a person"
             shortLabel={t("Person")}
-            onAdded={() => onRefetch?.()}
+            onAdded={added}
           />
           <AddParticipantControl
             pickerView={FAMILY_VIEW}
             eventHandle={detail.handle}
             itemLabel="a family"
             shortLabel={t("Family")}
-            onAdded={() => onRefetch?.()}
+            onAdded={added}
           />
         </>
       )}

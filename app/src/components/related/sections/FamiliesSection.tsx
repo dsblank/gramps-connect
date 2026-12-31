@@ -9,6 +9,7 @@ import { CircleGlyphButton } from "../../CircleGlyphButton";
 import { RecordPicker } from "../../RecordPicker";
 import { pickerResultLabel } from "../../RefPickerField";
 import type { QueryItem } from "../../../store/api";
+import { useSection } from "../useSection";
 import { SectionShell, FamilyCard } from "./shared";
 import { withGrampsId } from "../summary";
 import type { SectionProps } from "../types";
@@ -189,6 +190,7 @@ function parentHandles(profile: unknown): string[] {
 }
 
 export function FamiliesSection({ type, detail, onNavigate, onRefetch }: SectionProps) {
+  const section = useSection(type, "families");
   if (type !== "person") return null;
   const families = ((detail.profile as any)?.families as FamilyProfile[] | undefined) ?? [];
   const canEdit = hasPermissions("EditObject");
@@ -206,8 +208,14 @@ export function FamiliesSection({ type, detail, onNavigate, onRefetch }: Section
     onRefetch?.();
   }
 
+  function added() {
+    section.show();
+    onRefetch?.();
+  }
+
   return (
     <SectionShell
+      {...section.shell(families.length)}
       label={t("Families")}
       action={canEdit && <AddFamilyControl
         personHandle={detail.handle}
@@ -224,7 +232,7 @@ export function FamiliesSection({ type, detail, onNavigate, onRefetch }: Section
           };
         })}
         parents={parentHandles(detail.profile)}
-        onAdded={() => onRefetch?.()}
+        onAdded={added}
       />}
     >
       {families.map((fam) => {

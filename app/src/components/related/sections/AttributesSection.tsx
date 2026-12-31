@@ -1,6 +1,7 @@
 import type { MouseEvent } from "react";
 import { Button, Group, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+import { useSection } from "../useSection";
 import { SectionShell } from "./shared";
 import type { SectionProps } from "../types";
 import { getToken, hasPermissions } from "../../../auth/auth";
@@ -28,6 +29,7 @@ interface Attribute {
  * "−" removes one; changing one is the edit dialog's job. Estimated birth and death dates
  * are stored here too, but shown with the events (EstimatedDate.tsx). */
 export function AttributesSection({ type, view, detail, onRefetch }: SectionProps) {
+  const section = useSection(view.key, "attributes");
   const attrs = ((detail.attribute_list as Attribute[] | undefined) ?? []).filter((a) => !isEstimate(a));
   const canEdit = hasPermissions("EditObject");
   const simplePage = useSimplePage();
@@ -47,10 +49,16 @@ export function AttributesSection({ type, view, detail, onRefetch }: SectionProp
     }
   }
 
+  function added() {
+    section.show();
+    onRefetch?.();
+  }
+
   return (
     <SectionShell
+      {...section.shell(attrs.length)}
       label={t("Attributes")}
-      action={<AddAttributeControl key={detail.handle} owner={owner} view={view} handle={detail.handle} onAdded={onRefetch} />}
+      action={<AddAttributeControl key={detail.handle} owner={owner} view={view} handle={detail.handle} onAdded={added} />}
     >
       {attrs.map((attr, i) => (
         <Group key={i} gap={6}>

@@ -10,6 +10,7 @@ import { VIEWS } from "../../store/views";
 import { RefEditDialog, type RefEditType } from "./RefEditDialog";
 import { RefMetaRow } from "./RefBadges";
 import { citationLabel } from "./sections/CitationsSection";
+import { useSection } from "./useSection";
 import { RefRow, SectionShell } from "./sections/shared";
 import { summaryText } from "./summary";
 import type { Attribute } from "../EmbeddedListFields";
@@ -143,6 +144,9 @@ export function RefOwnSection({ owner, refMeta, gallery, onNavigate, onChanged }
 }) {
   const ownerView = VIEWS.find((v) => v.key === owner.type);
   const kind = KINDS[owner.listField];
+  const citationsSection = useSection(owner.type, "relationshipCitations");
+  const notesSection = useSection(owner.type, "relationshipNotes");
+  const attributesSection = useSection(owner.type, "relationshipAttributes");
   const [editing, setEditing] = useState(false);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -257,7 +261,7 @@ export function RefOwnSection({ owner, refMeta, gallery, onNavigate, onChanged }
       ) : (
         <>
           {loaded.citations.length > 0 && (
-            <SectionShell label={t("Citations for this relationship")}>
+            <SectionShell label={t("Citations for this relationship")} {...citationsSection.shell(loaded.citations.length)}>
               {loaded.citations.map((citation) => {
                 const source = citation.extended?.source?.title;
                 const label = citationLabel(citation);
@@ -275,14 +279,14 @@ export function RefOwnSection({ owner, refMeta, gallery, onNavigate, onChanged }
             </SectionShell>
           )}
           {loaded.notes.length > 0 && (
-            <SectionShell label={t("Notes on this relationship")}>
+            <SectionShell label={t("Notes on this relationship")} {...notesSection.shell(loaded.notes.length)}>
               {loaded.notes.map((note) => (
                 <RefRow key={note.handle as string} type="note" handle={note.handle as string} obj={note} onNavigate={onNavigate} />
               ))}
             </SectionShell>
           )}
           {attributes.length > 0 && (
-            <SectionShell label={t("Attributes for this relationship")}>
+            <SectionShell label={t("Attributes for this relationship")} {...attributesSection.shell(attributes.length)}>
               {attributes.map((attr, i) => (
                 <Group key={i} gap={6}>
                   <Text size="md" fw={500}>{attr.type}:</Text>

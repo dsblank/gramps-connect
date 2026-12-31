@@ -7,6 +7,7 @@ import { PERSON_VIEW } from "../../../store/views";
 import { AttachControl } from "../AttachControl";
 import { RefEditDialog } from "../RefEditDialog";
 import { summaryLine } from "../summary";
+import { useSection } from "../useSection";
 import { SectionShell, RefRow } from "./shared";
 import type { SectionProps } from "../types";
 import { t } from "../../../i18n/i18n";
@@ -20,6 +21,7 @@ import { t } from "../../../i18n/i18n";
  * refType="person" case (already built, previously unused -- see its own
  * doc comment) is wired to the edit icon here to fill that in. */
 export function AssociationsSection({ view, detail, onNavigate, onRefetch }: SectionProps) {
+  const section = useSection(view.key, "associations");
   const rows = zipRefs(detail.person_ref_list, detail.extended?.people);
   const [editingRef, setEditingRef] = useState<RawRef | null>(null);
   const canEdit = hasPermissions("EditObject");
@@ -36,8 +38,14 @@ export function AssociationsSection({ view, detail, onNavigate, onRefetch }: Sec
     onRefetch?.();
   }
 
+  function added() {
+    section.show();
+    onRefetch?.();
+  }
+
   return (
     <SectionShell
+      {...section.shell(rows.length)}
       label={t("Associations")}
       action={canEdit && (
         <AttachControl
@@ -48,7 +56,7 @@ export function AssociationsSection({ view, detail, onNavigate, onRefetch }: Sec
           buildEntry={(handle) => ({ _class: "PersonRef", ref: handle, rel: "" })}
           itemLabel="an association"
           createType="person"
-          onAttached={() => onRefetch?.()}
+          onAttached={added}
         />
       )}
     >
