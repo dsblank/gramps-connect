@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
-import { Button, Group, Modal, PasswordInput, Stack, Text } from "@mantine/core";
+import { Button, Group, Modal, Stack, Text } from "@mantine/core";
 import { getCurrentUsername, login } from "../auth/auth";
+import { PasswordField } from "./PasswordField";
 import { t } from "../i18n/i18n";
 
 interface ReloginDialogProps {
@@ -47,7 +48,7 @@ export function ReloginDialog({ opened, onClose, onSuccess }: ReloginDialogProps
       <form onSubmit={handleSubmit}>
         <Stack gap="md">
           <Text size="sm">{t("This action requires you to sign in again to continue.")}</Text>
-          <PasswordInput
+          <PasswordField
             label={t("Password")}
             value={password}
             onChange={(e) => setPassword(e.currentTarget.value)}

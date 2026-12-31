@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { Alert, Button, Divider, Group, Modal, PasswordInput, Stack, Text, TextInput } from "@mantine/core";
+import { Alert, Button, Divider, Group, Modal, Stack, Text, TextInput } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { adoptSessionTokens, getToken, hasPermissions, setCurrentUsername } from "../auth/auth";
 import { fetchOwnUser, updateOwnUser, changeOwnPassword } from "../store/usersApi";
+import { PasswordField } from "./PasswordField";
 import { t } from "../i18n/i18n";
 
 interface ProfileDialogProps {
@@ -138,19 +139,19 @@ export function ProfileDialog({ opened, onClose }: ProfileDialogProps) {
 
         <Divider label={t("Change password")} labelPosition="center" mt="sm" />
         {!canEdit && <Text size="sm" c="dimmed">{t("You don't have permission to change your password.")}</Text>}
-        <PasswordInput
+        <PasswordField
           label={t("Current password")}
           value={oldPassword}
           onChange={(e) => setOldPassword(e.currentTarget.value)}
           disabled={!canEdit || loading}
         />
-        <PasswordInput
+        <PasswordField
           label={t("New password")}
           value={newPassword}
           onChange={(e) => setNewPassword(e.currentTarget.value)}
           disabled={!canEdit || loading}
         />
-        <PasswordInput
+        <PasswordField
           label={t("Confirm new password")}
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.currentTarget.value)}

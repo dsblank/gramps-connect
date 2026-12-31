@@ -1,9 +1,10 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { Center, Paper, Stack, Group, Image, Title, TextInput, PasswordInput, Button, Text, Anchor, Loader } from "@mantine/core";
+import { Center, Paper, Stack, Group, Image, Title, TextInput, Button, Text, Anchor, Loader } from "@mantine/core";
 import { login } from "./auth";
 import { createFirstAccount, requestFirstAccountToken } from "../store/api";
 import { isDesktopServer } from "../store/desktopTrees";
 import logo from "../assets/icons/gramps-connect-logo.svg";
+import { PasswordField } from "../components/PasswordField";
 import { t } from "../i18n/i18n";
 import { PROJECT_HOME_URL } from "../config";
 
@@ -89,7 +90,7 @@ function SignInForm() {
           onChange={(e) => setUsername(e.currentTarget.value)}
           autoFocus
         />
-        <PasswordInput
+        <PasswordField
           label={t("Password")}
           value={password}
           onChange={(e) => setPassword(e.currentTarget.value)}
@@ -186,14 +187,14 @@ function FirstAccountForm({ onTaken }: { onTaken: () => void }) {
             required
           />
         )}
-        <PasswordInput
+        <PasswordField
           label={t("Password")}
           value={password}
           onChange={(e) => setPassword(e.currentTarget.value)}
           autoComplete="new-password"
           required
         />
-        <PasswordInput
+        <PasswordField
           label={t("Repeat password")}
           value={repeat}
           onChange={(e) => setRepeat(e.currentTarget.value)}

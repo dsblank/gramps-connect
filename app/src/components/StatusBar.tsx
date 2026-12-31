@@ -1,7 +1,8 @@
-import { Group, Text, Badge } from "@mantine/core";
+import { Anchor, Group, Text, Badge } from "@mantine/core";
 import { useViewStore } from "../hooks/useViewStore";
 import { getViewStore } from "../store/registry";
 import type { ViewSnapshot } from "../store/viewStore";
+import { PROJECT_HOME_URL } from "../config";
 import { t, N_ } from "../i18n/i18n";
 import { HelpTranslateToggle } from "./HelpTranslate";
 import { VIEWS, type ViewConfig } from "../store/views";
@@ -13,6 +14,9 @@ interface StatusBarProps {
    * just the live-sync badge. */
   view: ViewConfig | null;
   liveSyncStatus: LiveSyncStatus;
+  /** At the end of a narrow window's page, free to take a second line,
+   * rather than docked at a fixed height. */
+  flow?: boolean;
 }
 
 const LIVE_SYNC_COLOR: Record<LiveSyncStatus, string> = {
@@ -52,7 +56,7 @@ function listCountText(key: ViewConfig["key"], snapshot: ViewSnapshot): string {
     .replace("{total}", treeTotal.toLocaleString());
 }
 
-export function StatusBar({ view, liveSyncStatus }: StatusBarProps) {
+export function StatusBar({ view, liveSyncStatus, flow = false }: StatusBarProps) {
   // The hook can't be called conditionally -- read some view's snapshot
   // unconditionally and simply don't render it below when there's no real
   // `view` to attribute it to.
@@ -60,7 +64,14 @@ export function StatusBar({ view, liveSyncStatus }: StatusBarProps) {
   const countText = view ? listCountText(view.key, snapshot) : "";
 
   return (
-    <Group h="100%" px="md" justify="space-between" wrap="nowrap">
+    <Group
+      h={flow ? undefined : "100%"}
+      px="md"
+      py={flow ? 8 : 0}
+      gap={flow ? 4 : "md"}
+      justify="space-between"
+      wrap={flow ? "wrap" : "nowrap"}
+    >
       <Group gap="md" wrap="nowrap">
         {view && (
           <Text size="xs" c="dimmed">
@@ -71,13 +82,17 @@ export function StatusBar({ view, liveSyncStatus }: StatusBarProps) {
           <Text size="xs" c="red">{snapshot.error}</Text>
         )}
       </Group>
-      <Group gap="md" wrap="nowrap">
+      <Group gap={flow ? "4px 16px" : "md"} wrap={flow ? "wrap" : "nowrap"}>
+        {/* The product's name, which the top bar leaves to the tree's. */}
+        <Anchor href={PROJECT_HOME_URL} target="_blank" rel="noopener" size="xs" c="dimmed" style={{ whiteSpace: "nowrap" }}>
+          {t("Gramps Connect")}
+        </Anchor>
         {/* No manual "clear cache" escape hatch alongside this: a stale
             OPFS cache is now detected and dropped on load (see
             store/cacheMeta.ts), so there's nothing left for the button to
             fix that a reload doesn't already do. */}
         <HelpTranslateToggle />
-        <Badge size="sm" variant="dot" color={LIVE_SYNC_COLOR[liveSyncStatus]}>
+        <Badge size="sm" variant="dot" style={{ flex: "none" }} color={LIVE_SYNC_COLOR[liveSyncStatus]}>
           {t(LIVE_SYNC_TEXT[liveSyncStatus])}
         </Badge>
       </Group>
