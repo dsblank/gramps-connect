@@ -1,8 +1,9 @@
-import { useState, useSyncExternalStore } from "react";
-import { Alert, Box, Button, Group, Stack, Text, Textarea, useComputedColorScheme } from "@mantine/core";
+import { useState, useSyncExternalStore, type ReactNode } from "react";
+import { Alert, Anchor, Box, Button, Group, Stack, Text, Textarea, useComputedColorScheme } from "@mantine/core";
 import { confirmDialog } from "../../store/confirmDialog";
 import { formatChange, formatChangeTitle } from "../../store/views";
 import { displayName, getUserDirectoryVersion, subscribeUserDirectory } from "../../store/userDirectory";
+import { findWebAddresses } from "../../store/webAddresses";
 import { bubbleColorForUsername } from "../../store/userAvatar";
 import { CircleGlyphButton } from "../CircleGlyphButton";
 import { t } from "../../i18n/i18n";
@@ -11,6 +12,24 @@ export interface ChatMessage {
   author: string;
   text: string;
   change?: number;
+}
+
+/** A message's text with the web addresses in it as links, in the bubble's
+ * own text color. */
+function withWebLinks(text: string): ReactNode[] {
+  const out: ReactNode[] = [];
+  let at = 0;
+  for (const { start, end, href } of findWebAddresses(text)) {
+    out.push(text.slice(at, start));
+    out.push(
+      <Anchor key={start} href={href} target="_blank" rel="noopener noreferrer" inherit c="inherit" underline="always">
+        {href}
+      </Anchor>
+    );
+    at = end;
+  }
+  out.push(text.slice(at));
+  return out;
 }
 
 /** One chat-style bubble: the author's name (small, above) then their
@@ -152,7 +171,7 @@ export function ChatBubble({
               overflowWrap: "anywhere",
             }}
           >
-            <Text size="sm" inherit>{message.text}</Text>
+            <Text size="sm" inherit>{withWebLinks(message.text)}</Text>
           </Box>
           {error && <Alert color="red">{error}</Alert>}
         </>

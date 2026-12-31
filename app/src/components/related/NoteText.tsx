@@ -4,6 +4,7 @@ import type { OnNavigate } from "./types";
 import {
   cssColor, cssFontSize, isBibliographyMarker, isSafeExternalUrl, parseGrampsLink, parseMapBlock, styledTextToDoc, type PmMark, type PmNode, type StyledText,
 } from "../../store/styledText";
+import { linkWebAddresses } from "../../store/webAddresses";
 import { t } from "../../i18n/i18n";
 import { PostMap } from "../PostMap";
 import { InlineMediaImage } from "../notes/InlineMediaImage";
@@ -108,7 +109,8 @@ export function renderInlineNode(node: PmNode, onNavigate: OnNavigate, key: numb
 
 /** A note's full text with its Gramps formatting (bold, italic, colors,
  * highlight, font face/size, super/subscript), gramps://.../handle/...
- * links to records (or plain external URLs) as real clickable links, and
+ * links to records (or plain external URLs) as real clickable links, web
+ * addresses just written out in the text as links too, and
  * inline images -- the same StyledText -> document conversion the editor
  * uses (store/styledText.ts), rendered as plain React rather than a
  * read-only editor, since a list can show many notes at once. Lines stay
@@ -141,13 +143,13 @@ export function NoteText({ text, onNavigate, preformatted = false, postBlocks = 
       lines.push(<PostMap key={i * 100000} place={mapBlock.place} />);
       return;
     }
-    (para.content ?? []).forEach((node, j) => {
+    linkWebAddresses(para.content ?? []).forEach((node, j) => {
       lines.push(renderInlineNode(node, onNavigate, i * 100000 + j, imageMaxHeight));
     });
   });
   if (hasMore) lines.push("…");
   return (
-    <span style={{ whiteSpace: preformatted ? "pre" : "pre-wrap", fontFamily: preformatted ? "monospace" : undefined, overflowX: preformatted ? "auto" : undefined, display: preformatted ? "block" : undefined }}>
+    <span style={{ whiteSpace: preformatted ? "pre" : "pre-wrap", overflowWrap: preformatted ? undefined : "anywhere", fontFamily: preformatted ? "monospace" : undefined, overflowX: preformatted ? "auto" : undefined, display: preformatted ? "block" : undefined }}>
       {lines}
     </span>
   );
