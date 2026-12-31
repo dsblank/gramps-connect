@@ -7,10 +7,11 @@ import { confirmDialog } from "../store/confirmDialog";
 import { downloadLocalSettings } from "../store/downloadLocalSettings";
 import { exportLocalSettings } from "../store/localSettings";
 import {
-  type HostingPlan, type MoveStatus, KNOWN_HOSTS,
-  checkCode, fetchMoveStatus, forgetMove, hostedTreeUrl, lookAtHost, resumeMove, startMove, stopMove,
+  type HostingPlan, type MoveStatus, type PlanPrice, KNOWN_HOSTS,
+  checkCode, checkEmailCode, fetchHosts, fetchMoveStatus, forgetMove, hostedTreeUrl, lookAtHost, requestTrial, resumeMove, sendEmailCode, startMove, stopMove,
 } from "../store/treeMoves";
 import { t, N_ } from "../i18n/i18n";
+import { intlLocale } from "../store/upcomingAnniversaries";
 
 /** The choice that lets an address be entered. */
 const OTHER_HOST = "other";
@@ -29,6 +30,14 @@ const ERRORS: Record<string, string> = {
   code_expired: N_("This code has expired."),
   code_used_up: N_("This code has already been used."),
   username_taken: N_("This username is already taken at this host. Choose another one."),
+  invalid_email: N_("This email address doesn't look right."),
+  wrong_email_code: N_("This isn't the code that was sent to this address, or it is too old."),
+  email_failed: N_("The host couldn't send the email. Check the address, or try again later."),
+  email_unavailable: N_("The host can't send email at the moment. Try again later."),
+  other_email: N_("Use the email address this code was sent to."),
+  trial_used: N_("This email address has already been used for a free trial at this host."),
+  trials_full: N_("All free trials are taken at the moment. Try again in a few days."),
+  already_requested: N_("You have already asked for a free trial. The host answers by email."),
   wrong_password: N_("This password isn't right."),
   too_many_tries: N_("Too many tries. Wait a while and try again."),
   too_big: N_("This family tree is too big for this plan."),
@@ -64,7 +73,27 @@ function limits(plan: HostingPlan): string {
     .replace("{size}", mediaSize(plan.max_media_bytes));
 }
 
-function PlanCard({ plan, badge }: { plan: HostingPlan; badge?: ReactNode }) {
+function money({ amount, currency }: PlanPrice): string {
+  try {
+    return new Intl.NumberFormat(intlLocale(), { style: "currency", currency }).format(Number(amount));
+  } catch {
+    return `${amount} ${currency}`;
+  }
+}
+
+function prices(plan: HostingPlan): string {
+  const [month, year] = (plan.prices ?? (plan.price ? [plan.price] : [])).map(money);
+  if (!month) return "";
+  return year
+    ? t("{month} a month, or {year} a year").replace("{month}", month).replace("{year}", year)
+    : t("{month} a month").replace("{month}", month);
+}
+
+function longDate(iso: string): string {
+  return new Date(iso).toLocaleDateString(intlLocale(), { dateStyle: "long" });
+}
+
+function PlanCard({ plan, badge, children }: { plan: HostingPlan; badge?: ReactNode; children?: ReactNode }) {
   return (
     <Card withBorder padding="sm">
       <Group justify="space-between" wrap="nowrap">
@@ -73,7 +102,8 @@ function PlanCard({ plan, badge }: { plan: HostingPlan; badge?: ReactNode }) {
       </Group>
       {plan.description && <Text size="sm">{plan.description}</Text>}
       <Text size="sm" c="dimmed">{limits(plan)}</Text>
-      {plan.price && <Text size="sm">{`${plan.price.amount} ${plan.price.currency} / ${plan.price.period}`}</Text>}
+      {plan.price && <Text size="sm">{prices(plan)}</Text>}
+      {children}
     </Card>
   );
 }
@@ -95,9 +125,12 @@ export function MoveToHostDialog({ opened, onClose }: { opened: boolean; onClose
   const [status, setStatus] = useState<MoveStatus | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const [lostContact, setLostContact] = useState(false);
-  const [chosenHost, setChosenHost] = useState(KNOWN_HOSTS[0]);
+  const [hosts, setHosts] = useState(KNOWN_HOSTS);
+  const [chosenHost, setChosenHost] = useState(KNOWN_HOSTS[0].url);
   const [ownHost, setOwnHost] = useState("");
   const [code, setCode] = useState("");
+  const [trialPlan, setTrialPlan] = useState(""); // chosen instead of a code
+  const [emailCode, setEmailCode] = useState("");
   const [account, setAccount] = useState({ full_name: "", email: "", username: "", password: "" });
   const [bringSettings, setBringSettings] = useState(true);
 
@@ -114,6 +147,10 @@ export function MoveToHostDialog({ opened, onClose }: { opened: boolean; onClose
     if (!opened) return;
     setFailure(null);
     refresh();
+    fetchHosts().then((found) => {
+      setHosts(found);
+      setChosenHost((chosen) => (chosen === OTHER_HOST || found.some((h) => h.url === chosen) ? chosen : found[0].url));
+    });
   }, [opened, refresh]);
 
   const busy = status?.busy ?? false;
@@ -201,6 +238,12 @@ export function MoveToHostDialog({ opened, onClose }: { opened: boolean; onClose
         <Text size="sm">
           {copiedText(saved)}
         </Text>
+        {saved.trial_ends && (
+          <Text size="sm">
+            {t("Your free trial runs until {date}. If you don't continue after that, this family tree is still on this computer.")
+              .replace("{date}", longDate(saved.trial_ends))}
+          </Text>
+        )}
         <Text size="sm">{t("The copy on this computer hasn't changed. From now on, changes to one copy don't reach the other.")}</Text>
         {problems.length > 0 && (
           <Alert color="yellow" title={t("These media files could not be sent")}>
@@ -263,7 +306,7 @@ export function MoveToHostDialog({ opened, onClose }: { opened: boolean; onClose
             value={chosenHost}
             onChange={(value) => value && setChosenHost(value)}
             data={[
-              ...KNOWN_HOSTS.map((url) => ({ value: url, label: url })),
+              ...hosts.map(({ name, url }) => ({ value: url, label: `${name} (${url.replace("https://", "")})` })),
               { value: OTHER_HOST, label: t("Another host") },
             ]}
           />
@@ -283,12 +326,165 @@ export function MoveToHostDialog({ opened, onClose }: { opened: boolean; onClose
       </form>
     );
   } else {
-    const tooShort = account.password.length > 0 && account.password.length < look.min_password_length;
-    const complete = Object.values(account).every((value) => value.trim()) && !tooShort;
     const field = (key: "full_name" | "email" | "username") => ({
       value: account[key],
       onChange: (event: { currentTarget: HTMLInputElement }) => setAccount({ ...account, [key]: event.currentTarget.value }),
     });
+    const chosen = look.plans.find((p) => p.id === trialPlan);
+    // The code of an approved trial went to the person's address already.
+    const codeWorks = !chosen && Boolean(code) && plan?.fits;
+    const trialDays = chosen ? look.trials?.days : plan?.trial_days;
+    const email = account.email.trim();
+    const mail = status.email?.address === email ? status.email : null;
+    const mustConfirm = Boolean(chosen) || (Boolean(look.trials) && !plan?.trial_days);
+
+    let step: ReactNode;
+    if (look.version_problem) {
+      step = <Alert color="red">{t(ERRORS.version)}</Alert>;
+    } else if (chosen && status.requested?.plan === chosen.id) {
+      step = (
+        <Text size="sm">
+          {t("The host has been asked for a free trial of {plan}. The answer comes to {email}, with a code to enter here.")
+            .replace("{plan}", chosen.name)
+            .replace("{email}", status.requested.email)}
+        </Text>
+      );
+    } else if (!chosen && !codeWorks) {
+      step = (
+        <>
+          {plan && !plan.fits && <Alert color="red" title={plan.name}>{t(ERRORS.too_big)}</Alert>}
+          {look.plans.map((p) => (
+            <PlanCard key={p.id} plan={p} badge={p.id === look.smallest && <Badge>{t("Smallest that fits")}</Badge>}>
+              {!p.fits && <Text size="sm" c="orange">{t(ERRORS.too_big)}</Text>}
+              {p.fits && p.trial && (look.trials?.open || p.trial === "ask") && (
+                <Button size="xs" mt="xs" variant={p.id === look.smallest ? "filled" : "default"} onClick={() => setTrialPlan(p.id)}>
+                  {p.trial === "ask"
+                    ? t("Ask for a free trial")
+                    : t("Try it free for {n} days").replace("{n}", String(look.trials?.days))}
+                </Button>
+              )}
+            </PlanCard>
+          ))}
+          {look.plans.length > 0 && !look.smallest && (
+            <Text size="sm" c="orange">{t("This family tree is too big for every plan listed here.")}</Text>
+          )}
+          {look.trials && !look.trials.open && <Text size="sm" c="orange">{t(ERRORS.trials_full)}</Text>}
+          <form onSubmit={submit(() => checkCode(look.host, code))}>
+            <Group align="flex-end">
+              <TextInput
+                autoFocus={!look.trials}
+                label={look.trials ? t("Or enter a code from the host") : t("Your code")}
+                value={code}
+                onChange={(event) => setCode(event.currentTarget.value)}
+                style={{ flex: 1 }}
+              />
+              <Button type="submit" variant={look.trials ? "default" : "filled"} disabled={!code.trim()} loading={busy && status.action === "code"}>
+                {t("Continue")}
+              </Button>
+            </Group>
+          </form>
+        </>
+      );
+    } else if (mustConfirm && !mail?.confirmed) {
+      step = (
+        <>
+          <PlanCard plan={chosen ?? plan!} />
+          <form onSubmit={submit(() => sendEmailCode(look.host, email))}>
+            <Group align="flex-end">
+              <TextInput autoFocus label={t("Email")} type="email" autoComplete="email" {...field("email")} style={{ flex: 1 }} />
+              <Button type="submit" variant={mail ? "default" : "filled"} disabled={!email} loading={busy && status.action === "email"}>
+                {mail ? t("Send it again") : t("Send a code")}
+              </Button>
+            </Group>
+          </form>
+          {mail ? (
+            <form onSubmit={submit(() => checkEmailCode(look.host, email, emailCode))}>
+              <Group align="flex-end">
+                <TextInput
+                  autoFocus
+                  label={t("The six digits sent to {email}").replace("{email}", email)}
+                  description={t("Nothing there? Look in the spam folder.")}
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  value={emailCode}
+                  onChange={(event) => setEmailCode(event.currentTarget.value)}
+                  style={{ flex: 1 }}
+                />
+                <Button type="submit" disabled={!emailCode.trim()} loading={busy && status.action === "confirm"}>{t("Continue")}</Button>
+              </Group>
+            </form>
+          ) : (
+            <Text size="sm" c="dimmed">{t("The host sends you a code, to be sure the address is yours. Nothing of your family tree is sent yet.")}</Text>
+          )}
+        </>
+      );
+    } else if (chosen && mail?.trial_used) {
+      step = <Alert color="red">{t(ERRORS.trial_used)}</Alert>;
+    } else if (chosen?.trial === "ask") {
+      step = (
+        <>
+          <PlanCard plan={chosen} />
+          <form onSubmit={submit(() => requestTrial({ host: look.host, plan: chosen.id, email, email_code: emailCode, full_name: account.full_name }))}>
+            <Stack gap="sm">
+              <Text size="sm">
+                {t("The host approves free trials of this plan first. It gets your name, your email address and the size of your family tree, nothing else.")}
+              </Text>
+              <TextInput autoFocus label={t("Your name")} autoComplete="name" {...field("full_name")} />
+              <Group justify="flex-end">
+                <Button type="submit" disabled={!account.full_name.trim()} loading={busy}>{t("Ask for a free trial")}</Button>
+              </Group>
+            </Stack>
+          </form>
+        </>
+      );
+    } else {
+      const tooShort = account.password.length > 0 && account.password.length < look.min_password_length;
+      const complete = Object.values(account).every((value) => value.trim()) && !tooShort;
+      step = (
+        <>
+          <PlanCard plan={chosen ?? plan!}>
+            {trialDays && (
+              <Text size="sm">
+                {t("Free for {n} days from when the copy is finished. No credit card needed.").replace("{n}", String(trialDays))}
+              </Text>
+            )}
+          </PlanCard>
+          <form
+            onSubmit={submit(() => startMove({
+              host: look.host, code: chosen ? "" : code, plan: chosen?.id ?? "", email_code: mustConfirm ? emailCode : "",
+              ...account, settings: mySettings(bringSettings),
+            }))}
+          >
+            <Stack gap="sm">
+              <Text size="sm" fw={500}>{t("Your new account at the host")}</Text>
+              <TextInput autoFocus label={t("Your name")} autoComplete="name" {...field("full_name")} />
+              <TextInput label={t("Email")} type="email" autoComplete="email" readOnly={mustConfirm} {...field("email")} />
+              <TextInput label={t("Username")} autoComplete="off" {...field("username")} />
+              <PasswordInput
+                label={t("Password")}
+                autoComplete="new-password"
+                error={tooShort && t("At least {n} characters").replace("{n}", String(look.min_password_length))}
+                value={account.password}
+                onChange={(event) => setAccount({ ...account, password: event.currentTarget.value })}
+              />
+              {settingsBox}
+              <Text size="sm" c="dimmed">
+                {t("Private records and living people are copied too. Other people's accounts and the History are not.")}
+              </Text>
+              <Group justify="flex-end">
+                <Button type="submit" disabled={!complete}>{t("Move")}</Button>
+              </Group>
+            </Stack>
+          </form>
+        </>
+      );
+    }
+
+    const back = () => {
+      setTrialPlan("");
+      setCode("");
+      setEmailCode("");
+    };
     content = (
       <>
         <Text size="sm" fw={500}>{look.name}</Text>
@@ -299,61 +495,11 @@ export function MoveToHostDialog({ opened, onClose }: { opened: boolean; onClose
             .replace("{size}", mediaSize(look.size.media_bytes))
             .replace("{tree}", look.size.name)}
         </Text>
-        {look.version_problem ? (
-          <Alert color="red">{t(ERRORS.version)}</Alert>
-        ) : !plan?.fits || !code ? (
-          <>
-            {plan && !plan.fits && <Alert color="red" title={plan.name}>{t(ERRORS.too_big)}</Alert>}
-            {look.plans.map((p) => (
-              <PlanCard key={p.id} plan={p} badge={p.id === look.smallest && <Badge>{t("Smallest that fits")}</Badge>} />
-            ))}
-            {look.plans.length > 0 && !look.smallest && (
-              <Text size="sm" c="orange">{t("This family tree is too big for every plan listed here.")}</Text>
-            )}
-            <form onSubmit={submit(() => checkCode(look.host, code))}>
-              <Group align="flex-end">
-                <TextInput
-                  autoFocus
-                  data-autofocus
-                  label={t("Your code")}
-                  value={code}
-                  onChange={(event) => setCode(event.currentTarget.value)}
-                  style={{ flex: 1 }}
-                />
-                <Button type="submit" disabled={!code.trim()} loading={busy}>{t("Continue")}</Button>
-              </Group>
-            </form>
-          </>
-        ) : (
-          <>
-            <PlanCard plan={plan} />
-            <form onSubmit={submit(() => startMove({ host: look.host, code, ...account, settings: mySettings(bringSettings) }))}>
-              <Stack gap="sm">
-                <Text size="sm" fw={500}>{t("Your new account at the host")}</Text>
-                <TextInput label={t("Your name")} autoComplete="name" {...field("full_name")} />
-                <TextInput label={t("Email")} type="email" autoComplete="email" {...field("email")} />
-                <TextInput label={t("Username")} autoComplete="off" {...field("username")} />
-                <PasswordInput
-                  label={t("Password")}
-                  autoComplete="new-password"
-                  error={tooShort && t("At least {n} characters").replace("{n}", String(look.min_password_length))}
-                  value={account.password}
-                  onChange={(event) => setAccount({ ...account, password: event.currentTarget.value })}
-                />
-                {settingsBox}
-                <Text size="sm" c="dimmed">
-                  {t("Private records and living people are copied too. Other people's accounts and the History are not.")}
-                </Text>
-                <Group justify="flex-end">
-                  <Button type="submit" disabled={!complete}>{t("Move")}</Button>
-                </Group>
-              </Stack>
-            </form>
-          </>
-        )}
+        {step}
         {!busy && (
           <Group>
-            <Button size="xs" variant="subtle" onClick={() => run(forgetMove)}>{t("Another host")}</Button>
+            {(chosen || codeWorks) && <Button size="xs" variant="subtle" onClick={back}>{t("Another plan")}</Button>}
+            <Button size="xs" variant="subtle" onClick={() => { back(); run(forgetMove); }}>{t("Another host")}</Button>
           </Group>
         )}
       </>

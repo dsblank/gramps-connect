@@ -3,12 +3,42 @@
 // (standalone/tree_moves.py); this asks it to start a step and how it's
 // going. Any other server answers 404 (see desktopTrees.ts).
 import { parseErrorMessage } from "./api";
+import { PROJECT_HOME_URL } from "../config";
 import { desktopFetch } from "./desktopTrees";
 import type { SettingsFile } from "./localSettings";
 
-/** The hosts to choose from in the Move to a Host dialog. Any other can be
- * entered there by its address. */
-export const KNOWN_HOSTS = ["https://gramps-connect.duckdns.org"];
+export interface RegisteredHost {
+  name: string;
+  url: string;
+}
+
+/** The hosts to choose from in the Move to a Host dialog, for when the list
+ * can't be read. Any other can be entered there by its address. The same as
+ * hosting/hosts.json, which can grow without a new release. */
+export const KNOWN_HOSTS: RegisteredHost[] = [
+  { name: "Gramps Connect Hosting", url: "https://gramps-connect.duckdns.org" },
+];
+
+const HOSTS_URL = `${PROJECT_HOME_URL}hosting/hosts.json`;
+
+/** The registered hosts, from the project's website. */
+export async function fetchHosts(): Promise<RegisteredHost[]> {
+  try {
+    const res = await fetch(HOSTS_URL, { cache: "no-cache" });
+    const { hosts } = await res.json();
+    const usable = hosts.filter((h: any) => typeof h?.name === "string" && /^https:\/\/\S+$/.test(h?.url));
+    if (res.ok && usable.length > 0) return usable;
+  } catch {
+    // offline, or the website is down
+  }
+  return KNOWN_HOSTS;
+}
+
+export interface PlanPrice {
+  amount: string;
+  currency: string;
+  period: "month" | "year";
+}
 
 export interface HostingPlan {
   id: string;
@@ -16,14 +46,20 @@ export interface HostingPlan {
   description: string;
   max_people: number;
   max_media_bytes: number;
-  price: { amount: string; currency: string; period: string } | null;
+  price: PlanPrice | null;
+  /** Missing from a host without yearly prices, as `trial` is without trials. */
+  prices?: PlanPrice[];
+  /** Whether a free trial can be started, or the host approves each first. */
+  trial?: "open" | "ask" | null;
 }
 
 export interface MoveLook {
   host: string;
   name: string;
   min_password_length: number;
-  plans: HostingPlan[];
+  plans: (HostingPlan & { fits: boolean })[];
+  /** Free trials without a code. `open` is false while too many are running. */
+  trials: { days: number; open: boolean } | null;
   /** The smallest listed plan the tree fits in. */
   smallest: string | null;
   version_problem: string | null;
@@ -43,9 +79,14 @@ export interface MoveStatus {
   busy: boolean;
   /** Another tree's move is running. */
   other: boolean;
-  action: "look" | "code" | "start" | "resume" | null;
+  action: "look" | "code" | "email" | "confirm" | "request" | "start" | "resume" | null;
   look: MoveLook | null;
-  plan: (HostingPlan & { fits: boolean }) | null;
+  /** The plan of the code that was entered. */
+  plan: (HostingPlan & { fits: boolean; trial_days: number | null }) | null;
+  /** The address a code was sent to. */
+  email: { address: string; confirmed: boolean; trial_used: boolean } | null;
+  /** A trial the host was asked for. */
+  requested: { plan: string; email: string } | null;
   progress: { stage: "records" | "settings" | "media"; done: number; total: number } | null;
   error: { code: string; message: string } | null;
   saved: {
@@ -56,12 +97,16 @@ export interface MoveStatus {
     done_at: number | null;
     media_problems: MediaProblem[] | null;
     settings_too_big: boolean | null;
+    trial_ends: string | null;
   } | null;
 }
 
 export interface MoveAccount {
   host: string;
+  /** From the host, or empty for a free trial of `plan`. */
   code: string;
+  plan: string;
+  email_code: string;
   full_name: string;
   email: string;
   username: string;
@@ -104,6 +149,11 @@ async function post(action: string, body: object = {}): Promise<void> {
 
 export const lookAtHost = (host: string) => post("look", { host });
 export const checkCode = (host: string, code: string) => post("code", { host, code });
+export const sendEmailCode = (host: string, email: string) => post("email", { host, email });
+export const checkEmailCode = (host: string, email: string, email_code: string) =>
+  post("confirm", { host, email, email_code });
+export const requestTrial = (request: { host: string; plan: string; email: string; email_code: string; full_name: string }) =>
+  post("request", request);
 export const startMove = (account: MoveAccount) => post("start", account);
 export const resumeMove = (password: string, settings: SettingsFile | null) => post("resume", { password, settings });
 export const stopMove = () => post("stop");

@@ -5,6 +5,7 @@ import { renderWithProviders, screen, waitFor } from "../../testUtils/renderWith
 
 vi.mock("../../auth/auth", () => ({ hasPermissions: vi.fn(() => true), getToken: vi.fn(async () => "tok") }));
 vi.mock("../../store/desktopTrees", () => ({ desktopFetch: vi.fn() }));
+vi.mock("../../store/treeMoves", async (original) => ({ ...(await original() as object), fetchHosts: vi.fn(async () => KNOWN_HOSTS) }));
 vi.mock("../../store/confirmDialog", () => ({ confirmDialog: vi.fn(async () => true) }));
 
 import { desktopFetch } from "../../store/desktopTrees";
@@ -12,14 +13,14 @@ import { KNOWN_HOSTS } from "../../store/treeMoves";
 import { HostedBanner } from "../HostedBanner";
 import { MoveToHostDialog } from "../MoveToHostDialog";
 
-const EMPTY = { hosted: null, busy: false, other: false, action: null, look: null, plan: null, progress: null, error: null, saved: null };
-const plan = (id: string, people: number) => ({ id, name: id, description: "", max_people: people, max_media_bytes: 5e9, price: null });
+const EMPTY = { hosted: null, busy: false, other: false, action: null, look: null, plan: null, email: null, requested: null, progress: null, error: null, saved: null };
+const plan = (id: string, people: number) => ({ id, name: id, description: "", max_people: people, max_media_bytes: 5e9, price: null, fits: people > 2000 });
 const LOOK = {
   host: "https://h.example", name: "A host", min_password_length: 8, plans: [plan("Small", 100), plan("Large", 5000)],
-  smallest: "Large", version_problem: null,
+  smallest: "Large", version_problem: null, trials: null,
   size: { id: "t1", name: "Our tree", people: 2000, media: 10, media_bytes: 2_500_000 },
 };
-const SAVED = { host: "https://h.example", username: "me", tree_id: "t2", stage: "done", done_at: 1, media_problems: [], settings_too_big: false };
+const SAVED = { host: "https://h.example", username: "me", tree_id: "t2", stage: "done", done_at: 1, media_problems: [], settings_too_big: false, trial_ends: null };
 
 let status: Record<string, unknown>;
 let onPost: (action: string, body: any) => void;
@@ -74,10 +75,116 @@ describe("MoveToHostDialog", () => {
     let asked: any;
     onPost = (_action, body) => (asked = body);
     open();
-    expect((await screen.findByRole<HTMLInputElement>("textbox", { name: "Host" })).value).toBe(KNOWN_HOSTS[0]);
+    expect((await screen.findByRole<HTMLInputElement>("textbox", { name: "Host" })).value).toBe("Gramps Connect Hosting (gramps-connect.duckdns.org)");
     expect(screen.queryByLabelText("Address of the host")).toBeNull();
     await user.click(screen.getByRole("button", { name: "Continue" }));
-    await waitFor(() => expect(asked).toEqual({ host: KNOWN_HOSTS[0] }));
+    await waitFor(() => expect(asked).toEqual({ host: KNOWN_HOSTS[0].url }));
+  });
+
+  const PRICES = { price: { amount: "9.00", currency: "USD", period: "month" }, prices: [
+    { amount: "9.00", currency: "USD", period: "month" }, { amount: "90.00", currency: "USD", period: "year" }] };
+  const TRIALS = {
+    ...LOOK, trials: { days: 14, open: true },
+    plans: [{ ...LOOK.plans[0], trial: "open" }, { ...LOOK.plans[1], ...PRICES, trial: "open" }, { ...plan("Huge", 90000), trial: "ask" }],
+  };
+  const answerEmail = (action: string, body: any) => {
+    if (action === "email") status = { ...status, email: { address: body.email, confirmed: false, trial_used: false } };
+    if (action === "confirm") status = { ...status, email: { address: body.email, confirmed: true, trial_used: false } };
+  };
+  async function confirmEmail(user: ReturnType<typeof userEvent.setup>) {
+    await user.type(await screen.findByLabelText("Email"), "me@example.com{Enter}");
+    await user.type(await screen.findByLabelText("The six digits sent to me@example.com"), "123456{Enter}");
+  }
+
+  it("starts a free trial without a code, after confirming the address", async () => {
+    const user = userEvent.setup();
+    const sent: Record<string, any> = {};
+    onPost = (action, body) => {
+      sent[action] = body;
+      answerEmail(action, body);
+    };
+    status = { ...EMPTY, look: TRIALS };
+    open();
+    expect(await screen.findByText("$9.00 a month, or $90.00 a year")).toBeTruthy();
+    // one that fits, one that is too small, one that needs a yes first
+    expect(screen.getAllByRole("button", { name: "Try it free for 14 days" })).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: "Ask for a free trial" })).toHaveLength(1);
+    await user.click(screen.getByRole("button", { name: "Try it free for 14 days" }));
+    await confirmEmail(user);
+    expect(await screen.findByText(/No credit card needed/)).toBeTruthy();
+    await user.type(screen.getByLabelText("Your name"), "Me");
+    await user.type(screen.getByLabelText("Username"), "me");
+    await user.type(screen.getByLabelText("Password"), "long enough");
+    await user.click(screen.getByRole("button", { name: "Move" }));
+    await waitFor(() => expect(sent.start).toMatchObject({
+      plan: "Large", code: "", email: "me@example.com", email_code: "123456", username: "me",
+    }));
+  });
+
+  it("asks the host for a trial of a plan it approves first", async () => {
+    const user = userEvent.setup();
+    let asked: any;
+    onPost = (action, body) => {
+      answerEmail(action, body);
+      if (action === "request") {
+        asked = body;
+        status = { ...status, requested: { plan: body.plan, email: body.email } };
+      }
+    };
+    status = { ...EMPTY, look: TRIALS };
+    open();
+    await user.click(await screen.findByRole("button", { name: "Ask for a free trial" }));
+    await confirmEmail(user);
+    await user.type(await screen.findByLabelText("Your name"), "Me");
+    await user.click(screen.getByRole("button", { name: "Ask for a free trial" }));
+    expect(await screen.findByText(/The host has been asked for a free trial of Huge/)).toBeTruthy();
+    expect(asked).toEqual({ host: LOOK.host, plan: "Huge", email: "me@example.com", email_code: "123456", full_name: "Me" });
+  });
+
+  it("offers no trial while too many are running, but takes a code", async () => {
+    status = { ...EMPTY, look: { ...TRIALS, trials: { days: 14, open: false } } };
+    open();
+    expect(await screen.findByText(/All free trials are taken/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Try it free/ })).toBeNull();
+    expect(screen.getByLabelText("Or enter a code from the host")).toBeTruthy();
+  });
+
+  it("doesn't ask again for the address an approved trial's code was sent to", async () => {
+    const user = userEvent.setup();
+    onPost = () => {
+      status = { ...status, plan: { ...plan("Huge", 90000), trial_days: 14 } };
+    };
+    status = { ...EMPTY, look: TRIALS };
+    open();
+    await user.type(await screen.findByLabelText("Or enter a code from the host"), "abc{Enter}");
+    expect(await screen.findByText(/^Free for 14 days/)).toBeTruthy();
+    expect(screen.getByLabelText("Username")).toBeTruthy();
+  });
+
+  it("confirms the address for a no-cost code too, where the host can send email", async () => {
+    const user = userEvent.setup();
+    const sent: Record<string, any> = {};
+    onPost = (action, body) => {
+      sent[action] = body;
+      answerEmail(action, body);
+      if (action === "code") status = { ...status, plan: { ...plan("Free", 90000), trial_days: null } };
+    };
+    status = { ...EMPTY, look: TRIALS };
+    open();
+    await user.type(await screen.findByLabelText("Or enter a code from the host"), "abc{Enter}");
+    await confirmEmail(user);
+    await user.type(await screen.findByLabelText("Your name"), "Me");
+    expect(screen.queryByText(/No credit card needed/)).toBeNull();
+    await user.type(screen.getByLabelText("Username"), "me");
+    await user.type(screen.getByLabelText("Password"), "long enough");
+    await user.click(screen.getByRole("button", { name: "Move" }));
+    await waitFor(() => expect(sent.start).toMatchObject({ code: "abc", plan: "", email_code: "123456" }));
+  });
+
+  it("says when the free trial ends", async () => {
+    status = { ...EMPTY, saved: { ...SAVED, trial_ends: "2027-01-14T12:00:00+00:00" } };
+    open();
+    expect(await screen.findByText(/^Your free trial runs until January 14, 2027\./)).toBeTruthy();
   });
 
   it("lets another code be tried when the tree is too big for the plan", async () => {
@@ -88,7 +195,7 @@ describe("MoveToHostDialog", () => {
     status = { ...EMPTY, look: LOOK };
     open();
     await user.type(await screen.findByLabelText("Your code"), "abc{Enter}");
-    expect(await screen.findByText("This family tree is too big for this plan.")).toBeTruthy();
+    expect(await screen.findByRole("alert")).toBeTruthy(); // besides the note on the plan itself
     expect(screen.getByLabelText("Your code")).toBeTruthy();
     expect(screen.queryByLabelText("Your name")).toBeNull();
   });

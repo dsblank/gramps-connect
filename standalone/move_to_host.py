@@ -407,10 +407,28 @@ class Move:
             raise MoveError("not_a_host", f"{self.host.base} doesn't offer hosting for Gramps Connect.")
         return info
 
+    def _ask_host(self, path: str, body: dict, repeat: bool = True) -> dict:
+        return self.host.json("POST", f"/hosting/v{API_VERSION}/{path}", body, signed_in=False, repeat=repeat)
+
     def check_code(self, code: str) -> dict:
-        return self.host.json(
-            "POST", f"/hosting/v{API_VERSION}/codes/check", {"code": code}, signed_in=False, repeat=True
-        )["plan"]
+        """The code's plan, with the days if it is for a free trial."""
+        answer = self._ask_host("codes/check", {"code": code})
+        return {**answer["plan"], "trial_days": answer.get("trial_days")}
+
+    def send_email_code(self, email: str) -> None:
+        """Have the host send a code to this address, to show it's theirs."""
+        self._ask_host("emails", {"email": email}, repeat=False)
+
+    def check_email_code(self, email: str, email_code: str) -> dict:
+        return self._ask_host("emails/check", {"email": email, "email_code": email_code})
+
+    def ask_for_trial(self, plan: str, size: dict, email: str, email_code: str, full_name: str) -> None:
+        """For a plan whose trials the host approves one by one. The answer
+        comes by email."""
+        self._ask_host("trial-requests", {
+            "plan": plan, "email": email, "email_code": email_code, "full_name": full_name,
+            "people": size["people"], "media_bytes": size["media_bytes"],
+        }, repeat=False)
 
     def tree_size(self) -> dict:
         """The source tree's name, id, people and media bytes."""
@@ -488,9 +506,12 @@ class Move:
 
     # -- the account ------------------------------------------------------
 
-    def sign_up(self, code: str, size: dict, username: str, password: str, email: str, full_name: str) -> None:
+    def sign_up(self, code: str, size: dict, username: str, password: str, email: str, full_name: str,
+                plan: str = "", email_code: str = "") -> None:
+        """With a code from the host, or for a free trial of `plan`."""
         body = {
-            "code": code,
+            **({"code": code} if code else {"plan": plan}),
+            **({"email_code": email_code} if email_code else {}),
             "tree_name": size["name"],
             "full_name": full_name,
             "email": email,
@@ -500,7 +521,7 @@ class Move:
         try:
             made = self.host.json("POST", f"/hosting/v{API_VERSION}/signups", body, signed_in=False)
         except MoveError as exc:
-            if exc.code != "username_taken":
+            if exc.code not in ("username_taken", "code_used_up", "trial_used", "wrong_email_code"):
                 raise
             # Perhaps by this very move, if its answer got lost.
             try:
@@ -546,12 +567,25 @@ class Move:
             self.state.update(stage="settings_sent")
         problems = self._send_media()
         self.state.update(stage="done")
+        trial_ends = self._tell_copied()
         return {
             "url": self.host.base,
             "tree_id": self.state.data["tree_id"],
             "counts": self.state.data["counts"],
             "media_problems": problems,
+            "trial_ends": trial_ends,
         }
+
+    def _tell_copied(self) -> str | None:
+        """A free trial's days start now. Returns when it ends, if it's one.
+        No harm if this fails: the host starts them by itself after a while."""
+        try:
+            self.host.ensure_fresh()
+            answer = self.host.json("POST", f"/hosting/v{API_VERSION}/account/copied", repeat=True)
+        except MoveError:
+            return None
+        ends = answer.get("trial_ends") if isinstance(answer, dict) else None
+        return ends if isinstance(ends, str) else None
 
     def _host_counts(self) -> dict[str, int]:
         counts = self.host.json("GET", "/api/metadata/")["object_counts"]
@@ -795,6 +829,8 @@ def main(argv: list[str] | None = None) -> int:
             print("Run the same command again to carry on.", file=sys.stderr)
         return 1
     print(f"Done in {time.monotonic() - started:.0f} s: {result['url']}")
+    if result["trial_ends"]:
+        print(f"The free trial runs until {result['trial_ends'][:10]}.")
     for row in result["media_problems"]:
         print(f"  Not sent: {row['gramps_id']} {row['path']}: {row['problem']}")
     return 0

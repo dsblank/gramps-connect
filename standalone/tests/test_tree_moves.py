@@ -27,9 +27,22 @@ def moves(move, tmp_path):  # noqa: F811
     def answer_there(method, path, full, body):
         if path == "/hosting/v1/codes/check":
             return 200, {"plan": PLAN}
+        if path == "/hosting/v1/emails":
+            return 200, {"sent": True}
+        if path == "/hosting/v1/emails/check":
+            if json.loads(body)["email_code"] != "123456":
+                return 422, {"error": {"code": "wrong_email_code", "message": "No."}}
+            return 200, {"trial_used": False}
+        if path in ("/hosting/v1/trial-requests", "/hosting/v1/signups"):
+            made.asked = json.loads(body)
+        if path == "/hosting/v1/trial-requests":
+            return 202, {"requested": True}
+        if path == "/hosting/v1/account/copied":
+            return made.copied
         status, answer = real_there(method, path, full, body)
         if path == "/hosting/v1/info":
-            answer = {**answer, "plans": [PLAN]}
+            answer = {**answer, "plans": [PLAN, {**PLAN, "id": "tiny", "max_people": 1}],
+                      "trials": {"days": 14, "open": True}}
         return status, answer
 
     here.answer, there.answer = answer_here, answer_there
@@ -40,6 +53,7 @@ def moves(move, tmp_path):  # noqa: F811
         made.thread.join(20)
         return made.status(tree)
 
+    made.copied = 200, {"trial_ends": "2027-01-14T12:00:00+00:00"}
     made.step, made.here, made.there = step, here, there
     return made
 
@@ -55,6 +69,42 @@ def test_look_code_and_move(moves):
     assert moves.hosted("src") == {"host": moves.there.url, "tree_id": "t", "done_at": done["saved"]["done_at"]}
     moves.remove_banner("src")
     assert moves.hosted("src") is None
+
+
+TRIAL = {**ACCOUNT, "code": "", "plan": "test", "email_code": "123456"}
+
+
+def test_free_trial(moves):
+    look = moves.step("look")["look"]
+    assert look["trials"]["days"] == 14 and [p["fits"] for p in look["plans"]] == [True, False]
+    sent = moves.step("email", {"email": " e@example.com "})
+    assert sent["email"] == {"address": "e@example.com", "confirmed": False, "trial_used": False}
+    wrong = moves.step("confirm", {"email": "e@example.com", "email_code": "1"})
+    assert wrong["error"]["code"] == "wrong_email_code" and not wrong["email"]["confirmed"]
+    assert moves.step("confirm", {"email": "e@example.com", "email_code": "123456"})["email"]["confirmed"]
+    done = moves.step("start", TRIAL)
+    assert done["saved"]["stage"] == "done"
+    assert done["saved"]["trial_ends"] == "2027-01-14T12:00:00+00:00"
+    assert moves.asked["plan"] == "test" and moves.asked["email_code"] == "123456" and "code" not in moves.asked
+
+
+@pytest.mark.parametrize("plan, code", [("tiny", "too_big"), ("none", "unknown_plan")])
+def test_a_trial_that_cannot_start(moves, plan, code):
+    status = moves.step("start", {**TRIAL, "plan": plan})
+    assert status["error"]["code"] == code and status["saved"] is None
+
+
+def test_a_host_that_does_not_know_about_trials(moves):
+    moves.copied = 404, {}
+    saved = moves.step("start", ACCOUNT)["saved"]
+    assert saved["stage"] == "done" and saved["trial_ends"] is None
+
+
+def test_asking_for_a_trial_sends_the_size_and_no_records(moves):
+    status = moves.step("request", {"plan": "test", "email": "e@x.y", "email_code": "123456", "full_name": "Me"})
+    assert status["requested"] == {"plan": "test", "email": "e@x.y"} and status["saved"] is None
+    assert moves.asked["people"] == 3 and moves.asked["media_bytes"] == 2000
+    assert not any("importers" in path for _, path in moves.there.calls)
 
 
 def test_browser_settings_wait_at_the_host(moves):

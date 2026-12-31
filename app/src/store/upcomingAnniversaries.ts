@@ -292,7 +292,8 @@ export function setOnlyLivingPreference(on: boolean): void {
   }
 }
 
-function intlLocale(): string {
+/** The UI language, as the browser's own formatting names it. */
+export function intlLocale(): string {
   return getI18nSnapshot().lang.replace(/_/g, "-");
 }
 

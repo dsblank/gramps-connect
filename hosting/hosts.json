@@ -1,0 +1,5 @@
+{
+  "hosts": [
+    { "name": "Gramps Connect Hosting", "url": "https://gramps-connect.duckdns.org" }
+  ]
+}

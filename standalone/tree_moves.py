@@ -21,6 +21,16 @@ from typing import Any, Callable
 from move_to_host import Move, MoveError, Server, State, Stopped
 
 MOVES_DIR = "moves"
+# What the dialog can ask for, and the method that does it.
+ACTIONS = {
+    "look": "look",
+    "code": "code",
+    "email": "email",
+    "confirm": "confirm",
+    "request": "request",
+    "start": "start",
+    "resume": "resume",
+}
 MAX_PROBLEMS = 200
 
 
@@ -49,10 +59,10 @@ class TreeMoves:
             "busy": self.busy() and self.tree_id == tree_id,
             # another tree's move is running
             "other": self.busy() and self.tree_id != tree_id,
-            **{key: view.get(key) for key in ("action", "look", "plan", "progress", "error")},
+            **{key: view.get(key) for key in ("action", "look", "plan", "email", "requested", "progress", "error")},
             "saved": {
                 key: saved.get(key)
-                for key in ("host", "username", "tree_id", "stage", "done_at", "media_problems", "settings_too_big")
+                for key in ("host", "username", "tree_id", "stage", "done_at", "media_problems", "settings_too_big", "trial_ends")
             } if saved else None,
         }
 
@@ -85,7 +95,7 @@ class TreeMoves:
 
     def begin(self, tree_id: str, action: str, make_token: Callable[[], str], body: dict) -> bool:
         """Start a step on a thread. False if one is running already."""
-        step = {"look": self._look, "code": self._code, "start": self._start, "resume": self._resume}[action]
+        step = getattr(self, "_" + ACTIONS[action])
         with self.lock:
             if self.busy():
                 return False
@@ -108,6 +118,8 @@ class TreeMoves:
         except Stopped:
             self.view["error"] = {"code": "stopped", "message": "Stopped."}
         except MoveError as exc:
+            if exc.code == "wrong_email_code" and self.view.get("action") != "confirm":
+                self.view["email"] = None  # it got too old meanwhile: send another
             self.view["error"] = {"code": exc.code, "message": str(exc)}
         except Exception as exc:  # pylint: disable=broad-except
             traceback.print_exc()
@@ -123,7 +135,9 @@ class TreeMoves:
             "host": move.host.base,
             "name": info["name"],
             "min_password_length": info.get("min_password_length", 8),
-            "plans": info["plans"],
+            "plans": [{**plan, "fits": move.plan_problem(plan, size) is None} for plan in info["plans"]],
+            # Free trials without a code: {"days", "open"}, or None.
+            "trials": info.get("trials"),
             "smallest": smallest["id"] if smallest else None,
             "version_problem": move.version_problem(info),
             "size": size,
@@ -134,19 +148,40 @@ class TreeMoves:
         plan = move.check_code(str(body.get("code") or ""))
         self.view["plan"] = {**plan, "fits": move.plan_problem(plan, move.tree_size()) is None}
 
+    def _email(self, move: Move, body: dict) -> None:
+        """Send a code to the person's address, to show that it's theirs."""
+        address = str(body.get("email") or "").strip()
+        self.view["email"] = None
+        move.send_email_code(address)
+        self.view["email"] = {"address": address, "confirmed": False, "trial_used": False}
+
+    def _confirm(self, move: Move, body: dict) -> None:
+        address = str(body.get("email") or "").strip()
+        answer = move.check_email_code(address, str(body.get("email_code") or ""))
+        self.view["email"] = {"address": address, "confirmed": True, "trial_used": answer["trial_used"]}
+
+    def _request(self, move: Move, body: dict) -> None:
+        """Ask for a trial of a plan the host approves first."""
+        fields = {key: str(body.get(key) or "") for key in ("plan", "email", "email_code", "full_name")}
+        move.ask_for_trial(size=move.tree_size(), **fields)
+        self.view["requested"] = {"plan": fields["plan"], "email": fields["email"]}
+
     def _start(self, move: Move, body: dict) -> None:
         if move.state.data:
             raise MoveError("other_move", "This tree already has a move.")
         info, size = move.host_info(), move.tree_size()
-        code = str(body.get("code") or "")
+        code, plan_id = str(body.get("code") or ""), str(body.get("plan") or "")
         problem = move.version_problem(info)
         if problem:
             raise MoveError("version", problem)
-        problem = move.plan_problem(move.check_code(code), size)
+        plan = move.check_code(code) if code else next((p for p in info["plans"] if p["id"] == plan_id), None)
+        if plan is None:
+            raise MoveError("unknown_plan", "This host has no such plan.")
+        problem = move.plan_problem(plan, size)
         if problem:
             raise MoveError("too_big", problem)
-        fields = {key: str(body.get(key) or "") for key in ("username", "password", "email", "full_name")}
-        move.sign_up(code, size, **fields)
+        fields = {key: str(body.get(key) or "") for key in ("username", "password", "email", "full_name", "email_code")}
+        move.sign_up(code, size, plan=plan_id, **fields)
         self._send(move, body)
 
     def _resume(self, move: Move, body: dict) -> None:
@@ -165,6 +200,7 @@ class TreeMoves:
                 {key: row[key] for key in ("handle", "gramps_id", "path", "problem")}
                 for row in result["media_problems"][:MAX_PROBLEMS]
             ],
+            trial_ends=result["trial_ends"],
             settings_too_big=move.settings_too_big or bool(move.state.data.get("settings_too_big")),
         )
 
@@ -212,7 +248,7 @@ def install(app, moves: TreeMoves) -> None:
             if moves.busy():
                 return error(409, "busy", "Another step is still running.")
             moves.forget(tree_id)
-        elif action in ("look", "code", "start", "resume"):
+        elif action in ACTIONS:
             user_id, permissions = get_jwt_identity(), list(get_jwt()["permissions"])
 
             def make_token() -> str:
