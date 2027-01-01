@@ -270,7 +270,25 @@ isn't clear: pick one person, or two for a relationship.</p>
 "Birth date; Secondary; Direct". It shows in the citation's attributes
 here and in Gramps, and can be edited there. The words are always kept in
 English, and a person is kept by Gramps ID ("Parents (I0012, I0013)"), so
-if you change someone's ID, change it in the fact too.</p>
+if you change someone's ID, change it in the fact too. Merging two people
+in Gramps Connect does that for you.</p>
+<h3 id="who-was-living-and-who-had-died">Who was living, and who had died</h3>
+<p>An obituary often names who survived someone, and who had died before them.
+To record that, add the fact <strong>Alive</strong> or <strong>Deceased</strong> to its citation and
+pick everyone it applies to. One citation can name them all, so there's no
+need to split one you share between people.</p>
+<p>They count as living, or as having died, by the citation's own date, which
+is shown under the fact. So use the date the document was made or published,
+not the day you looked it up. Without a date the fact can't say when.</p>
+<p>In a tree with
+<a href="data-model-and-editing.html#estimated-birth-and-death-dates">estimated birth and death dates</a>,
+these facts count towards the estimates, and the person's page can say when
+they're
+<a href="data-model-and-editing.html#when-someone-is-known-to-have-been-living">known to have been living</a>.
+A "Deceased" fact doesn't add a death event; that's still yours to add.</p>
+<p>Obituaries can be wrong. If one is, keep the fact as a record of what it
+says, and set its <strong>Confidence</strong> to Low or Very Low in the fact's <strong>⋯</strong>
+menu. Estimated dates then leave it out.</p>
 <h3 id="source-type">Source type</h3>
 <p>A source's sidebar has a <strong>Source type</strong>: <strong>Original</strong> (the record
 itself), <strong>Derivative</strong> (a copy, a transcript or an index) or <strong>Authored</strong>

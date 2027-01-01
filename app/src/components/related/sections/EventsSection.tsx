@@ -11,6 +11,7 @@ import { AttachControl } from "../AttachControl";
 import { RefEditDialog } from "../RefEditDialog";
 import { displayDate, summaryLine } from "../summary";
 import { EstimatedDate, placeEstimates } from "./EstimatedDate";
+import { KnownLiving, knownLiving, LivingConflict, livingConflict } from "./KnownLiving";
 import { SectionShell, RefRow } from "./shared";
 import { useSection } from "../useSection";
 import type { SectionProps } from "../types";
@@ -57,8 +58,14 @@ export function EventsSection({ view, detail, onNavigate, onRefetch }: SectionPr
   const section = useSection(view.key, "events");
   const [editingRef, setEditingRef] = useState<RawRef | null>(null);
   const estimates = view.key === "person" ? placeEstimates(detail, rows) : [];
-  if (rows.length === 0 && estimates.length === 0 && !canEdit) return null;
-  const estimatesAt = (index: number) => estimates.filter((e) => e.index === index).map((e) => <EstimatedDate key={e.what} {...e} onNavigate={onNavigate} />);
+  const living = view.key === "person" ? knownLiving(detail, rows) : null;
+  const conflict = view.key === "person" ? livingConflict(detail, rows) : null;
+  if (rows.length === 0 && estimates.length === 0 && !living && !conflict && !canEdit) return null;
+  // A birth, then when they're known to have been living, then a death.
+  const estimatesAt = (index: number) => {
+    const shown = (what: string) => estimates.filter((e) => e.index === index && e.what === what).map((e) => <EstimatedDate key={e.what} {...e} onNavigate={onNavigate} />);
+    return <>{shown("birth")}{living?.index === index && <KnownLiving living={living} onNavigate={onNavigate} />}{conflict?.index === index && <LivingConflict conflict={conflict} onNavigate={onNavigate} />}{shown("death")}</>;
+  };
 
   async function handleRemove(handle: string, target: unknown) {
     const summary = summaryLine("event", target) || thisOne("event");
@@ -72,7 +79,7 @@ export function EventsSection({ view, detail, onNavigate, onRefetch }: SectionPr
     <SectionShell
       label={t("Events")}
       // Estimates aren't events, so they aren't counted.
-      {...section.shell(rows.length + estimates.length > 0)}
+      {...section.shell(rows.length + estimates.length > 0 || !!living || !!conflict)}
       count={rows.length}
       action={canEdit && (
         <AttachControl

@@ -3,6 +3,9 @@
 // it rests on, unless that's just the recorded date:
 //   birth_est_min     = "2409543"
 //   birth_est_min_why = "mother's age; Person <handle>"
+// Where a citation says someone had died but something later shows them
+// living, both are named in one more:
+//   death_est_conflict = "deceased; Citation <handle> | alive; Citation <handle>"
 // The reason is kept apart so the day stays a plain number to search by, and
 // is private whenever its day is.
 // Pure module (no network, no DOM).
@@ -12,9 +15,10 @@ import { yesterday as dayBefore } from "./facts";
 
 export const ESTIMATE_NAMES = ["birth_est_min", "birth_est_max", "death_est_min", "death_est_max"] as const;
 const WHY = "_why";
-const NAMES = new Set<string>(ESTIMATE_NAMES.flatMap((n) => [n, n + WHY]));
+const CONFLICT = "death_est_conflict";
+const NAMES = new Set<string>([...ESTIMATE_NAMES.flatMap((n) => [n, n + WHY]), CONFLICT]);
 
-/** An estimate's name, value (a day number) and whether it's private. */
+/** An estimate's name, value (a day number, except a conflict's) and whether it's private. */
 export interface StoredEstimate {
   name: string;
   value: string;
@@ -24,10 +28,10 @@ export interface StoredEstimate {
   why?: string;
 }
 
-/** A reason read back: the rule, and the relative or event it names. */
+/** A reason read back: the rule, and the record it names. */
 export interface Reason {
   rule: Rule;
-  type?: "person" | "event";
+  type?: "person" | "event" | "citation";
   handle?: string;
 }
 
@@ -37,14 +41,15 @@ const ABOUT_RELATIVE = new Set<Rule>(["mother's age", "father's age", "child's b
 function storedReason(why: Why | null): string | undefined {
   if (!why || why.rule === "recorded") return undefined;
   if (ABOUT_RELATIVE.has(why.rule)) return `${why.rule}; Person ${why.who}`;
+  if (why.citation) return `${why.rule}; Citation ${why.citation}`;
   return why.event ? `${why.rule}; Event ${why.event}` : why.rule;
 }
 
 export function readReason(why: string | undefined): Reason | null {
   const [rule, about] = (why ?? "").split("; ");
   if (!(RULES as readonly string[]).includes(rule)) return null;
-  const named = /^(Person|Event) (\S+)$/.exec(about ?? "");
-  return { rule: rule as Rule, ...(named && { type: named[1].toLowerCase() as "person" | "event", handle: named[2] }) };
+  const named = /^(Person|Event|Citation) (\S+)$/.exec(about ?? "");
+  return { rule: rule as Rule, ...(named && { type: named[1].toLowerCase() as Reason["type"], handle: named[2] }) };
 }
 
 interface AnyAttribute {
@@ -63,17 +68,25 @@ function typeName(attr: AnyAttribute): string {
 export const isEstimate = (attr: AnyAttribute): boolean => NAMES.has(typeName(attr));
 
 /** What to store; an open end isn't stored. */
-export function toStore({ birth, death }: LifeEstimate): StoredEstimate[] {
+export function toStore({ birth, death, conflict }: LifeEstimate): StoredEstimate[] {
   const ends = (what: string, range: Estimate): [string, number, boolean, Why | null][] => [
     [`${what}_est_min`, range.min, range.minHidden, range.minWhy],
     [`${what}_est_max`, range.max, range.maxHidden, range.maxWhy],
   ];
-  return [...ends("birth", birth), ...ends("death", death)]
+  const days = [...ends("birth", birth), ...ends("death", death)]
     .filter(([, day]) => Number.isFinite(day))
     .map(([name, day, hidden, from]) => {
       const why = storedReason(from);
       return { name, value: String(Math.round(day)), hidden, ...(why && { why }) };
     });
+  return conflict ? [...days, { name: CONFLICT, value: [conflict.deceased, conflict.living].map(storedReason).join(" | "), hidden: conflict.hidden }] : days;
+}
+
+/** What disagrees about whether they had died, if anything does. */
+export function conflictOn(stored: readonly StoredEstimate[]): { deceased: Reason; living: Reason; hidden: boolean } | null {
+  const found = stored.find((e) => e.name === CONFLICT);
+  const [deceased, living] = (found?.value ?? "").split(" | ").map(readReason);
+  return found && deceased?.handle && living?.handle ? { deceased, living, hidden: found.hidden } : null;
 }
 
 /** Without anything in the future: nobody recorded is yet to be born, so a
@@ -82,7 +95,7 @@ export function toStore({ birth, death }: LifeEstimate): StoredEstimate[] {
  * "By today" rests on nothing else, so its reason goes. */
 export function notFuture(estimates: readonly StoredEstimate[], today: number): StoredEstimate[] {
   return estimates.flatMap((e) => {
-    if (Number(e.value) <= today) return [e];
+    if (e.name === CONFLICT || Number(e.value) <= today) return [e];
     return e.name === "birth_est_max" ? [{ name: e.name, value: String(today), hidden: e.hidden }] : [];
   });
 }
