@@ -30,6 +30,7 @@ import { TagsSection } from "./TagsSection";
 import { LdsOrdinancesSection } from "./LdsOrdinancesSection";
 import { BacklinksSection } from "./BacklinksSection";
 import { FormattedCitationSection } from "./FormattedCitationSection";
+import { LivingSection } from "./LivingSection";
 
 export const SECTION_COMPONENTS: Record<RelatedSection, ComponentType<SectionProps>> = {
   parents: ParentsSection,
@@ -56,5 +57,6 @@ export const SECTION_COMPONENTS: Record<RelatedSection, ComponentType<SectionPro
   tags: TagsSection,
   ldsOrdinances: LdsOrdinancesSection,
   formatted: FormattedCitationSection,
+  living: LivingSection,
   backlinks: BacklinksSection,
 };
