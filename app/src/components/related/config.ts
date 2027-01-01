@@ -33,6 +33,7 @@ export type RelatedSection =
   | "tags"
   | "ldsOrdinances"
   | "formatted"
+  | "living"
   | "backlinks";
 
 // Ordering within each type's list is a holdover from when citations/
@@ -62,7 +63,7 @@ export const RELATED_CONFIG: Record<string, RelatedSection[]> = {
   source: ["formatted", "tags", "media", "repositories", "notes", "attributes", "backlinks"],
   // "formatted" (FormattedCitationSection): the record written out as
   // Gramps' chosen citation formatter would, first since it sums up the rest.
-  citation: ["formatted", "tags", "media", "source", "notes", "attributes", "backlinks"],
+  citation: ["formatted", "tags", "media", "source", "living", "notes", "attributes", "backlinks"],
   media: ["imageFacts", "imageDetails", "tags", "comparisons", "notes", "attributes", "citations", "backlinks"],
   // The Output view (store/views.ts's GENERATED_VIEW) is Media
   // rows under a fixed tag filter, not a distinct object type -- same
