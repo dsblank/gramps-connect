@@ -75,7 +75,7 @@ describe("MoveToHostDialog", () => {
     let asked: any;
     onPost = (_action, body) => (asked = body);
     open();
-    expect((await screen.findByRole<HTMLInputElement>("textbox", { name: "Host" })).value).toBe("Gramps Connect Hosting (gramps-connect.duckdns.org)");
+    expect((await screen.findByRole<HTMLInputElement>("textbox", { name: "Host" })).value).toBe("Gramps Connections (trees.gramps-connections.com)");
     expect(screen.queryByLabelText("Address of the host")).toBeNull();
     await user.click(screen.getByRole("button", { name: "Continue" }));
     await waitFor(() => expect(asked).toEqual({ host: KNOWN_HOSTS[0].url }));

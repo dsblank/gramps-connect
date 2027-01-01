@@ -16,7 +16,7 @@ export interface RegisteredHost {
  * can't be read. Any other can be entered there by its address. The same as
  * hosting/hosts.json, which can grow without a new release. */
 export const KNOWN_HOSTS: RegisteredHost[] = [
-  { name: "Gramps Connect Hosting", url: "https://gramps-connect.duckdns.org" },
+  { name: "Gramps Connections", url: "https://trees.gramps-connections.com" },
 ];
 
 const HOSTS_URL = `${PROJECT_HOME_URL}hosting/hosts.json`;
