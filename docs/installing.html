@@ -462,6 +462,24 @@ for example to try a new version without touching your own data, set
 <code>GRAMPS_CONNECT_DESKTOP_DIR=~/gc-test gramps-connect-desktop</code>. Folder
 dialogs and the search for desktop Gramps' trees still use your home
 folder.</p>
+<h3 id="starting-it-while-its-already-running">Starting it while it's already running</h3>
+<p>On Linux, and on other computers where the app opens in your browser,
+closing the browser tab doesn't stop the app. It keeps running until you
+press Control+C in its terminal or shut down the computer. You don't have
+to look for it: start Gramps Connect again.</p>
+<ul>
+<li>If the same version is running, it opens in your browser again.</li>
+<li>If another version is running, for example because you've just installed a
+newer one, that one stops and the new one starts. Your family trees and
+your sign-in aren't affected.</li>
+<li>If the running one is in the middle of something, such as an import, it
+isn't interrupted. You're told to wait until it has finished.</li>
+<li>If it's shared with other computers (<code>--host</code>), or another version is open
+in a window of its own, it isn't stopped either. Stop it or close its
+window yourself, then start again.</li>
+</ul>
+<p>Versions from before this can only be stopped this way on Linux. On Windows
+and macOS, close the old one once yourself.</p>
 <h3 id="choosing-the-port-or-reaching-it-from-another-computer">Choosing the port, or reaching it from another computer</h3>
 <p>By default the app listens on <code>127.0.0.1:5050</code>, so only the computer it's
 running on can open it. <code>--port</code> picks a different port, for example
@@ -522,11 +540,10 @@ there either, something crashed before reaching that point — check the
 terminal output (Windows: run <code>gramps-connect-desktop.exe</code> from a <code>cmd</code>/
 PowerShell window instead of double-clicking, so you can see it) for an
 error, and consider opening an issue with that output.</li>
-<li><strong>The app won't start / port already in use</strong> — the app says so and
-stops (a message box on Windows and macOS). Only one instance can run
-per port (<code>5050</code> unless you passed <code>--port</code>). Close any other running
-copy, or anything else using that port, and try again, or start this one
-on another port with <code>--port</code>.</li>
+<li><strong>The app won't start because another program is in its place</strong> — some
+other program, or a copy of Gramps Connect with other data, uses the same
+port. Close it, or start this one with another
+<a href="#choosing-the-port-or-reaching-it-from-another-computer">port</a>.</li>
 <li><strong>A browser tab opens instead of a native window</strong> — on Linux that's
 how the app always opens. On Windows and macOS it tries its own window
 first and falls back to the browser if it can't open one: WebView2 on
