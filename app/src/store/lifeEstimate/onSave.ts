@@ -13,6 +13,7 @@ import { API_BASE } from "../../config";
 import { canChangeData } from "../../pyodidePoc/grampletCommit";
 import { apiFetch } from "../apiFetch";
 import { fetchLivingSettings } from "../displaySettings";
+import { saysIfLiving } from "./alive";
 import type { TransactionItem } from "../transactionsApi";
 import { UPDATE_ESTIMATES_MESSAGE } from "./messages";
 import { BATCH, loadFacts, planEstimates, refreshFacts, storeEstimates, TooManyPeopleError, type TreeFacts } from "./tree";
@@ -24,15 +25,17 @@ const WAIT_MS = 1500;
 export const MAX_PEOPLE_ON_SAVE = 20_000;
 
 const FIELDS: Record<string, string[]> = {
-  Person: ["private", "birth_ref_index", "death_ref_index", "event_ref_list", "family_list", "parent_family_list"],
+  Person: ["gramps_id", "private", "birth_ref_index", "death_ref_index", "event_ref_list", "family_list", "parent_family_list"],
   Family: ["private", "father_handle", "mother_handle", "child_ref_list", "event_ref_list"],
   Event: ["private", "type", "date"],
+  Citation: ["private", "date", "attribute_list"],
 };
 
 /** Whether a change touched anything estimates are worked out from. */
 export function matters(item: TransactionItem): boolean {
   const fields = FIELDS[item._class];
   if (!fields) return false;
+  if (item._class === "Citation" && !saysIfLiving(item.old) && !saysIfLiving(item.new)) return false;
   if (item.type !== "update" || !item.old || !item.new) return true;
   const [a, b] = [item.old, item.new] as Record<string, unknown>[];
   return fields.some((f) => JSON.stringify(a[f]) !== JSON.stringify(b[f]));

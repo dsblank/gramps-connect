@@ -24,6 +24,10 @@ import { blank, type GrampsRecord, type Records } from "./records";
 import { titleOf, typeName, whatsMissing } from "./view";
 
 export const FACT_ATTRIBUTE = "Fact";
+/** The people it names were living on the citation's date, or had died by
+ * then; estimated dates go by these (store/lifeEstimate/alive.ts). */
+export const ALIVE_FACT = "Alive";
+export const DECEASED_FACT = "Deceased";
 export const SOURCE_TYPE_ATTRIBUTE = "Source type";
 
 export const INFORMATION = ["Primary", "Secondary", "Undetermined"] as const;
@@ -47,6 +51,9 @@ const listOf = (v: unknown): Attribute[] => (Array.isArray(v) ? (v as Attribute[
 const nameOf = (a: Attribute) => (typeof a.type === "string" ? a.type : a.type?.string ?? "");
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 const match = (words: readonly string[], text: string) => words.find((w) => same(w, text)) ?? "";
+
+/** Kept, but marked as probably wrong: estimated dates leave it out. */
+export const isDoubtful = (fact: Fact): boolean => fact.confidence === "Low" || fact.confidence === "Very Low";
 
 // --- the stored value ---------------------------------------------------------
 
@@ -139,7 +146,7 @@ const EVENT_TYPES = Object.entries((shapes.type_names as Record<string, Record<s
   .map(([, name]) => name);
 
 /** Facts that aren't an event's date or place. */
-const OTHER_FACTS = [N_("Name"), N_("Age"), N_("Parents"), N_("Spouse"), N_("Occupation"), N_("Residence")];
+const OTHER_FACTS = [N_("Name"), N_("Age"), N_("Parents"), N_("Spouse"), N_("Occupation"), N_("Residence"), N_("Alive"), N_("Deceased")];
 /** Events most documents tell about, offered on every citation. */
 const COMMON_EVENTS = ["Birth", "Baptism", "Marriage", "Death", "Burial"];
 

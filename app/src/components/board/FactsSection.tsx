@@ -5,8 +5,10 @@ import { ActionIcon, Autocomplete, Box, Button, Group, Menu, MultiSelect, Select
 import { useState } from "react";
 import { t } from "../../i18n/i18n";
 import { CONFIDENCE_LABELS } from "../../store/citationFormat";
-import { EVIDENCE, evidenceWord, factLabel, factName, factsOf, factSuggestions, INFORMATION, parseFact, peopleLabel, SOURCE_TYPES, sourceTypeOf, withFact, withSourceType, type Fact } from "../../store/board/facts";
+import { ALIVE_FACT, DECEASED_FACT, EVIDENCE, evidenceWord, factLabel, factName, factsOf, factSuggestions, INFORMATION, isDoubtful, parseFact, peopleLabel, SOURCE_TYPES, sourceTypeOf, withFact, withSourceType, type Fact } from "../../store/board/facts";
 import type { GrampsRecord, Records } from "../../store/board/records";
+import { formatDisplayDate } from "../../store/placeIndex";
+import type { GrampsDate } from "@gramps-connect/gramps-date";
 import { titleOf } from "../../store/board/view";
 
 /** What a word means, for someone who hasn't met it. */
@@ -38,8 +40,12 @@ function WordButtons({ label, words, value, readOnly, onPick }: { label: string;
   );
 }
 
-function FactEntry({ fact, records, readOnly, onChange }: { fact: Fact; records: Records; readOnly?: boolean; onChange: (fact: Fact | null) => void }) {
-  const [askWho, setAskWho] = useState(false);
+/** `date`: the citation's, which "Alive" and "Deceased" facts go by. */
+function FactEntry({ fact, date, records, readOnly, onChange }: { fact: Fact; date: string; records: Records; readOnly?: boolean; onChange: (fact: Fact | null) => void }) {
+  const alive = fact.name === ALIVE_FACT;
+  const byDate = alive || fact.name === DECEASED_FACT;
+  // These say nothing until they name someone.
+  const [askWho, setAskWho] = useState(byDate && !fact.people.length);
   // Named by Gramps ID, which someone new only gets when the board is saved.
   const people = new Map(Object.values(records).filter((r) => r._class === "Person" && r.gramps_id).map((r) => [r.gramps_id, titleOf(r.handle, records)]));
   for (const id of fact.people) if (!people.has(id)) people.set(id, id);
@@ -72,14 +78,26 @@ function FactEntry({ fact, records, readOnly, onChange }: { fact: Fact; records:
           </Menu>
         )}
       </Group>
+      {byDate && (
+        <Text size="xs" c={date ? "dimmed" : "orange"}>
+          {alive
+            ? date ? t("They were living on the citation's date: {date}").replace("{date}", date) : t("Give the citation a date, to say when they were living.")
+            : date ? t("They had died by the citation's date: {date}").replace("{date}", date) : t("Give the citation a date, to say by when they had died.")}
+        </Text>
+      )}
+      {byDate && isDoubtful(fact) && <Text size="xs" c="dimmed">{t("Not used for estimated dates while its confidence is low.")}</Text>}
       {askWho && !readOnly && (
         <MultiSelect
           size="xs"
           mb={4}
           label={t("Who is it about?")}
-          description={t("Only needed when it isn't clear. Pick two people for a relationship. Someone new can be picked once the board is saved.")}
+          description={byDate
+            ? alive
+              ? t("Everyone it shows was living then. Someone new can be picked once the board is saved.")
+              : t("Everyone it shows had died by then. Someone new can be picked once the board is saved.")
+            : t("Only needed when it isn't clear. Pick two people for a relationship. Someone new can be picked once the board is saved.")}
           searchable
-          maxValues={2}
+          maxValues={byDate ? undefined : 2}
           data={[...people].map(([value, name]) => ({ value, label: name === value ? value : `${name} (${value})` }))}
           value={fact.people}
           onChange={(ids) => onChange({ ...fact, people: ids })}
@@ -128,7 +146,7 @@ export function FactsSection({ record, records, readOnly, onAttributes }: Sectio
       <Text size="xs" fw={600} c="dimmed" tt="uppercase">{t("What it says")}{facts.length ? ` (${facts.length})` : ""}</Text>
       <Stack gap="xs" mt={4}>
         {facts.map(({ index, fact }) => (
-          <FactEntry key={index} fact={fact} records={records} readOnly={readOnly} onChange={(next) => onAttributes(withFact(record.attribute_list, index, next))} />
+          <FactEntry key={index} fact={fact} date={formatDisplayDate(record.date as GrampsDate | null)} records={records} readOnly={readOnly} onChange={(next) => onAttributes(withFact(record.attribute_list, index, next))} />
         ))}
         {!readOnly && (
           <Group gap="xs" wrap="nowrap">

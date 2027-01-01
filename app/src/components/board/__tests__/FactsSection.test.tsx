@@ -32,6 +32,16 @@ function show(start: string[] = [], readOnly = false) {
 }
 
 describe("What it says", () => {
+  it("asks who had died, by the citation's date, and says when a doubtful one isn't used", async () => {
+    const { now } = show(["Deceased"]);
+    expect(screen.getByText("Give the citation a date, to say by when they had died.")).toBeTruthy();
+    expect(screen.getByRole("textbox", { name: "Who is it about?" })).toBeTruthy();
+    expect(screen.queryByText(/Not used for estimated dates/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "More about Deceased" }));
+    fireEvent.click(await screen.findByText("Low"));
+    expect(now()).toEqual(["Deceased; Low"]);
+    expect(screen.getByText(/Not used for estimated dates/)).toBeTruthy();
+  });
   it("adds a typed fact, then says what kind it is and clears it again", async () => {
     const { now } = show();
     const box = screen.getByRole("textbox", { name: "Add a fact" }) as HTMLInputElement;

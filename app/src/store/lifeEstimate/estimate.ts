@@ -24,12 +24,14 @@ export interface Days {
   hidden?: boolean;
   /** The event whose date this is. */
   event?: string;
+  /** Or the citation, for an "Alive" or "Deceased" fact. */
+  citation?: string;
 }
 /** What an end of a range rests on, and whose record it came from (their
  * own, for "recorded", "baptism", "marriage" and so on). Reads as "mother's
  * age: Anna". */
 export const RULES = [
-  "recorded", "baptism", "burial", "event", "lifespan", "known dead",
+  "recorded", "baptism", "burial", "event", "alive", "deceased", "lifespan", "known dead",
   "mother's age", "father's age", "child's birth", "mother's death", "father's death",
   "sibling", "partner", "marriage",
 ] as const;
@@ -40,6 +42,8 @@ export interface Why {
   /** The event, when it's one that says so. A marriage is named by this and
    * never by the partner, who may be private when the marriage isn't. */
   event?: string;
+  /** The citation whose "Alive" or "Deceased" fact says so. */
+  citation?: string;
 }
 export interface Estimate extends Days {
   minWhy: Why | null;
@@ -51,6 +55,14 @@ export interface Estimate extends Days {
 export interface LifeEstimate {
   birth: Estimate;
   death: Estimate;
+  conflict?: Conflict;
+}
+/** A citation says they had died, and something later shows them living. */
+export interface Conflict {
+  deceased: Why;
+  living: Why;
+  /** Either is private. */
+  hidden: boolean;
 }
 
 export interface LifePerson {
@@ -60,8 +72,11 @@ export interface LifePerson {
   /** Recorded birth and death. */
   birth: Days | null;
   death: Days | null;
-  /** Days they were certainly alive: events of their own. */
+  /** Days they were certainly alive: events they took part in, and
+   * citations that say so. */
   alive: Days[];
+  /** Days by which citations say they had died. */
+  deceased?: Days[];
   /** Baptism: soon after birth. */
   baptism: Days | null;
   /** Burial or cremation: soon after death. */
@@ -102,6 +117,9 @@ const ROUGH_BEFORE = 2268924; // 1 January 1500
 const ROUGH_YEARS = 8;
 const rough = (from: Days) => ((Number.isFinite(from.max) ? from.max : from.min) < ROUGH_BEFORE ? years(ROUGH_YEARS) : 0);
 
+/** A father is known to have been living this many days before. */
+const BEFORE_BIRTH = 280;
+
 /** Past these a recorded parent and child can't both be right. */
 const IMPOSSIBLE = { mother: [10, 60], father: [11, 95] } as const;
 
@@ -131,17 +149,60 @@ export function dateDays(date: GrampsDate | null | undefined): Days | null {
   return { min: min - loose, max: max + loose };
 }
 
+/** People whom a citation calls deceased before something else shows them
+ * living. Neither is believed when both are facts on citations: each is as
+ * likely to be the mistake. Against an event in the tree, only the
+ * "Deceased" fact is left out. */
+function settleConflicts(people: readonly LifePerson[], families: readonly LifeFamily[], minGeneration: number): { people: LifePerson[]; conflicts: Map<string, Conflict> } {
+  interface Sign { min: number; hidden: boolean; why: Why }
+  const signs = new Map<string, Sign[]>();
+  for (const p of people) {
+    if (!p.deceased?.length) continue;
+    signs.set(p.handle, p.alive.map((d) => ({ min: d.min, hidden: !!d.hidden, why: { rule: d.citation ? "alive" : "event", who: p.handle, event: d.event, citation: d.citation } })));
+  }
+  const conflicts = new Map<string, Conflict>();
+  if (!signs.size) return { people: [...people], conflicts };
+  const byHandle = new Map(people.map((p) => [p.handle, p]));
+  for (const f of families) {
+    for (const [handle, who] of [[f.mother, "mother"], [f.father, "father"]] as const) {
+      const own = handle ? signs.get(handle) : undefined;
+      if (!own) continue;
+      for (const d of f.marriages) own.push({ min: d.min - rough(d), hidden: !!f.hidden || !!d.hidden, why: { rule: "marriage", who: handle!, event: d.event } });
+      for (const c of f.children) {
+        const child = byHandle.get(c.handle);
+        if (!child?.birth || !(who === "mother" ? c.ofMother : c.ofFather) || impossibleParent(byHandle.get(handle!)?.birth, child.birth, who, minGeneration)) continue;
+        own.push({ min: child.birth.min - rough(child.birth) - (who === "father" ? BEFORE_BIRTH : 0), hidden: !!f.hidden || !!c.hidden || !!child.hidden || !!child.birth.hidden, why: { rule: "child's birth", who: c.handle } });
+      }
+    }
+  }
+  const settled = people.map((p) => {
+    const own = signs.get(p.handle);
+    if (!own) return p;
+    const against = (d: Days) => own.some((s) => s.min > d.max);
+    const wrong = p.deceased!.filter(against);
+    if (!wrong.length) return p;
+    const first = wrong.reduce((a, b) => (b.max < a.max ? b : a));
+    const last = own.reduce((a, b) => (b.min > a.min ? b : a));
+    conflicts.set(p.handle, { deceased: { rule: "deceased", who: p.handle, citation: first.citation }, living: last.why, hidden: !!first.hidden || last.hidden });
+    // Only doubted where no event settles it.
+    const disputed = Math.min(...wrong.filter((d) => !own.some((s) => !s.why.citation && s.min > d.max)).map((d) => d.max));
+    return { ...p, deceased: p.deceased!.filter((d) => !against(d)), alive: p.alive.filter((a) => !a.citation || a.min <= disputed) };
+  });
+  return { people: settled, conflicts };
+}
+
 /** Everyone's birth and death. Rules that would leave someone no possible
  * day (their records disagree) are skipped for them. `yesterday` is the
  * latest death for someone known to be dead. */
-export function estimateLives(people: readonly LifePerson[], families: readonly LifeFamily[], { yesterday = Infinity, limits = DEFAULT_LIVING }: { yesterday?: number; limits?: LivingSettings } = {}): Map<string, LifeEstimate> {
+export function estimateLives(everyone: readonly LifePerson[], families: readonly LifeFamily[], { yesterday = Infinity, limits = DEFAULT_LIVING }: { yesterday?: number; limits?: LivingSettings } = {}): Map<string, LifeEstimate> {
   const lives = new Map<string, LifeEstimate>();
+  const { people, conflicts } = settleConflicts(everyone, families, limits.minGeneration);
   const recorded = new Map(people.map((p) => [p.handle, p.birth]));
   const secret = new Set(people.filter((p) => p.hidden).map((p) => p.handle));
   let changed = false;
   /** `minHidden`/`maxHidden`: whether that limit came from something private. */
-  const narrow = (range: Estimate, min: number, max: number, rule: Rule, who: string, minHidden: boolean, maxHidden: boolean, event?: string) => {
-    const why: Why = { rule, who, ...(event && { event }) };
+  const narrow = (range: Estimate, min: number, max: number, rule: Rule, who: string, minHidden: boolean, maxHidden: boolean, event?: string, citation?: string) => {
+    const why: Why = { rule, who, ...(event && { event }), ...(citation && { citation }) };
     const lo = Math.max(range.min, min);
     const hi = Math.min(range.max, max);
     if (lo > hi) return;
@@ -160,7 +221,7 @@ export function estimateLives(people: readonly LifePerson[], families: readonly 
     const hidden = !!days?.hidden;
     return { min: days?.min ?? -Infinity, max: days?.max ?? Infinity, minWhy: why, maxWhy: why, minHidden: hidden, maxHidden: hidden };
   };
-  for (const p of people) lives.set(p.handle, { birth: start(p.birth, p.handle), death: start(p.death, p.handle) });
+  for (const p of people) lives.set(p.handle, { birth: start(p.birth, p.handle), death: start(p.death, p.handle), ...(conflicts.has(p.handle) && { conflict: conflicts.get(p.handle) }) });
 
   const own = () => {
     for (const p of people) {
@@ -169,9 +230,11 @@ export function estimateLives(people: readonly LifePerson[], families: readonly 
       if (p.baptism) narrow(birth, p.baptism.min - years(AGES.baptism), p.baptism.max, "baptism", who, !!p.baptism.hidden, !!p.baptism.hidden, p.baptism.event);
       if (p.burial) narrow(death, p.burial.min - years(AGES.burial), p.burial.max, "burial", who, !!p.burial.hidden, !!p.burial.hidden, p.burial.event);
       for (const day of p.alive) {
-        narrow(birth, day.min - years(limits.maxAge), day.max, "event", who, !!day.hidden, !!day.hidden, day.event);
-        narrow(death, day.min, Infinity, "event", who, !!day.hidden, false, day.event);
+        const rule = day.citation ? "alive" : "event";
+        narrow(birth, day.min - years(limits.maxAge), day.max, rule, who, !!day.hidden, !!day.hidden, day.event, day.citation);
+        narrow(death, day.min, Infinity, rule, who, !!day.hidden, false, day.event, day.citation);
       }
+      for (const day of p.deceased ?? []) narrow(death, -Infinity, day.max, "deceased", who, false, !!day.hidden, undefined, day.citation);
       if (p.dead) narrow(death, -Infinity, yesterday, "known dead", who, false, p.dead === "hidden");
       narrow(death, birth.min, birth.max + years(limits.maxAge), "lifespan", who, birth.minHidden, birth.maxHidden);
       narrow(birth, death.min - years(limits.maxAge), death.max, "lifespan", who, death.minHidden, death.maxHidden);
@@ -183,7 +246,7 @@ export function estimateLives(people: readonly LifePerson[], families: readonly 
     if (!life || !child || impossibleParent(recorded.get(handle!), recorded.get(childHandle), who, limits.minGeneration)) return;
     const [youngest, oldest] = [limits.minGeneration, AGES[who]];
     // Alive when the child was born (or, for a father, nine months before).
-    const after = who === "father" ? 280 : 0;
+    const after = who === "father" ? BEFORE_BIRTH : 0;
     const c = rough(child.birth);
     const p = rough(life.birth);
     const d = rough(life.death);
