@@ -77,7 +77,12 @@ email=false
 if [ -n "$GRAMPSWEB_EMAIL_HOST" ] && [ -n "$GRAMPSWEB_DEFAULT_FROM_EMAIL" ]; then
     email=true
 fi
-(echo "{\"email\": $email}" > "$features") 2>/dev/null ||
+# Set by a hosting company whose sign-up service answers at /hosting/v1.
+hosting=false
+if [ "$GRAMPS_CONNECT_HOSTING" = true ]; then
+    hosting=true
+fi
+(echo "{\"email\": $email, \"hosting\": $hosting}" > "$features") 2>/dev/null ||
     echo "Couldn't write $features: the app won't offer what depends on it" >&2
 
 exec "$@"

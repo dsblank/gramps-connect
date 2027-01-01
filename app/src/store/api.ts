@@ -2,6 +2,7 @@
 // endpoints (keyset-paginated, where_expr filtering, count support) --
 // ported from the original Layer 2/3 spike's browser.ts (fetchPage; since
 // removed, see git history).
+import { plainLimitMessage } from "./treeLimits";
 import { API_BASE } from "../config";
 import { toOrderByWire, toSelectEntry } from "./sql";
 import { fetchServerState } from "./cacheMeta";
@@ -32,7 +33,12 @@ export async function login(username: string, password: string): Promise<{ acces
     body: JSON.stringify({ username, password }),
   });
   if (!res.ok) {
-    throw new Error(`login failed: ${res.status} ${await res.text()}`);
+    const message = await parseErrorMessage(res);
+    if (message === "This tree is temporarily disabled") {
+      throw new Error(t("This family tree is switched off at the moment. Ask its owner, or whoever runs this server."));
+    }
+    if (message === "Invalid username or password") throw new Error(t("The username or password isn't right."));
+    throw new Error(message || `${t("Sign in")}: ${res.status}`);
   }
   const { access_token, refresh_token } = await res.json();
   return { accessToken: access_token as string, refreshToken: refresh_token as string };
@@ -196,7 +202,7 @@ export async function parseErrorMessage(res: Response): Promise<string> {
     const fieldMessage = firstMessage(fieldMessages, 2);
     // the 10,000-record limit of the family and place functions, in plain words
     if (fieldMessage) return plainQueryLimitMessage(fieldMessage);
-    if (typeof parsed?.error?.message === "string") return parsed.error.message;
+    if (typeof parsed?.error?.message === "string") return plainLimitMessage(parsed.error.message);
     // A bare flask abort(422) etc. carries no message, just flask-smorest's
     // default {"code": 422, "status": "Unprocessable Entity"} -- a status
     // line reads better than that envelope (e.g. report options the server

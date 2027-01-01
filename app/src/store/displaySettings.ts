@@ -570,14 +570,15 @@ export function chooseGrampsFormat(settings: DisplaySettings, localeCode: string
 
 // -- REST --
 
-async function fetchTreeConfig(token: string): Promise<Record<string, unknown>> {
+export async function fetchTreeConfig(token: string): Promise<Record<string, unknown>> {
   const res = await apiFetch(`${API_BASE}/api/trees/-/config`, { headers: { Authorization: `Bearer ${token}` } });
   if (!res.ok) throw new Error(await parseErrorMessage(res));
   const body = await res.json();
   return body && typeof body === "object" && !Array.isArray(body) ? body : {};
 }
 
-async function putTreeConfig(token: string, config: Record<string, unknown>): Promise<void> {
+/** Replaces the whole blob: change a copy fetched just before. */
+export async function putTreeConfig(token: string, config: Record<string, unknown>): Promise<void> {
   const res = await apiFetch(`${API_BASE}/api/trees/-/config`, {
     method: "PUT",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },

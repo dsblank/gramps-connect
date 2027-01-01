@@ -14,7 +14,7 @@ window.TOUR = {
     820
   ],
   "img": "viewer-mode/img",
-  "address": "gramps-connect.duckdns.org/#/t/…",
+  "address": "your-family.example/#/t/…",
   "typeAt": [
     116,
     122
@@ -78,7 +78,7 @@ window.TOUR = {
             300,
             300
           ],
-          "address": "gramps-connect.duckdns.org/#/t/…/person",
+          "address": "your-family.example/#/t/…/person",
           "text": "And this is Gramps Connect. We mirrored some of the original Gramps on purpose, so that people moving over would feel at home."
         },
         {
@@ -92,7 +92,7 @@ window.TOUR = {
             290,
             184
           ],
-          "address": "gramps-connect.duckdns.org/#/t/…/person",
+          "address": "your-family.example/#/t/…/person",
           "text": "It's a good screen for research. But what's familiar comes with baggage."
         }
       ]

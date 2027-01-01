@@ -16,6 +16,10 @@ import { subscribeMediaCheckRequests } from "../store/mediaCheckOpener";
 import { ConfirmTaskDialog } from "./ConfirmTaskDialog";
 import { RestoreBackupDialog } from "./RestoreBackupDialog";
 import { MakeBackupDialog } from "./MakeBackupDialog";
+import { ManagePaymentsDialog } from "./ManagePaymentsDialog";
+import { MoveToHostDialog } from "./MoveToHostDialog";
+import { getHostedPlan, loadHostedPlan, subscribeHostedPlan } from "../store/hostedPlan";
+import { isDesktopServer } from "../store/desktopTrees";
 import { checkRepairDatabase, upgradeSchema } from "../store/toolsApi";
 import { SystemInfoDialog } from "./SystemInfoDialog";
 import { ResearcherDialog } from "./ResearcherDialog";
@@ -79,6 +83,7 @@ const PERM_VIEW_OTHER_TREE = "ViewOtherTree";
 // role holding it also holds AddObject (which arrives one role earlier, at
 // ROLE_CONTRIBUTOR) -- so a contributor, who could upload the file but not
 // then tag it, is correctly excluded too.
+const PERM_ADD_TREE = "AddTree";
 const PERM_EDIT_OBJ = "EditObject";
 // Creating a Person needs only this. Creating a Family needs it *and*
 // EditObject -- families.py's FamiliesResource.post() checks both, because
@@ -348,6 +353,18 @@ export function MenuBar({ draftStack, onTreeRenamed }: MenuBarProps) {
   const [upgradeSchemaOpened, setUpgradeSchemaOpened] = useState(false);
   const [restoreOpened, setRestoreOpened] = useState(false);
   const [backupOpened, setBackupOpened] = useState(false);
+  const [moveOpened, setMoveOpened] = useState(false);
+  // Manage payments… exists only for the owner of a tree at a host.
+  const hostedPlan = useSyncExternalStore(subscribeHostedPlan, getHostedPlan);
+  const [paymentsOpened, setPaymentsOpened] = useState(false);
+  useEffect(() => {
+    if (!getHostedPlan() && hasPermissions("EditTree")) loadHostedPlan().catch(() => {});
+  }, []);
+  // Move to a Host… exists only in the desktop app.
+  const [isDesktop, setIsDesktop] = useState(false);
+  useEffect(() => {
+    isDesktopServer().then(setIsDesktop);
+  }, []);
 
   // App.tsx mounts a second MenuBar when the header switches layouts, so
   // the fetch is deduplicated in loadReports() and only its result is
@@ -469,6 +486,21 @@ export function MenuBar({ draftStack, onTreeRenamed }: MenuBarProps) {
               onClick: () => setRestoreOpened(true),
               danger: true,
             },
+            ...(isDesktop
+              ? [{
+                  label: N_("Move to a Host…"),
+                  perm: PERM_ADD_TREE,
+                  separatorBefore: true,
+                  onClick: () => setMoveOpened(true),
+                }]
+              : []),
+            ...(hostedPlan?.payments
+              ? [{
+                  label: N_("Manage payments…"),
+                  separatorBefore: true,
+                  onClick: () => setPaymentsOpened(true),
+                }]
+              : []),
           ]}
         />}
         {(!simple || hasPermissions(PERM_ADD_OBJ)) && <AppMenu
@@ -752,6 +784,10 @@ export function MenuBar({ draftStack, onTreeRenamed }: MenuBarProps) {
         run={upgradeSchema}
       />
       <MakeBackupDialog opened={backupOpened} onClose={() => setBackupOpened(false)} />
+      {hostedPlan?.payments && (
+        <ManagePaymentsDialog hosted={hostedPlan} opened={paymentsOpened} onClose={() => setPaymentsOpened(false)} />
+      )}
+      {isDesktop && <MoveToHostDialog opened={moveOpened} onClose={() => setMoveOpened(false)} />}
       <RestoreBackupDialog opened={restoreOpened} onClose={() => setRestoreOpened(false)} />
       <ReportDialog reportId={reportId} onClose={() => setReportId(null)} />
       <SystemInfoDialog opened={systemInfoOpened} onClose={() => setSystemInfoOpened(false)} />

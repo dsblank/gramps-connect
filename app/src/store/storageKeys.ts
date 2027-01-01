@@ -101,6 +101,8 @@ const DEFS = {
   blogNews: { key: `${P}blogNews`, tag: "excluded" },
   // sessionStorage
   token: { key: `${P}token`, tag: "excluded" },
+  // Set while someone is on Stripe's pages to pay for a hosted tree.
+  paying: { key: `${P}paying`, tag: "excluded" },
   refreshToken: { key: `${P}refreshToken`, tag: "excluded" },
   username: { key: `${P}username`, tag: "excluded" },
   clockSkewMs: { key: `${P}clockSkewMs`, tag: "excluded" },

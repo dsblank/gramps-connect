@@ -8,6 +8,8 @@
 export interface ServerFeatures {
   /** It is set up to send email. Not that email arrives. */
   email: boolean;
+  /** Family trees here are on a hosting service's plans (hostedPlan.ts). */
+  hosting: boolean;
 }
 
 /** Everything is off where there is no such file: the desktop app, the
@@ -21,5 +23,5 @@ export async function fetchServerFeatures(): Promise<ServerFeatures> {
   } catch {
     // none, or the app's own page in its place
   }
-  return { email: file?.email === true };
+  return { email: file?.email === true, hosting: file?.hosting === true };
 }
