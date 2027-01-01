@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { KNOWN_HOSTS, fetchHosts } from "../treeMoves";
+import { fetchHosts } from "../treeMoves";
 
 afterEach(() => vi.unstubAllGlobals());
 const answer = (body: string, status = 200) => vi.stubGlobal("fetch", vi.fn(async () => new Response(body, { status })));
@@ -14,13 +14,14 @@ describe("the registered hosts", () => {
   });
 
   it.each([["a missing page", "nope", 404], ["an empty list", '{"hosts": []}', 200], ["nonsense", "{}", 200]])(
-    "are the app's own with %s", async (_, body, status) => {
+    "are none with %s", async (_, body, status) => {
       answer(body, status);
-      expect(await fetchHosts()).toBe(KNOWN_HOSTS);
+      expect(await fetchHosts()).toEqual([]);
     });
 
-  it("are the same in the app as on the website", () => {
-    const file = new URL("../../../../hosting/hosts.json", import.meta.url);
-    expect(JSON.parse(readFileSync(file, "utf8")).hosts).toEqual(KNOWN_HOSTS);
+  it("in the website's file can all be used", async () => {
+    const file = readFileSync(new URL("../../../../hosting/hosts.json", import.meta.url), "utf8");
+    answer(file);
+    expect(await fetchHosts()).toEqual(JSON.parse(file).hosts);
   });
 });

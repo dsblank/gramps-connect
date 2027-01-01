@@ -7,7 +7,7 @@ import { confirmDialog } from "../store/confirmDialog";
 import { downloadLocalSettings } from "../store/downloadLocalSettings";
 import { exportLocalSettings } from "../store/localSettings";
 import {
-  type MoveStatus, KNOWN_HOSTS,
+  type MoveStatus, type RegisteredHost,
   checkCode, checkEmailCode, fetchHosts, fetchMoveStatus, forgetMove, hostedTreeUrl, lookAtHost, requestTrial, resumeMove, sendEmailCode, startMove, stopMove,
 } from "../store/treeMoves";
 import { PlanCard } from "./PlanCard";
@@ -79,8 +79,8 @@ export function MoveToHostDialog({ opened, onClose }: { opened: boolean; onClose
   const [status, setStatus] = useState<MoveStatus | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const [lostContact, setLostContact] = useState(false);
-  const [hosts, setHosts] = useState(KNOWN_HOSTS);
-  const [chosenHost, setChosenHost] = useState(KNOWN_HOSTS[0].url);
+  const [hosts, setHosts] = useState<RegisteredHost[] | null>(null);
+  const [chosenHost, setChosenHost] = useState(OTHER_HOST);
   const [ownHost, setOwnHost] = useState("");
   const [code, setCode] = useState("");
   const [trialPlan, setTrialPlan] = useState(""); // chosen instead of a code
@@ -103,7 +103,7 @@ export function MoveToHostDialog({ opened, onClose }: { opened: boolean; onClose
     refresh();
     fetchHosts().then((found) => {
       setHosts(found);
-      setChosenHost((chosen) => (chosen === OTHER_HOST || found.some((h) => h.url === chosen) ? chosen : found[0].url));
+      setChosenHost(found[0]?.url ?? OTHER_HOST);
     });
   }, [opened, refresh]);
 
@@ -254,7 +254,8 @@ export function MoveToHostDialog({ opened, onClose }: { opened: boolean; onClose
           <Text size="sm">
             {t("Copies this family tree to a hosting service, so that your family can use it from anywhere. The tree on this computer stays as it is.")}
           </Text>
-          <Select
+          {hosts === null && <Loader size="sm" />}
+          {hosts && hosts.length > 0 && <Select
             label={t("Host")}
             allowDeselect={false}
             value={chosenHost}
@@ -263,8 +264,8 @@ export function MoveToHostDialog({ opened, onClose }: { opened: boolean; onClose
               ...hosts.map(({ name, url }) => ({ value: url, label: `${name} (${url.replace("https://", "")})` })),
               { value: OTHER_HOST, label: t("Another host") },
             ]}
-          />
-          {chosenHost === OTHER_HOST && (
+          />}
+          {hosts && chosenHost === OTHER_HOST && (
             <TextInput
               autoFocus
               label={t("Address of the host")}

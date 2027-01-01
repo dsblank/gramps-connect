@@ -12,26 +12,22 @@ export interface RegisteredHost {
   url: string;
 }
 
-/** The hosts to choose from in the Move to a Host dialog, for when the list
- * can't be read. Any other can be entered there by its address. The same as
- * hosting/hosts.json, which can grow without a new release. */
-export const KNOWN_HOSTS: RegisteredHost[] = [
-  { name: "Gramps Connections", url: "https://trees.gramps-connections.com" },
-];
-
 const HOSTS_URL = `${PROJECT_HOME_URL}hosting/hosts.json`;
 
-/** The registered hosts, from the project's website. */
+const HOSTS_WAIT_MS = 5000;
+
+/** The hosts to choose from in the Move to a Host dialog: hosting/hosts.json
+ * on the project's website, which can change without a new release. Any other
+ * host can be entered there by its address. */
 export async function fetchHosts(): Promise<RegisteredHost[]> {
   try {
-    const res = await fetch(HOSTS_URL, { cache: "no-cache" });
+    const res = await fetch(HOSTS_URL, { cache: "no-cache", signal: AbortSignal.timeout(HOSTS_WAIT_MS) });
     const { hosts } = await res.json();
-    const usable = hosts.filter((h: any) => typeof h?.name === "string" && /^https:\/\/\S+$/.test(h?.url));
-    if (res.ok && usable.length > 0) return usable;
+    if (res.ok) return hosts.filter((h: any) => typeof h?.name === "string" && /^https:\/\/\S+$/.test(h?.url));
   } catch {
     // offline, or the website is down
   }
-  return KNOWN_HOSTS;
+  return [];
 }
 
 export interface PlanPrice {

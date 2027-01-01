@@ -5,11 +5,12 @@ import { renderWithProviders, screen, waitFor } from "../../testUtils/renderWith
 
 vi.mock("../../auth/auth", () => ({ hasPermissions: vi.fn(() => true), getToken: vi.fn(async () => "tok") }));
 vi.mock("../../store/desktopTrees", () => ({ desktopFetch: vi.fn() }));
-vi.mock("../../store/treeMoves", async (original) => ({ ...(await original() as object), fetchHosts: vi.fn(async () => KNOWN_HOSTS) }));
+const ONE = { name: "One", url: "https://one.example" };
+const HOSTS = vi.hoisted(() => ({ list: [] as { name: string; url: string }[] }));
+vi.mock("../../store/treeMoves", async (original) => ({ ...(await original() as object), fetchHosts: vi.fn(async () => HOSTS.list) }));
 vi.mock("../../store/confirmDialog", () => ({ confirmDialog: vi.fn(async () => true) }));
 
 import { desktopFetch } from "../../store/desktopTrees";
-import { KNOWN_HOSTS } from "../../store/treeMoves";
 import { HostedBanner } from "../HostedBanner";
 import { MoveToHostDialog } from "../MoveToHostDialog";
 
@@ -29,6 +30,7 @@ let onPost: (action: string, body: any) => void;
 Element.prototype.scrollIntoView ??= () => {};
 
 beforeEach(() => {
+  HOSTS.list = [ONE];
   status = { ...EMPTY };
   onPost = () => {};
   vi.mocked(desktopFetch).mockReset().mockImplementation(async (path: string, init?: RequestInit) => {
@@ -70,15 +72,27 @@ describe("MoveToHostDialog", () => {
     expect(sent.start.settings.format).toBe("gramps-connect-settings");
   });
 
-  it("offers the known host without typing its address", async () => {
+  it("asks only for the address while no host is registered", async () => {
+    HOSTS.list = [];
     const user = userEvent.setup();
     let asked: any;
     onPost = (_action, body) => (asked = body);
     open();
-    expect((await screen.findByRole<HTMLInputElement>("textbox", { name: "Host" })).value).toBe("Gramps Connections (trees.gramps-connections.com)");
+    await user.type(await screen.findByLabelText("Address of the host"), "https://mine.example");
+    expect(screen.queryByRole("textbox", { name: "Host" })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    await waitFor(() => expect(asked).toEqual({ host: "https://mine.example" }));
+  });
+
+  it("offers a registered host without typing its address", async () => {
+    const user = userEvent.setup();
+    let asked: any;
+    onPost = (_action, body) => (asked = body);
+    open();
+    expect((await screen.findByRole<HTMLInputElement>("textbox", { name: "Host" })).value).toBe("One (one.example)");
     expect(screen.queryByLabelText("Address of the host")).toBeNull();
     await user.click(screen.getByRole("button", { name: "Continue" }));
-    await waitFor(() => expect(asked).toEqual({ host: KNOWN_HOSTS[0].url }));
+    await waitFor(() => expect(asked).toEqual({ host: "https://one.example" }));
   });
 
   const PRICES = { price: { amount: "9.00", currency: "USD", period: "month" }, prices: [
