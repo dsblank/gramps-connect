@@ -13,6 +13,7 @@ import { batchMessage } from "./messages";
 import { loadRecords } from "../board/records";
 import { postTransaction, TransactionConflictError, type TransactionItem } from "../transactionsApi";
 import { notFuture, sameEstimates, settled, storedOn, toStore, withEstimates, type StoredEstimate } from "./attributes";
+import { shownBy, smallCitation, type CitationFacts, type SmallCitation } from "./alive";
 import { estimateLives } from "./estimate";
 import { lifeFamily, lifePerson, smallEvent, smallFamily, smallPerson, yesterday, type EventFacts, type FamilyFacts, type PersonFacts, type SmallEvent } from "./facts";
 import type { LivingSettings } from "./limits";
@@ -22,9 +23,10 @@ const PAGE = 1000;
 export const BATCH = 500;
 
 const FIELDS = {
-  people: ["handle", "change", "private", "birth_ref_index", "death_ref_index", "event_ref_list", "attribute_list"],
+  people: ["handle", "gramps_id", "change", "private", "birth_ref_index", "death_ref_index", "event_ref_list", "attribute_list"],
   families: ["handle", "change", "private", "father_handle", "mother_handle", "child_ref_list", "event_ref_list"],
   events: ["handle", "change", "private", "type", "date"],
+  citations: ["handle", "change", "private", "date", "attribute_list"],
 };
 type Kind = keyof typeof FIELDS;
 
@@ -35,6 +37,8 @@ export interface TreeFacts {
   people: Map<string, PersonFacts>;
   families: Map<string, FamilyFacts>;
   events: Map<string, SmallEvent>;
+  /** Those with an "Alive" or "Deceased" fact. */
+  citations: Map<string, SmallCitation>;
   /** People with any estimate, and what it is. */
   stored: Targets;
   /** The latest `change` stamp seen, to ask for what's new since. */
@@ -44,15 +48,15 @@ export interface TreeFacts {
 /** The tree has more people than was asked for. */
 export class TooManyPeopleError extends Error {}
 
-/** Every record of a kind (changed since `since`), a page at a time, handed
+/** Every record of a kind that meets `where`, a page at a time, handed
  * over as it arrives so only what's needed is kept. */
-async function eachRecord<T>(kind: Kind, since: number | null, use: (item: T) => void, signal?: AbortSignal): Promise<void> {
+async function eachRecord<T>(kind: Kind, where: string | null, use: (item: T) => void, signal?: AbortSignal): Promise<void> {
   let after: string | null = null;
   do {
     const res: Response = await apiFetch(`${API_BASE}/api/${kind}/query/`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${await getToken()}` },
-      body: JSON.stringify({ select: FIELDS[kind], limit: PAGE, ...(since === null ? {} : { where_expr: `change >= ${since}` }), ...(after ? { after } : {}) }),
+      body: JSON.stringify({ select: FIELDS[kind], limit: PAGE, ...(where ? { where_expr: where } : {}), ...(after ? { after } : {}) }),
       signal,
     });
     if (!res.ok) throw new Error(await parseErrorMessage(res));
@@ -68,7 +72,7 @@ async function readInto(facts: TreeFacts, onlyNew: boolean, maxPeople: number, s
   const seen = (kind: Kind, change: number) => {
     since[kind] = Math.max(since[kind], change);
   };
-  const from = (kind: Kind) => (onlyNew ? start[kind] : null);
+  const from = (kind: Kind) => (onlyNew ? `change >= ${start[kind]}` : null);
   const people = eachRecord<PersonFacts & { change: number; attribute_list?: unknown }>("people", from("people"), (p) => {
     seen("people", p.change);
     facts.people.set(p.handle, smallPerson(p));
@@ -87,17 +91,27 @@ async function readInto(facts: TreeFacts, onlyNew: boolean, maxPeople: number, s
       seen("families", f.change);
       facts.families.set(f.handle, smallFamily(f));
     }, signal),
+    // At first only the few with facts on them; later any that changed,
+    // since one may have lost its facts.
+    eachRecord<CitationFacts & { change: number }>("citations", from("citations") ?? "any(a.type == 'Fact' for a in attribute_list)", (c) => {
+      seen("citations", c.change);
+      const small = smallCitation(c);
+      if (small) facts.citations.set(c.handle, small);
+      else facts.citations.delete(c.handle);
+    }, signal),
   ]);
+  // Those left out at first needn't be read next time.
+  if (!onlyNew) since.citations = Math.max(...Object.values(since));
 }
 
 export async function loadFacts({ signal, maxPeople = Infinity }: { signal?: AbortSignal; maxPeople?: number } = {}): Promise<TreeFacts> {
-  const facts: TreeFacts = { people: new Map(), families: new Map(), events: new Map(), stored: new Map(), since: { people: 0, families: 0, events: 0 } };
+  const facts: TreeFacts = { people: new Map(), families: new Map(), events: new Map(), citations: new Map(), stored: new Map(), since: { people: 0, families: 0, events: 0, citations: 0 } };
   const stop = new AbortController();
   signal?.addEventListener("abort", () => stop.abort());
   try {
     await readInto(facts, false, maxPeople, stop.signal);
   } catch (err) {
-    // The other two needn't finish.
+    // The others needn't finish.
     stop.abort();
     throw err;
   }
@@ -111,6 +125,7 @@ export async function refreshFacts(facts: TreeFacts, gone: string[] = []): Promi
     facts.people.delete(h);
     facts.families.delete(h);
     facts.events.delete(h);
+    facts.citations.delete(h);
     facts.stored.delete(h);
   }
   await readInto(facts, true, Infinity);
@@ -134,9 +149,10 @@ const inOrder = <T>(map: ReadonlyMap<string, T>): T[] => [...map.keys()].sort().
 
 /** What storing everyone's estimate would change. In a fixed order: where
  * records contradict each other, the order decides which is believed. */
-export function planEstimates({ people, families, events, stored }: TreeFacts, limits: LivingSettings): EstimatePlan {
+export function planEstimates({ people, families, events, citations, stored }: TreeFacts, limits: LivingSettings): EstimatePlan {
   const latest = yesterday();
-  const lives = estimateLives(inOrder(people).map((p) => lifePerson(p, events)), inOrder(families).map((f) => lifeFamily(f, events)), { yesterday: latest, limits });
+  const shown = shownBy(inOrder(citations));
+  const lives = estimateLives(inOrder(people).map((p) => lifePerson(p, events, shown)), inOrder(families).map((f) => lifeFamily(f, events)), { yesterday: latest, limits });
   const plan: EstimatePlan = { people: people.size, changes: new Map(), before: new Map(), added: 0, updated: 0, removed: 0, stored: new Map(stored) };
   for (const [handle, life] of lives) {
     const now = stored.get(handle) ?? [];

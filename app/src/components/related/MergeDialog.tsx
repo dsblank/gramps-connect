@@ -6,6 +6,7 @@ import { getViewStore } from "../../store/registry";
 import { fetchPlainObject, updateObject } from "../../store/objectsApi";
 import { nameMergeWouldAdd, namesLookAlike, withoutMergedName } from "../../store/placeMergeNames";
 import { VIEW_KEY_TO_OBJ_CLASS } from "../../store/historyApi";
+import { renamePersonInFacts } from "../../store/factPeople";
 import { collapseChanges, fetchMergeTransaction } from "../../store/mergeUndo";
 import type { TransactionItem } from "../../store/transactionsApi";
 import { showUndoNotice } from "../undoNotice";
@@ -220,6 +221,23 @@ export function MergeDialog({
         // Read back from History; no Undo when it can't be found.
         const className = VIEW_KEY_TO_OBJ_CLASS[view.key];
         undoItems = className ? await fetchMergeTransaction(token, className, titanic).catch(() => null) : null;
+        const [lostId, keptId] = [removedObj?.gramps_id, keptObj?.gramps_id];
+        if (view.key === "person" && typeof lostId === "string" && typeof keptId === "string") {
+          // The merge is done by now, so a failure is reported, not undone.
+          try {
+            const written = await renamePersonInFacts(lostId, keptId);
+            if (undoItems) undoItems = [...undoItems, ...written];
+          } catch (err: any) {
+            notifications.show({
+              color: "red",
+              title: t("Merged, but some facts weren't updated"),
+              message: t("Facts on citations may still name {removed} instead of {kept} ({error}).")
+                .replace("{removed}", lostId)
+                .replace("{kept}", keptId)
+                .replace("{error}", err?.message ?? String(err)),
+            });
+          }
+        }
         if (dropName) {
           // Gramps' merge always adds it; take it back out. The merge is
           // done by now, so a failure here is reported, not undone.

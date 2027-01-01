@@ -20,7 +20,7 @@ export interface PlacedEstimate {
   index: number;
 }
 
-const AFTER_DEATH = new Set(["Burial", "Cremation", "Probate"]);
+export const AFTER_DEATH = new Set(["Burial", "Cremation", "Probate"]);
 
 /** The person's estimated birth and death (Tools > Estimate Birth and Death
  * Dates), for whichever has no recorded date, and where among the event

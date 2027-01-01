@@ -3,7 +3,7 @@
 import type { TransactionItem } from "../transactionsApi";
 
 /** Records whose changes can move someone's estimate. */
-const RELEVANT = new Set(["Person", "Family", "Event"]);
+const RELEVANT = new Set(["Person", "Family", "Event", "Citation"]);
 
 export function noteSaved(items: TransactionItem[]): void {
   if (!Array.isArray(items) || !items.some((i) => RELEVANT.has(i._class))) return;
