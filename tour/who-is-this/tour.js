@@ -14,7 +14,7 @@ window.TOUR = {
     807
   ],
   "img": "who-is-this/img",
-  "address": "gramps-connect.duckdns.org/#/t/…",
+  "address": "your-family.example/#/t/…",
   "typeAt": [
     1260,
     215

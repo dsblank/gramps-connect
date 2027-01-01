@@ -1,10 +1,11 @@
 // The plan of a family tree at a hosting service: whether its free trial is
 // running out, how its payments stand, and the way to Stripe's pages. The
-// service sits beside Gramps Web API on a host (/hosting/v1); no other
-// server has one, and answers 404 or the app's page.
+// service sits beside Gramps Web API on a host (/hosting/v1). No other
+// server has one, and none is asked (see serverFeatures.ts).
 import { getToken, hasPermissions, refreshTokenNow } from "../auth/auth";
 import { API_BASE } from "../config";
 import { apiFetch } from "./apiFetch";
+import { fetchServerFeatures } from "./serverFeatures";
 import { STORAGE_KEYS } from "./storageKeys";
 import type { HostingPlan, PlanPrice } from "./treeMoves";
 
@@ -34,7 +35,7 @@ export interface HostedPlan {
 
 let current: HostedPlan | null = null;
 let loading: Promise<void> | null = null;
-let noService = false;
+let hasPlans: boolean | null = null;
 const listeners = new Set<() => void>();
 
 export function subscribeHostedPlan(listener: () => void): () => void {
@@ -59,16 +60,13 @@ async function followRoles(plan: HostedPlan): Promise<void> {
 }
 
 export function loadHostedPlan(): Promise<void> {
-  if (noService) return Promise.resolve();
+  if (hasPlans === false) return Promise.resolve();
   loading ??= (async () => {
+    hasPlans ??= (await fetchServerFeatures()).hosting;
+    if (!hasPlans) return;
     const res = await apiFetch(`${API_BASE}/hosting/v1/account`, {
       headers: { Authorization: `Bearer ${await getToken()}` },
     });
-    if (!(res.headers.get("content-type") ?? "").includes("json")) {
-      // A service that is only down for a moment answers with a 5xx.
-      noService = res.status < 500;
-      return;
-    }
     if (!res.ok) return;
     current = await res.json();
     listeners.forEach((listener) => listener());

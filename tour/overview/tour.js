@@ -11,7 +11,7 @@ window.TOUR = {
   "intro": "Press Play to hear the tour read aloud and follow along, or click any line below to jump to it.",
   "screen": [1519, 784],
   "img": "overview/img",
-  "address": "gramps-connect.duckdns.org/#/t/…",
+  "address": "your-family.example/#/t/…",
   "typeAt": [131, 95],
   "labels": {
     "play": "Play",

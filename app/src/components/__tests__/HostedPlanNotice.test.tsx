@@ -14,6 +14,9 @@ vi.mock("../../auth/auth", () => ({
   },
 }));
 
+const features = vi.hoisted(() => ({ hosting: true }));
+vi.mock("../../store/serverFeatures", () => ({ fetchServerFeatures: async () => ({ email: true, ...features }) }));
+
 const inDays = (n: number) => new Date(Date.now() + n * 86400000).toISOString();
 const FULL = { owner: true, access: "full", ends: inDays(5), ends_reason: "trial", switched_off: null, contact_email: "me@host.example" };
 const plan = (id: string, month: string, year: string, fits = true) => ({
@@ -41,7 +44,7 @@ async function open() {
   const { HostedPlanNotice } = await import("../HostedPlanNotice");
   const show = () => render(<MantineProvider><HostedPlanNotice /></MantineProvider>);
   show();
-  await waitFor(() => expect(answers).toHaveBeenCalled());
+  if (features.hosting) await waitFor(() => expect(answers).toHaveBeenCalled());
   await new Promise((done) => setTimeout(done, 20));
   return show;
 }
@@ -51,6 +54,7 @@ beforeEach(() => {
   assign.mockReset();
   reload.mockReset();
   sessionStorage.clear();
+  features.hosting = true;
   Object.assign(auth, { canEdit: true, afterRefresh: true, refreshed: 0 });
   vi.stubGlobal("location", { ...window.location, assign, reload });
   vi.stubGlobal("fetch", answers);
@@ -92,12 +96,12 @@ describe("HostedPlanNotice", () => {
     expect(screen.queryByRole("button")).toBeNull();
   });
 
-  it("asks a server without a hosting service only once", async () => {
-    answers.mockImplementation(async () => new Response("<html>", { headers: { "Content-Type": "text/html" } }));
+  it("doesn't ask a server without a hosting service", async () => {
+    features.hosting = false;
     const show = await open();
     show();
     await new Promise((done) => setTimeout(done, 20));
-    expect(answers).toHaveBeenCalledTimes(1);
+    expect(answers).not.toHaveBeenCalled();
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
