@@ -58,7 +58,7 @@ export function EventsSection({ view, detail, onNavigate, onRefetch }: SectionPr
   const [editingRef, setEditingRef] = useState<RawRef | null>(null);
   const estimates = view.key === "person" ? placeEstimates(detail, rows) : [];
   if (rows.length === 0 && estimates.length === 0 && !canEdit) return null;
-  const estimatesAt = (index: number) => estimates.filter((e) => e.index === index).map((e) => <EstimatedDate key={e.what} {...e} />);
+  const estimatesAt = (index: number) => estimates.filter((e) => e.index === index).map((e) => <EstimatedDate key={e.what} {...e} onNavigate={onNavigate} />);
 
   async function handleRemove(handle: string, target: unknown) {
     const summary = summaryLine("event", target) || thisOne("event");

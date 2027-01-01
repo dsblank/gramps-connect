@@ -11,7 +11,7 @@ import { apiFetch } from "./apiFetch";
 import { plainQueryLimitMessage } from "./queryLimitMessage";
 import { GoqlEnvError, withGoqlEnv } from "./goqlEnv";
 
-import { t } from "../i18n/i18n";
+import { getI18nSnapshot, t } from "../i18n/i18n";
 import { N_ } from "../i18n/marker";
 // Server-side max (see QueryBodyArgs.limit's Range(min=1, max=1000) in
 // gramps-web-api's object_query.py) -- fewer round trips for a fixed
@@ -62,6 +62,19 @@ export async function requestFirstAccountToken(): Promise<string | null> {
   } catch {
     return null;
   }
+}
+
+/** Emails a one-time link for choosing a new password, if there is such an
+ * account with an email address; the server doesn't say. Needs no sign-in. */
+export async function requestPasswordReset(username: string): Promise<void> {
+  // The language of the email and the page its link opens.
+  const { lang } = getI18nSnapshot();
+  const locale = lang.length <= 5 ? `?locale=${encodeURIComponent(lang)}` : "";
+  const res = await apiFetch(
+    `${API_BASE}/api/users/${encodeURIComponent(username)}/password/reset/trigger/${locale}`,
+    { method: "POST" },
+  );
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
 }
 
 export interface FirstAccount {
