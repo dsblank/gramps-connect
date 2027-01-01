@@ -1,8 +1,9 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Center, Paper, Stack, Group, Image, Title, TextInput, Button, Text, Anchor, Loader } from "@mantine/core";
 import { login } from "./auth";
-import { createFirstAccount, requestFirstAccountToken } from "../store/api";
+import { createFirstAccount, requestFirstAccountToken, requestPasswordReset } from "../store/api";
 import { isDesktopServer } from "../store/desktopTrees";
+import { fetchServerFeatures } from "../store/serverFeatures";
 import logo from "../assets/icons/gramps-connect-logo.svg";
 import { PasswordField } from "../components/PasswordField";
 import { t } from "../i18n/i18n";
@@ -63,10 +64,17 @@ export function LoginForm() {
 }
 
 function SignInForm() {
+  const [forgot, setForgot] = useState(false);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [sendsEmail, setSendsEmail] = useState(false);
+  useEffect(() => {
+    let live = true;
+    fetchServerFeatures().then(({ email }) => { if (live) setSendsEmail(email); });
+    return () => { live = false; };
+  }, []);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -80,6 +88,8 @@ function SignInForm() {
       setSubmitting(false);
     }
   }
+
+  if (forgot) return <ForgotPasswordForm typed={username} onBack={() => setForgot(false)} />;
 
   return (
     <form onSubmit={handleSubmit}>
@@ -99,6 +109,67 @@ function SignInForm() {
         <Button type="submit" loading={submitting} fullWidth>
           {t("Sign in")}
         </Button>
+        {sendsEmail && (
+          <Anchor component="button" type="button" size="sm" ta="center" onClick={() => setForgot(true)}>
+            {t("Forgot password?")}
+          </Anchor>
+        )}
+      </Stack>
+    </form>
+  );
+}
+
+/** Asks the server to email a link for choosing a new password. It answers
+ * the same whether or not there is such an account, or an email address for
+ * it, so the page says what to do if nothing arrives. */
+function ForgotPasswordForm({ typed, onBack }: { typed: string; onBack: () => void }) {
+  const [username, setUsername] = useState(typed);
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setSubmitting(true);
+    try {
+      await requestPasswordReset(username.trim());
+      setSent(true);
+    } catch {
+      setError(t("The email couldn't be sent. Try again in a few minutes."));
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <Stack gap="md">
+        {sent ? (
+          <Text size="sm" role="status">
+            {t("If this account has an email address, a link for choosing a new password is on its way. It works for one hour. If nothing arrives, look in your spam folder, or ask the owner of the family tree.")}
+          </Text>
+        ) : (
+          <>
+            <Text size="sm">
+              {t("Enter your username, and we'll email you a link for choosing a new password.")}
+            </Text>
+            <TextInput
+              label={t("Username")}
+              value={username}
+              onChange={(e) => setUsername(e.currentTarget.value)}
+              autoComplete="username"
+              autoFocus
+            />
+            {error && <Text size="sm" c="red">{error}</Text>}
+            <Button type="submit" loading={submitting} disabled={username.trim() === ""} fullWidth>
+              {t("Send email")}
+            </Button>
+          </>
+        )}
+        <Anchor component="button" type="button" size="sm" ta="center" onClick={onBack}>
+          {t("Back to sign in")}
+        </Anchor>
       </Stack>
     </form>
   );
