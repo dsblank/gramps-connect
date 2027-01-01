@@ -313,7 +313,7 @@ export function MoveToHostDialog({ opened, onClose }: { opened: boolean; onClose
                 <Button size="xs" mt="xs" variant={p.id === look.smallest ? "filled" : "default"} onClick={() => setTrialPlan(p.id)}>
                   {p.trial === "ask"
                     ? t("Ask for a free trial")
-                    : t("Try it free for {n} days").replace("{n}", String(look.trials?.days))}
+                    : t("Start free trial")}
                 </Button>
               )}
             </PlanCard>

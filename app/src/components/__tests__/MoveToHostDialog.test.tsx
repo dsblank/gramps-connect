@@ -107,9 +107,9 @@ describe("MoveToHostDialog", () => {
     open();
     expect(await screen.findByText("$9.00 a month, or $90.00 a year")).toBeTruthy();
     // one that fits, one that is too small, one that needs a yes first
-    expect(screen.getAllByRole("button", { name: "Try it free for 14 days" })).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: "Start free trial" })).toHaveLength(1);
     expect(screen.getAllByRole("button", { name: "Ask for a free trial" })).toHaveLength(1);
-    await user.click(screen.getByRole("button", { name: "Try it free for 14 days" }));
+    await user.click(screen.getByRole("button", { name: "Start free trial" }));
     await confirmEmail(user);
     expect(await screen.findByText(/No credit card needed/)).toBeTruthy();
     await user.type(screen.getByLabelText("Your name"), "Me");
@@ -145,7 +145,7 @@ describe("MoveToHostDialog", () => {
     status = { ...EMPTY, look: { ...TRIALS, trials: { days: 14, open: false } } };
     open();
     expect(await screen.findByText(/All free trials are taken/)).toBeTruthy();
-    expect(screen.queryByRole("button", { name: /Try it free/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Start free trial/ })).toBeNull();
     expect(screen.getByLabelText("Or enter a code from the host")).toBeTruthy();
   });
 
