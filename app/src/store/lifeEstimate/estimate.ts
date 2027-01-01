@@ -22,16 +22,24 @@ export interface Days {
   max: number;
   /** From a private record. */
   hidden?: boolean;
+  /** The event whose date this is. */
+  event?: string;
 }
 /** What an end of a range rests on, and whose record it came from (their
- * own, for "recorded", "baptism" and so on). Reads as "mother's age: Anna". */
-export type Rule =
-  | "recorded" | "baptism" | "burial" | "event" | "lifespan" | "known dead"
-  | "mother's age" | "father's age" | "child's birth" | "mother's death" | "father's death"
-  | "sibling" | "partner" | "marriage";
+ * own, for "recorded", "baptism", "marriage" and so on). Reads as "mother's
+ * age: Anna". */
+export const RULES = [
+  "recorded", "baptism", "burial", "event", "lifespan", "known dead",
+  "mother's age", "father's age", "child's birth", "mother's death", "father's death",
+  "sibling", "partner", "marriage",
+] as const;
+export type Rule = (typeof RULES)[number];
 export interface Why {
   rule: Rule;
   who: string;
+  /** The event, when it's one that says so. A marriage is named by this and
+   * never by the partner, who may be private when the marriage isn't. */
+  event?: string;
 }
 export interface Estimate extends Days {
   minWhy: Why | null;
@@ -132,22 +140,23 @@ export function estimateLives(people: readonly LifePerson[], families: readonly 
   const secret = new Set(people.filter((p) => p.hidden).map((p) => p.handle));
   let changed = false;
   /** `minHidden`/`maxHidden`: whether that limit came from something private. */
-  const narrow = (range: Estimate, min: number, max: number, rule: Rule, who: string, minHidden: boolean, maxHidden: boolean) => {
+  const narrow = (range: Estimate, min: number, max: number, rule: Rule, who: string, minHidden: boolean, maxHidden: boolean, event?: string) => {
+    const why: Why = { rule, who, ...(event && { event }) };
     const lo = Math.max(range.min, min);
     const hi = Math.min(range.max, max);
     if (lo > hi) return;
     if (lo - range.min >= 1) {
-      Object.assign(range, { min: lo, minWhy: { rule, who }, minHidden });
+      Object.assign(range, { min: lo, minWhy: why, minHidden });
       changed = true;
     }
     if (range.max - hi >= 1) {
-      Object.assign(range, { max: hi, maxWhy: { rule, who }, maxHidden });
+      Object.assign(range, { max: hi, maxWhy: why, maxHidden });
       changed = true;
     }
   };
 
   const start = (days: Days | null, who: string): Estimate => {
-    const why: Why | null = days && { rule: "recorded", who };
+    const why: Why | null = days && { rule: "recorded", who, ...(days.event && { event: days.event }) };
     const hidden = !!days?.hidden;
     return { min: days?.min ?? -Infinity, max: days?.max ?? Infinity, minWhy: why, maxWhy: why, minHidden: hidden, maxHidden: hidden };
   };
@@ -157,11 +166,11 @@ export function estimateLives(people: readonly LifePerson[], families: readonly 
     for (const p of people) {
       const { birth, death } = lives.get(p.handle)!;
       const who = p.handle;
-      if (p.baptism) narrow(birth, p.baptism.min - years(AGES.baptism), p.baptism.max, "baptism", who, !!p.baptism.hidden, !!p.baptism.hidden);
-      if (p.burial) narrow(death, p.burial.min - years(AGES.burial), p.burial.max, "burial", who, !!p.burial.hidden, !!p.burial.hidden);
+      if (p.baptism) narrow(birth, p.baptism.min - years(AGES.baptism), p.baptism.max, "baptism", who, !!p.baptism.hidden, !!p.baptism.hidden, p.baptism.event);
+      if (p.burial) narrow(death, p.burial.min - years(AGES.burial), p.burial.max, "burial", who, !!p.burial.hidden, !!p.burial.hidden, p.burial.event);
       for (const day of p.alive) {
-        narrow(birth, day.min - years(limits.maxAge), day.max, "event", who, !!day.hidden, !!day.hidden);
-        narrow(death, day.min, Infinity, "event", who, !!day.hidden, false);
+        narrow(birth, day.min - years(limits.maxAge), day.max, "event", who, !!day.hidden, !!day.hidden, day.event);
+        narrow(death, day.min, Infinity, "event", who, !!day.hidden, false, day.event);
       }
       if (p.dead) narrow(death, -Infinity, yesterday, "known dead", who, false, p.dead === "hidden");
       narrow(death, birth.min, birth.max + years(limits.maxAge), "lifespan", who, birth.minHidden, birth.maxHidden);
@@ -213,12 +222,12 @@ export function estimateLives(people: readonly LifePerson[], families: readonly 
       for (let i = 0; i < full.length; i++) for (let j = i + 1; j < full.length; j++) near(full[i].handle, full[j].handle, limits.maxSiblingGap, "sibling", link || !!full[i].hidden || !!full[j].hidden);
       if (f.father && f.mother) near(f.father, f.mother, AGES.partners, "partner", link);
       for (const day of f.marriages) {
-        for (const [handle, other] of [[f.father, f.mother], [f.mother, f.father]]) {
+        for (const handle of [f.father, f.mother]) {
           const life = handle ? lives.get(handle) : undefined;
           if (!life) continue;
           const hidden = link || !!day.hidden;
-          narrow(life.birth, day.min - years(AGES.marriage[1]) - rough(day), day.max - years(AGES.marriage[0]) + rough(day), "marriage", other ?? handle!, hidden, hidden);
-          narrow(life.death, day.min - rough(day), Infinity, "marriage", other ?? handle!, hidden, false);
+          narrow(life.birth, day.min - years(AGES.marriage[1]) - rough(day), day.max - years(AGES.marriage[0]) + rough(day), "marriage", handle!, hidden, hidden, day.event);
+          narrow(life.death, day.min - rough(day), Infinity, "marriage", handle!, hidden, false, day.event);
         }
       }
     }

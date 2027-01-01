@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { estimateDate, isEstimate, notFuture, sameEstimates, settled, storedOn, toStore, withEstimates, withoutEstimates } from "../attributes";
+import { estimateDate, estimateYears, isEstimate, readReason, notFuture, sameEstimates, settled, storedOn, toStore, withEstimates, withoutEstimates } from "../attributes";
 import { estimateLives, type Days, type LifeFamily, type LifePerson } from "../estimate";
 import { lifePerson, smallEvent, yesterday } from "../facts";
 
@@ -85,6 +85,52 @@ describe("privacy", () => {
   it("follows something private through the relatives it reaches", () => {
     const list = stored([person("grandmother"), person("mother"), person("child", { birth: year(1900, true) })], [family(null, "mother", ["child"]), family(null, "grandmother", ["mother"])], "grandmother");
     expect(list.map((e) => e.hidden)).not.toContain(false);
+  });
+});
+
+describe("reasons", () => {
+  const whys = (people: LifePerson[], families: LifeFamily[], who: string) =>
+    Object.fromEntries(toStore(estimateLives(people, families, { yesterday: 2461401 }).get(who)!).map((e) => [e.name, e.why]));
+  it("names the relative an estimate came from", () => {
+    const found = whys([person("mother"), person("child", { birth: year(1900) })], [family(null, "mother", ["child"])], "mother");
+    expect(found).toMatchObject({ birth_est_min: "child's birth; Person child", birth_est_max: "child's birth; Person child", death_est_min: "child's birth; Person child", death_est_max: "lifespan" });
+    expect(readReason(found.birth_est_min)).toEqual({ rule: "child's birth", type: "person", handle: "child" });
+  });
+  it("names the event, and gives none for a recorded date", () => {
+    const found = whys([person("a", { birth: year(1900), alive: [{ ...year(1950), event: "census" }] })], [], "a");
+    expect(found).toEqual({ birth_est_min: undefined, birth_est_max: undefined, death_est_min: "event; Event census", death_est_max: "lifespan" });
+  });
+  it("never names a partner for a marriage: they may be private when it isn't", () => {
+    const list = toStore(estimateLives([person("a"), person("secret", { hidden: true })], [family("a", "secret", [], { marriages: [{ ...year(1900), event: "wedding" }] })]).get("a")!);
+    expect(list.length).toBeGreaterThan(0);
+    expect(JSON.stringify(list.filter((e) => !e.hidden))).not.toContain("secret");
+    expect(list.find((e) => e.name === "birth_est_max")).toMatchObject({ hidden: false, why: "marriage; Event wedding" });
+  });
+  it("is private when it names someone private", () => {
+    const list = toStore(estimateLives([person("m"), person("c", { birth: year(1900), hidden: true })], [family(null, "m", ["c"])]).get("m")!);
+    const stored = withEstimates([], list) as { private: boolean; value: string }[];
+    expect(stored.filter((a) => a.value.includes("Person c")).map((a) => a.private)).not.toContain(false);
+    expect(stored.some((a) => a.value.includes("Person c"))).toBe(true);
+  });
+  it("is stored beside the day, read back, and counts as a change", () => {
+    const e = { name: "birth_est_min", value: "2409543", hidden: true, why: "sibling; Person b" };
+    const list = withEstimates([], [e]);
+    expect(list).toHaveLength(2);
+    expect(list.every((a) => isEstimate(a as object))).toBe(true);
+    expect(storedOn(list)).toEqual([e]);
+    expect(sameEstimates([e], [{ ...e, why: undefined }])).toBe(false);
+    expect(readReason("something else; Person b")).toBeNull();
+    expect(readReason(undefined)).toBeNull();
+  });
+  it("goes with the years shown, and not with 'by today'", () => {
+    const e = (name: string, value: number, why: string) => ({ name, value: String(value), hidden: false, why });
+    const stored = [e("birth_est_min", 2409543, "sibling; Person b"), e("birth_est_max", 2415020, "marriage; Event m")];
+    expect(estimateYears(stored, "birth")).toEqual({ from: { year: 1885, why: { rule: "sibling", type: "person", handle: "b" } }, to: { year: 1899, why: { rule: "marriage", type: "event", handle: "m" } } });
+    expect(notFuture([e("birth_est_max", 2500000, "sibling; Person b")], 2461402)).toEqual([{ name: "birth_est_max", value: "2461402", hidden: false }]);
+  });
+  it("is added to a 'by yesterday' that's otherwise left alone", () => {
+    const e = (value: number, why?: string) => [{ name: "death_est_max", value: String(value), hidden: false, ...(why && { why }) }];
+    expect(settled(e(1000), e(1001, "known dead"), 1001)).toEqual(e(1000, "known dead"));
   });
 });
 
