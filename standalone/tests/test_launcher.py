@@ -12,6 +12,7 @@ import io
 import mimetypes
 import socket
 import sys
+import threading
 
 import pytest
 from flask import Flask, Response
@@ -185,7 +186,7 @@ def test_check_port_available_raises_when_port_is_taken(monkeypatch):
         taken_port = holder.getsockname()[1]
 
         monkeypatch.setattr(launcher, "PORT", taken_port)
-        with pytest.raises(RuntimeError, match="already running") as raised:
+        with pytest.raises(RuntimeError, match="already running in this one") as raised:
             check_port_available()
         message = str(raised.value)
         assert f"--port {taken_port + 1}" in message
@@ -495,12 +496,19 @@ class _FakeThread:
 def test_wait_for_shutdown_joins_in_short_steps():
     # A join with no timeout can't be interrupted by Ctrl+C on Windows (#288).
     thread = _FakeThread(alive_for=3)
-    launcher.wait_for_shutdown(thread)
+    launcher.wait_for_shutdown(thread, threading.Event())
     assert thread.timeouts == [launcher.SHUTDOWN_POLL_SECONDS] * 3
 
 
 def test_wait_for_shutdown_exits_quietly_on_ctrl_c(capsys):
     thread = _FakeThread(alive_for=10, interrupt_on=2)
-    launcher.wait_for_shutdown(thread)
+    launcher.wait_for_shutdown(thread, threading.Event())
     assert len(thread.timeouts) == 2
     assert "Shutting down" in capsys.readouterr().out
+
+
+def test_waiting_ends_when_a_newer_version_was_started(capsys):
+    stop = threading.Event()
+    stop.set()
+    launcher.wait_for_shutdown(threading.current_thread(), stop)
+    assert "this one stops" in capsys.readouterr().out
