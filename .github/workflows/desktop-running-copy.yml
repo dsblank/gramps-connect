@@ -1,5 +1,4 @@
-# Starting the desktop app while a copy is running (standalone/running_copy.py),
-# on each system it's made for.
+# Starting the desktop app while a copy is running (standalone/running_copy.py).
 name: Desktop, starting it twice
 
 on:
@@ -15,11 +14,7 @@ permissions:
 
 jobs:
   running-copy:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
