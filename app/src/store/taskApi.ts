@@ -3,6 +3,7 @@
 // to await its own completion directly (import, delete-all, ...), as
 // opposed to jobsPoll.ts's trackJob(), which is fire-and-forget with
 // callbacks and specific to the report/export -> Media promotion pipeline.
+import { plainLimitMessage } from "./treeLimits";
 import { getToken } from "../auth/auth";
 import { getTaskStatus, type TaskStatus } from "./jobsApi";
 
@@ -39,10 +40,10 @@ export async function waitForTask(taskId: string, onStatus?: (status: TaskStatus
  * result_object (see tasks.py's _task_error_payload); anything else falls
  * back to the `info` string. */
 export function describeTaskFailure(status: Pick<TaskStatus, "info" | "result_object">): string {
-  const obj = status.result_object;
-  if (obj && typeof obj === "object" && "error" in obj && typeof (obj as any).error === "string") {
-    return (obj as any).error;
-  }
+  const error = (status.result_object as { error?: unknown } | null | undefined)?.error;
+  // What a request would have been refused with comes as {code, message}.
+  const message = typeof error === "string" ? error : (error as { message?: unknown } | undefined)?.message;
+  if (typeof message === "string") return plainLimitMessage(message);
   return status.info || t("Task failed");
 }
 

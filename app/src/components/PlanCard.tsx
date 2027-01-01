@@ -1,15 +1,9 @@
 import type { ReactNode } from "react";
 import { Card, Group, Text } from "@mantine/core";
 import type { HostingPlan, PlanPrice } from "../store/treeMoves";
+import { mediaSize } from "../store/treeLimits";
 import { intlLocale } from "../store/upcomingAnniversaries";
 import { t } from "../i18n/i18n";
-
-/** In the round numbers plans are made of (1 GB is 1000 MB). */
-export function mediaSize(bytes: number): string {
-  const gb = bytes >= 1e9;
-  const amount = (bytes / (gb ? 1e9 : 1e6)).toLocaleString(undefined, { maximumFractionDigits: 1 });
-  return `${amount} ${gb ? "GB" : "MB"}`;
-}
 
 function limits(plan: HostingPlan): string {
   return t("Up to {people} people and {size} of media")

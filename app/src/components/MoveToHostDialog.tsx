@@ -10,7 +10,8 @@ import {
   type MoveStatus, KNOWN_HOSTS,
   checkCode, checkEmailCode, fetchHosts, fetchMoveStatus, forgetMove, hostedTreeUrl, lookAtHost, requestTrial, resumeMove, sendEmailCode, startMove, stopMove,
 } from "../store/treeMoves";
-import { PlanCard, mediaSize } from "./PlanCard";
+import { PlanCard } from "./PlanCard";
+import { mediaSize } from "../store/treeLimits";
 import { t, N_ } from "../i18n/i18n";
 import { longDate } from "../store/upcomingAnniversaries";
 

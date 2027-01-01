@@ -39,7 +39,7 @@ STOP_SECONDS = 15.0
 
 BUSY = (
     "Gramps Connect is already running and is working on something, such as an "
-    "import. Wait until it has finished, then start it again."
+    "import or a move to a host. Wait until it has finished, then start it again."
 )
 ALREADY_OPEN = "Gramps Connect is already open. Look for its window."
 IN_WINDOW = (

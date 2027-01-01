@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ActionIcon, Alert, Modal, Stack, Tabs, Text, TextInput } from "@mantine/core";
 import { getToken, hasPermissions } from "../auth/auth";
 import { fetchTrees, renameTree, type Tree } from "../store/adminApi";
+import { mediaSize } from "../store/treeLimits";
 import { UserManagementPanel } from "./UserManagementPanel";
 import { t } from "../i18n/i18n";
 
@@ -36,6 +37,11 @@ export function OwnerAdministrationDialog({ opened, onClose }: OwnerAdministrati
       </Tabs>
     </Modal>
   );
+}
+
+function usage(used: number | null | undefined, limit: number | null | undefined, show: (n: number) => string): string {
+  const shown = used == null ? "—" : show(used);
+  return limit == null ? shown : t("{used} of {limit}").replace("{used}", shown).replace("{limit}", show(limit));
 }
 
 function OwnTreeTab({ active }: { active: boolean }) {
@@ -103,12 +109,10 @@ function OwnTreeTab({ active }: { active: boolean }) {
         }
       />
       <Text size="sm" c="dimmed">
-        {t("People")}: {tree.usage_people ?? "—"}
-        {tree.quota_people != null && ` / ${tree.quota_people}`}
+        {t("People")}: {usage(tree.usage_people, tree.quota_people, (n) => n.toLocaleString())}
       </Text>
       <Text size="sm" c="dimmed">
-        {t("Media size")}: {tree.usage_media ?? "—"}
-        {tree.quota_media != null && ` / ${tree.quota_media}`}
+        {t("Media size")}: {usage(tree.usage_media, tree.quota_media, mediaSize)}
       </Text>
     </Stack>
   );

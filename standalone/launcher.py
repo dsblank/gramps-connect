@@ -1023,7 +1023,6 @@ def install_gramps_trees(app):
     watcher = gramps_trees.TreeWatcher(trees)
     gramps_trees.install(app, trees, watcher)
     install_tree_trash(app, trees)
-    install_tree_moves(app)
     watcher.start()
     for tree_id, entry in trees.state.items():
         problem = watcher.problem.get(tree_id)
@@ -1043,11 +1042,13 @@ def install_tree_trash(app, trees) -> None:
     tree_trash.install(app, trash, trees, data_path(TREE_ID_FILE))
 
 
-def install_tree_moves(app) -> None:
+def install_tree_moves(app):
     """Let the admin move a tree to a hosting service (tree_moves.py)."""
     import tree_moves
 
-    tree_moves.install(app, tree_moves.TreeMoves(data_path, local_url))
+    moves = tree_moves.TreeMoves(data_path, local_url)
+    tree_moves.install(app, moves)
+    return moves
 
 
 def browser_folder_picker():
@@ -1282,6 +1283,8 @@ def main() -> None:
     this_copy.install(app)
     install_host_check(app, allowed_host_names(args.allow_host))
     gramps_trees_in_place = install_gramps_trees(app)
+    # Another version started meanwhile must not cut a move off.
+    this_copy.busy = install_tree_moves(app).busy
 
     print(
         f"{'First run -- setting up' if first_run else 'Checking'} "

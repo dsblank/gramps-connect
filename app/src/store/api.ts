@@ -2,6 +2,7 @@
 // endpoints (keyset-paginated, where_expr filtering, count support) --
 // ported from the original Layer 2/3 spike's browser.ts (fetchPage; since
 // removed, see git history).
+import { plainLimitMessage } from "./treeLimits";
 import { API_BASE } from "../config";
 import { toOrderByWire, toSelectEntry } from "./sql";
 import { fetchServerState } from "./cacheMeta";
@@ -201,7 +202,7 @@ export async function parseErrorMessage(res: Response): Promise<string> {
     const fieldMessage = firstMessage(fieldMessages, 2);
     // the 10,000-record limit of the family and place functions, in plain words
     if (fieldMessage) return plainQueryLimitMessage(fieldMessage);
-    if (typeof parsed?.error?.message === "string") return parsed.error.message;
+    if (typeof parsed?.error?.message === "string") return plainLimitMessage(parsed.error.message);
     // A bare flask abort(422) etc. carries no message, just flask-smorest's
     // default {"code": 422, "status": "Unprocessable Entity"} -- a status
     // line reads better than that envelope (e.g. report options the server

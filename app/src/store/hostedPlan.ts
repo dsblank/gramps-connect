@@ -7,6 +7,7 @@ import { API_BASE } from "../config";
 import { apiFetch } from "./apiFetch";
 import { fetchServerFeatures } from "./serverFeatures";
 import { STORAGE_KEYS } from "./storageKeys";
+import { setPlanLimits } from "./treeLimits";
 import type { HostingPlan, PlanPrice } from "./treeMoves";
 
 export interface HostedPayments {
@@ -69,6 +70,8 @@ export function loadHostedPlan(): Promise<void> {
     });
     if (!res.ok) return;
     current = await res.json();
+    const plan = current?.plan;
+    setPlanLimits(plan ? { ...plan, canChange: Boolean(current!.payments) } : null);
     listeners.forEach((listener) => listener());
     await followRoles(current!);
   })().finally(() => {
