@@ -505,3 +505,10 @@ def test_wait_for_shutdown_exits_quietly_on_ctrl_c(capsys):
     launcher.wait_for_shutdown(thread, threading.Event())
     assert len(thread.timeouts) == 2
     assert "Shutting down" in capsys.readouterr().out
+
+
+def test_waiting_ends_when_a_newer_version_was_started(capsys):
+    stop = threading.Event()
+    stop.set()
+    launcher.wait_for_shutdown(threading.current_thread(), stop)
+    assert "this one stops" in capsys.readouterr().out

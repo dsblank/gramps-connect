@@ -9,7 +9,6 @@ import threading
 import time
 from wsgiref.simple_server import WSGIRequestHandler, make_server
 
-import launcher
 import pytest
 import running_copy
 from running_copy import CannotTakeOver, RunningCopy, make_way
@@ -189,10 +188,3 @@ def test_another_program_is_left_alone(tmp_path):
         other.listen(1)
         port = other.getsockname()[1]
         assert make_way(str(tmp_path), port, f"http://127.0.0.1:{port}", lambda: False) == "unknown"
-
-
-def test_waiting_ends_when_a_newer_version_was_started(capsys):
-    stop = threading.Event()
-    stop.set()
-    launcher.wait_for_shutdown(threading.current_thread(), stop)
-    assert "this one stops" in capsys.readouterr().out
