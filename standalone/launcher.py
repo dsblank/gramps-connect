@@ -17,6 +17,7 @@ getting stuck -- see its own docstring.
 from __future__ import annotations
 
 import argparse
+import atexit
 import io
 import ipaddress
 import logging
@@ -30,8 +31,9 @@ import sys
 import time
 import traceback
 import webbrowser
-from threading import Thread
+from threading import Event, Thread
 
+import running_copy
 import webview
 import windows_webview
 from PIL import Image
@@ -508,12 +510,37 @@ def check_port_available() -> None:
             # people who never chose a port (issue #211).
             log_only(f"Can't listen on {HOST}:{PORT}: {exc}")
             raise StartupError(
-                "Gramps Connect Desktop is already running, or another "
-                "program is in its way. Close the other copy, then try "
+                "Another program, or another copy of Gramps Connect, is "
+                "already running in this one's place. Close it, then try "
                 "again.\n\n"
-                "To run two at once, start this one from a terminal with "
+                "To run both at once, start this one from a terminal with "
                 f"another number, for example: {APP_NAME} --port {other_port}"
             ) from exc
+
+
+def port_is_free() -> bool:
+    try:
+        check_port_available()
+    except StartupError:
+        return False
+    return True
+
+
+def make_way() -> bool:
+    """See to a copy that is already running (running_copy.py). True if the
+    person can go on with that one, which is then open in their browser."""
+    if port_is_free():
+        return False
+    try:
+        found = running_copy.make_way(data_path(), PORT, local_url(), port_is_free)
+    except running_copy.CannotTakeOver as exc:
+        raise StartupError(str(exc)) from exc
+    if found == "stopped":
+        print("Stopped the other version of Gramps Connect that was running.")
+    if found == "open":
+        print(f"Gramps Connect is already running at {local_url()}: opening it in your browser.")
+        webbrowser.open(local_url())
+    return found == "open"
 
 
 def wait_for_server(server_thread: Thread, timeout: float = 30.0) -> None:
@@ -544,8 +571,9 @@ def wait_for_server(server_thread: Thread, timeout: float = 30.0) -> None:
 SHUTDOWN_POLL_SECONDS = 0.5
 
 
-def wait_for_shutdown(server_thread: Thread) -> None:
-    """Block until Ctrl+C, exiting quietly instead of via PyInstaller's
+def wait_for_shutdown(server_thread: Thread, stop: Event) -> None:
+    """Block until Ctrl+C, or `stop` is set (a newer version was started, see
+    running_copy.py), exiting quietly instead of via PyInstaller's
     generic "unhandled exception" banner.
 
     `server_thread` is a daemon thread with no browser-side signal telling
@@ -564,8 +592,11 @@ def wait_for_shutdown(server_thread: Thread) -> None:
     #288). With a timeout, the KeyboardInterrupt is raised between steps.
     """
     try:
-        while server_thread.is_alive():
+        while server_thread.is_alive() and not stop.is_set():
             server_thread.join(SHUTDOWN_POLL_SECONDS)
+        if stop.is_set():
+            print("Another version of Gramps Connect was started, so this one stops.")
+            time.sleep(0.3)  # the answer to it is still on its way
     except KeyboardInterrupt:
         print("\nShutting down ...")
 
@@ -1175,7 +1206,7 @@ def check_window(keep_download_marks: bool) -> int:
     return 0
 
 
-def run_in_browser(server_thread: Thread, gramps_trees_in_place, notice=None) -> None:
+def run_in_browser(server_thread: Thread, gramps_trees_in_place, stop: Event, notice=None) -> None:
     """Open the app in the default browser and keep serving it until the
     person quits. `notice`, if given, is called first: a message box saying
     why there's no window of its own."""
@@ -1184,7 +1215,7 @@ def run_in_browser(server_thread: Thread, gramps_trees_in_place, notice=None) ->
     gramps_trees_in_place.pick_folder = browser_folder_picker()
     webbrowser.open(local_url())
     print("Press Control+C to quit")
-    wait_for_shutdown(server_thread)
+    wait_for_shutdown(server_thread, stop)
 
 
 def windows_notice(key: str, message: str, link: str | None = None):
@@ -1205,6 +1236,13 @@ def main() -> None:
     if args.check_window:
         sys.exit(check_window(args.keep_download_marks))
     HOST, PORT = args.host, args.port
+    try:
+        # Before start_log(), which would take the running copy's log away.
+        if make_way():
+            return
+    except StartupError as exc:
+        show_startup_error(str(exc))
+        sys.exit(1)
     log_path = start_log()
     # Used only to word the console message below -- ensure_setup() itself
     # always runs and is safe to repeat, see its own docstring.
@@ -1232,6 +1270,8 @@ def main() -> None:
     app = create_app(config=config, config_from_env=False)
     fix_script_mime_types()
     install_avif_transcoder(app)
+    this_copy = running_copy.RunningCopy(data_path(), PORT, shared=not is_loopback(HOST))
+    this_copy.install(app)
     install_host_check(app, allowed_host_names(args.allow_host))
     gramps_trees_in_place = install_gramps_trees(app)
 
@@ -1266,6 +1306,8 @@ def main() -> None:
     server_thread = Thread(target=server.run, daemon=True)
     server_thread.start()
     wait_for_server(server_thread)
+    this_copy.note()
+    atexit.register(this_copy.forget)
     print(f"Gramps Connect Desktop running at {local_url()}")
     no_accounts = count_accounts(app) == 0
     default_password = not no_accounts and has_default_admin_password(app)
@@ -1311,7 +1353,7 @@ def main() -> None:
         # deliberately, on any platform.
         reason = "Linux" if sys.platform.startswith("linux") else "--browser was given"
         print(f"{reason}: opening in your default browser instead of a native window ...")
-        run_in_browser(server_thread, gramps_trees_in_place)
+        run_in_browser(server_thread, gramps_trees_in_place, this_copy.stop)
         return
 
     if windows_webview.is_windows_build():
@@ -1324,7 +1366,9 @@ def main() -> None:
             key, message, link = problem
             print(f"No native window ({key}) -- opening in your browser instead.")
             log_only(message)
-            run_in_browser(server_thread, gramps_trees_in_place, windows_notice(key, message, link))
+            run_in_browser(
+                server_thread, gramps_trees_in_place, this_copy.stop, windows_notice(key, message, link)
+            )
             return
 
     # Only macOS (WKWebView) and Windows (WebView2) reach here now -- Linux
@@ -1363,8 +1407,10 @@ def main() -> None:
         # actively working against the app's own design. storage_path keeps
         # the resulting profile under DATA_DIR too, consistent with "delete
         # this folder to reset" covering everything, not just the tree.
+        this_copy.window = True
         webview.start(private_mode=False, storage_path=data_path("webkit-storage"))
     except Exception as exc:
+        this_copy.window = False
         # webview.WebViewException covers "no backend found at all", but a
         # host whose native bindings import fine yet fail at actual use --
         # e.g. an ABI/library-version mismatch -- can surface as some other
@@ -1376,6 +1422,7 @@ def main() -> None:
         run_in_browser(
             server_thread,
             gramps_trees_in_place,
+            this_copy.stop,
             windows_notice(
                 f"failed: {type(exc).__name__}", windows_webview.failure_message(log_path)
             ),
