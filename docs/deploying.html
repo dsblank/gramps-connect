@@ -340,7 +340,18 @@ mail still doesn't go out, open a DigitalOcean support ticket (category
 silently read as a string and the connection fails.</li>
 <li>Brevo's SMTP login is a generated address (like <code>xxxx@smtp-brevo.com</code>),
 not the email address you signed up with.</li>
+<li><strong>Forgot password?</strong> is on the sign-in page only if both
+<code>GRAMPSWEB_EMAIL_HOST</code> and <code>GRAMPSWEB_DEFAULT_FROM_EMAIL</code> are set.</li>
 </ul>
+<h3 id="setting-a-password-on-the-server">Setting a password on the server</h3>
+<p>Without email, whoever runs the server can give someone a new password.
+Where the server is in one container (<code>docker ps</code> shows its name):</p>
+<pre><code class="language-bash">docker exec -it gramps-connect /tiny-host-entrypoint.sh python3 -m gramps_webapi user set-password USERNAME
+</code></pre>
+<p>With the <code>deploy/</code> stack, from that folder:</p>
+<pre><code class="language-bash">docker compose exec app /docker-entrypoint.sh python3 -m gramps_webapi user set-password USERNAME
+</code></pre>
+<p>It asks for the new password twice, and signs that person out everywhere.</p>
 <h3 id="updating-later">Updating later</h3>
 <p>See <a href="#updating-a-hosted-server">Updating a hosted server</a> below.</p>
 <h2 id="updating-a-hosted-server">Updating a hosted server</h2>

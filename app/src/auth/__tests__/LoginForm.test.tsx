@@ -6,16 +6,24 @@ import { renderWithProviders, screen } from "../../testUtils/renderWithProviders
 const api = vi.hoisted(() => ({
   requestFirstAccountToken: vi.fn(),
   createFirstAccount: vi.fn(),
+  requestPasswordReset: vi.fn(),
 }));
+const desktop = vi.hoisted(() => ({ isDesktopServer: vi.fn() }));
+const features = vi.hoisted(() => ({ fetchServerFeatures: vi.fn() }));
 const auth = vi.hoisted(() => ({ login: vi.fn() }));
 vi.mock("../../store/api", () => api);
 vi.mock("../auth", () => auth);
+vi.mock("../../store/desktopTrees", () => desktop);
+vi.mock("../../store/serverFeatures", () => features);
 
 import { LoginForm } from "../LoginForm";
 
 describe("LoginForm", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    desktop.isDesktopServer.mockResolvedValue(false);
+    features.fetchServerFeatures.mockResolvedValue({ email: true });
+    api.requestPasswordReset.mockResolvedValue(undefined);
     auth.login.mockResolvedValue(undefined);
     api.createFirstAccount.mockResolvedValue(undefined);
   });
@@ -68,5 +76,35 @@ describe("LoginForm", () => {
 
     expect(await screen.findByRole("button", { name: "Sign in" })).toBeTruthy();
     expect(api.createFirstAccount).not.toHaveBeenCalled();
+  });
+
+  it("emails a link to someone who forgot their password", async () => {
+    const user = userEvent.setup();
+    api.requestFirstAccountToken.mockResolvedValue(null);
+    renderWithProviders(<LoginForm />);
+    await user.type(await screen.findByLabelText("Username"), "doug ");
+    await user.click(await screen.findByRole("button", { name: "Forgot password?" }));
+
+    // the name already typed is kept
+    expect(screen.getByLabelText<HTMLInputElement>("Username").value).toBe("doug ");
+    api.requestPasswordReset.mockRejectedValueOnce(new Error("HTTP 500"));
+    await user.click(screen.getByRole("button", { name: "Send email" }));
+    expect(await screen.findByText(/couldn't be sent/)).toBeTruthy();
+
+    await user.click(screen.getByRole("button", { name: "Send email" }));
+    expect((await screen.findByRole("status")).textContent).toMatch(/If this account has an email address/);
+    expect(api.requestPasswordReset).toHaveBeenLastCalledWith("doug");
+
+    await user.click(screen.getByRole("button", { name: "Back to sign in" }));
+    expect(screen.getByRole("button", { name: "Sign in" })).toBeTruthy();
+  });
+
+  it("doesn't offer that on a server without email", async () => {
+    features.fetchServerFeatures.mockResolvedValue({ email: false });
+    api.requestFirstAccountToken.mockResolvedValue(null);
+    renderWithProviders(<LoginForm />);
+    await screen.findByRole("button", { name: "Sign in" });
+    await vi.waitFor(() => expect(features.fetchServerFeatures).toHaveBeenCalled());
+    expect(screen.queryByRole("button", { name: "Forgot password?" })).toBeNull();
   });
 });

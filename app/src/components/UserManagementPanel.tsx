@@ -29,6 +29,7 @@ import { PasswordField } from "./PasswordField";
 import { N_, t } from "../i18n/i18n";
 import type { QueryItem } from "../store/api";
 import { fetchHomePerson } from "../store/homeStats";
+import { fetchServerMetadata } from "../store/metadataApi";
 import { PERSON_VIEW } from "../store/views";
 import { RecordPicker } from "./RecordPicker";
 import { personLabel } from "./RefPickerField";
@@ -364,6 +365,16 @@ function EditUserDialog({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sendingReset, setSendingReset] = useState(false);
+  // Offered unless the server says it has no email; an older one doesn't say.
+  const [sendsEmail, setSendsEmail] = useState(false);
+  useEffect(() => {
+    let live = true;
+    getToken().then(fetchServerMetadata).then(
+      ({ server }) => { if (live) setSendsEmail(server?.email !== false); },
+      () => { if (live) setSendsEmail(true); },
+    );
+    return () => { live = false; };
+  }, []);
 
   async function handleSave() {
     setError(null);
@@ -410,10 +421,12 @@ function EditUserDialog({
         {canLinkPerson && <LinkedPersonField handle={personHandle} onChange={setPersonHandle} />}
         {error && <Alert color="red">{error}</Alert>}
         <Group justify="space-between">
-          <Button variant="default" loading={sendingReset} onClick={handleSendReset}>
-            {t("Send password reset email")}
-          </Button>
-          <Group gap="xs">
+          {sendsEmail && (
+            <Button variant="default" loading={sendingReset} onClick={handleSendReset}>
+              {t("Send password reset email")}
+            </Button>
+          )}
+          <Group gap="xs" ml="auto">
             <Button variant="default" onClick={onClose}>{t("Cancel")}</Button>
             <Button onClick={handleSave} loading={saving} disabled={!name.trim() || !fullName.trim()}>
               {t("Save")}

@@ -69,4 +69,15 @@ if [ -z "$SKIP_MIGRATE_AND_SEED" ]; then
     fi
 fi
 
+# What the app has to know before anyone signs in (app/src/store/
+# serverFeatures.ts). Only yes or no, never a setting: everyone can read it.
+# A folder that can't be written to (a read-only container) means no to all.
+features="${GRAMPSWEB_STATIC_PATH:-/app/static}/server-features.json"
+email=false
+if [ -n "$GRAMPSWEB_EMAIL_HOST" ] && [ -n "$GRAMPSWEB_DEFAULT_FROM_EMAIL" ]; then
+    email=true
+fi
+(echo "{\"email\": $email}" > "$features") 2>/dev/null ||
+    echo "Couldn't write $features: the app won't offer what depends on it" >&2
+
 exec "$@"
