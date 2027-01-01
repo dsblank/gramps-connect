@@ -153,6 +153,8 @@ COPY --from=builder /src/gramps-web-api/alembic.ini /app/src/alembic.ini
 COPY --from=builder /src/gramps-web-api/alembic_users /app/src/alembic_users
 
 COPY --from=frontend-build /src/app/dist /app/static
+# Written by docker-entrypoint.sh, here as the app user, whose ID isn't known yet.
+RUN echo '{}' > /app/static/server-features.json && chmod 666 /app/static/server-features.json
 
 # The shared entrypoint keeps its generated secret key in /app/secret;
 # point that into the volume so it survives updates.

@@ -3,6 +3,7 @@ import { Center, Paper, Stack, Group, Image, Title, TextInput, Button, Text, Anc
 import { login } from "./auth";
 import { createFirstAccount, requestFirstAccountToken, requestPasswordReset } from "../store/api";
 import { isDesktopServer } from "../store/desktopTrees";
+import { fetchServerFeatures } from "../store/serverFeatures";
 import logo from "../assets/icons/gramps-connect-logo.svg";
 import { PasswordField } from "../components/PasswordField";
 import { t } from "../i18n/i18n";
@@ -68,11 +69,10 @@ function SignInForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  // Nothing on a person's own computer sends mail.
-  const [desktop, setDesktop] = useState(true);
+  const [sendsEmail, setSendsEmail] = useState(false);
   useEffect(() => {
     let live = true;
-    isDesktopServer().then((d) => { if (live) setDesktop(d); });
+    fetchServerFeatures().then(({ email }) => { if (live) setSendsEmail(email); });
     return () => { live = false; };
   }, []);
 
@@ -109,7 +109,7 @@ function SignInForm() {
         <Button type="submit" loading={submitting} fullWidth>
           {t("Sign in")}
         </Button>
-        {!desktop && (
+        {sendsEmail && (
           <Anchor component="button" type="button" size="sm" ta="center" onClick={() => setForgot(true)}>
             {t("Forgot password?")}
           </Anchor>
@@ -121,7 +121,7 @@ function SignInForm() {
 
 /** Asks the server to email a link for choosing a new password. It answers
  * the same whether or not there is such an account, or an email address for
- * it, or email at all, so the page says what to do if nothing arrives. */
+ * it, so the page says what to do if nothing arrives. */
 function ForgotPasswordForm({ typed, onBack }: { typed: string; onBack: () => void }) {
   const [username, setUsername] = useState(typed);
   const [sent, setSent] = useState(false);

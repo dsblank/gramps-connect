@@ -9,10 +9,12 @@ const api = vi.hoisted(() => ({
   requestPasswordReset: vi.fn(),
 }));
 const desktop = vi.hoisted(() => ({ isDesktopServer: vi.fn() }));
+const features = vi.hoisted(() => ({ fetchServerFeatures: vi.fn() }));
 const auth = vi.hoisted(() => ({ login: vi.fn() }));
 vi.mock("../../store/api", () => api);
 vi.mock("../auth", () => auth);
 vi.mock("../../store/desktopTrees", () => desktop);
+vi.mock("../../store/serverFeatures", () => features);
 
 import { LoginForm } from "../LoginForm";
 
@@ -20,6 +22,7 @@ describe("LoginForm", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     desktop.isDesktopServer.mockResolvedValue(false);
+    features.fetchServerFeatures.mockResolvedValue({ email: true });
     api.requestPasswordReset.mockResolvedValue(undefined);
     auth.login.mockResolvedValue(undefined);
     api.createFirstAccount.mockResolvedValue(undefined);
@@ -96,12 +99,12 @@ describe("LoginForm", () => {
     expect(screen.getByRole("button", { name: "Sign in" })).toBeTruthy();
   });
 
-  it("doesn't offer that in the desktop app, which has no email", async () => {
-    desktop.isDesktopServer.mockResolvedValue(true);
+  it("doesn't offer that on a server without email", async () => {
+    features.fetchServerFeatures.mockResolvedValue({ email: false });
     api.requestFirstAccountToken.mockResolvedValue(null);
     renderWithProviders(<LoginForm />);
     await screen.findByRole("button", { name: "Sign in" });
-    await vi.waitFor(() => expect(desktop.isDesktopServer).toHaveBeenCalled());
+    await vi.waitFor(() => expect(features.fetchServerFeatures).toHaveBeenCalled());
     expect(screen.queryByRole("button", { name: "Forgot password?" })).toBeNull();
   });
 });
