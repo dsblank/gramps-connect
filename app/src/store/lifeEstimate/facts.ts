@@ -83,7 +83,7 @@ export function smallFamily(f: FamilyFacts): FamilyFacts {
 
 /** An event's days as this reference to it leaves them. */
 function daysOf(event: SmallEvent | undefined, ref: Ref): Days | null {
-  return event?.days ? { ...event.days, hidden: event.hidden || !!ref.private } : null;
+  return event?.days ? { ...event.days, hidden: event.hidden || !!ref.private, event: ref.ref } : null;
 }
 
 export function lifePerson(p: PersonFacts, events: ReadonlyMap<string, SmallEvent>): LifePerson {
