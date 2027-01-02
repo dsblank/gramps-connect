@@ -3,7 +3,9 @@ import { Button, Group, Text } from "@mantine/core";
 import { t } from "../../../i18n/i18n";
 import { canChangeData } from "../../../pyodidePoc/grampletCommit";
 import { citingOf, livingOn, peopleById, type LivingState } from "../../../store/livingPeople";
+import { zipRefs } from "../../../store/objectDetail";
 import classes from "../LifeInBrief.module.css";
+import { lightboxHandles } from "../mediaPreviewKind";
 import type { SectionProps } from "../types";
 import { useSection } from "../useSection";
 import { WhoWasLivingDialog } from "../WhoWasLivingDialog";
@@ -24,6 +26,7 @@ export function LivingSection({ view, detail, onNavigate, onRefetch }: SectionPr
     return () => { gone = true; };
   }, [ids]);
   const citing = citingOf(detail);
+  const images = lightboxHandles(zipRefs<{ mime?: string }>(detail.media_list, detail.extended?.media).map(({ ref, target }) => ({ handle: ref.ref, mime: target?.mime })));
   const canEdit = canChangeData();
   if (!said.size && !(canEdit && citing.person.length + citing.family.length + citing.event.length)) return null;
 
@@ -51,7 +54,7 @@ export function LivingSection({ view, detail, onNavigate, onRefetch }: SectionPr
       {...section.shell(said.size)}
       label={t("Who was living")}
       action={canEdit && <Group gap="xs"><Button size="compact-xs" variant="default" onClick={() => setOpen(true)}>{said.size ? t("Change…") : t("Fill in…")}</Button></Group>}
-      dialogs={open && <WhoWasLivingDialog handle={detail.handle} citing={citing} onClose={() => setOpen(false)} onSaved={() => { section.show(); onRefetch?.(); }} />}
+      dialogs={open && <WhoWasLivingDialog handle={detail.handle} citing={citing} images={images} onClose={() => setOpen(false)} onSaved={() => { section.show(); onRefetch?.(); }} />}
     >
       {said.size > 0 && <>{line("living", t("Living"))}{line("deceased", t("Deceased"))}</>}
     </SectionShell>

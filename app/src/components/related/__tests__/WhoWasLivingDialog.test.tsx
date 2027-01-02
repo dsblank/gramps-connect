@@ -19,12 +19,20 @@ vi.mock("../../../store/transactionsApi", async (real) => ({ ...(await real<obje
 vi.mock("../../undoNotice", () => ({ showUndoNotice: store.undo }));
 vi.mock("../PersonPickDialog", () => ({ PersonPickDialog: () => null }));
 
+vi.mock("../../../auth/auth", async (real) => ({ ...(await real<object>()), getToken: async () => "token" }));
+vi.mock("../../../store/viewableImage", () => ({ fetchViewableImage: async (handle: string) => ({ blob: { handle }, converted: false }) }));
+// jsdom has no layout, which the zoom library needs.
+vi.mock("react-zoom-pan-pinch", () => ({
+  TransformWrapper: ({ children }: { children: (c: unknown) => React.ReactNode }) => <>{children({ state: { scale: 1 } })}</>,
+  TransformComponent: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
+
 import { WhoWasLivingDialog } from "../WhoWasLivingDialog";
 
-const open = async () => {
+const open = async (images?: string[]) => {
   const onClose = vi.fn();
   const onSaved = vi.fn();
-  renderWithProviders(<WhoWasLivingDialog handle="C" citing={{ person: [], family: [], event: [] }} onClose={onClose} onSaved={onSaved} />);
+  renderWithProviders(<WhoWasLivingDialog handle="C" citing={{ person: [], family: [], event: [] }} images={images} onClose={onClose} onSaved={onSaved} />);
   await screen.findByText("Ann");
   return { onClose, onSaved };
 };
@@ -79,5 +87,21 @@ describe("WhoWasLivingDialog", () => {
     fireEvent.click(saveButton());
     await waitFor(() => expect(saveButton().disabled).toBe(false));
     expect(onClose).not.toHaveBeenCalled();
+  });
+  it("shows the citation's images beside the people, keeping the choices from one to the next", async () => {
+    URL.createObjectURL = vi.fn((blob) => `blob:${(blob as unknown as { handle: string }).handle}`);
+    URL.revokeObjectURL = vi.fn();
+    const shown = (handle: string) => waitFor(() => expect(document.querySelector("img")?.getAttribute("src")).toBe(`blob:${handle}`));
+    await open(["M1", "M2", "M1"]);
+    await shown("M1");
+    expect(screen.getByText("1 / 2")).toBeTruthy();
+    pick("Ann", "Living");
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    await shown("M2");
+    expect(saveButton().disabled).toBe(false);
+  });
+  it("has no image controls when the citation has no image", async () => {
+    await open();
+    expect(screen.queryByRole("button", { name: "Zoom in" })).toBeNull();
   });
 });
