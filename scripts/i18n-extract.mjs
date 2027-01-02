@@ -176,7 +176,11 @@ export async function desktopVocabulary() {
         if (typeof key === "string" && prop.value?.type === "Literal") contexts[key] = prop.value.value;
       }
     }
-    const strings = (arr) => arr.elements.flatMap((e) => (e?.type === "Literal" && typeof e.value === "string" ? [e.value] : []));
+    // "text", or N_("text") for a word no t() in the code shows by name.
+    const strings = (arr) => arr.elements.flatMap((e) => {
+      const text = e?.type === "CallExpression" && e.callee.name === "N_" ? e.arguments[0] : e;
+      return text?.type === "Literal" && typeof text.value === "string" ? [text.value] : [];
+    });
     if (node.id.name === "listedDesktopStrings" && node.init.type === "ArrayExpression") listed.push(...strings(node.init));
     if (node.id.name === "desktopOverrides" && node.init.type === "NewExpression" && node.init.arguments[0]?.type === "ArrayExpression") {
       overrides.push(...strings(node.init.arguments[0]));

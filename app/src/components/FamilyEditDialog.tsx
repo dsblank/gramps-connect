@@ -585,7 +585,7 @@ export function FamilyEditDialog({
         />
 
         <Anchor component="button" type="button" size="sm" onClick={() => setShowDetails((v) => !v)}>
-          {showDetails ? "▾" : "▸"} Details
+          {showDetails ? "▾" : "▸"} {t("Details")}
         </Anchor>
         <Collapse in={showDetails}>
           <Stack gap="md">

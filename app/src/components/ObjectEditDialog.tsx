@@ -952,7 +952,7 @@ export function ObjectEditDialog({
         {spec.details.length > 0 && (
           <>
             <Anchor component="button" type="button" size="sm" onClick={() => setShowDetails((v) => !v)}>
-              {showDetails ? "▾" : "▸"} Details
+              {showDetails ? "▾" : "▸"} {t("Details")}
             </Anchor>
             <Collapse in={showDetails}>
               <Stack gap="md">{spec.details.map(renderField)}</Stack>

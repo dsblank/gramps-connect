@@ -34,7 +34,7 @@ export function AddressesSection({ view, detail }: SectionProps) {
         <Stack key={i} gap={0}>
           <Text size="md">{formatAddress(addr)}{addr.private ? " 🔒" : ""}</Text>
           {displayDate(addr.date) && <Text size="sm" c="dimmed">{displayDate(addr.date)}</Text>}
-          {addr.phone && <Text size="sm" c="dimmed">Phone: {addr.phone}</Text>}
+          {addr.phone && <Text size="sm" c="dimmed">{t("Phone")}: {addr.phone}</Text>}
         </Stack>
       ))}
     </SectionShell>

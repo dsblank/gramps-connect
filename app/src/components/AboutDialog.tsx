@@ -32,7 +32,7 @@ export function AboutDialog({ opened, onClose }: AboutDialogProps) {
           <Stack gap={0}>
             <Title order={4}>{t("Gramps Connect")}</Title>
             <Text size="sm" c="dimmed">
-              Version {__APP_VERSION__}
+              {t("Version {version}").replace("{version}", __APP_VERSION__)}
             </Text>
           </Stack>
         </Group>

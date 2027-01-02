@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { act, fireEvent } from "@testing-library/react";
 import { renderWithProviders, screen } from "../../../testUtils/renderWithProviders";
 
+vi.mock("../../../store/translationsApi", () => ({ fetchTranslations: async () => ({}) }));
 vi.mock("../../../auth/auth", () => ({
   getToken: vi.fn(async () => "tok"),
   hasPermissions: vi.fn(() => true),
@@ -12,6 +13,8 @@ vi.mock("../../../auth/auth", () => ({
   getCurrentUsername: vi.fn(() => "tester"),
 }));
 
+import template from "../../../../public/lang/app/en.json";
+import { setLanguage } from "../../../i18n/i18n";
 import { NoteEditor } from "../NoteEditor";
 import { NoteText } from "../../related/NoteText";
 import type { StyledText } from "../../../store/styledText";
@@ -47,6 +50,39 @@ describe("NoteEditor", () => {
     const italic = latest!.tags!.find((t) => t.name === "italic");
     expect(italic?.ranges).toEqual([[0, 26]]);
     expect(latest!.tags!.find((t) => t.name === "bold")?.ranges).toEqual([[0, 4]]);
+  });
+});
+
+describe("NoteEditor toolbar", () => {
+  it("names its buttons in the app's language", async () => {
+    vi.stubGlobal("fetch", async (url: string) => Response.json(String(url).includes("/app/")
+      ? { Strikethrough: "Texte barré", "Clear formatting": "Effacer le formatage", "Heading {level}": "Titre {level}" } : {}));
+    await setLanguage("fr");
+    try {
+      renderWithProviders(<NoteEditor value={FORMATTED} onChange={() => {}} article />);
+      for (const name of ["Texte barré", "Effacer le formatage", "Titre 2"]) expect(screen.getByRole("button", { name })).toBeTruthy();
+    } finally {
+      await setLanguage("en");
+      vi.unstubAllGlobals();
+    }
+  });
+
+  // A control of Mantine's added later without a name in toolbarLabels()
+  // would show Mantine's English in every language.
+  it("has a catalog entry for every button", async () => {
+    vi.stubGlobal("fetch", async (url: string) => Response.json(String(url).includes("/app/")
+      ? Object.fromEntries(Object.keys(template).map((k) => [k.replace("␄", "\u0004"), `«${template[k as keyof typeof template]}»`])) : {}));
+    await setLanguage("fr");
+    try {
+      const { container } = renderWithProviders(<NoteEditor value={FORMATTED} onChange={() => {}} article />);
+      const names = [...container.querySelectorAll("button[aria-label]")].map((b) => b.getAttribute("aria-label")!);
+      expect(names.length).toBeGreaterThan(15);
+      // "Link", "Undo" and "Highlight" are Gramps' own words, which the server translates.
+      expect(names.filter((n) => !n.startsWith("«") && !["Link", "Undo", "Highlight"].includes(n))).toEqual([]);
+    } finally {
+      await setLanguage("en");
+      vi.unstubAllGlobals();
+    }
   });
 });
 

@@ -5,6 +5,7 @@
 // fetched from FamilySearch.
 
 import { t } from "../i18n/i18n";
+import { ATTRIBUTE_TYPE_VALUES } from "../data/grampsTypeTables";
 
 /** The attribute type's stored name. */
 export const FAMILYSEARCH_ID = "_FSFTID";
@@ -19,9 +20,13 @@ const PERSON_PATH = new RegExp(`(?:/tree/(?:persons?|pedigree)/(?:[a-z-]+/)?|/ar
 /** ancestors.familysearch.org's public pages: /en/ID/some-name-1811-1877 */
 const ANCESTORS_PATH = new RegExp(`^/(?:[a-z-]+/)?(${ID})(?:/|$)`, "i");
 
-/** What to call an attribute type: its own name, except the one nobody could
+/** What to call an attribute type: Gramps' own types in the app's language,
+ * and a tree's custom types as they were written, except the one nobody could
  * be expected to know. */
-export const attributeTypeLabel = (name: string): string => (name === FAMILYSEARCH_ID ? t("FamilySearch ID") : name);
+export function attributeTypeLabel(name: string): string {
+  if (name === FAMILYSEARCH_ID) return t("FamilySearch ID");
+  return name in ATTRIBUTE_TYPE_VALUES ? t(name) : name;
+}
 
 /** The profile ID in an attribute's value: the ID itself, or the address of
  * one of the person's pages. Null for anything else, including the address of
