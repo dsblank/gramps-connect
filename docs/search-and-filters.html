@@ -650,13 +650,23 @@ only for yourself, duplicate it instead and change the copy. <strong>Remove
 from this list (it stays in the tree)</strong> only takes it off your list; it
 stays in the tree for others.</p>
 <p>Each shared column is a Media object tagged "List Column", so it appears in
-the Media list, with "List Column" as its Type. Deleting it there removes it from the tree and from
-everyone's lists, and like any other change it can be undone from History.</p>
+the Media list, with "List Column" as its Type.</p>
 <p>If you can't edit the tree, columns you add are kept in this browser only,
 as the top of the dialog says, and the tree's columns are shown but can't
 be changed (duplicate one to make a copy of your own). Columns made in a browser before columns
 were shared are added to the tree the next time someone who can edit it
 saves that list's Columns dialog in that browser.</p>
+<h3 id="deleting-a-shared-column">Deleting a shared column</h3>
+<p>To get rid of a shared column completely, open its details in the Columns
+dialog and choose <strong>Delete from the tree…</strong>. It goes from everyone's lists
+and from the "Add column" menu. The records it showed aren't changed. If
+your list doesn't show the column, pick it from "Add column" first.</p>
+<p>You are asked to confirm, and told which Custom Rules use the column,
+since those stop working without it. The delete happens as soon as you
+confirm, even if you then cancel the Columns dialog. You can undo it right
+after, or later from <strong>View &gt; Trash</strong>.</p>
+<p>Only people who are allowed to delete records see this button. Deleting
+the column's Media object in the Media list does the same thing.</p>
 <h3 id="columns-from-linked-records">Columns from linked records</h3>
 <p>A column can show a value from another record by following a link:
 <code>birth.place.title</code> from a person's birth event, <code>father.primary_name</code>
