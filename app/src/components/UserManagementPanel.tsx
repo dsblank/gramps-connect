@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Alert, Badge, Button, Group, Modal, Select, Stack, Table, Text, TextInput } from "@mantine/core";
+import { Alert, Badge, Button, Checkbox, Group, Modal, Select, Stack, Table, Text, TextInput } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import {
   getCurrentUsername,
@@ -23,13 +23,14 @@ async function reloadAfterSelfEdit(): Promise<void> {
 import { confirmDialog } from "../store/confirmDialog";
 import {
   ROLE_LABELS, type AdminUser, type Tree,
-  createUser, deleteUser, fetchAllUsers, fetchTrees, triggerPasswordReset, updateUser,
+  createUser, deleteUser, fetchAllUsers, fetchTrees, sendWelcomeEmail, triggerPasswordReset, unguessablePassword, updateUser,
 } from "../store/adminApi";
 import { PasswordField } from "./PasswordField";
-import { N_, t } from "../i18n/i18n";
+import { getI18nSnapshot, N_, t } from "../i18n/i18n";
 import type { QueryItem } from "../store/api";
 import { fetchHomePerson } from "../store/homeStats";
 import { fetchServerMetadata } from "../store/metadataApi";
+import { supportsWelcomeEmail } from "../store/serverCapabilities";
 import { PERSON_VIEW } from "../store/views";
 import { RecordPicker } from "./RecordPicker";
 import { personLabel } from "./RefPickerField";
@@ -505,7 +506,8 @@ function LinkedPersonField({
   );
 }
 
-function NewUserForm({
+/** Exported for its tests. */
+export function NewUserForm({
   trees, requireTree, onCreated,
 }: { trees: Tree[]; requireTree: boolean; onCreated: () => void }) {
   const [name, setName] = useState("");
@@ -514,6 +516,20 @@ function NewUserForm({
   const [password, setPassword] = useState("");
   const [role, setRole] = useState("1");
   const [treeId, setTreeId] = useState<string | null>(null);
+  // Whether this server can email an invitation; null until it has said.
+  const [canInvite, setCanInvite] = useState<boolean | null>(null);
+  const [wantsInvite, setWantsInvite] = useState(true);
+  const invite = canInvite === true && wantsInvite;
+  useEffect(() => {
+    let live = true;
+    getToken().then(fetchServerMetadata).then(
+      ({ server, gramps_webapi }) => {
+        if (live) setCanInvite(server?.email === true && supportsWelcomeEmail(gramps_webapi?.version ?? ""));
+      },
+      () => { if (live) setCanInvite(false); },
+    );
+    return () => { live = false; };
+  }, []);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -536,11 +552,12 @@ function NewUserForm({
         name,
         full_name: fullName,
         email,
-        password,
+        password: invite ? unguessablePassword() : password,
         role: Number(role),
         tree: treeId ?? undefined,
       });
-      notifications.show({ color: "green", message: t("User created.") });
+      if (invite) await sendInvitation(token);
+      else notifications.show({ color: "green", message: t("User created.") });
       onCreated();
     } catch (err: any) {
       setError(err.message ?? String(err));
@@ -549,12 +566,40 @@ function NewUserForm({
     }
   }
 
+  /** The account exists by now, so a failure here mustn't look like there is none. */
+  async function sendInvitation(token: string) {
+    try {
+      await sendWelcomeEmail(token, name, getI18nSnapshot().lang);
+      notifications.show({
+        color: "green",
+        message: t("User created. An invitation is on its way to {email}.").replace("{email}", email),
+      });
+    } catch (err: any) {
+      notifications.show({
+        color: "red",
+        title: t("User created, but the invitation couldn't be sent."),
+        message: `${err.message ?? err} ${t("To try again, choose Edit, then Send password reset email.")}`,
+        autoClose: false,
+      });
+    }
+  }
+
   return (
     <Stack gap="xs" p="sm" style={{ border: "1px solid var(--mantine-color-default-border)", borderRadius: 4 }}>
       <TextInput label={t("Username")} value={name} onChange={(e) => setName(e.currentTarget.value)} />
       <TextInput label={t("Full Name")} value={fullName} onChange={(e) => setFullName(e.currentTarget.value)} />
       <TextInput label={t("Email")} type="email" value={email} onChange={(e) => setEmail(e.currentTarget.value)} />
-      <PasswordField label={t("Password")} value={password} onChange={(e) => setPassword(e.currentTarget.value)} />
+      {canInvite && (
+        <Checkbox
+          checked={wantsInvite}
+          onChange={(e) => setWantsInvite(e.currentTarget.checked)}
+          label={t("Email them an invitation")}
+          description={t("It has their username and a link where they choose their own password.")}
+        />
+      )}
+      {canInvite !== null && !invite && (
+        <PasswordField label={t("Password")} value={password} onChange={(e) => setPassword(e.currentTarget.value)} />
+      )}
       <Select
         label={t("Role")}
         data={ROLE_OPTIONS.filter((opt) => Number(opt.value) < 5 || hasPermissions("MakeAdmin"))}
@@ -577,7 +622,7 @@ function NewUserForm({
         <Button
           onClick={handleCreate}
           loading={saving}
-          disabled={!name || !fullName || !email || !password}
+          disabled={!name || !fullName || !email || canInvite === null || (!invite && !password)}
         >
           {t("Create")}
         </Button>
