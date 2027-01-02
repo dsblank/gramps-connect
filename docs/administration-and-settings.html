@@ -92,8 +92,10 @@ configured people and media quotas.</p>
 <p>The <strong>Users</strong> tab manages the accounts on that tree. People can't sign
 themselves up in Gramps Connect: an owner adds each account.</p>
 <ul>
-<li><strong>Add user</strong> creates an account. Choose a username, a password and a
-role, and pass the username and password on to that person.</li>
+<li><strong>Add user</strong> creates an account. Choose a username and a role, and
+<a href="#inviting-someone-by-email">email them an invitation</a>. Without one,
+choose a password too, and pass the username and password on to that
+person.</li>
 <li>The <strong>Role</strong> dropdown beside each user changes what they can do.</li>
 <li><strong>Edit</strong> changes their username, full name or email. It can also send
 them a password reset email, if the server is
@@ -101,6 +103,17 @@ them a password reset email, if the server is
 <li><strong>Delete</strong> removes the account. This can't be undone. To keep someone
 out but keep their account, set their role to <strong>Disabled</strong> instead.</li>
 </ul>
+<h3 id="inviting-someone-by-email">Inviting someone by email</h3>
+<p>If the server is <a href="installing.html">set up to send email</a>, <strong>Add user</strong> has an
+<strong>Email them an invitation</strong> box, which starts out ticked. You don't make
+up a password: the email tells them their username and has a link where
+they choose their own. It is written in the language you use the app in.</p>
+<p>The link works once, for seven days unless the server is set up
+differently. If it has run out, or the email never arrived, check their
+address with <strong>Edit</strong>, then choose <strong>Send password reset email</strong> there.
+They can also choose <strong>Forgot password?</strong> on the sign-in page themselves.</p>
+<p>The box needs version 3.27 or later of the Gramps Web API server.
+Elsewhere, <strong>Add user</strong> asks for a password as before.</p>
 <h3 id="what-each-role-can-do">What each role can do</h3>
 <p>Each role can do everything the one above it can, and more:</p>
 <table>
