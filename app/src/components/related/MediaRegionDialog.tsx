@@ -2,22 +2,18 @@ import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Button, Group, Loader, Modal, Text } from "@mantine/core";
 import { getToken } from "../../auth/auth";
-import { fetchAuthedBlobUrl } from "../../store/authedFetch";
+import { fetchViewableImageUrl } from "../../store/viewableImage";
 import { clampPct } from "../../store/mediaCrop";
 import { t } from "../../i18n/i18n";
 import { RegionBox, useRegionDrag } from "./RegionEditor";
-
-function filePath(handle: string): string {
-  return `/api/media/${encodeURIComponent(handle)}/file`;
-}
 
 /** A MediaRef's own crop region editor (RefMeta.rect) -- draw a new
  * selection by dragging on the image, or move/resize an existing one.
  * Deliberately not built on ImageLightbox.tsx: that component's pointer
  * handling is for panning/pinch-zooming the whole image, which would fight
  * a draw/move/resize gesture over the same pointer events, so this shows
- * the original file (same `/file` + fetchAuthedBlobUrl blob-URL approach,
- * one image on screen at a time -- see authedFetch.ts's own doc comment)
+ * the full-size image (viewableImage.ts, same as ImageLightbox, one image
+ * on screen at a time -- see authedFetch.ts's own doc comment)
  * at a fixed fit-to-modal scale instead. The box itself is RegionEditor.tsx,
  * which ImageLightbox.tsx uses too while it isn't panning.
  *
@@ -53,7 +49,7 @@ export function MediaRegionDialog({ opened, onClose, handle, initialRect, onSave
     (async () => {
       try {
         const token = await getToken();
-        const url = await fetchAuthedBlobUrl(filePath(handle), token);
+        const url = await fetchViewableImageUrl(handle, token);
         if (cancelled) {
           URL.revokeObjectURL(url);
           return;

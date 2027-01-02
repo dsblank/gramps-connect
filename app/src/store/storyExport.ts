@@ -29,6 +29,7 @@ import type { OptimizedImage, Slide, StoryDoc } from "@gramps-connect/story";
 import { API_BASE } from "../config";
 import { getToken } from "../auth/auth";
 import { apiFetch } from "./apiFetch";
+import { fetchViewableImage } from "./viewableImage";
 import type { ObjectDetail } from "./objectDetail";
 import { personDisplayName, storyLanguageTag, type RawPerson, type StoryBasemap, type StorySpec } from "./storyBuilder";
 import { mediaKeys, slidePhotos, slideToDoc } from "./storyDoc";
@@ -416,14 +417,17 @@ export type ImageLoader = (media: PlannedMedia) => Promise<Pick<OptimizedImage, 
  * strips its metadata. */
 export function apiImageLoader(token: string): ImageLoader {
   return async (media) => {
-    const path = media.purpose === "photo"
-      ? `/api/media/${encodeURIComponent(media.handle)}/thumbnail/2048`
-      : `/api/media/${encodeURIComponent(media.handle)}/file`;
     try {
-      const res = await apiFetch(`${API_BASE}${path}`, { headers: { Authorization: `Bearer ${token}` } });
-      if (!res.ok) return null;
+      let blob: Blob;
+      if (media.purpose === "photo") {
+        const res = await apiFetch(`${API_BASE}/api/media/${encodeURIComponent(media.handle)}/thumbnail/2048`, { headers: { Authorization: `Bearer ${token}` } });
+        if (!res.ok) return null;
+        blob = await res.blob();
+      } else {
+        blob = (await fetchViewableImage(media.handle, token)).blob;
+      }
       const { optimizeImage } = await import("@gramps-connect/story");
-      return await optimizeImage(await res.blob(), { purpose: media.purpose });
+      return await optimizeImage(blob, { purpose: media.purpose });
     } catch {
       return null;
     }

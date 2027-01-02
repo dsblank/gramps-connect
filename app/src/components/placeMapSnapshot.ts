@@ -9,7 +9,7 @@
 import type { Map as MapLibreMap } from "maplibre-gl";
 import type { Feature } from "geojson";
 import { getToken } from "../auth/auth";
-import { fetchAuthedBlobUrl } from "../store/authedFetch";
+import { fetchViewableImageUrl } from "../store/viewableImage";
 import { fetchShapesInYear, fetchAllKmlImageOverlays } from "../store/kmlMedia";
 import { overlayBounds, type Bounds } from "../store/placeOverlays";
 import { DEFAULT_PLACE_ZOOM } from "../store/placeZoom";
@@ -117,7 +117,7 @@ async function addOverlays(map: MapLibreMap, kmlHandles: string[]): Promise<() =
     const ordered = [...images].sort((a, b) => kmlHandles.indexOf(a.kmlHandle) - kmlHandles.indexOf(b.kmlHandle) || a.order - b.order);
     for (const [i, overlay] of ordered.entries()) {
       const id = `${SNAP_SOURCE}-image-${i}`;
-      const url = await fetchAuthedBlobUrl(`/api/media/${encodeURIComponent(overlay.imageHandle)}/file`, token);
+      const url = await fetchViewableImageUrl(overlay.imageHandle, token);
       urls.push(url);
       map.addSource(id, { type: "image", url, coordinates: overlay.corners });
       sources.push(id);

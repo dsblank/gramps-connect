@@ -27,9 +27,11 @@ import { useCallback, useEffect, useState } from "react";
 import { MAX_RETRIES, apiFetch, backoffMs } from "./apiFetch";
 import { getToken } from "../auth/auth";
 
-/** Statuses that retrying can't fix: the file isn't there (404, 410), or
- * the server won't serve it to this user or in this form. */
-const PERMANENT_IMAGE_STATUSES = new Set([400, 403, 404, 410, 415, 422]);
+/** Statuses that retrying can't fix: the file isn't there (404, 410),
+ * the server won't serve it to this user or in this form, it's too large to
+ * make a thumbnail of (413), or the server lacks the program that would
+ * (501: a PDF without Poppler, a video without ffmpeg). */
+const PERMANENT_IMAGE_STATUSES = new Set([400, 403, 404, 410, 413, 415, 422, 501]);
 
 /** Whether `url` (an image that just failed to load) is permanently
  * unavailable -- one HEAD request, so no image body comes back. apiFetch
