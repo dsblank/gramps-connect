@@ -3,6 +3,7 @@
 // listed: store/livingPeople.ts.
 import { useEffect, useState } from "react";
 import { Alert, Button, Group, Loader, Modal, SegmentedControl, Stack, Text } from "@mantine/core";
+import { useMediaQuery } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 import type { GrampsDate } from "@gramps-connect/gramps-date";
 import { t } from "../../i18n/i18n";
@@ -12,14 +13,26 @@ import { contradicts, livingOn, loadPeople, peopleTiedTo, withLiving, type Citin
 import { formatDisplayDate } from "../../store/placeIndex";
 import { postTransaction, TransactionConflictError } from "../../store/transactionsApi";
 import { showUndoNotice } from "../undoNotice";
+import { ImagePane } from "./ImagePane";
 import { PersonPickDialog } from "./PersonPickDialog";
 
 type Choice = LivingState | "";
 const messageOf = (err: unknown) => (err instanceof Error ? err.message : String(err));
 const yearOf = (date: GrampsDate | null) => date?.dateval?.[2];
 
+/** Narrower than this, the image goes above the people, not beside them. */
+const NARROW = "(max-width: 760px)";
+
 /** Mounted each time it's opened, so it always starts from what's stored. */
-export function WhoWasLivingDialog({ handle, citing, onClose, onSaved }: { handle: string; citing: Citing; onClose: () => void; onSaved?: () => void }) {
+export function WhoWasLivingDialog({ handle, citing, images = [], onClose, onSaved }: {
+  handle: string;
+  citing: Citing;
+  /** The citation's images, to read while filling this in. */
+  images?: string[];
+  onClose: () => void;
+  onSaved?: () => void;
+}) {
+  const narrow = useMediaQuery(NARROW) ?? false;
   const [citation, setCitation] = useState<GrampsRecord | null>(null);
   const [people, setPeople] = useState<TiedPerson[] | null>(null);
   const [error, setError] = useState("");
@@ -81,8 +94,8 @@ export function WhoWasLivingDialog({ handle, citing, onClose, onSaved }: { handl
     }
   }
 
-  return (
-    <Modal opened onClose={onClose} title={t("Who was living?")} size="lg">
+  const form = (
+    <>
       {error ? <Alert color="red" title={t("Could not load")}>{error}</Alert> : !people ? <Loader size="sm" /> : (
         <Stack gap="sm">
           {on
@@ -133,6 +146,17 @@ export function WhoWasLivingDialog({ handle, citing, onClose, onSaved }: { handl
             }}
           />
         </Stack>
+      )}
+    </>
+  );
+  return (
+    <Modal opened onClose={onClose} title={t("Who was living?")} size={images.length ? "min(1300px, 95vw)" : "lg"}>
+      {!images.length ? form : (
+        // The image stays put while the people scroll.
+        <div style={{ display: "flex", flexDirection: narrow ? "column" : "row", gap: 16, height: "calc(90dvh - 90px)" }}>
+          <div style={{ flex: narrow ? "0 0 42%" : "1 1 0", minWidth: 0, minHeight: 0 }}><ImagePane handles={images} /></div>
+          <div style={{ flex: narrow ? "1 1 0" : "0 0 min(480px, 50%)", minWidth: 0, minHeight: 0, overflowY: "auto" }}>{form}</div>
+        </div>
       )}
     </Modal>
   );
