@@ -128,7 +128,7 @@ export function PlaceEditDialog({ stackId, opened, title, data, onChange, onDone
         />
         <TextInput
           label={t("Code")}
-          placeholder="e.g. a country or postal code"
+          placeholder={t("e.g. a country or postal code")}
           value={(data.code as string | undefined) ?? ""}
           onChange={(e) => onChange({ code: e.currentTarget.value })}
         />

@@ -6,6 +6,7 @@ import type { ObjectDetail } from "../../../store/objectDetail";
 import { SOURCE_VIEW } from "../../../store/views";
 
 const auth = vi.hoisted(() => ({ canEdit: true }));
+vi.mock("../../../store/translationsApi", () => ({ fetchTranslations: async () => ({}) }));
 vi.mock("../../../auth/auth", () => ({ getToken: async () => "tok", hasPermissions: () => auth.canEdit, getTreeId: () => null, getCurrentUsername: () => null }));
 const shown = vi.hoisted(() => vi.fn());
 vi.mock("@mantine/notifications", async (original) => ({ ...(await original<object>()), notifications: { show: shown } }));
@@ -23,6 +24,7 @@ vi.mock("../../../store/apiFetch", () => ({
   },
 }));
 
+import { setLanguage } from "../../../i18n/i18n";
 import { forgetAttributeValues } from "../../../store/attributeValues";
 import { AttributesSection } from "../sections/AttributesSection";
 import { SimplePageContext } from "../SimplePageContext";
@@ -46,6 +48,20 @@ beforeEach(() => {
 });
 
 describe("AttributesSection", () => {
+  it("names Gramps' own types in the app's language, and custom ones as written", async () => {
+    vi.stubGlobal("fetch", async (url: string) =>
+      Response.json(String(url).includes("/app/") ? { "Father Age": "Âge du père", Film: "Pellicule" } : {}));
+    await setLanguage("fr");
+    try {
+      show(detail([{ type: "Father Age", value: "31" }, { type: "Film", value: "12" }]));
+      expect(screen.getByText("Âge du père:")).toBeTruthy();
+      expect(screen.getByText("Film:")).toBeTruthy();
+    } finally {
+      await setLanguage("en");
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("adds an attribute, picking its type and a value already in use", async () => {
     const user = userEvent.setup();
     show();

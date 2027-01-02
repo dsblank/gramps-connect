@@ -87,9 +87,10 @@ export function SearchHelpDialog({
 
         <Section title={t("What you can match on")}>
           <Text size="sm">
-            The fields of a {help.typeName.toLowerCase()} record worth searching by. Text
-            goes in quotes (<Code>'Smith'</Code>), numbers don't (<Code>1968</Code>), and a
-            name like <Code>Person.MALE</Code> is one of Gramps' own named values.
+            {tNodes(
+              "The fields worth searching by. Text goes in quotes ({text}), numbers don't ({number}), and a name like {constant} is one of Gramps' own named values.",
+              { text: <Code>'Smith'</Code>, number: <Code>1968</Code>, constant: <Code>Person.MALE</Code> },
+            )}
           </Text>
           <EntryTable entries={help.fields} />
         </Section>

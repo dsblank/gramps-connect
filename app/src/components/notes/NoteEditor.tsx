@@ -5,7 +5,7 @@
 // here reads the same in Gramps desktop and gramps-web.
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Button, CloseButton, ColorSwatch, FileButton, Group, Menu, Paper, Popover, Select, SimpleGrid, Stack, Text } from "@mantine/core";
-import { RichTextEditor } from "@mantine/tiptap";
+import { RichTextEditor, type RichTextEditorLabels } from "@mantine/tiptap";
 import { useEditor, type Editor } from "@tiptap/react";
 import "@mantine/tiptap/styles.css";
 import { getToken } from "../../auth/auth";
@@ -25,7 +25,7 @@ import { pickerResultLabel } from "../RefPickerField";
 import { articleTextToDoc, docToArticleText } from "../../store/articleMarkdown";
 import { addCaption, addFootnote } from "./articleExtensions";
 import { HIGHLIGHT_COLOR, noteExtensions } from "./noteExtensions";
-import { t, N_ } from "../../i18n/i18n";
+import { t, tx, N_ } from "../../i18n/i18n";
 import articleClasses from "../articleText.module.css";
 import { TablePanel } from "./TablePanel";
 import classes from "./NoteEditor.module.css";
@@ -313,6 +313,37 @@ function TableMenu({ editor }: { editor: Editor }) {
   );
 }
 
+/** The names of Mantine's own toolbar buttons and link box, which are English
+ * unless given. Any of its controls added to the toolbar needs its name here. */
+function toolbarLabels(): Partial<RichTextEditorLabels> {
+  const heading = (level: number) => t("Heading {level}").replace("{level}", String(level));
+  return {
+    boldControlLabel: t("Bold"),
+    italicControlLabel: t("Italic"),
+    underlineControlLabel: t("Underline"),
+    strikeControlLabel: t("Strikethrough"),
+    codeControlLabel: tx("source code", "Code"),
+    h1ControlLabel: heading(1),
+    h2ControlLabel: heading(2),
+    h3ControlLabel: heading(3),
+    bulletListControlLabel: t("Bullet list"),
+    orderedListControlLabel: t("Numbered list"),
+    tasksControlLabel: t("Task list"),
+    blockquoteControlLabel: t("Quotation"),
+    superscriptControlLabel: t("Superscript"),
+    subscriptControlLabel: t("Subscript"),
+    clearFormattingControlLabel: t("Clear formatting"),
+    linkControlLabel: t("Link"),
+    unlinkControlLabel: t("Remove link"),
+    undoControlLabel: t("Undo"),
+    redoControlLabel: t("Redo"),
+    linkEditorInputLabel: t("Web address"),
+    linkEditorExternalLink: t("Open link in a new tab"),
+    linkEditorInternalLink: t("Open link in the same tab"),
+    linkEditorSave: t("Save"),
+  };
+}
+
 export interface NoteEditorProps {
   value: StyledText | null | undefined;
   onChange: (value: StyledText) => void;
@@ -392,7 +423,7 @@ export function NoteEditor({
     .join(" ");
 
   return (
-    <RichTextEditor editor={editor} className={className}>
+    <RichTextEditor editor={editor} className={className} labels={toolbarLabels()}>
       <RichTextEditor.Toolbar sticky stickyOffset={0}>
         <RichTextEditor.ControlsGroup>
           <RichTextEditor.Bold />

@@ -20,8 +20,10 @@ import { STORAGE_KEYS } from "../store/storageKeys";
 
 // In its own module, with no imports, so modules this one imports (api.ts,
 // through translationsApi.ts) can use it while loading.
-export { N_, contextKey, splitKey, CONTEXT_SEPARATOR } from "./marker";
-import { contextKey, fromCatalogFile, splitKey } from "./marker";
+// Imported once and then exported: with a second import of N_, the build
+// renames it and scripts/i18n-extract.mjs can't find this file's N_() texts.
+import { N_, contextKey, fromCatalogFile, splitKey, CONTEXT_SEPARATOR } from "./marker";
+export { N_, contextKey, splitKey, CONTEXT_SEPARATOR };
 import { findEnglish, type ShownText } from "./findEnglish";
 
 const STORAGE_KEY = STORAGE_KEYS.language;
@@ -191,9 +193,10 @@ export const desktopStrings = [...new Set([...listedDesktopStrings, ...grampsTyp
  * because the app puts them where Gramps' word would be wrong or
  * ambiguous: German Gramps says "Löschen" for both Clear and Delete, which
  * sit side by side in the Filters dialog. French Gramps calls "Home" (its
- * go-to-home-person button) "Souche", which is wrong for the Home page.
+ * go-to-home-person button) "Souche", which is wrong for the Home page, and
+ * the "Father Age" of a birth the age of the husband or partner.
  * A language without its own entry keeps Gramps' word. */
-export const desktopOverrides = new Set(["Clear", "Home"]);
+export const desktopOverrides = new Set(["Clear", "Home", N_("Father Age"), N_("Mother Age")]);
 
 // Locale codes actually bootstrapped by scripts/bootstrap-translations.py --
 // read straight from the app/public/lang/index.json it writes, the same list

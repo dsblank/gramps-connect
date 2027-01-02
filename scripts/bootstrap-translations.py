@@ -52,6 +52,15 @@ GRAMPS_OUT_DIR = OUT_DIR / "gramps"
 # What gettext puts between a context and its text (app/src/i18n/marker.ts).
 CONTEXT_SEPARATOR = "\x04"
 
+# Type names Gramps stores under one spelling and translates under another (the
+# third and second columns of the type's _DATAMAP): what its catalog has for
+# each. Used when the stored spelling has no translation of its own.
+CATALOG_SPELLINGS = {
+    "Father Age": "Father's Age",
+    "Mother Age": "Mother's Age",
+    "Bas Mitzvah": "Bat Mitzvah",
+}
+
 WEBLATE = "https://hosted.weblate.org/api/components/gramps-project"
 # Tells Weblate who is asking, without saying anything about the person.
 USER_AGENT = "gramps-connect-translation-refresh"
@@ -149,7 +158,7 @@ def gramps_words(archive: zipfile.ZipFile, member: str, words: list[str], contex
         context, separator, english = word.partition(CONTEXT_SEPARATOR)
         key = (context, english) if separator else (contexts.get(word, ""), word)
         english = english if separator else word
-        translated = table.get(key) or dropped.get(key)
+        translated = table.get(key) or dropped.get(key) or table.get(("", CATALOG_SPELLINGS.get(word, "")))
         if translated and translated != english:
             found[word] = translated
     return found
