@@ -32,6 +32,14 @@ export function supportsBackgroundDelete(webApiVersion: string): boolean {
   return grampsVersionAtLeast(webApiVersion, BACKGROUND_DELETE_SINCE);
 }
 
+/** POST /users/<name>/welcome/ (gramps-web-api v3.27.0, #1215): an email
+ * with a link where a new user chooses their own password. */
+export const WELCOME_EMAIL_SINCE: readonly [number, number] = [3, 27];
+
+export function supportsWelcomeEmail(webApiVersion: string): boolean {
+  return grampsVersionAtLeast(webApiVersion, WELCOME_EMAIL_SINCE);
+}
+
 /** The last gramps-web-api release whose /query/ takes `order_by` only as
  * {"column", "direction"} objects. Newer releases take GOQL strings
  * ("surname", "-change") and reject the objects (gramps-web-api#1164).

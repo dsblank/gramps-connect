@@ -140,6 +140,22 @@ export async function createUser(
   if (!res.ok) throw new Error(await parseErrorMessage(res));
 }
 
+/** Emails a new user their username and a link, good once and for some days,
+ * to choose a password (see supportsWelcomeEmail). The server sends it in
+ * the background, so this succeeding doesn't mean it arrived. */
+export async function sendWelcomeEmail(token: string, name: string, locale: string): Promise<void> {
+  const res = await apiFetch(`${API_BASE}/api/users/${encodeURIComponent(name)}/welcome/?locale=${encodeURIComponent(locale)}`, {
+    method: "POST",
+    headers: authHeaders(token),
+  });
+  if (!res.ok) throw new Error(await parseErrorMessage(res));
+}
+
+/** For someone who chooses their own by email: nobody ever sees this one. */
+export function unguessablePassword(): string {
+  return Array.from(crypto.getRandomValues(new Uint8Array(32)), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
 /** Every field is independently optional server-side (UserPutBodyArgs) --
  * send only what changed. Raising `role` to Administrator (>=5) additionally
  * needs MakeAdmin, and reassigning `tree` needs EditUserTree -- both are
