@@ -174,14 +174,16 @@ export function formatDisplayName(name: RawName | string | null | undefined): st
  * someone rather than one they'd be called by. */
 const EPITHET = /^(?:(?:the|der|die|das|den|de|het|le|la|les|el|los|las|il|lo|os|as)\s|l['’])/iu;
 
-/** What someone is called in a sentence: their nickname, else their call
- * name (the order Gramps' own "%x" goes by), or else their first given name
- * with any number after it ("George VI"). "" when none is recorded. */
+/** What someone is called in a sentence: their call name, else their
+ * nickname, or else their first given name with any number after it
+ * ("George VI"). "" when none is recorded. Gramps' own "%x" puts the
+ * nickname first, but a nickname may be from only part of a life, or used
+ * by only some people (#437). */
 export function shortGivenName(name: RawName): string {
-  const nick = name.nick?.trim();
-  if (nick && !EPITHET.test(nick)) return nick;
   const call = name.call?.trim();
   if (call) return call;
+  const nick = name.nick?.trim();
+  if (nick && !EPITHET.test(nick)) return nick;
   const [first = "", second = ""] = (name.first_name ?? "").trim().split(/\s+/u);
   return /^[IVX]+$/.test(second) ? `${first} ${second}` : first;
 }
