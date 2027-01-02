@@ -25,6 +25,7 @@ import { goqlNamespaceForEndpoint } from "../store/goqlCompletion";
 import { getViewStore } from "../store/registry";
 import { defaultOrderBy, type ColumnConfig, type ViewConfig } from "../store/views";
 import { t } from "../i18n/i18n";
+import { DeleteTreeColumnDialog } from "./DeleteTreeColumnDialog";
 import { SortableList } from "./SortableList";
 import { GoqlCompletionDropdown, useGoqlCompletion, COMPLETION_Z_INDEX } from "./goqlCompletion/useGoqlCompletion";
 import { LIST_ENV_NAMES } from "../store/goqlEnvNames";
@@ -186,15 +187,25 @@ function thenByRow(rows: Row[], r: Row): Row | undefined {
 }
 
 export function ColumnSettingsDialog({ view, opened, onClose }: { view: ViewConfig; opened: boolean; onClose: () => void }) {
+  // The delete confirmation is over this dialog: Escape closes only it.
+  const [confirming, setConfirming] = useState(false);
   return (
-    <Modal opened={opened} onClose={onClose} title={`${t("Columns")}: ${t(view.label)}`} size="xl">
+    <Modal opened={opened} onClose={onClose} title={`${t("Columns")}: ${t(view.label)}`} size="xl" closeOnEscape={!confirming}>
       {/* Remounted per opening, so it starts from what's saved. */}
-      {opened && <ColumnSettingsBody view={view} onClose={onClose} />}
+      {opened && <ColumnSettingsBody view={view} onClose={onClose} onConfirmingChange={setConfirming} />}
     </Modal>
   );
 }
 
-function ColumnSettingsBody({ view, onClose }: { view: ViewConfig; onClose: () => void }) {
+function ColumnSettingsBody({
+  view,
+  onClose,
+  onConfirmingChange,
+}: {
+  view: ViewConfig;
+  onClose: () => void;
+  onConfirmingChange: (confirming: boolean) => void;
+}) {
   const saved = useMemo(() => getColumnLayout(view.key), [view.key]);
   const [rows, setRows] = useState<Row[]>(() => rowsFromLayout(view, saved));
   // Rows whose details are showing: at first, any that need fixing.
@@ -204,16 +215,24 @@ function ColumnSettingsBody({ view, onClose }: { view: ViewConfig; onClose: () =
   const namespace = goqlNamespaceForEndpoint(view.endpoint) ?? "";
   // Adding to the tree is an upload plus a tag; changing one is a PUT.
   const canShare = hasPermissions("AddObject", "EditObject");
+  const canDelete = hasPermissions("DeleteObject");
+  // The tree column being confirmed for deletion, with its row and place.
+  const [deleting, setDeleting] = useState<{ column: TreeColumn & { handle: string }; row: Row; index: number } | null>(null);
+  useEffect(() => {
+    onConfirmingChange(deleting !== null);
+    return () => onConfirmingChange(false);
+  }, [deleting, onConfirmingChange]);
 
   // The tree's columns, fetched fresh for the Add menu.
-  useColumnSettingsVersion();
+  const version = useColumnSettingsVersion();
   useEffect(() => {
     refreshTreeColumns().catch((err) => console.warn("[columns] refreshing tree columns failed", err));
   }, []);
   const treeColumns = getTreeColumns(view.key);
   const notShown = treeColumns.filter((c) => !rows.some((r) => r.key === c.id));
 
-  const savedCustom = useMemo(() => listCustomColumns(view.key, saved), [view.key, saved]);
+  // `version`: a column deleted from the tree is no longer one of them.
+  const savedCustom = useMemo(() => listCustomColumns(view.key, saved), [view.key, saved, version]);
   const savedThenByBuiltin = useMemo(() => builtinThenByOverrides(view, saved), [view, saved]);
   const savedExprs = new Map(savedCustom.map((c) => [c.id, c.expr.trim()]));
   const savedThenBy = new Map([
@@ -478,6 +497,11 @@ function ColumnSettingsBody({ view, onClose }: { view: ViewConfig; onClose: () =
                     onChange={(patch) => update(row.key, patch)}
                     onDuplicate={() => duplicate(row)}
                     onRemove={() => setRows((prev) => prev.filter((r) => r.key !== row.key))}
+                    onDelete={
+                      canDelete && treeBefore?.handle
+                        ? () => setDeleting({ column: { ...treeBefore, handle: treeBefore.handle! }, row, index })
+                        : undefined
+                    }
                   />
                 )}
               </div>
@@ -541,6 +565,20 @@ function ColumnSettingsBody({ view, onClose }: { view: ViewConfig; onClose: () =
         <Button variant="default" onClick={onClose}>{t("Cancel")}</Button>
         <Button onClick={save} loading={saving}>{t("Save")}</Button>
       </Group>
+      {deleting && (
+        <DeleteTreeColumnDialog
+          column={deleting.column}
+          onClose={() => setDeleting(null)}
+          onDeleted={() => setRows((prev) => prev.filter((r) => r.key !== deleting.row.key))}
+          onRestored={() =>
+            setRows((prev) =>
+              prev.some((r) => r.key === deleting.row.key)
+                ? prev
+                : [...prev.slice(0, deleting.index), deleting.row, ...prev.slice(deleting.index)],
+            )
+          }
+        />
+      )}
     </Stack>
   );
 }
@@ -559,6 +597,7 @@ function ColumnDetails({
   onChange,
   onDuplicate,
   onRemove,
+  onDelete,
 }: {
   view: ViewConfig;
   row: Row;
@@ -574,6 +613,8 @@ function ColumnDetails({
   onChange: (patch: Partial<Row>) => void;
   onDuplicate: () => void;
   onRemove: () => void;
+  /** Deletes a tree column for everyone; absent when this user can't. */
+  onDelete?: () => void;
 }) {
   const exprRef = useRef<HTMLInputElement>(null);
   const completion = useGoqlCompletion({
@@ -727,6 +768,9 @@ function ColumnDetails({
           <Button variant="subtle" color="red" size="xs" onClick={onRemove}>
             {row.tree ? t("Remove from this list (it stays in the tree)") : t("Remove this column")}
           </Button>
+        )}
+        {onDelete && (
+          <Button variant="subtle" color="red" size="xs" onClick={onDelete}>{t("Delete from the tree…")}</Button>
         )}
       </Group>
     </Stack>
