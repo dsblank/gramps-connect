@@ -53,6 +53,8 @@ export interface MoveLook {
   host: string;
   name: string;
   min_password_length: number;
+  /** Of the terms at the host's /hosting/terms, or null if it has none. */
+  terms_version?: string | null;
   plans: (HostingPlan & { fits: boolean })[];
   /** Free trials without a code. `open` is false while too many are running. */
   trials: { days: number; open: boolean } | null;
@@ -103,6 +105,8 @@ export interface MoveAccount {
   code: string;
   plan: string;
   email_code: string;
+  /** The `terms_version` the person agreed to, or empty. */
+  agreed_terms: string;
   full_name: string;
   email: string;
   username: string;

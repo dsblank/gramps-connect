@@ -195,6 +195,35 @@ describe("MoveToHostDialog", () => {
     await waitFor(() => expect(sent.start).toMatchObject({ code: "abc", plan: "", email_code: "123456" }));
   });
 
+  it("asks to agree to the host's terms, and again when they have changed", async () => {
+    const user = userEvent.setup();
+    const sent: Record<string, any> = {};
+    onPost = (action, body) => {
+      sent[action] = body;
+      if (action === "code") status = { ...status, plan: { ...plan("Free", 90000), trial_days: null } };
+      if (action === "start") {
+        status = { ...status, look: { ...LOOK, terms_version: "2" }, error: { code: "terms_not_agreed", message: "" } };
+      }
+    };
+    status = { ...EMPTY, look: { ...LOOK, terms_version: "1" } };
+    open();
+    await user.type(await screen.findByLabelText("Your code"), "abc{Enter}");
+    await user.type(await screen.findByLabelText("Your name"), "Me");
+    await user.type(screen.getByLabelText("Email"), "me@example.com");
+    await user.type(screen.getByLabelText("Username"), "me");
+    await user.type(screen.getByLabelText("Password"), "long enough");
+    const move = () => screen.getByRole("button", { name: "Move" });
+    const box = () => screen.getByRole("checkbox", { name: "I agree to the terms of A host." }) as HTMLInputElement;
+    expect(move().hasAttribute("disabled")).toBe(true);
+    expect(screen.getByRole("link", { name: "terms" }).getAttribute("href")).toBe("https://h.example/hosting/terms");
+    await user.click(box());
+    await user.click(move());
+    expect(sent.start).toMatchObject({ agreed_terms: "1" });
+    expect(await screen.findByText(/terms have changed/)).toBeTruthy();
+    expect(box().checked).toBe(false);
+    expect(move().hasAttribute("disabled")).toBe(true);
+  });
+
   it("says when the free trial ends", async () => {
     status = { ...EMPTY, saved: { ...SAVED, trial_ends: "2027-01-14T12:00:00+00:00" } };
     open();

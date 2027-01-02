@@ -1,6 +1,6 @@
 import { type FormEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import {
-  Alert, Badge, Button, Checkbox, Group, List, Loader, Modal, PasswordInput, Progress, Select, Stack, Text, TextInput,
+  Alert, Anchor, Badge, Button, Checkbox, Group, List, Loader, Modal, PasswordInput, Progress, Select, Stack, Text, TextInput,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { confirmDialog } from "../store/confirmDialog";
@@ -13,6 +13,7 @@ import {
 import { PlanCard } from "./PlanCard";
 import { mediaSize } from "../store/treeLimits";
 import { t, N_ } from "../i18n/i18n";
+import { tNodes } from "../i18n/tNodes";
 import { longDate } from "../store/upcomingAnniversaries";
 
 /** The choice that lets an address be entered. */
@@ -42,6 +43,7 @@ const ERRORS: Record<string, string> = {
   already_requested: N_("You have already asked for a free trial. The host answers by email."),
   wrong_password: N_("This password isn't right."),
   too_many_tries: N_("Too many tries. Wait a while and try again."),
+  terms_not_agreed: N_("The host's terms have changed. Read them and agree to them again."),
   too_big: N_("This family tree is too big for this plan."),
   version: N_("The host uses an older version of Gramps than this app, so it can't take this family tree yet."),
 };
@@ -86,6 +88,7 @@ export function MoveToHostDialog({ opened, onClose }: { opened: boolean; onClose
   const [trialPlan, setTrialPlan] = useState(""); // chosen instead of a code
   const [emailCode, setEmailCode] = useState("");
   const [account, setAccount] = useState({ full_name: "", email: "", username: "", password: "" });
+  const [agreedTerms, setAgreedTerms] = useState(""); // the version
   const [bringSettings, setBringSettings] = useState(true);
 
   const refresh = useCallback(async () => {
@@ -394,7 +397,8 @@ export function MoveToHostDialog({ opened, onClose }: { opened: boolean; onClose
       );
     } else {
       const tooShort = account.password.length > 0 && account.password.length < look.min_password_length;
-      const complete = Object.values(account).every((value) => value.trim()) && !tooShort;
+      const complete = Object.values(account).every((value) => value.trim()) && !tooShort
+        && agreedTerms === (look.terms_version ?? "");
       step = (
         <>
           <PlanCard plan={chosen ?? plan!}>
@@ -407,6 +411,7 @@ export function MoveToHostDialog({ opened, onClose }: { opened: boolean; onClose
           <form
             onSubmit={submit(() => startMove({
               host: look.host, code: chosen ? "" : code, plan: chosen?.id ?? "", email_code: mustConfirm ? emailCode : "",
+              agreed_terms: agreedTerms,
               ...account, settings: mySettings(bringSettings),
             }))}
           >
@@ -426,6 +431,16 @@ export function MoveToHostDialog({ opened, onClose }: { opened: boolean; onClose
               <Text size="sm" c="dimmed">
                 {t("Private records and living people are copied too. Other people's accounts and the History are not.")}
               </Text>
+              {look.terms_version && (
+                <Checkbox
+                  checked={agreedTerms === look.terms_version}
+                  onChange={(event) => setAgreedTerms(event.currentTarget.checked ? look.terms_version! : "")}
+                  label={tNodes("I agree to the {terms} of {host}.", {
+                    terms: <Anchor inherit href={`${look.host}/hosting/terms`} target="_blank" rel="noopener noreferrer">{t("terms")}</Anchor>,
+                    host: look.name,
+                  })}
+                />
+              )}
               <Group justify="flex-end">
                 <Button type="submit" disabled={!complete}>{t("Move")}</Button>
               </Group>
@@ -439,6 +454,7 @@ export function MoveToHostDialog({ opened, onClose }: { opened: boolean; onClose
       setTrialPlan("");
       setCode("");
       setEmailCode("");
+      setAgreedTerms("");
     };
     content = (
       <>

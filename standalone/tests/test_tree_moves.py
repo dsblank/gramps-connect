@@ -141,6 +141,24 @@ def test_refused_signup_leaves_no_move(moves):
     assert status["error"]["code"] == "username_taken" and status["saved"] is None
 
 
+def test_the_terms_agreed_to_are_the_ones_the_host_has_now(moves):
+    """None is asked for where the host has none, as in the other tests."""
+    before, moves.terms = moves.there.answer, "1"
+
+    def answer(method, path, full, body):
+        status, reply = before(method, path, full, body)
+        return status, {**reply, "terms_version": moves.terms} if path == "/hosting/v1/info" else reply
+
+    moves.there.answer = answer
+    assert moves.step("look")["look"]["terms_version"] == "1"
+    moves.terms = "2"
+    refused = moves.step("start", {**ACCOUNT, "agreed_terms": "1"})
+    assert refused["error"]["code"] == "terms_not_agreed" and refused["saved"] is None
+    assert refused["look"]["terms_version"] == "2"
+    assert moves.step("start", {**ACCOUNT, "agreed_terms": "2"})["saved"]["stage"] == "done"
+    assert moves.asked["agreed_terms"] == "2"
+
+
 def test_unsafe_address(moves):
     assert moves.step("look", {"host": "http://example.com"})["error"]["code"] == "bad_address"
 
