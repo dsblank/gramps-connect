@@ -11,9 +11,11 @@ import { getToken, getTreeId } from "../auth/auth";
 import { API_BASE } from "../config";
 import { fetchPage, parseErrorMessage } from "./api";
 import { apiFetch } from "./apiFetch";
-import { wasApplied, setTreeColumns, type TreeColumn } from "./columnSettings";
+import { getTreeColumns, wasApplied, setTreeColumns, type TreeColumn } from "./columnSettings";
 import { getOrCreateTagHandle, setMediaDesc, tagAndDescribeMedia, updateMediaFile, uploadMedia } from "./jobsApi";
+import { deleteObject } from "./objectsApi";
 import { allViewStores } from "./registry";
+import type { TransactionItem } from "./transactionsApi";
 import { subscribeTreeChange } from "./treeChangeBus";
 import { MEDIA_VIEW, VIEWS } from "./views";
 
@@ -98,6 +100,17 @@ export async function saveTreeColumn(handle: string, column: TreeColumn): Promis
   await setMediaDesc(token, handle, mediaDescription(column));
 }
 
+/** Deletes a tree column for everyone, and takes it out of this browser's
+ * lists right away. Resolves to the delete's transaction, for Undo. Each
+ * browser's layout keeps the column's id, so an undone delete puts the
+ * column back where it was. */
+export async function deleteTreeColumn(handle: string): Promise<TransactionItem[]> {
+  const tree = getTreeId();
+  const written = await deleteObject(await getToken(), MEDIA_VIEW, handle);
+  if (getTreeId() === tree) applyTreeColumns(getTreeColumns().filter((c) => c.handle !== handle));
+  return written;
+}
+
 /** Fetches the tree's columns into columnSettings.ts, then re-applies them
  * to every list that has already applied its columns, so one whose tree
  * column changed elsewhere refetches. Lists not loaded yet pick them up
@@ -106,15 +119,18 @@ export async function refreshTreeColumns(): Promise<TreeColumn[]> {
   const tree = getTreeId();
   const columns = await fetchTreeColumns();
   if (getTreeId() !== tree) return columns; // switched trees meanwhile
-  if (setTreeColumns(columns)) {
-    for (const store of allViewStores()) {
-      if (!wasApplied(store.view)) continue;
-      store.applyColumnChange().catch((err) => {
-        console.error(`[${store.view.label}] applying tree columns failed`, err);
-      });
-    }
-  }
+  applyTreeColumns(columns);
   return columns;
+}
+
+function applyTreeColumns(columns: TreeColumn[]): void {
+  if (!setTreeColumns(columns)) return;
+  for (const store of allViewStores()) {
+    if (!wasApplied(store.view)) continue;
+    store.applyColumnChange().catch((err) => {
+      console.error(`[${store.view.label}] applying tree columns failed`, err);
+    });
+  }
 }
 
 const REFRESH_DELAY_MS = 3000;

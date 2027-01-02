@@ -205,3 +205,8 @@ export function columnRefsToTitles(text: string, viewKey: string): string {
   const columns = namedColumns(viewKey);
   return renameRefs(text, (name) => columns.find((c) => c.id === name)?.title);
 }
+
+/** Whether `text` (a stored rule, or GOQL as typed) names column `id`. */
+export function usesColumn(text: string, viewKey: string, id: string): boolean {
+  return scanColumnRefs(columnRefsToIds(text, viewKey)).refs.some((ref) => ref.name === id);
+}
