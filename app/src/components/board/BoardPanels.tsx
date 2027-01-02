@@ -11,7 +11,7 @@ import { t, N_ } from "../../i18n/i18n";
 import type { Change } from "../../store/board/changes";
 import { CASE_FILE_NOTE_TYPE, type CardSize, type CaseFile, type CaseStatus } from "../../store/board/caseFile";
 import { GENDER, type GrampsClass, type GrampsRecord, type Records } from "../../store/board/records";
-import { associationsOf, evidenceOf, leadsOf, shortDate, titleOf, typeName, unprovenEventsOf, connectionLabel, type Yarn } from "../../store/board/view";
+import { associationsOf, evidenceOf, leadsOf, boardDate, titleOf, typeName, unprovenEventsOf, connectionLabel, type Yarn } from "../../store/board/view";
 import { whatsNext } from "../../store/board/facts";
 import type { GrampsDate } from "@gramps-connect/gramps-date";
 import { DateInput } from "../DateInput";
@@ -413,7 +413,7 @@ export function CardPanel(props: {
           />
           <CommitField readOnly={readOnly} label={t("Description")} value={String(r.description ?? "")} onCommit={(v) => onEdit({ kind: "field", field: "description", value: v, label: N_("description") })} />
           {readOnly ? (
-            <TextInput readOnly label={t("Date")} value={shortDate(r.date)} />
+            <TextInput readOnly label={t("Date")} value={boardDate(r.date)} />
           ) : (
             <DateInput id={`board-${handle}-date`} label={t("Date")} value={(r.date as GrampsDate | undefined) ?? null} onChange={(date) => onEdit({ kind: "eventDate", date })} />
           )}
@@ -678,7 +678,7 @@ export function CardPanel(props: {
             {unproven.map((e) => (
               <Group key={e} gap="xs" wrap="nowrap">
                 <Text size="sm" style={{ flex: 1, minWidth: 0 }} truncate>{titleOf(e, all)}</Text>
-                <Text size="xs" c="dimmed">{shortDate(all[e].date) || t("no date")}</Text>
+                <Text size="xs" c="dimmed">{boardDate(all[e].date) || t("no date")}</Text>
                 {onBoard.has(e) ? (
                   <Button size="compact-xs" variant="subtle" onClick={() => onShow(e)}>{t("Show")}</Button>
                 ) : (

@@ -3876,6 +3876,7 @@
  "{name}'s brother": "Irmão de {name}",
  "{name}'s child": "Filho ou filha de {name}",
  "{name}'s daughter": "Filha de {name}",
+ "{name}'s family": "Família de {name}",
  "{name}'s father": "Pai de {name}",
  "{name}'s mother": "Mãe de {name}",
  "{name}'s parent": "Pai ou mãe de {name}",

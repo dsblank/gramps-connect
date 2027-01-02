@@ -3775,6 +3775,7 @@
  "{name}'s brother": "Frère de {name}",
  "{name}'s child": "Enfant de {name}",
  "{name}'s daughter": "Fille de {name}",
+ "{name}'s family": "Famille de {name}",
  "{name}'s father": "Père de {name}",
  "{name}'s mother": "Mère de {name}",
  "{name}'s parent": "Parent de {name}",

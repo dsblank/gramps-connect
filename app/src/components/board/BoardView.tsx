@@ -30,7 +30,7 @@ import { loadCitationUses, loadPeopleById } from "../../store/board/citationUses
 import { factsOf, whatsNext } from "../../store/board/facts";
 import { GRAMPS_CLASSES, loadRecords, type GrampsClass, type Records } from "../../store/board/records";
 import { saveBoard, undoSave } from "../../store/board/save";
-import { associationsOf, deriveYarn, detailsOf, isPicture, isUndatedMedia, isUnproven, leadsOf, shortDate, unprovenEventsOf, subtitleOf, titleOf, connectionLabel, eventTypeOf, type Yarn } from "../../store/board/view";
+import { associationsOf, deriveYarn, detailsOf, isPicture, isUndatedMedia, isUnproven, leadsOf, unprovenEventsOf, subtitleOf, titleOf, connectionLabel, eventTypeOf, type Yarn } from "../../store/board/view";
 import { mediaThumbnailUrl } from "../../store/mediaCrop";
 import { TransactionConflictError } from "../../store/transactionsApi";
 import { CASE_FILE_VIEW, CITATION_VIEW, MEDIA_VIEW, SOURCE_VIEW } from "../../store/views";
@@ -310,13 +310,13 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
       records: withKin,
       citationLines: (h) => citationLinesOf(h)?.lines ?? null,
       allCitations: writeUp.all,
-      dateText: (d) => formatDisplayDate(d as GrampsDate) || shortDate(d),
     });
   }, [writeUp, file, withKin, citationLinesOf, dateFormatVersion]);
   const writeUpStandIn = !!writeUp && citedHandles.some((h) => citationLinesOf(h)?.standIn);
   const cards: CardView[] = useMemo(
-    () =>
-      (file?.cards ?? [])
+    () => {
+      void dateFormatVersion; // dates follow the tree's date format
+      return (file?.cards ?? [])
         .filter((c) => working[c.handle])
         .map((c) => ({
           handle: c.handle,
@@ -333,8 +333,9 @@ export function BoardView({ caseKey, onCaseSaved }: { caseKey: string; onCaseSav
           updated: updated.has(c.handle),
           photo: photoOf(c.handle),
           coords: working[c.handle]._class === "Place" ? parseCoords(String(working[c.handle].lat ?? ""), String(working[c.handle].long ?? "")) : null,
-        })),
-    [file, working, withKin, opened, updated, photoOf, dossierOf],
+        }));
+    },
+    [file, working, withKin, opened, updated, photoOf, dossierOf, dateFormatVersion],
   );
   const photoUrls = useMemo(() => {
     const out: Record<string, string | null> = {};

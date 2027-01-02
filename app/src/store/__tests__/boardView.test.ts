@@ -49,7 +49,7 @@ describe("card titles", () => {
     expect(titleOf(m.john, m.records)).toBe("John Miller");
     expect(titleOf(m.fam, m.records)).toBe("John Miller & Ruth Carter");
     expect(titleOf(m.wed, m.records)).toBe("Marriage of John & Ruth");
-    expect(subtitleOf(m.wed, m.records)).toBe("1933-06-14 · Springfield, Ohio");
+    expect(subtitleOf(m.wed, m.records)).toBe("14 Jun 1933 · Springfield, Ohio");
     expect(titleOf(m.birth, m.records)).toBe("Birth of Anna");
     expect(subtitleOf(m.anna, m.records)).toBe("b. 1935");
     expect(titleOf(m.cit, m.records)).toBe("Vol. 92, p. 311");

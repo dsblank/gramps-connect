@@ -3772,6 +3772,7 @@
  "{name}'s brother": "Hermano de {name}",
  "{name}'s child": "Hijo o hija de {name}",
  "{name}'s daughter": "Hija de {name}",
+ "{name}'s family": "Familia de {name}",
  "{name}'s father": "Padre de {name}",
  "{name}'s mother": "Madre de {name}",
  "{name}'s parent": "Progenitor de {name}",

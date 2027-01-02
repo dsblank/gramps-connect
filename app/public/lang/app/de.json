@@ -3773,6 +3773,7 @@
  "{name}'s brother": "Bruder von {name}",
  "{name}'s child": "Kind von {name}",
  "{name}'s daughter": "Tochter von {name}",
+ "{name}'s family": "Familie von {name}",
  "{name}'s father": "Vater von {name}",
  "{name}'s mother": "Mutter von {name}",
  "{name}'s parent": "Elternteil von {name}",
