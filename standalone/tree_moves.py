@@ -134,6 +134,8 @@ class TreeMoves:
         self.view["look"] = {
             "host": move.host.base,
             "name": info["name"],
+            # The host's page /hosting/terms, if it has one.
+            "terms_version": info.get("terms_version"),
             "min_password_length": info.get("min_password_length", 8),
             "plans": [{**plan, "fits": move.plan_problem(plan, size) is None} for plan in info["plans"]],
             # Free trials without a code: {"days", "open"}, or None.
@@ -180,8 +182,14 @@ class TreeMoves:
         problem = move.plan_problem(plan, size)
         if problem:
             raise MoveError("too_big", problem)
+        agreed = str(body.get("agreed_terms") or "")
+        terms = info.get("terms_version") or ""
+        if agreed != terms:
+            # They changed after the host was looked at: the dialog asks again.
+            self.view["look"] = {**(self.view["look"] or {}), "terms_version": terms or None}
+            raise MoveError("terms_not_agreed", "Please read the host's terms and agree to them first.")
         fields = {key: str(body.get(key) or "") for key in ("username", "password", "email", "full_name", "email_code")}
-        move.sign_up(code, size, plan=plan_id, **fields)
+        move.sign_up(code, size, plan=plan_id, agreed_terms=agreed, **fields)
         self._send(move, body)
 
     def _resume(self, move: Move, body: dict) -> None:

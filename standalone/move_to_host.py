@@ -507,11 +507,12 @@ class Move:
     # -- the account ------------------------------------------------------
 
     def sign_up(self, code: str, size: dict, username: str, password: str, email: str, full_name: str,
-                plan: str = "", email_code: str = "") -> None:
+                plan: str = "", email_code: str = "", agreed_terms: str = "") -> None:
         """With a code from the host, or for a free trial of `plan`."""
         body = {
             **({"code": code} if code else {"plan": plan}),
             **({"email_code": email_code} if email_code else {}),
+            **({"agreed_terms": agreed_terms} if agreed_terms else {}),
             "tree_name": size["name"],
             "full_name": full_name,
             "email": email,
@@ -815,9 +816,12 @@ def main(argv: list[str] | None = None) -> int:
                 "full_name": _ask("Your name", args.full_name),
                 "password": _ask("New password at the host", env.get("MOVE_HOST_PASSWORD"), secret=True),
             }
+            terms = info.get("terms_version") or ""
+            if terms:
+                print(f"By going on, you agree to the host's terms: {host.base}/hosting/terms")
             if not args.yes and input(f"Copy {size['name']} to {host.base}? [y/N] ").lower() != "y":
                 return 1
-            move.sign_up(code, size, **details)
+            move.sign_up(code, size, agreed_terms=terms, **details)
         started = time.monotonic()
         result = move.send()
     except (KeyboardInterrupt, Stopped):
