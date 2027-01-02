@@ -24,7 +24,7 @@ import { escapeHtml, type TemplateRun } from "../citationTemplateSyntax";
 import type { CaseFile } from "./caseFile";
 import { effectiveSourceType, evidencePhrase, evidenceWord, factPhrase, factsOf as citationFacts, factTitle, SOURCE_TYPES, type Fact } from "./facts";
 import type { GrampsRecord, Records } from "./records";
-import { shortDate, subtitleOf, titleOf, typeName } from "./view";
+import { boardDate, subtitleOf, titleOf, typeName } from "./view";
 
 /** The note type a saved write-up gets, so the next write-up doesn't list
  * the last one as evidence. */
@@ -52,8 +52,6 @@ export interface WriteUpInput {
   citationLines: (handle: string) => TemplateRun[][] | null;
   /** Endnotes for every citation on the facts, not only the pinned ones. */
   allCitations: boolean;
-  /** How to write a date (the tree's date format in the app). */
-  dateText?: (date: unknown) => string;
 }
 
 const STATUS: Record<string, string> = { open: N_("Open"), cold: N_("Cold case"), closed: N_("Closed") };
@@ -144,7 +142,7 @@ function factsTable(citations: GrampsRecord[], records: Records, cite: (runs: Wr
   };
 }
 
-export function caseWriteUp({ file, records, citationLines, allCitations, dateText = shortDate }: WriteUpInput): WriteUpBlock[] {
+export function caseWriteUp({ file, records, citationLines, allCitations }: WriteUpInput): WriteUpBlock[] {
   const onBoard = new Set(file.cards.map((c) => c.handle));
   const { pinned, people, families, events } = factsOf(file, records);
 
@@ -189,7 +187,7 @@ export function caseWriteUp({ file, records, citationLines, allCitations, dateTe
       const place = records[e.place as string];
       const desc = typeof e.description === "string" ? e.description.trim() : "";
       const title = titleOf(e.handle, records);
-      const parts = [dateText(e.date), place ? titleOf(place.handle, records) : ""].filter(Boolean);
+      const parts = [boardDate(e.date), place ? titleOf(place.handle, records) : ""].filter(Boolean);
       const text = `${title}${parts.length ? `, ${parts.join(", ")}` : ""}${desc && desc !== title ? ` (${desc})` : ""}.`;
       out.push({ kind: "item", runs: cite([{ text }], citationsOf(e)) });
     }

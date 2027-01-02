@@ -7,6 +7,8 @@
 // on both records (a family's child list and the child's parent-family
 // list) are drawn once, from the family's side.
 import shapes from "../../data/grampsRecordShapes.json";
+import type { GrampsDate } from "@gramps-connect/gramps-date";
+import { formatDisplayDate } from "../placeIndex";
 import type { GrampsRecord, GrampsTypeValue, Records } from "./records";
 
 import { t, N_ } from "../../i18n/i18n";
@@ -112,16 +114,11 @@ function firstName(p: GrampsRecord | undefined): string {
   return (p?.primary_name as { first_name?: string } | undefined)?.first_name || personName(p);
 }
 
-/** A short date: the year, or the full date when day and month are known,
- * or a text-only date's own text. Board cards only need a glance; the full
- * editors show dates in the tree's own format. */
-export function shortDate(date: unknown): string {
-  const d = date as { dateval?: unknown[]; text?: string; modifier?: number } | undefined;
-  if (!d) return "";
-  const [day, month, year] = (d.dateval ?? []) as number[];
-  if (!year) return d.text ?? "";
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return month && day ? `${year}-${pad(month)}-${pad(day)}` : String(year);
+/** A date in the format and language set in Preferences, as everywhere else
+ * in the app; a date that can't be written that way shows its own text. */
+export function boardDate(date: unknown): string {
+  const d = date as GrampsDate | null | undefined;
+  return formatDisplayDate(d) || (d?.text ?? "");
 }
 
 function yearOf(date: unknown): string {
@@ -148,8 +145,8 @@ function familyName(f: GrampsRecord, records: Records): string {
     if (surname && surname === surnameOf(mother)) return `${firstName(father)} & ${firstName(mother)} ${surname}`;
     return `${personName(father) || t("Unnamed person")} & ${personName(mother) || t("Unnamed person")}`;
   }
-  if (father || mother) return `${personName(father ?? mother)}'s family`;
-  return "Family";
+  if (father || mother) return t("{name}'s family").replace("{name}", personName(father ?? mother) || t("Unnamed person"));
+  return t("Family");
 }
 
 /** Who an event belongs to, among the records on the board. */
@@ -213,10 +210,10 @@ export function subtitleOf(handle: string, records: Records): string {
       return lifespan(r, records);
     case "Event": {
       const place = records[r.place as string];
-      return [shortDate(r.date), place ? titleOf(place.handle, records) : ""].filter(Boolean).join(" · ");
+      return [boardDate(r.date), place ? titleOf(place.handle, records) : ""].filter(Boolean).join(" · ");
     }
     case "Place":
-      return typeName(r.place_type, "PlaceType");
+      return t(typeName(r.place_type, "PlaceType"));
     case "Source":
       return (r.author as string) || "";
     case "Citation": {
@@ -224,9 +221,9 @@ export function subtitleOf(handle: string, records: Records): string {
       return source && r.page ? (source.title as string) : "";
     }
     case "Repository":
-      return typeName(r.type, "RepositoryType");
+      return t(typeName(r.type, "RepositoryType"));
     case "Media":
-      return shortDate(r.date);
+      return boardDate(r.date);
     default:
       return "";
   }
@@ -372,7 +369,7 @@ export function detailsOf(handle: string, records: Records): string[] {
         const role = typeName(e.role, "EventRoleType");
         const place = records[event.place as string];
         const what = t(typeName(event.type, "EventType")) + (role && role !== "Primary" ? ` (${connectionLabel(role)})` : "");
-        out.push(`${what}: ${[shortDate(event.date) || t("no date"), place ? titleOf(place.handle, records) : ""].filter(Boolean).join(", ")}`);
+        out.push(`${what}: ${[boardDate(event.date) || t("no date"), place ? titleOf(place.handle, records) : ""].filter(Boolean).join(", ")}`);
       }
       const parents = families.filter((f) => refs(f.child_ref_list).some((c) => c.ref === handle)).flatMap((f) => [f.father_handle, f.mother_handle]).filter((h): h is string => typeof h === "string");
       if (named(parents)) out.push(`${t("Parents")}: ${named(parents)}`);
@@ -393,7 +390,7 @@ export function detailsOf(handle: string, records: Records): string[] {
       if (children.length) out.push(`${t("Children")}: ${[named(children), unseen ? t("{n} you can't see").replace("{n}", String(unseen)) : ""].filter(Boolean).join(", ")}`);
       for (const e of refs(r.event_ref_list)) {
         const event = records[e.ref];
-        if (event) out.push(`${t(typeName(event.type, "EventType"))}: ${shortDate(event.date) || t("no date")}`);
+        if (event) out.push(`${t(typeName(event.type, "EventType"))}: ${boardDate(event.date) || t("no date")}`);
       }
       break;
     }

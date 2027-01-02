@@ -3777,6 +3777,7 @@
  "{name}'s brother": "Broer van {name}",
  "{name}'s child": "Kind van {name}",
  "{name}'s daughter": "Dochter van {name}",
+ "{name}'s family": "Gezin van {name}",
  "{name}'s father": "Vader van {name}",
  "{name}'s mother": "Moeder van {name}",
  "{name}'s parent": "Ouder van {name}",

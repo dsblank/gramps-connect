@@ -3881,6 +3881,7 @@
  "{name}'s brother": "Bror til {name}",
  "{name}'s child": "Barn af {name}",
  "{name}'s daughter": "Datter af {name}",
+ "{name}'s family": "{name}s familie",
  "{name}'s father": "Far til {name}",
  "{name}'s mother": "Mor til {name}",
  "{name}'s parent": "Forælder til {name}",

@@ -59,7 +59,7 @@ describe("caseWriteUp", () => {
         "",
         "What happened",
         "",
-        "- Birth of Ruth, 1850-03-03, Springfield.[1]",
+        "- Birth of Ruth, 3 Mar 1850, Springfield.[1]",
         "- Census of Ruth, 1860.[1]",
         "",
         "Evidence",
@@ -82,14 +82,14 @@ describe("caseWriteUp", () => {
     const { file, records } = board();
     const blocks = caseWriteUp({ file, records, citationLines: lines, allCitations: true });
     const text = writeUpText(blocks);
-    expect(text).toContain("- Birth of Ruth, 1850-03-03, Springfield.[1][2]");
+    expect(text).toContain("- Birth of Ruth, 3 Mar 1850, Springfield.[1][2]");
     expect(text).toContain("2. Cited c2");
   });
 
   it("leaves out a citation whose text isn't at hand", () => {
     const { file, records } = board();
     const text = writeUpText(caseWriteUp({ file, records, citationLines: (h) => (h === "c1" ? null : lines(h)), allCitations: true }));
-    expect(text).toContain("- Birth of Ruth, 1850-03-03, Springfield.[1]");
+    expect(text).toContain("- Birth of Ruth, 3 Mar 1850, Springfield.[1]");
     expect(text).toContain("1. Cited c2");
     expect(text).not.toContain("Cited c1");
   });

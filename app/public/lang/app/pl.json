@@ -3881,6 +3881,7 @@
  "{name}'s brother": "Brat osoby {name}",
  "{name}'s child": "Dziecko osoby {name}",
  "{name}'s daughter": "Córka osoby {name}",
+ "{name}'s family": "Rodzina: {name}",
  "{name}'s father": "Ojciec osoby {name}",
  "{name}'s mother": "Matka osoby {name}",
  "{name}'s parent": "Rodzic osoby {name}",
