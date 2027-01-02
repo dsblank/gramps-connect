@@ -1,6 +1,6 @@
 import type { GrampsDate } from "@gramps-connect/gramps-date";
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
-import { ActionIcon, Box, Loader, Modal, Text, Tooltip } from "@mantine/core";
+import { ActionIcon, Alert, Box, Loader, Modal, Text, Tooltip } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 import { canChangeData } from "../../pyodidePoc/grampletCommit";
@@ -17,7 +17,7 @@ import { TransformComponent, TransformWrapper } from "react-zoom-pan-pinch";
 import type { ReactZoomPanPinchContentRef } from "react-zoom-pan-pinch";
 import { FullscreenDownloadButton } from "./FullscreenDownloadButton";
 import { getToken } from "../../auth/auth";
-import { fetchAuthedBlobUrl } from "../../store/authedFetch";
+import { fetchViewableImage } from "../../store/viewableImage";
 import { fetchObjectExtended } from "../../store/objectDetail";
 import { MEDIA_VIEW } from "../../store/views";
 import { formatHash } from "../../hash";
@@ -64,17 +64,6 @@ export interface LightboxFaces {
   onAddTo: (cls: ImageHolder, handle: string) => void | Promise<void>;
   /** Shown on the confirming buttons (the board's tree mark). */
   saveIcon?: ReactNode;
-}
-
-/** The raw stored file, not a thumbnail -- same /file endpoint
- * MapItemEditorDialog.tsx uses for map overlays. One image at a time (this
- * is the only thing on screen while it's open), so it's worth the
- * fetch-then-blob-URL indirection fetchAuthedBlobUrl() does to keep the
- * access token out of the URL entirely (discussion #4) -- unlike
- * MediaThumbnail.tsx/treeData.ts's personThumbnailUrl, which render many
- * images at once and stay on the simpler `?jwt=` query-param approach. */
-function filePath(handle: string): string {
-  return `/api/media/${encodeURIComponent(handle)}/file`;
 }
 
 export interface Region {
@@ -170,6 +159,10 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
   shownHandle.current = handle;
   const position = photos.indexOf(handle);
   const [src, setSrc] = useState<string | null>(null);
+  /** What's shown is a converted copy, not the stored file. */
+  const [converted, setConverted] = useState(false);
+  /** Why there's nothing to show ("" when the browser doesn't say). */
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [fetchedRegions, setRegions] = useState<Region[]>([]);
   const regions = faces?.regions ?? fetchedRegions;
   /** Bumped after a face is written here, to fetch the regions again. */
@@ -245,29 +238,35 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
 
   // Fetches fresh (not cached across opens) and revokes its own blob URL on
   // close/handle-change/unmount -- the object URL is only ever meant to
-  // live as long as this one <img> shows it.
+  // live as long as this one <img> shows it. A blob URL rather than `?jwt=`
+  // (MediaThumbnail.tsx) keeps the access token out of the URL (discussion
+  // #4), worth it for the one image on screen.
   useEffect(() => {
     if (!opened) return;
     let cancelled = false;
     let objectUrl: string | null = null;
+    const controller = new AbortController();
     (async () => {
       try {
         const token = await getToken();
-        const url = await fetchAuthedBlobUrl(filePath(handle), token);
-        if (cancelled) {
-          URL.revokeObjectURL(url);
-          return;
-        }
-        objectUrl = url;
-        setSrc(url);
+        const image = await fetchViewableImage(handle, token, controller.signal);
+        if (cancelled) return;
+        objectUrl = URL.createObjectURL(image.blob);
+        setConverted(image.converted);
+        setSrc(objectUrl);
       } catch (err) {
+        if (cancelled) return;
         console.error("[lightbox] failed to load image", err);
+        setLoadError(err instanceof Error ? err.message : String(err));
       }
     })();
     return () => {
       cancelled = true;
+      controller.abort();
       if (objectUrl) URL.revokeObjectURL(objectUrl);
       setSrc(null);
+      setConverted(false);
+      setLoadError(null);
       setScale(1);
     };
   }, [opened, handle]);
@@ -545,7 +544,11 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
         }}
         style={{ position: "relative", flex: 1, minWidth: 0, minHeight: 0, overflow: "hidden", cursor: marking ? "crosshair" : undefined, touchAction: marking ? "none" : undefined, userSelect: marking ? "none" : undefined }}
       >
-        {!src ? (
+        {loadError !== null ? (
+          <Alert color="red" title={t("Couldn't load this file")} style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%, -50%)", maxWidth: "80vw" }}>
+            {loadError}
+          </Alert>
+        ) : !src ? (
           <Loader color="white" style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%, -50%)" }} />
         ) : (
           <TransformWrapper
@@ -579,6 +582,10 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
                     src={src}
                     alt=""
                     draggable={false}
+                    onError={() => {
+                      setSrc(null);
+                      setLoadError("");
+                    }}
                     style={{ display: "block", maxWidth: panel && !narrow ? `calc(100vw - ${PANEL_WIDTH}px)` : "100vw", maxHeight: panel && narrow ? "45vh" : "100vh", userSelect: "none" }}
                   />
                   {regions.filter((r) => !editing || r !== chosen).map((r) => (
@@ -728,7 +735,7 @@ export function ImageLightbox({ opened, onClose, handle: openedOn, gallery, onRe
             {t("Drag a box around someone's face. Esc to stop.")}
           </Text>
         )}
-        <FullscreenDownloadButton handle={handle} blobUrl={src} />
+        <FullscreenDownloadButton handle={handle} blobUrl={src} fetchFile={converted || loadError !== null} />
         <ActionIcon
           variant="filled" color="dark" size={36} radius="xl" onClick={onClose} aria-label={t("Close")}
           style={{ position: "absolute", top: 16, right: 16, zIndex: 3 }}

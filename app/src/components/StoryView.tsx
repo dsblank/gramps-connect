@@ -14,6 +14,7 @@ import { StoryPlayer } from "@gramps-connect/story/player";
 import type { MediaItem } from "@gramps-connect/story";
 import { getToken } from "../auth/auth";
 import { fetchAuthedBlobUrl } from "../store/authedFetch";
+import { fetchViewableImageUrl } from "../store/viewableImage";
 import type { StorySpec } from "../store/storyBuilder";
 import { parsePresentationMediaSrc, presentationDoc } from "../store/storyDoc";
 import { hydrateStory, hydrationCache, type HydratedStory } from "../store/storyHydration";
@@ -68,10 +69,9 @@ function useTreeMediaResolver(opened: boolean) {
     if (!parsed) return Promise.resolve(null);
     let url = cache.current.get(item.src);
     if (!url) {
-      const path = parsed.purpose === "photo"
-        ? `/api/media/${encodeURIComponent(parsed.handle)}/thumbnail/1200`
-        : `/api/media/${encodeURIComponent(parsed.handle)}/file`;
-      url = getToken().then((token) => fetchAuthedBlobUrl(path, token)).catch(() => null);
+      url = getToken().then((token) => parsed.purpose === "photo"
+        ? fetchAuthedBlobUrl(`/api/media/${encodeURIComponent(parsed.handle)}/thumbnail/1200`, token)
+        : fetchViewableImageUrl(parsed.handle, token)).catch(() => null);
       cache.current.set(item.src, url);
     }
     return url;

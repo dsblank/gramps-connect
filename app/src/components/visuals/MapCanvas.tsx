@@ -9,7 +9,7 @@ import type { MapPlace } from "../../store/visualData";
 import { fetchAllKmlFeatures, fetchAllKmlImageOverlays } from "../../store/kmlMedia";
 import { isKmlLine, isKmlRegion, kmlBounds, kmlOverlayBounds, shapesInYear, unionBounds } from "@gramps-connect/story/map-edit";
 import { getToken } from "../../auth/auth";
-import { fetchAuthedBlobUrl } from "../../store/authedFetch";
+import { fetchViewableImageUrl } from "../../store/viewableImage";
 import { readVisualColors } from "./cssVar";
 import { series } from "../../design/tokens";
 import { seriesColor } from "./eventCategories";
@@ -898,7 +898,7 @@ export function MapCanvas({
     let cancelled = false;
     const addedIds: string[] = [];
     // A handful of overlays at once, never an unbounded gallery -- worth
-    // fetchAuthedBlobUrl()'s blob-URL indirection to keep the access
+    // fetchViewableImageUrl()'s blob-URL indirection to keep the access
     // token out of the URL (discussion #4), unlike MediaThumbnail.tsx's
     // own many-at-once inline thumbnails. Each blob URL is revoked in this
     // effect's own cleanup below, once maplibre no longer needs it.
@@ -919,7 +919,7 @@ export function MapCanvas({
       for (const [i, overlay] of overlays.entries()) {
         const id = `${KML_SOURCE}-image-${i}`;
         if (map.getSource(id)) continue;
-        const url = await fetchAuthedBlobUrl(`/api/media/${encodeURIComponent(overlay.imageHandle)}/file`, token);
+        const url = await fetchViewableImageUrl(overlay.imageHandle, token);
         if (cancelled) {
           URL.revokeObjectURL(url);
           return;

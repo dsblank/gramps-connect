@@ -3,14 +3,16 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, renderWithProviders, screen, waitFor, within } from "../../../testUtils/renderWithProviders";
 
 const zoom = vi.hoisted(() => ({ scale: 1, panBy: vi.fn() }));
-const fetchFile = vi.hoisted(() => vi.fn(async (path: string) => `blob:${path}`));
+const fetchImage = vi.hoisted(() => vi.fn(async (handle: string) => ({ blob: { handle } as unknown as Blob, converted: false })));
+const download = vi.hoisted(() => vi.fn(async () => "name"));
 
 vi.mock("../../../auth/auth", async (original) => ({
   ...(await original<object>()),
   getToken: async () => "token",
   hasPermissions: () => true,
 }));
-vi.mock("../../../store/authedFetch", () => ({ fetchAuthedBlobUrl: fetchFile }));
+vi.mock("../../../store/viewableImage", () => ({ fetchViewableImage: fetchImage }));
+vi.mock("../../../store/mediaDownload", () => ({ downloadMediaFile: download }));
 vi.mock("../../../store/objectDetail", async (original) => ({
   ...(await original<object>()),
   fetchObjectExtended: async () => null,
@@ -33,14 +35,16 @@ import { extractRegions, ImageLightbox } from "../ImageLightbox";
 import { lightboxHandles } from "../mediaPreviewKind";
 
 const shown = (handle: string) =>
-  waitFor(() => expect(document.querySelector("img")?.getAttribute("src")).toBe(`blob:/api/media/${handle}/file`));
+  waitFor(() => expect(document.querySelector("img")?.getAttribute("src")).toBe(`blob:${handle}`));
 
 function open(handle: string, gallery?: string[]) {
   return renderWithProviders(<ImageLightbox opened onClose={() => {}} handle={handle} gallery={gallery} />);
 }
 
 beforeEach(() => {
+  URL.createObjectURL = vi.fn((blob) => `blob:${(blob as unknown as { handle: string }).handle}`);
   URL.revokeObjectURL = vi.fn();
+  download.mockClear();
   zoom.scale = 1;
   zoom.panBy.mockClear();
 });
@@ -104,6 +108,31 @@ describe("ImageLightbox Previous/Next", () => {
     view.rerender(at(false));
     view.rerender(at(true));
     await shown("A");
+  });
+});
+
+describe("an image the browser can't draw", () => {
+  it("downloads the stored file, not the converted copy on screen", async () => {
+    fetchImage.mockResolvedValueOnce({ blob: { handle: "A" } as unknown as Blob, converted: true });
+    open("A");
+    await shown("A");
+    fireEvent.click(screen.getByLabelText("Download"));
+    await waitFor(() => expect(download).toHaveBeenCalledWith("A", { blobUrl: undefined, fileName: undefined }));
+  });
+
+  it("says so, and still offers the download", async () => {
+    open("A");
+    await shown("A");
+    fireEvent.error(document.querySelector("img")!);
+    expect(screen.getByText("Couldn't load this file")).toBeTruthy();
+    fireEvent.click(screen.getByLabelText("Download"));
+    await waitFor(() => expect(download).toHaveBeenCalledWith("A", { blobUrl: undefined, fileName: undefined }));
+  });
+
+  it("says why when the file can't be fetched", async () => {
+    fetchImage.mockRejectedValueOnce(new Error("Media file not found"));
+    open("A");
+    expect(await screen.findByText("Media file not found")).toBeTruthy();
   });
 });
 

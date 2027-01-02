@@ -11,7 +11,7 @@ import {
 } from "@gramps-connect/story/editor";
 import type { Feature } from "geojson";
 import { getToken } from "../auth/auth";
-import { fetchAuthedBlobUrl } from "../store/authedFetch";
+import { fetchViewableImageUrl } from "../store/viewableImage";
 import { formatHash } from "../hash";
 import {
   fetchAllKmlFeatures, fetchAllKmlImageOverlays, fetchOverlaySource, invalidateKmlFeatures,
@@ -51,7 +51,7 @@ maplibregl.setWorkerUrl("/maplibre-gl-worker.mjs");
  * header fetch every other media read uses (discussion #4: keeps the
  * access token out of the URL), released with URL.revokeObjectURL. */
 async function resolveMediaImage(handle: string): Promise<string> {
-  return fetchAuthedBlobUrl(`/api/media/${encodeURIComponent(handle)}/file`, await getToken());
+  return fetchViewableImageUrl(handle, await getToken());
 }
 
 export type MapItemEditorTarget =

@@ -21,18 +21,22 @@ export function DownloadGlyph({ size = 18 }: { size?: number }) {
  * corner, just left of their ✕ and styled to match it. `blobUrl` is the
  * file the viewer already fetched to show, so saving it costs no second
  * download; `fileName` is resolved by downloadMediaFile() when the viewer
- * only knows a handle (a zoomable thumbnail anywhere in the app). */
-export function FullscreenDownloadButton({ handle, blobUrl, fileName }: {
+ * only knows a handle (a zoomable thumbnail anywhere in the app).
+ * `fetchFile` is for a viewer that isn't showing the stored file itself (a
+ * converted copy, or nothing it could draw): download that file instead. */
+export function FullscreenDownloadButton({ handle, blobUrl, fileName, fetchFile = false }: {
   handle: string;
   blobUrl: string | null;
   fileName?: string;
+  fetchFile?: boolean;
 }) {
   const [busy, setBusy] = useState(false);
+  const ready = fetchFile || !!blobUrl;
   async function handleClick() {
-    if (!blobUrl) return;
+    if (!ready) return;
     setBusy(true);
     try {
-      await downloadMediaFile(handle, { blobUrl, fileName });
+      await downloadMediaFile(handle, { blobUrl: fetchFile ? undefined : blobUrl ?? undefined, fileName });
     } catch (err: any) {
       notifications.show({ color: "red", title: t("Download failed"), message: err?.message ?? String(err) });
     } finally {
@@ -47,7 +51,7 @@ export function FullscreenDownloadButton({ handle, blobUrl, fileName }: {
         size={36}
         radius="xl"
         onClick={handleClick}
-        disabled={!blobUrl || busy}
+        disabled={!ready || busy}
         aria-label={t("Download")}
         // Same as the ✕ beside it: ImageLightbox's frame setPointerCapture()s
         // on pointerdown, which would retarget this button's click to the

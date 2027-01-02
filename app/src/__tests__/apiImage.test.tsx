@@ -45,7 +45,7 @@ describe("withRetryHint", () => {
 
 describe("imageIsMissing", () => {
   it("is true only for statuses a retry can't fix", async () => {
-    for (const [status, missing] of [[404, true], [403, true], [410, true], [429, false], [500, false], [401, false], [200, false]] as const) {
+    for (const [status, missing] of [[404, true], [403, true], [410, true], [413, true], [501, true], [429, false], [500, false], [401, false], [200, false]] as const) {
       headStatus = status;
       expect(await imageIsMissing(URL_)).toBe(missing);
     }
